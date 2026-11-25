@@ -1,7 +1,7 @@
 // Tests for scripts/gate-evidence.mjs. Run with: node --test scripts/gate-evidence.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { collectRefs, evaluateEvidence, indexLean, indexRust, isRequirementRef, leanOutcome, normaliseScopes, parseCargo, parseLake, reportLines, rustOutcome, scopeMatches, scopeProblems, verifiesFromDoc } from './gate-evidence.mjs';
+import { auditLeanText, axiomProblem, collectRefs, evaluateEvidence, forbiddenLean, indexLean, indexRust, isRequirementRef, leanOutcome, normaliseScopes, parseAxioms, parseCargo, parseLake, reportLines, rustOutcome, scopeMatches, scopeProblems, verifiesFromDoc } from './gate-evidence.mjs';
 
 test('refs have the shape of a requirement id, and Verifies lines name them in any case', () => {
   for (const ok of ['KRN-001', 'EML-1562', 'MIG-602', 'A-B-12.3']) assert.ok(isRequirementRef(ok), ok);
@@ -273,4 +273,60 @@ test('a scope-held requirement is held like a started milestone: it needs a proo
   const refused = evaluateEvidence({ ...base, scopes: [{ name: 'ledger', prefixes: ['NOPE-'] }] });
   assert.equal(refused.ok, false);
   assert.ok(reportLines(refused).some((l) => l.startsWith('scope problem: scope ledger: prefix "NOPE-" matches no requirement')));
+});
+
+const AUDITED = `namespace Strata
+/-- Verifies: SCL-001 -/
+theorem top : 1 = 1 := rfl
+section inner
+mutual
+  /-- Verifies: SCL-002 -/
+  theorem inMutual : 2 = 2 := rfl
+end
+end inner
+namespace Query
+/-- Verifies: SCL-003 -/
+theorem nested : 3 = 3 := rfl
+end Query
+end Strata
+/-- Verifies: SCL-004 -/
+theorem _root_.Other.rooted : 4 = 4 := rfl
+`;
+
+test('audit_is_generated_from_the_verifies_index: full names through namespaces, sections and mutual blocks', () => {
+  const sites = indexLean('lean/Strata/X.lean', AUDITED);
+  assert.deepEqual(sites.map((s) => s.qualified), ['Strata.top', 'Strata.inMutual', 'Strata.Query.nested', 'Other.rooted']);
+  const text = auditLeanText(sites);
+  assert.ok(text.includes('import Strata\n'));
+  assert.deepEqual(text.split('\n').filter((l) => l.startsWith('#print')), [
+    '#print axioms Other.rooted', '#print axioms Strata.Query.nested', '#print axioms Strata.inMutual', '#print axioms Strata.top',
+  ]);
+});
+
+const AUDIT_OUT = `'Strata.top' does not depend on any axioms
+'Strata.inMutual' depends on axioms: [propext,
+ Classical.choice, Quot.sound]
+'Strata.Query.nested' depends on axioms: [propext, sorryAx]
+'Other.rooted' depends on axioms: [Other.trustMe]
+`;
+
+test('a_theorem_resting_on_a_sorry_lemma_fails: the audit fails what the lake log passes', () => {
+  const sites = indexLean('lean/Strata/X.lean', AUDITED);
+  const audit = parseAxioms(AUDIT_OUT);
+  assert.deepEqual(audit.get('Strata.inMutual'), ['propext', 'Classical.choice', 'Quot.sound']);
+  const lake = parseLake('✔ [1/1] Built Strata.X\n');
+  const outcome = (name) => leanOutcome(sites.find((s) => s.name.endsWith(name)), lake, 'lean', audit);
+  assert.equal(outcome('top'), 'passed');
+  assert.equal(outcome('inMutual'), 'passed');
+  assert.equal(outcome('nested'), 'failed');
+  assert.equal(leanOutcome(sites[2], lake), 'passed', 'without the audit the sorry lemma is not seen');
+  assert.match(axiomProblem(audit, sites[2]), /sorryAx/);
+  assert.match(axiomProblem(new Map(), sites[0]), /not in the Lean audit/);
+});
+
+test('a_forbidden_axiom_or_keyword_fails: other axioms and forbidden words, not in comments', () => {
+  const sites = indexLean('lean/Strata/X.lean', AUDITED);
+  assert.match(axiomProblem(parseAxioms(AUDIT_OUT), sites[3]), /Other\.trustMe/);
+  const text = '-- native_decide in a comment\n/- opaque in a block -/\ntheorem t : True := by native_decide\nopaque secret : Nat\npartial def loop : Nat → Nat := loop\naxiom cheat : False\n';
+  assert.deepEqual(forbiddenLean('lean/Strata/Y.lean', text).map((h) => `${h.line}:${h.word}`), ['3:native_decide', '4:opaque', '5:partial', '6:axiom']);
 });

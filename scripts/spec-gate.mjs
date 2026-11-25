@@ -70,7 +70,8 @@ import { runCommand, startCommand } from './gate-run.mjs';
 import { splitPasses } from './gate-specc.mjs';
 import { GENERATED as CONFORMANCE_SUITE, conformanceCoverage, conformanceVerdict } from './gate-conformance.mjs';
 import { evidenceSources, realisationReport, realisationVerdict } from './gate-realisation.mjs';
-import { readGateConfig, reportLines, runEvidence } from './gate-evidence.mjs';
+import { axiomProblem, collectEvidence, parseAxioms, readGateConfig, reportLines, runEvidence } from './gate-evidence.mjs';
+import { auditFreshness, forbiddenInTree } from './lean-audit.mjs';
 import { readWorkspace } from './test-select.mjs';
 import { gateWallVerdict, measuredRecord, parseCargoLog, readTiers, routineSeconds, suiteVerdict, tierProblems } from './test-tiers.mjs';
 import { generatedTests, rustLineShare } from './generated-share.mjs';
@@ -415,7 +416,7 @@ let speccPasses = null;
 // 1. Tests
 // ---------------------------------------------------------------------------------------------
 const specSha = specSha256(specPath);
-const testFiles = ['cargo-test.txt', 'lake-build.txt', 'web-test.txt', 'share-test.txt', 'check.txt'];
+const testFiles = ['cargo-test.txt', 'lake-build.txt', 'lean-audit.txt', 'web-test.txt', 'share-test.txt', 'check.txt'];
 let testsPassed = false;
 const startedAtMs = Date.now();
 // Taken before any test runs: an edit made during the run leaves the record out of date.
@@ -501,6 +502,20 @@ if (!noTest) {
   const lakeOk = lakeRead.ok;
   check('lake build', lakeOk, lakeOk ? 'no sorry' : `${exitText(lake)}${lakeRead.sorry ? ', sorry found' : ''}${lakeRead.completed ? '' : ', no completion line'}`);
 
+  // The Lean audit (D-8700): a theorem a requirement names is held to the axioms of every lemma under it.
+  const freshAudit = auditFreshness(root);
+  check('lean/Audit.lean is generated from the Verifies: index', freshAudit.fresh, freshAudit.fresh ? '' : 'stale: run node scripts/lean-audit.mjs --write and commit');
+  const forbidden = forbiddenInTree(root);
+  check('no native_decide, implemented_by, opaque, partial, axiom or unsafe under lean/Strata', forbidden.length === 0,
+    forbidden.slice(0, 3).map((h) => `${h.file}:${h.line} ${h.word}`).join('; '));
+  const leanAudit = timedStep('lean audit', () => run('lake', ['env', 'lean', 'Audit.lean'], { cwd: resolve(root, 'lean'), timeoutMs: LONG_TIMEOUT_MS }));
+  writeFileSync(join(resultsDir, 'lean-audit.txt'), leanAudit.out);
+  const axioms = parseAxioms(leanAudit.out);
+  const axiomProblems = collectEvidence(root).leanTheorems.map((site) => axiomProblem(axioms, site)).filter(Boolean);
+  const auditOk = leanAudit.ok && freshAudit.fresh && forbidden.length === 0 && axiomProblems.length === 0;
+  check('lean audit: every theorem a requirement names rests only on propext, Classical.choice and Quot.sound', leanAudit.ok && axiomProblems.length === 0,
+    leanAudit.ok ? axiomProblems.slice(0, 3).join('; ') : `${exitText(leanAudit)}: ${lastLine(leanAudit.out)}`);
+
   const web = timedStep('web tests (node --test)', () => run(process.execPath, ['--test', ...nodeTestFiles]));
   writeFileSync(join(resultsDir, 'web-test.txt'), web.out);
   const webRead = readNodeTest(web.out, web.ok);
@@ -518,7 +533,7 @@ if (!noTest) {
   const tscOk = readTsc(tsc.out, tsc.ok).ok;
   check('type check (tsc -p web/jsconfig.json)', tscOk, tscOk ? '' : `${exitText(tsc)}: ${lastLine(tsc.out)}`);
 
-  testsPassed = cargoOk && lakeOk && webOk && shareOk && tscOk;
+  testsPassed = cargoOk && lakeOk && auditOk && webOk && shareOk && tscOk;
 
   suiteMeasured = measuredRecord({ steps: testSteps, binaries: parseCargoLog(cargo.out) });
   const budget = suiteVerdict(testBudget, suiteMeasured);
@@ -597,9 +612,11 @@ if (!noTest) {
       const webRead = readNodeTest(text('web-test.txt'), true);
       const shareRead = readNodeTest(text('share-test.txt'), true);
       const tscRead = readTsc(text('check.txt'), true);
-      const rereadOk = cargoRead.ok && lakeRead.ok && webRead.ok && shareRead.ok && tscRead.ok;
+      const recordedAxioms = parseAxioms(text('lean-audit.txt'));
+      const auditReadOk = collectEvidence(root).leanTheorems.every((site) => axiomProblem(recordedAxioms, site) === null);
+      const rereadOk = cargoRead.ok && lakeRead.ok && auditReadOk && webRead.ok && shareRead.ok && tscRead.ok;
       check('recorded results, read again, show passing tests', rereadOk,
-        `cargo ${cargoRead.passed} passed ${cargoRead.failed} failed; lake ${lakeRead.ok ? 'ok' : 'not ok'}; web ${webRead.passed} passed ${webRead.failed} failed; share ${shareRead.passed} passed ${shareRead.failed} failed; tsc ${tscRead.ok ? 'ok' : 'errors'}`);
+        `cargo ${cargoRead.passed} passed ${cargoRead.failed} failed; lake ${lakeRead.ok ? 'ok' : 'not ok'}; lean audit ${auditReadOk ? 'ok' : 'not ok'}; web ${webRead.passed} passed ${webRead.failed} failed; share ${shareRead.passed} passed ${shareRead.failed} failed; tsc ${tscRead.ok ? 'ok' : 'errors'}`);
       reread = rereadOk && edited.length === 0;
     }
     testsPassed = !specChanged && changed.length === 0 && missing.length === 0 && reread;
