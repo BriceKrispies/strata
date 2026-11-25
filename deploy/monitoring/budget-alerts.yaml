@@ -695,3 +695,29 @@ groups:
           summary: "The message that tells the owner of a new tenant that the site is ready SHALL carry an invitation link that is accepted once, in whatever browser opens it, within seven days of its making and not after."
           metric_placeholder: "true"
           threshold: "unparsed"
+      # PLACEHOLDER metric strata_b_100_ws_bench: derived from the boundary detail, not yet an instrument that exists.
+      # The statement's target was not read: this expression has no threshold and never fires.
+      - alert: Budget_SCL_017
+        expr: "strata_b_100_ws_bench"
+        for: 5m
+        labels:
+          requirement: "SCL-017"
+          boundary: "b-100"
+          severity: warning
+        annotations:
+          summary: "Concurrent writers to different object types of one tenant SHALL commit without a retry at the load of the budget row."
+          metric_placeholder: "true"
+          threshold: "unparsed"
+      # PLACEHOLDER metric strata_b_9_run_report: derived from the boundary detail, not yet an instrument that exists.
+      # The statement's target was not read: this expression has no threshold and never fires.
+      - alert: Budget_SCL_036
+        expr: "strata_b_9_run_report"
+        for: 5m
+        labels:
+          requirement: "SCL-036"
+          boundary: "b-9"
+          severity: warning
+        annotations:
+          summary: "A report over 1,000,000 records SHALL complete in pages within the budget row, without the unindexed scan refusal."
+          metric_placeholder: "true"
+          threshold: "unparsed"

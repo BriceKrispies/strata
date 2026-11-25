@@ -9822,6 +9822,225 @@
       "realisation": "target",
       "source": "d-8100",
       "description": "The marker that a digest was made for a period (NTF-3101), kept as documents of kind notice-digest (crates/backend/src/inbox/digest.rs); its id is the id of the inbox item of the digest and the idempotency key of the mail of it."
+    },
+    {
+      "id": "tbl-summaries",
+      "name": "Maintained summaries (tenant file)",
+      "owner": "sqlite-adapter",
+      "key": [
+        "summary-id",
+        "group-key"
+      ],
+      "fields": [
+        {
+          "name": "summary-id",
+          "type": "string"
+        },
+        {
+          "name": "group-key",
+          "type": "string"
+        },
+        {
+          "name": "schema-version",
+          "type": "u64"
+        },
+        {
+          "name": "count",
+          "type": "u64"
+        },
+        {
+          "name": "sums",
+          "type": "value-map"
+        },
+        {
+          "name": "extremes",
+          "type": "value-map"
+        },
+        {
+          "name": "stamp",
+          "type": "u64"
+        }
+      ],
+      "retention": "As long as the summary is declared; dropped with it.",
+      "schemaVersion": 1,
+      "scope": "tenant-meta",
+      "describedBy": "tenant-schema",
+      "realisation": "target"
+    },
+    {
+      "id": "tbl-field-stats",
+      "name": "Field statistics (tenant file)",
+      "owner": "sqlite-adapter",
+      "key": [
+        "object-type",
+        "field"
+      ],
+      "fields": [
+        {
+          "name": "object-type",
+          "type": "object-type-id"
+        },
+        {
+          "name": "field",
+          "type": "field-id"
+        },
+        {
+          "name": "records",
+          "type": "u64"
+        },
+        {
+          "name": "distinct",
+          "type": "u64"
+        },
+        {
+          "name": "nulls",
+          "type": "u64"
+        },
+        {
+          "name": "common",
+          "type": "value-map"
+        }
+      ],
+      "retention": "As long as the field is indexed.",
+      "schemaVersion": 1,
+      "scope": "tenant-meta",
+      "describedBy": "tenant-schema",
+      "realisation": "target"
+    },
+    {
+      "id": "rec-build",
+      "name": "Build of an index, summary or projection",
+      "owner": "runtime",
+      "key": [
+        "build-id"
+      ],
+      "fields": [
+        {
+          "name": "build-id",
+          "type": "string"
+        },
+        {
+          "name": "target",
+          "type": "string"
+        },
+        {
+          "name": "schema-version",
+          "type": "u64"
+        },
+        {
+          "name": "state",
+          "type": "string"
+        },
+        {
+          "name": "position",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "ready-revision",
+          "type": "u64",
+          "optional": true
+        }
+      ],
+      "retention": "Thirty days after it is ready or abandoned.",
+      "schemaVersion": 1,
+      "scope": "platform",
+      "realisation": "target"
+    },
+    {
+      "id": "rec-feed-cursor",
+      "name": "Warehouse feed cursor",
+      "owner": "runtime",
+      "key": [
+        "sink-id"
+      ],
+      "fields": [
+        {
+          "name": "sink-id",
+          "type": "string"
+        },
+        {
+          "name": "generation",
+          "type": "string"
+        },
+        {
+          "name": "sequence",
+          "type": "u64"
+        }
+      ],
+      "retention": "As long as the sink is configured.",
+      "schemaVersion": 1,
+      "scope": "platform",
+      "realisation": "target"
+    },
+    {
+      "id": "rec-report-run",
+      "name": "Report run",
+      "owner": "runtime",
+      "key": [
+        "run-id"
+      ],
+      "fields": [
+        {
+          "name": "run-id",
+          "type": "string"
+        },
+        {
+          "name": "report",
+          "type": "string"
+        },
+        {
+          "name": "pinned-revision",
+          "type": "u64"
+        },
+        {
+          "name": "checkpoint",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "state",
+          "type": "string"
+        }
+      ],
+      "retention": "Until the result expires.",
+      "schemaVersion": 1,
+      "scope": "platform",
+      "realisation": "target"
+    },
+    {
+      "id": "rec-bulk-run",
+      "name": "Bulk run",
+      "owner": "runtime",
+      "key": [
+        "run-id"
+      ],
+      "fields": [
+        {
+          "name": "run-id",
+          "type": "string"
+        },
+        {
+          "name": "kind",
+          "type": "string"
+        },
+        {
+          "name": "batches-done",
+          "type": "u64"
+        },
+        {
+          "name": "idempotency-key",
+          "type": "string"
+        },
+        {
+          "name": "state",
+          "type": "string"
+        }
+      ],
+      "retention": "Thirty days after its outcome.",
+      "schemaVersion": 1,
+      "scope": "platform",
+      "realisation": "target"
     }
   ],
   "copies": [
@@ -9845,7 +10064,120 @@
     {"id":"copy-move-replica","name":"Move replica","of":["tbl-records","rec-event","rec-principal"],"heldBy":"cell","scope":"internal","freshness":{"bound":"zero","mechanism":"verified by state hash before the placement switch, after which it is the tenant database","source":"d-576"},"erasure":{"point":"removal of the source database at the end of its retention (MIG-572)"},"description":"The copy of a tenant database that a move makes in the target cell, on either backend, until the placement switch."},
     {"id":"copy-edge-media","name":"Edge media","of":["rec-file"],"heldBy":"delivery-network","scope":"shared","freshness":{"bound":"zero","mechanism":"the address is derived from the content","source":"d-16"},"description":"copy-classes: edge-media.","erasure":{"point":"the purge sent when the file is deleted"}},
     {"id":"copy-search-entries","name":"Search entries","of":["tbl-records"],"fields":["id","data"],"heldBy":"search-index","scope":"internal","freshness":{"bound":"the commit of the record","mechanism":"an entry follows the commit that changed its record, including the commit of its deletion","source":"srh-152"},"erasure":{"point":"the commit of the deletion of the record","source":"srh-152"},"description":"Search entries are read through the authority filter (SRH-150) and are never served as stored."},
-    {"id":"copy-aggregate-result","name":"Aggregate result","of":["tbl-records"],"heldBy":"copy-store","scope":"per-principal","freshness":{"bound":"zero","mechanism":"the key contains the audience class and the revision of every object type the aggregate reads","source":"d-5064"},"erasure":{"point":"superseded by the commit of the deletion, removed by tag within the bound","bound":2,"unit":"second","source":"cpy-009"},"dependsOnAuthority":true,"description":"copy-classes: aggregate-result."}
+    {"id":"copy-aggregate-result","name":"Aggregate result","of":["tbl-records"],"heldBy":"copy-store","scope":"per-principal","freshness":{"bound":"zero","mechanism":"the key contains the audience class and the revision of every object type the aggregate reads","source":"d-5064"},"erasure":{"point":"superseded by the commit of the deletion, removed by tag within the bound","bound":2,"unit":"second","source":"cpy-009"},"dependsOnAuthority":true,"description":"copy-classes: aggregate-result."},
+    {
+      "id": "copy-maintained-summary",
+      "name": "Maintained summary",
+      "of": [
+        "tbl-records",
+        "tbl-summaries"
+      ],
+      "heldBy": "runtime",
+      "scope": "shared",
+      "freshness": {
+        "bound": "zero",
+        "mechanism": "kept in the commit of every write it covers",
+        "source": "d-8707"
+      },
+      "erasure": {
+        "point": "the commit of the erasure subtracts the subject",
+        "bound": 0,
+        "unit": "second",
+        "source": "d-8708"
+      },
+      "dependsOnAuthority": false,
+      "description": "A summary shared by one audience class whose read rules over its inputs are free of conditions on the principal, the clock and referenced records, so it does not depend on who in the class asks (D-8708); its key holds the class."
+    },
+    {
+      "id": "copy-field-stats",
+      "name": "Field statistics",
+      "of": [
+        "tbl-records",
+        "tbl-field-stats"
+      ],
+      "heldBy": "runtime",
+      "scope": "internal",
+      "freshness": {
+        "bound": "zero",
+        "mechanism": "kept in the commit",
+        "source": "d-8705"
+      },
+      "erasure": {
+        "point": "the commit of the erasure removes the subject from the common values",
+        "bound": 0,
+        "unit": "second",
+        "source": "d-8708"
+      },
+      "dependsOnAuthority": true,
+      "description": "Held for the system principal only (D-8703)."
+    },
+    {
+      "id": "copy-type-projection",
+      "name": "Typed projection",
+      "of": [
+        "tbl-records"
+      ],
+      "heldBy": "runtime",
+      "scope": "internal",
+      "freshness": {
+        "bound": "declared",
+        "mechanism": "in the commit, or fed from the outbox and stamped with the generation and revision it reflects",
+        "source": "d-8709"
+      },
+      "erasure": {
+        "point": "the commit of the erasure, or the next fed event for a fed projection",
+        "bound": 60,
+        "unit": "second",
+        "source": "d-8709"
+      },
+      "dependsOnAuthority": true,
+      "description": "A typed table per object type; never served past its lag bound."
+    },
+    {
+      "id": "copy-report-result",
+      "name": "Report result",
+      "of": [
+        "tbl-records"
+      ],
+      "heldBy": "copy-store",
+      "scope": "per-principal",
+      "freshness": {
+        "bound": "pinned",
+        "mechanism": "equal to the aggregate at the revision the run pinned",
+        "source": "d-8710"
+      },
+      "erasure": {
+        "point": "removed at its expiry; an erasure removes results that name the subject",
+        "bound": 2,
+        "unit": "second",
+        "source": "d-8708"
+      },
+      "dependsOnAuthority": true,
+      "description": "The result of one report run, with its CSV export."
+    },
+    {
+      "id": "copy-warehouse-feed",
+      "name": "Warehouse feed",
+      "of": [
+        "tbl-records",
+        "rec-feed-cursor"
+      ],
+      "heldBy": "file-store",
+      "scope": "internal",
+      "freshness": {
+        "bound": "declared",
+        "mechanism": "rows in sequence order from the outbox; the sink is a seam, a file locally",
+        "source": "d-8711"
+      },
+      "erasure": {
+        "point": "a tombstone in the feed; sealed fields under per-cell subject keys",
+        "bound": 1,
+        "unit": "hour",
+        "source": "d-8711"
+      },
+      "dependsOnAuthority": true,
+      "description": "The tenant's change stream for its warehouse."
+    }
   ],
   "errorMessages": [
     {

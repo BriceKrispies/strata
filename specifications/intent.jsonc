@@ -1337,7 +1337,14 @@
     {"id":"g-616","statement":"An aggregate counts only what its reader may read, and gives the answer that adding up the readable records one at a time would give.","stage":"R2","group":"Delivery","ref":"G-616"},
     {"id":"g-617","statement":"An aggregate that would cost more than its declared bound is refused by name and never answered in part.","stage":"R2","group":"Platform","ref":"G-617"},
     {"id":"g-618","statement":"A stored aggregate result is never older than the last commit that could change it, and never reaches a reader of another audience class.","stage":"R2","group":"Delivery","ref":"G-618"},
-    {"id":"g-619","statement":"No aggregate reads the data of more than one tenant.","stage":"R2","group":"Tenancy","ref":"G-619"}
+    {"id":"g-619","statement":"No aggregate reads the data of more than one tenant.","stage":"R2","group":"Tenancy","ref":"G-619"},
+    {
+      "id": "g-700",
+      "ref": "G-700",
+      "stage": "R4",
+      "group": "Content",
+      "statement": "One tenant with millions of records answers lookups, counts and reports without a scan of its records, and every such answer equals a full recount over the records its reader may read."
+    }
   ],
   "nonGoals": [
     {"id":"ng-1","statement":"No tenancy mode in which tenants share one set of tables. Isolation by a storage unit of its own, a file, a database or a schema, is the product, not an option (D-1).","horizon":"Not planned.","ref":"NG-1"},
@@ -1841,7 +1848,7 @@
     {"id":"d-8440","ref":"D-8440","title":"One ordered, paged read covers several record types","group":"Kernel","decided":"2026-11-25","statement":"**One ordered, paged read covers several record types.** (F-cross-type-query; Proposed, not yet accepted.) A query may name up to eight object types or sources and returns one list ordered by a sort key they share, paged by an opaque cursor of at most 100 rows a page. Each source is read under the viewer's own read policies, so a source the viewer cannot read contributes neither rows nor a count. A cursor is bound to the query that issued it. Rejected: a merge of separate reads on the client, which pages inconsistently and leaks counts. Serves g1-personal:M11.approvals.list, g1-personal:M14.home.summary and g3-engage:M16.calendar.range."},
     {"id":"d-8441","ref":"D-8441","title":"Text search ranks matches and reports a total per type","group":"Kernel","decided":"2026-11-25","statement":"**Text search ranks matches and reports a total per type.** (F-ranked-text-search; Proposed, not yet accepted.) A text search over one or several types ranks a prefix match above a word-start match above a substring match, returns at most 50 rows for each type, and reports an exact total per type up to 10,000 matches, after which the total is marked capped. Text search over a child's rows reaches them only through the parent's read policy. Search runs on the tenant search index, and a query that would scan a type without an index entry is refused. Serves g1-personal:M15.search.global, g1-personal:M15.search.results and g1-personal:M1.messages.list."},
     {"id":"d-8442","ref":"D-8442","title":"Listings carry facet counts and per-viewer state","group":"Kernel","decided":"2026-11-25","statement":"**Listings carry facet counts and per-viewer state.** (F-faceted-listing; Proposed, not yet accepted.) A listing may ask for facet counts over up to ten attributes of its filtered result, and for per-viewer state such as a wishlist or a cart joined into the rows of one page. Facet counts are computed only over results of at most 10,000 rows. Per-viewer state is computed for the requesting viewer and is never stored in a shared cache. Serves g2-rewards:M4.store.catalog and g2-rewards:M4.store.featured."},
-    {"id":"d-8443","ref":"D-8443","title":"Reports over large sources run on an indexed or incremental path","group":"Kernel","decided":"2026-11-25","statement":"**Reports over large sources run on an indexed or incremental path.** (F-report-scale; Proposed, not yet accepted.) A report over a curated view or a tenant type reads through an index or an incremental summary, not a scan. A report over a source with a time column declares a time window of at most 366 days. Its aggregates support average and grouping by two fields, up to 1,000 groups. A report over 1,000,000 records completes in pages without the unindexed scan refusal of KRN-1288. Rejected: raising the scan bound, which would make every unindexed read expensive. Serves g4-governance:REPORTING.query.run, g4-governance:REPORTING.source.suite.ledger and g4-governance:REPORTING.REP-I7."},
+    {"id":"d-8443","ref":"D-8443","title":"Reports over large sources run on an indexed or incremental path","group":"Kernel","decided":"2026-11-25","statement":"**Reports over large sources run on an indexed or incremental path.** (F-report-scale; accepted 2026-11-25, built by D-8710.) A report over a curated view or a tenant type reads through an index or an incremental summary, not a scan. A report over a source with a time column declares a time window of at most 366 days. Its aggregates support average and grouping by two fields, up to 1,000 groups. A report over 1,000,000 records completes in pages without the unindexed scan refusal of KRN-1288. Rejected: raising the scan bound, which would make every unindexed read expensive. Serves g4-governance:REPORTING.query.run, g4-governance:REPORTING.source.suite.ledger and g4-governance:REPORTING.REP-I7."},
     {"id":"d-8444","ref":"D-8444","title":"Counts, sums and streaks are facts over a declared time window","group":"Kernel","decided":"2026-11-25","statement":"**Counts, sums and streaks are facts over a declared time window.** (F-windowed-aggregates; Proposed, not yet accepted.) A count, sum or streak over records or ledger entries may be used in a predicate or a computed field when it names its source, its filter and a trailing window of 1 to 366 days. A streak counts consecutive days with a qualifying row inside its window. A window that would read more than 10,000 rows is refused, and no partial value is returned. The windows here are read-time aggregates and are separate from the record history decided under WG-5503. Serves g2-rewards:M5.badges.progress, g2-rewards:M6.promotions.performance and g3-engage:M9.member_facts."},
     {"id":"d-8445","ref":"D-8445","title":"A computed field is derived by the kernel and never written","group":"Kernel","decided":"2026-11-25","statement":"**A computed field is derived by the kernel and never written.** (F-computed-fields; Proposed, not yet accepted.) A field may carry an expression over its record and the records it references, and the kernel recomputes it in the transaction of every write that changes one of its inputs. A computed field has no default and cannot be set by an operation or a write. A time-dependent computed field is recomputed on the clock only when its value would change, bounded to one recomputation a minute per field. A computed field reads the balance, lifetime total and tier only as decided in d-8434. Serves g2-rewards:M4.inventory.list, g2-rewards:M4.cart.get and g2-rewards:M4.orders.get."},
     {"id":"d-8446","ref":"D-8446","title":"Uniqueness applies over the rows that match a condition","group":"Kernel","decided":"2026-11-25","statement":"**Uniqueness applies over the rows that match a condition.** (F-conditional-uniqueness; Proposed, not yet accepted.) An object type may declare up to eight unique-where constraints, each over a list of its own fields and a condition over its own fields. Two rows that both match the condition may not share the key, and a row outside the condition is not compared. The condition may not read a reference or a computed field, so the check reads an index. Serves g2-rewards:M5.badges.one-live-award, g2-rewards:M5.badge_awards and g2-rewards:M5.badges.award."},
@@ -1884,7 +1891,135 @@
     {"id":"d-8605","ref":"D-8605","title":"Scanned and derived files: a file is unavailable until it scans clean, and derivatives come from a worker step","group":"Content","decided":"2026-11-25","statement":"**Scanned and derived files: a file is unavailable until it scans clean, and derivatives come from a worker step.** (F-derived-files; Proposed, not yet accepted.) An uploaded file is in state pending, clean, infected or failed, and only a clean file is readable or downloadable. A scan hook runs on upload; an infected file is quarantined, where no principal can read its bytes, and its uploader is refused. A worker step produces the derivatives a product declares, such as previews and thumbnails, from a clean file, within the size and type limits the product and the tenant set, and retries a failed step a bounded number of times. A derivative is addressed by its content hash and is readable only where its source is readable. Settings: `files.types` (product), `files.max-upload-megabytes` and `files.max-derive-megabytes` (tenant)."},
     {"id":"d-8606","ref":"D-8606","title":"Sensitivity labels: a tenant label restricts how its records are shared, downloaded and changed","group":"Security","decided":"2026-11-25","statement":"**Sensitivity labels: a tenant label restricts how its records are shared, downloaded and changed.** (F-sensitivity-labels; Proposed, not yet accepted.) A tenant declares its labels as tenant metadata, each with a name, an order and any of four restrictions: no links, no external domains, approval required and no download. A label on a record applies its restrictions to sharing and to every download and derivative, and a grant or link that a restriction forbids is refused and writes nothing. A label on an ancestor applies to its descendants and can only be raised on a descendant. Lowering a label is refused while grants exist that the lower label forbids. A label change is audited, and it is held when the tenant sets `labels.change-approval`. Rejected: labels as free text on the record, which no sharing rule could read."},
     {"id":"d-8607","ref":"D-8607","title":"Collaborative editing: concurrent editors converge, with a check-out mode as the configurable fallback","group":"Conversation","decided":"2026-11-25","statement":"**Collaborative editing: concurrent editors converge, with a check-out mode as the configurable fallback.** (F-collaborative-editing; Proposed, not yet accepted.) This is the largest of the fundamentals and is built last. Specified as a contract, not an algorithm: the edits of several editors of one document converge to the same content whatever order each applied them in; presence shows who has the document open to those who may read it; an edit is accepted only from a principal allowed to edit at that moment; an offline editor's edits rejoin once and converge; and every saved revision lands in record history. The product's `docs.edit-mode` setting selects `live` or `check-out`. Check-out holds the document for one editor until it is released or its lock lapses, and that is the fallback where live convergence is not wanted. Settings: `docs.edit-mode`, `docs.checkout-minutes` and `docs.max-edit-kilobytes` (product)."},
-    {"id":"d-8608","ref":"D-8608","title":"Drive composes from fundamentals: folders, files and documents are records, and the Drive is configured, not coded","group":"Content","decided":"2026-11-25","statement":"**Drive composes from fundamentals: folders, files and documents are records, and the Drive is configured, not coded.** (Product decision; Proposed, not yet accepted.) The Drive product is built from the fundamentals of this milestone and of the platform that they cite: folders, files and documents are records of a tree (F-inherited-record-permissions, F-record-sharing-grants, F-share-links, F-trash-and-restore, F-drafts-and-published-versions, F-derived-files, F-sensitivity-labels, F-collaborative-editing), and a file's bytes are a named file (F-named-assets, F-derived-files). Each person's starred and recent records are owner-only records, and shared-with-me is a listing over the grants (F-record-sharing-grants). Comments are threaded messages on a record (F-threaded-messages), and a mention in a comment is a text-derived reference that notifies the mentioned person only where that person may read the record (F-text-derived-references, the notification subscriptions). Search ranks names and text (F-ranked-text-search), and quotas limit uploads per owner (F-per-owner-limits). An administrator configures the Drive through tenant settings: `shares.roles`, `shares.external-domains`, `shares.max-grants-per-record`, `shares.approval-required`, `shares.public-links`, `shares.link-max-days`, `shares.link-approval-required`, `shares.inheritance-break-approval`, `shares.move-approval`, `drafts.publish-approval`, `trash.retention-days`, `trash.approval-required`, `files.types`, `files.max-upload-megabytes`, `labels.change-approval`, `docs.edit-mode`, `docs.checkout-minutes`, `recent.max-entries`. Rejected: a Drive-specific file service that would duplicate grants, history and holds."}
+    {"id":"d-8608","ref":"D-8608","title":"Drive composes from fundamentals: folders, files and documents are records, and the Drive is configured, not coded","group":"Content","decided":"2026-11-25","statement":"**Drive composes from fundamentals: folders, files and documents are records, and the Drive is configured, not coded.** (Product decision; Proposed, not yet accepted.) The Drive product is built from the fundamentals of this milestone and of the platform that they cite: folders, files and documents are records of a tree (F-inherited-record-permissions, F-record-sharing-grants, F-share-links, F-trash-and-restore, F-drafts-and-published-versions, F-derived-files, F-sensitivity-labels, F-collaborative-editing), and a file's bytes are a named file (F-named-assets, F-derived-files). Each person's starred and recent records are owner-only records, and shared-with-me is a listing over the grants (F-record-sharing-grants). Comments are threaded messages on a record (F-threaded-messages), and a mention in a comment is a text-derived reference that notifies the mentioned person only where that person may read the record (F-text-derived-references, the notification subscriptions). Search ranks names and text (F-ranked-text-search), and quotas limit uploads per owner (F-per-owner-limits). An administrator configures the Drive through tenant settings: `shares.roles`, `shares.external-domains`, `shares.max-grants-per-record`, `shares.approval-required`, `shares.public-links`, `shares.link-max-days`, `shares.link-approval-required`, `shares.inheritance-break-approval`, `shares.move-approval`, `drafts.publish-approval`, `trash.retention-days`, `trash.approval-required`, `files.types`, `files.max-upload-megabytes`, `labels.change-approval`, `docs.edit-mode`, `docs.checkout-minutes`, `recent.max-entries`. Rejected: a Drive-specific file service that would duplicate grants, history and holds."},
+    {
+      "id": "d-8700",
+      "ref": "D-8700",
+      "title": "No query theorem before its bridge and its guards",
+      "group": "Verification",
+      "decided": "2026-11-25",
+      "statement": "**No query theorem before its bridge and its guards.** (Proposed, not yet accepted.) No theorem about reads, summaries or projections is stated before three things exist. First, the read differential: the scenario format of the Lean correspondence gains query, page, aggregate and explain operations, and each scenario runs on the Lean model, the memory store, SQLite and PostgreSQL, comparing rows and the chosen plan. Second, the gate guards: Audit.lean is generated from the Verifies: index, a theorem that rests on a lemma proved by sorry fails, any axiom other than propext, Classical.choice and Quot.sound fails, native_decide, opaque, implemented_by and partial are refused under lean/Strata, and each theorem carries a non-vacuity example and a theorem that a broken variant fails. Third, the extended kernel model: several object types, field read rules with conditions, a decidable fragment of the rule language, an order on values, bounded integers, the revision and the generation, cursors, the candidate bound and refusals, on the types lean/Main.lean executes. Rejected: stating the theorems first, because on today's model each holds by construction and says nothing about the stores."
+    },
+    {
+      "id": "d-8701",
+      "ref": "D-8701",
+      "title": "The plan that serves a read is a function of committed tenant state",
+      "group": "Kernel",
+      "decided": "2026-11-25",
+      "statement": "**The plan that serves a read is a function of committed tenant state.** (Proposed, not yet accepted.) Which plan serves a read, and which index, summary or projection it reads, is decided from the tenant's committed state only: its schema and the readiness records of its builds. A build of an index, summary or projection over existing records runs beside the structure it replaces, and a ready commit switches the plan to it. The memory store and SQLite therefore answer the same while a build runs. This extends D-7920, which built a pair index inside the schema change, to builds too large for one commit."
+    },
+    {
+      "id": "d-8702",
+      "ref": "D-8702",
+      "title": "A plan is sound over the concatenation of its pages",
+      "group": "Kernel",
+      "decided": "2026-11-25",
+      "statement": "**A plan is sound over the concatenation of its pages.** (Proposed, not yet accepted.) A plan is sound when, with no write between its pages, the concatenation of its pages equals the rows of an unbounded scan in the same order. A single page may hold fewer rows than the page size when the candidate bound ends it. With writes between pages, a record that exists throughout and is never moved across the cursor is returned exactly once. Cursors are opaque to the reader and name no record. Rejected: equality per page, which the candidate bound makes false."
+    },
+    {
+      "id": "d-8703",
+      "ref": "D-8703",
+      "title": "What a reader observes of a read depends only on what the reader may see",
+      "group": "Kernel",
+      "decided": "2026-11-25",
+      "statement": "**What a reader observes of a read depends only on what the reader may see.** (Proposed, not yet accepted.) The rows of a read and the concatenation of its pages are a function of the reader-visible ids, the visible records as redacted for the reader, and the number of records of the type, which is declared observable. A policy condition or a filter may not read a field that the reader may not read, and a schema change that would make one do so is refused. A refusal for a bound counts only records the reader may read. Statistics, explain-query and the slow-query log are for the system principal only. This corrects the scan fallback and the aggregates, which count every record of the type before visibility today."
+    },
+    {
+      "id": "d-8704",
+      "ref": "D-8704",
+      "title": "Commits conflict by what they read, and stay serializable",
+      "group": "Storage",
+      "decided": "2026-11-25",
+      "statement": "**Commits conflict by what they read, and stay serializable.** (Proposed, not yet accepted.) A commit conflicts with a concurrent commit only when the conditions it read overlap what the other wrote. A read set is a set of conditions, not of record ids, so a uniqueness check, a referrers lookup and a guard conflict with an insert that matches them. Record ids, the revision and the outbox position are allocated after validation, in commit order. A guard that reads a summary has that summary in its read set. Every run under this rule has the same final store, decisions and outbox as the serial run in commit order. Rejected: summary deltas that never conflict, because two that each fit can together overflow or break a guard."
+    },
+    {
+      "id": "d-8705",
+      "ref": "D-8705",
+      "title": "Field statistics choose among equal plans and are a private copy",
+      "group": "Kernel",
+      "decided": "2026-11-25",
+      "statement": "**Field statistics choose among equal plans and are a private copy.** (Proposed, not yet accepted.) Each commit keeps, per indexed field, the record count, the distinct count, the null count and the most common values. The planner uses them only to choose among plans proved to give equal answers, so statistics change cost and never results. Statistics are a copy held for the system principal; erasure reaches their common values."
+    },
+    {
+      "id": "d-8706",
+      "ref": "D-8706",
+      "title": "Composite indexes and folded string keys keep the key limit after folding",
+      "group": "Kernel",
+      "decided": "2026-11-25",
+      "statement": "**Composite indexes and folded string keys keep the key limit after folding.** (Proposed, not yet accepted.) A query may be served by a composite index over up to four fields that its filter and order declare: equality on the leading fields, then a range or an order. String prefix and range use the Unicode simple case fold of a pinned Unicode version. The key limit applies after folding, a value whose folded key exceeds it keeps a marker row and is answered from the records, and a scan of the same query orders by the same folded key. SQLite and PostgreSQL compare keys as bytes, never by their own collation."
+    },
+    {
+      "id": "d-8707",
+      "ref": "D-8707",
+      "title": "Maintained summaries are kept by deltas that cannot change a decision",
+      "group": "Kernel",
+      "decided": "2026-11-25",
+      "statement": "**Maintained summaries are kept by deltas that cannot change a decision.** (Proposed, not yet accepted.) A tenant may declare a summary over one object type: a group key of up to two fields or one time bucket (day, week or month in the tenant's time zone and week start), and measures count, sum, average as sum and count, minimum and maximum. Each commit applies the deltas of its writes. Sums accumulate in 128 bits and are narrowed when read; a minimum or maximum is kept as a counted multiset; each delta carries the schema version and is dropped on a mismatch. A parent roll-up field sums the children of a parent, the roll-up graph is acyclic and its fan-out is capped. A summary never changes which intents are accepted, except a refusal for a declared cap. A change of time zone or week start rebuilds the bucketed summaries."
+    },
+    {
+      "id": "d-8708",
+      "ref": "D-8708",
+      "title": "A maintained summary is shared only by an audience class it cannot leak across",
+      "group": "Kernel",
+      "decided": "2026-11-25",
+      "statement": "**A maintained summary is shared only by an audience class it cannot leak across.** (Proposed, not yet accepted.) A maintained summary is held for an audience class only when the read policies and field read rules over its inputs are free of conditions on the principal, the clock and referenced records for that class. A schema, policy or membership change that breaks this drops the summary in the same commit, and the query falls back to the indexed path until a ready rebuild. The class is derived at the revision of the summary served. Erasure and restriction subtract the subject from every summary. This narrows D-5065 for maintained summaries only: an aggregate computed on read stays per principal."
+    },
+    {
+      "id": "d-8709",
+      "ref": "D-8709",
+      "title": "A typed projection is stamped and never served stale",
+      "group": "Storage",
+      "decided": "2026-11-25",
+      "statement": "**A typed projection is stamped and never served stale.** (Proposed, not yet accepted.) A typed projection maps one object type to a typed table with its composite indexes. It is kept in the commit, or fed from the outbox. A fed projection is stamped with the generation nonce and the revision it reflects, advances only when every event up to that revision has been applied, and is never served older than its declared lag bound: the plan falls back or refuses instead. A new version is built beside the old one and switched by a ready commit."
+    },
+    {
+      "id": "d-8710",
+      "ref": "D-8710",
+      "title": "A report is a paged job pinned to one revision",
+      "group": "Kernel",
+      "decided": "2026-11-25",
+      "statement": "**A report is a paged job pinned to one revision.** (Proposed, not yet accepted.) A report is tenant metadata over a projection or a summary: joins along declared references with a capped fan-out, filters, grouping by up to two fields, measures, and a time window of at most 366 days. It runs as a job in pages with checkpoints, every page reading the snapshot of the revision the job pinned, so a report over changing records ends and equals the aggregate at that revision. The result is a stored copy with an expiry and a CSV export, and a report may be scheduled as a digest. This implements D-8443."
+    },
+    {
+      "id": "d-8711",
+      "ref": "D-8711",
+      "title": "The warehouse feed is ordered, idempotent and carries erasure",
+      "group": "Storage",
+      "decided": "2026-11-25",
+      "statement": "**The warehouse feed is ordered, idempotent and carries erasure.** (Proposed, not yet accepted.) A tenant may feed its changes to a warehouse sink: one row per committed change, with the schema version and a sequence that includes the generation nonce, so a restore never reuses one. A consumer applies rows in sequence order and a repeated row changes nothing. An erasure is a tombstone that removes the rows of the subject below its sequence, so a subject created again later survives. Personal fields are sealed under per-cell subject keys. Cross-tenant reporting still reads only published summaries (D-101)."
+    },
+    {
+      "id": "d-8712",
+      "ref": "D-8712",
+      "title": "Bulk operations are bounded jobs, and queries spend a budget",
+      "group": "Kernel",
+      "decided": "2026-11-25",
+      "statement": "**Bulk operations are bounded jobs, and queries spend a budget.** (Proposed, not yet accepted.) Bulk load, update and delete run as jobs of batches, each batch one commit with a bounded number of changes and an idempotency key, with progress kept as records. Index, summary and projection maintenance is deferred during the job and rebuilt by a ready commit. Each tenant has a query budget per minute of scan, time and plan cost, as a quota of its plan."
+    },
+    {
+      "id": "d-8713",
+      "ref": "D-8713",
+      "title": "Archived records leave synchronous plans",
+      "group": "Storage",
+      "decided": "2026-11-25",
+      "statement": "**Archived records leave synchronous plans.** (Proposed, not yet accepted.) Records past an archive rule move to an archive store and are read only through asynchronous reports. A summary declares whether it counts archived records, and archiving preserves what it declared. Erasure reaches archived records."
+    },
+    {
+      "id": "d-8714",
+      "ref": "D-8714",
+      "title": "Money sums at a fixed scale and never across currencies",
+      "group": "Kernel",
+      "decided": "2026-11-25",
+      "statement": "**Money sums at a fixed scale and never across currencies.** (Proposed, not yet accepted.) A sum or average over a decimal field keeps the field's fixed scale; an average rounds half to even. A summary over a money field groups by its currency or is refused."
+    },
+    {
+      "id": "d-8715",
+      "ref": "D-8715",
+      "title": "Where each property of data at scale is held",
+      "group": "Verification",
+      "decided": "2026-11-25",
+      "statement": "**Where each property of data at scale is held.** (Proposed, not yet accepted.) The Lean model holds plan soundness on the store contract, what a reader observes, summaries against an unbounded recount, the in-commit projection, serializability, and the bounds on cost and on refusals that read nothing. Exegra behaviour claims under faults hold the feed, the readiness switch, the lag of fed projections, the liveness of builds and a consumer catching up. Property tests and benches hold hot rows, skew, backfill and collation across stores."
+    }
   ],
   "constraints": [
     {"id":"k-1","statement":"The kernel performs no input or output and reads no clock and no source of randomness.","group":"Kernel","ref":"K-1"},
@@ -1948,7 +2083,17 @@
     {"id":"rm-11","name":"Content features","number":11,"proves":"the content model is complete for editorial work.","stage":"R4","stageRef":"r4","detail":"**Proves:** the content model is complete for editorial work.\n\nVersion history and restore, media with renditions, languages with fallback, preview, accessibility conformance of the authoring application. Search by audience, form submissions, import and export of records, and the review diff.","ref":"RM-11"},
     {"id":"rm-12","name":"Cloud profile","number":12,"proves":"the same images run in the cloud and recover from failure.","stage":"R4","stageRef":"r4","detail":"**Proves:** the same images run in the cloud and recover from failure.\n\nInfrastructure definitions, cloud adapters for every seam, deployments without refused requests, zone-loss and restore drills.","ref":"RM-12"},
     {"id":"rm-13","name":"Plinth port fundamentals","number":13,"proves":"the platform fundamentals an enterprise suite needs, each general, strict and audited.","stage":"R4","stageRef":"r4","detail":"**Proves:** the platform fundamentals an enterprise suite needs, each general, strict and audited.\n\nThe fundamentals docs/plinth/fundamentals.md names, specified before they are built; started per fundamental as it is implemented.","ref":"RM-13"},
-    {"id":"rm-14","name":"Shared records and files","number":14,"proves":"the sharing, versioning, trash, file and collaboration fundamentals that an in-house Drive needs, each general to every product and record type, strict and audited.","stage":"R4","stageRef":"r4","detail":"**Proves:** the sharing, versioning, trash, file and collaboration fundamentals that an in-house Drive needs, each general to every product and record type, strict and audited.\n\nThe fundamentals of the Drive product (decision d-8608) are specified here, before they are built; started per fundamental as it is implemented. Collaborative editing (d-8607) is built last.","ref":"RM-14"}
+    {"id":"rm-14","name":"Shared records and files","number":14,"proves":"the sharing, versioning, trash, file and collaboration fundamentals that an in-house Drive needs, each general to every product and record type, strict and audited.","stage":"R4","stageRef":"r4","detail":"**Proves:** the sharing, versioning, trash, file and collaboration fundamentals that an in-house Drive needs, each general to every product and record type, strict and audited.\n\nThe fundamentals of the Drive product (decision d-8608) are specified here, before they are built; started per fundamental as it is implemented. Collaborative editing (d-8607) is built last.","ref":"RM-14"},
+    {
+      "id": "rm-15",
+      "ref": "RM-15",
+      "name": "Data at scale",
+      "number": 15,
+      "stage": "R4",
+      "stageRef": "r4",
+      "proves": "that one tenant with millions of records answers lookups, counts and reports from indexes, maintained summaries and typed copies, each held equal to a full recount and none revealing what its reader may not read.",
+      "detail": "**Proves:** that one tenant with millions of records answers lookups, counts and reports from indexes, maintained summaries and typed copies, each held equal to a full recount and none revealing what its reader may not read.\n\nThe verification prerequisites come first (d-8700): the Lean gate guards, the read differential and the extended kernel model. Then concurrency scope, the planner, composite indexes, maintained summaries, typed projections, reports, the warehouse feed, bulk operations and the archive tier, in that order."
+    }
   ],
   "terms": [
     {"id":"term-tenant","term":"Tenant","definition":"an organisation's isolated installation: one database, one file namespace, one identity realm, one key."},
@@ -2114,7 +2259,13 @@
     {"id":"doc-ledger","path":"specifications/spec.jsonc","title":"Ledger","role":"requirements"},
     {"id":"doc-segments","path":"specifications/spec.jsonc","title":"Segments","role":"requirements"},
     {"id":"doc-composition","path":"specifications/spec.jsonc","title":"Composition of the primitives","role":"requirements"},
-    {"id":"doc-automation","path":"specifications/spec.jsonc","title":"Automation: triggers, steps and authority","role":"requirements"}
+    {"id":"doc-automation","path":"specifications/spec.jsonc","title":"Automation: triggers, steps and authority","role":"requirements"},
+    {
+      "id": "doc-data-scale",
+      "path": "specifications/spec.jsonc",
+      "title": "Data at scale",
+      "role": "requirements"
+    }
   ],
   "sections": [
     {"id":"sec-whitepaper-1","title":"Strata","level":1,"document":"doc-whitepaper","order":1,"body":"\nStrata is a multi-tenant automation and content platform in which every tenant has a database of its own. Tenant structure is versioned data interpreted by one pure kernel. The platform is built so that agents can observe, explain and change it through the same typed, authorised operations people use, with every change simulated before it is applied and recorded after.\n\nThis paper says what the platform is for, where its boundaries are, what was decided and what is still open. The requirements derived from it are in the files the [specification index](../index.md) lists, and the order of work is in the [roadmap](roadmap.md).\n\n"},
@@ -2464,7 +2615,79 @@
     {"id":"sec-shr-trash","title":"Trash and restore","level":2,"document":"doc-content","order":2921,"body":"\n{{entity:shr-3640}}\n\n{{entity:shr-3641}}\n\n{{entity:shr-3642}}\n\n{{entity:shr-3643}}\n\n{{entity:shr-3644}}\n\n{{entity:shr-3645}}\n\n{{entity:shr-3646}}\n\n"},
     {"id":"sec-shr-files","title":"Scanned and derived files","level":2,"document":"doc-content","order":2922,"body":"\n{{entity:shr-3647}}\n\n{{entity:shr-3648}}\n\n{{entity:shr-3649}}\n\n{{entity:shr-3650}}\n\n{{entity:shr-3651}}\n\n{{entity:shr-3652}}\n\n{{entity:shr-3653}}\n\n{{entity:shr-3654}}\n\n"},
     {"id":"sec-shr-collab","title":"Collaborative editing","level":2,"document":"doc-content","order":2923,"body":"\n{{entity:shr-3661}}\n\n{{entity:shr-3662}}\n\n{{entity:shr-3663}}\n\n{{entity:shr-3664}}\n\n{{entity:shr-3665}}\n\n{{entity:shr-3666}}\n\n{{entity:shr-3667}}\n\n{{entity:shr-3668}}\n\n{{entity:shr-3669}}\n\n"},
-    {"id":"sec-shr-product","title":"Drive product composition","level":2,"document":"doc-content","order":2924,"body":"\n{{entity:shr-3670}}\n\n{{entity:shr-3671}}\n\n{{entity:shr-3672}}\n\n{{entity:shr-3673}}\n\n"}
+    {"id":"sec-shr-product","title":"Drive product composition","level":2,"document":"doc-content","order":2924,"body":"\n{{entity:shr-3670}}\n\n{{entity:shr-3671}}\n\n{{entity:shr-3672}}\n\n{{entity:shr-3673}}\n\n"},
+    {
+      "id": "sec-scl-verify",
+      "title": "Verification of data at scale",
+      "level": 2,
+      "document": "doc-data-scale",
+      "order": 3001,
+      "body": "\n{{entity:scl-001}}\n\n{{entity:scl-002}}\n\n{{entity:scl-003}}\n\n{{entity:scl-004}}\n\n"
+    },
+    {
+      "id": "sec-scl-plan",
+      "title": "Plans, cursors and what a reader observes",
+      "level": 2,
+      "document": "doc-data-scale",
+      "order": 3002,
+      "body": "\n{{entity:scl-005}}\n\n{{entity:scl-006}}\n\n{{entity:scl-007}}\n\n{{entity:scl-008}}\n\n{{entity:scl-009}}\n\n{{entity:scl-010}}\n\n{{entity:scl-011}}\n\n{{entity:scl-012}}\n\n{{entity:scl-013}}\n\n{{entity:scl-045}}\n\n"
+    },
+    {
+      "id": "sec-scl-concurrency",
+      "title": "Concurrency scope",
+      "level": 2,
+      "document": "doc-data-scale",
+      "order": 3003,
+      "body": "\n{{entity:scl-014}}\n\n{{entity:scl-015}}\n\n{{entity:scl-016}}\n\n{{entity:scl-017}}\n\n"
+    },
+    {
+      "id": "sec-scl-index",
+      "title": "Statistics and composite indexes",
+      "level": 2,
+      "document": "doc-data-scale",
+      "order": 3004,
+      "body": "\n{{entity:scl-018}}\n\n{{entity:scl-019}}\n\n{{entity:scl-020}}\n\n{{entity:scl-021}}\n\n"
+    },
+    {
+      "id": "sec-scl-summary",
+      "title": "Maintained summaries",
+      "level": 2,
+      "document": "doc-data-scale",
+      "order": 3005,
+      "body": "\n{{entity:scl-022}}\n\n{{entity:scl-023}}\n\n{{entity:scl-024}}\n\n{{entity:scl-025}}\n\n{{entity:scl-026}}\n\n{{entity:scl-027}}\n\n{{entity:scl-028}}\n\n{{entity:scl-029}}\n\n{{entity:scl-030}}\n\n"
+    },
+    {
+      "id": "sec-scl-projection",
+      "title": "Typed projections",
+      "level": 2,
+      "document": "doc-data-scale",
+      "order": 3006,
+      "body": "\n{{entity:scl-031}}\n\n{{entity:scl-032}}\n\n{{entity:scl-033}}\n\n{{entity:scl-046}}\n\n"
+    },
+    {
+      "id": "sec-scl-report",
+      "title": "Reports",
+      "level": 2,
+      "document": "doc-data-scale",
+      "order": 3007,
+      "body": "\n{{entity:scl-034}}\n\n{{entity:scl-035}}\n\n{{entity:scl-036}}\n\n{{entity:scl-047}}\n\n"
+    },
+    {
+      "id": "sec-scl-feed",
+      "title": "The warehouse feed",
+      "level": 2,
+      "document": "doc-data-scale",
+      "order": 3008,
+      "body": "\n{{entity:scl-037}}\n\n{{entity:scl-038}}\n\n{{entity:scl-039}}\n\n"
+    },
+    {
+      "id": "sec-scl-bulk",
+      "title": "Bulk operations, budgets and the archive",
+      "level": 2,
+      "document": "doc-data-scale",
+      "order": 3009,
+      "body": "\n{{entity:scl-040}}\n\n{{entity:scl-041}}\n\n{{entity:scl-042}}\n\n{{entity:scl-043}}\n\n{{entity:scl-044}}\n\n"
+    }
   ],
   "views": [
     {"id":"architecture","name":"Architecture","projection":"structural","description":"Every component and the relationships between them."},
