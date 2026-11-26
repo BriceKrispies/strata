@@ -1,10 +1,10 @@
-// lean/Audit.lean is generated from the Lean theorems that carry a Verifies: line (D-8700).
+// lean/Audit.lean is the gate's Lean audit program, kept equal to AUDIT_LEAN (D-8700).
 //
 //   node scripts/lean-audit.mjs           check: exit 1 when lean/Audit.lean is stale or lean/Strata uses a forbidden word
 //   node scripts/lean-audit.mjs --write   rewrite lean/Audit.lean
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { auditLeanText, collectEvidence, forbiddenLean } from './gate-evidence.mjs';
+import { AUDIT_LEAN, forbiddenLean } from './gate-evidence.mjs';
 
 const toPosix = (p) => p.split('\\').join('/');
 
@@ -24,7 +24,7 @@ export function forbiddenInTree(root) {
 
 /** `{expected, actual, fresh}` for lean/Audit.lean of a checkout. */
 export function auditFreshness(root) {
-  const expected = auditLeanText(collectEvidence(root).leanTheorems);
+  const expected = AUDIT_LEAN;
   const path = join(root, 'lean', 'Audit.lean');
   const actual = readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
   return { path, expected, actual, fresh: actual === expected };

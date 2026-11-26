@@ -70,7 +70,7 @@ import { runCommand, startCommand } from './gate-run.mjs';
 import { splitPasses } from './gate-specc.mjs';
 import { GENERATED as CONFORMANCE_SUITE, conformanceCoverage, conformanceVerdict } from './gate-conformance.mjs';
 import { evidenceSources, realisationReport, realisationVerdict } from './gate-realisation.mjs';
-import { axiomProblem, collectEvidence, parseAxioms, readGateConfig, reportLines, runEvidence } from './gate-evidence.mjs';
+import { auditProblems, collectEvidence, parseAudit, readGateConfig, reportLines, runEvidence } from './gate-evidence.mjs';
 import { auditFreshness, forbiddenInTree } from './lean-audit.mjs';
 import { readWorkspace } from './test-select.mjs';
 import { gateWallVerdict, measuredRecord, parseCargoLog, readTiers, routineSeconds, suiteVerdict, tierProblems } from './test-tiers.mjs';
@@ -504,14 +504,13 @@ if (!noTest) {
 
   // The Lean audit (D-8700): a theorem a requirement names is held to the axioms of every lemma under it.
   const freshAudit = auditFreshness(root);
-  check('lean/Audit.lean is generated from the Verifies: index', freshAudit.fresh, freshAudit.fresh ? '' : 'stale: run node scripts/lean-audit.mjs --write and commit');
+  check('lean/Audit.lean is the audit program', freshAudit.fresh, freshAudit.fresh ? '' : 'stale: run node scripts/lean-audit.mjs --write and commit');
   const forbidden = forbiddenInTree(root);
-  check('no native_decide, implemented_by, opaque, partial, axiom or unsafe under lean/Strata', forbidden.length === 0,
+  check('no unchecked proof or metaprogram under lean/Strata', forbidden.length === 0,
     forbidden.slice(0, 3).map((h) => `${h.file}:${h.line} ${h.word}`).join('; '));
   const leanAudit = timedStep('lean audit', () => run('lake', ['env', 'lean', 'Audit.lean'], { cwd: resolve(root, 'lean'), timeoutMs: LONG_TIMEOUT_MS }));
   writeFileSync(join(resultsDir, 'lean-audit.txt'), leanAudit.out);
-  const axioms = parseAxioms(leanAudit.out);
-  const axiomProblems = collectEvidence(root).leanTheorems.map((site) => axiomProblem(axioms, site)).filter(Boolean);
+  const axiomProblems = auditProblems(parseAudit(leanAudit.out), collectEvidence(root).leanTheorems);
   const auditOk = leanAudit.ok && freshAudit.fresh && forbidden.length === 0 && axiomProblems.length === 0;
   check('lean audit: every theorem a requirement names rests only on propext, Classical.choice and Quot.sound', leanAudit.ok && axiomProblems.length === 0,
     leanAudit.ok ? axiomProblems.slice(0, 3).join('; ') : `${exitText(leanAudit)}: ${lastLine(leanAudit.out)}`);
@@ -612,8 +611,7 @@ if (!noTest) {
       const webRead = readNodeTest(text('web-test.txt'), true);
       const shareRead = readNodeTest(text('share-test.txt'), true);
       const tscRead = readTsc(text('check.txt'), true);
-      const recordedAxioms = parseAxioms(text('lean-audit.txt'));
-      const auditReadOk = collectEvidence(root).leanTheorems.every((site) => axiomProblem(recordedAxioms, site) === null);
+      const auditReadOk = auditProblems(parseAudit(text('lean-audit.txt')), collectEvidence(root).leanTheorems).length === 0;
       const rereadOk = cargoRead.ok && lakeRead.ok && auditReadOk && webRead.ok && shareRead.ok && tscRead.ok;
       check('recorded results, read again, show passing tests', rereadOk,
         `cargo ${cargoRead.passed} passed ${cargoRead.failed} failed; lake ${lakeRead.ok ? 'ok' : 'not ok'}; lean audit ${auditReadOk ? 'ok' : 'not ok'}; web ${webRead.passed} passed ${webRead.failed} failed; share ${shareRead.passed} passed ${shareRead.failed} failed; tsc ${tscRead.ok ? 'ok' : 'errors'}`);
