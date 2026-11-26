@@ -841,8 +841,26 @@ def firstFront (ip : IPlan) (ss : List Stream) : Option Nat :=
     | none => some x
     | some b => if better x b then some x else some b) none).map (·.1)
 
-def popAt (ss : List Stream) (i : Nat) : List Stream :=
-  ss.modify i (fun s => { s with buffer := s.buffer.drop 1 })
+/-- The streams with the front of stream `i` taken off. -/
+def popAt : List Stream → Nat → List Stream
+  | [], _ => []
+  | s :: ss, 0 => { s with buffer := s.buffer.drop 1 } :: ss
+  | s :: ss, i + 1 => s :: popAt ss i
+
+/-- One round of the merge with candidate `cand` taken from the streams `ss`: the run after it, and
+    whether the page is full. -/
+def takeCand (c : Ctx) (ip : IPlan) (size : Nat) (run : Run) (ss : List Stream) (cand : Row) :
+    Run × Bool :=
+  let here := position ip cand
+  let run := { run with streams := ss, examined := run.examined + 1, lastExamined := some here }
+  if c.visible cand.2 then
+    let run := { run with lastVisible := some here }
+    let s := c.shown cand.2
+    if c.passes s then
+      let run := { run with rows := run.rows ++ [(cand.1, s)], lastRow := some here }
+      (run, run.rows.length == size)
+    else (run, false)
+  else (run, false)
 
 /-- The merge loop of `Reader::index`; `fuel` exceeds the candidates, one is taken per round. -/
 def indexLoop (c : Ctx) (ip : IPlan) (size : Nat) : Nat → Run → End × Run
@@ -852,22 +870,14 @@ def indexLoop (c : Ctx) (ip : IPlan) (size : Nat) : Nat → Run → End × Run
     match firstFront ip ss with
     | none => (.exhausted, { run with streams := ss })
     | some i =>
-      let cand := (ss[i]?.bind (·.buffer.head?)).getD (0, { owner := none, version := 0, fields := [] })
-      let ss := popAt ss i
-      let here := position ip cand
-      let run := { run with streams := ss, examined := run.examined + 1, lastExamined := some here }
-      let (run, full) :=
-        if c.visible cand.2 then
-          let run := { run with lastVisible := some here }
-          let s := c.shown cand.2
-          if c.passes s then
-            let run := { run with rows := run.rows ++ [(cand.1, s)], lastRow := some here }
-            (run, run.rows.length == size)
-          else (run, false)
-        else (run, false)
-      if full then (.full, run)
-      else if 8 * maxPage ≤ run.examined then (.bound, run)
-      else indexLoop c ip size fuel run
+      -- `firstFront` names a stream with a front, so the `none` case is not reached
+      match ss[i]?.bind (·.buffer.head?) with
+      | none => (.exhausted, { run with streams := ss })
+      | some cand =>
+        let (run, full) := takeCand c ip size run (popAt ss i) cand
+        if full then (.full, run)
+        else if 8 * maxPage ≤ run.examined then (.bound, run)
+        else indexLoop c ip size fuel run
 
 /-- A planned read (`Reader::index`): the streams merged in the plan's order, under the bound of
     `8 * maxPage` candidates examined. -/
@@ -943,8 +953,9 @@ def queryPage (t : Tenant) (spec : ReadSpec) (p : Principal) (qid : QueryId)
 /-! ## The read -/
 
 /-- The rows of a chain of pages over `L`, read from offset `off` in pages of `size`: the page at each
-    offset is the rows there, `size` long, and the chain goes on to the next offset exactly when
-    `queryPage` issues a next cursor (`off + size < length`). With a page size of 0 the chain stops. -/
+    offset is the rows there, `size` long, and the chain goes on to the next offset exactly when the
+    scan issues a next cursor (`off + size < length`). With a page size of 0 the chain stops. Only a query
+    the kernel plans as a scan pages by offsets. -/
 def walk {α : Type} (L : List α) (size off : Nat) : List α :=
   if h : 0 < size ∧ off + size < L.length then
     (L.drop off).take size ++ walk L size (off + size)

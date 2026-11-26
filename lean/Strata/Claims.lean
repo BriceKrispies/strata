@@ -429,29 +429,6 @@ theorem readRecords_hide (t : Tenant) (spec : ReadSpec) (p : Principal) (ty : Ty
   rw [hxr] at hvm
   exact hidden_field_absent spec.rules p ty r f e hp hf hh v hvm
 
-/-- A reader who may read no record gets no row from the merge loop. -/
-theorem Planner.indexLoop_rows_blind (c : Planner.Ctx) (ip : Planner.IPlan) (size : Nat)
-    (hv : ∀ r, c.visible r = false) :
-    ∀ fuel run, (Planner.indexLoop c ip size fuel run).2.rows = run.rows := by
-  intro fuel
-  induction fuel with
-  | zero => intro run; rfl
-  | succ n ih =>
-    intro run
-    simp only [Planner.indexLoop, hv]
-    split
-    · rfl
-    · simp only [Bool.false_eq_true, ite_false]
-      split
-      · rfl
-      · rw [ih]
-
-/-- A reader who may read no record gets no row from the window. -/
-theorem Planner.window_rows_blind (c : Planner.Ctx) (hv : ∀ r, c.visible r = false)
-    (after : Option RecordId) (size : Nat) : (Planner.window c after size).rows = [] := by
-  unfold Planner.window
-  simp [hv]
-
 /-- The scan's rows for the system are none. -/
 theorem Planner.queryAllOn_system (t : Tenant) (spec : ReadSpec) (q : QueryDef) :
     queryAllOn (Src.ofTenant t) spec .system q = [] := by
@@ -462,59 +439,30 @@ theorem queryPage_system_rows (t : Tenant) (spec : ReadSpec) (qid : QueryId)
     (params : List (String × Val)) (page : Option Nat) (cursor : Option Cursor)
     (r : ReadResult) (h : queryPage t spec .system qid params page cursor = .ok r) :
     r.rows = [] := by
-  unfold queryPage queryPageOn at h
-  rcases hq : spec.queries.lookup qid with _ | q
-  · rw [hq] at h
-    simp at h
-  · rw [hq] at h
-    dsimp only at h
-    have hv : ∀ c : Planner.Ctx, c.src = QSrc.ofTenant t → c.reader = .system →
-        ∀ r, c.visible r = false := by
-      intro c hs hr r
-      simp [Planner.Ctx.visible, hs, hr, QSrc.ofTenant, Src.ofTenant, system_never_visible]
-    have hscan : ∀ (c : Planner.Ctx) off size res, c.src = QSrc.ofTenant t → c.reader = .system →
-        Planner.scanAt c off size = .ok res → res.rows = [] := by
-      intro c off size res hs hr hres
-      unfold Planner.scanAt at hres
-      rw [hs, hr] at hres
-      split at hres
-      · cases hres
-      · cases hres
-        simp [QSrc.ofTenant, Planner.queryAllOn_system]
-    have hfrom : ∀ (c : Planner.Ctx) ip st size res, c.src = QSrc.ofTenant t → c.reader = .system →
-        Planner.scanFrom c ip st size = .ok res → res.rows = [] := by
-      intro c ip st size res hs hr hres
-      unfold Planner.scanFrom at hres
-      rw [hs, hr] at hres
-      split at hres
-      · cases hres
-      · cases hres
-        simp [QSrc.ofTenant, Planner.queryAllOn_system]
-    have hindex : ∀ (c : Planner.Ctx) ip bs st size res, c.src = QSrc.ofTenant t →
-        c.reader = .system → Planner.index c ip bs st size = .ok res → res.rows = [] := by
-      intro c ip bs st size res hs hr hres
-      have hl := Planner.indexLoop_rows_blind c ip size (hv c hs hr)
-      unfold Planner.index at hres
-      dsimp only at hres
-      repeat' split at hres
-      all_goals first
-        | (cases hres; simp only [hl]; done)
-        | exact hfrom _ _ _ _ _ hs hr hres
-        | (cases hres; done)
-    split at h
-    · cases h
-    split at h
-    · cases h
-    split at h
-    · cases h
-    unfold Planner.pageOf at h
-    repeat' split at h
-    all_goals first
-      | exact hscan _ _ _ _ rfl rfl h
-      | exact hindex _ _ _ _ _ _ rfl rfl h
-      | (cases h; exact Planner.window_rows_blind _ (hv _ rfl rfl) _ _)
-      | (cases h; done)
-      | (cases h; rfl)
+  obtain ⟨q, _, hrows⟩ := queryPage_rows_sound t spec .system qid params page cursor r h
+  cases hr : r.rows with
+  | nil => rfl
+  | cons x xs =>
+    obtain ⟨rec, _, hv, _⟩ := hrows x (by rw [hr]; exact List.mem_cons_self)
+    simp [system_never_visible] at hv
+
+/-- A row of a named query's page, whatever its plan, hides every field a read rule hides on the record
+    it was read from. -/
+theorem queryPage_rows_hide (t : Tenant) (spec : ReadSpec) (p : Principal) (qid : QueryId)
+    (params : List (String × Val)) (page : Option Nat) (cursor : Option Cursor) (r : ReadResult)
+    (h : queryPage t spec p qid params page cursor = .ok r) :
+    ∃ q, spec.queries.lookup qid = some q ∧ ∀ x ∈ r.rows, ∃ rec, (x.1, rec) ∈ t.recordsOf q.ty ∧
+      ∀ f e, spec.rules.rule q.ty f = some e → condHolds (readEnv p rec) (some e) = false →
+        ∀ v, (f, v) ∉ x.2.fields := by
+  obtain ⟨q, hq, hrows⟩ := queryPage_rows_sound t spec p qid params page cursor r h
+  refine ⟨q, hq, fun x hx => ?_⟩
+  obtain ⟨rec, hmem, hv, hx2, _⟩ := hrows x hx
+  refine ⟨rec, hmem, fun f e hr hh v hvm => ?_⟩
+  have hp : p ≠ .system := by
+    rintro rfl
+    simp [system_never_visible] at hv
+  rw [hx2] at hvm
+  exact hidden_field_absent spec.rules p q.ty rec f e hp hr hh v hvm
 
 end Strata
 

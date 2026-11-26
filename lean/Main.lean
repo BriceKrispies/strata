@@ -779,9 +779,12 @@ def parseQueryArgs : List String → Option (List (String × Val) × Option Nat 
     match tok.splitOn "=" with
     | k :: v =>
       let v := "=".intercalate v
-      if k = "page" then pure (ps, some (← v.toNat?), cu)
-      else if k = "cursor" then pure (ps, pg, some (← parseCursor v))
-      else pure ((k, ← parseVal v) :: ps, pg, cu)
+      -- A later token wins, as in the kernel's harness.
+      if k = "page" then pure (ps, pg.or (some (← v.toNat?)), cu)
+      else if k = "cursor" then pure (ps, pg, cu.or (some (← parseCursor v)))
+      else
+        let val ← parseVal v
+        pure (if ps.any (·.1 == k) then ps else (k, val) :: ps, pg, cu)
     | [] => none
 
 /-- A read line: the tenant, the principal and the request. -/

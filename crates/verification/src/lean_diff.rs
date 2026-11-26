@@ -1985,9 +1985,9 @@ fn plan_read(rng: &mut Lcg, tenant: u64, principal: Caller) -> Op {
 /// A fill of items: mostly a few, now and then enough to cross the window (200) or the candidate bound
 /// (1600). Field `2` counts up or down, field `6` the other way, field `1` is one word.
 fn fill_op(rng: &mut Lcg) -> Op {
-    let n = match rng.below(40) {
+    let n = match rng.below(24) {
         0 => [199, 200, 201][rng.below(3) as usize],
-        1 if rng.below(8) == 0 => [1599, 1601][rng.below(2) as usize],
+        1 => [1599, 1601][rng.below(2) as usize],
         _ => 3 + rng.below(6),
     };
     let up = rng.below(2) == 0;
@@ -1996,8 +1996,9 @@ fn fill_op(rng: &mut Lcg) -> Op {
         format!("2=seq:{}:{}", rng.below(10), if up { 1 } else { -1 }),
         format!("6=seq:{}:{}", rng.below(10), if up { -1 } else { 1 }),
     ];
-    if rng.below(2) == 0 {
-        tokens.push(format!("3=b:{}", rng.below(2)));
+    // A large fill marks every record, so `q_flag` has its candidates and a name it lacks examines them all.
+    if n > 100 || rng.below(2) == 0 {
+        tokens.push(format!("3=b:{}", u64::from(n > 100) | rng.below(2)));
     }
     let tenant = if rng.below(6) == 0 { 2 } else { 1 };
     let home = home_of(tenant);
@@ -2027,16 +2028,39 @@ fn with_reads(seed: u64, mut ops: Scenario) -> Scenario {
         let at = rng.below(ops.len() as u64 / 2 + 1) as usize;
         let fill = fill_op(&mut rng);
         ops.insert(at, fill);
-        // A run of reads of one plan query after the fill, each from the last one's next cursor.
+        // A run of reads of one plan query after the fill, each from the last one's next cursor, with
+        // parameters that select what the fill made: its word, and bounds inside its counts.
         let from = (at + 1).min(ops.len());
         let tenant = ops[at].tenant;
-        let principal = Caller::User(home_of(tenant) + rng.below(4));
+        let principal = match rng.below(6) {
+            0 => Caller::Anonymous,
+            _ => Caller::User(home_of(tenant) + rng.below(4)),
+        };
+        let (filled_word, start) = match &ops[at].kind {
+            OpKind::Fill(_, tokens) => (
+                tokens[0].trim_start_matches("1=s:").to_string(),
+                tokens[1]
+                    .trim_start_matches("2=seq:")
+                    .split(':')
+                    .next()
+                    .and_then(|a| a.parse::<i64>().ok())
+                    .unwrap_or(0),
+            ),
+            _ => (word(&mut rng).to_string(), 0),
+        };
         let (name, params) = PLAN_QUERIES[rng.below(PLAN_QUERIES.len() as u64) as usize];
         let mut args: Vec<String> = params
             .iter()
-            .map(|p| format!("{p}={}", plan_param(&mut rng, p)))
+            .map(|p| match *p {
+                // Now and then another word, so an index examines candidates it does not return.
+                "name" if rng.below(4) == 0 => format!("name=s:{}", word(&mut rng)),
+                "name" => format!("name=s:{filled_word}"),
+                "lo" => format!("lo=i:{}", start + rng.below(6) as i64 - 3),
+                "hi" => format!("hi=i:{}", start + rng.below(300) as i64),
+                _ => format!("{p}={}", plan_param(&mut rng, p)),
+            })
             .collect();
-        args.push(format!("page={}", 1 + rng.below(4) * 50));
+        args.push(format!("page={}", [1, 2, 50, 100, 200][rng.below(5) as usize]));
         for i in 0..1 + rng.below(4) {
             let mut args = args.clone();
             if i > 0 {

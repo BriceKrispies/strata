@@ -158,6 +158,7 @@ are in `Reads.lean`; the theorems below are in `lean/Audit.lean`, which `lake en
 | Named queries: membership | `scanRows_mem`, `queryAll_mem_iff`, `query_mem_iff` | The rows are exactly the records the principal may read whose redacted copy makes the filter exactly `true`, each redacted |
 | Named queries: order | `queryAll_sorted`, `keysLe_total`, `keysLe_trans`, `dirLe_total`, `dirLe_trans`, `Val.leb_total`, `Val.leb_trans`, `Elem.leb_total`, `Elem.leb_trans`, `lexLe_total`, `lexLe_trans`, `orderKey_length` | The rows are sorted by the order keys (each with its direction) and then by id; the order on rows is a total preorder over the keys of one length. The order on values is the kernel's derived order: by kind, then by payload, a list compared element by element with a prefix first |
 | Executable read | `Impl.readI_refines`, `Impl.readX_refines`, `Impl.readRecordsI_abs`, `Impl.queryPageI_abs`, `Impl.ITenant.qsrc_abs`, `Impl.ITenant.scanRowsI_abs`, `Impl.ITenant.queryAllI_abs`, `Impl.ITenant.rowOfI_abs`, `Impl.ITenant.canRead_abs`, `Impl.ITenant.countI_abs`, `Impl.slotRows_eq` | The read on the slots of a stage 1 tenant (and on the core of an indexed one) is the spec's `read` on the abstraction, for every tenant: the same rows, the same cursor, the same refusal |
+| Named queries: every plan | `queryPage_rows_sound`, `queryPageOn_rows_sound`, `queryPage_rows_hide`, `Planner.pageOf_sound`, `Planner.window_sound`, `Planner.index_sound`, `Planner.indexLoop_sound`, `Planner.scanAt_sound`, `Planner.scanFrom_sound`, `Planner.planQuery_window` | Whatever the plan (window, index, pair, scan, the scan fallback) and the cursor, every row is a stored record of the query's type that the reader may read, redacted, on which the filter with the request's parameters is exactly `true`, and hides every field a read rule hides |
 | Named queries: pages | `walk_eq_drop`, `query_pages_concat`, `query_pages_nodup`, `queryAll_ids_nodup`, `scanRows_ids_nodup`, `filterMap_fst_sublist` | Concatenating the pages from offset 0 gives the whole result, in order; when the records of the type have distinct ids, no record is in two pages |
 | Named queries: refusals | `query_unknown`, `query_undeclared_param`, `query_page_zero`, `query_page_over`, `query_wrong_cursor`, `query_scan_limit` | An unknown query is `unknownQuery`; an undeclared parameter, a page size of 0, and a cursor that is not an offset on a query planned as a scan, are `invalidIntent`; a page size over 200, and a type of more than 10,000 records on a read that scans, are `limitExceeded` |
 
@@ -1233,8 +1234,11 @@ named queries. Search and aggregates are the second half, in the note after this
   plan issues the kernel's cursor: `after` an id, `atPos` a position in the index order, or an offset. The model copies
   the kernel's paging as it is, including what D-8703 later corrects (a page boundary and the window's end show).
   Not modelled: the `$id` and `$created_at` order keys and time fields (the model has none), and `in` (`Expr` has no
-  list membership yet, ST-21). `queryPage_system_rows` is proved over every plan; `query_wrong_cursor` and
-  `query_scan_limit` now hold for the plans they name.
+  list membership yet, ST-21). What every plan returns is proved (`queryPage_rows_sound`, `queryPage_rows_hide`, in
+  `lean/Strata/PlanProofs.lean`), and `queryPage_system_rows` follows from it; `query_wrong_cursor` and
+  `query_scan_limit` hold for the plans they name. The order of a planned page and that a record comes once across
+  pages are proved for the scan only (`queryAll_sorted`, `query_pages_nodup`); for the window and index plans they
+  rest on the differential.
 - **Parameters are read.** The filter reads a request's parameters (`QueryDef.bind`); one the request does not give
   reads as `null`, as the kernel's read evaluation does. The undeclared-name check is the kernel's and is modelled.
 - **Conditions see the record, the principal and nothing else.** No clock (the model has none), no lookup through a

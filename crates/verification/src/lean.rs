@@ -48,7 +48,7 @@
 //! | `Err.invalidIntent`, `unknownRole`, `lastOwner`, `tenantExists`, `workflowViolation` | `InvalidIntent`, `UnknownRole`, `LastOwner`, `TenantExists`, `WorkflowViolation` |
 //! | the editor role's `manage` power | the policy `editors_manage_members` (`manage` on `Resource::Members`, no condition) |
 //! | `fixtureReadRules` (slice 10) | the field read rules of `t1` and `t2`: `f10` of an item is shown when `f03 == true`; `f04` of a part only to `p100`; the note `f03` of a ticket when `f02 >= 1` |
-//! | `fixtureQueries` | the named queries `items_by_rank`, `items_not_elm` (a declared parameter `tag` its filter does not read), `parts_ranked` and `tickets_open`, each planned by the kernel as a scan; tenant `3` declares none |
+//! | `fixtureQueries` | the named queries `items_by_rank`, `items_not_elm` (a declared parameter `tag` its filter does not read), `parts_ranked` and `tickets_open`, each planned by the kernel as a scan, and the `q_*` queries of `planQueries`, planned as a window, an index or a scan; tenant `3` declares none |
 //! | `read <t> <p> records <type> <ids..>` | `ReadRequest::Records`, the ids `n` or `a-b` |
 //! | `read <t> <p> query <name> [k=v ..] [page=<n>] [cursor=<c>]` | `ReadRequest::Named`; a cursor is `o<n>` (`PageCursor::Offset`), `a<id>` (`After`) or `p<id>@<value>` (`At`); `cursor=next` is the last query read's next cursor, left out when there was none |
 //! | `plan <t> <query>` | `query_plan::plan_query` on the tenant's schema: `plan window`, `plan scan`, `plan index <field> <probe> <order>` or `plan unknown` |
@@ -2252,8 +2252,8 @@ fn initial_world() -> World {
 }
 
 /// The fixture world, and the intents that install it. Without `extras` it holds no settings, operations,
-/// automations, triggers or ledger, so that a store can install it from the intents alone (the ledger is set
-/// on the schema directly).
+/// automations, triggers or ledger, so that a store can install it from the intents alone (with extras the
+/// ledger is set on the schema directly, which no intent does).
 fn fixture_world(extras: bool) -> (World, Vec<(Context, Intent)>) {
     let mut world = World::default();
     let mut at = 0;
@@ -2597,19 +2597,23 @@ fn records_state(engine: &mut dyn RecordEngine) -> Vec<String> {
             out.push(format!("tenant {n} absent"));
             continue;
         };
-        out.push(format!("tenant {n} next={}", tenant.next_record));
-        for (object, ty) in [(item(), 1), (part(), 2), (ticket(), 4)] {
-            for record in tenant.records_of(&object) {
-                out.push(format!("record {ty} {} {}", record.id, record_text(record)));
+        out.push(format!(
+            "tenant {n} next={} revision={} schema={}",
+            tenant.next_record, tenant.revision.0, tenant.schema.version.0
+        ));
+        for object in tenant.schema.objects.keys() {
+            for record in tenant.records_of(object) {
+                out.push(format!("record {object} {} {}", record.id, record_text(record)));
             }
         }
     }
     out
 }
 
-/// The scenarios' record lines run through `engine`: creates, updates, patches and deletes of records, fills,
-/// and record and query reads (with `cursor=next`), each printing its outcome line and, for a read, its
-/// `next` and `row` lines; `end` prints the records. Every other line is left out, on every engine alike.
+/// The scenarios' record and schema lines run through `engine`: creates, updates, patches and deletes of
+/// records, schema changes (`schema`, `require`, `unique`, `composite`), fills, and record and query reads (with
+/// `cursor=next`), each printing its outcome line and, for a read, its `next` and `row` lines; `end` prints every
+/// record, the revision and the schema version. Every other line is left out, on every engine alike.
 pub fn records_output(engine: &mut dyn RecordEngine, scenarios: &str) -> String {
     let mut out = Vec::new();
     let mut at = 1_000;
@@ -2617,10 +2621,9 @@ pub fn records_output(engine: &mut dyn RecordEngine, scenarios: &str) -> String 
     let mut filled = 0u64;
     engine.reset();
     for line in expand_fills(scenarios).lines() {
-        let (quiet, line) = match line.strip_prefix('~') {
-            Some(op) => (true, op),
-            None => (false, line),
-        };
+        let quiet_line = quiet_op(line);
+        let quiet = quiet_line.is_some();
+        let line = quiet_line.as_deref().unwrap_or(line);
         let tokens: Vec<&str> = line.split_whitespace().collect();
         let context = |tenant: &str, who: &str, at: i64| Context {
             tenant: id(format!("t{tenant}")),
@@ -2706,6 +2709,60 @@ pub fn records_output(engine: &mut dyn RecordEngine, scenarios: &str) -> String 
                             object: object.clone(),
                             id,
                             expected_version,
+                        }
+                    }
+                    // Schema changes run too, so a store's own handling of a change over its
+                    // records (grandfathering, a required field, a unique index) is compared.
+                    ["schema", more @ ..] => match parse_schema_op(more) {
+                        Some(intent) => intent,
+                        None => continue,
+                    },
+                    [kind @ ("require" | "unique"), field, mode] => {
+                        let Ok(n) = field.parse::<u64>() else { continue };
+                        let state = engine.tenant(&id(format!("t{tenant}")));
+                        let mut def = state
+                            .as_deref()
+                            .and_then(|t| t.schema.objects.get(&object))
+                            .and_then(|o| o.fields.get(&field_id(n)))
+                            .cloned()
+                            .unwrap_or_else(|| fallback_field(&object, n));
+                        if *kind == "require" {
+                            def.required = true;
+                        } else {
+                            def.unique = true;
+                        }
+                        Intent::ChangeSchema {
+                            changes: vec![SchemaChange::DefineField {
+                                object: object.clone(),
+                                field: def,
+                            }],
+                            expected_version: None,
+                            existing: if *mode == "strict" {
+                                ExistingData::Reject
+                            } else {
+                                ExistingData::Grandfather
+                            },
+                        }
+                    }
+                    ["composite", fields @ ..] => {
+                        let Some(ids) = fields
+                            .iter()
+                            .map(|f| f.parse::<u64>().ok().map(field_id))
+                            .collect::<Option<Vec<FieldId>>>()
+                        else {
+                            continue;
+                        };
+                        Intent::ChangeSchema {
+                            changes: vec![SchemaChange::DefineUnique {
+                                object: object.clone(),
+                                unique: UniqueDef {
+                                    id: id(format!("u{}", fields.join("_"))),
+                                    fields: ids,
+                                    message: "unique".to_string(),
+                                },
+                            }],
+                            expected_version: None,
+                            existing: ExistingData::Reject,
                         }
                     }
                     _ => continue,
@@ -3949,6 +4006,25 @@ fn with_next(last: Option<&PageCursor>, tokens: &[&str]) -> Vec<String> {
         .collect()
 }
 
+/// A line whose first token is `~op`: the op line it stands for (the model's quiet path).
+fn quiet_op(line: &str) -> Option<String> {
+    let mut tokens = line.split_whitespace();
+    (tokens.next() == Some("~op")).then(|| {
+        std::iter::once("op")
+            .chain(tokens)
+            .collect::<Vec<_>>()
+            .join(" ")
+    })
+}
+
+/// A count as the model's `String.toNat?` reads it: digits only.
+fn nat_token(token: &str) -> Option<u64> {
+    if token.is_empty() || !token.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    token.parse().ok()
+}
+
 /// A fill token for record `i`: `f=seq:<start>:<step>` is the integer `start + step * i` (the model's
 /// `fillToken`).
 fn fill_token(i: i64, token: &str) -> String {
@@ -3957,8 +4033,8 @@ fn fill_token(i: i64, token: &str) -> String {
         if let Some(seq) = value.strip_prefix("seq:") {
             let nums: Vec<&str> = seq.split(':').collect();
             if let [a, step] = nums.as_slice() {
-                if let (Ok(a), Ok(step)) = (a.parse::<i64>(), step.parse::<i64>()) {
-                    return format!("{field}=i:{}", a + step * i);
+                if let (Ok(a), Ok(step)) = (a.parse::<i128>(), step.parse::<i128>()) {
+                    return format!("{field}=i:{}", a + step * i128::from(i));
                 }
             }
         }
@@ -3978,8 +4054,8 @@ fn expand_fills(scenarios: &str) -> String {
                 more => (vec![], more),
             };
             if let [n, toks @ ..] = rest {
-                if let Ok(n) = n.parse::<i64>() {
-                    for i in 0..n {
+                if let Some(n) = nat_token(n) {
+                    for i in 0..n as i64 {
                         let mut words = vec!["~op".to_string(), t.to_string(), p.to_string()];
                         words.extend(ty.iter().map(|w| w.to_string()));
                         words.push("create".to_string());
@@ -4367,10 +4443,12 @@ pub fn kernel_output(scenarios: &str) -> String {
             }
             out.truncate(mark);
         }
-        let line = match line.strip_prefix('~') {
+        let quiet_line;
+        let line = match quiet_op(line) {
             Some(op) => {
                 quiet_from = Some(out.len());
-                op
+                quiet_line = op;
+                quiet_line.as_str()
             }
             None => line,
         };
@@ -4397,7 +4475,10 @@ pub fn kernel_output(scenarios: &str) -> String {
                 out.push(format!("filled {filled}"));
                 filled = 0;
             }
-            ["plan", tenant, query] => out.push(plan_line(&world, &id(format!("t{tenant}")), query)),
+            ["plan", tenant, query] => match tenant.parse::<u64>() {
+                Ok(n) => out.push(plan_line(&world, &id(format!("t{n}")), query)),
+                Err(_) => out.push(format!("unparsed {line}")),
+            },
             ["op", tenant, who, after_who @ ..] => {
                 // An optional `hop=<n>` token, right after the principal, gives the hop of the event that caused
                 // the intent (slice 15). Without it the hop is none. A hop that is not a number leaves the line unparsed.
@@ -4432,6 +4513,9 @@ pub fn kernel_output(scenarios: &str) -> String {
                 };
                 // A segment intent (slice 16) is decided by the segment block, not by a transition of the kernel.
                 if rest.first() == Some(&"segment") {
+                    if quiet_from.is_some() {
+                        continue;
+                    }
                     match parse_segment_op(rest)
                         .and_then(|op| run_segment_op(&world, &mut tables, &ctx, tenant, op))
                     {
@@ -4818,7 +4902,14 @@ pub fn parse_audit(output: &str) -> Vec<Checked> {
     output
         .lines()
         .filter_map(|line| {
-            let row: Row = serde_json::from_str(line.strip_prefix("AXIOMS ")?).ok()?;
+            let json = line.strip_prefix("AXIOMS ")?;
+            let Ok(row) = serde_json::from_str::<Row>(json) else {
+                return Some(Checked {
+                    theorem: format!("unreadable AXIOMS line: {json}"),
+                    axioms: Vec::new(),
+                    clean: false,
+                });
+            };
             let clean = row
                 .axioms
                 .iter()

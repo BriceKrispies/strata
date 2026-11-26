@@ -73,6 +73,10 @@ impl RecordEngine for StoreEngine<'_> {
         })
     }
     fn tenant(&mut self, tenant: &TenantId) -> Option<Arc<TenantState>> {
+        if let (Some(reopen), Some(_)) = (self.reopen, &self.store) {
+            self.store = None;
+            self.store = Some(reopen());
+        }
         self.store()
             .load_complete(tenant)
             .expect("the store loads the tenant")
