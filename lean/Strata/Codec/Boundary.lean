@@ -479,7 +479,7 @@ theorem lawful_val : Lawful encVal decVal := by
 An expression is encoded in prefix order: a tag byte, then its parts. The tags are `0` for a
 literal (its value follows), `1` for a field (its scope byte, then the field id), `2` for the
 principal, `3` for a comparison (its operator byte, then its two operands), `4` and `5` for `and`
-and `or` (two operands each), `6` for `not`, `7` for `isNull` (one operand) and `8` for `$created_by` (its scope byte). A scope is `0` for
+and `or` (two operands each), `6` for `not`, `7` for `isNull` (one operand), `8` for `$created_by` (its scope byte), `9` for a parameter (its name) and `10` for `in` (two operands). A scope is `0` for
 the record, `1` for old, `2` for new; a comparison operator is `0`..`5` for `eq`, `ne`, `lt`, `le`,
 `gt`, `ge`.
 
@@ -592,6 +592,7 @@ def _root_.Strata.Expr.nodes : Expr → Nat
   | .isNull a => 1 + a.nodes
   | .createdBy _ => 1
   | .param _ => 1
+  | .mem a b => 1 + a.nodes + b.nodes
 
 def encExpr : Expr → Bytes
   | .lit v => tag 0 :: encVal v
@@ -604,6 +605,7 @@ def encExpr : Expr → Bytes
   | .isNull a => tag 7 :: encExpr a
   | .createdBy s => tag 8 :: encScope s
   | .param n => tag 9 :: encStr n
+  | .mem a b => tag 10 :: (encExpr a ++ encExpr b)
 
 /-- The decoder with fuel `n`: each nested expression read spends one unit of fuel. -/
 def decExprN : Nat → Dec Expr
@@ -651,6 +653,11 @@ def decExprN : Nat → Dec Expr
       | 9 => match decStr r with
         | some (n, r') => some (.param n, r')
         | none => none
+      | 10 => match decExprN n r with
+        | some (a, r1) => match decExprN n r1 with
+          | some (b', r2) => some (.mem a b', r2)
+          | none => none
+        | none => none
       | _ => none
 
 def decExpr : Dec Expr := fun bs => decExprN bs.length bs
@@ -691,6 +698,11 @@ theorem nodes_le_length : ∀ (e : Expr), e.nodes ≤ (encExpr e).length
     cases s <;> simp [Strata.Expr.nodes, encExpr, encScope]
   | .param n => by
     simp only [Strata.Expr.nodes, encExpr, List.length_cons]
+    omega
+  | .mem a b => by
+    have ha := nodes_le_length a
+    have hb := nodes_le_length b
+    simp only [Strata.Expr.nodes, encExpr, List.length_cons, List.length_append]
     omega
 
 /-- The round trip, for any fuel that covers the nodes of the expression. -/
@@ -740,6 +752,13 @@ theorem decExprN_encExpr : ∀ (e : Expr) (rest : Bytes) (n : Nat), e.nodes ≤ 
   | .param x, rest, n, hn => by
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by simp [Strata.Expr.nodes] at hn; omega⟩
     simp [encExpr, decExprN, tag, lawful_str.1 x rest]
+  | .mem a b, rest, n, hn => by
+    obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by simp [Strata.Expr.nodes] at hn; omega⟩
+    have hab : a.nodes ≤ m := by simp [Strata.Expr.nodes] at hn; omega
+    have hbb : b.nodes ≤ m := by simp [Strata.Expr.nodes] at hn; omega
+    have ha := decExprN_encExpr a (encExpr b ++ rest) m hab
+    have hb := decExprN_encExpr b rest m hbb
+    simp [encExpr, decExprN, tag, ha, hb]
 
 /-- Every decoding with fuel `n` is canonical. -/
 theorem decExprN_canon : ∀ (n : Nat) (bs : Bytes) (e : Expr) (rest : Bytes),
@@ -753,8 +772,8 @@ theorem decExprN_canon : ∀ (n : Nat) (bs : Bytes) (e : Expr) (rest : Bytes),
     | nil => simp [decExprN] at h
     | cons b r =>
       rcases (show b.toNat = 0 ∨ b.toNat = 1 ∨ b.toNat = 2 ∨ b.toNat = 3 ∨ b.toNat = 4 ∨
-          b.toNat = 5 ∨ b.toNat = 6 ∨ b.toNat = 7 ∨ b.toNat = 8 ∨ b.toNat = 9 ∨ 10 ≤ b.toNat by omega)
-        with hk | hk | hk | hk | hk | hk | hk | hk | hk | hk | hk
+          b.toNat = 5 ∨ b.toNat = 6 ∨ b.toNat = 7 ∨ b.toNat = 8 ∨ b.toNat = 9 ∨ b.toNat = 10 ∨ 11 ≤ b.toNat by omega)
+        with hk | hk | hk | hk | hk | hk | hk | hk | hk | hk | hk | hk
       · simp only [decExprN, hk] at h
         cases hv : decVal r with
         | none => simp [hv] at h
@@ -872,6 +891,22 @@ theorem decExprN_canon : ∀ (n : Nat) (bs : Bytes) (e : Expr) (rest : Bytes),
           obtain ⟨rfl, rfl⟩ := h
           have hs' := lawful_str.2 r x r' hs
           simp [encExpr, byte_eq_tag b 9 hk, hs']
+      · simp only [decExprN, hk] at h
+        cases ha : decExprN m r with
+        | none => simp [ha] at h
+        | some q =>
+          obtain ⟨a, r1⟩ := q
+          simp only [ha] at h
+          cases hb : decExprN m r1 with
+          | none => simp [hb] at h
+          | some s =>
+            obtain ⟨b', r2⟩ := s
+            simp only [hb, Option.some.injEq, Prod.mk.injEq] at h
+            obtain ⟨rfl, rfl⟩ := h
+            have ha' := ih r a r1 ha
+            have hb' := ih r1 b' r2 hb
+            simp only [encExpr, byte_eq_tag b 10 hk, ha', hb', List.append_assoc]
+            simp
       · simp only [decExprN] at h
         repeat' split at h
         all_goals first | omega | simp at h

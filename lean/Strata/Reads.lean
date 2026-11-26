@@ -441,6 +441,7 @@ def Expr.bindParams (ps : List (String × Val)) : Expr → Expr
   | .or a b => .or (a.bindParams ps) (b.bindParams ps)
   | .not a => .not (a.bindParams ps)
   | .isNull a => .isNull (a.bindParams ps)
+  | .mem a b => .mem (a.bindParams ps) (b.bindParams ps)
   | e => e
 
 /-- The query with the request's parameters bound into its filter. -/
@@ -547,6 +548,11 @@ def atomOf (q : QueryDef) : Expr → Option (FieldId × Atom)
     match fieldOf a, fieldOf b with
     | some f, none => (operandOf q b).bind (mkAtom f op)
     | none, some f => (operandOf q a).bind (mkAtom f (flip op))
+    | _, _ => none
+  | .mem a b =>
+    match fieldOf a, b with
+    | some f, .lit (.list es) => some (f, .inp (.inList (es.map Elem.toVal)))
+    | some f, .param n => if q.params.contains n then some (f, .inp (.inParam n)) else none
     | _, _ => none
   | _ => none
 

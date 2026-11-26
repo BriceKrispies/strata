@@ -82,7 +82,7 @@ builds their module, without reading the statements (`specifications/README.md`)
 | | `setRequired_schema_declared`, `setRequired_schema_absent`, `setUnique_schema_declared`, `setUnique_schema_absent`, `applyChange_defineField_putType` | `setRequired` and `setUnique` write the schema of a `defineField` of the redefinition (of the plain optional field when the type lacks the field) |
 | Schema change in general: executable kernels (slice 11) | `changeSchemaI_refines`, `changeSchemaI_inv`, `applyChangesI_abs`, `rewriteTypesI_abs`, `XTenant.rebuild_ok`, `changeSchema_good` | Stage 1 decides the change on slots (the changes on the object types, the records rewritten slot by slot), the indexed kernel builds its three indexes again; both refine the spec and keep the invariants |
 | | `lawful_change`, `fix_intent_changeSchema`, `fix_err_schemaConflict` | The change list and the new intent are codecs with the round-trip theorems; the fixture bytes the Rust mirror checks |
-| Expressions (slice 5) | `and_null_false`, `and_null_true`, `and_null_null`, `and_true_null`, `and_true_true`, `and_true_false`, `or_null_true`, `or_null_false`, `or_false_null`, `or_false_true`, `not_null`, `isNull_null`, `cmp_null_operand`, `cmp_int_lt`, `cmp_str_ge`, `cmp_ref_eq` | The truth tables of the three-valued connectives, comparisons and `not`, decided by evaluation on closed terms: `null` is contagious and the operands of `and`/`or` are Kleene |
+| Expressions (slice 5) | `and_null_false`, `and_null_true`, `and_null_null`, `and_true_null`, `and_true_true`, `and_true_false`, `or_null_true`, `or_null_false`, `or_false_null`, `or_false_true`, `not_null`, `isNull_null`, `cmp_null_operand`, `cmp_int_lt`, `cmp_str_ge`, `cmp_ref_eq`, `in_null_item`, `in_null_list`, `in_hit`, `in_null_element`, `in_kind_miss`, `in_empty`, `in_not_list` | The truth tables of the three-valued connectives, comparisons, `not` and `in` (ST-21), decided by evaluation on closed terms: `null` is contagious and the operands of `and`/`or` are Kleene |
 | | `and_false_shortcircuit`, `or_true_shortcircuit`, `and_false_left`, `or_true_left`, `and_null_left_nonfalse`, `and_error_left` | A decisive operand decides before the other is looked at, so an evaluation error there is not seen (`false and x` is `false` whatever `x` is); an error in an operand that is looked at is an error of the connective |
 | | `and_null_error`, `and_int_error`, `or_false_error`, `cmp_kind_error`, `cmp_bool_order_error`, `not_int` | A comparison of two kinds, an ordering of booleans, and a non-boolean connective operand are evaluation errors |
 | Constraints (slice 5) | `constraint_violated_refused`, `constraint_evaluation_refused`, `null_constraint_passes`, `constraint_first_failure` | The first constraint that is `false` gives `constraintViolated`, the first that cannot be evaluated gives `evaluation`; `true` and `null` pass; the first failure decides |
@@ -158,7 +158,7 @@ are in `Reads.lean`; the theorems below are in `lean/Audit.lean`, which `lake en
 | Named queries: membership | `scanRows_mem`, `queryAll_mem_iff`, `query_mem_iff` | The rows are exactly the records the principal may read whose redacted copy makes the filter exactly `true`, each redacted |
 | Named queries: order | `queryAll_sorted`, `keysLe_total`, `keysLe_trans`, `dirLe_total`, `dirLe_trans`, `Val.leb_total`, `Val.leb_trans`, `Elem.leb_total`, `Elem.leb_trans`, `lexLe_total`, `lexLe_trans`, `orderKey_length` | The rows are sorted by the order keys (each with its direction) and then by id; the order on rows is a total preorder over the keys of one length. The order on values is the kernel's derived order: by kind, then by payload, a list compared element by element with a prefix first |
 | Executable read | `Impl.readI_refines`, `Impl.readX_refines`, `Impl.readRecordsI_abs`, `Impl.queryPageI_abs`, `Impl.ITenant.qsrc_abs`, `Impl.ITenant.scanRowsI_abs`, `Impl.ITenant.queryAllI_abs`, `Impl.ITenant.rowOfI_abs`, `Impl.ITenant.canRead_abs`, `Impl.ITenant.countI_abs`, `Impl.slotRows_eq` | The read on the slots of a stage 1 tenant (and on the core of an indexed one) is the spec's `read` on the abstraction, for every tenant: the same rows, the same cursor, the same refusal |
-| Named queries: every plan | `queryPage_rows_sound`, `queryPageOn_rows_sound`, `queryPage_rows_hide`, `Planner.pageOf_sound`, `Planner.window_sound`, `Planner.index_sound`, `Planner.indexLoop_sound`, `Planner.scanAt_sound`, `Planner.scanFrom_sound`, `Planner.planQuery_window` | Whatever the plan (window, index, pair, scan, the scan fallback) and the cursor, every row is a stored record of the query's type that the reader may read, redacted, on which the filter with the request's parameters is exactly `true`, and hides every field a read rule hides |
+| Named queries: every plan | `queryPage_rows_sound`, `queryPageOn_rows_sound`, `queryPage_rows_hide`, `Planner.pageOf_sound`, `Planner.window_sound`, `Planner.index_sound`, `Planner.indexLoop_sound`, `Planner.scanAt_sound`, `Planner.scanFrom_sound`, `Planner.planQuery_window`, `Planner.atomOf_in_list`, `Planner.atomOf_in_param`, `Planner.listStreams_bounded` | Whatever the plan (window, index with one stream or the merged streams of an `in` probe, pair, scan, the scan fallback) and the cursor, every row is a stored record of the query's type that the reader may read, redacted, on which the filter with the request's parameters is exactly `true`, and hides every field a read rule hides |
 | Named queries: pages | `walk_eq_drop`, `query_pages_concat`, `query_pages_nodup`, `queryAll_ids_nodup`, `scanRows_ids_nodup`, `filterMap_fst_sublist` | Concatenating the pages from offset 0 gives the whole result, in order; when the records of the type have distinct ids, no record is in two pages |
 | Named queries: refusals | `query_unknown`, `query_undeclared_param`, `query_page_zero`, `query_page_over`, `query_wrong_cursor`, `query_scan_limit` | An unknown query is `unknownQuery`; an undeclared parameter, a page size of 0, and a cursor that is not an offset on a query planned as a scan, are `invalidIntent`; a page size over 200, and a type of more than 10,000 records on a read that scans, are `limitExceeded` |
 
@@ -575,7 +575,7 @@ which.
   of the wrong kind (`InvalidIntent`); page size over 200, or a scan over 10,000 records of the
   type (`LimitExceeded`). Accepted: the visible records whose redacted copy makes the filter
   exactly `true`, ordered by the order keys then by id, paged. **Modelled (slice 10) with the
-  kernel's window, index, pair and scan plans and their cursors; `in` and the `$id` order are not.**
+  kernel's window, index, pair and scan plans and their cursors, `in` probes included (ST-21); the `$id` order is not.**
 - Search: a query over 200 bytes, with no word, or with more than 8 words, or a page size of 0 or
   over 200 (`InvalidIntent`); unknown type (`UnknownObject`); at most 1,000 candidates examined.
   Hits in type then id order, with only the matched fields the reader may read. **Modelled (slice 10, second half);
@@ -666,7 +666,8 @@ defaults) and `schema::problems` (the static check of expressions). The fragment
 | Roles: `hasRole` | none (`false`) | not covered: the fragment has no `hasRole` (the roles a principal holds are modelled, slice 6) | 6 |
 | Arithmetic (`+`, `-`, `*`, `ms_between`, `days`), checked within 2^53 - 1 | `Evaluation` (`integer-overflow`) | not covered | 10 |
 | Text functions (`concat`, `len`, `lower`, `graphemes`, slugs, emoji), the 4,096-byte bound | `Evaluation` (`string-too-long`) | not covered | 10 |
-| `in`, `contains`, `starts_with` | `Evaluation` on a kind mismatch | not covered | 10 |
+| `in` | `Evaluation` when the right side is neither a list nor `null` | covered (ST-21): `Expr.mem`, `memberOf` | 10 |
+| `contains`, `starts_with` | `Evaluation` on a kind mismatch | not covered | 10 |
 | Following a reference (`through`) and `ancestor_of`: a target the snapshot lacks | `InsufficientState` (not a refusal), `Evaluation` for a cycle or a non-reference | not covered: the model reads the whole tenant (see "Snapshot coverage") | 10 |
 | Parameters (`param`) | `Evaluation` when unbound | not covered: no parameters in constraints or defaults | 10 |
 | System attributes (`$version`, `$created_at`, ...) | `Evaluation` for an unknown name | not covered: the model's records have an owner and a version, not the attributes | 10 |
@@ -886,9 +887,11 @@ total and computable, adds its intents to `lean/Main.lean` and its properties to
 
 - **The expression language is a fragment of the kernel's.** `Expr` has literals, field reads of the
   record, the old record and the new record, the principal, comparisons (`=`, `!=`, `<`, `<=`, `>`,
-  `>=`), `and`, `or`, `not` and `isNull`. It is the set the fixtures and the model's properties use.
+  `>=`), `and`, `or`, `not`, `isNull` and `in` (`Expr.mem`, ST-21: `null` when either side is `null`, list membership by
+  value equality, an error when the right side is not a list, the kernel's `Expr::In` in
+  `crates/model-core/src/tenant_rule_language.rs`). It is the set the fixtures and the model's properties use.
   Not modelled: `now` (the model has no clock), `hasRole` (roles are slice 6), arithmetic and the
-  text functions, `in`, `through` (following a reference, which needs the other record in the
+  text functions, `through` (following a reference, which needs the other record in the
   snapshot), `ancestor_of`, parameters, system attributes such as `$version`, and the timestamp and
   list kinds. The kernel's static check (`expr::check`) runs on every expression of a schema; the
   model's schema validity is not yet defined, so it takes no part in a write (slice 11).
@@ -1233,8 +1236,11 @@ named queries. Search and aggregates are the second half, in the note after this
   ordered by a field that examined its bound without a visible record falls back to the scan from where it started. Each
   plan issues the kernel's cursor: `after` an id, `atPos` a position in the index order, or an offset. The model copies
   the kernel's paging as it is, including what D-8703 later corrects (a page boundary and the window's end show).
-  Not modelled: the `$id` and `$created_at` order keys and time fields (the model has none), and `in` (`Expr` has no
-  list membership yet, ST-21). What every plan returns is proved (`queryPage_rows_sound`, `queryPage_rows_hide`, in
+  `field in [list]` and `field in $p` plan as list probes (ST-21): one stream per distinct non-null value, at most 16
+  (more, or an unkeyable value, is the scan), merged in the plan's order by `indexLoop`; a parameter that is not a
+  list matches nothing. The `in` fixture queries (`q_in` .. `q_in_hidden`) and their h- scenarios exercise the merge in id
+  order, on the field it orders by and through the pair index, with duplicates, `null`, an empty list, page boundaries
+  and cursors across streams. Not modelled: the `$id` and `$created_at` order keys and time fields (the model has none). What every plan returns is proved (`queryPage_rows_sound`, `queryPage_rows_hide`, in
   `lean/Strata/PlanProofs.lean`), and `queryPage_system_rows` follows from it; `query_wrong_cursor` and
   `query_scan_limit` hold for the plans they name. The order of a planned page and that a record comes once across
   pages are proved for the scan only (`queryAll_sorted`, `query_pages_nodup`); for the window and index plans they

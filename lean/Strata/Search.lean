@@ -112,6 +112,7 @@ def exprReadsRecord : Expr → Bool
   | .not a => exprReadsRecord a
   | .isNull a => exprReadsRecord a
   | .param _ => false
+  | .mem a b => exprReadsRecord a || exprReadsRecord b
 
 /-- An empty record, for deciding a read rule that reads no record. -/
 def emptyRecord : Record := { owner := none, version := 0, fields := [] }

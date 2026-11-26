@@ -276,6 +276,40 @@ theorem pageOf_sound (c : Ctx) (size : Nat) (cursor : Option Cursor) (r : ReadRe
       | (cases h; intro x hx; cases hx)
       | cases h
 
+/-! ## `in` probes (ST-21)
+
+`field in [list]` and `field in $p` plan as list probes, as `atom_of` makes them; their streams are
+merged by `indexLoop`, which `index_sound` and `pageOf_sound` cover. -/
+
+theorem atomOf_in_list (q : QueryDef) (s : Scope) (f : FieldId) (es : List Elem) :
+    atomOf q (.mem (.field s f) (.lit (.list es))) = some (f, .inp (.inList (es.map Elem.toVal))) := rfl
+
+theorem atomOf_in_param (q : QueryDef) (s : Scope) (f : FieldId) (n : String)
+    (h : q.params.contains n = true) :
+    atomOf q (.mem (.field s f) (.param n)) = some (f, .inp (.inParam n)) := by
+  have h' : n ∈ q.params := by simpa using h
+  simp [atomOf, fieldOf, h']
+
+/-- A list that resolves to streams has one to sixteen of them (`MAX_IN_VALUES`). -/
+theorem listStreams_bounded (items : List Val) (bs : List (Bound × Bound))
+    (h : listStreams items = .streams bs) : 0 < bs.length ∧ bs.length ≤ 16 := by
+  unfold listStreams at h
+  dsimp only at h
+  split at h
+  · cases h
+  · split at h
+    · cases h
+    · rename_i hne
+      split at h
+      · cases h
+      · rename_i hle
+        cases h
+        simp only [List.length_map]
+        refine ⟨?_, by omega⟩
+        cases hv : (List.foldl (fun acc v => insertSorted v acc) [] (List.filter (· != .null) items)) with
+        | nil => simp [hv] at hne
+        | cons _ _ => simp
+
 end Planner
 
 /-- Every row of a named query's page, whatever its plan and cursor, is a stored record of the query's

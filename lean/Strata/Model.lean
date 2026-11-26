@@ -637,6 +637,7 @@ def Expr.stateOnly : Expr → Bool
   | .isNull a => a.stateOnly
   -- An input is not state: a constraint or default never has one (slice 14).
   | .param _ => false
+  | .mem a b => a.stateOnly && b.stateOnly
 
 /-- Every constraint of the tenant holds of every stored record: none is `false` or unevaluable. -/
 def Tenant.Satisfied (t : Tenant) : Prop :=

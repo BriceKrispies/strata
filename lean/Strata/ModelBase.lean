@@ -89,7 +89,7 @@ inductive CmpOp where
 
 /-- The expression language of constraints and expression defaults (slice 5): the kernel's
     `tenant-rule-language` restricted to literals, field reads of the three scopes, the principal,
-    comparisons, the three-valued connectives and `isNull`. Its evaluation, and the errors it can
+    comparisons, the three-valued connectives, `isNull` and `in` (`mem`). Its evaluation, and the errors it can
     raise, are in the section "Expressions" below. -/
 inductive Expr where
   /-- A literal value. -/
@@ -114,6 +114,9 @@ inductive Expr where
   /-- An input of the operation being invoked, by name; `null` never: an unbound name is an error (slice 14).
       The constraints and defaults of a schema are checked with no inputs, so a parameter there is unbound. -/
   | param (name : String)
+  /-- `a in b` (the kernel's `Expr::In`): `null` when either side is `null`, whether `a` is an element
+      when `b` is a list, an error otherwise. -/
+  | mem (a b : Expr)
   deriving DecidableEq, Repr
 
 /-! ## Principals, roles and policies (slice 6)
@@ -386,6 +389,18 @@ def compareVals (op : CmpOp) (x y : Val) : EvalResult :=
       | .str a, .str b => .ok (.bool (ordTest op (decide (a < b)) (decide (a = b))))
       | _, _ => .error ()
 
+/-- A list element as a value. -/
+def Elem.toVal : Elem → Val
+  | .null => .null | .int i => .int i | .str s => .str s | .bool b => .bool b | .ref id => .ref id
+
+/-- `x in y`, as the kernel's `Expr::In` evaluates it. -/
+def memberOf (x y : Val) : EvalResult :=
+  match x, y with
+  | .null, _ => .ok .null
+  | _, .null => .ok .null
+  | x, .list es => .ok (.bool (es.any (fun e => e.toVal == x)))
+  | _, _ => .error ()
+
 /-- An operand of `not` or of a connective: a boolean, or `null`. -/
 def truthOf : Val → EvalResult
   | .bool b => .ok (.bool b)
@@ -440,6 +455,9 @@ def evalExpr (env : ExprEnv) : Expr → EvalResult
   | .param n => match env.params.find? (fun q => q.1 == n) with
     | some q => .ok q.2
     | none => .error ()
+  | .mem a b => match evalExpr env a, evalExpr env b with
+    | .ok x, .ok y => memberOf x y
+    | _, _ => .error ()
 
 /-- The environment a write's constraints are checked in: the candidate record (as `record` and as
     `new`), the stored record it replaces (none on a create), and the caller. -/

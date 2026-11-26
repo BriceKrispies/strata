@@ -75,6 +75,15 @@ theorem not_int : evalExpr {} (.not (.lit (.int 1))) = .error () := rfl
 theorem isNull_null : evalExpr {} (.isNull (.lit .null)) = .ok (.bool true) := rfl
 theorem isNull_value : evalExpr {} (.isNull (.lit (.int 1))) = .ok (.bool false) := rfl
 
+-- `in` (ST-21): `null` on either side first, then membership in a list, else an error.
+theorem in_null_item : evalExpr {} (.mem (.lit .null) (.lit (.int 1))) = .ok .null := rfl
+theorem in_null_list : evalExpr {} (.mem (.lit (.int 1)) (.lit .null)) = .ok .null := rfl
+theorem in_hit : evalExpr {} (.mem (.lit (.int 1)) (.lit (.list [.null, .int 1]))) = .ok (.bool true) := rfl
+theorem in_null_element : evalExpr {} (.mem (.lit (.int 1)) (.lit (.list [.null]))) = .ok (.bool false) := rfl
+theorem in_kind_miss : evalExpr {} (.mem (.lit (.int 1)) (.lit (.list [.bool true]))) = .ok (.bool false) := rfl
+theorem in_empty : evalExpr {} (.mem (.lit (.int 1)) (.lit (.list []))) = .ok (.bool false) := rfl
+theorem in_not_list : evalExpr {} (.mem (.lit (.int 1)) (.lit (.int 1))) = .error () := rfl
+
 theorem cmp_null_operand : evalExpr {} (.cmp .eq (.lit .null) (.lit (.str "x"))) = .ok .null := rfl
 theorem cmp_kind_error : evalExpr {} (.cmp .eq (.lit (.int 1)) (.lit (.str "x"))) = .error () := rfl
 theorem cmp_int_lt : evalExpr {} (.cmp .lt (.lit (.int 1)) (.lit (.int 2))) = .ok (.bool true) := rfl
@@ -251,6 +260,9 @@ theorem evalExpr_congr (env env' : ExprEnv) (hr : env.record = env'.record)
   | .isNull a, hs => by
     simp only [Expr.stateOnly] at hs
     simp only [evalExpr, evalExpr_congr env env' hr hn a hs]
+  | .mem a b, hs => by
+    simp only [Expr.stateOnly, Bool.and_eq_true] at hs
+    simp only [evalExpr, evalExpr_congr env env' hr hn a hs.1, evalExpr_congr env env' hr hn b hs.2]
 
 theorem constraintProblem_congr (env env' : ExprEnv) (hr : env.record = env'.record)
     (hn : env.new = env'.new) : ∀ (cs : List Expr), (∀ c ∈ cs, c.stateOnly = true) →

@@ -139,6 +139,10 @@ def predShape (sc : Schema) : Expr → Option SegShape
   | .isNull a => do
     let _ ← predShape sc a
     some .bool
+  | .mem a b => do
+    let _ ← predShape sc a
+    let sb ← predShape sc b
+    if sb == .any || sb == .list then some .bool else none
 
 /-- The nodes of an expression (the kernel's `expr_nodes`): one for each node, the leaves included. -/
 def segNodes : Expr → Nat
@@ -152,6 +156,7 @@ def segNodes : Expr → Nat
   | .or a b => 1 + segNodes a + segNodes b
   | .not a => 1 + segNodes a
   | .isNull a => 1 + segNodes a
+  | .mem a b => 1 + segNodes a + segNodes b
 
 /-- The record fields a predicate reads (the kernel's `Reads.subject_fields`). -/
 def predFields : Expr → List FieldId
@@ -161,6 +166,7 @@ def predFields : Expr → List FieldId
   | .or a b => predFields a ++ predFields b
   | .not a => predFields a
   | .isNull a => predFields a
+  | .mem a b => predFields a ++ predFields b
   | _ => []
 
 /-- Whether a predicate reads a system attribute of the subject record (the kernel's `system_attributes`): the creator. -/
@@ -171,6 +177,7 @@ def predSystem : Expr → Bool
   | .or a b => predSystem a || predSystem b
   | .not a => predSystem a
   | .isNull a => predSystem a
+  | .mem a b => predSystem a || predSystem b
   | _ => false
 
 /-- A predicate is admitted for its subject schema: within the node bound, and a truth value (SEG-002, SEG-004). -/
@@ -367,6 +374,7 @@ def predRoles : Expr → Bool
   | .or a b => predRoles a || predRoles b
   | .not a => predRoles a
   | .isNull a => predRoles a
+  | .mem a b => predRoles a || predRoles b
   | _ => false
 
 /-- The users whose roles a step changed: the persons of its `MemberChanged` events (a team names no user, and a team's

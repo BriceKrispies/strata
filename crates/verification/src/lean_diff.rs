@@ -1906,7 +1906,7 @@ fn read_op(rng: &mut Lcg) -> Op {
 }
 
 /// The fixture's queries the kernel plans as a window or an index, with the parameters each declares.
-const PLAN_QUERIES: [(&str, &[&str]); 14] = [
+const PLAN_QUERIES: [(&str, &[&str]); 22] = [
     ("q_all", &[]),
     ("q_all3", &[]),
     ("q_range", &["lo", "hi"]),
@@ -1921,11 +1921,22 @@ const PLAN_QUERIES: [(&str, &[&str]); 14] = [
     ("q_not", &[]),
     ("q_text", &["name"]),
     ("q_two", &["lo", "hi"]),
+    ("q_in", &[]),
+    ("q_inp", &["names"]),
+    ("q_in_rank", &["ranks"]),
+    ("q_in_pair", &["names"]),
+    ("q_in_none", &[]),
+    ("q_in_eq", &["ranks", "name"]),
+    ("q_tagged", &["name"]),
+    ("q_in_hidden", &["names"]),
 ];
 
 /// A parameter of a plan query: mostly a value of the kind its filter compares, sometimes another kind,
 /// `null`, an extreme integer, or a string past the index key limit.
 fn plan_param(rng: &mut Lcg, name: &str) -> String {
+    if name == "names" || name == "ranks" {
+        return list_param(rng, name == "names");
+    }
     match rng.below(16) {
         0 => "n".to_string(),
         1 => "b:1".to_string(),
@@ -1936,6 +1947,43 @@ fn plan_param(rng: &mut Lcg, name: &str) -> String {
         5 => format!("s:{}", word(rng)),
         _ => format!("i:{}", rng.below(14) as i64 - 2),
     }
+}
+
+/// A list parameter of an `in` query: mostly a few words or integers, with duplicates and `null`, sometimes empty,
+/// past the 16 streams, of mixed kinds, holding an unkeyable string, or not a list at all.
+fn list_param(rng: &mut Lcg, words: bool) -> String {
+    let item = |rng: &mut Lcg| {
+        if words {
+            format!("s:{}", word(rng))
+        } else {
+            format!("i:{}", rng.below(14) as i64 - 2)
+        }
+    };
+    let items: Vec<String> = match rng.below(16) {
+        0 => return "n".to_string(),
+        1 => return item(rng),
+        2 => Vec::new(),
+        3 => (0..17).map(|i| format!("i:{i}")).collect(),
+        4 => vec![item(rng), format!("s:{}", "k".repeat(240))],
+        5 => vec![
+            item(rng),
+            "b:1".to_string(),
+            format!("s:{}", word(rng)),
+            "i:3".to_string(),
+        ],
+        _ => {
+            let mut items: Vec<String> = (0..1 + rng.below(4)).map(|_| item(rng)).collect();
+            if rng.below(3) == 0 {
+                let again = items[0].clone();
+                items.push(again);
+            }
+            if rng.below(4) == 0 {
+                items.push("n".to_string());
+            }
+            items
+        }
+    };
+    format!("l:{}", items.join(","))
 }
 
 /// A read of a plan query (or its plan): its parameters, a page size, and a cursor, often the next
@@ -2057,10 +2105,21 @@ fn with_reads(seed: u64, mut ops: Scenario) -> Scenario {
                 "name" => format!("name=s:{filled_word}"),
                 "lo" => format!("lo=i:{}", start + rng.below(6) as i64 - 3),
                 "hi" => format!("hi=i:{}", start + rng.below(300) as i64),
+                // The filled word and another, so the streams of an `in` merge.
+                "names" => format!("names=l:s:{filled_word},s:{}", word(&mut rng)),
+                "ranks" => format!(
+                    "ranks=l:i:{},i:{},i:{}",
+                    start + rng.below(6) as i64,
+                    start + rng.below(300) as i64,
+                    start + rng.below(6) as i64
+                ),
                 _ => format!("{p}={}", plan_param(&mut rng, p)),
             })
             .collect();
-        args.push(format!("page={}", [1, 2, 50, 100, 200][rng.below(5) as usize]));
+        args.push(format!(
+            "page={}",
+            [1, 2, 50, 100, 200][rng.below(5) as usize]
+        ));
         for i in 0..1 + rng.below(4) {
             let mut args = args.clone();
             if i > 0 {

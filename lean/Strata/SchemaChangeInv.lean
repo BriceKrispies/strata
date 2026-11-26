@@ -755,6 +755,10 @@ theorem evalExpr_storedEnv_congr (r r' : Record) (ho : r.owner = r'.owner) :
     intro h
     simp only [evalExpr]
     rw [iha (fun f hf => h f (by simp [Expr.reads, hf]))]
+  | mem a b iha ihb =>
+    intro h
+    simp only [evalExpr]
+    rw [iha (fun f hf => h f (by simp [Expr.reads, hf])), ihb (fun f hf => h f (by simp [Expr.reads, hf]))]
 
 theorem constraintProblem_storedEnv_congr (r r' : Record) (ho : r.owner = r'.owner) :
     ∀ cs : List Expr, (∀ c ∈ cs, ∀ f ∈ c.reads, r.fields.get f = r'.fields.get f) →

@@ -193,7 +193,7 @@ pub struct Policy {
 
 /// An expression of a constraint or of a field default (slice 5). Lean's `Expr`: a literal (tag
 /// `0`), a field read (`1`, the scope and the field id), the principal (`2`), a comparison (`3`),
-/// `and` (`4`), `or` (`5`), `not` (`6`), `isNull` (`7`) and `$created_by` (`8`, the scope) and `param` (`9`, an input of an operation by name).
+/// `and` (`4`), `or` (`5`), `not` (`6`), `isNull` (`7`) `$created_by` (`8`, the scope), `param` (`9`, an input of an operation by name) and `in` (`10`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Expr {
     Lit(Val),
@@ -207,6 +207,8 @@ pub enum Expr {
     CreatedBy(Scope),
     /// An input of the running operation, by name (tag `9`; slice 14). Unbound outside an operation.
     Param(String),
+    /// `a in b` (tag `10`; ST-21), the kernel's `Expr::In`.
+    In(Box<Expr>, Box<Expr>),
 }
 
 /// The definition of a field of the schema. `default` is the expression a create fills the field
@@ -1099,6 +1101,11 @@ fn put_expr(out: &mut Vec<u8>, e: &Expr) {
         Expr::Param(n) => {
             out.push(9);
             put_str(out, n);
+        }
+        Expr::In(a, b) => {
+            out.push(10);
+            put_expr(out, a);
+            put_expr(out, b);
         }
     }
 }
@@ -2357,6 +2364,11 @@ fn get_expr(r: &mut Reader<'_>, depth: usize) -> Option<Expr> {
         7 => Some(Expr::IsNull(Box::new(get_expr(r, depth + 1)?))),
         8 => Some(Expr::CreatedBy(get_scope(r)?)),
         9 => Some(Expr::Param(get_str(r)?)),
+        10 => {
+            let a = get_expr(r, depth + 1)?;
+            let b = get_expr(r, depth + 1)?;
+            Some(Expr::In(Box::new(a), Box::new(b)))
+        }
         _ => None,
     }
 }

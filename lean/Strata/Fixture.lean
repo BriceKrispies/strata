@@ -291,7 +291,10 @@ def fixtureReadRules : FieldRules :=
     `q_elm`) and ordered by field `2` through the pair index (`q_pair`); a literal range on field `2` descending
     (`q_high`); the principal (`q_mine`); a hidden field, which is a scan (`q_hidden`); a conjunction whose
     first equality is the index (`q_flag`); `!=` alone, a scan (`q_not`); a range on text, a scan
-    (`q_text`); an equality and a bound on the field it orders by (`q_two`). -/
+    (`q_text`); an equality and a bound on the field it orders by (`q_two`). The `in` queries (ST-21): a literal list
+    with a duplicate and a `null` (`q_in`), a list parameter in id order (`q_inp`), on the field it orders by
+    (`q_in_rank`) and through the pair index (`q_in_pair`); an empty list (`q_in_none`); an equality that wins over a
+    list (`q_in_eq`); a parameter in a list field, a scan (`q_tagged`); a hidden field, a scan (`q_in_hidden`). -/
 def planQueries : List (QueryId × QueryDef) :=
   let f (n : FieldId) : Expr := .field .record n
   [("q_all", { ty := 1 }),
@@ -329,7 +332,28 @@ def planQueries : List (QueryId × QueryDef) :=
    ("q_two",
     { ty := 1, params := ["lo", "hi"],
       filter := some (.and (.cmp .eq (f 2) (.param "lo")) (.cmp .ge (f 2) (.param "hi"))),
-      order := [(2, false)], limit := some 2 })]
+      order := [(2, false)], limit := some 2 }),
+   ("q_in",
+    { ty := 1,
+      filter := some (.mem (f 1) (.lit (.list [.str "elm", .str "oak", .str "elm", .null]))),
+      limit := some 3 }),
+   ("q_inp",
+    { ty := 1, params := ["names"], filter := some (.mem (f 1) (.param "names")) }),
+   ("q_in_rank",
+    { ty := 1, params := ["ranks"], filter := some (.mem (f 2) (.param "ranks")),
+      order := [(2, true)] }),
+   ("q_in_pair",
+    { ty := 1, params := ["names"], filter := some (.mem (f 1) (.param "names")),
+      order := [(2, false)], limit := some 3 }),
+   ("q_in_none",
+    { ty := 1, filter := some (.mem (f 1) (.lit (.list []))) }),
+   ("q_in_eq",
+    { ty := 1, params := ["ranks", "name"],
+      filter := some (.and (.mem (f 2) (.param "ranks")) (.cmp .eq (f 1) (.param "name"))) }),
+   ("q_tagged",
+    { ty := 1, params := ["name"], filter := some (.mem (.param "name") (f 7)) }),
+   ("q_in_hidden",
+    { ty := 1, params := ["names"], filter := some (.mem (f 10) (.param "names")) })]
 
 /-- The named queries of the fixture. `items_by_rank` lists the items by field `2` descending;
     `items_not_elm` those not named `elm`, by field `3` then field `2` descending, three to a page,

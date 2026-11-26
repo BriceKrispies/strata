@@ -750,6 +750,81 @@ fn fixture_queries() -> Vec<SchemaChange> {
             vec![key("f02", false)],
             Some(2),
         ),
+        query(
+            "q_in",
+            item(),
+            Some(Expr::In(
+                var("f01"),
+                lit(Value::List(vec![
+                    Value::Str("elm".into()),
+                    Value::Str("oak".into()),
+                    Value::Str("elm".into()),
+                    Value::Null,
+                ])),
+            )),
+            &[],
+            vec![],
+            Some(3),
+        ),
+        query(
+            "q_inp",
+            item(),
+            Some(Expr::In(var("f01"), param("names"))),
+            &["names"],
+            vec![],
+            None,
+        ),
+        query(
+            "q_in_rank",
+            item(),
+            Some(Expr::In(var("f02"), param("ranks"))),
+            &["ranks"],
+            vec![key("f02", true)],
+            None,
+        ),
+        query(
+            "q_in_pair",
+            item(),
+            Some(Expr::In(var("f01"), param("names"))),
+            &["names"],
+            vec![key("f02", false)],
+            Some(3),
+        ),
+        query(
+            "q_in_none",
+            item(),
+            Some(Expr::In(var("f01"), lit(Value::List(vec![])))),
+            &[],
+            vec![],
+            None,
+        ),
+        query(
+            "q_in_eq",
+            item(),
+            Some(and(
+                Expr::In(var("f02"), param("ranks")),
+                cmp(CmpOp::Eq, var("f01"), param("name")),
+            )),
+            &["ranks", "name"],
+            vec![],
+            None,
+        ),
+        query(
+            "q_tagged",
+            item(),
+            Some(Expr::In(param("name"), var("f07"))),
+            &["name"],
+            vec![],
+            None,
+        ),
+        query(
+            "q_in_hidden",
+            item(),
+            Some(Expr::In(var("f10"), param("names"))),
+            &["names"],
+            vec![],
+            None,
+        ),
     ]);
     changes.into_iter().map(with_aggregates).collect()
 }
@@ -2574,11 +2649,7 @@ impl RecordEngine for KernelRecords {
         self.world = fixture_world(false).0;
     }
     fn step(&mut self, intent: &Intent, ctx: &Context) -> Result<(), ErrorKind> {
-        self.world = self
-            .world
-            .step(intent, ctx)
-            .map_err(|error| error.kind)?
-            .0;
+        self.world = self.world.step(intent, ctx).map_err(|error| error.kind)?.0;
         Ok(())
     }
     fn read(&mut self, request: &ReadRequest, ctx: &Context) -> Result<ReadResult, DomainError> {
@@ -2603,7 +2674,11 @@ fn records_state(engine: &mut dyn RecordEngine) -> Vec<String> {
         ));
         for object in tenant.schema.objects.keys() {
             for record in tenant.records_of(object) {
-                out.push(format!("record {object} {} {}", record.id, record_text(record)));
+                out.push(format!(
+                    "record {object} {} {}",
+                    record.id,
+                    record_text(record)
+                ));
             }
         }
     }
@@ -2718,7 +2793,9 @@ pub fn records_output(engine: &mut dyn RecordEngine, scenarios: &str) -> String 
                         None => continue,
                     },
                     [kind @ ("require" | "unique"), field, mode] => {
-                        let Ok(n) = field.parse::<u64>() else { continue };
+                        let Ok(n) = field.parse::<u64>() else {
+                            continue;
+                        };
                         let state = engine.tenant(&id(format!("t{tenant}")));
                         let mut def = state
                             .as_deref()
