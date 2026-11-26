@@ -296,7 +296,7 @@ theorem _root_.Other.rooted : 4 = 4 := rfl
 test('audit_is_generated_from_the_verifies_index: Lean names the theorems, the index must agree', () => {
   const sites = indexLean('lean/Strata/X.lean', AUDITED);
   assert.deepEqual(sites.map((s) => s.qualified), ['Strata.top', 'Strata.inMutual', 'Strata.Query.nested', 'Other.rooted']);
-  assert.ok(AUDIT_LEAN.includes('import Strata\n'));
+  assert.ok(AUDIT_LEAN.includes('import Strata.Claims\n'));
   assert.ok(AUDIT_LEAN.includes('collectAxioms'));
   assert.deepEqual(auditProblems(parseAudit(AUDIT_OUT), sites.slice(0, 2)).filter((p) => !p.startsWith('Lean finds')), []);
 });

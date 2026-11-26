@@ -4,6 +4,7 @@ defaultTargets = ["Strata", "strata_model"]
 
 [[lean_lib]]
 name = "Strata"
+roots = ["Strata", "Strata.Claims"]
 
 [[lean_exe]]
 name = "strata_model"

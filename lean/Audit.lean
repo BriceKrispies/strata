@@ -4,7 +4,7 @@ module whose doc comment says Verifies:, and prints one AUDIT line per declarati
 module, doc comment, statement, a hash of the Strata definitions the statement rests on, its
 axioms, and the checks of the Witness: and Broken: it names.
 -/
-import Strata
+import Strata.Claims
 import Lean
 
 open Lean Meta Elab Command
