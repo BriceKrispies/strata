@@ -1,6 +1,9 @@
 //! The slow tests of strata-storage-sqlite, gathered into one test binary: each module below is one of
 //! the package's test files, unchanged.
 
+#[path = "read_differential.rs"]
+mod read_differential;
+
 #[path = "query_plan_scale.rs"]
 mod query_plan_scale;
 

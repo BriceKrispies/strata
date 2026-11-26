@@ -116,3 +116,16 @@ run_cmd do
     rows := rows.push (user.toString, row)
   for (_, row) in rows.qsort (·.1 < ·.1) do
     IO.println s!"AUDIT {row.compress}"
+  -- Every theorem of a Strata module, for the proof obligations of `crates/verification`.
+  let mut theorems : Array (String × Json) := #[]
+  for (name, info) in env.constants.toList do
+    let .thmInfo _ := info | continue
+    let some idx := env.getModuleIdxFor? name | continue
+    let some mod := env.header.moduleNames[idx.toNat]? | continue
+    unless (`Strata).isPrefixOf mod && !name.isInternal do continue
+    let axioms ← collectAxioms name
+    let user := (privateToUserName? name).getD name
+    theorems := theorems.push (user.toString, Json.mkObj [("name", toJson user.toString),
+      ("axioms", toJson ((axioms.map (·.toString)).qsort (· < ·)))])
+  for (_, row) in theorems.qsort (·.1 < ·.1) do
+    IO.println s!"AXIOMS {row.compress}"

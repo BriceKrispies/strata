@@ -34,8 +34,22 @@
 //!                              one intent, as `create f=v ..`, `update <id> [v=n] f=v ..`,
 //!                              `patch <id> [v=n] f=v ..`, `delete <id> [v=n]`,
 //!                              `require <field> strict|lax`
+//! op <tenant> <principal> query <name> [size=<n>] [cursor=prev|<cursor>] [<param>=<value>]..
+//!                              a named query read; `prev` is the previous read's next cursor
+//! op <tenant> <principal> plan <name>
+//!                              the plan of a fixture query: `window`, `scan` or `index ..`
+//! op <tenant> <principal> fill <count> f=v ..
+//!                              `count` creates of the same fields, to reach the read bounds
 //! end                          prints the final state and returns to the initial world
 //! ```
+//!
+//! A read prints `read [<row>; <row>..] next=<cursor>`, each row as a state line without
+//! `record`, the cursor as `none`, `after:<id>`, `offset:<n>` or `at:<value>@<id>`; a refusal
+//! prints `err no_tenant|unknown_query|invalid|limit_exceeded`; a fill prints `filled <n>`. The
+//! fixture's queries are `fixture_queries` here and `fixtureQueries` in `Main.lean`; a viewer
+//! (`n*100+4`) reads the records whose field 3 is true, and field 7 is shown only to its creator.
+//! The same files run through the stores (`Engine`, and `strata-storage-api`'s
+//! `conformance::read_differential`).
 //!
 //! A value is `n`, `i:<int>`, `s:<text>`, `s*<count>:<text>` (the text repeated), `b:1`, `b:0`,
 //! `r:<id>`, or a list: `l:<element>,<element>,..` (`l:` is empty) or `l*<count>:<element>`.
@@ -47,7 +61,7 @@
 //!
 //! Agreement on these scenarios is evidence of correspondence on the modelled fragment. It is
 //! not a proof, and it says nothing about what the model leaves out: constraints, workflows,
-//! references, uniqueness, queries, events.
+//! uniqueness, events, aggregates, and queries beyond the fixture's fragment.
 
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -150,6 +164,17 @@ pub fn scenarios(seed: u64, count: usize) -> String {
             };
             out.push_str(format!("op {tenant} {principal} {op}").trim_end());
             out.push('\n');
+            if rng.below(3) == 0 {
+                let reader = if rng.below(3) == 0 {
+                    home + 4
+                } else {
+                    home + rng.below(4)
+                };
+                let (name, args) = crate::lean_diff::read_tokens(&mut |n| rng.below(n));
+                let line = format!("op {tenant} {reader} query {name} {}", args.join(" "));
+                out.push_str(line.trim_end());
+                out.push('\n');
+            }
         }
         out.push_str("end\n");
     }
@@ -163,7 +188,8 @@ where
     T::try_from(text).expect("fixture identifiers are valid")
 }
 
-fn item() -> ObjectTypeId {
+/// The fixture's one object type.
+pub fn item() -> ObjectTypeId {
     id("item".to_string())
 }
 
@@ -200,11 +226,128 @@ fn field_def(n: u64, required: bool) -> FieldDef {
         unique: false,
         // Field 6 has the constant default 7.
         default: (n == 6).then_some(Expr::Lit(Value::Int(7))),
-        read: None,
+        read: (n == 7).then(created_by_reader),
         personal: None,
         normalise: None,
         computed: None,
     }
+}
+
+/// `record.$created_by == principal`.
+fn created_by_reader() -> Expr {
+    Expr::Cmp(
+        CmpOp::Eq,
+        Box::new(Expr::Var(Scope::Record, "$created_by".into())),
+        Box::new(Expr::Principal),
+    )
+}
+
+/// The named queries of the fixture, the model's `fixtureQueries`: each plan the kernel makes.
+fn fixture_queries() -> Vec<QueryDef> {
+    let var = |n: u64| Expr::Var(Scope::Record, format!("f{n}"));
+    let param = |name: &str| Expr::Param(name.into());
+    let cmp = |op: CmpOp, a: Expr, b: Expr| Expr::Cmp(op, Box::new(a), Box::new(b));
+    let key = |n: u64, descending: bool| OrderKey {
+        field: format!("f{n}"),
+        descending,
+    };
+    let q = |name: &str,
+             filter: Option<Expr>,
+             order: Vec<OrderKey>,
+             params: &[&str],
+             limit: Option<u32>| {
+        QueryDef {
+            id: id(name.to_string()),
+            object: item(),
+            filter,
+            params: params.iter().map(|p| p.to_string()).collect(),
+            order,
+            limit,
+            aggregates: None,
+            declared_fields: None,
+            tree: None,
+        }
+    };
+    let in_ = |a: Expr, b: Expr| Expr::In(Box::new(a), Box::new(b));
+    vec![
+        q("all", None, vec![], &[], None),
+        q("lim3", None, vec![], &[], Some(3)),
+        q("by2", None, vec![key(2, false)], &[], None),
+        q(
+            "eq",
+            Some(cmp(CmpOp::Eq, var(2), param("a"))),
+            vec![],
+            &["a"],
+            None,
+        ),
+        q("in", Some(in_(var(2), param("vs"))), vec![], &["vs"], None),
+        q(
+            "range",
+            Some(Expr::And(vec![
+                cmp(CmpOp::Ge, var(2), param("lo")),
+                cmp(CmpOp::Lt, var(2), param("hi")),
+            ])),
+            vec![key(2, false)],
+            &["lo", "hi"],
+            None,
+        ),
+        q(
+            "rdesc",
+            Some(cmp(CmpOp::Gt, var(2), param("lo"))),
+            vec![key(2, true)],
+            &["lo"],
+            None,
+        ),
+        q(
+            "pair",
+            Some(cmp(CmpOp::Eq, var(3), param("b"))),
+            vec![key(2, true)],
+            &["b"],
+            None,
+        ),
+        q(
+            "pstr",
+            Some(cmp(CmpOp::Eq, var(1), param("s"))),
+            vec![key(2, false)],
+            &["s"],
+            None,
+        ),
+        q(
+            "gt",
+            Some(cmp(CmpOp::Gt, var(2), param("lo"))),
+            vec![],
+            &["lo"],
+            None,
+        ),
+        q(
+            "iddesc",
+            Some(cmp(CmpOp::Eq, var(3), param("b"))),
+            vec![OrderKey {
+                field: "$id".into(),
+                descending: true,
+            }],
+            &["b"],
+            None,
+        ),
+        q("two", None, vec![key(2, false), key(1, true)], &[], None),
+        q(
+            "lit",
+            Some(cmp(CmpOp::Eq, var(3), Expr::Lit(Value::Bool(true)))),
+            vec![],
+            &[],
+            None,
+        ),
+        q(
+            "inlit",
+            Some(in_(
+                var(2),
+                Expr::Lit(Value::List(vec![Value::Int(1), Value::Int(2), Value::Null])),
+            )),
+            vec![key(2, false)],
+            &[],
+            None,
+        ),
+    ]
 }
 
 fn principal(n: u64) -> Principal {
@@ -213,12 +356,25 @@ fn principal(n: u64) -> Principal {
 
 /// The kernel world that corresponds to the model's `initialWorld`.
 fn initial_world() -> World {
-    let mut world = World::default();
+    fixture_setup()
+        .iter()
+        .fold(World::default(), |world, (ctx, intent)| {
+            world
+                .step(intent, ctx)
+                .expect("the fixture world installs")
+                .0
+        })
+}
+
+/// The intents that build the model's `initialWorld`, in order, each with its context: what an
+/// engine runs before every scenario.
+pub fn fixture_setup() -> Vec<(Context, Intent)> {
+    let mut steps = Vec::new();
     let mut at = 0;
     for n in [1u64, 2] {
         let tenant: TenantId = id(format!("t{n}"));
         let owner = n * 100;
-        let mut run = |world: &World, who: Principal, intent: Intent| {
+        let mut run = |steps: &mut Vec<(Context, Intent)>, who: Principal, intent: Intent| {
             at += 1;
             let ctx = Context {
                 tenant: tenant.clone(),
@@ -232,13 +388,10 @@ fn initial_world() -> World {
                 hop: None,
                 agent: None,
             };
-            world
-                .step(&intent, &ctx)
-                .expect("the fixture world installs")
-                .0
+            steps.push((ctx, intent));
         };
-        world = run(
-            &world,
+        run(
+            &mut steps,
             Principal::System,
             Intent::CreateTenant {
                 name: format!("t{n}"),
@@ -266,6 +419,7 @@ fn initial_world() -> World {
         let changes = vec![
             SchemaChange::DefineRole(role("editor")),
             SchemaChange::DefineRole(role("writer")),
+            SchemaChange::DefineRole(role("viewer")),
             SchemaChange::DefineObject {
                 id: item(),
                 label: "Item".into(),
@@ -301,9 +455,21 @@ fn initial_world() -> World {
                 &[Action::Update, Action::Delete],
                 Some(own),
             ),
+            // A viewer reads a record whose field 3 is true.
+            policy(
+                "viewers_flagged",
+                "viewer",
+                &[Action::Read],
+                Some(Expr::Cmp(
+                    CmpOp::Eq,
+                    Box::new(Expr::Var(Scope::Record, "f3".into())),
+                    Box::new(Expr::Lit(Value::Bool(true))),
+                )),
+            ),
         ]);
-        world = run(
-            &world,
+        changes.extend(fixture_queries().into_iter().map(SchemaChange::DefineQuery));
+        run(
+            &mut steps,
             principal(owner),
             Intent::ChangeSchema {
                 changes,
@@ -315,9 +481,10 @@ fn initial_world() -> World {
             (owner + 1, "editor"),
             (owner + 2, "writer"),
             (owner + 3, "writer"),
+            (owner + 4, "viewer"),
         ] {
-            world = run(
-                &world,
+            run(
+                &mut steps,
                 principal(owner),
                 Intent::AssignRole {
                     principal: id(format!("p{member}")),
@@ -326,7 +493,7 @@ fn initial_world() -> World {
             );
         }
     }
-    world
+    steps
 }
 
 /// A scalar, reference or `n`: the element of a list, or a whole value. Garbage reads as `null`,
@@ -436,11 +603,24 @@ fn show_error(kind: ErrorKind) -> &'static str {
 }
 
 fn show_world(world: &World) -> Vec<String> {
+    [1u64, 2]
+        .iter()
+        .flat_map(|n| show_tenant(*n, world.tenants.get(&fixture_tenant(*n)).map(|t| &**t)))
+        .collect()
+}
+
+/// The tenant id of the model's tenant `n`.
+pub fn fixture_tenant(n: u64) -> TenantId {
+    id(format!("t{n}"))
+}
+
+/// The state lines of the model's tenant `n`.
+pub fn show_tenant(n: u64, tenant: Option<&TenantState>) -> Vec<String> {
     let mut out = Vec::new();
-    for n in [1u64, 2] {
-        let Some(tenant) = world.tenants.get(&id::<TenantId>(format!("t{n}"))) else {
+    {
+        let Some(tenant) = tenant else {
             out.push(format!("tenant {n} absent"));
-            continue;
+            return out;
         };
         let required: Vec<String> = tenant.schema.objects[&item()]
             .fields
@@ -454,130 +634,340 @@ fn show_world(world: &World) -> Vec<String> {
             required.join(",")
         ));
         for record in tenant.records_of(&item()) {
-            let owner = record
-                .created_by
-                .as_ref()
-                .map_or("0", |p| &p.as_str()[1..])
-                .to_string();
-            let fields: Vec<String> = record
-                .fields
-                .iter()
-                .map(|(field, value)| format!("{}={}", &field.as_str()[1..], show_value(value)))
-                .collect();
-            out.push(
-                format!(
-                    "record {} owner={owner} v={} {}",
-                    record.id,
-                    record.version,
-                    fields.join(" ")
-                )
-                .trim_end()
-                .to_string(),
-            );
+            out.push(format!("record {}", show_record(record)));
         }
     }
     out
 }
 
+/// `<id> owner=<n> v=<n> <field>=<value> ..`, a state line without `record`, and a read row.
+fn show_record(record: &Record) -> String {
+    let owner = record
+        .created_by
+        .as_ref()
+        .map_or("0", |p| &p.as_str()[1..])
+        .to_string();
+    let fields: Vec<String> = record
+        .fields
+        .iter()
+        .map(|(field, value)| format!("{}={}", &field.as_str()[1..], show_value(value)))
+        .collect();
+    format!(
+        "{} owner={owner} v={} {}",
+        record.id,
+        record.version,
+        fields.join(" ")
+    )
+    .trim_end()
+    .to_string()
+}
+
+fn show_cursor(cursor: Option<&PageCursor>) -> String {
+    match cursor {
+        None => "none".into(),
+        Some(PageCursor::After(id)) => format!("after:{}", id.0),
+        Some(PageCursor::Offset(n)) => format!("offset:{n}"),
+        Some(PageCursor::At(p)) => format!("at:{}@{}", show_value(&p.value), p.id.0),
+    }
+}
+
+fn show_read_error(kind: ErrorKind) -> String {
+    match kind {
+        ErrorKind::TenantNotFound => "no_tenant".into(),
+        ErrorKind::UnknownQuery => "unknown_query".into(),
+        ErrorKind::InvalidIntent => "invalid".into(),
+        ErrorKind::LimitExceeded => "limit_exceeded".into(),
+        other => format!("unmodelled {other:?}"),
+    }
+}
+
+/// `after:<id>`, `offset:<n>` or `at:<value>@<id>`.
+fn parse_cursor(token: &str) -> Option<PageCursor> {
+    if let Some(id) = token.strip_prefix("after:") {
+        return id.parse().ok().map(|n| PageCursor::After(RecordId(n)));
+    }
+    if let Some(n) = token.strip_prefix("offset:") {
+        return n.parse().ok().map(PageCursor::Offset);
+    }
+    let (value, id) = token.strip_prefix("at:")?.rsplit_once('@')?;
+    Some(PageCursor::At(strata_kernel::query_plan::IndexPosition {
+        value: parse_value(value),
+        id: RecordId(id.parse().ok()?),
+    }))
+}
+
+/// The tokens after `query <name>`, as the model's `parseRead` reads them.
+#[allow(clippy::type_complexity)]
+fn parse_read(
+    tokens: &[&str],
+    prev: Option<&PageCursor>,
+) -> Option<(Option<u32>, Option<PageCursor>, BTreeMap<String, Value>)> {
+    let (mut size, mut cursor, mut params) = (None, None, BTreeMap::new());
+    for token in tokens {
+        match token.split_once('=')? {
+            ("size", n) => size = Some(n.parse().ok()?),
+            ("cursor", "prev") => cursor = prev.cloned(),
+            ("cursor", c) => cursor = Some(parse_cursor(c)?),
+            (name, v) => {
+                params.insert(name.to_string(), parse_value(v));
+            }
+        }
+    }
+    Some((size, cursor, params))
+}
+
+fn context(tenant: &str, who: &str, at: i64) -> Context {
+    Context {
+        tenant: id(format!("t{tenant}")),
+        principal: principal(who.parse().expect("fixture principal")),
+        session: None,
+        now: Timestamp(at),
+        correlation: "fixture".into(),
+        verified_address: None,
+        idempotency_key: None,
+        language: None,
+        hop: None,
+        agent: None,
+    }
+}
+
+/// What runs the scenarios on the Rust side: the kernel's `World`, or a store behind it
+/// (`strata-storage-sqlite`'s and `strata-storage-postgres`'s read differentials).
+pub trait Engine {
+    /// Return to the fixture world (`fixture_setup` applied to an empty engine).
+    fn reset(&mut self);
+    /// Decide and apply an intent.
+    fn step(&mut self, intent: &Intent, ctx: &Context) -> Result<(), ErrorKind>;
+    /// Answer a read.
+    fn read(&mut self, request: &ReadRequest, ctx: &Context) -> Result<ReadResult, ErrorKind>;
+    /// The state lines of the model's tenants 1 and 2.
+    fn state(&mut self) -> Vec<String>;
+    /// The schema of a tenant, for the plan of a query.
+    fn schema(&mut self, tenant: &TenantId) -> Option<TenantSchema>;
+}
+
+/// The model's `showPlan` of the kernel's plan.
+fn show_plan(plan: &strata_kernel::query_plan::QueryPlan) -> String {
+    use strata_kernel::query_plan::{PlanOrder, Probe, QueryPlan};
+    let dir = |d: bool| if d { "desc" } else { "asc" };
+    match plan {
+        QueryPlan::Window => "window".into(),
+        QueryPlan::Scan(_) => "scan".into(),
+        QueryPlan::Index(p) => {
+            let probe = match &p.probe {
+                Probe::Eq(_) => "eq",
+                Probe::InList(_) => "inlist",
+                Probe::InParam(_) => "inparam",
+                Probe::Range(_) => "range",
+            };
+            let order = match &p.order {
+                PlanOrder::Id => "id".to_string(),
+                PlanOrder::Field { descending } => dir(*descending).to_string(),
+                PlanOrder::By {
+                    attribute,
+                    descending,
+                } => format!("by:{attribute}:{}", dir(*descending)),
+            };
+            format!("index {} {probe} {order}", p.field)
+        }
+    }
+}
+
+/// The kernel alone: a pure `World`.
+pub struct Kernel {
+    initial: World,
+    world: World,
+}
+
+impl Kernel {
+    pub fn new() -> Self {
+        let initial = initial_world();
+        Kernel {
+            world: initial.clone(),
+            initial,
+        }
+    }
+}
+
+impl Default for Kernel {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Engine for Kernel {
+    fn reset(&mut self) {
+        self.world = self.initial.clone();
+    }
+    fn step(&mut self, intent: &Intent, ctx: &Context) -> Result<(), ErrorKind> {
+        let (next, _) = self.world.step(intent, ctx).map_err(|e| e.kind)?;
+        self.world = next;
+        Ok(())
+    }
+    fn read(&mut self, request: &ReadRequest, ctx: &Context) -> Result<ReadResult, ErrorKind> {
+        self.world.read(request, ctx).map_err(|e| e.kind)
+    }
+    fn state(&mut self) -> Vec<String> {
+        show_world(&self.world)
+    }
+    fn schema(&mut self, tenant: &TenantId) -> Option<TenantSchema> {
+        self.world
+            .tenants
+            .get(tenant)
+            .map(|t| TenantSchema::clone(&t.schema))
+    }
+}
+
 /// Run a scenario file through the Rust kernel and print what the Lean program prints.
 pub fn kernel_output(scenarios: &str) -> String {
-    let initial = initial_world();
-    let mut world = initial.clone();
+    engine_output(&mut Kernel::new(), scenarios)
+}
+
+/// The intent of an `op` line after its tenant and principal, or `None` when it does not parse.
+fn line_intent(rest: &[&str]) -> Option<Intent> {
+    Some(match rest {
+        ["create", fields @ ..] => Intent::CreateRecord {
+            object: item(),
+            fields: parse_fields(fields),
+        },
+        ["update", record, after_id @ ..] => {
+            // The model replaces a record; a patch that names every field does too.
+            let (expected_version, fields) = split_expected_version(after_id);
+            let mut all: BTreeMap<FieldId, Value> =
+                (0..=8).map(|n| (field_id(n), Value::Null)).collect();
+            all.extend(parse_fields(fields));
+            Intent::UpdateRecord {
+                object: item(),
+                id: RecordId(record.parse().ok()?),
+                fields: all,
+                expected_version,
+            }
+        }
+        ["patch", record, after_id @ ..] => {
+            let (expected_version, fields) = split_expected_version(after_id);
+            Intent::UpdateRecord {
+                object: item(),
+                id: RecordId(record.parse().ok()?),
+                fields: parse_fields(fields),
+                expected_version,
+            }
+        }
+        ["delete", record, after_id @ ..] => {
+            let (expected_version, more) = split_expected_version(after_id);
+            if !more.is_empty() {
+                return None;
+            }
+            Intent::DeleteRecord {
+                object: item(),
+                id: RecordId(record.parse().ok()?),
+                expected_version,
+            }
+        }
+        ["require", field, mode] => Intent::ChangeSchema {
+            changes: vec![SchemaChange::DefineField {
+                object: item(),
+                field: field_def(field.parse().ok()?, true),
+            }],
+            expected_version: None,
+            existing: if *mode == "strict" {
+                ExistingData::Reject
+            } else {
+                ExistingData::Grandfather
+            },
+        },
+        _ => return None,
+    })
+}
+
+/// Run a scenario file through an engine and print what the Lean program prints.
+pub fn engine_output(engine: &mut dyn Engine, scenarios: &str) -> String {
+    engine.reset();
     let mut out = Vec::new();
     let mut at = 1_000;
+    let mut prev: Option<PageCursor> = None;
     for line in scenarios.lines() {
         let tokens: Vec<&str> = line.split_whitespace().collect();
         match tokens.as_slice() {
             [] => {}
             ["scenario", name @ ..] => {
-                world = initial.clone();
+                engine.reset();
+                prev = None;
                 out.push(format!("scenario {}", name.join(" ")));
             }
             ["end"] => {
                 out.push("state".to_string());
-                out.extend(show_world(&world));
+                out.extend(engine.state());
                 out.push("end".to_string());
-                world = initial.clone();
+                engine.reset();
+                prev = None;
+            }
+            ["op", tenant, who, "query", name, args @ ..] => {
+                at += 1;
+                let ctx = context(tenant, who, at);
+                let Some((page_size, cursor, params)) = parse_read(args, prev.as_ref()) else {
+                    out.push(format!("unparsed {line}"));
+                    continue;
+                };
+                let request = ReadRequest::Named {
+                    query: id(name.to_string()),
+                    params,
+                    page_size,
+                    cursor,
+                };
+                match engine.read(&request, &ctx) {
+                    Ok(result) => {
+                        let rows: Vec<String> =
+                            result.rows.iter().map(|r| show_record(r)).collect();
+                        out.push(format!(
+                            "read [{}] next={}",
+                            rows.join("; "),
+                            show_cursor(result.next.as_ref())
+                        ));
+                        prev = result.next;
+                    }
+                    Err(kind) => out.push(format!("err {}", show_read_error(kind))),
+                }
+            }
+            ["op", tenant, _, "plan", name] => {
+                let tenant = id::<TenantId>(format!("t{tenant}"));
+                out.push(match engine.schema(&tenant) {
+                    None => "err no_tenant".into(),
+                    Some(schema) => match schema.queries.get(&id::<QueryId>(name.to_string())) {
+                        None => "err unknown_query".into(),
+                        Some(def) => format!(
+                            "plan {}",
+                            show_plan(&strata_kernel::query_plan::plan_query(&schema, def))
+                        ),
+                    },
+                });
+            }
+            ["op", tenant, who, "fill", count, fields @ ..] => {
+                let Ok(count) = count.parse::<u64>() else {
+                    out.push(format!("unparsed {line}"));
+                    continue;
+                };
+                let mut made = 0;
+                for _ in 0..count {
+                    at += 1;
+                    let intent = Intent::CreateRecord {
+                        object: item(),
+                        fields: parse_fields(fields),
+                    };
+                    if engine.step(&intent, &context(tenant, who, at)).is_ok() {
+                        made += 1;
+                    }
+                }
+                out.push(format!("filled {made}"));
             }
             ["op", tenant, who, rest @ ..] => {
                 at += 1;
-                let ctx = Context {
-                    tenant: id(format!("t{tenant}")),
-                    principal: principal(who.parse().expect("fixture principal")),
-                    session: None,
-                    now: Timestamp(at),
-                    correlation: "fixture".into(),
-                    verified_address: None,
-                    idempotency_key: None,
-                    language: None,
-                    hop: None,
-                    agent: None,
+                let Some(intent) = line_intent(rest) else {
+                    out.push(format!("unparsed {line}"));
+                    continue;
                 };
-                let intent = match rest {
-                    ["create", fields @ ..] => Intent::CreateRecord {
-                        object: item(),
-                        fields: parse_fields(fields),
-                    },
-                    ["update", record, after_id @ ..] => {
-                        // The model replaces a record; a patch that names every field does too.
-                        let (expected_version, fields) = split_expected_version(after_id);
-                        let mut all: BTreeMap<FieldId, Value> =
-                            (0..=8).map(|n| (field_id(n), Value::Null)).collect();
-                        all.extend(parse_fields(fields));
-                        Intent::UpdateRecord {
-                            object: item(),
-                            id: RecordId(record.parse().expect("id")),
-                            fields: all,
-                            expected_version,
-                        }
-                    }
-                    ["patch", record, after_id @ ..] => {
-                        let (expected_version, fields) = split_expected_version(after_id);
-                        Intent::UpdateRecord {
-                            object: item(),
-                            id: RecordId(record.parse().expect("id")),
-                            fields: parse_fields(fields),
-                            expected_version,
-                        }
-                    }
-                    ["delete", record, after_id @ ..] => {
-                        let (expected_version, more) = split_expected_version(after_id);
-                        if !more.is_empty() {
-                            out.push(format!("unparsed {line}"));
-                            continue;
-                        }
-                        Intent::DeleteRecord {
-                            object: item(),
-                            id: RecordId(record.parse().expect("id")),
-                            expected_version,
-                        }
-                    }
-                    ["require", field, mode] => {
-                        let n: u64 = field.parse().expect("field");
-                        Intent::ChangeSchema {
-                            changes: vec![SchemaChange::DefineField {
-                                object: item(),
-                                field: field_def(n, true),
-                            }],
-                            expected_version: None,
-                            existing: if *mode == "strict" {
-                                ExistingData::Reject
-                            } else {
-                                ExistingData::Grandfather
-                            },
-                        }
-                    }
-                    _ => {
-                        out.push(format!("unparsed {line}"));
-                        continue;
-                    }
-                };
-                match world.step(&intent, &ctx) {
-                    Ok((next, _)) => {
-                        world = next;
-                        out.push("ok".to_string());
-                    }
-                    Err(error) => out.push(format!("err {}", show_error(error.kind))),
+                match engine.step(&intent, &context(tenant, who, at)) {
+                    Ok(()) => out.push("ok".to_string()),
+                    Err(kind) => out.push(format!("err {}", show_error(kind))),
                 }
             }
             _ => out.push(format!("unparsed {line}")),
@@ -649,27 +1039,24 @@ pub struct Checked {
 
 const STANDARD_AXIOMS: [&str; 3] = ["propext", "Classical.choice", "Quot.sound"];
 
-/// Parse the output of `lake env lean Audit.lean`.
+/// Parse the output of `lake env lean Audit.lean`: its `AXIOMS {"name", "axioms"}` line for every
+/// theorem of a Strata module.
 pub fn parse_audit(output: &str) -> Vec<Checked> {
+    #[derive(Deserialize)]
+    struct Row {
+        name: String,
+        axioms: Vec<String>,
+    }
     output
         .lines()
         .filter_map(|line| {
-            let rest = line.strip_prefix('\'')?;
-            let (name, tail) = rest.split_once('\'')?;
-            let axioms: Vec<String> = match tail.split_once('[') {
-                Some((_, list)) => list
-                    .trim_end_matches(']')
-                    .split(',')
-                    .map(|a| a.trim().to_string())
-                    .filter(|a| !a.is_empty())
-                    .collect(),
-                None => Vec::new(),
-            };
+            let row: Row = serde_json::from_str(line.strip_prefix("AXIOMS ")?).ok()?;
+            let (name, axioms) = (row.name, row.axioms);
             let clean = axioms
                 .iter()
                 .all(|axiom| STANDARD_AXIOMS.contains(&axiom.as_str()));
             Some(Checked {
-                theorem: name.to_string(),
+                theorem: name,
                 axioms,
                 clean,
             })

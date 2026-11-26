@@ -59,6 +59,10 @@ pub enum OpKind {
     Patch(u64, Option<u64>, Vec<(u64, String)>),
     Delete(u64, Option<u64>),
     Require(u64, bool),
+    /// A named query read: the query and its `size=`, `cursor=` and parameter tokens.
+    Query(String, Vec<String>),
+    /// `count` creates of the same fields, to reach the window, page and candidate bounds.
+    Fill(u64, Vec<(u64, String)>),
 }
 
 pub type Scenario = Vec<Op>;
@@ -92,6 +96,11 @@ impl Op {
                     if *strict { "strict" } else { "lax" }
                 )
             }
+            OpKind::Query(name, args) => {
+                let args: String = args.iter().map(|a| format!(" {a}")).collect();
+                format!("{head} query {name}{args}")
+            }
+            OpKind::Fill(count, f) => format!("{head} fill {count}{}", fields_text(f)),
         }
     }
 }
@@ -139,6 +148,82 @@ const LIST_LIMIT: u64 = 1_000;
 // generator keeps every record it builds out of the band between the two: the sets in
 // `straddle` have model sizes of 196,608, 245,536 and 257,536 (below) or 265,536 and more
 // (above).
+
+/// The fixture's named queries (`fixtureQueries` in `Main.lean`) and the parameters each declares.
+pub const QUERIES: &[(&str, &[&str])] = &[
+    ("all", &[]),
+    ("lim3", &[]),
+    ("by2", &[]),
+    ("eq", &["a"]),
+    ("in", &["vs"]),
+    ("range", &["lo", "hi"]),
+    ("rdesc", &["lo"]),
+    ("pair", &["b"]),
+    ("pstr", &["s"]),
+    ("gt", &["lo"]),
+    ("iddesc", &["b"]),
+    ("two", &[]),
+    ("lit", &[]),
+    ("inlit", &[]),
+];
+
+/// A parameter value: mostly of the kind the query compares with, sometimes `null`, of another
+/// kind, or (for a string) too long for an index key.
+fn param_value(below: &mut dyn FnMut(u64) -> u64, name: &str) -> String {
+    let int = |below: &mut dyn FnMut(u64) -> u64| format!("i:{}", below(40) as i64 - 5);
+    match (below(12), name) {
+        (0, _) => "n".into(),
+        (1, _) => "s:oak".into(),
+        (2, "s") => "s*260:z".into(),
+        (_, "b") => format!("b:{}", below(2)),
+        (_, "s") => format!(
+            "s:{}",
+            ["oak", "ash", "elm", "fir", "yew", "w"][below(6) as usize]
+        ),
+        (_, "vs") => match below(4) {
+            0 => "l:".into(),
+            1 => format!("l:{},n", int(below)),
+            _ => format!("l:{},{},{}", int(below), int(below), int(below)),
+        },
+        (3, _) => "b:1".into(),
+        // a lower bound mostly below the values the records hold, an upper one mostly above
+        (_, "lo") => format!("i:{}", below(8) as i64 - 5),
+        (_, "hi") => format!("i:{}", 3 + below(40)),
+        _ => int(below),
+    }
+}
+
+/// The tokens of a read: a query (rarely one that does not exist), its parameters (sometimes one
+/// left out, sometimes one it does not declare), a page size and a cursor, mostly the previous
+/// read's so that pages follow each other.
+pub fn read_tokens(below: &mut dyn FnMut(u64) -> u64) -> (String, Vec<String>) {
+    if below(60) == 0 {
+        return ("nope".into(), Vec::new());
+    }
+    let (name, params) = QUERIES[below(QUERIES.len() as u64) as usize];
+    let mut args = Vec::new();
+    match below(10) {
+        0..=3 => {}
+        4..=8 => args.push(format!("size={}", 1 + below(4))),
+        _ => args.push(format!("size={}", [0, 200, 201][below(3) as usize])),
+    }
+    match below(20) {
+        0..=8 => {}
+        9..=16 => args.push("cursor=prev".into()),
+        17 => args.push(format!("cursor=after:{}", below(8))),
+        18 => args.push(format!("cursor=offset:{}", below(6))),
+        _ => args.push(format!("cursor=at:i:{}@{}", below(30), below(8))),
+    }
+    for p in params.iter() {
+        if below(15) != 0 {
+            args.push(format!("{p}={}", param_value(below, p)));
+        }
+    }
+    if below(40) == 0 {
+        args.push("zz=i:1".into());
+    }
+    (name.to_string(), args)
+}
 
 /// A word for a short string.
 fn word(rng: &mut Lcg) -> &'static str {
@@ -619,6 +704,42 @@ pub fn generate(seed: u64) -> Scenario {
             principal,
             kind,
         });
+        if rng.below(3) == 0 {
+            let reader = match rng.below(10) {
+                0..=3 => home + 4,
+                4 => 999,
+                5 => home + 3,
+                _ => home + rng.below(3),
+            };
+            let (name, args) = read_tokens(&mut |n| rng.below(n));
+            ops.push(Op {
+                tenant: if rng.below(25) == 0 { 3 } else { tenant },
+                principal: reader,
+                kind: OpKind::Query(name, args),
+            });
+        }
+        if tenant != 3 && rng.below(12) == 0 {
+            // mostly a few records, so that reads have pages; rarely enough to reach the bounds
+            let count = if rng.below(10) == 0 {
+                [199, 200, 201, 1599, 1601][rng.below(5) as usize]
+            } else {
+                3 + rng.below(6)
+            };
+            ops.push(Op {
+                tenant,
+                principal: home,
+                kind: OpKind::Fill(
+                    count,
+                    vec![
+                        (1, "s:w".to_string()),
+                        (2, format!("i:{}", rng.below(12))),
+                        (3, format!("b:{}", rng.below(2))),
+                    ],
+                ),
+            });
+            created[t] += count;
+            versions[t].extend(std::iter::repeat_n(1, count as usize));
+        }
     }
     ops
 }
@@ -726,7 +847,28 @@ fn intent_name(op: &Op) -> &'static str {
         OpKind::Delete(..) => "delete",
         OpKind::Require(_, true) => "require-strict",
         OpKind::Require(_, false) => "require-lax",
+        OpKind::Query(..) => "query",
+        OpKind::Fill(..) => "fill",
     }
+}
+
+/// The outcome a line counts as: a read by whether it has rows and the kind of its next cursor,
+/// a fill as `filled`, any other line as itself.
+fn outcome_key(line: &str) -> String {
+    if let Some(rest) = line.strip_prefix("read [") {
+        let next = rest.rsplit_once("next=").map_or("", |(_, n)| n);
+        let kind = next.split(':').next().unwrap_or("");
+        let rows = if rest.starts_with(']') {
+            "empty"
+        } else {
+            "rows"
+        };
+        return format!("read {rows} next={kind}");
+    }
+    if line.starts_with("filled ") {
+        return "filled".into();
+    }
+    line.to_string()
 }
 
 fn count_outcomes(scenarios: &[Scenario], lean: &[Vec<String>]) -> Outcomes {
@@ -734,9 +876,10 @@ fn count_outcomes(scenarios: &[Scenario], lean: &[Vec<String>]) -> Outcomes {
     for (ops, out) in scenarios.iter().zip(lean) {
         // Line 0 is `scenario <name>`; then one line per operation.
         for (op, line) in ops.iter().zip(out.iter().skip(1)) {
-            *counts.entry(line.clone()).or_default() += 1;
+            let key = outcome_key(line);
+            *counts.entry(key.clone()).or_default() += 1;
             *counts
-                .entry(format!("{} {line}", intent_name(op)))
+                .entry(format!("{} {key}", intent_name(op)))
                 .or_default() += 1;
         }
     }
@@ -786,8 +929,11 @@ pub fn diff_batch_counted(
 /// The named fields of an operation, when it has any.
 fn fields_mut(kind: &mut OpKind) -> Option<&mut Vec<(u64, String)>> {
     match kind {
-        OpKind::Create(f) | OpKind::Update(_, _, f) | OpKind::Patch(_, _, f) => Some(f),
-        OpKind::Delete(..) | OpKind::Require(..) => None,
+        OpKind::Create(f)
+        | OpKind::Update(_, _, f)
+        | OpKind::Patch(_, _, f)
+        | OpKind::Fill(_, f) => Some(f),
+        OpKind::Delete(..) | OpKind::Require(..) | OpKind::Query(..) => None,
     }
 }
 
@@ -900,6 +1046,15 @@ pub const REQUIRED_PER_INTENT: &[&str] = &[
     "require-strict err migration_rejected",
     "require-strict err unauthorized",
     "delete err unauthorized",
+    "query read rows next=none",
+    "query read empty next=none",
+    "query read rows next=after",
+    "query read rows next=offset",
+    "query read rows next=at",
+    "query err invalid",
+    "query err limit_exceeded",
+    "query err unknown_query",
+    "query err no_tenant",
 ];
 
 /// Fail when the batch did not reach every outcome kind often enough: `ok`, every error the model

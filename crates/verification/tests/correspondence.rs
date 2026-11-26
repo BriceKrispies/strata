@@ -283,7 +283,7 @@ fn the_lean_sources_contain_no_placeholder_proofs() {
 
 #[test]
 fn an_audit_line_with_a_placeholder_is_not_clean() {
-    let audit = "'Strata.good' depends on axioms: [propext, Quot.sound]\n'Strata.bad' depends on axioms: [sorryAx]\n'Strata.pure' does not depend on any axioms\n";
+    let audit = "AXIOMS {\"name\":\"Strata.good\",\"axioms\":[\"propext\",\"Quot.sound\"]}\nAUDIT {\"name\":\"Strata.x\"}\nAXIOMS {\"name\":\"Strata.bad\",\"axioms\":[\"sorryAx\"]}\nAXIOMS {\"name\":\"Strata.pure\",\"axioms\":[]}\n";
     let parsed = parse_audit(audit);
     assert_eq!(
         parsed.iter().map(|c| c.clean).collect::<Vec<_>>(),

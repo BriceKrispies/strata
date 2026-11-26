@@ -10,13 +10,15 @@ publish.workspace = true
 
 [features]
 # The reusable adapter conformance suite. Adapters enable this in their dev-dependencies.
-conformance = ["strata-kernel/testkit"]
+conformance = ["strata-kernel/testkit", "dep:strata-verification"]
 
 [dependencies]
 strata-kernel.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 getrandom.workspace = true
+# The read differential's scenario runner, for the conformance suite only.
+strata-verification = { workspace = true, optional = true }
 
 [dev-dependencies]
 strata-spec-parts.workspace = true

@@ -4317,6 +4317,7 @@ dependencies = [
  "strata-kernel",
  "strata-spec-parts",
  "strata-storage-api",
+ "strata-verification",
 ]
 
 [[package]]

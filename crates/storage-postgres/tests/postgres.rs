@@ -236,3 +236,24 @@ fn resident_store_over_postgres_keeps_the_header_current() {
     let second = connect();
     conformance::a_foreign_commit_refreshes_the_resident_header(first, &second);
 }
+
+/// Verifies: SCL-004
+///
+/// The read differential through PostgreSQL: the committed fixture's scenarios, with their reads,
+/// print what the kernel prints (`conformance::read_differential`).
+#[test]
+#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
+fn reads_run_the_same_on_the_kernel_and_postgres() {
+    let lean = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../lean");
+    let make = || Box::new(fresh_store()) as Box<dyn Store>;
+    conformance::read_differential::agree(
+        "PostgreSQL",
+        &make,
+        &conformance::read_differential::fixture(&lean),
+    );
+    conformance::read_differential::agree(
+        "PostgreSQL",
+        &make,
+        &conformance::read_differential::random(40),
+    );
+}

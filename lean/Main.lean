@@ -7,6 +7,7 @@ The Rust kernel is run on the same scenarios and must print the same text. See
 -/
 
 import Strata.Model
+import Strata.Read
 
 open Strata
 
@@ -186,13 +187,15 @@ def sortBy {α : Type} (key : α → Nat) : List α → List α
     let rest := sortBy key xs
     (rest.filter (fun y => key y < key x)) ++ [x] ++ (rest.filter (fun y => ¬ key y < key x))
 
+def showRecord (q : RecordId × Record) : String :=
+  let fields := (sortBy (fun (fv : FieldId × Val) => fv.1) q.2.fields).map fun fv => s!"{fv.1}={showVal fv.2}"
+  trimEnd s!"{q.1} owner={q.2.owner} v={q.2.version} {" ".intercalate fields}"
+
 def showTenant (id : Nat) (t : Tenant) : List String :=
   let required := (sortBy (fun (fd : FieldId × FieldDef) => fd.1) (t.schema.filter (fun fd => fd.2.required))).map
     (fun fd => toString fd.1)
   let header := s!"tenant {id} next={t.nextId} required={",".intercalate required}"
-  let records := (sortBy (fun (q : RecordId × Record) => q.1) t.records).map fun q =>
-    let fields := (sortBy (fun (fv : FieldId × Val) => fv.1) q.2.fields).map fun fv => s!"{fv.1}={showVal fv.2}"
-    trimEnd s!"record {q.1} owner={q.2.owner} v={q.2.version} {" ".intercalate fields}"
+  let records := (sortBy (fun (q : RecordId × Record) => q.1) t.records).map fun q => s!"record {showRecord q}"
   header :: records
 
 def showWorld (w : World) : List String :=
@@ -201,29 +204,151 @@ def showWorld (w : World) : List String :=
     | some t => showTenant id t
     | none => [s!"tenant {id} absent"]
 
-partial def runLines (lines : List String) (w : World) (out : Array String) : Array String :=
+/-! ## Reads: the fixture's read rules and named queries (`crates/verification/src/lean.rs`) -/
+
+open Strata.Read in
+/-- Tenant `n`'s viewer is `n*100+4`, who reads a record whose field 3 is true; field 7 is shown
+    only to the record's creator. -/
+def fixtureRules (n : Nat) : ReadRules := { viewers := [n * 100 + 4], viewField := 3, hidden := [7] }
+
+open Strata.Read in
+def fixtureQueries : List (String × Query) :=
+  let q (atoms : List Atom) (order : List (Attr × Bool)) (params : List String) (limit : Option Nat := none) : Query :=
+    { atoms := atoms, order := order, limit := limit, params := params }
+  [("all", q [] [] []),
+   ("lim3", q [] [] [] (some 3)),
+   ("by2", q [] [(.field 2, false)] []),
+   ("eq", q [.cmp .eq 2 (.param "a")] [] ["a"]),
+   ("in", q [.inParam 2 "vs"] [] ["vs"]),
+   ("range", q [.cmp .ge 2 (.param "lo"), .cmp .lt 2 (.param "hi")] [(.field 2, false)] ["lo", "hi"]),
+   ("rdesc", q [.cmp .gt 2 (.param "lo")] [(.field 2, true)] ["lo"]),
+   ("pair", q [.cmp .eq 3 (.param "b")] [(.field 2, true)] ["b"]),
+   ("pstr", q [.cmp .eq 1 (.param "s")] [(.field 2, false)] ["s"]),
+   ("gt", q [.cmp .gt 2 (.param "lo")] [] ["lo"]),
+   ("iddesc", q [.cmp .eq 3 (.param "b")] [(.id, true)] ["b"]),
+   ("two", q [] [(.field 2, false), (.field 1, true)] []),
+   ("lit", q [.cmp .eq 3 (.lit (.bool true))] [] []),
+   ("inlit", q [.inList 2 [.int 1, .int 2, .null]] [(.field 2, false)] [])]
+
+open Strata.Read in
+def showCursor : Option Cursor → String
+  | none => "none"
+  | some (.after id) => s!"after:{id}"
+  | some (.offset n) => s!"offset:{n}"
+  | some (.atPos p) => s!"at:{showVal p.v}@{p.id}"
+
+open Strata.Read in
+/-- `window`, `scan`, or `index f<field> eq|inlist|inparam|range id|asc|desc|by:f<field>:asc|desc`. -/
+def showPlan : Plan → String
+  | .window => "window"
+  | .scan => "scan"
+  | .index p =>
+    let probe := match p.probe with
+      | .eq _ => "eq" | .inList _ => "inlist" | .inParam _ => "inparam" | .range _ => "range"
+    let dir (d : Bool) := if d then "desc" else "asc"
+    let order := match p.order with
+      | .id => "id" | .field d => dir d | .by a d => s!"by:f{a}:{dir d}"
+    s!"index f{p.field} {probe} {order}"
+
+open Strata.Read in
+def showReadErr : ReadErr → String
+  | .noTenant => "no_tenant"
+  | .unknownQuery => "unknown_query"
+  | .invalid => "invalid"
+  | .limitExceeded => "limit_exceeded"
+
+open Strata.Read in
+/-- `after:<id>`, `offset:<n>` or `at:<value>@<id>`. -/
+def parseCursor (s : String) : Option Cursor :=
+  if s.startsWith "after:" then (dropChars s 6).toNat?.map .after
+  else if s.startsWith "offset:" then (dropChars s 7).toNat?.map .offset
+  else if s.startsWith "at:" then
+    match (dropChars s 3).splitOn "@" with
+    | [v, id] => do pure (.atPos { v := ← parseVal v, id := ← id.toNat? })
+    | _ => none
+  else none
+
+open Strata.Read in
+/-- The tokens after `query <name>`: `size=<n>`, `cursor=prev|<cursor>`, `<param>=<value>`. The
+    result is the page size, the cursor (`prev` is the next cursor of the previous read) and the
+    parameters, or `none` when a token does not parse. -/
+def parseRead (prev : Option Cursor) : List String → Option (Option Nat × Option Cursor × Params)
+  | [] => some (none, none, [])
+  | t :: rest => do
+    let (size, cur, ps) ← parseRead prev rest
+    match t.splitOn "=" with
+    | ["size", n] => pure (some (← n.toNat?), cur, ps)
+    | ["cursor", "prev"] => pure (size, prev, ps)
+    | ["cursor", c] => pure (size, some (← parseCursor c), ps)
+    | [name, v] => pure (size, cur, (name, ← parseVal v) :: ps)
+    | _ => none
+
+open Strata.Read in
+def runRead (w : World) (t p : Nat) (name : String) (prev : Option Cursor) (args : List String) :
+    Option (Except ReadErr Page) := do
+  let (size, cur, ps) ← parseRead prev args
+  pure <| match w t with
+    | none => .error .noTenant
+    | some tenant => match fixtureQueries.lookup name with
+      | none => .error .unknownQuery
+      | some q => readNamed tenant.schema { tenant := tenant, rules := fixtureRules t, reader := p, params := ps } q size cur
+
+/-- `fill <count> <fields>`: `count` creates of the same fields. -/
+def runFill (w : World) (c : Ctx) (fields : Fields) : Nat → World × Nat
+  | 0 => (w, 0)
+  | n + 1 =>
+    let (w, k) := runFill w c fields n
+    match step w (.create fields) c with
+    | .ok w' => (w', k + 1)
+    | .error _ => (w, k)
+
+open Strata.Read in
+partial def runLines (lines : List String) (w : World) (prev : Option Cursor) (out : Array String) : Array String :=
   match lines with
   | [] => out
   | line :: rest =>
     let tokens := (line.splitOn " ").filter (· ≠ "")
     match tokens with
-    | [] => runLines rest w out
-    | "scenario" :: name => runLines rest initialWorld (out.push s!"scenario {" ".intercalate name}")
-    | ["end"] => runLines rest initialWorld ((out.push "state" ++ (showWorld w).toArray).push "end")
+    | [] => runLines rest w prev out
+    | "scenario" :: name => runLines rest initialWorld none (out.push s!"scenario {" ".intercalate name}")
+    | ["end"] => runLines rest initialWorld none ((out.push "state" ++ (showWorld w).toArray).push "end")
+    | "op" :: t :: p :: "query" :: name :: args =>
+      match t.toNat?, p.toNat? with
+      | some t, some p =>
+        match runRead w t p name prev args with
+        | none => runLines rest w prev (out.push s!"unparsed {line}")
+        | some (.error e) => runLines rest w prev (out.push s!"err {showReadErr e}")
+        | some (.ok page) =>
+          let rows := "; ".intercalate (page.rows.map showRecord)
+          runLines rest w page.next (out.push s!"read [{rows}] next={showCursor page.next}")
+      | _, _ => runLines rest w prev (out.push s!"unparsed {line}")
+    | ["op", t, _, "plan", name] =>
+      let line := match t.toNat?.bind w with
+        | none => "err no_tenant"
+        | some tenant => match fixtureQueries.lookup name with
+          | none => "err unknown_query"
+          | some q => s!"plan {showPlan (planQuery tenant.schema (fixtureRules t.toNat!) q)}"
+      runLines rest w prev (out.push line)
+    | "op" :: t :: p :: "fill" :: n :: fields =>
+      match t.toNat?, p.toNat?, n.toNat?, parseFields fields with
+      | some t, some p, some n, some fs =>
+        let (w', k) := runFill w { tenant := t, principal := p } fs n
+        runLines rest w' prev (out.push s!"filled {k}")
+      | _, _, _, _ => runLines rest w prev (out.push s!"unparsed {line}")
     | _ =>
       match parseOp tokens with
-      | none => runLines rest w (out.push s!"unparsed {line}")
+      | none => runLines rest w prev (out.push s!"unparsed {line}")
       | some (c, i) =>
         match step w i c with
-        | .ok w' => runLines rest w' (out.push "ok")
-        | .error e => runLines rest w (out.push s!"err {showErr e}")
+        | .ok w' => runLines rest w' prev (out.push "ok")
+        | .error e => runLines rest w prev (out.push s!"err {showErr e}")
 
 def main (args : List String) : IO UInt32 := do
   match args with
   | [path] =>
     let text ← IO.FS.readFile path
     let lines := (text.splitOn "\n").map trimEnd
-    for line in runLines lines initialWorld #[] do
+    for line in runLines lines initialWorld none #[] do
       IO.println line
     pure 0
   | _ =>

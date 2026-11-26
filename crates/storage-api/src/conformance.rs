@@ -15,6 +15,7 @@ use strata_kernel::testkit::*;
 use strata_kernel::*;
 
 mod generation;
+pub mod read_differential;
 mod resident;
 pub use generation::{
     a_commit_names_the_generation_it_was_decided_on, generation_follows_every_store_method,
