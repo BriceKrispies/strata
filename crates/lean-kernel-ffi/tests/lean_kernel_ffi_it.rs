@@ -719,7 +719,7 @@ fn gen_expr(rng: &mut Rng, depth: usize) -> Expr {
     if depth >= 3 {
         return Expr::Lit(gen_val(rng));
     }
-    match rng.below(11) {
+    match rng.below(13) {
         0 => Expr::Lit(gen_val(rng)),
         1 => Expr::Field(gen_scope(rng), gen_nat(rng)),
         2 => Expr::Principal,
@@ -742,6 +742,11 @@ fn gen_expr(rng: &mut Rng, depth: usize) -> Expr {
         9 => Expr::In(
             Box::new(gen_expr(rng, depth + 1)),
             Box::new(gen_expr(rng, depth + 1)),
+        ),
+        10 => Expr::Param(gen_string(rng)),
+        11 => Expr::In(
+            Box::new(Expr::Field(gen_scope(rng), gen_nat(rng))),
+            Box::new(Expr::Param(gen_string(rng))),
         ),
         _ => Expr::Lit(Val::Null),
     }

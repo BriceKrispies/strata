@@ -240,7 +240,8 @@ fn resident_store_over_postgres_keeps_the_header_current() {
 /// Verifies: SCL-004
 ///
 /// The read differential through PostgreSQL: the committed fixture's scenarios, with their reads,
-/// print what the kernel prints (`conformance::read_differential`).
+/// print what the kernel prints (`conformance::read_differential`), and its index pages hold
+/// exactly what the Need names.
 #[test]
 #[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
 fn reads_run_the_same_on_the_kernel_and_postgres() {
@@ -256,4 +257,5 @@ fn reads_run_the_same_on_the_kernel_and_postgres() {
         &make,
         &conformance::read_differential::random(40),
     );
+    conformance::read_differential::index_pages_follow_the_need(&make);
 }

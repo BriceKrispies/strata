@@ -1906,7 +1906,7 @@ fn read_op(rng: &mut Lcg) -> Op {
 }
 
 /// The fixture's queries the kernel plans as a window or an index, with the parameters each declares.
-const PLAN_QUERIES: [(&str, &[&str]); 22] = [
+const PLAN_QUERIES: [(&str, &[&str]); 24] = [
     ("q_all", &[]),
     ("q_all3", &[]),
     ("q_range", &["lo", "hi"]),
@@ -1929,6 +1929,8 @@ const PLAN_QUERIES: [(&str, &[&str]); 22] = [
     ("q_in_eq", &["ranks", "name"]),
     ("q_tagged", &["name"]),
     ("q_in_hidden", &["names"]),
+    ("q_in_pair_desc", &["names"]),
+    ("q_in_rank_on", &["ranks"]),
 ];
 
 /// A parameter of a plan query: mostly a value of the kind its filter compares, sometimes another kind,
@@ -2137,7 +2139,113 @@ fn with_reads(seed: u64, mut ops: Scenario) -> Scenario {
             );
         }
     }
+    if rng.below(2) == 0 {
+        in_merge(&mut rng, &mut ops);
+    }
     ops
+}
+
+/// Fills of several words whose ranks repeat across whole fills, then a run of reads of an `in`
+/// query listing them, so several streams yield candidates and merge: mostly a few records a fill,
+/// sometimes more than the window (200) a stream, sometimes more than the candidate bound (1600) in
+/// all. Past the bound every fill but perhaps the last is marked `false`, which `q_in_pair_desc` and
+/// `q_in_rank_on` examine without returning, so readers who see them reach the bound too.
+fn in_merge(rng: &mut Lcg, ops: &mut Scenario) {
+    const IN_QUERIES: [&str; 5] = [
+        "q_inp",
+        "q_in_rank",
+        "q_in_pair",
+        "q_in_pair_desc",
+        "q_in_rank_on",
+    ];
+    let mut pool = vec!["oak", "ash", "elm", "fir", "yew"];
+    let words: Vec<&str> = (0..2 + rng.below(3))
+        .map(|_| pool.remove(rng.below(pool.len() as u64) as usize))
+        .collect();
+    let mut rank = rng.below(6) as i64;
+    let ranks: Vec<i64> = (0..2 + rng.below(3))
+        .map(|_| {
+            rank += 1 + rng.below(3) as i64;
+            rank
+        })
+        .collect();
+    // 0, 1: a few records a fill; 2: past the window; 3: past the candidate bound; 4, 5: some.
+    let class = rng.below(6);
+    let fills = words.len().max(ranks.len()) + rng.below(3) as usize;
+    let at = ops.len() / 2 + rng.below(ops.len() as u64 / 2 + 1) as usize;
+    let mut added = Vec::new();
+    for i in 0..fills {
+        let n = match class {
+            0 | 1 => 2 + rng.below(20),
+            2 => 201 + rng.below(40),
+            3 => 1601 / fills as u64 + 1 + rng.below(20),
+            _ => 10 + rng.below(60),
+        };
+        // Each word takes each rank in turn, so a rank's stream holds several words' records.
+        let word = words[i % words.len()];
+        let rank = ranks[(i + i / words.len()) % ranks.len()];
+        let step = u64::from(rng.below(4) == 0);
+        let flag = match class {
+            3 => u64::from(i + 1 == fills && rng.below(2) == 0),
+            _ => u64::from(rng.below(5) != 0),
+        };
+        added.push(Op {
+            hop: None,
+            tenant: 1,
+            principal: Caller::User(100),
+            object: 1,
+            kind: OpKind::Fill(
+                n,
+                vec![
+                    format!("1=s:{word}"),
+                    format!("2=seq:{rank}:{step}"),
+                    format!("3=b:{flag}"),
+                ],
+            ),
+        });
+    }
+    let name = rng.pick(&IN_QUERIES);
+    let principal = match rng.below(if class == 3 { 2 } else { 4 }) {
+        0 => Caller::Anonymous,
+        _ => Caller::User(100 + rng.below(4)),
+    };
+    let mut items: Vec<String> = if name == "q_in_rank" || name == "q_in_rank_on" {
+        ranks.iter().map(|r| format!("i:{r}")).collect()
+    } else {
+        words.iter().map(|w| format!("s:{w}")).collect()
+    };
+    let shift = rng.below(items.len() as u64) as usize;
+    items.rotate_left(shift);
+    match rng.below(6) {
+        0 => items.push(items[0].clone()),
+        1 => items.push("n".to_string()),
+        2 => items.push(format!("i:{}", rng.below(14))),
+        3 => items.push(format!("s:{}", word(rng))),
+        _ => {}
+    }
+    let param = if name.contains("rank") {
+        "ranks"
+    } else {
+        "names"
+    };
+    let page = [1, 2, 3, 50, 200][rng.below(5) as usize];
+    for i in 0..2 + rng.below(4) {
+        let mut args = vec![
+            format!("{param}=l:{}", items.join(",")),
+            format!("page={page}"),
+        ];
+        if i > 0 {
+            args.push("cursor=next".to_string());
+        }
+        added.push(Op {
+            hop: None,
+            tenant: 1,
+            principal,
+            object: 1,
+            kind: OpKind::ReadQuery(name.to_string(), args),
+        });
+    }
+    ops.splice(at..at, added);
 }
 
 /// The principal of a read of a tenant whose home is `home`: the system, an anonymous caller, a user the

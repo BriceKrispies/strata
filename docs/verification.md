@@ -1238,9 +1238,14 @@ named queries. Search and aggregates are the second half, in the note after this
   the kernel's paging as it is, including what D-8703 later corrects (a page boundary and the window's end show).
   `field in [list]` and `field in $p` plan as list probes (ST-21): one stream per distinct non-null value, at most 16
   (more, or an unkeyable value, is the scan), merged in the plan's order by `indexLoop`; a parameter that is not a
-  list matches nothing. The `in` fixture queries (`q_in` .. `q_in_hidden`) and their h- scenarios exercise the merge in id
-  order, on the field it orders by and through the pair index, with duplicates, `null`, an empty list, page boundaries
-  and cursors across streams. Not modelled: the `$id` and `$created_at` order keys and time fields (the model has none). What every plan returns is proved (`queryPage_rows_sound`, `queryPage_rows_hide`, in
+  list matches nothing. The `in` fixture queries (`q_in` .. `q_in_rank_on`) and their h- scenarios exercise the merge in id
+  order, on the field it orders by (both directions) and through the pair index (both directions), with duplicates,
+  `null`, an empty list, page boundaries and cursors across streams. `q_in_pair_desc` and `q_in_rank_on` add a conjunct
+  `f3 != false`, so `h-in-candidate-bound-across-streams` reaches the candidate bound in id, field and pair order with
+  candidates the reader sees but the filter drops, and falls back to the scan when it saw none.
+  `h-in-sixteen-values-are-planned-seventeen-scanned` pins the 16-value limit by its cursors (a position for 16 distinct
+  values, an offset for 17, a position cursor refused for 17), and `h-in-an-empty-list-matches-nothing-under-any-cursor`
+  tells an empty list (no rows under any cursor) from a degraded one (a cursor refused). Not modelled: the `$id` and `$created_at` order keys and time fields (the model has none). What every plan returns is proved (`queryPage_rows_sound`, `queryPage_rows_hide`, in
   `lean/Strata/PlanProofs.lean`), and `queryPage_system_rows` follows from it; `query_wrong_cursor` and
   `query_scan_limit` hold for the plans they name. The order of a planned page and that a record comes once across
   pages are proved for the scan only (`queryAll_sorted`, `query_pages_nodup`); for the window and index plans they
@@ -1286,11 +1291,19 @@ named queries. Search and aggregates are the second half, in the note after this
   the window, page and candidate bounds are reached. Besides the scan queries, the fixture declares `q_*` queries of
   every plan (`planQueries`, `fixture_queries`), and `h-plans-*`, `h-the-window-*`, `h-the-candidate-*`,
   `h-pair-*` and `h-what-an-index-*` cover them. The same record lines run through every store
-  (`storage-api`'s `conformance::read_differential`). The h- scenarios `h-read-*` cover visible, missing and invisible records,
+  (`storage-api`'s `conformance::read_differential`). That cannot see a store that loads more than an index page asks
+  for, since the kernel applies `index_page` again to what was loaded, so `index_pages_follow_the_need` loads each
+  `Need::IndexPage` (equalities and integer ranges, both directions, every position and some between, limits 1 to 200)
+  and requires exactly the records `index_page` selects; the SQLite tests run it on the memory store, SQLite in memory,
+  behind the resident cache and on disk, and the PostgreSQL test on PostgreSQL. The h- scenarios `h-read-*` cover visible, missing and invisible records,
   redaction by record and by principal, order with ties and hidden keys, pages and cursors, each refusal in the
   kernel's order, tenant `3` absent and created, the system and an anonymous caller, and reads after writes and schema
   changes. The generator (`lean_diff::read_op`, from a stream of its own so the other operations are unchanged) places
-  reads among the operations, and the coverage requires every read outcome in `READ_KINDS` and `REQUIRED_PER_INTENT`:
+  reads among the operations, and in half the sequences `in_merge` fills two to four words, each fill holding one rank
+  so a rank's stream spans several words, and reads an `in` query listing them from the last read's cursor: mostly a few
+  records a fill, sometimes past the window in each stream, sometimes past the candidate bound with most records
+  marked `false` or an anonymous reader (in 2,000 cases: 1,715 reads where two or more streams yield candidates, 413 of
+  them refilling a stream, and 194 that reach the bound, in id, field and pair order), and the coverage requires every read outcome in `READ_KINDS` and `REQUIRED_PER_INTENT`:
   accepted with and without rows, with a next cursor and with a cursor asked for; `limitExceeded` and `unknownObject` of a
   records read; `unknownQuery`, `invalidIntent` and `limitExceeded` of a query. The scan bound (10,000 records) is not
   reachable by the fixture. The coverage count now cuts the output by operation (`op_outcomes`), as an accepted step

@@ -115,6 +115,130 @@ pub fn agree_with(name: &str, mut engine: StoreEngine<'_>, text: &str) {
     }
 }
 
+/// The store answers `Need::IndexPage` exactly as the Need states it (KRN-2525): the records of the
+/// fixture's items whose field lies between the bounds, after the position, in the page's order,
+/// at most the limit, compared with the kernel's [`strata_kernel::query_plan::index_page`] over the
+/// complete state. The read
+/// differential cannot see a store that loads too many, because the kernel applies `index_page`
+/// again to whatever the store loaded.
+pub fn index_pages_follow_the_need(make: &dyn Fn() -> Box<dyn Store>) {
+    use strata_kernel::query_plan::{index_page, IndexBound, IndexPosition};
+    use strata_kernel::testkit::{field, object, tenant_id};
+    let mut text = String::from(
+        "scenario index-pages
+",
+    );
+    for i in 0..36u64 {
+        let name = ["s:elm", "s:oak", "s:ash", "s:elm", "s:fir"][(i % 5) as usize];
+        let rank = if i % 9 == 4 {
+            "n".to_string()
+        } else {
+            format!("i:{}", [5, 3, 1, 3, 0, 6, 5][(i % 7) as usize])
+        };
+        text.push_str(&format!(
+            "op 1 100 create 1={name} 2={rank}
+"
+        ));
+    }
+    let mut engine = StoreEngine::new(make);
+    records_output(&mut engine, &text);
+    let store = engine.store();
+    let tenant = tenant_id("t1");
+    let item = object("item");
+    let all = store.load_complete(&tenant).unwrap().tenant.unwrap();
+    assert_eq!(all.records_of(&item).count(), 36, "the items were created");
+    let bound = |value: Value, inclusive: bool| IndexBound { value, inclusive };
+    let exactly = |value: Value| (bound(value.clone(), true), bound(value, true));
+    let mut probes: Vec<(&str, IndexBound, IndexBound)> = Vec::new();
+    for name in ["elm", "oak", "ash", "yew"] {
+        let (lower, upper) = exactly(Value::Str(name.into()));
+        probes.push(("f01", lower, upper));
+    }
+    for rank in [0, 1, 3, 5, 6, 9] {
+        let (lower, upper) = exactly(Value::Int(rank));
+        probes.push(("f02", lower, upper));
+    }
+    for (lo, lo_in, hi, hi_in) in [
+        (i64::MIN, true, i64::MAX, true),
+        (0, false, 5, true),
+        (3, true, 3, false),
+        (1, true, 4, false),
+        (6, false, i64::MAX, true),
+    ] {
+        probes.push((
+            "f02",
+            bound(Value::Int(lo), lo_in),
+            bound(Value::Int(hi), hi_in),
+        ));
+    }
+    for (name, lower, upper) in probes {
+        let f = field(name);
+        for descending in [false, true] {
+            let whole = index_page(
+                all.records_of(&item),
+                &f,
+                &lower,
+                &upper,
+                descending,
+                None,
+                200,
+            );
+            let mut positions: Vec<Option<IndexPosition>> = vec![None];
+            for record in &whole {
+                let value = record.get(&f).clone();
+                positions.push(Some(IndexPosition {
+                    value: value.clone(),
+                    id: record.id,
+                }));
+                // Between two records of a value, and past the last of it.
+                positions.push(Some(IndexPosition {
+                    value,
+                    id: RecordId(record.id.0 + 1000),
+                }));
+            }
+            positions.push(Some(IndexPosition {
+                value: lower.value.clone(),
+                id: RecordId(0),
+            }));
+            for after in positions {
+                for limit in [1, 2, 3, 200] {
+                    let mut expected: Vec<RecordId> = index_page(
+                        all.records_of(&item),
+                        &f,
+                        &lower,
+                        &upper,
+                        descending,
+                        after.as_ref(),
+                        limit,
+                    )
+                    .into_iter()
+                    .map(|r| r.id)
+                    .collect();
+                    expected.sort();
+                    let need = Need::IndexPage {
+                        object: item.clone(),
+                        field: f.clone(),
+                        lower: lower.clone(),
+                        upper: upper.clone(),
+                        descending,
+                        after: after.clone(),
+                        limit,
+                    };
+                    let loaded: Vec<RecordId> = store
+                        .load(&tenant, std::slice::from_ref(&need))
+                        .unwrap()
+                        .tenant
+                        .unwrap()
+                        .records_of(&item)
+                        .map(|r| r.id)
+                        .collect();
+                    assert_eq!(loaded, expected, "{need:?}");
+                }
+            }
+        }
+    }
+}
+
 /// The committed fixture file under `lean_dir`: the generated scenarios, and the hand-written ones
 /// that reach the window, page and candidate bounds.
 pub fn fixture(lean_dir: &std::path::Path) -> String {

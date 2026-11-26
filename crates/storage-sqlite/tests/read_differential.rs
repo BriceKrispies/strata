@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use strata_kernel::Timestamp;
 use strata_storage_api::conformance::read_differential::{
-    agree, agree_with, fixture, random, StoreEngine,
+    agree, agree_with, fixture, index_pages_follow_the_need, random, StoreEngine,
 };
 use strata_storage_api::memory::MemoryStore;
 use strata_storage_api::resident::ResidentStore;
@@ -68,6 +68,23 @@ fn agree_everywhere(text: &str, name: &str) {
 #[test]
 fn reads_run_the_same_on_the_kernel_the_memory_store_and_sqlite() {
     agree_everywhere(&fixture(&lean_dir()), "fixture");
+}
+
+/// Every store's index pages hold exactly what the Need names, which the read differential
+/// cannot see.
+#[test]
+fn index_pages_hold_exactly_what_the_need_names() {
+    index_pages_follow_the_need(&memory);
+    index_pages_follow_the_need(&sqlite);
+    index_pages_follow_the_need(&resident);
+    let dir = disk_dir("index-pages");
+    let make = || {
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("the store directory is made");
+        open_on_disk(&dir)
+    };
+    index_pages_follow_the_need(&make);
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 /// Random sequences of the Lean differential's generator through every store.

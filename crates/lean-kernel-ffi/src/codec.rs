@@ -193,7 +193,7 @@ pub struct Policy {
 
 /// An expression of a constraint or of a field default (slice 5). Lean's `Expr`: a literal (tag
 /// `0`), a field read (`1`, the scope and the field id), the principal (`2`), a comparison (`3`),
-/// `and` (`4`), `or` (`5`), `not` (`6`), `isNull` (`7`) `$created_by` (`8`, the scope), `param` (`9`, an input of an operation by name) and `in` (`10`).
+/// `and` (`4`), `or` (`5`), `not` (`6`), `isNull` (`7`), `$created_by` (`8`, the scope), `param` (`9`, an input of an operation by name) and `in` (`10`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Expr {
     Lit(Val),

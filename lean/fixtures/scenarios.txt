@@ -3005,6 +3005,8 @@ plan 1 q_in_none
 plan 1 q_in_eq
 plan 1 q_tagged
 plan 1 q_in_hidden
+plan 1 q_in_pair_desc
+plan 1 q_in_rank_on
 end
 scenario h-in-merges-interleaved-streams-in-id-order
 op 1 100 create 1=s:elm 2=i:5
@@ -3097,12 +3099,26 @@ read 1 anon query q_in_pair names=l:s:oak,s:elm page=2
 read 1 100 query q_in page=200
 end
 scenario h-in-candidate-bound-across-streams
-fill 1 100 900 1=s:elm 2=seq:0:1 3=b:1
-fill 1 100 900 1=s:oak 2=seq:0:1 3=b:1
-read 1 100 query q_in_eq ranks=l:i:1 name=s:ash
-read 1 100 query q_inp names=l:s:oak,s:elm page=2 cursor=a1700
+fill 1 100 400 1=s:elm 2=seq:3:0 3=b:0
+fill 1 100 400 1=s:oak 2=seq:5:0 3=b:0
+fill 1 100 400 1=s:elm 2=seq:5:0 3=b:0
+fill 1 100 400 1=s:oak 2=seq:3:0 3=b:0
+op 1 100 create 1=s:elm 2=i:3 3=b:1
+op 1 100 create 1=s:oak 2=i:5 3=b:1
+read 1 100 query q_inp names=l:s:oak,s:elm page=2 cursor=a1599
 read 1 anon query q_inp names=l:s:oak,s:elm page=2
-read 1 100 query q_in_pair names=l:s:elm,s:oak page=3 cursor=p1@i:899
+read 1 anon query q_inp names=l:s:oak,s:elm page=2 cursor=next
+read 1 100 query q_in_rank_on ranks=l:i:5,i:3
+read 1 100 query q_in_rank_on ranks=l:i:5,i:3 cursor=next
+read 1 100 query q_in_rank_on ranks=l:i:5,i:3 page=1 cursor=p1600@i:3
+read 1 anon query q_in_rank_on ranks=l:i:5,i:3
+read 1 anon query q_in_rank ranks=l:i:3,i:5
+read 1 100 query q_in_pair_desc names=l:s:elm,s:oak
+read 1 100 query q_in_pair_desc names=l:s:elm,s:oak cursor=next
+read 1 100 query q_in_pair_desc names=l:s:oak,s:elm page=1 cursor=p800@i:5
+read 1 anon query q_in_pair_desc names=l:s:elm,s:oak
+read 1 anon query q_in_pair names=l:s:oak,s:elm
+read 1 100 query q_in_pair names=l:s:elm,s:oak page=3 cursor=p1599@i:3
 end
 scenario h-in-a-list-field-and-a-hidden-field
 op 1 100 create 1=s:elm 7=l:s:a,s:b 10=s:u1 3=b:1
@@ -3116,4 +3132,88 @@ read 1 100 query q_tagged
 read 1 100 query q_in_hidden names=l:s:u1,s:u2,s:u3
 read 1 101 query q_in_hidden names=l:s:u1,s:u2,s:u3
 read 1 anon query q_in_hidden names=l:s:u1,s:u2
+end
+scenario h-in-sixteen-values-are-planned-seventeen-scanned
+op 1 100 create 1=s:n1 2=i:1 3=b:1
+op 1 100 create 1=s:n2 2=i:2 3=b:1
+op 1 100 create 1=s:n3 2=i:3 3=b:1
+op 1 100 create 1=s:n4 2=i:4 3=b:1
+op 1 100 create 1=s:n5 2=i:5 3=b:1
+op 1 100 create 1=s:n6 2=i:6 3=b:1
+op 1 100 create 1=s:n7 2=i:7 3=b:1
+op 1 100 create 1=s:n8 2=i:8 3=b:1
+op 1 100 create 1=s:n9 2=i:9 3=b:1
+op 1 100 create 1=s:n10 2=i:10 3=b:1
+op 1 100 create 1=s:n11 2=i:11 3=b:1
+op 1 100 create 1=s:n12 2=i:12 3=b:1
+op 1 100 create 1=s:n13 2=i:13 3=b:1
+op 1 100 create 1=s:n14 2=i:14 3=b:1
+op 1 100 create 1=s:n15 2=i:15 3=b:1
+op 1 100 create 1=s:n16 2=i:16 3=b:1
+op 1 100 create 1=s:n17 2=i:17 3=b:1
+op 1 100 create 1=s:n1 2=i:16 3=b:1
+op 1 100 create 1=s:n16 2=i:1 3=b:1
+read 1 100 query q_in_rank ranks=l:i:1,i:2,i:3,i:4,i:5,i:6,i:7,i:8,i:9,i:10,i:11,i:12,i:13,i:14,i:15,i:16 page=2
+read 1 100 query q_in_rank ranks=l:i:1,i:2,i:3,i:4,i:5,i:6,i:7,i:8,i:9,i:10,i:11,i:12,i:13,i:14,i:15,i:16 page=2 cursor=next
+read 1 100 query q_in_rank ranks=l:i:1,i:2,i:3,i:4,i:5,i:6,i:7,i:8,i:9,i:10,i:11,i:12,i:13,i:14,i:15,i:16,i:17 page=2
+read 1 100 query q_in_rank ranks=l:i:1,i:2,i:3,i:4,i:5,i:6,i:7,i:8,i:9,i:10,i:11,i:12,i:13,i:14,i:15,i:16,i:17 page=2 cursor=next
+read 1 100 query q_in_rank ranks=l:i:1,i:2,i:3,i:4,i:5,i:6,i:7,i:8,i:9,i:10,i:11,i:12,i:13,i:14,i:15,i:16,i:16 page=2
+read 1 100 query q_in_rank ranks=l:i:1,i:2,i:3,i:4,i:5,i:6,i:7,i:8,i:9,i:10,i:11,i:12,i:13,i:14,i:15,i:16,n page=2
+read 1 100 query q_in_rank ranks=l:i:1,i:2,i:3,i:4,i:5,i:6,i:7,i:8,i:9,i:10,i:11,i:12,i:13,i:14,i:15,i:16 page=2 cursor=p5@i:5
+read 1 100 query q_in_rank ranks=l:i:1,i:2,i:3,i:4,i:5,i:6,i:7,i:8,i:9,i:10,i:11,i:12,i:13,i:14,i:15,i:16,i:17 page=2 cursor=p5@i:5
+read 1 100 query q_in_rank_on ranks=l:i:1,i:2,i:3,i:4,i:5,i:6,i:7,i:8,i:9,i:10,i:11,i:12,i:13,i:14,i:15,i:16 page=3
+read 1 100 query q_in_rank_on ranks=l:i:1,i:2,i:3,i:4,i:5,i:6,i:7,i:8,i:9,i:10,i:11,i:12,i:13,i:14,i:15,i:16,i:17 page=3
+read 1 100 query q_inp names=l:s:n1,s:n2,s:n3,s:n4,s:n5,s:n6,s:n7,s:n8,s:n9,s:n10,s:n11,s:n12,s:n13,s:n14,s:n15,s:n16 page=2
+read 1 100 query q_inp names=l:s:n1,s:n2,s:n3,s:n4,s:n5,s:n6,s:n7,s:n8,s:n9,s:n10,s:n11,s:n12,s:n13,s:n14,s:n15,s:n16 page=2 cursor=next
+read 1 100 query q_inp names=l:s:n1,s:n2,s:n3,s:n4,s:n5,s:n6,s:n7,s:n8,s:n9,s:n10,s:n11,s:n12,s:n13,s:n14,s:n15,s:n16,s:n17 page=2
+read 1 100 query q_inp names=l:s:n1,s:n2,s:n3,s:n4,s:n5,s:n6,s:n7,s:n8,s:n9,s:n10,s:n11,s:n12,s:n13,s:n14,s:n15,s:n16,s:n17 page=2 cursor=next
+read 1 100 query q_inp names=l:s:n1,s:n2,s:n3,s:n4,s:n5,s:n6,s:n7,s:n8,s:n9,s:n10,s:n11,s:n12,s:n13,s:n14,s:n15,s:n16 cursor=a3
+read 1 100 query q_inp names=l:s:n1,s:n2,s:n3,s:n4,s:n5,s:n6,s:n7,s:n8,s:n9,s:n10,s:n11,s:n12,s:n13,s:n14,s:n15,s:n16,s:n17 cursor=a3
+read 1 100 query q_in_pair names=l:s:n1,s:n2,s:n3,s:n4,s:n5,s:n6,s:n7,s:n8,s:n9,s:n10,s:n11,s:n12,s:n13,s:n14,s:n15,s:n16 page=2
+read 1 100 query q_in_pair names=l:s:n1,s:n2,s:n3,s:n4,s:n5,s:n6,s:n7,s:n8,s:n9,s:n10,s:n11,s:n12,s:n13,s:n14,s:n15,s:n16,s:n17 page=2
+read 1 100 query q_in_pair_desc names=l:s:n1,s:n2,s:n3,s:n4,s:n5,s:n6,s:n7,s:n8,s:n9,s:n10,s:n11,s:n12,s:n13,s:n14,s:n15,s:n16 page=2
+read 1 100 query q_in_pair_desc names=l:s:n1,s:n2,s:n3,s:n4,s:n5,s:n6,s:n7,s:n8,s:n9,s:n10,s:n11,s:n12,s:n13,s:n14,s:n15,s:n16,s:n17 page=2
+end
+scenario h-in-an-empty-list-matches-nothing-under-any-cursor
+op 1 100 create 1=s:elm 2=i:5 3=b:1
+op 1 100 create 1=s:oak 2=i:3 3=b:1
+read 1 100 query q_in_none
+read 1 100 query q_in_none cursor=a1
+read 1 100 query q_inp names=l: cursor=a1
+read 1 100 query q_inp names=l:n,n cursor=a1
+read 1 100 query q_inp names=n cursor=a1
+read 1 100 query q_inp cursor=a1
+read 1 100 query q_in_rank ranks=l: cursor=p1@i:5
+read 1 100 query q_in_rank ranks=l:n cursor=p1@i:5
+read 1 100 query q_in_rank_on ranks=l: cursor=p2@i:3
+read 1 100 query q_in_pair names=l: cursor=p1@i:5
+read 1 100 query q_in_pair_desc names=l:n cursor=p1@i:5
+read 1 100 query q_inp names=l:s:kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk cursor=a1
+end
+scenario h-in-pair-order-descending-across-streams
+op 1 100 create 1=s:elm 2=i:5 3=b:1
+op 1 100 create 1=s:oak 2=i:3 3=b:1
+op 1 100 create 1=s:ash 2=i:4 3=b:1
+op 1 100 create 1=s:oak 2=i:5 3=b:1
+op 1 100 create 1=s:elm 3=b:1
+op 1 100 create 1=s:elm 2=i:3 3=b:0
+op 1 100 create 1=s:oak 2=i:4 3=b:1
+op 1 100 create 1=s:elm 2=i:4 3=b:1
+op 1 100 create 1=s:oak 3=b:1
+op 1 100 create 1=s:elm 2=i:5
+op 1 100 create 1=s:oak 2=i:3 3=b:1
+read 1 100 query q_in_pair_desc names=l:s:elm,s:oak,s:elm
+read 1 100 query q_in_pair_desc names=l:s:elm,s:oak,s:elm cursor=next
+read 1 100 query q_in_pair_desc names=l:s:elm,s:oak,s:elm cursor=next
+read 1 100 query q_in_pair_desc names=l:s:elm,s:oak,s:elm cursor=next
+read 1 100 query q_in_pair_desc names=l:s:oak,s:elm page=1 cursor=p4@i:5
+read 1 100 query q_in_pair_desc names=l:s:oak,s:elm page=2 cursor=p6@i:3
+read 1 100 query q_in_pair_desc names=l:s:oak,s:elm cursor=p2@i:3
+read 1 100 query q_in_pair_desc names=l:s:oak,s:elm cursor=p5@n
+read 1 100 query q_in_pair_desc names=l:s:oak,s:ash,n page=2
+read 1 100 query q_in_pair_desc names=l:s:oak,s:ash,n page=2 cursor=next
+read 1 100 query q_in_pair_desc names=l:s:oak,s:ash,n page=2 cursor=next
+read 1 100 query q_in_pair_desc names=l:s:elm,s:oak cursor=a3
+read 1 anon query q_in_pair_desc names=l:s:elm,s:oak
+read 1 100 query q_in_pair names=l:s:elm,s:oak page=200
 end

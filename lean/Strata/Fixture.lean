@@ -294,7 +294,9 @@ def fixtureReadRules : FieldRules :=
     (`q_text`); an equality and a bound on the field it orders by (`q_two`). The `in` queries (ST-21): a literal list
     with a duplicate and a `null` (`q_in`), a list parameter in id order (`q_inp`), on the field it orders by
     (`q_in_rank`) and through the pair index (`q_in_pair`); an empty list (`q_in_none`); an equality that wins over a
-    list (`q_in_eq`); a parameter in a list field, a scan (`q_tagged`); a hidden field, a scan (`q_in_hidden`). -/
+    list (`q_in_eq`); a parameter in a list field, a scan (`q_tagged`); a hidden field, a scan (`q_in_hidden`); and,
+    with a conjunct `f3 != false` that candidates marked `false` fail, through the pair index descending
+    (`q_in_pair_desc`) and on the field it orders by ascending (`q_in_rank_on`). -/
 def planQueries : List (QueryId × QueryDef) :=
   let f (n : FieldId) : Expr := .field .record n
   [("q_all", { ty := 1 }),
@@ -353,7 +355,15 @@ def planQueries : List (QueryId × QueryDef) :=
    ("q_tagged",
     { ty := 1, params := ["name"], filter := some (.mem (.param "name") (f 7)) }),
    ("q_in_hidden",
-    { ty := 1, params := ["names"], filter := some (.mem (f 10) (.param "names")) })]
+    { ty := 1, params := ["names"], filter := some (.mem (f 10) (.param "names")) }),
+   ("q_in_pair_desc",
+    { ty := 1, params := ["names"],
+      filter := some (.and (.mem (f 1) (.param "names")) (.cmp .ne (f 3) (.lit (.bool false)))),
+      order := [(2, true)], limit := some 3 }),
+   ("q_in_rank_on",
+    { ty := 1, params := ["ranks"],
+      filter := some (.and (.mem (f 2) (.param "ranks")) (.cmp .ne (f 3) (.lit (.bool false)))),
+      order := [(2, false)] })]
 
 /-- The named queries of the fixture. `items_by_rank` lists the items by field `2` descending;
     `items_not_elm` those not named `elm`, by field `3` then field `2` descending, three to a page,

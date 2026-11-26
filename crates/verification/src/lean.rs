@@ -825,6 +825,28 @@ fn fixture_queries() -> Vec<SchemaChange> {
             vec![],
             None,
         ),
+        query(
+            "q_in_pair_desc",
+            item(),
+            Some(and(
+                Expr::In(var("f01"), param("names")),
+                cmp(CmpOp::Ne, var("f03"), lit(Value::Bool(false))),
+            )),
+            &["names"],
+            vec![key("f02", true)],
+            Some(3),
+        ),
+        query(
+            "q_in_rank_on",
+            item(),
+            Some(and(
+                Expr::In(var("f02"), param("ranks")),
+                cmp(CmpOp::Ne, var("f03"), lit(Value::Bool(false))),
+            )),
+            &["ranks"],
+            vec![key("f02", false)],
+            None,
+        ),
     ]);
     changes.into_iter().map(with_aggregates).collect()
 }
