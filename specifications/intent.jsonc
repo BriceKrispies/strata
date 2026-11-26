@@ -1898,7 +1898,7 @@
       "title": "No query theorem before its bridge and its guards",
       "group": "Verification",
       "decided": "2026-11-25",
-      "statement": "**No query theorem before its bridge and its guards.** (Proposed, not yet accepted.) No theorem about reads, summaries or projections is stated before three things exist. First, the read differential: the scenario format of the Lean correspondence gains query, page, aggregate and explain operations, and each scenario runs on the Lean model, the memory store, SQLite and PostgreSQL, comparing rows and the chosen plan. Second, the gate guards: Audit.lean is generated from the Verifies: index, a theorem that rests on a lemma proved by sorry fails, any axiom other than propext, Classical.choice and Quot.sound fails, native_decide, opaque, implemented_by and partial are refused under lean/Strata, and each theorem carries a non-vacuity example and a theorem that a broken variant fails. Third, the extended kernel model: several object types, field read rules with conditions, a decidable fragment of the rule language, an order on values, bounded integers, the revision and the generation, cursors, the candidate bound and refusals, on the types lean/Main.lean executes. Rejected: stating the theorems first, because on today's model each holds by construction and says nothing about the stores."
+      "statement": "**No query theorem before its bridge and its guards.** (Proposed, not yet accepted.) No theorem about reads, summaries or projections is stated before three things exist. First, the read differential: the scenario format of the Lean correspondence gains query, page, aggregate and explain operations, and each scenario runs on the Lean model, the memory store, SQLite and PostgreSQL, comparing rows and the chosen plan. Second, the gate guards. Lean, not the gate's lexer, finds each declaration whose doc comment says Verifies: and prints its module, refs, statement and axioms; the gate fails a theorem Lean does not place where the gate's index does, and any such declaration the index missed. A theorem fails when it rests on sorry or on any axiom other than propext, Classical.choice and Quot.sound, and words that skip the kernel or rewrite what the audit prints are refused under lean/Strata. Each statement is recorded in lean/statements.txt, so a changed claim is a reviewed diff. A theorem verifying an SCL requirement names a Witness:, which applies it to every argument with none free, and a Broken: variant, a negation over a definition its statement uses. Third, the extended kernel model: several object types, field read rules with conditions, a decidable fragment of the rule language, an order on values, bounded integers, the revision and the generation, cursors, the candidate bound and refusals, on the types lean/Main.lean executes. Rejected: stating the theorems first, because on today's model each holds by construction and says nothing about the stores."
     },
     {
       "id": "d-8701",
@@ -2622,7 +2622,7 @@
       "level": 2,
       "document": "doc-data-scale",
       "order": 3001,
-      "body": "\n{{entity:scl-001}}\n\n{{entity:scl-002}}\n\n{{entity:scl-003}}\n\n{{entity:scl-004}}\n\n"
+      "body": "\n{{entity:scl-001}}\n\n{{entity:scl-002}}\n\n{{entity:scl-003}}\n\n{{entity:scl-004}}\n\n{{entity:scl-055}}\n\n{{entity:scl-056}}\n\n"
     },
     {
       "id": "sec-scl-plan",

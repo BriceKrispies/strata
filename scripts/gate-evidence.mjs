@@ -554,7 +554,10 @@ export const FORBIDDEN_LEAN = new Set([
 ]);
 
 /** lean/Audit.lean. Lean finds the Verifies: declarations itself, so no lexer mistake can choose what is audited. */
-export const AUDIT_LEAN = "/-\nThe gate's Lean audit (D-8700). Lean, not the gate's lexer, finds every declaration of a Strata\nmodule whose doc comment says Verifies:, and prints one AUDIT line per declaration with its name,\nmodule, doc comment and the axioms it depends on.\n-/\nimport Strata\nimport Lean\n\nopen Lean Elab Command in\nrun_cmd do\n  let env ← getEnv\n  let mut rows : Array (String × Json) := #[]\n  for (name, _) in env.constants.toList do\n    let some idx := env.getModuleIdxFor? name | continue\n    let some mod := env.header.moduleNames[idx.toNat]? | continue\n    unless (`Strata).isPrefixOf mod do continue\n    let some doc ← findDocString? env name | continue\n    unless (doc.splitOn \"Verifies:\").length > 1 do continue\n    let axioms ← collectAxioms name\n    let user := (privateToUserName? name).getD name\n    let row := Json.mkObj [(\"name\", toJson user.toString), (\"module\", toJson mod.toString),\n      (\"private\", toJson (isPrivateName name)), (\"doc\", toJson doc),\n      (\"axioms\", toJson ((axioms.map (·.toString)).qsort (· < ·)))]\n    rows := rows.push (user.toString, row)\n  for (_, row) in rows.qsort (·.1 < ·.1) do\n    IO.println s!\"AUDIT {row.compress}\"\n";
+export const AUDIT_LEAN = "/-\nThe gate's Lean audit (D-8700). Lean, not the gate's lexer, finds every declaration of a Strata\nmodule whose doc comment says Verifies:, and prints one AUDIT line per declaration: its name,\nmodule, doc comment, statement and axioms, and the checks of the Witness: and Broken: it names.\n-/\nimport Strata\nimport Lean\n\nopen Lean Meta Elab Command\n\n/-- The arity of a statement: its leading binders, hypotheses included. -/\ndef auditArity : Expr → Nat\n  | .forallE _ _ b _ => auditArity b + 1\n  | _ => 0\n\n/-- The name after `key` on a line of the doc comment. -/\ndef auditDocName (doc key : String) : Option Name :=\n  (doc.splitOn \"\\n\").findSome? fun line =>\n    let t := line.trimAscii.toString\n    if t.startsWith key then some (t.drop key.length).trimAscii.toString.toName else none\n\n/-- A witness applies the theorem to every argument, hypotheses included, with no variable left free,\nand states a closed proposition: so the hypotheses hold of at least one concrete case. -/\ndef auditWitness (thm w : Name) : MetaM String := do\n  let some info := (← getEnv).find? w | return s!\"{w} does not exist\"\n  let some value := info.value? (allowOpaque := true) | return s!\"{w} has no proof term\"\n  if info.type.isForall then return s!\"{w} states a proposition with binders, not a concrete case\"\n  let n := auditArity (← getConstInfo thm).type\n  let full := value.find? fun e => e.isAppOf thm && e.getAppNumArgs ≥ n && !e.hasLooseBVars\n  return if full.isSome then \"\" else s!\"{w} does not apply {thm} to all {n} arguments with none free\"\n\n/-- A broken variant proves a negation over a definition the theorem's statement also uses. -/\ndef auditBroken (thm b : Name) : MetaM String := do\n  let some info := (← getEnv).find? b | return s!\"{b} does not exist\"\n  let some p := info.type.not? | return s!\"{b} does not state a negation\"\n  let mine := (← getConstInfo thm).type.getUsedConstants.filter (`Strata).isPrefixOf\n  return if p.getUsedConstants.any mine.contains then \"\" else s!\"{b} shares no Strata definition with {thm}\"\n\ndef auditCheck (thm : Name) (key : String) (doc : String) (check : Name → Name → MetaM String) : CommandElabM Json := do\n  let some w := auditDocName doc key | return Json.null\n  let problem ← liftTermElabM (check thm w)\n  let axioms ← if ((← getEnv).find? w).isSome then collectAxioms w else pure #[]\n  return Json.mkObj [(\"name\", toJson w.toString), (\"problem\", toJson problem),\n    (\"axioms\", toJson ((axioms.map (·.toString)).qsort (· < ·)))]\n\nrun_cmd do\n  let env ← getEnv\n  let mut rows : Array (String × Json) := #[]\n  for (name, info) in env.constants.toList do\n    let some idx := env.getModuleIdxFor? name | continue\n    let some mod := env.header.moduleNames[idx.toNat]? | continue\n    unless (`Strata).isPrefixOf mod do continue\n    let some doc ← findDocString? env name | continue\n    unless (doc.splitOn \"Verifies:\").length > 1 do continue\n    let axioms ← collectAxioms name\n    let statement ← liftTermElabM do return (← ppExpr info.type).pretty 100000\n    let user := (privateToUserName? name).getD name\n    let row := Json.mkObj [(\"name\", toJson user.toString), (\"module\", toJson mod.toString),\n      (\"doc\", toJson doc), (\"statement\", toJson statement),\n      (\"axioms\", toJson ((axioms.map (·.toString)).qsort (· < ·))),\n      (\"witness\", ← auditCheck name \"Witness:\" doc auditWitness),\n      (\"broken\", ← auditCheck name \"Broken:\" doc auditBroken)]\n    rows := rows.push (user.toString, row)\n  for (_, row) in rows.qsort (·.1 < ·.1) do\n    IO.println s!\"AUDIT {row.compress}\"\n";
+
+/** Requirements whose theorems must also name a Witness: (a concrete case) and a Broken: variant (D-8700). */
+export const WITNESS_PREFIXES = ['SCL-'];
 
 /** The output of `lean Audit.lean`: a map from full name to `{module, doc, refs, axioms}` of each Verifies: declaration. */
 export function parseAudit(text) {
@@ -562,7 +565,11 @@ export function parseAudit(text) {
   for (const line of text.split(/\r?\n/)) {
     if (!line.startsWith('AUDIT ')) continue;
     const row = JSON.parse(line.slice('AUDIT '.length));
-    out.set(row.name, { module: row.module, doc: row.doc, refs: verifiesFromDoc(row.doc), axioms: row.axioms });
+    out.set(row.name, {
+      module: row.module, doc: row.doc, refs: verifiesFromDoc(row.doc), axioms: row.axioms,
+      statement: row.statement == null ? null : row.statement.replace(/\s*\n\s*/g, ' '),
+      witness: row.witness ?? null, broken: row.broken ?? null,
+    });
   }
   return out;
 }
@@ -575,7 +582,33 @@ export function axiomProblem(audit, site) {
   const same = row.refs.length === site.refs.length && site.refs.every((r) => row.refs.includes(r));
   if (!same) return `${site.qualified} verifies ${row.refs.join(', ')} for Lean, not ${site.refs.join(', ')}`;
   const bad = row.axioms.filter((a) => !ALLOWED_AXIOMS.has(a));
-  return bad.length === 0 ? null : `${site.qualified} depends on ${bad.join(', ')}`;
+  if (bad.length > 0) return `${site.qualified} depends on ${bad.join(', ')}`;
+  if (!site.refs.some((r) => WITNESS_PREFIXES.some((p) => r.startsWith(p)))) return null;
+  for (const [key, check] of [['Witness:', row.witness], ['Broken:', row.broken]]) {
+    if (!check) return `${site.qualified} names no ${key}`;
+    if (check.problem) return check.problem;
+    const worse = check.axioms.filter((a) => !ALLOWED_AXIOMS.has(a));
+    if (worse.length > 0) return `${check.name} depends on ${worse.join(', ')}`;
+  }
+  return null;
+}
+
+/** lean/statements.txt: each audited theorem's statement as Lean prints it, one per line, so a changed claim is a reviewed diff. */
+export function statementsText(audit) {
+  return [...audit.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([name, row]) => `${name}\t${row.statement}`).join('\n') + '\n';
+}
+
+/** Each theorem whose statement differs from lean/statements.txt, or is missing from it. */
+export function statementProblems(audit, recorded) {
+  const known = new Map(recorded.replace(/\r\n/g, '\n').split('\n').filter(Boolean).map((l) => [l.slice(0, l.indexOf('\t')), l.slice(l.indexOf('\t') + 1)]));
+  const out = [];
+  for (const [name, row] of audit) {
+    if (!known.has(name)) out.push(`${name} is not in lean/statements.txt`);
+    else if (known.get(name) !== row.statement) out.push(`the statement of ${name} changed`);
+  }
+  for (const name of known.keys()) if (!audit.has(name)) out.push(`${name} is in lean/statements.txt but not in the audit`);
+  return out;
 }
 
 /** Each Verifies: declaration Lean finds that the gate's index does not: the index has misread its file. */

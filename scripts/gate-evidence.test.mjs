@@ -1,7 +1,7 @@
 // Tests for scripts/gate-evidence.mjs. Run with: node --test scripts/gate-evidence.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AUDIT_LEAN, auditCoverage, auditProblems, axiomProblem, collectRefs, evaluateEvidence, forbiddenLean, indexLean, indexRust, isRequirementRef, leanOutcome, normaliseScopes, parseAudit, parseCargo, parseLake, reportLines, rustOutcome, scopeMatches, scopeProblems, verifiesFromDoc } from './gate-evidence.mjs';
+import { AUDIT_LEAN, auditCoverage, auditProblems, axiomProblem, statementProblems, statementsText, collectRefs, evaluateEvidence, forbiddenLean, indexLean, indexRust, isRequirementRef, leanOutcome, normaliseScopes, parseAudit, parseCargo, parseLake, reportLines, rustOutcome, scopeMatches, scopeProblems, verifiesFromDoc } from './gate-evidence.mjs';
 
 test('refs have the shape of a requirement id, and Verifies lines name them in any case', () => {
   for (const ok of ['KRN-001', 'EML-1562', 'MIG-602', 'A-B-12.3']) assert.ok(isRequirementRef(ok), ok);
@@ -276,20 +276,20 @@ test('a scope-held requirement is held like a started milestone: it needs a proo
 });
 
 const AUDITED = `namespace Strata
-/-- Verifies: SCL-001 -/
+/-- Verifies: KRN-901 -/
 theorem top : 1 = 1 := rfl
 section inner
 mutual
-  /-- Verifies: SCL-002 -/
+  /-- Verifies: KRN-902 -/
   theorem inMutual : 2 = 2 := rfl
 end
 end inner
 namespace Query
-/-- Verifies: SCL-003 -/
+/-- Verifies: KRN-903 -/
 theorem nested : 3 = 3 := rfl
 end Query
 end Strata
-/-- Verifies: SCL-004 -/
+/-- Verifies: KRN-904 -/
 theorem _root_.Other.rooted : 4 = 4 := rfl
 `;
 
@@ -303,10 +303,10 @@ test('audit_is_generated_from_the_verifies_index: Lean names the theorems, the i
 
 const row = (name, refs, axioms, module = 'Strata.X') => `AUDIT ${JSON.stringify({ name, module, private: false, doc: `Verifies: ${refs}`, axioms })}`;
 const AUDIT_OUT = [
-  row('Strata.top', 'SCL-001', []),
-  row('Strata.inMutual', 'SCL-002', ['Classical.choice', 'Quot.sound', 'propext']),
-  row('Strata.Query.nested', 'SCL-003', ['propext', 'sorryAx']),
-  row('Other.rooted', 'SCL-004', ['Other.trustMe']),
+  row('Strata.top', 'KRN-901', []),
+  row('Strata.inMutual', 'KRN-902', ['Classical.choice', 'Quot.sound', 'propext']),
+  row('Strata.Query.nested', 'KRN-903', ['propext', 'sorryAx']),
+  row('Other.rooted', 'KRN-904', ['Other.trustMe']),
   'some other output',
 ].join('\n');
 
@@ -351,4 +351,27 @@ test('a_misnamed_or_unindexed_theorem_fails: Lean is the authority on what is au
   assert.match(axiomProblem(audit, site), /in Strata\.Other for Lean/);
   assert.match(axiomProblem(parseAudit(row('good', 'SCL-009', [])), site), /verifies SCL-009 for Lean/);
   assert.deepEqual(auditCoverage(audit, [site]), ["Lean finds Strata.Bad.good verifying SCL-001, which the gate's index does not"]);
+});
+
+const scl = (refs, extra) => `AUDIT ${JSON.stringify({ name: 'good', module: 'Strata.X', doc: `Verifies: ${refs}`, axioms: [], statement: '∀ n, n = n', ...extra })}`;
+
+test('an_scl_theorem_needs_a_witness_and_a_broken_variant: Lean checks each, the gate requires them', () => {
+  const site = indexLean('lean/Strata/X.lean', '/-- Verifies: SCL-001 -/\ntheorem good : 1 = 1 := rfl\n')[0];
+  const ok = { name: 'w', problem: '', axioms: [] };
+  assert.match(axiomProblem(parseAudit(scl('SCL-001', {})), site), /names no Witness:/);
+  assert.match(axiomProblem(parseAudit(scl('SCL-001', { witness: ok })), site), /names no Broken:/);
+  assert.equal(axiomProblem(parseAudit(scl('SCL-001', { witness: ok, broken: ok })), site), null);
+  assert.match(axiomProblem(parseAudit(scl('SCL-001', { witness: { name: 'w', problem: 'w states a proposition with binders', axioms: [] }, broken: ok })), site), /binders/);
+  assert.match(axiomProblem(parseAudit(scl('SCL-001', { witness: { ...ok, axioms: ['sorryAx'] }, broken: ok })), site), /w depends on sorryAx/);
+  const older = indexLean('lean/Strata/X.lean', '/-- Verifies: KRN-001 -/\ntheorem good : 1 = 1 := rfl\n')[0];
+  assert.equal(axiomProblem(parseAudit(scl('KRN-001', {})), older), null, 'requirements outside the prefixes need neither');
+});
+
+test('a_changed_statement_fails_until_recorded: lean/statements.txt is the reviewed claim', () => {
+  const audit = parseAudit(scl('SCL-001', { statement: '∀ n,\n  n = n' }));
+  assert.equal(statementsText(audit), 'good\t∀ n, n = n\n');
+  assert.deepEqual(statementProblems(audit, 'good\t∀ n, n = n\n'), []);
+  assert.deepEqual(statementProblems(audit, 'good\t∀ n, n ≤ n\n'), ['the statement of good changed']);
+  assert.deepEqual(statementProblems(audit, ''), ['good is not in lean/statements.txt']);
+  assert.deepEqual(statementProblems(new Map(), 'gone\tTrue\n'), ['gone is in lean/statements.txt but not in the audit']);
 });

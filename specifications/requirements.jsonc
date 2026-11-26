@@ -2073,7 +2073,7 @@
     {
       "id": "scl-001",
       "kind": "requirement",
-      "statement": "The gate SHALL fail a Lean theorem that a requirement names when any lemma it depends on is proved by sorry.",
+      "statement": "The gate SHALL fail a Lean theorem that a requirement names when it, or any declaration it depends on, rests on sorry or on an axiom other than propext, Classical.choice and Quot.sound.",
       "rationale": "A theorem whose proof rests on sorry proves nothing.",
       "evaluate": {
         "method": "example"
@@ -2095,7 +2095,7 @@
     {
       "id": "scl-002",
       "kind": "requirement",
-      "statement": "The gate SHALL fail when a theorem that a requirement names uses an axiom other than propext, Classical.choice and Quot.sound, or when native_decide, opaque, implemented_by or partial appears under lean/Strata.",
+      "statement": "The gate SHALL fail when Lean finds a declaration with a Verifies: line that the gate's index does not find in the same module with the same refs.",
       "rationale": "These let a theorem pass without a proof the kernel checks.",
       "evaluate": {
         "method": "example"
@@ -2117,7 +2117,7 @@
     {
       "id": "scl-003",
       "kind": "requirement",
-      "statement": "The gate SHALL fail when lean/Audit.lean differs from the file generated from the Verifies: lines of the Lean theorems.",
+      "statement": "The gate SHALL fail when the statement Lean prints for an audited theorem differs from its line in lean/statements.txt.",
       "rationale": "A hand-kept audit list misses new theorems.",
       "evaluate": {
         "method": "example"
@@ -3256,6 +3256,50 @@
       ],
       "milestone": 15,
       "inSection": "sec-scl-projection",
+      "realisation": "checked"
+    },
+    {
+      "id": "scl-055",
+      "kind": "requirement",
+      "statement": "The gate SHALL fail a theorem verifying an SCL requirement unless it names a Witness: that applies it to every argument with none free and a Broken: that proves a negation over a definition its statement uses.",
+      "rationale": "A theorem with unsatisfiable hypotheses holds vacuously, and one no variant breaks may state nothing.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "SCL-055",
+      "area": "01-core",
+      "section": "Verification of data at scale",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`lean/Audit.lean`",
+      "traces": [
+        "d-8700",
+        "g-700"
+      ],
+      "milestone": 15,
+      "inSection": "sec-scl-verify",
+      "realisation": "checked"
+    },
+    {
+      "id": "scl-056",
+      "kind": "requirement",
+      "statement": "The gate SHALL refuse, under lean/Strata, every word that skips the kernel check or defines syntax, elaborators or macros.",
+      "rationale": "native_decide skips the kernel, and an elaborator in a Strata module can rewrite what the audit prints.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "SCL-056",
+      "area": "01-core",
+      "section": "Verification of data at scale",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`lean/Audit.lean`",
+      "traces": [
+        "d-8700",
+        "g-700"
+      ],
+      "milestone": 15,
+      "inSection": "sec-scl-verify",
       "realisation": "checked"
     }
   ],
