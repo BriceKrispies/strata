@@ -705,7 +705,7 @@ groups:
           boundary: "b-100"
           severity: warning
         annotations:
-          summary: "Concurrent writers to different object types of one tenant SHALL commit without a retry at the load of the budget row."
+          summary: "Concurrent writers whose read sets are disjoint SHALL commit without a retry at the load of the budget row."
           metric_placeholder: "true"
           threshold: "unparsed"
       # PLACEHOLDER metric strata_b_9_run_report: derived from the boundary detail, not yet an instrument that exists.

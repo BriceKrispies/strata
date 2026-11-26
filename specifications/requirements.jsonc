@@ -2227,7 +2227,7 @@
     {
       "id": "scl-008",
       "kind": "requirement",
-      "statement": "For two tenant states equal on the ids the reader may see, the visible records as redacted for the reader and the number of records of the type, a read SHALL return the same rows and the same concatenation of pages.",
+      "statement": "For two tenant states equal on the ids the reader may see and on the visible records as redacted for the reader, a read SHALL return the same rows and the same pages.",
       "rationale": "Noninterference: what a reader cannot see cannot change what it receives.",
       "evaluate": {
         "method": "property"
@@ -2315,7 +2315,7 @@
     {
       "id": "scl-012",
       "kind": "requirement",
-      "statement": "The plan that serves a read SHALL be a function of the tenant's committed schema and build readiness records only.",
+      "statement": "The plan that serves a read SHALL be a function of the tenant's committed schema, build readiness records and field statistics only.",
       "rationale": "The memory store and SQLite must answer the same while a build runs.",
       "evaluate": {
         "method": "property"
@@ -2337,7 +2337,7 @@
     {
       "id": "scl-013",
       "kind": "requirement",
-      "statement": "A planned read SHALL examine at most its declared candidate bound of records.",
+      "statement": "A planned read SHALL examine at most its declared candidate bound of records the reader may read.",
       "rationale": "A bound that is only tested at one size holds nothing at another.",
       "evaluate": {
         "method": "property"
@@ -2403,7 +2403,7 @@
     {
       "id": "scl-016",
       "kind": "requirement",
-      "statement": "The store SHALL allocate the record ids, the revision and the outbox position of a commit after the commit is validated, in commit order, so that no two commits receive the same one.",
+      "statement": "The store SHALL allocate the record ids, the revision and the outbox position of a commit after the commit is validated, each greater than those of every earlier commit.",
       "rationale": "Allocated before validation, every pair of creates would conflict or collide.",
       "evaluate": {
         "method": "property"
@@ -2425,7 +2425,7 @@
     {
       "id": "scl-017",
       "kind": "requirement",
-      "statement": "Concurrent writers to different object types of one tenant SHALL commit without a retry at the load of the budget row.",
+      "statement": "Concurrent writers whose read sets are disjoint SHALL commit without a retry at the load of the budget row.",
       "rationale": "The scope is only worth having if disjoint writers stop serialising.",
       "evaluate": {
         "method": "budget"
@@ -2447,7 +2447,7 @@
     {
       "id": "scl-018",
       "kind": "requirement",
-      "statement": "The planner SHALL choose only among plans that give equal answers, so that two states differing only in their field statistics return the same rows.",
+      "statement": "For any field statistics given to the planner, a read SHALL return the same rows.",
       "rationale": "Statistics may change cost, never results.",
       "evaluate": {
         "method": "property"
@@ -2535,7 +2535,7 @@
     {
       "id": "scl-022",
       "kind": "requirement",
-      "statement": "After any sequence of accepted commits, a maintained summary SHALL equal the same aggregate recomputed without a bound over the records it covers.",
+      "statement": "After any sequence of accepted commits, a maintained summary that has a ready commit SHALL equal the same aggregate recomputed without a bound over the records it covers.",
       "rationale": "Incremental maintenance is only useful if it never drifts.",
       "evaluate": {
         "method": "property"
@@ -2557,7 +2557,7 @@
     {
       "id": "scl-023",
       "kind": "requirement",
-      "statement": "Declaring, changing or dropping a maintained summary SHALL not change which intents the kernel accepts, except a refusal for a cap the summary declares.",
+      "statement": "In a serial run, declaring, changing or dropping a maintained summary SHALL not change which intents the kernel accepts, except a refusal for a cap the summary declares or for the scan bound of a guard that reads it.",
       "rationale": "A business write must not fail because a summary overflowed.",
       "evaluate": {
         "method": "property"
@@ -2689,7 +2689,7 @@
     {
       "id": "scl-029",
       "kind": "requirement",
-      "statement": "Every accepted schema, policy or membership change SHALL either keep each maintained summary's audience class free of conditions with the same inputs, or drop the summary in the same commit.",
+      "statement": "Every accepted schema, policy or membership change SHALL either leave each maintained summary's audience class able to read every field the summary reads, under rules free of conditions, or drop the summary in the same commit.",
       "rationale": "A shared summary must never come to include what its class may not read.",
       "evaluate": {
         "method": "property"
@@ -2711,8 +2711,8 @@
     {
       "id": "scl-030",
       "kind": "requirement",
-      "statement": "After an erasure or restriction commit, every maintained summary, statistic and projection SHALL equal its recomputation without the subject.",
-      "rationale": "Erasure reaches derived copies, not only records.",
+      "statement": "After an erasure commit, every maintained summary and statistic SHALL equal its recomputation without the subject's records.",
+      "rationale": "Erasure reaches derived copies, not only records. A restricted subject still exists and stays counted; a projection follows its copy's erasure bound.",
       "evaluate": {
         "method": "property"
       },
@@ -2733,7 +2733,7 @@
     {
       "id": "scl-031",
       "kind": "requirement",
-      "statement": "After every commit, an in-commit typed projection SHALL equal the typed mapping of the records of its object type.",
+      "statement": "After every commit, an in-commit typed projection that has a ready commit SHALL equal the typed mapping of the records of its object type.",
       "rationale": "The projection is a copy and must not drift from its records.",
       "evaluate": {
         "method": "property"
@@ -2777,7 +2777,7 @@
     {
       "id": "scl-033",
       "kind": "requirement",
-      "statement": "A build of an index, summary or projection SHALL reach its ready commit while the write rate of its object type stays below its build throughput.",
+      "statement": "With at most R writes per second to its object type and a build throughput T greater than R, a build over N records SHALL reach its ready commit within N/(T−R) seconds plus the constant of the budget row.",
       "rationale": "A build that never finishes holds the old structure for ever.",
       "evaluate": {
         "method": "scenario"
@@ -2821,7 +2821,7 @@
     {
       "id": "scl-035",
       "kind": "requirement",
-      "statement": "A report over a source with a time column SHALL be refused when its window is longer than 366 days.",
+      "statement": "A report over a source with a time column SHALL be refused when its window, from its start inclusive to its end exclusive, is longer than 366 days of 24 hours.",
       "rationale": "A bound on what one report may read (D-8443).",
       "evaluate": {
         "method": "example"
@@ -2909,7 +2909,7 @@
     {
       "id": "scl-039",
       "kind": "requirement",
-      "statement": "A sequence that the feed issues after a restore SHALL be greater than the last sequence it issued before the restore.",
+      "statement": "A sequence that the feed issues after a restore SHALL order after every sequence it issued before the restore.",
       "rationale": "A reused sequence makes redelivery look idempotent when it is not.",
       "evaluate": {
         "method": "scenario"
@@ -3019,7 +3019,7 @@
     {
       "id": "scl-044",
       "kind": "requirement",
-      "statement": "An erasure SHALL reach the subject's archived records.",
+      "statement": "An erasure SHALL reach the subject's archived records within 24 hours.",
       "rationale": "Archiving is not a way around erasure.",
       "evaluate": {
         "method": "example"
@@ -3041,7 +3041,7 @@
     {
       "id": "scl-045",
       "kind": "requirement",
-      "statement": "A read refused for a bound SHALL be refused before it examines any record.",
+      "statement": "A read under a read policy free of conditions on the principal, refused for its scan bound, SHALL be refused before it examines any record.",
       "rationale": "D-5062: a refusal is decided before any record is read.",
       "evaluate": {
         "method": "property"
@@ -3085,7 +3085,7 @@
     {
       "id": "scl-047",
       "kind": "requirement",
-      "statement": "The number of pages of a report SHALL be at most the number of records at its pinned revision divided by its page size, rounded up.",
+      "statement": "The number of pages of a report SHALL be at most the number of its source rows at its pinned revision, after joins and within its window, divided by its page size, rounded up.",
       "rationale": "A report that reads the live index may never end.",
       "evaluate": {
         "method": "property"
@@ -3102,6 +3102,160 @@
       ],
       "milestone": 15,
       "inSection": "sec-scl-report",
+      "realisation": "checked"
+    },
+    {
+      "id": "scl-048",
+      "kind": "requirement",
+      "statement": "The first batch of a bulk job SHALL withdraw the ready commit of every index, summary and projection over the object types the job changes.",
+      "rationale": "A structure that keeps serving while a job bypasses it answers wrongly.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "SCL-048",
+      "area": "01-core",
+      "section": "Bulk operations, budgets and the archive",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`bulk-load`",
+      "traces": [
+        "d-8712",
+        "g-700"
+      ],
+      "milestone": 15,
+      "inSection": "sec-scl-bulk",
+      "realisation": "checked"
+    },
+    {
+      "id": "scl-049",
+      "kind": "requirement",
+      "statement": "The kernel SHALL refuse a maintained summary for an audience class that may not read each of its measure, group and filter fields.",
+      "rationale": "An unconditional deny is free of conditions and still hides the field.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "SCL-049",
+      "area": "01-core",
+      "section": "Maintained summaries",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`ChangeSchema`",
+      "traces": [
+        "d-8708",
+        "g-700"
+      ],
+      "milestone": 15,
+      "inSection": "sec-scl-summary",
+      "realisation": "checked"
+    },
+    {
+      "id": "scl-050",
+      "kind": "requirement",
+      "statement": "An erasure, restriction or restore committed after a report's pin SHALL abandon the run and remove its stored result.",
+      "rationale": "A pinned snapshot from before an erasure still holds the subject.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "SCL-050",
+      "area": "01-core",
+      "section": "Reports",
+      "lifecycle": "active",
+      "boundary": "b-9",
+      "boundaryDetail": "`run-report`",
+      "traces": [
+        "d-8710",
+        "g-700"
+      ],
+      "milestone": 15,
+      "inSection": "sec-scl-report",
+      "realisation": "checked"
+    },
+    {
+      "id": "scl-051",
+      "kind": "requirement",
+      "statement": "A report result SHALL be delivered only to a principal who may read the report at the time of delivery.",
+      "rationale": "Authority may be withdrawn between the pin and the last page.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "SCL-051",
+      "area": "01-core",
+      "section": "Reports",
+      "lifecycle": "active",
+      "boundary": "b-9",
+      "boundaryDetail": "`fetch-report`",
+      "traces": [
+        "d-8710",
+        "g-700"
+      ],
+      "milestone": 15,
+      "inSection": "sec-scl-report",
+      "realisation": "checked"
+    },
+    {
+      "id": "scl-052",
+      "kind": "requirement",
+      "statement": "After a restore, the feed SHALL emit a marker naming the restored position before any later row.",
+      "rationale": "Rows from the abandoned history are already in the warehouse.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "SCL-052",
+      "area": "01-core",
+      "section": "The warehouse feed",
+      "lifecycle": "active",
+      "boundary": "b-153",
+      "boundaryDetail": "`feed`",
+      "traces": [
+        "d-8711",
+        "g-700"
+      ],
+      "milestone": 15,
+      "inSection": "sec-scl-feed",
+      "realisation": "checked"
+    },
+    {
+      "id": "scl-053",
+      "kind": "requirement",
+      "statement": "A build interrupted by a restart SHALL reach its ready commit only with every record it covers, resuming from its recorded position or else abandoned.",
+      "rationale": "A crash between batches must not leave a ready structure with a hole.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "SCL-053",
+      "area": "01-core",
+      "section": "Typed projections",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "`ready commit`",
+      "traces": [
+        "d-8701",
+        "g-700"
+      ],
+      "milestone": 15,
+      "inSection": "sec-scl-projection",
+      "realisation": "checked"
+    },
+    {
+      "id": "scl-054",
+      "kind": "requirement",
+      "statement": "A schema change to an object type SHALL abandon every unfinished build over it.",
+      "rationale": "A build over the old shape would become ready for a shape that no longer exists.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "SCL-054",
+      "area": "01-core",
+      "section": "Typed projections",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "`ChangeSchema`",
+      "traces": [
+        "d-8701",
+        "g-700"
+      ],
+      "milestone": 15,
+      "inSection": "sec-scl-projection",
       "realisation": "checked"
     }
   ],

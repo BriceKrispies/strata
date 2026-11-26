@@ -10147,10 +10147,10 @@
         "source": "d-8710"
       },
       "erasure": {
-        "point": "removed at its expiry; an erasure removes results that name the subject",
+        "point": "removed at its retention limit; an erasure, restriction or restore committed after its pin removes it",
         "bound": 2,
         "unit": "second",
-        "source": "d-8708"
+        "source": "d-8710"
       },
       "dependsOnAuthority": true,
       "description": "The result of one report run, with its CSV export."

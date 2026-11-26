@@ -1906,7 +1906,7 @@
       "title": "The plan that serves a read is a function of committed tenant state",
       "group": "Kernel",
       "decided": "2026-11-25",
-      "statement": "**The plan that serves a read is a function of committed tenant state.** (Proposed, not yet accepted.) Which plan serves a read, and which index, summary or projection it reads, is decided from the tenant's committed state only: its schema and the readiness records of its builds. A build of an index, summary or projection over existing records runs beside the structure it replaces, and a ready commit switches the plan to it. The memory store and SQLite therefore answer the same while a build runs. This extends D-7920, which built a pair index inside the schema change, to builds too large for one commit."
+      "statement": "**The plan that serves a read is a function of committed tenant state.** (Proposed, not yet accepted.) Which plan serves a read, and which index, summary or projection it reads, is decided from the tenant's committed state only: its schema, the readiness records of its builds and its field statistics (D-8705). A build of an index, summary or projection over existing records runs beside the structure it replaces, and a ready commit switches the plan to it. The memory store and SQLite therefore answer the same while a build runs. This extends D-7920, which built a pair index inside the schema change, to builds too large for one commit."
     },
     {
       "id": "d-8702",
@@ -1922,7 +1922,7 @@
       "title": "What a reader observes of a read depends only on what the reader may see",
       "group": "Kernel",
       "decided": "2026-11-25",
-      "statement": "**What a reader observes of a read depends only on what the reader may see.** (Proposed, not yet accepted.) The rows of a read and the concatenation of its pages are a function of the reader-visible ids, the visible records as redacted for the reader, and the number of records of the type, which is declared observable. A policy condition or a filter may not read a field that the reader may not read, and a schema change that would make one do so is refused. A refusal for a bound counts only records the reader may read. Statistics, explain-query and the slow-query log are for the system principal only. This corrects the scan fallback and the aggregates, which count every record of the type before visibility today."
+      "statement": "**What a reader observes of a read depends only on what the reader may see.** (Proposed, not yet accepted.) The rows of a read, the boundaries of its pages and its refusals are a function of the reader-visible ids and the visible records as redacted for the reader. Timing is outside what is observed; the query budget bounds it (D-8712). A candidate bound counts the candidates the reader may read. A policy condition or a filter may not read a field that the reader may not read, and a schema change that would make one do so is refused. A refusal for a bound counts only records the reader may read. Statistics, explain-query and the slow-query log are for the system principal only. This corrects the scan fallback and the aggregates, which count every record of the type before visibility today."
     },
     {
       "id": "d-8704",
@@ -1962,7 +1962,7 @@
       "title": "A maintained summary is shared only by an audience class it cannot leak across",
       "group": "Kernel",
       "decided": "2026-11-25",
-      "statement": "**A maintained summary is shared only by an audience class it cannot leak across.** (Proposed, not yet accepted.) A maintained summary is held for an audience class only when the read policies and field read rules over its inputs are free of conditions on the principal, the clock and referenced records for that class. A schema, policy or membership change that breaks this drops the summary in the same commit, and the query falls back to the indexed path until a ready rebuild. The class is derived at the revision of the summary served. Erasure and restriction subtract the subject from every summary. This narrows D-5065 for maintained summaries only: an aggregate computed on read stays per principal."
+      "statement": "**A maintained summary is shared only by an audience class it cannot leak across.** (Proposed, not yet accepted.) A maintained summary is held for an audience class only when the read policies and field read rules over its inputs are free of conditions on the principal, the clock and referenced records for that class, and only when the class may read every measure, group and filter field of the summary. A schema, policy or membership change that breaks this drops the summary in the same commit, and the query falls back to the indexed path until a ready rebuild. The class is derived at the revision of the summary served. Erasure and restriction subtract the subject from every summary. This narrows D-5065 for maintained summaries only: an aggregate computed on read stays per principal."
     },
     {
       "id": "d-8709",
@@ -1978,7 +1978,7 @@
       "title": "A report is a paged job pinned to one revision",
       "group": "Kernel",
       "decided": "2026-11-25",
-      "statement": "**A report is a paged job pinned to one revision.** (Proposed, not yet accepted.) A report is tenant metadata over a projection or a summary: joins along declared references with a capped fan-out, filters, grouping by up to two fields, measures, and a time window of at most 366 days. It runs as a job in pages with checkpoints, every page reading the snapshot of the revision the job pinned, so a report over changing records ends and equals the aggregate at that revision. The result is a stored copy with an expiry and a CSV export, and a report may be scheduled as a digest. This implements D-8443."
+      "statement": "**A report is a paged job pinned to one revision.** (Proposed, not yet accepted.) A report is tenant metadata over a projection or a summary: joins along declared references with a capped fan-out, filters, grouping by up to two fields, measures, and a time window of at most 366 days. It runs as a job in pages with checkpoints, every page reading the snapshot of the revision the job pinned, so a report over changing records ends and equals the aggregate at that revision. The pin is the pair of the store generation and the revision. The store keeps the snapshot of a pinned revision until the run ends or reaches its deadline of one hour, and a run past its deadline is abandoned. An erasure, restriction or restore committed after the pin abandons the run and removes its result. A result is delivered only to a principal who may read the report when it is delivered; a scheduled digest runs with its owner's authority and is delivered to each recipient under the same rule. The result is a labelled historical answer at its pin, not a cache (D-14), kept for a retention limit, with a CSV export. Pages read the report's source under the report bound, not the 10,000-record scan bound, and a running report spends its job budget, not the per-minute query budget. This implements D-8443."
     },
     {
       "id": "d-8711",
@@ -1986,7 +1986,7 @@
       "title": "The warehouse feed is ordered, idempotent and carries erasure",
       "group": "Storage",
       "decided": "2026-11-25",
-      "statement": "**The warehouse feed is ordered, idempotent and carries erasure.** (Proposed, not yet accepted.) A tenant may feed its changes to a warehouse sink: one row per committed change, with the schema version and a sequence that includes the generation nonce, so a restore never reuses one. A consumer applies rows in sequence order and a repeated row changes nothing. An erasure is a tombstone that removes the rows of the subject below its sequence, so a subject created again later survives. Personal fields are sealed under per-cell subject keys. Cross-tenant reporting still reads only published summaries (D-101)."
+      "statement": "**The warehouse feed is ordered, idempotent and carries erasure.** (Proposed, not yet accepted.) A tenant may feed its changes to a warehouse sink: one row per committed change, with the schema version and a sequence of an epoch and a position, where each restore increments the epoch, so a sequence issued after a restore orders after every one before it. A restore first emits a marker naming the restored position, and a consumer removes the rows of earlier epochs above it. A consumer applies rows in sequence order and a repeated row changes nothing. An erasure is a tombstone that removes the rows of the subject below its sequence, so a subject created again later survives. Personal fields are sealed under per-cell subject keys. Cross-tenant reporting still reads only published summaries (D-101)."
     },
     {
       "id": "d-8712",
@@ -1994,7 +1994,7 @@
       "title": "Bulk operations are bounded jobs, and queries spend a budget",
       "group": "Kernel",
       "decided": "2026-11-25",
-      "statement": "**Bulk operations are bounded jobs, and queries spend a budget.** (Proposed, not yet accepted.) Bulk load, update and delete run as jobs of batches, each batch one commit with a bounded number of changes and an idempotency key, with progress kept as records. Index, summary and projection maintenance is deferred during the job and rebuilt by a ready commit. Each tenant has a query budget per minute of scan, time and plan cost, as a quota of its plan."
+      "statement": "**Bulk operations are bounded jobs, and queries spend a budget.** (Proposed, not yet accepted.) Bulk load, update and delete run as jobs of batches, each batch one commit with a bounded number of changes and an idempotency key, with progress kept as records. The first batch of a job withdraws, in its own commit, the ready commit of every index, summary and projection over the object types the job changes; reads take the indexed or scan path until a rebuild reaches a new ready commit. The query budget charges each read its plan's cost bound, computed from the schema and statistics before any record is read, so a throttle tells a reader nothing about records it may not read. Each tenant has a query budget per minute of scan, time and plan cost, as a quota of its plan."
     },
     {
       "id": "d-8713",
@@ -2654,7 +2654,7 @@
       "level": 2,
       "document": "doc-data-scale",
       "order": 3005,
-      "body": "\n{{entity:scl-022}}\n\n{{entity:scl-023}}\n\n{{entity:scl-024}}\n\n{{entity:scl-025}}\n\n{{entity:scl-026}}\n\n{{entity:scl-027}}\n\n{{entity:scl-028}}\n\n{{entity:scl-029}}\n\n{{entity:scl-030}}\n\n"
+      "body": "\n{{entity:scl-022}}\n\n{{entity:scl-023}}\n\n{{entity:scl-024}}\n\n{{entity:scl-025}}\n\n{{entity:scl-026}}\n\n{{entity:scl-027}}\n\n{{entity:scl-028}}\n\n{{entity:scl-029}}\n\n{{entity:scl-030}}\n\n{{entity:scl-049}}\n\n"
     },
     {
       "id": "sec-scl-projection",
@@ -2662,7 +2662,7 @@
       "level": 2,
       "document": "doc-data-scale",
       "order": 3006,
-      "body": "\n{{entity:scl-031}}\n\n{{entity:scl-032}}\n\n{{entity:scl-033}}\n\n{{entity:scl-046}}\n\n"
+      "body": "\n{{entity:scl-031}}\n\n{{entity:scl-032}}\n\n{{entity:scl-033}}\n\n{{entity:scl-046}}\n\n{{entity:scl-053}}\n\n{{entity:scl-054}}\n\n"
     },
     {
       "id": "sec-scl-report",
@@ -2670,7 +2670,7 @@
       "level": 2,
       "document": "doc-data-scale",
       "order": 3007,
-      "body": "\n{{entity:scl-034}}\n\n{{entity:scl-035}}\n\n{{entity:scl-036}}\n\n{{entity:scl-047}}\n\n"
+      "body": "\n{{entity:scl-034}}\n\n{{entity:scl-035}}\n\n{{entity:scl-036}}\n\n{{entity:scl-047}}\n\n{{entity:scl-050}}\n\n{{entity:scl-051}}\n\n"
     },
     {
       "id": "sec-scl-feed",
@@ -2678,7 +2678,7 @@
       "level": 2,
       "document": "doc-data-scale",
       "order": 3008,
-      "body": "\n{{entity:scl-037}}\n\n{{entity:scl-038}}\n\n{{entity:scl-039}}\n\n"
+      "body": "\n{{entity:scl-037}}\n\n{{entity:scl-038}}\n\n{{entity:scl-039}}\n\n{{entity:scl-052}}\n\n"
     },
     {
       "id": "sec-scl-bulk",
@@ -2686,7 +2686,7 @@
       "level": 2,
       "document": "doc-data-scale",
       "order": 3009,
-      "body": "\n{{entity:scl-040}}\n\n{{entity:scl-041}}\n\n{{entity:scl-042}}\n\n{{entity:scl-043}}\n\n{{entity:scl-044}}\n\n"
+      "body": "\n{{entity:scl-040}}\n\n{{entity:scl-041}}\n\n{{entity:scl-042}}\n\n{{entity:scl-043}}\n\n{{entity:scl-044}}\n\n{{entity:scl-048}}\n\n"
     }
   ],
   "views": [
