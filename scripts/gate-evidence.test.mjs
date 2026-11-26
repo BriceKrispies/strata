@@ -368,10 +368,12 @@ test('an_scl_theorem_needs_a_witness_and_a_broken_variant: Lean checks each, the
 });
 
 test('a_changed_statement_fails_until_recorded: lean/statements.txt is the reviewed claim', () => {
-  const audit = parseAudit(scl('SCL-001', { statement: '∀ n,\n  n = n' }));
-  assert.equal(statementsText(audit), 'good\t∀ n, n = n\n');
-  assert.deepEqual(statementProblems(audit, 'good\t∀ n, n = n\n'), []);
-  assert.deepEqual(statementProblems(audit, 'good\t∀ n, n ≤ n\n'), ['the statement of good changed']);
+  const audit = parseAudit(scl('SCL-001', { statement: '∀ n,\n  n = n', deps: '42' }));
+  assert.equal(statementsText(audit), 'good\t42\t∀ n, n = n\n');
+  assert.deepEqual(statementProblems(audit, 'good\t42\t∀ n, n = n\n'), []);
+  assert.deepEqual(statementProblems(audit, 'good\t42\t∀ n, n ≤ n\n'), ['the statement of good changed']);
+  assert.deepEqual(statementProblems(audit, 'good\t41\t∀ n, n = n\n'), ['a definition the statement of good rests on changed']);
   assert.deepEqual(statementProblems(audit, ''), ['good is not in lean/statements.txt']);
-  assert.deepEqual(statementProblems(new Map(), 'gone\tTrue\n'), ['gone is in lean/statements.txt but not in the audit']);
+  assert.deepEqual(statementProblems(new Map(), 'gone\t1\tTrue\n'), ['gone is in lean/statements.txt but not in the audit']);
+  assert.match(statementProblems(new Map(), 'no tab here\n')[0], /malformed line/);
 });
