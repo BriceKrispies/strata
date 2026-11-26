@@ -11,18 +11,39 @@ use strata_verification::lean::{
 };
 use strata_verification::lean_diff;
 
-/// A store behind the scenario runner. Every scenario starts from a fresh store.
+/// A store behind the scenario runner. Every scenario starts from a fresh store, made when the
+/// scenario first uses it. With `reopen`, the store is dropped and opened again before every
+/// read, so reads are answered from what the store kept, not from what it holds in memory.
 pub struct StoreEngine<'a> {
     make: &'a dyn Fn() -> Box<dyn Store>,
-    store: Box<dyn Store>,
+    reopen: Option<&'a dyn Fn() -> Box<dyn Store>>,
+    store: Option<Box<dyn Store>>,
 }
 
 impl<'a> StoreEngine<'a> {
     pub fn new(make: &'a dyn Fn() -> Box<dyn Store>) -> Self {
         StoreEngine {
             make,
-            store: make(),
+            reopen: None,
+            store: None,
         }
+    }
+
+    /// Reopen the store with `reopen` before every read.
+    pub fn reopening(mut self, reopen: &'a dyn Fn() -> Box<dyn Store>) -> Self {
+        self.reopen = Some(reopen);
+        self
+    }
+
+    fn store(&mut self) -> &dyn Store {
+        let make = self.make;
+        &**self.store.get_or_insert_with(|| {
+            let store = make();
+            for (ctx, intent) in fixture_setup() {
+                execute(&*store, &intent, &ctx).expect("the fixture world installs");
+            }
+            store
+        })
     }
 }
 
@@ -35,23 +56,24 @@ fn kind(error: ExecuteError) -> ErrorKind {
 
 impl Engine for StoreEngine<'_> {
     fn reset(&mut self) {
-        self.store = (self.make)();
-        for (ctx, intent) in fixture_setup() {
-            execute(&*self.store, &intent, &ctx).expect("the fixture world installs");
-        }
+        self.store = None;
     }
     fn step(&mut self, intent: &Intent, ctx: &Context) -> Result<(), ErrorKind> {
-        execute(&*self.store, intent, ctx).map(|_| ()).map_err(kind)
+        execute(self.store(), intent, ctx).map(|_| ()).map_err(kind)
     }
     fn read(&mut self, request: &ReadRequest, ctx: &Context) -> Result<ReadResult, ErrorKind> {
-        query(&*self.store, request, ctx).map_err(kind)
+        if let (Some(reopen), Some(_)) = (self.reopen, &self.store) {
+            self.store = None;
+            self.store = Some(reopen());
+        }
+        query(self.store(), request, ctx).map_err(kind)
     }
     fn state(&mut self) -> Vec<String> {
         [1u64, 2]
             .iter()
             .flat_map(|n| {
                 let state = self
-                    .store
+                    .store()
                     .load(&fixture_tenant(*n), &[Need::AllOf(item())])
                     .expect("the store loads the tenant");
                 show_tenant(*n, state.tenant.as_deref())
@@ -60,7 +82,7 @@ impl Engine for StoreEngine<'_> {
     }
     fn schema(&mut self, tenant: &TenantId) -> Option<TenantSchema> {
         let state = self
-            .store
+            .store()
             .load(tenant, &[])
             .expect("the store loads the tenant");
         state.tenant.map(|t| TenantSchema::clone(&t.schema))
@@ -86,8 +108,13 @@ fn first_difference(want: &str, got: &str) -> Option<String> {
 
 /// Panic with the first difference when the store does not print what the kernel prints.
 pub fn agree(name: &str, make: &dyn Fn() -> Box<dyn Store>, text: &str) {
+    agree_with(name, StoreEngine::new(make), text);
+}
+
+/// [`agree`] for an engine built with options, such as [`StoreEngine::reopening`].
+pub fn agree_with(name: &str, mut engine: StoreEngine<'_>, text: &str) {
     let want = kernel_output(text);
-    let got = engine_output(&mut StoreEngine::new(make), text);
+    let got = engine_output(&mut engine, text);
     if let Some(difference) = first_difference(&want, &got) {
         panic!("{name} differs from the kernel: {difference}");
     }

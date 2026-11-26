@@ -47,7 +47,7 @@
 //! `record`, the cursor as `none`, `after:<id>`, `offset:<n>` or `at:<value>@<id>`; a refusal
 //! prints `err no_tenant|unknown_query|invalid|limit_exceeded`; a fill prints `filled <n>`. The
 //! fixture's queries are `fixture_queries` here and `fixtureQueries` in `Main.lean`; a viewer
-//! (`n*100+4`) reads the records whose field 3 is true, and field 7 is shown only to its creator.
+//! (`n*100+4`) reads the records whose field 3 is true, and fields 6 and 7 are shown only to their creator.
 //! The same files run through the stores (`Engine`, and `strata-storage-api`'s
 //! `conformance::read_differential`).
 //!
@@ -226,7 +226,7 @@ fn field_def(n: u64, required: bool) -> FieldDef {
         unique: false,
         // Field 6 has the constant default 7.
         default: (n == 6).then_some(Expr::Lit(Value::Int(7))),
-        read: (n == 7).then(created_by_reader),
+        read: (n == 6 || n == 7).then(created_by_reader),
         personal: None,
         normalise: None,
         computed: None,
@@ -345,6 +345,42 @@ fn fixture_queries() -> Vec<QueryDef> {
             )),
             vec![key(2, false)],
             &[],
+            None,
+        ),
+        // Field 6 is shown only to its creator: the filter and the order see it redacted.
+        q(
+            "eq6",
+            Some(cmp(CmpOp::Eq, var(6), param("a"))),
+            vec![],
+            &["a"],
+            None,
+        ),
+        q("by6", None, vec![key(6, false)], &[], None),
+        q(
+            "pin",
+            Some(in_(
+                var(3),
+                Expr::Lit(Value::List(vec![Value::Bool(true), Value::Bool(false)])),
+            )),
+            vec![key(2, false)],
+            &[],
+            None,
+        ),
+        q(
+            "eqf",
+            Some(cmp(CmpOp::Eq, var(2), param("a"))),
+            vec![key(2, false)],
+            &["a"],
+            None,
+        ),
+        q(
+            "lo2",
+            Some(Expr::And(vec![
+                cmp(CmpOp::Gt, var(2), param("lo")),
+                cmp(CmpOp::Ge, var(2), param("a")),
+            ])),
+            vec![key(2, false)],
+            &["lo", "a"],
             None,
         ),
     ]
@@ -879,6 +915,21 @@ fn line_intent(rest: &[&str]) -> Option<Intent> {
     })
 }
 
+/// The model's `seqToken`: `f=seq:<start>:<step>` is `f=i:<start + i*step>` for record `i` of a fill.
+fn seq_tokens(tokens: &[&str], i: u64) -> Vec<String> {
+    tokens
+        .iter()
+        .map(|token| {
+            let seq = token.split_once('=').and_then(|(f, v)| {
+                let (a, b) = v.strip_prefix("seq:")?.split_once(':')?;
+                let (a, b): (i64, i64) = (a.parse().ok()?, b.parse().ok()?);
+                Some(format!("{f}=i:{}", a + i as i64 * b))
+            });
+            seq.unwrap_or_else(|| token.to_string())
+        })
+        .collect()
+}
+
 /// Run a scenario file through an engine and print what the Lean program prints.
 pub fn engine_output(engine: &mut dyn Engine, scenarios: &str) -> String {
     engine.reset();
@@ -947,17 +998,34 @@ pub fn engine_output(engine: &mut dyn Engine, scenarios: &str) -> String {
                     continue;
                 };
                 let mut made = 0;
-                for _ in 0..count {
+                for i in 0..count {
                     at += 1;
+                    let tokens = seq_tokens(fields, i);
+                    let tokens: Vec<&str> = tokens.iter().map(String::as_str).collect();
                     let intent = Intent::CreateRecord {
                         object: item(),
-                        fields: parse_fields(fields),
+                        fields: parse_fields(&tokens),
                     };
                     if engine.step(&intent, &context(tenant, who, at)).is_ok() {
                         made += 1;
                     }
                 }
                 out.push(format!("filled {made}"));
+            }
+            ["op", tenant, who, "redefine"] => {
+                at += 1;
+                let intent = Intent::ChangeSchema {
+                    changes: fixture_queries()
+                        .into_iter()
+                        .map(SchemaChange::DefineQuery)
+                        .collect(),
+                    expected_version: None,
+                    existing: ExistingData::Reject,
+                };
+                match engine.step(&intent, &context(tenant, who, at)) {
+                    Ok(()) => out.push("ok".to_string()),
+                    Err(kind) => out.push(format!("err {}", show_error(kind))),
+                }
             }
             ["op", tenant, who, rest @ ..] => {
                 at += 1;

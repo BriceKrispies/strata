@@ -207,9 +207,9 @@ def showWorld (w : World) : List String :=
 /-! ## Reads: the fixture's read rules and named queries (`crates/verification/src/lean.rs`) -/
 
 open Strata.Read in
-/-- Tenant `n`'s viewer is `n*100+4`, who reads a record whose field 3 is true; field 7 is shown
-    only to the record's creator. -/
-def fixtureRules (n : Nat) : ReadRules := { viewers := [n * 100 + 4], viewField := 3, hidden := [7] }
+/-- Tenant `n`'s viewer is `n*100+4`, who reads a record whose field 3 is true; fields 6 and 7 are
+    shown only to the record's creator. -/
+def fixtureRules (n : Nat) : ReadRules := { viewers := [n * 100 + 4], viewField := 3, hidden := [6, 7] }
 
 open Strata.Read in
 def fixtureQueries : List (String × Query) :=
@@ -228,7 +228,12 @@ def fixtureQueries : List (String × Query) :=
    ("iddesc", q [.cmp .eq 3 (.param "b")] [(.id, true)] ["b"]),
    ("two", q [] [(.field 2, false), (.field 1, true)] []),
    ("lit", q [.cmp .eq 3 (.lit (.bool true))] [] []),
-   ("inlit", q [.inList 2 [.int 1, .int 2, .null]] [(.field 2, false)] [])]
+   ("inlit", q [.inList 2 [.int 1, .int 2, .null]] [(.field 2, false)] []),
+   ("eq6", q [.cmp .eq 6 (.param "a")] [] ["a"]),
+   ("by6", q [] [(.field 6, false)] []),
+   ("pin", q [.inList 3 [.bool true, .bool false]] [(.field 2, false)] []),
+   ("eqf", q [.cmp .eq 2 (.param "a")] [(.field 2, false)] ["a"]),
+   ("lo2", q [.cmp .gt 2 (.param "lo"), .cmp .ge 2 (.param "a")] [(.field 2, false)] ["lo", "a"])]
 
 open Strata.Read in
 def showCursor : Option Cursor → String
@@ -271,16 +276,17 @@ def parseCursor (s : String) : Option Cursor :=
 open Strata.Read in
 /-- The tokens after `query <name>`: `size=<n>`, `cursor=prev|<cursor>`, `<param>=<value>`. The
     result is the page size, the cursor (`prev` is the next cursor of the previous read) and the
-    parameters, or `none` when a token does not parse. -/
-def parseRead (prev : Option Cursor) : List String → Option (Option Nat × Option Cursor × Params)
-  | [] => some (none, none, [])
-  | t :: rest => do
-    let (size, cur, ps) ← parseRead prev rest
+    parameters, or `none` when a token does not parse. A later token wins over an earlier one of
+    the same name, and a token splits at its first `=`, as in the kernel's runner. -/
+def parseRead (prev : Option Cursor) (tokens : List String) : Option (Option Nat × Option Cursor × Params) :=
+  tokens.foldlM (init := (none, none, [])) fun (size, cur, ps) t =>
     match t.splitOn "=" with
-    | ["size", n] => pure (some (← n.toNat?), cur, ps)
-    | ["cursor", "prev"] => pure (size, prev, ps)
-    | ["cursor", c] => pure (size, some (← parseCursor c), ps)
-    | [name, v] => pure (size, cur, (name, ← parseVal v) :: ps)
+    | k :: v :: more =>
+      let v := "=".intercalate (v :: more)
+      if k == "size" then do pure (some (← v.toNat?), cur, ps)
+      else if k == "cursor" then
+        if v == "prev" then pure (size, prev, ps) else do pure (size, some (← parseCursor v), ps)
+      else do pure (size, cur, (k, ← parseVal v) :: ps.filter (·.1 != k))
     | _ => none
 
 open Strata.Read in
@@ -293,21 +299,37 @@ def runRead (w : World) (t p : Nat) (name : String) (prev : Option Cursor) (args
       | none => .error .unknownQuery
       | some q => readNamed tenant.schema { tenant := tenant, rules := fixtureRules t, reader := p, params := ps } q size cur
 
-/-- `fill <count> <fields>`: `count` creates of the same fields. -/
-def runFill (w : World) (c : Ctx) (fields : Fields) : Nat → World × Nat
+/-- A fill token for record `i` of the fill: `f=seq:<start>:<step>` is `f=i:<start + i*step>`, so a
+    fill can hold distinct values; any other token is itself. -/
+def seqToken (i : Nat) (t : String) : String :=
+  match t.splitOn "=" with
+  | [f, v] =>
+    if v.startsWith "seq:" then
+      match (dropChars v 4).splitOn ":" with
+      | [a, b] => match a.toInt?, b.toInt? with
+        | some a, some b => s!"{f}=i:{a + (i : Int) * b}"
+        | _, _ => t
+      | _ => t
+    else t
+  | _ => t
+
+/-- `fill <count> <tokens>`: `count` creates, record `i` of them with `seqToken i` of each token. -/
+def runFill (w : World) (c : Ctx) (tokens : List String) : Nat → World × Nat
   | 0 => (w, 0)
   | n + 1 =>
-    let (w, k) := runFill w c fields n
-    match step w (.create fields) c with
-    | .ok w' => (w', k + 1)
-    | .error _ => (w, k)
+    let (w, k) := runFill w c tokens n
+    match parseFields (tokens.map (seqToken n)) with
+    | none => (w, k)
+    | some fs => match step w (.create fs) c with
+      | .ok w' => (w', k + 1)
+      | .error _ => (w, k)
 
 open Strata.Read in
 partial def runLines (lines : List String) (w : World) (prev : Option Cursor) (out : Array String) : Array String :=
   match lines with
   | [] => out
   | line :: rest =>
-    let tokens := (line.splitOn " ").filter (· ≠ "")
+    let tokens := ((line.splitOn " ").flatMap (·.splitOn "\t")).filter (· ≠ "")
     match tokens with
     | [] => runLines rest w prev out
     | "scenario" :: name => runLines rest initialWorld none (out.push s!"scenario {" ".intercalate name}")
@@ -330,11 +352,17 @@ partial def runLines (lines : List String) (w : World) (prev : Option Cursor) (o
           | some q => s!"plan {showPlan (planQuery tenant.schema (fixtureRules t.toNat!) q)}"
       runLines rest w prev (out.push line)
     | "op" :: t :: p :: "fill" :: n :: fields =>
-      match t.toNat?, p.toNat?, n.toNat?, parseFields fields with
-      | some t, some p, some n, some fs =>
-        let (w', k) := runFill w { tenant := t, principal := p } fs n
+      match t.toNat?, p.toNat?, n.toNat?, parseFields (fields.map (seqToken 0)) with
+      | some t, some p, some n, some _ =>
+        let (w', k) := runFill w { tenant := t, principal := p } fields n
         runLines rest w' prev (out.push s!"filled {k}")
       | _, _, _, _ => runLines rest w prev (out.push s!"unparsed {line}")
+    -- Define the fixture's queries again, over the records that exist: the schema is unchanged.
+    | ["op", t, p, "redefine"] =>
+      let line := match t.toNat?.bind w with
+        | none => "err no_tenant"
+        | some tenant => if p.toNat? == some tenant.owner then "ok" else "err unauthorized"
+      runLines rest w prev (out.push line)
     | _ =>
       match parseOp tokens with
       | none => runLines rest w prev (out.push s!"unparsed {line}")

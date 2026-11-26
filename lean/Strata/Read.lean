@@ -51,14 +51,21 @@ def Val.cmp : Val → Val → Ordering
 def Val.scalar : Val → Bool
   | .null => false | .list _ => false | _ => true
 
-/-- The length of the kernel's JSON encoding of a value, for the 240-byte key limit. Strings are
-    taken to need no escaping: the generator writes only letters. -/
+/-- The bytes serde_json writes for one character of a string: `"` and `\` and the five named
+    controls take two, other controls six (`\u00XX`), anything else its UTF-8 size. -/
+def jsonCharLen (c : Char) : Nat :=
+  if c == '"' || c == '\\' || c == '\n' || c == '\r' || c == '\t' || c.toNat == 8 || c.toNat == 12 then 2
+  else if c.toNat < 32 then 6
+  else c.utf8Size
+
+/-- The length of the kernel's JSON encoding of a value (`limits::encoded_len`), for the 240-byte
+    key limit. -/
 def Val.encodedLen : Val → Nat
-  | .null => 4
+  | .null => 6
   | .bool true => 13
   | .bool false => 14
   | .int i => 8 + (toString i).length
-  | .str s => 10 + s.utf8ByteSize
+  | .str s => 10 + (s.toList.map jsonCharLen).sum
   | .ref id => 8 + (toString id).length
   | .list _ => 1000
 
@@ -530,7 +537,8 @@ def index (c : Ctx) (q : Query) (p : IPlan) (bounds : List (Bound × Bound)) (st
   let fuel := (streams.map (·.remaining.length)).sum + streams.length + 2
   let (e, run) := indexLoop c q p size fuel
     { streams := streams, rows := [], examined := 0, lastExamined := none, lastVisible := none, lastRow := none }
-  let exhausted := run.streams.all (fun s => (s.fill.done && s.fill.buffer.isEmpty) || (s.done && s.buffer.isEmpty))
+  -- as the kernel: no fetch after the loop, so a stream that ended on a page boundary is not done
+  let exhausted := run.streams.all (fun s => s.done && s.buffer.isEmpty)
   let cursor (pos : Position) : Cursor := match p.order with | .id => .after pos.id | _ => .atPos pos
   match e with
   | .exhausted => .ok { rows := run.rows, next := none }

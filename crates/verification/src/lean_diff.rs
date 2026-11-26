@@ -165,6 +165,11 @@ pub const QUERIES: &[(&str, &[&str])] = &[
     ("two", &[]),
     ("lit", &[]),
     ("inlit", &[]),
+    ("eq6", &["a"]),
+    ("by6", &[]),
+    ("pin", &[]),
+    ("eqf", &["a"]),
+    ("lo2", &["lo", "a"]),
 ];
 
 /// A parameter value: mostly of the kind the query compares with, sometimes `null`, of another

@@ -1,371 +1,368 @@
 scenario s0
 op 1 103 create 2=i:3 3=b:0
 op 1 201 create 1=s:oak 3=b:1
-op 1 100 query inlit cursor=prev
+op 1 100 query lim3 cursor=prev
 op 2 201 create 1=s:ash 3=b:0
 op 2 203 delete 5
-op 2 204 query lim3
-op 1 201 create 1=s:oak 2=i:9 3=b:0
-op 1 999 create 1=s:elm 2=i:-3 3=b:1
+op 2 204 query rdesc lo=i:-4
+op 1 102 delete 5
+op 1 104 query pin size=1
+op 1 103 create 1=s:yew 3=b:0
 op 1 100 require 2 strict
-op 1 104 query eq size=1 a=i:29
-op 1 102 update 6 1=s:oak 2=s:ash 3=b:0
-op 1 103 query iddesc b=b:0
-op 1 101 update 2 2=i:32 3=b:1
-op 1 104 query in vs=s:oak
-op 1 103 require 1 strict
-op 1 103 update 4 1=s:ash 3=i:18
+op 1 100 require 1 lax
+op 1 103 query by6 size=2 cursor=prev
+op 2 201 delete 4
+op 1 103 create 1=s:yew 2=i:33
+op 1 102 query lo2 lo=b:1 a=i:28
+op 1 100 require 1 strict
+op 1 100 require 2 lax
+op 1 100 query lo2 lo=b:1 a=i:12
+op 1 100 update 4 3=i:18
 op 1 102 update 5 1=s:yew 3=b:1
 op 1 103 create 1=n 2=i:16 3=b:0
-op 1 100 query lim3
+op 1 100 query by6
 op 2 200 require 3 lax
 op 1 103 create 1=s:oak
-op 1 101 query iddesc size=3
+op 1 101 query eq size=3
 op 3 102 create 1=s:yew 2=i:10 3=b:1
 op 1 103 create 1=s:elm 2=n 3=b:1
 op 1 100 update 2 1=s:yew
 op 1 201 create 1=s:yew 2=i:24
-op 1 103 query pair cursor=at:i:13@4 b=b:0
+op 1 103 query rdesc cursor=at:i:13@4 lo=i:-1
 op 1 103 delete 3
-op 1 103 query two size=3
-op 1 100 require 2 lax
-op 2 999 delete 3
-op 2 200 query two size=201 cursor=prev
-op 1 100 delete 6
-op 1 104 query lim3 size=2 cursor=offset:3
+op 1 103 query rdesc size=3 lo=i:2
+op 1 100 update 2 1=s:yew 2=i:27 3=b:1
+op 1 104 query rdesc size=4 lo=i:0
 end
 scenario s1
-op 2 200 create 1=s:yew 2=n
-op 2 204 query range size=2 lo=i:-5 hi=n
-op 1 100 require 2 strict
-op 2 999 delete 5
-op 1 102 update 4 1=s:ash 3=b:1
-op 1 102 query all cursor=after:3
-op 3 100 create 1=s:ash 2=i:-2 3=b:1
-op 1 100 update 5 1=s:ash 3=b:0
+op 1 100 require 2 lax
+op 2 203 delete 5
+op 2 201 query in cursor=after:3 vs=l:i:20,i:-2,i:27
+op 3 100 require 3 lax
+op 1 100 require 1 lax
+op 1 101 create 1=s:ash 2=s:yew 3=i:-5
+op 3 999 update 2 1=s:elm 2=i:28
+op 3 103 query all size=1
+op 1 103 create 1=s:ash 3=b:0
 op 1 102 create 1=s:ash 3=b:0
 op 2 200 create 3=b:0
 op 1 103 create 1=s:fir 2=i:0
 op 1 103 create 1=s:ash 2=b:0 3=b:0
 op 1 103 create 1=s:yew 2=b:0 3=b:0
-op 1 101 query pstr size=1 s=s:oak
+op 1 101 query eq size=1 a=i:13
 op 1 101 create 1=s:oak 2=i:24 3=b:1
-op 1 103 query by2
-op 3 100 require 3 strict
-op 1 102 create 1=s:ash 2=i:11
-op 1 102 create 1=s:ash 2=i:-2 3=b:1
-op 1 103 update 3 1=s:fir 3=b:1
+op 1 103 query iddesc b=n
+op 1 101 update 2 1=s:elm 3=b:0
+op 1 102 update 5 1=s:fir 2=i:21 3=b:0
+end
+scenario s2
+op 2 203 create 1=s:yew 2=i:12 3=b:1
 op 1 103 require 2 lax
 op 1 102 create 1=s:ash 2=i:23
 op 1 102 query in size=200 vs=l:i:7,i:30,i:6
 op 1 103 create 1=s:oak 3=b:1
-op 1 104 query lit size=4 cursor=prev
-op 1 100 delete 2
-op 3 102 update 3 1=b:0 2=i:18 3=b:1
-op 1 103 update 4 1=s:yew
-op 1 999 create 1=s:oak
-end
-scenario s2
-op 1 102 create 2=i:11
-op 1 102 delete 6
+op 1 104 query rdesc size=4 cursor=prev lo=i:-3
+op 2 200 update 4 1=s:oak 3=b:0
+op 2 201 query two size=2 cursor=prev
+op 1 103 create 1=b:0 2=i:-1 3=b:0
+op 1 100 require 1 strict
+op 3 100 require 1 lax
+op 2 200 require 2 strict
 op 1 101 create 1=s:oak 2=i:14 3=b:1
 op 1 101 delete 4
 op 1 101 update 3 1=s:elm 2=b:0
 op 1 103 create 1=s:oak
-op 1 102 query eq cursor=prev a=i:6
-op 1 102 update 4 2=i:22 3=b:0
-op 1 101 query gt cursor=prev
+op 1 102 query all cursor=prev
+op 1 100 require 1 lax
+op 1 100 require 2 lax
+op 3 999 update 1 1=b:1
 op 2 201 create 1=n 2=n
 op 1 102 update 2 1=s:fir 2=i:34 3=b:1
-op 1 104 query all size=1
-op 1 201 create 1=s:fir 2=i:18 9=i:1
-op 1 201 delete 2
-op 1 102 query eq size=2 a=i:19
-op 1 999 update 2 1=s:ash
-op 1 103 query eq size=3 a=i:-2
-op 1 101 create 1=s:oak 2=i:22 3=b:1
+op 1 104 query eq size=1 a=i:0
+op 1 100 require 2 lax
+op 1 103 query by2 size=201 cursor=at:i:6@6
+op 2 200 delete 6
+op 1 103 create 3=b:1
+op 1 101 query eqf a=s:oak
+op 3 100 create 1=s:fir
+end
+scenario s3
+op 1 102 create 1=s:oak
 op 3 102 create 1=s:elm 2=i:7 3=b:1
 op 1 999 create 1=s:ash
 op 1 102 update 1 1=s:ash 2=i:4
 op 1 101 query nope
 op 1 103 update 3 1=s:elm 2=i:16
 op 2 203 create 1=s:fir 2=i:-5
-op 2 200 query two
+op 2 200 query lim3
 op 1 103 update 3 1=s:elm 3=b:1
-op 1 101 query in size=3 cursor=after:7 vs=l:i:26,i:15,i:16
-end
-scenario s3
-op 1 100 update 1 1=s:fir 2=b:1
-op 1 102 query eq size=2 a=i:-5 zz=i:1
-op 1 101 create 1=s:elm
-op 1 100 update 6 1=s:oak
-op 1 100 require 3 lax
-op 1 101 query iddesc b=b:1
-op 1 201 create 1=s:elm 2=n
-op 1 103 query range size=1 lo=i:1 hi=i:28 zz=i:1
-op 1 100 require 1 lax
-op 1 201 create 1=s:ash 3=b:0
-op 1 103 create 1=s:ash 2=i:17 3=b:1
+op 1 101 query eq size=3 cursor=after:7 a=i:13
+op 3 103 create 1=b:0 2=i:34
+op 3 101 query by6 cursor=after:6
+op 1 103 update 5 1=s:oak 2=i:27 3=b:1
+op 1 100 require 1 strict
+op 1 100 create 1=s:elm 3=b:0
+op 1 102 delete 2
+op 1 101 create 1=s:fir
+op 1 100 query iddesc cursor=prev b=n
+op 1 999 create 1=s:yew
+op 1 102 create 1=s:yew
+op 1 100 query gt size=2 cursor=prev lo=i:-3
+op 1 102 create 1=b:0 2=i:17 3=b:1
 op 2 201 create 1=s:fir 3=b:0
 op 1 100 create 1=s:elm
-op 1 103 query rdesc size=201 cursor=at:i:19@7 lo=b:1
+op 1 103 query eqf size=201 cursor=at:i:19@7 a=b:1
 op 3 101 create 1=n 2=n 3=b:1
+op 1 100 require 3 lax
 end
 scenario s4
-op 1 100 require 1 strict
 op 2 200 require 3 lax
-op 2 202 query in vs=l:
-op 3 102 update 1 1=s:fir
-op 1 999 delete 2
-op 1 103 query eq size=3 a=i:-2
-op 2 200 require 1 strict
-op 2 200 query iddesc size=1 b=b:0
-op 3 103 create 1=s:yew
-op 3 104 query iddesc size=200 b=b:1
-op 1 101 update 1 1=s:ash 2=i:8
-op 1 102 create 1=s:fir 2=i:11 3=b:1
-op 1 102 query in size=2 cursor=prev vs=l:
-op 1 100 create 1=s:yew 9=i:1
-op 2 202 create 1=s:elm
+op 2 202 query lim3
+op 1 101 update 1 1=n 2=s:fir
+op 1 103 query eqf a=i:22
+op 1 999 create 1=s:fir 3=b:1
+op 1 100 create 1=s:fir 2=i:8 3=b:1
+op 1 104 query lo2 size=2 lo=i:-3 a=i:24
+op 1 103 create 1=s:oak 3=b:1
+op 1 100 query lim3 size=2
+op 1 102 update 6 1=s:yew 2=i:7
+op 1 102 query range size=2 cursor=prev lo=i:-5 hi=i:21
+op 2 203 delete 6
+op 1 102 create 1=s:fir 2=i:34
 op 1 102 create 1=s:ash 2=i:20
 op 1 103 delete 6
 op 2 203 update 2 1=s:ash 3=b:0
 op 2 203 update 1 1=i:29 2=i:3 3=i:19
 op 1 101 delete 2
-end
-scenario s5
-op 1 103 delete 2
-op 2 202 update 4 1=s:fir
-op 2 203 query eq size=3 a=i:10
-op 1 101 create 1=s:oak
-op 1 102 create 3=b:0
+op 1 103 create 1=s:fir 2=i:7
+op 1 104 query lit size=2 cursor=at:i:21@5
+op 1 103 create 1=s:oak 3=b:0
+op 1 102 delete 2
+op 1 101 query gt size=2 lo=i:-4
 op 1 201 update 6 1=s:elm
 op 1 999 update 3 1=s:ash 3=b:1
 op 1 102 delete 5
-op 1 104 query in size=200 vs=s:oak
-op 1 101 delete 3
-op 1 100 update 2 1=s:fir 2=i:0
+op 1 104 query by6 size=200
+op 2 203 create 1=s:yew
+op 2 203 create 1=s:yew
 op 2 202 create 1=s:elm 2=b:0
-op 2 203 query pair size=200 cursor=prev b=b:1
+op 2 203 query rdesc size=200 cursor=prev lo=i:2
 op 1 102 delete 6
-op 1 103 update 4
+end
+scenario s5
+op 1 103 create
 op 1 100 create 1=s:yew 2=i:16 3=b:0
 op 1 102 delete 4
 op 1 100 require 1 lax
 op 1 103 update 2 1=s:ash 3=s:elm
-op 1 104 query all
+op 1 104 query eq6 a=i:0
+op 1 102 update 1 1=s:yew
+op 1 102 delete 1
+op 2 200 require 3 strict
+op 1 100 update 4 1=s:elm 2=i:26
+op 2 999 create 1=s:yew 9=i:1
+op 2 202 update 5 1=s:elm
+op 2 203 query eq size=4 cursor=after:7 a=i:16
+op 2 202 create 1=s:fir 3=b:0
+op 2 201 query lim3
+op 1 100 update 4 1=s:elm
+op 1 101 query two size=3 cursor=prev
+op 2 201 update 4 1=s:oak 2=i:12
+op 1 103 create 1=s:fir 3=b:0
+op 1 101 query two
+op 2 200 create 1=s:elm
+op 2 203 create
+op 3 102 update 6 1=s:yew 2=i:28
+op 1 103 require 1 lax
+op 1 999 update 2 1=s:oak
 end
 scenario s6
-op 1 102 create 2=n 3=b:0
-op 1 103 create 1=s:oak
-op 1 102 delete 6
-op 1 102 delete 5
-op 2 203 update 2 2=i:7 9=i:1
-op 1 103 update 2 1=s:fir 3=b:1
-op 1 104 query lim3 cursor=prev
-op 1 103 create 1=s:fir
-op 2 200 create 1=s:fir 2=i:27
-op 1 103 create 1=s:fir 2=i:28
-op 2 200 require 2 lax
-op 1 102 update 4 1=s:yew 2=i:26
-op 1 100 query eq a=i:22
-op 3 201 update 6 1=s:oak
-op 3 104 query all cursor=prev
-op 1 103 update 5 1=s:fir 2=b:0
-op 1 102 update 1 2=i:8
-op 1 100 require 3 lax
-op 1 103 update 5 1=s:fir
-op 1 104 query two size=1
-op 1 103 create 1=s:fir 2=i:11
-op 1 100 query lim3 size=4 cursor=prev
-op 1 103 update 6 1=s:fir 2=i:17 3=i:28
-op 1 102 query gt size=3 cursor=prev lo=s:oak
-op 1 100 create 1=s:ash
-op 1 103 query pstr size=1 s=s:ash
-op 1 103 delete 1
-op 1 100 query by2 size=3 cursor=prev
-op 2 200 create 1=s:ash 3=b:0
+op 1 101 update 3 1=s:fir 2=i:11
+op 1 100 query in size=4 cursor=prev vs=l:i:28,i:4,i:9
+op 3 100 update 1 3=b:0
+op 1 102 create 1=n
+op 1 103 query inlit cursor=prev
+op 2 203 create 1=s:fir 2=n 3=n
+op 1 102 create 1=s:yew 2=i:7 3=b:0
+op 1 102 create 1=s:elm 2=i:12 3=b:0
 op 3 102 delete 1
 op 1 103 require 3 lax
 op 1 100 create 1=s:ash
 op 2 202 create 1=s:fir 2=i:28
-op 2 203 query pstr size=4 cursor=prev s=s:oak
+op 2 203 query two size=4 cursor=prev
 end
 scenario s7
-op 1 100 delete 4
-op 1 104 query pstr cursor=after:0 s=s:w
-op 1 101 create 1=n 3=b:1
-op 1 101 query in cursor=prev vs=s:oak
-op 3 101 delete 3
-op 1 103 update 5 1=b:1 2=i:23 3=b:1
+op 3 103 update 6 1=s:fir 3=b:0
+op 3 103 update 6 1=s:ash
+op 3 100 query eq size=1 cursor=prev a=i:15
+op 1 100 create 2=i:3 3=b:1
+op 1 103 create 1=s:oak 2=i:-3
 op 1 104 query nope
 op 1 102 update 3 1=s:fir 3=b:1
 op 2 203 create 1=s:elm 2=i:26 3=b:0
 op 2 201 create 1=s:yew
-op 2 201 query by2 cursor=prev
-op 1 102 update 3 1=s:fir 2=i:17
-op 1 201 create 1=s:ash 2=i:22
-op 3 101 create 1=s:yew 3=i:9
-op 2 202 delete 1
-op 1 101 create 1=s:fir 2=i:13 3=b:1
-op 1 100 delete 1
-op 1 101 update 5 1=s:oak
-op 1 104 query lim3 size=4 cursor=prev
-op 2 200 require 3 lax
-op 1 102 update 5 1=s:fir 2=i:16 3=b:0
-op 1 104 query nope
-op 1 100 delete 1
-op 1 999 create 1=n
+op 2 201 query eq cursor=prev a=i:9
+op 2 200 require 1 strict
+op 2 204 query in size=4 cursor=at:i:21@5 vs=l:i:1,i:22,i:16
+op 1 101 delete 5
+op 2 200 require 1 lax
+op 2 200 create 1=b:0
+op 1 102 update 3 1=s:fir 2=i:5 3=b:1
+op 1 100 query pair size=3 b=b:1 zz=i:1
 end
 scenario s8
-op 1 201 update 3 1=s:fir 3=b:0
-op 1 103 query inlit size=200
-op 1 102 create 1=s:fir
-op 1 103 query gt cursor=prev lo=s:oak
-op 1 101 create 1=s:ash 2=i:19
-op 1 102 create 1=s:elm 2=i:-5 3=b:1
-op 1 999 update 1 1=i:17
-op 2 202 update 2 1=s:oak 3=b:1
-op 1 103 create 1=s:oak 2=i:-3 3=b:1
-op 2 200 require 1 lax
-op 2 200 query pstr size=201 cursor=prev s=s*260:z
-op 3 103 update 3 1=s:oak 2=n 3=b:1
-op 3 101 query by2 size=3
+op 1 102 create
+op 1 102 create 1=b:1 2=n
+op 1 102 create 1=s:ash 2=i:-1 3=b:0
+op 1 103 query lim3 size=1 cursor=prev
+op 2 200 delete 2
+op 3 102 create 1=s:ash 2=i:-1 3=n 9=i:1
+op 1 100 require 2 lax
+op 1 100 query by2 size=3
+op 1 103 delete 6
+op 1 102 update 4 1=s:oak 2=i:-2
+op 1 999 create 1=b:1 2=i:-1
+op 3 102 delete 2
+op 1 201 create 1=s:fir
+op 1 104 query lo2 cursor=offset:2 lo=i:2 a=i:5
+end
+scenario s9
+op 1 100 require 2 lax
+op 1 104 query gt lo=i:-4
+op 1 103 delete 2
+op 1 104 query eqf a=i:24
+op 1 103 require 1 lax
+op 1 102 create 1=n 2=n 3=b:1
+op 1 101 query inlit size=3
 op 1 999 create 1=s:fir 2=i:14
 op 1 102 create 1=s:ash 2=i:34
 op 1 201 create 1=s:ash 2=n
-op 1 100 query inlit
-op 1 101 update 2 2=n
-op 1 103 update 5 1=s:yew 2=i:22
-op 3 201 update 4 1=s:ash
-op 2 999 create 1=s:elm 3=b:0
-op 1 102 create 1=s:elm 3=b:1
-end
-scenario s9
-op 1 102 create 1=s:ash 2=s:fir
-op 1 101 create
-op 1 101 create 1=s:oak
-op 1 102 create 1=n
-op 1 104 query lim3 size=3 cursor=offset:3
-op 2 200 require 2 lax
-op 1 103 require 2 strict
-op 1 102 query iddesc size=3 cursor=prev b=b:1
-op 1 103 update 6 1=s:elm
-op 2 202 create 1=s:yew 2=i:24 3=b:1
-op 1 102 create 1=n 3=b:1
-op 1 100 require 1 strict
-op 1 100 require 1 lax
-op 2 200 update 4 1=s:elm
-op 1 999 create 1=s:elm 3=i:4
-op 3 100 require 1 lax
-op 1 999 require 3 lax
-op 1 104 query pair size=1 cursor=prev b=b:0
-op 2 200 create 1=s:yew 3=b:1
-op 2 201 query two size=201
-op 1 201 create 1=s:fir 3=b:1
+op 1 100 query pstr s=s:oak
+op 1 103 update 5 1=s:oak 3=b:0
+op 1 100 query range lo=n hi=i:32
+op 3 103 update 2 1=s:ash 2=n
+op 3 104 query eq6 cursor=prev a=i:18
+op 1 103 update 2 1=s:ash 2=i:34 9=i:1
+op 1 101 query all cursor=prev
+op 1 100 require 2 strict
+op 1 100 update 2 3=b:1
+op 1 103 create 1=s:ash 2=i:5
+op 1 104 query pstr size=201 s=s:elm
 end
 scenario s10
-op 1 101 create 1=s:elm 2=n
-op 1 102 query gt cursor=prev lo=i:0
+op 1 103 update 3 1=s:elm 2=n
+op 1 103 delete 5
+op 3 103 create 1=s:fir
+op 2 203 create 1=s:ash 2=i:5 3=b:0
+op 1 103 create 1=n 2=i:18 3=n
+op 1 100 require 3 strict
+op 1 101 query iddesc size=2 cursor=at:i:3@1 b=b:1
+op 1 201 delete 1
+op 1 100 require 3 lax
+op 1 100 create 1=s:ash
+op 3 100 require 1 lax
+op 1 999 require 3 lax
+op 1 104 query pin size=1 cursor=prev
+op 1 102 update 2 1=s:fir 3=b:0
+op 1 100 create 1=n 9=i:1
+op 1 100 require 2 strict
+op 1 101 query by2 cursor=prev
+op 1 102 update 2 1=s:elm 2=n
+op 1 102 query eqf cursor=prev a=i:0
 op 1 999 create 1=s:ash 2=i:27 3=b:0
 op 2 203 create 1=s:ash
 op 1 103 create 1=s:ash 2=i:1
 op 1 102 create 3=b:0
-op 1 104 query rdesc cursor=prev lo=n
-op 1 103 update 5 1=s:oak 2=b:0
-op 1 102 update 3 1=s:oak 3=b:0 9=i:1
-op 1 201 create 1=s:fir 3=b:0
-op 1 102 query pair b=b:0 zz=i:1
-op 1 103 create 1=n 2=i:2
-op 1 102 query two size=3 cursor=prev
-op 1 103 create 1=n 2=i:15
-op 1 201 delete 3
-op 3 100 create 1=s:elm 2=i:32
-op 2 200 update 6 1=s:fir
-op 2 201 update 2 1=s:ash
-op 2 203 query iddesc b=b:1
-op 3 103 create 1=s:fir
-op 3 103 query rdesc cursor=at:i:29@7 lo=i:1
-op 1 103 create 1=s:yew
+op 1 104 query lo2 cursor=prev lo=n a=i:22
 end
 scenario s11
-op 1 102 update 3
-op 1 102 query lim3 cursor=at:i:14@1
-op 1 100 require 1 lax
-op 1 101 query gt lo=i:1
-op 1 100 require 2 strict
-op 1 103 update 2 1=s:oak 2=i:7 3=b:1
-op 2 201 update 2 1=s:oak 2=b:1
-op 2 201 query eq a=i:-1
-op 2 203 create 1=i:-1
-op 1 999 create 1=i:32 2=i:3
-op 1 104 query two size=3
-op 1 102 create 1=s:elm 2=i:4 3=b:1
-op 3 102 create 1=s:ash 2=n
-op 1 100 update 3 1=s:oak 2=i:19
-op 1 103 delete 3
-op 3 102 create 1=s:ash 2=i:9
+op 1 101 create 3=n
+op 1 100 create 1=s:ash 2=n
+op 1 103 delete 1
+op 1 999 create 1=s:oak 3=b:0
+op 1 101 query eq size=201 a=i:9 zz=i:1
+op 2 202 delete 2
+op 2 200 create 1=s:ash
+op 2 201 query all
+op 1 102 create 1=s:oak 3=b:0
+op 1 101 query range cursor=prev lo=i:0 hi=i:8
+op 1 201 update 1 1=s:yew 2=i:29
+op 1 100 update 1 1=s:fir 2=i:13 3=b:0
+op 1 101 query eqf size=4 a=i:12
+op 1 102 create 2=i:34
+op 1 100 require 3 strict
+op 1 999 create 1=s:fir 2=i:10
+op 3 201 update 2 1=s:elm
+op 1 103 create 2=i:-4
+op 1 103 update 3 1=n 2=i:33
+op 1 101 query pstr size=3 s=s:oak zz=i:1
+op 1 103 update 3 1=i:11 2=i:3
+op 2 203 update 6 1=s:oak 3=b:1
+op 1 102 create 1=s:yew 2=i:18
+op 1 101 query all
+op 3 100 create 1=s:ash 2=i:10 3=b:0
+op 3 100 query pin size=3
+op 1 102 require 1 lax
+op 1 102 query gt size=4 cursor=offset:4 lo=i:-5
+op 1 100 update 4 1=s:elm
+op 1 101 update 3 1=n 2=i:17 3=b:0
+op 1 100 query pstr s=s:ash
+op 1 103 update 2 1=s:ash 3=b:0
+op 1 103 create 1=s:ash 2=i:0 3=b:1
 end
 scenario s12
-op 2 200 create 1=s:yew 2=i:31
-op 1 102 update 4 1=n
-op 1 101 delete 6
-op 1 102 update 2 1=s:yew 3=s:elm
-op 1 102 delete 4
-op 1 102 create 1=s:oak 2=i:32
-op 1 104 query nope
-op 1 101 delete 5
-op 2 203 require 3 strict
-op 2 203 query by2 size=3
-op 1 102 update 3 1=s:oak 2=i:-1 3=b:0
-op 1 101 query lit cursor=prev
-op 1 102 create 1=s:oak 2=i:15
-op 1 100 update 5 1=s:elm 2=i:27
-op 2 999 update 1 1=s:ash 3=b:0
-op 1 103 update 2 1=s:oak 3=b:1
-op 1 103 query range size=2 cursor=prev lo=i:-2 hi=i:18
-op 2 203 update 1 1=s:yew 2=i:23 3=b:0
+op 2 200 require 3 lax
+op 1 103 update 2 1=s:ash
+op 3 101 delete 5
+op 1 103 update 6 2=n
+op 1 101 create 1=s:ash 2=i:10
+op 2 201 create 1=s:elm 3=n
+op 1 102 create 1=s:yew
+op 1 103 create 1=s:yew 2=i:28 3=n
+op 1 101 create 1=s:yew 3=b:1
+op 3 101 update 3 1=s:ash 3=b:0
+op 3 101 create 1=s:yew
+op 1 102 delete 2
+op 2 202 update 1 1=b:1 2=i:8
+op 2 202 delete 4
+op 2 202 create 1=s:yew 2=i:23 3=b:0
 op 1 100 require 1 lax
-op 1 102 query lim3 size=0
-op 2 200 create 1=s:oak 2=n
-op 2 200 update 5 1=s:oak 3=b:0
-op 2 202 query inlit size=3 cursor=at:i:15@7
-op 1 201 update 5 1=s:yew 3=b:0
+op 1 102 query rdesc size=0 lo=i:-3
+op 1 103 create 2=i:21 9=i:1
+op 2 999 create 1=n 3=b:0
+op 2 202 query lo2 size=3 cursor=at:i:15@7 lo=i:-4 a=i:0
+op 2 203 update 5 1=s:oak 2=i:5
 end
 scenario s13
-op 1 103 update 5 1=s:elm 3=n
-op 3 103 create 1=s:elm 2=i:31
-op 1 103 update 2 1=b:1
+op 1 103 update 3 1=s:fir 9=i:1
+op 1 103 query two size=1 cursor=prev
+op 1 102 update 4 1=s:fir
+op 1 104 query rdesc size=1 cursor=prev lo=i:1
+op 1 101 update 5 1=s:oak
+op 1 104 query lo2 size=1 lo=i:2 a=i:25 zz=i:1
+op 1 103 update 1 1=s:fir 2=i:23 3=b:1
+op 2 203 create 1=s:fir 3=b:0
+op 1 103 update 6 1=s:fir 2=i:17 3=b:1
+op 1 103 query eqf size=4 cursor=prev a=i:3
+op 2 200 require 2 lax
+op 2 204 query range size=3 cursor=offset:4 lo=s:oak hi=i:35
+op 1 100 delete 2
+op 2 202 update 1 1=s:ash 2=i:8
+op 2 999 create 1=s:yew
 op 1 100 require 1 lax
-op 1 102 query lit cursor=prev zz=i:1
-op 2 200 require 3 lax
-op 2 200 query rdesc lo=n
-op 1 101 create 1=s:oak 2=i:28
-op 1 100 update 1 1=s:yew 3=b:1
-op 1 104 query by2
-op 1 103 create 1=n 2=i:34 3=b:0
-op 3 101 delete 3
-op 3 103 query range size=4 cursor=prev lo=i:-5 hi=i:22
-op 1 103 update 1 2=i:21 3=b:1
-op 1 999 delete 5
-op 1 103 delete 2
-op 1 102 create 1=s:yew
-op 1 102 query eq a=s:oak
-op 1 103 create 1=s:fir
+op 3 100 require 3 strict
+op 1 103 require 3 lax
+op 1 201 update 5 2=i:23 3=b:1
+op 1 100 update 6 1=s:fir 3=b:0
 end
 scenario s14
-op 2 201 create
-op 2 200 query two size=1
-op 1 101 create 1=s:elm 2=i:34
-op 1 104 query inlit
-op 2 999 update 2 1=b:0
-op 1 100 delete 1
-op 1 101 create 1=s:elm 2=i:14
-op 1 103 create 2=s:fir 3=b:1
-op 1 104 query lit
-op 1 102 create 3=b:0
-op 2 200 require 3 strict
-op 2 203 delete 4
+op 3 100 create 1=i:14
+op 1 102 delete 5
+op 1 101 create 1=s:elm 2=i:16
+op 1 103 update 1 1=n 2=i:34
+op 1 104 query eq6
+op 1 101 create 1=s:elm 2=i:18
+op 1 103 query by2 size=1 cursor=prev
 op 3 999 create 1=s:fir 2=i:9
 op 1 201 create 1=s:yew
 op 2 202 create 1=s:fir 2=n
@@ -373,200 +370,204 @@ op 2 204 query nope
 op 1 103 create 1=s:fir 2=b:1 3=b:0
 op 1 101 create 1=s:ash 2=i:-4 3=b:1
 op 1 103 update 3 1=b:0
-op 1 104 query rdesc cursor=at:i:22@6 lo=n
-op 1 100 require 1 strict
-op 1 101 delete 2
-op 1 103 update 5 3=b:0
-op 1 102 query pstr s=s:oak
-op 1 101 update 3 3=b:1
-op 1 102 query rdesc size=2 cursor=after:3 lo=n
+op 1 104 query by6 cursor=at:i:22@6
+op 3 101 update 1 1=n 3=b:0
+op 1 103 delete 3
+op 1 100 require 1 lax
 end
 scenario s15
-op 2 201 update 4 1=s:fir 3=b:1
-op 1 101 create 1=s:ash 2=i:18
-op 2 202 create 1=s:oak 2=b:0 3=s:ash
-op 2 203 query iddesc cursor=prev b=b:0
-op 1 103 update 6 1=s:yew 3=b:1
-op 1 100 query pstr cursor=prev s=s:elm
-op 2 200 require 3 lax
-op 1 102 update 1 1=s:yew 2=i:19 3=b:1
-op 1 104 query lim3 size=3
-op 2 203 create 2=b:1 3=b:1
-op 1 100 create 1=s:elm 2=i:14
-op 1 103 update 6 1=s:ash 3=b:1
-op 2 101 update 3 1=i:5 2=i:17 3=b:1
-op 1 102 create 1=s:yew
-op 1 101 query all size=201 cursor=prev
-end
-scenario s16
-op 1 101 require 2 lax
+op 1 103 create 1=s:ash 2=b:1
+op 1 100 create 3=b:0
+op 1 102 update 6 1=s:oak
+op 1 104 query eq size=1 cursor=prev a=b:1
+op 1 100 require 2 lax
+op 3 102 update 1 1=s:ash 2=s:ash
+op 1 101 create 1=s:ash 2=s:fir 3=s:fir
+op 2 200 require 2 lax
+op 3 201 create 1=s:elm 2=i:24 3=b:0
+op 1 102 update 3 1=s:fir 2=i:34 3=b:0
+op 1 100 require 2 lax
+op 1 100 query nope
+op 1 103 update 4 1=s:elm 2=i:1
+op 1 100 require 3 lax
+op 1 102 update 6 2=i:22 3=b:1
+op 1 201 create 1=b:0
+op 2 202 update 2 1=s:yew 3=n
+op 1 103 delete 6
+op 1 104 query by6 size=2
+op 1 102 update 5 1=s:oak 9=i:1
+op 1 102 create 1=s:ash 3=b:0
 op 1 101 create
 op 1 102 create 1=s:oak 2=i:29
 op 3 100 require 2 lax
-op 3 104 query rdesc cursor=prev lo=i:-2
-op 1 102 update 6 1=s:fir 2=i:7 3=b:1
-op 1 201 create 1=s:fir 3=b:1
+op 3 104 query lit cursor=prev
+op 2 201 create 1=i:6 2=i:33 3=b:0
+op 1 103 update 3 1=s:ash 2=i:14 3=b:1
 op 3 201 create 1=s:ash
-op 2 203 delete 1
-op 1 201 require 2 lax
-op 1 100 create 1=s:oak 3=b:0
-op 1 102 create 2=n 3=b:1
-op 1 102 create 1=s:ash
+end
+scenario s16
+op 3 103 update 6 1=b:0 2=n 3=b:1
+op 3 103 query in size=4 vs=s:oak
+op 1 103 create 1=b:1 2=i:32
+op 1 100 require 3 strict
 op 1 103 update 3 1=s:yew 2=i:20 3=i:20
 op 2 201 create 1=i:31
-op 2 204 query rdesc lo=i:-1
-op 3 100 create 1=s:oak 2=i:4 3=b:0
-op 1 101 create 1=s:elm 2=i:7 3=n
-op 2 203 create 1=s:elm 3=b:1
-op 1 103 create 1=s:yew
-op 1 102 query rdesc cursor=prev lo=i:-2
-op 1 100 require 3 lax
-op 1 100 require 1 lax
-op 1 104 query lim3 size=4
-end
-scenario s17
-op 1 100 delete 3
-op 1 201 create 1=s:ash 3=b:0
-op 3 102 update 2 1=n 2=i:12 3=b:1
-op 1 102 delete 2
+op 2 204 query two
+op 1 101 update 1 1=n
+op 1 104 query pair size=3 b=b:0
+op 1 103 update 3 1=s:oak 2=i:19 3=n
+op 3 103 update 3 1=i:18 3=b:0
+op 3 103 query range cursor=prev hi=i:35
+op 1 102 update 4 1=s:ash 2=i:18 3=b:1
+op 1 104 query iddesc size=4 b=b:0
+op 1 103 create 1=i:26 2=s:oak 3=b:0
+op 1 104 query two size=3
+op 1 100 delete 4
+op 2 200 require 1 lax
 op 1 101 create 1=s:fir 3=b:1
 op 1 100 require 2 lax
 op 1 100 update 6 1=s:ash 3=b:1
 op 1 103 update 2 1=s:fir 2=i:34 3=b:0
 op 1 103 create 1=s:elm
-op 1 104 query eq size=201 cursor=offset:4 a=n
-op 1 102 create 1=s:oak 3=b:1
-op 2 202 create 1=n
-op 2 203 query iddesc size=3 cursor=after:5 b=b:1
-op 1 102 create 1=s:fir 3=b:1
+op 1 104 query lim3 size=201 cursor=offset:4
+op 3 201 delete 5
+op 3 100 query pair cursor=prev b=b:1
+op 1 999 update 5 1=i:16 9=i:1
+op 1 104 query by6 cursor=offset:4
+op 1 101 create 1=n
+end
+scenario s17
 op 1 100 require 3 lax
+op 1 103 require 3 strict
+op 1 104 query pair cursor=prev b=b:1
+op 3 103 create 1=s:elm 2=s:ash 9=i:1
+op 3 104 query pin size=201 cursor=offset:3
 op 1 100 require 1 lax
-op 1 999 create 1=s:fir 2=i:20
-op 1 101 query inlit cursor=prev
-op 3 103 update 2 1=s:fir 3=b:0
-op 1 101 update 5 1=s:ash 2=n 3=b:1
+op 1 999 create 1=s:ash 2=n 3=b:1
 op 1 100 require 3 strict
-op 1 102 query pair size=1 cursor=prev b=s:oak
+op 1 102 query gt size=1 cursor=prev lo=s:oak
 op 1 102 create 1=s:yew 2=i:3 3=b:0
 op 1 100 create 1=s:fir 2=i:21
-op 1 104 query rdesc size=3 lo=n zz=i:1
-op 1 101 delete 2
-op 1 100 delete 5
+op 1 104 query by2 size=3
+op 3 101 create 1=s:ash 2=i:12
 op 1 999 update 1 2=i:9
 op 2 101 delete 6
 op 1 100 require 1 lax
-op 1 103 query gt size=4 cursor=prev lo=s:oak
-end
-scenario s18
-op 1 201 create 1=s:oak 2=n
+op 1 103 query eq6 size=4 cursor=prev a=s:oak
+op 1 102 update 3 1=s:oak 2=n
 op 1 102 delete 6
-op 1 101 query lim3 size=200 cursor=prev
+op 1 101 query pin size=200 cursor=prev
 op 1 103 create 1=s:yew 2=i:23 3=b:1
 op 1 999 create 1=s:yew 2=i:30 3=b:1
 op 1 103 create 1=s:ash
 op 1 100 require 3 lax
 op 1 102 create 2=i:27 9=i:1
-op 1 104 query rdesc size=3 lo=n
+op 1 104 query eq size=3 a=n
 op 1 102 update 4 1=s:elm 2=i:-5
 op 1 103 update 4 1=s:fir 3=b:1
 op 1 103 create 1=n 3=b:0
 op 1 100 update 5 1=s:ash
-op 1 102 query by2 size=3 cursor=offset:5
+op 1 102 query all size=3 cursor=offset:5
 op 1 201 delete 1
-op 1 101 create 1=n 2=i:28
-op 1 100 query rdesc size=1 cursor=prev lo=i:2
-op 1 100 update 3 1=s:fir 3=b:1
 end
-scenario s19
-op 1 102 create 1=s:yew 3=b:0
-op 1 103 delete 4
-op 1 101 update 3 1=n 3=b:0
-op 1 102 update 2 1=s:elm 2=n 3=b:0
-op 1 103 query lit
-op 1 102 update 6 1=s:fir
-op 1 101 query two
+scenario s18
+op 1 100 require 1 lax
+op 1 104 query by2 size=3
+op 1 103 create 1=s:oak 3=b:0
+op 2 200 require 1 lax
+op 1 201 create 1=s:ash 2=i:3 3=b:0
+op 1 103 delete 3
+op 1 102 delete 2
+op 2 101 create 1=s:fir 2=i:29
+op 2 203 query eqf size=3 cursor=offset:3 a=i:3
+op 1 103 create 1=s:oak 3=b:1
+op 1 103 delete 5
+op 1 101 query lit
 op 1 101 delete 2
 op 1 103 create 1=s:yew 2=b:1 3=s:oak
 op 1 103 create 1=s:oak 2=i:24
 op 1 103 create 1=s:elm 2=i:19
 op 1 102 create 1=s:ash 3=b:1
-op 1 101 query two size=2 cursor=prev
-op 1 103 delete 6
-op 1 103 require 1 strict
-op 1 101 update 4 1=s:ash 2=i:-3 3=b:0
-op 1 100 update 2 1=s:elm
-op 1 104 query pstr cursor=offset:2
+op 1 101 query in size=2 cursor=prev vs=l:
+op 1 100 require 3 lax
+op 1 104 query lit size=1 cursor=prev
+op 1 102 create 1=s:elm 2=i:-2
+op 2 203 create 1=s:fir
+op 2 204 query lim3 size=1 cursor=prev
 op 3 102 create 1=s:elm 3=b:1
-op 3 104 query eq a=s:oak
+op 3 104 query eq6 a=s:oak
 op 1 100 require 3 strict
 op 1 103 update 2 2=b:0
 op 1 102 update 1 1=s:yew 2=i:29
-op 1 101 query lit size=0
-op 1 103 create 1=s:yew 2=i:29 3=b:0
-op 1 201 delete 2
-op 1 102 delete 6
-op 2 202 create 1=n 2=i:11
-op 2 202 update 5 1=b:0
-op 2 204 query nope
+op 1 101 query lo2 size=0 lo=b:1 a=i:17
+op 1 100 create 1=s:ash 2=n
+op 1 101 create 1=s:yew
+op 2 202 update 5 1=s:ash
+op 3 103 update 5 1=s:ash
+op 3 104 query nope
 end
-scenario s20
+scenario s19
 op 1 103 update 6 1=s:oak 2=b:1 3=b:0
 op 1 100 require 2 lax
 op 1 103 create 1=s:ash 2=s:oak 3=b:1
 op 1 103 create 1=n 2=i:17 3=b:1
 op 1 102 update 5 1=s:elm 2=i:-5
-op 1 101 query inlit
+op 1 101 query lit
 op 1 103 create 1=s:oak 2=i:15 3=n
-op 1 101 query range cursor=prev lo=i:-3 hi=i:17
-op 1 100 create 1=s:yew 2=i:-3
-op 1 100 require 2 strict
-op 1 103 delete 6
-op 1 104 query two size=4 cursor=prev
-op 2 200 create 1=s:oak 3=n
-op 2 200 query range size=3 cursor=prev lo=b:1 hi=i:12
-op 1 102 update 1 1=s:ash 3=b:1
-op 1 101 update 5 2=i:10
-op 1 103 create 2=i:11
-op 2 203 delete 4
-op 2 202 query iddesc size=3 b=b:0
-op 1 103 update 6 1=s:elm
-op 1 103 delete 2
-op 1 102 create 1=i:-3 2=i:21 3=b:0
-op 1 102 delete 1
-op 1 102 update 5 1=s:elm 2=i:-4 3=b:0
-op 1 102 update 5 1=s:yew
-op 1 100 require 1 lax
+op 1 101 query by2 cursor=prev
+op 1 100 require 1 strict
+op 1 104 query eq size=0 cursor=prev a=i:-3
+op 1 103 create 1=s:oak 2=i:28 3=b:1
+op 1 104 query rdesc cursor=prev lo=s:oak
 op 1 100 require 3 lax
-op 1 104 query rdesc size=2 cursor=prev lo=i:-4
-op 1 102 create 1=s:yew
+op 1 102 query lim3 cursor=prev
+op 1 101 delete 5
+op 1 102 query lim3 size=2 cursor=prev
+op 2 201 create 1=s:fir 3=n
+op 1 102 update 1 1=s:oak 2=i:4
+op 1 102 delete 4
+op 1 102 query inlit
+op 2 201 create 1=s:oak 3=b:1
+op 1 101 delete 3
+op 1 101 query gt lo=i:-1
+op 2 202 update 4 1=s:ash
+op 2 203 delete 5
+op 1 201 update 5 1=s:fir 2=i:22
+op 1 100 query range size=3 cursor=prev lo=i:-5 hi=i:27
+op 2 200 require 2 lax
+op 3 103 create 1=s:yew
+op 3 100 query rdesc lo=i:-5
+op 1 103 update 3 1=i:9 3=n
+op 2 200 require 2 lax
+op 2 200 query by6
+op 1 103 delete 1
+end
+scenario s20
+op 2 200 require 3 strict
+op 2 202 update 1 1=s:yew 2=i:17
+op 1 103 create 1=s:fir 3=n
+op 1 104 query inlit size=3
+op 1 100 require 1 strict
+op 1 101 query lim3 size=1
+op 2 203 delete 5
+op 1 102 create 3=b:0
+op 1 103 update 2 1=i:8 3=b:1
+op 1 104 query eq6 a=i:-2 zz=i:1
+op 1 100 update 5 1=n 3=b:1
+op 1 100 require 1 lax
+op 1 103 create 1=s:ash 2=i:16 3=b:1
+op 1 101 query eqf cursor=prev a=i:8
+op 1 102 update 1 1=s:elm 3=b:1
+op 1 101 create
+op 1 103 delete 1
+op 3 100 delete 2
+op 2 202 delete 4
+op 1 102 create 1=n 3=b:0
+op 1 999 create
+op 1 103 query eqf cursor=prev a=b:1
 end
 scenario s21
-op 3 102 require 2 lax
-op 1 201 delete 5
-op 1 104 query inlit size=3 cursor=offset:1
-op 1 101 create 1=s:elm 2=i:1 3=b:1
-op 1 104 query lit
-op 1 100 require 2 lax
-op 1 100 require 1 strict
-op 1 102 update 1 1=s:elm 2=i:7
-op 1 102 create 1=s:yew 2=i:13 3=b:0
-op 3 102 update 4 1=s:oak
-op 1 102 create 1=s:fir 3=b:1
-op 1 104 query all
-op 1 102 create 1=n 2=i:-3 3=b:0
-op 1 103 update 3 1=i:18
-op 1 102 delete 4
-op 3 100 create 2=i:24
-op 2 101 update 2 1=n 3=n
-op 2 204 query rdesc cursor=after:2 lo=i:1
-op 3 101 require 1 strict
-op 3 104 query rdesc size=1 cursor=prev lo=i:-2
-op 2 203 update 6 1=s:ash 3=b:0
-end
-scenario s22
-op 1 999 create
-op 1 103 query two cursor=prev
-op 1 102 update 5 1=s:ash 2=i:0
+op 1 101 create 1=s:elm
 op 1 201 create 1=s:fir 2=i:-1 3=b:0
 op 1 100 require 3 lax
 op 2 203 create 1=s:oak
@@ -574,260 +575,254 @@ op 1 999 create 2=i:6 3=b:0
 op 1 103 create 1=s:elm 3=b:1 9=i:1
 op 2 203 create 2=i:0
 op 1 100 create 1=n 2=n
-op 1 104 query all cursor=at:i:1@7
-op 3 103 update 1 1=s:ash
-op 1 100 create 1=s:yew 3=b:1
-op 1 102 delete 5
-op 1 101 query all cursor=offset:4
-op 1 100 update 2 1=s:fir 3=b:0
-op 1 104 query inlit cursor=prev
+op 1 104 query eqf cursor=at:i:1@7 a=n
+op 3 999 delete 3
+op 3 104 query all size=4 cursor=prev
+op 1 102 update 4 1=s:fir 2=i:6 3=b:0
+op 1 101 create 2=i:24
+op 2 202 delete 4
+op 2 200 query eqf size=3 cursor=prev a=i:7
+op 1 102 update 5 1=s:elm 2=i:6 3=b:0
+op 1 103 update 4 1=s:yew
+op 1 104 query by2 size=1 cursor=prev
+op 1 100 require 3 strict
+op 1 201 create 1=s:ash 2=i:33 3=b:0
+op 1 101 query eq6 size=3 a=i:17
+op 1 100 require 1 strict
+op 1 100 require 3 strict
+op 3 101 create 1=s:fir 2=i:1
+op 3 103 query lim3 size=4 cursor=at:i:16@4
+op 3 101 require 2 lax
+op 3 101 query all
+op 1 103 delete 6
+op 1 100 require 1 lax
+op 1 100 require 2 lax
 end
-scenario s23
-op 2 200 require 3 lax
-op 1 100 update 3 1=s:oak 2=i:8 9=i:1
-op 1 103 query two size=1 cursor=prev
-op 1 102 delete 6
-op 1 100 query iddesc b=b:1
-op 2 202 delete 1
-op 3 100 create 1=s:ash 3=b:1
-op 3 103 query in size=1 cursor=after:5 vs=l:
-op 2 203 update 2 2=i:22
-op 1 102 update 6 1=s:yew 3=b:1
-op 3 101 update 4 1=s:yew 3=b:0
-op 2 203 update 6 1=b:0 2=i:31 3=b:0
-op 1 102 create 1=s:fir 2=i:18 3=b:0 9=i:1
-op 1 102 query iddesc cursor=prev b=b:0
-op 1 102 update 3 1=s:elm
-op 1 102 delete 1
-op 1 103 update 1 1=n 2=b:1 3=b:0
-op 1 101 query all size=1
-op 1 102 create 1=s:yew 2=i:-3 3=b:1
-op 1 101 query lim3
-end
-scenario s24
+scenario s22
+op 1 102 create 1=s:yew 2=i:15 3=b:0
+op 1 102 create 1=s:fir 2=i:15 3=b:0
+op 2 200 create 1=s:fir
+op 2 204 query all
+op 1 100 require 2 lax
+op 1 101 query eq size=1 a=i:12
+op 1 100 create 1=n 3=b:0
+op 1 104 query eqf size=2 cursor=prev a=s:oak
 op 1 101 delete 1
 op 1 102 create 1=s:fir 3=n
 op 3 103 delete 3
 op 2 202 delete 1
 op 1 201 create 1=n 2=i:15
 op 1 100 require 3 lax
-op 1 101 query eq size=0
-op 1 999 create 1=s:oak 2=i:-2
-op 1 100 query lim3 size=3 cursor=after:3
-op 1 103 delete 1
-op 1 101 query rdesc size=1 cursor=at:i:22@3 lo=s:oak
-op 1 100 create 1=s:ash
-op 1 100 update 4 1=s:oak
-op 1 104 query lim3 size=3
+op 1 101 query inlit size=0
+op 2 202 create 1=s:fir 3=b:1
+op 2 204 query lo2 size=2 cursor=offset:0 lo=b:1 a=i:32
+op 1 102 update 6 1=s:oak 2=i:27
+op 2 202 delete 2
+op 2 201 query by6 cursor=prev
+op 1 201 create 1=s:oak
+op 1 104 query lit size=3
 op 2 200 require 1 lax
 op 1 100 create 1=s:oak
-op 1 103 query iddesc b=b:1
-op 1 201 update 6 1=s:fir 2=i:-2
-end
-scenario s25
-op 1 102 delete 6
-op 1 102 create 1=s:elm
-op 1 100 create 1=s:fir 2=i:3 3=b:1
-op 1 102 create 1=s:oak 2=i:-1
-op 1 104 query pair size=200 b=b:1
-op 1 100 create 1=s:yew 3=n
-op 1 102 query range cursor=prev lo=i:1 hi=i:10
+op 1 103 query in vs=l:i:14,n
+op 2 201 update 4 2=n
+op 1 100 create 1=s:yew
+op 1 101 create 1=s:oak 2=i:9 3=n
+op 1 104 query eq6 size=3 cursor=offset:5 a=i:34 zz=i:1
+op 1 102 create 1=s:ash 2=b:0 3=b:1
+op 1 102 create 1=s:ash 2=s:yew
+op 1 103 update 5 1=b:1 2=i:18 3=b:1
 op 1 100 delete 5
-op 1 102 query iddesc size=4 cursor=prev b=b:0
+op 1 102 query pstr size=4 cursor=prev s=s:yew
 op 1 102 create 1=b:1 2=i:18 3=b:0
-op 1 104 query iddesc size=4 cursor=prev b=b:0
-op 1 999 create 1=s:elm
-op 1 102 create 1=s:oak 2=i:0 3=b:0
-op 1 104 query pstr size=1 cursor=prev s=s:elm
-op 1 101 create 1=s:yew 2=i:7
-op 2 101 delete 3
-op 1 102 update 4 1=s:fir 2=i:1
+op 1 104 query gt size=4 cursor=prev lo=i:-3
 end
-scenario s26
-op 1 102 create 3=n
-op 3 201 create 1=s:elm 2=i:32
-op 1 103 create 1=s:oak
-op 1 100 create 1=s:elm 2=i:5
+scenario s23
+op 1 999 create 1=s:yew
+op 1 103 create 1=s:yew
+op 1 102 query range lo=n hi=i:20
+op 1 101 delete 4
+op 2 200 update 4 1=i:22 2=i:10 3=b:0
+op 1 103 delete 6
+op 3 999 update 1 1=n
+op 2 999 update 2 1=s:elm 2=i:22
+op 2 201 query eq6 size=2
+op 1 100 require 3 strict
+op 1 100 query eq6 size=1 a=i:14
 op 1 102 delete 5
 op 1 102 update 6 2=i:-1 3=n
 op 1 102 create 1=s:oak 2=b:0 3=b:1
 op 2 200 delete 2
 op 1 100 require 1 lax
 op 1 101 create 1=s:fir 2=i:33 3=n
-end
-scenario s27
-op 1 101 create 1=s:fir 2=i:9 3=n
-op 1 102 create 1=s:elm 2=i:23 3=b:0
-op 1 103 create 1=s:ash 2=i:11
-op 1 101 query inlit size=4 cursor=offset:3
-op 1 102 update 6 1=s:oak 2=i:4
-op 1 103 query in cursor=prev vs=l:i:16,i:19,i:23
-op 3 103 update 4 1=s:elm 2=i:32 3=i:16
-op 1 103 update 5 1=i:-5 2=i:34
+op 1 103 create 3=b:0
+op 3 100 update 6 1=s:fir 3=b:0
+op 1 103 create 1=s:ash 2=i:15 3=b:1
+op 3 103 update 4 3=b:1 9=i:1
+op 3 104 query pin size=4
+op 1 103 delete 6
+op 1 103 update 2 1=n 2=i:-2 3=b:1
+op 1 102 update 3 1=s:fir 3=b:1
+op 1 103 delete 3
+op 1 102 query pin zz=i:1
+op 1 100 require 2 lax
 op 1 102 update 6 1=s:elm 3=b:0
-op 1 102 update 6 1=s:oak 2=i:19 3=b:1
-op 1 102 create 1=n
-op 3 100 create 1=s:ash
-op 3 103 query pstr s=s:elm
-op 1 201 create 1=s:oak
-op 1 103 update 6 1=n 2=i:2 3=b:0
-op 2 201 create 1=s:fir 2=i:28
-op 2 203 query lit
+end
+scenario s24
+op 1 101 update 4 3=b:0 9=i:1
+op 1 100 create 1=s:ash 2=n
+op 1 101 create 1=s:elm
+op 1 103 require 1 lax
+op 1 101 update 3 2=i:-1 3=b:1
+op 1 100 require 1 lax
+op 1 103 create 1=s:fir 3=b:0
+op 1 103 update 5 1=s:fir
+op 1 100 require 1 lax
 op 1 102 update 4 1=s:ash 2=i:27 3=b:0
 op 1 103 update 3 1=n
 op 1 100 require 1 strict
-op 1 104 query eq size=4 cursor=offset:3 a=i:20
-op 2 202 create 1=s:ash 2=i:21 3=b:1
-op 1 102 create 1=b:0 2=i:-4 3=b:0
-op 1 103 update 2 1=s:elm
-op 1 102 update 2 1=s:elm 3=i:22
-op 1 102 query inlit size=4
-op 1 103 create 1=s:ash
+op 1 104 query lim3 size=4 cursor=offset:3
+op 1 102 update 3 1=s:oak 3=b:0
+op 1 103 update 6 1=s:oak
+op 1 103 delete 5
+op 1 102 query lim3 cursor=after:7
 end
-scenario s28
+scenario s25
+op 1 201 delete 3
+op 1 104 query rdesc cursor=prev lo=i:-3
+op 2 203 create 1=i:0 3=b:1
 op 1 101 delete 3
-op 1 103 update 6 1=s:yew 2=i:2 3=b:0
+op 1 100 require 3 lax
+op 1 104 query lim3 cursor=prev
+op 1 102 update 1 1=s:oak 3=b:0
 op 2 203 create 1=n
 op 2 200 create 1=s:ash 2=b:0 3=n
-op 2 204 query pair size=200 cursor=after:5 b=b:0
-op 1 103 create 3=b:1
-op 2 202 delete 2
-op 3 100 require 3 lax
-op 2 202 update 2 1=s:elm 2=i:-2
-op 1 999 update 3 3=b:1
-op 1 104 query inlit size=3
-op 1 101 delete 4
-op 1 100 create 1=s:ash 3=b:1
-op 1 100 delete 6
-op 1 999 update 3 1=s:ash
-op 1 101 query inlit
+op 2 204 query by6 size=200 cursor=after:5
+op 1 103 create 1=s:yew 2=i:-3
+op 1 102 query eqf size=4 a=i:11
+op 1 101 update 4 1=s:ash 2=i:27
+op 1 201 update 2 1=s:yew 2=i:0 3=b:0
+op 1 102 create 1=s:fir
+op 1 102 update 1 1=s:fir
+op 2 202 require 3 strict
+op 2 200 query range cursor=after:5 lo=i:2 hi=i:24
 end
-scenario s29
-op 1 100 require 2 lax
-op 1 201 delete 6
-op 1 104 query pstr s=s:elm
-op 1 201 delete 3
-op 2 202 delete 3
-op 2 204 query all size=3 cursor=offset:5
-op 1 201 create 2=b:1
-op 1 101 query inlit size=1 cursor=prev
-op 1 103 update 1 1=s:elm 2=i:4 3=b:0
-op 1 100 delete 2
-op 1 102 create 1=s:ash 2=n 3=b:1
-op 1 103 update 5 1=s:ash 2=i:4
-op 1 101 create 1=s:ash 2=n
-op 1 102 create 1=s:oak 3=b:1
-op 1 103 query lit size=2 cursor=prev
-op 1 999 create 1=b:1 2=n
-op 1 999 delete 1
-op 1 100 delete 2
+scenario s26
+op 1 102 create 3=b:0
+op 1 101 query pstr size=3 cursor=prev s=s:fir
+op 1 103 create 1=s:yew 2=n
+op 1 104 query rdesc size=3 cursor=offset:5 lo=i:-2
+op 1 103 create 1=s:ash 3=b:1
+op 1 100 query eq cursor=offset:3 a=n
+op 1 102 create 1=s:yew 2=i:17
+op 1 102 query gt cursor=at:i:14@2 lo=i:-1
+op 1 102 delete 6
+op 1 102 query two
+op 2 203 delete 5
+op 1 201 create 1=s:fir 2=i:4
+op 2 999 create 1=s:yew 2=i:18 3=b:1
+op 1 102 update 3 1=s:elm 2=b:1 3=n
+op 1 103 create 2=n 3=b:0
 op 1 100 create 1=s:elm 2=i:21
 op 2 200 update 5 1=s:oak 3=b:1
 op 2 202 require 2 strict
 op 1 999 create 1=s:ash 2=s:yew
 op 1 104 query range size=3 lo=b:1 hi=n
-end
-scenario s30
-op 1 103 create 1=s:yew 2=i:23 3=b:0
+op 1 103 update 2 1=s:yew 2=i:23 3=b:0
 op 1 103 delete 5
-op 1 103 query eq size=4 cursor=at:i:28@4 a=i:18
-op 1 101 delete 6
-op 1 999 delete 2
-op 3 201 update 6 1=s:elm 2=i:3 3=b:0
-op 1 100 update 5 1=s:oak
-op 1 100 update 5 1=n 2=i:7 3=b:1
-op 2 202 delete 2
-op 2 203 query range cursor=at:i:11@6 lo=i:2 hi=i:26
-op 2 203 create 1=s:ash 2=i:12
-op 2 203 query rdesc cursor=after:2
-op 2 202 create 1=s:oak 3=b:1
-op 1 101 update 1 1=s:elm 2=i:14
-op 1 101 query pair cursor=after:2 b=b:0
+op 1 103 query by2 size=4 cursor=at:i:28@4
+op 1 102 require 2 lax
 end
-scenario s31
-op 2 202 update 1 1=s:ash
-op 3 102 create 1=s:yew
-op 1 201 update 3 1=n
-op 1 102 require 2 strict
-op 1 103 update 6 1=s:yew 2=i:-5
-op 1 103 delete 6
-op 2 201 create 1=b:0 2=s:ash
-op 1 201 update 4 1=s:yew 3=b:1
+scenario s27
+op 2 203 create 1=s:fir 2=i:26
+op 2 200 query range lo=i:-4 hi=i:33
+op 1 103 update 2 1=s:elm 2=i:28 3=b:0
+op 1 103 create 1=s:yew 3=b:1
+op 1 102 create 1=s:ash 2=i:14
+op 1 101 require 1 strict
+op 1 100 create 1=s:fir 2=i:26 3=b:0
+op 1 103 create 1=b:1 2=i:15 3=b:0
+op 1 102 query all
+op 1 103 create 1=s:elm
+op 2 201 update 5 1=s:elm 2=i:7 3=b:1
+op 1 100 create 1=i:31
+op 1 101 query lim3 size=1 cursor=prev
+op 2 203 update 5 1=s:elm 2=i:27
+op 1 103 create 1=s:yew 2=i:3 3=b:0
+op 2 200 create
+op 2 204 query pair size=4 cursor=prev b=b:1
+op 1 102 delete 3
+op 1 102 delete 4
 op 2 203 create 2=n 9=i:1
 op 1 102 create 1=s:ash 2=n
+op 3 101 update 5 1=s:elm 2=i:13 3=b:0
+op 1 102 create 1=s:oak 3=b:0
 end
-scenario s32
-op 1 103 update 5 1=s:oak 2=i:15 3=b:1
-op 1 104 query all size=3 cursor=prev
-op 1 103 create 1=n 2=i:5
-op 3 100 update 5 1=s:ash 3=b:0
+scenario s28
+op 1 100 require 2 strict
+op 1 101 create 1=s:elm 2=i:10 3=b:0
 op 1 100 require 2 lax
-op 1 103 query rdesc
-op 2 201 update 2 1=s:elm 2=i:22
-op 1 100 require 1 lax
-op 1 104 query gt cursor=prev lo=i:0 zz=i:1
-op 1 101 create 1=s:elm 2=i:30 3=b:0
-op 1 103 create 1=s:ash
-op 1 103 update 4 2=i:21
-op 1 104 query eq size=2 cursor=offset:5 a=i:18
-op 1 999 require 3 strict
-op 1 101 create 1=s:elm 3=b:1
-op 1 102 query inlit
-op 3 101 create 1=s:elm
-op 1 100 require 2 lax
-op 2 200 create 1=s:ash 2=n 3=b:0
-op 3 102 create 1=s:oak
-op 3 104 query gt cursor=prev lo=b:1
-op 1 999 create 1=s:fir 2=i:8
-op 1 100 require 1 lax
-op 2 203 update 1 1=s:oak
-op 2 101 create 1=s:oak 2=b:1
-op 2 202 update 5 1=s:elm
-op 1 103 update 2 1=s:elm
-op 2 202 create 3=b:1
-op 2 200 query in cursor=offset:0 vs=s:oak
+op 1 103 query lim3
+op 1 102 create 1=s:elm 3=n
+op 1 102 query lim3 size=4
+op 1 103 create 1=s:elm 2=i:-5
+op 1 103 create 2=i:33
+op 1 100 create 1=s:yew
+op 1 201 delete 4
+op 1 102 query gt lo=i:-4
+op 1 100 require 3 lax
+op 1 102 query pstr size=3 s=s:elm
+op 2 203 create 1=s:elm
+op 2 202 update 6 1=s:yew 3=b:1
+op 2 203 query eq size=3 cursor=prev a=i:0
+op 1 101 update 3 1=n 2=i:-3
+op 1 100 query pin size=4 cursor=at:i:9@0
+op 1 102 create 1=s:fir
+op 1 102 update 1 1=s:yew
 end
-scenario s33
-op 1 102 delete 5
-op 1 102 update 6 1=s:yew 2=i:1 3=b:1
-op 1 104 query by2
-op 2 203 delete 4
-op 2 202 query lit
-op 1 100 delete 3
-op 1 103 update 3 1=s:fir 3=b:1
-op 2 202 update 6 1=n
-op 1 101 create 1=i:17 2=n 3=b:1
+scenario s29
 op 1 100 require 2 lax
-op 1 100 query inlit cursor=prev
-op 1 100 require 2 lax
+op 1 100 require 2 strict
+op 3 102 update 4 9=i:1
+op 1 102 create 1=s:elm 3=n
+op 1 101 query eq6 size=4 cursor=after:2 a=s:oak
+op 1 103 update 2 1=s:yew
+op 1 102 create 1=s:elm 2=i:-1
+op 1 104 query lit cursor=after:7
+op 1 101 update 3 1=s:fir 3=b:0
+op 1 103 update 1 1=s:oak 3=b:0
+op 1 104 query by6 size=1 cursor=prev
+op 2 999 update 6 1=s:fir 2=i:25
+op 2 204 query eq6 size=4 cursor=after:6 a=i:4
+op 1 103 update 5 1=b:1
+op 1 102 query range lo=i:0 hi=s:oak
+op 1 103 create 1=s:ash 2=i:3 3=b:1
 op 1 102 update 6 1=s:fir 2=i:12 3=b:0 9=i:1
 op 1 103 update 4 3=b:1
-end
-scenario s34
-op 1 103 update 2 1=s:elm
+op 2 203 create 1=s:ash 2=i:10
 op 2 200 update 3 1=s:oak 3=b:0
-op 2 201 query gt cursor=after:4 lo=i:-5
-op 1 102 create 1=s:elm 3=b:1
-op 1 104 query pstr size=1 cursor=at:i:19@6 s=s:fir
-op 1 100 create 1=s:elm
-op 1 101 query by2 size=0 cursor=offset:0
-op 1 201 update 3 1=s:yew
-op 1 101 create 1=s:ash 3=b:1 9=i:1
-op 1 999 update 6 1=s:yew 2=i:29 3=b:0
-op 1 104 query rdesc cursor=prev lo=i:0
-op 1 201 delete 6
-op 1 102 create 1=s:yew 3=b:1
-op 1 103 delete 1
-op 1 100 query lit size=3 cursor=at:i:15@6
-op 1 100 require 3 lax
-op 2 200 require 3 lax
-op 1 100 require 1 strict
-op 1 103 update 4 1=s:elm
-op 1 100 create 1=s:yew
-op 1 102 query gt size=200 cursor=prev lo=i:-2
+op 2 201 query lo2 cursor=after:4 lo=i:-5 a=i:24
+op 1 102 create 1=s:yew
+op 1 100 query eq6 size=200 cursor=offset:3 a=i:23 zz=i:1
 end
-scenario s35
-op 1 100 update 3 1=b:0 3=b:1
+scenario s30
+op 1 103 delete 1
+op 1 100 require 3 lax
+op 3 100 delete 5
+op 3 100 query inlit
+op 1 103 update 3 1=s:oak
+op 3 102 create 1=s:ash 2=i:10 3=b:1
+op 1 101 create 1=s:yew 3=b:0
+op 2 203 update 6 1=s:ash 2=i:26 3=b:0
+op 1 103 update 2 1=s:oak 2=i:9 3=b:0
+op 1 103 query all size=1 cursor=offset:2
+op 1 103 delete 2
+op 1 102 create 9=i:1
+end
+scenario s31
+op 1 100 create 1=s:elm
+op 1 100 create 1=s:yew
+op 1 102 query lo2 size=200 cursor=prev lo=i:-2 a=b:1
+op 3 102 update 3 1=s:yew 3=b:1
 op 1 999 delete 2
 op 1 102 require 3 lax
 op 1 100 require 1 lax
@@ -835,145 +830,150 @@ op 1 101 update 4 1=s:fir 2=i:27 9=i:1
 op 2 200 require 1 strict
 op 2 200 create 1=s:fir
 op 1 102 create 1=s:oak 3=n
-op 1 104 query rdesc size=201 cursor=at:i:3@1 lo=i:-2 zz=i:1
+op 1 104 query gt size=201 cursor=at:i:3@1 lo=i:-2 zz=i:1
 op 1 102 create 2=i:15
 op 1 100 require 1 strict
-op 1 100 query two cursor=prev
-op 1 103 create 1=s:ash 2=b:1 3=b:0
-op 1 103 update 2 1=s:ash 3=b:1
-op 1 102 query lim3 size=2 cursor=prev
-op 1 101 delete 5
-op 1 100 update 5 1=s:yew 2=s:elm
-op 1 103 delete 2
-op 1 100 create 1=s:ash 2=i:-4 3=b:0
+op 1 100 query eqf cursor=prev a=i:3
+op 1 103 create 1=b:1 2=i:13 3=b:1
+op 1 102 update 1 1=n 2=i:22
+op 1 103 query pin cursor=at:i:21@2
+op 1 102 create 1=s:fir
+op 1 103 query pstr size=4 cursor=after:6 s=s:yew
+op 3 102 update 6 1=s:oak 3=b:0
 op 1 103 delete 3
-op 1 103 query range size=2 cursor=prev lo=i:1 hi=i:22
+op 1 103 query all size=2 cursor=prev
+op 1 102 create 1=s:oak 3=n
 end
-scenario s36
-op 1 100 require 2 strict
-op 1 100 require 1 strict
-op 1 103 query pstr cursor=prev s=s:oak
-op 1 201 update 2
-op 1 101 query inlit cursor=prev
-op 2 202 create 1=s:elm
-op 2 999 create 1=s:fir 2=b:1 3=b:0
-op 1 103 create 1=s:fir 3=b:0
-op 1 201 delete 4
-op 1 102 update 5 1=s:ash 2=i:14 3=b:1
-op 1 102 create 1=s:fir 2=i:20 3=b:1 9=i:1
-op 1 104 query nope
+scenario s32
+op 2 200 create 1=s:oak 3=b:1
+op 1 102 update 1 1=s:yew 2=i:-5
+op 1 100 update 5 1=b:0 3=b:0 9=i:1
+op 2 203 create 1=s:elm 2=s:fir 3=b:1
+op 2 200 query inlit size=4 cursor=prev
+op 1 201 update 6 1=s:elm 2=n
+op 1 102 query eqf size=3 cursor=prev a=i:22
+op 1 100 create 1=s:elm 2=i:30 3=b:0
+op 3 100 delete 2
+op 3 104 query nope
 op 2 200 delete 5
 op 1 103 update 5 1=s:yew 2=i:7
 op 1 102 require 3 lax
-op 1 102 create 1=s:elm
-op 2 201 delete 2
-op 2 203 query lim3 cursor=prev
-op 2 202 create 1=s:fir 3=b:0
-op 2 204 query gt lo=n
-op 1 101 delete 3
-op 1 103 create 1=s:fir
-op 1 100 query pair size=200 b=s:oak
-op 1 103 update 6 1=i:17 2=s:ash 3=b:0
-op 1 100 delete 2
-op 1 103 create 3=b:0 9=i:1
-op 2 202 update 1 2=n 3=b:0 9=i:1
-op 3 101 update 3 1=s:fir 2=b:0
-op 2 203 update 3 1=s:elm 3=b:0
-op 2 204 query lim3 cursor=prev
 end
-scenario s37
+scenario s33
+op 1 201 delete 5
+op 1 101 create 1=s:elm 2=s:ash
+op 1 103 create 1=n 2=i:13
+op 1 100 delete 4
+op 1 103 query nope
+op 1 102 create 1=s:elm 3=n
+op 1 103 query gt size=2 lo=i:-5
+op 1 103 create 1=s:elm 2=i:-3
+op 2 203 create 1=s:ash 2=i:-5
+op 2 204 query pin size=4 cursor=prev
+op 1 100 delete 2
+op 1 101 require 1 strict
+op 1 100 query nope
+op 1 101 create 1=s:fir 3=b:0
+op 1 103 delete 2
+op 1 201 delete 6
+op 1 101 create 1=n 2=i:9
+op 1 103 delete 4
 op 2 202 update 6 1=s:elm 2=i:32 3=b:0
 op 1 103 create 1=s:fir 3=b:0
-op 1 102 query gt size=1 cursor=offset:1 lo=i:1
-op 2 202 update 6 1=s:oak
-op 2 203 create 1=s:oak 2=i:21 3=s:yew
-op 1 100 require 2 strict
-op 1 999 update 1 1=s:ash 3=b:0
+op 1 102 query lo2 size=1 cursor=offset:1 lo=i:1 a=s:oak
+end
+scenario s34
+op 1 100 require 3 strict
+op 1 104 query pair b=b:0
+op 3 999 update 6 1=s:yew 2=i:-4
+op 3 103 query inlit size=4 cursor=prev
+op 1 100 require 3 lax
 op 1 101 create 1=s:oak 3=b:0 9=i:1
 op 2 202 create 1=s:elm 3=b:0
 op 1 999 create 1=s:oak 3=b:1 9=i:1
-op 1 102 query eq size=201 cursor=prev a=n
-op 1 201 update 1 1=b:0 2=i:16
+op 1 102 query lo2 size=201 cursor=prev lo=n a=i:0
+op 3 100 update 3 2=i:16
 op 2 201 create 1=s:oak 3=b:0
-op 2 204 query two size=1
-op 1 101 create
-op 1 100 create 1=s:elm
-op 1 102 create 1=s:yew 2=i:30
-op 1 101 create 1=b:0 3=b:1
-op 1 102 query two size=2 cursor=prev
-op 1 999 create 1=s:yew 2=i:7 3=b:1
-op 1 100 require 3 lax
-op 1 104 query eq a=i:-2
-op 2 999 update 3 1=s:fir 2=i:15
-op 2 204 query all size=2
-op 1 103 update 4 1=n 3=s:oak
-op 2 201 delete 1
-op 1 102 create 3=b:1
-op 1 103 query pair size=1 cursor=after:1 b=b:0
+op 2 204 query range size=1 lo=i:-5 hi=n
+op 2 200 update 2 1=n
+op 1 103 create 1=s:elm
+op 1 103 query rdesc lo=i:-1
+end
+scenario s35
+op 1 100 create 1=s:fir 2=i:25
+op 1 104 query pstr size=3 s=s:elm
+op 3 103 update 2
+op 3 101 query eq a=i:7
+op 1 102 update 5 1=s:elm 2=i:25
+op 1 104 query by2 size=3
+op 3 102 create 1=s:fir 2=i:31
+op 3 201 delete 1
+op 1 999 create 1=s:oak 3=b:1
+op 1 103 query eq size=1 cursor=after:1 a=i:3
 op 2 200 create 1=s:ash 2=i:-5
 op 2 999 create 1=s:fir 2=i:32
-end
-scenario s38
-op 1 100 update 4 1=b:1 3=i:-2
-op 1 100 query in size=2 cursor=prev vs=l:i:32,n
+op 1 103 delete 3
+op 1 101 query iddesc b=b:1
+op 3 102 update 3 1=s:ash 2=i:27
 op 1 102 delete 2
 op 1 103 create 1=s:yew 3=b:1
 op 1 100 update 5 1=s:oak 2=i:28
 op 1 102 create 1=s:yew 2=i:32
 op 1 101 create 1=s:fir
-op 1 103 query range size=1 cursor=offset:2 lo=i:-1 hi=i:14
-op 1 100 require 2 strict
-op 1 103 update 4 1=s:fir 2=i:-1 3=b:1
-op 1 201 create 1=s:oak 2=i:34 3=n
-op 1 100 query eq a=i:7
-op 1 999 delete 3
-op 1 102 create 2=i:19
-op 1 102 update 1 1=s:oak 2=i:12 3=b:1
-op 1 102 create 2=i:-2 3=b:0
-op 1 104 query all size=2 cursor=prev
-op 1 103 update 2 1=s:fir
-op 1 101 delete 5
-op 1 102 query by2 size=4
-op 3 103 delete 3
-op 3 104 query range lo=i:2 hi=i:10
-op 2 203 update 6 1=s:yew 2=i:9 3=b:1
-op 1 101 update 5 1=s:oak
-op 1 100 query pair size=1 cursor=at:i:18@7 b=b:0
-op 1 103 update 2 1=s:ash 2=n 3=b:1
-op 1 104 query in cursor=prev vs=l:i:4,i:23,i:12
+op 1 103 query lim3 size=1 cursor=offset:2
+op 1 102 delete 1
+op 1 104 query eq6 size=4 cursor=after:5 a=i:7
+op 1 103 create 1=s:yew 2=i:0
+op 1 102 create 1=s:fir
+op 1 100 create 2=i:8
+op 1 102 create 1=s:ash
+op 1 103 delete 5
+op 1 103 query lit
+op 1 103 update 3 1=s:oak 3=n
+op 1 103 create 1=s:ash 3=b:0 9=i:1
+op 3 999 update 5 1=b:1
+op 1 101 update 5 1=s:ash 2=i:27 3=b:0
 end
-scenario s39
-op 3 100 update 5 3=b:1
-op 1 103 update 2 1=s:fir
-op 1 103 delete 6
-op 1 999 update 6 1=s:yew 3=n
-op 1 103 create 1=s:fir 2=i:23
+scenario s36
+op 2 202 delete 5
+op 1 201 update 4 1=s:ash 2=i:31 3=b:1
+op 1 103 create 1=s:elm 3=n
+op 2 202 create 1=s:ash 3=b:1
+op 2 204 query rdesc size=2 cursor=prev lo=i:-1
+op 1 100 create 1=s:oak 2=i:-3
+op 2 200 require 1 lax
+op 2 204 query iddesc cursor=prev b=b:0
+op 1 100 update 6 2=i:25 3=b:0
+op 1 103 query lit cursor=prev
+op 1 100 create 1=i:7 2=i:10 3=b:0
+op 1 101 update 2 1=n 3=i:17
+op 1 100 query inlit cursor=prev zz=i:1
 op 1 999 delete 1
 op 2 202 require 1 lax
 op 3 103 create 1=n 3=b:1
 op 1 102 update 4 1=s:fir 2=i:3
 op 1 103 create
-op 1 104 query pstr size=0 s=s:elm
+op 1 104 query eqf size=0 a=i:29
 op 1 103 require 1 strict
 op 3 103 update 5 1=s:ash 2=i:20 3=b:1
 op 1 102 create 1=s:oak 3=b:0
-op 1 102 query iddesc cursor=prev b=b:1
+op 1 102 query rdesc cursor=prev lo=i:-2
 op 2 202 delete 6
-op 2 202 query in vs=l:i:12,n
-op 1 103 update 4 1=s:oak 2=i:5
-op 1 104 query pair b=n
-op 1 103 require 2 lax
-op 2 201 update 3 1=s:fir 3=b:0
-op 2 203 query iddesc b=b:1
-op 2 201 create 1=s:elm 2=b:1
-op 1 103 create 1=s:ash 2=i:18
-op 1 100 query pair size=3 cursor=prev b=b:1
-op 1 103 create 1=s:ash
-op 1 100 query gt size=1 cursor=prev lo=i:-5
-op 1 201 create 1=s:ash 2=n
-op 1 102 query lim3 cursor=prev
+op 2 202 query iddesc b=b:1
+op 2 200 require 3 lax
 end
-scenario s40
+scenario s37
+op 1 102 update 3 1=s:fir 3=b:1
+op 3 103 create 1=s:oak 2=i:8
+op 1 103 require 1 lax
+op 1 201 create 1=s:oak 2=b:1 3=b:0
+op 2 203 create 1=s:ash 2=i:34 3=b:1
+op 1 103 create 1=s:fir 3=b:0
+op 2 201 create 1=s:oak 3=b:0
+op 2 201 query inlit cursor=prev
+op 1 103 require 1 strict
+op 1 101 query pair size=4 b=b:1
+op 2 203 create 1=s:ash 2=i:-5 9=i:1
 op 1 100 update 2 1=s:ash 2=i:25
 op 1 100 update 5 1=s:oak
 op 2 203 update 5 1=n 2=i:5 3=b:1
@@ -981,457 +981,563 @@ op 3 103 create 1=s:oak 2=i:7 3=b:1
 op 1 999 update 6 1=n 2=n
 op 1 101 update 4 1=s:yew 2=i:10
 op 1 100 require 1 lax
-op 1 104 query pstr s=s:ash
+op 1 104 query iddesc b=b:1
 op 2 200 require 1 strict
-op 1 100 delete 4
-op 1 101 query pstr size=2 cursor=offset:4 s=n
-op 2 202 delete 1
-op 2 201 query rdesc lo=b:1
-op 1 999 delete 1
+end
+scenario s38
+op 3 102 create 1=n
+op 1 102 update 1 1=s:yew 3=b:0
+op 1 102 create 1=s:fir 3=b:1
 op 1 101 create 1=s:elm 3=b:1
 op 1 100 require 2 lax
-op 1 103 query gt cursor=at:i:3@7 lo=i:-3
-op 1 100 update 3 1=s:elm 2=i:-5 9=i:1
-op 1 103 create 1=s:elm 2=s:elm 3=s:ash
-op 1 100 require 3 lax
-op 1 102 create 1=s:oak 2=i:2 3=b:0
-op 1 103 create 1=s:ash 2=i:0
-op 2 202 create 1=s:ash
-op 1 100 update 4 1=s:oak 2=n
-op 1 103 query two cursor=prev
-op 1 103 create 1=s:fir 2=i:9
-op 1 102 query all size=0 cursor=prev
-op 1 103 update 4 1=s:yew
-op 1 100 create 1=s:yew 2=i:15
+op 1 103 query pin cursor=at:i:3@7
+op 2 203 update 6 1=b:1 3=b:0
+op 1 999 update 4
+op 1 100 require 1 strict
+op 1 104 query inlit
+op 2 201 update 4 1=s:yew 2=n 3=b:1
+op 3 101 create 1=n
+op 3 103 query eq size=200
+op 1 102 update 6 1=s:ash 2=b:1
+op 1 102 query lo2 size=3 cursor=prev lo=i:-2
+op 1 102 update 6 1=s:fir 2=i:9
+op 1 102 query iddesc size=0 cursor=prev b=b:0
+op 1 103 update 2 1=s:oak
+op 2 200 require 2 lax
+op 2 203 query by2 cursor=at:i:12@4
+op 2 200 update 1 3=b:1
+op 1 100 require 2 strict
+op 1 103 delete 3
+op 1 103 query two size=1 cursor=prev
+op 1 103 update 3 1=s:fir
 end
-scenario s41
-op 1 103 create 1=s:elm 3=b:0
-op 1 103 query iddesc size=2 b=s:oak
-op 1 999 update 1 1=b:1 2=i:1 3=b:1
-op 1 100 require 2 lax
-op 1 101 create 1=s:oak 2=i:22
-op 1 101 query pstr size=3 s=s:fir
-op 1 100 delete 5
-op 1 103 update 3
-op 1 103 create 1=s:ash 2=s:fir
-op 3 101 update 6 1=s:yew 3=b:1
-op 3 104 query lit size=2
-op 1 100 require 3 lax
-op 1 104 query gt lo=i:0
-op 1 102 create 1=s:oak 2=i:17 3=b:1
-op 1 103 query rdesc size=3 cursor=offset:5 lo=b:1
-op 2 200 update 3 1=n 2=i:29 3=b:0
-op 2 202 update 3 1=s:ash 2=n
-op 2 200 query by2 size=3 cursor=prev
-end
-scenario s42
-op 1 100 create 1=s:oak 2=i:25 3=b:0
-op 1 201 create 1=s:yew 2=i:17 3=b:1
-op 1 103 update 6 1=b:1 3=b:1
-op 1 103 delete 2
-op 1 104 query range size=200 cursor=prev lo=i:-1 hi=i:27
-op 1 100 require 2 lax
-op 1 102 query all
-op 3 201 create 1=s:ash 2=i:0
-op 1 100 create 2=i:20 3=b:1
-op 1 102 query range lo=s:oak hi=i:40
+scenario s39
 op 1 102 create 1=s:oak
-op 1 103 query eq size=201 cursor=at:i:3@1 a=i:9
-op 1 102 create 1=b:1
-op 1 103 update 6 1=s:elm 2=b:0 3=n
+op 1 102 query iddesc size=3 b=n
+op 3 102 delete 2
+op 2 200 delete 1
+op 2 204 query lit
+op 1 102 create
+op 1 201 update 4
+op 1 999 create 1=s:ash 3=b:1
+op 3 103 require 3 lax
+op 1 102 update 6 1=s:ash
+op 1 102 create 1=n 2=i:17 3=b:1
+op 1 103 query pin size=3 cursor=offset:5
+op 1 103 delete 1
+op 1 100 query two size=3
+op 1 102 require 2 lax
+op 1 103 query rdesc lo=n
+op 1 102 delete 5
+op 2 200 require 3 lax
+op 2 204 query eqf a=i:9
+op 2 202 delete 6
+op 1 102 delete 3
+op 1 102 query lo2 cursor=prev lo=i:-2
+op 1 102 update 4 1=s:fir 3=b:0
+end
+scenario s40
+op 3 103 create 1=s:ash 2=i:23 3=n
+op 3 100 query pin cursor=prev
+op 1 100 delete 3
+op 1 102 update 2 1=b:1 2=i:0
+op 1 100 create 2=i:20 3=b:1
+op 1 102 query lo2 lo=s:oak a=i:32
+op 1 102 create 1=s:oak
+op 1 103 query lit size=201 cursor=at:i:3@1
+op 1 103 create 2=i:21
+op 1 103 query inlit cursor=prev
+op 1 103 create 1=s:ash 3=b:0
 op 1 103 update 3 1=s:oak 2=i:24
 op 1 100 require 3 lax
 op 2 200 require 1 lax
 op 1 100 require 2 lax
-op 1 104 query all
-op 1 100 create 1=s:fir 2=i:2
-op 1 103 delete 1
-op 1 102 query by2 size=200
-op 1 102 create 1=s:elm 2=n 3=b:1
-op 1 104 query iddesc b=b:0
-op 1 999 create 1=s:ash 2=i:25 3=s:yew
-op 1 104 query in vs=l:i:23,n
-op 1 100 update 3 1=n 2=i:2 3=b:1
-op 1 103 delete 2
-op 1 101 query pair b=b:0
+op 1 104 query in vs=l:i:20,n
+end
+scenario s41
+op 1 103 update 2 1=s:yew
+op 1 104 query lim3 size=1 cursor=prev
+op 1 100 create 1=s:oak 2=i:5 3=b:1
+op 1 104 query inlit
+op 1 999 create 1=n 2=i:-2 3=b:0
+op 2 999 create 2=i:14 3=s:yew
+op 1 102 update 4 1=s:ash 2=i:11
+op 1 102 query by2 size=3
+op 1 102 create 1=n 3=n
 op 1 999 delete 1
 op 2 202 delete 4
 op 2 202 update 6 1=s:yew 2=i:0 3=b:0
+op 1 103 create 1=s:yew 3=b:0
+op 1 102 update 3 1=i:6 3=b:0
+op 1 100 delete 2
+op 1 104 query eq6 size=3 a=i:1
+op 1 999 delete 6
+op 2 200 update 5 1=s:elm 3=b:0
 end
-scenario s43
-op 1 103 update 3 1=s:fir 2=i:5
-op 3 103 require 2 lax
-op 2 201 create 1=n
-op 2 202 create 1=s:ash 2=i:19 3=b:0
-op 1 102 update 3 2=i:32
-op 1 104 query rdesc size=1 cursor=prev lo=i:-1
-op 1 103 update 3 1=s:oak
-op 1 103 update 6 1=s:ash 2=i:10
-op 1 100 update 5 1=s:elm 2=i:-1 3=b:1
-op 1 103 query lim3 cursor=prev
+scenario s42
+op 1 103 update 3 1=s:yew 2=i:32 3=s:yew
+op 1 100 query by6 size=3 cursor=offset:5
+op 1 102 create 1=s:fir 2=b:0 3=b:0
+op 2 201 create 1=b:1 2=n 3=b:1
+op 2 204 query lo2 cursor=prev lo=i:-5 a=i:-3
+op 1 999 create 2=i:32
+op 1 102 query range cursor=offset:4 lo=i:-5 hi=i:11
 op 1 100 require 1 lax
-op 1 102 delete 4
-op 1 100 query lit
-op 3 999 create 1=s:fir
-end
-scenario s44
-op 2 200 require 2 lax
-op 1 100 require 2 lax
-op 1 100 update 2 1=s:oak 3=b:0
-op 1 103 query lit size=3 cursor=prev
-op 1 100 require 1 strict
+op 1 103 create 1=s:fir 3=b:1
+op 1 102 delete 2
+op 1 101 delete 3
 op 1 103 update 3 1=s:elm 3=b:0
 op 3 102 create 1=s:fir 2=s:ash 3=n
 op 1 102 create 1=s:yew
 op 1 100 require 3 lax
 op 1 103 delete 6
-op 1 104 query inlit size=2 cursor=offset:0
-op 1 103 delete 6
-op 1 102 update 2 3=n
-op 1 100 require 2 lax
-op 1 104 query in size=201 vs=l:i:28,i:20,i:18
-op 1 101 update 3 1=s:ash 3=b:1
-op 1 104 query lim3 size=1
-op 1 102 create 1=s:yew 3=b:1
-op 1 103 update 6 1=s:ash
-op 1 101 query pair size=1 b=b:0
-op 1 100 update 5 1=s:elm
-op 2 200 create 1=s:oak 2=i:-1
-op 2 999 delete 1
-op 2 202 query inlit size=200
+op 1 104 query lit size=2 cursor=offset:0
+end
+scenario s43
+op 1 103 create
+op 1 103 create 1=s:elm
+op 1 100 create 1=s:yew
+op 1 103 create 1=s:ash 2=i:3 3=b:0 9=i:1
 op 1 101 create 1=s:yew 3=b:0
+op 1 101 query iddesc size=2 cursor=prev b=b:1
+op 1 103 update 6 1=s:ash
+op 1 101 query all size=1
+op 1 100 require 3 strict
+op 1 100 query eq cursor=prev a=i:5
+op 1 102 create 1=s:yew 2=i:-3 3=b:0
+op 1 104 query by6
+op 2 202 update 6 1=s:elm 2=i:34 3=b:0
 op 1 103 create 1=s:yew
 op 1 103 create 1=s:oak 2=n 3=n
 op 2 203 create 1=s:yew 3=b:1
-op 2 202 query inlit size=4 cursor=prev
+op 2 202 query by6 size=4 cursor=prev
 op 1 102 update 1 1=s:yew 2=i:-4
-op 1 102 query by2 size=0
-op 2 999 delete 5
+op 1 102 query eqf size=0 a=s:oak
+op 1 103 create 1=s:elm
 end
-scenario s45
-op 1 102 create 1=s:yew
-op 1 100 require 1 strict
-op 1 102 delete 1
-op 1 103 update 5 1=s:oak
-op 1 103 query pair cursor=prev b=b:1
-op 1 102 create 1=s:elm
-op 3 101 delete 1
-op 1 102 update 5 1=s:elm 2=i:23
-op 1 201 create 1=s:ash
-op 1 104 query rdesc size=3 cursor=prev lo=s:oak
-op 1 102 create 1=i:18 2=i:10 3=b:0
-op 1 104 query two size=2
+scenario s44
+op 1 103 create 1=s:elm 2=n
+op 1 103 create 1=s:fir 2=i:32
+op 1 103 create 1=s:elm 2=i:34 3=b:1
+op 1 103 create 1=s:elm 2=i:3
+op 1 100 query pair size=3 b=b:1
+op 1 103 delete 6
+op 2 200 delete 4
+op 1 102 create 1=s:fir 2=i:4
+op 1 100 query eq6 cursor=prev a=n
+op 1 101 create 1=s:elm 3=i:32
 op 1 103 update 2 1=s:ash 2=n 3=b:0
 op 1 103 create 1=s:oak
 op 1 101 update 2 1=i:11 3=b:1
-op 2 200 require 1 strict
-op 1 102 create 2=b:0
-op 1 102 create 1=s:elm
-op 1 102 delete 5
-op 1 100 query inlit size=3 cursor=prev
-op 1 101 delete 4
-op 1 102 update 3 1=s:elm 2=n
-op 1 100 require 1 strict
-op 1 102 update 5 1=s:ash 2=i:29
-op 1 104 query by2
-op 3 103 create 1=s:fir
-op 1 101 update 3 1=s:elm
 end
-scenario s46
-op 1 100 require 3 lax
-op 1 103 update 6 1=n 2=i:0 3=b:1
-op 1 102 create 1=s:ash
-op 1 103 create 1=s:fir 2=i:13 3=b:0
-op 1 100 require 3 strict
-op 1 103 query gt size=2 cursor=at:i:11@7 lo=b:1
-op 1 999 delete 1
-op 1 100 require 1 lax
-op 1 100 require 1 lax
-op 1 102 update 4
-op 2 999 create 1=n
-op 1 101 update 1 1=b:0 2=i:33
-op 1 102 query by2 size=1 cursor=offset:3
-op 1 102 create 1=s:elm 2=i:12
-op 1 100 query pair size=4 cursor=offset:5 b=b:1
+scenario s45
+op 1 103 require 2 strict
+op 1 104 query lo2 cursor=prev lo=i:2 a=i:26
+op 1 102 delete 5
+op 1 103 create 1=s:ash 2=i:-3 3=b:1 9=i:1
+op 1 102 query range size=201 cursor=after:6 lo=i:-3
+op 1 103 update 5 1=s:yew 3=b:1
+op 3 100 require 3 lax
+op 3 104 query in size=2 cursor=prev vs=l:i:-1,i:6,i:27
+op 1 102 update 6 1=s:oak 2=n 3=b:0 9=i:1
+op 1 103 create 1=b:1 3=b:0
+op 1 101 query eq cursor=offset:0 a=i:-1
+op 1 100 delete 6
+op 1 102 delete 4
+op 1 100 query by2 size=1 cursor=prev
+op 1 999 require 3 lax
+op 1 102 query by6 size=3 cursor=prev
+op 2 202 require 1 lax
+op 1 102 update 1 1=s:oak 2=i:13 3=i:13
+op 1 102 query in size=3 cursor=prev vs=l:i:22,n
+op 1 101 update 6 1=s:oak 3=s:yew
+op 1 102 create 1=b:0 2=i:33
+op 1 102 query gt size=1 cursor=offset:3
+op 1 103 update 3 1=s:elm
+op 1 100 query gt size=4 cursor=offset:5 lo=i:2
 op 1 102 create 1=s:ash 3=b:1
-op 1 102 query range size=4 lo=b:1 hi=n
+op 1 102 query lo2 size=4 lo=b:1 a=n
 op 1 100 require 1 lax
 op 1 100 update 5 1=s:ash
 op 1 102 delete 3
 op 1 103 query pstr size=4 cursor=prev s=s:elm
+op 1 102 create 1=s:elm 2=i:33
 end
-scenario s47
-op 1 100 require 3 lax
-op 1 104 query inlit size=1 cursor=after:5
-op 1 999 update 5 1=n
-op 1 102 create 1=s:ash
-op 1 103 create 1=b:0 3=b:0
-op 3 102 create 1=s:oak 2=i:32
-op 3 103 query eq size=4 cursor=prev a=n
+scenario s46
+op 1 101 create 3=b:0
+op 1 103 create 3=b:1 9=i:1
+op 1 100 query eq6 size=3 cursor=prev a=i:26
+op 1 103 create 2=i:2
+op 2 200 require 1 strict
+op 2 203 query eqf size=4 cursor=prev a=n
 op 2 200 update 2 1=n 2=i:-3 3=b:0
-op 2 200 query two cursor=prev
-op 1 102 create 2=i:1
-op 1 104 query eq
-op 2 202 update 6 1=s:fir
-op 2 204 query eq a=s:oak zz=i:1
+op 2 200 query pstr cursor=prev s=s:oak
+op 3 103 create 1=s:yew
+op 1 999 create 1=s:elm 2=i:32
+op 1 101 query eq size=2 a=i:32 zz=i:1
 op 1 103 update 6 1=s:fir 3=b:0
-op 1 104 query by2
-op 2 202 create 3=s:fir
-end
-scenario s48
-op 1 999 create 1=n 2=s:elm 3=n
-op 1 100 create 1=s:fir 3=n
-op 1 102 create 1=s:fir 2=i:17 3=b:0
-op 3 102 create 1=s:elm 2=i:29 3=b:1
+op 1 104 query eqf a=s:oak
+op 1 102 delete 1
+op 1 104 query pair size=2 b=n
+op 1 100 update 1 1=n 2=i:32 3=b:1
+op 1 100 delete 3
+op 1 101 query all size=2 cursor=prev
+op 2 201 create 1=s:oak 2=i:19 3=b:0
+op 2 203 query by2 size=2 cursor=prev
 op 3 100 create 3=b:0
 op 2 201 update 6 1=n 2=i:19 3=b:0
 op 1 102 update 3 1=s:elm 2=i:5 3=b:0
 op 1 102 create
 op 1 102 update 4 1=n
-op 1 103 query lim3 size=4 cursor=prev
-op 1 102 delete 1
-op 2 101 delete 5
-op 2 203 create 1=s:fir
-op 1 102 delete 5
-op 1 104 query eq cursor=prev a=i:31
-op 1 103 create 1=s:yew 2=i:31
-op 1 102 create 1=n 3=b:0
-op 1 101 query rdesc size=2 lo=i:1
-op 2 203 update 2
-op 3 103 require 3 strict
-op 1 100 update 5 1=n 3=n
-op 1 103 delete 2
+op 1 103 query eqf size=4 cursor=prev a=i:8
+op 1 201 update 2 1=s:elm 2=i:15
+op 1 103 create 1=s:ash 2=i:20
+op 1 103 create 1=s:elm 3=b:0
+op 3 201 delete 6
+op 3 103 query eq6 size=3 a=n
+op 3 999 require 3 strict
+op 3 104 query lim3
+op 1 102 update 6 1=s:yew 9=i:1
+op 1 101 query by6 size=2
 end
-scenario s49
+scenario s47
+op 1 999 update 1 1=s:fir 2=i:10 9=i:1
 op 1 100 require 2 lax
 op 1 103 update 5 1=s:fir
 op 1 103 update 4 1=s:fir
-op 1 101 query rdesc size=4 lo=i:1
-op 1 102 require 3 lax
-op 1 101 delete 1
-op 1 102 update 5 1=s:elm 2=i:24 3=b:0
-op 1 104 query in cursor=prev vs=s:oak
+op 1 101 query inlit size=4
+op 1 100 require 3 lax
+op 1 100 query in size=201 cursor=prev vs=l:i:23,n
+op 1 102 update 1 1=s:yew 2=i:9
+op 1 102 query lim3 cursor=prev
 op 1 100 require 1 strict
-op 1 104 query iddesc size=2 b=b:1
-op 2 202 update 1 1=s:elm
-op 1 999 update 1 2=n
+op 1 104 query eq size=2 a=b:1
+op 1 102 update 6 1=s:fir 2=i:6
+op 1 101 create 2=n
 op 2 202 delete 1
 op 2 201 query pstr s=n
+op 1 102 update 4 2=i:0 3=b:0
+op 1 102 query by2 size=4 cursor=offset:0
+op 1 103 delete 3
 end
-scenario s50
-op 1 102 update 3 2=i:29 9=i:1
-op 3 102 update 4 1=s:ash 2=i:14 3=b:0
-op 1 100 require 2 lax
-op 1 104 query in vs=l:i:15,n
-op 1 102 delete 2
-op 1 100 query all size=2
+scenario s48
+op 1 201 create 1=s:ash 3=b:1
+op 1 104 query nope
+op 2 201 create 1=s:ash 2=i:21 3=b:1
 op 1 100 require 3 lax
 op 1 102 delete 4
-op 1 103 query all size=2
-op 1 100 require 1 lax
-op 1 100 create 2=i:-5 3=n
+op 1 103 query eq6 size=2 a=i:9
+op 1 101 update 5 1=s:oak 2=i:-5 3=n
 op 1 103 update 2 2=i:20 3=b:0
 op 1 100 create 1=s:fir 2=i:-2
-op 1 101 query iddesc cursor=prev
+op 1 101 query pair cursor=prev
 op 1 103 create 1=s:ash 2=i:16 3=b:0
 op 1 102 delete 3
-op 1 100 query lim3 size=4 cursor=after:2
-op 1 102 create 1=s:ash 3=b:0
-op 1 101 query lim3 size=0 cursor=prev
-op 2 200 update 3 1=s:elm 3=b:1
-op 2 204 query in cursor=after:7 vs=l:i:12,i:9,i:31
-op 1 102 update 2 2=i:33
-op 1 102 update 1 1=n 2=i:-2
-op 1 100 require 3 lax
-op 1 201 create 1=n 2=i:18 3=b:0
-end
-scenario s51
-op 1 100 require 2 lax
-op 1 103 create 1=s:elm 3=b:0
-op 1 104 query range lo=i:-5 hi=n
-op 1 201 update 2 3=b:0
-op 1 102 create
-op 3 999 delete 2
-op 3 102 update 5 1=s:ash 2=i:11 3=b:1
-op 1 103 update 4 1=s:elm 2=i:13 3=b:1
-op 1 999 create 1=s:oak 3=b:1
+op 1 100 query iddesc size=4 cursor=after:2 b=b:1
+op 1 103 update 2 1=b:0 2=i:12 3=i:5
+op 1 101 query all size=200
+op 1 100 require 3 strict
+op 1 100 query eqf a=i:12
+op 1 102 create 1=s:ash 2=i:-3 3=b:1
+op 1 100 query nope
+op 1 103 update 4 1=s:oak 2=i:34
+op 1 103 create 1=s:oak 2=i:-1
+op 1 102 create 1=s:elm 3=b:0
+op 1 100 query inlit size=1 cursor=prev
+op 3 101 update 4 1=s:ash 2=i:15 3=s:yew 9=i:1
+op 1 999 delete 3
+op 1 103 query by2 size=4
+op 1 103 update 4 1=n 2=i:26 3=b:0
+op 1 103 create 1=i:17 2=i:3
+op 1 102 query range cursor=prev lo=i:-4
+op 1 103 create 1=s:yew
 op 1 103 query nope
 op 1 100 require 3 lax
 op 1 101 create 1=s:ash 2=n 3=b:0
 op 1 103 update 6 1=n 3=b:0
 op 1 100 require 3 strict
 op 1 201 update 2 1=b:0 2=i:-5 3=s:oak
-op 1 104 query iddesc b=b:1
-op 2 201 create 1=s:elm 3=b:1
-op 2 204 query pstr cursor=prev s=s:oak zz=i:1
+op 1 104 query rdesc lo=i:-4
 end
-scenario s52
-op 1 100 create 1=s:elm 2=i:-1 3=b:0
-op 1 999 update 6 1=n 3=b:1
-op 1 102 query lit size=0
-op 1 102 create 1=n 2=i:22
-op 1 103 update 4 1=s:fir 2=i:6 3=b:1
-op 1 103 delete 4
-op 1 102 create 1=s:fir 3=n
-op 1 103 query by2 size=2 cursor=prev
-op 1 201 create 1=s:ash 2=i:17 3=b:1
+scenario s49
+op 1 201 create
+op 1 101 delete 1
+op 1 103 delete 5
+op 1 101 create 1=s:oak 3=n
+op 3 102 create 2=i:13
+op 1 201 delete 4
+op 1 103 delete 1
+op 1 103 create 2=i:19
+op 1 102 update 6 1=s:elm 2=i:16
+op 1 102 update 3 1=s:yew 2=i:29
+op 1 101 update 1 1=i:25
+op 3 100 create 1=n 2=i:12 3=b:1
+op 3 102 query lit cursor=prev
 op 1 101 create 3=b:0
 op 3 102 update 5 1=s:elm 3=b:0
-op 3 104 query two size=2 cursor=prev
-op 1 102 create 1=s:yew 3=b:0
-op 2 203 delete 1
-op 1 999 update 5 1=s:ash 2=i:17 3=b:0
-op 1 103 update 3 2=i:12
-op 1 102 query by2
-op 1 103 create 1=s:ash 2=i:-1 3=b:0
-op 1 104 query iddesc size=3 cursor=prev b=s:oak
-op 1 100 create 1=s:ash 2=s:elm 3=b:1
-op 1 102 query rdesc cursor=after:4 lo=i:2
+op 3 104 query in size=2 cursor=prev vs=l:i:15,i:12,i:9
+op 2 200 delete 5
+op 1 102 create 1=n 2=i:33 3=b:0
+op 1 103 query in size=3 vs=l:i:2,i:27,i:23
 end
-scenario s53
-op 1 103 update 2 2=i:25 3=b:1
-op 1 999 update 2 2=i:21
-op 1 102 query iddesc b=b:1
-op 3 100 update 1 1=s:fir 3=s:yew
-op 3 104 query pstr size=3 s=s:ash
-op 1 100 require 3 strict
-op 3 101 update 4 1=s:oak 3=b:1
+scenario s50
+op 1 102 update 6 1=s:oak 2=i:-3 3=b:1
+op 1 100 create 1=s:yew 2=i:-3 3=b:0
+op 1 100 delete 6
+op 1 100 require 1 strict
+op 1 999 create 1=s:oak
+op 1 102 query pin cursor=after:4
+op 2 203 update 2 3=b:0
+op 1 100 update 6 3=b:1
+op 3 102 create 1=s:oak 2=i:5
+op 1 100 require 2 lax
+op 1 104 query range cursor=after:3 lo=i:-4 hi=n
+op 1 100 create 1=s:yew 9=i:1
+op 1 102 create 1=s:elm 3=n
+op 1 104 query pstr cursor=prev s=s:oak
 op 2 202 update 1 1=s:yew 2=n 3=b:1
 op 1 102 create 1=s:fir 2=n
 op 1 101 delete 2
-op 3 102 delete 6
-op 3 100 query all size=4
-op 1 103 update 6 1=s:fir 3=b:0
-op 1 102 update 3 1=s:ash 3=b:1
-op 1 103 update 6 1=s:ash
-op 1 100 create 1=s:fir 2=i:18
 end
-scenario s54
-op 3 103 update 6 1=s:oak 2=i:28 9=i:1
-op 3 201 create 3=b:0
-op 1 102 require 1 strict
-op 1 103 update 5 1=s:fir 3=b:0 9=i:1
-op 1 100 require 2 lax
-op 1 101 create 1=s:yew 3=b:1
-op 1 999 update 2 1=s:elm 2=i:2
-op 3 102 update 2 1=n 2=i:32 3=b:0
-op 1 201 update 1 1=s:oak
-op 1 104 query in size=4 cursor=after:0 vs=l:
+scenario s51
+op 1 100 update 1 1=s:fir 2=i:26 3=b:1
+op 1 999 create 1=s:fir 2=i:-1 3=b:1
+op 1 101 create 1=s:fir 3=b:1
+op 1 101 query iddesc cursor=prev b=b:1
+op 3 101 update 2 1=s:fir 3=n
+op 3 101 query lit size=2
+op 2 202 create 1=s:fir 2=n
+op 2 202 query lo2 cursor=after:0 lo=i:-2 a=i:33
+op 1 100 create 1=s:fir 2=n
+op 1 101 query in vs=l:i:18,n
+op 1 102 create 1=i:3
+op 3 100 create 1=s:fir 2=i:8
+op 1 103 create 1=s:ash 3=b:1
+op 1 102 query pstr size=2 s=n
+op 1 101 create 1=s:ash
 op 2 200 update 6 2=i:15 3=b:0 9=i:1
 op 1 102 update 6 1=s:ash
 op 1 100 update 2 1=s:oak
-op 1 102 query by2 size=4 cursor=prev
+op 1 102 query inlit size=4 cursor=prev
 op 2 200 create 1=i:19
 op 1 100 require 3 lax
 op 1 100 require 2 strict
 op 1 102 delete 2
 op 2 202 create 1=s:fir
-op 2 202 query inlit cursor=at:i:0@0
-op 1 103 delete 5
-op 1 102 query pair size=1 b=b:1
-op 1 201 update 1 1=s:fir 2=i:19
-op 1 101 create 2=i:-4 3=b:0
-op 1 101 query gt cursor=prev lo=i:-2
+op 2 202 query by6 cursor=at:i:0@0
 end
-scenario s55
-op 1 101 create 1=s:elm 3=b:0
-op 1 100 query inlit cursor=prev
-op 1 103 update 6 1=s:fir 3=n
-op 3 101 delete 5
-op 1 103 require 2 lax
-op 1 103 update 4 1=s:yew 3=n 9=i:1
-op 1 104 query iddesc size=4 cursor=prev b=b:0
-op 2 203 update 2 1=s:fir 3=b:0 9=i:1
-op 1 103 create 1=s:oak 3=b:1
-op 1 104 query by2
-op 1 101 delete 1
-op 1 101 create 2=i:23
-op 1 103 create 1=s:yew 2=i:15
-op 1 102 query iddesc cursor=after:6 b=s:oak
-op 1 100 create 1=s:oak 2=i:22 3=b:1
-op 2 203 update 5 1=s:oak
-op 2 202 create 1=s:fir 2=i:26 3=b:0
-op 1 999 update 5 1=s:oak 2=i:3
-op 1 201 create 1=s:ash 2=s:fir
-op 1 102 delete 5
-op 1 102 update 4 1=s:fir 2=n
-op 1 103 update 3 1=s:ash 3=b:1
-op 1 103 create 1=s:fir
-op 1 102 create 1=s:fir 3=n
+scenario s52
+op 1 103 delete 4
+op 1 102 create 1=s:oak 3=b:1
+op 2 202 update 2 1=s:elm 2=i:30 3=n
+op 1 103 create 1=s:ash 2=i:25
+op 1 101 update 3 1=s:yew
+op 1 102 query pair size=2 cursor=prev
+op 1 999 create 1=s:ash
+op 1 103 delete 4
+op 1 100 create 2=i:10 3=n
+op 1 100 query by2 cursor=offset:3
+op 1 103 update 6 2=n 3=b:0
+op 1 102 create 1=s:elm 2=n
+op 1 102 query in cursor=prev vs=l:i:1,n
+op 1 103 create 1=s:oak 3=b:0
+op 1 100 require 2 strict
+op 3 100 require 3 strict
+op 3 102 query eq6 size=3 cursor=prev a=b:1
+op 1 100 create 1=n 3=b:1
+op 1 100 require 3 strict
+op 1 100 require 1 lax
+op 1 999 delete 2
+op 1 201 create 1=s:yew 2=i:14
+op 1 102 delete 3
+op 1 101 require 2 strict
+op 1 102 create 1=s:oak 2=i:8 3=b:0
+end
+scenario s53
+op 1 102 update 6 1=s:fir 2=s:ash 3=s:fir
+op 1 102 delete 6
+op 1 201 create 1=i:24 2=n 3=b:1
+op 1 104 query pstr size=4 cursor=prev s=s:fir
+op 1 101 update 4 2=i:23
+op 1 100 query eq6 cursor=at:i:13@7 a=i:23
 op 2 202 create 1=n 3=b:0
 op 1 103 update 4 1=s:elm 3=b:0
-op 1 102 query inlit size=201 cursor=prev
+op 1 102 query by6 size=201 cursor=prev
 op 1 101 delete 6
-op 1 100 query pstr size=0 cursor=prev s=s:w
-op 2 203 create 1=n 2=i:15 3=b:0
-op 1 101 create 1=n 3=b:0
-end
-scenario s56
-op 2 202 create 1=s:fir 2=b:1 3=b:1
-op 2 999 create 1=s:fir
-op 2 201 query eq size=1 a=i:24
-op 1 103 update 1 1=n 3=b:1
+op 1 100 query lit size=0 cursor=prev
+op 1 201 require 3 strict
+op 1 102 create 1=n 2=i:25 3=b:0
+op 1 100 update 1 2=i:29 3=b:1
+op 1 104 query pair b=b:0
+op 2 200 require 1 lax
+op 2 999 update 2 1=s:oak
+op 1 103 update 1 1=s:ash 3=b:1
+op 1 101 delete 6
 op 1 101 create 1=s:elm 2=i:0 3=b:1
-op 1 102 query lim3 cursor=prev
-op 1 101 delete 4
+op 1 102 query range cursor=prev lo=i:-1 hi=b:1
 op 1 102 create 1=s:ash 2=i:27
-op 3 100 create 2=i:0
-op 1 102 update 2 1=s:yew 3=b:1
-op 1 100 query lim3 size=1 cursor=prev
-op 1 999 create 1=s:oak
-op 2 203 update 4 1=s:yew 3=b:1
-op 2 204 query gt size=1 cursor=prev lo=i:-3
 end
-scenario s57
-op 1 102 update 5 1=s:yew 3=s:ash
-op 3 100 create 1=s:ash 2=i:18
-op 3 100 query rdesc size=3 cursor=after:0 lo=i:-1
-op 1 101 create 1=s:elm 3=b:1
-op 1 201 update 6 1=s:oak 2=i:22
-op 1 103 query eq size=2 a=i:-4
-op 1 102 create 3=b:1
-op 1 999 create 1=s:yew
-op 1 104 query rdesc cursor=at:i:29@3
+scenario s54
+op 3 103 update 5 1=s:ash
+op 3 101 query by6 size=4 cursor=offset:1
+op 2 201 create
+op 1 102 update 1 1=s:yew 2=i:28
+op 1 102 update 6 1=s:ash 2=i:30 3=b:0
+op 1 100 query lim3 cursor=prev
+op 1 100 update 2 1=s:oak 2=i:1 9=i:1
+op 1 100 update 5 1=s:fir 3=b:1
+op 1 104 query pair size=3 b=b:0
+op 1 102 update 1 1=s:fir 3=b:0
+op 1 101 create 1=s:fir 3=b:0
+op 1 104 query lim3 size=201 cursor=prev
+op 1 103 update 3 1=s:ash 3=b:1 9=i:1
+op 1 103 create 1=s:ash 2=b:1 3=b:1
+op 1 104 query pair cursor=at:i:29@3
 op 1 103 create 1=s:oak
 op 1 102 create 1=s:ash 3=b:1
 op 1 101 update 2 2=n
-op 1 102 query two
-op 1 103 delete 6
-op 1 100 require 2 strict
-op 1 101 create 1=s:oak 3=b:1
-end
-scenario s58
+op 1 102 query gt lo=i:-1
+op 1 100 require 1 lax
+op 1 102 update 1 1=s:yew 2=i:7 3=b:0
 op 1 100 create 1=s:elm 2=n
 op 1 102 create 1=s:elm 2=i:26 3=b:1
 op 1 102 update 5 1=n 3=b:0
-op 1 100 require 3 lax
-op 1 104 query rdesc cursor=at:i:5@6 lo=i:-3
-op 1 103 create 1=s:ash 3=b:1
-op 1 104 query lim3 cursor=at:i:29@5
-op 1 201 update 1 1=s:elm 2=i:28
-op 1 100 create 1=n 2=i:17
-op 1 103 query range size=200 lo=s:oak hi=i:25
-op 3 102 create 1=s:elm 3=b:1
-op 3 102 query all size=2 cursor=prev
-op 1 102 create 1=s:oak 3=n
-op 1 101 create 2=i:0 3=b:0
-op 1 104 query lim3 cursor=prev
-op 2 203 create 1=s:fir 2=n 3=b:0
-op 3 103 create 1=s:fir 3=i:11
 end
-scenario s59
-op 1 100 require 3 lax
+scenario s55
+op 1 103 delete 2
+op 1 104 query gt cursor=at:i:5@6 lo=i:-3
+op 1 103 create 1=s:ash 3=b:1
+op 1 104 query in cursor=at:i:29@5 vs=l:i:5,n
+op 2 201 create 1=s:elm
+op 1 100 create 1=n 2=i:17
+op 1 103 query by2 size=200
+op 2 202 require 1 lax
+op 2 203 query pstr size=4 cursor=prev s=s:ash
+op 1 103 create 1=s:yew 3=b:1
+op 1 101 create 1=s:oak 2=i:19 3=b:1 9=i:1
+op 1 100 update 1 1=s:yew 2=b:0 9=i:1
+op 1 102 update 3 1=s:fir 3=b:0
+op 2 200 update 5 1=s:ash 2=s:fir 3=b:1
 op 1 102 create 1=s:elm 3=b:1
 op 1 100 require 1 lax
 op 1 103 create 1=s:yew 3=b:1
 op 1 101 delete 4
 op 1 100 require 3 lax
 op 2 200 update 1 1=s:fir 2=i:33 3=b:1
-op 2 201 query two
-op 1 103 create 1=s:elm 2=i:25 3=b:0 9=i:1
-op 1 103 update 6 1=s:fir 3=i:12
-op 1 103 update 3 1=s:yew 3=n
-op 1 104 query eq size=4 a=i:3
+op 2 201 query pstr s=s:w
+op 2 200 require 2 strict
+op 3 102 create 1=s:oak 2=n
+op 1 100 require 1 lax
+op 1 101 update 3 1=s:yew
+op 1 102 create 1=s:yew 2=i:-1 3=b:0 9=i:1
+op 1 104 query pair size=201 b=b:1
+op 1 999 create 1=s:elm 2=i:21
+op 1 101 update 4 1=b:0 2=i:20 3=b:1
+op 2 202 create 1=s:yew 3=b:1
+end
+scenario s56
+op 1 103 require 1 lax
+op 1 104 query inlit size=1 cursor=offset:0
+op 1 103 create 1=s:ash
+op 2 203 create 1=s:yew
+op 1 201 create 1=s:yew 2=n 3=b:0
+op 1 104 query gt lo=i:-1
+op 1 102 create 1=s:ash 3=b:1
+op 1 102 update 2 1=b:0 3=b:0
+op 1 101 update 2 1=i:4 2=i:28
+op 1 102 update 2 1=s:yew 3=b:1 9=i:1
+op 1 102 create 1=s:fir 2=i:-5
+op 1 104 query lo2 size=2 cursor=prev lo=i:1 a=i:9
+op 1 100 require 2 strict
+op 1 102 query pair b=b:0
+op 2 202 create 1=i:31
+op 1 100 require 2 lax
+op 2 202 create 1=b:0
+op 1 102 create 1=s:elm 9=i:1
+op 1 104 query two size=4
+op 1 103 update 5
+op 1 201 update 3 1=n
+op 1 100 require 3 lax
+op 2 101 update 6 1=s:oak 2=i:6
+op 1 102 update 1 1=s:yew 2=i:-4 3=s:elm
+end
+scenario s57
+op 1 102 delete 1
+op 1 102 delete 2
+op 1 101 delete 5
+op 1 102 update 5
+op 1 103 require 1 lax
+op 1 102 update 6 1=s:fir 2=i:32 3=b:1
+op 1 100 update 4 1=s:ash 2=i:25 3=b:0
+op 1 103 create 1=s:fir
+op 1 101 create 1=s:fir 2=i:-3 3=b:1
+op 2 203 create 1=s:elm 2=b:0 3=b:1
+op 2 203 create 3=b:0
+op 1 103 create 1=s:elm 3=b:1
+op 1 104 query range cursor=prev lo=i:-3 hi=b:1
+end
+scenario s58
+op 1 100 require 2 lax
+op 1 104 query range size=3 lo=b:1 hi=i:5
+op 1 103 delete 1
+op 1 103 query lo2 cursor=prev lo=i:-4 a=n
+op 1 102 update 6 1=s:ash 2=i:10 3=b:0
+op 3 100 require 2 strict
+op 3 104 query inlit size=2 cursor=prev
+op 1 101 create 1=s:yew 2=i:-5
+op 1 103 update 5 1=i:6 3=b:1
+op 1 104 query eqf size=201 cursor=prev a=n
+op 1 102 update 5
+op 1 104 query two
+op 1 102 delete 4
+op 1 103 query rdesc size=3 cursor=prev lo=s:oak zz=i:1
+op 1 102 update 5 1=s:ash
+op 2 999 update 1 1=s:yew 2=i:15
+op 2 204 query pstr size=2 s=s:oak
+op 1 102 create 1=s:ash 3=b:1
+op 1 103 query iddesc cursor=after:6 b=b:1
+op 1 100 create 1=b:1 2=i:9 3=b:1
+op 1 101 query rdesc size=201 cursor=prev lo=i:-1
+op 1 101 create
+op 1 104 query lit cursor=prev
+op 3 101 create 1=s:oak 3=b:0
+op 1 103 create 1=s:fir 2=i:15
+op 1 103 query pin size=1 cursor=prev
+op 1 103 create 1=s:ash 3=b:0
+op 1 103 delete 3
+op 2 202 update 2 1=n 2=i:18
+op 2 203 query eqf size=3 cursor=prev a=i:8
+op 1 999 delete 5
+op 1 999 update 4 1=s:oak
+op 2 202 delete 4
+op 2 204 query inlit size=2 cursor=prev
+op 1 102 update 5 1=s:elm
+op 3 201 create 1=s:oak 2=i:21
+op 3 100 query by2 size=2 cursor=prev
+end
+scenario s59
+op 3 100 update 3 1=s:yew
+op 3 102 create 1=b:1 3=b:0
+op 1 102 delete 4
+op 1 201 require 2 lax
+op 1 103 query by6 size=4
+op 1 100 create 1=s:ash 2=i:23
+op 1 100 update 4 1=s:ash
+op 1 100 delete 5
+op 1 104 query rdesc size=1 cursor=prev lo=i:-4
+op 1 100 update 6 1=s:fir 2=i:-2 3=b:1
+op 2 201 create 1=s:yew 2=i:5 3=b:1 9=i:1
+op 1 100 create 1=i:27 3=b:1
+op 1 101 query two cursor=prev
+op 1 201 delete 5
+op 1 999 create 2=n 3=b:0
+op 1 102 query in size=1 cursor=prev vs=l:i:13,i:4,i:5
+op 1 101 create 1=s:oak 3=b:1
+op 1 103 update 2 1=s:yew 2=i:-1 3=b:0
+op 1 102 create 2=i:19 3=b:0
+op 1 103 create 1=s:fir
+op 1 104 query two size=201
+op 1 100 require 2 lax
 end
 scenario h-default-relied-on
 op 1 100 create 1=s:oak
@@ -1809,4 +1915,146 @@ op 1 100 plan nope
 op 3 100 plan all
 op 2 200 require 2 strict
 op 2 200 plan range
+end
+scenario h-read-a-page-that-fills-on-the-200th-candidate-in-id-order
+op 1 100 fill 199 1=s:w 2=i:5 3=b:0
+op 1 100 create 1=s:seen 2=i:5 3=b:1
+op 1 104 query eq a=i:5 size=1
+op 1 104 query eq a=i:5 size=1 cursor=prev
+end
+scenario h-read-a-page-that-fills-on-the-200th-candidate-in-field-order
+op 1 100 fill 200 1=s:w 2=i:5 3=b:1
+op 1 100 query range lo=i:0 hi=i:9 size=200
+op 1 100 query range lo=i:0 hi=i:9 size=200 cursor=prev
+end
+scenario h-read-the-bound-at-exactly-1600-candidates
+op 1 100 fill 1600 1=s:w 2=i:5 3=b:0
+op 1 104 query eq a=i:5 size=1
+op 1 104 query eq a=i:5 size=1 cursor=prev
+end
+scenario h-read-a-later-token-wins
+op 1 100 create 1=s:x 2=i:1
+op 1 100 create 1=s:y 2=i:2
+op 1 100 query eq a=i:1 a=i:2
+op 1 100 query all size=1 size=2
+end
+scenario h-read-a-key-limit-counted-after-json-escapes
+op 1 100 create 1=s:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\ 2=i:1
+op 1 100 create 1=s:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\ 2=i:2
+op 1 100 query pstr s=s:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\ size=1
+end
+scenario h-read-redacted-fields-in-the-filter-and-the-order
+op 1 102 create 1=s:a 2=i:3 6=i:1
+op 1 103 create 1=s:b 2=i:4 6=i:2
+op 1 102 create 1=s:c 2=i:5
+op 1 102 query eq6 a=i:1
+op 1 103 query eq6 a=i:1
+op 1 101 query by6 size=2
+op 1 101 query by6 size=2 cursor=prev
+op 1 102 query by6
+op 1 100 query pin size=1
+op 1 100 query pin size=1 cursor=prev
+op 1 100 query eqf a=i:4
+op 1 100 query lo2 lo=i:3 a=i:4
+op 1 100 query lo2 lo=i:4 a=i:4
+end
+scenario h-read-plans-of-the-later-fixture-queries
+op 1 100 plan eq6
+op 1 100 plan by6
+op 1 100 plan pin
+op 1 100 plan eqf
+op 1 100 plan lo2
+end
+scenario h-read-distinct-values-cross-the-200-candidate-fetch
+op 1 100 fill 450 1=s:w 2=seq:-225:1 3=b:1
+op 1 100 fill 250 1=s:w 2=seq:500:-3 3=b:0
+op 1 100 query range lo=i:-300 hi=i:600 size=150
+op 1 100 query range lo=i:-300 hi=i:600 size=150 cursor=prev
+op 1 100 query range lo=i:-300 hi=i:600 size=150 cursor=prev
+op 1 100 query range lo=i:-300 hi=i:600 size=150 cursor=prev
+op 1 100 query range lo=i:-300 hi=i:600 size=150 cursor=prev
+op 1 100 query range lo=i:-300 hi=i:600 size=150 cursor=prev
+op 1 100 query rdesc lo=i:-1000 size=150
+op 1 100 query rdesc lo=i:-1000 size=150 cursor=prev
+op 1 100 query rdesc lo=i:-1000 size=150 cursor=prev
+op 1 100 query rdesc lo=i:-1000 size=150 cursor=prev
+op 1 100 query rdesc lo=i:-1000 size=150 cursor=prev
+op 1 100 query rdesc lo=i:-1000 size=150 cursor=prev
+op 1 100 query pair b=b:1 size=150
+op 1 100 query pair b=b:1 size=150 cursor=prev
+op 1 100 query pair b=b:1 size=150 cursor=prev
+op 1 100 query pair b=b:1 size=150 cursor=prev
+op 1 100 query pair b=b:1 size=150 cursor=prev
+op 1 100 query pair b=b:1 size=150 cursor=prev
+op 1 100 query pin size=150
+op 1 100 query pin size=150 cursor=prev
+op 1 100 query pin size=150 cursor=prev
+op 1 100 query pin size=150 cursor=prev
+op 1 100 query pin size=150 cursor=prev
+op 1 100 query pin size=150 cursor=prev
+op 1 100 query pstr s=s:w size=150
+op 1 100 query pstr s=s:w size=150 cursor=prev
+op 1 100 query pstr s=s:w size=150 cursor=prev
+op 1 100 query pstr s=s:w size=150 cursor=prev
+op 1 100 query pstr s=s:w size=150 cursor=prev
+op 1 100 query pstr s=s:w size=150 cursor=prev
+op 1 100 query eqf a=i:-1 size=150
+op 1 100 query eqf a=i:-1 size=150 cursor=prev
+op 1 100 query eqf a=i:-1 size=150 cursor=prev
+op 1 100 query eqf a=i:-1 size=150 cursor=prev
+op 1 100 query eqf a=i:-1 size=150 cursor=prev
+op 1 100 query eqf a=i:-1 size=150 cursor=prev
+op 1 100 query lo2 lo=i:-50 a=i:-40 size=150
+op 1 100 query lo2 lo=i:-50 a=i:-40 size=150 cursor=prev
+op 1 100 query lo2 lo=i:-50 a=i:-40 size=150 cursor=prev
+op 1 100 query lo2 lo=i:-50 a=i:-40 size=150 cursor=prev
+op 1 100 query lo2 lo=i:-50 a=i:-40 size=150 cursor=prev
+op 1 100 query lo2 lo=i:-50 a=i:-40 size=150 cursor=prev
+end
+scenario h-read-the-extreme-integers-and-descending-steps
+op 1 100 create 1=s:w 2=i:9223372036854775807 3=b:1
+op 1 100 create 1=s:w 2=i:-9223372036854775808 3=b:1
+op 1 100 fill 300 1=s:w 2=seq:1000:-7 3=b:0
+op 1 102 query range lo=i:-9223372036854775808 hi=i:9223372036854775807 size=120
+op 1 102 query range lo=i:-9223372036854775808 hi=i:9223372036854775807 size=120 cursor=prev
+op 1 102 query range lo=i:-9223372036854775808 hi=i:9223372036854775807 size=120 cursor=prev
+op 1 102 query range lo=i:-9223372036854775808 hi=i:9223372036854775807 size=120 cursor=prev
+op 1 102 query rdesc lo=i:-9223372036854775808 size=120
+op 1 102 query rdesc lo=i:-9223372036854775808 size=120 cursor=prev
+op 1 102 query rdesc lo=i:-9223372036854775808 size=120 cursor=prev
+op 1 102 query rdesc lo=i:-9223372036854775808 size=120 cursor=prev
+op 1 102 query pair b=b:0 size=120
+op 1 102 query pair b=b:0 size=120 cursor=prev
+op 1 102 query pair b=b:0 size=120 cursor=prev
+op 1 102 query pair b=b:0 size=120 cursor=prev
+op 1 102 query pair b=b:1 size=120
+op 1 102 query pair b=b:1 size=120 cursor=prev
+op 1 102 query pair b=b:1 size=120 cursor=prev
+op 1 102 query pair b=b:1 size=120 cursor=prev
+op 1 102 query pin size=120
+op 1 102 query pin size=120 cursor=prev
+op 1 102 query pin size=120 cursor=prev
+op 1 102 query pin size=120 cursor=prev
+op 1 102 query by2 size=120
+op 1 102 query by2 size=120 cursor=prev
+op 1 102 query by2 size=120 cursor=prev
+op 1 102 query by2 size=120 cursor=prev
+end
+scenario h-read-queries-defined-again-over-existing-records
+op 1 100 fill 250 1=s:w 2=seq:0:2 3=b:1
+op 1 101 redefine
+op 1 100 redefine
+op 3 100 redefine
+op 1 104 query pair b=b:1 size=110
+op 1 104 query pair b=b:1 size=110 cursor=prev
+op 1 104 query pair b=b:1 size=110 cursor=prev
+op 1 104 query pair b=b:1 size=110 cursor=prev
+op 1 104 query pin size=110
+op 1 104 query pin size=110 cursor=prev
+op 1 104 query pin size=110 cursor=prev
+op 1 104 query pin size=110 cursor=prev
+op 1 104 query pstr s=s:w size=110
+op 1 104 query pstr s=s:w size=110 cursor=prev
+op 1 104 query pstr s=s:w size=110 cursor=prev
+op 1 104 query pstr s=s:w size=110 cursor=prev
 end
