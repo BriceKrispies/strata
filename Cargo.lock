@@ -3959,6 +3959,7 @@ dependencies = [
  "strata-machine-store",
  "strata-model",
  "strata-model-core",
+ "strata-projections",
  "strata-protocol",
  "strata-runtime",
  "strata-simulation",

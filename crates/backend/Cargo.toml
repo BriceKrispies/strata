@@ -25,6 +25,7 @@ strata-protocol.workspace = true
 strata-simulation.workspace = true
 strata-verification.workspace = true
 strata-model.workspace = true
+strata-projections.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tokio.workspace = true

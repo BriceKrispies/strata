@@ -1232,6 +1232,15 @@ pub fn router(app: Shared) -> Router {
         .route("/internal/segments/mine", post(crate::segments::mine))
         .route("/internal/segments/count", post(crate::segments::count))
         .route("/internal/segments/preview", post(crate::segments::preview))
+        .route("/internal/reports/run", post(crate::projections::run_route))
+        .route(
+            "/internal/reports/fetch",
+            post(crate::projections::fetch_route),
+        )
+        .route(
+            "/internal/feed/status",
+            post(crate::projections::feed_status_route),
+        )
         .route("/internal/diagnostics", post(diagnostics))
         .route("/internal/platform/diagnostics", post(platform_diagnostics))
         .route("/internal/platform/tenants", post(platform_create_tenant))

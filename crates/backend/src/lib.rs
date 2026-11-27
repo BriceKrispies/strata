@@ -34,6 +34,7 @@ pub mod outbox;
 pub mod precheck;
 pub mod product_segments;
 pub mod products;
+pub mod projections;
 pub mod provision;
 pub mod quota;
 pub mod retention;

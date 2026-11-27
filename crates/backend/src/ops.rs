@@ -179,6 +179,7 @@ fn run_intent_unaudited_by(
                 }),
             );
             app.hub.committed();
+            crate::projections::committed(app, ctx, intent, done);
             let by = match by {
                 Some(provider) => provider.fields(),
                 None => crate::authz_audit::actor_fields(&ctx.principal),
