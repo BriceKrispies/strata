@@ -124,7 +124,9 @@ fn a_report_equals_the_aggregate_at_its_pin_whatever_is_committed_between_pages(
     };
     f.db.define_report(&by_status(Some(w.clone()))).unwrap();
     let want = reference(&f, &w);
-    let run = f.db.start_run(&f.store, "by-author", f.now).unwrap();
+    let run =
+        f.db.start_run(&f.store, "by-author", &editor(), f.now)
+            .unwrap();
     let mut pages = 0;
     loop {
         let p = f.db.step_run(&f.store, run, 1, f.now).unwrap();
@@ -156,7 +158,9 @@ fn a_report_equals_the_aggregate_at_its_pin_whatever_is_committed_between_pages(
     assert_eq!(got, want);
     assert!(!want.is_empty());
     // A fresh run now sees the notes committed since.
-    let (run2, _) = f.db.run_report(&f.store, "by-author", f.now).unwrap();
+    let (run2, _) =
+        f.db.run_report(&f.store, "by-author", &editor(), f.now)
+            .unwrap();
     let r2 = f.db.fetch_result(&f.store, run2, &editor(), f.now).unwrap();
     assert_ne!(r2.rows, r.rows);
     assert!(r2.pin.revision > r.pin.revision);
@@ -222,7 +226,9 @@ fn a_report_takes_at_most_its_rows_over_the_page_size_pages() {
         .values()
         .map(|v| v.0)
         .sum::<i64>() as u64;
-        let (_, p) = f.db.run_report(&f.store, "by-author", f.now).unwrap();
+        let (_, p) =
+            f.db.run_report(&f.store, "by-author", &editor(), f.now)
+                .unwrap();
         let RunProgress::Done { pages, .. } = p else {
             panic!("{p:?}")
         };
@@ -272,10 +278,14 @@ fn the_fan_out_cap_is_held_at_its_limit() {
         page_rows: None,
     };
     f.db.define_report(&def(3)).unwrap();
-    let (_, p) = f.db.run_report(&f.store, "per-person", f.now).unwrap();
+    let (_, p) =
+        f.db.run_report(&f.store, "per-person", &editor(), f.now)
+            .unwrap();
     assert!(matches!(p, RunProgress::Done { groups: 2, .. }), "{p:?}");
     f.note("a3", 9, Some(ada), None);
-    let e = f.db.run_report(&f.store, "per-person", f.now).unwrap_err();
+    let e =
+        f.db.run_report(&f.store, "per-person", &editor(), f.now)
+            .unwrap_err();
     assert_eq!(e.code(), Some("fan-out-exceeded"));
     assert_eq!(
         f.db.define_report(&def(MAX_FANOUT + 1)).unwrap_err().code(),
@@ -322,7 +332,9 @@ fn a_report_holds_a_thousand_groups_and_abandons_at_one_more() {
         end: 300 * DAY,
     });
     f.db.define_report(&def).unwrap();
-    let (_, p) = f.db.run_report(&f.store, "by-rank", f.now).unwrap();
+    let (_, p) =
+        f.db.run_report(&f.store, "by-rank", &editor(), f.now)
+            .unwrap();
     assert_eq!(
         p,
         RunProgress::Done {
@@ -332,7 +344,9 @@ fn a_report_holds_a_thousand_groups_and_abandons_at_one_more() {
     );
     def.filters.clear();
     f.db.define_report(&def).unwrap();
-    let (_, p) = f.db.run_report(&f.store, "by-rank", f.now).unwrap();
+    let (_, p) =
+        f.db.run_report(&f.store, "by-rank", &editor(), f.now)
+            .unwrap();
     assert_eq!(
         p,
         RunProgress::Abandoned {
@@ -352,7 +366,9 @@ fn an_erasure_or_a_restore_after_the_pin_abandons_the_run_and_removes_the_result
     };
     f.db.define_report(&by_status(Some(w))).unwrap();
     // Mid-run erasure.
-    let run = f.db.start_run(&f.store, "by-author", f.now).unwrap();
+    let run =
+        f.db.start_run(&f.store, "by-author", &editor(), f.now)
+            .unwrap();
     f.db.step_run(&f.store, run, 1, f.now).unwrap();
     f.step_as(owner(), erase(&format!("{T}:writer2")));
     let p = f.db.step_run(&f.store, run, 1, f.now).unwrap();
@@ -363,7 +379,9 @@ fn an_erasure_or_a_restore_after_the_pin_abandons_the_run_and_removes_the_result
         }
     );
     // A finished result is removed once an erasure lands after its pin.
-    let (run, _) = f.db.run_report(&f.store, "by-author", f.now).unwrap();
+    let (run, _) =
+        f.db.run_report(&f.store, "by-author", &editor(), f.now)
+            .unwrap();
     f.db.fetch_result(&f.store, run, &editor(), f.now).unwrap();
     f.step_as(owner(), erase(&format!("{T}:writer1")));
     let e =
@@ -380,7 +398,9 @@ fn an_erasure_or_a_restore_after_the_pin_abandons_the_run_and_removes_the_result
         .create_snapshot(&tenant(), "s", Timestamp(f.now))
         .unwrap();
     f.db.begin_build(&f.store, "notes", f.now).ok();
-    let (run, _) = f.db.run_report(&f.store, "by-author", f.now).unwrap();
+    let (run, _) =
+        f.db.run_report(&f.store, "by-author", &editor(), f.now)
+            .unwrap();
     let g = f.store.generation(&tenant()).unwrap();
     f.store
         .restore_snapshot(&tenant(), snap.id, g.as_ref())
@@ -411,7 +431,9 @@ fn a_result_is_delivered_only_to_a_principal_who_may_read_it_at_delivery() {
         end: 300 * DAY,
     })))
     .unwrap();
-    let (run, _) = f.db.run_report(&f.store, "by-author", f.now).unwrap();
+    let (run, _) =
+        f.db.run_report(&f.store, "by-author", &editor(), f.now)
+            .unwrap();
     f.db.fetch_result(&f.store, run, &editor(), f.now).unwrap();
     f.db.fetch_result(&f.store, run, &Principal::System, f.now)
         .unwrap();
@@ -458,7 +480,9 @@ fn a_run_resumes_from_its_checkpoint_after_a_crash() {
         end: 300 * DAY,
     };
     f.db.define_report(&by_status(Some(w.clone()))).unwrap();
-    let run = f.db.start_run(&f.store, "by-author", f.now).unwrap();
+    let run =
+        f.db.start_run(&f.store, "by-author", &editor(), f.now)
+            .unwrap();
     f.db.step_run(&f.store, run, 3, f.now).unwrap();
     let Fixture { store, db, now } = f;
     drop(db);
@@ -490,7 +514,9 @@ fn a_run_past_its_deadline_is_abandoned_and_an_expired_result_is_removed() {
         end: 300 * DAY,
     })))
     .unwrap();
-    let run = f.db.start_run(&f.store, "by-author", f.now).unwrap();
+    let run =
+        f.db.start_run(&f.store, "by-author", &editor(), f.now)
+            .unwrap();
     let p =
         f.db.step_run(&f.store, run, 1, f.now + RUN_DEADLINE_MS + 1)
             .unwrap();
@@ -500,7 +526,9 @@ fn a_run_past_its_deadline_is_abandoned_and_an_expired_result_is_removed() {
             reason: "deadline".into()
         }
     );
-    let (run, _) = f.db.run_report(&f.store, "by-author", f.now).unwrap();
+    let (run, _) =
+        f.db.run_report(&f.store, "by-author", &editor(), f.now)
+            .unwrap();
     let e =
         f.db.fetch_result(&f.store, run, &editor(), f.now + DAY)
             .unwrap_err();
@@ -520,7 +548,9 @@ fn a_records_source_is_pinned_and_a_summary_source_waits_for_summaries() {
     def.group_by = vec!["status".into()];
     def.source = Source::Records(object("note"));
     f.db.define_report(&def).unwrap();
-    let (run, p) = f.db.run_report(&f.store, "records", f.now).unwrap();
+    let (run, p) =
+        f.db.run_report(&f.store, "records", &editor(), f.now)
+            .unwrap();
     assert!(matches!(p, RunProgress::Done { groups: 1, .. }), "{p:?}");
     let r = f.db.fetch_result(&f.store, run, &editor(), f.now).unwrap();
     let want: i64 = reference(
@@ -557,7 +587,9 @@ fn csv_export_quotes_and_digests_reach_only_readers() {
     };
     let def = by_status(Some(w));
     f.db.define_report(&def).unwrap();
-    let (run, _) = f.db.run_report(&f.store, "by-author", f.now).unwrap();
+    let (run, _) =
+        f.db.run_report(&f.store, "by-author", &editor(), f.now)
+            .unwrap();
     let r = f.db.fetch_result(&f.store, run, &editor(), f.now).unwrap();
     assert_eq!(
         csv(&def, &r),
@@ -596,4 +628,222 @@ fn csv_export_quotes_and_digests_reach_only_readers() {
         .run_due_digests(&f.store, f.now + 10 + DAY)
         .unwrap()
         .is_empty());
+}
+
+/// Verifies: SCL-034
+#[test]
+fn a_run_never_reads_its_sources_at_two_revisions() {
+    let mut f = Fixture::new();
+    let ada = f.person("Ada");
+    f.note("a", 1, Some(ada), Some(DAY));
+    f.ready("notes", "note", Mode::InCommit);
+    f.ready("people", "person", Mode::Fed { lag_ms: 100_000 });
+    // The person is renamed: the in-commit source is at the head, the fed join one commit behind.
+    let version = f.record("person", ada).version;
+    f.step_as(
+        editor(),
+        Intent::UpdateRecord {
+            object: object("person"),
+            id: ada,
+            expected_version: Some(version),
+            fields: BTreeMap::from([(field("name"), text("Renamed"))]),
+        },
+    );
+    f.db.define_report(&by_status(Some(Window {
+        column: "published_at".into(),
+        start: 0,
+        end: 300 * DAY,
+    })))
+    .unwrap();
+    let e =
+        f.db.run_report(&f.store, "by-author", &editor(), f.now)
+            .unwrap_err();
+    assert_eq!(e.code(), Some("sources-disagree"));
+    // Once the fed join reaches the same revision, the run reads both at it.
+    f.db.feed_step(&f.store, "people", f.now).unwrap();
+    let (run, p) =
+        f.db.run_report(&f.store, "by-author", &editor(), f.now)
+            .unwrap();
+    assert!(matches!(p, RunProgress::Done { .. }), "{p:?}");
+    let r = f.db.fetch_result(&f.store, run, &editor(), f.now).unwrap();
+    assert_eq!(r.rows[0].group[1], Cell::Text("Renamed".into()));
+}
+
+/// Verifies: SCL-035
+#[test]
+fn a_window_whose_length_overflows_is_refused_not_wrapped() {
+    let (f, _) = world(5);
+    for (start, end) in [(-1, i64::MAX), (i64::MIN, 0), (i64::MIN, i64::MAX)] {
+        let def = by_status(Some(Window {
+            column: "published_at".into(),
+            start,
+            end,
+        }));
+        let e = f.db.define_report(&def).unwrap_err();
+        assert_eq!(e.code(), Some("window-too-long"), "{start}..{end}");
+    }
+}
+
+#[test]
+fn a_records_source_is_held_to_every_definition_check() {
+    let (f, _) = world(20);
+    let records = |change: &dyn Fn(&mut ReportDef)| {
+        let mut def = by_status(Some(Window {
+            column: "published_at".into(),
+            start: 0,
+            end: 300 * DAY,
+        }));
+        def.id = "records".into();
+        def.joins.clear();
+        def.group_by = vec!["status".into()];
+        def.source = Source::Records(object("note"));
+        change(&mut def);
+        def
+    };
+    let three = records(&|d| d.group_by = vec!["status".into(), "rank".into(), "slug".into()]);
+    assert_eq!(
+        f.db.define_report(&three).unwrap_err().code(),
+        Some("too-many-group-fields")
+    );
+    let none = records(&|d| d.measures.clear());
+    assert_eq!(
+        f.db.define_report(&none).unwrap_err().code(),
+        Some("no-measures")
+    );
+    let long = records(&|d| d.window.as_mut().unwrap().end = 400 * DAY);
+    assert_eq!(
+        f.db.define_report(&long).unwrap_err().code(),
+        Some("window-too-long")
+    );
+    // Column checks need the schema: they run when the run starts.
+    let unknown = records(&|d| d.group_by = vec!["nonsense".into()]);
+    f.db.define_report(&unknown).unwrap();
+    let e =
+        f.db.run_report(&f.store, "records", &editor(), f.now)
+            .unwrap_err();
+    assert_eq!(e.code(), Some("unknown-column"));
+    let text_sum = records(&|d| {
+        d.measures = vec![Measure {
+            kind: MeasureKind::Sum,
+            column: Some("slug".into()),
+        }]
+    });
+    f.db.define_report(&text_sum).unwrap();
+    let e =
+        f.db.run_report(&f.store, "records", &editor(), f.now)
+            .unwrap_err();
+    assert_eq!(e.code(), Some("measure-column"));
+    let unwindowed = records(&|d| d.window = None);
+    f.db.define_report(&unwindowed).unwrap();
+    let e =
+        f.db.run_report(&f.store, "records", &editor(), f.now)
+            .unwrap_err();
+    assert_eq!(e.code(), Some("window-required"));
+}
+
+#[test]
+fn csv_export_neutralises_formulas_and_keeps_numbers() {
+    let mut f = Fixture::new();
+    for (i, name) in [
+        "=cmd|' /C calc'!A0",
+        "+1",
+        "-2+3",
+        "@SUM(A1)",
+        "\tx",
+        "plain",
+    ]
+    .iter()
+    .enumerate()
+    {
+        let p = f.person(name);
+        f.note(&format!("n{i}"), -(i as i64) - 1, Some(p), Some(DAY));
+    }
+    f.ready("notes", "note", Mode::InCommit);
+    f.ready("people", "person", Mode::InCommit);
+    let mut def = by_status(Some(Window {
+        column: "published_at".into(),
+        start: 0,
+        end: 300 * DAY,
+    }));
+    def.filters.clear();
+    f.db.define_report(&def).unwrap();
+    let (run, _) =
+        f.db.run_report(&f.store, "by-author", &editor(), f.now)
+            .unwrap();
+    let r = f.db.fetch_result(&f.store, run, &editor(), f.now).unwrap();
+    let text = csv(&def, &r);
+    let lines: Vec<&str> = text.split("\r\n").filter(|l| !l.is_empty()).collect();
+    for l in &lines[1..] {
+        let name = l.split(',').nth(1).unwrap();
+        assert!(
+            name == "plain" || name.starts_with("\"'"),
+            "a formula left live: {l}"
+        );
+    }
+    assert!(text.contains("\"'=cmd|' /C calc'!A0\""));
+    // Negative sums and averages are numbers, written as they are.
+    assert!(
+        lines.iter().any(|l| l.contains(",-1,-1.0000,-1,")),
+        "{text}"
+    );
+}
+
+/// Verifies: SCL-051
+#[test]
+fn a_result_holds_only_what_its_reader_may_read() {
+    let mut f = viewer_fixture();
+    for i in 0..10 {
+        f.note(&format!("n{i}"), i, None, Some(DAY));
+    }
+    f.ready("notes", "note", Mode::InCommit);
+    let def = ReportDef {
+        id: "by-secret".into(),
+        source: Source::Projection("notes".into()),
+        joins: vec![],
+        fan_out: None,
+        filters: vec![],
+        group_by: vec!["slug".into(), "secret".into()],
+        measures: vec![Measure {
+            kind: MeasureKind::Count,
+            column: None,
+        }],
+        window: Some(Window {
+            column: "published_at".into(),
+            start: 0,
+            end: 300 * DAY,
+        }),
+        readers: vec![role("viewer"), role("editor")],
+        retention_ms: DAY,
+        page_rows: None,
+    };
+    f.db.define_report(&def).unwrap();
+    let viewer = user(&format!("{T}:viewer1"));
+    let (run, _) =
+        f.db.run_report(&f.store, "by-secret", &viewer, f.now)
+            .unwrap();
+    let r = f.db.fetch_result(&f.store, run, &viewer, f.now).unwrap();
+    // Notes of rank 5 to 9 only, and never the secret.
+    let slugs: Vec<Cell> = r.rows.iter().map(|x| x.group[0].clone()).collect();
+    assert_eq!(
+        slugs,
+        (5..10)
+            .map(|i| Cell::Text(format!("n{i}")))
+            .collect::<Vec<_>>()
+    );
+    assert!(r.rows.iter().all(|x| x.group[1] == Cell::Null));
+    // The viewer's result is not delivered to the editor, nor the editor's to the viewer.
+    let e =
+        f.db.fetch_result(&f.store, run, &editor(), f.now)
+            .unwrap_err();
+    assert_eq!(e.code(), Some("report-not-permitted"));
+    let (all, _) =
+        f.db.run_report(&f.store, "by-secret", &editor(), f.now)
+            .unwrap();
+    let r = f.db.fetch_result(&f.store, all, &editor(), f.now).unwrap();
+    assert_eq!(r.rows.len(), 10);
+    assert!(r.rows.iter().all(|x| x.group[1] != Cell::Null));
+    let e =
+        f.db.fetch_result(&f.store, all, &viewer, f.now)
+            .unwrap_err();
+    assert_eq!(e.code(), Some("report-not-permitted"));
 }

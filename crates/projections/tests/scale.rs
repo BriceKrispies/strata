@@ -3,7 +3,6 @@
 
 use crate::common::*;
 use std::collections::BTreeMap;
-use std::sync::Arc;
 use std::time::Instant;
 use strata_kernel::testkit::*;
 use strata_kernel::*;
@@ -11,7 +10,6 @@ use strata_projections::projection::BuildProgress;
 use strata_projections::report::*;
 use strata_projections::typed::Cell;
 use strata_projections::Mode;
-use strata_storage_api::{Commit, JournalEntry, Store};
 
 const DAY: i64 = 24 * 60 * 60 * 1000;
 
@@ -22,7 +20,8 @@ fn rows() -> i64 {
         .unwrap_or(1_000_000)
 }
 
-/// Verifies: SCL-036
+/// Paging alone at a million projected rows: they are written to the table, not committed. The
+/// run through store commits below is the end-to-end case.
 #[test]
 fn a_report_over_a_million_rows_completes_in_pages() {
     let n = rows();
@@ -119,7 +118,7 @@ fn a_report_over_a_million_rows_completes_in_pages() {
     };
     f.db.define_report(&def).unwrap();
     let started = Instant::now();
-    let run = f.db.start_run(&f.store, "big", f.now).unwrap();
+    let run = f.db.start_run(&f.store, "big", &SYS, f.now).unwrap();
     let pin_ms = started.elapsed().as_millis();
     let mut slowest = 0u128;
     let pages = loop {
@@ -149,81 +148,6 @@ fn a_report_over_a_million_rows_completes_in_pages() {
     );
 }
 
-/// Commit `count` notes in raw deltas of `batch`, with their events, as a bulk load would.
-fn bulk_notes(f: &mut Fixture, count: u64, batch: u64) {
-    let mut done = 0;
-    while done < count {
-        let loaded = f.store.load_at(&tenant(), &[]).unwrap();
-        let t = loaded.state.tenant.unwrap();
-        let k = batch.min(count - done);
-        f.now += 1;
-        let mut ops = Vec::new();
-        let mut events = Vec::new();
-        for j in 0..k {
-            let id = RecordId(t.next_record + j);
-            let rec = Arc::new(Record {
-                id,
-                object: object("note"),
-                version: 1,
-                created_by: None,
-                created_at: Timestamp(f.now),
-                updated_at: Timestamp(f.now),
-                fields: BTreeMap::from([
-                    (field("title"), text("t")),
-                    (field("slug"), Value::Str(format!("b{}", id.0))),
-                    (field("rank"), Value::Int((id.0 % 97) as i64)),
-                    (field("status"), text("draft")),
-                ]),
-            });
-            ops.push(DeltaOp::PutRecord(rec.clone()));
-            events.push(DomainEvent {
-                tenant: tenant(),
-                seq: t.event_seq + j + 1,
-                revision: StateRevision(t.revision.0 + 1),
-                at: Timestamp(f.now),
-                principal: Principal::System,
-                correlation: "bulk".into(),
-                body: EventBody::RecordCreated { record: rec },
-            });
-        }
-        let delta = StateDelta {
-            tenant: tenant(),
-            base_revision: Some(t.revision),
-            new_revision: StateRevision(t.revision.0 + 1),
-            next_record: t.next_record + k,
-            event_seq: t.event_seq + k,
-            ops,
-        };
-        let commit = Commit {
-            journal: JournalEntry {
-                tenant: tenant(),
-                base_revision: delta.base_revision,
-                revision: delta.new_revision,
-                kernel_version: KERNEL_VERSION.into(),
-                intent: Intent::ChangeSchema {
-                    changes: vec![],
-                    expected_version: None,
-                    existing: ExistingData::Reject,
-                },
-                context: ctx(T, Principal::System, f.now),
-                delta_hash: canon::hash_of(&delta),
-                events_hash: canon::hash_of(&events),
-            },
-            delta,
-            events,
-            revoke_sessions: vec![],
-            idempotency: None,
-            jobs: vec![],
-            exceptions: vec![],
-            audit: vec![],
-            expected_generation: loaded.generation,
-        };
-        let receipt = f.store.commit(&commit).unwrap();
-        f.db.apply_commit(&commit, &receipt).unwrap();
-        done += k;
-    }
-}
-
 #[test]
 fn a_build_copies_tens_of_thousands_of_records_in_pages() {
     let n: u64 = std::env::var("STRATA_BUILD_ROWS")
@@ -248,4 +172,74 @@ fn a_build_copies_tens_of_thousands_of_records_in_pages() {
     let ms = started.elapsed().as_millis();
     assert_eq!(f.db.rows("notes").unwrap(), f.expected("note"));
     println!("SCALE build records={n} steps={steps} build_ms={ms}");
+}
+
+/// Verifies: SCL-036
+#[test]
+fn a_report_over_records_committed_through_the_store_completes_in_pages() {
+    let n: u64 = std::env::var("STRATA_REPORT_COMMIT_ROWS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(1_000_000);
+    let mut f = Fixture::new();
+    f.ready("notes", "note", Mode::InCommit);
+    // Every record is a store commit of 5,000 records with its events, applied to the in-commit
+    // projection in the commit path.
+    let started = Instant::now();
+    bulk_notes(&mut f, n, 5_000);
+    let load_ms = started.elapsed().as_millis();
+    let def = ReportDef {
+        id: "committed".into(),
+        source: Source::Projection("notes".into()),
+        joins: vec![],
+        fan_out: None,
+        filters: vec![Filter {
+            column: "rank".into(),
+            op: Op::Ge,
+            value: Cell::Int(10),
+        }],
+        group_by: vec!["status".into()],
+        measures: vec![
+            Measure {
+                kind: MeasureKind::Count,
+                column: None,
+            },
+            Measure {
+                kind: MeasureKind::Sum,
+                column: Some("rank".into()),
+            },
+        ],
+        window: Some(Window {
+            column: "$created_at".into(),
+            start: 0,
+            end: 366 * DAY,
+        }),
+        readers: vec![role("editor")],
+        retention_ms: DAY,
+        page_rows: Some(10_000),
+    };
+    f.db.define_report(&def).unwrap();
+    let started = Instant::now();
+    let run = f.db.start_run(&f.store, "committed", &SYS, f.now).unwrap();
+    let pin_ms = started.elapsed().as_millis();
+    let pages = loop {
+        match f.db.step_run(&f.store, run, 1, f.now).unwrap() {
+            RunProgress::Running { .. } => {}
+            RunProgress::Done { pages, .. } => break pages,
+            other => panic!("{other:?}"),
+        }
+    };
+    let total_ms = started.elapsed().as_millis();
+    let r = f.db.fetch_result(&f.store, run, &SYS, f.now).unwrap();
+    let ids = f.state().records[&object("note")]
+        .keys()
+        .filter(|id| id.0 % 97 >= 10)
+        .count() as i64;
+    assert_eq!(r.rows[0].measures[0], Cell::Int(ids));
+    assert!(pages <= (ids as u64).div_ceil(10_000));
+    assert_eq!(r.pin.revision, f.state().revision);
+    println!(
+        "SCALE committed report records={n} matched={ids} commit_ms={load_ms} pin_ms={pin_ms} \
+         pages={pages} total_ms={total_ms}"
+    );
 }

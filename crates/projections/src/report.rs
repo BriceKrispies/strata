@@ -16,8 +16,9 @@
 //! report at the moment of delivery. Digests run a report on a schedule with the owner's
 //! authority and deliver to each recipient under the same rule.
 
+use crate::access::Access;
 use crate::projection::{BuildStatus, ProjectionDb, BUILD_PAGE};
-use crate::typed::{Cell, ColumnKind, Shape};
+use crate::typed::{Cell, ColumnKind, Row, Shape};
 use crate::{parse_nonce, Error, Result, Stamp};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
@@ -142,7 +143,7 @@ pub(crate) fn layout(conn: &Connection) -> Result<()> {
              reason TEXT, pin_nonce TEXT NOT NULL, pin_revision INTEGER NOT NULL,
              started_at INTEGER NOT NULL, deadline INTEGER NOT NULL, total INTEGER NOT NULL,
              position INTEGER NOT NULL, pages INTEGER NOT NULL, acc TEXT NOT NULL,
-             finished_at INTEGER, expires_at INTEGER
+             finished_at INTEGER, expires_at INTEGER, readers TEXT NOT NULL DEFAULT '[]'
          );
          CREATE TABLE IF NOT EXISTS report_result (
              run INTEGER NOT NULL, n INTEGER NOT NULL, g TEXT NOT NULL, m TEXT NOT NULL,
@@ -210,12 +211,15 @@ struct Run {
     position: u64,
     pages: u64,
     acc: Vec<(Vec<Cell>, Acc)>,
+    /// The principals the snapshot was cut to.
+    readers: Vec<Principal>,
 }
 
 fn read_run(conn: &Connection, id: i64) -> Result<Run> {
     let r = conn
         .query_row(
-            "SELECT report, status, pin_nonce, pin_revision, deadline, total, position, pages, acc
+            "SELECT report, status, pin_nonce, pin_revision, deadline, total, position, pages, acc,
+                    readers
              FROM report_run WHERE id = ?1",
             [id],
             |r| {
@@ -229,6 +233,7 @@ fn read_run(conn: &Connection, id: i64) -> Result<Run> {
                     r.get::<_, i64>(6)?,
                     r.get::<_, i64>(7)?,
                     r.get::<_, String>(8)?,
+                    r.get::<_, String>(9)?,
                 ))
             },
         )
@@ -246,6 +251,7 @@ fn read_run(conn: &Connection, id: i64) -> Result<Run> {
         position: r.6 as u64,
         pages: r.7 as u64,
         acc: serde_json::from_str(&r.8)?,
+        readers: serde_json::from_str(&r.9)?,
     })
 }
 
@@ -254,6 +260,14 @@ struct Resolved {
     sql: String,
     kind: ColumnKind,
     time: bool,
+}
+
+/// One source of a run as served: its alias, table, stamp and shape.
+struct Part {
+    alias: String,
+    table: String,
+    stamp: Stamp,
+    shape: Shape,
 }
 
 /// The tables a definition reads and how to name their columns.
@@ -336,50 +350,47 @@ impl ProjectionDb {
     }
 
     fn check_report(&self, def: &ReportDef) -> Result<()> {
-        let base = match &def.source {
-            Source::Summary(s) => {
-                return Err(Error::refused(
-                    "summary-source-unavailable",
-                    format!(
-                        "summary {s}: reports read projections and records until summaries land"
-                    ),
-                ))
-            }
-            Source::Projection(p) => self.shape_of_projection(p)?,
-            // The shape of a records source is checked at run time against the schema.
-            Source::Records(_) => return self.check_window(def, None),
-        };
-        if def.group_by.len() > 2 {
+        if let Source::Summary(s) = &def.source {
             return Err(Error::refused(
-                "too-many-group-fields",
-                format!("{} group fields; at most 2", def.group_by.len()),
+                "summary-source-unavailable",
+                format!("summary {s}: reports read projections and records until summaries land"),
             ));
         }
-        if def.measures.is_empty() {
-            return Err(Error::refused("no-measures", "a report needs a measure"));
+        check_bounds(def)?;
+        self.check_window(def, None)?;
+        let Source::Projection(p) = &def.source else {
+            // A records source has no shape until it runs: its columns are checked then, against
+            // the schema, by the same `check_columns`.
+            return Ok(());
+        };
+        let mut shapes = BTreeMap::from([("b".to_string(), self.shape_of_projection(p)?)]);
+        for j in &def.joins {
+            shapes.insert(j.alias.clone(), self.shape_of_projection(&j.projection)?);
         }
-        let mut shapes = BTreeMap::from([("b".to_string(), base.clone())]);
+        if let Some(f) = &def.fan_out {
+            shapes.insert(f.alias.clone(), self.shape_of_projection(&f.projection)?);
+        }
+        self.check_columns(def, shapes)
+    }
+
+    /// The checks that need the shapes of the source and its joins: references, columns, measure
+    /// kinds and the window's column.
+    fn check_columns(&self, def: &ReportDef, shapes: BTreeMap<String, Shape>) -> Result<()> {
+        let base = &shapes["b"];
         for j in &def.joins {
             let col = base.column(&j.field).ok_or_else(|| {
                 Error::refused("unknown-column", format!("no column {}", j.field))
             })?;
-            let target = self.shape_of_projection(&j.projection)?;
+            let target = &shapes[&j.alias];
             if col.target.as_ref() != Some(&target.object) {
                 return Err(Error::refused(
                     "not-a-reference",
                     format!("{} does not refer to {}", j.field, target.object.as_str()),
                 ));
             }
-            shapes.insert(j.alias.clone(), target);
         }
         if let Some(f) = &def.fan_out {
-            if f.cap == 0 || f.cap > MAX_FANOUT {
-                return Err(Error::refused(
-                    "fan-out-cap",
-                    format!("the cap is 1 to {MAX_FANOUT}, not {}", f.cap),
-                ));
-            }
-            let target = self.shape_of_projection(&f.projection)?;
+            let target = &shapes[&f.alias];
             let col = target.column(&f.field).ok_or_else(|| {
                 Error::refused("unknown-column", format!("no column {}", f.field))
             })?;
@@ -389,7 +400,6 @@ impl ProjectionDb {
                     format!("{} does not refer to {}", f.field, base.object.as_str()),
                 ));
             }
-            shapes.insert(f.alias.clone(), target);
         }
         let plan = Plan {
             from: String::new(),
@@ -437,14 +447,18 @@ impl ProjectionDb {
                     "the window ends before it starts",
                 ));
             }
-            if w.end - w.start > MAX_WINDOW_MS {
-                return Err(Error::refused(
-                    "window-too-long",
-                    format!(
-                        "the window is {} ms; at most 366 days ({MAX_WINDOW_MS} ms)",
-                        w.end - w.start
-                    ),
-                ));
+            // Checked: a span past i64 would wrap to a short one and pass.
+            match w.end.checked_sub(w.start) {
+                Some(span) if span <= MAX_WINDOW_MS => {}
+                span => {
+                    return Err(Error::refused(
+                        "window-too-long",
+                        format!(
+                            "the window is {} ms; at most 366 days ({MAX_WINDOW_MS} ms)",
+                            span.map_or_else(|| "more than i64::MAX".into(), |s| s.to_string())
+                        ),
+                    ))
+                }
             }
             if let Some(p) = plan {
                 if !p.column(&w.column)?.time {
@@ -469,33 +483,81 @@ impl ProjectionDb {
         Ok(())
     }
 
-    /// May `principal` receive results of `def` now, under the store's current members?
+    /// May `principal` receive results of `def` now? The system may; anyone else must hold one
+    /// of its reader roles, directly or through a team, as the kernel decides roles.
     pub fn may_read_report(
         &self,
         store: &dyn Store,
         def: &ReportDef,
         principal: &Principal,
     ) -> Result<bool> {
-        let id = match principal {
-            Principal::System => return Ok(true),
-            Principal::Anonymous => return Ok(false),
-            Principal::User(id) => id,
-        };
-        let loaded = store.load_at(&self.tenant, &[])?;
-        Ok(loaded
-            .state
-            .tenant
-            .and_then(|t| t.members.get(id).cloned())
-            .is_some_and(|roles| def.readers.iter().any(|r| roles.contains(r))))
+        if matches!(principal, Principal::System) {
+            return Ok(true);
+        }
+        let roles = crate::access::roles(store, &self.tenant, principal)?;
+        Ok(def.readers.iter().any(|r| roles.contains(r)))
     }
 
-    /// Pin the report's source and copy its rows into the run's snapshot. Returns the run id.
+    /// Pin the report's sources and copy their rows, as `reader` may read them, into the run's
+    /// snapshot. Returns the run id.
     /// Implements: H-057
-    pub fn start_run(&self, store: &dyn Store, report: &str, now: i64) -> Result<i64> {
+    pub fn start_run(
+        &self,
+        store: &dyn Store,
+        report: &str,
+        reader: &Principal,
+        now: i64,
+    ) -> Result<i64> {
+        self.start_run_for(store, report, std::slice::from_ref(reader), now)
+    }
+
+    /// [`ProjectionDb::start_run`] cut to what every one of `readers` may read.
+    fn start_run_for(
+        &self,
+        store: &dyn Store,
+        report: &str,
+        readers: &[Principal],
+        now: i64,
+    ) -> Result<i64> {
         let def = self.report(report)?;
         self.check_report(&def)?;
-        let plan = self.plan(store, &def, now)?;
-        self.check_window(&def, Some(&plan))?;
+        for r in readers {
+            if !self.may_read_report(store, &def, r)? {
+                return Err(Error::refused(
+                    "report-not-permitted",
+                    format!("the principal may not read report {}", def.id),
+                ));
+            }
+        }
+        let access = Access::load(store, &self.tenant, readers, now)?;
+        let result = self
+            .plan(store, &def, access.as_ref(), now)
+            .and_then(|plan| {
+                self.check_columns(&def, plan.shapes.clone())?;
+                self.snapshot(&def, &plan, report, readers, now)
+            });
+        self.conn
+            .execute_batch("DROP TABLE IF EXISTS temp.src; DROP TABLE IF EXISTS temp.v_b")?;
+        for alias in def
+            .joins
+            .iter()
+            .map(|j| &j.alias)
+            .chain(def.fan_out.iter().map(|f| &f.alias))
+        {
+            self.conn
+                .execute_batch(&format!("DROP TABLE IF EXISTS temp.\"v_{alias}\""))?;
+        }
+        result
+    }
+
+    fn snapshot(
+        &self,
+        def: &ReportDef,
+        plan: &Plan,
+        report: &str,
+        readers: &[Principal],
+        now: i64,
+    ) -> Result<i64> {
         let mut select = Vec::new();
         for (i, g) in def.group_by.iter().enumerate() {
             select.push(format!("{} AS g{i}", plan.column(g)?.sql));
@@ -549,14 +611,15 @@ impl ProjectionDb {
         }
         tx.execute(
             "INSERT INTO report_run(report, status, pin_nonce, pin_revision, started_at, deadline,
-                 total, position, pages, acc)
-             VALUES (?1, 'running', ?2, ?3, ?4, ?5, 0, 0, 0, '[]')",
+                 total, position, pages, acc, readers)
+             VALUES (?1, 'running', ?2, ?3, ?4, ?5, 0, 0, 0, '[]', ?6)",
             params![
                 report,
                 plan.pin.nonce_text(),
                 plan.pin.revision.0 as i64,
                 now,
-                now + RUN_DEADLINE_MS
+                now + RUN_DEADLINE_MS,
+                serde_json::to_string(readers)?
             ],
         )?;
         let run = tx.last_insert_rowid();
@@ -575,66 +638,130 @@ impl ProjectionDb {
             "UPDATE report_run SET total = ?2 WHERE id = ?1",
             params![run, total],
         )?;
-        if matches!(def.source, Source::Records(_)) {
-            tx.execute_batch("DROP TABLE IF EXISTS temp.src")?;
-        }
         tx.commit()?;
         Ok(run)
     }
 
-    /// The source's tables and pin. A projection is pinned at the stamp it serves; the records of
-    /// a type are copied page by page and pinned only if no commit landed during the copy.
-    fn plan(&self, store: &dyn Store, def: &ReportDef, now: i64) -> Result<Plan> {
-        let mut shapes = BTreeMap::new();
-        let mut from;
-        let pin;
-        match &def.source {
+    /// The sources' tables and the one stamp they are all read at (SCL-034). Every source and
+    /// join is served and must answer at the same stamp; a commit landing between two of them is
+    /// met by serving them all again, and sources that still disagree (a fed join behind an
+    /// in-commit source) refuse the run rather than mix revisions under one pin.
+    fn plan(
+        &self,
+        store: &dyn Store,
+        def: &ReportDef,
+        access: Option<&Access>,
+        now: i64,
+    ) -> Result<Plan> {
+        let mut last = None;
+        for _ in 0..3 {
+            let (pin, parts) = self.serve_sources(store, def, now)?;
+            match parts.iter().map(|p| p.stamp).find(|s| *s != pin) {
+                Some(other) => last = Some((pin, other)),
+                None => return self.join_plan(def, pin, parts, access),
+            }
+        }
+        let (pin, other) = last.expect("three attempts");
+        Err(Error::refused(
+            "sources-disagree",
+            format!(
+                "the source is at revision {} and a join at {}: a run reads every source at one revision",
+                pin.revision.0, other.revision.0
+            ),
+        ))
+    }
+
+    /// Each source served now, and the pin of the base.
+    fn serve_sources(
+        &self,
+        store: &dyn Store,
+        def: &ReportDef,
+        now: i64,
+    ) -> Result<(Stamp, Vec<Part>)> {
+        let mut parts = Vec::new();
+        let pin = match &def.source {
             Source::Summary(s) => {
                 return Err(Error::refused("summary-source-unavailable", s.clone()))
             }
             Source::Projection(p) => {
                 let b = self.serving(store, p, now)?;
-                pin = b.stamp;
-                from = format!("{} b", b.table());
-                shapes.insert("b".to_string(), b.shape);
+                parts.push(Part {
+                    alias: "b".into(),
+                    table: b.table(),
+                    stamp: b.stamp,
+                    shape: b.shape,
+                });
+                b.stamp
             }
             Source::Records(object) => {
-                let (s, p) = self.copy_records(store, object)?;
-                pin = p;
-                from = "temp.src b".to_string();
-                shapes.insert("b".to_string(), s);
+                let (shape, stamp) = self.copy_records(store, object)?;
+                parts.push(Part {
+                    alias: "b".into(),
+                    table: "temp.src".into(),
+                    stamp,
+                    shape,
+                });
+                stamp
             }
+        };
+        let joins = def
+            .joins
+            .iter()
+            .map(|j| (&j.alias, &j.projection))
+            .chain(def.fan_out.iter().map(|f| (&f.alias, &f.projection)));
+        for (alias, projection) in joins {
+            let b = self.serving(store, projection, now)?;
+            parts.push(Part {
+                alias: alias.clone(),
+                table: b.table(),
+                stamp: b.stamp,
+                shape: b.shape,
+            });
         }
+        Ok((pin, parts))
+    }
+
+    fn join_plan(
+        &self,
+        def: &ReportDef,
+        pin: Stamp,
+        parts: Vec<Part>,
+        access: Option<&Access>,
+    ) -> Result<Plan> {
+        let mut shapes = BTreeMap::new();
         let mut tables = BTreeMap::new();
+        for p in parts {
+            let table = match access {
+                Some(a) => self.redacted_copy(a, &p.table, &p.shape, &p.alias)?,
+                None => p.table,
+            };
+            tables.insert(p.alias.clone(), table);
+            shapes.insert(p.alias, p.shape);
+        }
+        let base = &shapes["b"];
+        let mut from = format!("{} b", tables["b"]);
         for j in &def.joins {
-            let b = self.serving(store, &j.projection, now)?;
-            let base = &shapes["b"];
             let p = base
                 .position(&j.field)
                 .ok_or_else(|| Error::refused("unknown-column", j.field.clone()))?;
             from.push_str(&format!(
                 " LEFT JOIN {} {a} ON {a}.id = b.{}",
-                b.table(),
+                tables[&j.alias],
                 base.column_name(p),
                 a = j.alias
             ));
-            tables.insert(j.alias.clone(), b.table());
-            shapes.insert(j.alias.clone(), b.shape);
         }
         if let Some(f) = &def.fan_out {
-            let b = self.serving(store, &f.projection, now)?;
-            let p = b
-                .shape
+            let shape = &shapes[&f.alias];
+            let p = shape
                 .position(&f.field)
                 .ok_or_else(|| Error::refused("unknown-column", f.field.clone()))?;
             from.push_str(&format!(
                 " JOIN {} {a} ON {a}.{} = b.id",
-                b.table(),
-                b.shape.column_name(p),
+                tables[&f.alias],
+                shape.column_name(p),
                 a = f.alias
             ));
-            tables.insert(f.alias.clone(), b.table());
-            shapes.insert(f.alias.clone(), b.shape);
         }
         Ok(Plan {
             from,
@@ -642,6 +769,44 @@ impl ProjectionDb {
             tables,
             pin,
         })
+    }
+
+    /// A temporary copy of `table` holding only the rows the readers may read, with the fields
+    /// they may not read set to null.
+    fn redacted_copy(
+        &self,
+        access: &Access,
+        table: &str,
+        shape: &Shape,
+        alias: &str,
+    ) -> Result<String> {
+        let name = format!("temp.\"v_{alias}\"");
+        let cols: Vec<String> = (0..shape.width()).map(|p| shape.column_name(p)).collect();
+        self.conn.execute_batch(&format!(
+            "DROP TABLE IF EXISTS {name}; CREATE TEMP TABLE \"v_{alias}\" ({})",
+            cols.join(", ")
+        ))?;
+        let marks: Vec<String> = (1..=cols.len()).map(|i| format!("?{i}")).collect();
+        let tx = self.conn.unchecked_transaction()?;
+        {
+            let mut ins = tx.prepare(&format!(
+                "INSERT INTO {name} ({}) VALUES ({})",
+                cols.join(", "),
+                marks.join(", ")
+            ))?;
+            let mut st = tx.prepare(&format!("SELECT {} FROM {table}", cols.join(", ")))?;
+            let mut it = st.query([])?;
+            while let Some(r) = it.next()? {
+                let row: Row = (0..cols.len())
+                    .map(|i| r.get_ref(i).map(Cell::from_sql))
+                    .collect::<rusqlite::Result<_>>()?;
+                if let Some(row) = access.row(shape, row)? {
+                    ins.execute(rusqlite::params_from_iter(row.iter()))?;
+                }
+            }
+        }
+        tx.commit()?;
+        Ok(name)
     }
 
     fn copy_records(&self, store: &dyn Store, object: &ObjectTypeId) -> Result<(Shape, Stamp)> {
@@ -938,14 +1103,25 @@ impl ProjectionDb {
         })
     }
 
-    /// Run a report to its end: the run id and its last progress.
+    /// Run a report to its end as `reader` may read it: the run id and its last progress.
     pub fn run_report(
         &self,
         store: &dyn Store,
         report: &str,
+        reader: &Principal,
         now: i64,
     ) -> Result<(i64, RunProgress)> {
-        let run = self.start_run(store, report, now)?;
+        self.run_report_for(store, report, std::slice::from_ref(reader), now)
+    }
+
+    fn run_report_for(
+        &self,
+        store: &dyn Store,
+        report: &str,
+        readers: &[Principal],
+        now: i64,
+    ) -> Result<(i64, RunProgress)> {
+        let run = self.start_run_for(store, report, readers, now)?;
         loop {
             let p = self.step_run(store, run, 64, now)?;
             if !matches!(p, RunProgress::Running { .. }) {
@@ -955,8 +1131,8 @@ impl ProjectionDb {
     }
 
     /// The fetch-report contract: the stored result of a run, for a principal who may read the
-    /// report now. An expired result, or one an erasure or restore since its pin has made
-    /// unsafe, is removed and refused.
+    /// report now and whose reads the run was cut to (or the system). An expired result, or one
+    /// an erasure or restore since its pin has made unsafe, is removed and refused.
     /// Implements: H-058
     pub fn fetch_result(
         &self,
@@ -967,7 +1143,8 @@ impl ProjectionDb {
     ) -> Result<ReportResult> {
         let r = read_run(&self.conn, run)?;
         let def = self.report(&r.report)?;
-        if !self.may_read_report(store, &def, principal)? {
+        let cut_for = matches!(principal, Principal::System) || r.readers.contains(principal);
+        if !cut_for || !self.may_read_report(store, &def, principal)? {
             return Err(Error::refused(
                 "report-not-permitted",
                 format!("the principal may not read report {}", def.id),
@@ -1079,11 +1256,16 @@ impl ProjectionDb {
             if !self.may_read_report(store, &def, &owner)? {
                 continue;
             }
-            let (run, progress) = self.run_report(store, &report, now)?;
-            if !matches!(progress, RunProgress::Done { .. }) {
-                continue;
-            }
+            // One run per recipient, cut to what both the owner and the recipient may read.
             for who in recipients {
+                if !self.may_read_report(store, &def, &who)? {
+                    continue;
+                }
+                let readers = [owner.clone(), who.clone()];
+                let (run, progress) = self.run_report_for(store, &report, &readers, now)?;
+                if !matches!(progress, RunProgress::Done { .. }) {
+                    continue;
+                }
                 if let Ok(result) = self.fetch_result(store, run, &who, now) {
                     out.push(Delivery {
                         digest: id,
@@ -1172,16 +1354,53 @@ pub fn csv(def: &ReportDef, result: &ReportResult) -> String {
     out
 }
 
-/// One CSV field, quoted when it holds a comma, a quote or a line break (RFC 4180).
+/// One CSV field, quoted when it holds a comma, a quote or a line break (RFC 4180). Text a
+/// spreadsheet would run as a formula is prefixed with `'` and quoted; a plain number is not.
 fn field(s: &str) -> String {
-    if s.contains([',', '"', '\n', '\r']) {
+    let formula = s.starts_with(['=', '+', '-', '@', '\t', '\r']) && !is_number(s);
+    if formula {
+        format!("\"'{}\"", s.replace('"', "\"\""))
+    } else if s.contains([',', '"', '\n', '\r']) {
         format!("\"{}\"", s.replace('"', "\"\""))
     } else {
         s.to_string()
     }
 }
 
+/// `-?digits(.digits)?`: the averages and wide sums a result writes as text.
+fn is_number(s: &str) -> bool {
+    let s = s.strip_prefix('-').unwrap_or(s);
+    let (int, frac) = s.split_once('.').unwrap_or((s, "0"));
+    !int.is_empty()
+        && !frac.is_empty()
+        && int.bytes().all(|b| b.is_ascii_digit())
+        && frac.bytes().all(|b| b.is_ascii_digit())
+}
+
 /// Is a build in service? For callers that report status.
 pub fn is_ready(status: BuildStatus) -> bool {
     status == BuildStatus::Ready
+}
+
+/// The bounds every definition is held to whatever its source: at most two group fields, at least
+/// one measure, the fan-out cap and the window's length.
+fn check_bounds(def: &ReportDef) -> Result<()> {
+    if def.group_by.len() > 2 {
+        return Err(Error::refused(
+            "too-many-group-fields",
+            format!("{} group fields; at most 2", def.group_by.len()),
+        ));
+    }
+    if def.measures.is_empty() {
+        return Err(Error::refused("no-measures", "a report needs a measure"));
+    }
+    if let Some(f) = &def.fan_out {
+        if f.cap == 0 || f.cap > MAX_FANOUT {
+            return Err(Error::refused(
+                "fan-out-cap",
+                format!("the cap is 1 to {MAX_FANOUT}, not {}", f.cap),
+            ));
+        }
+    }
+    Ok(())
 }

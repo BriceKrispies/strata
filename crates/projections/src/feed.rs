@@ -13,9 +13,17 @@
 //! record at the store's head, since a tombstone of the abandoned history may have removed rows
 //! the restored state holds again; a consumer therefore drops every row of an earlier epoch.
 //!
-//! **Erasure.** An erasure commit is a tombstone of its subject. A consumer removes the rows that
-//! carry the subject in a cell and whose sequence is below the tombstone's; the erased images of
-//! the same commit, and a subject created again later, order after it and survive.
+//! **Erasure.** Personal cells are sealed under the subject's key and name the subject only by its
+//! blind hash (D-8711, PRV-358), so the erasure that destroys the key leaves nothing of the value
+//! readable in the sink, in a consumer, or in a snapshot re-emitted after a restore: a cell whose
+//! subject has no live key is published empty. The sink is append-only and need not be rewritten.
+//! An erasure commit is also a tombstone of its subject: a consumer removes the rows that carry
+//! the subject in a cell and whose sequence is below the tombstone's; the erased images of the
+//! same commit, and a subject created again later, order after it and survive.
+//!
+//! **Schema.** Each row is labelled with, and its personal cells decided by, the schema in force
+//! at its own commit, as noted in the commit path. A commit the publisher did not see there is
+//! not guessed at: the publisher moves to a new epoch and publishes the store at its head.
 //!
 //! **Delivery.** The publisher writes a batch to the sink before it records its progress, so a
 //! crash between the two delivers the batch again. A consumer applies rows in sequence order and
@@ -32,10 +40,11 @@ use std::collections::BTreeMap;
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
 use strata_kernel::{
-    canon, DataSubject, DomainEvent, EventBody, FieldId, Intent, ObjectTypeId, PrincipalId, Record,
-    RecordId, TenantSchema, Timestamp, Value,
+    canon, DataSubject, DeltaOp, DomainEvent, EventBody, FieldId, Intent, ObjectTypeId,
+    PrincipalId, Record, RecordId, TenantSchema, Timestamp, Value,
 };
-use strata_storage_api::Store;
+use strata_storage_api::sealed::{format_token, is_sealed, parse_token, CipherSession};
+use strata_storage_api::{Commit, JournalEntry, Receipt, Store};
 
 /// The version of the row format. A consumer decodes a row under the version it carries.
 pub const FEED_SCHEMA_VERSION: u32 = 1;
@@ -214,6 +223,14 @@ pub(crate) fn layout(conn: &Connection) -> Result<()> {
          );
          CREATE TABLE IF NOT EXISTS feed_published (
              revision INTEGER PRIMARY KEY, events_hash TEXT NOT NULL
+         );
+         CREATE TABLE IF NOT EXISTS feed_schema (
+             nonce TEXT NOT NULL, revision INTEGER NOT NULL, schema TEXT NOT NULL,
+             PRIMARY KEY (nonce, revision)
+         );
+         CREATE TABLE IF NOT EXISTS feed_erased (subject TEXT PRIMARY KEY, at INTEGER NOT NULL);
+         CREATE TABLE IF NOT EXISTS feed_seen (
+             one INTEGER PRIMARY KEY CHECK (one = 1), nonce TEXT NOT NULL, revision INTEGER NOT NULL
          );",
     )?;
     Ok(())
@@ -271,50 +288,210 @@ fn write_state(conn: &Connection, s: &State) -> Result<()> {
     Ok(())
 }
 
-/// The cells of a record, each personal one with its subject.
-fn cells(schema: &TenantSchema, r: &Record) -> BTreeMap<String, FeedCell> {
-    let def = schema.objects.get(&r.object);
-    r.fields
-        .iter()
-        .map(|(f, v)| {
-            let subject = def
-                .and_then(|d| d.fields.get(f))
-                .and_then(|fd| fd.personal.as_ref())
-                .and_then(|p| match &p.subject {
-                    DataSubject::Creator => r.created_by.as_ref().map(|c| c.as_str().to_string()),
-                    DataSubject::Field { field } => match r.fields.get(field) {
-                        Some(Value::Str(s)) if !s.is_empty() => Some(s.clone()),
-                        _ => None,
-                    },
-                });
-            (
-                f.as_str().to_string(),
-                FeedCell {
-                    value: v.clone(),
-                    subject: if matches!(v, Value::Null) {
-                        None
-                    } else {
-                        subject
-                    },
-                },
-            )
-        })
-        .collect()
+/// The last revision of generation `nonce` up to which every commit was seen in the commit path,
+/// so the schema of each is known.
+fn read_seen(conn: &Connection) -> Result<Option<(u128, u64)>> {
+    let s: Option<(String, i64)> = conn
+        .query_row(
+            "SELECT nonce, revision FROM feed_seen WHERE one = 1",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()?;
+    s.map(|(n, r)| Ok((parse_nonce(&n)?, r as u64))).transpose()
 }
 
-fn upsert_body(schema: &TenantSchema, r: &Record) -> FeedBody {
-    FeedBody::Upsert {
+fn write_seen(conn: &Connection, nonce: u128, revision: u64) -> Result<()> {
+    conn.execute(
+        "INSERT INTO feed_seen(one, nonce, revision) VALUES (1, ?1, ?2)
+         ON CONFLICT(one) DO UPDATE SET nonce = ?1, revision = ?2",
+        params![format!("{nonce:032x}"), revision as i64],
+    )?;
+    Ok(())
+}
+
+fn put_schema(conn: &Connection, nonce: u128, revision: u64, schema: &TenantSchema) -> Result<()> {
+    conn.execute(
+        "INSERT OR REPLACE INTO feed_schema(nonce, revision, schema) VALUES (?1, ?2, ?3)",
+        params![
+            format!("{nonce:032x}"),
+            revision as i64,
+            serde_json::to_string(schema)?
+        ],
+    )?;
+    Ok(())
+}
+
+/// The schema in force after commit `revision` of generation `nonce`, when every commit up to it
+/// was seen.
+fn schema_at(conn: &Connection, nonce: u128, revision: u64) -> Result<Option<TenantSchema>> {
+    match read_seen(conn)? {
+        Some((n, seen)) if n == nonce && revision <= seen => {}
+        _ => return Ok(None),
+    }
+    let text: Option<String> = conn
+        .query_row(
+            "SELECT schema FROM feed_schema WHERE nonce = ?1 AND revision <= ?2
+             ORDER BY revision DESC LIMIT 1",
+            params![format!("{nonce:032x}"), revision as i64],
+            |r| r.get(0),
+        )
+        .optional()?;
+    text.map(|t| serde_json::from_str(&t).map_err(Error::from))
+        .transpose()
+}
+
+/// The scope a feed cell is sealed under: its own, so a feed token never opens as a store one.
+fn seal_scope(object: &ObjectTypeId) -> String {
+    format!("feed/{}", object.as_str())
+}
+
+/// The erasures the publisher has seen: each subject's blind name and the time of its last
+/// erasure. Kept across epochs, since a restore can bring back what an erasure removed.
+type Erased = BTreeMap<String, i64>;
+
+fn read_erased(conn: &Connection) -> Result<Erased> {
+    let mut st = conn.prepare("SELECT subject, at FROM feed_erased")?;
+    let rows = st
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .collect::<rusqlite::Result<Erased>>()?;
+    Ok(rows)
+}
+
+/// Add the erasures of `journal` to `erased`.
+fn note_erasures(
+    erased: &mut Erased,
+    journal: &[JournalEntry],
+    keys: &mut dyn CipherSession,
+) -> Result<()> {
+    for j in journal {
+        if let Intent::EraseSubject { subject, .. } = &j.intent {
+            let at = erased
+                .entry(subject_name(keys, subject.as_str())?)
+                .or_default();
+            *at = (*at).max(j.context.now.0);
+        }
+    }
+    Ok(())
+}
+
+/// The cells of a record. A personal value is sealed under its subject's key (D-8711, PRV-358)
+/// and the subject is named by its blind hash, never its id: once the key is destroyed nothing
+/// of the value is readable in any copy of the feed. A value is published empty when its subject
+/// has no live key, or when the record was last written no later than the subject's erasure: a
+/// late pump of pre-erasure events, or a snapshot after a restore, must not seal an erased value
+/// again under a key the subject was given since.
+fn cells(
+    schema: &TenantSchema,
+    r: &Record,
+    keys: &mut dyn CipherSession,
+    erased: &Erased,
+) -> Result<BTreeMap<String, FeedCell>> {
+    let def = schema.objects.get(&r.object);
+    let mut out = BTreeMap::new();
+    for (f, v) in &r.fields {
+        let personal = def
+            .and_then(|d| d.fields.get(f))
+            .and_then(|fd| fd.personal.as_ref());
+        let cell = match (personal, v) {
+            (None, _) | (_, Value::Null) => FeedCell {
+                value: v.clone(),
+                subject: None,
+            },
+            // Already a token: the store could not open it, so its key is gone.
+            (Some(_), v) if is_sealed(v) => FeedCell {
+                value: v.clone(),
+                subject: None,
+            },
+            (Some(p), v) => {
+                let subject = match &p.subject {
+                    DataSubject::Creator => r.created_by.clone(),
+                    DataSubject::Field { field } => match r.fields.get(field) {
+                        Some(Value::Str(s)) => PrincipalId::new(s).ok(),
+                        _ => None,
+                    },
+                };
+                let mut sealed = None;
+                if let Some(s) = &subject {
+                    let name = subject_name(keys, s.as_str())?;
+                    let gone = erased.get(&name).is_some_and(|at| r.updated_at.0 <= *at);
+                    if !gone {
+                        let plain = serde_json::to_string(v)?;
+                        sealed = keys
+                            .seal_one(s, &seal_scope(&r.object), f.as_str(), &plain, "", false)?
+                            .map(|(key, payload)| (format_token(&key, "", &payload), name));
+                    }
+                }
+                match sealed {
+                    Some((token, name)) => FeedCell {
+                        value: Value::Str(token),
+                        subject: Some(name),
+                    },
+                    None => FeedCell {
+                        value: Value::Null,
+                        subject: None,
+                    },
+                }
+            }
+        };
+        out.insert(f.as_str().to_string(), cell);
+    }
+    Ok(out)
+}
+
+fn upsert_body(
+    schema: &TenantSchema,
+    r: &Record,
+    keys: &mut dyn CipherSession,
+    erased: &Erased,
+) -> Result<FeedBody> {
+    Ok(FeedBody::Upsert {
         object: r.object.clone(),
         id: r.id.0,
         version: r.version,
         created_by: r.created_by.as_ref().map(|p| p.as_str().to_string()),
         created_at: r.created_at.0,
         updated_at: r.updated_at.0,
-        cells: cells(schema, r),
-    }
+        cells: cells(schema, r, keys, erased)?,
+    })
+}
+
+/// The blind name of a subject in the feed.
+pub fn subject_name(keys: &mut dyn CipherSession, subject: &str) -> Result<String> {
+    keys.blind("feed", "subject", subject, true)?
+        .ok_or_else(|| Error::refused("no-tenant-key", "the tenant has no key to blind with"))
 }
 
 impl ProjectionDb {
+    /// Note an accepted commit for the feed: the schema it leaves, so each published row is
+    /// labelled with the schema in force at its own commit. Called with
+    /// [`ProjectionDb::apply_commit`]; a commit not seen here (a crash between the store and
+    /// this call) makes the next pump publish a snapshot instead of guessing a schema.
+    pub(crate) fn note_commit(&self, commit: &Commit, receipt: &Receipt) -> Result<()> {
+        let contiguous = match (read_seen(&self.conn)?, commit.delta.base_revision) {
+            (None, None) => true,
+            (Some((nonce, rev)), Some(base)) => {
+                commit.expected_generation.map(|g| g.nonce) == Some(nonce) && rev == base.0
+            }
+            _ => false,
+        };
+        if !contiguous {
+            return Ok(());
+        }
+        let nonce = receipt.generation.nonce;
+        let schema = commit.delta.ops.iter().rev().find_map(|op| match op {
+            DeltaOp::PutSchema(s) => Some(s.clone()),
+            _ => None,
+        });
+        let tx = self.conn.unchecked_transaction()?;
+        if let Some(s) = schema {
+            put_schema(&tx, nonce, receipt.revision.0, &s)?;
+        }
+        write_seen(&tx, nonce, receipt.revision.0)?;
+        tx.commit()?;
+        Ok(())
+    }
+
     /// The feed-status contract: where the publisher is against the store.
     /// Implements: H-059
     pub fn feed_status(&self, store: &dyn Store) -> Result<FeedStatus> {
@@ -330,10 +507,12 @@ impl ProjectionDb {
         })
     }
 
-    /// Publish up to `max_commits` commits to `sink`. Returns the rows written.
+    /// Publish up to `max_commits` commits to `sink`, sealing personal cells with `keys`.
+    /// Returns the rows written. Commits landing while it runs are left for the next call.
     pub fn pump_feed(
         &self,
         store: &dyn Store,
+        keys: &mut dyn CipherSession,
         sink: &mut dyn FeedSink,
         max_commits: usize,
     ) -> Result<Vec<FeedRow>> {
@@ -341,19 +520,25 @@ impl ProjectionDb {
         let (Some(tenant), Some(generation)) = (loaded.state.tenant, loaded.generation) else {
             return Err(Error::refused("unknown-tenant", self.tenant.as_str()));
         };
-        let schema = tenant.schema.clone();
         let tname = self.tenant.as_str().to_string();
-        let row = |seq: FeedSeq, body: FeedBody| FeedRow {
+        let row = |seq: FeedSeq, schema: u64, body: FeedBody| FeedRow {
             schema_version: FEED_SCHEMA_VERSION,
             tenant: tname.clone(),
             seq,
-            tenant_schema: schema.version.0,
+            tenant_schema: schema,
             body,
         };
         let mut rows = Vec::new();
-        let mut snapshotted: Vec<(u64, String)> = Vec::new();
-        let mut state = match read_state(&self.conn)? {
-            Some(s) => s,
+        let mut published: Vec<(u64, String)> = Vec::new();
+        let mut erased = read_erased(&self.conn)?;
+        let prior = read_state(&self.conn)?;
+        let mut state = match &prior {
+            Some(s) => State {
+                epoch: s.epoch,
+                nonce: s.nonce,
+                revision: s.revision,
+                seq: s.seq,
+            },
             None => State {
                 epoch: 1,
                 nonce: generation.nonce,
@@ -361,28 +546,47 @@ impl ProjectionDb {
                 seq: 0,
             },
         };
-        if state.nonce != generation.nonce {
-            // A restore: find where the store's history and the published one part.
-            let restored = self.restored_position(store, state.revision)?;
-            state.epoch += 1;
-            state.nonce = generation.nonce;
-            // Event sequences are never reused, so the events of the new history all come after
-            // the last one consumed; the abandoned history's are told apart by their hash.
-            state.revision = restored;
-            rows.push(row(
-                FeedSeq {
-                    epoch: state.epoch,
-                    revision: restored,
-                    index: 0,
-                },
-                FeedBody::Restore { restored },
-            ));
-            // A snapshot of the store at its head follows the marker: a tombstone of the
-            // abandoned history may have removed rows the restored state holds again.
-            let all = store.load_complete(&self.tenant)?;
-            let Some(head) = all.tenant else {
+        // A restore, or a commit whose schema was not seen in the commit path: publish the store
+        // at its head instead of rows whose schema would be guessed.
+        let restored = state.nonce != generation.nonce;
+        let unseen = state.revision < tenant.revision.0
+            && schema_at(&self.conn, generation.nonce, state.revision + 1)?.is_none();
+        if restored || unseen {
+            let from = if restored {
+                // Where the store's history and the published one part.
+                self.restored_position(store, state.revision)?
+            } else {
+                state.revision
+            };
+            let all = store.load_complete_at(&self.tenant)?;
+            let (Some(head), Some(g)) = (all.state.tenant, all.generation) else {
                 return Err(Error::refused("unknown-tenant", self.tenant.as_str()));
             };
+            if prior.is_some() {
+                // The consumer drops every row of an earlier epoch: the snapshot replaces them.
+                state.epoch += 1;
+                rows.push(row(
+                    FeedSeq {
+                        epoch: state.epoch,
+                        revision: from,
+                        index: 0,
+                    },
+                    head.schema.version.0,
+                    FeedBody::Restore { restored: from },
+                ));
+            }
+            let mut after = from;
+            while after < head.revision.0 {
+                let js = store.journal_after(&self.tenant, after, 1000)?;
+                let Some(last) = js.last() else { break };
+                after = last.revision.0;
+                let js: Vec<JournalEntry> = js
+                    .into_iter()
+                    .filter(|j| j.revision <= head.revision)
+                    .collect();
+                note_erasures(&mut erased, &js, keys)?;
+                published.extend(js.into_iter().map(|j| (j.revision.0, j.events_hash)));
+            }
             for (index, r) in (1..).zip(head.records.values().flat_map(|m| m.values())) {
                 rows.push(row(
                     FeedSeq {
@@ -390,105 +594,119 @@ impl ProjectionDb {
                         revision: head.revision.0,
                         index,
                     },
-                    upsert_body(&schema, r),
+                    head.schema.version.0,
+                    upsert_body(&head.schema, r, keys, &erased)?,
                 ));
             }
-            let mut after = restored;
-            while after < head.revision.0 {
-                let js = store.journal_after(&self.tenant, after, 1000)?;
-                let Some(last) = js.last() else { break };
-                after = last.revision.0;
-                snapshotted.extend(
-                    js.into_iter()
-                        .filter(|j| j.revision <= head.revision)
-                        .map(|j| (j.revision.0, j.events_hash)),
-                );
-            }
+            state.nonce = g.nonce;
             state.revision = head.revision.0;
             state.seq = head.event_seq;
-        }
-        let journal = store.journal_after(&self.tenant, state.revision, max_commits)?;
-        let mut events: Vec<DomainEvent> = Vec::new();
-        if !journal.is_empty() {
-            let mut after = state.seq;
-            while after < tenant.event_seq {
-                let batch = store.events_after(&self.tenant, after, 1000)?;
-                let Some(tail) = batch.last() else { break };
-                after = tail.seq;
-                events.extend(batch);
+            // The head's schema is known from here on.
+            put_schema(&self.conn, g.nonce, head.revision.0, &head.schema)?;
+            match read_seen(&self.conn)? {
+                Some((n, r)) if n == g.nonce && r >= head.revision.0 => {}
+                _ => write_seen(&self.conn, g.nonce, head.revision.0)?,
             }
-        }
-        // Runs of consecutive events with one revision. After a restore a revision can have
-        // events in each history; the journal's events hash picks the commit's own.
-        let mut runs: Vec<&[DomainEvent]> = Vec::new();
-        let mut start = 0;
-        for i in 1..=events.len() {
-            if i == events.len() || events[i].revision != events[start].revision {
-                runs.push(&events[start..i]);
-                start = i;
-            }
-        }
-        let none = canon::hash_of(&Vec::<DomainEvent>::new());
-        let mut published = snapshotted;
-        for j in &journal {
-            let rev = j.revision.0;
-            let mut index = 1;
-            if let Intent::EraseSubject { subject, .. } = &j.intent {
-                rows.push(row(
-                    FeedSeq {
-                        epoch: state.epoch,
-                        revision: rev,
-                        index: 0,
-                    },
-                    FeedBody::Tombstone {
-                        subject: subject.as_str().to_string(),
-                    },
-                ));
-            }
-            // The commit's events end its run: an abandoned history's events of the same
-            // revision, if any, come before them.
-            let run: &[DomainEvent] = match runs
-                .iter()
-                .rev()
-                .filter(|r| r[0].revision.0 == rev)
-                .find_map(|r| {
-                    (0..r.len())
-                        .map(|k| &r[k..])
-                        .find(|tail| canon::hash_of(&tail.to_vec()) == j.events_hash)
-                }) {
-                Some(r) => r,
-                None if j.events_hash == none => &[],
-                None => {
-                    return Err(Error::Corrupt(format!(
-                        "no events of revision {rev} match its journal entry"
-                    )))
+        } else {
+            // Only commits at or below the head read above: their events are all in the log by
+            // then, so a commit landing meanwhile cannot leave one without its events.
+            let journal: Vec<JournalEntry> = store
+                .journal_after(&self.tenant, state.revision, max_commits)?
+                .into_iter()
+                .filter(|j| j.revision <= tenant.revision)
+                .collect();
+            note_erasures(&mut erased, &journal, keys)?;
+            let mut events: Vec<DomainEvent> = Vec::new();
+            if !journal.is_empty() {
+                let mut after = state.seq;
+                while after < tenant.event_seq {
+                    let batch = store.events_after(&self.tenant, after, 1000)?;
+                    let Some(tail) = batch.last() else { break };
+                    after = tail.seq;
+                    events.extend(batch.into_iter().filter(|e| e.seq <= tenant.event_seq));
                 }
-            };
-            for e in run {
-                let body = match &e.body {
-                    EventBody::RecordCreated { record } => Some(upsert_body(&schema, record)),
-                    EventBody::RecordUpdated { after, .. } => Some(upsert_body(&schema, after)),
-                    EventBody::RecordDeleted { before } => Some(FeedBody::Delete {
-                        object: before.object.clone(),
-                        id: before.id.0,
-                    }),
-                    _ => None,
+            }
+            // Runs of consecutive events with one revision. After a restore a revision can have
+            // events in each history; the journal's events hash picks the commit's own.
+            let mut runs: Vec<&[DomainEvent]> = Vec::new();
+            let mut start = 0;
+            for i in 1..=events.len() {
+                if i == events.len() || events[i].revision != events[start].revision {
+                    runs.push(&events[start..i]);
+                    start = i;
+                }
+            }
+            let none = canon::hash_of(&Vec::<DomainEvent>::new());
+            for j in &journal {
+                let rev = j.revision.0;
+                // Stop before a commit whose schema is not known; the next pump snapshots.
+                let Some(schema) = schema_at(&self.conn, generation.nonce, rev)? else {
+                    break;
                 };
-                if let Some(body) = body {
+                let mut index = 1;
+                if let Intent::EraseSubject { subject, .. } = &j.intent {
                     rows.push(row(
                         FeedSeq {
                             epoch: state.epoch,
                             revision: rev,
-                            index,
+                            index: 0,
                         },
-                        body,
+                        schema.version.0,
+                        FeedBody::Tombstone {
+                            subject: subject_name(keys, subject.as_str())?,
+                        },
                     ));
-                    index += 1;
                 }
-                state.seq = state.seq.max(e.seq);
+                // The commit's events end its run: an abandoned history's events of the same
+                // revision, if any, come before them.
+                let run: &[DomainEvent] = match runs
+                    .iter()
+                    .rev()
+                    .filter(|r| r[0].revision.0 == rev)
+                    .find_map(|r| {
+                        (0..r.len())
+                            .map(|k| &r[k..])
+                            .find(|tail| canon::hash_of(&tail.to_vec()) == j.events_hash)
+                    }) {
+                    Some(r) => r,
+                    None if j.events_hash == none => &[],
+                    None => {
+                        return Err(Error::Corrupt(format!(
+                            "no events of revision {rev} match its journal entry"
+                        )))
+                    }
+                };
+                for e in run {
+                    let body = match &e.body {
+                        EventBody::RecordCreated { record } => {
+                            Some(upsert_body(&schema, record, keys, &erased)?)
+                        }
+                        EventBody::RecordUpdated { after, .. } => {
+                            Some(upsert_body(&schema, after, keys, &erased)?)
+                        }
+                        EventBody::RecordDeleted { before } => Some(FeedBody::Delete {
+                            object: before.object.clone(),
+                            id: before.id.0,
+                        }),
+                        _ => None,
+                    };
+                    if let Some(body) = body {
+                        rows.push(row(
+                            FeedSeq {
+                                epoch: state.epoch,
+                                revision: rev,
+                                index,
+                            },
+                            schema.version.0,
+                            body,
+                        ));
+                        index += 1;
+                    }
+                    state.seq = state.seq.max(e.seq);
+                }
+                state.revision = rev;
+                published.push((rev, j.events_hash.clone()));
             }
-            state.revision = rev;
-            published.push((rev, j.events_hash.clone()));
         }
         sink.write(&rows)?;
         let tx = self.conn.unchecked_transaction()?;
@@ -501,8 +719,13 @@ impl ProjectionDb {
         tx.execute(
             "DELETE FROM feed_published WHERE revision > ?1",
             [state.revision as i64],
-        )
-        .ok();
+        )?;
+        for (subject, at) in &erased {
+            tx.execute(
+                "INSERT OR REPLACE INTO feed_erased(subject, at) VALUES (?1, ?2)",
+                params![subject, at],
+            )?;
+        }
         write_state(&tx, &state)?;
         tx.commit()?;
         Ok(rows)
@@ -581,6 +804,33 @@ impl Consumer {
         }
         self.cursor = Some(row.seq);
         Ok(())
+    }
+
+    /// [`Consumer::current`] with each sealed cell opened by `keys`: a cell whose key was
+    /// destroyed reads as null.
+    pub fn opened(
+        &self,
+        keys: &mut dyn CipherSession,
+    ) -> Result<BTreeMap<(ObjectTypeId, u64), Record>> {
+        let mut out = self.current();
+        for ((object, _), r) in out.iter_mut() {
+            for (f, v) in r.fields.iter_mut() {
+                let Value::Str(text) = &*v else { continue };
+                let Some(t) = parse_token(text) else { continue };
+                let plain = keys.open_one(
+                    &seal_scope(object),
+                    f.as_str(),
+                    t.key_id,
+                    t.blinds,
+                    t.payload,
+                )?;
+                *v = match plain {
+                    Some(p) => serde_json::from_str(&p)?,
+                    None => Value::Null,
+                };
+            }
+        }
+        Ok(out)
     }
 
     pub fn apply_all<'a>(&mut self, rows: impl IntoIterator<Item = &'a FeedRow>) -> Result<()> {

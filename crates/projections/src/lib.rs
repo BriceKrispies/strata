@@ -15,6 +15,7 @@
 //!   tombstones for erasure and a marker for each restore, written to a sink and applied by a
 //!   consumer that is idempotent under redelivery.
 
+mod access;
 pub mod feed;
 pub mod projection;
 pub mod report;

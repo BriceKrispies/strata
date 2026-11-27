@@ -1,11 +1,11 @@
-//! The warehouse feed through the kernel and a memory store: erasure as tombstones, restores as
-//! markers and new epochs, redelivery, idempotent sequences, replay into a projection, and a
-//! property test over random histories.
+//! The warehouse feed through the kernel and a memory store: personal cells sealed under subject
+//! keys, erasure as tombstones and destroyed keys, restores as markers and new epochs, redelivery,
+//! idempotent sequences, the schema of each commit, replay into a projection, and a property test
+//! over random histories.
 
 use crate::common::*;
 use proptest::prelude::*;
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::Arc;
 use strata_kernel::testkit::*;
 use strata_kernel::*;
 use strata_projections::feed::*;
@@ -17,7 +17,14 @@ use strata_storage_api::Store;
 /// `person`. Put into the schema directly: a schema change cannot declare personal data.
 fn personal_fixture() -> Fixture {
     let mut f = Fixture::new();
-    let mut schema = TenantSchema::clone(&f.state().schema);
+    let schema = personal_schema(&f.state().schema);
+    f.put_schema(schema);
+    f
+}
+
+/// `base` with the `profile` type and the editors' policy over it.
+fn personal_schema(base: &TenantSchema) -> TenantSchema {
+    let mut schema = TenantSchema::clone(base);
     let mut name = field_def("name", FieldType::Str, false);
     name.personal = Some(PersonalDeclaration {
         kind: PersonalKind::Name,
@@ -51,6 +58,7 @@ fn personal_fixture() -> Fixture {
             append_only: None,
         },
     );
+    schema.version = SchemaVersion(schema.version.0 + 1);
     let id = PolicyId::new("editors_profiles").unwrap();
     schema.policies.insert(
         id.clone(),
@@ -62,11 +70,12 @@ fn personal_fixture() -> Fixture {
             condition: None,
         },
     );
-    f.put_schema(schema);
-    f
+    schema
 }
 
-fn profile(f: &mut Fixture, who: &str, name: &str) -> RecordId {
+/// A profile of `who`, whose key is made as the sealed store makes it on write.
+fn profile(f: &mut Fixture, keys: &mut TestKeys, who: &str, name: &str) -> RecordId {
+    keys.ensure(&format!("{T}:{who}"));
     let (_, _, t) = f.step_as(
         editor(),
         Intent::CreateRecord {
@@ -81,7 +90,8 @@ fn profile(f: &mut Fixture, who: &str, name: &str) -> RecordId {
     created_id(&t)
 }
 
-fn erase_all(f: &mut Fixture, who: &str) {
+/// Erase `who` to the end, then destroy the subject key, as the backend's erasure does.
+fn erase_all(f: &mut Fixture, keys: &mut TestKeys, who: &str) -> i64 {
     let mut resume: (Option<ObjectTypeId>, Option<RecordId>) = (None, None);
     loop {
         let (_, _, t) = f.step_as(
@@ -104,58 +114,101 @@ fn erase_all(f: &mut Fixture, who: &str) {
             panic!("not an erasure")
         };
         if !more {
-            return;
+            break;
         }
         resume = (next_object, next_after);
     }
+    keys.destroy(&format!("{T}:{who}"));
+    f.now
 }
 
-/// Every record of the tenant, keyed as the consumer keys them.
-fn store_records(f: &Fixture) -> BTreeMap<(ObjectTypeId, u64), Record> {
-    f.state()
+/// Every record of the tenant as a consumer may read it: a personal value whose subject has no
+/// live key, or last written no later than an erasure of its subject the feed saw, reads as null.
+fn readable_records(
+    f: &Fixture,
+    keys: &TestKeys,
+    erased: &BTreeMap<String, i64>,
+) -> BTreeMap<(ObjectTypeId, u64), Record> {
+    let state = f.state();
+    state
         .records
         .iter()
         .flat_map(|(o, m)| {
-            m.values()
-                .map(move |r| ((o.clone(), r.id.0), Record::clone(r)))
+            let def = state.schema.objects.get(o);
+            m.values().map(move |r| {
+                let mut r = Record::clone(r);
+                let personal: Vec<FieldId> = def
+                    .map(|d| {
+                        d.fields
+                            .values()
+                            .filter(|fd| fd.personal.is_some())
+                            .map(|fd| fd.id.clone())
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                let subject = match r.fields.get(&field("person")) {
+                    Some(Value::Str(s)) => Some(s.clone()),
+                    _ => None,
+                };
+                for p in personal {
+                    let live = subject.as_deref().is_some_and(|s| {
+                        keys.is_live(s) && erased.get(s).is_none_or(|t| r.updated_at.0 > *t)
+                    });
+                    if let Some(v) = r.fields.get_mut(&p) {
+                        if !live {
+                            *v = Value::Null;
+                        }
+                    }
+                }
+                ((o.clone(), r.id.0), r)
+            })
         })
         .collect()
 }
 
-fn pump(f: &Fixture, sink: &mut MemorySink) -> Vec<FeedRow> {
-    f.db.pump_feed(&f.store, sink, 10_000).unwrap()
+fn pump(f: &Fixture, keys: &mut TestKeys, sink: &mut MemorySink) -> Vec<FeedRow> {
+    f.db.pump_feed(&f.store, keys, sink, 10_000).unwrap()
+}
+
+fn text_of(rows: &[FeedRow]) -> String {
+    rows.iter()
+        .map(|r| serde_json::to_string(r).unwrap())
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 /// Verifies: SCL-038
 #[test]
 fn a_tombstone_removes_only_the_subjects_rows_below_it() {
     let mut f = personal_fixture();
+    let mut keys = TestKeys::default();
     let mut sink = MemorySink::default();
-    profile(&mut f, "writer1", "Wanda One");
-    profile(&mut f, "writer2", "Walt Two");
+    profile(&mut f, &mut keys, "writer1", "Wanda One");
+    profile(&mut f, &mut keys, "writer2", "Walt Two");
     f.note("n", 1, None, None);
-    let before = pump(&f, &mut sink);
-    erase_all(&mut f, "writer1");
+    let before = pump(&f, &mut keys, &mut sink);
+    erase_all(&mut f, &mut keys, "writer1");
     // The subject is created again after the erasure.
-    let again = profile(&mut f, "writer1", "Wanda Again");
-    let after = pump(&f, &mut sink);
+    let again = profile(&mut f, &mut keys, "writer1", "Wanda Again");
+    let after = pump(&f, &mut keys, &mut sink);
+    let blind = subject_name(&mut keys, "alpha:writer1").unwrap();
     let tomb = after
         .iter()
-        .find(|r| matches!(&r.body, FeedBody::Tombstone { subject } if subject == "alpha:writer1"))
+        .find(|r| matches!(&r.body, FeedBody::Tombstone { subject } if *subject == blind))
         .expect("a tombstone")
         .seq;
     let mut c = Consumer::default();
     c.apply_all(before.iter().chain(after.iter())).unwrap();
     for (seq, row) in &c.rows {
-        if row.subjects().contains(&"alpha:writer1") {
+        if row.subjects().contains(&blind.as_str()) {
             assert!(
                 *seq > tomb,
                 "a row of the subject below the tombstone survived: {row:?}"
             );
         }
     }
-    let cur = c.current();
-    assert_eq!(cur, store_records(&f));
+    let cur = c.opened(&mut keys).unwrap();
+    assert_eq!(cur, readable_records(&f, &keys, &BTreeMap::new()));
     let recreated = &cur[&(object("profile"), again.0)];
     assert_eq!(recreated.fields[&field("name")], text("Wanda Again"));
     // Writer two's rows were not touched.
@@ -165,29 +218,95 @@ fn a_tombstone_removes_only_the_subjects_rows_below_it() {
     // Erasure race: the pre-erasure row of the subject delivered again after the tombstone.
     let stale = before
         .iter()
-        .find(|r| r.subjects().contains(&"alpha:writer1"))
+        .find(|r| r.subjects().contains(&blind.as_str()))
         .unwrap()
         .clone();
     c.apply(&stale).unwrap();
-    assert_eq!(c.current(), store_records(&f));
-    assert!(!c
-        .current()
-        .values()
-        .any(|r| r.fields.get(&field("name")) == Some(&text("Wanda One"))));
+    assert_eq!(
+        c.opened(&mut keys).unwrap(),
+        readable_records(&f, &keys, &BTreeMap::new())
+    );
+}
+
+/// Verifies: SCL-038
+#[test]
+fn erased_values_are_never_readable_in_the_sink_even_after_a_restore() {
+    let mut f = personal_fixture();
+    let mut keys = TestKeys::default();
+    let dir = std::env::temp_dir().join(format!("strata-feed-erase-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let mut sink = FileSink::new(&dir);
+    profile(&mut f, &mut keys, "writer1", "Wanda One");
+    profile(&mut f, &mut keys, "writer2", "Walt Two");
+    f.db.pump_feed(&f.store, &mut keys, &mut sink, 100).unwrap();
+    let snap = f
+        .store
+        .create_snapshot(&tenant(), "s", Timestamp(f.now))
+        .unwrap();
+    // Neither the value nor the subject's id is written in the clear, even before the erasure.
+    let file = std::fs::read_to_string(sink.path(T)).unwrap();
+    assert!(!file.contains("Wanda One") && !file.contains("Walt Two"));
+    let subject_cells: Vec<String> = read_jsonl(&sink.path(T))
+        .unwrap()
+        .iter()
+        .flat_map(|r| {
+            r.subjects()
+                .into_iter()
+                .map(str::to_string)
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    assert!(!subject_cells.is_empty());
+    assert!(subject_cells.iter().all(|s| !s.contains("writer")));
+    erase_all(&mut f, &mut keys, "writer1");
+    f.db.pump_feed(&f.store, &mut keys, &mut sink, 100).unwrap();
+    // The store is restored to before the erasure: its snapshot is published again.
+    let g = f.store.generation(&tenant()).unwrap();
+    f.store
+        .restore_snapshot(&tenant(), snap.id, g.as_ref())
+        .unwrap();
+    let rows = f.db.pump_feed(&f.store, &mut keys, &mut sink, 100).unwrap();
+    assert!(matches!(rows[0].body, FeedBody::Restore { .. }));
+    let all = read_jsonl(&sink.path(T)).unwrap();
+    // Whoever holds the feed and every live key reads nothing of the erased subject.
+    let mut opened = Vec::new();
+    for r in &all {
+        if let Some(rec) = r.record() {
+            let mut c = Consumer::default();
+            c.apply(r).unwrap();
+            opened.extend(c.opened(&mut keys).unwrap().into_values());
+            assert_eq!(rec.id, opened.last().unwrap().id);
+        }
+    }
+    let names: Vec<&Value> = opened
+        .iter()
+        .filter_map(|r| r.fields.get(&field("name")))
+        .collect();
+    assert!(names.contains(&&text("Walt Two")));
+    assert!(!names.contains(&&text("Wanda One")), "{names:?}");
+    // The consumer's copy after the restore holds the restored records, the erased value empty.
+    let mut c = Consumer::default();
+    c.apply_all(&all).unwrap();
+    assert_eq!(
+        c.opened(&mut keys).unwrap(),
+        readable_records(&f, &keys, &BTreeMap::new())
+    );
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 /// Verifies: SCL-037
 #[test]
 fn delivering_rows_again_leaves_the_consumer_unchanged() {
     let mut f = personal_fixture();
+    let mut keys = TestKeys::default();
     let mut sink = MemorySink::default();
-    let p = profile(&mut f, "writer1", "Wanda");
+    let p = profile(&mut f, &mut keys, "writer1", "Wanda");
     let n = f.note("n", 1, None, None);
-    pump(&f, &mut sink);
+    pump(&f, &mut keys, &mut sink);
     f.update_rank(n, 7);
     f.delete("profile", p);
-    erase_all(&mut f, "writer2");
-    pump(&f, &mut sink);
+    erase_all(&mut f, &mut keys, "writer2");
+    pump(&f, &mut keys, &mut sink);
     let all: Vec<FeedRow> = sink.batches.concat();
     let mut once = Consumer::default();
     once.apply_all(&all).unwrap();
@@ -199,21 +318,25 @@ fn delivering_rows_again_leaves_the_consumer_unchanged() {
     }
     twice.apply_all(&all).unwrap();
     assert_eq!(once, twice);
-    assert_eq!(once.current(), store_records(&f));
+    assert_eq!(
+        once.opened(&mut keys).unwrap(),
+        readable_records(&f, &keys, &BTreeMap::new())
+    );
 }
 
 #[test]
 fn a_publisher_that_lost_its_progress_issues_the_same_sequences_again() {
     let mut f = personal_fixture();
-    profile(&mut f, "writer1", "Wanda");
+    let mut keys = TestKeys::default();
+    profile(&mut f, &mut keys, "writer1", "Wanda");
     f.note("n", 1, None, None);
     let mut sink = MemorySink::default();
-    let first = pump(&f, &mut sink);
+    let first = pump(&f, &mut keys, &mut sink);
     // A crash after the sink's write and before the progress was recorded.
     f.db.connection()
         .execute_batch("DELETE FROM feed_state; DELETE FROM feed_published")
         .unwrap();
-    let second = pump(&f, &mut sink);
+    let second = pump(&f, &mut keys, &mut sink);
     assert_eq!(first, second);
 }
 
@@ -221,9 +344,10 @@ fn a_publisher_that_lost_its_progress_issues_the_same_sequences_again() {
 #[test]
 fn a_restore_starts_a_new_epoch_after_a_marker_naming_the_restored_position() {
     let mut f = personal_fixture();
+    let mut keys = TestKeys::default();
     let mut sink = MemorySink::default();
     let a = f.note("a", 1, None, None);
-    pump(&f, &mut sink);
+    pump(&f, &mut keys, &mut sink);
     let snap = f
         .store
         .create_snapshot(&tenant(), "s", Timestamp(f.now))
@@ -231,13 +355,13 @@ fn a_restore_starts_a_new_epoch_after_a_marker_naming_the_restored_position() {
     let restored = f.state().revision.0;
     f.update_rank(a, 50);
     f.note("lost", 2, None, None);
-    pump(&f, &mut sink);
+    pump(&f, &mut keys, &mut sink);
     let g = f.store.generation(&tenant()).unwrap();
     f.store
         .restore_snapshot(&tenant(), snap.id, g.as_ref())
         .unwrap();
     f.note("new-history", 3, None, None);
-    let rows = pump(&f, &mut sink);
+    let rows = pump(&f, &mut keys, &mut sink);
     // SCL-052: the marker comes first and names the restored position.
     assert_eq!(rows[0].body, FeedBody::Restore { restored });
     assert_eq!(rows[0].seq.epoch, 2);
@@ -247,7 +371,10 @@ fn a_restore_starts_a_new_epoch_after_a_marker_naming_the_restored_position() {
     }
     let mut c = Consumer::default();
     c.apply_all(&all).unwrap();
-    assert_eq!(c.current(), store_records(&f));
+    assert_eq!(
+        c.opened(&mut keys).unwrap(),
+        readable_records(&f, &keys, &BTreeMap::new())
+    );
     assert_eq!(
         c.current()[&(object("note"), a.0)].fields[&field("rank")],
         Value::Int(1)
@@ -256,8 +383,88 @@ fn a_restore_starts_a_new_epoch_after_a_marker_naming_the_restored_position() {
 }
 
 #[test]
+fn each_row_carries_the_schema_of_its_own_commit() {
+    let mut f = Fixture::new();
+    let mut keys = TestKeys::default();
+    let mut sink = MemorySink::default();
+    let v0 = f.state().schema.version.0;
+    let early = f.note("early", 1, None, None);
+    // A field is made personal after the first note; the feed publishes both commits later.
+    let mut schema = TenantSchema::clone(&f.state().schema);
+    let note = schema.objects.get_mut(&object("note")).unwrap();
+    let mut body = field_def("body", FieldType::Str, false);
+    body.personal = Some(PersonalDeclaration {
+        kind: PersonalKind::Name,
+        subject: DataSubject::Creator,
+        searchable: false,
+    });
+    note.fields.insert(field("body"), body);
+    schema.version = SchemaVersion(v0 + 1);
+    f.put_schema(schema);
+    let late = f.note("late", 2, None, None);
+    let rows = pump(&f, &mut keys, &mut sink);
+    let version_of = |id: RecordId| {
+        rows.iter()
+            .find(|r| matches!(&r.body, FeedBody::Upsert { id: i, .. } if *i == id.0))
+            .unwrap()
+            .tenant_schema
+    };
+    assert_eq!(version_of(early), v0);
+    assert_eq!(version_of(late), v0 + 1);
+}
+
+#[test]
+fn a_pump_racing_concurrent_commits_never_fails() {
+    let mut f = personal_fixture();
+    let mut keys = TestKeys::default();
+    let mut sink = MemorySink::default();
+    f.note("a", 1, None, None);
+    pump(&f, &mut keys, &mut sink);
+    let (tx, rx) = std::sync::mpsc::channel();
+    let store = &f.store;
+    let start = f.now;
+    let n = 300;
+    std::thread::scope(|s| {
+        // A writer commits notes while the pump runs; the commit path is told of each later.
+        s.spawn(move || {
+            for i in 0..n {
+                let loaded = store.load_complete_at(&tenant()).unwrap();
+                let context = ctx(T, editor(), start + 1 + i);
+                let intent = new_note(&format!("r{i}"), &format!("r{i}"));
+                let decided = transition(&loaded.state, &intent, &context).unwrap();
+                let commit =
+                    strata_storage_api::Commit::of(&intent, &context, &decided, loaded.generation);
+                let receipt = store.commit(&commit).unwrap();
+                tx.send((commit, receipt)).unwrap();
+            }
+        });
+        let mut done = 0;
+        while done < n {
+            for (c, r) in rx.try_iter() {
+                f.db.apply_commit(&c, &r).unwrap();
+                done += 1;
+            }
+            f.db.pump_feed(store, &mut keys, &mut sink, 10_000)
+                .expect("a busy tenant does not fail the pump");
+        }
+    });
+    pump(&f, &mut keys, &mut sink);
+    let all = sink.batches.concat();
+    for w in all.windows(2) {
+        assert!(w[0].seq < w[1].seq);
+    }
+    let mut c = Consumer::default();
+    c.apply_all(&all).unwrap();
+    assert_eq!(
+        c.opened(&mut keys).unwrap(),
+        readable_records(&f, &keys, &BTreeMap::new())
+    );
+}
+
+#[test]
 fn replaying_the_feed_file_rebuilds_the_projection() {
     let mut f = personal_fixture();
+    let mut keys = TestKeys::default();
     let ada = f.person("Ada");
     let mut ids = Vec::new();
     for i in 0..60 {
@@ -274,10 +481,10 @@ fn replaying_the_feed_file_rebuilds_the_projection() {
     let dir = std::env::temp_dir().join(format!("strata-feed-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let mut sink = FileSink::new(&dir);
-    f.db.pump_feed(&f.store, &mut sink, 25).unwrap();
+    f.db.pump_feed(&f.store, &mut keys, &mut sink, 25).unwrap();
     f.delete("note", ids[5]);
     while f.db.feed_status(&f.store).unwrap().pending > 0 {
-        f.db.pump_feed(&f.store, &mut sink, 25).unwrap();
+        f.db.pump_feed(&f.store, &mut keys, &mut sink, 25).unwrap();
     }
     let rows = read_jsonl(&sink.path(T)).unwrap();
     let mut c = Consumer::default();
@@ -316,18 +523,37 @@ proptest! {
     #![proptest_config(ProptestConfig { cases: 48, .. ProptestConfig::default() })]
 
     /// Random histories of writes, erasures, snapshots, restores and pumps, delivered with
-    /// random redelivery: the consumer's copy is the store's records, sequences only rise, and
-    /// no erased value survives its tombstone.
+    /// random redelivery: the consumer's copy is the store's records as a key holder may read
+    /// them, sequences only rise, no erased value survives its tombstone, and no value of a
+    /// subject whose key was destroyed is readable anywhere in the feed.
     #[test]
     fn the_consumer_copy_is_the_store_under_redelivery(steps in prop::collection::vec(step(), 1..28), redeliver in prop::collection::vec(any::<u16>(), 0..8)) {
         let mut f = personal_fixture();
+        let mut keys = TestKeys::default();
         let mut sink = MemorySink::default();
         let mut snaps = Vec::new();
+        // Erasures the feed saw (subject, time) and their names. One a restore abandons before a
+        // pump is the sealed store's to keep erased (the test above): this memory store holds
+        // values in the clear.
+        let mut erased_names: Vec<String> = Vec::new();
+        let mut erased_at: BTreeMap<String, i64> = BTreeMap::new();
+        let mut pending: Vec<(String, i64, Vec<String>)> = Vec::new();
+        let mut names: BTreeMap<u8, Vec<String>> = BTreeMap::new();
         let who = ["writer1", "writer2"];
+        let seen = |pending: &mut Vec<(String, i64, Vec<String>)>, names: &mut Vec<String>, at: &mut BTreeMap<String, i64>| {
+            for (s, t, n) in pending.drain(..) {
+                at.insert(s, t);
+                names.extend(n);
+            }
+        };
         for s in steps {
-            let live: Vec<(ObjectTypeId, RecordId)> = store_records(&f).keys().map(|(o, i)| (o.clone(), RecordId(*i))).collect();
+            let live: Vec<(ObjectTypeId, RecordId)> = f.state().records.iter().flat_map(|(o, m)| m.keys().map(move |i| (o.clone(), *i))).collect();
             match s {
-                Step::Profile(k) => { let nm = format!("name-{k}-{}", f.now); profile(&mut f, who[k as usize], &nm); }
+                Step::Profile(k) => {
+                    let nm = format!("name-{k}-{}", f.now);
+                    profile(&mut f, &mut keys, who[k as usize], &nm);
+                    names.entry(k).or_default().push(nm);
+                }
                 Step::Note(r) => { let s = format!("s{}", f.now); f.note(&s, r, None, None); }
                 Step::Rank(i, r) => {
                     let notes: Vec<RecordId> = live.iter().filter(|(o, _)| *o == object("note")).map(|(_, i)| *i).collect();
@@ -336,18 +562,23 @@ proptest! {
                 Step::Delete(i) => {
                     if !live.is_empty() { let (o, id) = &live[i as usize % live.len()]; f.delete(o.as_str(), *id); }
                 }
-                Step::Erase(k) => erase_all(&mut f, who[k as usize]),
-                Step::Snapshot => snaps.push(f.store.create_snapshot(&tenant(), "p", Timestamp(f.now)).unwrap().id),
+                Step::Erase(k) => {
+                    let at = erase_all(&mut f, &mut keys, who[k as usize]);
+                    pending.push((format!("{T}:{}", who[k as usize]), at, names.remove(&k).unwrap_or_default()));
+                }
+                Step::Snapshot => snaps.push((f.store.create_snapshot(&tenant(), "p", Timestamp(f.now)).unwrap().id, f.now)),
                 Step::Restore => {
-                    if let Some(id) = snaps.last() {
+                    if let Some((id, taken)) = snaps.last() {
                         let g = f.store.generation(&tenant()).unwrap();
                         f.store.restore_snapshot(&tenant(), *id, g.as_ref()).unwrap();
+                        pending.retain(|p| p.1 <= *taken);
                     }
                 }
-                Step::Pump => { pump(&f, &mut sink); }
+                Step::Pump => { pump(&f, &mut keys, &mut sink); seen(&mut pending, &mut erased_names, &mut erased_at); }
             }
         }
-        pump(&f, &mut sink);
+        pump(&f, &mut keys, &mut sink);
+        seen(&mut pending, &mut erased_names, &mut erased_at);
         let all: Vec<FeedRow> = sink.batches.concat();
         for w in all.windows(2) {
             prop_assert!(w[0].seq < w[1].seq);
@@ -362,12 +593,102 @@ proptest! {
                 }
             }
         }
-        prop_assert_eq!(c.current(), store_records(&f));
+        prop_assert_eq!(c.opened(&mut keys).unwrap(), readable_records(&f, &keys, &erased_at));
         for (seq, row) in &c.rows {
             for s in row.subjects() {
                 if let Some(t) = c.tombstones.get(s) { prop_assert!(seq > t); }
             }
         }
-        let _ = Arc::new(());
+        // Every row of the feed, opened one by one with the keys alive now.
+        let text = text_of(&all);
+        for nm in &erased_names {
+            prop_assert!(!text.contains(nm.as_str()));
+        }
+        for r in &all {
+            let mut one = Consumer::default();
+            one.apply(r).unwrap();
+            for rec in one.opened(&mut keys).unwrap().values() {
+                if let Some(Value::Str(v)) = rec.fields.get(&field("name")) {
+                    prop_assert!(!erased_names.contains(v), "{v} readable after its erasure");
+                }
+            }
+        }
     }
+}
+
+/// Verifies: SCL-038
+#[test]
+fn an_erasure_a_restore_abandoned_unseen_stays_erased_through_the_sealed_store() {
+    // The store seals personal fields under subject keys (PRV-358), as a tenant's store does.
+    let keys = SharedKeys::default();
+    let inner: std::sync::Arc<dyn Store> =
+        std::sync::Arc::new(strata_storage_api::memory::MemoryStore::with_nonces(
+            std::sync::Arc::new(strata_storage_api::SeededNonces::new(7)),
+        ));
+    let store =
+        strata_storage_api::sealed::SealedStore::new(inner, std::sync::Arc::new(keys.clone()));
+    let db = strata_projections::ProjectionDb::in_memory(tenant()).unwrap();
+    let mut now = 10_000;
+    setup_tenant(&store, &db, &mut now);
+    let base = store
+        .load_complete(&tenant())
+        .unwrap()
+        .tenant
+        .unwrap()
+        .schema
+        .clone();
+    now += 1;
+    put_schema_into(&store, &db, now, personal_schema(&base));
+    let mut step = |who: Principal, intent: Intent| {
+        now += 1;
+        step_into(&store, &db, now, who, intent)
+            .expect("accepted")
+            .2
+    };
+    let new_profile = |who: &str, name: &str| Intent::CreateRecord {
+        object: object("profile"),
+        fields: BTreeMap::from([
+            (field("person"), text(&format!("{T}:{who}"))),
+            (field("name"), text(name)),
+            (field("plan"), text("basic")),
+        ]),
+    };
+    step(editor(), new_profile("writer1", "Wanda One"));
+    step(editor(), new_profile("writer2", "Walt Two"));
+    let snap = store
+        .create_snapshot(&tenant(), "s", Timestamp(20_000))
+        .unwrap();
+    step(
+        owner(),
+        Intent::EraseSubject {
+            subject: principal_id(&format!("{T}:writer1")),
+            resume_object: None,
+            resume_after: None,
+            held_objects: vec![],
+            addressed_invitations: vec![],
+        },
+    );
+    keys.0.lock().unwrap().destroy(&format!("{T}:writer1"));
+    // Restored before the feed ever saw the erasure, and the subject given a new key since.
+    let g = store.generation(&tenant()).unwrap();
+    store
+        .restore_snapshot(&tenant(), snap.id, g.as_ref())
+        .unwrap();
+    step(editor(), new_profile("writer1", "Wanda Again"));
+    let mut sink = MemorySink::default();
+    let mut feed_keys = keys.clone();
+    let rows = db
+        .pump_feed(&store, &mut feed_keys, &mut sink, 10_000)
+        .unwrap();
+    assert!(!text_of(&rows).contains("Wanda One"));
+    let mut names = Vec::new();
+    for r in &rows {
+        let mut one = Consumer::default();
+        one.apply(r).unwrap();
+        for rec in one.opened(&mut feed_keys).unwrap().into_values() {
+            names.extend(rec.fields.get(&field("name")).cloned());
+        }
+    }
+    assert!(names.contains(&text("Walt Two")) && names.contains(&text("Wanda Again")));
+    assert!(!names.contains(&text("Wanda One")), "{names:?}");
 }

@@ -17,7 +17,7 @@ fn read_all(f: &Fixture, name: &str) -> (Vec<Row>, strata_projections::Stamp) {
     };
     let mut rows = Vec::new();
     loop {
-        let a = f.db.read(&f.store, name, &q, f.now).expect("read");
+        let a = f.db.read(&f.store, name, &q, &SYS, f.now).expect("read");
         rows.extend(a.rows);
         match a.next {
             Some(c) => q.after = Some(c),
@@ -97,6 +97,7 @@ fn a_fed_projection_is_never_served_older_than_its_lag_bound() {
                 limit: 50,
                 ..Default::default()
             },
+            &SYS,
             f.now,
         )
         .expect("within the bound");
@@ -112,6 +113,7 @@ fn a_fed_projection_is_never_served_older_than_its_lag_bound() {
                 limit: 50,
                 ..Default::default()
             },
+            &SYS,
             f.now,
         )
         .expect_err("past the bound");
@@ -136,13 +138,17 @@ fn a_projection_without_a_ready_commit_serves_nothing() {
         ..Default::default()
     };
     assert_eq!(
-        f.db.read(&f.store, "notes", &q, f.now).unwrap_err().code(),
+        f.db.read(&f.store, "notes", &q, &SYS, f.now)
+            .unwrap_err()
+            .code(),
         Some("projection-not-ready")
     );
     f.db.begin_build(&f.store, "notes", f.now).unwrap();
     f.db.build_step(&f.store, "notes", 1, f.now).unwrap();
     assert_eq!(
-        f.db.read(&f.store, "notes", &q, f.now).unwrap_err().code(),
+        f.db.read(&f.store, "notes", &q, &SYS, f.now)
+            .unwrap_err()
+            .code(),
         Some("projection-not-ready")
     );
 }
@@ -162,26 +168,26 @@ fn a_new_build_runs_beside_the_old_and_a_ready_commit_switches_reads() {
         after: None,
         limit: 20,
     };
-    let first = f.db.read(&f.store, "notes", &q, f.now).unwrap();
+    let first = f.db.read(&f.store, "notes", &q, &SYS, f.now).unwrap();
     // A second build starts and copies part of the type; reads are still served by the old one
     // and answer the same (Readiness: a non-refused answer is unchanged).
     f.db.begin_build(&f.store, "notes", f.now).unwrap();
     f.db.build_step(&f.store, "notes", 1, f.now).unwrap();
-    let during = f.db.read(&f.store, "notes", &q, f.now).unwrap();
+    let during = f.db.read(&f.store, "notes", &q, &SYS, f.now).unwrap();
     assert_eq!(during, first);
     let p = f.db.build_to_ready(&f.store, "notes", f.now, 1000).unwrap();
     let BuildProgress::Ready { build, .. } = p else {
         panic!("{p:?}")
     };
     assert_ne!(build, old);
-    let after = f.db.read(&f.store, "notes", &q, f.now).unwrap();
+    let after = f.db.read(&f.store, "notes", &q, &SYS, f.now).unwrap();
     assert_eq!(after.rows, first.rows);
     assert_eq!(after.stamp, first.stamp);
     // A cursor of the retired build is refused, every time.
     let mut q2 = q.clone();
     q2.after = first.next.clone();
     for _ in 0..2 {
-        let e = f.db.read(&f.store, "notes", &q2, f.now).unwrap_err();
+        let e = f.db.read(&f.store, "notes", &q2, &SYS, f.now).unwrap_err();
         assert_eq!(e.code(), Some("stale-cursor"));
     }
     assert_eq!(f.db.build(old).unwrap().status, BuildStatus::Retired);
@@ -189,7 +195,7 @@ fn a_new_build_runs_beside_the_old_and_a_ready_commit_switches_reads() {
     let mut q3 = q.clone();
     let mut got = Vec::new();
     loop {
-        let a = f.db.read(&f.store, "notes", &q3, f.now).unwrap();
+        let a = f.db.read(&f.store, "notes", &q3, &SYS, f.now).unwrap();
         got.extend(a.rows);
         match a.next {
             Some(c) => q3.after = Some(c),
@@ -285,7 +291,7 @@ fn a_build_across_a_restore_is_abandoned_and_a_ready_one_goes_stale() {
         limit: 5,
         ..Default::default()
     };
-    let e = f.db.read(&f.store, "ready", &q, f.now).unwrap_err();
+    let e = f.db.read(&f.store, "ready", &q, &SYS, f.now).unwrap_err();
     assert_eq!(e.code(), Some("projection-stale"));
     // A new build reaches ready on the restored history.
     f.db.begin_build(&f.store, "ready", f.now).unwrap();
@@ -327,7 +333,9 @@ fn a_schema_change_abandons_an_unfinished_build() {
         ..Default::default()
     };
     assert_eq!(
-        f.db.read(&f.store, "ready", &q, f.now).unwrap_err().code(),
+        f.db.read(&f.store, "ready", &q, &SYS, f.now)
+            .unwrap_err()
+            .code(),
         Some("projection-stale")
     );
 }
@@ -379,4 +387,120 @@ fn an_index_of_more_fields_than_the_pair_is_refused_until_composites_land() {
         })
         .unwrap_err();
     assert_eq!(e.code(), Some("index-too-wide"));
+}
+
+/// Verifies: SCL-032
+#[test]
+fn a_fed_projection_within_its_lag_refuses_after_a_restore_or_a_shape_change() {
+    let mut f = Fixture::new();
+    f.note("a", 1, None, None);
+    let snap = f
+        .store
+        .create_snapshot(&tenant(), "s", Timestamp(f.now))
+        .unwrap();
+    f.note("b", 2, None, None);
+    f.ready("fed", "note", Mode::Fed { lag_ms: 100_000 });
+    let q = ProjectionQuery {
+        limit: 50,
+        ..Default::default()
+    };
+    assert_eq!(
+        f.db.read(&f.store, "fed", &q, &SYS, f.now)
+            .unwrap()
+            .rows
+            .len(),
+        2
+    );
+    let g = f.store.generation(&tenant()).unwrap();
+    f.store
+        .restore_snapshot(&tenant(), snap.id, g.as_ref())
+        .unwrap();
+    // Well inside the lag bound, but of an abandoned history.
+    let e = f.db.read(&f.store, "fed", &q, &SYS, f.now).unwrap_err();
+    assert_eq!(e.code(), Some("projection-stale"));
+
+    let mut f = Fixture::new();
+    f.note("a", 1, None, None);
+    f.ready("fed", "note", Mode::Fed { lag_ms: 100_000 });
+    f.step_as(
+        owner(),
+        Intent::ChangeSchema {
+            changes: vec![SchemaChange::DefineField {
+                object: object("note"),
+                field: field_def("mood", FieldType::Str, false),
+            }],
+            expected_version: None,
+            existing: ExistingData::Reject,
+        },
+    );
+    let e = f.db.read(&f.store, "fed", &q, &SYS, f.now).unwrap_err();
+    assert_eq!(e.code(), Some("projection-stale"));
+}
+
+/// Verifies: SCL-031
+#[test]
+fn a_commit_larger_than_a_catch_up_round_is_never_served_part_applied() {
+    let mut f = Fixture::new();
+    f.note("a", 1, None, None);
+    f.ready("notes", "note", Mode::InCommit);
+    f.ready("fed", "note", Mode::Fed { lag_ms: 100_000 });
+    let before = f.db.active("notes").unwrap().unwrap().stamp;
+    // One commit of 1,500 events, which the projections do not see in the commit path.
+    bulk_notes_with(&mut f, 1_500, 1_500, false);
+    for name in ["notes", "fed"] {
+        let b = f.db.catch_up_round(&f.store, name, f.now).unwrap();
+        assert!(!b.whole, "{name}: 1,000 of 1,500 events applied");
+        assert_eq!(
+            b.stamp, before,
+            "{name}: the stamp stays at the last whole commit"
+        );
+    }
+    let q = ProjectionQuery {
+        limit: 200,
+        ..Default::default()
+    };
+    // The fed build answers nothing part way through a commit, even inside its lag bound.
+    let e = f.db.read(&f.store, "fed", &q, &SYS, f.now).unwrap_err();
+    assert_eq!(e.code(), Some("projection-behind"));
+    // The in-commit build catches up the rest before it answers, at the head.
+    let (rows, stamp) = read_all(&f, "notes");
+    assert_eq!(rows, f.expected("note"));
+    assert_eq!(stamp, head(&f));
+    let b = f.db.catch_up_round(&f.store, "fed", f.now).unwrap();
+    assert!(b.whole);
+    assert_eq!(b.stamp, head(&f));
+    assert_eq!(f.db.rows("fed").unwrap(), f.expected("note"));
+}
+
+/// Verifies: SCL-008
+#[test]
+fn a_reader_receives_only_the_rows_and_fields_the_kernel_shows_it() {
+    let mut f = viewer_fixture();
+    for i in 0..12 {
+        f.note(&format!("n{i}"), i, None, None);
+    }
+    f.ready("notes", "note", Mode::InCommit);
+    let viewer = user(&format!("{T}:viewer1"));
+    let q = ProjectionQuery {
+        limit: 200,
+        ..Default::default()
+    };
+    let a = f.db.read(&f.store, "notes", &q, &viewer, f.now).unwrap();
+    let rank = f.shape_pos("rank");
+    let secret = f.shape_pos("secret");
+    let ranks: Vec<Cell> = a.rows.iter().map(|r| r[rank].clone()).collect();
+    assert_eq!(ranks, (5..12).map(Cell::Int).collect::<Vec<_>>());
+    assert!(a.rows.iter().all(|r| r[secret] == Cell::Null));
+    let all = f.db.read(&f.store, "notes", &q, &SYS, f.now).unwrap();
+    assert_eq!(all.rows.len(), 12);
+    assert!(all.rows.iter().all(|r| r[secret] != Cell::Null));
+    // Filtering on the ruled field would tell the viewer about it.
+    let by_secret = ProjectionQuery {
+        eq: Some(("secret".into(), Cell::Text("s3".into()))),
+        ..q.clone()
+    };
+    let e =
+        f.db.read(&f.store, "notes", &by_secret, &viewer, f.now)
+            .unwrap_err();
+    assert_eq!(e.code(), Some("field-not-filterable"));
 }

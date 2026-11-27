@@ -22,13 +22,14 @@
 //! projection refuses reads until a new build is ready. A cursor names its build, and a cursor of
 //! a build that is no longer in service is refused, always.
 
+use crate::access::Access;
 use crate::typed::{Cell, Row, Shape, FIXED};
 use crate::{parse_nonce, Error, Result, Stamp};
 use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 use strata_kernel::{
-    DeltaOp, DomainEvent, EventBody, Need, ObjectTypeId, Record, StateRevision, TenantId,
+    DeltaOp, DomainEvent, EventBody, Need, ObjectTypeId, Principal, Record, StateRevision, TenantId,
 };
 use strata_storage_api::{Commit, Receipt, Store};
 
@@ -115,6 +116,9 @@ pub struct Build {
     pub stamp: Stamp,
     /// The last event sequence applied.
     pub stamp_seq: u64,
+    /// Whether the table holds exactly the stamp's revision. False while a commit larger than a
+    /// catch-up round is part applied: the table is then ahead of the stamp and answers nothing.
+    pub whole: bool,
     /// When the build was last seen at the head of the log.
     pub caught_up_at: Option<i64>,
     pub started_at: i64,
@@ -191,7 +195,8 @@ CREATE TABLE IF NOT EXISTS proj_build (
     shape_hash TEXT NOT NULL, status TEXT NOT NULL, reason TEXT, base_nonce TEXT NOT NULL,
     position INTEGER, copied_all INTEGER NOT NULL DEFAULT 0, stamp_nonce TEXT NOT NULL,
     stamp_revision INTEGER NOT NULL, stamp_seq INTEGER NOT NULL, caught_up_at INTEGER,
-    started_at INTEGER NOT NULL, ready_at INTEGER, pages INTEGER NOT NULL DEFAULT 0
+    started_at INTEGER NOT NULL, ready_at INTEGER, pages INTEGER NOT NULL DEFAULT 0,
+    whole INTEGER NOT NULL DEFAULT 1
 );
 ";
 
@@ -496,7 +501,7 @@ impl ProjectionDb {
             return Ok(BuildProgress::Copying { position, pages });
         }
         let build = catch_up(&self.conn, store, &self.tenant, &build, &head, now)?;
-        if build.stamp_seq == head.seq && build.stamp == head.stamp {
+        if build.whole && build.stamp_seq == head.seq && build.stamp == head.stamp {
             self.ready_commit(&build, now)?;
             return Ok(BuildProgress::Ready {
                 build: build.id,
@@ -602,6 +607,7 @@ impl ProjectionDb {
         if commit.delta.tenant != self.tenant {
             return Ok(());
         }
+        self.note_commit(commit, receipt)?;
         let (Some(base), Some(expected)) = (commit.delta.base_revision, commit.expected_generation)
         else {
             return Ok(());
@@ -622,7 +628,7 @@ impl ProjectionDb {
             let Some(build) = self.active(&name)? else {
                 continue;
             };
-            if build.status != BuildStatus::Ready || build.stamp != base {
+            if build.status != BuildStatus::Ready || !build.whole || build.stamp != base {
                 continue;
             }
             let tx = self.conn.unchecked_transaction()?;
@@ -653,7 +659,7 @@ impl ProjectionDb {
                     [build.id],
                 )?;
             } else {
-                set_stamp(&tx, build.id, &after, commit.delta.event_seq, None)?;
+                set_stamp(&tx, build.id, &after, commit.delta.event_seq, None, true)?;
             }
             tx.commit()?;
         }
@@ -678,6 +684,26 @@ impl ProjectionDb {
         Ok(build.stamp)
     }
 
+    /// One bounded round of catch-up for the build in service of `name`: at most
+    /// [`CATCH_UP_BATCH`] events, in one transaction. For a worker that spreads catch-up over
+    /// calls; a read catches up in full.
+    pub fn catch_up_round(&self, store: &dyn Store, name: &str, now: i64) -> Result<Build> {
+        let def = self.def(name)?;
+        let Some(build) = self.active(name)? else {
+            return Err(not_ready(name));
+        };
+        if build.status != BuildStatus::Ready {
+            return Err(stale(&build));
+        }
+        let (head, shape) = self.current_shape(store, &def.object)?;
+        if let Some(reason) = self.invalid(&build, &head, shape.as_ref()) {
+            self.mark_stale(&build, &reason)?;
+            return Err(Error::refused("projection-stale", reason));
+        }
+        round(&self.conn, store, &self.tenant, &build, &head, now)?;
+        read_build(&self.conn, build.id)
+    }
+
     fn mark_stale(&self, build: &Build, reason: &str) -> Result<()> {
         self.conn.execute(
             "UPDATE proj_build SET status = 'stale', reason = ?2 WHERE id = ?1",
@@ -697,19 +723,23 @@ impl ProjectionDb {
         if build.status != BuildStatus::Ready {
             return Err(stale(&build));
         }
+        // A restore or a shape change makes any build stale, whatever its mode or lag.
+        let (head, shape) = self.current_shape(store, &def.object)?;
+        if let Some(reason) = self.invalid(&build, &head, shape.as_ref()) {
+            self.mark_stale(&build, &reason)?;
+            return Err(Error::refused("projection-stale", reason));
+        }
         match def.mode {
             Mode::InCommit => {
-                let (head, shape) = self.current_shape(store, &def.object)?;
-                if let Some(reason) = self.invalid(&build, &head, shape.as_ref()) {
-                    self.mark_stale(&build, &reason)?;
-                    return Err(Error::refused("projection-stale", reason));
-                }
-                let build = if build.stamp == head.stamp {
+                let build = if build.whole && build.stamp == head.stamp {
                     build
                 } else {
                     catch_up(&self.conn, store, &self.tenant, &build, &head, now)?
                 };
-                if build.stamp != head.stamp {
+                if build.status != BuildStatus::Ready {
+                    return Err(stale(&build));
+                }
+                if !build.whole || build.stamp != head.stamp {
                     return Err(Error::refused(
                         "projection-behind",
                         format!(
@@ -720,8 +750,12 @@ impl ProjectionDb {
                 }
                 Ok(build)
             }
+            Mode::Fed { .. } if !build.whole => Err(Error::refused(
+                "projection-behind",
+                format!("{name} is part way through the commit after its stamp"),
+            )),
             Mode::Fed { lag_ms } => match build.caught_up_at {
-                Some(at) if now - at <= lag_ms => Ok(build),
+                Some(at) if now.saturating_sub(at) <= lag_ms => Ok(build),
                 at => Err(Error::refused(
                     "projection-lagging",
                     format!(
@@ -732,15 +766,33 @@ impl ProjectionDb {
         }
     }
 
-    /// A stamped page of a projection.
+    /// A stamped page of a projection, as `principal` may read it: rows of records the kernel
+    /// would not show it are left out and fields it may not read are null. A page can therefore
+    /// hold fewer rows than the limit while `next` is still given.
     pub fn read(
         &self,
         store: &dyn Store,
         name: &str,
         q: &ProjectionQuery,
+        principal: &Principal,
         now: i64,
     ) -> Result<Answer> {
         let build = self.serving(store, name, now)?;
+        let access = Access::load(store, &self.tenant, std::slice::from_ref(principal), now)?;
+        if let Some(a) = &access {
+            for f in
+                q.eq.iter()
+                    .map(|e| &e.0)
+                    .chain(q.order.iter().map(|o| &o.0))
+            {
+                if !a.may_filter(&build.shape, f) {
+                    return Err(Error::refused(
+                        "field-not-filterable",
+                        format!("{f} has a read rule; only the system may filter or order by it"),
+                    ));
+                }
+            }
+        }
         if let Some(c) = &q.after {
             if c.build != build.id {
                 return Err(Error::refused(
@@ -803,6 +855,18 @@ impl ProjectionDb {
         } else {
             None
         };
+        let rows = match &access {
+            None => rows,
+            Some(a) => {
+                let mut shown = Vec::with_capacity(rows.len());
+                for r in rows {
+                    if let Some(r) = a.row(shape, r)? {
+                        shown.push(r);
+                    }
+                }
+                shown
+            }
+        };
         Ok(Answer {
             stamp: build.stamp,
             build: build.id,
@@ -864,7 +928,8 @@ fn stale(build: &Build) -> Error {
 fn read_build(conn: &Connection, id: i64) -> Result<Build> {
     let b = conn.query_row(
         "SELECT name, shape, shape_hash, status, reason, base_nonce, position, copied_all,
-                stamp_nonce, stamp_revision, stamp_seq, caught_up_at, started_at, ready_at, pages
+                stamp_nonce, stamp_revision, stamp_seq, caught_up_at, started_at, ready_at, pages,
+                whole
          FROM proj_build WHERE id = ?1",
         [id],
         |r| {
@@ -884,6 +949,7 @@ fn read_build(conn: &Connection, id: i64) -> Result<Build> {
                 r.get::<_, i64>(12)?,
                 r.get::<_, Option<i64>>(13)?,
                 r.get::<_, i64>(14)?,
+                r.get::<_, i64>(15)?,
             ))
         },
     )?;
@@ -902,6 +968,7 @@ fn read_build(conn: &Connection, id: i64) -> Result<Build> {
             revision: StateRevision(b.9 as u64),
         },
         stamp_seq: b.10 as u64,
+        whole: b.15 != 0,
         caught_up_at: b.11,
         started_at: b.12,
         ready_at: b.13,
@@ -981,16 +1048,18 @@ fn set_stamp(
     stamp: &Stamp,
     seq: u64,
     caught_up_at: Option<i64>,
+    whole: bool,
 ) -> Result<()> {
     tx.execute(
         "UPDATE proj_build SET stamp_nonce = ?2, stamp_revision = ?3, stamp_seq = ?4,
-             caught_up_at = COALESCE(?5, caught_up_at) WHERE id = ?1",
+             caught_up_at = COALESCE(?5, caught_up_at), whole = ?6 WHERE id = ?1",
         params![
             id,
             stamp.nonce_text(),
             stamp.revision.0 as i64,
             seq as i64,
-            caught_up_at
+            caught_up_at,
+            whole as i64
         ],
     )?;
     Ok(())
@@ -1012,8 +1081,7 @@ pub(crate) fn table_rows(conn: &Connection, build: &Build) -> Result<Vec<Row>> {
 }
 
 /// Apply the events after the build's stamp, up to the head read before, in one transaction per
-/// round. The stamp advances only to the end of a whole commit (all events of its revision), and
-/// to the head's revision only when every event up to the head's sequence is applied.
+/// round, until the build reaches the head or stops at a gap.
 fn catch_up(
     conn: &Connection,
     store: &dyn Store,
@@ -1023,63 +1091,84 @@ fn catch_up(
     now: i64,
 ) -> Result<Build> {
     let mut build = build.clone();
-    loop {
-        if build.stamp_seq >= head.seq {
-            if build.stamp_seq == head.seq && build.stamp != head.stamp {
-                // No event since the stamp: the commits after it changed no record.
-                set_stamp(conn, build.id, &head.stamp, head.seq, Some(now))?;
-            } else {
-                conn.execute(
-                    "UPDATE proj_build SET caught_up_at = ?2 WHERE id = ?1",
-                    params![build.id, now],
-                )?;
-            }
-            return read_build(conn, build.id);
-        }
-        let events = store.events_after(tenant, build.stamp_seq, CATCH_UP_BATCH)?;
-        let events: Vec<DomainEvent> = events.into_iter().filter(|e| e.seq <= head.seq).collect();
-        if events.is_empty() || events[0].seq != build.stamp_seq + 1 {
-            // A gap: the log no longer holds what the stamp needs. Never advance across it.
-            conn.execute(
-                "UPDATE proj_build SET status = CASE status WHEN 'building' THEN 'abandoned' ELSE 'stale' END,
-                     reason = 'event-gap' WHERE id = ?1",
-                [build.id],
-            )?;
-            return read_build(conn, build.id);
-        }
-        // Apply whole commits only: drop a trailing commit the batch did not end, unless the
-        // batch reached the head.
-        let reached = events.last().map(|e| e.seq) == Some(head.seq);
-        let mut end = events.len();
-        if !reached {
-            let last_rev = events[end - 1].revision;
-            while end > 0 && events[end - 1].revision == last_rev {
-                end -= 1;
-            }
-            if end == 0 {
-                end = events.len();
-            }
-        }
-        let tx = conn.unchecked_transaction()?;
-        for e in &events[..end] {
-            apply_event(&tx, &build, e)?;
-        }
-        let last = &events[end - 1];
-        let (stamp, at) = if reached {
-            (head.stamp, Some(now))
-        } else {
-            (
-                Stamp {
-                    nonce: build.stamp.nonce,
-                    revision: last.revision,
-                },
-                None,
-            )
-        };
-        set_stamp(&tx, build.id, &stamp, last.seq, at)?;
-        tx.commit()?;
-        build = read_build(conn, build.id)?;
+    while let Some(next) = round(conn, store, tenant, &build, head, now)? {
+        build = next;
     }
+    read_build(conn, build.id)
+}
+
+/// One round of [`catch_up`]: `None` once the build is at the head or stopped at a gap. The stamp
+/// advances only to the end of a whole commit (all events of its revision), and to the head's
+/// revision only when every event up to the head's sequence is applied. A commit larger than the
+/// round is applied in parts with the stamp held back and the build marked not whole.
+fn round(
+    conn: &Connection,
+    store: &dyn Store,
+    tenant: &TenantId,
+    build: &Build,
+    head: &Head,
+    now: i64,
+) -> Result<Option<Build>> {
+    if build.stamp_seq >= head.seq {
+        if build.stamp_seq == head.seq && (build.stamp != head.stamp || !build.whole) {
+            // Every event up to the head is applied: the stamp is the head's.
+            set_stamp(conn, build.id, &head.stamp, head.seq, Some(now), true)?;
+        } else {
+            conn.execute(
+                "UPDATE proj_build SET caught_up_at = ?2 WHERE id = ?1",
+                params![build.id, now],
+            )?;
+        }
+        return Ok(None);
+    }
+    let events = store.events_after(tenant, build.stamp_seq, CATCH_UP_BATCH)?;
+    let events: Vec<DomainEvent> = events.into_iter().filter(|e| e.seq <= head.seq).collect();
+    if events.is_empty() || events[0].seq != build.stamp_seq + 1 {
+        // A gap: the log no longer holds what the stamp needs. Never advance across it.
+        conn.execute(
+            "UPDATE proj_build SET status = CASE status WHEN 'building' THEN 'abandoned' ELSE 'stale' END,
+                 reason = 'event-gap' WHERE id = ?1",
+            [build.id],
+        )?;
+        return Ok(None);
+    }
+    // Apply whole commits only: drop a trailing commit the batch did not end, unless the batch
+    // reached the head.
+    let reached = events.last().map(|e| e.seq) == Some(head.seq);
+    let mut end = events.len();
+    if !reached {
+        let last_rev = events[end - 1].revision;
+        while end > 0 && events[end - 1].revision == last_rev {
+            end -= 1;
+        }
+    }
+    let partial = end == 0;
+    if partial {
+        end = events.len();
+    }
+    let tx = conn.unchecked_transaction()?;
+    for e in &events[..end] {
+        apply_event(&tx, build, e)?;
+    }
+    let last = &events[end - 1];
+    let (stamp, at, whole) = if reached {
+        (head.stamp, Some(now), true)
+    } else if partial {
+        // Part of one commit: the stamp stays at the last whole commit.
+        (build.stamp, None, false)
+    } else {
+        (
+            Stamp {
+                nonce: build.stamp.nonce,
+                revision: last.revision,
+            },
+            None,
+            true,
+        )
+    };
+    set_stamp(&tx, build.id, &stamp, last.seq, at, whole)?;
+    tx.commit()?;
+    read_build(conn, build.id).map(Some)
 }
 
 fn apply_event(tx: &Connection, build: &Build, e: &DomainEvent) -> Result<()> {
