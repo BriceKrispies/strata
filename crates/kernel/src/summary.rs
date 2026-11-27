@@ -11,8 +11,8 @@
 //! [`crate::aggregates`] narrows its own); a minimum or maximum is kept as a counted multiset of the
 //! values, so removing the record that holds it leaves the next one without a rescan (SCL-025).
 //!
-//! A summary is served ([`answer`]) only to a reader who holds a role of its audience, the owner
-//! or the system, and only while the audience is [`eligibility`]-clean: every role of it reads every
+//! A summary is served ([`answer`]) only to a reader who holds a role of its audience or the owner
+//! role, and only while the audience is [`eligibility`]-clean: every role of it reads every
 //! record of the type through read policies free of conditions and no field the summary names has a
 //! read rule. Such a reader may read every record and every named field, so the aggregate they
 //! would compute over what they may read is the aggregate over all the records (D-8708).
@@ -474,12 +474,9 @@ pub fn eligibility(schema: &TenantSchema, d: &Declared<'_>) -> Result<(), String
     Ok(())
 }
 
-/// Whether a reader is one the summary is served to: the system, the owner, or a holder of a role
-/// of its audience.
+/// Whether a reader is one the summary is served to: the owner, or a holder of a role of its
+/// audience. The system reads records by the policies like any reader, so it is not served one.
 fn in_audience(tenant: &TenantState, decl: &SummaryDecl, principal: &Principal) -> bool {
-    if matches!(principal, Principal::System) {
-        return true;
-    }
     let roles = roles_of(tenant, principal);
     roles.contains(&owner_role()) || decl.audience.iter().any(|role| roles.contains(role))
 }

@@ -238,9 +238,10 @@ fn check_all(world: &World) {
             summary::differences(held, &recounted)
         );
         let Some(live) = live else { continue };
-        for who in [writer(), owner(), Principal::System] {
+        for who in [writer(), owner()] {
             let served = run_as(world, who.clone(), kept.id.as_str());
-            let computed = run_as(world, Principal::System, live.id.as_str());
+            // The owner reads every note, as every reader of the audience does.
+            let computed = run_as(world, owner(), live.id.as_str());
             match (served, computed) {
                 (Ok(s), Ok(c)) => {
                     assert_eq!(s.maintained, Some(true), "{key} served from the summary");
