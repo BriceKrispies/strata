@@ -162,6 +162,36 @@ fn postgres_store_keeps_the_tenant_generation() {
     });
 }
 
+/// Scoped commits on PostgreSQL (ST-4): a commit conflicts only on a write to what its decision
+/// read, and is otherwise decided again on the store's counters.
+#[test]
+#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
+fn postgres_scopes_commits_by_read_and_write_set() {
+    conformance::scoped_commits_conform(&fresh_store());
+}
+
+/// Field statistics kept in the commit on PostgreSQL (ST-4).
+#[test]
+#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
+fn postgres_keeps_field_statistics() {
+    conformance::statistics_follow_commits(&fresh_store());
+}
+
+/// One commit that writes a record more than once, on PostgreSQL (ST-4).
+#[test]
+#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
+fn postgres_counts_each_write_of_a_commit_once() {
+    conformance::statistics_follow_multi_write_commits(&fresh_store());
+}
+
+/// Writers at once on PostgreSQL (ST-4): the serial run in commit order, and one commit and one
+/// replay for two requests with one idempotency key.
+#[test]
+#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
+fn postgres_commits_concurrent_writers_serially() {
+    conformance::concurrent_commits_conform(&fresh_store());
+}
+
 /// Verifies: STO-002
 ///
 /// The generation is one small row: it is read from a tenant whose schema document cannot be read.

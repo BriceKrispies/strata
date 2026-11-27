@@ -19,7 +19,7 @@ use serde_json::{json, Value as Json_};
 use std::time::Instant;
 use strata_protocol::api::{
     AggregateRunRequest, Empty, ErrorCode, IdRequest, MembersRequest, Mutation, SessionReply,
-    ViewRequest, HEADER_CORRELATION, HEADER_OPERATOR,
+    ViewRequest, HEADER_CORRELATION, HEADER_OPERATOR, HEADER_SESSION,
 };
 use strata_protocol::ws::MAX_FRAME;
 
@@ -672,6 +672,58 @@ async fn platform_diagnostics(
     app.blocking(ops::platform_diagnostics).await?.map(Json)
 }
 
+/// What explain-query asks: the tenant and its named query.
+#[derive(serde::Deserialize)]
+struct ExplainRequest {
+    tenant: String,
+    query: String,
+}
+
+/// explain-query (D-8703, SCL-011): for the platform operator only, as the platform diagnostics
+/// are. Field statistics and plans are a copy of what tenants hold, so no session, tenant role or
+/// the shared service credential alone reaches them; each call, refused or served, is an audit
+/// entry.
+async fn platform_explain_query(
+    State(app): State<Shared>,
+    headers: HeaderMap,
+    Json(request): Json<ExplainRequest>,
+) -> Result<Json<Json_>, ApiError> {
+    let correlation = headers
+        .get(HEADER_CORRELATION)
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or("")
+        .to_string();
+    let presented = headers
+        .get(HEADER_OPERATOR)
+        .and_then(|value| value.to_str().ok());
+    let scope = json!({ "tenant": request.tenant, "query": request.query });
+    // A tenant session is never the operator, whatever else the request carries.
+    let session = headers.contains_key(HEADER_SESSION);
+    match (&app.operator_token, presented) {
+        _ if session => {
+            app.audit("platform.explain_refused", &correlation, scope);
+            return Err(ApiError::new(
+                ErrorCode::Forbidden,
+                "explain-query is for the platform operator",
+            ));
+        }
+        (Some(expected), Some(given)) if auth::same_secret(given, expected) => {}
+        (Some(_), _) => {
+            app.audit("platform.explain_refused", &correlation, scope);
+            return Err(ApiError::new(
+                ErrorCode::Unauthenticated,
+                "operator credential required",
+            ));
+        }
+        (None, _) if app.cfg.dev => {}
+        (None, _) => return Err(ApiError::new(ErrorCode::NotFound, "not available")),
+    }
+    app.audit("platform.explain_read", &correlation, scope);
+    app.blocking(move |app| ops::platform_explain_query(app, &request.tenant, &request.query))
+        .await?
+        .map(Json)
+}
+
 /// Create a tenant while the process runs: install its bundle and give its owner a first login.
 /// The service credential is the only requirement, as for the platform diagnostics, so this is for
 /// the operator's tools on the backend's own network; the BFF has no route to it.
@@ -1234,6 +1286,10 @@ pub fn router(app: Shared) -> Router {
         .route("/internal/segments/preview", post(crate::segments::preview))
         .route("/internal/diagnostics", post(diagnostics))
         .route("/internal/platform/diagnostics", post(platform_diagnostics))
+        .route(
+            "/internal/platform/explain-query",
+            post(platform_explain_query),
+        )
         .route("/internal/platform/tenants", post(platform_create_tenant))
         .route(
             "/internal/platform/settings/set",

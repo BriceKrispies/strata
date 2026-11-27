@@ -74,6 +74,7 @@ use strata_storage_api::{
     ThrottleRow, ThrottleRule, ThrottleSettle, ThrottleVerdict, TotpRecord,
 };
 
+mod field_stats;
 mod index_page;
 mod pair_index;
 mod search_index;
@@ -597,7 +598,55 @@ const TENANT_MIGRATIONS: &[Migration] = &[
     SCHEDULES_RUN_KEYS_RETENTION,
     SEALING_MIGRATION,
     GENERATION_MIGRATION,
+    SCOPE_MARKS_MIGRATION,
+    FIELD_STATS_MIGRATION,
 ];
+
+/// Tenant step 26 (ST-4): the field statistics kept in the commit ([`field_stats`]), counted
+/// from the records when the file is next opened.
+const FIELD_STATS_MIGRATION: Migration = Migration {
+    version: 26,
+    name: "field statistics",
+    sql: field_stats::STATS_SQL,
+};
+
+/// Tenant step 25 (ST-4): the generation counter that last wrote each scope key
+/// ([`strata_storage_api::scope`]), beside the change counter. Every view from before the step is
+/// treated as stale: the whole-tenant key is marked with the current counter.
+const SCOPE_MARKS_MIGRATION: Migration = Migration {
+    version: 25,
+    name: "scope marks",
+    sql: "
+    ALTER TABLE object_revisions ADD COLUMN changed_gen INTEGER NOT NULL DEFAULT 0;
+    INSERT INTO object_revisions (object, revision, changed_gen)
+        SELECT '', 0, counter FROM generation WHERE id = 1
+        ON CONFLICT (object) DO UPDATE SET changed_gen = excluded.changed_gen;
+    ",
+};
+
+/// Mark a scope key with the generation counter of the write transaction that wrote it.
+fn mark_scope(tx: &Connection, key: &str, counter: u64) -> StoreResult<()> {
+    tx.execute(
+        "INSERT INTO object_revisions (object, revision, changed_gen) VALUES (?1, 0, ?2)
+         ON CONFLICT (object) DO UPDATE SET changed_gen = excluded.changed_gen",
+        params![key, counter as i64],
+    )
+    .map_err(db)?;
+    Ok(())
+}
+
+/// The generation counter that last wrote a scope key, 0 for never.
+fn scope_mark(tx: &Connection, key: &str) -> StoreResult<u64> {
+    let mark = tx
+        .query_row(
+            "SELECT changed_gen FROM object_revisions WHERE object = ?1",
+            params![key],
+            |r| r.get::<_, i64>(0),
+        )
+        .optional()
+        .map_err(db)?;
+    Ok(mark.unwrap_or(0).max(0) as u64)
+}
 
 /// Tenant step 24 (WG-5389): the generation of the tenant, in a row of its own beside the tenant
 /// row ([`strata_storage_api::generation`]): one row, a nonce as 32 hex digits, the counter, and the
@@ -1213,6 +1262,7 @@ fn write_record(tx: &Transaction<'_>, record: &Record) -> StoreResult<()> {
             )));
         }
     }
+    field_stats::put(tx, record)?;
     tx.execute(
         "INSERT INTO records (object, id, version, data) VALUES (?1, ?2, ?3, ?4)
          ON CONFLICT (object, id) DO UPDATE SET version = excluded.version, data = excluded.data",
@@ -1989,6 +2039,7 @@ impl SqliteStore {
         db.write(dbe, index_page::rebuild_if_marked)?;
         db.write(dbe, pair_index::sync_stored)?;
         db.write(dbe, search_index::rebuild_if_marked)?;
+        db.write(dbe, field_stats::rebuild_if_marked)?;
         Ok(db)
     }
 
@@ -2547,6 +2598,7 @@ impl SqliteStore {
                     search_index::write_entries(tx, &search_schema, record)?;
                 }
                 DeltaOp::DeleteRecord { object, id } => {
+                    field_stats::delete(tx, object, id.0 as i64)?;
                     tx.execute(
                         "DELETE FROM records WHERE object = ?1 AND id = ?2",
                         params![object.as_str(), id.0 as i64],
@@ -2575,6 +2627,9 @@ impl SqliteStore {
         }
         for object in strata_storage_api::changed_objects(delta) {
             raise_object_revision(tx, object.as_str())?;
+        }
+        for key in strata_storage_api::scope::commit_written_keys(commit) {
+            mark_scope(tx, &key, produced.counter)?;
         }
         // The generation is raised in the transaction that changes what a load returns, and is
         // in no hash and in no journalled form.
@@ -3111,6 +3166,17 @@ impl Store for SqliteStore {
             .flatten())
     }
 
+    fn field_stats(
+        &self,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+    ) -> StoreResult<Option<strata_kernel::query_plan::TypeStats>> {
+        Ok(Some(
+            self.on_tenant(tenant, |conn| field_stats::read(conn, object))?
+                .unwrap_or_default(),
+        ))
+    }
+
     fn object_revisions(
         &self,
         tenant: &TenantId,
@@ -3386,6 +3452,53 @@ impl Store for SqliteStore {
             }
         }
         result
+    }
+
+    fn commit_scoped(
+        &self,
+        commit: &Commit,
+        scope: &strata_storage_api::scope::CommitScope,
+        rebase: &strata_storage_api::scope::Rebase<'_>,
+    ) -> StoreResult<Receipt> {
+        use strata_storage_api::scope::{self as sc, Verdict};
+        let delta = &commit.delta;
+        let Some(file) = self.tenant_db(&delta.tenant)? else {
+            return Err(sc::conflict(commit, None, None));
+        };
+        let wake = commit.jobs.iter().map(|job| job.due_at.0).min();
+        if let Some(due) = wake {
+            self.wake_at(&delta.tenant, due)?;
+        }
+        let receipt = file.write(dbe, |tx| {
+            let current = header_with(tx, &delta.tenant, Some(&self.schemas))?;
+            let found = current.as_ref().map(|h| h.revision);
+            let held = match current {
+                Some(_) => read_generation(tx)?,
+                None => None,
+            };
+            match sc::verdict(commit, scope, found, held, |key| scope_mark(tx, key))? {
+                Verdict::Apply => Self::apply(tx, commit, &*self.nonces, &self.schemas),
+                Verdict::Rebase => {
+                    let (Some(current), Some(held)) = (current, held) else {
+                        return Err(sc::conflict(commit, found, held));
+                    };
+                    let base = sc::RebaseBase {
+                        revision: current.revision,
+                        next_record: current.next_record,
+                        event_seq: current.event_seq,
+                        generation: held,
+                    };
+                    let rebased = rebase(&base)?;
+                    sc::check_rebased(&rebased, &base)?;
+                    Self::apply(tx, &rebased, &*self.nonces, &self.schemas)
+                }
+                Verdict::Conflict => Err(sc::conflict(commit, found, held)),
+            }
+        })?;
+        if let Some(due) = wake {
+            let _ = self.wake_at(&delta.tenant, due);
+        }
+        Ok(receipt)
     }
 
     fn commit_with_segments(
@@ -5039,6 +5152,7 @@ impl Store for SqliteStore {
             if done != Default::default() {
                 if let Some(held) = held {
                     write_generation(tx, &held.raised())?;
+                    mark_scope(tx, strata_storage_api::scope::HEADER, held.raised().counter)?;
                 }
             }
             Ok(done)
@@ -5366,6 +5480,7 @@ impl Store for SqliteStore {
             ledger::check_restorable(tx, &state)?;
             check_append_only_restorable(tx, tenant, &state)?;
             tx.execute("DELETE FROM records", []).map_err(db)?;
+            field_stats::clear(tx)?;
             raise_object_revision(tx, "")?;
             tx.execute(
                 "UPDATE tenant SET name = ?1, revision = ?2, next_record = ?3, event_seq = MAX(event_seq, ?4), schema = ?5, members = ?6
@@ -5423,13 +5538,15 @@ impl Store for SqliteStore {
                 insert_jobs(tx, tenant, &jobs, Timestamp(0))?;
             }
             // A restore draws a new nonce and raises the counter, in this transaction.
+            let counter = held.map_or(0, |g| g.counter) + 1;
             write_generation(
                 tx,
                 &Generation {
                     nonce: self.nonces.draw(tenant),
-                    counter: held.map_or(0, |g| g.counter) + 1,
+                    counter,
                 },
             )?;
+            mark_scope(tx, strata_storage_api::scope::EVERYTHING, counter)?;
             Ok(())
         })?;
         let _ = self.wake_refresh(tenant, &file);

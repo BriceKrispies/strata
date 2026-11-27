@@ -121,6 +121,15 @@ pub fn visible_in(
 /// The state a read is expected to need. A named query needs a bounded window of its object
 /// type, never the whole of it (KRN-1286); a request the kernel will refuse needs nothing.
 pub fn read_needs(schema: &TenantSchema, request: &ReadRequest) -> Vec<Need> {
+    read_needs_with_stats(schema, request, None)
+}
+
+/// [`read_needs`] for a read planned with the store's statistics of the query's object type.
+pub fn read_needs_with_stats(
+    schema: &TenantSchema,
+    request: &ReadRequest,
+    stats: Option<&crate::query_plan::TypeStats>,
+) -> Vec<Need> {
     match request {
         ReadRequest::Named {
             query,
@@ -131,7 +140,7 @@ pub fn read_needs(schema: &TenantSchema, request: &ReadRequest) -> Vec<Need> {
             let Some(def) = schema.queries.get(query) else {
                 return Vec::new();
             };
-            crate::query_plan::named_needs(schema, def, params, *page_size, cursor.as_ref())
+            crate::query_plan::named_needs(schema, def, params, *page_size, cursor.as_ref(), stats)
         }
         ReadRequest::Records { object, ids } if ids.len() <= limits::MAX_READ_IDS => ids
             .iter()
@@ -149,6 +158,17 @@ pub fn read(
     state: &State,
     request: &ReadRequest,
     ctx: &Context,
+) -> Result<ReadResult, DomainError> {
+    read_with_stats(state, request, ctx, None)
+}
+
+/// [`read`] with a named query served by the plan the store's statistics of its object type
+/// choose among the sound plans ([`crate::query_plan::chosen_plan`]): the same rows (SCL-018).
+pub fn read_with_stats(
+    state: &State,
+    request: &ReadRequest,
+    ctx: &Context,
+    stats: Option<&crate::query_plan::TypeStats>,
 ) -> Result<ReadResult, DomainError> {
     if state.tenant_id != ctx.tenant {
         return Err(DomainError::new(
@@ -210,6 +230,7 @@ pub fn read(
                 *page_size,
                 cursor.as_ref(),
                 ctx,
+                stats,
             );
         }
     };

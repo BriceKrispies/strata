@@ -373,6 +373,14 @@ impl Store for FaultyStore {
         self.inner.tenant_summary(tenant)
     }
 
+    fn field_stats(
+        &self,
+        tenant: &TenantId,
+        object: &strata_kernel::ObjectTypeId,
+    ) -> StoreResult<Option<strata_kernel::query_plan::TypeStats>> {
+        self.inner.field_stats(tenant, object)
+    }
+
     fn object_revisions(
         &self,
         tenant: &TenantId,
@@ -1256,6 +1264,19 @@ impl Store for FaultyStore {
 
     fn commit_segments(&self, commit: &segments::SegmentCommit) -> StoreResult<Receipt> {
         self.inner.commit_segments(commit)
+    }
+
+    fn commit_scoped(
+        &self,
+        commit: &Commit,
+        scope: &strata_storage_api::scope::CommitScope,
+        rebase: &strata_storage_api::scope::Rebase<'_>,
+    ) -> StoreResult<Receipt> {
+        self.commit_through(|| {
+            let receipt = self.inner.commit_scoped(commit, scope, rebase)?;
+            self.note_creation(commit);
+            Ok(receipt)
+        })
     }
 
     fn search_candidates(

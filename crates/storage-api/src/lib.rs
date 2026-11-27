@@ -13,7 +13,10 @@
 //!   entry, counters, session revocations) or none of it.
 //! - **Conflict detection.** A commit is applied only if the tenant's stored revision equals the
 //!   delta's base revision (or the tenant is absent when the base is `None`). Otherwise it
-//!   fails with [`StoreError::Conflict`] and changes nothing.
+//!   fails with [`StoreError::Conflict`] and changes nothing. A scoped commit
+//!   ([`Store::commit_scoped`]) conflicts only when a key its decision read was written since
+//!   the view it was decided on; otherwise it is decided again on the store's counters and
+//!   applied ([`scope`]).
 //! - **Isolation.** Commits to one tenant are serialisable: each sees the state left by the
 //!   previous one. A load returns a state that some commit actually produced, never a mixture.
 //!   Adapters may serialise all writers; they may not expose a partially applied commit.
@@ -54,11 +57,13 @@ pub mod ledger_audit;
 pub mod memory;
 pub mod resident;
 pub mod schedules;
+pub mod scope;
 pub mod sealed;
 pub mod search;
 pub mod segment_jobs;
 pub mod segment_pump;
 pub mod segments;
+pub mod stats;
 
 #[cfg(feature = "conformance")]
 pub mod conformance;
@@ -853,6 +858,19 @@ pub trait Store: Send + Sync {
     /// One tenant's summary, or `None` when it does not exist. Reads that tenant only.
     fn tenant_summary(&self, tenant: &TenantId) -> StoreResult<Option<TenantSummary>>;
 
+    /// The field statistics of an object type of a tenant, as the commits that wrote its records
+    /// left them ([`stats`], D-8705): what a read plans with. `None` when the store keeps none,
+    /// and a read then takes the planner's plan without statistics. Never more than the store
+    /// holds: statistics change which sound plan serves a read, never its rows (SCL-018).
+    fn field_stats(
+        &self,
+        tenant: &TenantId,
+        object: &strata_kernel::ObjectTypeId,
+    ) -> StoreResult<Option<strata_kernel::query_plan::TypeStats>> {
+        let _ = (tenant, object);
+        Ok(None)
+    }
+
     /// The change counter of each of `objects` in one tenant: a number that rises in the commit
     /// that writes or deletes a record of the object type, and when a snapshot is restored, and
     /// never falls or repeats for a different state of the records of the type. A stored result
@@ -958,6 +976,34 @@ pub trait Store: Send + Sync {
     /// the generation produced.
     /// Implements: CT-014
     fn commit(&self, commit: &Commit) -> StoreResult<Receipt>;
+
+    /// Apply a commit whose decision read only `scope.reads` (with the header), decided on the
+    /// view at `scope.since` ([`scope`]). In one write transaction: a key read that was written
+    /// after `since`, or a new nonce, is a [`StoreError::Conflict`] and nothing changes; a commit
+    /// based on the tenant's revision and generation is applied as [`Store::commit`] applies it;
+    /// otherwise the tenant has moved on through commits that wrote none of those keys, and the
+    /// commit `rebase` returns for the store's counters is applied instead. Every commit marks
+    /// the keys it writes ([`scope::written_keys`]) with the generation counter it produces; a
+    /// restore marks [`scope::EVERYTHING`].
+    ///
+    /// The default keeps no marks and answers with the whole-tenant guard, which is sound for any
+    /// scope: only a commit based on the store's generation, decided on that same view, applies.
+    fn commit_scoped(
+        &self,
+        commit: &Commit,
+        scope: &scope::CommitScope,
+        rebase: &scope::Rebase<'_>,
+    ) -> StoreResult<Receipt> {
+        let _ = rebase;
+        if commit.expected_generation != Some(scope.since) {
+            return Err(StoreError::Conflict {
+                expected: commit.delta.base_revision,
+                found: None,
+                found_generation: None,
+            });
+        }
+        self.commit(commit)
+    }
 
     /// The first result recorded under an idempotency key for this tenant and principal scope
     /// (see [`idempotency_scope`]), when the record is younger than its own retention
@@ -1951,6 +1997,10 @@ pub struct Executed {
     pub receipt: Receipt,
     /// Commits that lost a race and were decided again.
     pub conflicts: usize,
+    /// Commits the store applied after deciding them again on its counters, because the tenant
+    /// had moved on through commits that wrote nothing the decision read ([`scope`]). Not a
+    /// conflict: nothing was loaded again.
+    pub rebased: usize,
     /// The result is the first result recorded under the request's idempotency key: nothing was
     /// committed by this call. `transition` then holds the output, evidence and sequence of the
     /// first call, and no delta operations, events or effects.
@@ -1986,7 +2036,7 @@ pub fn execute_by(
     ctx: &Context,
     deadline: Option<Instant>,
 ) -> Result<Executed, ExecuteError> {
-    execute_guarded(store, intent, ctx, deadline, None, None)
+    execute_guarded(store, intent, ctx, deadline, None, None, None)
 }
 
 /// [`execute_by`] with the jobs the commit creates held to the tenant's allowance by `admission`
@@ -1998,7 +2048,7 @@ pub fn execute_admitting(
     deadline: Option<Instant>,
     admission: Option<&dyn admission::JobAdmission>,
 ) -> Result<Executed, ExecuteError> {
-    execute_guarded(store, intent, ctx, deadline, None, admission)
+    execute_guarded(store, intent, ctx, deadline, None, None, admission)
 }
 
 /// [`execute_by`] for a change decided on the tenant as it was at revision `at`, such as one an
@@ -2014,20 +2064,37 @@ pub fn execute_at(
     deadline: Option<Instant>,
     at: StateRevision,
 ) -> Result<Executed, ExecuteError> {
-    execute_guarded(store, intent, ctx, deadline, Some(at), None)
+    execute_guarded(store, intent, ctx, deadline, Some(at), None, None)
 }
 
-/// The body of [`execute_by`] and [`execute_at`]: with `at`, the decision and the commit are for
-/// that revision only and a conflict is never retried; with `admission`, the jobs the commit
-/// creates are held to the tenant's allowance (D-6533).
+/// [`execute_by`] for a change made on what the caller was shown at generation `since`: it is
+/// committed only while nothing the decision reads has been written since then ([`scope`]).
+/// Commits to other object types in between do not refuse it. A conflict is not retried, as in
+/// [`execute_at`].
+pub fn execute_since(
+    store: &dyn Store,
+    intent: &Intent,
+    ctx: &Context,
+    deadline: Option<Instant>,
+    since: Generation,
+) -> Result<Executed, ExecuteError> {
+    execute_guarded(store, intent, ctx, deadline, None, Some(since), None)
+}
+
+/// The body of [`execute_by`], [`execute_at`] and [`execute_since`]: with `at` or `since`, a
+/// conflict is never retried; with `admission`, the jobs the commit creates are held to the
+/// tenant's allowance (D-6533). Without either, a commit with no segment write is scoped: it
+/// conflicts only on what its decision read.
 fn execute_guarded(
     store: &dyn Store,
     intent: &Intent,
     ctx: &Context,
     deadline: Option<Instant>,
     at: Option<StateRevision>,
+    since: Option<Generation>,
     admission: Option<&dyn admission::JobAdmission>,
 ) -> Result<Executed, ExecuteError> {
+    let retries = at.is_none() && since.is_none();
     let expired = || {
         deadline.is_some_and(|at| Instant::now() >= at).then(|| {
             ExecuteError::Store(StoreError::Unavailable(
@@ -2048,6 +2115,12 @@ fn execute_guarded(
     }
     let mut conflicts = 0;
     'attempt: loop {
+        if let Some(error) = expired() {
+            return Err(error);
+        }
+        let first = store.load_at(&ctx.tenant, &[])?;
+        // Looked up after the load: a first use committed after this load writes the key's scope
+        // key past the generation, so a scoped commit of this attempt conflicts and replays.
         if let Some(key) = &ctx.idempotency_key {
             let scope = idempotency_scope_for(intent, ctx);
             if let Some(first) = store.idempotent_result(&ctx.tenant, &scope, key, ctx.now)? {
@@ -2061,14 +2134,11 @@ fn execute_guarded(
                     transition: first.result,
                     receipt: first.receipt,
                     conflicts,
+                    rebased: 0,
                     replayed: true,
                 });
             }
         }
-        if let Some(error) = expired() {
-            return Err(error);
-        }
-        let first = store.load_at(&ctx.tenant, &[])?;
         // The generation of the attempt: the one the first load returned. The decision is made on
         // rows of this generation only, and the commit is accepted only while the tenant is
         // still at it.
@@ -2084,19 +2154,40 @@ fn execute_guarded(
                 }));
             }
         }
+        if let Some(since) = since {
+            // The view the caller was shown is not of this storage, or is newer than it.
+            let comparable =
+                generation.is_some_and(|g| g.nonce == since.nonce && g.counter >= since.counter);
+            if !comparable {
+                return Err(ExecuteError::Store(StoreError::Conflict {
+                    expected: None,
+                    found: header.tenant.as_deref().map(|t| t.revision),
+                    found_generation: generation,
+                }));
+            }
+        }
         let mut wanted: BTreeSet<Need> =
             strata_kernel::needs(header.tenant.as_deref().map(|t| t.schema.as_ref()), intent)
                 .into_iter()
                 .collect();
         let mut rounds = 0;
-        let mut transition = loop {
+        let (mut transition, decided_on) = loop {
             let list: Vec<Need> = wanted.iter().cloned().collect();
             let loaded = store.load_at(&ctx.tenant, &list)?;
-            if loaded.generation != generation {
+            // A commit that may be scoped is validated against the first load's generation: a
+            // write in between to anything it read is a conflict then, and any other costs no
+            // retry. Otherwise the commit names that generation and the store refuses it.
+            let tolerated = at.is_none()
+                && admission.is_none()
+                && matches!(
+                    (generation, loaded.generation),
+                    (Some(first), Some(now)) if first.nonce == now.nonce && now.counter > first.counter
+                );
+            if loaded.generation != generation && !tolerated {
                 // The tenant changed between two loads of one attempt: what was read is not one
                 // state. Start again from a fresh load, as a lost race does.
                 let found = loaded.state.tenant.as_deref().map(|t| t.revision);
-                if at.is_some() || conflicts >= MAX_CONFLICT_RETRIES {
+                if !retries || conflicts >= MAX_CONFLICT_RETRIES {
                     return Err(ExecuteError::Store(StoreError::Conflict {
                         expected: at.or_else(|| header.tenant.as_deref().map(|t| t.revision)),
                         found,
@@ -2128,7 +2219,7 @@ fn execute_guarded(
                     rounds += 1;
                 }
                 Err(error) => return Err(ExecuteError::Domain(error)),
-                Ok(transition) => break transition,
+                Ok(transition) => break (transition, state),
             }
         };
         // The state the decision was made on is the one the caller named, or the commit says so.
@@ -2147,19 +2238,117 @@ fn execute_guarded(
         let decided = match segments::decide_change(store, &transition, ctx, hop) {
             Ok(decided) => decided,
             Err(ExecuteError::Store(StoreError::Conflict { .. }))
-                if at.is_none() && conflicts < MAX_CONFLICT_RETRIES =>
+                if retries && conflicts < MAX_CONFLICT_RETRIES =>
             {
                 conflicts += 1;
                 continue;
             }
             Err(error) => return Err(error),
         };
+        let failures = decided.failures.clone();
         transition.evidence.extend(decided.failures);
         // The last look at the clock before the write: past this point the change is made.
         if let Some(error) = expired() {
             return Err(error);
         }
         let mut commit = Commit::of(intent, ctx, &transition, generation);
+        // A commit that moves no membership and holds no admitted job is scoped: the store
+        // refuses it only for a write to what the decision read, and otherwise decides it again
+        // on its own counters. A segment write is keyed by the decided ids, so it is not.
+        let scoped = match (generation, transition.delta.base_revision) {
+            (Some(generation), Some(_))
+                if at.is_none() && admission.is_none() && decided.write.is_empty() =>
+            {
+                let mut reads = scope::read_keys(&wanted);
+                // The key was looked up before deciding: a concurrent first use is a conflict,
+                // and the retry replays it.
+                if let Some(key) = &ctx.idempotency_key {
+                    reads.insert(scope::idempotency_key(
+                        &idempotency_scope_for(intent, ctx),
+                        key,
+                    ));
+                }
+                Some(scope::CommitScope {
+                    since: since.unwrap_or(generation),
+                    reads,
+                })
+            }
+            _ => None,
+        };
+        if let Some(scope) = scoped {
+            let again: std::cell::RefCell<Option<Transition>> = std::cell::RefCell::new(None);
+            let refused: std::cell::RefCell<Option<DomainError>> = std::cell::RefCell::new(None);
+            let rebase = |base: &scope::RebaseBase| -> StoreResult<Commit> {
+                let mut state = decided_on.clone();
+                if let Some(tenant) = state.tenant.as_mut() {
+                    let tenant = Arc::make_mut(tenant);
+                    tenant.revision = base.revision;
+                    tenant.next_record = base.next_record;
+                    tenant.event_seq = base.event_seq;
+                }
+                match strata_kernel::transition(&state, intent, ctx) {
+                    Ok(mut decided) => {
+                        decided.evidence.extend(failures.iter().cloned());
+                        let commit = Commit::of(intent, ctx, &decided, Some(base.generation));
+                        *again.borrow_mut() = Some(decided);
+                        Ok(commit)
+                    }
+                    // The decision is the serial one on the current state: a refusal stands.
+                    Err(error) if error.kind != ErrorKind::InsufficientState => {
+                        *refused.borrow_mut() = Some(error);
+                        Err(scope::conflict(
+                            &commit,
+                            Some(base.revision),
+                            Some(base.generation),
+                        ))
+                    }
+                    Err(_) => Err(scope::conflict(
+                        &commit,
+                        Some(base.revision),
+                        Some(base.generation),
+                    )),
+                }
+            };
+            match store.commit_scoped(&commit, &scope, &rebase) {
+                Ok(receipt) => {
+                    let (transition, rebased) = match again.into_inner() {
+                        Some(decided) => (decided, 1),
+                        None => (transition, 0),
+                    };
+                    return Ok(Executed {
+                        transition,
+                        receipt,
+                        conflicts,
+                        rebased,
+                        replayed: false,
+                    });
+                }
+                Err(error) => {
+                    if let Some(refusal) = refused.into_inner() {
+                        return Err(ExecuteError::Domain(refusal));
+                    }
+                    match error {
+                        StoreError::Conflict { .. }
+                            if retries && conflicts < MAX_CONFLICT_RETRIES =>
+                        {
+                            conflicts += 1;
+                            let pause_ms = 5 * (conflicts as u64);
+                            std::thread::sleep(std::time::Duration::from_millis(pause_ms));
+                            continue;
+                        }
+                        error => return Err(error.into()),
+                    }
+                }
+            }
+        }
+        // Unscoped with a view named: the decision must be on that same view.
+        if since.is_some() && since != generation {
+            return Err(ExecuteError::Store(StoreError::Conflict {
+                expected: transition.delta.base_revision,
+                found: transition.delta.base_revision,
+                found_generation: generation,
+            }));
+        }
         // The continuations and events the change leaves are jobs of the same commit (WG-5165).
         commit.jobs.extend(segment_jobs::of_write(
             &decided.write,
@@ -2184,12 +2373,11 @@ fn execute_guarded(
                     transition,
                     receipt,
                     conflicts,
+                    rebased: 0,
                     replayed: false,
                 });
             }
-            Err(StoreError::Conflict { .. })
-                if at.is_none() && conflicts < MAX_CONFLICT_RETRIES =>
-            {
+            Err(StoreError::Conflict { .. }) if retries && conflicts < MAX_CONFLICT_RETRIES => {
                 conflicts += 1;
                 // Pause before reloading, longer on each retry (at most 8 retries: 5 ms to 40 ms
                 // per pause, 180 ms in all), so that the commit which won can finish.
@@ -2212,15 +2400,36 @@ pub fn query(
     request: &ReadRequest,
     ctx: &Context,
 ) -> Result<ReadResult, ExecuteError> {
+    Ok(query_planned(store, request, ctx)?.0)
+}
+
+/// [`query`], with the plan that served a named query: the one the store's statistics of its
+/// object type choose among the sound plans (`None` for any other read).
+pub fn query_planned(
+    store: &dyn Store,
+    request: &ReadRequest,
+    ctx: &Context,
+) -> Result<(ReadResult, Option<strata_kernel::query_plan::QueryPlan>), ExecuteError> {
     let header = store.load(&ctx.tenant, &[])?;
     let Some(tenant) = header.tenant.as_deref() else {
-        return strata_kernel::read(&header, request, ctx).map_err(ExecuteError::Domain);
+        let read = strata_kernel::read(&header, request, ctx).map_err(ExecuteError::Domain)?;
+        return Ok((read, None));
     };
-    let initial = strata_kernel::read_needs(&tenant.schema, request);
+    let def = match request {
+        ReadRequest::Named { query, .. } => tenant.schema.queries.get(query),
+        ReadRequest::Records { .. } => None,
+    };
+    let stats = match def {
+        Some(def) => store.field_stats(&ctx.tenant, &def.object)?,
+        None => None,
+    };
+    let plan =
+        def.map(|def| strata_kernel::query_plan::chosen_plan(&tenant.schema, def, stats.as_ref()));
+    let initial = strata_kernel::read_needs_with_stats(&tenant.schema, request, stats.as_ref());
     let covered = covering::load_covering(store, &ctx.tenant, initial, |state, asked| {
-        covering::read_asking(state, request, ctx, asked)
+        covering::read_asking_with_stats(state, request, ctx, stats.as_ref(), asked)
     })?;
-    covered.outcome.map_err(ExecuteError::Domain)
+    Ok((covered.outcome.map_err(ExecuteError::Domain)?, plan))
 }
 
 /// The most rounds an aggregate may spend loading the records a policy, a read rule or its filter

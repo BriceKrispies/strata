@@ -12,6 +12,7 @@
 //! compiles today: [`corpus::CorpusLoader`] (WG-5398), [`generation::GenerationView`] (WG-5389)
 //! and the layers of [`modes`] (WG-5390, WG-5391). Design: `docs/working-set.md`, "Experiments".
 
+pub mod concurrent;
 pub mod corpus;
 pub mod decide;
 mod delegate;

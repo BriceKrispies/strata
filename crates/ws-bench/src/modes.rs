@@ -222,6 +222,18 @@ impl Hook for CountingHook {
         self.note_commit(&done);
         done
     }
+
+    fn commit_scoped(
+        &self,
+        inner: &dyn Store,
+        commit: &Commit,
+        scope: &strata_storage_api::scope::CommitScope,
+        rebase: &strata_storage_api::scope::Rebase<'_>,
+    ) -> StoreResult<Receipt> {
+        let done = inner.commit_scoped(commit, scope, rebase);
+        self.note_commit(&done);
+        done
+    }
 }
 
 /// A layer that forwards everything and reports itself a placeholder.

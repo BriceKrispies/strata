@@ -145,6 +145,9 @@ pub struct Conflicts {
     pub retries: u64,
     /// Contended updates that lost their race at the revision the client had seen.
     pub contended_conflicts: u64,
+    /// Commits the store decided again on its own counters because only keys the decision did not
+    /// read had changed (ST-4): not a retry.
+    pub rebased: u64,
 }
 
 #[derive(Clone, Debug, Default, Serialize)]
@@ -186,4 +189,7 @@ pub struct Report {
     pub object_aliases: BTreeMap<String, String>,
     /// Operations the primary tenant could not map onto its schema when it was opened.
     pub unmapped: Vec<String>,
+    /// Writers on threads at once, when the run asked for them (`--writers`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub concurrent: Option<crate::concurrent::ConcurrentReport>,
 }

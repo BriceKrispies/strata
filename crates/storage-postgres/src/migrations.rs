@@ -614,4 +614,22 @@ pub(crate) const TENANT_MIGRATIONS: &[Migration] = &[
         WHERE EXISTS (SELECT 1 FROM tenant);
     ",
     },
+    Migration {
+        version: 25,
+        name: "scope marks",
+        // The generation counter that last wrote each scope key (ST-4), as in the SQLite adapter.
+        // Every view from before the step is stale: the whole-tenant key takes the current counter.
+        sql: "
+    ALTER TABLE object_revisions ADD COLUMN changed_gen BIGINT NOT NULL DEFAULT 0;
+    INSERT INTO object_revisions (object, revision, changed_gen)
+        SELECT '', 0, counter FROM generation WHERE id = 1
+        ON CONFLICT (object) DO UPDATE SET changed_gen = excluded.changed_gen;
+    ",
+    },
+    Migration {
+        version: 26,
+        name: "field statistics",
+        // Kept in the commit (ST-4); counted from the records when the schema is next opened.
+        sql: crate::field_stats::STATS_SQL,
+    },
 ];

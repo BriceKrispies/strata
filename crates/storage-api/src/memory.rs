@@ -34,6 +34,10 @@ struct Inner {
     generations: BTreeMap<TenantId, Generation>,
     /// The change counter of each object type of each tenant ([`Store::object_revisions`]).
     object_revisions: BTreeMap<(TenantId, ObjectTypeId), u64>,
+    /// The generation counter that last wrote each scope key of each tenant ([`crate::scope`]).
+    marks: BTreeMap<(TenantId, String), u64>,
+    /// The field statistics of each tenant ([`crate::stats`]), maintained by every commit.
+    stats: BTreeMap<TenantId, crate::stats::Counts>,
     /// Every event in commit order, with its position in its tenant's outbox and whether it was
     /// published.
     events: Vec<(u64, DomainEvent, bool)>,
@@ -323,6 +327,21 @@ impl Store for MemoryStore {
         }))
     }
 
+    fn field_stats(
+        &self,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+    ) -> StoreResult<Option<strata_kernel::query_plan::TypeStats>> {
+        let inner = self.lock()?;
+        Ok(Some(
+            inner
+                .stats
+                .get(tenant)
+                .map(|counts| counts.stats(object))
+                .unwrap_or_default(),
+        ))
+    }
+
     fn object_revisions(
         &self,
         tenant: &TenantId,
@@ -455,6 +474,43 @@ impl Store for MemoryStore {
     ) -> StoreResult<Receipt> {
         let mut inner = self.lock()?;
         commit_in(&mut inner, commit, Some(write), &*self.nonces)
+    }
+
+    fn commit_scoped(
+        &self,
+        commit: &Commit,
+        scope: &crate::scope::CommitScope,
+        rebase: &crate::scope::Rebase<'_>,
+    ) -> StoreResult<Receipt> {
+        let mut inner = self.lock()?;
+        let tenant = &commit.delta.tenant;
+        let current = inner.tenants.get(tenant).cloned();
+        let found = current.as_ref().map(|t| t.revision);
+        let held = inner.generations.get(tenant).copied();
+        let verdict = crate::scope::verdict(commit, scope, found, held, |key| {
+            Ok(inner
+                .marks
+                .get(&(tenant.clone(), key.to_string()))
+                .copied()
+                .unwrap_or(0))
+        })?;
+        match (verdict, current, held) {
+            (crate::scope::Verdict::Apply, _, _) => {
+                commit_in(&mut inner, commit, None, &*self.nonces)
+            }
+            (crate::scope::Verdict::Rebase, Some(current), Some(held)) => {
+                let base = crate::scope::RebaseBase {
+                    revision: current.revision,
+                    next_record: current.next_record,
+                    event_seq: current.event_seq,
+                    generation: held,
+                };
+                let rebased = rebase(&base)?;
+                crate::scope::check_rebased(&rebased, &base)?;
+                commit_in(&mut inner, &rebased, None, &*self.nonces)
+            }
+            _ => Err(crate::scope::conflict(commit, found, held)),
+        }
     }
 
     fn commit_segments(&self, commit: &crate::segments::SegmentCommit) -> StoreResult<Receipt> {
@@ -1438,6 +1494,10 @@ impl Store for MemoryStore {
         if done != Default::default() {
             if let Some(held) = held {
                 inner.generations.insert(tenant.clone(), held.raised());
+                inner.marks.insert(
+                    (tenant.clone(), crate::scope::HEADER.to_string()),
+                    held.raised().counter,
+                );
             }
         }
         Ok(done)
@@ -1756,6 +1816,15 @@ impl Store for MemoryStore {
         inner
             .journal
             .retain(|entry| entry.tenant != *tenant || entry.revision <= state.revision);
+        inner.stats.insert(
+            tenant.clone(),
+            crate::stats::Counts::of(
+                state
+                    .records
+                    .values()
+                    .flat_map(|records| records.values().map(|record| &**record)),
+            ),
+        );
         inner.tenants.insert(tenant.clone(), state);
         // A restore draws a new nonce and raises the counter: the rows are not any state the
         // generation was ever seen with.
@@ -1766,6 +1835,10 @@ impl Store for MemoryStore {
                 nonce: self.nonces.draw(tenant),
                 counter,
             },
+        );
+        inner.marks.insert(
+            (tenant.clone(), crate::scope::EVERYTHING.to_string()),
+            counter,
         );
         self.epoch.fetch_add(1, Ordering::Relaxed);
         // The membership and wake rows no longer rest on the records that were put back: every
@@ -1832,6 +1905,7 @@ impl Store for MemoryStore {
         let mut inner = self.lock()?;
         self.epoch.fetch_add(1, Ordering::Relaxed);
         inner.tenants.remove(tenant);
+        inner.stats.remove(tenant);
         inner.generations.remove(tenant);
         inner.positions.remove(tenant);
         inner.events.retain(|(_, event, _)| event.tenant != *tenant);
@@ -2350,12 +2424,38 @@ fn commit_in(
     }
 
     // Nothing above changed the store; everything below cannot fail.
+    let counts = inner.stats.entry(tenant.clone()).or_default();
+    // Each op against the record as the ops before it in this commit left it.
+    let mut written: BTreeMap<(ObjectTypeId, RecordId), Option<Arc<Record>>> = BTreeMap::new();
+    for op in &commit.delta.ops {
+        let (object, id, new) = match op {
+            strata_kernel::DeltaOp::PutRecord(record) => {
+                (&record.object, record.id, Some(record.clone()))
+            }
+            strata_kernel::DeltaOp::DeleteRecord { object, id } => (object, *id, None),
+            _ => continue,
+        };
+        let key = (object.clone(), id);
+        let old = match written.get(&key) {
+            Some(old) => old.clone(),
+            None => current
+                .as_deref()
+                .and_then(|t| t.records.get(object))
+                .and_then(|by_id| by_id.get(&id))
+                .cloned(),
+        };
+        let _ = crate::stats::apply(counts, old.as_deref(), new.as_deref());
+        written.insert(key, new);
+    }
     inner.tenants.insert(tenant.clone(), Arc::new(next));
     let produced = match held {
         Some(held) => held.raised(),
         None => Generation::first(nonces.draw(tenant)),
     };
     inner.generations.insert(tenant.clone(), produced);
+    for key in crate::scope::commit_written_keys(commit) {
+        inner.marks.insert((tenant.clone(), key), produced.counter);
+    }
     for object in crate::changed_objects(&commit.delta) {
         *inner
             .object_revisions

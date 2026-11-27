@@ -27,6 +27,8 @@ pub mod automation;
 pub mod blocks;
 pub mod canon;
 pub mod capabilities;
+pub mod case_fold;
+pub mod composite;
 pub mod computed;
 pub mod declared_types;
 pub mod definitions;
@@ -73,7 +75,9 @@ pub mod world;
 
 pub use expr::{CmpOp, Expr, Scope};
 pub use intent::*;
-pub use read::{audience_needs, read, read_needs, visible, visible_in};
+pub use read::{
+    audience_needs, read, read_needs, read_needs_with_stats, read_with_stats, visible, visible_in,
+};
 pub use schema::*;
 pub use state::*;
 pub use transition::{

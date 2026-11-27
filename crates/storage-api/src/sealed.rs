@@ -1062,6 +1062,21 @@ impl Store for SealedStore {
         self.inner.commit_with_segments(&sealed, write)
     }
 
+    fn commit_scoped(
+        &self,
+        commit: &Commit,
+        scope: &crate::scope::CommitScope,
+        rebase: &crate::scope::Rebase<'_>,
+    ) -> StoreResult<Receipt> {
+        let sealed = self.seal_commit_audit(self.seal_commit(commit)?)?;
+        let rebase_sealed = |base: &crate::scope::RebaseBase| -> StoreResult<Commit> {
+            Ok(self
+                .seal_commit_audit(self.seal_commit(&rebase(base)?)?)?
+                .into_owned())
+        };
+        self.inner.commit_scoped(&sealed, scope, &rebase_sealed)
+    }
+
     fn events_after(
         &self,
         tenant: &TenantId,
@@ -1826,6 +1841,14 @@ impl Store for SealedStore {
 
     fn commit_segments(&self, commit: &SegmentCommit) -> StoreResult<Receipt> {
         self.inner.commit_segments(commit)
+    }
+
+    fn field_stats(
+        &self,
+        tenant: &TenantId,
+        object: &strata_kernel::ObjectTypeId,
+    ) -> StoreResult<Option<strata_kernel::query_plan::TypeStats>> {
+        self.inner.field_stats(tenant, object)
     }
 
     fn object_revisions(

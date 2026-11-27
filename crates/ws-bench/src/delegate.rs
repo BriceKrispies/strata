@@ -46,6 +46,14 @@ impl<H: Hook> Store for Layer<H> {
         self.inner.get().tenant_summary(tenant)
     }
 
+    fn field_stats(
+        &self,
+        tenant: &TenantId,
+        object: &strata_kernel::ObjectTypeId,
+    ) -> StoreResult<Option<strata_kernel::query_plan::TypeStats>> {
+        self.inner.get().field_stats(tenant, object)
+    }
+
     fn object_revisions(
         &self,
         tenant: &TenantId,
@@ -923,6 +931,19 @@ impl<H: Hook> Store for Layer<H> {
 
     fn commit_segments(&self, commit: &segments::SegmentCommit) -> StoreResult<Receipt> {
         self.inner.get().commit_segments(commit)
+    }
+
+    fn commit_scoped(
+        &self,
+        commit: &Commit,
+        scope: &scope::CommitScope,
+        rebase: &scope::Rebase<'_>,
+    ) -> StoreResult<Receipt> {
+        let done = self
+            .hook
+            .commit_scoped(self.inner.get().as_ref(), commit, scope, rebase);
+        self.hook.wrote(&commit.delta.tenant, done.as_ref().err());
+        done
     }
 
     fn search_candidates(

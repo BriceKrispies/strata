@@ -29,7 +29,7 @@ use strata_kernel::{
     TenantId, TenantSchema, Timestamp,
 };
 use strata_storage_api::{
-    execute, execute_at, partial_state, query, ExecuteError, Store, StoreError,
+    execute, execute_at, execute_since, partial_state, query, ExecuteError, Store, StoreError,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -55,6 +55,13 @@ pub struct Config {
     pub reuse: bool,
     /// The byte budget of `--mode full`'s working set.
     pub budget_bytes: u64,
+    /// Contended updates are guarded by the whole tenant's revision, as before scoped commits:
+    /// the baseline the scoped guard is measured against (ST-4).
+    pub whole_tenant_guard: bool,
+    /// Writers run on threads at once after the scenario ([`crate::concurrent`]); 0 for none.
+    pub writers: usize,
+    /// The object types those writers write, writer `i` the type `i % writer_types`.
+    pub writer_types: usize,
 }
 
 /// The budget of `--mode full` when none is given: 64 MiB.
@@ -71,14 +78,18 @@ impl Config {
             count_bytes: false,
             reuse: false,
             budget_bytes: DEFAULT_BUDGET_BYTES,
+            whole_tenant_guard: false,
+            writers: 0,
+            writer_types: 1,
         }
     }
 }
 
-/// What a client remembers: the revision it last saw of each tenant.
+/// What a client remembers: the revision it last saw of each tenant, and the generation of that
+/// view when the read returned one.
 #[derive(Default)]
 struct Client {
-    seen: BTreeMap<usize, u64>,
+    seen: BTreeMap<usize, (u64, Option<Generation>)>,
 }
 
 enum Body {
@@ -210,6 +221,7 @@ pub fn run(
                 .collect()
         })
         .collect();
+    let under_test = opened.primary.clone();
     let counting = Arc::new(CountingHook::with_bytes(cfg.count_bytes));
     let built = build(
         opened.primary.clone(),
@@ -252,6 +264,14 @@ pub fn run(
         .as_ref()
         .map_or(0, |s| s.count as usize)
         + 1;
+    if cfg.writers > 0 {
+        report.concurrent = Some(crate::concurrent::writers(
+            under_test.as_ref(),
+            cfg.writers,
+            cfg.writer_types,
+            25,
+        )?);
+    }
     Ok(report)
 }
 
@@ -787,18 +807,23 @@ impl Runner<'_> {
     ) {
         let tid = self.tenants[tenant].tenant().clone();
         let compare = self.cfg.coherence != CoherenceLevel::Off;
-        let (test, ns) = if timed {
-            self.timed(|store| store.load(&tid, needs))
+        let (loaded, ns) = if timed {
+            self.timed(|store| store.load_at(&tid, needs))
         } else {
-            (self.built.store.load(&tid, needs), 0)
+            (self.built.store.load_at(&tid, needs), 0)
         };
         if timed {
             self.record_latency(kind, ns);
         }
+        let generation = loaded.as_ref().ok().and_then(|l| l.generation);
+        let test = loaded.map(|l| l.state);
         let test_answer = self.state_answer(&test, needs);
-        if let Ok(state) = &test {
+        // A probe after a fault is the harness looking, not the client: its view stays.
+        if let (Ok(state), None) = (&test, after_fault) {
             if let Some(t) = state.tenant.as_deref() {
-                self.clients[client].seen.insert(tenant, t.revision.0);
+                self.clients[client]
+                    .seen
+                    .insert(tenant, (t.revision.0, generation));
             }
         }
         if timed {
@@ -871,7 +896,9 @@ impl Runner<'_> {
         self.record_latency(kind, ns);
         let test_answer = answer(&test);
         if let Ok(read) = &test {
-            self.clients[client].seen.insert(tenant, read.revision.0);
+            self.clients[client]
+                .seen
+                .insert(tenant, (read.revision.0, None));
         }
         self.answers.update(test_answer.0.as_bytes());
         let outcome = match &test {
@@ -936,8 +963,10 @@ impl Runner<'_> {
             None
         };
         let mut retries = 0u64;
+        let whole = self.cfg.whole_tenant_guard;
         let (mut result, mut ns) = self.timed(|store| match at {
-            Some(at) => execute_at(store, &intent, &ctx, None, StateRevision(at)),
+            Some((_, Some(since))) if !whole => execute_since(store, &intent, &ctx, None, since),
+            Some((at, _)) => execute_at(store, &intent, &ctx, None, StateRevision(at)),
             None => execute(store, &intent, &ctx),
         });
         if at.is_some()
@@ -956,9 +985,11 @@ impl Runner<'_> {
         let answer = match &result {
             Ok(done) => {
                 retries += done.conflicts as u64;
-                self.clients[client]
-                    .seen
-                    .insert(tenant, done.receipt.revision.0);
+                self.report.conflicts.rebased += done.rebased as u64;
+                self.clients[client].seen.insert(
+                    tenant,
+                    (done.receipt.revision.0, Some(done.receipt.generation)),
+                );
                 self.after_write(tenant, &intent, object.as_ref(), &done.transition.delta.ops);
                 Self::decision(&Ok(done.transition.clone()))
             }

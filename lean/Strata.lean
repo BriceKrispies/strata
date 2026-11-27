@@ -59,6 +59,9 @@ import Strata.Reads
 import Strata.PlanProofs
 import Strata.Need
 import Strata.ReadSlice
+import Strata.Concurrency
+import Strata.Query.Plan
+import Strata.Query.Redaction
 import Strata.Search
 import Strata.Aggregates
 

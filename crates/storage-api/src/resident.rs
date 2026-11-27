@@ -827,6 +827,17 @@ impl Store for ResidentStore {
         self.committed(commit, || self.inner.commit_with_segments(commit, write))
     }
 
+    // A rebased commit produces a generation the carry-forward does not expect, so what is held
+    // for the tenant is dropped, never carried.
+    fn commit_scoped(
+        &self,
+        commit: &Commit,
+        scope: &crate::scope::CommitScope,
+        rebase: &crate::scope::Rebase<'_>,
+    ) -> StoreResult<Receipt> {
+        self.committed(commit, || self.inner.commit_scoped(commit, scope, rebase))
+    }
+
     fn capabilities(&self) -> Capabilities {
         self.inner.capabilities()
     }
@@ -849,6 +860,14 @@ impl Store for ResidentStore {
 
     fn tenant_summary(&self, tenant: &TenantId) -> StoreResult<Option<TenantSummary>> {
         self.inner.tenant_summary(tenant)
+    }
+
+    fn field_stats(
+        &self,
+        tenant: &TenantId,
+        object: &strata_kernel::ObjectTypeId,
+    ) -> StoreResult<Option<strata_kernel::query_plan::TypeStats>> {
+        self.inner.field_stats(tenant, object)
     }
 
     fn object_revisions(

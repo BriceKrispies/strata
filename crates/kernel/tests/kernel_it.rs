@@ -72,6 +72,9 @@ mod triggers;
 #[path = "ancestry.rs"]
 mod ancestry;
 
+#[path = "composite.rs"]
+mod composite;
+
 #[path = "computed.rs"]
 mod computed;
 

@@ -266,6 +266,9 @@ fn cases<'a>() -> Vec<Case<'a>> {
     case!("tenant_summary", Expect::Same, |f| {
         let _ = f.store.tenant_summary(&f.alpha);
     });
+    case!("field_stats", Expect::Same, |f| {
+        let _ = f.store.field_stats(&f.alpha, &object("note"));
+    });
     case!("object_revisions", Expect::Same, |f| {
         let _ = f.store.object_revisions(&f.alpha, &[object("note")]);
     });
@@ -319,6 +322,32 @@ fn cases<'a>() -> Vec<Case<'a>> {
         };
         f.commit_note(&f.alpha, "differential-segments", Some(&write))
             .unwrap();
+    });
+    case!("commit_scoped", Expect::Raises, |f| {
+        let intent = new_note("differential-scoped", "differential-scoped");
+        let schema = f
+            .store
+            .load(&f.alpha, &[])
+            .unwrap()
+            .tenant
+            .unwrap()
+            .schema
+            .clone();
+        let wanted = needs(Some(&schema), &intent);
+        let loaded = f.store.load_at(&f.alpha, &wanted).unwrap();
+        let context = ctx("alpha", user("alpha:writer1"), f.next());
+        let decided = transition(&loaded.state, &intent, &context).expect("the note is accepted");
+        let commit = Commit::of(&intent, &context, &decided, loaded.generation);
+        let scope = crate::scope::CommitScope {
+            since: loaded.generation.expect("alpha exists"),
+            reads: crate::scope::read_keys(&wanted),
+        };
+        let refuse = |_: &crate::scope::RebaseBase| -> StoreResult<Commit> {
+            Err(StoreError::Invalid(
+                "no rebase at the store's own view".into(),
+            ))
+        };
+        f.store.commit_scoped(&commit, &scope, &refuse).unwrap();
     });
     case!("commit_segments", Expect::Same, |f| {
         // A segment write that no transition carries moves no record, and so no generation.

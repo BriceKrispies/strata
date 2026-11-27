@@ -38,6 +38,39 @@ fn memory_store_answers_pair_pages() {
     conformance::pair_pages_follow_writes_and_definitions(&MemoryStore::new());
 }
 
+/// Scoped commits (ST-4): a commit conflicts only on a write to what its decision read.
+#[test]
+fn memory_store_scopes_commits_by_read_and_write_set() {
+    conformance::scoped_commits_conform(&MemoryStore::new());
+}
+
+/// Writers at once (ST-4): the outcome is the serial run in commit order, and two requests with
+/// one idempotency key give one commit and one replay.
+#[test]
+fn memory_store_commits_concurrent_writers_serially() {
+    conformance::concurrent_commits_conform(&MemoryStore::new());
+}
+
+/// Field statistics kept in the commit (ST-4) equal a recount after every kind of write and a
+/// restore, and a read is served by the plan they choose.
+#[test]
+fn memory_store_keeps_field_statistics() {
+    conformance::statistics_follow_commits(&MemoryStore::new());
+}
+
+/// One commit that writes a record more than once leaves the statistics of its last state.
+#[test]
+fn memory_store_counts_each_write_of_a_commit_once() {
+    conformance::statistics_follow_multi_write_commits(&MemoryStore::new());
+}
+
+#[test]
+fn resident_store_over_memory_scopes_commits() {
+    let store =
+        strata_storage_api::ResidentStore::new(std::sync::Arc::new(MemoryStore::new()), 64 * 1024);
+    conformance::scoped_commits_conform(&store);
+}
+
 /// The generation of a tenant follows what a load returns, for every method of the trait; a
 /// commit is accepted only at the generation its decision was made on; a load's generation is the
 /// generation of its rows under concurrent commits; and a seeded store is reproducible.

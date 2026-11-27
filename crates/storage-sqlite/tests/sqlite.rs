@@ -477,6 +477,35 @@ fn open_tenant_files_are_bounded() {
     }
 }
 
+/// Scoped commits on SQLite (ST-4): a commit conflicts only on a write to what its decision read.
+#[test]
+fn sqlite_scopes_commits_by_read_and_write_set() {
+    let store = SqliteStore::open_in_memory(Timestamp(1)).unwrap();
+    conformance::scoped_commits_conform(&store);
+}
+
+/// Field statistics kept in the commit on SQLite (ST-4).
+#[test]
+fn sqlite_keeps_field_statistics() {
+    let store = SqliteStore::open(&fresh_path("statistics"), Timestamp(1)).unwrap();
+    conformance::statistics_follow_commits(&store);
+}
+
+/// One commit that writes a record more than once, on SQLite (ST-4).
+#[test]
+fn sqlite_counts_each_write_of_a_commit_once() {
+    let store = SqliteStore::open(&fresh_path("statistics-multi"), Timestamp(1)).unwrap();
+    conformance::statistics_follow_multi_write_commits(&store);
+}
+
+/// Writers at once on one SQLite file (ST-4): the serial run in commit order, and one commit and
+/// one replay for two requests with one idempotency key.
+#[test]
+fn sqlite_commits_concurrent_writers_serially() {
+    let store = SqliteStore::open(&fresh_path("concurrent"), Timestamp(1)).unwrap();
+    conformance::concurrent_commits_conform(&store);
+}
+
 /// The tenant generation of the contract holds on SQLite: it follows what a load returns for
 /// every method of the trait, a commit is accepted only at the generation its decision was made
 /// on, a load's generation is the generation of its rows under concurrent commits, and a seeded
@@ -686,7 +715,11 @@ fn a_tenant_file_from_before_the_generation_gets_one() {
         let conn = rusqlite::Connection::open(&file).unwrap();
         conn.execute_batch(
             "DROP TABLE generation;
-             DELETE FROM tenant_migrations WHERE version = 24;",
+             ALTER TABLE object_revisions DROP COLUMN changed_gen;
+             DROP TABLE stat_fields;
+             DROP TABLE stat_values;
+             DROP TABLE stat_rebuild;
+             DELETE FROM tenant_migrations WHERE version >= 24;",
         )
         .unwrap();
     }
@@ -696,6 +729,15 @@ fn a_tenant_file_from_before_the_generation_gets_one() {
         .unwrap()
         .expect("the step wrote one");
     assert_eq!(held.counter, 1);
+    // The statistics step counted the records the file already held.
+    let kept = store.field_stats(&alpha, &object("note")).unwrap().unwrap();
+    let complete = store.load_complete(&alpha).unwrap();
+    let records = complete.tenant.as_ref().unwrap();
+    assert_eq!(
+        kept,
+        strata_kernel::query_plan::type_stats(records.records_of(&object("note")).map(|r| &**r))
+    );
+    assert_eq!(kept.records, 1);
     // The tenant commits from there.
     let executed = execute(
         &store,
@@ -1027,4 +1069,48 @@ fn the_audit_anchor_is_kept_outside_the_tenant_file() {
         store.audit_anchor_advance(&alpha, 200).unwrap(),
         Some(anchor)
     );
+}
+
+/// SQLite orders composite keys as their bytes (`BLOB`, memcmp), never by a collation: the same
+/// order as the kernel's keys, so a folded prefix or range is one run of the index (D-8706).
+// Verifies: SCL-020
+#[test]
+fn sqlite_orders_composite_keys_as_bytes() {
+    use strata_kernel::composite;
+    let names = [
+        "alice",
+        "Bob",
+        "bob",
+        "ß",
+        "ss",
+        "İstanbul",
+        "istanbul",
+        "a\u{0}b",
+        "",
+        "Zed",
+    ];
+    let mut keys: Vec<Vec<u8>> = names
+        .iter()
+        .flat_map(|n| {
+            [
+                composite::key(&[Value::Str(n.to_string()), Value::Int(-1)]).unwrap(),
+                composite::key(&[Value::Str(n.to_string()), Value::Int(7)]).unwrap(),
+            ]
+        })
+        .collect();
+    let conn = rusqlite::Connection::open_in_memory().unwrap();
+    conn.execute("CREATE TABLE k (key BLOB NOT NULL)", [])
+        .unwrap();
+    for key in &keys {
+        conn.execute("INSERT INTO k (key) VALUES (?1)", [key])
+            .unwrap();
+    }
+    let mut statement = conn.prepare("SELECT key FROM k ORDER BY key").unwrap();
+    let stored: Vec<Vec<u8>> = statement
+        .query_map([], |r| r.get::<_, Vec<u8>>(0))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+    keys.sort();
+    assert_eq!(stored, keys);
 }
