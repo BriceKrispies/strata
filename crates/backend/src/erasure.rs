@@ -44,7 +44,7 @@ use crate::auth::{Caller, Identity};
 use crate::ops;
 use crate::service::scim;
 use crate::signin::stepup;
-use crate::subject_rights::{addressed_invitations, end_with_erasure, Rights};
+use crate::subject_rights::{addressed_invitations, end_with_erasure, holds_records_of, Rights};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value as Json};
 use std::collections::BTreeSet;
@@ -166,9 +166,9 @@ fn stored_receipts(
     Ok(found.into_iter().map(|(_, value)| value).collect())
 }
 
-/// Whether the tenant holds anything of the principal that the erasure reaches. A principal that
-/// was erased before is still known, through its receipt, so that repeating a request is not an
-/// error.
+/// Whether the tenant holds anything of the principal that the erasure reaches, archived records
+/// included. A principal that was erased before is still known, through its receipt, so that
+/// repeating a request is not an error.
 fn is_known(
     app: &App,
     ctx: &Context,
@@ -202,6 +202,10 @@ fn is_known(
             .live_sessions_of(&ctx.tenant, Some(subject), ctx.now)?
             .is_empty()
     {
+        return Ok(true);
+    }
+    // A record of a held type, or an archived one, which no load returns (SCL-044).
+    if holds_records_of(app, &ctx.tenant, subject)? {
         return Ok(true);
     }
     Ok(stored_receipts(app, &ctx.tenant)?
@@ -379,6 +383,16 @@ pub fn erase_subject(app: &App, ctx: &Context, subject: &PrincipalId) -> Result<
         resume = done.next;
     }
 
+    // The archived records of the person, erased as the stored ones were (D-8713, SCL-044); a held
+    // type keeps its archived records too.
+    let archived = strata_storage_api::archive::erase_subject(
+        app.store.as_ref(),
+        tenant,
+        subject,
+        &held_objects,
+        ctx.now,
+    )?;
+
     // What holds the person outside the records: every login and credential in one store step,
     // then whatever session was opened meanwhile, then the documents of the identity service.
     let removed: PrincipalRemoval = app.store.remove_principal(tenant, subject)?;
@@ -428,6 +442,9 @@ pub fn erase_subject(app: &App, ctx: &Context, subject: &PrincipalId) -> Result<
             "records and their index rows (tbl-records): {} changed, the fields cleared are {:?}; erasure point: the commit of each batch ({commits} commits, at most {BATCH} records each)",
             changed.len(),
             fields,
+        ),
+        format!(
+            "archived records (archived_records): {archived} changed, the subject's personal fields removed as from a stored record; erasure point: the archive rewrite, in this request"
         ),
         "events of the erasure: the events of the changed records carry no personal value (before images have the erased fields removed); erasure point: their commit".to_string(),
         if destroyed.is_empty() {

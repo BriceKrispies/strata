@@ -730,6 +730,8 @@ fn a_tenant_file_from_before_the_generation_gets_one() {
              DROP TABLE stat_rebuild;
              DROP TABLE summaries;
              DROP TABLE summary_groups;
+             DROP TABLE index_withdrawn;
+             DROP TABLE archived_records;
              DELETE FROM tenant_migrations WHERE version >= 24;",
         )
         .unwrap();

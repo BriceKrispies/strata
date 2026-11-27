@@ -25,6 +25,7 @@ pub mod approvals;
 pub mod audience;
 pub mod automation;
 pub mod blocks;
+pub mod bulk;
 pub mod canon;
 pub mod capabilities;
 pub mod case_fold;

@@ -21,6 +21,7 @@ mod resident;
 mod scope;
 mod statistics;
 pub use concurrency::concurrent_commits_conform;
+mod tiers;
 pub use generation::{
     a_commit_names_the_generation_it_was_decided_on, generation_follows_every_store_method,
     generations_are_reproducible_from_the_seed,
@@ -38,6 +39,14 @@ pub use resident::{
 };
 pub use scope::scoped_commits_conform;
 pub use statistics::{statistics_follow_commits, statistics_follow_multi_write_commits};
+pub use tiers::{
+    a_batch_is_committed_whole_or_not_at_all,
+    a_job_resumed_by_another_principal_commits_each_batch_once,
+    a_stopped_job_restores_what_it_withdrew, a_withdrawn_index_answers_from_the_records,
+    archived_records_leave_every_synchronous_read, bulk_load_resumes_after_a_stop_at_every_point,
+    erasure_reaches_archived_records, schema_changes_do_not_strand_archived_records,
+    the_archive_follows_retention,
+};
 
 /// A store and a world that have received exactly the same accepted intents.
 struct Pair<'a> {

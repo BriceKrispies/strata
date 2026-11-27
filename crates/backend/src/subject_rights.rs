@@ -39,7 +39,8 @@ use serde_json::{json, Value as Json};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use strata_kernel::rules::roles_of;
-use strata_kernel::subject_export::subjects_of;
+use strata_kernel::rules::Lookup;
+use strata_kernel::subject_export::{export_needs, export_page, subjects_of, ExportCursor};
 use strata_kernel::{
     owner_role, ObjectTypeDef, ObjectTypeId, PrincipalId, Record, TenantId, TenantSchema,
     TenantSchemaExt,
@@ -375,7 +376,9 @@ pub fn refuse_other_tenant(app: &App, identity: &Identity, body: &Json) -> Resul
 }
 
 /// The principal a request names, as the tenant knows it: a member, a place in a team, an account,
-/// or an invitation issued or redeemed. Anyone else, or a malformed name, is not found.
+/// an invitation issued or redeemed, or a stored or archived record that concerns them. Anyone
+/// else, or a malformed name, is not found. Callers check the right to ask first, so the answer
+/// tells only an owner, or the person, whether someone exists.
 pub fn known_principal(
     app: &App,
     identity: &Identity,
@@ -396,12 +399,51 @@ pub fn known_principal(
         || tenant.schema.all_invitations().any(|offer| {
             offer.created_by == subject || offer.redeemed_by.as_ref() == Some(&subject)
         })
-        || app.store.account_of(&identity.tenant, &subject)?.is_some();
+        || app.store.account_of(&identity.tenant, &subject)?.is_some()
+        || holds_records_of(app, &identity.tenant, &subject)?;
     if known {
         Ok(subject)
     } else {
         Err(not_found())
     }
+}
+
+/// Whether a stored record or an archived one concerns `subject`: the stored ones through the
+/// enumeration the export and the erasure share, the archived ones because no load returns them.
+pub fn holds_records_of(
+    app: &App,
+    tenant: &TenantId,
+    subject: &PrincipalId,
+) -> Result<bool, ApiError> {
+    let mut cursor = ExportCursor::default();
+    loop {
+        let Some(header) = app.store.load(tenant, &[])?.tenant else {
+            return Ok(false);
+        };
+        let needs = export_needs(&header.schema, subject, &cursor);
+        let loaded = app.store.load(tenant, &needs)?;
+        let Some(state) = loaded.tenant.as_deref() else {
+            return Ok(false);
+        };
+        let lookup = Lookup {
+            tenant: state,
+            coverage: &loaded.coverage,
+        };
+        let page = export_page(lookup, subject, &cursor)
+            .map_err(|e| ApiError::hidden(ErrorCode::Internal, format!("{e:?}")))?;
+        if !page.records.is_empty() {
+            return Ok(true);
+        }
+        match page.next {
+            Some(next) => cursor = next,
+            None => break,
+        }
+    }
+    Ok(strata_storage_api::archive::holds_subject(
+        app.store.as_ref(),
+        tenant,
+        subject,
+    )?)
 }
 
 fn reason_of(body: &Json) -> Result<String, ApiError> {

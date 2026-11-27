@@ -6,3 +6,6 @@ mod sqlite;
 
 #[path = "bounded_reads.rs"]
 mod bounded_reads;
+
+#[path = "tiers.rs"]
+mod tiers;

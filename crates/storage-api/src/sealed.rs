@@ -59,7 +59,7 @@ use strata_kernel::segments as seg;
 use strata_kernel::{
     canon, DataSubject, DeltaOp, DomainEvent, EventBody, FieldId, Intent, Need, ObjectTypeId,
     PersonalDeclaration, Principal, PrincipalId, Record, RecordId, SessionId, SettingId, State,
-    StateDelta, TenantId, TenantSchema, TenantState, Timestamp, Value, WorkflowId,
+    StateDelta, StateRevision, TenantId, TenantSchema, TenantState, Timestamp, Value, WorkflowId,
 };
 
 /// The start of every sealed value.
@@ -706,7 +706,17 @@ impl SealedStore {
                 current.schema.clone()
             }
         };
-        let plan = Plan::of(&schema);
+        self.seal_commit_under(commit, &schema)
+    }
+
+    /// [`Self::seal_commit`] under a schema the caller already holds.
+    fn seal_commit_under<'c>(
+        &self,
+        commit: &'c Commit,
+        schema: &TenantSchema,
+    ) -> StoreResult<Cow<'c, Commit>> {
+        let tenant = &commit.delta.tenant;
+        let plan = Plan::of(schema);
         if plan.is_empty() {
             return Ok(Cow::Borrowed(commit));
         }
@@ -1053,6 +1063,118 @@ impl Store for SealedStore {
     fn commit(&self, commit: &Commit) -> StoreResult<Receipt> {
         let sealed = self.seal_commit_audit(self.seal_commit(commit)?)?;
         self.inner.commit(&sealed)
+    }
+
+    fn commit_batch(&self, commits: &[Commit]) -> StoreResult<Vec<Receipt>> {
+        let Some(first) = commits.first() else {
+            return Ok(Vec::new());
+        };
+        // The later commits of a batch are based on revisions not committed yet: each is sealed
+        // under the schema the ones before it leave, from the tenant's schema now.
+        let loaded = self.inner.load_at(&first.delta.tenant, &[])?;
+        let Some(current) = loaded.state.tenant else {
+            return self.inner.commit_batch(commits);
+        };
+        if Some(current.revision) != first.delta.base_revision {
+            return Err(StoreError::Conflict {
+                expected: first.delta.base_revision,
+                found: Some(current.revision),
+                found_generation: loaded.generation,
+            });
+        }
+        let mut schema = current.schema.clone();
+        let mut sealed = Vec::with_capacity(commits.len());
+        for commit in commits {
+            if let Some(next) = schema_after(&commit.delta) {
+                schema = next;
+            }
+            let one = self.seal_commit_under(commit, &schema)?.into_owned();
+            sealed.push(self.seal_commit_audit(Cow::Owned(one))?.into_owned());
+        }
+        self.inner.commit_batch(&sealed)
+    }
+
+    fn index_withdrawn(&self, tenant: &TenantId) -> StoreResult<Vec<ObjectTypeId>> {
+        self.inner.index_withdrawn(tenant)
+    }
+
+    fn index_withdraw(&self, tenant: &TenantId, object: &ObjectTypeId) -> StoreResult<()> {
+        self.inner.index_withdraw(tenant, object)
+    }
+
+    fn index_rebuild(
+        &self,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+    ) -> StoreResult<Option<StateRevision>> {
+        self.inner.index_rebuild(tenant, object)
+    }
+
+    fn archive_move(
+        &self,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+        ids: &[RecordId],
+        expected: Generation,
+    ) -> StoreResult<Vec<RecordId>> {
+        self.inner.archive_move(tenant, object, ids, expected)
+    }
+
+    /// Archived records as stored, opened as a load opens them.
+    fn archived(
+        &self,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+        after: Option<RecordId>,
+        limit: usize,
+    ) -> StoreResult<Vec<Arc<Record>>> {
+        let stored = self.inner.archived(tenant, object, after, limit)?;
+        let mut opener = self.opener(tenant);
+        let mut out = Vec::with_capacity(stored.len());
+        for record in stored {
+            out.push(match opener.record(&record)? {
+                Some(opened) => Arc::new(opened),
+                None => record,
+            });
+        }
+        Ok(out)
+    }
+
+    fn archive_counts(&self, tenant: &TenantId) -> StoreResult<Vec<(ObjectTypeId, u64)>> {
+        self.inner.archive_counts(tenant)
+    }
+
+    /// The records sealed as a commit seals them, then kept.
+    fn archive_replace(&self, tenant: &TenantId, records: &[Arc<Record>]) -> StoreResult<()> {
+        let header = self.inner.load_at(tenant, &[])?;
+        let Some(current) = header.state.tenant else {
+            return self.inner.archive_replace(tenant, records);
+        };
+        let plan = Plan::of(&current.schema);
+        let mut sealer = Sealer {
+            plan: &plan,
+            session: self.session(tenant),
+            create: true,
+            missing: false,
+        };
+        let mut sealed = Vec::with_capacity(records.len());
+        for record in records {
+            sealed.push(match sealer.record(record)? {
+                Some(closed) => Arc::new(closed),
+                None => record.clone(),
+            });
+        }
+        drop(sealer);
+        self.inner.archive_replace(tenant, &sealed)
+    }
+
+    fn archive_delete(
+        &self,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+        ids: &[RecordId],
+    ) -> StoreResult<u64> {
+        self.inner.archive_delete(tenant, object, ids)
     }
 
     fn commit_with_segments(

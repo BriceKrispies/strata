@@ -91,3 +91,4 @@ import Strata.EventProofs
 import Strata.Fixture
 import Strata.Bench
 import Strata.Impl.SegTransition
+import Strata.DataTiers

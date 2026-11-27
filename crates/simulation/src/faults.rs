@@ -1286,4 +1286,68 @@ impl Store for FaultyStore {
     ) -> StoreResult<Vec<strata_kernel::search::Candidate>> {
         self.inner.search_candidates(tenant, probe)
     }
+
+    fn commit_batch(&self, commits: &[Commit]) -> StoreResult<Vec<Receipt>> {
+        self.inner.commit_batch(commits)
+    }
+
+    fn index_withdrawn(&self, tenant: &TenantId) -> StoreResult<Vec<strata_kernel::ObjectTypeId>> {
+        self.inner.index_withdrawn(tenant)
+    }
+
+    fn index_withdraw(
+        &self,
+        tenant: &TenantId,
+        object: &strata_kernel::ObjectTypeId,
+    ) -> StoreResult<()> {
+        self.inner.index_withdraw(tenant, object)
+    }
+
+    fn index_rebuild(
+        &self,
+        tenant: &TenantId,
+        object: &strata_kernel::ObjectTypeId,
+    ) -> StoreResult<Option<strata_kernel::StateRevision>> {
+        self.inner.index_rebuild(tenant, object)
+    }
+
+    fn archive_move(
+        &self,
+        tenant: &TenantId,
+        object: &strata_kernel::ObjectTypeId,
+        ids: &[strata_kernel::RecordId],
+        expected: Generation,
+    ) -> StoreResult<Vec<strata_kernel::RecordId>> {
+        self.inner.archive_move(tenant, object, ids, expected)
+    }
+
+    fn archived(
+        &self,
+        tenant: &TenantId,
+        object: &strata_kernel::ObjectTypeId,
+        after: Option<strata_kernel::RecordId>,
+        limit: usize,
+    ) -> StoreResult<Vec<Arc<Record>>> {
+        self.inner.archived(tenant, object, after, limit)
+    }
+
+    fn archive_counts(
+        &self,
+        tenant: &TenantId,
+    ) -> StoreResult<Vec<(strata_kernel::ObjectTypeId, u64)>> {
+        self.inner.archive_counts(tenant)
+    }
+
+    fn archive_replace(&self, tenant: &TenantId, records: &[Arc<Record>]) -> StoreResult<()> {
+        self.inner.archive_replace(tenant, records)
+    }
+
+    fn archive_delete(
+        &self,
+        tenant: &TenantId,
+        object: &strata_kernel::ObjectTypeId,
+        ids: &[strata_kernel::RecordId],
+    ) -> StoreResult<u64> {
+        self.inner.archive_delete(tenant, object, ids)
+    }
 }

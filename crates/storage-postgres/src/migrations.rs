@@ -633,4 +633,9 @@ pub(crate) const TENANT_MIGRATIONS: &[Migration] = &[
         sql: crate::field_stats::STATS_SQL,
     },
     crate::summaries::MIGRATION,
+    Migration {
+        version: 28,
+        name: "withdrawn indexes and the archive tier",
+        sql: crate::tiers::TIERS_SQL,
+    },
 ];

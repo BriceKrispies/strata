@@ -953,4 +953,73 @@ impl<H: Hook> Store for Layer<H> {
     ) -> StoreResult<Vec<strata_kernel::search::Candidate>> {
         self.inner.get().search_candidates(tenant, probe)
     }
+    fn commit_batch(&self, commits: &[Commit]) -> StoreResult<Vec<Receipt>> {
+        let done = self.inner.get().commit_batch(commits);
+        if let Some(first) = commits.first() {
+            self.hook.wrote(&first.delta.tenant, done.as_ref().err());
+        }
+        done
+    }
+
+    fn index_withdrawn(&self, tenant: &TenantId) -> StoreResult<Vec<strata_kernel::ObjectTypeId>> {
+        self.inner.get().index_withdrawn(tenant)
+    }
+
+    fn index_withdraw(
+        &self,
+        tenant: &TenantId,
+        object: &strata_kernel::ObjectTypeId,
+    ) -> StoreResult<()> {
+        self.inner.get().index_withdraw(tenant, object)
+    }
+
+    fn index_rebuild(
+        &self,
+        tenant: &TenantId,
+        object: &strata_kernel::ObjectTypeId,
+    ) -> StoreResult<Option<strata_kernel::StateRevision>> {
+        self.inner.get().index_rebuild(tenant, object)
+    }
+
+    fn archive_move(
+        &self,
+        tenant: &TenantId,
+        object: &strata_kernel::ObjectTypeId,
+        ids: &[strata_kernel::RecordId],
+        expected: Generation,
+    ) -> StoreResult<Vec<strata_kernel::RecordId>> {
+        let done = self.inner.get().archive_move(tenant, object, ids, expected);
+        self.hook.wrote(tenant, done.as_ref().err());
+        done
+    }
+
+    fn archived(
+        &self,
+        tenant: &TenantId,
+        object: &strata_kernel::ObjectTypeId,
+        after: Option<strata_kernel::RecordId>,
+        limit: usize,
+    ) -> StoreResult<Vec<Arc<Record>>> {
+        self.inner.get().archived(tenant, object, after, limit)
+    }
+
+    fn archive_counts(
+        &self,
+        tenant: &TenantId,
+    ) -> StoreResult<Vec<(strata_kernel::ObjectTypeId, u64)>> {
+        self.inner.get().archive_counts(tenant)
+    }
+
+    fn archive_replace(&self, tenant: &TenantId, records: &[Arc<Record>]) -> StoreResult<()> {
+        self.inner.get().archive_replace(tenant, records)
+    }
+
+    fn archive_delete(
+        &self,
+        tenant: &TenantId,
+        object: &strata_kernel::ObjectTypeId,
+        ids: &[strata_kernel::RecordId],
+    ) -> StoreResult<u64> {
+        self.inner.get().archive_delete(tenant, object, ids)
+    }
 }

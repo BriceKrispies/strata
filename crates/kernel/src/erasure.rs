@@ -288,6 +288,20 @@ fn erase_record(
     )
 }
 
+/// The record after the subject is erased from it, exactly as a decision erases a stored record, or
+/// `None` when it holds nothing of the subject that can be erased. For the archive tier of a store
+/// (D-8713, SCL-044), whose records no decision loads.
+pub fn erase_archived(
+    object: &ObjectTypeDef,
+    record: &Record,
+    subject: &PrincipalId,
+    now: Timestamp,
+) -> Option<Record> {
+    erase_record(object, record, subject, now)
+        .0
+        .map(|erased| erased.after)
+}
+
 /// The principals who hold `owner` in effect, directly or through a team.
 fn owners(
     members: &BTreeMap<PrincipalId, BTreeSet<crate::types::RoleId>>,

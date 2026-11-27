@@ -941,6 +941,9 @@ pub fn view(app: &App, identity: &Identity, request: &ViewRequest) -> Result<Vie
         )
     };
     let ctx = identity.context(app);
+    // The view's reads are charged to the tenant's query budget before any record is read.
+    let charge = crate::query_budget::view_charge(schema, def, &crate::query_budget::BoundCost);
+    let _spending = crate::query_budget::admit(app, &identity.tenant, charge)?;
     let mut state = crate::view_load::load_view_state(app, &ctx, def, &depends_on, request_of)?;
     let anonymous = identity.anonymous();
     // A restricted person's personal fields are not shown (PRV-352, subject_rights).

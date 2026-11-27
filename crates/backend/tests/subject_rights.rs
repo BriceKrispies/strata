@@ -904,6 +904,171 @@ fn retention_on_sqlite() {
     retention_deletes_what_is_past_its_period_and_nothing_else(Arc::new(store));
 }
 
+/// The sweep runs the archive tier (D-8713): records past the archive rule move to the archive, and
+/// an archived record past its retention goes unless a restriction of processing keeps it.
+// Verifies: SCL-044
+#[test]
+fn the_retention_sweep_archives_and_expires_archived_records() {
+    let store: Arc<dyn Store> = Arc::new(MemoryStore::new());
+    let app = app_on(store.clone());
+    let store = store.as_ref();
+    let alpha = found(store, "alpha");
+    let now = app.now().0;
+    // Ids: profiles 1 (Ada) and 2 (Grace) are 20 days old, 3 (Bob) is new.
+    profile_at(store, &alpha, now - 20 * DAY, "alpha:ada", "Ada Lovelace");
+    profile_at(store, &alpha, now - 20 * DAY, "alpha:grace", "Grace Hopper");
+    profile_at(store, &alpha, now, "alpha:bob", "Bob Builder");
+    let profiles = ObjectTypeId::new("profile").expect("object id");
+    strata_storage_api::archive::set_rule(
+        store,
+        &alpha,
+        &profiles,
+        &RetentionRule {
+            days: 10,
+            from: RetentionStart::Created,
+        },
+    )
+    .expect("the rule is kept");
+    let archived = |store: &dyn Store| -> Vec<u64> {
+        strata_storage_api::archive::report_page(store, &alpha, &profiles, None, 100)
+            .expect("report")
+            .records
+            .iter()
+            .map(|record| record.id.0)
+            .collect()
+    };
+
+    assert!(retention::ensure_scheduled(&app, &alpha, app.now()).expect("scheduled"));
+    run_jobs(&app, 0);
+    assert_eq!(
+        archived(store),
+        vec![1, 2],
+        "the sweep archived the old profiles"
+    );
+    assert!(!record_exists(store, &alpha, "profile", 1));
+    assert!(record_exists(store, &alpha, "profile", 3));
+
+    // Grace's processing is restricted; fifteen days on, the archived profiles are 35 days old.
+    give_credentials(store, &alpha, &who("alpha:grace"), now);
+    let owner = identity(&app, &alpha, "alpha:owner", 0);
+    call(
+        &app,
+        &owner,
+        "restrict",
+        "t-a1",
+        json!({ "principal": "alpha:grace", "reason": "an objection" }),
+    )
+    .expect("restricted");
+    run_jobs(&app, 15 * DAY);
+    assert_eq!(
+        archived(store),
+        vec![2, 3],
+        "Ada's archived profile expired, Grace's is kept, Bob's was archived"
+    );
+}
+
 // ---------------------------------------------------------------------------------------------
 // Invitations addressed to the subject
 // ---------------------------------------------------------------------------------------------
+
+/// A person whose only records are archived is known to every subject-rights request (SCL-044,
+/// PRV-350, PRV-352): an owner can restrict them, which keeps their archived record past its
+/// retention; their export holds the archived record; and the erasure clears it. Someone the
+/// tenant holds nothing of is still not found.
+fn a_person_with_only_archived_records_has_every_right(store: Arc<dyn Store>) {
+    let app = app_on(store.clone());
+    let store = store.as_ref();
+    let alpha = found(store, "alpha");
+    let beta = found(store, "beta");
+    let now = app.now().0;
+    // Ids: profiles 1 (Ada) and 2 (Grace) are 20 days old; neither has a login or a membership.
+    profile_at(store, &alpha, now - 20 * DAY, "alpha:ada", "Ada Lovelace");
+    profile_at(store, &alpha, now - 20 * DAY, "alpha:grace", "Grace Hopper");
+    let profiles = ObjectTypeId::new("profile").expect("object id");
+    let rule = RetentionRule {
+        days: 10,
+        from: RetentionStart::Created,
+    };
+    strata_storage_api::archive::set_rule(store, &alpha, &profiles, &rule).expect("the rule");
+    strata_storage_api::archive::run(store, &alpha, &profiles, &rule, app.now()).expect("moved");
+    assert!(!record_exists(store, &alpha, "profile", 1));
+    let archived = |store: &dyn Store| -> Vec<String> {
+        strata_storage_api::archive::report_page(store, &alpha, &profiles, None, 100)
+            .expect("report")
+            .records
+            .iter()
+            .map(|record| serde_json::to_string(&record.fields).expect("encode"))
+            .collect()
+    };
+
+    let owner = identity(&app, &alpha, "alpha:owner", 0);
+    call(
+        &app,
+        &owner,
+        "restrict",
+        "t-a1",
+        json!({ "principal": "alpha:grace", "reason": "an objection" }),
+    )
+    .expect("an archive-only person is restricted");
+    // Fifteen days on both archived profiles are past their 30 days; Grace's is kept.
+    assert!(retention::ensure_scheduled(&app, &alpha, app.now()).expect("scheduled"));
+    run_jobs(&app, 15 * DAY);
+    let left = archived(store);
+    assert_eq!(left.len(), 1, "{left:?}");
+    assert!(left[0].contains("Grace Hopper"));
+
+    // The export of Grace holds her archived record.
+    let exported = call(
+        &app,
+        &owner,
+        "export",
+        "t-a2",
+        json!({ "principal": "alpha:grace" }),
+    )
+    .expect("an archive-only person is exported");
+    let id = exported["export"].as_str().expect("id").to_string();
+    run_jobs(&app, 0);
+    let document = fetched(&app, &owner, &id, "t-a3").expect("ready");
+    let records = document["document"]["records"].as_array().expect("records");
+    assert_eq!(records.len(), 1, "{records:?}");
+    assert_eq!(records[0]["object"], "profile");
+    assert_eq!(records[0]["fields"]["name"], "Grace Hopper");
+
+    // The erasure clears it.
+    let mut context = as_owner(&app, &alpha);
+    context.now = Timestamp(now + 15 * DAY);
+    erase_subject(&app, &context, &who("alpha:grace")).expect("erased");
+    let left = archived(store);
+    assert_eq!(left.len(), 1);
+    assert!(!left[0].contains("Grace Hopper"), "{}", left[0]);
+
+    // Nobody, and Grace at another tenant, are still not found.
+    let beta_owner = identity(&app, &beta, "beta:owner", 0);
+    for (who_is, person) in [(&owner, "alpha:nobody"), (&beta_owner, "alpha:grace")] {
+        for operation in ["restrict", "export"] {
+            let refused = error_of(call(
+                &app,
+                who_is,
+                operation,
+                "t-a4",
+                json!({ "principal": person, "reason": "r" }),
+            ));
+            assert!(matches!(refused.0.code, ErrorCode::NotFound), "{operation}");
+        }
+    }
+}
+
+// Verifies: SCL-044
+// Verifies: PRV-352
+#[test]
+fn a_person_with_only_archived_records_has_every_right_on_memory() {
+    a_person_with_only_archived_records_has_every_right(Arc::new(MemoryStore::new()));
+}
+
+// Verifies: SCL-044
+// Verifies: PRV-350
+#[test]
+fn a_person_with_only_archived_records_has_every_right_on_sqlite() {
+    let store = SqliteStore::open_in_memory(Timestamp(1_000)).expect("a store");
+    a_person_with_only_archived_records_has_every_right(Arc::new(store));
+}

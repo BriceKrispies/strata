@@ -86,6 +86,11 @@ struct Inner {
     run_keys: BTreeMap<(TenantId, String, String), String>,
     /// The platform level of the settings that have one (CT-303), by setting name.
     platform_settings: BTreeMap<SettingId, PlatformSetting>,
+    /// Archived records per tenant and type (D-8713): out of every load.
+    archive: BTreeMap<(TenantId, ObjectTypeId), BTreeMap<RecordId, Arc<Record>>>,
+    /// Types whose record index a bulk job withdrew (D-8712). This adapter answers every need
+    /// from the records, so only the flag is kept.
+    withdrawn: BTreeSet<(TenantId, ObjectTypeId)>,
 }
 
 impl Inner {
@@ -539,6 +544,199 @@ impl Store for MemoryStore {
                 StoreError::Corrupt(format!("tenant {} has no generation", commit.tenant))
             })?,
         })
+    }
+
+    fn commit_batch(&self, commits: &[Commit]) -> StoreResult<Vec<Receipt>> {
+        crate::bulk::check_chain(commits)?;
+        let mut inner = self.lock()?;
+        // Every commit is checked on the state the ones before it leave before any is applied,
+        // so the batch is applied whole or not at all.
+        if let Some(first) = commits.first() {
+            let tenant = &first.delta.tenant;
+            let mut state = inner.tenants.get(tenant).cloned();
+            let mut held = inner.generations.get(tenant).copied();
+            for commit in commits {
+                if commit.delta.base_revision != state.as_ref().map(|t| t.revision)
+                    || commit.expected_generation != held
+                {
+                    return Err(StoreError::Conflict {
+                        expected: commit.delta.base_revision,
+                        found: state.as_ref().map(|t| t.revision),
+                        found_generation: held,
+                    });
+                }
+                check_event_sequence(commit, state.as_ref().map_or(0, |t| t.event_seq))?;
+                check_jobs(&commit.jobs)?;
+                let next = apply_delta(state.as_deref(), &commit.delta).map_err(|e| {
+                    StoreError::Invalid(strata_kernel::ext::DomainErrorExt::describe(&e))
+                })?;
+                state = Some(Arc::new(next));
+                held = held.map(Generation::raised);
+            }
+            for commit in commits {
+                let Some(entry) = &commit.idempotency else {
+                    continue;
+                };
+                let now = commit.journal.context.now.0;
+                let scope = (tenant.clone(), entry.principal.clone(), entry.key.clone());
+                if inner
+                    .idempotency
+                    .get(&scope)
+                    .is_some_and(|(held, _)| held.recorded_at.0 >= now - held.retention_ms)
+                {
+                    return Err(StoreError::Invalid(
+                        "the idempotency key is already recorded".into(),
+                    ));
+                }
+            }
+        }
+        commits
+            .iter()
+            .map(|commit| commit_in(&mut inner, commit, None, &*self.nonces))
+            .collect()
+    }
+
+    fn index_withdrawn(&self, tenant: &TenantId) -> StoreResult<Vec<ObjectTypeId>> {
+        let inner = self.lock()?;
+        Ok(inner
+            .withdrawn
+            .iter()
+            .filter(|(t, _)| t == tenant)
+            .map(|(_, object)| object.clone())
+            .collect())
+    }
+
+    fn index_withdraw(&self, tenant: &TenantId, object: &ObjectTypeId) -> StoreResult<()> {
+        let mut inner = self.lock()?;
+        if !inner.tenants.contains_key(tenant) {
+            return Err(StoreError::NotFound(format!("tenant {tenant}")));
+        }
+        inner.withdrawn.insert((tenant.clone(), object.clone()));
+        Ok(())
+    }
+
+    fn index_rebuild(
+        &self,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+    ) -> StoreResult<Option<strata_kernel::StateRevision>> {
+        let mut inner = self.lock()?;
+        inner.withdrawn.remove(&(tenant.clone(), object.clone()));
+        Ok(inner.tenants.get(tenant).map(|t| t.revision))
+    }
+
+    fn archive_move(
+        &self,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+        ids: &[RecordId],
+        expected: Generation,
+    ) -> StoreResult<Vec<RecordId>> {
+        let mut inner = self.lock()?;
+        guard(&inner, tenant, Some(&expected))?;
+        let Some(current) = inner.tenants.get(tenant).cloned() else {
+            return Err(StoreError::NotFound(format!("tenant {tenant}")));
+        };
+        let mut next = TenantState::clone(&current);
+        let mut taken = Vec::new();
+        if let Some(records) = next.records.get_mut(object) {
+            for id in ids {
+                if let Some(record) = records.remove(id) {
+                    taken.push(record);
+                }
+            }
+            if records.is_empty() {
+                next.records.remove(object);
+            }
+        }
+        if taken.is_empty() {
+            return Ok(Vec::new());
+        }
+        inner.tenants.insert(tenant.clone(), Arc::new(next));
+        inner.generations.insert(tenant.clone(), expected.raised());
+        *inner
+            .object_revisions
+            .entry((tenant.clone(), object.clone()))
+            .or_insert(0) += 1;
+        let cold = inner
+            .archive
+            .entry((tenant.clone(), object.clone()))
+            .or_default();
+        let moved = taken.iter().map(|record| record.id).collect();
+        for record in taken {
+            cold.insert(record.id, record);
+        }
+        Ok(moved)
+    }
+
+    fn archived(
+        &self,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+        after: Option<RecordId>,
+        limit: usize,
+    ) -> StoreResult<Vec<Arc<Record>>> {
+        let inner = self.lock()?;
+        Ok(inner
+            .archive
+            .get(&(tenant.clone(), object.clone()))
+            .map(|records| {
+                records
+                    .values()
+                    .filter(|record| after.is_none_or(|a| record.id > a))
+                    .take(limit)
+                    .cloned()
+                    .collect()
+            })
+            .unwrap_or_default())
+    }
+
+    fn archive_counts(&self, tenant: &TenantId) -> StoreResult<Vec<(ObjectTypeId, u64)>> {
+        let inner = self.lock()?;
+        Ok(inner
+            .archive
+            .iter()
+            .filter(|((t, _), records)| t == tenant && !records.is_empty())
+            .map(|((_, object), records)| (object.clone(), records.len() as u64))
+            .collect())
+    }
+
+    fn archive_replace(&self, tenant: &TenantId, records: &[Arc<Record>]) -> StoreResult<()> {
+        let mut inner = self.lock()?;
+        for record in records {
+            let held = inner
+                .archive
+                .get(&(tenant.clone(), record.object.clone()))
+                .is_some_and(|cold| cold.contains_key(&record.id));
+            if !held {
+                return Err(StoreError::Invalid(format!(
+                    "record {} of {} is not archived",
+                    record.id, record.object
+                )));
+            }
+        }
+        for record in records {
+            if let Some(cold) = inner
+                .archive
+                .get_mut(&(tenant.clone(), record.object.clone()))
+            {
+                cold.insert(record.id, record.clone());
+            }
+        }
+        Ok(())
+    }
+
+    fn archive_delete(
+        &self,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+        ids: &[RecordId],
+    ) -> StoreResult<u64> {
+        let mut inner = self.lock()?;
+        let Some(cold) = inner.archive.get_mut(&(tenant.clone(), object.clone())) else {
+            return Ok(0);
+        };
+        Ok(ids.iter().filter(|id| cold.remove(id).is_some()).count() as u64)
     }
 
     fn search_candidates(
@@ -1928,6 +2126,8 @@ impl Store for MemoryStore {
         inner.docs.retain(|(t, _, _), _| t != tenant);
         inner.audit.remove(tenant);
         inner.audit_anchors.remove(tenant);
+        inner.archive.retain(|(t, _), _| t != tenant);
+        inner.withdrawn.retain(|(t, _)| t != tenant);
         inner.snapshots.retain(|(t, _), _| t != tenant);
         inner.jobs.remove(tenant);
         inner.runs.remove(tenant);

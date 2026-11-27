@@ -656,3 +656,104 @@ fn the_receipt_names_each_backup_image_and_export_with_its_own_expiry() {
         kept[0].1
     );
 }
+
+/// The erasure reaches the archived records of the person, on memory and on SQLite: their personal
+/// fields are cleared as in a stored record, and another person's archived record is untouched.
+// Verifies: SCL-044
+#[test]
+fn the_erasure_reaches_archived_records() {
+    use strata_kernel::RecordExt;
+    use strata_storage_api::archive;
+    const DAY: i64 = 86_400_000;
+    let stores: [Arc<dyn Store>; 2] = [
+        Arc::new(MemoryStore::new()),
+        Arc::new(SqliteStore::open_in_memory(Timestamp(1_000)).expect("a store")),
+    ];
+    for store in stores {
+        let app = app_on(store.clone());
+        let store = store.as_ref();
+        let site = found(store, "alpha");
+        let early = as_owner(&site, 2_000);
+        profile(store, &early, "alpha:ada", "Ada Lovelace");
+        profile(store, &early, "alpha:bob", "Bob Builder");
+        let profiles = ObjectTypeId::new("profile").expect("object id");
+        let rule = RetentionRule {
+            days: 1,
+            from: RetentionStart::Created,
+        };
+        archive::set_rule(store, &site, &profiles, &rule).expect("the rule is kept");
+        let moved = archive::run(store, &site, &profiles, &rule, Timestamp(2_000 + 2 * DAY))
+            .expect("archived");
+        assert_eq!(moved.moved.len(), 2);
+        give_credentials(store, &site, &who("alpha:ada"), 2_002);
+        erase_subject(&app, &as_owner(&site, 3 * DAY), &who("alpha:ada")).expect("erased");
+        let page = archive::report_page(store, &site, &profiles, None, 100).expect("report");
+        assert_eq!(page.records.len(), 2);
+        for record in &page.records {
+            let fields = serde_json::to_string(&record.fields).expect("encode");
+            let ada = record.get(&FieldId::new("person").expect("field id"))
+                == &Value::Str("alpha:ada".into());
+            let personal = ["Lovelace", "Bob Builder", "Rue du Secret"]
+                .iter()
+                .filter(|value| fields.contains(*value))
+                .count();
+            assert_eq!(personal, if ada { 0 } else { 2 }, "{fields}");
+        }
+    }
+}
+
+/// A person whose only records are archived is known to the erasure: the request is not answered
+/// "No such person", it clears their archived personal fields, and someone the tenant holds nothing
+/// of is still not found, here and in another tenant.
+// Verifies: SCL-044
+#[test]
+fn a_person_with_only_archived_records_is_erased() {
+    use strata_kernel::RecordExt;
+    use strata_protocol::api::ErrorCode;
+    use strata_storage_api::archive;
+    const DAY: i64 = 86_400_000;
+    let stores: [Arc<dyn Store>; 2] = [
+        Arc::new(MemoryStore::new()),
+        Arc::new(SqliteStore::open_in_memory(Timestamp(1_000)).expect("a store")),
+    ];
+    for store in stores {
+        let app = app_on(store.clone());
+        let store = store.as_ref();
+        let site = found(store, "alpha");
+        let beta = found(store, "beta");
+        let early = as_owner(&site, 2_000);
+        profile(store, &early, "alpha:ada", "Ada Lovelace");
+        profile(store, &early, "alpha:bob", "Bob Builder");
+        let profiles = ObjectTypeId::new("profile").expect("object id");
+        let rule = RetentionRule {
+            days: 1,
+            from: RetentionStart::Created,
+        };
+        archive::set_rule(store, &site, &profiles, &rule).expect("the rule is kept");
+        archive::run(store, &site, &profiles, &rule, Timestamp(2_000 + 2 * DAY)).expect("archived");
+
+        // Ada has no login, no membership and no stored record: only archived ones.
+        let receipt = erase_subject(&app, &as_owner(&site, 3 * DAY), &who("alpha:ada"))
+            .expect("an archive-only person is erased");
+        assert!(receipt
+            .reached
+            .iter()
+            .any(|line| line.starts_with("archived records (archived_records): 1 changed")));
+        let page = archive::report_page(store, &site, &profiles, None, 100).expect("report");
+        for record in &page.records {
+            let fields = serde_json::to_string(&record.fields).expect("encode");
+            let ada = record.get(&FieldId::new("person").expect("field id"))
+                == &Value::Str("alpha:ada".into());
+            assert!(!fields.contains("Lovelace"), "{fields}");
+            assert_eq!(fields.contains("Bob Builder"), !ada, "{fields}");
+        }
+        // A repeat is not an error; nobody, and Bob at another tenant, are not found.
+        erase_subject(&app, &as_owner(&site, 3 * DAY + 1), &who("alpha:ada")).expect("repeat");
+        for (at, person) in [(&site, "alpha:nobody"), (&beta, "alpha:bob")] {
+            let refused =
+                erase_subject(&app, &as_owner(at, 3 * DAY), &who(person)).expect_err("unknown");
+            assert!(matches!(refused.0.code, ErrorCode::NotFound), "{person}");
+            assert_eq!(refused.0.message, "No such person.");
+        }
+    }
+}
