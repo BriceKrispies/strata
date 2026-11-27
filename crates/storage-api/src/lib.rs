@@ -80,9 +80,10 @@ use std::time::Instant;
 use strata_kernel::ext::*;
 use strata_kernel::segments as seg;
 use strata_kernel::{
-    canon, Context, Coverage, DomainError, DomainEvent, Effect, ErrorKind, EventBody, Intent, Need,
-    Principal, PrincipalId, ReadRequest, ReadResult, Record, SessionId, SettingId, State,
-    StateDelta, StateRevision, TenantId, TenantState, Timestamp, Transition, Value, WorkflowId,
+    canon, AggregateRequest, AggregateResult, Context, Coverage, DomainError, DomainEvent, Effect,
+    ErrorKind, EventBody, Intent, Need, Principal, PrincipalId, ReadRequest, ReadResult, Record,
+    SessionId, SettingId, State, StateDelta, StateRevision, TenantId, TenantSchema, TenantState,
+    Timestamp, Transition, Value, WorkflowId,
 };
 
 /// What an adapter actually provides. Reported in diagnostics and checked by the conformance
@@ -2220,6 +2221,51 @@ pub fn query(
         covering::read_asking(state, request, ctx, asked)
     })?;
     covered.outcome.map_err(ExecuteError::Domain)
+}
+
+/// The most rounds an aggregate may spend loading the records a policy, a read rule or its filter
+/// names as missing.
+pub const AGGREGATE_ROUNDS: usize = 8;
+
+/// An aggregate decided against a snapshot loaded from the store.
+pub struct AggregateRun {
+    /// The kernel's answer, or its refusal.
+    pub outcome: Result<AggregateResult, DomainError>,
+    /// The snapshot it was decided on.
+    pub state: State,
+    /// How many loads it took: more than one when the kernel named state it lacked.
+    pub rounds: usize,
+}
+
+/// Answer an aggregate with the kernel against a store: load what `aggregates::needs` expects, then
+/// each piece of state the kernel names as missing, one round at a time, for at most
+/// [`AGGREGATE_ROUNDS`] rounds. `None` when it still asks for more after them.
+pub fn aggregate(
+    store: &dyn Store,
+    tenant: &TenantId,
+    schema: &TenantSchema,
+    request: &AggregateRequest,
+    ctx: &Context,
+) -> StoreResult<Option<AggregateRun>> {
+    let mut needs = strata_kernel::aggregates::needs(schema, request);
+    for round in 1..=AGGREGATE_ROUNDS {
+        let state = store.load(tenant, &needs)?;
+        let outcome = strata_kernel::aggregates::run(&state, request, ctx);
+        if let Err(error) = &outcome {
+            if error.kind == ErrorKind::InsufficientState {
+                if let Some(more) = error.missing.clone().filter(|more| !needs.contains(more)) {
+                    needs.push(more);
+                    continue;
+                }
+            }
+        }
+        return Ok(Some(AggregateRun {
+            outcome,
+            state,
+            rounds: round,
+        }));
+    }
+    Ok(None)
 }
 
 #[cfg(test)]

@@ -1308,9 +1308,66 @@ named queries. Search and aggregates are the second half, in the note after this
   records read; `unknownQuery`, `invalidIntent` and `limitExceeded` of a query. The scan bound (10,000 records) is not
   reachable by the fixture. The coverage count now cuts the output by operation (`op_outcomes`), as an accepted step
   prints more than one line since slice 9.
-- **Not covered.** The codec and the Rust mirror of the read declarations and requests (see above). Also not covered: search; aggregates; the descendants read
-  (the `tree` form of a named query); scoped roles and the reads that follow references (`audience_needs`); the snapshot
-  that `read_missing` names (the model has no snapshot); and the revision in the result.
+- **The Need contract** (`lean/Strata/Need.lean`, ST-16). `Need.Meets` states what a store's own page for
+  `Need::IndexPage` and `Need::PairPage` is: only records of the set (a single value between the bounds, or equal to
+  the pair's value), past the position, in the order of the key and then the id, at most the limit, and no gap before
+  a full page. `meets_eq_answer` shows the contract determines the answer and `resume_all` that resuming after the
+  last row of a page gives exactly the rows after it. The kernel relies on less: its `fetch` computes `index_page` or
+  `pair_page` again over what the store loaded, so it needs only `Need.Covers` (the loaded records are records of the
+  type and include the answer); `answer_of_covers` shows the kernel's page is then the answer whatever the order or
+  number of records loaded. `stream_reads_the_contract` and `stream_reads_what_covers` show the pages the kernel's
+  resume loop gets are the chunks of the planner model's `candidates`, 200 at a time, and `indexLoop_fed` with
+  `fed_pages` that every buffer `indexLoop` loads, at every round and not only the first, is the next of those chunks.
+  The open ends of a range are `i64Min` and `i64Max`, as in the kernel. These theorems give the meaning of the boundary
+  type `need` (`index-page`, `pair-page`, `specifications/boundary.jsonc`), which no requirement states alone, so they
+  carry no `Verifies:` line; the theorems about rows (pages concatenate to the scan, exactly-once) rest on them.
+  KRN-2525's clauses about how a store reads its index (one lookup per value, at most two ranges, no key over 240
+  bytes and a scan for a longer probe) are not in the model; where each is checked is listed below.
+- **Where each store claim is checked.** Raw store answers, beyond what the kernel recomputes:
+  `index_pages_follow_the_need` loads each `Need::IndexPage`, `Need::PairPage` and `Need::ByField` (equalities and
+  integer ranges, names whose key is 230, 239, 240 and 241 bytes, both directions, every position and some between,
+  limits 1 to 200) and requires exactly the records the kernel's definition selects, after the creates and again after
+  updates and deletes (so an index row a change left behind shows); it runs on the memory store, SQLite in memory,
+  behind the resident cache and on disk, and on PostgreSQL. Order is not visible through `Store::load` (a snapshot is a
+  map by id), and by `answer_of_covers` the kernel does not depend on it. `every_store_answers_an_index_page_alike`
+  (`query_plan_scale.rs`) checks the answers on random records; the index reads of KRN-2525 (one lookup per value, at
+  most two ranges of the order key) are a property of the statements in each store's `index_page.rs`, which no test
+  measures.
+  Plans: the `plan <t> <query>` lines of the store differential are printed by the kernel's `plan_query` over the
+  schema the store holds, so they check that a store keeps the schema's queries, not the planner. A planner that always
+  scans is caught only against the model: `the_lean_model_agrees_with_the_kernel` and
+  `committed_fixtures_match_the_generator_and_the_kernel`, and `an_always_scan_planner_is_caught_by_the_fixture` shows
+  the committed fixture differs from such a planner's output.
+- **Aggregates and plans through the stores.** `records_output` also runs `read <t> <p> aggregate ..` (through each
+  store by `strata_storage_api::aggregate`, the loop the backend's aggregate endpoint runs: the aggregate's Needs, then
+  each piece of state the kernel names as missing) and `plan <t> <query>`. Aggregates are compared store against
+  kernel only here; the model's aggregates are compared with the kernel by the Lean differential (slice 10). In a run
+  of reads after a fill, the run's name is now and then a long one (key of 230, 239, 240 or 241 bytes) and the run
+  reads a query that probes the name, so its probes meet records whose key the index holds or not. (`Need::ByField`
+  past the limit is not reachable from the kernel, whose unique values stop at 200 bytes, so only
+  `index_pages_follow_the_need` checks it.) Between the pages of a run the generator commits a create (now
+  and then at `i64::MIN` or `i64::MAX`, or with a long name), a patch of field 2, or a delete. The store differential
+  alone (`lean_diff::generate_store_reads`; the model does not read these lines) also: drops the pair queries
+  (`schema remove-query <name>`), writes, and defines them again (`schema define-query <name>`), so the pair index is
+  dropped with its last query and built in the defining commit; pages a range or pair query over a fill with a commit
+  between most two pages on the record the cursor is on (`patch @`, `delete @`: its order field moved across the
+  cursor, to an `i64` end or `null`, its pair field changed, or the record deleted), so a resume that reads the
+  record's current value instead of the cursor's position goes astray; and defines `q_mine_agg` (the reader's own
+  items, with aggregates) and runs its aggregates, whose filter names the reader, so the kernel asks for the records in
+  a second round (`random_reads_run_the_same_on_the_kernel_and_the_stores` requires every engine to follow more than
+  `cases / 2` such aggregates). In 150 store cases: 413 commits between two pages of a run (371 on the cursor's record,
+  49 at an `i64` end), fills of long names that a probe of the run matches (8, 4, 9 and 9 at 230, 239, 240 and 241
+  bytes), and 443 aggregates of `q_mine_agg` (377 of them asking for more state); before, 43 commits between pages (none on the cursor's record, 4 at an
+  `i64` end), no long name a probe matched, and no aggregate that asked for more state. SQLite on disk is also run with
+  a crash mid-rebuild staged before every reopen, in the states a crash leaves (the record index as migration 16 leaves
+  it, every order key missing and the rebuild mark set; the pair tables as their migration leaves them, with queries
+  defined; or both), and after the open the record index, the pairs, the pair index and the mark must be exactly what
+  the commits wrote, so a skipped or partial rebuild or pair sync fails even where a scan would answer the read.
+- **Not covered.** The codec and the Rust mirror of the read declarations and requests (see above). Also not covered:
+  search; aggregates through the model with a filter that names the reader (`q_mine_agg` is store-only); the
+  descendants read (the `tree` form of a named query); scoped roles and the reads that follow references
+  (`audience_needs`); the snapshot that `read_missing` names (the model has no snapshot); and the revision in the
+  result.
 
 ### Slice 10 review note (search and aggregates): what was abstracted
 

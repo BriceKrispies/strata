@@ -19,6 +19,8 @@ pub struct StoreEngine<'a> {
     make: &'a dyn Fn() -> Box<dyn Store>,
     reopen: Option<&'a dyn Fn() -> Box<dyn Store>>,
     store: Option<Box<dyn Store>>,
+    /// The aggregates that loaded more than their first Needs.
+    pub followed: usize,
 }
 
 impl<'a> StoreEngine<'a> {
@@ -27,6 +29,7 @@ impl<'a> StoreEngine<'a> {
             make,
             reopen: None,
             store: None,
+            followed: 0,
         }
     }
 
@@ -72,6 +75,30 @@ impl RecordEngine for StoreEngine<'_> {
             ExecuteError::Store(e) => panic!("the store failed: {e}"),
         })
     }
+    /// As the backend serves one ([`crate::aggregate`]): the aggregate's Needs, then what it names as
+    /// missing.
+    fn aggregate(
+        &mut self,
+        request: &AggregateRequest,
+        ctx: &Context,
+    ) -> Result<AggregateResult, DomainError> {
+        if let (Some(reopen), Some(_)) = (self.reopen, &self.store) {
+            self.store = None;
+            self.store = Some(reopen());
+        }
+        let store = self.store();
+        let header = store.load(&ctx.tenant, &[]).expect("the store loads");
+        let Some(tenant) = header.tenant.as_deref() else {
+            return strata_kernel::aggregates::run(&header, request, ctx);
+        };
+        let run = crate::aggregate(store, &ctx.tenant, &tenant.schema, request, ctx)
+            .expect("the store loads")
+            .expect("an aggregate stops asking for more state");
+        if run.rounds > 1 {
+            self.followed += 1;
+        }
+        run.outcome
+    }
     fn tenant(&mut self, tenant: &TenantId) -> Option<Arc<TenantState>> {
         if let (Some(reopen), Some(_)) = (self.reopen, &self.store) {
             self.store = None;
@@ -101,62 +128,150 @@ fn first_difference(want: &str, got: &str) -> Option<String> {
     (want.lines().count() != got.lines().count()).then(|| "the outputs differ in length".into())
 }
 
-/// Panic with the first difference when the store does not print what the kernel prints.
-pub fn agree(name: &str, make: &dyn Fn() -> Box<dyn Store>, text: &str) {
-    agree_with(name, StoreEngine::new(make), text);
+/// Panic with the first difference when the store does not print what the kernel prints. Returns how
+/// many aggregates loaded more than their first Needs.
+pub fn agree(name: &str, make: &dyn Fn() -> Box<dyn Store>, text: &str) -> usize {
+    agree_with(name, StoreEngine::new(make), text)
 }
 
 /// [`agree`] for an engine built with options, such as [`StoreEngine::reopening`].
-pub fn agree_with(name: &str, mut engine: StoreEngine<'_>, text: &str) {
+pub fn agree_with(name: &str, mut engine: StoreEngine<'_>, text: &str) -> usize {
     let want = records_output(&mut KernelRecords::new(), text);
     let got = records_output(&mut engine, text);
     if let Some(difference) = first_difference(&want, &got) {
         panic!("{name} differs from the kernel: {difference}");
     }
+    engine.followed
 }
 
-/// The store answers `Need::IndexPage` exactly as the Need states it (KRN-2525): the records of the
-/// fixture's items whose field lies between the bounds, after the position, in the page's order,
-/// at most the limit, compared with the kernel's [`strata_kernel::query_plan::index_page`] over the
-/// complete state. The read
-/// differential cannot see a store that loads too many, because the kernel applies `index_page`
-/// again to whatever the store loaded.
+/// The store answers `Need::IndexPage`, `Need::PairPage` and `Need::ByField` exactly as the Need states
+/// it (KRN-2525, KRN-2921): the records of the fixture's items whose field lies between the bounds, or
+/// whose name is the value, after the position, at most the limit, compared with the kernel's
+/// [`strata_kernel::query_plan::index_page`] and [`strata_kernel::query_plan::pair_page`] over the
+/// complete state. The read differential cannot see a store that loads too many, because the kernel
+/// computes the page again over whatever the store loaded. The names include keys under, at and past
+/// the index key limit, and the pages are checked after the creates and again after updates and
+/// deletes, so an index row a change left behind shows.
 pub fn index_pages_follow_the_need(make: &dyn Fn() -> Box<dyn Store>) {
-    use strata_kernel::query_plan::{index_page, IndexBound, IndexPosition};
-    use strata_kernel::testkit::{field, object, tenant_id};
-    let mut text = String::from(
-        "scenario index-pages
-",
-    );
-    for i in 0..36u64 {
-        let name = ["s:elm", "s:oak", "s:ash", "s:elm", "s:fir"][(i % 5) as usize];
+    use strata_kernel::testkit::{object, tenant_id};
+    let tenant = tenant_id("t1");
+    let names = page_names();
+    let mut creates = String::from("scenario index-pages\n");
+    for i in 0..45usize {
+        let name = &names[i % names.len()].0;
         let rank = if i % 9 == 4 {
             "n".to_string()
         } else {
-            format!("i:{}", [5, 3, 1, 3, 0, 6, 5][(i % 7) as usize])
+            format!("i:{}", [5, 3, 1, 3, 0, 6, 5][i % 7])
         };
-        text.push_str(&format!(
-            "op 1 100 create 1={name} 2={rank}
-"
-        ));
+        creates.push_str(&format!("op 1 100 create 1={name} 2={rank}\n"));
+    }
+    let ids: Vec<u64> = {
+        let mut engine = StoreEngine::new(make);
+        records_output(&mut engine, &creates);
+        let store = engine.store();
+        let all = store.load_complete(&tenant).unwrap().tenant.unwrap();
+        pages_follow_the_need(store, &all, "after the creates");
+        all.records_of(&object("item")).map(|r| r.id.0).collect()
+    };
+    assert_eq!(ids.len(), 45, "the items were created");
+    // Move records between values, across ranks and across the key limit, and delete some.
+    let mut changes = creates;
+    for (i, id) in ids.iter().enumerate() {
+        let name = |k: usize| &names[(i * k) % names.len()].0;
+        match i % 6 {
+            0 => changes.push_str(&format!("op 1 100 patch {id} 2=i:{}\n", 7 - (i % 5) as i64)),
+            1 => changes.push_str(&format!("op 1 100 patch {id} 1={}\n", name(7))),
+            2 => changes.push_str(&format!("op 1 100 delete {id}\n")),
+            3 => changes.push_str(&format!(
+                "op 1 100 update {id} 1={} 2=i:{}\n",
+                name(3),
+                i % 4
+            )),
+            4 => changes.push_str(&format!("op 1 100 patch {id} 2=n\n")),
+            _ => {}
+        }
     }
     let mut engine = StoreEngine::new(make);
-    records_output(&mut engine, &text);
+    let out = records_output(&mut engine, &changes);
+    assert!(!out.contains("err"), "every change is accepted:\n{out}");
     let store = engine.store();
+    let all = store.load_complete(&tenant).unwrap().tenant.unwrap();
+    assert_eq!(
+        all.records_of(&object("item")).count(),
+        45 - 8,
+        "the deletes went through"
+    );
+    pages_follow_the_need(store, &all, "after updates and deletes");
+}
+
+/// The names of [`index_pages_follow_the_need`]: four words, and keys of 230, 239, 240 and 241 bytes
+/// (`{"Str":"k…"}` is ten bytes more than the name), as scenario tokens and values.
+fn page_names() -> Vec<(String, Value)> {
+    let words =
+        ["elm", "oak", "ash", "elm", "fir"].map(|w| (format!("s:{w}"), Value::Str(w.to_string())));
+    let long = [220, 229, 230, 231].map(|n| (format!("s*{n}:k"), Value::Str("k".repeat(n))));
+    words.into_iter().chain(long).collect()
+}
+
+/// The pages of every probe of [`index_pages_follow_the_need`], loaded from `store`, against the
+/// kernel's definition over `all`.
+fn pages_follow_the_need(store: &dyn Store, all: &TenantState, when: &str) {
+    use strata_kernel::query_plan::{
+        index_page, order_value, pair_page, IndexBound, IndexPosition,
+    };
+    use strata_kernel::testkit::{field, object, tenant_id};
     let tenant = tenant_id("t1");
     let item = object("item");
-    let all = store.load_complete(&tenant).unwrap().tenant.unwrap();
-    assert_eq!(all.records_of(&item).count(), 36, "the items were created");
+    let sorted = |records: Vec<&Arc<Record>>| -> Vec<RecordId> {
+        let mut ids: Vec<RecordId> = records.into_iter().map(|r| r.id).collect();
+        ids.sort();
+        ids
+    };
+    let loaded = |need: &Need| -> Vec<RecordId> {
+        store
+            .load(&tenant, std::slice::from_ref(need))
+            .unwrap()
+            .tenant
+            .unwrap()
+            .records_of(&item)
+            .map(|r| r.id)
+            .collect()
+    };
+    // Every record's position in a page, between two records of a value, past the last of it, and
+    // before the first.
+    let positions = |whole: &[&Arc<Record>], key: &dyn Fn(&Record) -> Value, first: Value| {
+        let mut positions: Vec<Option<IndexPosition>> = vec![None];
+        for record in whole {
+            let value = key(record);
+            positions.push(Some(IndexPosition {
+                value: value.clone(),
+                id: record.id,
+            }));
+            positions.push(Some(IndexPosition {
+                value,
+                id: RecordId(record.id.0 + 1000),
+            }));
+        }
+        positions.push(Some(IndexPosition {
+            value: first,
+            id: RecordId(0),
+        }));
+        positions
+    };
     let bound = |value: Value, inclusive: bool| IndexBound { value, inclusive };
-    let exactly = |value: Value| (bound(value.clone(), true), bound(value, true));
+    let mut names: Vec<Value> = page_names().into_iter().map(|(_, v)| v).collect();
+    names.push(Value::Str("yew".into()));
     let mut probes: Vec<(&str, IndexBound, IndexBound)> = Vec::new();
-    for name in ["elm", "oak", "ash", "yew"] {
-        let (lower, upper) = exactly(Value::Str(name.into()));
-        probes.push(("f01", lower, upper));
+    for name in &names {
+        probes.push(("f01", bound(name.clone(), true), bound(name.clone(), true)));
     }
-    for rank in [0, 1, 3, 5, 6, 9] {
-        let (lower, upper) = exactly(Value::Int(rank));
-        probes.push(("f02", lower, upper));
+    for rank in [0, 1, 3, 5, 6, 7, 9] {
+        probes.push((
+            "f02",
+            bound(Value::Int(rank), true),
+            bound(Value::Int(rank), true),
+        ));
     }
     for (lo, lo_in, hi, hi_in) in [
         (i64::MIN, true, i64::MAX, true),
@@ -173,6 +288,7 @@ pub fn index_pages_follow_the_need(make: &dyn Fn() -> Box<dyn Store>) {
     }
     for (name, lower, upper) in probes {
         let f = field(name);
+        let key = |r: &Record| r.get(&f).clone();
         for descending in [false, true] {
             let whole = index_page(
                 all.records_of(&item),
@@ -183,26 +299,9 @@ pub fn index_pages_follow_the_need(make: &dyn Fn() -> Box<dyn Store>) {
                 None,
                 200,
             );
-            let mut positions: Vec<Option<IndexPosition>> = vec![None];
-            for record in &whole {
-                let value = record.get(&f).clone();
-                positions.push(Some(IndexPosition {
-                    value: value.clone(),
-                    id: record.id,
-                }));
-                // Between two records of a value, and past the last of it.
-                positions.push(Some(IndexPosition {
-                    value,
-                    id: RecordId(record.id.0 + 1000),
-                }));
-            }
-            positions.push(Some(IndexPosition {
-                value: lower.value.clone(),
-                id: RecordId(0),
-            }));
-            for after in positions {
+            for after in positions(&whole, &key, lower.value.clone()) {
                 for limit in [1, 2, 3, 200] {
-                    let mut expected: Vec<RecordId> = index_page(
+                    let expected = sorted(index_page(
                         all.records_of(&item),
                         &f,
                         &lower,
@@ -210,11 +309,7 @@ pub fn index_pages_follow_the_need(make: &dyn Fn() -> Box<dyn Store>) {
                         descending,
                         after.as_ref(),
                         limit,
-                    )
-                    .into_iter()
-                    .map(|r| r.id)
-                    .collect();
-                    expected.sort();
+                    ));
                     let need = Need::IndexPage {
                         object: item.clone(),
                         field: f.clone(),
@@ -224,15 +319,57 @@ pub fn index_pages_follow_the_need(make: &dyn Fn() -> Box<dyn Store>) {
                         after: after.clone(),
                         limit,
                     };
-                    let loaded: Vec<RecordId> = store
-                        .load(&tenant, std::slice::from_ref(&need))
-                        .unwrap()
-                        .tenant
-                        .unwrap()
-                        .records_of(&item)
-                        .map(|r| r.id)
-                        .collect();
-                    assert_eq!(loaded, expected, "{need:?}");
+                    assert_eq!(loaded(&need), expected, "{when}: {need:?}");
+                }
+            }
+        }
+    }
+    // A lookup of each name, and the pages of the pair (name, rank) the fixture's `q_pair` reads.
+    let (by_name, rank) = (field("f01"), "f02");
+    let key = |r: &Record| order_value(r, rank);
+    for value in &names {
+        let need = Need::ByField {
+            object: item.clone(),
+            field: by_name.clone(),
+            value: value.clone(),
+        };
+        let expected: Vec<RecordId> = all
+            .records_of(&item)
+            .filter(|r| r.get(&by_name) == value)
+            .map(|r| r.id)
+            .collect();
+        assert_eq!(loaded(&need), expected, "{when}: {need:?}");
+        for descending in [false, true] {
+            let whole = pair_page(
+                all.records_of(&item),
+                &by_name,
+                value,
+                rank,
+                descending,
+                None,
+                200,
+            );
+            for after in positions(&whole, &key, Value::Null) {
+                for limit in [1, 2, 3, 200] {
+                    let expected = sorted(pair_page(
+                        all.records_of(&item),
+                        &by_name,
+                        value,
+                        rank,
+                        descending,
+                        after.as_ref(),
+                        limit,
+                    ));
+                    let need = Need::PairPage {
+                        object: item.clone(),
+                        field: by_name.clone(),
+                        value: value.clone(),
+                        order: rank.to_string(),
+                        descending,
+                        after: after.clone(),
+                        limit,
+                    };
+                    assert_eq!(loaded(&need), expected, "{when}: {need:?}");
                 }
             }
         }
@@ -252,11 +389,12 @@ pub fn fixture(lean_dir: &std::path::Path) -> String {
     )
 }
 
-/// `cases` random sequences of the Lean differential's generator, with its reads and fills, as one
+/// `cases` random sequences of the Lean differential's generator, with its reads and fills, and the
+/// query drops and definitions only the stores run (`lean_diff::generate_store_reads`), as one
 /// scenario file.
 pub fn random(cases: usize) -> String {
     let batch: Vec<lean_diff::Scenario> = (0..cases)
-        .map(|i| lean_diff::generate_reads(lean_diff::case_seed(20_261_125, i)))
+        .map(|i| lean_diff::generate_store_reads(lean_diff::case_seed(20_261_125, i)))
         .collect();
     lean_diff::render("s", &batch)
 }

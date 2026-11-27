@@ -42,16 +42,12 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use strata_kernel::audience::{class_of, Reading};
 use strata_kernel::{
-    aggregates, canon, AggregateId, AggregateRequest, AggregateResult, ErrorKind, ObjectTypeId,
-    QueryId, TenantId,
+    aggregates, canon, AggregateId, AggregateRequest, AggregateResult, ObjectTypeId, QueryId,
+    TenantId,
 };
 use strata_protocol::api::{AggregateRunRequest, ErrorCode};
 use strata_substrate::plain::coerce_fields;
 use strata_substrate::project::project_aggregate;
-
-/// The most records a snapshot may be asked to add, one at a time, for records that a policy or a
-/// read rule follows a reference into.
-const MOST_ROUNDS: usize = 8;
 
 /// How long a copy is kept at most, in milliseconds: the backstop of a key that is exact.
 pub const COPY_LIFETIME_MS: i64 = 60_000;
@@ -263,34 +259,27 @@ pub fn run(
         }
     }
 
-    let mut needs = aggregates::needs(&tenant.schema, &ask);
-    for _ in 0..MOST_ROUNDS {
-        let state = app.store.load(&identity.tenant, &needs)?;
-        match aggregates::run(&state, &ask, &ctx) {
-            Ok(result) => {
-                // A copy is kept only when the snapshot is the one the key was made from: the
-                // same schema and the same members, so the class and the dependencies hold.
-                let same = state
-                    .tenant
-                    .as_ref()
-                    .is_some_and(|t| *t.schema == *tenant.schema && t.members == tenant.members);
-                if let (Some(key), true) = (key, same) {
-                    app.aggregate_copies
-                        .keep(key, &identity.tenant, &result, now);
-                }
-                return Ok(project_aggregate(&result));
-            }
-            Err(error) if error.kind == ErrorKind::InsufficientState => {
-                match error.missing.clone() {
-                    Some(more) if !needs.contains(&more) => needs.push(more),
-                    _ => return Err(ApiError::domain(error, identity.anonymous())),
-                }
-            }
-            Err(error) => return Err(ApiError::domain(error, identity.anonymous())),
-        }
+    let Some(run) =
+        strata_storage_api::aggregate(&*app.store, &identity.tenant, &tenant.schema, &ask, &ctx)?
+    else {
+        return Err(ApiError::new(
+            ErrorCode::Internal,
+            "the records an aggregate follows could not be loaded",
+        ));
+    };
+    let result = run
+        .outcome
+        .map_err(|error| ApiError::domain(error, identity.anonymous()))?;
+    // A copy is kept only when the snapshot is the one the key was made from: the same schema and
+    // the same members, so the class and the dependencies hold.
+    let same = run
+        .state
+        .tenant
+        .as_ref()
+        .is_some_and(|t| *t.schema == *tenant.schema && t.members == tenant.members);
+    if let (Some(key), true) = (key, same) {
+        app.aggregate_copies
+            .keep(key, &identity.tenant, &result, now);
     }
-    Err(ApiError::new(
-        ErrorCode::Internal,
-        "the records an aggregate follows could not be loaded",
-    ))
+    Ok(project_aggregate(&result))
 }

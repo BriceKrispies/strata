@@ -79,6 +79,32 @@ fn committed_fixtures_match_the_generator_and_the_kernel() {
     );
 }
 
+/// A planner that always scans is caught by the fixture: the kernel's output with every `plan` line
+/// rewritten as a scan no longer matches the model's `expected.txt`. (The store differential prints
+/// `plan` lines from the same `plan_query`, so it cannot catch this; only the model can.)
+#[test]
+fn an_always_scan_planner_is_caught_by_the_fixture() {
+    let committed_scenarios = read("scenarios.txt");
+    let kernel = outcome_lines(&kernel_output(&committed_scenarios));
+    let scanning: String = kernel
+        .lines()
+        .map(|line| {
+            if line.starts_with("plan index") || line == "plan window" {
+                "plan scan\n".to_string()
+            } else {
+                format!("{line}\n")
+            }
+        })
+        .collect();
+    assert_ne!(scanning, kernel, "the fixture plans some query by an index");
+    let committed = read("expected.txt");
+    let caught = compare_outputs(&committed_scenarios, &committed, &scanning).first_difference;
+    assert!(
+        caught.is_some(),
+        "an always-scan planner matches the fixture"
+    );
+}
+
 /// Verifies: KRN-016
 #[test]
 fn the_lean_model_agrees_with_the_kernel() {
