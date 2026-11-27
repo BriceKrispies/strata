@@ -135,7 +135,7 @@ fn a_report_over_a_million_rows_completes_in_pages() {
         }
     };
     let total_ms = started.elapsed().as_millis();
-    let r = f.db.fetch_result(&f.store, run, &editor(), f.now).unwrap();
+    let r = f.db.fetch_result(&f.store, run, &SYS, f.now).unwrap();
     let counted: i64 = r.rows.iter().map(|x| x.measures[0].as_int().unwrap()).sum();
     // rank = i % 1000 - 10 >= 0 keeps 990 of every 1000.
     let want = (0..n).filter(|i| i % 1000 >= 10).count() as i64;
