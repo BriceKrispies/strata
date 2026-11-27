@@ -24,7 +24,9 @@ use crate::aggregates::{self, walk};
 use crate::expr::{self, Env, Expr};
 use crate::intent::{Check, CheckExt, Context, DomainError, DomainErrorExt, ErrorKind};
 use crate::rules::{insufficient, roles_of, Lookup};
-use crate::schema::{Action, FieldType, Grant, ObjectAction, Resource, TenantSchema, TenantSchemaExt};
+use crate::schema::{
+    Action, FieldType, Grant, ObjectAction, Resource, TenantSchema, TenantSchemaExt,
+};
 use crate::state::{Need, Principal, Record, RecordExt, State, TenantState};
 use crate::types::{
     owner_role, AggregateDef, AggregateGroup, AggregateKind, AggregateRequest, AggregateResult,
@@ -129,7 +131,11 @@ pub fn bucket_start(bucket: &TimeBucket, at: i64) -> i64 {
 }
 
 /// The types of the fields an aggregate names.
-fn types_of(schema: &TenantSchema, def: &QueryDef, agg: &AggregateDef) -> BTreeMap<FieldId, FieldType> {
+fn types_of(
+    schema: &TenantSchema,
+    def: &QueryDef,
+    agg: &AggregateDef,
+) -> BTreeMap<FieldId, FieldType> {
     let mut out = BTreeMap::new();
     if let Some(object) = schema.objects.get(&def.object) {
         for field in agg
@@ -148,7 +154,11 @@ fn types_of(schema: &TenantSchema, def: &QueryDef, agg: &AggregateDef) -> BTreeM
 
 /// The value a record holds in a field when its declared type admits it, as
 /// [`crate::aggregates`] reads it.
-fn admitted(record: &Record, field: &FieldId, types: &BTreeMap<FieldId, FieldType>) -> Option<Value> {
+fn admitted(
+    record: &Record,
+    field: &FieldId,
+    types: &BTreeMap<FieldId, FieldType>,
+) -> Option<Value> {
     let value = record.get(field);
     if value.is_null() || !types.get(field)?.admits(value) {
         return None;
@@ -468,7 +478,9 @@ pub fn eligibility(schema: &TenantSchema, d: &Declared<'_>) -> Result<(), String
             }
         }
         if !reads {
-            return Err(format!("role {role} may not read every record of {object_id}"));
+            return Err(format!(
+                "role {role} may not read every record of {object_id}"
+            ));
         }
     }
     Ok(())
@@ -553,15 +565,10 @@ pub fn maintain(state: &State, transition: &mut Transition) -> Result<(), Domain
         coverage: &state.coverage,
     };
     let old_schema = &tenant.schema;
-    let new_schema = transition
-        .delta
-        .ops
-        .iter()
-        .rev()
-        .find_map(|op| match op {
-            DeltaOp::PutSchema(schema) => Some(schema.clone()),
-            _ => None,
-        });
+    let new_schema = transition.delta.ops.iter().rev().find_map(|op| match op {
+        DeltaOp::PutSchema(schema) => Some(schema.clone()),
+        _ => None,
+    });
     let before = declared(old_schema);
     let schema = new_schema.as_deref().unwrap_or(old_schema);
     let after = declared(schema);
@@ -796,7 +803,13 @@ fn result_of(
             let tagged = g
                 .key
                 .iter()
-                .map(|v| if v.is_null() { (1, Value::Null) } else { (0, v.clone()) })
+                .map(|v| {
+                    if v.is_null() {
+                        (1, Value::Null)
+                    } else {
+                        (0, v.clone())
+                    }
+                })
                 .collect();
             (tagged, g)
         })

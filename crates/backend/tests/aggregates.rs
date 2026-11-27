@@ -132,7 +132,9 @@ fn declared(
     field: Option<&str>,
     group: Option<&str>,
 ) -> AggregateDef {
-    AggregateDef { bucket: None, maintained: None,
+    AggregateDef {
+        bucket: None,
+        maintained: None,
         id: AggregateId::new(name).unwrap(),
         kind,
         field: field.map(|f| FieldId::new(f).unwrap()),

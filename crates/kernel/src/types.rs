@@ -51,8 +51,8 @@ pub use strata_model_core::types::{
 
 /// The maintained summaries of [`crate::summary`] (D-8707).
 pub use strata_model_core::types::{
-    SummaryChange, SummaryCount, SummaryDecl, SummaryDelta, SummaryGroup, SummaryState,
-    TimeBucket, TimeBucketUnit,
+    SummaryChange, SummaryCount, SummaryDecl, SummaryDelta, SummaryGroup, SummaryState, TimeBucket,
+    TimeBucketUnit,
 };
 
 /// The settings and product capabilities of [`crate::settings`] and [`crate::capabilities`]:

@@ -57,22 +57,65 @@ fn audience(roles: &[&str], fan_out: Option<u32>) -> Option<SummaryDecl> {
 /// Each maintained aggregate of `report`, and its twin computed from the records.
 fn pairs() -> Vec<(AggregateDef, AggregateDef)> {
     use AggregateKind::*;
-    let shapes: Vec<(&str, AggregateKind, Option<&str>, (Option<&str>, Option<&str>), Option<TimeBucketUnit>)> = vec![
+    let shapes: Vec<(
+        &str,
+        AggregateKind,
+        Option<&str>,
+        (Option<&str>, Option<&str>),
+        Option<TimeBucketUnit>,
+    )> = vec![
         ("count_all", Count, None, (None, None), None),
         ("count_team", Count, None, (Some("team"), None), None),
-        ("sum_team_kind", Sum, Some("amount"), (Some("team"), Some("kind")), None),
+        (
+            "sum_team_kind",
+            Sum,
+            Some("amount"),
+            (Some("team"), Some("kind")),
+            None,
+        ),
         ("avg_amount", Average, Some("amount"), (None, None), None),
-        ("min_team", Minimum, Some("amount"), (Some("team"), None), None),
+        (
+            "min_team",
+            Minimum,
+            Some("amount"),
+            (Some("team"), None),
+            None,
+        ),
         ("max_amount", Maximum, Some("amount"), (None, None), None),
-        ("sum_month", Sum, Some("amount"), (Some("at"), None), Some(TimeBucketUnit::Month)),
-        ("count_week", Count, None, (Some("at"), None), Some(TimeBucketUnit::Week)),
-        ("count_day", Count, None, (Some("at"), None), Some(TimeBucketUnit::Day)),
+        (
+            "sum_month",
+            Sum,
+            Some("amount"),
+            (Some("at"), None),
+            Some(TimeBucketUnit::Month),
+        ),
+        (
+            "count_week",
+            Count,
+            None,
+            (Some("at"), None),
+            Some(TimeBucketUnit::Week),
+        ),
+        (
+            "count_day",
+            Count,
+            None,
+            (Some("at"), None),
+            Some(TimeBucketUnit::Day),
+        ),
     ];
     shapes
         .into_iter()
         .map(|(id, kind, measure, groups, bucket)| {
             (
-                agg(id, kind, measure, groups, bucket, audience(&["writer"], None)),
+                agg(
+                    id,
+                    kind,
+                    measure,
+                    groups,
+                    bucket,
+                    audience(&["writer"], None),
+                ),
                 agg(&format!("{id}_live"), kind, measure, groups, bucket, None),
             )
         })
@@ -211,7 +254,11 @@ fn request(name: &str) -> AggregateRequest {
 }
 
 fn run_as(world: &World, who: Principal, name: &str) -> Result<AggregateResult, DomainError> {
-    aggregates::run(&world.state(&tenant_id("alpha")), &request(name), &ctx("alpha", who, 9_000))
+    aggregates::run(
+        &world.state(&tenant_id("alpha")),
+        &request(name),
+        &ctx("alpha", who, 9_000),
+    )
 }
 
 /// Every maintained summary equals its recount, and is served with the answer of its twin.
@@ -230,7 +277,12 @@ fn check_all(world: &World) {
             .unwrap_or_else(|| panic!("{key} is held"));
         assert!(held.ready, "{key} is ready");
         let mut recount = Recount::new(&t.schema, &key).expect("declared");
-        recount.add(t.records.get(&object("note")).into_iter().flat_map(|m| m.values()));
+        recount.add(
+            t.records
+                .get(&object("note"))
+                .into_iter()
+                .flat_map(|m| m.values()),
+        );
         let recounted = recount.finish(t.schema.version);
         assert!(
             summary::same_groups(held, &recounted),
@@ -256,9 +308,22 @@ fn check_all(world: &World) {
 
 #[derive(Clone, Debug)]
 enum Op {
-    Create { team: u8, kind: u8, amount: Option<i64>, at: i64, parents: Vec<u8> },
-    Update { pick: usize, amount: Option<i64>, team: u8, parents: Vec<u8> },
-    Delete { pick: usize },
+    Create {
+        team: u8,
+        kind: u8,
+        amount: Option<i64>,
+        at: i64,
+        parents: Vec<u8>,
+    },
+    Update {
+        pick: usize,
+        amount: Option<i64>,
+        team: u8,
+        parents: Vec<u8>,
+    },
+    Delete {
+        pick: usize,
+    },
 }
 
 fn op() -> impl Strategy<Value = Op> {
@@ -277,9 +342,17 @@ fn op() -> impl Strategy<Value = Op> {
     ]
 }
 
-fn note_fields(team: u8, amount: Option<i64>, parents: &[u8], people: &[RecordId]) -> BTreeMap<FieldId, Value> {
+fn note_fields(
+    team: u8,
+    amount: Option<i64>,
+    parents: &[u8],
+    people: &[RecordId],
+) -> BTreeMap<FieldId, Value> {
     let mut fields = BTreeMap::from([
-        (field("team"), text(["red", "blue", "green"][team as usize % 3])),
+        (
+            field("team"),
+            text(["red", "blue", "green"][team as usize % 3]),
+        ),
         (
             field("parents"),
             Value::List(
@@ -300,7 +373,13 @@ fn apply(world: &World, people: &[RecordId], ops: &[Op]) -> World {
     for (i, op) in ops.iter().enumerate() {
         let now = 5_000 + i as i64;
         let intent = match op {
-            Op::Create { team, kind, amount, at, parents } => {
+            Op::Create {
+                team,
+                kind,
+                amount,
+                at,
+                parents,
+            } => {
                 let mut fields = note_fields(*team, *amount, parents, people);
                 fields.insert(field("title"), text(&format!("n{i}")));
                 fields.insert(field("slug"), text(&format!("n{i}")));
@@ -309,9 +388,17 @@ fn apply(world: &World, people: &[RecordId], ops: &[Op]) -> World {
                 if fields[&field("amount")].is_null() {
                     fields.remove(&field("amount"));
                 }
-                Intent::CreateRecord { object: object("note"), fields }
+                Intent::CreateRecord {
+                    object: object("note"),
+                    fields,
+                }
             }
-            Op::Update { pick, amount, team, parents } if !ids.is_empty() => Intent::UpdateRecord {
+            Op::Update {
+                pick,
+                amount,
+                team,
+                parents,
+            } if !ids.is_empty() => Intent::UpdateRecord {
                 object: object("note"),
                 id: ids[pick % ids.len()],
                 fields: note_fields(*team, *amount, parents, people),
@@ -319,7 +406,11 @@ fn apply(world: &World, people: &[RecordId], ops: &[Op]) -> World {
             },
             Op::Delete { pick } if !ids.is_empty() => {
                 let id = ids.remove(pick % ids.len());
-                Intent::DeleteRecord { object: object("note"), id, expected_version: None }
+                Intent::DeleteRecord {
+                    object: object("note"),
+                    id,
+                    expected_version: None,
+                }
             }
             _ => continue,
         };
@@ -335,7 +426,10 @@ fn apply(world: &World, people: &[RecordId], ops: &[Op]) -> World {
             // A roll-up over the fan-out cap: the only refusal a summary adds.
             Err(error) => {
                 assert!(
-                    error.evidence.iter().any(|c| c.rule == summary::FAN_OUT_EXCEEDED),
+                    error
+                        .evidence
+                        .iter()
+                        .any(|c| c.rule == summary::FAN_OUT_EXCEEDED),
                     "unexpected refusal {}",
                     error.describe()
                 );
@@ -399,14 +493,18 @@ fn a_summary_declared_over_records_is_built_in_its_commit() {
     plain.aggregates = Some(pairs().into_iter().map(|(_, live)| live).collect());
     let before = change(&world, vec![SchemaChange::DefineQuery(plain)]).expect("plain");
     let filled = apply(&before, &people, &ops);
-    let declared = change(&filled, vec![SchemaChange::DefineQuery(report_query())]).expect("report");
+    let declared =
+        change(&filled, vec![SchemaChange::DefineQuery(report_query())]).expect("report");
     check_all(&declared);
 }
 
 fn refused(world: &World, query: QueryDef) -> String {
     let error = change(world, vec![SchemaChange::DefineQuery(query)]).expect_err("refused");
     assert!(
-        error.evidence.iter().any(|c| c.rule == summary::NOT_ELIGIBLE),
+        error
+            .evidence
+            .iter()
+            .any(|c| c.rule == summary::NOT_ELIGIBLE),
         "refused for eligibility: {}",
         error.describe()
     );
@@ -415,7 +513,14 @@ fn refused(world: &World, query: QueryDef) -> String {
 
 fn one_maintained(decl: Option<SummaryDecl>, measure: &str) -> QueryDef {
     let mut q = report_query();
-    q.aggregates = Some(vec![agg("kept", AggregateKind::Sum, Some(measure), (None, None), None, decl)]);
+    q.aggregates = Some(vec![agg(
+        "kept",
+        AggregateKind::Sum,
+        Some(measure),
+        (None, None),
+        None,
+        decl,
+    )]);
     q
 }
 
@@ -423,7 +528,10 @@ fn one_maintained(decl: Option<SummaryDecl>, measure: &str) -> QueryDef {
 #[test]
 fn a_summary_for_a_class_with_a_conditional_read_policy_is_refused() {
     let (world, _) = fielded();
-    let why = refused(&world, one_maintained(audience(&["public"], None), "amount"));
+    let why = refused(
+        &world,
+        one_maintained(audience(&["public"], None), "amount"),
+    );
     assert!(why.contains("public_reads_published"), "{why}");
 }
 
@@ -487,7 +595,13 @@ fn a_conditional_policy_added_later_drops_the_summary() {
     let world = apply(
         &with_report(&world),
         &people,
-        &[Op::Create { team: 0, kind: 0, amount: Some(5), at: 0, parents: vec![] }],
+        &[Op::Create {
+            team: 0,
+            kind: 0,
+            amount: Some(5),
+            at: 0,
+            parents: vec![],
+        }],
     );
     assert!(tenant(&world).summaries.is_some());
     let world = change(
@@ -514,15 +628,32 @@ fn deleting_the_minimum_leaves_the_next() {
     let (world, people) = fielded();
     let ops: Vec<Op> = [9, 3, 7, 3]
         .iter()
-        .map(|a| Op::Create { team: 0, kind: 0, amount: Some(*a), at: 0, parents: vec![] })
+        .map(|a| Op::Create {
+            team: 0,
+            kind: 0,
+            amount: Some(*a),
+            at: 0,
+            parents: vec![],
+        })
         .collect();
     let world = apply(&with_report(&world), &people, &ops);
-    let min = |w: &World| run_as(w, writer(), "min_team").unwrap().groups[0].value.clone();
+    let min = |w: &World| {
+        run_as(w, writer(), "min_team").unwrap().groups[0]
+            .value
+            .clone()
+    };
     assert_eq!(min(&world), Some(Value::Int(3)));
-    let notes: Vec<RecordId> = tenant(&world).records[&object("note")].keys().copied().collect();
+    let notes: Vec<RecordId> = tenant(&world).records[&object("note")]
+        .keys()
+        .copied()
+        .collect();
     let delete = |w: &World, id: RecordId| {
         w.step(
-            &Intent::DeleteRecord { object: object("note"), id, expected_version: None },
+            &Intent::DeleteRecord {
+                object: object("note"),
+                id,
+                expected_version: None,
+            },
             &ctx("alpha", owner(), 8_000),
         )
         .unwrap()
@@ -543,7 +674,13 @@ fn a_stale_delta_leaves_the_summary_not_ready() {
     let world = apply(
         &with_report(&world),
         &people,
-        &[Op::Create { team: 0, kind: 0, amount: Some(5), at: 0, parents: vec![] }],
+        &[Op::Create {
+            team: 0,
+            kind: 0,
+            amount: Some(5),
+            at: 0,
+            parents: vec![],
+        }],
     );
     let t = tenant(&world);
     let key = summary::key("report", "count_all");
@@ -568,7 +705,11 @@ fn a_stale_delta_leaves_the_summary_not_ready() {
     let next = apply_delta(Some(&t), &stale).expect("applied");
     let held = &next.summaries.as_ref().unwrap()[&key];
     assert!(!held.ready);
-    assert_eq!(held.groups.values().next().unwrap().count, 1, "the change was dropped");
+    assert_eq!(
+        held.groups.values().next().unwrap().count,
+        1,
+        "the change was dropped"
+    );
     let mut tenants = world.tenants.clone();
     tenants.insert(t.id.clone(), Arc::new(next));
     let world = World { tenants };
@@ -595,12 +736,19 @@ fn a_roll_up_over_its_fan_out_cap_is_refused() {
     let error = world
         .step(&create(three.clone()), &ctx("alpha", owner(), 6_000))
         .expect_err("over the cap");
-    assert!(error.evidence.iter().any(|c| c.rule == summary::FAN_OUT_EXCEEDED));
+    assert!(error
+        .evidence
+        .iter()
+        .any(|c| c.rule == summary::FAN_OUT_EXCEEDED));
     let (world, _) = world
         .step(&create(three[..2].to_vec()), &ctx("alpha", owner(), 6_001))
         .expect("within the cap");
     let answer = run_as(&world, writer(), "rollup").unwrap();
-    let sums: Vec<_> = answer.groups.iter().map(|g| (g.key.clone(), g.value.clone())).collect();
+    let sums: Vec<_> = answer
+        .groups
+        .iter()
+        .map(|g| (g.key.clone(), g.value.clone()))
+        .collect();
     assert_eq!(
         sums,
         vec![
@@ -617,11 +765,21 @@ fn a_reader_outside_the_audience_is_answered_from_the_records() {
     let world = apply(
         &with_report(&world),
         &people,
-        &[Op::Create { team: 0, kind: 0, amount: Some(5), at: 0, parents: vec![] }],
+        &[Op::Create {
+            team: 0,
+            kind: 0,
+            amount: Some(5),
+            at: 0,
+            parents: vec![],
+        }],
     );
     let answer = run_as(&world, Principal::Anonymous, "count_all").expect("answered");
     assert_eq!(answer.maintained, None);
-    assert_eq!(answer.groups[0].value, Some(Value::Int(0)), "the draft is hidden from the public");
+    assert_eq!(
+        answer.groups[0].value,
+        Some(Value::Int(0)),
+        "the draft is hidden from the public"
+    );
 }
 
 #[test]
@@ -633,12 +791,30 @@ fn buckets_start_at_the_local_day_week_and_month() {
     };
     // 2026-03-15T23:30Z is a Sunday.
     let t = 1_773_617_400_000;
-    assert_eq!(summary::bucket_start(&bucket(TimeBucketUnit::Day, 0), t), 1_773_532_800_000);
+    assert_eq!(
+        summary::bucket_start(&bucket(TimeBucketUnit::Day, 0), t),
+        1_773_532_800_000
+    );
     // At UTC+1 it is already Monday the 16th.
-    assert_eq!(summary::bucket_start(&bucket(TimeBucketUnit::Day, 60), t), 1_773_615_600_000);
-    assert_eq!(summary::bucket_start(&bucket(TimeBucketUnit::Week, 0), t), 1_773_014_400_000);
-    assert_eq!(summary::bucket_start(&bucket(TimeBucketUnit::Week, 60), t), 1_773_615_600_000);
-    assert_eq!(summary::bucket_start(&bucket(TimeBucketUnit::Month, 0), t), 1_772_323_200_000);
+    assert_eq!(
+        summary::bucket_start(&bucket(TimeBucketUnit::Day, 60), t),
+        1_773_615_600_000
+    );
+    assert_eq!(
+        summary::bucket_start(&bucket(TimeBucketUnit::Week, 0), t),
+        1_773_014_400_000
+    );
+    assert_eq!(
+        summary::bucket_start(&bucket(TimeBucketUnit::Week, 60), t),
+        1_773_615_600_000
+    );
+    assert_eq!(
+        summary::bucket_start(&bucket(TimeBucketUnit::Month, 0), t),
+        1_772_323_200_000
+    );
     // Before the epoch.
-    assert_eq!(summary::bucket_start(&bucket(TimeBucketUnit::Day, 0), -1), -DAY);
+    assert_eq!(
+        summary::bucket_start(&bucket(TimeBucketUnit::Day, 0), -1),
+        -DAY
+    );
 }

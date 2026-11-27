@@ -8,7 +8,9 @@ use postgres::Transaction;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use strata_kernel::summary;
-use strata_kernel::{SchemaVersion, SummaryChange, SummaryDelta, SummaryGroup, SummaryState, TenantState};
+use strata_kernel::{
+    SchemaVersion, SummaryChange, SummaryDelta, SummaryGroup, SummaryState, TenantState,
+};
 use strata_storage_api::StoreResult;
 
 /// Tenant step 25: the maintained summaries.
@@ -32,7 +34,10 @@ pub(crate) const MIGRATION: Migration = Migration {
 
 fn header(t: &mut Transaction<'_>, key: &str) -> StoreResult<Option<(u64, bool)>> {
     let row = t
-        .query_opt("SELECT version, ready FROM summaries WHERE key = $1", &[&key])
+        .query_opt(
+            "SELECT version, ready FROM summaries WHERE key = $1",
+            &[&key],
+        )
         .map_err(db)?;
     row.map(|r| Ok((get::<i64>(&r, 0)? as u64, get::<bool>(&r, 1)?)))
         .transpose()
@@ -131,7 +136,10 @@ pub(crate) fn load(t: &mut Transaction<'_>, state: &mut TenantState, key: &str) 
     };
     let mut groups = BTreeMap::new();
     for row in t
-        .query("SELECT grp, data FROM summary_groups WHERE key = $1", &[&key])
+        .query(
+            "SELECT grp, data FROM summary_groups WHERE key = $1",
+            &[&key],
+        )
         .map_err(db)?
     {
         let grp: String = get(&row, 0)?;

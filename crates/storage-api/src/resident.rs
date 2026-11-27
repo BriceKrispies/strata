@@ -102,7 +102,8 @@ impl HeldHeader {
         next_record: u64,
         event_seq: u64,
     ) -> TenantState {
-        TenantState { summaries: None,
+        TenantState {
+            summaries: None,
             id: tenant.clone(),
             name: self.name.clone(),
             revision,

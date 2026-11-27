@@ -37,7 +37,9 @@ fn aggregate(
     descending: bool,
     scan_bound: u32,
 ) -> AggregateDef {
-    AggregateDef { bucket: None, maintained: None,
+    AggregateDef {
+        bucket: None,
+        maintained: None,
         id: agg_id(id),
         kind,
         field: field_name.map(field),

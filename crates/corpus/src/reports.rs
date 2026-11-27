@@ -6,12 +6,12 @@
 use crate::CorpusError;
 use std::collections::BTreeSet;
 use strata_kernel::summary;
-pub use strata_storage_api::summaries::Recounted;
 use strata_kernel::{
     AggregateDef, AggregateId, AggregateKind, Context, ExistingData, Intent, Principal,
-    PrincipalId, QueryDef, QueryId, RoleId, SchemaChange, SummaryDecl, TenantId,
-    TimeBucket, TimeBucketUnit, Timestamp,
+    PrincipalId, QueryDef, QueryId, RoleId, SchemaChange, SummaryDecl, TenantId, TimeBucket,
+    TimeBucketUnit, Timestamp,
 };
+pub use strata_storage_api::summaries::Recounted;
 use strata_storage_api::{execute, Store};
 
 /// The query of the report.
@@ -26,13 +26,55 @@ pub const PAGE: u32 = 5_000;
 
 /// The aggregates of the report: `(id, kind, measure, group, second group, monthly)`. Each is
 /// declared maintained, and again with `_live` appended, computed from the records.
-pub const AGGREGATES: &[(&str, AggregateKind, Option<&str>, Option<&str>, Option<&str>, bool)] = &[
+pub const AGGREGATES: &[(
+    &str,
+    AggregateKind,
+    Option<&str>,
+    Option<&str>,
+    Option<&str>,
+    bool,
+)] = &[
     ("orders", AggregateKind::Count, None, None, None, false),
-    ("orders_by_region", AggregateKind::Count, None, Some("region"), None, false),
-    ("revenue_by_month", AggregateKind::Sum, Some("total_minor"), Some("placed_at"), Some("currency"), true),
-    ("average_by_currency", AggregateKind::Average, Some("total_minor"), Some("currency"), None, false),
-    ("largest_by_region", AggregateKind::Maximum, Some("total_minor"), Some("region"), None, false),
-    ("smallest_order", AggregateKind::Minimum, Some("total_minor"), None, None, false),
+    (
+        "orders_by_region",
+        AggregateKind::Count,
+        None,
+        Some("region"),
+        None,
+        false,
+    ),
+    (
+        "revenue_by_month",
+        AggregateKind::Sum,
+        Some("total_minor"),
+        Some("placed_at"),
+        Some("currency"),
+        true,
+    ),
+    (
+        "average_by_currency",
+        AggregateKind::Average,
+        Some("total_minor"),
+        Some("currency"),
+        None,
+        false,
+    ),
+    (
+        "largest_by_region",
+        AggregateKind::Maximum,
+        Some("total_minor"),
+        Some("region"),
+        None,
+        false,
+    ),
+    (
+        "smallest_order",
+        AggregateKind::Minimum,
+        Some("total_minor"),
+        None,
+        None,
+        false,
+    ),
 ];
 
 fn id(name: &str) -> AggregateId {
@@ -49,7 +91,11 @@ pub fn query() -> QueryDef {
     for (name, kind, measure, group, second, monthly) in AGGREGATES {
         for maintained in [true, false] {
             aggregates.push(AggregateDef {
-                id: id(&if maintained { name.to_string() } else { format!("{name}_live") }),
+                id: id(&if maintained {
+                    name.to_string()
+                } else {
+                    format!("{name}_live")
+                }),
                 kind: *kind,
                 field: measure.map(field),
                 group_by: group.map(field),

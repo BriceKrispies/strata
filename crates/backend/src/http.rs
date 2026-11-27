@@ -792,7 +792,10 @@ async fn reports_recount(
 
 fn require_member(identity: &Identity) -> Result<(), ApiError> {
     if identity.anonymous() {
-        Err(ApiError::new(ErrorCode::Unauthenticated, "Sign in to use this."))
+        Err(ApiError::new(
+            ErrorCode::Unauthenticated,
+            "Sign in to use this.",
+        ))
     } else {
         Ok(())
     }

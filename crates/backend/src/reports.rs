@@ -135,13 +135,14 @@ fn plan(app: &App, identity: &Identity, named: &Named) -> Result<Vec<String>, Ap
 pub fn recount(app: &App, identity: &Identity, named: &Named) -> Result<Json, ApiError> {
     let (query, aggregate) = ids(named)?;
     let key = summary::key(query.as_str(), aggregate.as_str());
-    let found = strata_storage_api::summaries::recount(
-        &*app.store,
-        &identity.tenant,
-        &key,
-        RECOUNT_PAGE,
-    )?
-    .ok_or_else(|| ApiError::new(ErrorCode::NotFound, format!("{key} is not a maintained summary")))?;
+    let found =
+        strata_storage_api::summaries::recount(&*app.store, &identity.tenant, &key, RECOUNT_PAGE)?
+            .ok_or_else(|| {
+                ApiError::new(
+                    ErrorCode::NotFound,
+                    format!("{key} is not a maintained summary"),
+                )
+            })?;
     let differences = found.differences();
     let groups: Vec<Json> = found
         .recount

@@ -3173,8 +3173,8 @@ pub fn summaries_conform(store: &dyn Store) {
     use strata_kernel::summary;
     let mut pair = Pair::new(store);
     let owner = user("alpha:owner");
-    let maintained = |id: &str, kind: AggregateKind, measure: Option<&str>, group: Option<&str>| {
-        AggregateDef {
+    let maintained =
+        |id: &str, kind: AggregateKind, measure: Option<&str>, group: Option<&str>| AggregateDef {
             id: AggregateId::new(id).unwrap(),
             kind,
             field: measure.map(field),
@@ -3188,8 +3188,7 @@ pub fn summaries_conform(store: &dyn Store) {
                 audience: std::collections::BTreeSet::from([role("writer")]),
                 fan_out: None,
             }),
-        }
-    };
+        };
     let query = QueryDef {
         id: QueryId::new("note_stats").unwrap(),
         object: object("note"),
@@ -3198,7 +3197,12 @@ pub fn summaries_conform(store: &dyn Store) {
         order: vec![],
         limit: None,
         aggregates: Some(vec![
-            maintained("count_by_status", AggregateKind::Count, None, Some("status")),
+            maintained(
+                "count_by_status",
+                AggregateKind::Count,
+                None,
+                Some("status"),
+            ),
             maintained("rank_sum", AggregateKind::Sum, Some("rank"), Some("status")),
             maintained("rank_min", AggregateKind::Minimum, Some("rank"), None),
             maintained("rank_avg", AggregateKind::Average, Some("rank"), None),
@@ -3318,5 +3322,9 @@ pub fn summaries_conform(store: &dyn Store) {
         .unwrap();
     let held = &after.summaries.as_ref().unwrap()[&key];
     assert!(!held.ready, "a stale change leaves the summary not ready");
-    assert_eq!(held.groups, complete.summaries.as_ref().unwrap()[&key].groups, "and is dropped");
+    assert_eq!(
+        held.groups,
+        complete.summaries.as_ref().unwrap()[&key].groups,
+        "and is dropped"
+    );
 }

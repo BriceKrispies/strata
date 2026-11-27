@@ -31,7 +31,9 @@ fn fresh_path(name: &str) -> PathBuf {
 // Verifies: SCL-022, SCL-024
 #[test]
 fn sqlite_store_keeps_maintained_summaries() {
-    conformance::summaries_conform(&SqliteStore::open(&fresh_path("summaries"), Timestamp(1)).unwrap());
+    conformance::summaries_conform(
+        &SqliteStore::open(&fresh_path("summaries"), Timestamp(1)).unwrap(),
+    );
 }
 
 /// Verifies: STO-002

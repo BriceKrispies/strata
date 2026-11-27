@@ -284,7 +284,9 @@ pub struct AggregateSpec {
 impl AggregateSpec {
     /// The kernel's definition.
     pub fn def(&self) -> AggregateDef {
-        AggregateDef { bucket: None, maintained: None,
+        AggregateDef {
+            bucket: None,
+            maintained: None,
             id: self.id.clone(),
             kind: self.kind,
             field: self.field.clone(),

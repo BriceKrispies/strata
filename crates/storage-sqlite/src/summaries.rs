@@ -9,7 +9,9 @@ use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use strata_kernel::summary;
-use strata_kernel::{SchemaVersion, SummaryChange, SummaryDelta, SummaryGroup, SummaryState, TenantState};
+use strata_kernel::{
+    SchemaVersion, SummaryChange, SummaryDelta, SummaryGroup, SummaryState, TenantState,
+};
 use strata_runtime::sqlite::Migration;
 use strata_storage_api::StoreResult;
 
@@ -94,8 +96,11 @@ pub(crate) fn apply(
                 return Ok(());
             }
             if delta.version != in_force {
-                tx.execute("UPDATE summaries SET ready = 0 WHERE key = ?1", params![key])
-                    .map_err(db)?;
+                tx.execute(
+                    "UPDATE summaries SET ready = 0 WHERE key = ?1",
+                    params![key],
+                )
+                .map_err(db)?;
                 return Ok(());
             }
             for change in groups {
@@ -136,7 +141,9 @@ fn read(tx: &Connection, key: &str) -> StoreResult<Option<SummaryState>> {
         .prepare("SELECT grp, data FROM summary_groups WHERE key = ?1")
         .map_err(db)?;
     let rows = stmt
-        .query_map(params![key], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))
+        .query_map(params![key], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+        })
         .map_err(db)?;
     let mut groups = BTreeMap::new();
     for row in rows {

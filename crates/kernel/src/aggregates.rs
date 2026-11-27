@@ -595,7 +595,13 @@ pub fn run(
                 .into_iter()
                 .map(|key| {
                     key.into_iter()
-                        .map(|v| if v.is_null() { (1, Value::Null) } else { (0, v) })
+                        .map(|v| {
+                            if v.is_null() {
+                                (1, Value::Null)
+                            } else {
+                                (0, v)
+                            }
+                        })
                         .collect()
                 })
                 .collect(),
@@ -771,7 +777,15 @@ pub fn problems(schema: &TenantSchema, problems: &mut Vec<String>) {
                 } else {
                     groupable
                 };
-                named_field(problems, &at, declared, object, "group field", field, admits);
+                named_field(
+                    problems,
+                    &at,
+                    declared,
+                    object,
+                    "group field",
+                    field,
+                    admits,
+                );
             } else if agg.bucket.is_some() {
                 problems.push(format!("{at}: a time bucket needs a group field"));
             }
@@ -783,12 +797,12 @@ pub fn problems(schema: &TenantSchema, problems: &mut Vec<String>) {
                     problems.push(format!("{at}: a maintained summary names its audience"));
                 }
                 match decl.fan_out {
-                    Some(cap) if cap == 0 || cap > limits::MAX_SUMMARY_FAN_OUT => problems.push(
-                        format!(
+                    Some(cap) if cap == 0 || cap > limits::MAX_SUMMARY_FAN_OUT => {
+                        problems.push(format!(
                             "limit: {at}: a fan-out cap of {cap} is outside 1 to {}",
                             limits::MAX_SUMMARY_FAN_OUT
-                        ),
-                    ),
+                        ))
+                    }
                     Some(_) if agg.group_by_second.is_some() => problems.push(format!(
                         "{at}: a roll-up groups by its list of references alone"
                     )),

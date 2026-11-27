@@ -20,7 +20,9 @@ fn world() -> World {
         Expr::Through(Scope::Record, "author".into(), "name".into()),
         lit("anyone"),
     );
-    let count = AggregateDef { bucket: None, maintained: None,
+    let count = AggregateDef {
+        bucket: None,
+        maintained: None,
         id: AggregateId::new("count_all").unwrap(),
         kind: AggregateKind::Count,
         field: None,

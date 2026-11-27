@@ -870,9 +870,7 @@ impl SealedStore {
             | Need::AllOf(_)
             | Need::PageOf { .. }
             | Need::Ledger(_)
-            | Need::Summary(_) => {
-                Ok(None)
-            }
+            | Need::Summary(_) => Ok(None),
         }
     }
 

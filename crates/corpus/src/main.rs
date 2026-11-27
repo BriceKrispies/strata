@@ -333,7 +333,12 @@ fn run(args: Args) -> Result<(), CorpusError> {
         let mut marked = 0usize;
         loop {
             let batch = store.outbox(10_000).map_err(CorpusError::from_display)?;
-            let Some(last) = batch.iter().filter(|e| e.event.tenant == *tenant).map(|e| e.position).max() else {
+            let Some(last) = batch
+                .iter()
+                .filter(|e| e.event.tenant == *tenant)
+                .map(|e| e.position)
+                .max()
+            else {
                 break;
             };
             marked += batch.len();
