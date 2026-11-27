@@ -17,8 +17,9 @@
 //! read rule. Such a reader may read every record and every named field, so the aggregate they
 //! would compute over what they may read is the aggregate over all the records (D-8708).
 //!
-//! The summary never takes part in a decision: [`maintain`] reads no summary, and the only refusal
-//! it adds is the fan-out cap the summary declares (SCL-023).
+//! The summary never takes part in a decision: [`maintain`] reads a summary only to rebuild one
+//! that is not ready (SCL-024), and the only refusal it adds is the fan-out cap the summary
+//! declares (SCL-023).
 
 use crate::aggregates::{self, walk};
 use crate::expr::{self, Env, Expr};
@@ -563,10 +564,12 @@ fn fingerprint(schema: &TenantSchema, d: &Declared<'_>) -> String {
 
 /// The needs of a schema change for the summaries it declares: the whole object type of each new
 /// or changed summary, and of each that becomes eligible again, so the commit builds it (as a pair
-/// index is built in the change that defines it, D-7920).
+/// index is built in the change that defines it, D-7920); and the state of every summary, so the
+/// commit rebuilds one left not ready (SCL-024), asking for its type when it finds one.
 pub fn schema_change_needs(old: &TenantSchema, new: &TenantSchema, out: &mut BTreeSet<Need>) {
     let before = declared(old);
     for (key, d) in declared(new) {
+        out.insert(Need::Summary(key.clone()));
         let same = before.get(&key).is_some_and(|o| {
             fingerprint(old, o) == fingerprint(new, &d) && eligibility(old, o).is_ok()
         });
@@ -667,7 +670,12 @@ pub fn maintain(state: &State, transition: &mut Transition) -> Result<(), Domain
                 Ok(()) => {
                     let was_eligible = old.is_some_and(|o| eligibility(old_schema, o).is_ok());
                     let touched = written_objects.contains(&d.query.object);
-                    if !same_definition || !was_eligible || touched {
+                    let stale = unready(state, tenant, key);
+                    let whole = Need::AllOf(d.query.object.clone());
+                    if stale && !crate::state::CoverageExt::covers(&state.coverage, &whole) {
+                        return Err(insufficient(whole));
+                    }
+                    if !same_definition || !was_eligible || touched || stale {
                         let change = match build_in_commit(lookup, new_schema, key, &written) {
                             // A cap lowered below a record's fan-out would leave that record unwritable.
                             Some((_, widest))
@@ -675,7 +683,7 @@ pub fn maintain(state: &State, transition: &mut Transition) -> Result<(), Domain
                                     && d.decl.fan_out.is_some_and(|c| widest > c as usize) =>
                             {
                                 let message = format!(
-                                    "summary {key} declares a fan-out cap of {}, but a record counts                                      toward {widest} of its groups",
+                                    "summary {key} declares a fan-out cap of {}, but a record counts toward {widest} of its groups",
                                     d.decl.fan_out.unwrap_or_default()
                                 );
                                 return Err(DomainError::new(
@@ -701,7 +709,14 @@ pub fn maintain(state: &State, transition: &mut Transition) -> Result<(), Domain
     }
 
     let version = old_schema.version;
-    for d in after.values() {
+    for (key, d) in &after {
+        // A commit that holds a summary not ready and its whole type rebuilds it (SCL-024).
+        if unready(state, tenant, key) {
+            if let Some((rebuilt, _)) = build_in_commit(lookup, schema, key, &written) {
+                ops.push(rebuild_op(key, rebuilt));
+                continue;
+            }
+        }
         let types = types_of(schema, d.query, d.agg);
         let mut groups = Groups::new();
         for ((object, id), now) in &written {
@@ -734,6 +749,16 @@ pub fn maintain(state: &State, transition: &mut Transition) -> Result<(), Domain
     }
     transition.delta.ops.extend(ops);
     Ok(())
+}
+
+/// Whether the commit's snapshot holds the summary `key` and it is not ready.
+fn unready(state: &State, tenant: &TenantState, key: &str) -> bool {
+    crate::state::CoverageExt::covers(&state.coverage, &Need::Summary(key.to_string()))
+        && tenant
+            .summaries
+            .as_ref()
+            .and_then(|s| s.get(key))
+            .is_some_and(|held| !held.ready)
 }
 
 fn drop_op(key: &str, version: SchemaVersion) -> DeltaOp {
@@ -1037,8 +1062,8 @@ pub fn differences(a: &SummaryState, b: &SummaryState) -> Vec<String> {
         .collect()
 }
 
-/// The commit of a rebuild: the recount computed at revision `at` replaces the summary. Under the
-/// revision guard it is applied only if no commit came between.
+/// The change of a rebuild: the recount of the records as the commit leaves them replaces the
+/// summary, ready when computed under the schema in force.
 pub fn rebuild_op(key: &str, state: SummaryState) -> DeltaOp {
     DeltaOp::Summary(SummaryDelta {
         summary: key.to_string(),

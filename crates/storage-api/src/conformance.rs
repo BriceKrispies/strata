@@ -3366,4 +3366,26 @@ pub fn summaries_conform(store: &dyn Store) {
         complete.summaries.as_ref().unwrap()[&key].groups,
         "and is dropped"
     );
+    // SCL-024: the next schema change rebuilds it from the records, asking for the whole type.
+    crate::execute(
+        store,
+        &Intent::ChangeSchema {
+            changes: vec![SchemaChange::DefineRole(RoleDef {
+                id: role("guest"),
+                label: "Guest".into(),
+            })],
+            expected_version: None,
+            existing: ExistingData::Reject,
+        },
+        &ctx("alpha", owner, 100_000),
+    )
+    .expect("an unrelated schema change");
+    let recounted = crate::summaries::recount(store, &alpha, &key, 2)
+        .unwrap()
+        .expect("declared");
+    assert!(
+        recounted.equal(),
+        "{key} rebuilt: {:?}",
+        recounted.differences()
+    );
 }

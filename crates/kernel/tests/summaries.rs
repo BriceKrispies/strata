@@ -751,6 +751,17 @@ fn a_stale_delta_leaves_the_summary_not_ready() {
     let world = World { tenants };
     let answer = run_as(&world, writer(), "count_all").expect("answered");
     assert_eq!(answer.maintained, None);
+
+    // The next schema change rebuilds it from the records.
+    let world = change(
+        &world,
+        vec![SchemaChange::DefineRole(RoleDef {
+            id: role("guest"),
+            label: "Guest".into(),
+        })],
+    )
+    .expect("an unrelated change");
+    check_all(&world);
 }
 
 /// SCL-027: a record that counts toward more parents than the cap is refused; one within it counts
