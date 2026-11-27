@@ -97,6 +97,21 @@
       "unmeasured": true
     },
     {
+      "package": "strata-projections",
+      "target": "projections_it",
+      "tier": "routine",
+      "seconds": 5.0,
+      "unmeasured": true
+    },
+    {
+      "package": "strata-projections",
+      "target": "projections_slow",
+      "tier": "full",
+      "seconds": null,
+      "unmeasured": true,
+      "reason": "scale: a report over a million projected rows paged to its end, a build copying tens of thousands of records page by page, and a report over records committed through the store; not yet measured"
+    },
+    {
       "package": "strata-protocol",
       "target": "protocol_it",
       "tier": "routine",

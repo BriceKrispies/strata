@@ -2,6 +2,9 @@
 
 #![allow(dead_code)]
 
+pub mod hooked;
+
+use hooked::Hooked;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use strata_kernel::testkit::*;
@@ -16,7 +19,8 @@ use strata_storage_api::{Commit, JournalEntry, Receipt, SeededNonces, Store, Sto
 pub const T: &str = "alpha";
 
 pub struct Fixture {
-    pub store: MemoryStore,
+    /// A memory store behind a hook a test may set.
+    pub store: Hooked,
     pub db: ProjectionDb,
     pub now: i64,
 }
@@ -40,7 +44,9 @@ impl Fixture {
     }
 
     pub fn with_db(db: ProjectionDb) -> Fixture {
-        let store = MemoryStore::with_nonces(Arc::new(SeededNonces::new(7)));
+        let store = Hooked::new(Arc::new(MemoryStore::with_nonces(Arc::new(
+            SeededNonces::new(7),
+        ))));
         let mut now = 10_000;
         setup_tenant(&store, &db, &mut now);
         Fixture { store, db, now }

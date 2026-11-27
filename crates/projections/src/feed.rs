@@ -41,7 +41,7 @@ use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
 use strata_kernel::{
     canon, DataSubject, DeltaOp, DomainEvent, EventBody, FieldId, Intent, ObjectTypeId,
-    PrincipalId, Record, RecordId, TenantSchema, Timestamp, Value,
+    PrincipalId, Record, RecordId, TenantId, TenantSchema, Timestamp, Value,
 };
 use strata_storage_api::sealed::{format_token, is_sealed, parse_token, CipherSession};
 use strata_storage_api::{Commit, JournalEntry, Receipt, Store};
@@ -456,6 +456,23 @@ fn upsert_body(
     })
 }
 
+/// The events of `tenant` after sequence `after`, up to `last`.
+fn events_between(
+    store: &dyn Store,
+    tenant: &TenantId,
+    mut after: u64,
+    last: u64,
+) -> Result<Vec<DomainEvent>> {
+    let mut events = Vec::new();
+    while after < last {
+        let batch = store.events_after(tenant, after, 1000)?;
+        let Some(tail) = batch.last() else { break };
+        after = tail.seq;
+        events.extend(batch.into_iter().filter(|e| e.seq <= last));
+    }
+    Ok(events)
+}
+
 /// The blind name of a subject in the feed.
 pub fn subject_name(keys: &mut dyn CipherSession, subject: &str) -> Result<String> {
     keys.blind("feed", "subject", subject, true)?
@@ -512,6 +529,20 @@ impl ProjectionDb {
     pub fn pump_feed(
         &self,
         store: &dyn Store,
+        keys: &mut dyn CipherSession,
+        sink: &mut dyn FeedSink,
+        max_commits: usize,
+    ) -> Result<Vec<FeedRow>> {
+        self.pump_feed_with(store, store, keys, sink, max_commits)
+    }
+
+    /// [`ProjectionDb::pump_feed`] through a store that opens what it stores (the sealed store):
+    /// `stored` is the store beneath it, whose events are in the form the journal's events hash
+    /// was taken over, so a commit's events are found in their stored form and published opened.
+    pub fn pump_feed_with(
+        &self,
+        store: &dyn Store,
+        stored: &dyn Store,
         keys: &mut dyn CipherSession,
         sink: &mut dyn FeedSink,
         max_commits: usize,
@@ -616,23 +647,28 @@ impl ProjectionDb {
                 .filter(|j| j.revision <= tenant.revision)
                 .collect();
             note_erasures(&mut erased, &journal, keys)?;
-            let mut events: Vec<DomainEvent> = Vec::new();
+            let (mut events, mut raw) = (Vec::new(), Vec::new());
             if !journal.is_empty() {
-                let mut after = state.seq;
-                while after < tenant.event_seq {
-                    let batch = store.events_after(&self.tenant, after, 1000)?;
-                    let Some(tail) = batch.last() else { break };
-                    after = tail.seq;
-                    events.extend(batch.into_iter().filter(|e| e.seq <= tenant.event_seq));
+                events = events_between(store, &self.tenant, state.seq, tenant.event_seq)?;
+                raw = if std::ptr::addr_eq(store, stored) {
+                    events.clone()
+                } else {
+                    events_between(stored, &self.tenant, state.seq, tenant.event_seq)?
+                };
+                if raw.iter().map(|e| e.seq).ne(events.iter().map(|e| e.seq)) {
+                    return Err(Error::Corrupt(
+                        "the stored and the opened event logs differ".into(),
+                    ));
                 }
             }
-            // Runs of consecutive events with one revision. After a restore a revision can have
-            // events in each history; the journal's events hash picks the commit's own.
-            let mut runs: Vec<&[DomainEvent]> = Vec::new();
+            // Runs of consecutive events with one revision, as index ranges. After a restore a
+            // revision can have events in each history; the journal's events hash picks the
+            // commit's own.
+            let mut runs: Vec<(usize, usize)> = Vec::new();
             let mut start = 0;
-            for i in 1..=events.len() {
-                if i == events.len() || events[i].revision != events[start].revision {
-                    runs.push(&events[start..i]);
+            for i in 1..=raw.len() {
+                if i == raw.len() || raw[i].revision != raw[start].revision {
+                    runs.push((start, i));
                     start = i;
                 }
             }
@@ -662,11 +698,11 @@ impl ProjectionDb {
                 let run: &[DomainEvent] = match runs
                     .iter()
                     .rev()
-                    .filter(|r| r[0].revision.0 == rev)
-                    .find_map(|r| {
-                        (0..r.len())
-                            .map(|k| &r[k..])
-                            .find(|tail| canon::hash_of(&tail.to_vec()) == j.events_hash)
+                    .filter(|(s, _)| raw[*s].revision.0 == rev)
+                    .find_map(|&(s, e)| {
+                        (s..e)
+                            .find(|&k| canon::hash_of(&raw[k..e].to_vec()) == j.events_hash)
+                            .map(|k| &events[k..e])
                     }) {
                     Some(r) => r,
                     None if j.events_hash == none => &[],

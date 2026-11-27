@@ -2,5 +2,6 @@
 
 mod common;
 mod feed;
+mod history;
 mod projection;
 mod report;

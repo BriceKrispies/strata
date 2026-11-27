@@ -1192,6 +1192,11 @@ impl ProjectionDb {
         })
     }
 
+    /// The stamp a run is pinned to.
+    pub fn run_pin(&self, run: i64) -> Result<Stamp> {
+        Ok(read_run(&self.conn, run)?.pin)
+    }
+
     /// Schedule a digest of `report`, run with `owner`'s authority every `every_ms`.
     pub fn schedule_digest(
         &self,

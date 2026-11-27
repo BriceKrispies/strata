@@ -3,6 +3,8 @@
 
 use crate::common::*;
 use std::collections::BTreeMap;
+use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
+use std::sync::Arc;
 use strata_kernel::testkit::*;
 use strata_kernel::*;
 use strata_projections::report::*;
@@ -750,6 +752,7 @@ fn csv_export_neutralises_formulas_and_keeps_numbers() {
         "-2+3",
         "@SUM(A1)",
         "\tx",
+        "\rx",
         "plain",
     ]
     .iter()
@@ -846,4 +849,241 @@ fn a_result_holds_only_what_its_reader_may_read() {
         f.db.fetch_result(&f.store, all, &viewer, f.now)
             .unwrap_err();
     assert_eq!(e.code(), Some("report-not-permitted"));
+}
+
+/// Commit a note straight to `store`, as a writer racing the run would, leaving the projections
+/// to catch up from the log.
+fn commit_note(store: &dyn Store, now: i64, slug: &str) {
+    let loaded = store.load_complete_at(&tenant()).unwrap();
+    let context = ctx(T, editor(), now);
+    let intent = new_note(slug, slug);
+    let decided = transition(&loaded.state, &intent, &context).unwrap();
+    let commit = strata_storage_api::Commit::of(&intent, &context, &decided, loaded.generation);
+    store.commit(&commit).unwrap();
+}
+
+/// Every note counted, joined to its author.
+fn count_with_authors() -> ReportDef {
+    ReportDef {
+        id: "count".into(),
+        source: Source::Projection("notes".into()),
+        joins: vec![Join {
+            alias: "a".into(),
+            field: "author".into(),
+            projection: "people".into(),
+        }],
+        fan_out: None,
+        filters: vec![],
+        group_by: vec![],
+        measures: vec![Measure {
+            kind: MeasureKind::Count,
+            column: None,
+        }],
+        window: Some(Window {
+            column: "$created_at".into(),
+            start: 0,
+            end: 300 * DAY,
+        }),
+        readers: vec![role("editor")],
+        retention_ms: DAY,
+        page_rows: None,
+    }
+}
+
+type Counter = Arc<AtomicUsize>;
+
+/// A hook that commits a note after the `load_at` calls `fire` picks: the loads and the commits.
+fn racing_writer(f: &Fixture, fire: fn(usize) -> bool) -> (Counter, Counter) {
+    let loads = Counter::default();
+    let commits = Counter::default();
+    let (l, c, now) = (loads.clone(), commits.clone(), f.now);
+    f.store.set_hook(move |call, inner| {
+        if call != "load_at" {
+            return;
+        }
+        let n = l.fetch_add(1, SeqCst) + 1;
+        if fire(n) {
+            let k = c.fetch_add(1, SeqCst) + 1;
+            commit_note(inner, now + k as i64, &format!("race{k}"));
+        }
+    });
+    (loads, commits)
+}
+
+/// Verifies: SCL-034
+#[test]
+fn a_commit_between_serving_the_source_and_a_join_is_met_by_serving_both_again() {
+    let (f, _) = world(10);
+    f.db.define_report(&count_with_authors()).unwrap();
+    let before = f.state().records[&object("note")].len() as i64;
+    // As the system no roles are read: the first load serves the source, the second the join.
+    let (_, commits) = racing_writer(&f, |n| n == 1);
+    let run = f.db.run_report(&f.store, "count", &SYS, f.now);
+    f.store.clear_hook();
+    let (run, p) = run.expect("the second attempt reads both at one stamp");
+    assert!(matches!(p, RunProgress::Done { .. }), "{p:?}");
+    assert_eq!(commits.load(SeqCst), 1);
+    let r = f.db.fetch_result(&f.store, run, &SYS, f.now).unwrap();
+    assert_eq!(r.rows[0].measures[0], Cell::Int(before + 1));
+    assert_eq!(r.pin.revision, f.state().revision);
+}
+
+/// Verifies: SCL-034
+#[test]
+fn sources_that_disagree_on_three_attempts_refuse_the_run() {
+    let (f, _) = world(10);
+    f.db.define_report(&count_with_authors()).unwrap();
+    // A commit lands after the source is served, in every attempt.
+    let (loads, commits) = racing_writer(&f, |n| n % 2 == 1);
+    let e = f.db.run_report(&f.store, "count", &SYS, f.now);
+    f.store.clear_hook();
+    assert_eq!(e.unwrap_err().code(), Some("sources-disagree"));
+    assert_eq!(commits.load(SeqCst), 3);
+    assert_eq!(loads.load(SeqCst), 6);
+}
+
+#[test]
+fn a_records_source_is_checked_for_its_window_column_and_its_joins() {
+    let (f, people) = world(40);
+    let w = Window {
+        column: "published_at".into(),
+        start: 0,
+        end: 300 * DAY,
+    };
+    let records = |change: &dyn Fn(&mut ReportDef)| {
+        let mut def = by_status(Some(w.clone()));
+        def.id = "records".into();
+        def.source = Source::Records(object("note"));
+        change(&mut def);
+        def
+    };
+    // Joined to its authors, a records source answers as a projection source does.
+    let joined = records(&|d| d.group_by = vec!["a.name".into()]);
+    f.db.define_report(&joined).unwrap();
+    let (run, p) =
+        f.db.run_report(&f.store, "records", &editor(), f.now)
+            .unwrap();
+    assert!(matches!(p, RunProgress::Done { .. }), "{p:?}");
+    let r = f.db.fetch_result(&f.store, run, &editor(), f.now).unwrap();
+    let mut want: BTreeMap<Cell, i64> = BTreeMap::new();
+    for (g, v) in reference(&f, &w) {
+        *want.entry(g[1].clone()).or_default() += v.0;
+    }
+    let got: BTreeMap<Cell, i64> = r
+        .rows
+        .iter()
+        .map(|x| (x.group[0].clone(), x.measures[0].as_int().unwrap()))
+        .collect();
+    assert_eq!(got, want);
+    assert_eq!(got.len(), people.len() + 1);
+    let not_time = records(&|d| d.window.as_mut().unwrap().column = "rank".into());
+    f.db.define_report(&not_time).unwrap();
+    let e =
+        f.db.run_report(&f.store, "records", &editor(), f.now)
+            .unwrap_err();
+    assert_eq!(e.code(), Some("window-column"));
+    let not_ref = records(&|d| d.joins[0].field = "rank".into());
+    f.db.define_report(&not_ref).unwrap();
+    let e =
+        f.db.run_report(&f.store, "records", &editor(), f.now)
+            .unwrap_err();
+    assert_eq!(e.code(), Some("not-a-reference"));
+}
+
+/// The viewer's world: ten notes of ranks 0 to 9, each with a secret only editors read, and a
+/// report of slug and secret that both roles may read.
+fn secret_world() -> Fixture {
+    let mut f = viewer_fixture();
+    for i in 0..10 {
+        f.note(&format!("n{i}"), i, None, Some(DAY));
+    }
+    f.ready("notes", "note", Mode::InCommit);
+    f.db.define_report(&ReportDef {
+        id: "by-secret".into(),
+        source: Source::Projection("notes".into()),
+        joins: vec![],
+        fan_out: None,
+        filters: vec![],
+        group_by: vec!["slug".into(), "secret".into()],
+        measures: vec![Measure {
+            kind: MeasureKind::Count,
+            column: None,
+        }],
+        window: Some(Window {
+            column: "published_at".into(),
+            start: 0,
+            end: 300 * DAY,
+        }),
+        readers: vec![role("viewer"), role("editor")],
+        retention_ms: DAY,
+        page_rows: Some(3),
+    })
+    .unwrap();
+    f
+}
+
+/// Verifies: SCL-051
+#[test]
+fn a_run_started_for_a_reader_holds_only_what_that_reader_may_read() {
+    let f = secret_world();
+    let viewer = user(&format!("{T}:viewer1"));
+    let run =
+        f.db.start_run(&f.store, "by-secret", &viewer, f.now)
+            .unwrap();
+    while let RunProgress::Running { .. } = f.db.step_run(&f.store, run, 1, f.now).unwrap() {}
+    let r = f.db.fetch_result(&f.store, run, &viewer, f.now).unwrap();
+    let slugs: Vec<Cell> = r.rows.iter().map(|x| x.group[0].clone()).collect();
+    assert_eq!(
+        slugs,
+        (5..10)
+            .map(|i| Cell::Text(format!("n{i}")))
+            .collect::<Vec<_>>()
+    );
+    assert!(r.rows.iter().all(|x| x.group[1] == Cell::Null));
+}
+
+/// The `(slug, secret)` lines of a digest's CSV.
+fn csv_rows(text: &str) -> Vec<(String, String)> {
+    text.split("\r\n")
+        .skip(1)
+        .filter(|l| !l.is_empty())
+        .map(|l| {
+            let c: Vec<&str> = l.split(',').collect();
+            (c[0].to_string(), c[1].to_string())
+        })
+        .collect()
+}
+
+/// Verifies: SCL-051
+#[test]
+fn a_digest_holds_only_what_both_its_owner_and_its_recipient_may_read() {
+    let f = secret_world();
+    let viewer = user(&format!("{T}:viewer1"));
+    let high: Vec<(String, String)> = (5..10).map(|i| (format!("n{i}"), String::new())).collect();
+    // Owned by the editor, sent to the viewer: cut to the recipient.
+    f.db.schedule_digest(
+        "by-secret",
+        &editor(),
+        std::slice::from_ref(&viewer),
+        DAY,
+        f.now,
+    )
+    .unwrap();
+    let d = f.db.run_due_digests(&f.store, f.now).unwrap();
+    assert_eq!(d.len(), 1);
+    assert_eq!(d[0].recipient, viewer);
+    assert_eq!(csv_rows(&d[0].csv), high);
+    // Owned by the viewer, sent to the editor: cut to the owner's authority.
+    f.db.schedule_digest("by-secret", &viewer, &[editor()], DAY, f.now + DAY)
+        .unwrap();
+    let d = f.db.run_due_digests(&f.store, f.now + DAY).unwrap();
+    let to_editor: Vec<&Delivery> = d.iter().filter(|x| x.recipient == editor()).collect();
+    assert_eq!(to_editor.len(), 1);
+    assert_eq!(csv_rows(&to_editor[0].csv), high);
+    // The editor alone reads every secret, so the cuts above are the digests'.
+    let (all, _) =
+        f.db.run_report(&f.store, "by-secret", &editor(), f.now)
+            .unwrap();
+    let r = f.db.fetch_result(&f.store, all, &editor(), f.now).unwrap();
+    assert!(r.rows.iter().all(|x| x.group[1] != Cell::Null));
 }
