@@ -13,9 +13,9 @@ use strata_kernel::refs_in;
 use strata_kernel::rules::Lookup;
 use strata_kernel::{
     read, read_needs, visible, Check, Context, DomainError, ErrorKind, Expr, FieldId, Intent,
-    InvitationId, Need, ObjectTypeId, Output, PageCursor, Principal, PrincipalId, QueryId, ReadRequest,
-    ReadResult, Record, RecordId, RoleId, SettingId, State, StateRevision, TeamId, TenantId,
-    TenantState, Value, ViewSection,
+    InvitationId, Need, ObjectTypeId, Output, PageCursor, Principal, PrincipalId, QueryId,
+    ReadRequest, ReadResult, Record, RecordId, RoleId, SettingId, State, StateRevision, TeamId,
+    TenantId, TenantState, Value, ViewSection,
 };
 use strata_protocol::api::{
     ErrorCode, MembersReply, MembersRequest, Mutation, MutationReply, ViewRequest, MAX_VIEW_LIMIT,
@@ -757,9 +757,8 @@ pub fn platform_explain_query(app: &App, tenant: &str, query: &str) -> Result<Js
     let query = QueryId::new(query)
         .map_err(|_| ApiError::new(ErrorCode::Invalid, "query is not a query id"))?;
     let state = app.store.load_complete(&tenant)?;
-    let explained =
-        strata_kernel::query_plan::explain_query(&state, &query, &Principal::System)
-            .map_err(|error| ApiError::domain(error, false))?;
+    let explained = strata_kernel::query_plan::explain_query(&state, &query, &Principal::System)
+        .map_err(|error| ApiError::domain(error, false))?;
     serde_json::to_value(explained)
         .map_err(|e| ApiError::hidden(ErrorCode::Internal, format!("explain: {e}")))
 }

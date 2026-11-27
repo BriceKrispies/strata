@@ -2098,7 +2098,10 @@ pub struct FieldStats {
 }
 
 /// The statistics of `field` over `records`, counted exactly. A list value counts each element.
-pub fn field_stats<'a>(records: impl IntoIterator<Item = &'a Record>, field: &FieldId) -> FieldStats {
+pub fn field_stats<'a>(
+    records: impl IntoIterator<Item = &'a Record>,
+    field: &FieldId,
+) -> FieldStats {
     let mut counts: BTreeMap<Value, u64> = BTreeMap::new();
     let mut stats = FieldStats::default();
     for record in records {
@@ -2196,7 +2199,10 @@ pub fn estimate(plan: &QueryPlan, stats: &BTreeMap<FieldId, FieldStats>, records
         .records
         .saturating_sub(field.nulls)
         .saturating_sub(field.common.iter().map(|c| c.1).sum());
-    let others = field.distinct.saturating_sub(field.common.len() as u64).max(1);
+    let others = field
+        .distinct
+        .saturating_sub(field.common.len() as u64)
+        .max(1);
     let one = |value: &Value| -> u64 {
         field
             .common

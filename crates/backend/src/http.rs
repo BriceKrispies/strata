@@ -1277,7 +1277,10 @@ pub fn router(app: Shared) -> Router {
         .route("/internal/segments/preview", post(crate::segments::preview))
         .route("/internal/diagnostics", post(diagnostics))
         .route("/internal/platform/diagnostics", post(platform_diagnostics))
-        .route("/internal/platform/explain-query", post(platform_explain_query))
+        .route(
+            "/internal/platform/explain-query",
+            post(platform_explain_query),
+        )
         .route("/internal/platform/tenants", post(platform_create_tenant))
         .route(
             "/internal/platform/settings/set",

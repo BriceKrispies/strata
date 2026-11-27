@@ -18,7 +18,6 @@ mod generation;
 pub mod read_differential;
 mod resident;
 mod scope;
-pub use scope::scoped_commits_conform;
 pub use generation::{
     a_commit_names_the_generation_it_was_decided_on, generation_follows_every_store_method,
     generations_are_reproducible_from_the_seed,
@@ -34,6 +33,7 @@ pub use resident::{
     resident_bytes_never_exceed_the_budget, resident_header_is_decoded_once_per_generation,
     resident_records_are_served_at_the_current_generation,
 };
+pub use scope::scoped_commits_conform;
 
 /// A store and a world that have received exactly the same accepted intents.
 struct Pair<'a> {

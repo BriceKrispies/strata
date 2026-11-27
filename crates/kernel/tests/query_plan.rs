@@ -1290,7 +1290,11 @@ fn every_sound_plan_and_every_statistics_choice_return_the_scan() {
         }
     }
     assert!(compared >= 300, "{compared}");
-    assert_eq!(chose_each.len(), 2, "both plans were chosen by some statistics");
+    assert_eq!(
+        chose_each.len(),
+        2,
+        "both plans were chosen by some statistics"
+    );
 }
 
 /// explain-query, its statistics and the plans it names answer the system principal only; every
@@ -1311,10 +1315,17 @@ fn explain_query_answers_the_system_principal_only() {
         .expect("the system principal is answered");
     assert_eq!(explained.sound.len(), 2);
     assert!(explained.stats.contains_key("grp") && explained.stats.contains_key("owner"));
-    assert!(!explained.stats.contains_key("secret"), "a field with a read condition is never indexed");
+    assert!(
+        !explained.stats.contains_key("secret"),
+        "a field with a read condition is never indexed"
+    );
     assert_eq!(explained.stats["grp"].records, 50);
-    let scan = query_plan::explain_query(&state, &QueryId::new("grp_owner_scan").unwrap(), &Principal::System)
-        .unwrap();
+    let scan = query_plan::explain_query(
+        &state,
+        &QueryId::new("grp_owner_scan").unwrap(),
+        &Principal::System,
+    )
+    .unwrap();
     assert!(scan.scan_reason.is_some() && scan.hint.is_some());
     for reader in readers().into_iter().filter(|p| *p != Principal::System) {
         let refused = query_plan::explain_query(&state, &query, &reader).unwrap_err();

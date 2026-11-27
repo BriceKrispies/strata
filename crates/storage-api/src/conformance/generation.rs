@@ -322,7 +322,14 @@ fn cases<'a>() -> Vec<Case<'a>> {
     });
     case!("commit_scoped", Expect::Raises, |f| {
         let intent = new_note("differential-scoped", "differential-scoped");
-        let schema = f.store.load(&f.alpha, &[]).unwrap().tenant.unwrap().schema.clone();
+        let schema = f
+            .store
+            .load(&f.alpha, &[])
+            .unwrap()
+            .tenant
+            .unwrap()
+            .schema
+            .clone();
         let wanted = needs(Some(&schema), &intent);
         let loaded = f.store.load_at(&f.alpha, &wanted).unwrap();
         let context = ctx("alpha", user("alpha:writer1"), f.next());
@@ -333,7 +340,9 @@ fn cases<'a>() -> Vec<Case<'a>> {
             reads: crate::scope::read_keys(&wanted),
         };
         let refuse = |_: &crate::scope::RebaseBase| -> StoreResult<Commit> {
-            Err(StoreError::Invalid("no rebase at the store's own view".into()))
+            Err(StoreError::Invalid(
+                "no rebase at the store's own view".into(),
+            ))
         };
         f.store.commit_scoped(&commit, &scope, &refuse).unwrap();
     });

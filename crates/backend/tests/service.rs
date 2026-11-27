@@ -2281,7 +2281,9 @@ async fn explain_query_is_served_to_the_operator() {
     assert_eq!(status, 200, "{reply}");
     assert_eq!(reply["query"], "post_by_slug");
     assert!(reply["chosen"]["plan"].is_string(), "{reply}");
-    assert!(reply["sound"].as_array().is_some_and(|plans| !plans.is_empty()));
+    assert!(reply["sound"]
+        .as_array()
+        .is_some_and(|plans| !plans.is_empty()));
     assert!(reply["stats"].is_object());
     let (status, _) = backend
         .call(
@@ -2293,7 +2295,12 @@ async fn explain_query_is_served_to_the_operator() {
         .await;
     assert_ne!(status, 200);
     let (_, platform) = backend
-        .call("fieldnotes", None, "/internal/platform/diagnostics", json!({}))
+        .call(
+            "fieldnotes",
+            None,
+            "/internal/platform/diagnostics",
+            json!({}),
+        )
         .await;
     assert!(platform.to_string().contains("platform.explain_read"));
 }

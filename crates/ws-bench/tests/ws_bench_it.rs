@@ -575,8 +575,16 @@ fn writers_to_different_types_no_longer_retry() {
         "the baseline must lose races to the foreign commits: {:?}",
         whole.conflicts
     );
-    assert_eq!(scoped.conflicts.contended_conflicts, 0, "{:?}", scoped.conflicts);
+    assert_eq!(
+        scoped.conflicts.contended_conflicts, 0,
+        "{:?}",
+        scoped.conflicts
+    );
     assert_eq!(scoped.conflicts.retries, 0, "{:?}", scoped.conflicts);
     assert_eq!(scoped.faults_ineffective, 0);
-    assert_eq!(scoped.coherence.divergences, 0, "{:?}", scoped.coherence.first);
+    assert_eq!(
+        scoped.coherence.divergences, 0,
+        "{:?}",
+        scoped.coherence.first
+    );
 }

@@ -19,7 +19,13 @@ struct Pending {
     commit: Commit,
 }
 
-fn decide(store: &dyn Store, tenant: &str, principal: Principal, intent: Intent, now: i64) -> Pending {
+fn decide(
+    store: &dyn Store,
+    tenant: &str,
+    principal: Principal,
+    intent: Intent,
+    now: i64,
+) -> Pending {
     let id = tenant_id(tenant);
     let schema = store.load(&id, &[]).unwrap().tenant.unwrap().schema.clone();
     let wanted = needs(Some(&schema), &intent);
@@ -90,7 +96,13 @@ pub fn scoped_commits_conform(store: &dyn Store) {
 
     // A note decided before a person was created: they touch different types, so the note is
     // decided again on the store's counters and committed after the person, with the next id.
-    let note = decide(store, "alpha", writer(), new_note("Second", "second"), 5_001);
+    let note = decide(
+        store,
+        "alpha",
+        writer(),
+        new_note("Second", "second"),
+        5_001,
+    );
     assert!(note.scope.reads.contains("note"));
     assert!(!note.scope.reads.contains("person"));
     pair.ok("alpha", writer(), new_person("Ada"));
@@ -110,12 +122,24 @@ pub fn scoped_commits_conform(store: &dyn Store) {
     pair.note("alpha", "Winner", "winner");
     let revision = store.tenant_summary(&alpha).unwrap().unwrap().revision;
     let error = commit(store, &stale).unwrap_err();
-    assert!(matches!(error, StoreError::Conflict { .. }), "got {error:?}");
-    assert_eq!(store.tenant_summary(&alpha).unwrap().unwrap().revision, revision);
+    assert!(
+        matches!(error, StoreError::Conflict { .. }),
+        "got {error:?}"
+    );
+    assert_eq!(
+        store.tenant_summary(&alpha).unwrap().unwrap().revision,
+        revision
+    );
     pair.agree("alpha");
 
     // A header write (a role assigned) conflicts with every decision.
-    let stale = decide(store, "alpha", writer(), new_note("Fourth", "fourth"), 5_003);
+    let stale = decide(
+        store,
+        "alpha",
+        writer(),
+        new_note("Fourth", "fourth"),
+        5_003,
+    );
     pair.ok(
         "alpha",
         user("alpha:owner"),
@@ -125,7 +149,10 @@ pub fn scoped_commits_conform(store: &dyn Store) {
         },
     );
     let error = commit(store, &stale).unwrap_err();
-    assert!(matches!(error, StoreError::Conflict { .. }), "got {error:?}");
+    assert!(
+        matches!(error, StoreError::Conflict { .. }),
+        "got {error:?}"
+    );
     pair.agree("alpha");
 
     // Another tenant's commits are not this tenant's writes.
@@ -152,13 +179,21 @@ pub fn scoped_commits_conform(store: &dyn Store) {
     let context = ctx("alpha", writer(), pair.clock);
     let refused = execute_since(store, &new_note("Seventh", "seventh"), &context, None, seen);
     assert!(
-        matches!(refused, Err(ExecuteError::Store(StoreError::Conflict { .. }))),
+        matches!(
+            refused,
+            Err(ExecuteError::Store(StoreError::Conflict { .. }))
+        ),
         "a note committed since the view refuses it"
     );
     pair.agree("alpha");
 
     // A plain execute never counts a commit to another type as a conflict.
     pair.clock += 1;
-    let done = execute(store, &new_person("Hopper"), &ctx("alpha", writer(), pair.clock)).unwrap();
+    let done = execute(
+        store,
+        &new_person("Hopper"),
+        &ctx("alpha", writer(), pair.clock),
+    )
+    .unwrap();
     assert_eq!(done.conflicts, 0);
 }

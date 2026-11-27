@@ -46,10 +46,8 @@ fn memory_store_scopes_commits_by_read_and_write_set() {
 
 #[test]
 fn resident_store_over_memory_scopes_commits() {
-    let store = strata_storage_api::ResidentStore::new(
-        std::sync::Arc::new(MemoryStore::new()),
-        64 * 1024,
-    );
+    let store =
+        strata_storage_api::ResidentStore::new(std::sync::Arc::new(MemoryStore::new()), 64 * 1024);
     conformance::scoped_commits_conform(&store);
 }
 

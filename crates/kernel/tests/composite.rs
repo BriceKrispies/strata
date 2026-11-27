@@ -32,18 +32,28 @@ fn a_composite_index_holds_four_fields_and_not_five() {
 fn the_key_limit_applies_after_folding_at_its_boundary() {
     // One kind byte and a two-byte terminator around the folded bytes.
     let fits = "a".repeat(INDEX_KEY_BYTES - 3);
-    assert_eq!(composite::key(&[s(&fits)]).map(|k| k.len()), Some(INDEX_KEY_BYTES));
+    assert_eq!(
+        composite::key(&[s(&fits)]).map(|k| k.len()),
+        Some(INDEX_KEY_BYTES)
+    );
     let over = "a".repeat(INDEX_KEY_BYTES - 2);
     assert_eq!(composite::key(&[s(&over)]), None);
     // U+023A is two bytes and folds to U+2C65, three bytes.
     let grows = format!("{}a", "\u{23A}".repeat((INDEX_KEY_BYTES - 4) / 2));
     assert_eq!(grows.len(), INDEX_KEY_BYTES - 3, "it would fit unfolded");
     assert!(composite::fold(&grows).len() > grows.len());
-    assert_eq!(composite::key(&[s(&grows)]), None, "folded, it is over the limit");
+    assert_eq!(
+        composite::key(&[s(&grows)]),
+        None,
+        "folded, it is over the limit"
+    );
     // Over the four fields, the limit is on the whole key.
     let quarter = "b".repeat(INDEX_KEY_BYTES / 4 - 3);
     let four: Vec<Value> = (0..4).map(|_| s(&quarter)).collect();
-    assert_eq!(composite::key(&four).map(|k| k.len()), Some(INDEX_KEY_BYTES));
+    assert_eq!(
+        composite::key(&four).map(|k| k.len()),
+        Some(INDEX_KEY_BYTES)
+    );
     let mut five_more = four.clone();
     five_more[3] = s(&format!("{quarter}b"));
     assert_eq!(composite::key(&five_more), None);
@@ -90,7 +100,11 @@ fn random_value(rng: &mut Lcg, depth: u32) -> Value {
         }
         4 => Value::Time(rng.below(5) as i64 - 2),
         5 => Value::Ref(RecordId(rng.below(4))),
-        _ => Value::List((0..rng.below(3)).map(|_| random_value(rng, depth + 1)).collect()),
+        _ => Value::List(
+            (0..rng.below(3))
+                .map(|_| random_value(rng, depth + 1))
+                .collect(),
+        ),
     }
 }
 
@@ -124,7 +138,13 @@ fn a_folded_prefix_is_a_run_of_keys() {
     let lead = [s("team")];
     let start = composite::string_prefix(&lead, "BO").unwrap();
     let end = composite::prefix_end(&start).unwrap();
-    for (name, inside) in [("Bob", true), ("bonnie", true), ("bo", true), ("alice", false), ("bp", false)] {
+    for (name, inside) in [
+        ("Bob", true),
+        ("bonnie", true),
+        ("bo", true),
+        ("alice", false),
+        ("bp", false),
+    ] {
         let k = composite::key(&[s("team"), s(name)]).unwrap();
         assert_eq!(k >= start && k < end, inside, "{name}");
     }

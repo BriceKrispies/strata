@@ -2139,8 +2139,8 @@ fn execute_guarded(
         }
         if let Some(since) = since {
             // The view the caller was shown is not of this storage, or is newer than it.
-            let comparable = generation
-                .is_some_and(|g| g.nonce == since.nonce && g.counter >= since.counter);
+            let comparable =
+                generation.is_some_and(|g| g.nonce == since.nonce && g.counter >= since.counter);
             if !comparable {
                 return Err(ExecuteError::Store(StoreError::Conflict {
                     expected: None,
@@ -2261,7 +2261,11 @@ fn execute_guarded(
                     // The decision is the serial one on the current state: a refusal stands.
                     Err(error) if error.kind != ErrorKind::InsufficientState => {
                         *refused.borrow_mut() = Some(error);
-                        Err(scope::conflict(&commit, Some(base.revision), Some(base.generation)))
+                        Err(scope::conflict(
+                            &commit,
+                            Some(base.revision),
+                            Some(base.generation),
+                        ))
                     }
                     Err(_) => Err(scope::conflict(
                         &commit,

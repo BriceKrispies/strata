@@ -1043,7 +1043,18 @@ fn the_audit_anchor_is_kept_outside_the_tenant_file() {
 #[test]
 fn sqlite_orders_composite_keys_as_bytes() {
     use strata_kernel::composite;
-    let names = ["alice", "Bob", "bob", "ß", "ss", "İstanbul", "istanbul", "a\u{0}b", "", "Zed"];
+    let names = [
+        "alice",
+        "Bob",
+        "bob",
+        "ß",
+        "ss",
+        "İstanbul",
+        "istanbul",
+        "a\u{0}b",
+        "",
+        "Zed",
+    ];
     let mut keys: Vec<Vec<u8>> = names
         .iter()
         .flat_map(|n| {
@@ -1054,9 +1065,11 @@ fn sqlite_orders_composite_keys_as_bytes() {
         })
         .collect();
     let conn = rusqlite::Connection::open_in_memory().unwrap();
-    conn.execute("CREATE TABLE k (key BLOB NOT NULL)", []).unwrap();
+    conn.execute("CREATE TABLE k (key BLOB NOT NULL)", [])
+        .unwrap();
     for key in &keys {
-        conn.execute("INSERT INTO k (key) VALUES (?1)", [key]).unwrap();
+        conn.execute("INSERT INTO k (key) VALUES (?1)", [key])
+            .unwrap();
     }
     let mut statement = conn.prepare("SELECT key FROM k ORDER BY key").unwrap();
     let stored: Vec<Vec<u8>> = statement

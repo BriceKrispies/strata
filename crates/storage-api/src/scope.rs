@@ -154,7 +154,11 @@ pub fn verdict(
 }
 
 /// The conflict a refused scoped commit reports.
-pub fn conflict(commit: &Commit, found: Option<StateRevision>, held: Option<Generation>) -> StoreError {
+pub fn conflict(
+    commit: &Commit,
+    found: Option<StateRevision>,
+    held: Option<Generation>,
+) -> StoreError {
     StoreError::Conflict {
         expected: commit.delta.base_revision,
         found,
