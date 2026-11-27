@@ -37,7 +37,7 @@ pub use resident::{
     resident_records_are_served_at_the_current_generation,
 };
 pub use scope::scoped_commits_conform;
-pub use statistics::statistics_follow_commits;
+pub use statistics::{statistics_follow_commits, statistics_follow_multi_write_commits};
 
 /// A store and a world that have received exactly the same accepted intents.
 struct Pair<'a> {

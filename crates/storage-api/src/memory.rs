@@ -2425,22 +2425,27 @@ fn commit_in(
 
     // Nothing above changed the store; everything below cannot fail.
     let counts = inner.stats.entry(tenant.clone()).or_default();
+    // Each op against the record as the ops before it in this commit left it.
+    let mut written: BTreeMap<(ObjectTypeId, RecordId), Option<Arc<Record>>> = BTreeMap::new();
     for op in &commit.delta.ops {
-        let (object, id) = match op {
-            strata_kernel::DeltaOp::PutRecord(record) => (&record.object, record.id),
-            strata_kernel::DeltaOp::DeleteRecord { object, id } => (object, *id),
+        let (object, id, new) = match op {
+            strata_kernel::DeltaOp::PutRecord(record) => {
+                (&record.object, record.id, Some(record.clone()))
+            }
+            strata_kernel::DeltaOp::DeleteRecord { object, id } => (object, *id, None),
             _ => continue,
         };
-        let held = |state: Option<&TenantState>| {
-            state.and_then(|t| {
-                t.records
-                    .get(object)
-                    .and_then(|by_id| by_id.get(&id))
-                    .cloned()
-            })
+        let key = (object.clone(), id);
+        let old = match written.get(&key) {
+            Some(old) => old.clone(),
+            None => current
+                .as_deref()
+                .and_then(|t| t.records.get(object))
+                .and_then(|by_id| by_id.get(&id))
+                .cloned(),
         };
-        let (old, new) = (held(current.as_deref()), held(Some(&next)));
         let _ = crate::stats::apply(counts, old.as_deref(), new.as_deref());
+        written.insert(key, new);
     }
     inner.tenants.insert(tenant.clone(), Arc::new(next));
     let produced = match held {

@@ -491,6 +491,13 @@ fn sqlite_keeps_field_statistics() {
     conformance::statistics_follow_commits(&store);
 }
 
+/// One commit that writes a record more than once, on SQLite (ST-4).
+#[test]
+fn sqlite_counts_each_write_of_a_commit_once() {
+    let store = SqliteStore::open(&fresh_path("statistics-multi"), Timestamp(1)).unwrap();
+    conformance::statistics_follow_multi_write_commits(&store);
+}
+
 /// Writers at once on one SQLite file (ST-4): the serial run in commit order, and one commit and
 /// one replay for two requests with one idempotency key.
 #[test]

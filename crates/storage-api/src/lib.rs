@@ -857,15 +857,6 @@ pub trait Store: Send + Sync {
     /// One tenant's summary, or `None` when it does not exist. Reads that tenant only.
     fn tenant_summary(&self, tenant: &TenantId) -> StoreResult<Option<TenantSummary>>;
 
-    /// The change counter of each of `objects` in one tenant: a number that rises in the commit
-    /// that writes or deletes a record of the object type, and when a snapshot is restored, and
-    /// never falls or repeats for a different state of the records of the type. A stored result
-    /// computed from the records of some object types is found again only while the counters of
-    /// those types are the ones it was stored under (D-5064).
-    ///
-    /// The default answers the tenant's revision for every type: it rises with every commit, so it
-    /// is sound, and it only makes a result expire on a commit to another object type. An adapter
-    /// keeps a counter per object type to do better.
     /// The field statistics of an object type of a tenant, as the commits that wrote its records
     /// left them ([`stats`], D-8705): what a read plans with. `None` when the store keeps none,
     /// and a read then takes the planner's plan without statistics. Never more than the store
@@ -879,6 +870,15 @@ pub trait Store: Send + Sync {
         Ok(None)
     }
 
+    /// The change counter of each of `objects` in one tenant: a number that rises in the commit
+    /// that writes or deletes a record of the object type, and when a snapshot is restored, and
+    /// never falls or repeats for a different state of the records of the type. A stored result
+    /// computed from the records of some object types is found again only while the counters of
+    /// those types are the ones it was stored under (D-5064).
+    ///
+    /// The default answers the tenant's revision for every type: it rises with every commit, so it
+    /// is sound, and it only makes a result expire on a commit to another object type. An adapter
+    /// keeps a counter per object type to do better.
     fn object_revisions(
         &self,
         tenant: &TenantId,

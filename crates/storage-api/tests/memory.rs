@@ -58,6 +58,12 @@ fn memory_store_keeps_field_statistics() {
     conformance::statistics_follow_commits(&MemoryStore::new());
 }
 
+/// One commit that writes a record more than once leaves the statistics of its last state.
+#[test]
+fn memory_store_counts_each_write_of_a_commit_once() {
+    conformance::statistics_follow_multi_write_commits(&MemoryStore::new());
+}
+
 #[test]
 fn resident_store_over_memory_scopes_commits() {
     let store =

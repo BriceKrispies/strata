@@ -177,6 +177,13 @@ fn postgres_keeps_field_statistics() {
     conformance::statistics_follow_commits(&fresh_store());
 }
 
+/// One commit that writes a record more than once, on PostgreSQL (ST-4).
+#[test]
+#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
+fn postgres_counts_each_write_of_a_commit_once() {
+    conformance::statistics_follow_multi_write_commits(&fresh_store());
+}
+
 /// Writers at once on PostgreSQL (ST-4): the serial run in commit order, and one commit and one
 /// replay for two requests with one idempotency key.
 #[test]
