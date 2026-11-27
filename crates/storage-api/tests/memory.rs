@@ -198,3 +198,30 @@ fn memory_store_audits_a_transaction_and_refuses_a_restore_that_drops_it() {
         &MemoryStore::new(),
     );
 }
+
+/// Bulk jobs resume after a stop at every point, a batch is committed whole, and a withdrawn
+/// index answers from the records.
+// Verifies: SCL-040
+#[test]
+fn memory_store_runs_bulk_jobs() {
+    conformance::bulk_load_resumes_after_a_stop_at_every_point(&|| {
+        Box::new(MemoryStore::new()) as Box<dyn Store>
+    });
+    conformance::a_batch_is_committed_whole_or_not_at_all(&MemoryStore::new());
+    conformance::a_withdrawn_index_answers_from_the_records(&MemoryStore::new());
+}
+
+/// Archived records leave every synchronous read and stay readable by the report path.
+// Verifies: SCL-043
+#[test]
+fn memory_store_keeps_archived_records_out_of_synchronous_reads() {
+    conformance::archived_records_leave_every_synchronous_read(&MemoryStore::new());
+}
+
+/// An erasure reaches archived records, and retention deletes them.
+// Verifies: SCL-044
+#[test]
+fn memory_store_erases_and_expires_archived_records() {
+    conformance::erasure_reaches_archived_records(&MemoryStore::new());
+    conformance::the_archive_follows_retention(&MemoryStore::new());
+}

@@ -17,10 +17,16 @@ use strata_kernel::*;
 mod generation;
 pub mod read_differential;
 mod resident;
+mod tiers;
 pub use generation::{
     a_commit_names_the_generation_it_was_decided_on, generation_follows_every_store_method,
     generations_are_reproducible_from_the_seed,
     interleaved_commits_and_loads_keep_each_revision_with_one_generation,
+};
+pub use tiers::{
+    a_batch_is_committed_whole_or_not_at_all, a_withdrawn_index_answers_from_the_records,
+    archived_records_leave_every_synchronous_read, bulk_load_resumes_after_a_stop_at_every_point,
+    erasure_reaches_archived_records, the_archive_follows_retention,
 };
 pub use resident::{
     a_commit_carries_the_resident_records_and_invalidates_what_it_writes,

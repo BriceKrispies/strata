@@ -13,6 +13,9 @@ mod append_only;
 #[path = "behaviour.rs"]
 mod behaviour;
 
+#[path = "bulk.rs"]
+mod bulk;
+
 #[path = "definitions.rs"]
 mod definitions;
 

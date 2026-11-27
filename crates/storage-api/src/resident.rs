@@ -1662,4 +1662,74 @@ impl Store for ResidentStore {
     ) -> StoreResult<Vec<strata_kernel::search::Candidate>> {
         self.inner.search_candidates(tenant, probe)
     }
+
+    /// A batch commits many revisions at once: the tenant's resident entries are dropped.
+    fn commit_batch(&self, commits: &[Commit]) -> StoreResult<Vec<Receipt>> {
+        let Some(first) = commits.first() else {
+            return Ok(Vec::new());
+        };
+        let slot = self.slot(&first.delta.tenant);
+        let mut guard = unpoisoned(&slot);
+        let result = self.inner.commit_batch(commits);
+        self.drop_tenant(&mut guard, &slot);
+        result
+    }
+
+    fn index_withdrawn(&self, tenant: &TenantId) -> StoreResult<Vec<ObjectTypeId>> {
+        self.inner.index_withdrawn(tenant)
+    }
+
+    fn index_withdraw(&self, tenant: &TenantId, object: &ObjectTypeId) -> StoreResult<()> {
+        self.inner.index_withdraw(tenant, object)
+    }
+
+    fn index_rebuild(
+        &self,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+    ) -> StoreResult<Option<StateRevision>> {
+        self.inner.index_rebuild(tenant, object)
+    }
+
+    /// Records leave the state: the tenant's resident entries are dropped.
+    fn archive_move(
+        &self,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+        ids: &[RecordId],
+        expected: Generation,
+    ) -> StoreResult<Vec<RecordId>> {
+        let slot = self.slot(tenant);
+        let mut guard = unpoisoned(&slot);
+        let result = self.inner.archive_move(tenant, object, ids, expected);
+        self.drop_tenant(&mut guard, &slot);
+        result
+    }
+
+    fn archived(
+        &self,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+        after: Option<RecordId>,
+        limit: usize,
+    ) -> StoreResult<Vec<Arc<Record>>> {
+        self.inner.archived(tenant, object, after, limit)
+    }
+
+    fn archive_counts(&self, tenant: &TenantId) -> StoreResult<Vec<(ObjectTypeId, u64)>> {
+        self.inner.archive_counts(tenant)
+    }
+
+    fn archive_replace(&self, tenant: &TenantId, records: &[Arc<Record>]) -> StoreResult<()> {
+        self.inner.archive_replace(tenant, records)
+    }
+
+    fn archive_delete(
+        &self,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+        ids: &[RecordId],
+    ) -> StoreResult<u64> {
+        self.inner.archive_delete(tenant, object, ids)
+    }
 }

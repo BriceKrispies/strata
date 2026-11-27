@@ -40,6 +40,7 @@ mod pool;
 mod index_page;
 mod pair_index;
 mod search_index;
+mod tiers;
 
 use migrations::{migrate, CONTROL_LEDGER, CONTROL_MIGRATIONS, TENANT_LEDGER, TENANT_MIGRATIONS};
 use pool::{quoted, Pool, Scope};
@@ -54,7 +55,7 @@ use strata_kernel::ext::*;
 use strata_kernel::segments as seg;
 use strata_kernel::WorkflowId;
 use strata_kernel::{
-    canon, Coverage, DeltaOp, DomainEvent, Need, ObjectTypeId, PrincipalId, Record, RoleId,
+    canon, Coverage, DeltaOp, DomainEvent, Need, ObjectTypeId, PrincipalId, Record, RecordId, RoleId,
     SessionId, SettingId, SettingOverride, SettingValues, State, StateRevision, TenantId,
     TenantSchema, TenantState, Timestamp, Value,
 };
@@ -556,7 +557,8 @@ fn complete_from(t: &mut Transaction<'_>, mut state: TenantState) -> StoreResult
     Ok(state)
 }
 
-fn write_record(t: &mut Transaction<'_>, record: &Record) -> StoreResult<()> {
+/// Write a record row, and its index and pair rows unless a bulk job withdrew its type's index.
+fn write_record(t: &mut Transaction<'_>, record: &Record, indexed: bool) -> StoreResult<()> {
     let (object, id) = (record.object.as_str(), record.id.0 as i64);
     // A record is created at version 1 and every later write raises its version, so a version 1
     // write over a stored row would overwrite a record that already exists.
@@ -581,6 +583,9 @@ fn write_record(t: &mut Transaction<'_>, record: &Record) -> StoreResult<()> {
         &[&object, &id, &version, &encode(record)],
     )
     .map_err(db)?;
+    if !indexed {
+        return Ok(());
+    }
     t.execute(
         "DELETE FROM record_index WHERE object = $1 AND id = $2",
         &[&object, &id],
@@ -2138,10 +2143,13 @@ impl PostgresStore {
             .map_err(db)?;
             pair_index::sync(t, schema)?;
         }
+        // The types whose index a bulk job withdrew get no index rows until it is rebuilt.
+        let withdrawn = tiers::withdrawn(t)?;
         for op in &delta.ops {
             match op {
                 DeltaOp::PutRecord(record) => {
-                    write_record(t, record)?;
+                    let indexed = !withdrawn.contains(record.object.as_str());
+                    write_record(t, record, indexed)?;
                     search_index::write_entries(t, &search_schema, record)?;
                 }
                 DeltaOp::DeleteRecord { object, id } => {
@@ -2151,7 +2159,9 @@ impl PostgresStore {
                         &[&object.as_str(), &row_id],
                     )
                     .map_err(db)?;
-                    pair_index::delete_rows(t, object, id.0)?;
+                    if !withdrawn.contains(object.as_str()) {
+                        pair_index::delete_rows(t, object, id.0)?;
+                    }
                 }
                 DeltaOp::PutSettingOverride(held) => write_setting_override(t, held)?,
                 DeltaOp::DeleteSettingOverride {
@@ -2469,7 +2479,19 @@ impl Store for PostgresStore {
                     header_decoded: false,
                 });
             };
+            let withdrawn = if needs.iter().any(|need| tiers::indexed_object(need).is_some()) {
+                tiers::withdrawn(t)?
+            } else {
+                BTreeSet::new()
+            };
             for need in needs {
+                if let Some(object) = tiers::indexed_object(need)
+                    .filter(|object| withdrawn.contains(object.as_str()))
+                {
+                    let rows = tiers::scan_rows(t, object, need)?;
+                    put_records(&mut state, rows)?;
+                    continue;
+                }
                 let rows = match need {
                     Need::Record { object, id } => {
                         let id: i64 = id.0 as i64;
@@ -2678,6 +2700,121 @@ impl Store for PostgresStore {
         }
         result
     }
+
+    fn commit_batch(&self, commits: &[Commit]) -> StoreResult<Vec<Receipt>> {
+        strata_storage_api::bulk::check_chain(commits)?;
+        let Some(first) = commits.first() else {
+            return Ok(Vec::new());
+        };
+        let tenant = &first.delta.tenant;
+        let Some(scope) = self.tenant_db(tenant)? else {
+            return Err(StoreError::Conflict {
+                expected: first.delta.base_revision,
+                found: None,
+                found_generation: None,
+            });
+        };
+        let wake = commits
+            .iter()
+            .flat_map(|commit| commit.jobs.iter().map(|job| job.due_at.0))
+            .min();
+        if let Some(due) = wake {
+            self.wake_at(tenant, due)?;
+        }
+        let receipts = scope.write(|t| {
+            let mut out = Vec::with_capacity(commits.len());
+            for commit in commits {
+                out.push(Self::apply(t, commit, &*self.nonces)?);
+            }
+            Ok(out)
+        })?;
+        if let Some(due) = wake {
+            let _ = self.wake_at(tenant, due);
+        }
+        Ok(receipts)
+    }
+
+    fn index_withdrawn(&self, tenant: &TenantId) -> StoreResult<Vec<ObjectTypeId>> {
+        let names = self.peek(tenant, tiers::withdrawn)?.unwrap_or_default();
+        names
+            .into_iter()
+            .map(|name| {
+                ObjectTypeId::new(&name)
+                    .map_err(|_| StoreError::Corrupt(format!("withdrawn index {name}")))
+            })
+            .collect()
+    }
+
+    fn index_withdraw(&self, tenant: &TenantId, object: &ObjectTypeId) -> StoreResult<()> {
+        self.existing(tenant)?
+            .write(|t| tiers::withdraw(t, object))
+    }
+
+    fn index_rebuild(
+        &self,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+    ) -> StoreResult<Option<StateRevision>> {
+        Ok(self
+            .on_tenant(tenant, |t| {
+                tiers::rebuild(t, object)?;
+                Ok(header(t, tenant)?.map(|h| h.revision))
+            })?
+            .flatten())
+    }
+
+    fn archive_move(
+        &self,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+        ids: &[RecordId],
+        expected: Generation,
+    ) -> StoreResult<Vec<RecordId>> {
+        self.existing(tenant)?.write(|t| {
+            let held = guard_generation(t, tenant, Some(&expected))?;
+            let moved = tiers::move_to_archive(t, object, ids)?;
+            if !moved.is_empty() {
+                if let Some(held) = held {
+                    write_generation(t, &held.raised())?;
+                }
+                raise_object_revision(t, object.as_str())?;
+            }
+            Ok(moved)
+        })
+    }
+
+    fn archived(
+        &self,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+        after: Option<RecordId>,
+        limit: usize,
+    ) -> StoreResult<Vec<Arc<Record>>> {
+        Ok(self
+            .peek(tenant, |t| tiers::archived(t, object, after, limit))?
+            .unwrap_or_default())
+    }
+
+    fn archive_counts(&self, tenant: &TenantId) -> StoreResult<Vec<(ObjectTypeId, u64)>> {
+        Ok(self.peek(tenant, tiers::counts)?.unwrap_or_default())
+    }
+
+    fn archive_replace(&self, tenant: &TenantId, records: &[Arc<Record>]) -> StoreResult<()> {
+        self.existing(tenant)?
+            .write(|t| tiers::replace(t, records))
+    }
+
+    fn archive_delete(
+        &self,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+        ids: &[RecordId],
+    ) -> StoreResult<u64> {
+        Ok(self
+            .on_tenant(tenant, |t| tiers::delete(t, object, ids))?
+            .unwrap_or(0))
+    }
+
 
     fn commit_with_segments(
         &self,
@@ -2921,6 +3058,22 @@ impl Store for PostgresStore {
         let limit: i64 = limit as i64;
         let rows = self
             .peek(tenant, |t| {
+                if tiers::is_withdrawn(t, object.as_str())? {
+                    // The index is withdrawn: the records of the type, in id order.
+                    let need = Need::ByField {
+                        object: object.clone(),
+                        field: field.clone(),
+                        value: Value::Ref(record),
+                    };
+                    let mut rows = Vec::new();
+                    for data in tiers::scan_rows(t, object, &need)? {
+                        let found: Record = decode(&data, "record")?;
+                        if (found.id.0 as i64) > after && (rows.len() as i64) < limit {
+                            rows.push(data);
+                        }
+                    }
+                    return Ok(rows);
+                }
                 select_strings(
                     t,
                     "SELECT r.data FROM record_index i
@@ -4644,8 +4797,10 @@ impl Store for PostgresStore {
             )
             .map_err(db)?;
             pair_index::reset(t, &state.schema)?;
+            // A restore writes every index row, so no index is withdrawn after it.
+            t.execute("DELETE FROM index_withdrawn", &[]).map_err(db)?;
             for record in state.records.values().flat_map(|records| records.values()) {
-                write_record(t, record)?;
+                write_record(t, record, true)?;
                 search_index::write_entries(t, &state.schema, record)?;
             }
             t.execute("DELETE FROM setting_overrides", &[]).map_err(db)?;

@@ -614,4 +614,9 @@ pub(crate) const TENANT_MIGRATIONS: &[Migration] = &[
         WHERE EXISTS (SELECT 1 FROM tenant);
     ",
     },
+    Migration {
+        version: 25,
+        name: "withdrawn indexes and the archive tier",
+        sql: crate::tiers::TIERS_SQL,
+    },
 ];

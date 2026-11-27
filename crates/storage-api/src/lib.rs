@@ -46,7 +46,9 @@
 //! What adapters may differ in is stated by [`Capabilities`], not hidden.
 
 pub mod admission;
+pub mod archive;
 pub mod audit_chain;
+pub mod bulk;
 pub mod covering;
 pub mod generation;
 pub mod jobs;
@@ -1780,6 +1782,100 @@ pub trait Store: Send + Sync {
             "this store holds no search index".into(),
         ))
     }
+
+    // Bulk jobs (D-8712, [`bulk`]): batches committed whole, and record indexes whose upkeep a
+    // job withdraws and rebuilds.
+
+    /// Apply `commits`, successive commits of one tenant each naming the generation the one before
+    /// it leaves, in one write transaction: all of them or none. The default applies them one by
+    /// one and is not atomic; the adapters of this workspace override it.
+    fn commit_batch(&self, commits: &[Commit]) -> StoreResult<Vec<Receipt>> {
+        commits.iter().map(|commit| self.commit(commit)).collect()
+    }
+
+    /// The object types of a tenant whose record index is withdrawn: commits do not keep it, and
+    /// every need that would read it is answered from the records of the type instead.
+    fn index_withdrawn(&self, _tenant: &TenantId) -> StoreResult<Vec<strata_kernel::ObjectTypeId>> {
+        Ok(Vec::new())
+    }
+
+    /// Withdraw the ready commit of the record index of `object`. Changes no load result, so no
+    /// generation. Withdrawing a withdrawn index changes nothing.
+    fn index_withdraw(
+        &self,
+        _tenant: &TenantId,
+        _object: &strata_kernel::ObjectTypeId,
+    ) -> StoreResult<()> {
+        Err(StoreError::Unavailable(
+            "this store cannot withdraw an index".into(),
+        ))
+    }
+
+    /// Rebuild the record index of `object` from its records and make it ready again, in one
+    /// transaction: the ready commit is the tenant's revision then, which is returned (`None` for
+    /// an absent tenant). Changes no load result.
+    fn index_rebuild(
+        &self,
+        _tenant: &TenantId,
+        _object: &strata_kernel::ObjectTypeId,
+    ) -> StoreResult<Option<StateRevision>> {
+        Err(StoreError::Unavailable(
+            "this store cannot rebuild an index".into(),
+        ))
+    }
+
+    // The archive tier (D-8713, [`archive`]): cold records kept apart from the tenant state. No
+    // load answers from it; only the report path reads it.
+
+    /// Move records of `object` from the tenant state to the archive, in one transaction, while
+    /// the tenant is at `expected` (else a conflict, and nothing moves). A record the tenant does
+    /// not hold is skipped. The tenant's revision stays; the generation is raised when anything
+    /// moved, since loads no longer return what moved. Returns the ids moved.
+    fn archive_move(
+        &self,
+        _tenant: &TenantId,
+        _object: &strata_kernel::ObjectTypeId,
+        _ids: &[strata_kernel::RecordId],
+        _expected: Generation,
+    ) -> StoreResult<Vec<strata_kernel::RecordId>> {
+        Err(StoreError::Unavailable("this store holds no archive".into()))
+    }
+
+    /// Archived records of `object` with an id above `after`, in id order, at most `limit`.
+    fn archived(
+        &self,
+        _tenant: &TenantId,
+        _object: &strata_kernel::ObjectTypeId,
+        _after: Option<strata_kernel::RecordId>,
+        _limit: usize,
+    ) -> StoreResult<Vec<Arc<Record>>> {
+        Ok(Vec::new())
+    }
+
+    /// The object types of the tenant that have archived records, each with their number.
+    fn archive_counts(
+        &self,
+        _tenant: &TenantId,
+    ) -> StoreResult<Vec<(strata_kernel::ObjectTypeId, u64)>> {
+        Ok(Vec::new())
+    }
+
+    /// Replace archived records with the versions given (an erasure, [`archive::erase_subject`]).
+    /// A record that is not archived is refused, and then nothing is written.
+    fn archive_replace(&self, _tenant: &TenantId, _records: &[Arc<Record>]) -> StoreResult<()> {
+        Err(StoreError::Unavailable("this store holds no archive".into()))
+    }
+
+    /// Delete archived records of `object` (retention, [`archive::expire`]). Returns how many
+    /// there were.
+    fn archive_delete(
+        &self,
+        _tenant: &TenantId,
+        _object: &strata_kernel::ObjectTypeId,
+        _ids: &[strata_kernel::RecordId],
+    ) -> StoreResult<u64> {
+        Ok(0)
+    }
 }
 
 /// Check that a commit's events continue a tenant's sequence. Shared by adapters.
@@ -1815,6 +1911,60 @@ pub fn field_matches(record: &Record, field: &strata_kernel::FieldId, value: &Va
         // A sealed value answers the blind hash of its plain value (D-6585, [`sealed`]).
         Value::Str(stored) if sealed::is_blind(value) => sealed::blind_matches(stored, value),
         other => other == value,
+    }
+}
+
+/// The records of `records` (all of one object type) that answer `need`, by the kernel's own
+/// definitions: how an adapter answers a need whose index a bulk job withdrew (D-8712).
+pub fn need_by_scan<'a>(records: &'a [Arc<Record>], need: &Need) -> Vec<&'a Arc<Record>> {
+    match need {
+        Need::ByField { field, value, .. } => records
+            .iter()
+            .filter(|record| field_matches(record, field, value))
+            .collect(),
+        Need::ByFields { fields, .. } => records
+            .iter()
+            .filter(|record| {
+                fields
+                    .iter()
+                    .all(|(field, value)| field_matches(record, field, value))
+            })
+            .collect(),
+        Need::IndexPage {
+            field,
+            lower,
+            upper,
+            descending,
+            after,
+            limit,
+            ..
+        } => strata_kernel::query_plan::index_page(
+            records.iter(),
+            field,
+            lower,
+            upper,
+            *descending,
+            after.as_ref(),
+            *limit,
+        ),
+        Need::PairPage {
+            field,
+            value,
+            order,
+            descending,
+            after,
+            limit,
+            ..
+        } => strata_kernel::query_plan::pair_page(
+            records.iter(),
+            field,
+            value,
+            order,
+            *descending,
+            after.as_ref(),
+            *limit,
+        ),
+        _ => records.iter().collect(),
     }
 }
 
