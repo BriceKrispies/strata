@@ -379,6 +379,16 @@ pub fn erase_subject(app: &App, ctx: &Context, subject: &PrincipalId) -> Result<
         resume = done.next;
     }
 
+    // The archived records of the person, erased as the stored ones were (D-8713, SCL-044); a held
+    // type keeps its archived records too.
+    let archived = strata_storage_api::archive::erase_subject(
+        app.store.as_ref(),
+        tenant,
+        subject,
+        &held_objects,
+        ctx.now,
+    )?;
+
     // What holds the person outside the records: every login and credential in one store step,
     // then whatever session was opened meanwhile, then the documents of the identity service.
     let removed: PrincipalRemoval = app.store.remove_principal(tenant, subject)?;
@@ -428,6 +438,9 @@ pub fn erase_subject(app: &App, ctx: &Context, subject: &PrincipalId) -> Result<
             "records and their index rows (tbl-records): {} changed, the fields cleared are {:?}; erasure point: the commit of each batch ({commits} commits, at most {BATCH} records each)",
             changed.len(),
             fields,
+        ),
+        format!(
+            "archived records (archived_records): {archived} changed, the subject's personal fields removed as from a stored record; erasure point: the archive rewrite, in this request"
         ),
         "events of the erasure: the events of the changed records carry no personal value (before images have the erased fields removed); erasure point: their commit".to_string(),
         if destroyed.is_empty() {

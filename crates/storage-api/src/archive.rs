@@ -219,11 +219,13 @@ pub fn report_page(
 }
 
 /// Erase `subject` from every archived record of the tenant, as the kernel's erasure erases a
-/// stored record. Returns the number of records changed. Idempotent: a second run changes nothing.
+/// stored record, except those of the types in `held` (a legal hold, as the kernel's erasure takes
+/// `held-objects`). Returns the number of records changed. Idempotent: a second run changes nothing.
 pub fn erase_subject(
     store: &dyn Store,
     tenant: &TenantId,
     subject: &PrincipalId,
+    held: &[ObjectTypeId],
     now: Timestamp,
 ) -> StoreResult<u64> {
     let header = store.load(tenant, &[])?;
@@ -233,7 +235,7 @@ pub fn erase_subject(
     let mut changed = 0;
     for (object, _) in store.archive_counts(tenant)? {
         // A type the schema no longer has: nothing of it is declared personal any more.
-        let Some(def) = schema.objects.get(&object) else {
+        let Some(def) = schema.objects.get(&object).filter(|_| !held.contains(&object)) else {
             continue;
         };
         let mut after = None;
@@ -259,8 +261,14 @@ pub fn erase_subject(
     Ok(changed)
 }
 
-/// Delete the archived records whose retention has ended at `now`. Returns how many.
-pub fn expire(store: &dyn Store, tenant: &TenantId, now: Timestamp) -> StoreResult<u64> {
+/// Delete the archived records whose retention has ended at `now`, but those `kept` keeps (a legal
+/// hold or a restriction of processing). Returns how many.
+pub fn expire(
+    store: &dyn Store,
+    tenant: &TenantId,
+    now: Timestamp,
+    kept: &dyn Fn(&ObjectTypeDef, &Record) -> bool,
+) -> StoreResult<u64> {
     let header = store.load(tenant, &[])?;
     let Some(schema) = header.tenant.as_deref().map(|t| t.schema.clone()) else {
         return Ok(0);
@@ -278,7 +286,7 @@ pub fn expire(store: &dyn Store, tenant: &TenantId, now: Timestamp) -> StoreResu
             let page = store.archived(tenant, &object, after, ARCHIVE_BATCH)?;
             let ended: Vec<RecordId> = page
                 .iter()
-                .filter(|record| retention::ended(def, record, now))
+                .filter(|record| retention::ended(def, record, now) && !kept(def, record))
                 .map(|record| record.id)
                 .collect();
             if !ended.is_empty() {

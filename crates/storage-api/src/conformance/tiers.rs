@@ -541,7 +541,7 @@ pub fn erasure_reaches_archived_records(store: &dyn Store) {
     let old = archived_events(store);
     let alpha = tenant_id("alpha");
     let subject = principal_id("alpha:writer1");
-    let changed = archive::erase_subject(store, &alpha, &subject, Timestamp(11 * DAY)).unwrap();
+    let changed = archive::erase_subject(store, &alpha, &subject, &[], Timestamp(11 * DAY)).unwrap();
     assert_eq!(changed, 3, "the three archived events that name the subject");
     let page = archive::report_page(store, &alpha, &object("event"), None, 100).unwrap();
     assert_eq!(page.records.len(), old.len());
@@ -558,9 +558,22 @@ pub fn erasure_reaches_archived_records(store: &dyn Store) {
         }
     }
     assert_eq!(
-        archive::erase_subject(store, &alpha, &subject, Timestamp(12 * DAY)).unwrap(),
+        archive::erase_subject(store, &alpha, &subject, &[], Timestamp(12 * DAY)).unwrap(),
         0,
         "nothing is left to erase"
+    );
+    // A legal hold on the type keeps its archived records as they are.
+    let other = principal_id("x");
+    assert_eq!(
+        archive::erase_subject(store, &alpha, &other, &[object("event")], Timestamp(12 * DAY))
+            .unwrap(),
+        0,
+        "a held type is not erased"
+    );
+    assert_eq!(
+        archive::erase_subject(store, &alpha, &other, &[], Timestamp(12 * DAY)).unwrap(),
+        2,
+        "the two archived events of the other person, once the hold is gone"
     );
 }
 
@@ -592,9 +605,9 @@ pub fn the_archive_follows_retention(store: &dyn Store) {
     .unwrap();
     let shorter = archive::set_rule(store, &alpha, &object("event"), &long(40)).unwrap_err();
     assert!(shorter.to_string().contains("deleted after 30 days"), "{shorter}");
-    assert_eq!(archive::expire(store, &alpha, Timestamp(20 * DAY)).unwrap(), 0);
+    assert_eq!(archive::expire(store, &alpha, Timestamp(20 * DAY), &|_, _| false).unwrap(), 0);
     assert_eq!(
-        archive::expire(store, &alpha, Timestamp(31 * DAY)).unwrap(),
+        archive::expire(store, &alpha, Timestamp(31 * DAY), &|_, _| false).unwrap(),
         old.len() as u64
     );
     assert!(store.archive_counts(&alpha).unwrap().is_empty());

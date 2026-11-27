@@ -54,3 +54,6 @@ mod tokens;
 
 #[path = "worker.rs"]
 mod worker;
+
+#[path = "query_budget.rs"]
+mod query_budget;

@@ -259,3 +259,33 @@ fn reads_run_the_same_on_the_kernel_and_postgres() {
     );
     conformance::read_differential::index_pages_follow_the_need(&make);
 }
+
+/// Bulk jobs on PostgreSQL: a job stopped at every point resumes with each record created once, a
+/// batch is committed whole, and a withdrawn index answers from the records.
+/// Verifies: SCL-040
+#[test]
+#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
+fn postgres_runs_bulk_jobs() {
+    conformance::bulk_load_resumes_after_a_stop_at_every_point(&|| {
+        Box::new(fresh_store()) as Box<dyn Store>
+    });
+    conformance::a_batch_is_committed_whole_or_not_at_all(&fresh_store());
+    conformance::a_withdrawn_index_answers_from_the_records(&fresh_store());
+}
+
+/// Archived records leave every synchronous read on PostgreSQL.
+/// Verifies: SCL-043
+#[test]
+#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
+fn postgres_keeps_archived_records_out_of_synchronous_reads() {
+    conformance::archived_records_leave_every_synchronous_read(&fresh_store());
+}
+
+/// An erasure reaches archived records on PostgreSQL, and retention deletes them.
+/// Verifies: SCL-044
+#[test]
+#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
+fn postgres_erases_and_expires_archived_records() {
+    conformance::erasure_reaches_archived_records(&fresh_store());
+    conformance::the_archive_follows_retention(&fresh_store());
+}

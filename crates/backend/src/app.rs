@@ -304,6 +304,8 @@ pub struct App {
     pub identity_outage: AtomicBool,
     /// The aggregate results kept for an audience class (D-5064, D-5065).
     pub aggregate_copies: crate::aggregates::Copies,
+    /// The query budget windows of the tenants (D-8712, [`crate::query_budget`]).
+    pub query_budget: crate::query_budget::Meter,
     /// The outbound gate, set on first use or by a test (`crate::outbound::gate`).
     pub outbound: std::sync::OnceLock<Arc<crate::outbound::Gate>>,
     /// Where the bytes of uploaded files live and the scanner that checks them.
@@ -354,6 +356,7 @@ impl App {
             clock_skew_ms: AtomicI64::new(0),
             identity_outage: AtomicBool::new(false),
             aggregate_copies: Default::default(),
+            query_budget: Default::default(),
             outbound: std::sync::OnceLock::new(),
             files: crate::files::FileService::new(),
             platform_settings: Default::default(),

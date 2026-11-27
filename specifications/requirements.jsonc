@@ -2936,6 +2936,12 @@
       "evaluate": {
         "method": "example"
       },
+      "check": "test",
+      "checkedBy": [
+        "crates/storage-api/tests/memory.rs::memory_store_runs_bulk_jobs",
+        "crates/storage-sqlite/tests/tiers.rs::sqlite_runs_bulk_jobs",
+        "crates/storage-sqlite/tests/tiers.rs::bulk_loads_resume_after_the_process_dies"
+      ],
       "ref": "SCL-040",
       "area": "01-core",
       "section": "Bulk operations, budgets and the archive",
@@ -2958,6 +2964,12 @@
       "evaluate": {
         "method": "example"
       },
+      "check": "test",
+      "checkedBy": [
+        "crates/kernel/tests/bulk.rs::a_batch_of_the_declared_bound_is_accepted_and_one_more_is_refused",
+        "crates/kernel/tests/bulk.rs::a_job_may_declare_a_bound_of_1000_changes_and_not_1001",
+        "crates/kernel/tests/bulk.rs::a_batch_holds_only_changes_of_its_jobs_kind_and_type"
+      ],
       "ref": "SCL-041",
       "area": "01-core",
       "section": "Bulk operations, budgets and the archive",
@@ -2980,6 +2992,13 @@
       "evaluate": {
         "method": "example"
       },
+      "check": "test",
+      "checkedBy": [
+        "crates/backend/tests/query_budget.rs::a_read_past_the_plan_cost_budget_is_refused_until_the_next_minute",
+        "crates/backend/tests/query_budget.rs::the_scan_budget_admits_exactly_its_bound",
+        "crates/backend/tests/query_budget.rs::the_time_budget_refuses_once_spent",
+        "crates/backend/tests/query_budget.rs::the_application_refuses_a_spent_budget_with_throttled_and_the_time"
+      ],
       "ref": "SCL-042",
       "area": "01-core",
       "section": "Bulk operations, budgets and the archive",
@@ -3002,6 +3021,11 @@
       "evaluate": {
         "method": "example"
       },
+      "check": "test",
+      "checkedBy": [
+        "crates/storage-api/tests/memory.rs::memory_store_keeps_archived_records_out_of_synchronous_reads",
+        "crates/storage-sqlite/tests/tiers.rs::sqlite_keeps_archived_records_out_of_synchronous_reads"
+      ],
       "ref": "SCL-043",
       "area": "01-core",
       "section": "Bulk operations, budgets and the archive",
@@ -3024,6 +3048,11 @@
       "evaluate": {
         "method": "example"
       },
+      "check": "test",
+      "checkedBy": [
+        "crates/storage-api/tests/memory.rs::memory_store_erases_and_expires_archived_records",
+        "crates/storage-sqlite/tests/tiers.rs::sqlite_erases_and_expires_archived_records"
+      ],
       "ref": "SCL-044",
       "area": "01-core",
       "section": "Bulk operations, budgets and the archive",

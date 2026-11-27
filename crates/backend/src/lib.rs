@@ -36,6 +36,7 @@ pub mod product_segments;
 pub mod products;
 pub mod provision;
 pub mod quota;
+pub mod query_budget;
 pub mod retention;
 pub mod sealing;
 pub mod search;
