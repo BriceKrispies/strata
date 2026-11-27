@@ -209,9 +209,35 @@ theorem run_inv {α β : Type} (typed : α → β) (evs : List (Event α)) :
       simp only [run, List.foldl_cons, step, FreshRun, nonces] at hf ⊢
       exact ih used s _ (build_inv typed s) hs hs hf
 
-/-- A served answer is the typed mapping of the store's records at the store's stamp.
+/-- An exact in-commit projection stays exact under every accepted commit: it is stamped with the
+store's new revision and holds the typed mapping of the store's new records. This is SCL-031 for
+the commit path; a projection left behind by a crash or a restore is covered by `served_exact`,
+which never lets it answer.
 
 Verifies: SCL-031
+Witness: Strata.Query.Projection.in_commit_exact_witness
+Broken: Strata.Query.Projection.apply_unmapped_broken -/
+theorem in_commit_exact {α β : Type} (typed : α → β) (s s' : Store α) (p : Proj β) (c : Commit α)
+    (hs : p.stamp = ⟨s.nonce, s.rev⟩) (hr : p.rows = typedMap typed s.recs)
+    (hc : s.commit c = some s') :
+    (p.apply typed s.nonce c).stamp = ⟨s'.nonce, s'.rev⟩ ∧
+      (p.apply typed s.nonce c).rows = typedMap typed s'.recs := by
+  unfold Store.commit at hc
+  split at hc
+  · rename_i hb
+    cases hc
+    have he : p.stamp = ⟨s.nonce, c.base⟩ := by rw [hs, hb]
+    unfold Proj.apply
+    simp only [he, ite_true]
+    refine ⟨by simp [hb], ?_⟩
+    show applyOps (c.ops.map (mapOp typed)) p.rows = typedMap typed (applyOps c.ops s.recs)
+    rw [hr, apply_map]
+  · cases hc
+
+/-- A served answer is the typed mapping of the store's records at the store's stamp: a
+projection without a ready commit, or behind the store, answers nothing (SCL-046).
+
+Verifies: SCL-046
 Witness: Strata.Query.Projection.served_exact_witness
 Broken: Strata.Query.Projection.serve_unstamped_broken -/
 theorem served_exact {α β : Type} (typed : α → β) (used : List Nat) (s : Store α) (p : Proj β)
@@ -290,5 +316,32 @@ theorem serve_unstamped_broken :
     ⟨1, 0⟩ (fun _ => none) rfl
   have := congrFun this 0
   simp [typedMap, idTyped] at this
+
+/-- The in-commit theorem at a concrete commit: a put lands in the projection. -/
+theorem in_commit_exact_witness :
+    ((build idTyped s0).apply idTyped 1 ⟨0, [.put 3 7]⟩).rows 3 = some 7 :=
+  have h := in_commit_exact idTyped s0 { nonce := 1, rev := 1, recs := applyOps [.put 3 7] s0.recs }
+    (build idTyped s0) ⟨0, [.put 3 7]⟩ rfl rfl rfl
+  by
+    show (Proj.apply idTyped (build idTyped s0) s0.nonce ⟨0, [.put 3 7]⟩).rows 3 = some 7
+    rw [h.2]; rfl
+
+/-- An in-commit step that advances the stamp without applying the commit's changes. -/
+def applyUnmapped {α β : Type} (p : Proj β) (nonce : Nat) (c : Commit α) : Proj β :=
+  if p.stamp = ⟨nonce, c.base⟩ then { p with stamp := ⟨nonce, c.base + 1⟩ } else p
+
+example : (applyUnmapped (β := Nat) (build idTyped s0) 1 (⟨0, [.put 3 7]⟩ : Commit Nat)).stamp =
+    ⟨1, 1⟩ := rfl
+
+/-- Advancing the stamp without the changes leaves a projection stamped exact that is not. -/
+theorem apply_unmapped_broken :
+    ¬ ∀ (s s' : Store Nat) (p : Proj Nat) (c : Commit Nat), p.stamp = ⟨s.nonce, s.rev⟩ →
+      p.rows = typedMap idTyped s.recs → s.commit c = some s' →
+      (applyUnmapped p s.nonce c).rows = typedMap idTyped s'.recs := by
+  intro h
+  have := h s0 { nonce := 1, rev := 1, recs := applyOps [.put 3 7] s0.recs } (build idTyped s0)
+    ⟨0, [.put 3 7]⟩ rfl rfl rfl
+  have := congrFun this 3
+  simp [applyUnmapped, build, typedMap, idTyped, s0, applyOps, Op.apply] at this
 
 end Strata.Query.Projection
