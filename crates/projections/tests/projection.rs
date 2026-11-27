@@ -345,7 +345,7 @@ fn a_build_under_a_bounded_write_rate_reaches_its_ready_commit_in_bounded_steps(
     f.define("notes", "note", Mode::InCommit);
     f.db.begin_build(&f.store, "notes", f.now).unwrap();
     let (t, r) = (200i64, 50i64);
-    let bound = (n as i64 + (t - r) - 1) / (t - r) + 3;
+    let bound = (n + (t - r) - 1) / (t - r) + 3;
     let mut steps = 0;
     let mut k = 0;
     loop {

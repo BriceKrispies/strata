@@ -9,7 +9,9 @@
 //! **Restore.** The publisher keeps the events hash of every revision it published. After a
 //! restore it finds the last revision whose hash the store's journal still holds, the restored
 //! position, and emits a marker naming it before any row of the new epoch. A consumer removes the
-//! rows of earlier epochs above that position.
+//! rows of earlier epochs above that position. The marker is followed by a snapshot of every
+//! record at the store's head, since a tombstone of the abandoned history may have removed rows
+//! the restored state holds again; a consumer therefore drops every row of an earlier epoch.
 //!
 //! **Erasure.** An erasure commit is a tombstone of its subject. A consumer removes the rows that
 //! carry the subject in a cell and whose sequence is below the tombstone's; the erased images of
@@ -314,6 +316,7 @@ fn upsert_body(schema: &TenantSchema, r: &Record) -> FeedBody {
 
 impl ProjectionDb {
     /// The feed-status contract: where the publisher is against the store.
+    /// Implements: H-059
     pub fn feed_status(&self, store: &dyn Store) -> Result<FeedStatus> {
         let loaded = store.load_at(&self.tenant, &[])?;
         let head = loaded.state.tenant.map(|t| t.revision.0).unwrap_or(0);
@@ -348,6 +351,7 @@ impl ProjectionDb {
             body,
         };
         let mut rows = Vec::new();
+        let mut snapshotted: Vec<(u64, String)> = Vec::new();
         let mut state = match read_state(&self.conn)? {
             Some(s) => s,
             None => State {
@@ -362,8 +366,9 @@ impl ProjectionDb {
             let restored = self.restored_position(store, state.revision)?;
             state.epoch += 1;
             state.nonce = generation.nonce;
+            // Event sequences are never reused, so the events of the new history all come after
+            // the last one consumed; the abandoned history's are told apart by their hash.
             state.revision = restored;
-            state.seq = self.seq_at(store, restored)?;
             rows.push(row(
                 FeedSeq {
                     epoch: state.epoch,
@@ -372,23 +377,59 @@ impl ProjectionDb {
                 },
                 FeedBody::Restore { restored },
             ));
+            // A snapshot of the store at its head follows the marker: a tombstone of the
+            // abandoned history may have removed rows the restored state holds again.
+            let all = store.load_complete(&self.tenant)?;
+            let Some(head) = all.tenant else {
+                return Err(Error::refused("unknown-tenant", self.tenant.as_str()));
+            };
+            for (index, r) in (1..).zip(head.records.values().flat_map(|m| m.values())) {
+                rows.push(row(
+                    FeedSeq {
+                        epoch: state.epoch,
+                        revision: head.revision.0,
+                        index,
+                    },
+                    upsert_body(&schema, r),
+                ));
+            }
+            let mut after = restored;
+            while after < head.revision.0 {
+                let js = store.journal_after(&self.tenant, after, 1000)?;
+                let Some(last) = js.last() else { break };
+                after = last.revision.0;
+                snapshotted.extend(
+                    js.into_iter()
+                        .filter(|j| j.revision <= head.revision)
+                        .map(|j| (j.revision.0, j.events_hash)),
+                );
+            }
+            state.revision = head.revision.0;
+            state.seq = head.event_seq;
         }
         let journal = store.journal_after(&self.tenant, state.revision, max_commits)?;
         let mut events: Vec<DomainEvent> = Vec::new();
-        if let Some(last) = journal.last() {
+        if !journal.is_empty() {
             let mut after = state.seq;
-            loop {
+            while after < tenant.event_seq {
                 let batch = store.events_after(&self.tenant, after, 1000)?;
                 let Some(tail) = batch.last() else { break };
                 after = tail.seq;
-                let done = tail.revision > last.revision;
-                events.extend(batch.into_iter().filter(|e| e.revision <= last.revision));
-                if done {
-                    break;
-                }
+                events.extend(batch);
             }
         }
-        let mut published = Vec::new();
+        // Runs of consecutive events with one revision. After a restore a revision can have
+        // events in each history; the journal's events hash picks the commit's own.
+        let mut runs: Vec<&[DomainEvent]> = Vec::new();
+        let mut start = 0;
+        for i in 1..=events.len() {
+            if i == events.len() || events[i].revision != events[start].revision {
+                runs.push(&events[start..i]);
+                start = i;
+            }
+        }
+        let none = canon::hash_of(&Vec::<DomainEvent>::new());
+        let mut published = snapshotted;
         for j in &journal {
             let rev = j.revision.0;
             let mut index = 1;
@@ -404,7 +445,26 @@ impl ProjectionDb {
                     },
                 ));
             }
-            for e in events.iter().filter(|e| e.revision.0 == rev) {
+            // The commit's events end its run: an abandoned history's events of the same
+            // revision, if any, come before them.
+            let run: &[DomainEvent] = match runs
+                .iter()
+                .rev()
+                .filter(|r| r[0].revision.0 == rev)
+                .find_map(|r| {
+                    (0..r.len())
+                        .map(|k| &r[k..])
+                        .find(|tail| canon::hash_of(&tail.to_vec()) == j.events_hash)
+                }) {
+                Some(r) => r,
+                None if j.events_hash == none => &[],
+                None => {
+                    return Err(Error::Corrupt(format!(
+                        "no events of revision {rev} match its journal entry"
+                    )))
+                }
+            };
+            for e in run {
                 let body = match &e.body {
                     EventBody::RecordCreated { record } => Some(upsert_body(&schema, record)),
                     EventBody::RecordUpdated { after, .. } => Some(upsert_body(&schema, after)),
@@ -473,26 +533,6 @@ impl ProjectionDb {
         }
         Ok(0)
     }
-
-    /// The last event sequence at or below revision `rev`.
-    fn seq_at(&self, store: &dyn Store, rev: u64) -> Result<u64> {
-        let mut after = 0;
-        let mut seq = 0;
-        loop {
-            let batch = store.events_after(&self.tenant, after, 1000)?;
-            let Some(tail) = batch.last() else {
-                return Ok(seq);
-            };
-            for e in &batch {
-                if e.revision.0 <= rev {
-                    seq = e.seq;
-                } else {
-                    return Ok(seq);
-                }
-            }
-            after = tail.seq;
-        }
-    }
 }
 
 /// A consumer's copy of a tenant's feed: the rows it holds, its cursor and the tombstones seen.
@@ -521,10 +561,12 @@ impl Consumer {
             return Ok(());
         }
         match &row.body {
-            FeedBody::Restore { restored } => {
+            FeedBody::Restore { .. } => {
+                // The rows of earlier epochs above the restored position are of an abandoned
+                // history, and a snapshot of the whole store follows the marker, so every row of
+                // an earlier epoch goes.
                 let epoch = row.seq.epoch;
-                self.rows
-                    .retain(|s, _| !(s.epoch < epoch && s.revision > *restored));
+                self.rows.retain(|s, _| s.epoch >= epoch);
             }
             FeedBody::Tombstone { subject } => {
                 // SCL-038: only the subject's rows below the tombstone.

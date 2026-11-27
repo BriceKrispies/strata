@@ -490,6 +490,7 @@ impl ProjectionDb {
     }
 
     /// Pin the report's source and copy its rows into the run's snapshot. Returns the run id.
+    /// Implements: H-057
     pub fn start_run(&self, store: &dyn Store, report: &str, now: i64) -> Result<i64> {
         let def = self.report(report)?;
         self.check_report(&def)?;
@@ -956,6 +957,7 @@ impl ProjectionDb {
     /// The fetch-report contract: the stored result of a run, for a principal who may read the
     /// report now. An expired result, or one an erasure or restore since its pin has made
     /// unsafe, is removed and refused.
+    /// Implements: H-058
     pub fn fetch_result(
         &self,
         store: &dyn Store,
