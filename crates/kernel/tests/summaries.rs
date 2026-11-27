@@ -262,6 +262,21 @@ fn run_as(world: &World, who: Principal, name: &str) -> Result<AggregateResult, 
 }
 
 /// Every maintained summary equals its recount, and is served with the answer of its twin.
+/// Every summary of `report` is ready and equals its recount.
+fn check_held(world: &World) {
+    let t = tenant(world);
+    let mut kept: Vec<AggregateDef> = pairs().into_iter().map(|(k, _)| k).collect();
+    kept.push(rollup());
+    for agg in kept {
+        let key = summary::key("report", agg.id.as_str());
+        let held = &t.summaries.as_ref().expect("summaries")[&key];
+        assert!(held.ready, "{key} is ready");
+        let mut recount = Recount::new(&t.schema, &key).expect("declared");
+        recount.add(t.records.get(&object("note")).into_iter().flat_map(|m| m.values()));
+        assert!(summary::same_groups(held, &recount.finish(t.schema.version)), "{key}");
+    }
+}
+
 fn check_all(world: &World) {
     let t = tenant(world);
     let roll = rollup();
@@ -817,4 +832,202 @@ fn buckets_start_at_the_local_day_week_and_month() {
         summary::bucket_start(&bucket(TimeBucketUnit::Day, 0), -1),
         -DAY
     );
+}
+
+/// Put a change into the tenant's schema directly, as a fixture of data accepted earlier.
+fn with_schema(world: &World, edit: impl FnOnce(&mut TenantSchema)) -> World {
+    let alpha = tenant_id("alpha");
+    let mut state = TenantState::clone(&world.tenants[&alpha]);
+    let mut schema = TenantSchema::clone(&state.schema);
+    edit(&mut schema);
+    state.schema = Arc::new(schema);
+    let mut tenants = world.tenants.clone();
+    tenants.insert(alpha, Arc::new(state));
+    World { tenants }
+}
+
+fn set_cap(schema: &mut TenantSchema, cap: u32) {
+    let query = schema.queries.get_mut(&QueryId::new("report").unwrap()).unwrap();
+    for agg in query.aggregates.as_mut().unwrap() {
+        if agg.id.as_str() == "rollup" {
+            agg.maintained.as_mut().unwrap().fan_out = Some(cap);
+        }
+    }
+}
+
+fn note_with_parents(parents: Vec<Value>, slug: &str) -> Intent {
+    Intent::CreateRecord {
+        object: object("note"),
+        fields: BTreeMap::from([
+            (field("title"), text("t")),
+            (field("slug"), text(slug)),
+            (field("amount"), Value::Int(10)),
+            (field("parents"), Value::List(parents)),
+        ]),
+    }
+}
+
+/// SCL-027: lowering the cap below the fan-out of a record already counted is refused, so no record
+/// is left that the cap would forbid writing again.
+#[test]
+fn lowering_the_fan_out_cap_below_a_record_is_refused() {
+    let (world, people) = fielded();
+    let world = with_report(&world);
+    let two: Vec<Value> = people[..2].iter().map(|p| Value::Ref(*p)).collect();
+    let (world, _) = world
+        .step(&note_with_parents(two, "two"), &ctx("alpha", owner(), 6_000))
+        .expect("within the cap");
+    let mut q = report_query();
+    for agg in q.aggregates.as_mut().unwrap() {
+        if agg.id.as_str() == "rollup" {
+            agg.maintained.as_mut().unwrap().fan_out = Some(1);
+        }
+    }
+    let error = change(&world, vec![SchemaChange::DefineQuery(q)]).expect_err("refused");
+    assert!(
+        error.evidence.iter().any(|c| c.rule == summary::FAN_OUT_EXCEEDED),
+        "{}",
+        error.describe()
+    );
+}
+
+/// SCL-023: a record over the cap (accepted under a wider one) can still be updated without raising
+/// its fan-out, and erased; only a write that raises it is refused.
+#[test]
+fn a_record_over_the_cap_can_be_updated_and_erased() {
+    let (world, people) = fielded();
+    let world = with_schema(&with_report(&world), |schema| {
+        set_cap(schema, 3);
+        let note = schema.objects.get_mut(&object("note")).unwrap();
+        note.retention = Some(RetentionRule {
+            days: 30,
+            from: RetentionStart::Created,
+        });
+        let mut mood = field_def("mood", FieldType::Str, false);
+        mood.personal = Some(PersonalDeclaration {
+            kind: PersonalKind::FreeText,
+            subject: DataSubject::Creator,
+            searchable: false,
+        });
+        note.fields.insert(field("mood"), mood);
+    });
+    let three: Vec<Value> = people.iter().map(|p| Value::Ref(*p)).collect();
+    let mut create = note_with_parents(three.clone(), "three");
+    if let Intent::CreateRecord { fields, .. } = &mut create {
+        fields.insert(field("mood"), text("glum"));
+    }
+    let (world, done) = world
+        .step(&create, &ctx("alpha", writer(), 6_000))
+        .expect("within a cap of three");
+    let Output::Record { id, .. } = done.output else {
+        panic!("a record")
+    };
+    let world = with_schema(&world, |schema| set_cap(schema, 2));
+    let (world, _) = world
+        .step(
+            &Intent::UpdateRecord {
+                object: object("note"),
+                id,
+                fields: BTreeMap::from([(field("amount"), Value::Int(11))]),
+                expected_version: None,
+            },
+            &ctx("alpha", owner(), 6_100),
+        )
+        .expect("an update that keeps the fan-out");
+    let (world, _) = world
+        .step(
+            &Intent::EraseSubject {
+                subject: principal_id("alpha:writer1"),
+                resume_object: None,
+                resume_after: None,
+                held_objects: Vec::new(),
+                addressed_invitations: Vec::new(),
+            },
+            &ctx("alpha", owner(), 6_200),
+        )
+        .expect("the erasure is not blocked by the cap");
+    let note = &tenant(&world).records[&object("note")][&id];
+    assert!(note.get(&field("mood")).is_null(), "the mood was erased");
+    // A new record over the cap is still refused.
+    let error = world
+        .step(&note_with_parents(three, "four"), &ctx("alpha", owner(), 6_300))
+        .expect_err("over the cap");
+    assert!(error.evidence.iter().any(|c| c.rule == summary::FAN_OUT_EXCEEDED));
+    // The erased subject lost its role, so the held groups are checked, not the served answer.
+    check_held(&world);
+}
+
+/// A group key or a minimum or maximum of a personal field is refused, with the reason; a sum of
+/// one is kept (erasure subtracts it). Marking a grouped field personal later drops the summary.
+#[test]
+fn a_summary_keeping_a_personal_value_is_refused() {
+    let (world, _) = fielded();
+    // A type with a personal field declares retention, which a schema change cannot.
+    let world = with_schema(&world, |s| {
+        s.objects.get_mut(&object("note")).unwrap().retention = Some(RetentionRule {
+            days: 30,
+            from: RetentionStart::Created,
+        });
+    });
+    let personal = |schema: &mut TenantSchema, name: &str| {
+        let note = schema.objects.get_mut(&object("note")).unwrap();
+        note.fields.get_mut(&field(name)).unwrap().personal = Some(PersonalDeclaration {
+            kind: PersonalKind::Financial,
+            subject: DataSubject::Creator,
+            searchable: false,
+        });
+    };
+    let marked = with_schema(&world, |s| {
+        personal(s, "team");
+        personal(s, "amount");
+    });
+    let mut grouped = report_query();
+    grouped.aggregates = Some(vec![agg(
+        "by_team",
+        AggregateKind::Count,
+        None,
+        (Some("team"), None),
+        None,
+        audience(&["writer"], None),
+    )]);
+    let why = refused(&marked, grouped.clone());
+    assert!(why.contains("team is personal"), "{why}");
+    let mut least = report_query();
+    least.aggregates = Some(vec![agg(
+        "least",
+        AggregateKind::Minimum,
+        Some("amount"),
+        (None, None),
+        None,
+        audience(&["writer"], None),
+    )]);
+    let why = refused(&marked, least);
+    assert!(why.contains("amount is personal"), "{why}");
+    change(
+        &marked,
+        vec![SchemaChange::DefineQuery(one_maintained(
+            audience(&["writer"], None),
+            "amount",
+        ))],
+    )
+    .expect("a sum of a personal field is kept");
+
+    // Declared while plain, then the field is marked personal: the summary is dropped.
+    let declared = change(&world, vec![SchemaChange::DefineQuery(grouped)]).expect("plain");
+    assert!(tenant(&declared).summaries.is_some());
+    let mut team = tenant(&declared).schema.objects[&object("note")].fields[&field("team")].clone();
+    team.personal = Some(PersonalDeclaration {
+        kind: PersonalKind::Financial,
+        subject: DataSubject::Creator,
+        searchable: false,
+    });
+    let after = change(
+        &declared,
+        vec![SchemaChange::DefineField {
+            object: object("note"),
+            field: team,
+        }],
+    )
+    .expect("the field change is accepted");
+    assert!(tenant(&after).summaries.is_none(), "the summary is dropped");
 }

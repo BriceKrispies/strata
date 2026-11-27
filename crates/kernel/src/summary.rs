@@ -294,21 +294,32 @@ impl Acc {
 /// The groups of a summary while they are computed, by key.
 pub type Groups = BTreeMap<Vec<Value>, Acc>;
 
-/// Add a record's contribution to `groups`, times `sign` (1 or -1). A record over the fan-out cap
-/// is refused when it is added; one that is removed was accepted under the same cap.
+/// The groups a selected record counts toward; 0 for a record the query does not select.
+fn fan_out_of(d: &Declared<'_>, types: &BTreeMap<FieldId, FieldType>, record: &Record) -> usize {
+    if selected(d.query, record) {
+        group_keys(record, d.agg, types).len()
+    } else {
+        0
+    }
+}
+
+/// Add a record's contribution to `groups`, times `sign` (1 or -1). A record added over the fan-out
+/// cap is refused only when it counts toward more groups than it did `before`: an update that does
+/// not raise the fan-out, an erasure among them, is never blocked by the cap.
 fn contribute(
     groups: &mut Groups,
     d: &Declared<'_>,
     types: &BTreeMap<FieldId, FieldType>,
     record: &Record,
     sign: i128,
+    before: usize,
 ) -> Result<(), DomainError> {
     if !selected(d.query, record) {
         return Ok(());
     }
     let keys = group_keys(record, d.agg, types);
     if let Some(cap) = d.decl.fan_out {
-        if sign > 0 && keys.len() > cap as usize {
+        if sign > 0 && keys.len() > cap as usize && keys.len() > before {
             // Refused before anything is counted.
             let message = format!(
                 "record {} counts toward {} groups of summary {}, more than its fan-out cap of {cap}",
@@ -449,6 +460,22 @@ pub fn eligibility(schema: &TenantSchema, d: &Declared<'_>) -> Result<(), String
             }
         }
     }
+    // A group key or a minimum or maximum is a field value kept in the clear for many subjects at
+    // once: it cannot be sealed to one subject, so a personal field is not kept there (PRV-353).
+    let kept = d.agg.group_by.iter().chain(d.agg.group_by_second.iter()).chain(
+        d.agg
+            .field
+            .iter()
+            .filter(|_| matches!(d.agg.kind, AggregateKind::Minimum | AggregateKind::Maximum)),
+    );
+    for field in kept {
+        if object.fields.get(field).is_some_and(|f| f.personal.is_some()) {
+            return Err(format!(
+                "field {field} is personal, and a summary keeps its group keys and its minimum or \
+                 maximum as plain values that cannot be sealed to one subject"
+            ));
+        }
+    }
     if d.decl.audience.is_empty() {
         return Err("the audience names no role".into());
     }
@@ -529,13 +556,14 @@ pub fn schema_change_needs(old: &TenantSchema, new: &TenantSchema, out: &mut BTr
 }
 
 /// The summary computed in a schema-change commit from the records of its type as the commit leaves
-/// them, or `None` when the snapshot does not hold the whole type.
+/// them, with the widest fan-out of a record, or `None` when the snapshot does not hold the whole
+/// type.
 fn build_in_commit(
     lookup: Lookup<'_>,
     schema: &TenantSchema,
     key: &str,
     written: &BTreeMap<(ObjectTypeId, RecordId), Option<Arc<Record>>>,
-) -> Option<SummaryState> {
+) -> Option<(SummaryState, usize)> {
     let mut recount = Recount::new(schema, key)?;
     let object = recount.object().clone();
     let stored = lookup.all_of(&object).ok()?;
@@ -547,7 +575,8 @@ fn build_in_commit(
         .filter(|((o, _), _)| *o == object)
         .filter_map(|(_, r)| r.as_ref());
     recount.add(kept.chain(put));
-    Some(recount.finish(schema.version))
+    let widest = recount.widest;
+    Some((recount.finish(schema.version), widest))
 }
 
 /// Add to an accepted transition the summary changes of its writes (D-8707).
@@ -619,7 +648,19 @@ pub fn maintain(state: &State, transition: &mut Transition) -> Result<(), Domain
                     let touched = written_objects.contains(&d.query.object);
                     if !same_definition || !was_eligible || touched {
                         let change = match build_in_commit(lookup, new_schema, key, &written) {
-                            Some(state) => SummaryChange::Replace(Arc::new(state)),
+                            // A cap lowered below a record's fan-out would leave that record unwritable.
+                            Some((_, widest))
+                                if !same_definition
+                                    && d.decl.fan_out.is_some_and(|c| widest > c as usize) =>
+                            {
+                                let message = format!(
+                                    "summary {key} declares a fan-out cap of {}, but a record counts                                      toward {widest} of its groups",
+                                    d.decl.fan_out.unwrap_or_default()
+                                );
+                                return Err(DomainError::new(ErrorKind::LimitExceeded, message.clone())
+                                    .with(vec![Check::fail(FAN_OUT_EXCEEDED, message)]));
+                            }
+                            Some((state, _)) => SummaryChange::Replace(Arc::new(state)),
                             None => SummaryChange::Reset { ready: false },
                         };
                         ops.push(DeltaOp::Summary(SummaryDelta {
@@ -650,11 +691,12 @@ pub fn maintain(state: &State, transition: &mut Transition) -> Result<(), Domain
                 Err(_) if created => None,
                 Err(error) => return Err(error),
             };
+            let before = was.map_or(0, |w| fan_out_of(d, &types, w));
             if let Some(was) = was {
-                contribute(&mut groups, d, &types, was, -1)?;
+                contribute(&mut groups, d, &types, was, -1, 0)?;
             }
             if let Some(now) = now {
-                contribute(&mut groups, d, &types, now, 1)?;
+                contribute(&mut groups, d, &types, now, 1, before)?;
             }
         }
         let groups = to_groups(groups);
@@ -900,6 +942,8 @@ pub struct Recount<'a> {
     groups: Groups,
     /// Records examined.
     pub examined: u64,
+    /// The most groups one record counts toward.
+    pub widest: usize,
 }
 
 impl<'a> Recount<'a> {
@@ -910,6 +954,7 @@ impl<'a> Recount<'a> {
             types: types_of(schema, d.query, d.agg),
             groups: Groups::new(),
             examined: 0,
+            widest: 0,
         })
     }
 
@@ -925,6 +970,7 @@ impl<'a> Recount<'a> {
                 continue;
             }
             let keys = group_keys(record, self.d.agg, &self.types);
+            self.widest = self.widest.max(keys.len());
             count_in(&mut self.groups, self.d.agg, &self.types, record, keys, 1);
         }
     }
