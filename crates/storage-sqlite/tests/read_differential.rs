@@ -64,11 +64,12 @@ fn agree_everywhere(text: &str, name: &str) {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// Stage a crash in the middle of an index rebuild in every tenant file of `dir`: the mark that asks
+/// Stage a crash in the middle of an index rebuild in every tenant file of the store in `dir`: the mark that asks
 /// for one is set, half the record index is gone and the order keys are lost, and the pair index is
 /// as a file whose queries were defined before it existed. The next open must rebuild both.
 fn crash_mid_rebuild(dir: &Path) {
-    for entry in std::fs::read_dir(dir).expect("the store directory lists") {
+    let tenants = strata_storage_sqlite::default_tenants_dir(&dir.join("strata.db"));
+    for entry in std::fs::read_dir(tenants).expect("the tenant directory lists") {
         let path = entry.expect("a directory entry").path();
         if path.extension().and_then(|e| e.to_str()) != Some("db") {
             continue;
