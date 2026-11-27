@@ -183,6 +183,106 @@ pub fn a_batch_is_committed_whole_or_not_at_all(store: &dyn Store) {
     );
 }
 
+/// A job stopped after its first batch and resumed by another principal who may create the same
+/// records commits each batch once: the batch keys belong to the job, not to who runs it.
+// Verifies: SCL-040
+pub fn a_job_resumed_by_another_principal_commits_each_batch_once(
+    make: &dyn Fn() -> Box<dyn Store>,
+) {
+    for point in [Point::AfterCommit(0), Point::AfterCommit(1)] {
+        let store = make();
+        let store = store.as_ref();
+        Pair::new(store);
+        let before = slugs(store).len();
+        let items = notes(25, "handover");
+        let stop = move |at: Point| at != point;
+        job(store, "handover", Some(&stop))
+            .run(&items)
+            .expect_err("the hook stops the job");
+        let mut resumed = job(store, "handover", None);
+        resumed.ctx = ctx("alpha", user("alpha:editor"), 60_000);
+        let done = resumed.run(&items).expect("the editor resumes the job");
+        assert_eq!(done.phase, Phase::Done, "{point:?}");
+        assert_eq!(done.done, 25);
+        assert_eq!(slugs(store).len(), before + 25, "{point:?}: each note once");
+    }
+}
+
+/// A job that stops for good gives back what it withdrew: a refused batch, a principal who may not
+/// make the changes, a crash while the index is rebuilt after a refusal, and a job an operator
+/// abandons each leave the index ready, answering lookups again.
+pub fn a_stopped_job_restores_what_it_withdrew(make: &dyn Fn() -> Box<dyn Store>) {
+    let alpha = tenant_id("alpha");
+    let ready = |store: &dyn Store, stage: &str| {
+        assert!(
+            store.index_withdrawn(&alpha).unwrap().is_empty(),
+            "{stage}: the index is ready again"
+        );
+    };
+    // A duplicate slug in batch 1.
+    let store = make();
+    let store = store.as_ref();
+    Pair::new(store);
+    let mut clash = notes(12, "clash");
+    clash[11] = new_note("again", "clash-0");
+    job(store, "clash", None).run(&clash).expect_err("refused");
+    ready(store, "refused batch");
+    let need = Need::ByField {
+        object: object("note"),
+        field: field("slug"),
+        value: text("clash-3"),
+    };
+    let found = store.load(&alpha, &[need]).unwrap();
+    assert_eq!(found.tenant.unwrap().records_of(&object("note")).count(), 1);
+    // A principal with no right to create notes.
+    let mut stranger = job(store, "stranger", None);
+    stranger.ctx = ctx("alpha", user("alpha:nobody"), 60_000);
+    stranger
+        .run(&notes(3, "stranger"))
+        .expect_err("unauthorized");
+    ready(store, "unauthorized");
+    // A crash after a refusal, before the rebuild: the next run rebuilds.
+    let store = make();
+    let store = store.as_ref();
+    Pair::new(store);
+    let crash = |at: Point| at != Point::Failed;
+    let stopped = job(store, "clash", Some(&crash))
+        .run(&clash)
+        .expect_err("stopped before the rebuild");
+    assert!(matches!(stopped, bulk::BulkError::Stopped(Point::Failed)));
+    assert_eq!(store.index_withdrawn(&alpha).unwrap(), vec![object("note")]);
+    let again = job(store, "clash", None).run(&clash).unwrap();
+    assert!(matches!(again.phase, Phase::Failed { batch: 1, .. }));
+    assert_eq!(again.rebuilt, vec!["record-index".to_string()]);
+    ready(store, "resumed rebuild");
+    // An operator abandons a job stopped between batches.
+    let stop = |at: Point| at != Point::BeforeCommit(1);
+    job(store, "left", Some(&stop))
+        .run(&notes(25, "left"))
+        .expect_err("stopped");
+    assert_eq!(store.index_withdrawn(&alpha).unwrap(), vec![object("note")]);
+    let abandoned = bulk::abandon(
+        store,
+        &ctx("alpha", owner(), 70_000),
+        "left",
+        bulk::standard_maintained(),
+        "abandoned by an operator",
+    )
+    .unwrap();
+    assert!(matches!(abandoned.phase, Phase::Failed { batch: 1, .. }));
+    ready(store, "abandoned");
+    let rerun = job(store, "left", None).run(&notes(25, "left")).unwrap();
+    assert_eq!(rerun, abandoned, "an abandoned job stays abandoned");
+    assert!(bulk::abandon(
+        store,
+        &ctx("alpha", owner(), 70_000),
+        "none",
+        bulk::standard_maintained(),
+        "x"
+    )
+    .is_err());
+}
+
 fn bulk_needs(store: &dyn Store, items: &[Intent]) -> Vec<Need> {
     let header = store.load(&tenant_id("alpha"), &[]).unwrap();
     strata_kernel::bulk::batch_needs(header.tenant.as_deref().map(|t| t.schema.as_ref()), items)
@@ -638,9 +738,101 @@ pub fn erasure_reaches_archived_records(store: &dyn Store) {
     );
 }
 
+/// A schema change cannot leave archived records behind: a change to the shape of a type with
+/// archived records (rename, remove, move or retype a field, a new unique rule) is refused with
+/// the reason, so erasure and retention still read them with the type's definition; and removing
+/// the type with its records deletes its archived records too.
+// Verifies: SCL-044
+pub fn schema_changes_do_not_strand_archived_records(store: &dyn Store) {
+    let old = archived_events(store);
+    let alpha = tenant_id("alpha");
+    let change = |changes: Vec<SchemaChange>| {
+        execute(
+            store,
+            &Intent::ChangeSchema {
+                changes,
+                expected_version: None,
+                existing: ExistingData::Reject,
+            },
+            &ctx("alpha", owner(), 11 * DAY),
+        )
+    };
+    let refused = [
+        SchemaChange::RenameField {
+            object: object("event"),
+            from: field("email"),
+            to: field("contact"),
+        },
+        SchemaChange::RemoveField {
+            object: object("event"),
+            field: field("email"),
+        },
+        SchemaChange::RetypeField {
+            object: object("event"),
+            field: field("who"),
+            ty: FieldType::Str,
+            encode: var(Scope::Record, "who"),
+            decode: var(Scope::Record, "who"),
+            deprecation_ends: None,
+        },
+        SchemaChange::DefineField {
+            object: object("event"),
+            field: FieldDef {
+                unique: true,
+                ..field_def("who", FieldType::Str, false)
+            },
+        },
+        SchemaChange::RemoveObject {
+            id: object("event"),
+            delete_records: false,
+        },
+    ];
+    for refused in refused {
+        let error = change(vec![refused.clone()]).expect_err("an archived type keeps its shape");
+        assert!(
+            error.to_string().contains("archived"),
+            "{refused:?}: {error}"
+        );
+    }
+    // A change of another type, and a new field of this one, are made.
+    change(vec![SchemaChange::DefineField {
+        object: object("event"),
+        field: field_def("place", FieldType::Str, false),
+    }])
+    .expect("a new field leaves the archived records as they are");
+    // Erasure still reaches the archived records under the definition they were archived with.
+    let subject = principal_id("alpha:writer1");
+    assert_eq!(
+        archive::erase_subject(store, &alpha, &subject, &[], Timestamp(11 * DAY)).unwrap(),
+        3
+    );
+    // Removing the type with its records deletes the archived ones.
+    let mut removal: Vec<SchemaChange> = [
+        "events_of_kind",
+        "events_since",
+        "events_not_of_kind",
+        "events",
+    ]
+    .iter()
+    .map(|id| SchemaChange::RemoveQuery(QueryId::new(*id).unwrap()))
+    .collect();
+    removal.push(SchemaChange::RemoveObject {
+        id: object("event"),
+        delete_records: true,
+    });
+    change(removal).expect("the type goes with its records");
+    assert!(store.archive_counts(&alpha).unwrap().is_empty());
+    let page = archive::report_page(store, &alpha, &object("event"), None, 100).unwrap();
+    assert!(
+        page.records.is_empty(),
+        "{} archived records left",
+        old.len()
+    );
+}
+
 /// The archive is tied to retention: a rule is refused for a type deleted before the rule would
-/// move it, for a type with a unique field, and for a type another refers to; and the retention of
-/// a type deletes its archived records when it ends.
+/// move it, for a type with a unique field, for a type another refers to, and for a type with a
+/// file field; and the retention of a type deletes its archived records when it ends.
 pub fn the_archive_follows_retention(store: &dyn Store) {
     let alpha = tenant_id("alpha");
     let old = archived_events(store);
@@ -678,4 +870,37 @@ pub fn the_archive_follows_retention(store: &dyn Store) {
         old.len() as u64
     );
     assert!(store.archive_counts(&alpha).unwrap().is_empty());
+    // A type with a file field is not archived: a person's files are erased, and a file's
+    // references found, through the records loads return.
+    execute(
+        store,
+        &Intent::ChangeSchema {
+            changes: vec![SchemaChange::DefineField {
+                object: object("event"),
+                field: field_def(
+                    "photo",
+                    FieldType::File {
+                        media_types: vec!["image/png".into()],
+                        max_bytes: 1 << 20,
+                        renditions: Vec::new(),
+                    },
+                    false,
+                ),
+            }],
+            expected_version: None,
+            existing: ExistingData::Reject,
+        },
+        &ctx("alpha", owner(), 32 * DAY),
+    )
+    .unwrap();
+    let files = archive::set_rule(store, &alpha, &object("event"), &rule()).unwrap_err();
+    assert!(files.to_string().contains("holds files"), "{files}");
+    let run = archive::run(
+        store,
+        &alpha,
+        &object("event"),
+        &rule(),
+        Timestamp(40 * DAY),
+    );
+    assert!(run.is_err(), "a rule kept before the field moves nothing");
 }

@@ -289,3 +289,25 @@ fn postgres_erases_and_expires_archived_records() {
     conformance::erasure_reaches_archived_records(&fresh_store());
     conformance::the_archive_follows_retention(&fresh_store());
 }
+
+/// A job resumed by another principal commits each batch once on PostgreSQL, and a job that stops
+/// for good rebuilds the index it withdrew.
+/// Verifies: SCL-040
+#[test]
+#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
+fn postgres_resumes_a_job_run_by_another_principal() {
+    conformance::a_job_resumed_by_another_principal_commits_each_batch_once(&|| {
+        Box::new(fresh_store()) as Box<dyn Store>
+    });
+    conformance::a_stopped_job_restores_what_it_withdrew(&|| {
+        Box::new(fresh_store()) as Box<dyn Store>
+    });
+}
+
+/// A schema change does not leave archived records out of erasure and retention on PostgreSQL.
+/// Verifies: SCL-044
+#[test]
+#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
+fn postgres_keeps_archived_records_through_schema_changes() {
+    conformance::schema_changes_do_not_strand_archived_records(&fresh_store());
+}

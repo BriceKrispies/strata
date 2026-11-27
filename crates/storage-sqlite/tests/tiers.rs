@@ -395,3 +395,22 @@ fn bulk_loads_resume_after_the_process_dies() {
         let _ = std::fs::remove_dir_all(default_tenants_dir(&path));
     }
 }
+
+/// A job resumed by another principal commits each batch once, and a job that stops for good
+/// rebuilds the index it withdrew.
+// Verifies: SCL-040
+#[test]
+fn sqlite_resumes_a_job_run_by_another_principal() {
+    conformance::a_job_resumed_by_another_principal_commits_each_batch_once(&|| {
+        Box::new(SqliteStore::open(&fresh_path("handover"), Timestamp(1)).unwrap())
+            as Box<dyn Store>
+    });
+    conformance::a_stopped_job_restores_what_it_withdrew(&memory);
+}
+
+/// A schema change does not leave archived records out of erasure and retention.
+// Verifies: SCL-044
+#[test]
+fn sqlite_keeps_archived_records_through_schema_changes() {
+    conformance::schema_changes_do_not_strand_archived_records(memory().as_ref());
+}

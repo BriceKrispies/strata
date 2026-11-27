@@ -4,8 +4,9 @@
 //! A job is a list of record intents of one kind on one object type, taken from a [`BulkSource`]
 //! in batches of at most the job's bound. The kernel decides a batch ([`strata_kernel::bulk`]); the
 //! commits of its intents are applied in one transaction ([`Store::commit_batch`]) whose last
-//! commit records the batch's idempotency key, `bulk:<job>:<batch>`. Progress is a document of the
-//! tenant (kind [`PROGRESS_KIND`]) written after each batch.
+//! commit records the batch's idempotency key, `bulk:<job>:<batch>`, in the job's own scope
+//! ([`job_scope`]): whoever resumes the job finds the batches committed before. Progress is a
+//! document of the tenant (kind [`PROGRESS_KIND`]) written after each batch.
 //!
 //! **Resuming.** A job that stopped anywhere is run again with the same id and source. A batch
 //! whose key is recorded was committed whole and is skipped; any other batch was not committed at
@@ -17,10 +18,11 @@
 //! maintain it, and reads take the scan path. The last step rebuilds each one, and its ready
 //! commit is the tenant's revision then. Record indexes ([`RecordIndexes`]) are wired here; a
 //! maintained summary or a projection registers its own [`Maintained`].
+//!
+//! **A job that stops for good** (a refused batch, or [`abandon`] by an operator) rebuilds what it
+//! withdrew before it is left `Failed`; a crash during that rebuild is finished by the next run.
 
-use crate::{
-    canon, idempotency_scope, Commit, Generation, IdempotencyEntry, Store, StoreError, StoreResult,
-};
+use crate::{canon, Commit, Generation, IdempotencyEntry, Store, StoreError, StoreResult};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 use strata_kernel::bulk::{batch_needs, decide_batch};
@@ -165,6 +167,8 @@ pub enum Point {
     AfterCommit(u64),
     /// Structure `n` of the list rebuilt, the progress record not yet written.
     Rebuilt(usize),
+    /// A batch refused and the job recorded as failed, nothing rebuilt yet.
+    Failed,
 }
 
 /// Why a job did not finish.
@@ -217,6 +221,12 @@ pub struct BulkJob<'a> {
 /// The idempotency key of batch `n` of job `id`.
 pub fn batch_key(id: &str, n: u64) -> String {
     format!("bulk:{id}:{n}")
+}
+
+/// The scope a job's batch keys are recorded in: the job's, not the principal's, so a job resumed
+/// by another principal finds its committed batches (SCL-040). No principal scope starts so.
+pub fn job_scope(id: &str) -> String {
+    format!("bulk-job:{id}")
 }
 
 /// The progress record of job `id`, if it has one.
@@ -298,7 +308,11 @@ impl BulkJob<'_> {
                 fresh
             }
         };
-        if matches!(progress.phase, Phase::Done | Phase::Failed { .. }) {
+        if progress.phase == Phase::Done {
+            return Ok(progress);
+        }
+        if matches!(progress.phase, Phase::Failed { .. }) {
+            self.restore(&mut progress)?;
             return Ok(progress);
         }
         if progress.phase == Phase::Withdrawing {
@@ -326,7 +340,12 @@ impl BulkJob<'_> {
                             reason: error.describe(),
                         };
                         self.save(&progress)?;
-                        return Err(BulkError::Refused { batch: n, error: *error });
+                        self.stop(Point::Failed)?;
+                        self.restore(&mut progress)?;
+                        return Err(BulkError::Refused {
+                            batch: n,
+                            error: *error,
+                        });
                     }
                 }
                 progress.next_batch += 1;
@@ -337,19 +356,25 @@ impl BulkJob<'_> {
             self.save(&progress)?;
         }
         if progress.phase == Phase::Rebuilding {
-            for (index, structure) in self.maintained.iter().enumerate() {
-                if progress.rebuilt.iter().any(|name| name == structure.name()) {
-                    continue;
-                }
-                structure.rebuild(self.store, tenant, &self.spec.object)?;
-                self.stop(Point::Rebuilt(index))?;
-                progress.rebuilt.push(structure.name().into());
-                self.save(&progress)?;
-            }
+            self.restore(&mut progress)?;
             progress.phase = Phase::Done;
             self.save(&progress)?;
         }
         Ok(progress)
+    }
+
+    /// Rebuild every structure not yet rebuilt, recording each as it is done.
+    fn restore(&self, progress: &mut Progress) -> Result<(), BulkError> {
+        for (index, structure) in self.maintained.iter().enumerate() {
+            if progress.rebuilt.iter().any(|name| name == structure.name()) {
+                continue;
+            }
+            structure.rebuild(self.store, &self.ctx.tenant, &self.spec.object)?;
+            self.stop(Point::Rebuilt(index))?;
+            progress.rebuilt.push(structure.name().into());
+            self.save(progress)?;
+        }
+        Ok(())
     }
 
     /// Commit batch `n`, or find it committed.
@@ -362,7 +387,7 @@ impl BulkJob<'_> {
     ) -> Result<BatchOutcome, BulkError> {
         let tenant = &self.ctx.tenant;
         let key = batch_key(&self.id, n);
-        let scope = idempotency_scope(&self.ctx.principal);
+        let scope = job_scope(&self.id);
         let items = source.items(start, count);
         let request_hash = canon::hash_of(&items);
         let mut extra: BTreeSet<Need> = BTreeSet::new();
@@ -435,6 +460,41 @@ impl BulkJob<'_> {
             self.id
         ))))
     }
+}
+
+/// The operator's way out of a job that will not be run to its end: it is left `Failed` with
+/// `reason`, and every structure it withdrew is rebuilt, so reads use them again. A finished job is
+/// left as it is. Running the job again afterwards changes nothing.
+pub fn abandon(
+    store: &dyn Store,
+    ctx: &Context,
+    id: &str,
+    maintained: Vec<Box<dyn Maintained>>,
+    reason: &str,
+) -> Result<Progress, BulkError> {
+    let Some(mut held) = progress(store, &ctx.tenant, id)? else {
+        return Err(BulkError::Invalid(format!("no bulk job {id}")));
+    };
+    let job = BulkJob {
+        store,
+        id: id.to_string(),
+        spec: held.spec.clone(),
+        ctx: ctx.clone(),
+        maintained,
+        hook: None,
+    };
+    if held.phase == Phase::Done {
+        return Ok(held);
+    }
+    if !matches!(held.phase, Phase::Failed { .. }) {
+        held.phase = Phase::Failed {
+            batch: held.next_batch,
+            reason: reason.to_string(),
+        };
+        job.save(&held)?;
+    }
+    job.restore(&mut held)?;
+    Ok(held)
 }
 
 enum BatchOutcome {

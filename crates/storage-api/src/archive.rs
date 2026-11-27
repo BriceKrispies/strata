@@ -15,9 +15,15 @@
 //! **Erasure.** [`erase_subject`] erases a data subject from the archived records exactly as the
 //! kernel's erasure erases stored ones ([`strata_kernel::erasure::erase_archived`]).
 //!
-//! **What may be archived.** A record nothing refers to, of a type without unique fields or unique
-//! sets: the kernel checks references and uniqueness against the state it loads, and an archived
+//! **What may be archived.** A record nothing refers to, of a type without unique fields, unique
+//! sets or file fields: the kernel checks references and uniqueness against the state it loads, and
+//! the files of a person are found and kept through the records loads return, and an archived
 //! record is not in it. A rule for any other type is refused with the reason.
+//!
+//! **Schema changes.** Archived records keep the shape of their type: a change that would reshape
+//! a type with archived records is refused ([`schema_refusal`]), so erasure and retention read
+//! them with the definition they were archived under. Removing the type with its records deletes
+//! its archived records too ([`purge_removed`]).
 
 use crate::{Store, StoreError, StoreResult};
 use std::sync::Arc;
@@ -25,8 +31,8 @@ use strata_kernel::query_plan::IndexPosition;
 use strata_kernel::retention::{self, DuePage};
 use strata_kernel::rules::Lookup;
 use strata_kernel::{
-    ObjectTypeDef, ObjectTypeId, PrincipalId, Record, RecordId, RetentionRule, TenantId,
-    TenantSchema, Timestamp,
+    FieldType, ObjectTypeDef, ObjectTypeId, PrincipalId, Record, RecordId, RetentionRule,
+    SchemaChange, TenantId, TenantSchema, Timestamp,
 };
 
 /// The document kind of the archive rules of a tenant, keyed by object type.
@@ -58,6 +64,13 @@ pub fn refusal(schema: &TenantSchema, object: &ObjectTypeId, rule: &ArchiveRule)
             "{object} declares a unique set, checked against the records a decision loads"
         ));
     }
+    if let Some(field) = def.fields.values().find(|field| holds_files(&field.ty)) {
+        return Some(format!(
+            "{object}.{} holds files, whose erasure and references are found through the records \
+             loads return, which an archived record is not among",
+            field.id
+        ));
+    }
     if let Some((from, field, _)) =
         strata_kernel::TenantSchemaExt::referrers(schema, object).first()
     {
@@ -75,6 +88,86 @@ pub fn refusal(schema: &TenantSchema, object: &ObjectTypeId, rule: &ArchiveRule)
         }
     }
     None
+}
+
+fn holds_files(ty: &FieldType) -> bool {
+    match ty {
+        FieldType::File { .. } => true,
+        FieldType::List(inner) => holds_files(inner),
+        _ => false,
+    }
+}
+
+/// Why `changes` may not be made to a schema whose types in `archived` hold archived records, or
+/// `None`. Archived records are not migrated, so a type that has them keeps the shape of its
+/// fields; a new field, or removing the type with its records, is allowed.
+pub fn schema_refusal(
+    schema: &TenantSchema,
+    archived: &[(ObjectTypeId, u64)],
+    changes: &[SchemaChange],
+) -> Option<String> {
+    let held = |object: &ObjectTypeId| {
+        archived
+            .iter()
+            .find(|(id, count)| id == object && *count > 0)
+            .map(|(_, count)| *count)
+    };
+    changes.iter().find_map(|change| {
+        let (object, what) = match change {
+            SchemaChange::RenameField { object, from, .. } => (object, format!("renaming {from}")),
+            SchemaChange::RemoveField { object, field } => (object, format!("removing {field}")),
+            SchemaChange::MoveField { object, field, .. } => (object, format!("moving {field}")),
+            SchemaChange::RetypeField { object, field, .. } => {
+                (object, format!("retyping {field}"))
+            }
+            SchemaChange::DefineField { object, field } => {
+                let previous = schema.objects.get(object)?.fields.get(&field.id);
+                let reshaped = previous.is_some_and(|old| old.ty != field.ty);
+                if !(reshaped || field.unique) {
+                    return None;
+                }
+                (object, format!("redefining {}", field.id))
+            }
+            SchemaChange::DefineUnique { object, unique } => {
+                (object, format!("declaring the unique set {}", unique.id))
+            }
+            SchemaChange::RemoveObject {
+                id,
+                delete_records: false,
+            } => (id, "removing it without deleting its records".to_string()),
+            _ => return None,
+        };
+        held(object).map(|count| {
+            format!(
+                "{object} has {count} archived record(s), which keep the shape they were archived \
+                 with; {what} is refused until they have left the archive"
+            )
+        })
+    })
+}
+
+/// Delete the archived records of every type the schema no longer has: a type is removed only
+/// with its records ([`schema_refusal`]). Returns how many. Finishes a removal a crash interrupted.
+pub fn purge_removed(store: &dyn Store, tenant: &TenantId) -> StoreResult<u64> {
+    let header = store.load(tenant, &[])?;
+    let Some(schema) = header.tenant.as_deref().map(|t| t.schema.clone()) else {
+        return Ok(0);
+    };
+    let mut deleted = 0;
+    for (object, _) in store.archive_counts(tenant)? {
+        if schema.objects.contains_key(&object) {
+            continue;
+        }
+        loop {
+            let page = store.archived(tenant, &object, None, ARCHIVE_BATCH)?;
+            if page.is_empty() {
+                break;
+            }
+            let ids: Vec<RecordId> = page.iter().map(|record| record.id).collect();
+            deleted += store.archive_delete(tenant, &object, &ids)?;
+        }
+    }
+    Ok(deleted)
 }
 
 /// Keep the archive rule of `object`, or refuse it with the reason ([`refusal`]).
@@ -236,13 +329,13 @@ pub fn erase_subject(
     held: &[ObjectTypeId],
     now: Timestamp,
 ) -> StoreResult<u64> {
+    purge_removed(store, tenant)?;
     let header = store.load(tenant, &[])?;
     let Some(schema) = header.tenant.as_deref().map(|t| t.schema.clone()) else {
         return Ok(0);
     };
     let mut changed = 0;
     for (object, _) in store.archive_counts(tenant)? {
-        // A type the schema no longer has: nothing of it is declared personal any more.
         let Some(def) = schema
             .objects
             .get(&object)
@@ -281,11 +374,11 @@ pub fn expire(
     now: Timestamp,
     kept: &dyn Fn(&ObjectTypeDef, &Record) -> bool,
 ) -> StoreResult<u64> {
+    let mut deleted = purge_removed(store, tenant)?;
     let header = store.load(tenant, &[])?;
     let Some(schema) = header.tenant.as_deref().map(|t| t.schema.clone()) else {
         return Ok(0);
     };
-    let mut deleted = 0;
     for (object, _) in store.archive_counts(tenant)? {
         let Some(def) = schema.objects.get(&object) else {
             continue;

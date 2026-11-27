@@ -34,9 +34,12 @@ pub use resident::{
     resident_records_are_served_at_the_current_generation,
 };
 pub use tiers::{
-    a_batch_is_committed_whole_or_not_at_all, a_withdrawn_index_answers_from_the_records,
+    a_batch_is_committed_whole_or_not_at_all,
+    a_job_resumed_by_another_principal_commits_each_batch_once,
+    a_stopped_job_restores_what_it_withdrew, a_withdrawn_index_answers_from_the_records,
     archived_records_leave_every_synchronous_read, bulk_load_resumes_after_a_stop_at_every_point,
-    erasure_reaches_archived_records, the_archive_follows_retention,
+    erasure_reaches_archived_records, schema_changes_do_not_strand_archived_records,
+    the_archive_follows_retention,
 };
 
 /// A store and a world that have received exactly the same accepted intents.

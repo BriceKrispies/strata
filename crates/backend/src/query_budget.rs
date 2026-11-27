@@ -4,8 +4,10 @@
 //! A read is charged before any record is read, from the schema alone: the records its plans may
 //! examine (scan) and their cost ([`CostModel`]). A read whose charge would take the tenant past
 //! a quota of the current minute is refused with `throttled`, naming the quota spent and the time
-//! the next read is permitted (the start of the next minute), and nothing is charged. The time a
-//! read took is added when it ends; once a minute's time is spent, reads wait for the next.
+//! the next read is permitted (the start of the next minute), and nothing is charged. A read whose
+//! charge alone is past a quota is refused as `invalid` with no retry time, since no minute admits
+//! it. The time a read took is added when it ends, so a minute's last read may take it past its
+//! time quota; once a minute's time is spent, reads wait for the next.
 //!
 //! The charge depends only on the schema and the request, never on what the store holds, so a
 //! refusal tells a reader nothing about records it may not read. The minute windows are counted
@@ -166,20 +168,31 @@ impl Spent {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Refusal {
     pub spent: Spent,
-    /// The next read is permitted from this time: the start of the next window.
-    pub retry_at: Timestamp,
+    /// The next read is permitted from this time: the start of the next window. `None` when the
+    /// read's charge alone is past the quota, so no window admits it.
+    pub retry_at: Option<Timestamp>,
 }
 
 impl Refusal {
     pub fn into_api(self, now: Timestamp) -> ApiError {
-        let seconds = ((self.retry_at.0 - now.0).max(0) + 999) / 1000;
+        let Some(retry_at) = self.retry_at else {
+            return ApiError::new(
+                ErrorCode::Invalid,
+                format!(
+                    "The read costs more than the tenant's whole {} budget for a minute, so it is \
+                     refused in every minute; read less in one request.",
+                    self.spent.name()
+                ),
+            );
+        };
+        let seconds = ((retry_at.0 - now.0).max(0) + 999) / 1000;
         ApiError::new(
             ErrorCode::Throttled,
             format!(
                 "The tenant has spent its {} budget of reads for this minute. The next read is \
                  permitted at {} ms since the epoch, in {seconds} s.",
                 self.spent.name(),
-                self.retry_at.0
+                retry_at.0
             ),
         )
     }
@@ -230,7 +243,8 @@ impl Meter {
     }
 
     /// Charge a read, or refuse it with nothing charged. A charge that brings a quota to exactly
-    /// its limit is admitted; one more is refused.
+    /// its limit is admitted; one more is refused until the next window, and a charge past the
+    /// limit by itself is refused with no retry time.
     pub fn admit(
         &self,
         tenant: &TenantId,
@@ -242,8 +256,18 @@ impl Meter {
         let held = Self::current(&mut windows, tenant, now);
         let refuse = |spent| Refusal {
             spent,
-            retry_at: Timestamp(held.start + WINDOW_MS),
+            retry_at: Some(Timestamp(held.start + WINDOW_MS)),
         };
+        let never = |spent| Refusal {
+            spent,
+            retry_at: None,
+        };
+        if budget.scan.is_some_and(|limit| charge.scan > limit) {
+            return Err(never(Spent::Scan));
+        }
+        if budget.cost.is_some_and(|limit| charge.cost > limit) {
+            return Err(never(Spent::Cost));
+        }
         if budget.time_ms.is_some_and(|limit| held.time_ms >= limit) {
             return Err(refuse(Spent::Time));
         }

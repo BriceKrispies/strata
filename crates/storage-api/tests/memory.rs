@@ -225,3 +225,23 @@ fn memory_store_erases_and_expires_archived_records() {
     conformance::erasure_reaches_archived_records(&MemoryStore::new());
     conformance::the_archive_follows_retention(&MemoryStore::new());
 }
+
+/// A job resumed by another principal commits each batch once, and a job that stops for good
+/// rebuilds the index it withdrew.
+// Verifies: SCL-040
+#[test]
+fn memory_store_resumes_a_job_run_by_another_principal() {
+    conformance::a_job_resumed_by_another_principal_commits_each_batch_once(&|| {
+        Box::new(MemoryStore::new()) as Box<dyn Store>
+    });
+    conformance::a_stopped_job_restores_what_it_withdrew(&|| {
+        Box::new(MemoryStore::new()) as Box<dyn Store>
+    });
+}
+
+/// A schema change does not leave archived records out of erasure and retention.
+// Verifies: SCL-044
+#[test]
+fn memory_store_keeps_archived_records_through_schema_changes() {
+    conformance::schema_changes_do_not_strand_archived_records(&MemoryStore::new());
+}

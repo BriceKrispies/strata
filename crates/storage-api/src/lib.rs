@@ -2237,6 +2237,22 @@ fn execute_guarded(
                 }));
             }
         }
+        // Archived records are not migrated, so a schema change that would reshape them is refused
+        // (D-8713). Read after the load: an archive move since raises the generation, and the
+        // commit below then loses the race and decides again.
+        let mut archived_types = Vec::new();
+        if let (Intent::ChangeSchema { changes, .. }, Some(tenant)) =
+            (intent, header.tenant.as_deref())
+        {
+            archive::purge_removed(store, &ctx.tenant)?;
+            archived_types = store.archive_counts(&ctx.tenant)?;
+            if let Some(why) = archive::schema_refusal(&tenant.schema, &archived_types, changes) {
+                return Err(ExecuteError::Domain(
+                    DomainError::new(ErrorKind::InvalidSchema, why.clone())
+                        .with(vec![strata_kernel::Check::fail("schema:archive", why)]),
+                ));
+            }
+        }
         let mut wanted: BTreeSet<Need> =
             strata_kernel::needs(header.tenant.as_deref().map(|t| t.schema.as_ref()), intent)
                 .into_iter()
@@ -2332,6 +2348,11 @@ fn execute_guarded(
             Ok(receipt) => {
                 if let Some(admission) = admission {
                     admission.committed(&ctx.tenant, &placements);
+                }
+                // A type removed with its records takes its archived records with it; a crash
+                // before this is finished by the next purge.
+                if !archived_types.is_empty() {
+                    let _ = archive::purge_removed(store, &ctx.tenant);
                 }
                 return Ok(Executed {
                     transition,
