@@ -2168,7 +2168,11 @@ fn between_pages(rng: &mut Lcg, tenant: u64, filled_word: &str, start: i64) -> O
         _ => format!("s:{filled_word}"),
     };
     let kind = match rng.below(3) {
-        0 => OpKind::Create(vec![(1, name), (2, format!("i:{rank}")), (3, "b:1".to_string())]),
+        0 => OpKind::Create(vec![
+            (1, name),
+            (2, format!("i:{rank}")),
+            (3, "b:1".to_string()),
+        ]),
         1 => OpKind::Patch(1 + rng.below(12), None, vec![(2, format!("i:{rank}"))]),
         _ => OpKind::Delete(1 + rng.below(12), None),
     };
@@ -2207,7 +2211,10 @@ pub fn with_query_changes(seed: u64, mut ops: Scenario) -> Scenario {
         vec![rng.pick(&PAIR_QUERIES)]
     };
     added.push(owner(schema(
-        dropped.iter().map(|q| format!("remove-query {q}")).collect(),
+        dropped
+            .iter()
+            .map(|q| format!("remove-query {q}"))
+            .collect(),
     )));
     added.push(owner(OpKind::ReadQuery(
         dropped[0].to_string(),
@@ -2219,13 +2226,23 @@ pub fn with_query_changes(seed: u64, mut ops: Scenario) -> Scenario {
             0 => "n".to_string(),
             _ => format!("i:{}", rng.below(8)),
         };
-        added.push(owner(OpKind::Create(vec![(1, format!("s:{w}")), (2, rank)])));
+        added.push(owner(OpKind::Create(vec![
+            (1, format!("s:{w}")),
+            (2, rank),
+        ])));
     }
     if rng.below(2) == 0 {
-        added.push(owner(OpKind::Patch(1 + rng.below(8), None, vec![(2, "i:3".to_string())])));
+        added.push(owner(OpKind::Patch(
+            1 + rng.below(8),
+            None,
+            vec![(2, "i:3".to_string())],
+        )));
     }
     added.push(owner(schema(
-        dropped.iter().map(|q| format!("define-query {q}")).collect(),
+        dropped
+            .iter()
+            .map(|q| format!("define-query {q}"))
+            .collect(),
     )));
     let (q, arg) = if dropped.contains(&"q_pair") {
         ("q_pair", format!("name=s:{w}"))

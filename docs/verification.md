@@ -1308,6 +1308,23 @@ named queries. Search and aggregates are the second half, in the note after this
   records read; `unknownQuery`, `invalidIntent` and `limitExceeded` of a query. The scan bound (10,000 records) is not
   reachable by the fixture. The coverage count now cuts the output by operation (`op_outcomes`), as an accepted step
   prints more than one line since slice 9.
+- **The Need contract** (`lean/Strata/Need.lean`, ST-16). `Need.Meets` states what a store answers to
+  `Need::IndexPage` and `Need::PairPage`: only records of the set (a single value between the bounds, or equal to the
+  pair's value), past the position, in the order of the key and then the id, at most the limit, and no gap before a
+  full page. `meets_eq_answer` shows the contract determines the answer, `resume_all` that resuming after the last row
+  of a page gives exactly the rows after it, and `stream_reads_the_contract` that the planner model's stream fills
+  (`candidates` taken 200 at a time) are the pages the kernel's resume loop gets from any store meeting it. The open
+  ends of a range are `i64Min` and `i64Max`, as in the kernel, so a value of another kind a schema change kept is not a
+  candidate. The theorems about rows (pages concatenate to the scan, exactly-once) are stated on these, not here.
+- **Aggregates and plans through the stores.** `records_output` also runs `read <t> <p> aggregate ..` (through each
+  store as the backend does: the aggregate's Needs, then what it names as missing) and `plan <t> <query>` (from the
+  schema the store holds). Between the pages of a run of reads the generator commits a create (now and then at
+  `i64::MIN` or `i64::MAX`, or with a name of 230 or 240 `k`s, at and past the key limit), a patch of field 2 that may
+  move a record across the cursor, or a delete. The store differential alone (`lean_diff::generate_store_reads`) also
+  drops the pair queries (`schema remove-query <name>`), writes, and defines them again (`schema define-query <name>`,
+  the fixture's definition), so the pair index is dropped with its last query and built in the defining commit; the
+  model's queries are fixed, so these lines are not run on Lean. SQLite on disk is also run with a crash mid-rebuild
+  staged before every reopen (the rebuild mark set, half the record index gone, the pair index never synced).
 - **Not covered.** The codec and the Rust mirror of the read declarations and requests (see above). Also not covered: search; aggregates; the descendants read
   (the `tree` form of a named query); scoped roles and the reads that follow references (`audience_needs`); the snapshot
   that `read_missing` names (the model has no snapshot); and the revision in the result.
