@@ -64,6 +64,58 @@ fn agree_everywhere(text: &str, name: &str) {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// Stage a crash in the middle of an index rebuild in every tenant file of `dir`: the mark that asks
+/// for one is set, half the record index is gone and the order keys are lost, and the pair index is
+/// as a file whose queries were defined before it existed. The next open must rebuild both.
+fn crash_mid_rebuild(dir: &Path) {
+    for entry in std::fs::read_dir(dir).expect("the store directory lists") {
+        let path = entry.expect("a directory entry").path();
+        if path.extension().and_then(|e| e.to_str()) != Some("db") {
+            continue;
+        }
+        let conn = rusqlite::Connection::open(&path).expect("the file opens");
+        let tenant: bool = conn
+            .query_row(
+                "SELECT EXISTS (SELECT 1 FROM sqlite_master WHERE name = 'record_index_rebuild')",
+                [],
+                |r| r.get(0),
+            )
+            .expect("the file's tables are listed");
+        if tenant {
+            conn.execute_batch(
+                "DELETE FROM record_index WHERE id % 2 = 0;
+                 UPDATE record_index SET ord = NULL, kind = NULL;
+                 INSERT INTO record_index_rebuild (pending) VALUES (1);
+                 DELETE FROM record_pair_index;
+                 DELETE FROM record_pairs;",
+            )
+            .expect("the crash is staged");
+        }
+    }
+}
+
+/// Reads after a crash mid-rebuild, staged before every reopen, print what the kernel prints.
+#[test]
+fn reads_after_a_crash_mid_rebuild_run_the_same() {
+    let dir = disk_dir("crash");
+    let make = || {
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("the store directory is made");
+        open_on_disk(&dir)
+    };
+    let reopen = || {
+        crash_mid_rebuild(&dir);
+        open_on_disk(&dir)
+    };
+    let text = format!("{}{}", fixture(&lean_dir()), random(40));
+    agree_with(
+        "SQLite on disk, reopened after a crash mid-rebuild before every read",
+        StoreEngine::new(&make).reopening(&reopen),
+        &text,
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// Verifies: SCL-004
 #[test]
 fn reads_run_the_same_on_the_kernel_the_memory_store_and_sqlite() {

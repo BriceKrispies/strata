@@ -57,6 +57,8 @@ import Strata.Codec.Fixtures
 import Strata.Workflows
 import Strata.Reads
 import Strata.PlanProofs
+import Strata.Need
+import Strata.ReadSlice
 import Strata.Search
 import Strata.Aggregates
 

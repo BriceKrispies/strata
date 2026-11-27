@@ -630,7 +630,13 @@ def Operand.value (ps : List (String × Val)) (p : Principal) : Operand → Val
 def elemVal : Elem → Val
   | .null => .null | .int i => .int i | .str s => .str s | .bool b => .bool b | .ref id => .ref id
 
-/-- A bound of an index stream; `none` is the least or greatest integer. -/
+/-- The least and greatest integers the kernel holds (`i64`): the open ends of a range. -/
+def i64Min : Int := -9223372036854775808
+def i64Max : Int := 9223372036854775807
+
+/-- A bound of an index stream; `none` is below or above every value. The planner gives an open end
+    of a range as `i64Min` or `i64Max`, as the kernel does, so a value of another kind a schema
+    change kept (a string, a reference) is outside the range, not a candidate. -/
 structure Bound where
   v : Option Val
   incl : Bool
@@ -692,7 +698,8 @@ def rangeStreams (bounds : List (CmpOp × Operand)) (ps : List (String × Val)) 
   | none =>
     if bounds.isEmpty then .empty
     else match bounds.foldl (rangeStep ps p) (some (none, none)) with
-      | some (lo, hi) => .streams [(lo.getD { v := none, incl := true }, hi.getD { v := none, incl := true })]
+      | some (lo, hi) => .streams [(lo.getD { v := some (.int i64Min), incl := true },
+          hi.getD { v := some (.int i64Max), incl := true })]
       | none => .empty
 
 def resolve (ip : IPlan) (ps : List (String × Val)) (p : Principal) : Resolved :=

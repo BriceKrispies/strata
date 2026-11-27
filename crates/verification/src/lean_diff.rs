@@ -1945,6 +1945,8 @@ fn plan_param(rng: &mut Lcg, name: &str) -> String {
         2 => format!("i:{}", i64::MIN),
         3 => format!("i:{}", i64::MAX),
         4 => format!("s:{}", "k".repeat(240)),
+        // At the index key limit (240 bytes encoded), which `between_pages` also writes.
+        5 if name == "name" => "s*230:k".to_string(),
         _ if name == "name" => format!("s:{}", word(rng)),
         5 => format!("s:{}", word(rng)),
         _ => format!("i:{}", rng.below(14) as i64 - 2),
@@ -2122,13 +2124,18 @@ fn with_reads(seed: u64, mut ops: Scenario) -> Scenario {
             "page={}",
             [1, 2, 50, 100, 200][rng.below(5) as usize]
         ));
+        let mut at = from;
         for i in 0..1 + rng.below(4) {
             let mut args = args.clone();
             if i > 0 {
                 args.push("cursor=next".to_string());
+                if rng.below(2) == 0 {
+                    ops.insert(at, between_pages(&mut rng, tenant, &filled_word, start));
+                    at += 1;
+                }
             }
             ops.insert(
-                from + i as usize,
+                at,
                 Op {
                     hop: None,
                     tenant,
@@ -2137,12 +2144,112 @@ fn with_reads(seed: u64, mut ops: Scenario) -> Scenario {
                     kind: OpKind::ReadQuery(name.to_string(), args),
                 },
             );
+            at += 1;
         }
     }
     if rng.below(2) == 0 {
         in_merge(&mut rng, &mut ops);
     }
     ops
+}
+
+/// A commit between two pages of a read: a create in the run's word, now and then at an extreme
+/// integer or with a name at or past the index key limit, a patch that may move a record across the
+/// cursor, or a delete.
+fn between_pages(rng: &mut Lcg, tenant: u64, filled_word: &str, start: i64) -> Op {
+    let rank = match rng.below(6) {
+        0 => i64::MIN,
+        1 => i64::MAX,
+        _ => start + rng.below(300) as i64 - 3,
+    };
+    let name = match rng.below(6) {
+        0 => "s*240:k".to_string(),
+        1 => "s*230:k".to_string(),
+        _ => format!("s:{filled_word}"),
+    };
+    let kind = match rng.below(3) {
+        0 => OpKind::Create(vec![(1, name), (2, format!("i:{rank}")), (3, "b:1".to_string())]),
+        1 => OpKind::Patch(1 + rng.below(12), None, vec![(2, format!("i:{rank}"))]),
+        _ => OpKind::Delete(1 + rng.below(12), None),
+    };
+    Op {
+        hop: None,
+        tenant,
+        principal: Caller::User(home_of(tenant)),
+        object: 1,
+        kind,
+    }
+}
+
+/// The queries the pair index serves, which share the pair (field 1, field 2): dropping all of them
+/// drops the pair's rows, and defining one again builds them in that commit.
+const PAIR_QUERIES: [&str; 3] = ["q_pair", "q_in_pair", "q_in_pair_desc"];
+
+/// Store differential only (the model's queries are fixed): the pair queries dropped and defined again
+/// around writes, then read a page at a time.
+pub fn with_query_changes(seed: u64, mut ops: Scenario) -> Scenario {
+    let mut rng = Lcg(seed ^ 0x7175_6572_795f_6466);
+    if rng.below(3) != 0 {
+        return ops;
+    }
+    let owner = |kind: OpKind| Op {
+        hop: None,
+        tenant: 1,
+        principal: Caller::User(100),
+        object: 1,
+        kind,
+    };
+    let schema = |changes: Vec<String>| OpKind::Schema(None, true, changes);
+    let mut added = Vec::new();
+    let dropped: Vec<&str> = if rng.below(3) != 0 {
+        PAIR_QUERIES.to_vec()
+    } else {
+        vec![rng.pick(&PAIR_QUERIES)]
+    };
+    added.push(owner(schema(
+        dropped.iter().map(|q| format!("remove-query {q}")).collect(),
+    )));
+    added.push(owner(OpKind::ReadQuery(
+        dropped[0].to_string(),
+        vec![format!("name=s:{}", word(&mut rng))],
+    )));
+    let w = word(&mut rng);
+    for _ in 0..1 + rng.below(4) {
+        let rank = match rng.below(5) {
+            0 => "n".to_string(),
+            _ => format!("i:{}", rng.below(8)),
+        };
+        added.push(owner(OpKind::Create(vec![(1, format!("s:{w}")), (2, rank)])));
+    }
+    if rng.below(2) == 0 {
+        added.push(owner(OpKind::Patch(1 + rng.below(8), None, vec![(2, "i:3".to_string())])));
+    }
+    added.push(owner(schema(
+        dropped.iter().map(|q| format!("define-query {q}")).collect(),
+    )));
+    let (q, arg) = if dropped.contains(&"q_pair") {
+        ("q_pair", format!("name=s:{w}"))
+    } else if dropped.contains(&"q_in_pair") {
+        ("q_in_pair", format!("names=l:s:{w},s:{}", word(&mut rng)))
+    } else {
+        ("q_in_pair_desc", format!("names=l:s:{w}"))
+    };
+    for i in 0..2 + rng.below(3) {
+        let mut args = vec![arg.clone(), format!("page={}", 1 + rng.below(3))];
+        if i > 0 {
+            args.push("cursor=next".to_string());
+        }
+        added.push(owner(OpKind::ReadQuery(q.to_string(), args)));
+    }
+    added.push(owner(OpKind::Plan(q.to_string())));
+    let at = ops.len() / 2 + rng.below(ops.len() as u64 / 2 + 1) as usize;
+    ops.splice(at..at, added);
+    ops
+}
+
+/// [`generate_reads`] with [`with_query_changes`]: the scenarios of the store differential.
+pub fn generate_store_reads(seed: u64) -> Scenario {
+    with_query_changes(seed, generate_reads(seed))
 }
 
 /// Fills of several words whose ranks repeat across whole fills, then a run of reads of an `in`

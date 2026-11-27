@@ -1255,6 +1255,22 @@ fn parse_field_type(token: &str) -> Option<FieldType> {
 
 /// One change of a `schema` line, as the model `parseChange` reads it: `define-field <type> <field> <ty> [required]
 /// [unique] [default=<v>]`, `remove-field <type> <field>`, `define-type <type>`, `remove-type <type> [delete]`.
+/// The fixture's definition of a named query (tenant 1's).
+fn fixture_query(name: &str) -> Option<QueryDef> {
+    static QUERIES: OnceLock<BTreeMap<QueryId, QueryDef>> = OnceLock::new();
+    QUERIES
+        .get_or_init(|| {
+            let (world, _) = fixture_world(false);
+            world
+                .tenants
+                .get(&id::<TenantId>("t1".to_string()))
+                .map(|t| t.schema.queries.clone())
+                .unwrap_or_default()
+        })
+        .get(&id::<QueryId>(name.to_string()))
+        .cloned()
+}
+
 fn parse_schema_change(tokens: &[&str]) -> Option<SchemaChange> {
     match tokens {
         ["define-field", object, field, ty, options @ ..] => {
@@ -1289,6 +1305,9 @@ fn parse_schema_change(tokens: &[&str]) -> Option<SchemaChange> {
                 field: def,
             })
         }
+        // Store differential only (the model's queries are fixed): drop a fixture query or define it again.
+        ["remove-query", name] => Some(SchemaChange::RemoveQuery(id::<QueryId>(name.to_string()))),
+        ["define-query", name] => fixture_query(name).map(SchemaChange::DefineQuery),
         ["remove-field", object, field] => Some(SchemaChange::RemoveField {
             object: object_of(object.parse().ok()?),
             field: field_id(field.parse().ok()?),
@@ -2637,6 +2656,12 @@ pub trait RecordEngine {
     fn reset(&mut self);
     fn step(&mut self, intent: &Intent, ctx: &Context) -> Result<(), ErrorKind>;
     fn read(&mut self, request: &ReadRequest, ctx: &Context) -> Result<ReadResult, DomainError>;
+    /// One aggregate of a named query.
+    fn aggregate(
+        &mut self,
+        request: &AggregateRequest,
+        ctx: &Context,
+    ) -> Result<AggregateResult, DomainError>;
     /// The tenant's state, none when it does not exist.
     fn tenant(&mut self, tenant: &TenantId) -> Option<Arc<TenantState>>;
 }
@@ -2677,6 +2702,13 @@ impl RecordEngine for KernelRecords {
     fn read(&mut self, request: &ReadRequest, ctx: &Context) -> Result<ReadResult, DomainError> {
         self.world.read(request, ctx)
     }
+    fn aggregate(
+        &mut self,
+        request: &AggregateRequest,
+        ctx: &Context,
+    ) -> Result<AggregateResult, DomainError> {
+        self.world.aggregate(request, ctx)
+    }
     fn tenant(&mut self, tenant: &TenantId) -> Option<Arc<TenantState>> {
         self.world.tenants.get(tenant).cloned()
     }
@@ -2708,8 +2740,9 @@ fn records_state(engine: &mut dyn RecordEngine) -> Vec<String> {
 }
 
 /// The scenarios' record and schema lines run through `engine`: creates, updates, patches and deletes of
-/// records, schema changes (`schema`, `require`, `unique`, `composite`), fills, and record and query reads (with
-/// `cursor=next`), each printing its outcome line and, for a read, its `next` and `row` lines; `end` prints every
+/// records, schema changes (`schema`, `require`, `unique`, `composite`), fills, record and query reads (with
+/// `cursor=next`), aggregates and `plan` lines (the plan of the schema the engine holds), each printing what
+/// `kernel_output` prints for it; `end` prints every
 /// record, the revision and the schema version. Every other line is left out, on every engine alike.
 pub fn records_output(engine: &mut dyn RecordEngine, scenarios: &str) -> String {
     let mut out = Vec::new();
@@ -2753,6 +2786,14 @@ pub fn records_output(engine: &mut dyn RecordEngine, scenarios: &str) -> String 
                 out.push(format!("filled {filled}"));
                 filled = 0;
             }
+            // The plan is read from the schema the engine holds, so a store that keeps it differently shows.
+            ["plan", tenant, query] => match tenant.parse::<u64>() {
+                Ok(n) => {
+                    let state = engine.tenant(&id(format!("t{n}")));
+                    out.push(plan_text(state.as_deref(), query));
+                }
+                Err(_) => out.push(format!("unparsed {line}")),
+            },
             ["op", tenant, who, after_who @ ..] => {
                 let after_who = match after_who {
                     [token, more @ ..] if token.starts_with("hop=") => more,
@@ -2898,6 +2939,12 @@ pub fn records_output(engine: &mut dyn RecordEngine, scenarios: &str) -> String 
                             out.extend(read_lines(&engine.read(&request, &ctx)));
                         }
                     }
+                    ["aggregate", request @ ..] => match parse_aggregate(request) {
+                        Some(request) => {
+                            out.extend(aggregate_lines(&engine.aggregate(&request, &ctx)))
+                        }
+                        None => out.push(format!("unparsed {line}")),
+                    },
                     _ => {}
                 }
             }
@@ -4204,8 +4251,13 @@ fn dir_text(descending: bool) -> &'static str {
 
 /// The line `plan <t> <query>` prints: the kernel's plan of the query (the model's `showPlan`).
 fn plan_line(world: &World, tenant: &TenantId, query: &str) -> String {
+    plan_text(world.tenants.get(tenant).map(|t| &**t), query)
+}
+
+/// [`plan_line`] on a tenant's state, `None` when the tenant does not exist.
+fn plan_text(state: Option<&TenantState>, query: &str) -> String {
     use strata_kernel::query_plan::{plan_query, PlanOrder, Probe, QueryPlan};
-    let Some(state) = world.tenants.get(tenant) else {
+    let Some(state) = state else {
         return "err no_tenant".to_string();
     };
     let Some(def) = state.schema.queries.get(&id::<QueryId>(query.to_string())) else {

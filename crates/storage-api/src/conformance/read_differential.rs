@@ -72,6 +72,36 @@ impl RecordEngine for StoreEngine<'_> {
             ExecuteError::Store(e) => panic!("the store failed: {e}"),
         })
     }
+    /// As the backend serves one: load what the aggregate needs, and what it then names as missing.
+    fn aggregate(
+        &mut self,
+        request: &AggregateRequest,
+        ctx: &Context,
+    ) -> Result<AggregateResult, DomainError> {
+        if let (Some(reopen), Some(_)) = (self.reopen, &self.store) {
+            self.store = None;
+            self.store = Some(reopen());
+        }
+        let store = self.store();
+        let header = store.load(&ctx.tenant, &[]).expect("the store loads");
+        let mut needs = match header.tenant.as_deref() {
+            Some(tenant) => strata_kernel::aggregates::needs(&tenant.schema, request),
+            None => Vec::new(),
+        };
+        for _ in 0..32 {
+            let state = store.load(&ctx.tenant, &needs).expect("the store loads");
+            match strata_kernel::aggregates::run(&state, request, ctx) {
+                Err(error) if error.kind == ErrorKind::InsufficientState => {
+                    match error.missing.clone() {
+                        Some(more) if !needs.contains(&more) => needs.push(more),
+                        _ => return Err(error),
+                    }
+                }
+                result => return result,
+            }
+        }
+        panic!("an aggregate kept asking for more state")
+    }
     fn tenant(&mut self, tenant: &TenantId) -> Option<Arc<TenantState>> {
         if let (Some(reopen), Some(_)) = (self.reopen, &self.store) {
             self.store = None;
@@ -252,11 +282,12 @@ pub fn fixture(lean_dir: &std::path::Path) -> String {
     )
 }
 
-/// `cases` random sequences of the Lean differential's generator, with its reads and fills, as one
+/// `cases` random sequences of the Lean differential's generator, with its reads and fills, and the
+/// query drops and definitions only the stores run (`lean_diff::generate_store_reads`), as one
 /// scenario file.
 pub fn random(cases: usize) -> String {
     let batch: Vec<lean_diff::Scenario> = (0..cases)
-        .map(|i| lean_diff::generate_reads(lean_diff::case_seed(20_261_125, i)))
+        .map(|i| lean_diff::generate_store_reads(lean_diff::case_seed(20_261_125, i)))
         .collect();
     lean_diff::render("s", &batch)
 }
