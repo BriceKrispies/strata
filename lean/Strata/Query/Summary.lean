@@ -525,8 +525,10 @@ theorem summary_tracks_recount_broken :
   revert this
   decide
 
-theorem ready_sound_witness : Sound dEx (steps dEx wEx [.write (.del 1) 1, .schema 2 false, .write (.del 2) 1]) :=
-  ready_sound dEx wEx [.write (.del 1) 1, .schema 2 false, .write (.del 2) 1] (fun _ => rfl)
+theorem ready_sound_witness :
+    (steps dEx wEx [.write (.del 1) 1, .schema 2 false, .write (.del 2) 2]).sum.acc =
+      recount dEx (steps dEx wEx [.write (.del 1) 1, .schema 2 false, .write (.del 2) 2]).store :=
+  ready_sound dEx wEx [.write (.del 1) 1, .schema 2 false, .write (.del 2) 2] (fun _ => rfl) rfl
 
 /-- Applying a delta whatever version it was computed under, as an unversioned store would, keeps the
 summary ready over a store it does not describe once the definition changed. -/
