@@ -186,6 +186,7 @@ export function desk(page) {
       page.canWrite ? h('a', { class: 'button', href: hrefFor('screen-desk-new') }, 'Write a new article') : null,
       page.canSettings ? h('a', { class: 'button button--quiet', href: hrefFor('screen-desk-settings') }, 'Publication settings') : null,
       page.canLab ? h('a', { class: 'button button--quiet', href: hrefFor('screen-lab') }, 'Impact Lab') : null,
+      h('a', { class: 'button button--quiet', href: hrefFor('screen-reports') }, 'Reports'),
     ),
     page.posts.length
       ? h(

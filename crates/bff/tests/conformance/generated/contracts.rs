@@ -363,6 +363,11 @@ pub const TYPES: &[TypeDecl] = &[
                 ty: Ty::Named("schema-version"),
                 optional: false,
             },
+            Field {
+                wire: "maintained",
+                ty: Ty::Bool,
+                optional: true,
+            },
         ]),
     },
     TypeDecl {
@@ -3260,6 +3265,10 @@ pub const COVERED: &[&str] = &[
     "read-settings-view",
     "read-settings-page",
     "read-lab-view",
+    "read-reports-view",
+    "read-report-summaries",
+    "run-report-aggregate",
+    "recount-report-summary",
     "sign-in-at-site",
     "sign-out-of-site",
     "read-session-view",
@@ -3478,6 +3487,16 @@ pub const SKIPPED: &[(&str, &str, &str)] = &[
     ),
     (
         "read-missing-page",
+        "success",
+        "it has required inputs and no conformanceExample",
+    ),
+    (
+        "run-report-aggregate",
+        "success",
+        "it has required inputs and no conformanceExample",
+    ),
+    (
+        "recount-report-summary",
         "success",
         "it has required inputs and no conformanceExample",
     ),
@@ -6359,6 +6378,292 @@ pub const READ_LAB_VIEW: Contract = Contract {
 #[tokio::test]
 async fn read_lab_view() {
     conform(&SPEC, &READ_LAB_VIEW).await;
+}
+
+/// Contract `read-reports-view` (CT-1859): GET /api/view view.
+pub const READ_REPORTS_VIEW: Contract = Contract {
+    id: "read-reports-view",
+    method: "GET",
+    shape: Shape::View,
+    scheme: Scheme::Session,
+    requires: &["content-draft-read"],
+    roles: &[],
+    origin: false,
+    csrf: false,
+    step_up: false,
+    read_only: true,
+    tenant_input: None,
+    probe: Request {
+        path: "/api/view",
+        query: &[("path", "/reports")],
+        body: None,
+    },
+    success: Some(Request {
+        path: "/api/view",
+        query: &[("path", "/reports")],
+        body: None,
+    }),
+    setup: &[],
+    reply: Reply::Members(&[
+        Field {
+            wire: "view",
+            ty: Ty::Text,
+            optional: false,
+        },
+        Field {
+            wire: "title",
+            ty: Ty::Text,
+            optional: false,
+        },
+        Field {
+            wire: "path",
+            ty: Ty::Text,
+            optional: false,
+        },
+        Field {
+            wire: "params",
+            ty: Ty::Any,
+            optional: false,
+        },
+        Field {
+            wire: "data",
+            ty: Ty::Named("site-page-data"),
+            optional: false,
+        },
+        Field {
+            wire: "depends_on",
+            ty: Ty::List(&Ty::Text),
+            optional: false,
+        },
+        Field {
+            wire: "people",
+            ty: Ty::Map(&Ty::Named("person-entry")),
+            optional: true,
+        },
+        Field {
+            wire: "revision",
+            ty: Ty::Named("state-revision"),
+            optional: false,
+        },
+        Field {
+            wire: "schema_version",
+            ty: Ty::Named("schema-version"),
+            optional: false,
+        },
+        Field {
+            wire: "theme",
+            ty: Ty::Named("view-theme"),
+            optional: false,
+        },
+    ]),
+    errors: &["unauthenticated", "forbidden", "unavailable"],
+    step_up_error: None,
+    quota: None,
+};
+
+#[tokio::test]
+async fn read_reports_view() {
+    conform(&SPEC, &READ_REPORTS_VIEW).await;
+}
+
+/// Contract `read-report-summaries` (CT-1860): GET /api/reports/overview.
+pub const READ_REPORT_SUMMARIES: Contract = Contract {
+    id: "read-report-summaries",
+    method: "GET",
+    shape: Shape::Json,
+    scheme: Scheme::Session,
+    requires: &["aggregate-read"],
+    roles: &[],
+    origin: false,
+    csrf: false,
+    step_up: false,
+    read_only: true,
+    tenant_input: None,
+    probe: Request {
+        path: "/api/reports/overview",
+        query: &[],
+        body: None,
+    },
+    success: Some(Request {
+        path: "/api/reports/overview",
+        query: &[],
+        body: None,
+    }),
+    setup: &[],
+    reply: Reply::Members(&[
+        Field {
+            wire: "tenant",
+            ty: Ty::Text,
+            optional: false,
+        },
+        Field {
+            wire: "revision",
+            ty: Ty::Int(0, 18446744073709551615),
+            optional: false,
+        },
+        Field {
+            wire: "schema_version",
+            ty: Ty::Int(0, 18446744073709551615),
+            optional: false,
+        },
+        Field {
+            wire: "summaries",
+            ty: Ty::Any,
+            optional: false,
+        },
+        Field {
+            wire: "may_recount",
+            ty: Ty::Bool,
+            optional: false,
+        },
+    ]),
+    errors: &["unauthenticated", "forbidden", "unavailable"],
+    step_up_error: None,
+    quota: None,
+};
+
+#[tokio::test]
+async fn read_report_summaries() {
+    conform(&SPEC, &READ_REPORT_SUMMARIES).await;
+}
+
+/// Contract `run-report-aggregate` (CT-1861): POST /api/reports/run.
+pub const RUN_REPORT_AGGREGATE: Contract = Contract {
+    id: "run-report-aggregate",
+    method: "POST",
+    shape: Shape::Json,
+    scheme: Scheme::Session,
+    requires: &["aggregate-read"],
+    roles: &[],
+    origin: true,
+    csrf: true,
+    step_up: false,
+    read_only: true,
+    tenant_input: None,
+    probe: Request {
+        path: "/api/reports/run",
+        query: &[],
+        body: None,
+    },
+    success: None,
+    setup: &[],
+    reply: Reply::Members(&[
+        Field {
+            wire: "ok",
+            ty: Ty::Bool,
+            optional: false,
+        },
+        Field {
+            wire: "result",
+            ty: Ty::Any,
+            optional: true,
+        },
+        Field {
+            wire: "error",
+            ty: Ty::Any,
+            optional: true,
+        },
+        Field {
+            wire: "millis",
+            ty: Ty::Any,
+            optional: false,
+        },
+        Field {
+            wire: "plan",
+            ty: Ty::List(&Ty::Text),
+            optional: false,
+        },
+    ]),
+    errors: &["unauthenticated", "forbidden", "unavailable"],
+    step_up_error: None,
+    quota: None,
+};
+
+#[tokio::test]
+async fn run_report_aggregate() {
+    conform(&SPEC, &RUN_REPORT_AGGREGATE).await;
+}
+
+/// Contract `recount-report-summary` (CT-1862): POST /api/reports/recount.
+pub const RECOUNT_REPORT_SUMMARY: Contract = Contract {
+    id: "recount-report-summary",
+    method: "POST",
+    shape: Shape::Json,
+    scheme: Scheme::Session,
+    requires: &["aggregate-read"],
+    roles: &[],
+    origin: true,
+    csrf: true,
+    step_up: false,
+    read_only: true,
+    tenant_input: None,
+    probe: Request {
+        path: "/api/reports/recount",
+        query: &[],
+        body: None,
+    },
+    success: None,
+    setup: &[],
+    reply: Reply::Members(&[
+        Field {
+            wire: "key",
+            ty: Ty::Text,
+            optional: false,
+        },
+        Field {
+            wire: "equal",
+            ty: Ty::Bool,
+            optional: false,
+        },
+        Field {
+            wire: "ready",
+            ty: Ty::Bool,
+            optional: false,
+        },
+        Field {
+            wire: "examined",
+            ty: Ty::Int(0, 18446744073709551615),
+            optional: false,
+        },
+        Field {
+            wire: "revision",
+            ty: Ty::Int(0, 18446744073709551615),
+            optional: false,
+        },
+        Field {
+            wire: "millis",
+            ty: Ty::Int(0, 18446744073709551615),
+            optional: false,
+        },
+        Field {
+            wire: "groups",
+            ty: Ty::Int(0, 18446744073709551615),
+            optional: false,
+        },
+        Field {
+            wire: "differences",
+            ty: Ty::Int(0, 18446744073709551615),
+            optional: false,
+        },
+        Field {
+            wire: "independent",
+            ty: Ty::Int(0, 18446744073709551615),
+            optional: false,
+        },
+        Field {
+            wire: "shown",
+            ty: Ty::Any,
+            optional: false,
+        },
+    ]),
+    errors: &["unauthenticated", "forbidden", "unavailable"],
+    step_up_error: None,
+    quota: None,
+};
+
+#[tokio::test]
+async fn recount_report_summary() {
+    conform(&SPEC, &RECOUNT_REPORT_SUMMARY).await;
 }
 
 /// Contract `sign-in-at-site` (CT-254): POST /api/login.

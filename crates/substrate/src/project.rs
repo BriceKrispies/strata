@@ -575,7 +575,7 @@ pub fn project_aggregate(result: &AggregateResult) -> Json {
             })
         })
         .collect();
-    json!({
+    let mut out = json!({
         "query": result.query.as_str(),
         "aggregate": result.aggregate.as_str(),
         "scanned": result.scanned,
@@ -583,7 +583,12 @@ pub fn project_aggregate(result: &AggregateResult) -> Json {
         "depends_on": result.depends_on.iter().map(|o| o.as_str()).collect::<Vec<_>>(),
         "revision": result.revision.0,
         "schema_version": result.schema_version.0,
-    })
+    });
+    // Said only of an answer from a maintained summary (D-8707).
+    if let Some(maintained) = result.maintained {
+        out["maintained"] = json!(maintained);
+    }
+    out
 }
 
 /// The record ids a section's rows refer to through its included fields, by target object.

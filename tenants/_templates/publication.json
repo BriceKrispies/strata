@@ -328,6 +328,12 @@
       "sections": { "site": { "query": "publication", "single": true } }
     },
     {
+      "id": "reports",
+      "route": "/reports",
+      "title": "Reports",
+      "sections": { "site": { "query": "publication", "single": true } }
+    },
+    {
       "id": "settings",
       "route": "/settings",
       "title": "Settings",

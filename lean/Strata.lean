@@ -64,6 +64,7 @@ import Strata.Query.Plan
 import Strata.Query.Redaction
 import Strata.Search
 import Strata.Aggregates
+import Strata.Query.Summary
 
 import Strata.ObjectTypes
 

@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "demo:scale": "node scripts/demo-scale.mjs",
+    "e2e:reports": "playwright test -c tests/e2e/reports.config.js",
     "generate": "node scripts/regenerate.mjs",
     "build": "vite build web",
     "check": "tsc -p web/jsconfig.json",

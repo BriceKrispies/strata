@@ -57,6 +57,9 @@ mod query_plan;
 #[path = "rule_arithmetic.rs"]
 mod rule_arithmetic;
 
+#[path = "summaries.rs"]
+mod summaries;
+
 #[path = "segments.rs"]
 mod segments;
 

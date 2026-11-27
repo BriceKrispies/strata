@@ -86,13 +86,14 @@ pub fn read_keys<'a>(needs: impl IntoIterator<Item = &'a Need>) -> BTreeSet<Stri
             | Need::IndexPage { object, .. }
             | Need::PairPage { object, .. } => type_key(object),
             Need::Ledger(_) => HEADER.to_string(),
+            Need::Summary(key) => summary_key(key),
         })
         .collect()
 }
 
-/// The keys a delta writes: the object type of every record it puts or deletes, and the header
-/// for anything else. A summary delta op must map to its [`summary_key`], never to the header, so
-/// that deltas commute. A store marks each with the generation the commit produces.
+/// The keys a delta writes: the object type of every record it puts or deletes, its
+/// [`summary_key`] for a summary delta (never the header, so that deltas commute), and the header
+/// for anything else. A store marks each with the generation the commit produces.
 pub fn written_keys(delta: &StateDelta) -> BTreeSet<String> {
     delta
         .ops
@@ -100,6 +101,7 @@ pub fn written_keys(delta: &StateDelta) -> BTreeSet<String> {
         .map(|op| match op {
             DeltaOp::PutRecord(record) => type_key(&record.object),
             DeltaOp::DeleteRecord { object, .. } => type_key(object),
+            DeltaOp::Summary(change) => summary_key(&change.summary),
             _ => HEADER.to_string(),
         })
         .collect()
@@ -322,5 +324,31 @@ mod tests {
         assert!(!conflicts(&keys(&[&s]), &keys(&["task"])));
         // A guard that reads the summary conflicts with a concurrent delta.
         assert!(conflicts(&keys(&[&s]), &keys(&[&s])));
+    }
+
+    // Verifies: SCL-017
+    #[test]
+    fn summary_ops_write_their_own_key_and_summary_needs_read_it() {
+        let delta_of = |summary: &str| StateDelta {
+            ops: vec![DeltaOp::Summary(strata_kernel::SummaryDelta {
+                summary: summary.into(),
+                version: strata_kernel::SchemaVersion(1),
+                change: strata_kernel::SummaryChange::Reset { ready: false },
+            })],
+            ..commit_at(Generation {
+                nonce: Default::default(),
+                counter: 1,
+            })
+            .delta
+        };
+        let written = written_keys(&delta_of("q.open"));
+        assert_eq!(written, keys(&[&summary_key("q.open")]));
+        // Two commits that only change summaries do not conflict, whichever summaries.
+        assert!(!conflicts(&written, &keys(&["task"])));
+        assert!(!conflicts(&written, &written_keys(&delta_of("q.other"))));
+        // A decision that loaded the summary read its key, so a concurrent delta conflicts.
+        let read = read_keys(&[Need::Summary("q.open".into())]);
+        assert_eq!(read, keys(&[&summary_key("q.open")]));
+        assert!(conflicts(&written, &read));
     }
 }

@@ -64,6 +64,7 @@ pub mod segment_jobs;
 pub mod segment_pump;
 pub mod segments;
 pub mod stats;
+pub mod summaries;
 
 #[cfg(feature = "conformance")]
 pub mod conformance;
@@ -1870,6 +1871,7 @@ pub fn partial_state(tenant: &TenantState, needs: &[Need]) -> State {
     let mut thin = TenantState {
         records: Default::default(),
         ledger: None,
+        summaries: None,
         ..tenant.clone()
     };
     for need in needs {
@@ -1907,6 +1909,14 @@ pub fn partial_state(tenant: &TenantState, needs: &[Need]) -> State {
                         .ledger
                         .get_or_insert_with(strata_kernel::ledger::empty_state);
                     strata_kernel::ledger::partial(full, want, into);
+                }
+                Vec::new()
+            }
+            Need::Summary(key) => {
+                if let Some(held) = tenant.summaries.as_ref().and_then(|s| s.get(key)) {
+                    thin.summaries
+                        .get_or_insert_with(Default::default)
+                        .insert(key.clone(), held.clone());
                 }
                 Vec::new()
             }

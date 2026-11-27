@@ -22,6 +22,7 @@ strata-substrate.workspace = true
 strata-storage-api.workspace = true
 strata-storage-sqlite.workspace = true
 strata-storage-postgres.workspace = true
+strata-protocol.workspace = true
 strata-spec-parts.workspace = true
 strata-spec-compiler = { path = "../spec-compiler" }
 serde.workspace = true

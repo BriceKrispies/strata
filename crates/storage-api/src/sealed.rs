@@ -866,9 +866,11 @@ impl SealedStore {
                         .any(|personal| personal.as_str() == order.as_str())
                 }))
             .then(|| vec![Need::AllOf(object.clone())])),
-            Need::Record { .. } | Need::AllOf(_) | Need::PageOf { .. } | Need::Ledger(_) => {
-                Ok(None)
-            }
+            Need::Record { .. }
+            | Need::AllOf(_)
+            | Need::PageOf { .. }
+            | Need::Ledger(_)
+            | Need::Summary(_) => Ok(None),
         }
     }
 

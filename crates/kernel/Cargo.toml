@@ -11,6 +11,8 @@ publish.workspace = true
 [features]
 # Exposes `testkit`, a small fixture world, to downstream test code.
 testkit = []
+# Test-only fault injection (a planted key bug in summaries); only the kernel's own tests enable it.
+planted-bugs = []
 
 [dependencies]
 serde.workspace = true
@@ -25,7 +27,7 @@ unicode-properties.workspace = true
 
 [dev-dependencies]
 proptest.workspace = true
-strata-kernel = { path = ".", features = ["testkit"] }
+strata-kernel = { path = ".", features = ["testkit", "planted-bugs"] }
 
 [[test]]
 name = "kernel_it"

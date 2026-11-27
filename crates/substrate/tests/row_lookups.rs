@@ -233,7 +233,7 @@ fn rows_are_looked_up_in_batches_of_sixteen() {
             Some(Value::List(items)) => sizes.push(items.len()),
             other => panic!("the batch is a list of ids, got {other:?}"),
         }
-        Ok(AggregateResult {
+        Ok(AggregateResult { maintained: None,
             query: query.clone(),
             aggregate: aggregate.clone(),
             groups: Vec::new(),

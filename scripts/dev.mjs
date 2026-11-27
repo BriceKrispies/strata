@@ -240,6 +240,7 @@ Strata is running.
   Fieldnotes          http://127.0.0.1:${front}/
   Writing desk        http://127.0.0.1:${front}/desk
   Impact Lab          http://127.0.0.1:${front}/lab            (sign in as admin)
+  Reports             http://127.0.0.1:${front}/reports        (maintained summaries; npm run demo:scale loads a million records)
   Second tenant       http://tidewater.localhost:${front}/
   Throwaway tenant    POST /api/dev/provision-tenant (as admin) makes one under a name beginning "throwaway", with a
                       welcome message in the development mail outbox, served at the origin it is given

@@ -30,6 +30,8 @@ fn aggregate(
     group: Option<&str>,
 ) -> AggregateDef {
     AggregateDef {
+        bucket: None,
+        maintained: None,
         id: AggregateId::new(id).unwrap(),
         kind,
         field: field_name.map(field),

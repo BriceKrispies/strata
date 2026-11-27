@@ -2,8 +2,10 @@
 //!
 //! ```text
 //! strata-corpus load  [--store <store>] [--tenant <id>] [--replace] [--product <file stem>]
-//! strata-corpus build --scale small|medium|large [--seed <n>] [--store <store>] [--tenant <id>]
-//!                     [--replace] [--lenient] [--batch <n>] [--catalogue <file>]
+//! strata-corpus build --scale small|medium|large|xlarge [--seed <n>] [--store <store>] [--tenant <id>]
+//!                     [--replace] [--lenient] [--batch <n>] [--catalogue <file>] [--report]
+//!                     [--base <tenant dir>]
+//! strata-corpus recount [--store <store>] [--tenant <id>]
 //! strata-corpus hash  [--store <store>] [--tenant <id>]
 //! strata-corpus check [--product <id>]
 //!
@@ -12,6 +14,10 @@
 //! --spec    the specification manifest (default: specifications/spec.jsonc of this checkout)
 //! --corpus  the directory of product files (default: tests/corpus/enterprise)
 //! ```
+//!
+//! `--report` declares the report of Demo 1 (`reports`) before the records; `--base` creates the
+//! tenant from a tenant directory (a publication) instead of an empty bundle. `recount` recounts
+//! each maintained summary of the report from every order and compares.
 //!
 //! `check` installs each product on a fresh in-memory tenant of its own, then all of them into one
 //! tenant, and prints every problem the kernel reports for each, not only the first.
@@ -34,8 +40,10 @@ use strata_storage_api::Store;
 
 const USAGE: &str = "usage:
   strata-corpus load  [--store <store>] [--tenant <id>] [--replace] [--product <file stem>]
-  strata-corpus build --scale small|medium|large [--seed <n>] [--store <store>] [--tenant <id>]
-                      [--replace] [--lenient] [--batch <n>] [--catalogue <file>]
+  strata-corpus build --scale small|medium|large|xlarge [--seed <n>] [--store <store>] [--tenant <id>]
+                      [--replace] [--lenient] [--batch <n>] [--catalogue <file>] [--report]
+                      [--base <tenant dir>] [--count <object type>=<records>]
+  strata-corpus recount [--store <store>] [--tenant <id>] [--base <tenant dir>]
   strata-corpus hash  [--store <store>] [--tenant <id>]
   strata-corpus check [--product <id>]
   --store memory (default) | sqlite:<control database file> | postgres[:<url>]";
@@ -50,6 +58,9 @@ struct Args {
     lenient: bool,
     batch: usize,
     catalogue: Option<PathBuf>,
+    report: bool,
+    base: Option<PathBuf>,
+    counts: std::collections::BTreeMap<String, u64>,
     spec: Option<String>,
     corpus: Option<String>,
     product: Option<String>,
@@ -70,6 +81,9 @@ fn parse(mut raw: Vec<String>) -> Result<Args, String> {
         lenient: false,
         batch: 5000,
         catalogue: None,
+        report: false,
+        base: None,
+        counts: Default::default(),
         spec: None,
         corpus: None,
         product: None,
@@ -100,12 +114,24 @@ fn parse(mut raw: Vec<String>) -> Result<Args, String> {
             "--corpus" => args.corpus = Some(value("--corpus")?),
             "--product" => args.product = Some(value("--product")?),
             "--replace" => args.replace = true,
+            "--report" => args.report = true,
+            "--count" => {
+                let given = value("--count")?;
+                let (object, n) = given
+                    .split_once('=')
+                    .ok_or_else(|| "--count is <object type>=<records>".to_string())?;
+                let n = n
+                    .parse()
+                    .map_err(|_| "--count is <object type>=<records>".to_string())?;
+                args.counts.insert(object.to_string(), n);
+            }
+            "--base" => args.base = Some(PathBuf::from(value("--base")?)),
             "--lenient" => args.lenient = true,
             other => return Err(format!("unknown argument {other:?}")),
         }
     }
     if args.command == "build" && !scale_given {
-        return Err("build needs --scale small|medium|large".into());
+        return Err("build needs --scale small|medium|large|xlarge".into());
     }
     Ok(args)
 }
@@ -153,11 +179,44 @@ fn run(args: Args) -> Result<(), CorpusError> {
     if let Some(dir) = &args.corpus {
         paths.dir = resolve(dir);
     }
-    let load = LoadOptions {
+    let mut load = LoadOptions {
         tenant: args.tenant.clone(),
         replace: args.replace,
+        report: args.report,
         ..LoadOptions::default()
     };
+    if let Some(dir) = &args.base {
+        let base = strata_protocol::tenants::load_tenant(&resolve(&dir.to_string_lossy()))
+            .map_err(CorpusError::new)?
+            .bundle;
+        load.tenant = base.id.as_str().to_string();
+        load.owner = base.owner.as_str().to_string();
+        load.name = base.name.clone();
+        load.created_at = base.created_at.clone();
+        load.base = Some(base);
+    }
+
+    if args.command == "recount" {
+        let tenant = TenantId::new(load.tenant.clone()).map_err(CorpusError::from_display)?;
+        let mut all_equal = true;
+        for (name, ..) in strata_corpus::reports::AGGREGATES {
+            let found = strata_corpus::reports::recount(store, &tenant, name)?;
+            all_equal &= found.equal();
+            println!(
+                "{:<44} {:>8} records  {:>4} groups  {:>6} ms  {}",
+                found.key,
+                found.examined,
+                found.recount.groups.len(),
+                found.millis,
+                if found.equal() { "equal" } else { "DIFFERENT" }
+            );
+        }
+        return if all_equal {
+            Ok(())
+        } else {
+            Err(CorpusError::new("a summary differs from its recount"))
+        };
+    }
 
     if args.command == "check" {
         let mut products = compile_corpus(&paths)?;
@@ -228,6 +287,7 @@ fn run(args: Args) -> Result<(), CorpusError> {
     let mut options = PopulateOptions::new(args.scale, args.seed);
     options.lenient = args.lenient;
     options.batch = args.batch;
+    options.counts = args.counts.clone();
     let started = Instant::now();
     let mut last = String::new();
     let built = build_with(store, &products, &load, &options, &mut |p| {
@@ -266,6 +326,31 @@ fn run(args: Args) -> Result<(), CorpusError> {
         println!("  REFUSED {object}: {count} records, first: {why}");
     }
     println!("tenant hash {}", built.hash);
+    if args.report {
+        // The demo starts a stack on this store: its events are history, not news to publish.
+        let tenant = &built.loaded.tenant;
+        let started = Instant::now();
+        let mut marked = 0usize;
+        loop {
+            let batch = store.outbox(10_000).map_err(CorpusError::from_display)?;
+            let Some(last) = batch
+                .iter()
+                .filter(|e| e.event.tenant == *tenant)
+                .map(|e| e.position)
+                .max()
+            else {
+                break;
+            };
+            marked += batch.len();
+            store
+                .mark_published(tenant, last)
+                .map_err(CorpusError::from_display)?;
+        }
+        println!(
+            "marked {marked} outbox entries published in {:.1}s",
+            started.elapsed().as_secs_f64()
+        );
+    }
     if let Some(file) = &args.catalogue {
         let text = serde_json::to_string_pretty(&catalogue.to_json())
             .map_err(CorpusError::from_display)?;
@@ -322,7 +407,7 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
-    if !["load", "build", "hash", "check"].contains(&args.command.as_str()) {
+    if !["load", "build", "hash", "check", "recount"].contains(&args.command.as_str()) {
         eprintln!("strata-corpus: unknown command {:?}\n{USAGE}", args.command);
         return ExitCode::from(2);
     }

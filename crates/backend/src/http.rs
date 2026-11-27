@@ -804,6 +804,55 @@ async fn lab_replay(
     .await
 }
 
+/// The maintained summaries of the tenant (Demo 1): for a signed-in member.
+async fn reports_overview(
+    State(app): State<Shared>,
+    headers: HeaderMap,
+) -> Result<impl IntoResponse, ApiError> {
+    as_caller(&app, &headers, |app, identity| {
+        require_member(identity)?;
+        crate::reports::overview(app, identity)
+    })
+    .await
+}
+
+/// One aggregate of the report, through the ordinary aggregate path.
+async fn reports_run(
+    State(app): State<Shared>,
+    headers: HeaderMap,
+    Json(request): Json<crate::reports::Named>,
+) -> Result<impl IntoResponse, ApiError> {
+    as_caller(&app, &headers, move |app, identity| {
+        require_member(identity)?;
+        crate::reports::run(app, identity, &request)
+    })
+    .await
+}
+
+/// The recount of a summary reads every record of its type: for the readers it is served to.
+async fn reports_recount(
+    State(app): State<Shared>,
+    headers: HeaderMap,
+    Json(request): Json<crate::reports::Named>,
+) -> Result<impl IntoResponse, ApiError> {
+    as_caller(&app, &headers, move |app, identity| {
+        require_member(identity)?;
+        crate::reports::recount(app, identity, &request)
+    })
+    .await
+}
+
+fn require_member(identity: &Identity) -> Result<(), ApiError> {
+    if identity.anonymous() {
+        Err(ApiError::new(
+            ErrorCode::Unauthenticated,
+            "Sign in to use this.",
+        ))
+    } else {
+        Ok(())
+    }
+}
+
 /// Runs `lake` on the machine, so it exists only in development: a production backend never starts
 /// a build tool.
 async fn lab_verify(
@@ -1301,6 +1350,9 @@ pub fn router(app: Shared) -> Router {
         .route("/internal/lab/apply", post(lab_apply))
         .route("/internal/lab/replay", post(lab_replay))
         .route("/internal/lab/verify", post(lab_verify))
+        .route("/internal/reports/overview", post(reports_overview))
+        .route("/internal/reports/run", post(reports_run))
+        .route("/internal/reports/recount", post(reports_recount))
         .route("/internal/token", post(token))
         .route("/internal/token/verify", post(token_verify))
         .route("/internal/token/introspect", post(token_introspect))

@@ -19,6 +19,7 @@
 pub mod catalogue;
 pub mod load;
 pub mod populate;
+pub mod reports;
 pub mod rng;
 pub mod scale;
 pub mod text;

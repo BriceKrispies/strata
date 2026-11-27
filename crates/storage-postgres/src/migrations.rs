@@ -632,4 +632,5 @@ pub(crate) const TENANT_MIGRATIONS: &[Migration] = &[
         // Kept in the commit (ST-4); counted from the records when the schema is next opened.
         sql: crate::field_stats::STATS_SQL,
     },
+    crate::summaries::MIGRATION,
 ];

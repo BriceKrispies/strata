@@ -29,6 +29,7 @@ const SCREENS = [
   { id: "screen-desk-settings", route: /^\/desk\/settings$/, literal: 2, catchAll: false },
   { id: "screen-settings", route: /^\/settings$/, literal: 1, catchAll: false },
   { id: "screen-lab", route: /^\/lab$/, literal: 1, catchAll: false },
+  { id: "screen-reports", route: /^\/reports$/, literal: 1, catchAll: false },
 ];
 
 // The stack under test. Without STRATA_E2E_BASE_URL it is the one the Playwright configuration

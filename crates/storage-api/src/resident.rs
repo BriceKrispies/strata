@@ -103,6 +103,7 @@ impl HeldHeader {
         event_seq: u64,
     ) -> TenantState {
         TenantState {
+            summaries: None,
             id: tenant.clone(),
             name: self.name.clone(),
             revision,
@@ -301,13 +302,14 @@ pub fn invalidated_by(delta: &StateDelta) -> Invalidated {
             DeltaOp::DeleteRecord { object, id } => {
                 keys.insert((object.clone(), *id));
             }
-            // Members, settings and the ledger are not records and are not read through a record
-            // need.
+            // Members, settings, the ledger and summaries are not records and are not read through
+            // a record need.
             DeltaOp::PutMember { .. }
             | DeltaOp::PutSettingOverride(_)
             | DeltaOp::DeleteSettingOverride { .. }
             | DeltaOp::PutSettingRevision { .. }
-            | DeltaOp::Ledger(_) => {}
+            | DeltaOp::Ledger(_)
+            | DeltaOp::Summary(_) => {}
         }
     }
     Invalidated::Keys(keys)

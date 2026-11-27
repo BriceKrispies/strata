@@ -3168,3 +3168,271 @@ pub fn a_ledger_transaction_is_audited_in_its_commit_and_a_restore_cannot_drop_i
         "a refused restore changes nothing"
     );
 }
+
+/// Maintained summaries (D-8707, SCL-022, SCL-024, SCL-025): a summary declared over notes is kept
+/// by the commits; the complete state agrees with the kernel's after every intent (summaries
+/// included); a load of `Need::Summary` gives the same state as a complete load; the recount of
+/// every record equals it; and a change of groups computed under another schema version leaves it
+/// not ready. Not a row of the conformance table: the adapters' tests call it by name.
+// Verifies: SCL-022, SCL-024
+pub fn summaries_conform(store: &dyn Store) {
+    use strata_kernel::summary;
+    let mut pair = Pair::new(store);
+    let owner = user("alpha:owner");
+    let maintained =
+        |id: &str, kind: AggregateKind, measure: Option<&str>, group: Option<&str>| AggregateDef {
+            id: AggregateId::new(id).unwrap(),
+            kind,
+            field: measure.map(field),
+            group_by: group.map(field),
+            group_by_second: None,
+            n: None,
+            descending: false,
+            scan_bound: 10_000,
+            bucket: None,
+            maintained: Some(SummaryDecl {
+                audience: std::collections::BTreeSet::from([role("writer")]),
+                fan_out: None,
+            }),
+        };
+    let query = QueryDef {
+        id: QueryId::new("note_stats").unwrap(),
+        object: object("note"),
+        filter: None,
+        params: Default::default(),
+        order: vec![],
+        limit: None,
+        aggregates: Some(vec![
+            maintained(
+                "count_by_status",
+                AggregateKind::Count,
+                None,
+                Some("status"),
+            ),
+            maintained("rank_sum", AggregateKind::Sum, Some("rank"), Some("status")),
+            maintained("rank_min", AggregateKind::Minimum, Some("rank"), None),
+            maintained("rank_avg", AggregateKind::Average, Some("rank"), None),
+        ]),
+        declared_fields: Some(vec![field("status"), field("rank")]),
+        tree: None,
+    };
+    pair.note("alpha", "Before", "before");
+    pair.ok(
+        "alpha",
+        owner.clone(),
+        Intent::ChangeSchema {
+            changes: vec![SchemaChange::DefineQuery(query)],
+            expected_version: None,
+            existing: ExistingData::Reject,
+        },
+    );
+    let mut ids = Vec::new();
+    for (i, rank) in [5, 3, 9, 3, -2, 7].iter().enumerate() {
+        let id = pair.note("alpha", &format!("N{i}"), &format!("n{i}"));
+        pair.ok(
+            "alpha",
+            owner.clone(),
+            Intent::UpdateRecord {
+                object: object("note"),
+                id,
+                fields: BTreeMap::from([(field("rank"), Value::Int(*rank))]),
+                expected_version: None,
+            },
+        );
+        ids.push(id);
+    }
+    for id in [ids[1], ids[4]] {
+        pair.ok(
+            "alpha",
+            owner.clone(),
+            Intent::DeleteRecord {
+                object: object("note"),
+                id,
+                expected_version: None,
+            },
+        );
+    }
+    let alpha = tenant_id("alpha");
+    let complete = store.load_complete(&alpha).unwrap().tenant.unwrap();
+    for name in ["count_by_status", "rank_sum", "rank_min", "rank_avg"] {
+        let key = summary::key("note_stats", name);
+        let held = complete.summaries.as_ref().unwrap()[&key].clone();
+        assert!(held.ready, "{key} is ready");
+        let partial = store
+            .load(&alpha, &[Need::Summary(key.clone())])
+            .unwrap()
+            .tenant
+            .unwrap();
+        assert_eq!(partial.summaries.as_ref().unwrap()[&key], held, "{key}");
+        let recounted = crate::summaries::recount(store, &alpha, &key, 2)
+            .unwrap()
+            .expect("declared");
+        assert!(recounted.equal(), "{key}: {:?}", recounted.differences());
+    }
+    // The minimum after the record holding it (-2) was deleted is the next one, 3.
+    let min = pair
+        .world
+        .aggregate(
+            &AggregateRequest {
+                query: QueryId::new("note_stats").unwrap(),
+                aggregate: AggregateId::new("rank_min").unwrap(),
+                params: BTreeMap::new(),
+                filter: BTreeMap::new(),
+            },
+            &ctx("alpha", user("alpha:writer1"), 9_999),
+        )
+        .unwrap();
+    assert_eq!(min.maintained, Some(true));
+    assert_eq!(min.groups[0].value, Some(Value::Int(3)));
+
+    // A restore puts back the summaries the snapshot holds, not those of later commits.
+    let kept_world = pair.world.clone();
+    let info = store
+        .create_snapshot(&alpha, "summaries", Timestamp(42))
+        .unwrap();
+    let late = pair.note("alpha", "After", "after");
+    pair.ok(
+        "alpha",
+        owner.clone(),
+        Intent::UpdateRecord {
+            object: object("note"),
+            id: late,
+            fields: BTreeMap::from([(field("rank"), Value::Int(1000))]),
+            expected_version: None,
+        },
+    );
+    let passed_seq = pair.world.tenants[&alpha].event_seq;
+    store.restore_snapshot(&alpha, info.id, None).unwrap();
+    let mut restored = kept_world.tenants[&alpha].clone();
+    std::sync::Arc::make_mut(&mut restored).event_seq = passed_seq;
+    pair.world.tenants.insert(alpha.clone(), restored);
+    pair.agree("alpha");
+    let back = store.load_complete(&alpha).unwrap().tenant.unwrap();
+    assert_eq!(
+        back.summaries, complete.summaries,
+        "the snapshot's summaries"
+    );
+    for name in ["count_by_status", "rank_sum", "rank_min", "rank_avg"] {
+        let key = summary::key("note_stats", name);
+        let recounted = crate::summaries::recount(store, &alpha, &key, 2)
+            .unwrap()
+            .expect("declared");
+        assert!(
+            recounted.equal(),
+            "{key} after restore: {:?}",
+            recounted.differences()
+        );
+    }
+
+    // A change of groups computed under an older schema version leaves the summary not ready.
+    let key = summary::key("note_stats", "count_by_status");
+    let leave_stale = |at: i64| {
+        let loaded = store.load_at(&alpha, &[]).unwrap();
+        let t = loaded.state.tenant.unwrap();
+        let context = ctx("alpha", owner.clone(), at);
+        let stale = Transition {
+            delta: StateDelta {
+                tenant: alpha.clone(),
+                base_revision: Some(t.revision),
+                new_revision: StateRevision(t.revision.0 + 1),
+                next_record: t.next_record,
+                event_seq: t.event_seq,
+                ops: vec![DeltaOp::Summary(SummaryDelta {
+                    summary: key.clone(),
+                    version: SchemaVersion(t.schema.version.0 - 1),
+                    change: SummaryChange::Groups(vec![SummaryGroup {
+                        key: vec![Value::Null],
+                        count: 1,
+                        valued: 0,
+                        sum: "0".into(),
+                        values: vec![],
+                    }]),
+                })],
+            },
+            events: vec![],
+            effects: vec![],
+            evidence: vec![],
+            output: Output::Member,
+        };
+        let intent = Intent::AssignRole {
+            principal: principal_id("alpha:writer1"),
+            role: role("writer"),
+        };
+        store
+            .commit(&Commit::of(&intent, &context, &stale, loaded.generation))
+            .expect("the stale change is committed");
+    };
+    leave_stale(99_999);
+    let after = store
+        .load(&alpha, &[Need::Summary(key.clone())])
+        .unwrap()
+        .tenant
+        .unwrap();
+    let held = &after.summaries.as_ref().unwrap()[&key];
+    assert!(!held.ready, "a stale change leaves the summary not ready");
+    assert_eq!(
+        held.groups,
+        complete.summaries.as_ref().unwrap()[&key].groups,
+        "and is dropped"
+    );
+    // SCL-024: the next schema change rebuilds it from the records, asking for the whole type.
+    crate::execute(
+        store,
+        &Intent::ChangeSchema {
+            changes: vec![SchemaChange::DefineRole(RoleDef {
+                id: role("guest"),
+                label: "Guest".into(),
+            })],
+            expected_version: None,
+            existing: ExistingData::Reject,
+        },
+        &ctx("alpha", owner.clone(), 100_000),
+    )
+    .expect("an unrelated schema change");
+    let recounted = crate::summaries::recount(store, &alpha, &key, 2)
+        .unwrap()
+        .expect("declared");
+    assert!(
+        recounted.equal(),
+        "{key} rebuilt: {:?}",
+        recounted.differences()
+    );
+
+    // SCL-024: so does an ordinary commit whose snapshot holds the summary and its whole type.
+    leave_stale(100_100);
+    let note = object("note");
+    let loaded = store
+        .load_at(
+            &alpha,
+            &[Need::Summary(key.clone()), Need::AllOf(note.clone())],
+        )
+        .unwrap();
+    let intent = Intent::UpdateRecord {
+        object: note,
+        id: ids[0],
+        fields: BTreeMap::from([(field("rank"), Value::Int(4))]),
+        expected_version: None,
+    };
+    let context = ctx("alpha", owner.clone(), 100_200);
+    let transition =
+        strata_kernel::transition(&loaded.state, &intent, &context).expect("an ordinary update");
+    store
+        .commit(&Commit::of(
+            &intent,
+            &context,
+            &transition,
+            loaded.generation,
+        ))
+        .expect("committed");
+    for name in ["count_by_status", "rank_sum"] {
+        let key = summary::key("note_stats", name);
+        let recounted = crate::summaries::recount(store, &alpha, &key, 2)
+            .unwrap()
+            .expect("declared");
+        assert!(
+            recounted.equal(),
+            "{key} after an ordinary commit: {:?}",
+            recounted.differences()
+        );
+    }
+}

@@ -80,7 +80,7 @@ impl CoverageExt for Coverage {
                         | Need::PairPage { object, .. } => {
                             loaded.contains(&Need::AllOf(object.clone()))
                         }
-                        Need::AllOf(_) | Need::Ledger(_) => false,
+                        Need::AllOf(_) | Need::Ledger(_) | Need::Summary(_) => false,
                     }
             }
         }

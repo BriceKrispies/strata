@@ -61,6 +61,9 @@ pub struct PopulateOptions {
     /// Skip a record the kernel refuses and carry on, counting it in
     /// [`Catalogue::rejections`], instead of stopping at the first.
     pub lenient: bool,
+    /// Counts that replace the share of named object types, for a run that needs a type at a size
+    /// of its own (the Reports journey needs more orders than the scan bound).
+    pub counts: BTreeMap<String, u64>,
 }
 
 impl PopulateOptions {
@@ -70,6 +73,7 @@ impl PopulateOptions {
             seed,
             batch: 1000,
             lenient: false,
+            counts: BTreeMap::new(),
         }
     }
 }
@@ -567,7 +571,11 @@ impl BackIndex {
     }
 }
 
-fn plan_types(schema: &TenantSchema, scale: Scale) -> Vec<TypePlan> {
+fn plan_types(
+    schema: &TenantSchema,
+    scale: Scale,
+    counts: &BTreeMap<String, u64>,
+) -> Vec<TypePlan> {
     let shares: f64 = schema.objects.keys().map(|k| share_of(k.as_str())).sum();
     let mut plans = Vec::new();
     for (index, (id, def)) in schema.objects.iter().enumerate() {
@@ -594,7 +602,9 @@ fn plan_types(schema: &TenantSchema, scale: Scale) -> Vec<TypePlan> {
         }
         let unique_person = fields.iter().any(|f| f.unique && f.personal.is_some());
         let share = share_of(&key);
-        let count = ((scale.target() as f64 * share / shares).round() as u64).max(scale.floor());
+        let count = counts.get(&key).copied().unwrap_or_else(|| {
+            ((scale.target() as f64 * share / shares).round() as u64).max(scale.floor())
+        });
         plans.push(TypePlan {
             index,
             id: id.clone(),
@@ -672,7 +682,7 @@ pub fn populate_with(
         .tenant
         .ok_or_else(|| CorpusError::new("the tenant does not exist"))?;
     let schema = held.schema.clone();
-    let plans = plan_types(&schema, options.scale);
+    let plans = plan_types(&schema, options.scale, &options.counts);
     let order = creation_order(&plans)?;
 
     // The shared population of people, large enough for the biggest type that takes each person
@@ -987,7 +997,7 @@ pub fn planned_counts(
     let held = state
         .tenant
         .ok_or_else(|| CorpusError::new("the tenant does not exist"))?;
-    Ok(plan_types(&held.schema, scale)
+    Ok(plan_types(&held.schema, scale, &BTreeMap::new())
         .into_iter()
         .map(|plan| (plan.key, plan.count))
         .collect())

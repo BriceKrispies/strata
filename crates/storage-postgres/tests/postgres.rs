@@ -141,6 +141,14 @@ fn postgres_store_conforms() {
     );
 }
 
+/// Maintained summaries are kept in the commits on PostgreSQL and equal their recount (D-8707).
+// Verifies: SCL-022, SCL-024
+#[test]
+#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
+fn postgres_store_keeps_maintained_summaries() {
+    conformance::summaries_conform(&fresh_store());
+}
+
 /// Verifies: STO-002
 ///
 /// The tenant generation of the contract holds on PostgreSQL: it follows what a load returns for

@@ -41,6 +41,7 @@ mod field_stats;
 mod index_page;
 mod pair_index;
 mod search_index;
+mod summaries;
 
 use migrations::{migrate, CONTROL_LEDGER, CONTROL_MIGRATIONS, TENANT_LEDGER, TENANT_MIGRATIONS};
 use pool::{quoted, Pool, Scope};
@@ -305,6 +306,7 @@ fn header(t: &mut Transaction<'_>, tenant: &TenantId) -> StoreResult<Option<Tena
         records: BTreeMap::new(),
         setting_values: setting_values(t)?,
         ledger: None,
+        summaries: None,
     }))
 }
 
@@ -554,6 +556,7 @@ fn complete_from(t: &mut Transaction<'_>, mut state: TenantState) -> StoreResult
     put_records(&mut state, rows)?;
     ledger::load_all(t, &mut state)?;
     ledger::tidy(&mut state);
+    summaries::load_all(t, &mut state)?;
     Ok(state)
 }
 
@@ -2090,7 +2093,8 @@ impl PostgresStore {
                 | DeltaOp::PutSettingOverride(_)
                 | DeltaOp::DeleteSettingOverride { .. }
                 | DeltaOp::PutSettingRevision { .. }
-                | DeltaOp::Ledger(_) => {}
+                | DeltaOp::Ledger(_)
+                | DeltaOp::Summary(_) => {}
             }
         }
         let new_revision: i64 = delta.new_revision.0 as i64;
@@ -2167,8 +2171,14 @@ impl PostgresStore {
             .map_err(db)?;
             pair_index::sync(t, schema)?;
         }
+        // The schema version a summary change is applied under (SCL-024).
+        let mut in_force = current
+            .as_ref()
+            .map_or(strata_kernel::SchemaVersion(0), |h| h.schema.version);
         for op in &delta.ops {
             match op {
+                DeltaOp::PutSchema(next) => in_force = next.version,
+                DeltaOp::Summary(change) => summaries::apply(t, change, in_force)?,
                 DeltaOp::PutRecord(record) => {
                     write_record(t, record)?;
                     search_index::write_entries(t, &search_schema, record)?;
@@ -2566,6 +2576,10 @@ impl Store for PostgresStore {
                     Need::ByFields { object, fields } => by_fields(t, object, fields)?,
                     Need::Ledger(want) => {
                         ledger::load(t, &mut state, want)?;
+                        Vec::new()
+                    }
+                    Need::Summary(key) => {
+                        summaries::load(t, &mut state, key)?;
                         Vec::new()
                     }
                     Need::IndexPage {
@@ -4756,6 +4770,7 @@ impl Store for PostgresStore {
                 write_record(t, record)?;
                 search_index::write_entries(t, &state.schema, record)?;
             }
+            summaries::restore(t, &state)?;
             t.execute("DELETE FROM setting_overrides", &[]).map_err(db)?;
             t.execute("DELETE FROM setting_revisions", &[]).map_err(db)?;
             if let Some(values) = &state.setting_values {

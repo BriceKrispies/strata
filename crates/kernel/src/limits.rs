@@ -66,6 +66,8 @@ pub const MAX_AGGREGATES_PER_QUERY: usize = 20;
 pub const MAX_TOP_LEN: u32 = 100;
 /// The most groups an aggregate may answer with (D-7320, AGG-2323).
 pub const MAX_AGGREGATE_GROUPS: usize = 1_000;
+/// The most parents one record of a maintained roll-up may count toward (D-8707, SCL-027).
+pub const MAX_SUMMARY_FAN_OUT: u32 = 64;
 /// The most setting definitions a schema may hold (D-5046).
 pub const MAX_SETTINGS: usize = 500;
 /// The most capabilities a schema may declare (D-6590).

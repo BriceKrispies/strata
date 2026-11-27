@@ -21,6 +21,8 @@ fn world() -> World {
         lit("anyone"),
     );
     let count = AggregateDef {
+        bucket: None,
+        maintained: None,
         id: AggregateId::new("count_all").unwrap(),
         kind: AggregateKind::Count,
         field: None,

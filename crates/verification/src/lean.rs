@@ -941,6 +941,8 @@ fn with_aggregates(change: SchemaChange) -> SchemaChange {
                n: Option<u32>,
                descending: bool,
                scan_bound: u32| AggregateDef {
+        bucket: None,
+        maintained: None,
         id: id::<AggregateId>(name.to_string()),
         kind,
         field: field.map(field_id),

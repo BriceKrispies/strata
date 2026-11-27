@@ -82,6 +82,8 @@ fn policy(id: &str, role_name: &str, action: Action, condition: Option<Expr>) ->
 
 fn aggregate(id: &str, kind: AggregateKind, field_name: Option<&str>) -> AggregateDef {
     AggregateDef {
+        bucket: None,
+        maintained: None,
         id: AggregateId::new(id).unwrap(),
         kind,
         field: field_name.map(field),

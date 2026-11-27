@@ -163,6 +163,11 @@ pub struct LoadOptions {
     pub created_at: String,
     /// Remove a tenant of this id that exists before creating it.
     pub replace: bool,
+    /// A tenant bundle to create the tenant from instead of an empty one (a publication, so the
+    /// desk works on the corpus tenant). Its id and owner replace `tenant` and `owner`.
+    pub base: Option<Bundle>,
+    /// Declare the report of Demo 1 ([`crate::reports`]) after the products, before any record.
+    pub report: bool,
 }
 
 impl Default for LoadOptions {
@@ -173,6 +178,8 @@ impl Default for LoadOptions {
             owner: "user:owner".to_string(),
             created_at: "2026-01-01T00:00:00Z".to_string(),
             replace: false,
+            base: None,
+            report: false,
         }
     }
 }
@@ -264,16 +271,19 @@ fn install_all(
 ) -> Result<LoadedCorpus, CorpusError> {
     // The tenant itself, by the whole-tenant install the backend's seed uses: it creates the
     // tenant and nothing else, since this bundle declares nothing.
-    let bundle = Bundle::from_json(
-        &json!({
-            "id": options.tenant,
-            "name": options.name,
-            "owner": options.owner,
-            "created_at": options.created_at,
-        })
-        .to_string(),
-    )
-    .map_err(CorpusError::from_display)?;
+    let bundle = match &options.base {
+        Some(base) => base.clone(),
+        None => Bundle::from_json(
+            &json!({
+                "id": options.tenant,
+                "name": options.name,
+                "owner": options.owner,
+                "created_at": options.created_at,
+            })
+            .to_string(),
+        )
+        .map_err(CorpusError::from_display)?,
+    };
     let mut commits = 0u64;
     let mut clock =
         strata_substrate::plain::parse_time(&options.created_at).map_err(CorpusError::new)?;
@@ -309,6 +319,11 @@ fn install_all(
         commits += made;
         schema_version = report.schema_version;
         reports.push(report);
+    }
+    if options.report {
+        clock += 1;
+        crate::reports::declare(store, tenant, owner, clock)?;
+        commits += 1;
     }
     store
         .finish_provisioning(tenant)

@@ -106,7 +106,8 @@ fn code_of(line: &str) -> String {
     code
 }
 
-/// The lines that ship, with their numbers: everything except items marked `#[cfg(test)]`.
+/// The lines that ship, with their numbers: everything except items marked `#[cfg(test)]` or
+/// `#[cfg(feature = "planted-bugs")]` (fault injection only the kernel's own tests enable).
 /// Such an item is skipped to the end of its braces (or its semicolon), so code that follows a
 /// test module in the same file is still scanned.
 fn shipped_lines(text: &str) -> Vec<(usize, String)> {
@@ -127,7 +128,11 @@ fn shipped_lines(text: &str) -> Vec<(usize, String)> {
             };
             continue;
         }
-        if code.trim() == "#[cfg(test)]" {
+        // The raw line: `code_of` empties string literals, the feature name among them.
+        if matches!(
+            line.trim(),
+            "#[cfg(test)]" | "#[cfg(feature = \"planted-bugs\")]"
+        ) {
             marked = true;
             continue;
         }

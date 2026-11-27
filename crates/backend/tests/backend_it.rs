@@ -34,6 +34,9 @@ mod operations;
 #[path = "products.rs"]
 mod products;
 
+#[path = "reports.rs"]
+mod reports;
+
 #[path = "saml.rs"]
 mod saml;
 

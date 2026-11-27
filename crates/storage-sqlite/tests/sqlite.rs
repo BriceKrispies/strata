@@ -27,6 +27,15 @@ fn fresh_path(name: &str) -> PathBuf {
     path
 }
 
+/// Maintained summaries are kept in the commits on disk and equal their recount (D-8707).
+// Verifies: SCL-022, SCL-024
+#[test]
+fn sqlite_store_keeps_maintained_summaries() {
+    conformance::summaries_conform(
+        &SqliteStore::open(&fresh_path("summaries"), Timestamp(1)).unwrap(),
+    );
+}
+
 /// Verifies: STO-002
 ///
 /// Every row of the table in the specification has a check and every check has a row, and each
@@ -719,6 +728,8 @@ fn a_tenant_file_from_before_the_generation_gets_one() {
              DROP TABLE stat_fields;
              DROP TABLE stat_values;
              DROP TABLE stat_rebuild;
+             DROP TABLE summaries;
+             DROP TABLE summary_groups;
              DELETE FROM tenant_migrations WHERE version >= 24;",
         )
         .unwrap();
