@@ -314,7 +314,10 @@ pub fn a_stopped_job_restores_what_it_withdrew(make: &dyn Fn() -> Box<dyn Store>
     assert_eq!(store.index_withdrawn(&alpha).unwrap(), vec![object("note")]);
     let again = job(store, "clash", None).run(&clash).unwrap();
     assert!(matches!(again.phase, Phase::Failed { batch: 1, .. }));
-    assert_eq!(again.rebuilt, vec!["record-index".to_string()]);
+    assert_eq!(
+        again.rebuilt,
+        vec!["record-index".to_string(), "summaries".to_string()]
+    );
     ready(store, "resumed rebuild");
     // An operator abandons a job stopped between batches.
     let stop = |at: Point| at != Point::BeforeCommit(1);
@@ -1067,4 +1070,90 @@ pub fn the_archive_follows_retention(store: &dyn Store) {
         Timestamp(40 * DAY),
     );
     assert!(run.is_err(), "a rule kept before the field moves nothing");
+}
+
+/// A bulk job over a type with maintained summaries (D-8712 with D-8707): the summaries are among
+/// what the job defers, every batch keeps them, and after the job each equals its recount from
+/// every record, stopped and resumed or not. A summary that a batch could not keep fails the job's
+/// rebuild step.
+// Verifies: SCL-040, SCL-022
+pub fn bulk_jobs_keep_maintained_summaries(make: &dyn Fn() -> Box<dyn Store>) {
+    for stop_at in [None, Some(Point::AfterCommit(1))] {
+        let store = make();
+        let store = store.as_ref();
+        let mut pair = Pair::new(store);
+        let query = QueryDef {
+            id: QueryId::new("note_stats").unwrap(),
+            object: object("note"),
+            filter: None,
+            params: Default::default(),
+            order: vec![],
+            limit: None,
+            aggregates: Some(vec![AggregateDef {
+                id: AggregateId::new("count_by_status").unwrap(),
+                kind: AggregateKind::Count,
+                field: None,
+                group_by: Some(field("status")),
+                group_by_second: None,
+                n: None,
+                descending: false,
+                scan_bound: 10_000,
+                bucket: None,
+                maintained: Some(SummaryDecl {
+                    audience: BTreeSet::from([role("writer")]),
+                    fan_out: None,
+                }),
+            }]),
+            declared_fields: Some(vec![field("status")]),
+            tree: None,
+        };
+        pair.note("alpha", "Before", "before");
+        pair.ok(
+            "alpha",
+            owner(),
+            Intent::ChangeSchema {
+                changes: vec![SchemaChange::DefineQuery(query)],
+                expected_version: None,
+                existing: ExistingData::Reject,
+            },
+        );
+        let items = notes(25, "summed");
+        if let Some(point) = stop_at {
+            let stop = move |at: Point| at != point;
+            job(store, "summed", Some(&stop))
+                .run(&items)
+                .expect_err("the hook stops the job");
+        }
+        let done = job(store, "summed", None).run(&items).expect("the job ends");
+        assert_eq!(done.phase, Phase::Done, "{stop_at:?}");
+        assert!(done.withdrawn.iter().any(|n| n == "summaries"), "{done:?}");
+        assert!(done.rebuilt.iter().any(|n| n == "summaries"), "{done:?}");
+        let key = strata_kernel::summary::key("note_stats", "count_by_status");
+        let found = crate::summaries::recount(store, &tenant_id("alpha"), &key, 7)
+            .unwrap()
+            .expect("declared");
+        assert_eq!(found.examined, 26, "{stop_at:?}");
+        assert!(found.equal(), "{stop_at:?}: {:?}", found.differences());
+    }
+}
+
+/// A type with a maintained summary takes no archive rule (D-8713 with D-8707): a move takes
+/// records out of the state without a commit, so the summary would keep counting them.
+// Verifies: SCL-043, SCL-022
+pub fn archive_rules_refuse_types_with_summaries(store: &dyn Store) {
+    let mut pair = Pair::new(store);
+    with_events(&mut pair);
+    let held = store.load(&tenant_id("alpha"), &[]).unwrap().tenant.unwrap();
+    let mut schema = TenantSchema::clone(&held.schema);
+    assert_eq!(archive::refusal(&schema, &object("event"), &rule()), None);
+    let mut counted = schema.queries[&QueryId::new("event_counts").unwrap()].clone();
+    for agg in counted.aggregates.iter_mut().flatten() {
+        agg.maintained = Some(SummaryDecl {
+            audience: BTreeSet::from([role("writer")]),
+            fan_out: None,
+        });
+    }
+    schema.queries.insert(counted.id.clone(), counted);
+    let why = archive::refusal(&schema, &object("event"), &rule()).expect("refused");
+    assert!(why.contains("event_counts.count_all"), "{why}");
 }

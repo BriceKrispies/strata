@@ -153,6 +153,8 @@ pub(crate) fn move_to_archive(
         let Some((version, data)) = row else {
             continue;
         };
+        // The type's statistics count live records only (ST-4).
+        crate::field_stats::delete(tx, object, id.0 as i64)?;
         tx.execute(
             "INSERT INTO archived_records (object, id, version, data) VALUES (?1, ?2, ?3, ?4)
              ON CONFLICT (object, id) DO UPDATE SET version = excluded.version, data = excluded.data",

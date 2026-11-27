@@ -37,13 +37,15 @@ pub use resident::{
     resident_bytes_never_exceed_the_budget, resident_header_is_decoded_once_per_generation,
     resident_records_are_served_at_the_current_generation,
 };
-pub use scope::scoped_commits_conform;
+pub use scope::{archive_moves_mark_their_type, scoped_commits_conform};
 pub use statistics::{statistics_follow_commits, statistics_follow_multi_write_commits};
 pub use tiers::{
     a_batch_is_committed_whole_or_not_at_all,
     a_job_resumed_by_another_principal_commits_each_batch_once,
     a_stopped_job_restores_what_it_withdrew, a_withdrawn_index_answers_from_the_records,
-    archived_records_leave_every_synchronous_read, bulk_load_resumes_after_a_stop_at_every_point,
+    archive_rules_refuse_types_with_summaries, archived_records_leave_every_synchronous_read,
+    bulk_jobs_keep_maintained_summaries,
+    bulk_load_resumes_after_a_stop_at_every_point,
     erasure_reaches_archived_records, schema_changes_do_not_strand_archived_records,
     the_archive_follows_retention,
 };

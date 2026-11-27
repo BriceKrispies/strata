@@ -178,6 +178,13 @@ fn postgres_scopes_commits_by_read_and_write_set() {
     conformance::scoped_commits_conform(&fresh_store());
 }
 
+/// Archive moves mark their type for scoped commits and leave the statistics (ST-4, D-8713).
+#[test]
+#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
+fn postgres_archive_moves_mark_their_type() {
+    conformance::archive_moves_mark_their_type(&fresh_store());
+}
+
 /// Field statistics kept in the commit on PostgreSQL (ST-4).
 #[test]
 #[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
@@ -309,6 +316,7 @@ fn postgres_runs_bulk_jobs() {
     });
     conformance::a_batch_is_committed_whole_or_not_at_all(&fresh_store());
     conformance::a_withdrawn_index_answers_from_the_records(&fresh_store());
+    conformance::bulk_jobs_keep_maintained_summaries(&|| Box::new(fresh_store()) as Box<dyn Store>);
 }
 
 /// Archived records leave every synchronous read on PostgreSQL.

@@ -493,6 +493,13 @@ fn sqlite_scopes_commits_by_read_and_write_set() {
     conformance::scoped_commits_conform(&store);
 }
 
+/// Archive moves mark their type for scoped commits and leave the statistics (ST-4, D-8713).
+#[test]
+fn sqlite_archive_moves_mark_their_type() {
+    let store = SqliteStore::open(&fresh_path("archive-scope"), Timestamp(1)).unwrap();
+    conformance::archive_moves_mark_their_type(&store);
+}
+
 /// Field statistics kept in the commit on SQLite (ST-4).
 #[test]
 fn sqlite_keeps_field_statistics() {

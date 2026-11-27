@@ -51,6 +51,12 @@ fn memory_store_scopes_commits_by_read_and_write_set() {
     conformance::scoped_commits_conform(&MemoryStore::new());
 }
 
+/// Archive moves mark their type for scoped commits and leave the statistics (ST-4, D-8713).
+#[test]
+fn memory_store_archive_moves_mark_their_type() {
+    conformance::archive_moves_mark_their_type(&MemoryStore::new());
+}
+
 /// Writers at once (ST-4): the outcome is the serial run in commit order, and two requests with
 /// one idempotency key give one commit and one replay.
 #[test]
@@ -249,6 +255,8 @@ fn memory_store_runs_bulk_jobs() {
     });
     conformance::a_batch_is_committed_whole_or_not_at_all(&MemoryStore::new());
     conformance::a_withdrawn_index_answers_from_the_records(&MemoryStore::new());
+    conformance::bulk_jobs_keep_maintained_summaries(&|| Box::new(MemoryStore::new()) as Box<dyn Store>);
+    conformance::archive_rules_refuse_types_with_summaries(&MemoryStore::new());
 }
 
 /// Archived records leave every synchronous read and stay readable by the report path.

@@ -3623,6 +3623,9 @@ impl Store for SqliteStore {
                 // What a load returns changed: the generation, and the type's change counter.
                 if let Some(held) = held {
                     write_generation(tx, &held.raised())?;
+                    // A scoped decision that read the type conflicts with the move.
+                    let key = strata_storage_api::scope::type_key(object);
+                    mark_scope(tx, &key, held.raised().counter)?;
                 }
                 raise_object_revision(tx, object.as_str())?;
             }

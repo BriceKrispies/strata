@@ -74,6 +74,16 @@ pub fn refusal(schema: &TenantSchema, object: &ObjectTypeId, rule: &ArchiveRule)
             field.id
         ));
     }
+    if let Some(key) = strata_kernel::summary::declared(schema)
+        .into_iter()
+        .find(|(_, d)| d.query.object == *object)
+        .map(|(key, _)| key)
+    {
+        return Some(format!(
+            "{object} has the maintained summary {key}, which counts every record of the type and \
+             would keep counting a record moved out of the state without a commit"
+        ));
+    }
     if let Some((from, field, _)) =
         strata_kernel::TenantSchemaExt::referrers(schema, object).first()
     {

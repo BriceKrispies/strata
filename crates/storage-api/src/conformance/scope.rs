@@ -381,3 +381,59 @@ fn a_restore_refuses_every_earlier_view(store: &dyn Store, pair: &mut Pair<'_>) 
     );
     commit(store, &after).expect("a view from after the restore commits");
 }
+
+/// Archive moves and scoped commits (ST-4 with D-8713): a move takes records out of the state
+/// without a commit, so it marks its type. A decision that read the type conflicts with a move
+/// made since; one that read another type is rebased. The type's statistics stop counting what
+/// moved. Not a row of the conformance table: the adapters' tests call it by name.
+// Verifies: SCL-017
+pub fn archive_moves_mark_their_type(store: &dyn Store) {
+    let mut pair = Pair::new(store);
+    let alpha = tenant_id("alpha");
+    let writer = || user("alpha:writer1");
+    for (title, slug) in [("Cold one", "cold-1"), ("Cold two", "cold-2"), ("Warm", "warm")] {
+        pair.note("alpha", title, slug);
+    }
+    let held = store.load_complete(&alpha).unwrap();
+    let notes: Vec<RecordId> = held
+        .tenant
+        .as_ref()
+        .unwrap()
+        .records_of(&object("note"))
+        .filter(|r| matches!(r.get(&field("slug")), Value::Str(s) if s.starts_with("cold")))
+        .map(|r| r.id)
+        .collect();
+    assert_eq!(notes.len(), 2);
+
+    // A note decided before a note is archived: it read the type, so it conflicts.
+    let stale = decide(store, "alpha", writer(), new_note("Late", "late"), 9_000);
+    let at = store.load_at(&alpha, &[]).unwrap().generation.unwrap();
+    let moved = store
+        .archive_move(&alpha, &object("note"), &notes[..1], at)
+        .unwrap();
+    assert_eq!(moved, notes[..1].to_vec());
+    let error = commit(store, &stale).unwrap_err();
+    assert!(
+        matches!(error, StoreError::Conflict { .. }),
+        "a decision on the type conflicts with a move since: {error:?}"
+    );
+
+    // A person decided before the next move read only its own type: rebased, not refused.
+    let person = decide(store, "alpha", writer(), new_person("Lovelace"), 9_001);
+    let at = store.load_at(&alpha, &[]).unwrap().generation.unwrap();
+    store
+        .archive_move(&alpha, &object("note"), &notes[1..], at)
+        .unwrap();
+    commit(store, &person).expect("a move of another type is no conflict");
+
+    // The statistics count the live notes only.
+    if let Some(kept) = store.field_stats(&alpha, &object("note")).unwrap() {
+        let state = store.load_complete(&alpha).unwrap();
+        let live = state.tenant.as_ref().unwrap();
+        assert_eq!(
+            kept,
+            strata_kernel::query_plan::type_stats(live.records_of(&object("note")).map(|r| &**r)),
+            "statistics after archive moves"
+        );
+    }
+}

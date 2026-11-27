@@ -129,6 +129,8 @@ pub(crate) fn move_to_archive(
     let mut moved = Vec::new();
     for id in ids {
         let row_id = id.0 as i64;
+        // The type's statistics count live records only (ST-4); a record not held counts nothing.
+        crate::field_stats::delete(t, object, row_id)?;
         let rows = t
             .query(
                 "DELETE FROM records WHERE object = $1 AND id = $2 RETURNING version, data",

@@ -654,6 +654,16 @@ impl Store for MemoryStore {
         }
         inner.tenants.insert(tenant.clone(), Arc::new(next));
         inner.generations.insert(tenant.clone(), expected.raised());
+        // A scoped decision that read the type conflicts with the move, and the type's statistics
+        // count live records only (ST-4).
+        inner.marks.insert(
+            (tenant.clone(), crate::scope::type_key(object)),
+            expected.raised().counter,
+        );
+        let counts = inner.stats.entry(tenant.clone()).or_default();
+        for record in &taken {
+            let _ = crate::stats::apply(counts, Some(record.as_ref()), None);
+        }
         *inner
             .object_revisions
             .entry((tenant.clone(), object.clone()))

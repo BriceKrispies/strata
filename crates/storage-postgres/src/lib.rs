@@ -2895,6 +2895,9 @@ impl Store for PostgresStore {
             if !moved.is_empty() {
                 if let Some(held) = held {
                     write_generation(t, &held.raised())?;
+                    // A scoped decision that read the type conflicts with the move.
+                    let key = strata_storage_api::scope::type_key(object);
+                    mark_scope(t, &key, held.raised().counter)?;
                 }
                 raise_object_revision(t, object.as_str())?;
             }

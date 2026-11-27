@@ -112,9 +112,68 @@ impl Maintained for RecordIndexes {
     }
 }
 
-/// The structures every job defers: today the record indexes.
+/// The maintained summaries over a type (D-8707). Every batch's commits carry their summary
+/// changes, and summary deltas commute, so a job withdraws nothing; the rebuild step recounts each
+/// ready summary over the type from every record and refuses the job's end on a difference.
+pub struct Summaries;
+
+/// The records one recount page reads.
+const RECOUNT_PAGE: u32 = 5_000;
+
+impl Maintained for Summaries {
+    fn name(&self) -> &str {
+        "summaries"
+    }
+
+    fn withdraw(
+        &self,
+        _store: &dyn Store,
+        _tenant: &TenantId,
+        _object: &ObjectTypeId,
+    ) -> StoreResult<()> {
+        Ok(())
+    }
+
+    fn rebuild(
+        &self,
+        store: &dyn Store,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+    ) -> StoreResult<()> {
+        let Some(held) = store.load(tenant, &[])?.tenant else {
+            return Ok(());
+        };
+        let keys: Vec<String> = strata_kernel::summary::declared(&held.schema)
+            .into_iter()
+            .filter(|(_, d)| d.query.object == *object)
+            .map(|(key, _)| key)
+            .collect();
+        for key in keys {
+            // A commit landing between pages is a conflict: count again, a few times.
+            let mut tries = 0;
+            let found = loop {
+                match crate::summaries::recount(store, tenant, &key, RECOUNT_PAGE) {
+                    Err(StoreError::Conflict { .. }) if tries < 4 => tries += 1,
+                    other => break other?,
+                }
+            };
+            let Some(found) = found else { continue };
+            // A summary not ready rebuilds itself on the next commit that holds its type.
+            if found.held.as_ref().is_some_and(|h| h.ready) && !found.equal() {
+                return Err(StoreError::Corrupt(format!(
+                    "summary {key} differs from its recount after a bulk job: {:?}",
+                    found.differences()
+                )));
+            }
+        }
+        Ok(())
+    }
+}
+
+/// The structures every job defers: the record indexes and the maintained summaries. A tenant
+/// with projections adds them (`strata_projections::bulk::maintained`).
 pub fn standard_maintained() -> Vec<Box<dyn Maintained>> {
-    vec![Box::new(RecordIndexes)]
+    vec![Box::new(RecordIndexes), Box::new(Summaries)]
 }
 
 /// Where a job is.
