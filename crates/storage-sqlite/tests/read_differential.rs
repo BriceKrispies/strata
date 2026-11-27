@@ -210,7 +210,10 @@ fn index_rows_stop_at_the_key_limit() {
         .find(|path| path.file_stem().and_then(|s| s.to_str()) == Some("t1"))
         .expect("tenant 1 has a file");
     let conn = rusqlite::Connection::open(&t1).expect("the file opens");
-    for (table, pair) in [("record_index", ""), ("record_pair_index", " AND attr = 'f02'")] {
+    for (table, pair) in [
+        ("record_index", ""),
+        ("record_pair_index", " AND attr = 'f02'"),
+    ] {
         let sql = format!(
             "SELECT length(value) FROM {table} WHERE field = 'f01'{pair}
              AND value LIKE '{{\"Str\":\"kkkk%' ORDER BY length(value)"

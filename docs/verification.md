@@ -1342,9 +1342,10 @@ named queries. Search and aggregates are the second half, in the note after this
   store by `strata_storage_api::aggregate`, the loop the backend's aggregate endpoint runs: the aggregate's Needs, then
   each piece of state the kernel names as missing) and `plan <t> <query>`. Aggregates are compared store against
   kernel only here; the model's aggregates are compared with the kernel by the Lean differential (slice 10). In a run
-  of reads after a fill, the run's name is now and then a long one (key of 230, 239, 240 or 241 bytes), so its probes
-  meet records whose key the index holds or not, and a unique field then takes that name twice (the second create is
-  refused only when `Need::ByField` finds the first). Between the pages of a run the generator commits a create (now
+  of reads after a fill, the run's name is now and then a long one (key of 230, 239, 240 or 241 bytes) and the run
+  reads a query that probes the name, so its probes meet records whose key the index holds or not. (`Need::ByField`
+  past the limit is not reachable from the kernel, whose unique values stop at 200 bytes, so only
+  `index_pages_follow_the_need` checks it.) Between the pages of a run the generator commits a create (now
   and then at `i64::MIN` or `i64::MAX`, or with a long name), a patch of field 2, or a delete. The store differential
   alone (`lean_diff::generate_store_reads`; the model does not read these lines) also: drops the pair queries
   (`schema remove-query <name>`), writes, and defines them again (`schema define-query <name>`), so the pair index is
@@ -1354,9 +1355,9 @@ named queries. Search and aggregates are the second half, in the note after this
   record's current value instead of the cursor's position goes astray; and defines `q_mine_agg` (the reader's own
   items, with aggregates) and runs its aggregates, whose filter names the reader, so the kernel asks for the records in
   a second round (`random_reads_run_the_same_on_the_kernel_and_the_stores` requires every engine to follow more than
-  `cases / 2` such aggregates). In 150 store cases: 424 commits between two pages of a run (383 on the cursor's record,
-  41 at an `i64` end), fills of long names that a probe of the run matches (6, 3, 6 and 9 at 230, 239, 240 and 241
-  bytes), and 443 aggregates of `q_mine_agg`; before, 43 commits between pages (none on the cursor's record, 4 at an
+  `cases / 2` such aggregates). In 150 store cases: 413 commits between two pages of a run (371 on the cursor's record,
+  49 at an `i64` end), fills of long names that a probe of the run matches (8, 4, 9 and 9 at 230, 239, 240 and 241
+  bytes), and 443 aggregates of `q_mine_agg` (377 of them asking for more state); before, 43 commits between pages (none on the cursor's record, 4 at an
   `i64` end), no long name a probe matched, and no aggregate that asked for more state. SQLite on disk is also run with
   a crash mid-rebuild staged before every reopen, in the states a crash leaves (the record index as migration 16 leaves
   it, every order key missing and the rebuild mark set; the pair tables as their migration leaves them, with queries

@@ -99,7 +99,10 @@ fn an_always_scan_planner_is_caught_by_the_fixture() {
     assert_ne!(scanning, kernel, "the fixture plans some query by an index");
     let committed = read("expected.txt");
     let caught = compare_outputs(&committed_scenarios, &committed, &scanning).first_difference;
-    assert!(caught.is_some(), "an always-scan planner matches the fixture");
+    assert!(
+        caught.is_some(),
+        "an always-scan planner matches the fixture"
+    );
 }
 
 /// Verifies: KRN-016

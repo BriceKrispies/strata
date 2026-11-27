@@ -2124,7 +2124,17 @@ fn with_reads(seed: u64, mut ops: Scenario) -> Scenario {
             ),
             _ => (format!("s:{}", word(&mut rng)), 0),
         };
-        let (name, params) = PLAN_QUERIES[rng.below(PLAN_QUERIES.len() as u64) as usize];
+        // A run of a long name reads a query that probes it.
+        let (name, params) = if long {
+            rng.pick(&[
+                PLAN_QUERIES[3],
+                PLAN_QUERIES[5],
+                PLAN_QUERIES[15],
+                PLAN_QUERIES[17],
+            ])
+        } else {
+            PLAN_QUERIES[rng.below(PLAN_QUERIES.len() as u64) as usize]
+        };
         let mut args: Vec<String> = params
             .iter()
             .map(|p| match *p {
@@ -2169,29 +2179,6 @@ fn with_reads(seed: u64, mut ops: Scenario) -> Scenario {
                 },
             );
             at += 1;
-        }
-        // A unique field holding the long name twice: the second create is refused only when the lookup
-        // of the value (`Need::ByField`) finds the first, by the index or, past the limit, by a scan.
-        if long {
-            let owner = |kind: OpKind| Op {
-                hop: None,
-                tenant,
-                principal: Caller::User(home_of(tenant)),
-                object: 1,
-                kind,
-            };
-            let twice = |rng: &mut Lcg| {
-                owner(OpKind::Create(vec![
-                    (1, format!("s:{}", word(rng))),
-                    (10, filled_name.clone()),
-                ]))
-            };
-            let added = [
-                owner(OpKind::Unique(10, false)),
-                twice(&mut rng),
-                twice(&mut rng),
-            ];
-            ops.splice(at..at, added);
         }
     }
     if rng.below(2) == 0 {
@@ -2355,7 +2342,13 @@ pub fn with_cursor_moves(seed: u64, mut ops: Scenario) -> Scenario {
             "3=b:1".to_string(),
         ],
     ))];
-    let (query, mut args) = match rng.below(6) {
+    let (query, mut args) = match rng.below(8) {
+        // The record index of the name, in id order.
+        6 => ("q_name", vec![format!("name={name}")]),
+        7 => (
+            "q_inp",
+            vec![format!("names=l:{name},s:{}", word(&mut rng))],
+        ),
         0 => (
             "q_range",
             vec![
