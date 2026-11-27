@@ -167,6 +167,26 @@ fn admitted(
     Some(value.clone())
 }
 
+#[cfg(feature = "testkit")]
+thread_local! {
+    static PLANTED_KEY_BUG: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Testkit only: while `on`, this thread's [`group_keys`] puts a time on the last local day of its
+/// bucket into the next bucket, so a test can show the Verify recount does not share the bug.
+#[cfg(feature = "testkit")]
+pub fn plant_key_bug(on: bool) {
+    PLANTED_KEY_BUG.with(|planted| planted.set(on));
+}
+
+fn keyed_time(t: i64) -> i64 {
+    #[cfg(feature = "testkit")]
+    if PLANTED_KEY_BUG.with(std::cell::Cell::get) {
+        return t.saturating_add(DAY_MS);
+    }
+    t
+}
+
 /// The group keys of a record under an aggregate, a null standing for no value. One key, except
 /// for a roll-up grouped by a list of references, where each distinct reference is a key.
 pub fn group_keys(
@@ -194,7 +214,7 @@ pub fn group_keys(
             }
             Some(Value::Time(t)) if at == 0 && agg.bucket.is_some() => {
                 let bucket = agg.bucket.as_ref().expect("checked");
-                vec![Value::Time(bucket_start(bucket, t))]
+                vec![Value::Time(bucket_start(bucket, keyed_time(t)))]
             }
             Some(value) => vec![value],
         };

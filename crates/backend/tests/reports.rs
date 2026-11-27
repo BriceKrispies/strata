@@ -29,25 +29,8 @@ struct Backend {
 async fn start_on(store: Arc<MemoryStore>) -> Backend {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let cfg = Config {
-        addr,
-        service_token: TOKEN.into(),
-        dev: true,
-        tenants_dir: root.join("tenants"),
-        lean_dir: root.join("lean"),
-        session_ttl_ms: 3_600_000,
-        session_idle_ms: 3_600_000,
-        throttle: Default::default(),
-        passkey_challenge_ttl_ms: 300_000,
-        link_ttl_ms: 900_000,
-        mail: Arc::new(strata_backend::mail::DevSink::memory()),
-        federation: Arc::new(strata_backend::signin::oidc::Federation::none()),
-        factors: Default::default(),
-        limits: Default::default(),
-    };
     tokio::spawn(strata_backend::run(
-        cfg,
+        config(addr),
         store,
         listener,
         std::future::pending(),
@@ -69,6 +52,26 @@ async fn start_on(store: Arc<MemoryStore>) -> Backend {
         tokio::time::sleep(Duration::from_millis(25)).await;
     }
     panic!("backend did not start");
+}
+
+fn config(addr: std::net::SocketAddr) -> Config {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    Config {
+        addr,
+        service_token: TOKEN.into(),
+        dev: true,
+        tenants_dir: root.join("tenants"),
+        lean_dir: root.join("lean"),
+        session_ttl_ms: 3_600_000,
+        session_idle_ms: 3_600_000,
+        throttle: Default::default(),
+        passkey_challenge_ttl_ms: 300_000,
+        link_ttl_ms: 900_000,
+        mail: Arc::new(strata_backend::mail::DevSink::memory()),
+        federation: Arc::new(strata_backend::signin::oidc::Federation::none()),
+        factors: Default::default(),
+        limits: Default::default(),
+    }
 }
 
 impl Backend {
@@ -252,4 +255,52 @@ async fn only_the_audience_sees_a_summary_and_may_recount_it() {
         .call(Some(&editor), "/internal/reports/recount", NAMED())
         .await;
     assert_eq!(status, 403, "{refused}");
+}
+
+/// The system holds no role of the audience: the Reports routes answer it from the records, show it
+/// no state of the summary and refuse it a recount.
+#[tokio::test]
+async fn the_system_is_answered_from_the_records() {
+    let store = Arc::new(MemoryStore::new());
+    let backend = start_on(store.clone()).await;
+    define(&store);
+    let editor = backend.login("ines").await;
+    let (status, kept) = backend
+        .call(Some(&editor), "/internal/reports/run", NAMED())
+        .await;
+    assert_eq!(status, 200, "{kept}");
+    assert_eq!(kept["result"]["maintained"], true, "the editor: {kept}");
+
+    let app = strata_backend::app::App::new(config("127.0.0.1:0".parse().unwrap()), store);
+    let system = strata_backend::auth::Identity {
+        tenant: TenantId::new(SITE).unwrap(),
+        principal: Principal::System,
+        session: None,
+        state: strata_protocol::ws::SessionState::Anonymous,
+        correlation: "t-reports-system".into(),
+        verified_address: None,
+        idempotency_key: None,
+        agent: None,
+    };
+    let named = strata_backend::reports::Named {
+        query: "post_kept".into(),
+        aggregate: "by_status".into(),
+    };
+    let ran = strata_backend::reports::run(&app, &system, &named).expect("answered");
+    assert_ne!(
+        ran["result"]["maintained"], true,
+        "not from the summary: {ran}"
+    );
+    assert_eq!(ran["ok"], true, "{ran}");
+    assert_ne!(
+        ran["result"]["groups"], kept["result"]["groups"],
+        "the system reads no post through a policy, unlike the editor: {ran}"
+    );
+    let seen = strata_backend::reports::overview(&app, &system).expect("the overview");
+    let r = row(&seen);
+    assert_eq!(r["sees"], false, "{r}");
+    assert_eq!(r["ready"], Json::Null, "{r}");
+    let refused = strata_backend::reports::recount(&app, &system, &named)
+        .expect_err("the system may not recount");
+    assert_eq!(refused.0.code, strata_protocol::api::ErrorCode::Forbidden);
 }

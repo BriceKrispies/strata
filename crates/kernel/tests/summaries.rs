@@ -22,7 +22,31 @@ fn writer() -> Principal {
 
 const DAY: i64 = 86_400_000;
 
+/// The offset and week start of the report's time buckets.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Shape {
+    offset: Option<i64>,
+    week: Option<u32>,
+}
+
+const SHAPE: Shape = Shape {
+    offset: Some(60),
+    week: Some(0),
+};
+
 fn agg(
+    id: &str,
+    kind: AggregateKind,
+    measure: Option<&str>,
+    groups: (Option<&str>, Option<&str>),
+    bucket: Option<TimeBucketUnit>,
+    maintained: Option<SummaryDecl>,
+) -> AggregateDef {
+    agg_in(SHAPE, id, kind, measure, groups, bucket, maintained)
+}
+
+fn agg_in(
+    shape: Shape,
     id: &str,
     kind: AggregateKind,
     measure: Option<&str>,
@@ -41,8 +65,8 @@ fn agg(
         scan_bound: 10_000,
         bucket: bucket.map(|unit| TimeBucket {
             unit,
-            offset_minutes: Some(60),
-            week_start: Some(0),
+            offset_minutes: shape.offset,
+            week_start: shape.week,
         }),
         maintained,
     }
@@ -57,6 +81,10 @@ fn audience(roles: &[&str], fan_out: Option<u32>) -> Option<SummaryDecl> {
 
 /// Each maintained aggregate of `report`, and its twin computed from the records.
 fn pairs() -> Vec<(AggregateDef, AggregateDef)> {
+    pairs_in(SHAPE)
+}
+
+fn pairs_in(shape: Shape) -> Vec<(AggregateDef, AggregateDef)> {
     use AggregateKind::*;
     let shapes: Vec<(
         &str,
@@ -66,7 +94,6 @@ fn pairs() -> Vec<(AggregateDef, AggregateDef)> {
         Option<TimeBucketUnit>,
     )> = vec![
         ("count_all", Count, None, (None, None), None),
-        ("count_team", Count, None, (Some("team"), None), None),
         (
             "sum_team_kind",
             Sum,
@@ -83,6 +110,9 @@ fn pairs() -> Vec<(AggregateDef, AggregateDef)> {
             None,
         ),
         ("max_amount", Maximum, Some("amount"), (None, None), None),
+        // A sum of a personal field by team: erasure takes the blanked values out. (A query holds
+        // at most 20 aggregates, so it stands in for a count by team.)
+        ("sum_tip", Sum, Some("tip"), (Some("team"), None), None),
         (
             "sum_month",
             Sum,
@@ -109,7 +139,8 @@ fn pairs() -> Vec<(AggregateDef, AggregateDef)> {
         .into_iter()
         .map(|(id, kind, measure, groups, bucket)| {
             (
-                agg(
+                agg_in(
+                    shape,
                     id,
                     kind,
                     measure,
@@ -117,7 +148,15 @@ fn pairs() -> Vec<(AggregateDef, AggregateDef)> {
                     bucket,
                     audience(&["writer"], None),
                 ),
-                agg(&format!("{id}_live"), kind, measure, groups, bucket, None),
+                agg_in(
+                    shape,
+                    &format!("{id}_live"),
+                    kind,
+                    measure,
+                    groups,
+                    bucket,
+                    None,
+                ),
             )
         })
         .collect()
@@ -137,12 +176,21 @@ fn rollup() -> AggregateDef {
 }
 
 fn report_query() -> QueryDef {
+    report_query_in(SHAPE, true)
+}
+
+/// The report with buckets of `shape`: its summaries and their twins, or the twins alone.
+fn report_query_in(shape: Shape, maintained: bool) -> QueryDef {
     let mut aggregates = Vec::new();
-    for (kept, live) in pairs() {
-        aggregates.push(kept);
+    for (kept, live) in pairs_in(shape) {
+        if maintained {
+            aggregates.push(kept);
+        }
         aggregates.push(live);
     }
-    aggregates.push(rollup());
+    if maintained {
+        aggregates.push(rollup());
+    }
     QueryDef {
         id: QueryId::new("report").unwrap(),
         object: object("note"),
@@ -160,7 +208,7 @@ fn report_query() -> QueryDef {
         limit: None,
         aggregates: Some(aggregates),
         declared_fields: Some(
-            ["team", "kind", "amount", "at", "parents"]
+            ["team", "kind", "amount", "at", "parents", "tip"]
                 .iter()
                 .map(|f| field(f))
                 .collect(),
@@ -189,6 +237,10 @@ fn fields_changes() -> Vec<SchemaChange> {
         },
         SchemaChange::DefineField {
             object: object("note"),
+            field: field_def("tip", FieldType::Int, false),
+        },
+        SchemaChange::DefineField {
+            object: object("note"),
             field: field_def(
                 "parents",
                 FieldType::List(Box::new(FieldType::Ref {
@@ -214,9 +266,22 @@ fn change(world: &World, changes: Vec<SchemaChange>) -> Result<World, DomainErro
         .map(|(w, _)| w)
 }
 
-/// The notes world with the fields and three people to roll up to.
+/// The notes world with the fields and three people to roll up to. The tip is personal to the
+/// note's creator; a type with a personal field declares retention, which a schema change cannot.
 fn fielded() -> (World, Vec<RecordId>) {
-    let mut world = change(&notes_world(), fields_changes()).expect("fields");
+    let world = change(&notes_world(), fields_changes()).expect("fields");
+    let mut world = with_schema(&world, |schema| {
+        let note = schema.objects.get_mut(&object("note")).unwrap();
+        note.retention = Some(RetentionRule {
+            days: 30,
+            from: RetentionStart::Created,
+        });
+        note.fields.get_mut(&field("tip")).unwrap().personal = Some(PersonalDeclaration {
+            kind: PersonalKind::Financial,
+            subject: DataSubject::Creator,
+            searchable: false,
+        });
+    });
     let mut people = Vec::new();
     for name in ["ann", "bo", "cy"] {
         let (next, done) = world
@@ -326,13 +391,21 @@ fn check_all(world: &World) {
             "{key}: the independent recount"
         );
         let Some(live) = live else { continue };
-        for who in [writer(), owner()] {
+        let decl = kept.maintained.as_ref().expect("maintained");
+        for who in [writer(), owner(), Principal::System, Principal::Anonymous] {
             let served = run_as(world, who.clone(), kept.id.as_str());
-            // The owner reads every note, as every reader of the audience does.
-            let computed = run_as(world, owner(), live.id.as_str());
+            // The owner reads every note, as every reader of the audience does; any other reader,
+            // the system included, is answered from the records it may read.
+            let audience = summary::in_audience(&t, decl, &who);
+            let reader = if audience { owner() } else { who.clone() };
+            let computed = run_as(world, reader, live.id.as_str());
             match (served, computed) {
                 (Ok(s), Ok(c)) => {
-                    assert_eq!(s.maintained, Some(true), "{key} served from the summary");
+                    assert_eq!(
+                        s.maintained,
+                        audience.then_some(true),
+                        "{key} as {who:?}: from the summary only for its audience"
+                    );
                     assert_eq!(s.groups, c.groups, "{key} as {who:?}");
                 }
                 (Err(s), Err(c)) => assert_eq!(s.kind, c.kind, "{key}: the same refusal"),
@@ -351,18 +424,86 @@ enum Op {
         at: i64,
         parents: Vec<u8>,
     },
+    /// A note with a personal tip, created by the writer (its subject) or the owner.
+    Tipped {
+        team: u8,
+        kind: u8,
+        tip: i64,
+        at: i64,
+        by_writer: bool,
+    },
+    /// `kind` and `at` move the note to another second-key group or time bucket.
     Update {
         pick: usize,
         amount: Option<i64>,
         team: u8,
         parents: Vec<u8>,
+        kind: Option<u8>,
+        at: Option<i64>,
+        tip: Option<i64>,
     },
     Delete {
         pick: usize,
     },
+    /// Redefine the report with other buckets: every bucketed summary is rebuilt in the commit.
+    Reshape(Shape),
+    Snapshot,
+    /// Put back the tenant as the last snapshot (or the start) held it, as a store restores.
+    Restore,
+    /// Erase the writer: their tips are blanked and they lose their role.
+    Erase,
 }
 
-fn op() -> impl Strategy<Value = Op> {
+fn shapes() -> impl Strategy<Value = Shape> {
+    (
+        prop_oneof![
+            1 => Just(None),
+            3 => (-1440i64..=1440).prop_map(Some),
+            // Past a day either way: the bucket clamps it.
+            1 => prop_oneof![-3000i64..-1440, 1441i64..3000].prop_map(Some),
+        ],
+        prop_oneof![1 => Just(None), 3 => (0u32..7).prop_map(Some), 1 => (7u32..10).prop_map(Some)],
+    )
+        .prop_map(|(offset, week)| Shape { offset, week })
+}
+
+/// Days from 1970-01-01 to the first of month `m` (1-based) of year `y`.
+fn first_of_month(y: i64, m: usize) -> i64 {
+    let leap = |y: i64| (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
+    let len = |y: i64| if leap(y) { 366 } else { 365 };
+    let mut day: i64 = if y >= 1970 {
+        (1970..y).map(len).sum()
+    } else {
+        -(y..1970).map(len).sum::<i64>()
+    };
+    let feb = if leap(y) { 29 } else { 28 };
+    let months = [31, feb, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    day += months[..m - 1].iter().sum::<i64>();
+    day
+}
+
+/// The local midnight offset of a shape, in milliseconds, as a bucket clamps it.
+fn local_ms(shape: Shape) -> i64 {
+    shape.offset.unwrap_or(0).clamp(-1440, 1440) * 60_000
+}
+
+/// Times on both sides of the epoch, many within a millisecond or half a day of a local day or
+/// month edge.
+fn time(shape: Shape) -> BoxedStrategy<i64> {
+    let local = local_ms(shape);
+    let near = || prop_oneof![Just(-1i64), Just(0), Just(1), Just(-DAY / 2), Just(DAY - 1)];
+    prop_oneof![
+        3 => (-400 * DAY)..(400 * DAY),
+        2 => (-400i64..400, near()).prop_map(move |(d, e)| d * DAY - local + e),
+        2 => (1968i64..1972, 1usize..13, near())
+            .prop_map(move |(y, m, e)| first_of_month(y, m) * DAY - local + e),
+        1 => -2i64..2,
+        1 => (-60 * 365 * DAY)..(60 * 365 * DAY),
+    ]
+    .boxed()
+}
+
+fn op(shape: Shape) -> impl Strategy<Value = Op> {
     let amount = prop_oneof![
         3 => (-2000i64..2000).prop_map(Some),
         1 => Just(None),
@@ -370,12 +511,39 @@ fn op() -> impl Strategy<Value = Op> {
     ];
     let parents = proptest::collection::vec(0u8..3, 0..3);
     prop_oneof![
-        4 => (0u8..3, 0u8..2, amount.clone(), 0i64..(90 * DAY), parents.clone())
+        8 => (0u8..3, 0u8..2, amount.clone(), time(shape), parents.clone())
             .prop_map(|(team, kind, amount, at, parents)| Op::Create { team, kind, amount, at, parents }),
-        2 => (0usize..64, amount, 0u8..3, parents)
-            .prop_map(|(pick, amount, team, parents)| Op::Update { pick, amount, team, parents }),
-        1 => (0usize..64).prop_map(|pick| Op::Delete { pick }),
+        3 => (0u8..3, 0u8..2, 0i64..500, time(shape), any::<bool>())
+            .prop_map(|(team, kind, tip, at, by_writer)| Op::Tipped { team, kind, tip, at, by_writer }),
+        6 => (
+            0usize..64,
+            amount,
+            0u8..3,
+            parents,
+            proptest::option::of(0u8..2),
+            proptest::option::of(time(shape)),
+            proptest::option::of(0i64..500),
+        )
+            .prop_map(|(pick, amount, team, parents, kind, at, tip)| Op::Update {
+                pick,
+                amount,
+                team,
+                parents,
+                kind,
+                at,
+                tip,
+            }),
+        2 => (0usize..64).prop_map(|pick| Op::Delete { pick }),
+        1 => shapes().prop_map(Op::Reshape),
+        1 => Just(Op::Snapshot),
+        1 => Just(Op::Restore),
+        1 => Just(Op::Erase),
     ]
+}
+
+/// A random bucket shape for the report, and a run of operations whose times target its edges.
+fn case(len: std::ops::Range<usize>) -> impl Strategy<Value = (Shape, Vec<Op>)> {
+    shapes().prop_flat_map(move |s| (Just(s), proptest::collection::vec(op(s), len.clone())))
 }
 
 fn note_fields(
@@ -403,12 +571,40 @@ fn note_fields(
     fields
 }
 
-fn apply(world: &World, people: &[RecordId], ops: &[Op]) -> World {
-    let mut world = world.clone();
-    let mut ids: Vec<RecordId> = Vec::new();
-    for (i, op) in ops.iter().enumerate() {
-        let now = 5_000 + i as i64;
-        let intent = match op {
+/// One world run through the operations, with what the run needs to address its notes.
+struct Lane {
+    world: World,
+    ids: Vec<RecordId>,
+    erased: bool,
+    saved: (Arc<TenantState>, Vec<RecordId>, bool),
+    /// Whether the report this lane redefines keeps its summaries, or only their twins.
+    maintained: bool,
+}
+
+impl Lane {
+    fn new(world: &World, maintained: bool) -> Lane {
+        Lane {
+            world: world.clone(),
+            ids: Vec::new(),
+            erased: false,
+            saved: (tenant(world), Vec::new(), false),
+            maintained,
+        }
+    }
+
+    /// The intent of an operation and who asks it, or `None` when it has nothing to act on.
+    fn plan(&self, i: usize, op: &Op, people: &[RecordId]) -> Option<(Intent, Principal)> {
+        let create = |fields: BTreeMap<FieldId, Value>| Intent::CreateRecord {
+            object: object("note"),
+            fields,
+        };
+        let titled = |fields: &mut BTreeMap<FieldId, Value>, kind: u8, at: i64| {
+            fields.insert(field("title"), text(&format!("n{i}")));
+            fields.insert(field("slug"), text(&format!("n{i}")));
+            fields.insert(field("kind"), text(["a", "b"][kind as usize]));
+            fields.insert(field("at"), Value::Time(at));
+        };
+        Some(match op {
             Op::Create {
                 team,
                 kind,
@@ -417,99 +613,300 @@ fn apply(world: &World, people: &[RecordId], ops: &[Op]) -> World {
                 parents,
             } => {
                 let mut fields = note_fields(*team, *amount, parents, people);
-                fields.insert(field("title"), text(&format!("n{i}")));
-                fields.insert(field("slug"), text(&format!("n{i}")));
-                fields.insert(field("kind"), text(["a", "b"][*kind as usize]));
-                fields.insert(field("at"), Value::Time(*at));
+                titled(&mut fields, *kind, *at);
                 if fields[&field("amount")].is_null() {
                     fields.remove(&field("amount"));
                 }
-                Intent::CreateRecord {
-                    object: object("note"),
-                    fields,
+                (create(fields), owner())
+            }
+            Op::Tipped {
+                team,
+                kind,
+                tip,
+                at,
+                by_writer,
+            } => {
+                if *by_writer && self.erased {
+                    return None;
                 }
+                let mut fields = BTreeMap::from([
+                    (
+                        field("team"),
+                        text(["red", "blue", "green"][*team as usize % 3]),
+                    ),
+                    (field("tip"), Value::Int(*tip)),
+                ]);
+                titled(&mut fields, *kind, *at);
+                (create(fields), if *by_writer { writer() } else { owner() })
             }
             Op::Update {
                 pick,
                 amount,
                 team,
                 parents,
-            } if !ids.is_empty() => Intent::UpdateRecord {
-                object: object("note"),
-                id: ids[pick % ids.len()],
-                fields: note_fields(*team, *amount, parents, people),
-                expected_version: None,
-            },
-            Op::Delete { pick } if !ids.is_empty() => {
-                let id = ids.remove(pick % ids.len());
+                kind,
+                at,
+                tip,
+            } if !self.ids.is_empty() => {
+                let mut fields = note_fields(*team, *amount, parents, people);
+                if let Some(kind) = kind {
+                    fields.insert(field("kind"), text(["a", "b"][*kind as usize]));
+                }
+                if let Some(at) = at {
+                    fields.insert(field("at"), Value::Time(*at));
+                }
+                if let Some(tip) = tip {
+                    fields.insert(field("tip"), Value::Int(*tip));
+                }
+                (
+                    Intent::UpdateRecord {
+                        object: object("note"),
+                        id: self.ids[pick % self.ids.len()],
+                        fields,
+                        expected_version: None,
+                    },
+                    owner(),
+                )
+            }
+            Op::Delete { pick } if !self.ids.is_empty() => (
                 Intent::DeleteRecord {
                     object: object("note"),
-                    id,
+                    id: self.ids[pick % self.ids.len()],
                     expected_version: None,
+                },
+                owner(),
+            ),
+            Op::Reshape(shape) => (
+                Intent::ChangeSchema {
+                    changes: vec![SchemaChange::DefineQuery(report_query_in(
+                        *shape,
+                        self.maintained,
+                    ))],
+                    expected_version: None,
+                    existing: ExistingData::Reject,
+                },
+                owner(),
+            ),
+            Op::Erase if !self.erased => (
+                Intent::EraseSubject {
+                    subject: principal_id("alpha:writer1"),
+                    resume_object: None,
+                    resume_after: None,
+                    held_objects: Vec::new(),
+                    addressed_invitations: Vec::new(),
+                },
+                owner(),
+            ),
+            _ => return None,
+        })
+    }
+
+    /// Take an accepted step.
+    fn take(&mut self, op: &Op, next: World, output: &Output) {
+        self.world = next;
+        match op {
+            Op::Create { .. } | Op::Tipped { .. } => {
+                if let Output::Record { id, .. } = output {
+                    self.ids.push(*id);
                 }
             }
-            _ => continue,
-        };
-        match world.step(&intent, &ctx("alpha", owner(), now)) {
-            Ok((next, done)) => {
-                world = next;
-                if let Output::Record { id, .. } = done.output {
-                    if matches!(op, Op::Create { .. }) {
-                        ids.push(id);
-                    }
-                }
+            Op::Delete { pick } => {
+                self.ids.remove(pick % self.ids.len());
             }
-            // A roll-up over the fan-out cap: the only refusal a summary adds.
-            Err(error) => {
-                assert!(
-                    error
-                        .evidence
-                        .iter()
-                        .any(|c| c.rule == summary::FAN_OUT_EXCEEDED),
-                    "unexpected refusal {}",
-                    error.describe()
-                );
-            }
+            Op::Erase => self.erased = true,
+            _ => {}
         }
     }
-    world
+
+    /// A snapshot or a restore, done here as a store does them: the restored tenant keeps
+    /// numbering its events on. `false` for any other operation.
+    fn keep(&mut self, op: &Op) -> bool {
+        match op {
+            Op::Snapshot => {
+                self.saved = (tenant(&self.world), self.ids.clone(), self.erased);
+            }
+            Op::Restore => {
+                let seq = tenant(&self.world).event_seq;
+                let mut back = self.saved.0.clone();
+                Arc::make_mut(&mut back).event_seq = seq;
+                self.world.tenants.insert(tenant_id("alpha"), back);
+                self.ids = self.saved.1.clone();
+                self.erased = self.saved.2;
+            }
+            _ => return false,
+        }
+        true
+    }
+}
+
+fn is_cap(error: &DomainError) -> bool {
+    error
+        .evidence
+        .iter()
+        .any(|c| c.rule == summary::FAN_OUT_EXCEEDED)
+}
+
+fn apply(world: &World, people: &[RecordId], ops: &[Op]) -> World {
+    let mut lane = Lane::new(world, true);
+    for (i, op) in ops.iter().enumerate() {
+        if lane.keep(op) {
+            continue;
+        }
+        let Some((intent, who)) = lane.plan(i, op, people) else {
+            continue;
+        };
+        match lane
+            .world
+            .step(&intent, &ctx("alpha", who, 5_000 + i as i64))
+        {
+            Ok((next, done)) => lane.take(op, next, &done.output),
+            // A roll-up over the fan-out cap: the only refusal a summary adds.
+            Err(error) => assert!(is_cap(&error), "unexpected refusal {}", error.describe()),
+        }
+    }
+    lane.world
+}
+
+fn notes_of(world: &World) -> BTreeMap<RecordId, Arc<Record>> {
+    tenant(world)
+        .records
+        .get(&object("note"))
+        .cloned()
+        .unwrap_or_default()
 }
 
 proptest! {
     #![proptest_config(ProptestConfig { cases: 48, ..ProptestConfig::default() })]
 
-    /// SCL-022: after any run of creates, updates and deletes, every maintained summary equals the
+    /// SCL-022: after any run of creates, updates that move notes between buckets and groups,
+    /// deletes, schema changes, restores and erasures, every maintained summary equals the
     /// aggregate recomputed without a bound, and serves the same answer as its twin computed from
     /// the records.
     #[test]
-    fn summaries_equal_their_recount(ops in proptest::collection::vec(op(), 1..40)) {
+    fn summaries_equal_their_recount((shape, ops) in case(1..40)) {
         let (world, people) = fielded();
-        let world = apply(&with_report(&world), &people, &ops);
+        let report = change(&world, vec![SchemaChange::DefineQuery(report_query_in(shape, true))])
+            .expect("report");
+        let world = apply(&report, &people, &ops);
         check_all(&world);
     }
 
     /// SCL-023: the decisions with the summaries declared are the decisions without them, except
-    /// a refusal for the fan-out cap.
+    /// a refusal for the fan-out cap. Both worlds take every operation side by side; one the cap
+    /// refuses is left out of both, and every other decision and the records after it are compared.
     #[test]
-    fn summaries_change_no_decision(ops in proptest::collection::vec(op(), 1..30)) {
+    fn summaries_change_no_decision((shape, ops) in case(1..30)) {
         let (plain, people) = fielded();
-        let mut twin = report_query();
-        twin.aggregates = Some(pairs().into_iter().map(|(_, live)| live).collect());
-        let without = change(&plain, vec![SchemaChange::DefineQuery(twin)]).expect("twin");
-        let with = with_report(&plain);
-        let a = apply(&with, &people, &ops);
-        let b = apply(&without, &people, &ops);
-        let records = |w: &World| tenant(w).records.get(&object("note")).cloned().unwrap_or_default();
-        let capped = ops.iter().any(|op| match op {
-            Op::Create { parents, .. } | Op::Update { parents, .. } => {
-                parents.iter().collect::<BTreeSet<_>>().len() > 2
+        let defined = |maintained| {
+            change(&plain, vec![SchemaChange::DefineQuery(report_query_in(shape, maintained))])
+                .expect("report")
+        };
+        let mut with = Lane::new(&defined(true), true);
+        let mut without = Lane::new(&defined(false), false);
+        for (i, op) in ops.iter().enumerate() {
+            if with.keep(op) {
+                prop_assert!(without.keep(op));
+                continue;
             }
-            Op::Delete { .. } => false,
-        });
-        if !capped {
-            prop_assert_eq!(records(&a), records(&b));
+            let (a, b) = (with.plan(i, op, &people), without.plan(i, op, &people));
+            let (Some((ia, wa)), Some((ib, wb))) = (a.clone(), b.clone()) else {
+                prop_assert!(a.is_none() && b.is_none(), "both have nothing to act on");
+                continue;
+            };
+            let now = 5_000 + i as i64;
+            match (with.world.step(&ia, &ctx("alpha", wa, now)), without.world.step(&ib, &ctx("alpha", wb, now))) {
+                (Ok((na, da)), Ok((nb, db))) => {
+                    prop_assert_eq!(&da.output, &db.output);
+                    with.take(op, na, &da.output);
+                    without.take(op, nb, &db.output);
+                }
+                (Err(e), Ok(_)) if is_cap(&e) => {}
+                (Err(x), Err(y)) => prop_assert_eq!(x.kind, y.kind),
+                (x, y) => prop_assert!(false, "with summaries {:?}, without {:?}", x.err(), y.err()),
+            }
+            prop_assert_eq!(notes_of(&with.world), notes_of(&without.world));
         }
     }
+}
+
+/// The generator reaches every kind of operation and every edge it is meant to: printed with
+/// `--nocapture`, from 48 cases drawn as the properties draw them.
+#[test]
+fn the_generator_reaches_every_kind() {
+    use proptest::strategy::ValueTree;
+    use proptest::test_runner::{Config, RngAlgorithm, TestRng, TestRunner};
+    let mut runner = TestRunner::new_with_rng(
+        Config::default(),
+        TestRng::deterministic_rng(RngAlgorithm::ChaCha),
+    );
+    let strategy = case(1..40);
+    let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
+    let mut add = |kind: &'static str| *counts.entry(kind).or_default() += 1;
+    for _ in 0..48 {
+        let (shape, ops) = strategy.new_tree(&mut runner).unwrap().current();
+        let local = local_ms(shape);
+        if shape.offset.is_none() {
+            add("shape: no offset");
+        }
+        if shape.offset.is_some_and(|o| o.abs() > 1440) {
+            add("shape: offset clamped to a day");
+        }
+        if shape.offset.is_some_and(|o| o < 0) {
+            add("shape: negative offset");
+        }
+        if shape.week.is_none() {
+            add("shape: no week start");
+        }
+        if shape.week.is_some_and(|w| w > 6) {
+            add("shape: week start past Sunday");
+        }
+        let edges = |at: i64| {
+            let mut found = Vec::new();
+            if at < 0 {
+                found.push("time: before the epoch");
+            }
+            if [0, 1, DAY - 1].contains(&(at + local).rem_euclid(DAY)) {
+                found.push("time: within 1 ms of a local midnight");
+            }
+            found
+        };
+        for op in &ops {
+            match op {
+                Op::Create { at, .. } => {
+                    add("create");
+                    edges(*at).into_iter().for_each(&mut add);
+                }
+                Op::Tipped { at, by_writer, .. } => {
+                    add(if *by_writer {
+                        "create with a tip, by its subject"
+                    } else {
+                        "create with a tip, by the owner"
+                    });
+                    edges(*at).into_iter().for_each(&mut add);
+                }
+                Op::Update { at, kind, .. } => {
+                    add("update");
+                    if let Some(at) = at {
+                        add("update: moves the time");
+                        edges(*at).into_iter().for_each(&mut add);
+                    }
+                    if kind.is_some() {
+                        add("update: moves the second key");
+                    }
+                }
+                Op::Delete { .. } => add("delete"),
+                Op::Reshape(_) => add("schema change: rebucket"),
+                Op::Snapshot => add("snapshot"),
+                Op::Restore => add("restore"),
+                Op::Erase => add("erasure"),
+            }
+        }
+    }
+    eprintln!("generator counts over 48 cases: {counts:#?}");
+    for (kind, n) in &counts {
+        assert!(*n >= 5, "{kind} drawn only {n} times");
+    }
+    assert_eq!(counts.len(), 18, "every kind is drawn: {counts:#?}");
 }
 
 #[test]
@@ -1039,6 +1436,17 @@ fn a_summary_keeping_a_personal_value_is_refused() {
     )]);
     let why = refused(&marked, grouped.clone());
     assert!(why.contains("team is personal"), "{why}");
+    let mut second = report_query();
+    second.aggregates = Some(vec![agg(
+        "by_kind_team",
+        AggregateKind::Count,
+        None,
+        (Some("kind"), Some("team")),
+        None,
+        audience(&["writer"], None),
+    )]);
+    let why = refused(&marked, second);
+    assert!(why.contains("team is personal"), "as the second key: {why}");
     let mut least = report_query();
     least.aggregates = Some(vec![agg(
         "least",
@@ -1161,4 +1569,215 @@ fn the_verify_recount_catches_a_planted_key_derivation_bug() {
         !verify(&kept).is_empty(),
         "the independent recount finds the bug"
     );
+}
+
+/// Leave summary `key` not ready, as a change of groups computed under an older schema does.
+fn left_stale(world: &World, key: &str) -> World {
+    let t = tenant(world);
+    let stale = StateDelta {
+        tenant: t.id.clone(),
+        base_revision: Some(t.revision),
+        new_revision: StateRevision(t.revision.0 + 1),
+        next_record: t.next_record,
+        event_seq: t.event_seq,
+        ops: vec![DeltaOp::Summary(SummaryDelta {
+            summary: key.to_string(),
+            version: SchemaVersion(t.schema.version.0 - 1),
+            change: SummaryChange::Groups(vec![]),
+        })],
+    };
+    let next = apply_delta(Some(&t), &stale).expect("applied");
+    assert!(!next.summaries.as_ref().unwrap()[key].ready);
+    let mut tenants = world.tenants.clone();
+    tenants.insert(t.id.clone(), Arc::new(next));
+    World { tenants }
+}
+
+/// SCL-024: an ordinary commit that holds a summary left not ready and its whole type (the kernel's
+/// world holds everything) rebuilds it, whether or not it writes the summary's type.
+#[test]
+fn an_ordinary_commit_rebuilds_a_summary_left_not_ready() {
+    let (world, people) = fielded();
+    let one = |amount: i64, at: i64| Op::Create {
+        team: 1,
+        kind: 1,
+        amount: Some(amount),
+        at,
+        parents: vec![],
+    };
+    let world = apply(
+        &with_report(&world),
+        &people,
+        &[one(5, 0), one(8, 40 * DAY)],
+    );
+    let key = summary::key("report", "sum_month");
+    let world = left_stale(&world, &key);
+    // Slugs are numbered by position: the first two keep this note's apart from the earlier ones.
+    let world = apply(
+        &world,
+        &people,
+        &[Op::Snapshot, Op::Snapshot, one(13, 70 * DAY)],
+    );
+    check_all(&world);
+    // A commit that writes no note rebuilds it too.
+    let world = left_stale(&world, &key);
+    let (world, _) = world
+        .step(
+            &Intent::UpdateRecord {
+                object: object("person"),
+                id: people[0],
+                fields: BTreeMap::from([(field("name"), text("ann b"))]),
+                expected_version: None,
+            },
+            &ctx("alpha", owner(), 9_500),
+        )
+        .expect("a person renamed");
+    check_all(&world);
+}
+
+/// The system reads records by the policies like any reader and holds no role of the audience:
+/// it is answered from the records, never from the summary.
+#[test]
+fn the_system_is_answered_from_the_records() {
+    let (world, people) = fielded();
+    let world = apply(
+        &with_report(&world),
+        &people,
+        &[Op::Create {
+            team: 0,
+            kind: 0,
+            amount: Some(5),
+            at: 0,
+            parents: vec![],
+        }],
+    );
+    for name in ["count_all", "sum_team_kind", "sum_month"] {
+        let served = run_as(&world, Principal::System, name);
+        let computed = run_as(&world, Principal::System, &format!("{name}_live"));
+        match (served, computed) {
+            (Ok(s), Ok(c)) => {
+                assert_eq!(s.maintained, None, "{name}: from the records");
+                assert_eq!(s.groups, c.groups, "{name}");
+            }
+            (Err(s), Err(c)) => assert_eq!(s.kind, c.kind, "{name}"),
+            (s, c) => panic!("{name}: served {s:?} but computed {c:?}"),
+        }
+    }
+    let t = tenant(&world);
+    let why = summary::may_see(&t, &summary::key("report", "count_all"), &Principal::System)
+        .expect_err("the system does not see the state");
+    assert!(why.contains("only the audience"), "{why}");
+}
+
+/// A filter that tests a role of the reader, or follows a reference to another record, is not
+/// decided on the record alone: refused (SCL-049).
+#[test]
+fn a_summary_whose_filter_tests_a_role_or_follows_a_reference_is_refused() {
+    let (world, people) = fielded();
+    let world = change(
+        &world,
+        vec![SchemaChange::DefineField {
+            object: object("note"),
+            field: field_def(
+                "up",
+                FieldType::Ref {
+                    target: object("note"),
+                    on_delete: OnDelete::SetNull,
+                },
+                false,
+            ),
+        }],
+    )
+    .expect("a note above");
+    let mut q = one_maintained(audience(&["writer"], None), "amount");
+    q.filter = Some(Expr::HasRole(role("editor")));
+    let why = refused(&world, q.clone());
+    assert!(why.contains("tests a role"), "{why}");
+    q.filter = Some(eq(
+        Expr::Through(Scope::Record, "author".into(), "name".into()),
+        lit("ann"),
+    ));
+    let why = refused(&world, q.clone());
+    assert!(why.contains("follows a reference"), "{why}");
+    q.filter = Some(Expr::AncestorOf(
+        Box::new(Expr::Lit(Value::Ref(people[0]))),
+        Box::new(var(Scope::Record, "$id")),
+        Box::new(lit("note")),
+        Box::new(lit("up")),
+    ));
+    let why = refused(&world, q);
+    assert!(why.contains("follows a reference"), "{why}");
+}
+
+/// Clears the planted key bug even when the test fails.
+struct Planted;
+
+impl Planted {
+    fn new() -> Planted {
+        summary::plant_key_bug(true);
+        Planted
+    }
+}
+
+impl Drop for Planted {
+    fn drop(&mut self) {
+        summary::plant_key_bug(false);
+    }
+}
+
+/// Verify derives its keys apart from `summary::group_keys`: with a bug planted in group_keys
+/// itself (a time on the last local day of a month counted in the next), the summary kept by the
+/// commits agrees with every path that shares group_keys, the recount and the twin computed from
+/// the records, and Verify alone finds it.
+#[test]
+fn the_verify_recount_does_not_share_group_keys() {
+    let (world, people) = fielded();
+    let world = with_report(&world);
+    let bucket = TimeBucket {
+        unit: TimeBucketUnit::Month,
+        offset_minutes: Some(60),
+        week_start: Some(0),
+    };
+    let feb = summary::bucket_start(&bucket, 40 * DAY);
+    let ops: Vec<Op> = [feb - DAY / 2, feb + DAY / 2, feb + 14 * DAY, feb - 10 * DAY]
+        .iter()
+        .enumerate()
+        .map(|(i, at)| Op::Create {
+            team: 0,
+            kind: 0,
+            amount: Some(10 + i as i64),
+            at: *at,
+            parents: vec![],
+        })
+        .collect();
+    let key = summary::key("report", "sum_month");
+    let planted = Planted::new();
+    let world = apply(&world, &people, &ops);
+    let t = tenant(&world);
+    let held = t.summaries.as_ref().unwrap()[&key].clone();
+    let notes: Vec<Arc<Record>> = t.records[&object("note")].values().cloned().collect();
+    let mut recount = Recount::new(&t.schema, &key).unwrap();
+    recount.add(notes.iter());
+    let shared = summary::same_groups(&held, &recount.finish(t.schema.version));
+    let served = run_as(&world, writer(), "sum_month").unwrap().groups;
+    let computed = run_as(&world, owner(), "sum_month_live").unwrap().groups;
+    let mut verify = Verify::new(&t.schema, &key).unwrap();
+    verify.add(notes.iter());
+    let found = verify.compare(Some(&held));
+    drop(planted);
+    assert!(
+        shared,
+        "the recount shares group_keys and agrees with the bug"
+    );
+    assert_eq!(
+        served, computed,
+        "so does the twin computed from the records"
+    );
+    assert!(!found.is_empty(), "Verify finds the planted bug");
+    // Without the bug the same records agree everywhere.
+    let mut clean = Verify::new(&t.schema, &key).unwrap();
+    clean.add(notes.iter());
+    let mut fixed = Recount::new(&t.schema, &key).unwrap();
+    fixed.add(notes.iter());
+    assert_eq!(clean.compare(Some(&fixed.finish(t.schema.version))), vec![]);
 }

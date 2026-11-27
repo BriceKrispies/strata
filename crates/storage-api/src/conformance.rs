@@ -3320,40 +3320,43 @@ pub fn summaries_conform(store: &dyn Store) {
 
     // A change of groups computed under an older schema version leaves the summary not ready.
     let key = summary::key("note_stats", "count_by_status");
-    let loaded = store.load_at(&alpha, &[]).unwrap();
-    let t = loaded.state.tenant.unwrap();
-    let context = ctx("alpha", owner.clone(), 99_999);
-    let stale = Transition {
-        delta: StateDelta {
-            tenant: alpha.clone(),
-            base_revision: Some(t.revision),
-            new_revision: StateRevision(t.revision.0 + 1),
-            next_record: t.next_record,
-            event_seq: t.event_seq,
-            ops: vec![DeltaOp::Summary(SummaryDelta {
-                summary: key.clone(),
-                version: SchemaVersion(t.schema.version.0 - 1),
-                change: SummaryChange::Groups(vec![SummaryGroup {
-                    key: vec![Value::Null],
-                    count: 1,
-                    valued: 0,
-                    sum: "0".into(),
-                    values: vec![],
-                }]),
-            })],
-        },
-        events: vec![],
-        effects: vec![],
-        evidence: vec![],
-        output: Output::Member,
+    let leave_stale = |at: i64| {
+        let loaded = store.load_at(&alpha, &[]).unwrap();
+        let t = loaded.state.tenant.unwrap();
+        let context = ctx("alpha", owner.clone(), at);
+        let stale = Transition {
+            delta: StateDelta {
+                tenant: alpha.clone(),
+                base_revision: Some(t.revision),
+                new_revision: StateRevision(t.revision.0 + 1),
+                next_record: t.next_record,
+                event_seq: t.event_seq,
+                ops: vec![DeltaOp::Summary(SummaryDelta {
+                    summary: key.clone(),
+                    version: SchemaVersion(t.schema.version.0 - 1),
+                    change: SummaryChange::Groups(vec![SummaryGroup {
+                        key: vec![Value::Null],
+                        count: 1,
+                        valued: 0,
+                        sum: "0".into(),
+                        values: vec![],
+                    }]),
+                })],
+            },
+            events: vec![],
+            effects: vec![],
+            evidence: vec![],
+            output: Output::Member,
+        };
+        let intent = Intent::AssignRole {
+            principal: principal_id("alpha:writer1"),
+            role: role("writer"),
+        };
+        store
+            .commit(&Commit::of(&intent, &context, &stale, loaded.generation))
+            .expect("the stale change is committed");
     };
-    let intent = Intent::AssignRole {
-        principal: principal_id("alpha:writer1"),
-        role: role("writer"),
-    };
-    store
-        .commit(&Commit::of(&intent, &context, &stale, loaded.generation))
-        .expect("the stale change is committed");
+    leave_stale(99_999);
     let after = store
         .load(&alpha, &[Need::Summary(key.clone())])
         .unwrap()
@@ -3377,7 +3380,7 @@ pub fn summaries_conform(store: &dyn Store) {
             expected_version: None,
             existing: ExistingData::Reject,
         },
-        &ctx("alpha", owner, 100_000),
+        &ctx("alpha", owner.clone(), 100_000),
     )
     .expect("an unrelated schema change");
     let recounted = crate::summaries::recount(store, &alpha, &key, 2)
@@ -3388,4 +3391,42 @@ pub fn summaries_conform(store: &dyn Store) {
         "{key} rebuilt: {:?}",
         recounted.differences()
     );
+
+    // SCL-024: so does an ordinary commit whose snapshot holds the summary and its whole type.
+    leave_stale(100_100);
+    let note = object("note");
+    let loaded = store
+        .load_at(
+            &alpha,
+            &[Need::Summary(key.clone()), Need::AllOf(note.clone())],
+        )
+        .unwrap();
+    let intent = Intent::UpdateRecord {
+        object: note,
+        id: ids[0],
+        fields: BTreeMap::from([(field("rank"), Value::Int(4))]),
+        expected_version: None,
+    };
+    let context = ctx("alpha", owner.clone(), 100_200);
+    let transition =
+        strata_kernel::transition(&loaded.state, &intent, &context).expect("an ordinary update");
+    store
+        .commit(&Commit::of(
+            &intent,
+            &context,
+            &transition,
+            loaded.generation,
+        ))
+        .expect("committed");
+    for name in ["count_by_status", "rank_sum"] {
+        let key = summary::key("note_stats", name);
+        let recounted = crate::summaries::recount(store, &alpha, &key, 2)
+            .unwrap()
+            .expect("declared");
+        assert!(
+            recounted.equal(),
+            "{key} after an ordinary commit: {:?}",
+            recounted.differences()
+        );
+    }
 }
