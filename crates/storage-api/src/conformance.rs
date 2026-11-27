@@ -14,10 +14,12 @@ use std::collections::BTreeMap;
 use strata_kernel::testkit::*;
 use strata_kernel::*;
 
+mod concurrency;
 mod generation;
 pub mod read_differential;
 mod resident;
 mod scope;
+pub use concurrency::concurrent_commits_conform;
 pub use generation::{
     a_commit_names_the_generation_it_was_decided_on, generation_follows_every_store_method,
     generations_are_reproducible_from_the_seed,

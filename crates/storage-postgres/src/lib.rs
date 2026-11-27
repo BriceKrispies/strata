@@ -2201,7 +2201,7 @@ impl PostgresStore {
         for object in strata_storage_api::changed_objects(delta) {
             raise_object_revision(t, object.as_str())?;
         }
-        for key in strata_storage_api::scope::written_keys(delta) {
+        for key in strata_storage_api::scope::commit_written_keys(commit) {
             mark_scope(t, &key, produced.counter)?;
         }
         // The generation is raised in the transaction that changes what a load returns, and is
@@ -4776,13 +4776,15 @@ impl Store for PostgresStore {
                 insert_jobs(t, tenant, &jobs, Timestamp(0))?;
             }
             // A restore draws a new nonce and raises the counter, in this transaction.
+            let counter = held.map_or(0, |g| g.counter) + 1;
             write_generation(
                 t,
                 &Generation {
                     nonce: self.nonces.draw(tenant),
-                    counter: held.map_or(0, |g| g.counter) + 1,
+                    counter,
                 },
             )?;
+            mark_scope(t, strata_storage_api::scope::EVERYTHING, counter)?;
             Ok(())
         })?;
         let _ = self.wake_refresh(tenant, &scope);

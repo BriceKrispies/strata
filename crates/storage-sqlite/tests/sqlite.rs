@@ -477,10 +477,6 @@ fn open_tenant_files_are_bounded() {
     }
 }
 
-/// The tenant generation of the contract holds on SQLite: it follows what a load returns for
-/// every method of the trait, a commit is accepted only at the generation its decision was made
-/// on, a load's generation is the generation of its rows under concurrent commits, and a seeded
-/// store is reproducible.
 /// Scoped commits on SQLite (ST-4): a commit conflicts only on a write to what its decision read.
 #[test]
 fn sqlite_scopes_commits_by_read_and_write_set() {
@@ -488,6 +484,18 @@ fn sqlite_scopes_commits_by_read_and_write_set() {
     conformance::scoped_commits_conform(&store);
 }
 
+/// Writers at once on one SQLite file (ST-4): the serial run in commit order, and one commit and
+/// one replay for two requests with one idempotency key.
+#[test]
+fn sqlite_commits_concurrent_writers_serially() {
+    let store = SqliteStore::open(&fresh_path("concurrent"), Timestamp(1)).unwrap();
+    conformance::concurrent_commits_conform(&store);
+}
+
+/// The tenant generation of the contract holds on SQLite: it follows what a load returns for
+/// every method of the trait, a commit is accepted only at the generation its decision was made
+/// on, a load's generation is the generation of its rows under concurrent commits, and a seeded
+/// store is reproducible.
 // Verifies: STO-001
 #[test]
 fn sqlite_keeps_the_tenant_generation() {

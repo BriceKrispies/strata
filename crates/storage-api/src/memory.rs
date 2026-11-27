@@ -1810,6 +1810,10 @@ impl Store for MemoryStore {
                 counter,
             },
         );
+        inner.marks.insert(
+            (tenant.clone(), crate::scope::EVERYTHING.to_string()),
+            counter,
+        );
         self.epoch.fetch_add(1, Ordering::Relaxed);
         // The membership and wake rows no longer rest on the records that were put back: every
         // segment is evaluated again as if its predicate had changed (WG-5167).
@@ -2399,7 +2403,7 @@ fn commit_in(
         None => Generation::first(nonces.draw(tenant)),
     };
     inner.generations.insert(tenant.clone(), produced);
-    for key in crate::scope::written_keys(&commit.delta) {
+    for key in crate::scope::commit_written_keys(commit) {
         inner.marks.insert((tenant.clone(), key), produced.counter);
     }
     for object in crate::changed_objects(&commit.delta) {

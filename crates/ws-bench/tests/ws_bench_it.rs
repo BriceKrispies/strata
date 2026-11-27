@@ -468,7 +468,14 @@ fn a_restart_is_cold_and_the_stale_cache_that_survives_it_is_caught() {
     // Each restart empties the working set: the header is decoded again after each.
     assert!(header.store_side.schema_decodes.is_some_and(|d| d >= 3));
     let stale = play(&scenario, Mode::Stale, 4, StoreSpec::Memory);
-    assert!(stale.coherence.divergences > 0, "{:?}", stale.coherence);
+    // A stale header now costs a scoped commit a conflict and a retry, not a wrong answer (ST-4):
+    // it is caught as a divergence or as retries the fresh stack does not make.
+    assert!(
+        stale.coherence.divergences > 0 || stale.conflicts.retries > none.conflicts.retries,
+        "{:?} {:?}",
+        stale.coherence,
+        stale.conflicts
+    );
 }
 
 #[test]
@@ -587,4 +594,24 @@ fn writers_to_different_types_no_longer_retry() {
         "{:?}",
         scoped.coherence.first
     );
+}
+
+/// Writers on threads at once (ST-4, SCL-017): writers of different object types commit without a
+/// retry, on memory and on SQLite; writers of one type that read it may retry, and every commit of
+/// both lands.
+// Verifies: SCL-017
+#[test]
+fn concurrent_writers_to_different_types_commit_without_a_retry() {
+    for spec in [StoreSpec::Memory, StoreSpec::Sqlite(None)] {
+        let opened = spec.open(7).expect("open");
+        let store = opened.primary.clone();
+        let disjoint = strata_ws_bench::concurrent::writers(store.as_ref(), 4, 4, 25).unwrap();
+        assert_eq!(disjoint.commits, 100, "{disjoint:?}");
+        assert_eq!(disjoint.failed, 0, "{disjoint:?}");
+        assert_eq!(disjoint.retries, 0, "{disjoint:?}");
+        let opened = spec.open(8).expect("open");
+        let store = opened.primary.clone();
+        let shared = strata_ws_bench::concurrent::writers(store.as_ref(), 4, 1, 25).unwrap();
+        assert_eq!(shared.commits + shared.failed, 100, "{shared:?}");
+    }
 }

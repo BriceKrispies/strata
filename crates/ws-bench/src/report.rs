@@ -189,4 +189,7 @@ pub struct Report {
     pub object_aliases: BTreeMap<String, String>,
     /// Operations the primary tenant could not map onto its schema when it was opened.
     pub unmapped: Vec<String>,
+    /// Writers on threads at once, when the run asked for them (`--writers`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub concurrent: Option<crate::concurrent::ConcurrentReport>,
 }

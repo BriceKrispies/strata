@@ -189,11 +189,195 @@ pub fn scoped_commits_conform(store: &dyn Store) {
 
     // A plain execute never counts a commit to another type as a conflict.
     pair.clock += 1;
-    let done = execute(
-        store,
-        &new_person("Hopper"),
-        &ctx("alpha", writer(), pair.clock),
-    )
-    .unwrap();
+    let context = ctx("alpha", writer(), pair.clock);
+    let done = execute(store, &new_person("Hopper"), &context).unwrap();
     assert_eq!(done.conflicts, 0);
+    pair.world = pair.world.step(&new_person("Hopper"), &context).unwrap().0;
+    pair.agree("alpha");
+
+    reads_through_a_reference_conflict(store, &mut pair);
+    deletes_mark_their_type(store, &mut pair);
+    a_refused_rebase_changes_nothing(store, &mut pair);
+    a_restore_refuses_every_earlier_view(store, &mut pair);
+}
+
+fn person_id(transition: &Transition) -> RecordId {
+    match transition.output {
+        Output::Record { id, .. } => id,
+        ref other => panic!("unexpected output {other:?}"),
+    }
+}
+
+fn note_by(title: &str, slug: &str, author: RecordId) -> Intent {
+    Intent::CreateRecord {
+        object: object("note"),
+        fields: BTreeMap::from([
+            (field("title"), text(title)),
+            (field("slug"), text(slug)),
+            (field("author"), Value::Ref(author)),
+        ]),
+    }
+}
+
+/// A decision that reads a person (the author a note refers to) and writes a note conflicts with a
+/// concurrent delete of that person: it read a type it does not write.
+fn reads_through_a_reference_conflict(store: &dyn Store, pair: &mut Pair<'_>) {
+    let alpha = tenant_id("alpha");
+    let editor = || user("alpha:editor");
+    let author = person_id(&pair.ok("alpha", editor(), new_person("Lovelace")));
+    let stale = decide(
+        store,
+        "alpha",
+        user("alpha:writer1"),
+        note_by("Cites", "cites", author),
+        6_000,
+    );
+    assert!(stale.scope.reads.contains("person"));
+    assert!(written_of(&stale).contains("note") && !written_of(&stale).contains("person"));
+    pair.ok(
+        "alpha",
+        editor(),
+        Intent::DeleteRecord {
+            object: object("person"),
+            id: author,
+            expected_version: None,
+        },
+    );
+    let revision = store.tenant_summary(&alpha).unwrap().unwrap().revision;
+    let error = commit(store, &stale).unwrap_err();
+    assert!(
+        matches!(error, StoreError::Conflict { .. }),
+        "got {error:?}"
+    );
+    assert_eq!(
+        store.tenant_summary(&alpha).unwrap().unwrap().revision,
+        revision
+    );
+    pair.agree("alpha");
+}
+
+fn written_of(pending: &Pending) -> std::collections::BTreeSet<String> {
+    crate::scope::commit_written_keys(&pending.commit)
+}
+
+/// A delete writes its type: a decision that read the type conflicts with it, and one that read
+/// another type does not.
+fn deletes_mark_their_type(store: &dyn Store, pair: &mut Pair<'_>) {
+    let editor = || user("alpha:editor");
+    let doomed = pair.note("alpha", "Doomed", "doomed");
+    let delete = |pair: &mut Pair<'_>, id| {
+        pair.ok(
+            "alpha",
+            editor(),
+            Intent::DeleteRecord {
+                object: object("note"),
+                id,
+                expected_version: None,
+            },
+        );
+    };
+    let stale = decide(
+        store,
+        "alpha",
+        user("alpha:writer1"),
+        new_note("After", "after"),
+        6_100,
+    );
+    delete(pair, doomed);
+    let error = commit(store, &stale).unwrap_err();
+    assert!(
+        matches!(error, StoreError::Conflict { .. }),
+        "got {error:?}"
+    );
+    pair.agree("alpha");
+
+    let doomed = pair.note("alpha", "Doomed again", "doomed-again");
+    let person = decide(store, "alpha", editor(), new_person("Hamilton"), 6_101);
+    delete(pair, doomed);
+    commit(store, &person).expect("a delete of another type does not refuse it");
+    serial(pair, &person);
+    pair.agree("alpha");
+
+    // A decided delete loses to a concurrent write to its own type.
+    let doomed = pair.note("alpha", "Twice", "twice");
+    let stale = decide(
+        store,
+        "alpha",
+        editor(),
+        Intent::DeleteRecord {
+            object: object("note"),
+            id: doomed,
+            expected_version: None,
+        },
+        6_102,
+    );
+    assert!(written_of(&stale).contains("note"));
+    pair.note("alpha", "Between", "between");
+    let error = commit(store, &stale).unwrap_err();
+    assert!(
+        matches!(error, StoreError::Conflict { .. }),
+        "got {error:?}"
+    );
+    pair.agree("alpha");
+}
+
+/// When the store decides a commit again and that decision is refused, the refusal is returned and
+/// nothing changes; so is a rebased commit not based on the store's counters.
+fn a_refused_rebase_changes_nothing(store: &dyn Store, pair: &mut Pair<'_>) {
+    let alpha = tenant_id("alpha");
+    let pending = decide(
+        store,
+        "alpha",
+        user("alpha:writer1"),
+        new_note("Moot", "moot"),
+        6_200,
+    );
+    pair.ok("alpha", user("alpha:editor"), new_person("Noether"));
+    let before = store.load_at(&alpha, &[]).unwrap().generation;
+    let refuse = |_: &RebaseBase| -> crate::StoreResult<Commit> {
+        Err(StoreError::Invalid("the decision is refused".into()))
+    };
+    let error = store
+        .commit_scoped(&pending.commit, &pending.scope, &refuse)
+        .unwrap_err();
+    assert_eq!(error, StoreError::Invalid("the decision is refused".into()));
+    assert_eq!(store.load_at(&alpha, &[]).unwrap().generation, before);
+    let unrebased = |_: &RebaseBase| -> crate::StoreResult<Commit> { Ok(pending.commit.clone()) };
+    let error = store
+        .commit_scoped(&pending.commit, &pending.scope, &unrebased)
+        .unwrap_err();
+    assert!(matches!(error, StoreError::Invalid(_)), "got {error:?}");
+    assert_eq!(store.load_at(&alpha, &[]).unwrap().generation, before);
+    pair.agree("alpha");
+}
+
+/// A restore replaces the whole tenant: every view from before it conflicts, whatever it read, and
+/// a view taken after it commits.
+fn a_restore_refuses_every_earlier_view(store: &dyn Store, pair: &mut Pair<'_>) {
+    let alpha = tenant_id("alpha");
+    let snapshot = store
+        .create_snapshot(&alpha, "before", Timestamp(pair.clock))
+        .unwrap();
+    let person = decide(
+        store,
+        "alpha",
+        user("alpha:editor"),
+        new_person("Germain"),
+        6_300,
+    );
+    assert!(person.scope.reads.iter().all(|key| key != "note"));
+    store.restore_snapshot(&alpha, snapshot.id, None).unwrap();
+    let error = commit(store, &person).unwrap_err();
+    assert!(
+        matches!(error, StoreError::Conflict { .. }),
+        "got {error:?}"
+    );
+    let after = decide(
+        store,
+        "alpha",
+        user("alpha:editor"),
+        new_person("Germain"),
+        6_301,
+    );
+    commit(store, &after).expect("a view from after the restore commits");
 }

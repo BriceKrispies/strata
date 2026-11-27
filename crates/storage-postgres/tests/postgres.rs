@@ -170,6 +170,14 @@ fn postgres_scopes_commits_by_read_and_write_set() {
     conformance::scoped_commits_conform(&fresh_store());
 }
 
+/// Writers at once on PostgreSQL (ST-4): the serial run in commit order, and one commit and one
+/// replay for two requests with one idempotency key.
+#[test]
+#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
+fn postgres_commits_concurrent_writers_serially() {
+    conformance::concurrent_commits_conform(&fresh_store());
+}
+
 /// Verifies: STO-002
 ///
 /// The generation is one small row: it is read from a tenant whose schema document cannot be read.

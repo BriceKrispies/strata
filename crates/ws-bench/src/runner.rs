@@ -58,6 +58,10 @@ pub struct Config {
     /// Contended updates are guarded by the whole tenant's revision, as before scoped commits:
     /// the baseline the scoped guard is measured against (ST-4).
     pub whole_tenant_guard: bool,
+    /// Writers run on threads at once after the scenario ([`crate::concurrent`]); 0 for none.
+    pub writers: usize,
+    /// The object types those writers write, writer `i` the type `i % writer_types`.
+    pub writer_types: usize,
 }
 
 /// The budget of `--mode full` when none is given: 64 MiB.
@@ -75,6 +79,8 @@ impl Config {
             reuse: false,
             budget_bytes: DEFAULT_BUDGET_BYTES,
             whole_tenant_guard: false,
+            writers: 0,
+            writer_types: 1,
         }
     }
 }
@@ -215,6 +221,7 @@ pub fn run(
                 .collect()
         })
         .collect();
+    let under_test = opened.primary.clone();
     let counting = Arc::new(CountingHook::with_bytes(cfg.count_bytes));
     let built = build(
         opened.primary.clone(),
@@ -257,6 +264,14 @@ pub fn run(
         .as_ref()
         .map_or(0, |s| s.count as usize)
         + 1;
+    if cfg.writers > 0 {
+        report.concurrent = Some(crate::concurrent::writers(
+            under_test.as_ref(),
+            cfg.writers,
+            cfg.writer_types,
+            25,
+        )?);
+    }
     Ok(report)
 }
 

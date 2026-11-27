@@ -2157,7 +2157,16 @@ fn execute_guarded(
         let (mut transition, decided_on) = loop {
             let list: Vec<Need> = wanted.iter().cloned().collect();
             let loaded = store.load_at(&ctx.tenant, &list)?;
-            if loaded.generation != generation {
+            // A commit that may be scoped is validated against the first load's generation: a
+            // write in between to anything it read is a conflict then, and any other costs no
+            // retry. Otherwise the commit names that generation and the store refuses it.
+            let tolerated = at.is_none()
+                && admission.is_none()
+                && matches!(
+                    (generation, loaded.generation),
+                    (Some(first), Some(now)) if first.nonce == now.nonce && now.counter > first.counter
+                );
+            if loaded.generation != generation && !tolerated {
                 // The tenant changed between two loads of one attempt: what was read is not one
                 // state. Start again from a fresh load, as a lost race does.
                 let found = loaded.state.tenant.as_deref().map(|t| t.revision);
@@ -2233,9 +2242,18 @@ fn execute_guarded(
             (Some(generation), Some(_))
                 if at.is_none() && admission.is_none() && decided.write.is_empty() =>
             {
+                let mut reads = scope::read_keys(&wanted);
+                // The key was looked up before deciding: a concurrent first use is a conflict,
+                // and the retry replays it.
+                if let Some(key) = &ctx.idempotency_key {
+                    reads.insert(scope::idempotency_key(
+                        &idempotency_scope_for(intent, ctx),
+                        key,
+                    ));
+                }
                 Some(scope::CommitScope {
                     since: since.unwrap_or(generation),
-                    reads: scope::read_keys(&wanted),
+                    reads,
                 })
             }
             _ => None,

@@ -5,6 +5,7 @@
 //!          [--loader enterprise|stub] [--scale small|medium|large] [--reuse <sqlite path>]
 //!          [--seed N] [--out report.json] [--coherence off|reads|full]
 //!          [--max-divergences N] [--count-bytes] [--fail-on-divergence] [--budget <bytes>]
+//!          [--writers N] [--writer-types N]
 //! ```
 //!
 //! The population is the enterprise corpus (`strata-corpus`) at `--scale`; `--loader stub` uses the
@@ -24,7 +25,7 @@ use strata_ws_bench::stores::StoreSpec;
 
 const USAGE: &str = "usage: ws-bench <scenario.jsonc> [--store memory|sqlite[:path]] \
 [--mode none|header|full|stale] [--seed N] [--out report.json] [--coherence off|reads|full] \
-[--max-divergences N] [--count-bytes] [--fail-on-divergence] [--budget <bytes>]";
+[--max-divergences N] [--count-bytes] [--fail-on-divergence] [--budget <bytes>] [--writers N] [--writer-types N]";
 
 /// The loader the harness populates tenants with.
 fn loader(stub: bool, scale: Scale) -> Box<dyn CorpusLoader> {
@@ -60,6 +61,7 @@ fn real_main() -> Result<ExitCode, String> {
     let mut scale = Scale::Small;
     let mut reuse = false;
     let mut budget = None;
+    let mut writers = (0usize, 1usize);
     while let Some(arg) = args.next() {
         let mut value = |name: &str| args.next().ok_or_else(|| format!("{name} needs a value"));
         match arg.as_str() {
@@ -103,6 +105,16 @@ fn real_main() -> Result<ExitCode, String> {
                         .map_err(|_| "--budget is a number of bytes".to_string())?,
                 )
             }
+            "--writers" => {
+                writers.0 = value("--writers")?
+                    .parse()
+                    .map_err(|_| "--writers is a number".to_string())?
+            }
+            "--writer-types" => {
+                writers.1 = value("--writer-types")?
+                    .parse()
+                    .map_err(|_| "--writer-types is a number".to_string())?
+            }
             "--count-bytes" => count_bytes = true,
             "--fail-on-divergence" => fail_on_divergence = true,
             "-h" | "--help" => {
@@ -127,6 +139,7 @@ fn real_main() -> Result<ExitCode, String> {
     config.max_divergences = max_divergences;
     config.count_bytes = count_bytes;
     config.reuse = reuse;
+    (config.writers, config.writer_types) = writers;
     if let Some(bytes) = budget {
         config.budget_bytes = bytes;
     }

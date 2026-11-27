@@ -44,6 +44,13 @@ fn memory_store_scopes_commits_by_read_and_write_set() {
     conformance::scoped_commits_conform(&MemoryStore::new());
 }
 
+/// Writers at once (ST-4): the outcome is the serial run in commit order, and two requests with
+/// one idempotency key give one commit and one replay.
+#[test]
+fn memory_store_commits_concurrent_writers_serially() {
+    conformance::concurrent_commits_conform(&MemoryStore::new());
+}
+
 #[test]
 fn resident_store_over_memory_scopes_commits() {
     let store =
