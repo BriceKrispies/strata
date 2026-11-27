@@ -1,0 +1,31 @@
+[package]
+autotests = false
+name = "strata-projections"
+description = "Typed projections built beside and switched by ready commits, paged report jobs, and the per-tenant warehouse feed."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+strata-kernel.workspace = true
+strata-storage-api.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rusqlite.workspace = true
+
+[dev-dependencies]
+strata-kernel = { workspace = true, features = ["testkit"] }
+proptest.workspace = true
+
+[[test]]
+name = "projections_it"
+path = "tests/projections_it.rs"
+
+[[test]]
+name = "projections_slow"
+path = "tests/projections_slow.rs"
+
+[lints]
+workspace = true
