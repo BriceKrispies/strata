@@ -6,13 +6,20 @@ use crate::typed::{Cell, Row, Shape, FIXED};
 use crate::{Error, Result};
 use strata_kernel::editor_rules::readable_fields;
 use strata_kernel::rules::{roles_of, Lookup};
-use strata_kernel::{visible_in, Principal, RecordId, RoleId, State, TenantId, Timestamp};
-use strata_storage_api::Store;
+use std::collections::BTreeMap;
+use std::sync::Arc;
+use strata_kernel::{
+    visible_in, ObjectTypeId, Principal, Record, RecordId, RoleId, State, TenantId, Timestamp,
+};
+use strata_storage_api::{archive, Store};
 
 /// The readers a set of rows is cut to: a row is kept only when every one of them may read its
 /// record, and a field only when every one of them may read it.
 pub(crate) struct Access {
     state: State,
+    /// The archived records of the tenant (D-8713): a records source reads them, and the
+    /// readers are decided on them as on the live ones.
+    archived: BTreeMap<ObjectTypeId, BTreeMap<RecordId, Arc<Record>>>,
     readers: Vec<Principal>,
     now: Timestamp,
 }
@@ -37,8 +44,23 @@ impl Access {
         if state.tenant.is_none() {
             return Err(Error::refused("unknown-tenant", tenant.as_str()));
         }
+        let mut archived: BTreeMap<ObjectTypeId, BTreeMap<RecordId, Arc<Record>>> = BTreeMap::new();
+        for (object, _) in store.archive_counts(tenant)? {
+            let mut after = None;
+            loop {
+                let page =
+                    archive::report_page(store, tenant, &object, after, archive::ARCHIVE_BATCH)?;
+                let held = archived.entry(object.clone()).or_default();
+                held.extend(page.records.into_iter().map(|r| (r.id, r)));
+                match page.next {
+                    Some(id) => after = Some(id),
+                    None => break,
+                }
+            }
+        }
         Ok(Some(Access {
             state,
+            archived,
             readers,
             now: Timestamp(now),
         }))
@@ -71,10 +93,12 @@ impl Access {
         let (Some(id), Some(version)) = (row[0].as_int(), row[1].as_int()) else {
             return Ok(None);
         };
+        let id = RecordId(id as u64);
         let Some(record) = tenant
             .records
             .get(&shape.object)
-            .and_then(|m| m.get(&RecordId(id as u64)))
+            .and_then(|m| m.get(&id))
+            .or_else(|| self.archived.get(&shape.object).and_then(|m| m.get(&id)))
         else {
             return Ok(None);
         };

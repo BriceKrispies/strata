@@ -1087,3 +1087,42 @@ fn a_digest_holds_only_what_both_its_owner_and_its_recipient_may_read() {
     let r = f.db.fetch_result(&f.store, all, &editor(), f.now).unwrap();
     assert!(r.rows.iter().all(|x| x.group[1] != Cell::Null));
 }
+
+/// A records source reads the type's archived records too, through the archive's report path
+/// (D-8713): moving records to the archive leaves a report's count unchanged.
+// Verifies: SCL-043
+#[test]
+fn a_records_source_counts_archived_records() {
+    let mut f = Fixture::new();
+    for i in 0..30 {
+        f.note(&format!("n{i}"), i, None, Some(i * DAY));
+    }
+    let mut def = by_status(Some(Window {
+        column: "published_at".into(),
+        start: 0,
+        end: 300 * DAY,
+    }));
+    def.id = "all-notes".into();
+    def.joins.clear();
+    def.filters.clear();
+    def.group_by = vec!["status".into()];
+    def.measures = vec![Measure {
+        kind: MeasureKind::Count,
+        column: None,
+    }];
+    def.source = Source::Records(object("note"));
+    f.db.define_report(&def).unwrap();
+    let count = |f: &Fixture| {
+        let (run, p) = f.db.run_report(&f.store, "all-notes", &editor(), f.now).unwrap();
+        let r = f.db.fetch_result(&f.store, run, &editor(), f.now).unwrap();
+        assert_eq!(r.rows.len(), 1, "{p:?} {r:?}");
+        r.rows[0].measures[0].clone()
+    };
+    assert_eq!(count(&f), Cell::Int(30));
+    let ids: Vec<RecordId> = f.state().records_of(&object("note")).map(|r| r.id).take(12).collect();
+    let at = f.store.load_at(&tenant(), &[]).unwrap().generation.unwrap();
+    let moved = f.store.archive_move(&tenant(), &object("note"), &ids, at).unwrap();
+    assert_eq!(moved.len(), 12);
+    assert_eq!(f.state().records_of(&object("note")).count(), 18);
+    assert_eq!(count(&f), Cell::Int(30), "the archived notes are still counted");
+}

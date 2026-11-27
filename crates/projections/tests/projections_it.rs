@@ -5,3 +5,5 @@ mod feed;
 mod history;
 mod projection;
 mod report;
+
+mod bulk;

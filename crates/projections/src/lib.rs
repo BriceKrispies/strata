@@ -16,6 +16,7 @@
 //!   consumer that is idempotent under redelivery.
 
 mod access;
+pub mod bulk;
 pub mod feed;
 pub mod projection;
 pub mod report;

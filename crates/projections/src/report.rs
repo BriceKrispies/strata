@@ -24,7 +24,7 @@ use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use strata_kernel::{Intent, Need, ObjectTypeId, Principal, RecordId, RoleId, StateRevision};
-use strata_storage_api::Store;
+use strata_storage_api::{archive, Store};
 
 /// The longest window a report may declare: 366 days of 24 hours (SCL-035).
 pub const MAX_WINDOW_MS: i64 = 366 * 24 * 60 * 60 * 1000;
@@ -879,6 +879,33 @@ impl ProjectionDb {
                     break;
                 }
                 after = recs.last().map(|r| r.id.0);
+            }
+            // The archived records of the type are records of the source too (D-8713): read
+            // through the archive's report path. A move during the copy raises the generation.
+            if !moved {
+                let mut next = None;
+                loop {
+                    let page = archive::report_page(
+                        store,
+                        &self.tenant,
+                        object,
+                        next,
+                        archive::ARCHIVE_BATCH,
+                    )?;
+                    let tx = self.conn.unchecked_transaction()?;
+                    {
+                        let mut st = tx.prepare_cached(&insert)?;
+                        for r in &page.records {
+                            st.execute(rusqlite::params_from_iter(shape.row(r).iter()))?;
+                        }
+                    }
+                    tx.commit()?;
+                    match page.next {
+                        Some(id) => next = Some(id),
+                        None => break,
+                    }
+                }
+                moved = store.generation(&self.tenant)? != Some(g);
             }
             if !moved {
                 return Ok((shape, pin));
