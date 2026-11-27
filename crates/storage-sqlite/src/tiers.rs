@@ -34,9 +34,11 @@ const REBUILD_CHUNK: i64 = 5_000;
 
 /// The object types whose index is withdrawn.
 pub(crate) fn withdrawn(conn: &Connection) -> StoreResult<BTreeSet<String>> {
-    Ok(select_strings(conn, "SELECT object FROM index_withdrawn", &[])?
-        .into_iter()
-        .collect())
+    Ok(
+        select_strings(conn, "SELECT object FROM index_withdrawn", &[])?
+            .into_iter()
+            .collect(),
+    )
 }
 
 /// Whether the index of `object` is withdrawn.
@@ -64,7 +66,11 @@ pub(crate) fn indexed_object(need: &Need) -> Option<&ObjectTypeId> {
 
 /// The rows that answer `need` on a type whose index is withdrawn: its records, read in full and
 /// kept as the kernel's definition of the need keeps them.
-pub(crate) fn scan_rows(conn: &Connection, object: &ObjectTypeId, need: &Need) -> StoreResult<Vec<String>> {
+pub(crate) fn scan_rows(
+    conn: &Connection,
+    object: &ObjectTypeId,
+    need: &Need,
+) -> StoreResult<Vec<String>> {
     let rows = super::all_of(conn, object)?;
     let mut records = Vec::with_capacity(rows.len());
     for data in &rows {
@@ -226,7 +232,11 @@ pub(crate) fn replace(tx: &Transaction<'_>, records: &[Arc<Record>]) -> StoreRes
     Ok(())
 }
 
-pub(crate) fn delete(tx: &Transaction<'_>, object: &ObjectTypeId, ids: &[RecordId]) -> StoreResult<u64> {
+pub(crate) fn delete(
+    tx: &Transaction<'_>,
+    object: &ObjectTypeId,
+    ids: &[RecordId],
+) -> StoreResult<u64> {
     let mut deleted = 0;
     for id in ids {
         deleted += tx

@@ -16,11 +16,11 @@
 //! through the same seam.
 
 use crate::app::ApiError;
-use strata_protocol::api::ErrorCode;
 use std::collections::BTreeMap;
 use std::sync::{Mutex, MutexGuard};
 use strata_kernel::query_plan::{plan_query, QueryPlan, MAX_PLAN_CANDIDATES};
 use strata_kernel::{limits, QueryDef, ReadRequest, TenantId, TenantSchema, Timestamp, ViewDef};
+use strata_protocol::api::ErrorCode;
 
 /// The length of a budget window.
 pub const WINDOW_MS: i64 = 60_000;
@@ -94,7 +94,11 @@ impl CostModel for BoundCost {
             QueryPlan::Index(_) => u64::from(MAX_PLAN_CANDIDATES),
             QueryPlan::Scan(_) => u64::from(limits::MAX_SCAN_RECORDS),
         };
-        let weight = if plan_query(schema, query).is_scan() { 2 } else { 1 };
+        let weight = if plan_query(schema, query).is_scan() {
+            2
+        } else {
+            1
+        };
         Charge {
             scan,
             cost: scan * weight,
@@ -103,7 +107,11 @@ impl CostModel for BoundCost {
 }
 
 /// The charge of one read request.
-pub fn request_charge(schema: &TenantSchema, request: &ReadRequest, model: &dyn CostModel) -> Charge {
+pub fn request_charge(
+    schema: &TenantSchema,
+    request: &ReadRequest,
+    model: &dyn CostModel,
+) -> Charge {
     match request {
         ReadRequest::Named { query, .. } => schema
             .queries
@@ -202,7 +210,11 @@ impl Meter {
             .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
-    fn current(windows: &mut BTreeMap<TenantId, Window>, tenant: &TenantId, now: Timestamp) -> Window {
+    fn current(
+        windows: &mut BTreeMap<TenantId, Window>,
+        tenant: &TenantId,
+        now: Timestamp,
+    ) -> Window {
         let start = window_start(now);
         if windows.len() >= MAX_TENANTS && !windows.contains_key(tenant) {
             windows.retain(|_, held| held.start == start);
@@ -235,10 +247,16 @@ impl Meter {
         if budget.time_ms.is_some_and(|limit| held.time_ms >= limit) {
             return Err(refuse(Spent::Time));
         }
-        if budget.scan.is_some_and(|limit| held.scan + charge.scan > limit) {
+        if budget
+            .scan
+            .is_some_and(|limit| held.scan + charge.scan > limit)
+        {
             return Err(refuse(Spent::Scan));
         }
-        if budget.cost.is_some_and(|limit| held.cost + charge.cost > limit) {
+        if budget
+            .cost
+            .is_some_and(|limit| held.cost + charge.cost > limit)
+        {
             return Err(refuse(Spent::Cost));
         }
         let entry = windows.entry(tenant.clone()).or_default();
@@ -302,6 +320,8 @@ mod tests {
         let meter = Meter::default();
         let budget = plan_budget("standard");
         let charge = Charge { scan: 1, cost: 1 };
-        assert!(meter.admit(&tenant_id("alpha"), &budget, charge, Timestamp(5)).is_ok());
+        assert!(meter
+            .admit(&tenant_id("alpha"), &budget, charge, Timestamp(5))
+            .is_ok());
     }
 }

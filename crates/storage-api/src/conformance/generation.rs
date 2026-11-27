@@ -927,6 +927,77 @@ fn cases<'a>() -> Vec<Case<'a>> {
             },
         );
     });
+    // Bulk jobs (D-8712): a batch raises the counter once per commit; an index's upkeep is not
+    // what a load returns.
+    case!("commit_batch", Expect::Raises, |f| {
+        let intent = new_note("differential-batch", "differential-batch");
+        let loaded = f
+            .store
+            .load_at(
+                &f.alpha,
+                &needs(
+                    f.store
+                        .load(&f.alpha, &[])
+                        .unwrap()
+                        .tenant
+                        .as_deref()
+                        .map(|t| t.schema.as_ref()),
+                    &intent,
+                ),
+            )
+            .unwrap();
+        let context = ctx("alpha", user("alpha:writer1"), f.next());
+        let decided = transition(&loaded.state, &intent, &context).expect("accepted");
+        let commit = Commit::of(&intent, &context, &decided, loaded.generation);
+        f.store.commit_batch(&[commit]).unwrap();
+    });
+    case!("index_withdrawn", Expect::Same, |f| {
+        f.store.index_withdrawn(&f.alpha).unwrap();
+    });
+    case!("index_withdraw", Expect::Same, |f| {
+        f.store.index_withdraw(&f.alpha, &object("note")).unwrap();
+    });
+    case!("index_rebuild", Expect::Same, |f| {
+        f.store.index_rebuild(&f.alpha, &object("note")).unwrap();
+    });
+    // The archive tier (D-8713): a move takes a record out of every load.
+    case!("archive_move", Expect::Raises, |f| {
+        let held = f.store.load_complete(&f.alpha).unwrap();
+        let id = held
+            .tenant
+            .as_deref()
+            .expect("alpha exists")
+            .records_of(&object("note"))
+            .find(|r| r.get(&field("slug")) == &text("differential-batch"))
+            .expect("the batch's note")
+            .id;
+        let generation = f.store.generation(&f.alpha).unwrap().expect("a generation");
+        let moved = f
+            .store
+            .archive_move(&f.alpha, &object("note"), &[id], generation)
+            .unwrap();
+        assert_eq!(moved, vec![id]);
+    });
+    case!("archived", Expect::Same, |f| {
+        f.store
+            .archived(&f.alpha, &object("note"), None, 10)
+            .unwrap();
+    });
+    case!("archive_counts", Expect::Same, |f| {
+        f.store.archive_counts(&f.alpha).unwrap();
+    });
+    case!("archive_replace", Expect::Same, |f| {
+        let cold = f
+            .store
+            .archived(&f.alpha, &object("note"), None, 10)
+            .unwrap();
+        f.store.archive_replace(&f.alpha, &cold).unwrap();
+    });
+    case!("archive_delete", Expect::Same, |f| {
+        f.store
+            .archive_delete(&f.alpha, &object("note"), &[RecordId(u64::MAX >> 1)])
+            .unwrap();
+    });
     // The methods that remove a tenant run last.
     case!("reset_tenant", Expect::Gone("beta"), |f| {
         f.store.reset_tenant(&f.beta).unwrap();

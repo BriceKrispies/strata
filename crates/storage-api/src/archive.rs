@@ -58,7 +58,8 @@ pub fn refusal(schema: &TenantSchema, object: &ObjectTypeId, rule: &ArchiveRule)
             "{object} declares a unique set, checked against the records a decision loads"
         ));
     }
-    if let Some((from, field, _)) = strata_kernel::TenantSchemaExt::referrers(schema, object).first()
+    if let Some((from, field, _)) =
+        strata_kernel::TenantSchemaExt::referrers(schema, object).first()
     {
         return Some(format!(
             "{}.{} refers to {object}, and a reference must find its record in the state",
@@ -97,7 +98,10 @@ pub fn set_rule(
 }
 
 /// The archive rules of a tenant, by object type.
-pub fn rules(store: &dyn Store, tenant: &TenantId) -> StoreResult<Vec<(ObjectTypeId, ArchiveRule)>> {
+pub fn rules(
+    store: &dyn Store,
+    tenant: &TenantId,
+) -> StoreResult<Vec<(ObjectTypeId, ArchiveRule)>> {
     let mut out = Vec::new();
     for (key, text) in store.doc_list(tenant, RULE_KIND)? {
         let object = ObjectTypeId::new(&key)
@@ -184,7 +188,11 @@ pub fn run(
 }
 
 /// Run every archive rule of the tenant.
-pub fn run_all(store: &dyn Store, tenant: &TenantId, now: Timestamp) -> StoreResult<Vec<(ObjectTypeId, Archived)>> {
+pub fn run_all(
+    store: &dyn Store,
+    tenant: &TenantId,
+    now: Timestamp,
+) -> StoreResult<Vec<(ObjectTypeId, Archived)>> {
     let mut out = Vec::new();
     for (object, rule) in rules(store, tenant)? {
         let done = run(store, tenant, &object, &rule, now)?;
@@ -235,7 +243,11 @@ pub fn erase_subject(
     let mut changed = 0;
     for (object, _) in store.archive_counts(tenant)? {
         // A type the schema no longer has: nothing of it is declared personal any more.
-        let Some(def) = schema.objects.get(&object).filter(|_| !held.contains(&object)) else {
+        let Some(def) = schema
+            .objects
+            .get(&object)
+            .filter(|_| !held.contains(&object))
+        else {
             continue;
         };
         let mut after = None;

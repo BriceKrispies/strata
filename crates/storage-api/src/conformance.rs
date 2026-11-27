@@ -23,11 +23,6 @@ pub use generation::{
     generations_are_reproducible_from_the_seed,
     interleaved_commits_and_loads_keep_each_revision_with_one_generation,
 };
-pub use tiers::{
-    a_batch_is_committed_whole_or_not_at_all, a_withdrawn_index_answers_from_the_records,
-    archived_records_leave_every_synchronous_read, bulk_load_resumes_after_a_stop_at_every_point,
-    erasure_reaches_archived_records, the_archive_follows_retention,
-};
 pub use resident::{
     a_commit_carries_the_resident_records_and_invalidates_what_it_writes,
     a_commit_leaves_the_resident_header_current,
@@ -37,6 +32,11 @@ pub use resident::{
     interleaved_commits_between_loads_return_one_generation,
     resident_bytes_never_exceed_the_budget, resident_header_is_decoded_once_per_generation,
     resident_records_are_served_at_the_current_generation,
+};
+pub use tiers::{
+    a_batch_is_committed_whole_or_not_at_all, a_withdrawn_index_answers_from_the_records,
+    archived_records_leave_every_synchronous_read, bulk_load_resumes_after_a_stop_at_every_point,
+    erasure_reaches_archived_records, the_archive_follows_retention,
 };
 
 /// A store and a world that have received exactly the same accepted intents.

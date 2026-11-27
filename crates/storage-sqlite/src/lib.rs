@@ -51,8 +51,8 @@ use strata_kernel::ext::*;
 use strata_kernel::segments as seg;
 use strata_kernel::WorkflowId;
 use strata_kernel::{
-    canon, Coverage, DeltaOp, DomainEvent, Need, ObjectTypeId, PrincipalId, Record, RecordId, RoleId,
-    SessionId, SettingId, SettingOverride, SettingValues, State, StateRevision, TenantId,
+    canon, Coverage, DeltaOp, DomainEvent, Need, ObjectTypeId, PrincipalId, Record, RecordId,
+    RoleId, SessionId, SettingId, SettingOverride, SettingValues, State, StateRevision, TenantId,
     TenantSchema, TenantState, Timestamp, Value,
 };
 use strata_runtime::sqlite::{Database, DbError, Migration};
@@ -3534,7 +3534,6 @@ impl Store for SqliteStore {
         };
         file.write(dbe, |tx| tiers::delete(tx, object, ids))
     }
-
 
     fn commit_with_segments(
         &self,

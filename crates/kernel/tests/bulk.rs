@@ -30,13 +30,27 @@ fn owner_ctx(now: i64) -> Context {
 fn a_batch_of_the_declared_bound_is_accepted_and_one_more_is_refused() {
     let world = notes_world();
     let state = world.state(&tenant_id("alpha"));
-    let three = decide_batch(&state, &owner_ctx(9_000), &spec(BulkKind::Load, 3), &notes(3, "a"))
-        .expect("three changes fit a bound of three");
+    let three = decide_batch(
+        &state,
+        &owner_ctx(9_000),
+        &spec(BulkKind::Load, 3),
+        &notes(3, "a"),
+    )
+    .expect("three changes fit a bound of three");
     assert_eq!(three.len(), 3);
-    let four = decide_batch(&state, &owner_ctx(9_000), &spec(BulkKind::Load, 3), &notes(4, "a"))
-        .expect_err("four changes exceed a bound of three");
+    let four = decide_batch(
+        &state,
+        &owner_ctx(9_000),
+        &spec(BulkKind::Load, 3),
+        &notes(4, "a"),
+    )
+    .expect_err("four changes exceed a bound of three");
     assert_eq!(four.kind, ErrorKind::LimitExceeded);
-    assert!(four.message.contains("more than the job's bound of 3"), "{}", four.message);
+    assert!(
+        four.message.contains("more than the job's bound of 3"),
+        "{}",
+        four.message
+    );
 }
 
 /// The bound a job may declare is at most 1000 changes: a batch of 1000 under a bound of 1000 is
@@ -112,5 +126,9 @@ fn a_batch_decides_as_its_intents_one_after_another() {
         &clash,
     )
     .expect_err("a duplicate slug");
-    assert!(refused.message.starts_with("change 2 of the batch"), "{}", refused.message);
+    assert!(
+        refused.message.starts_with("change 2 of the batch"),
+        "{}",
+        refused.message
+    );
 }

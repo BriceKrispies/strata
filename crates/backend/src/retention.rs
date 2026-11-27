@@ -196,9 +196,12 @@ fn batch(
         // archive, and archived records past their retention go, unless a hold keeps them.
         let _ = strata_storage_api::archive::run_all(app.store.as_ref(), tenant, now);
         if let Ok(rights) = Rights::load(app, tenant) {
-            let _ = strata_storage_api::archive::expire(app.store.as_ref(), tenant, now, &|def, record| {
-                rights.blocks_retention(def, record).is_some()
-            });
+            let _ = strata_storage_api::archive::expire(
+                app.store.as_ref(),
+                tenant,
+                now,
+                &|def, record| rights.blocks_retention(def, record).is_some(),
+            );
         }
         Done {
             object: None,

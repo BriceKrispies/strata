@@ -55,8 +55,8 @@ use strata_kernel::ext::*;
 use strata_kernel::segments as seg;
 use strata_kernel::WorkflowId;
 use strata_kernel::{
-    canon, Coverage, DeltaOp, DomainEvent, Need, ObjectTypeId, PrincipalId, Record, RecordId, RoleId,
-    SessionId, SettingId, SettingOverride, SettingValues, State, StateRevision, TenantId,
+    canon, Coverage, DeltaOp, DomainEvent, Need, ObjectTypeId, PrincipalId, Record, RecordId,
+    RoleId, SessionId, SettingId, SettingOverride, SettingValues, State, StateRevision, TenantId,
     TenantSchema, TenantState, Timestamp, Value,
 };
 use strata_storage_api::jobs::{
@@ -2746,8 +2746,7 @@ impl Store for PostgresStore {
     }
 
     fn index_withdraw(&self, tenant: &TenantId, object: &ObjectTypeId) -> StoreResult<()> {
-        self.existing(tenant)?
-            .write(|t| tiers::withdraw(t, object))
+        self.existing(tenant)?.write(|t| tiers::withdraw(t, object))
     }
 
     fn index_rebuild(
@@ -2800,8 +2799,7 @@ impl Store for PostgresStore {
     }
 
     fn archive_replace(&self, tenant: &TenantId, records: &[Arc<Record>]) -> StoreResult<()> {
-        self.existing(tenant)?
-            .write(|t| tiers::replace(t, records))
+        self.existing(tenant)?.write(|t| tiers::replace(t, records))
     }
 
     fn archive_delete(
@@ -2814,7 +2812,6 @@ impl Store for PostgresStore {
             .on_tenant(tenant, |t| tiers::delete(t, object, ids))?
             .unwrap_or(0))
     }
-
 
     fn commit_with_segments(
         &self,

@@ -30,9 +30,11 @@ pub(crate) const TIERS_SQL: &str = r#"
 const REBUILD_CHUNK: i64 = 5_000;
 
 pub(crate) fn withdrawn(t: &mut Transaction<'_>) -> StoreResult<BTreeSet<String>> {
-    Ok(select_strings(t, "SELECT object FROM index_withdrawn", &[])?
-        .into_iter()
-        .collect())
+    Ok(
+        select_strings(t, "SELECT object FROM index_withdrawn", &[])?
+            .into_iter()
+            .collect(),
+    )
 }
 
 pub(crate) fn is_withdrawn(t: &mut Transaction<'_>, object: &str) -> StoreResult<bool> {

@@ -68,11 +68,19 @@ pub trait Maintained: Send + Sync {
     /// The name the progress record keeps.
     fn name(&self) -> &str;
     /// Stop keeping the structure over `object`; reads that would use it take the scan path.
-    fn withdraw(&self, store: &dyn Store, tenant: &TenantId, object: &ObjectTypeId)
-        -> StoreResult<()>;
+    fn withdraw(
+        &self,
+        store: &dyn Store,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+    ) -> StoreResult<()>;
     /// Build the structure over `object` from the records and make it ready again.
-    fn rebuild(&self, store: &dyn Store, tenant: &TenantId, object: &ObjectTypeId)
-        -> StoreResult<()>;
+    fn rebuild(
+        &self,
+        store: &dyn Store,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+    ) -> StoreResult<()>;
 }
 
 /// The record index of a type: equality, range and pair pages.
@@ -116,7 +124,10 @@ pub enum Phase {
     Rebuilding,
     Done,
     /// A change was refused; the job stops at the batch that holds it.
-    Failed { batch: u64, reason: String },
+    Failed {
+        batch: u64,
+        reason: String,
+    },
 }
 
 /// The progress record of a job.
@@ -161,7 +172,10 @@ pub enum Point {
 pub enum BulkError {
     Store(StoreError),
     /// A change of a batch, or the batch itself, was refused by the kernel.
-    Refused { batch: u64, error: DomainError },
+    Refused {
+        batch: u64,
+        error: DomainError,
+    },
     /// The job cannot run: the reason says why.
     Invalid(String),
     /// The hook stopped the job at this point.
@@ -312,7 +326,7 @@ impl BulkJob<'_> {
                             reason: error.describe(),
                         };
                         self.save(&progress)?;
-                        return Err(BulkError::Refused { batch: n, error });
+                        return Err(BulkError::Refused { batch: n, error: *error });
                     }
                 }
                 progress.next_batch += 1;
@@ -367,7 +381,9 @@ impl BulkJob<'_> {
             }
             let header = self.store.load_at(tenant, &[])?;
             let Some(generation) = header.generation else {
-                return Err(BulkError::Invalid(format!("tenant {tenant} does not exist")));
+                return Err(BulkError::Invalid(format!(
+                    "tenant {tenant} does not exist"
+                )));
             };
             let schema = header.state.tenant.as_deref().map(|t| t.schema.clone());
             let mut wanted: BTreeSet<Need> =
@@ -401,7 +417,7 @@ impl BulkJob<'_> {
                     extra.insert(need);
                     continue;
                 }
-                Err(error) => return Ok(BatchOutcome::Refused(error)),
+                Err(error) => return Ok(BatchOutcome::Refused(Box::new(error))),
             };
             let commits = commits_of(&items, &ctx, &transitions, generation, &scope, &key);
             self.stop(Point::BeforeCommit(n))?;
@@ -424,7 +440,7 @@ impl BulkJob<'_> {
 enum BatchOutcome {
     Committed,
     Found,
-    Refused(DomainError),
+    Refused(Box<DomainError>),
 }
 
 /// The commits of a decided batch: one per intent, each naming the generation the one before it

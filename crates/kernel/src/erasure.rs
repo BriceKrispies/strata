@@ -297,7 +297,9 @@ pub fn erase_archived(
     subject: &PrincipalId,
     now: Timestamp,
 ) -> Option<Record> {
-    erase_record(object, record, subject, now).0.map(|erased| erased.after)
+    erase_record(object, record, subject, now)
+        .0
+        .map(|erased| erased.after)
 }
 
 /// The principals who hold `owner` in effect, directly or through a team.

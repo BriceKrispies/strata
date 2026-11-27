@@ -79,13 +79,31 @@ fn the_scan_budget_admits_exactly_its_bound() {
     let budget = plan_budget("standard");
     let alpha = tenant_id("alpha");
     meter
-        .admit(&alpha, &budget, Charge { scan: 499_999, cost: 0 }, Timestamp(MINUTE))
+        .admit(
+            &alpha,
+            &budget,
+            Charge {
+                scan: 499_999,
+                cost: 0,
+            },
+            Timestamp(MINUTE),
+        )
         .unwrap();
     meter
-        .admit(&alpha, &budget, Charge { scan: 1, cost: 0 }, Timestamp(MINUTE + 1))
+        .admit(
+            &alpha,
+            &budget,
+            Charge { scan: 1, cost: 0 },
+            Timestamp(MINUTE + 1),
+        )
         .expect("exactly the bound");
     let refused = meter
-        .admit(&alpha, &budget, Charge { scan: 1, cost: 0 }, Timestamp(MINUTE + 2))
+        .admit(
+            &alpha,
+            &budget,
+            Charge { scan: 1, cost: 0 },
+            Timestamp(MINUTE + 2),
+        )
         .expect_err("one past the bound");
     assert_eq!(refused.spent, Spent::Scan);
     assert_eq!(refused.retry_at, Timestamp(180_000));
@@ -101,19 +119,31 @@ fn the_time_budget_refuses_once_spent() {
     let alpha = tenant_id("alpha");
     let none = Charge::default();
     meter.spend_time(&alpha, 59_999, Timestamp(MINUTE));
-    meter.admit(&alpha, &budget, none, Timestamp(MINUTE + 1)).expect("time left");
+    meter
+        .admit(&alpha, &budget, none, Timestamp(MINUTE + 1))
+        .expect("time left");
     meter.spend_time(&alpha, 1, Timestamp(MINUTE + 2));
     let refused = meter
         .admit(&alpha, &budget, none, Timestamp(MINUTE + 3))
         .expect_err("the time is spent");
     assert_eq!(refused.spent, Spent::Time);
     assert_eq!(refused.retry_at, Timestamp(180_000));
-    meter.admit(&alpha, &budget, none, Timestamp(180_000)).unwrap();
+    meter
+        .admit(&alpha, &budget, none, Timestamp(180_000))
+        .unwrap();
     // An enterprise plan has no query budget.
     let unlimited = plan_budget("enterprise");
     meter.spend_time(&alpha, 10_000_000, Timestamp(180_001));
     meter
-        .admit(&alpha, &unlimited, Charge { scan: u64::MAX / 2, cost: 0 }, Timestamp(180_002))
+        .admit(
+            &alpha,
+            &unlimited,
+            Charge {
+                scan: u64::MAX / 2,
+                cost: 0,
+            },
+            Timestamp(180_002),
+        )
         .unwrap();
 }
 
@@ -148,7 +178,12 @@ fn the_application_refuses_a_spent_budget_with_throttled_and_the_time() {
 #[test]
 fn a_charge_is_computed_from_the_schema_alone() {
     let world = notes_world();
-    let schema = world.state(&tenant_id("alpha")).tenant.unwrap().schema.clone();
+    let schema = world
+        .state(&tenant_id("alpha"))
+        .tenant
+        .unwrap()
+        .schema
+        .clone();
     let by_slug = QueryDef {
         id: QueryId::new("by_slug").unwrap(),
         object: object("note"),
@@ -171,8 +206,20 @@ fn a_charge_is_computed_from_the_schema_alone() {
     };
     let indexed = BoundCost.charge(&schema, &by_slug);
     let scanned = BoundCost.charge(&schema, &scan);
-    assert_eq!(indexed, Charge { scan: 1_600, cost: 1_600 });
-    assert_eq!(scanned, Charge { scan: 10_000, cost: 20_000 });
+    assert_eq!(
+        indexed,
+        Charge {
+            scan: 1_600,
+            cost: 1_600
+        }
+    );
+    assert_eq!(
+        scanned,
+        Charge {
+            scan: 10_000,
+            cost: 20_000
+        }
+    );
     let view = ViewDef {
         id: ViewId::new("notes").unwrap(),
         route: "/notes".into(),

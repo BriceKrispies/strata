@@ -83,7 +83,10 @@ pub fn bulk_load_resumes_after_a_stop_at_every_point(make: &dyn Fn() -> Box<dyn 
         assert!(matches!(stopped, bulk::BulkError::Stopped(at) if at == point));
         // A batch is all or nothing: the notes are a whole number of batches.
         let created = slugs(store).len() - before;
-        assert!(created % 10 == 0 || created == 25, "{point:?}: {created} notes");
+        assert!(
+            created % 10 == 0 || created == 25,
+            "{point:?}: {created} notes"
+        );
         if !matches!(point, Point::Rebuilt(_)) {
             assert_eq!(
                 store.index_withdrawn(&tenant_id("alpha")).unwrap(),
@@ -101,14 +104,19 @@ pub fn bulk_load_resumes_after_a_stop_at_every_point(make: &dyn Fn() -> Box<dyn 
             let found = store.load(&tenant_id("alpha"), &[need]).unwrap();
             assert_eq!(found.tenant.unwrap().records_of(&object("note")).count(), 1);
         }
-        let done = job(store, "load", None).run(&items).expect("the job resumes");
+        let done = job(store, "load", None)
+            .run(&items)
+            .expect("the job resumes");
         assert_eq!(done.phase, Phase::Done, "{point:?}");
         assert_eq!(done.done, 25);
         let all = slugs(store);
         let distinct: BTreeSet<&String> = all.iter().collect();
         assert_eq!(all.len(), before + 25, "{point:?}: each note once");
         assert_eq!(distinct.len(), all.len(), "{point:?}: no slug twice");
-        assert!(store.index_withdrawn(&tenant_id("alpha")).unwrap().is_empty());
+        assert!(store
+            .index_withdrawn(&tenant_id("alpha"))
+            .unwrap()
+            .is_empty());
         // Ready again: the index answers a lookup of every slug.
         for i in 0..25 {
             let need = Need::ByField {
@@ -141,29 +149,36 @@ pub fn a_batch_is_committed_whole_or_not_at_all(store: &dyn Store) {
         object: object("note"),
         bound: 3,
     };
-    let state = store
-        .load(
-            &alpha,
-            &bulk_needs(store, &items),
-        )
-        .unwrap();
+    let state = store.load(&alpha, &bulk_needs(store, &items)).unwrap();
     let ctx = ctx("alpha", writer(), 60_000);
     let decided = strata_kernel::bulk::decide_batch(&state, &ctx, &spec, &items).unwrap();
     let mut commits = bulk::commits_of(&items, &ctx, &decided, generation, "x", "bulk:whole:0");
     commits[2].events.clear();
     assert!(store.commit_batch(&commits).is_err());
     let after = store.load_at(&alpha, &[]).unwrap();
-    assert_eq!(after.state.tenant.unwrap().revision, revision, "nothing applied");
+    assert_eq!(
+        after.state.tenant.unwrap().revision,
+        revision,
+        "nothing applied"
+    );
     assert_eq!(after.generation, Some(generation));
     // A duplicate slug in batch 1 stops the job there, with the first batch committed.
     let mut clash = notes(12, "clash");
     clash[11] = new_note("again", "clash-0");
-    let error = job(store, "clash", None).run(&clash).expect_err("a duplicate slug");
-    assert!(matches!(error, bulk::BulkError::Refused { batch: 1, .. }), "{error}");
+    let error = job(store, "clash", None)
+        .run(&clash)
+        .expect_err("a duplicate slug");
+    assert!(
+        matches!(error, bulk::BulkError::Refused { batch: 1, .. }),
+        "{error}"
+    );
     let progress = bulk::progress(store, &alpha, "clash").unwrap().unwrap();
     assert!(matches!(progress.phase, Phase::Failed { batch: 1, .. }));
     assert_eq!(
-        slugs(store).iter().filter(|s| s.starts_with("clash-")).count(),
+        slugs(store)
+            .iter()
+            .filter(|s| s.starts_with("clash-"))
+            .count(),
         10
     );
 }
@@ -179,7 +194,11 @@ pub fn a_withdrawn_index_answers_from_the_records(store: &dyn Store) {
     let mut pair = Pair::new(store);
     let alpha = tenant_id("alpha");
     for i in 0..6 {
-        pair.note("alpha", if i % 2 == 0 { "A" } else { "B" }, &format!("w{i}"));
+        pair.note(
+            "alpha",
+            if i % 2 == 0 { "A" } else { "B" },
+            &format!("w{i}"),
+        );
     }
     let needs = vec![
         Need::ByField {
@@ -238,7 +257,11 @@ pub fn a_withdrawn_index_answers_from_the_records(store: &dyn Store) {
     agree("ready");
     let generation = store.generation(&alpha).unwrap();
     store.index_withdraw(&alpha, &object("note")).unwrap();
-    assert_eq!(store.generation(&alpha).unwrap(), generation, "no load result changed");
+    assert_eq!(
+        store.generation(&alpha).unwrap(),
+        generation,
+        "no load result changed"
+    );
     // Writes while withdrawn: a create, an update of the indexed field, a delete.
     let id = pair.note("alpha", "A", "w6");
     pair.ok(
@@ -269,7 +292,9 @@ fn with_events(pair: &mut Pair) {
     let personal = FieldDef {
         personal: Some(PersonalDeclaration {
             kind: PersonalKind::EmailAddress,
-            subject: DataSubject::Field { field: field("who") },
+            subject: DataSubject::Field {
+                field: field("who"),
+            },
             searchable: false,
         }),
         ..field_def("email", FieldType::Str, false)
@@ -389,15 +414,31 @@ fn archived_events(store: &dyn Store) -> BTreeSet<RecordId> {
     with_events(&mut pair);
     let mut old = BTreeSet::new();
     for i in 0..5 {
-        old.insert(event(&mut pair, "k", i, if i % 2 == 0 { "alpha:writer1" } else { "x" }));
+        old.insert(event(
+            &mut pair,
+            "k",
+            i,
+            if i % 2 == 0 { "alpha:writer1" } else { "x" },
+        ));
         event(&mut pair, "k", 10 * DAY + i, "x");
     }
     let alpha = tenant_id("alpha");
     archive::set_rule(store, &alpha, &object("event"), &rule()).unwrap();
     let before = store.generation(&alpha).unwrap();
-    let moved = archive::run(store, &alpha, &object("event"), &rule(), Timestamp(10 * DAY)).unwrap();
+    let moved = archive::run(
+        store,
+        &alpha,
+        &object("event"),
+        &rule(),
+        Timestamp(10 * DAY),
+    )
+    .unwrap();
     assert_eq!(moved.moved.iter().copied().collect::<BTreeSet<_>>(), old);
-    assert_ne!(store.generation(&alpha).unwrap(), before, "loads changed: a new generation");
+    assert_ne!(
+        store.generation(&alpha).unwrap(),
+        before,
+        "loads changed: a new generation"
+    );
     old
 }
 
@@ -480,7 +521,10 @@ pub fn archived_records_leave_every_synchronous_read(store: &dyn Store) {
     ]);
     for need in &needs {
         let state = store.load(&alpha, std::slice::from_ref(need)).unwrap();
-        assert!(event_ids(&state).is_disjoint(&old), "{need:?} returned an archived record");
+        assert!(
+            event_ids(&state).is_disjoint(&old),
+            "{need:?} returned an archived record"
+        );
     }
     let reader = ctx("alpha", owner(), 20 * DAY);
     let requests = [
@@ -498,9 +542,16 @@ pub fn archived_records_leave_every_synchronous_read(store: &dyn Store) {
             Ok(result) => result.rows.iter().map(|r| r.id).collect(),
             Err(_) => BTreeSet::new(),
         };
-        assert!(rows.is_disjoint(&old), "{request:?} returned an archived record");
+        assert!(
+            rows.is_disjoint(&old),
+            "{request:?} returned an archived record"
+        );
         if !matches!(request, ReadRequest::Records { .. }) {
-            assert_eq!(rows.len(), 5, "{request:?} returns the five records in the state");
+            assert_eq!(
+                rows.len(),
+                5,
+                "{request:?} returns the five records in the state"
+            );
         }
     }
     // An update of an archived record finds no record to update.
@@ -541,8 +592,12 @@ pub fn erasure_reaches_archived_records(store: &dyn Store) {
     let old = archived_events(store);
     let alpha = tenant_id("alpha");
     let subject = principal_id("alpha:writer1");
-    let changed = archive::erase_subject(store, &alpha, &subject, &[], Timestamp(11 * DAY)).unwrap();
-    assert_eq!(changed, 3, "the three archived events that name the subject");
+    let changed =
+        archive::erase_subject(store, &alpha, &subject, &[], Timestamp(11 * DAY)).unwrap();
+    assert_eq!(
+        changed, 3,
+        "the three archived events that name the subject"
+    );
     let page = archive::report_page(store, &alpha, &object("event"), None, 100).unwrap();
     assert_eq!(page.records.len(), old.len());
     for record in &page.records {
@@ -565,8 +620,14 @@ pub fn erasure_reaches_archived_records(store: &dyn Store) {
     // A legal hold on the type keeps its archived records as they are.
     let other = principal_id("x");
     assert_eq!(
-        archive::erase_subject(store, &alpha, &other, &[object("event")], Timestamp(12 * DAY))
-            .unwrap(),
+        archive::erase_subject(
+            store,
+            &alpha,
+            &other,
+            &[object("event")],
+            Timestamp(12 * DAY)
+        )
+        .unwrap(),
         0,
         "a held type is not erased"
     );
@@ -604,8 +665,14 @@ pub fn the_archive_follows_retention(store: &dyn Store) {
     )
     .unwrap();
     let shorter = archive::set_rule(store, &alpha, &object("event"), &long(40)).unwrap_err();
-    assert!(shorter.to_string().contains("deleted after 30 days"), "{shorter}");
-    assert_eq!(archive::expire(store, &alpha, Timestamp(20 * DAY), &|_, _| false).unwrap(), 0);
+    assert!(
+        shorter.to_string().contains("deleted after 30 days"),
+        "{shorter}"
+    );
+    assert_eq!(
+        archive::expire(store, &alpha, Timestamp(20 * DAY), &|_, _| false).unwrap(),
+        0
+    );
     assert_eq!(
         archive::expire(store, &alpha, Timestamp(31 * DAY), &|_, _| false).unwrap(),
         old.len() as u64

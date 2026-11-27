@@ -113,7 +113,11 @@ impl BulkSource for Readings {
     }
 }
 
-fn job<'a>(store: &'a dyn Store, total: u64, hook: Option<&'a dyn Fn(Point) -> bool>) -> BulkJob<'a> {
+fn job<'a>(
+    store: &'a dyn Store,
+    total: u64,
+    hook: Option<&'a dyn Fn(Point) -> bool>,
+) -> BulkJob<'a> {
     BulkJob {
         store,
         id: JOB.into(),
@@ -199,7 +203,9 @@ fn bulk_child() {
         true
     };
     let total = records();
-    job(&store, total, Some(&hook)).run(&Readings(total)).unwrap();
+    job(&store, total, Some(&hook))
+        .run(&Readings(total))
+        .unwrap();
     println!("done");
 }
 
@@ -269,7 +275,13 @@ fn bulk_loads_resume_after_the_process_dies() {
         setup(&path);
         let started = Instant::now();
         let mut child = Command::new(&exe)
-            .args(["tiers::bulk_child", "--exact", "--ignored", "--nocapture", "--test-threads=1"])
+            .args([
+                "tiers::bulk_child",
+                "--exact",
+                "--ignored",
+                "--nocapture",
+                "--test-threads=1",
+            ])
             .env("STRATA_BULK_FILE", &path)
             .env(
                 "STRATA_BULK_EXIT",
@@ -335,7 +347,11 @@ fn bulk_loads_resume_after_the_process_dies() {
             .unwrap();
         let expected = (0..total).filter(|i| i % 8 == 3).count();
         assert_eq!(
-            by_sensor.tenant.unwrap().records_of(&object("reading")).count(),
+            by_sensor
+                .tenant
+                .unwrap()
+                .records_of(&object("reading"))
+                .count(),
             expected
         );
         let newest = store

@@ -1838,7 +1838,9 @@ pub trait Store: Send + Sync {
         _ids: &[strata_kernel::RecordId],
         _expected: Generation,
     ) -> StoreResult<Vec<strata_kernel::RecordId>> {
-        Err(StoreError::Unavailable("this store holds no archive".into()))
+        Err(StoreError::Unavailable(
+            "this store holds no archive".into(),
+        ))
     }
 
     /// Archived records of `object` with an id above `after`, in id order, at most `limit`.
@@ -1863,7 +1865,9 @@ pub trait Store: Send + Sync {
     /// Replace archived records with the versions given (an erasure, [`archive::erase_subject`]).
     /// A record that is not archived is refused, and then nothing is written.
     fn archive_replace(&self, _tenant: &TenantId, _records: &[Arc<Record>]) -> StoreResult<()> {
-        Err(StoreError::Unavailable("this store holds no archive".into()))
+        Err(StoreError::Unavailable(
+            "this store holds no archive".into(),
+        ))
     }
 
     /// Delete archived records of `object` (retention, [`archive::expire`]). Returns how many

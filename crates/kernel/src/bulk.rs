@@ -9,10 +9,10 @@
 //! above [`MAX_BATCH_CHANGES`], and an intent of another kind or object type than the job's, before
 //! deciding any of them. Pure, like the rest of the kernel.
 
+use crate::intent::Transition;
 use crate::intent::{Check, CheckExt, Context, DomainError, DomainErrorExt, ErrorKind, Intent};
 use crate::state::{Need, State, TenantState};
 use crate::transition::{apply_delta, needs, transition};
-use crate::intent::Transition;
 use crate::types::{DeltaOp, ObjectTypeId, TenantSchema};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -200,9 +200,13 @@ mod tests {
             bound: 2,
         };
         let items = vec![new_note("a", "a-1"), new_note("b", "b-1")];
-        let decided =
-            decide_batch(&state, &ctx("alpha", user("alpha:owner"), 9_000), &spec, &items)
-                .expect("the batch is accepted");
+        let decided = decide_batch(
+            &state,
+            &ctx("alpha", user("alpha:owner"), 9_000),
+            &spec,
+            &items,
+        )
+        .expect("the batch is accepted");
         assert_eq!(decided.len(), 2);
         assert_eq!(
             decided[1].delta.base_revision,
