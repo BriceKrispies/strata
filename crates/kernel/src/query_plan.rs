@@ -1899,10 +1899,12 @@ pub(crate) fn read_named(
     cursor: Option<&PageCursor>,
     ctx: &Context,
 ) -> Result<ReadResult, DomainError> {
-    read_named_with(lookup, query, params, asked, cursor, ctx, None)
+    read_named_with(lookup, query, params, asked, cursor, ctx, None, None)
 }
 
-/// [`read_named`], gathering into `collect` what the rows it examines lack when it is given.
+/// [`read_named`], gathering into `collect` what the rows it examines lack when it is given, and
+/// served by `plan` instead of [`plan_query`]'s when it is given.
+#[allow(clippy::too_many_arguments)]
 fn read_named_with(
     lookup: Lookup<'_>,
     query: &QueryId,
@@ -1911,6 +1913,7 @@ fn read_named_with(
     cursor: Option<&PageCursor>,
     ctx: &Context,
     collect: Option<&mut Collector>,
+    plan: Option<&QueryPlan>,
 ) -> Result<ReadResult, DomainError> {
     let tenant = lookup.tenant;
     let schema = &tenant.schema;
@@ -1943,7 +1946,8 @@ fn read_named_with(
             depths: Some(depths),
         });
     }
-    let (rows, next) = match (plan_query(schema, def), cursor) {
+    let plan = plan.cloned().unwrap_or_else(|| plan_query(schema, def));
+    let (rows, next) = match (plan, cursor) {
         (QueryPlan::Window, None) => reader.window(def, None, size)?,
         (QueryPlan::Window, Some(PageCursor::After(after))) => {
             reader.window(def, Some(*after), size)?
@@ -2028,6 +2032,7 @@ pub fn read_missing(state: &State, request: &ReadRequest, ctx: &Context) -> Vec<
                 cursor.as_ref(),
                 ctx,
                 Some(&mut collector),
+                None,
             );
             if let Err(DomainError {
                 kind: ErrorKind::InsufficientState,
@@ -2071,5 +2076,286 @@ fn lacks<T>(outcome: &Result<T, DomainError>) -> bool {
             kind: ErrorKind::InsufficientState,
             ..
         })
+    )
+}
+
+// ---------------------------------------------------------------------------------------------
+// Field statistics, the choice among sound plans, and explain-query (D-8705, SCL-011, SCL-018)
+// ---------------------------------------------------------------------------------------------
+
+/// The most common values a field's statistics keep.
+pub const COMMON_VALUES: usize = 8;
+
+/// The statistics of one field of an object type (D-8705): how many records, how many distinct
+/// values, how many without a value, and the most common values with their counts. A private
+/// copy: they are served to the system principal only (SCL-011).
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct FieldStats {
+    pub records: u64,
+    pub distinct: u64,
+    pub nulls: u64,
+    pub common: Vec<(Value, u64)>,
+}
+
+/// The statistics of `field` over `records`, counted exactly. A list value counts each element.
+pub fn field_stats<'a>(records: impl IntoIterator<Item = &'a Record>, field: &FieldId) -> FieldStats {
+    let mut counts: BTreeMap<Value, u64> = BTreeMap::new();
+    let mut stats = FieldStats::default();
+    for record in records {
+        stats.records += 1;
+        match record.fields.get(field) {
+            None | Some(Value::Null) => stats.nulls += 1,
+            Some(Value::List(items)) => {
+                for item in items {
+                    *counts.entry(item.clone()).or_insert(0) += 1;
+                }
+            }
+            Some(value) => *counts.entry(value.clone()).or_insert(0) += 1,
+        }
+    }
+    stats.distinct = counts.len() as u64;
+    let mut common: Vec<(Value, u64)> = counts.into_iter().collect();
+    common.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+    common.truncate(COMMON_VALUES);
+    stats.common = common;
+    stats
+}
+
+/// The statistics of every indexable field of a query's object type, over the records a snapshot
+/// holds of it.
+pub fn query_stats(state: &State, def: &QueryDef) -> BTreeMap<FieldId, FieldStats> {
+    let Some(tenant) = state.tenant.as_deref() else {
+        return BTreeMap::new();
+    };
+    let Some(object) = tenant.schema.objects.get(&def.object) else {
+        return BTreeMap::new();
+    };
+    let records: Vec<&Record> = tenant
+        .records
+        .get(&def.object)
+        .map(|by_id| by_id.values().map(|r| r.as_ref()).collect())
+        .unwrap_or_default();
+    object
+        .fields
+        .keys()
+        .filter(|name| indexable(object, name.as_str()).is_ok())
+        .map(|name| (name.clone(), field_stats(records.iter().copied(), name)))
+        .collect()
+}
+
+/// The plans proved to give the scan's rows for a query (`Strata.Query.Plan.plan_eq_scan`):
+/// [`plan_query`]'s first, then, for a query in record id order, an index plan for every other
+/// top-level equality or list on an indexable field. Each reads candidates its condition names
+/// and applies the whole filter to them, so each returns the scan's rows in the same order.
+pub fn sound_plans(schema: &TenantSchema, def: &QueryDef) -> Vec<QueryPlan> {
+    let first = plan_query(schema, def);
+    let mut plans = vec![first.clone()];
+    let in_id_order = match def.order.as_slice() {
+        [] => true,
+        [key] => key.field == "$id" && !key.descending,
+        _ => false,
+    };
+    let (Some(filter), Some(object)) = (&def.filter, schema.objects.get(&def.object)) else {
+        return plans;
+    };
+    if !in_id_order || def.tree.is_some() {
+        return plans;
+    }
+    let mut parts = Vec::new();
+    conjuncts(filter, &mut parts);
+    for (name, atom) in parts.iter().filter_map(|p| atom_of(p, def)) {
+        let probe = match atom {
+            Atom::Eq(operand) => Probe::Eq(operand),
+            Atom::In(probe) => probe,
+            Atom::Bound(..) => continue,
+        };
+        if let Ok((field, _)) = indexable(object, name) {
+            let plan = QueryPlan::Index(IndexPlan {
+                field,
+                probe,
+                order: PlanOrder::Id,
+            });
+            if !plans.contains(&plan) {
+                plans.push(plan);
+            }
+        }
+    }
+    plans
+}
+
+/// The candidates a plan is estimated to examine, from the statistics of its field; the type's
+/// record count for a window or a scan, or when there are no statistics.
+pub fn estimate(plan: &QueryPlan, stats: &BTreeMap<FieldId, FieldStats>, records: u64) -> u64 {
+    let QueryPlan::Index(plan) = plan else {
+        return records;
+    };
+    let Some(field) = stats.get(&plan.field) else {
+        return records;
+    };
+    let rest = field
+        .records
+        .saturating_sub(field.nulls)
+        .saturating_sub(field.common.iter().map(|c| c.1).sum());
+    let others = field.distinct.saturating_sub(field.common.len() as u64).max(1);
+    let one = |value: &Value| -> u64 {
+        field
+            .common
+            .iter()
+            .find(|(v, _)| v == value)
+            .map_or(rest / others, |(_, n)| *n)
+    };
+    let average = field.records.saturating_sub(field.nulls) / field.distinct.max(1);
+    match &plan.probe {
+        Probe::Eq(Operand::Lit(value)) => one(value),
+        Probe::Eq(_) => average,
+        Probe::InList(values) => values.iter().map(one).sum(),
+        Probe::InParam(_) => average.saturating_mul(MAX_IN_VALUES as u64 / 4),
+        Probe::Range(_) => field.records / 3,
+    }
+}
+
+/// The plan the planner chooses with statistics: the sound plan with the fewest estimated
+/// candidates, [`plan_query`]'s on a tie. It chooses only among [`sound_plans`], so statistics
+/// change what a read costs and never its rows (D-8705, SCL-018).
+pub fn plan_with_stats(
+    schema: &TenantSchema,
+    def: &QueryDef,
+    stats: &BTreeMap<FieldId, FieldStats>,
+    records: u64,
+) -> QueryPlan {
+    let plans = sound_plans(schema, def);
+    let mut best = plans[0].clone();
+    let mut cost = estimate(&best, stats, records);
+    for plan in plans.into_iter().skip(1) {
+        let this = estimate(&plan, stats, records);
+        if this < cost {
+            best = plan;
+            cost = this;
+        }
+    }
+    best
+}
+
+/// One plan as explain-query shows it.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct ExplainedPlan {
+    pub plan: String,
+    pub estimate: u64,
+}
+
+/// What explain-query answers (D-8703, SCL-011): the plan the statistics choose, the plan that
+/// serves the query without them, every sound plan with its estimate, why a scan is a scan and
+/// the one change that would plan it, and the statistics.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Explain {
+    pub query: String,
+    pub chosen: ExplainedPlan,
+    pub default: String,
+    pub sound: Vec<ExplainedPlan>,
+    pub scan_reason: Option<String>,
+    pub hint: Option<String>,
+    pub stats: BTreeMap<String, FieldStats>,
+}
+
+/// Explain a named query, for the system principal only: statistics are a copy of field values
+/// that every reader is not allowed, so any other principal is refused with `unauthorized`
+/// whatever the query and the tenant hold (SCL-011).
+pub fn explain_query(
+    state: &State,
+    query: &QueryId,
+    principal: &Principal,
+) -> Result<Explain, DomainError> {
+    if *principal != Principal::System {
+        return Err(DomainError::new(
+            ErrorKind::Unauthorized,
+            "explain-query is served to the system principal only",
+        ));
+    }
+    let tenant = state
+        .tenant
+        .as_deref()
+        .ok_or_else(|| DomainError::new(ErrorKind::TenantNotFound, "no such tenant"))?;
+    let schema = &tenant.schema;
+    let def = schema
+        .queries
+        .get(query)
+        .ok_or_else(|| DomainError::new(ErrorKind::UnknownQuery, format!("no query {query}")))?;
+    let records = tenant
+        .records
+        .get(&def.object)
+        .map_or(0, |by_id| by_id.len() as u64);
+    let stats = query_stats(state, def);
+    let default = plan_query(schema, def);
+    let chosen = plan_with_stats(schema, def, &stats, records);
+    let sound = sound_plans(schema, def)
+        .iter()
+        .map(|plan| ExplainedPlan {
+            plan: describe(plan),
+            estimate: estimate(plan, &stats, records),
+        })
+        .collect();
+    Ok(Explain {
+        query: query.as_str().to_string(),
+        chosen: ExplainedPlan {
+            plan: describe(&chosen),
+            estimate: estimate(&chosen, &stats, records),
+        },
+        default: describe(&default),
+        sound,
+        scan_reason: match &default {
+            QueryPlan::Scan(why) => Some(why.clone()),
+            _ => None,
+        },
+        hint: default.is_scan().then(|| plan_hint(schema, def)),
+        stats: stats
+            .into_iter()
+            .map(|(field, stats)| (field.as_str().to_string(), stats))
+            .collect(),
+    })
+}
+
+/// A plan as the slow-query log names it: its kind and the field it reads, never a value.
+pub fn plan_name(schema: &TenantSchema, def: &QueryDef) -> String {
+    describe(&plan_query(schema, def))
+}
+
+/// Answer a named query read with `plan` instead of the planner's: for the differential that holds
+/// every sound plan to the scan's rows (SCL-018). `plan` must be one of [`sound_plans`].
+pub fn read_named_planned(
+    state: &State,
+    request: &ReadRequest,
+    ctx: &Context,
+    plan: &QueryPlan,
+) -> Result<ReadResult, DomainError> {
+    let ReadRequest::Named {
+        query,
+        params,
+        page_size,
+        cursor,
+    } = request
+    else {
+        return Err(DomainError::new(
+            ErrorKind::InvalidIntent,
+            "a planned read is a named query",
+        ));
+    };
+    let tenant = state
+        .tenant
+        .as_deref()
+        .filter(|tenant| tenant.id == ctx.tenant)
+        .ok_or_else(|| DomainError::new(ErrorKind::TenantNotFound, "no such tenant"))?;
+    let lookup = Lookup {
+        tenant,
+        coverage: &state.coverage,
+    };
+    read_named_with(
+        lookup,
+        query,
+        params,
+        *page_size,
+        cursor.as_ref(),
+        ctx,
+        None,
+        Some(plan),
     )
 }
