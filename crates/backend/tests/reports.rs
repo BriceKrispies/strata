@@ -208,7 +208,7 @@ async fn only_the_audience_sees_a_summary_and_may_recount_it() {
     let author = backend.login("tomasz").await;
 
     let (status, seen) = backend
-        .call(Some(&editor), "/internal/reports/overview", json!({}))
+        .call(Some(&editor), "/internal/summaries/overview", json!({}))
         .await;
     assert_eq!(status, 200, "{seen}");
     assert_eq!(row(&seen)["ready"], true);
@@ -216,7 +216,7 @@ async fn only_the_audience_sees_a_summary_and_may_recount_it() {
 
     // The author may change the schema but reads only some posts: the declaration, nothing more.
     let (status, hidden) = backend
-        .call(Some(&author), "/internal/reports/overview", json!({}))
+        .call(Some(&author), "/internal/summaries/overview", json!({}))
         .await;
     assert_eq!(status, 200, "{hidden}");
     let r = row(&hidden);
@@ -225,12 +225,12 @@ async fn only_the_audience_sees_a_summary_and_may_recount_it() {
         assert_eq!(r[field], Json::Null, "{field} is not shown: {r}");
     }
     let (status, refused) = backend
-        .call(Some(&author), "/internal/reports/recount", NAMED())
+        .call(Some(&author), "/internal/summaries/recount", NAMED())
         .await;
     assert_eq!(status, 403, "{refused}");
 
     let (status, recount) = backend
-        .call(Some(&editor), "/internal/reports/recount", NAMED())
+        .call(Some(&editor), "/internal/summaries/recount", NAMED())
         .await;
     assert_eq!(status, 200, "{recount}");
     assert_eq!(recount["equal"], true, "{recount}");
@@ -252,7 +252,7 @@ async fn only_the_audience_sees_a_summary_and_may_recount_it() {
         )],
     );
     let (status, refused) = backend
-        .call(Some(&editor), "/internal/reports/recount", NAMED())
+        .call(Some(&editor), "/internal/summaries/recount", NAMED())
         .await;
     assert_eq!(status, 403, "{refused}");
 }
@@ -266,7 +266,7 @@ async fn the_system_is_answered_from_the_records() {
     define(&store);
     let editor = backend.login("ines").await;
     let (status, kept) = backend
-        .call(Some(&editor), "/internal/reports/run", NAMED())
+        .call(Some(&editor), "/internal/summaries/run", NAMED())
         .await;
     assert_eq!(status, 200, "{kept}");
     assert_eq!(kept["result"]["maintained"], true, "the editor: {kept}");

@@ -1333,6 +1333,15 @@ pub fn router(app: Shared) -> Router {
         .route("/internal/segments/mine", post(crate::segments::mine))
         .route("/internal/segments/count", post(crate::segments::count))
         .route("/internal/segments/preview", post(crate::segments::preview))
+        .route("/internal/reports/run", post(crate::projections::run_route))
+        .route(
+            "/internal/reports/fetch",
+            post(crate::projections::fetch_route),
+        )
+        .route(
+            "/internal/feed/status",
+            post(crate::projections::feed_status_route),
+        )
         .route("/internal/diagnostics", post(diagnostics))
         .route("/internal/platform/diagnostics", post(platform_diagnostics))
         .route(
@@ -1350,9 +1359,9 @@ pub fn router(app: Shared) -> Router {
         .route("/internal/lab/apply", post(lab_apply))
         .route("/internal/lab/replay", post(lab_replay))
         .route("/internal/lab/verify", post(lab_verify))
-        .route("/internal/reports/overview", post(reports_overview))
-        .route("/internal/reports/run", post(reports_run))
-        .route("/internal/reports/recount", post(reports_recount))
+        .route("/internal/summaries/overview", post(reports_overview))
+        .route("/internal/summaries/run", post(reports_run))
+        .route("/internal/summaries/recount", post(reports_recount))
         .route("/internal/token", post(token))
         .route("/internal/token/verify", post(token_verify))
         .route("/internal/token/introspect", post(token_introspect))

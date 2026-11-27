@@ -35,6 +35,7 @@ members = [
     "crates/system-differential",
     "crates/ws-bench",
     "crates/lean-kernel-ffi",
+    "crates/projections",
 ]
 
 [workspace.package]
@@ -60,6 +61,7 @@ strata-spec-expr = { path = "crates/spec-expr" }
 strata-spec-parts = { path = "crates/spec-parts" }
 strata-model = { path = "crates/model" }
 strata-model-core = { path = "crates/model-core" }
+strata-projections = { path = "crates/projections" }
 
 serde = { version = "1.0.228", features = ["derive", "rc"] }
 serde_json = "1.0.146"

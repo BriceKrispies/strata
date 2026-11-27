@@ -3959,6 +3959,7 @@ dependencies = [
  "strata-machine-store",
  "strata-model",
  "strata-model-core",
+ "strata-projections",
  "strata-protocol",
  "strata-runtime",
  "strata-simulation",
@@ -4138,6 +4139,18 @@ dependencies = [
  "strata-model-records",
  "strata-runtime",
  "uuid",
+]
+
+[[package]]
+name = "strata-projections"
+version = "0.1.0"
+dependencies = [
+ "proptest",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "strata-kernel",
+ "strata-storage-api",
 ]
 
 [[package]]

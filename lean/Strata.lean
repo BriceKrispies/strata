@@ -63,6 +63,7 @@ import Strata.Concurrency
 import Strata.Query.Plan
 import Strata.Query.Redaction
 import Strata.Search
+import Strata.Query.Projection
 import Strata.Aggregates
 import Strata.Query.Summary
 

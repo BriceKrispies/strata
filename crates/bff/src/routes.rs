@@ -2165,7 +2165,7 @@ async fn reports_overview(
     headers: HeaderMap,
 ) -> Result<Json<Json_>, Failure> {
     let visit = visit(&bff, &headers)?;
-    backend(&bff, &visit, "/internal/reports/overview", &json!({}))
+    backend(&bff, &visit, "/internal/summaries/overview", &json!({}))
         .await
         .map(Json)
 }
@@ -2177,7 +2177,7 @@ async fn reports_run(
 ) -> Result<Json<Json_>, Failure> {
     let visit = visit(&bff, &headers)?;
     guard_write(&bff, &visit, &headers).await?;
-    backend(&bff, &visit, "/internal/reports/run", &body)
+    backend(&bff, &visit, "/internal/summaries/run", &body)
         .await
         .map(Json)
 }
@@ -2189,7 +2189,7 @@ async fn reports_recount(
 ) -> Result<Json<Json_>, Failure> {
     let visit = visit(&bff, &headers)?;
     guard_write(&bff, &visit, &headers).await?;
-    backend(&bff, &visit, "/internal/reports/recount", &body)
+    backend(&bff, &visit, "/internal/summaries/recount", &body)
         .await
         .map(Json)
 }
