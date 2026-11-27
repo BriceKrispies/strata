@@ -61,13 +61,46 @@ fn a_read_past_the_plan_cost_budget_is_refused_until_the_next_minute() {
     // Nothing was charged for the refusal: the same read is refused for the same reason.
     let again = meter.admit(&alpha, &budget, charge, Timestamp(MINUTE + 59_999));
     assert_eq!(again.unwrap_err().spent, Spent::Cost);
+    // Another tenant has a budget of its own, inside the minute alpha has spent.
+    for i in 0..5 {
+        meter
+            .admit(
+                &tenant_id("beta"),
+                &budget,
+                charge,
+                Timestamp(MINUTE + 59_999 - i),
+            )
+            .expect("beta's own budget");
+    }
     meter
         .admit(&alpha, &budget, charge, Timestamp(180_000))
         .expect("a new minute, a new budget");
-    // Another tenant has a budget of its own.
+}
+
+/// A refused read leaves the window as it was: four reads of 100000 and a refused one of 200000
+/// leave room for exactly one more of 100000.
+// Verifies: SCL-042
+#[test]
+fn a_refused_read_is_not_charged() {
+    let meter = Meter::default();
+    let budget = plan_budget("standard");
+    let alpha = tenant_id("alpha");
+    let cost = |cost| Charge { scan: 0, cost };
+    for i in 0..4 {
+        meter
+            .admit(&alpha, &budget, cost(100_000), Timestamp(MINUTE + i))
+            .expect("within the budget");
+    }
+    let refused = meter
+        .admit(&alpha, &budget, cost(200_000), Timestamp(MINUTE + 10))
+        .expect_err("past the budget");
+    assert_eq!(refused.spent, Spent::Cost);
     meter
-        .admit(&tenant_id("beta"), &budget, charge, Timestamp(MINUTE + 1))
-        .unwrap();
+        .admit(&alpha, &budget, cost(100_000), Timestamp(MINUTE + 11))
+        .expect("the refusal took nothing from the window");
+    meter
+        .admit(&alpha, &budget, cost(1), Timestamp(MINUTE + 12))
+        .expect_err("the window is now exactly spent");
 }
 
 /// At the bound from both sides: a charge that brings the scan to exactly 500000 is admitted, and
@@ -259,4 +292,111 @@ fn a_read_costing_more_than_the_whole_budget_is_refused_without_a_retry_time() {
     .into_api(Timestamp(MINUTE));
     assert_eq!(api.0.code, ErrorCode::Invalid);
     assert!(api.0.message.contains("every minute"), "{}", api.0.message);
+}
+
+/// A view refused for its budget reads no record: the budget is charged before the view's state is
+/// loaded, so the refusal makes the loads of a request that finds no view at all.
+// Verifies: SCL-042
+#[test]
+fn a_view_refused_for_its_budget_loads_no_state() {
+    use std::sync::atomic::{AtomicI64, Ordering};
+    use strata_backend::auth::Identity;
+    use strata_protocol::api::ViewRequest;
+    use strata_protocol::ws::SessionState;
+    use strata_storage_api::execute;
+
+    let store = Arc::new(MemoryStore::new());
+    let app = App::new(config(), store.clone());
+    let now = Arc::new(AtomicI64::new(MINUTE));
+    let clock = now.clone();
+    app.set_clock(Arc::new(move || Timestamp(clock.load(Ordering::SeqCst))));
+    let alpha = tenant_id("alpha");
+    let owner = principal_id("alpha:owner");
+    execute(
+        store.as_ref(),
+        &Intent::CreateTenant {
+            name: "alpha".into(),
+            owner: owner.clone(),
+        },
+        &ctx("alpha", Principal::System, 1_000),
+    )
+    .unwrap();
+    let mut changes = notes_schema();
+    changes.push(SchemaChange::DefineView(ViewDef {
+        id: ViewId::new("notes").unwrap(),
+        route: "/notes".into(),
+        title: "Notes".into(),
+        sections: [(
+            "list".to_string(),
+            ViewSection {
+                query: QueryId::new("notes_by_rank").unwrap(),
+                args: Default::default(),
+                include: Vec::new(),
+                markdown: Vec::new(),
+                single: false,
+                aggregate: None,
+                marks: None,
+                joins: None,
+            },
+        )]
+        .into(),
+    }));
+    execute(
+        store.as_ref(),
+        &Intent::ChangeSchema {
+            changes,
+            expected_version: None,
+            existing: ExistingData::Reject,
+        },
+        &ctx("alpha", Principal::User(owner.clone()), 1_001),
+    )
+    .unwrap();
+    let identity = Identity {
+        tenant: alpha.clone(),
+        principal: Principal::User(owner),
+        session: None,
+        state: SessionState::Anonymous,
+        correlation: "t-view-budget".into(),
+        verified_address: None,
+        idempotency_key: None,
+        agent: None,
+    };
+    let view = |path: &str| {
+        strata_backend::ops::view(
+            &app,
+            &identity,
+            &ViewRequest {
+                path: path.into(),
+                request: Default::default(),
+                fields: None,
+                cursor: None,
+                limit: None,
+            },
+        )
+    };
+    view("/notes").expect("within the budget");
+    // The next minute, spent whole by another read.
+    now.store(MINUTE + 60_000, Ordering::SeqCst);
+    drop(
+        query_budget::admit(
+            &app,
+            &alpha,
+            Charge {
+                scan: 0,
+                cost: 500_000,
+            },
+        )
+        .unwrap(),
+    );
+    let before = store.loads();
+    assert!(view("/nowhere").is_err());
+    let no_view = store.loads() - before;
+    let before = store.loads();
+    let refused = view("/notes").expect_err("the budget is spent");
+    assert_eq!(refused.0.code, ErrorCode::Throttled);
+    assert_eq!(
+        store.loads() - before,
+        no_view,
+        "a refused view loads nothing past its header"
+    );
 }

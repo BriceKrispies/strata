@@ -99,6 +99,15 @@ database.
   run it: `STRATA_PG_URL=... cargo test -p strata-storage-postgres --test storage_postgres_slow -- --ignored`.
   Run with `--ignored` and no variable, it fails and names the variable.
 
+## Bulk jobs
+
+The bulk job crash test (`storage-sqlite/tests/tiers.rs`, `bulk_loads_resume_after_the_process_dies`)
+kills or stops a child process mid-load and resumes it. It loads 2,000 records by default, and
+that is what the test suite and the gate run. A load of a million records is not part of any
+automatic run: it happens only with `STRATA_BULK_RECORDS=1000000` set by hand, for example
+`STRATA_BULK_RECORDS=1000000 cargo test -p strata-storage-sqlite --test storage_sqlite_it
+tiers::bulk_loads_resume_after_the_process_dies`.
+
 ## Adding a database
 
 1. Create a crate that depends on `strata-storage-api` and `strata-kernel`.

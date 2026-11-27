@@ -206,6 +206,67 @@ pub fn a_job_resumed_by_another_principal_commits_each_batch_once(
         assert_eq!(done.done, 25);
         assert_eq!(slugs(store).len(), before + 25, "{point:?}: each note once");
     }
+    // A type with no unique field, where only the batch keys stop a batch from being created twice.
+    let store = make();
+    let store = store.as_ref();
+    let mut pair = Pair::new(store);
+    with_events(&mut pair);
+    pair.ok(
+        "alpha",
+        owner(),
+        Intent::ChangeSchema {
+            changes: vec![SchemaChange::DefinePolicy(PolicyDef {
+                id: PolicyId::new("editors_manage_events").unwrap(),
+                role: role("editor"),
+                resource: Resource::Object(object("event")),
+                actions: [Action::Read, Action::Create].into_iter().collect(),
+                condition: None,
+            })],
+            expected_version: None,
+            existing: ExistingData::Reject,
+        },
+    );
+    let items: Vec<Intent> = (0..25)
+        .map(|i| Intent::CreateRecord {
+            object: object("event"),
+            fields: BTreeMap::from([(field("kind"), text("load")), (field("at"), Value::Time(i))]),
+        })
+        .collect();
+    let stop = |at: Point| at != Point::AfterCommit(0);
+    events_job(store, owner(), Some(&stop))
+        .run(&items)
+        .expect_err("the hook stops the job");
+    let done = events_job(store, user("alpha:editor"), None)
+        .run(&items)
+        .expect("the editor resumes the job");
+    assert_eq!(done.phase, Phase::Done);
+    let events = store
+        .load_complete(&tenant_id("alpha"))
+        .unwrap()
+        .tenant
+        .unwrap()
+        .records_of(&object("event"))
+        .count();
+    assert_eq!(events, 25, "each event once");
+}
+
+fn events_job<'a>(
+    store: &'a dyn Store,
+    principal: Principal,
+    hook: Option<&'a dyn Fn(Point) -> bool>,
+) -> BulkJob<'a> {
+    BulkJob {
+        store,
+        id: "events".into(),
+        spec: BatchSpec {
+            kind: BulkKind::Load,
+            object: object("event"),
+            bound: 10,
+        },
+        ctx: ctx("alpha", principal, 60_000),
+        maintained: bulk::standard_maintained(),
+        hook,
+    }
 }
 
 /// A job that stops for good gives back what it withdrew: a refused batch, a principal who may not
@@ -474,6 +535,26 @@ fn with_events(pair: &mut Pair) {
                     Vec::new(),
                 ),
                 query("events", None, &[], Vec::new()),
+                SchemaChange::DefineQuery(QueryDef {
+                    id: QueryId::new("event_counts").unwrap(),
+                    object: object("event"),
+                    filter: None,
+                    params: Default::default(),
+                    order: Vec::new(),
+                    limit: None,
+                    aggregates: Some(vec![AggregateDef {
+                        id: AggregateId::new("count_all").unwrap(),
+                        kind: AggregateKind::Count,
+                        field: None,
+                        group_by: None,
+                        group_by_second: None,
+                        n: None,
+                        descending: false,
+                        scan_bound: 100,
+                    }]),
+                    declared_fields: None,
+                    tree: None,
+                }),
             ],
             expected_version: None,
             existing: ExistingData::Reject,
@@ -654,6 +735,29 @@ pub fn archived_records_leave_every_synchronous_read(store: &dyn Store) {
             );
         }
     }
+    // Counts and aggregates see the records in the state only.
+    assert_eq!(
+        store
+            .segment_subject_count(&alpha, &object("event"))
+            .unwrap(),
+        5,
+        "the subjects a predicate evaluates leave out archived records"
+    );
+    let request = AggregateRequest {
+        query: QueryId::new("event_counts").unwrap(),
+        aggregate: AggregateId::new("count_all").unwrap(),
+        params: BTreeMap::new(),
+        filter: BTreeMap::new(),
+    };
+    let header = store.load(&alpha, &[]).unwrap();
+    let wanted = aggregates::needs(&header.tenant.as_deref().unwrap().schema, &request);
+    let state = store.load(&alpha, &wanted).unwrap();
+    let counted = aggregates::run(&state, &request, &reader).unwrap();
+    assert_eq!(
+        counted.groups.first().and_then(|group| group.value.clone()),
+        Some(Value::Int(5)),
+        "an aggregate counts the records in the state"
+    );
     // An update of an archived record finds no record to update.
     let update = execute(
         store,
@@ -782,6 +886,25 @@ pub fn schema_changes_do_not_strand_archived_records(store: &dyn Store) {
                 ..field_def("who", FieldType::Str, false)
             },
         },
+        // A redefinition that changes only the type, not uniqueness.
+        SchemaChange::DefineField {
+            object: object("event"),
+            field: field_def("who", FieldType::Int, false),
+        },
+        SchemaChange::MoveField {
+            object: object("event"),
+            field: field("email"),
+            via: field("who"),
+            to_field: field("email"),
+        },
+        SchemaChange::DefineUnique {
+            object: object("event"),
+            unique: UniqueDef {
+                id: ConstraintId::new("one_per_kind_and_time").unwrap(),
+                fields: vec![field("kind"), field("at")],
+                message: "one event of a kind at a time".into(),
+            },
+        },
         SchemaChange::RemoveObject {
             id: object("event"),
             delete_records: false,
@@ -790,7 +913,7 @@ pub fn schema_changes_do_not_strand_archived_records(store: &dyn Store) {
     for refused in refused {
         let error = change(vec![refused.clone()]).expect_err("an archived type keeps its shape");
         assert!(
-            error.to_string().contains("archived"),
+            error.to_string().contains("archived record(s)"),
             "{refused:?}: {error}"
         );
     }
@@ -812,6 +935,7 @@ pub fn schema_changes_do_not_strand_archived_records(store: &dyn Store) {
         "events_since",
         "events_not_of_kind",
         "events",
+        "event_counts",
     ]
     .iter()
     .map(|id| SchemaChange::RemoveQuery(QueryId::new(*id).unwrap()))
@@ -865,10 +989,28 @@ pub fn the_archive_follows_retention(store: &dyn Store) {
         archive::expire(store, &alpha, Timestamp(20 * DAY), &|_, _| false).unwrap(),
         0
     );
+    // A hold on a person keeps their archived records past retention; the others go.
+    let held =
+        |_: &ObjectTypeDef, record: &Record| record.get(&field("who")) == &text("alpha:writer1");
+    assert_eq!(
+        archive::expire(store, &alpha, Timestamp(31 * DAY), &held).unwrap(),
+        2
+    );
+    assert_eq!(
+        store.archive_counts(&alpha).unwrap(),
+        vec![(object("event"), 3)]
+    );
+    let left = archive::report_page(store, &alpha, &object("event"), None, 100).unwrap();
+    assert!(left
+        .records
+        .iter()
+        .all(|record| record.get(&field("who")) == &text("alpha:writer1")));
     assert_eq!(
         archive::expire(store, &alpha, Timestamp(31 * DAY), &|_, _| false).unwrap(),
-        old.len() as u64
+        3,
+        "released, they go too"
     );
+    assert_eq!(old.len(), 5);
     assert!(store.archive_counts(&alpha).unwrap().is_empty());
     // A type with a file field is not archived: a person's files are erased, and a file's
     // references found, through the records loads return.

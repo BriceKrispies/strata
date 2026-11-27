@@ -904,6 +904,69 @@ fn retention_on_sqlite() {
     retention_deletes_what_is_past_its_period_and_nothing_else(Arc::new(store));
 }
 
+/// The sweep runs the archive tier (D-8713): records past the archive rule move to the archive, and
+/// an archived record past its retention goes unless a restriction of processing keeps it.
+// Verifies: SCL-044
+#[test]
+fn the_retention_sweep_archives_and_expires_archived_records() {
+    let store: Arc<dyn Store> = Arc::new(MemoryStore::new());
+    let app = app_on(store.clone());
+    let store = store.as_ref();
+    let alpha = found(store, "alpha");
+    let now = app.now().0;
+    // Ids: profiles 1 (Ada) and 2 (Grace) are 20 days old, 3 (Bob) is new.
+    profile_at(store, &alpha, now - 20 * DAY, "alpha:ada", "Ada Lovelace");
+    profile_at(store, &alpha, now - 20 * DAY, "alpha:grace", "Grace Hopper");
+    profile_at(store, &alpha, now, "alpha:bob", "Bob Builder");
+    let profiles = ObjectTypeId::new("profile").expect("object id");
+    strata_storage_api::archive::set_rule(
+        store,
+        &alpha,
+        &profiles,
+        &RetentionRule {
+            days: 10,
+            from: RetentionStart::Created,
+        },
+    )
+    .expect("the rule is kept");
+    let archived = |store: &dyn Store| -> Vec<u64> {
+        strata_storage_api::archive::report_page(store, &alpha, &profiles, None, 100)
+            .expect("report")
+            .records
+            .iter()
+            .map(|record| record.id.0)
+            .collect()
+    };
+
+    assert!(retention::ensure_scheduled(&app, &alpha, app.now()).expect("scheduled"));
+    run_jobs(&app, 0);
+    assert_eq!(
+        archived(store),
+        vec![1, 2],
+        "the sweep archived the old profiles"
+    );
+    assert!(!record_exists(store, &alpha, "profile", 1));
+    assert!(record_exists(store, &alpha, "profile", 3));
+
+    // Grace's processing is restricted; fifteen days on, the archived profiles are 35 days old.
+    give_credentials(store, &alpha, &who("alpha:grace"), now);
+    let owner = identity(&app, &alpha, "alpha:owner", 0);
+    call(
+        &app,
+        &owner,
+        "restrict",
+        "t-a1",
+        json!({ "principal": "alpha:grace", "reason": "an objection" }),
+    )
+    .expect("restricted");
+    run_jobs(&app, 15 * DAY);
+    assert_eq!(
+        archived(store),
+        vec![2, 3],
+        "Ada's archived profile expired, Grace's is kept, Bob's was archived"
+    );
+}
+
 // ---------------------------------------------------------------------------------------------
 // Invitations addressed to the subject
 // ---------------------------------------------------------------------------------------------

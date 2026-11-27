@@ -4,7 +4,8 @@
 //! The crash cases run this test binary again as a child (`bulk_child`, ignored unless the
 //! parent names its file): the child runs the job and exits at a point, or is killed by the parent
 //! while it commits. The parent then reopens the file and resumes. `STRATA_BULK_RECORDS` sets the
-//! size of the load (2000 by default; the million-record run sets 1000000).
+//! size of the load: 2,000 records by default, which is what the test suite runs. A million-record
+//! crash run happens only when `STRATA_BULK_RECORDS=1000000` is set by hand.
 
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader};
@@ -255,6 +256,7 @@ fn seqs(store: &dyn Store) -> Vec<i64> {
 /// A bulk load whose process exits before and after a commit, after withdrawing the index and
 /// after rebuilding it, or is killed in the middle of a batch, resumes from its last committed
 /// batch: every reading is created exactly once, and the indexes are ready and right at the end.
+/// 2,000 readings unless `STRATA_BULK_RECORDS` says otherwise.
 // Verifies: SCL-040
 #[test]
 fn bulk_loads_resume_after_the_process_dies() {
