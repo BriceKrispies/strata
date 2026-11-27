@@ -72,7 +72,11 @@ fn a_bulk_job_withdraws_and_rebuilds_the_projections_of_its_type() {
     let done = job(None).run(&items).expect("the job ends");
     assert_eq!(done.phase, Phase::Done);
     assert!(done.rebuilt.iter().any(|n| n == "projections"), "{done:?}");
-    assert_eq!(rows(&db, &store), Ok(12), "the rebuilt projection holds every note");
+    assert_eq!(
+        rows(&db, &store),
+        Ok(12),
+        "the rebuilt projection holds every note"
+    );
 }
 
 fn notes_job<'a>(

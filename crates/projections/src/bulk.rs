@@ -67,7 +67,12 @@ impl Maintained for BulkProjections {
         "projections"
     }
 
-    fn withdraw(&self, _store: &dyn Store, tenant: &TenantId, object: &ObjectTypeId) -> StoreResult<()> {
+    fn withdraw(
+        &self,
+        _store: &dyn Store,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+    ) -> StoreResult<()> {
         let db = self.lock();
         for name in over(&db, tenant, object)? {
             db.withdraw(&name, "bulk-job").map_err(store_error)?;
@@ -75,12 +80,20 @@ impl Maintained for BulkProjections {
         Ok(())
     }
 
-    fn rebuild(&self, store: &dyn Store, tenant: &TenantId, object: &ObjectTypeId) -> StoreResult<()> {
+    fn rebuild(
+        &self,
+        store: &dyn Store,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+    ) -> StoreResult<()> {
         let db = self.lock();
         for name in over(&db, tenant, object)? {
             let now = now_ms();
             db.begin_build(store, &name, now).map_err(store_error)?;
-            match db.build_to_ready(store, &name, now, MAX_ROUNDS).map_err(store_error)? {
+            match db
+                .build_to_ready(store, &name, now, MAX_ROUNDS)
+                .map_err(store_error)?
+            {
                 BuildProgress::Ready { .. } => {}
                 BuildProgress::Abandoned { reason } => {
                     return Err(StoreError::Unavailable(format!(

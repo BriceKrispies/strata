@@ -44,8 +44,7 @@ pub use tiers::{
     a_job_resumed_by_another_principal_commits_each_batch_once,
     a_stopped_job_restores_what_it_withdrew, a_withdrawn_index_answers_from_the_records,
     archive_rules_refuse_types_with_summaries, archived_records_leave_every_synchronous_read,
-    bulk_jobs_keep_maintained_summaries,
-    bulk_load_resumes_after_a_stop_at_every_point,
+    bulk_jobs_keep_maintained_summaries, bulk_load_resumes_after_a_stop_at_every_point,
     erasure_reaches_archived_records, schema_changes_do_not_strand_archived_records,
     the_archive_follows_retention,
 };

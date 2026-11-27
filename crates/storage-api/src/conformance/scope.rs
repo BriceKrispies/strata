@@ -391,7 +391,11 @@ pub fn archive_moves_mark_their_type(store: &dyn Store) {
     let mut pair = Pair::new(store);
     let alpha = tenant_id("alpha");
     let writer = || user("alpha:writer1");
-    for (title, slug) in [("Cold one", "cold-1"), ("Cold two", "cold-2"), ("Warm", "warm")] {
+    for (title, slug) in [
+        ("Cold one", "cold-1"),
+        ("Cold two", "cold-2"),
+        ("Warm", "warm"),
+    ] {
         pair.note("alpha", title, slug);
     }
     let held = store.load_complete(&alpha).unwrap();

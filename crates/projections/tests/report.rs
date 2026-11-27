@@ -1113,16 +1113,30 @@ fn a_records_source_counts_archived_records() {
     def.source = Source::Records(object("note"));
     f.db.define_report(&def).unwrap();
     let count = |f: &Fixture| {
-        let (run, p) = f.db.run_report(&f.store, "all-notes", &editor(), f.now).unwrap();
+        let (run, p) =
+            f.db.run_report(&f.store, "all-notes", &editor(), f.now)
+                .unwrap();
         let r = f.db.fetch_result(&f.store, run, &editor(), f.now).unwrap();
         assert_eq!(r.rows.len(), 1, "{p:?} {r:?}");
         r.rows[0].measures[0].clone()
     };
     assert_eq!(count(&f), Cell::Int(30));
-    let ids: Vec<RecordId> = f.state().records_of(&object("note")).map(|r| r.id).take(12).collect();
+    let ids: Vec<RecordId> = f
+        .state()
+        .records_of(&object("note"))
+        .map(|r| r.id)
+        .take(12)
+        .collect();
     let at = f.store.load_at(&tenant(), &[]).unwrap().generation.unwrap();
-    let moved = f.store.archive_move(&tenant(), &object("note"), &ids, at).unwrap();
+    let moved = f
+        .store
+        .archive_move(&tenant(), &object("note"), &ids, at)
+        .unwrap();
     assert_eq!(moved.len(), 12);
     assert_eq!(f.state().records_of(&object("note")).count(), 18);
-    assert_eq!(count(&f), Cell::Int(30), "the archived notes are still counted");
+    assert_eq!(
+        count(&f),
+        Cell::Int(30),
+        "the archived notes are still counted"
+    );
 }

@@ -129,7 +129,9 @@ fn ids(named: &Named) -> Result<(QueryId, AggregateId), ApiError> {
 fn plan(app: &App, identity: &Identity, named: &Named) -> Result<Vec<String>, ApiError> {
     let (query, aggregate) = ids(named)?;
     let key = summary::key(query.as_str(), aggregate.as_str());
-    let state = app.store.load(&identity.tenant, &[Need::Summary(key.clone())])?;
+    let state = app
+        .store
+        .load(&identity.tenant, &[Need::Summary(key.clone())])?;
     let request = AggregateRequest {
         query: query.clone(),
         aggregate,

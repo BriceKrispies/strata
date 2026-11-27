@@ -1124,7 +1124,9 @@ pub fn bulk_jobs_keep_maintained_summaries(make: &dyn Fn() -> Box<dyn Store>) {
                 .run(&items)
                 .expect_err("the hook stops the job");
         }
-        let done = job(store, "summed", None).run(&items).expect("the job ends");
+        let done = job(store, "summed", None)
+            .run(&items)
+            .expect("the job ends");
         assert_eq!(done.phase, Phase::Done, "{stop_at:?}");
         assert!(done.withdrawn.iter().any(|n| n == "summaries"), "{done:?}");
         assert!(done.rebuilt.iter().any(|n| n == "summaries"), "{done:?}");
@@ -1143,7 +1145,11 @@ pub fn bulk_jobs_keep_maintained_summaries(make: &dyn Fn() -> Box<dyn Store>) {
 pub fn archive_rules_refuse_types_with_summaries(store: &dyn Store) {
     let mut pair = Pair::new(store);
     with_events(&mut pair);
-    let held = store.load(&tenant_id("alpha"), &[]).unwrap().tenant.unwrap();
+    let held = store
+        .load(&tenant_id("alpha"), &[])
+        .unwrap()
+        .tenant
+        .unwrap();
     let mut schema = TenantSchema::clone(&held.schema);
     assert_eq!(archive::refusal(&schema, &object("event"), &rule()), None);
     let mut counted = schema.queries[&QueryId::new("event_counts").unwrap()].clone();

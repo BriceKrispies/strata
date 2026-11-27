@@ -255,7 +255,9 @@ fn memory_store_runs_bulk_jobs() {
     });
     conformance::a_batch_is_committed_whole_or_not_at_all(&MemoryStore::new());
     conformance::a_withdrawn_index_answers_from_the_records(&MemoryStore::new());
-    conformance::bulk_jobs_keep_maintained_summaries(&|| Box::new(MemoryStore::new()) as Box<dyn Store>);
+    conformance::bulk_jobs_keep_maintained_summaries(&|| {
+        Box::new(MemoryStore::new()) as Box<dyn Store>
+    });
     conformance::archive_rules_refuse_types_with_summaries(&MemoryStore::new());
 }
 

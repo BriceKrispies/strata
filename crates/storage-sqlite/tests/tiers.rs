@@ -50,7 +50,8 @@ fn sqlite_runs_bulk_jobs() {
     conformance::a_batch_is_committed_whole_or_not_at_all(memory().as_ref());
     conformance::a_withdrawn_index_answers_from_the_records(memory().as_ref());
     conformance::bulk_jobs_keep_maintained_summaries(&|| {
-        Box::new(SqliteStore::open(&fresh_path("bulk-summaries"), Timestamp(1)).unwrap()) as Box<dyn Store>
+        Box::new(SqliteStore::open(&fresh_path("bulk-summaries"), Timestamp(1)).unwrap())
+            as Box<dyn Store>
     });
 }
 

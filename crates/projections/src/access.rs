@@ -4,10 +4,10 @@
 
 use crate::typed::{Cell, Row, Shape, FIXED};
 use crate::{Error, Result};
-use strata_kernel::editor_rules::readable_fields;
-use strata_kernel::rules::{roles_of, Lookup};
 use std::collections::BTreeMap;
 use std::sync::Arc;
+use strata_kernel::editor_rules::readable_fields;
+use strata_kernel::rules::{roles_of, Lookup};
 use strata_kernel::{
     visible_in, ObjectTypeId, Principal, Record, RecordId, RoleId, State, TenantId, Timestamp,
 };
