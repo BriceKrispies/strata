@@ -13,7 +13,7 @@ use strata_kernel::refs_in;
 use strata_kernel::rules::Lookup;
 use strata_kernel::{
     read, read_needs, visible, Check, Context, DomainError, ErrorKind, Expr, FieldId, Intent,
-    InvitationId, Need, ObjectTypeId, Output, PageCursor, Principal, PrincipalId, ReadRequest,
+    InvitationId, Need, ObjectTypeId, Output, PageCursor, Principal, PrincipalId, QueryId, ReadRequest,
     ReadResult, Record, RecordId, RoleId, SettingId, State, StateRevision, TeamId, TenantId,
     TenantState, Value, ViewSection,
 };
@@ -692,7 +692,9 @@ fn read_loaded(
     // A policy that follows a reference names the record it lacks; it is loaded and the read made
     // again, a bounded number of times.
     for _ in 0..32 {
+        let started = std::time::Instant::now();
         let result = read(state, request, ctx);
+        slow_query_line(schema, request, ctx, started.elapsed(), &result);
         let missing = match &result {
             Err(error) if error.kind == ErrorKind::InsufficientState => error.missing.clone(),
             _ => None,
@@ -709,6 +711,57 @@ fn read_loaded(
         ErrorCode::Internal,
         "A read kept asking for more state than it was given.",
     ))
+}
+
+/// A named query read slower than this is a line in the operator's log.
+pub const SLOW_QUERY_MS: u128 = 250;
+
+/// The slow-query log line (D-8703): the tenant, the query, the plan that served it, the time
+/// and the row count. It goes to the operator's log only, and names no parameter, field value,
+/// record id or principal, so it tells nobody what a reader may not see (SCL-011).
+fn slow_query_line(
+    schema: &strata_kernel::TenantSchema,
+    request: &ReadRequest,
+    ctx: &Context,
+    took: std::time::Duration,
+    result: &Result<ReadResult, DomainError>,
+) {
+    let ReadRequest::Named { query, .. } = request else {
+        return;
+    };
+    if took.as_millis() < SLOW_QUERY_MS {
+        return;
+    }
+    let Some(def) = schema.queries.get(query) else {
+        return;
+    };
+    LOG.warn(
+        "query.slow",
+        &ctx.correlation,
+        json!({
+            "tenant": ctx.tenant.as_str(),
+            "query": query.as_str(),
+            "plan": strata_kernel::query_plan::plan_name(schema, def),
+            "ms": took.as_millis() as u64,
+            "rows": result.as_ref().map_or(0, |r| r.rows.len()),
+        }),
+    );
+}
+
+/// explain-query for the platform operator (D-8703, SCL-011): the plan statistics choose for a
+/// named query of a tenant, the sound plans with their estimates, and the field statistics. The
+/// caller is the system principal; the route checks the operator credential first.
+pub fn platform_explain_query(app: &App, tenant: &str, query: &str) -> Result<Json, ApiError> {
+    let tenant = TenantId::new(tenant)
+        .map_err(|_| ApiError::new(ErrorCode::Invalid, "tenant is not a tenant id"))?;
+    let query = QueryId::new(query)
+        .map_err(|_| ApiError::new(ErrorCode::Invalid, "query is not a query id"))?;
+    let state = app.store.load_complete(&tenant)?;
+    let explained =
+        strata_kernel::query_plan::explain_query(&state, &query, &Principal::System)
+            .map_err(|error| ApiError::domain(error, false))?;
+    serde_json::to_value(explained)
+        .map_err(|e| ApiError::hidden(ErrorCode::Internal, format!("explain: {e}")))
 }
 
 /// Answer one aggregate against the snapshot, as [`read_loaded`] answers a read: load what the

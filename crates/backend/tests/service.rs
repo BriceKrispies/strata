@@ -2262,3 +2262,38 @@ async fn an_audience_through_a_reference_is_decided_live_and_a_subscription_with
     );
     assert_eq!(audit_events(&store, "subscription.refused").len(), 1);
 }
+
+/// explain-query is served on the operator's route (D-8703): the plan, the sound plans with their
+/// estimates and the field statistics of a named query, for the system principal; a query that is
+/// not a query id, or not defined, is refused, and each call is an audit entry.
+// Verifies: SCL-011
+#[tokio::test]
+async fn explain_query_is_served_to_the_operator() {
+    let backend = start().await;
+    let (status, reply) = backend
+        .call(
+            "fieldnotes",
+            None,
+            "/internal/platform/explain-query",
+            json!({ "tenant": "fieldnotes", "query": "post_by_slug" }),
+        )
+        .await;
+    assert_eq!(status, 200, "{reply}");
+    assert_eq!(reply["query"], "post_by_slug");
+    assert!(reply["chosen"]["plan"].is_string(), "{reply}");
+    assert!(reply["sound"].as_array().is_some_and(|plans| !plans.is_empty()));
+    assert!(reply["stats"].is_object());
+    let (status, _) = backend
+        .call(
+            "fieldnotes",
+            None,
+            "/internal/platform/explain-query",
+            json!({ "tenant": "fieldnotes", "query": "no_such_query" }),
+        )
+        .await;
+    assert_ne!(status, 200);
+    let (_, platform) = backend
+        .call("fieldnotes", None, "/internal/platform/diagnostics", json!({}))
+        .await;
+    assert!(platform.to_string().contains("platform.explain_read"));
+}

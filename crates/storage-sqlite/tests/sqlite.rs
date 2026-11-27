@@ -1036,3 +1036,34 @@ fn the_audit_anchor_is_kept_outside_the_tenant_file() {
         Some(anchor)
     );
 }
+
+/// SQLite orders composite keys as their bytes (`BLOB`, memcmp), never by a collation: the same
+/// order as the kernel's keys, so a folded prefix or range is one run of the index (D-8706).
+// Verifies: SCL-020
+#[test]
+fn sqlite_orders_composite_keys_as_bytes() {
+    use strata_kernel::composite;
+    let names = ["alice", "Bob", "bob", "ß", "ss", "İstanbul", "istanbul", "a\u{0}b", "", "Zed"];
+    let mut keys: Vec<Vec<u8>> = names
+        .iter()
+        .flat_map(|n| {
+            [
+                composite::key(&[Value::Str(n.to_string()), Value::Int(-1)]).unwrap(),
+                composite::key(&[Value::Str(n.to_string()), Value::Int(7)]).unwrap(),
+            ]
+        })
+        .collect();
+    let conn = rusqlite::Connection::open_in_memory().unwrap();
+    conn.execute("CREATE TABLE k (key BLOB NOT NULL)", []).unwrap();
+    for key in &keys {
+        conn.execute("INSERT INTO k (key) VALUES (?1)", [key]).unwrap();
+    }
+    let mut statement = conn.prepare("SELECT key FROM k ORDER BY key").unwrap();
+    let stored: Vec<Vec<u8>> = statement
+        .query_map([], |r| r.get::<_, Vec<u8>>(0))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+    keys.sort();
+    assert_eq!(stored, keys);
+}
