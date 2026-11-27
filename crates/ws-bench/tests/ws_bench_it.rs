@@ -546,3 +546,37 @@ fn the_stale_wrapper_is_caught_under_the_faults_of_every_scenario() {
         );
     }
 }
+
+/// Concurrent writers to different types no longer retry (ST-4): a contended note update is
+/// refused by the whole-tenant guard after every foreign commit to `person`, and never by the
+/// scoped guard, which conflicts only on a write to what the decision read.
+#[test]
+fn writers_to_different_types_no_longer_retry() {
+    let scenario = Scenario::parse(
+        r#"{
+        "name": "two-types", "description": "unit", "modules": ["content"],
+        "scale": 60, "length": 300, "clients": 1, "skew": 1.1,
+        "mix": [
+            { "op": "get", "object": "note", "weight": 3, "actor": "editor" },
+            { "op": "update", "object": "note", "weight": 3, "actor": "editor", "contended": true }
+        ],
+        "faults": [{ "kind": "foreign-commit", "every": 7, "object": "person" }],
+        "measures": ["conflicts.retries"],
+        "refutation": { "criterion": "unit", "result": "unit" }
+    }"#,
+    )
+    .expect("scenario");
+    let mut whole = Config::new(StoreSpec::Memory, Mode::None, 3);
+    whole.whole_tenant_guard = true;
+    let whole = run(&scenario, &whole, &NotesLoader, &StoreGeneration).expect("run");
+    let scoped = play(&scenario, Mode::None, 3, StoreSpec::Memory);
+    assert!(
+        whole.conflicts.contended_conflicts > 0,
+        "the baseline must lose races to the foreign commits: {:?}",
+        whole.conflicts
+    );
+    assert_eq!(scoped.conflicts.contended_conflicts, 0, "{:?}", scoped.conflicts);
+    assert_eq!(scoped.conflicts.retries, 0, "{:?}", scoped.conflicts);
+    assert_eq!(scoped.faults_ineffective, 0);
+    assert_eq!(scoped.coherence.divergences, 0, "{:?}", scoped.coherence.first);
+}

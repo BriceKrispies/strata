@@ -803,7 +803,8 @@ impl Runner<'_> {
         let generation = loaded.as_ref().ok().and_then(|l| l.generation);
         let test = loaded.map(|l| l.state);
         let test_answer = self.state_answer(&test, needs);
-        if let Ok(state) = &test {
+        // A probe after a fault is the harness looking, not the client: its view stays.
+        if let (Ok(state), None) = (&test, after_fault) {
             if let Some(t) = state.tenant.as_deref() {
                 self.clients[client]
                     .seen
