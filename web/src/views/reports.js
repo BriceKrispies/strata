@@ -23,8 +23,10 @@ function value(v) {
   return String(inner);
 }
 
-function groupKey(g) {
-  const parts = [g.key, g.key_second].filter((k) => k !== undefined && k !== null).map(value);
+function groupKey(g, bucket) {
+  // A bucketed first key is the start of its day, week or month, in milliseconds.
+  const first = bucket && typeof g.key === 'number' ? new Date(g.key).toISOString().slice(0, 10) : g.key;
+  const parts = [first, g.key_second].filter((k) => k !== undefined && k !== null).map(value);
   return parts.length ? parts.join(' · ') : 'all';
 }
 
@@ -43,7 +45,7 @@ function plan(lines) {
   );
 }
 
-function answer(label, a) {
+function answer(label, a, bucket) {
   if (!a) return null;
   if (a.pending) return h('p', { role: 'status' }, `${label}: working…`);
   if (!a.ok) {
@@ -69,7 +71,7 @@ function answer(label, a) {
         'table',
         { class: 'grid' },
         h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Group'), h('th', { scope: 'col' }, 'Value'))),
-        h('tbody', null, groups.slice(0, 40).map((g, i) => h('tr', { key: i }, h('td', null, groupKey(g)), h('td', null, value(g.value))))),
+        h('tbody', null, groups.slice(0, 40).map((g, i) => h('tr', { key: i }, h('td', null, groupKey(g, bucket)), h('td', null, value(g.value))))),
       ),
     ),
     groups.length > 40 ? h('p', { class: 'table__sub' }, `${groups.length - 40} more groups not shown.`) : null,
@@ -145,8 +147,8 @@ function row(s, page, mayRecount) {
           h(
             'td',
             { colspan: '5' },
-            live ? answer('From the records', page.answers[s.live]) : null,
-            answer('From the summary', page.answers[s.aggregate]),
+            live ? answer('From the records', page.answers[s.live], s.bucket) : null,
+            answer('From the summary', page.answers[s.aggregate], s.bucket),
             recount(page.recounts[s.aggregate]),
           ),
         )

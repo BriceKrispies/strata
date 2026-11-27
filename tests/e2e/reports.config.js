@@ -18,7 +18,8 @@ export default defineConfig({
   timeout: 120_000,
   expect: { timeout: 30_000 },
   reporter: [['list']],
-  use: { baseURL: 'http://127.0.0.1:4230', trace: 'retain-on-failure', ...devices['Desktop Chrome'], viewport: { width: 1280, height: 860 } },
+  // The installed Chrome, so the journey needs no browser download.
+  use: { baseURL: 'http://127.0.0.1:4230', trace: 'retain-on-failure', ...devices['Desktop Chrome'], channel: 'chrome', viewport: { width: 1280, height: 860 } },
   webServer: [
     {
       command: 'node scripts/demo-scale.mjs --scale tiny --count commerce__order=10200 --db var/e2e-reports/strata.db --bff-port 4230 --backend-port 4231 --quiet',
