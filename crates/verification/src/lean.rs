@@ -951,7 +951,7 @@ fn with_aggregates(change: SchemaChange) -> SchemaChange {
         scan_bound,
     };
     let (declared, aggregates): (Vec<u64>, Vec<AggregateDef>) = match def.id.0.as_str() {
-        "items_by_rank" => (
+        "items_by_rank" | "q_mine_agg" => (
             vec![2, 3],
             vec![
                 agg(
@@ -1253,8 +1253,6 @@ fn parse_field_type(token: &str) -> Option<FieldType> {
     }
 }
 
-/// One change of a `schema` line, as the model `parseChange` reads it: `define-field <type> <field> <ty> [required]
-/// [unique] [default=<v>]`, `remove-field <type> <field>`, `define-type <type>`, `remove-type <type> [delete]`.
 /// The fixture's definition of a named query (tenant 1's).
 fn fixture_query(name: &str) -> Option<QueryDef> {
     static QUERIES: OnceLock<BTreeMap<QueryId, QueryDef>> = OnceLock::new();
@@ -1271,6 +1269,24 @@ fn fixture_query(name: &str) -> Option<QueryDef> {
         .cloned()
 }
 
+/// Store differential only: `q_mine_agg` is the fixture's `q_mine` (field 9 is the reader) with the
+/// aggregates of `items_by_rank`, so an aggregate's first Needs cannot name the reader's records and the
+/// kernel asks for them.
+fn store_query(name: &str) -> Option<QueryDef> {
+    if name != "q_mine_agg" {
+        return None;
+    }
+    let mut def = fixture_query("q_mine")?;
+    def.id = id::<QueryId>(name.to_string());
+    match with_aggregates(SchemaChange::DefineQuery(def)) {
+        SchemaChange::DefineQuery(def) => Some(def),
+        _ => None,
+    }
+}
+
+/// One change of a `schema` line, as the model `parseChange` reads it: `define-field <type> <field> <ty> [required]
+/// [unique] [default=<v>]`, `remove-field <type> <field>`, `define-type <type>`, `remove-type <type> [delete]`.
+/// Store differential only: `remove-query <name>`, and `define-query <name>` of a fixture query or `q_mine_agg`.
 fn parse_schema_change(tokens: &[&str]) -> Option<SchemaChange> {
     match tokens {
         ["define-field", object, field, ty, options @ ..] => {
@@ -1307,7 +1323,9 @@ fn parse_schema_change(tokens: &[&str]) -> Option<SchemaChange> {
         }
         // Store differential only (the model's queries are fixed): drop a fixture query or define it again.
         ["remove-query", name] => Some(SchemaChange::RemoveQuery(id::<QueryId>(name.to_string()))),
-        ["define-query", name] => fixture_query(name).map(SchemaChange::DefineQuery),
+        ["define-query", name] => fixture_query(name)
+            .or_else(|| store_query(name))
+            .map(SchemaChange::DefineQuery),
         ["remove-field", object, field] => Some(SchemaChange::RemoveField {
             object: object_of(object.parse().ok()?),
             field: field_id(field.parse().ok()?),
@@ -2740,7 +2758,7 @@ fn records_state(engine: &mut dyn RecordEngine) -> Vec<String> {
 }
 
 /// The scenarios' record and schema lines run through `engine`: creates, updates, patches and deletes of
-/// records, schema changes (`schema`, `require`, `unique`, `composite`), fills, record and query reads (with
+/// records (an id `@` is the record the last read's `next` cursor names, for the store differential), schema changes (`schema`, `require`, `unique`, `composite`), fills, record and query reads (with
 /// `cursor=next`), aggregates and `plan` lines (the plan of the schema the engine holds), each printing what
 /// `kernel_output` prints for it; `end` prints every
 /// record, the revision and the schema version. Every other line is left out, on every engine alike.
@@ -2806,7 +2824,12 @@ pub fn records_output(engine: &mut dyn RecordEngine, scenarios: &str) -> String 
                     },
                     _ => (item(), after_who),
                 };
-                let record = |token: &str| token.parse().ok().map(RecordId);
+                // `@` (store differential only) is the record the last read's cursor names.
+                let record = |token: &str| match (token, last_next.as_ref()) {
+                    ("@", Some(PageCursor::At(position))) => Some(position.id),
+                    ("@", Some(PageCursor::After(id))) => Some(*id),
+                    _ => token.parse().ok().map(RecordId),
+                };
                 let intent = match rest {
                     ["create", fields @ ..] => Intent::CreateRecord {
                         object: object.clone(),

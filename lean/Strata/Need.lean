@@ -18,10 +18,19 @@ properties a store can be held to, and shows that the planner model (`Planner.in
   and the next page of a full one starts after the position of its last record.
 - **Size**: at most `limit` records, fewer only when no more qualify.
 
-`Meets` is the contract; `meets_eq_answer` shows it determines the answer, so every store that meets it
-answers alike, and `pages_eq_chunks` shows the pages the kernel's resume loop gets from any such store are
-exactly the 200-candidate fills of the planner model's stream. The theorems about the rows of a query
-(pages concatenate to the scan, exactly-once under writes) are stated on top of these, elsewhere.
+`Meets` is the contract a store's own page is held to; `meets_eq_answer` shows it determines the answer.
+The kernel relies on less: its `fetch` computes `index_page` or `pair_page` again over the records the store
+loaded, so it needs only that the loaded records are records of the type and include the answer (`Covers`);
+`answer_of_covers` shows the kernel's page is then the answer, whatever order or how many the store loaded.
+`pages_eq_chunks` shows the pages the kernel's resume loop gets from such a store are the 200-candidate chunks
+of the stream, and `Fed` with `indexLoop_fed` that every buffer the planner model's merge loop loads, at every
+round, is the next of those chunks. The theorems about the rows of a query (pages concatenate to the scan,
+exactly-once under writes) are stated on top of these, elsewhere.
+
+These theorems establish the meaning of the boundary type `need` (variants `index-page` and `pair-page`,
+`specifications/boundary.jsonc`) for the planner; no requirement states that meaning alone, so they carry no
+`Verifies:` line. KRN-2525's clauses about how a store reads its index (one lookup per value, at most two
+ranges, no key over 240 bytes and a scan for a longer probe) are not modelled here; the store tests check them.
 -/
 
 namespace Strata
@@ -395,9 +404,7 @@ theorem answer_meets (n : Need) (rs : List Row) (h : Ids rs) : Meets n rs (n.ans
       simp [answer]; omega
 
 /-- The contract determines the answer: every answer that meets it is the reference answer, so every
-    store that meets it answers each Need alike.
-
-Verifies: KRN-2525 -/
+    store that meets it answers each Need alike. -/
 theorem meets_eq_answer (n : Need) (rs ans : List Row) (h : Ids rs) (hm : Meets n rs ans) :
     ans = n.answer rs :=
   eq_take_of_closed (lt_irr n) (lt_asym n) (n.all rs) ans n.limit (all_sorted n rs h) hm.sorted
@@ -450,6 +457,30 @@ theorem resume_all (n : Need) (rs : List Row) (h : Ids rs) {P T : List Row} {x :
     have : r ∈ n.all rs := by rw [hx]; simp [hr]
     have ⟨a, b, _⟩ := (mem_all n rs r).1 this
     exact ⟨a, b, hxT r hr⟩
+
+/-- What the kernel needs of a store's answer to a Need: the records it loaded are records of the type
+    and include the answer. The kernel's `fetch` computes the page again over what was loaded, so the
+    order of the store's page and any records past the limit do not reach it. -/
+structure Covers (n : Need) (rs loaded : List Row) : Prop where
+  sub : ∀ r ∈ loaded, r ∈ rs
+  has : ∀ r ∈ n.answer rs, r ∈ loaded
+
+/-- An answer that meets the contract covers the Need. -/
+theorem Meets.covers {n : Need} {rs ans : List Row} (hm : n.Meets rs ans) (h : Ids rs) :
+    Covers n rs ans :=
+  ⟨fun r hr => (hm.sound r hr).1, fun r hr => by rw [← meets_eq_answer n rs ans h hm] at hr; exact hr⟩
+
+/-- The kernel's page over what a store loaded is the answer, when the loaded records cover the Need. -/
+theorem answer_of_covers (n : Need) (rs loaded : List Row) (h : Ids rs) (hl : Ids loaded)
+    (hc : Covers n rs loaded) : n.answer loaded = n.answer rs := by
+  have hm := answer_meets n rs h
+  symm
+  exact eq_take_of_closed (lt_irr n) (lt_asym n) (n.all loaded) (n.answer rs) n.limit
+    (all_sorted n loaded hl) hm.sorted
+    (fun x hx => (mem_all n loaded x).2 ⟨hc.has x hx, (hm.sound x hx).2⟩) hm.short
+    (fun r hr hna => by
+      have ⟨a, b, c⟩ := (mem_all n loaded r).1 hr
+      exact hm.complete r (hc.sub r a) b c hna)
 
 end Need
 
@@ -522,9 +553,7 @@ theorem pages_eq_chunks (fetch : Need → List Row) (rs : List Row) (h : Need.Id
         rw [pages_eq_chunks fetch rs h hf k _ (by simpa using hpos), hres, Need.resume_limit]
 
 /-- The planner model's stream of an index plan takes, fill by fill, exactly the pages a store meeting
-    the contract returns to the kernel's Needs: the planned read relies on the contract and nothing else.
-
-Verifies: KRN-2525 -/
+    the contract returns to the kernel's Needs. -/
 theorem stream_reads_the_contract (ip : IPlan) (lo hi : Bound) (after : Option Position)
     (fetch : Need → List Row) (rs : List Row) (h : Need.Ids rs)
     (hf : ∀ n, Need.Meets n rs (fetch n)) (k : Nat) :
@@ -532,6 +561,184 @@ theorem stream_reads_the_contract (ip : IPlan) (lo hi : Bound) (after : Option P
   rw [candidates_eq ip rs lo hi after maxPage]
   have := pages_eq_chunks fetch rs h hf k (needOf ip lo hi after maxPage) (by simp [maxPage])
   simpa using this
+
+/-- The same through the kernel's `fetch`: a store whose loaded records cover each Need, in any order and
+    past the limit, gives the resume loop the chunks of the stream's candidates. -/
+theorem stream_reads_what_covers (ip : IPlan) (lo hi : Bound) (after : Option Position)
+    (load : Need → List Row) (rs : List Row) (h : Need.Ids rs) (hl : ∀ n, Need.Ids (load n))
+    (hc : ∀ n, Need.Covers n rs (load n)) (k : Nat) :
+    pages (fun n => n.answer (load n)) (needOf ip lo hi after maxPage) k =
+      chunks (candidates ip rs lo hi after) maxPage k :=
+  stream_reads_the_contract ip lo hi after _ rs h
+    (fun n => by rw [Need.answer_of_covers n rs (load n) h (hl n) (hc n)]; exact Need.answer_meets n rs h) k
+
+/-! ## Every refill of the merge loop is the next chunk -/
+
+theorem chunks_len_le {α : Type} (lim : Nat) : ∀ (k : Nat) (L : List α), ∀ c ∈ chunks L lim k, c.length ≤ lim
+  | 0, _, c, hc => by simp [chunks] at hc
+  | k + 1, L, c, hc => by
+    unfold chunks at hc
+    split at hc
+    · simp at hc; subst hc; exact List.length_take_le _ _
+    · rcases List.mem_cons.1 hc with e | e
+      · subst e; exact List.length_take_le _ _
+      · exact chunks_len_le lim k _ c e
+
+/-- After `k` full chunks, the next chunk is the next `lim` of the list. -/
+theorem chunks_snoc {α : Type} (lim : Nat) : ∀ (k : Nat) (L : List α) (P : List (List α)),
+    chunks L lim k = P → P.length = k → (∀ c ∈ P, c.length = lim) →
+      chunks L lim (k + 1) = P ++ [(L.drop (k * lim)).take lim]
+  | 0, L, P, _, hk, _ => by
+    have : P = [] := List.eq_nil_of_length_eq_zero hk
+    subst this; simp [chunks]
+  | k + 1, L, P, hP, hk, hfull => by
+    unfold chunks at hP
+    split at hP
+    · rename_i hshort
+      subst hP
+      have := hfull (List.take lim L) (by simp)
+      omega
+    · rename_i hlong
+      subst hP
+      have ih := chunks_snoc lim k (L.drop lim) _ rfl (by simpa using hk)
+        (fun c hc => hfull c (by simp [hc]))
+      rw [chunks]
+      simp only [hlong, ↓reduceIte]
+      rw [ih, List.drop_drop, Nat.succ_mul, Nat.add_comm (k * lim) lim]
+      simp
+
+/-- A stream of the merge loop over the candidates `L`, having loaded the buffers `P`: they are the first
+    chunks of `L`, every one but the last full, what is left is the rest of `L`, and the buffer is what
+    is left of the last. -/
+structure Fed (L : List Row) (P : List (List Row)) (s : Stream) : Prop where
+  chunks : chunks L maxPage P.length = P
+  rest : s.remaining = L.drop (P.length * maxPage)
+  full : ∀ c ∈ P.dropLast, c.length = maxPage
+  fresh : P = [] → s.buffer = [] ∧ s.done = false
+  last : ∀ c, P.getLast? = some c → s.buffer <:+ c ∧ s.done = decide (c.length < maxPage)
+
+/-- A stream that has loaded nothing. -/
+theorem fed_start (L : List Row) : Fed L [] { remaining := L, buffer := [], done := false } :=
+  ⟨rfl, by simp, by simp, fun _ => ⟨rfl, rfl⟩, by simp⟩
+
+/-- A fill that loads takes the next chunk of the candidates: the `P.length`-th. -/
+theorem fill_loads {L : List Row} {P : List (List Row)} {s : Stream} (hs : Fed L P s)
+    (hload : (s.buffer.isEmpty && !s.done) = true) :
+    s.fill.buffer = (L.drop (P.length * maxPage)).take maxPage ∧ Fed L (P ++ [s.fill.buffer]) s.fill := by
+  have hb : s.buffer = [] := by
+    cases hbuf : s.buffer <;> simp_all
+  have hd : s.done = false := by
+    cases hdone : s.done <;> simp_all
+  have hbuf : s.fill.buffer = (L.drop (P.length * maxPage)).take maxPage := by
+    simp [Stream.fill, hb, hd, hs.rest]
+  refine ⟨hbuf, ?_⟩
+  have hallfull : ∀ c ∈ P, c.length = maxPage := by
+    intro c hc
+    have hne : P ≠ [] := List.ne_nil_of_mem hc
+    have hsplit := List.dropLast_concat_getLast hne
+    rw [← hsplit] at hc
+    rcases List.mem_append.1 hc with hc | hc
+    · exact hs.full c hc
+    · rw [List.mem_singleton] at hc
+      subst hc
+      have hl := (hs.last _ (List.getLast?_eq_some_getLast hne)).2
+      rw [hd] at hl
+      have hle := chunks_len_le maxPage P.length L _ (by rw [hs.chunks]; exact List.getLast_mem hne)
+      have : ¬ (P.getLast hne).length < maxPage := by simpa using hl.symm
+      omega
+  have hchunks := chunks_snoc maxPage P.length L P hs.chunks rfl hallfull
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [List.length_append, List.length_singleton, hchunks, hbuf]
+  · simp only [Stream.fill, hb, hd, List.isEmpty_nil, Bool.not_false, Bool.and_self,
+      ite_true, hs.rest, List.drop_drop, List.length_append, List.length_singleton, Nat.succ_mul]
+  · simpa using hallfull
+  · simp
+  · intro c hc
+    simp at hc
+    subst hc
+    refine ⟨List.suffix_refl _, ?_⟩
+    simp [Stream.fill, hb, hd]
+
+/-- A fill that does not load leaves the stream as it was. -/
+theorem fill_keeps (s : Stream) (h : (s.buffer.isEmpty && !s.done) = false) : s.fill = s := by
+  simp only [Stream.fill, h]; rfl
+
+theorem fill_fed {L : List Row} {P : List (List Row)} {s : Stream} (hs : Fed L P s) :
+    ∃ P', Fed L P' s.fill := by
+  cases h : (s.buffer.isEmpty && !s.done)
+  · rw [fill_keeps s h]; exact ⟨P, hs⟩
+  · exact ⟨_, (fill_loads hs h).2⟩
+
+theorem pop_fed {L : List Row} {P : List (List Row)} {s : Stream} (hs : Fed L P s) :
+    Fed L P { s with buffer := s.buffer.drop 1 } := by
+  refine ⟨hs.chunks, hs.rest, hs.full, fun h => ?_, fun c hc => ?_⟩
+  · have := hs.fresh h; simp [this.1, this.2]
+  · have := hs.last c hc
+    exact ⟨(List.drop_suffix 1 _).trans this.1, this.2⟩
+
+/-- The streams of a merge, each over its own candidates. -/
+def FedAll : List (List Row) → List Stream → Prop
+  | [], [] => True
+  | L :: Ls, s :: ss => (∃ P, Fed L P s) ∧ FedAll Ls ss
+  | _, _ => False
+
+theorem fedAll_start : ∀ Ls : List (List Row),
+    FedAll Ls (Ls.map fun L => ({ remaining := L, buffer := [], done := false } : Stream))
+  | [] => trivial
+  | L :: Ls => ⟨⟨[], fed_start L⟩, fedAll_start Ls⟩
+
+theorem fedAll_fill : ∀ (Ls : List (List Row)) (ss : List Stream), FedAll Ls ss →
+    FedAll Ls (ss.map Stream.fill)
+  | [], [], _ => trivial
+  | _ :: Ls, _ :: ss, ⟨⟨_, hs⟩, h⟩ => ⟨fill_fed hs, fedAll_fill Ls ss h⟩
+  | [], _ :: _, h => h.elim
+  | _ :: _, [], h => h.elim
+
+theorem fedAll_popAt : ∀ (Ls : List (List Row)) (ss : List Stream) (i : Nat), FedAll Ls ss →
+    FedAll Ls (popAt ss i)
+  | [], [], _, _ => by simp [popAt, FedAll]
+  | _ :: _, _ :: _, 0, ⟨⟨_, hs⟩, h⟩ => ⟨⟨_, pop_fed hs⟩, h⟩
+  | _ :: Ls, _ :: ss, i + 1, ⟨hs, h⟩ => ⟨hs, fedAll_popAt Ls ss i h⟩
+  | [], _ :: _, _, h => h.elim
+  | _ :: _, [], _, h => h.elim
+
+/-- At every round of the merge loop, each stream has loaded exactly the first chunks of its candidates
+    (`Fed`), each refill the next one: by `fed_pages`, the pages a store gives the kernel's resume loop. -/
+theorem indexLoop_fed (c : Ctx) (ip : IPlan) (size : Nat) (Ls : List (List Row)) :
+    ∀ fuel run, FedAll Ls run.streams → FedAll Ls (indexLoop c ip size fuel run).2.streams := by
+  intro fuel
+  induction fuel with
+  | zero => intro run h; exact h
+  | succ n ih =>
+    intro run h
+    have hf := fedAll_fill Ls run.streams h
+    unfold indexLoop
+    dsimp only
+    split
+    · exact hf
+    · rename_i i _
+      split
+      · exact hf
+      · rename_i cand _
+        have hs' : FedAll Ls
+            (takeCand c ip size run (popAt (run.streams.map Stream.fill) i) cand).1.streams := by
+          rw [takeCand_streams]; exact fedAll_popAt Ls _ i hf
+        rcases hT : takeCand c ip size run (popAt (run.streams.map Stream.fill) i) cand with ⟨run', full⟩
+        rw [hT] at hs'
+        dsimp only
+        split
+        · exact hs'
+        · split
+          · exact hs'
+          · exact ih run' hs'
+
+/-- The buffers a stream of the model has loaded are the pages the kernel's resume loop gets from a store
+    whose loaded records cover each Need. -/
+theorem fed_pages (ip : IPlan) (lo hi : Bound) (after : Option Position) (load : Need → List Row)
+    (rs : List Row) (h : Need.Ids rs) (hl : ∀ n, Need.Ids (load n)) (hc : ∀ n, Need.Covers n rs (load n))
+    {P : List (List Row)} {s : Stream} (hs : Fed (candidates ip rs lo hi after) P s) :
+    P = pages (fun n => n.answer (load n)) (needOf ip lo hi after maxPage) P.length := by
+  rw [stream_reads_what_covers ip lo hi after load rs h hl hc, hs.chunks]
 
 /-! ## Non-vacuity -/
 
@@ -561,6 +768,23 @@ example : ¬ needExample.Meets needRows [needRow 3 (.int 5), needRow 1 (.int 5)]
 example : ¬ needExample.Meets needRows [needRow 1 (.int 5)] := fun hm => by
   have := (hm.complete (needRow 3 (.int 5)) (by decide) (by decide) (by decide) (by decide)).1
   revert this; decide
+
+-- The kernel's page over loaded records that cover the Need: out of order and past the limit, the same.
+example : needExample.Covers needRows [needRow 2 (.int 3), needRow 3 (.int 5), needRow 1 (.int 5)] :=
+  ⟨by decide, by decide⟩
+example : needExample.answer [needRow 2 (.int 3), needRow 3 (.int 5), needRow 1 (.int 5)] =
+    needExample.answer needRows := by decide
+-- Loaded records that leave out a row of the answer do not cover it.
+example : ¬ needExample.Covers needRows [needRow 1 (.int 5)] := fun hc => by
+  have := hc.has (needRow 3 (.int 5)) (by decide); revert this; decide
+-- A fresh stream over the four rows, after one fill: one chunk, short, so done.
+example : Fed needRows [needRows] (Stream.fill { remaining := needRows, buffer := [], done := false }) :=
+  (fill_loads (fed_start needRows) rfl).2
+example : FedAll [needRows, []] [{ remaining := needRows, buffer := [], done := false },
+    { remaining := [], buffer := [], done := false }] := fedAll_start [needRows, []]
+-- A stream whose rest is not what its chunks leave is not `Fed`.
+example : ¬ Fed needRows [] { remaining := needRows.drop 1, buffer := [], done := false } := fun h => by
+  have := h.rest; revert this; decide
 
 end Planner
 end Strata
