@@ -124,13 +124,11 @@ impl Store for Hooked {
     }
 
     fn rotate_nonce(&self, tenant: &TenantId) -> StoreResult<Generation> {
-        let done = self.inner.rotate_nonce(tenant);
-        done
+        self.inner.rotate_nonce(tenant)
     }
 
     fn commit(&self, commit: &Commit) -> StoreResult<Receipt> {
-        let done = self.inner.commit(commit);
-        done
+        self.inner.commit(commit)
     }
 
     fn idempotent_result(
@@ -284,10 +282,8 @@ impl Store for Hooked {
         principal: &PrincipalId,
         expected: Option<&Generation>,
     ) -> StoreResult<strata_kernel::ledger::Anonymised> {
-        let done = self
-            .inner
-            .anonymise_ledger_principal(tenant, principal, expected);
-        done
+        self.inner
+            .anonymise_ledger_principal(tenant, principal, expected)
     }
 
     fn account_of(
@@ -616,8 +612,7 @@ impl Store for Hooked {
         id: u64,
         expected: Option<&Generation>,
     ) -> StoreResult<()> {
-        let done = self.inner.restore_snapshot(tenant, id, expected);
-        done
+        self.inner.restore_snapshot(tenant, id, expected)
     }
 
     fn reset(&self) -> StoreResult<()> {
@@ -625,8 +620,7 @@ impl Store for Hooked {
     }
 
     fn reset_tenant(&self, tenant: &TenantId) -> StoreResult<()> {
-        let done = self.inner.reset_tenant(tenant);
-        done
+        self.inner.reset_tenant(tenant)
     }
 
     fn jobs_create(
@@ -910,8 +904,7 @@ impl Store for Hooked {
         commit: &Commit,
         write: &seg::SegmentWrite,
     ) -> StoreResult<Receipt> {
-        let done = self.inner.commit_with_segments(commit, write);
-        done
+        self.inner.commit_with_segments(commit, write)
     }
 
     fn commit_segments(&self, commit: &segments::SegmentCommit) -> StoreResult<Receipt> {

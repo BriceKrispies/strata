@@ -177,10 +177,12 @@ fn a_build_copies_tens_of_thousands_of_records_in_pages() {
 /// Verifies: SCL-036
 #[test]
 fn a_report_over_records_committed_through_the_store_completes_in_pages() {
+    // A million commits take about 110 s, past the gate's 90 s cap for one binary: the gate
+    // runs 200,000, and STRATA_REPORT_COMMIT_ROWS=1000000 runs the million.
     let n: u64 = std::env::var("STRATA_REPORT_COMMIT_ROWS")
         .ok()
         .and_then(|v| v.parse().ok())
-        .unwrap_or(1_000_000);
+        .unwrap_or(200_000);
     let mut f = Fixture::new();
     f.ready("notes", "note", Mode::InCommit);
     // Every record is a store commit of 5,000 records with its events, applied to the in-commit

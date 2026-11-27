@@ -32,7 +32,7 @@ enum Step {
     Schema(bool),
     Feed,
     StartRun,
-    StepRun,
+    Page,
     Check,
 }
 
@@ -49,7 +49,7 @@ fn step() -> impl Strategy<Value = Step> {
         1 => any::<bool>().prop_map(Step::Schema),
         2 => Just(Step::Feed),
         2 => Just(Step::StartRun),
-        3 => Just(Step::StepRun),
+        3 => Just(Step::Page),
         3 => Just(Step::Check),
     ]
 }
@@ -320,7 +320,7 @@ proptest! {
                         run = Some(InFlight { run: id, pin: head(&f), broken: false });
                     }
                 }
-                Step::StepRun => {
+                Step::Page => {
                     if let Some(r) = &run {
                         match f.db.step_run(&f.store, r.run, 1, f.now).unwrap() {
                             RunProgress::Running { .. } => {}

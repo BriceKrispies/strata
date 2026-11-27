@@ -100,16 +100,16 @@
       "package": "strata-projections",
       "target": "projections_it",
       "tier": "routine",
-      "seconds": 5.0,
+      "seconds": 1.5,
       "unmeasured": true
     },
     {
       "package": "strata-projections",
       "target": "projections_slow",
       "tier": "full",
-      "seconds": null,
+      "seconds": 16.1,
       "unmeasured": true,
-      "reason": "scale: a report over a million projected rows paged to its end, a build copying tens of thousands of records page by page, and a report over records committed through the store; not yet measured"
+      "reason": "scale: a report over a million projected rows paged to its end, a build copying 50,000 records page by page, and a report over 200,000 records committed through the store (STRATA_REPORT_COMMIT_ROWS=1000000 runs a million, about 110 s, past the per-binary cap); 16 s on a development machine outside a gate run"
     },
     {
       "package": "strata-protocol",
