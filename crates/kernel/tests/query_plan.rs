@@ -1381,7 +1381,7 @@ fn ids(rows: &[Arc<Record>]) -> Vec<u64> {
 /// every sound plan and the plan any statistics choose return the scan's rows in the scan's order
 /// with the same pages (each page as long, the same cursors) for every reader and page size, both
 /// read directly and through the store loop with the statistics.
-// Verifies: SCL-018, SCL-004
+// Verifies: SCL-018, SCL-005
 #[test]
 fn every_sound_plan_and_every_statistics_choice_return_the_scan() {
     let world = stats_world();

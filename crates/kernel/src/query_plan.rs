@@ -2127,7 +2127,7 @@ pub struct FieldStats {
 
 /// The statistics a store keeps of an object type in the commit, maintained by every delta
 /// (D-8705): its record count and each field's statistics. Every store counts by [`stat_key`] and
-/// [`stat_values`], so all keep the same statistics and choose the same plan (SCL-003).
+/// [`stat_values`], so all keep the same statistics and choose the same plan (SCL-004).
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct TypeStats {
     pub records: u64,

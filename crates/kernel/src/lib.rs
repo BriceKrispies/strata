@@ -27,6 +27,7 @@ pub mod automation;
 pub mod blocks;
 pub mod canon;
 pub mod capabilities;
+pub mod case_fold;
 pub mod composite;
 pub mod computed;
 pub mod declared_types;

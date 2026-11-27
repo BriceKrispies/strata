@@ -12,8 +12,15 @@ that set: its rows as redacted, its cursors, where its pages end, and its refusa
   cursor, end and count examined, and the whole read the same redacted rows (SCL-008).
 - `refusal_visible`: a refusal for the candidate bound is decided by records the reader may read
   only (SCL-010).
-- `explain_system_only`: explain-query, and the statistics it shows, answer the system principal
-  only; every other principal is refused whatever the statistics (SCL-011).
+- `explain_system_only`: the kernel's guard of explain-query refuses every principal but the
+  system, whatever the statistics. It is the guard only: the operator route, its refusal of a
+  tenant session and the slow-query line are verified by the backend's tests (SCL-011 is an
+  example requirement), not here.
+- `readsVisible_of_redacted`: `ReadsVisible` holds of a read whose filter and order are evaluated
+  on the record as redacted for the reader and whose plan is on a field redaction never removes.
+  That is how the kernel reads (KRN-2522: every named query is evaluated on the redacted record,
+  and no index is on a field with a read condition), so the hypothesis is discharged by that
+  behaviour, not by the schema refusal SCL-009 describes, which the kernel does not make.
 - `hidden_filter_leaks`: a filter that reads a hidden field breaks `redaction`.
 
 No `sorry`, no added axioms.
@@ -154,9 +161,9 @@ def explain {S : Type} (who : Principal) (planOf : S → Plan α) (stats : S) : 
   | .system => .ok (planOf stats)
   | _ => .error ()
 
-/-- **Explain and statistics for the system principal only.** Every other principal is refused,
-    and the refusal is the same whatever the statistics and the planner.
-Verifies: SCL-011
+/-- **The kernel's explain guard.** Every principal but the system is refused, and the refusal is
+    the same whatever the statistics and the planner. True of `explain` by its definition; it says
+    nothing of the route or the slow-query log, which the backend's tests check.
 Witness: explain_system_only_witness
 Broken: explain_open_leaks -/
 theorem explain_system_only {S : Type} (who : Principal) (hw : who ≠ .system)
@@ -165,6 +172,20 @@ theorem explain_system_only {S : Type} (who : Principal) (hw : who ≠ .system)
   cases who with
   | system => exact absurd rfl hw
   | _ => exact ⟨rfl, rfl⟩
+
+/-- A read evaluated on the redacted record: its filter and order are `f ∘ redact` and
+    `g ∘ redact`, and its plan's candidate condition does not change under redaction. -/
+def Reader.Idem (r : Reader α) : Prop := ∀ x, r.redact (r.redact x) = r.redact x
+
+/-- **The kernel's reads read only what the reader may read.** With an idempotent redaction, a
+    filter and an order evaluated on the redacted record and a plan on a field redaction keeps,
+    the read satisfies `ReadsVisible`. -/
+theorem readsVisible_of_redacted (r : Reader α) (hr : r.Idem) (f : α → Bool) (g : α → P)
+    (p : Plan α) (hp : ∀ x, p.cand (r.redact x) = p.cand x) :
+    ReadsVisible r (fun x => g (r.redact x)) (fun x => f (r.redact x)) p :=
+  { pass_eq := fun x => by simp only [hr x]
+    cand_eq := hp
+    pos_eq := fun x => by simp only [hr x] }
 
 /-! ## Concrete cases and broken variants -/
 
@@ -231,6 +252,18 @@ theorem hidden_filter_leaks :
         (read natOrd tpos oddPass 1 2 4 (candsOf ⟨fun _ => true⟩ rdr.vis stateB)).1.map rdr.redact ∧
       observable rdr stateA = observable rdr stateB) := by
   decide
+
+theorem rdr_idem : rdr.Idem := by
+  intro x
+  show (x.1, x.2.1 / 2 * 2 / 2 * 2, x.2.2) = (x.1, x.2.1 / 2 * 2, x.2.2)
+  congr 2
+  omega
+
+/-- A filter on the hidden low bit, evaluated on the redacted record, reads only what is visible. -/
+theorem odd_on_redacted_reads_visible :
+    ReadsVisible rdr (fun x => tpos (rdr.redact x)) (fun x => oddPass (rdr.redact x))
+      ⟨fun _ => true⟩ :=
+  readsVisible_of_redacted rdr rdr_idem oddPass tpos ⟨fun _ => true⟩ (fun _ => rfl)
 
 /-- An explain open to every principal. -/
 def explainOpen {S : Type} (planOf : S → Plan α) (stats : S) : Except Unit (Plan α) :=

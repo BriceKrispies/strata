@@ -24,7 +24,10 @@ The theorems:
 - `refused_reads_nothing`: a refused read examines no record, and the refusal is decided by the
   number of records the reader may read (SCL-010 in `Strata.Query.Redaction`).
 - `composite_sound`: a composite plan over folded keys, with a marker for keys over the limit, is
-  sound for a filter of folded equalities on its leading fields and a range on the next (D-8706).
+  sound for a filter of folded equalities on its leading fields and a condition on the next
+  (D-8706). A model of the plan only: no store builds composite indexes yet, so it verifies no
+  store requirement (SCL-019 needs the stores' marker rows); that the bytes of a key order as its
+  folded values is tested (`crates/kernel/tests/composite.rs`), not proved.
 
 This is a model of the contract, not of `Strata.Reads`' executable planner (`queryPageOn`, whose
 row soundness is `queryPageOn_rows_sound`): connecting the two, and the four-way differential, is
@@ -551,8 +554,8 @@ theorem take_map_zip {F V : Type} [DecidableEq V] (g : F → V) (fold : V → V)
 /-- **Composite plans are sound.** A plan of a composite index over folded keys, with markers for
     keys over the limit, names every record that passes its filter: folded equality on the leading
     fields and a condition on the next. With `plan_eq_scan` its pages are the scan ordered by the
-    same folded key, and a record whose key is over the limit is found through its marker.
-Verifies: SCL-019
+    same folded key, and a record whose key is over the limit is found through its marker. The
+    model's plan, not a store's: see the module note.
 Witness: composite_sound_witness
 Broken: unfolded_plan_unsound -/
 theorem composite_sound {F V : Type} [DecidableEq V] (ix : Composite F V) (eqs : List V)

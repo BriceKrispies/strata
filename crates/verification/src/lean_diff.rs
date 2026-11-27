@@ -405,9 +405,26 @@ const LIST_LIMIT: u64 = 1_000;
 // `straddle` have model sizes of 196,608, 245,536 and 257,536 (below) or 265,536 and more
 // (above).
 
-/// A word for a short string.
+/// A word for a short string; some carry the case-fold edge cases (sharp s and its capital,
+/// dotted capital I, long s, final sigma), whose order the model and the kernel must agree on.
 fn word(rng: &mut Lcg) -> &'static str {
-    rng.pick(&["oak", "ash", "elm", "fir", "yew"])
+    rng.pick(&[
+        "oak",
+        "ash",
+        "elm",
+        "fir",
+        "yew",
+        "oak",
+        "ash",
+        "elm",
+        "fir",
+        "yew",
+        "Straße",
+        "STRAẞE",
+        "İstanbul",
+        "ſtar",
+        "ὁδός",
+    ])
 }
 
 /// A reference to one of the first few records (which exist, or were deleted, so chains form and
@@ -2286,8 +2303,9 @@ fn search_op(rng: &mut Lcg) -> Op {
             .map(|w| w.to_string())
             .collect(),
         2 => vec!["a".repeat(201)],
+        // ASCII words only: the model and the kernel tokenise other letters differently.
         _ => (0..1 + rng.below(2))
-            .map(|_| word(rng).to_string())
+            .map(|_| rng.pick(&["oak", "ash", "elm", "fir", "yew"]).to_string())
             .collect(),
     };
     let mut args: Vec<String> = Vec::new();

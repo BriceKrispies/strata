@@ -5,7 +5,7 @@
 //! ([`strata_kernel::query_plan::chosen_plan`]); they never change rows (SCL-018).
 //!
 //! The counting rule is the kernel's ([`stat_key`], [`stat_values`]), so the memory store, SQLite
-//! and PostgreSQL keep the same statistics and choose the same plan (SCL-003).
+//! and PostgreSQL keep the same statistics and choose the same plan (SCL-004).
 
 use crate::StoreResult;
 use std::collections::BTreeMap;

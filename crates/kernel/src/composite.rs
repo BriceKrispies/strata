@@ -20,19 +20,22 @@ use crate::types::{FieldId, Value};
 /// The most fields a composite index holds.
 pub const MAX_COMPOSITE_FIELDS: usize = 4;
 
-/// The folded form of a string: each character mapped to its lowercase form when that is a
-/// single character, and kept as it is otherwise (a fixed, simple mapping: `ẞ` folds to `ß`,
-/// never to `ss`; `İ` stays `İ`). Pinned so that every store and the Lean model fold alike.
+/// The folded form of a string: the Unicode 16.0 simple case fold of each character
+/// ([`crate::case_fold`], statuses C and S of `CaseFolding.txt`), one character for one. So `ſ`
+/// folds to `s`, `ς` and `Σ` to `σ`, `ẞ` to `ß` (never `ss`, a full fold), and `İ` stays `İ`:
+/// its only folds are full (`i̇`) and Turkic (`i`), neither simple. Pinned to a table, not to the
+/// platform's lowercase, so every store and every build fold alike.
 pub fn fold(s: &str) -> String {
-    s.chars()
-        .map(|c| {
-            let mut lower = c.to_lowercase();
-            match (lower.next(), lower.next()) {
-                (Some(one), None) => one,
-                _ => c,
-            }
-        })
-        .collect()
+    s.chars().map(fold_char).collect()
+}
+
+/// The simple case fold of one character.
+pub fn fold_char(c: char) -> char {
+    let table = crate::case_fold::SIMPLE_CASE_FOLD;
+    match table.binary_search_by_key(&(c as u32), |(from, _)| *from) {
+        Ok(at) => char::from_u32(table[at].1).unwrap_or(c),
+        Err(_) => c,
+    }
 }
 
 /// The order rank of a value's kind, as `Value`'s derived order ranks its variants.

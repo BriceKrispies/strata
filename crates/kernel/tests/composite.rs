@@ -27,7 +27,7 @@ fn a_composite_index_holds_four_fields_and_not_five() {
 /// The key limit applies after folding, at its boundary: a string whose key is exactly the limit
 /// has a key, one byte more has none (a marker row), and a string that fits unfolded but grows
 /// past the limit when folded has none.
-// Verifies: SCL-019
+// SCL-019 (found through a marker row on every store) waits for composite indexes in the stores.
 #[test]
 fn the_key_limit_applies_after_folding_at_its_boundary() {
     // One kind byte and a two-byte terminator around the folded bytes.
@@ -59,14 +59,18 @@ fn the_key_limit_applies_after_folding_at_its_boundary() {
     assert_eq!(composite::key(&five_more), None);
 }
 
-/// The pinned fold: a single-character lowercase mapping. `Bob` and `bob` share a key; capital
-/// sharp s folds to `ß`, never `ss`; dotted capital I stays itself.
+/// The pinned fold: the Unicode simple case fold. `Bob` and `bob` share a key; capital sharp s
+/// folds to `ß`, never `ss`; dotted capital I stays itself; long s folds to `s`; final sigma and
+/// capital sigma fold to `σ`.
 // Verifies: SCL-020
 #[test]
 fn the_fold_is_pinned() {
     assert_eq!(composite::key(&[s("Bob")]), composite::key(&[s("bob")]));
     assert_eq!(composite::fold("STRASSE ẞ"), "strasse ß");
     assert_eq!(composite::fold("İstanbul"), "İstanbul");
+    assert_eq!(composite::fold("ſtraße"), "straße");
+    assert_eq!(composite::fold("ΟΔΟΣ οδος"), "οδοσ οδοσ");
+    assert_eq!(composite::key(&[s("ſ")]), composite::key(&[s("S")]));
     assert_ne!(composite::key(&[s("ß")]), composite::key(&[s("ss")]));
     // "Bob" orders after "alice" by bytes, and before it is folded order says nothing else.
     assert!(composite::key(&[s("alice")]) < composite::key(&[s("Bob")]));
@@ -148,4 +152,37 @@ fn a_folded_prefix_is_a_run_of_keys() {
         let k = composite::key(&[s("team"), s(name)]).unwrap();
         assert_eq!(k >= start && k < end, inside, "{name}");
     }
+}
+
+/// The fold is exactly the simple case fold of the Unicode data file, for every code point: each
+/// mapping of status C or S, and every other code point to itself. The table is generated from
+/// the file (`scripts/gen-case-fold.mjs`); this reads the file again.
+// Verifies: SCL-020
+#[test]
+fn the_fold_is_the_simple_case_fold_of_unicode_16() {
+    let data = include_str!("../data/CaseFolding-16.0.0.txt");
+    let mut expected = std::collections::BTreeMap::new();
+    for line in data.lines() {
+        let body = line.split('#').next().unwrap().trim();
+        if body.is_empty() {
+            continue;
+        }
+        let parts: Vec<&str> = body.split(';').map(str::trim).collect();
+        if parts[1] == "C" || parts[1] == "S" {
+            let from = u32::from_str_radix(parts[0], 16).unwrap();
+            let to = u32::from_str_radix(parts[2], 16).unwrap();
+            expected.insert(from, to);
+        }
+    }
+    assert_eq!(expected.len(), 1484);
+    let mut folded = 0;
+    for code in 0..=0x10FFFFu32 {
+        let Some(c) = char::from_u32(code) else {
+            continue;
+        };
+        let want = expected.get(&code).copied().unwrap_or(code);
+        assert_eq!(composite::fold_char(c) as u32, want, "U+{code:04X}");
+        folded += usize::from(want != code);
+    }
+    assert_eq!(folded, 1484);
 }
