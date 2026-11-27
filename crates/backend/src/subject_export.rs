@@ -28,11 +28,11 @@
 //! - `membership`: `roles`, `teams` (id, roles), `invitations_issued` (id, roles, `redeemed`,
 //!   `revoked`; never the address, which is another person's) and `invitations_redeemed` (id,
 //!   roles, the address the person used);
-//! - `records`: every record the erasure would change, in `(object, id)` order, each with `object`,
-//!   `id`, `version`, `created_at`, `updated_at`, `created_by` (only when a field of the record is
-//!   personal to its creator and the subject is that creator) and `fields`: exactly the personal
-//!   fields whose subject is the principal, as plain JSON (timestamps in milliseconds, references
-//!   as ids); no field of another subject;
+//! - `records`: every record the erasure would change, archived ones included, in `(object, id)`
+//!   order, each with `object`, `id`, `version`, `created_at`, `updated_at`, `created_by` (only
+//!   when a field of the record is personal to its creator and the subject is that creator) and
+//!   `fields`: exactly the personal fields whose subject is the principal, as plain JSON
+//!   (timestamps in milliseconds, references as ids); no field of another subject;
 //! - `ledger`: `accounts` the principal owns (account, unit, balance, `opened_at`) with their
 //!   `entries`, and the `entries_caused` by the principal on any other account; a `caused_by` is
 //!   shown only when it is the principal;
@@ -452,6 +452,15 @@ fn assemble(
             let id = record["id"].as_u64().unwrap_or_default();
             records.insert((object, id), record);
         }
+    }
+    // The archived records of the subject: no load returns them, so the job never saw them
+    // (PRV-350 asks for every copy, SCL-044).
+    for record in strata_storage_api::archive::subject_records(app.store.as_ref(), tenant, subject)?
+    {
+        records.insert(
+            (record.object.as_str().to_string(), record.id.0),
+            record_json(&record),
+        );
     }
     request.records = records.len() as u64;
 

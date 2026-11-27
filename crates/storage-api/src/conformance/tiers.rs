@@ -1,4 +1,4 @@
-//! Bulk jobs and the archive tier, for every adapter (D-8712, D-8713). Not rows of the conformance
+//! Bulk jobs and the a        exported.len(),chive tier, for every adapter (D-8712, D-8713). Not rows of the conformance
 //! table: the adapters' tests call each case by name.
 
 use super::Pair;
@@ -796,6 +796,20 @@ pub fn erasure_reaches_archived_records(store: &dyn Store) {
     let old = archived_events(store);
     let alpha = tenant_id("alpha");
     let subject = principal_id("alpha:writer1");
+    // The subject has no stored record, only archived ones: those are evidence enough.
+    assert!(archive::holds_subject(store, &alpha, &subject).unwrap());
+    let nobody = principal_id("alpha:nobody");
+    assert!(!archive::holds_subject(store, &alpha, &nobody).unwrap());
+    assert!(!archive::holds_subject(store, &tenant_id("beta"), &subject).unwrap());
+    let exported = archive::subject_records(store, &alpha, &subject).unwrap();
+    assert_eq!(
+        exported.iter().map(|r| r.id).collect::<BTreeSet<_>>().len(),
+        3,
+        "the export holds the three archived events of the subject"
+    );
+    assert!(exported
+        .iter()
+        .all(|r| r.fields.get(&field("email")) == Some(&text("alpha:writer1@example.test"))));
     let changed =
         archive::erase_subject(store, &alpha, &subject, &[], Timestamp(11 * DAY)).unwrap();
     assert_eq!(
@@ -820,6 +834,12 @@ pub fn erasure_reaches_archived_records(store: &dyn Store) {
         archive::erase_subject(store, &alpha, &subject, &[], Timestamp(12 * DAY)).unwrap(),
         0,
         "nothing is left to erase"
+    );
+    assert!(
+        archive::subject_records(store, &alpha, &subject)
+            .unwrap()
+            .is_empty(),
+        "the export of an erased subject holds nothing of the archive"
     );
     // A legal hold on the type keeps its archived records as they are.
     let other = principal_id("x");

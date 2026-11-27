@@ -13,7 +13,9 @@
 //! records, so a record leaves the archive when its retention ends, as it would leave the state.
 //!
 //! **Erasure.** [`erase_subject`] erases a data subject from the archived records exactly as the
-//! kernel's erasure erases stored ones ([`strata_kernel::erasure::erase_archived`]).
+//! kernel's erasure erases stored ones ([`strata_kernel::erasure::erase_archived`]). A record
+//! there is evidence that the tenant knows its subject ([`holds_subject`]), and the subject export
+//! holds it ([`subject_records`]): every copy of the person is reached, not only the state.
 //!
 //! **What may be archived.** A record nothing refers to, of a type without unique fields, unique
 //! sets or file fields: the kernel checks references and uniqueness against the state it loads, and
@@ -30,6 +32,7 @@ use std::sync::Arc;
 use strata_kernel::query_plan::IndexPosition;
 use strata_kernel::retention::{self, DuePage};
 use strata_kernel::rules::Lookup;
+use strata_kernel::subject_export::{export_archived, subjects_of, ExportedRecord};
 use strata_kernel::{
     FieldType, ObjectTypeDef, ObjectTypeId, PrincipalId, Record, RecordId, RetentionRule,
     SchemaChange, TenantId, TenantSchema, Timestamp,
@@ -404,4 +407,63 @@ pub fn expire(
         }
     }
     Ok(deleted)
+}
+
+/// Visit every archived record of a type the schema still has, a page at a time, until `visit`
+/// says to stop. Returns whether it stopped.
+fn visit_archived(
+    store: &dyn Store,
+    tenant: &TenantId,
+    visit: &mut dyn FnMut(&ObjectTypeDef, &Record) -> bool,
+) -> StoreResult<bool> {
+    let header = store.load(tenant, &[])?;
+    let Some(schema) = header.tenant.as_deref().map(|t| t.schema.clone()) else {
+        return Ok(false);
+    };
+    for (object, _) in store.archive_counts(tenant)? {
+        let Some(def) = schema.objects.get(&object) else {
+            continue;
+        };
+        let mut after = None;
+        loop {
+            let page = store.archived(tenant, &object, after, ARCHIVE_BATCH)?;
+            if page.iter().any(|record| visit(def, record)) {
+                return Ok(true);
+            }
+            if page.len() < ARCHIVE_BATCH {
+                break;
+            }
+            after = page.last().map(|record| record.id);
+        }
+    }
+    Ok(false)
+}
+
+/// Whether an archived record of the tenant concerns `subject`, as retention and restriction ask
+/// it of a stored record ([`subjects_of`]). A subject-rights request counts it as evidence that
+/// the tenant knows the person, so a person whose only records are archived can be erased.
+pub fn holds_subject(
+    store: &dyn Store,
+    tenant: &TenantId,
+    subject: &PrincipalId,
+) -> StoreResult<bool> {
+    visit_archived(store, tenant, &mut |def, record| {
+        subjects_of(def, record).contains(subject)
+    })
+}
+
+/// The archived records of `subject` as the subject export holds stored ones (PRV-350), in
+/// `(object, id)` order.
+pub fn subject_records(
+    store: &dyn Store,
+    tenant: &TenantId,
+    subject: &PrincipalId,
+) -> StoreResult<Vec<ExportedRecord>> {
+    let mut out = Vec::new();
+    visit_archived(store, tenant, &mut |def, record| {
+        out.extend(export_archived(def, record, subject));
+        false
+    })?;
+    out.sort_by(|a, b| (&a.object, a.id).cmp(&(&b.object, b.id)));
+    Ok(out)
 }

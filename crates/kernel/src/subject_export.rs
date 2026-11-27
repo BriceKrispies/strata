@@ -225,6 +225,16 @@ pub fn export_page(
     Ok(ExportPage { records, next })
 }
 
+/// One archived record as the export holds it, or `None` when it holds nothing of the subject. For
+/// the archive tier (D-8713), whose records no load returns, so [`export_page`] never sees them.
+pub fn export_archived(
+    object: &ObjectTypeDef,
+    record: &Record,
+    subject: &PrincipalId,
+) -> Option<ExportedRecord> {
+    exported(object, record, subject)
+}
+
 /// Every principal some personal field of `record` names as its subject: the creator when a field
 /// is declared personal to the creator, and each principal id held in a field that names the
 /// subject of another. Retention and the restriction of processing use it to ask whether a

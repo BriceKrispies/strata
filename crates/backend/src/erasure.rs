@@ -44,7 +44,7 @@ use crate::auth::{Caller, Identity};
 use crate::ops;
 use crate::service::scim;
 use crate::signin::stepup;
-use crate::subject_rights::{addressed_invitations, end_with_erasure, Rights};
+use crate::subject_rights::{addressed_invitations, end_with_erasure, holds_records_of, Rights};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value as Json};
 use std::collections::BTreeSet;
@@ -166,9 +166,9 @@ fn stored_receipts(
     Ok(found.into_iter().map(|(_, value)| value).collect())
 }
 
-/// Whether the tenant holds anything of the principal that the erasure reaches. A principal that
-/// was erased before is still known, through its receipt, so that repeating a request is not an
-/// error.
+/// Whether the tenant holds anything of the principal that the erasure reaches, archived records
+/// included. A principal that was erased before is still known, through its receipt, so that
+/// repeating a request is not an error.
 fn is_known(
     app: &App,
     ctx: &Context,
@@ -202,6 +202,10 @@ fn is_known(
             .live_sessions_of(&ctx.tenant, Some(subject), ctx.now)?
             .is_empty()
     {
+        return Ok(true);
+    }
+    // A record of a held type, or an archived one, which no load returns (SCL-044).
+    if holds_records_of(app, &ctx.tenant, subject)? {
         return Ok(true);
     }
     Ok(stored_receipts(app, &ctx.tenant)?
