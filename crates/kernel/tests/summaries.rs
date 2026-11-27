@@ -9,6 +9,7 @@ use proptest::prelude::*;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 use strata_kernel::summary::{self, Recount};
+use strata_kernel::summary_check::Verify;
 use strata_kernel::testkit::*;
 use strata_kernel::*;
 
@@ -272,8 +273,16 @@ fn check_held(world: &World) {
         let held = &t.summaries.as_ref().expect("summaries")[&key];
         assert!(held.ready, "{key} is ready");
         let mut recount = Recount::new(&t.schema, &key).expect("declared");
-        recount.add(t.records.get(&object("note")).into_iter().flat_map(|m| m.values()));
-        assert!(summary::same_groups(held, &recount.finish(t.schema.version)), "{key}");
+        recount.add(
+            t.records
+                .get(&object("note"))
+                .into_iter()
+                .flat_map(|m| m.values()),
+        );
+        assert!(
+            summary::same_groups(held, &recount.finish(t.schema.version)),
+            "{key}"
+        );
     }
 }
 
@@ -303,6 +312,18 @@ fn check_all(world: &World) {
             summary::same_groups(held, &recounted),
             "{key} differs from its recount on {:?}",
             summary::differences(held, &recounted)
+        );
+        let mut verify = Verify::new(&t.schema, &key).expect("declared");
+        verify.add(
+            t.records
+                .get(&object("note"))
+                .into_iter()
+                .flat_map(|m| m.values()),
+        );
+        assert_eq!(
+            verify.compare(Some(held)),
+            vec![],
+            "{key}: the independent recount"
         );
         let Some(live) = live else { continue };
         for who in [writer(), owner()] {
@@ -847,7 +868,10 @@ fn with_schema(world: &World, edit: impl FnOnce(&mut TenantSchema)) -> World {
 }
 
 fn set_cap(schema: &mut TenantSchema, cap: u32) {
-    let query = schema.queries.get_mut(&QueryId::new("report").unwrap()).unwrap();
+    let query = schema
+        .queries
+        .get_mut(&QueryId::new("report").unwrap())
+        .unwrap();
     for agg in query.aggregates.as_mut().unwrap() {
         if agg.id.as_str() == "rollup" {
             agg.maintained.as_mut().unwrap().fan_out = Some(cap);
@@ -875,7 +899,10 @@ fn lowering_the_fan_out_cap_below_a_record_is_refused() {
     let world = with_report(&world);
     let two: Vec<Value> = people[..2].iter().map(|p| Value::Ref(*p)).collect();
     let (world, _) = world
-        .step(&note_with_parents(two, "two"), &ctx("alpha", owner(), 6_000))
+        .step(
+            &note_with_parents(two, "two"),
+            &ctx("alpha", owner(), 6_000),
+        )
         .expect("within the cap");
     let mut q = report_query();
     for agg in q.aggregates.as_mut().unwrap() {
@@ -885,7 +912,10 @@ fn lowering_the_fan_out_cap_below_a_record_is_refused() {
     }
     let error = change(&world, vec![SchemaChange::DefineQuery(q)]).expect_err("refused");
     assert!(
-        error.evidence.iter().any(|c| c.rule == summary::FAN_OUT_EXCEEDED),
+        error
+            .evidence
+            .iter()
+            .any(|c| c.rule == summary::FAN_OUT_EXCEEDED),
         "{}",
         error.describe()
     );
@@ -950,9 +980,15 @@ fn a_record_over_the_cap_can_be_updated_and_erased() {
     assert!(note.get(&field("mood")).is_null(), "the mood was erased");
     // A new record over the cap is still refused.
     let error = world
-        .step(&note_with_parents(three, "four"), &ctx("alpha", owner(), 6_300))
+        .step(
+            &note_with_parents(three, "four"),
+            &ctx("alpha", owner(), 6_300),
+        )
         .expect_err("over the cap");
-    assert!(error.evidence.iter().any(|c| c.rule == summary::FAN_OUT_EXCEEDED));
+    assert!(error
+        .evidence
+        .iter()
+        .any(|c| c.rule == summary::FAN_OUT_EXCEEDED));
     // The erased subject lost its role, so the held groups are checked, not the served answer.
     check_held(&world);
 }
@@ -1030,4 +1066,88 @@ fn a_summary_keeping_a_personal_value_is_refused() {
     )
     .expect("the field change is accepted");
     assert!(tenant(&after).summaries.is_none(), "the summary is dropped");
+}
+
+/// The Verify recount derives keys apart from `maintain`. A summary kept under a planted key bug (a
+/// record on the last local day of a month counted in the next month) agrees with a recount built on
+/// the same keys, as the old shared path would, but not with Verify.
+#[test]
+fn the_verify_recount_catches_a_planted_key_derivation_bug() {
+    let (world, people) = fielded();
+    let bucket = TimeBucket {
+        unit: TimeBucketUnit::Month,
+        offset_minutes: Some(60),
+        week_start: Some(0),
+    };
+    // Noon on the last day of a month, the first of the next, and mid-month.
+    let feb = summary::bucket_start(&bucket, 40 * DAY);
+    let times = [feb - DAY / 2, feb + DAY / 2, feb + 14 * DAY, feb - 10 * DAY];
+    let ops: Vec<Op> = times
+        .iter()
+        .enumerate()
+        .map(|(i, at)| Op::Create {
+            team: 0,
+            kind: 0,
+            amount: Some(10 + i as i64),
+            at: *at,
+            parents: vec![],
+        })
+        .collect();
+    let world = apply(&with_report(&world), &people, &ops);
+    let t = tenant(&world);
+    let key = summary::key("report", "sum_month");
+    let held = t.summaries.as_ref().unwrap()[&key].clone();
+    let notes: Vec<Arc<Record>> = t.records[&object("note")].values().cloned().collect();
+    let verify = |state: &SummaryState| {
+        let mut v = Verify::new(&t.schema, &key).unwrap();
+        v.add(notes.iter());
+        v.compare(Some(state))
+    };
+    assert_eq!(verify(&held), vec![], "the summary as maintained");
+
+    let buggy_key = |at: i64| {
+        let next = summary::bucket_start(&bucket, at + DAY);
+        if next != summary::bucket_start(&bucket, at) {
+            next
+        } else {
+            summary::bucket_start(&bucket, at)
+        }
+    };
+    let planted = |records: &[Arc<Record>]| {
+        let mut state = SummaryState {
+            version: held.version,
+            ready: true,
+            groups: BTreeMap::new(),
+        };
+        let changes: Vec<SummaryGroup> = records
+            .iter()
+            .map(|r| {
+                let Value::Time(at) = r.get(&field("at")).clone() else {
+                    panic!("a time")
+                };
+                let Value::Int(amount) = r.get(&field("amount")).clone() else {
+                    panic!("an amount")
+                };
+                SummaryGroup {
+                    key: vec![Value::Time(buggy_key(at))],
+                    count: 1,
+                    valued: 1,
+                    sum: amount.to_string(),
+                    values: vec![],
+                }
+            })
+            .collect();
+        summary::merge(&mut state, &changes);
+        state
+    };
+    let kept = planted(&notes);
+    let shared = planted(&notes);
+    assert!(
+        summary::same_groups(&kept, &shared),
+        "a shared path agrees with itself"
+    );
+    assert!(
+        !verify(&kept).is_empty(),
+        "the independent recount finds the bug"
+    );
 }

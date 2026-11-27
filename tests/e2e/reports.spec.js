@@ -59,7 +59,7 @@ test('an aggregate refused over the scan bound is answered from its summary, and
   expect(scan.violations.map((v) => v.id)).toEqual([]);
 });
 
-test('a member who may not change the schema reads the summaries but is offered no recount', async ({ page }) => {
+test('a member outside the audience sees the declaration, not the state, and is offered no recount', async ({ page }) => {
   await signIn(page, 'tomasz');
   await page.goto('/reports');
   await ready(page);
@@ -67,6 +67,8 @@ test('a member who may not change the schema reads the summaries but is offered 
   const orders = page.locator('tr[data-summary="orders"]');
   await expect(orders.getByRole('button', { name: 'Answer orders from the summary' })).toBeVisible();
   await expect(orders.getByRole('button', { name: /Verify/ })).toHaveCount(0);
+  await expect(orders).toContainText('not shared with you');
+  await expect(orders).not.toContainText(/groups/);
   // The author holds no role of the summary's audience: the aggregate is computed from the records,
   // and over more orders than the bound it is refused.
   await orders.getByRole('button', { name: 'Answer orders from the summary' }).click();

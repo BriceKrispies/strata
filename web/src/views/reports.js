@@ -90,7 +90,7 @@ function recount(rc) {
       'p',
       null,
       h('strong', null, rc.equal ? 'Recount equals the summary' : 'Recount differs from the summary'),
-      ` — ${rc.examined} records read in ${rc.millis} ms at revision ${rc.revision}; ${rc.groups} groups, ${rc.differences} different.`,
+      ` — ${rc.examined} records read in ${rc.millis} ms at revision ${rc.revision}; ${rc.groups} groups, ${rc.differences} different; ${rc.independent} different from the independent recount.`,
     ),
     h(
       'div',
@@ -123,7 +123,7 @@ function recount(rc) {
 function row(s, page, mayRecount) {
   const ask = { query: s.query, aggregate: s.aggregate };
   const live = s.live ? { query: s.query, aggregate: s.live } : null;
-  const state = s.ready ? `ready, ${s.groups} groups` : s.held ? 'not ready' : 'not held';
+  const state = !s.sees ? 'not shared with you' : s.ready ? `ready, ${s.groups} groups` : s.held ? 'not ready' : 'not held';
   return [
     h(
       'tr',
@@ -137,7 +137,7 @@ function row(s, page, mayRecount) {
         { class: 'table__actions' },
         live ? h('button', { class: 'button button--small button--quiet', type: 'button', 'data-action': 'reports.run', 'data-arg': arg(live), 'aria-label': `Compute ${s.aggregate} from the records` }, 'From the records') : null,
         h('button', { class: 'button button--small', type: 'button', 'data-action': 'reports.run', 'data-arg': arg(ask), 'aria-label': `Answer ${s.aggregate} from the summary` }, 'From the summary'),
-        mayRecount ? h('button', { class: 'button button--small button--quiet', type: 'button', 'data-action': 'reports.recount', 'data-arg': arg(ask), 'aria-label': `Verify ${s.aggregate} by a full recount` }, 'Verify') : null,
+        mayRecount && s.sees ? h('button', { class: 'button button--small button--quiet', type: 'button', 'data-action': 'reports.recount', 'data-arg': arg(ask), 'aria-label': `Verify ${s.aggregate} by a full recount` }, 'Verify') : null,
       ),
     ),
     page.answers[s.live ?? ''] || page.answers[s.aggregate] || page.recounts[s.aggregate]

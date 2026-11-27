@@ -63,6 +63,7 @@ pub mod settings;
 pub mod state;
 pub mod subject_export;
 pub mod summary;
+pub mod summary_check;
 pub mod templates;
 #[cfg(any(test, feature = "testkit"))]
 pub mod testkit;

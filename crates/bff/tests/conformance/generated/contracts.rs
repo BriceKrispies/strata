@@ -6590,7 +6590,7 @@ pub const RECOUNT_REPORT_SUMMARY: Contract = Contract {
     method: "POST",
     shape: Shape::Json,
     scheme: Scheme::Session,
-    requires: &["change-project"],
+    requires: &["aggregate-read"],
     roles: &[],
     origin: false,
     csrf: false,
@@ -6642,6 +6642,11 @@ pub const RECOUNT_REPORT_SUMMARY: Contract = Contract {
         },
         Field {
             wire: "differences",
+            ty: Ty::Int(0, 18446744073709551615),
+            optional: false,
+        },
+        Field {
+            wire: "independent",
             ty: Ty::Int(0, 18446744073709551615),
             optional: false,
         },

@@ -4,8 +4,8 @@
 //! recount of a summary from every record; and the plan each would take.
 //!
 //! Nothing here decides what a reader may count: `run` is `crate::aggregates::run`, and the kernel
-//! serves a summary only to its audience. The recount reads every record of the type with no
-//! bound, so it is for whoever may change the schema.
+//! serves a summary only to its audience. The state of a summary and its recount, which reads every
+//! record of the type with no bound, are for the readers it is served to (`summary::may_see`).
 
 use crate::app::{ApiError, App};
 use crate::auth::Identity;
@@ -47,11 +47,17 @@ pub fn overview(app: &App, identity: &Identity) -> Result<Json, ApiError> {
     let needs: Vec<Need> = declared.keys().cloned().map(Need::Summary).collect();
     let loaded = app.store.load(&identity.tenant, &needs)?;
     let held = loaded.tenant.and_then(|t| t.summaries.clone());
+    let principal = &identity.principal;
     let rows: Vec<Json> = declared
         .values()
         .map(|d| {
             let key = d.key();
-            let state = held.as_ref().and_then(|s| s.get(&key));
+            let sees = summary::may_see(&tenant, &key, principal).is_ok();
+            // A reader outside the audience learns the declaration and nothing of its state.
+            let state = held
+                .as_ref()
+                .and_then(|s| s.get(&key))
+                .filter(|_| sees);
             json!({
                 "key": key,
                 "query": d.query.id.as_str(),
@@ -65,9 +71,10 @@ pub fn overview(app: &App, identity: &Identity) -> Result<Json, ApiError> {
                 "audience": d.decl.audience.iter().map(|r| r.as_str()).collect::<Vec<_>>(),
                 "eligible": summary::eligibility(&tenant.schema, d).err().map_or(Json::Null, Json::from),
                 "live": twin_of(d.query, d.agg.id.as_str()),
-                "ready": state.is_some_and(|s| s.ready),
-                "held": state.is_some(),
-                "groups": state.map_or(0, |s| s.groups.len()),
+                "sees": sees,
+                "ready": state.map(|s| s.ready),
+                "held": sees.then_some(state.is_some()),
+                "groups": state.map(|s| s.groups.len()),
                 "version": state.map(|s| s.version.0),
             })
         })
@@ -76,8 +83,8 @@ pub fn overview(app: &App, identity: &Identity) -> Result<Json, ApiError> {
         "tenant": identity.tenant.as_str(),
         "revision": tenant.revision.0,
         "schema_version": tenant.schema.version.0,
+        "may_recount": rows.iter().any(|r| r["sees"] == true),
         "summaries": rows,
-        "may_recount": crate::auth::session_view(&tenant, identity).may_manage_schema,
     }))
 }
 
@@ -131,10 +138,14 @@ fn plan(app: &App, identity: &Identity, named: &Named) -> Result<Vec<String>, Ap
     Ok(summary::plan(&state, &request, &identity.context(app)))
 }
 
-/// Recount a summary from every record of its type and compare it with the summary held.
+/// Recount a summary from every record of its type and compare it with the summary held. Only a
+/// reader the summary is served to may: they may read every record the recount reads.
 pub fn recount(app: &App, identity: &Identity, named: &Named) -> Result<Json, ApiError> {
     let (query, aggregate) = ids(named)?;
     let key = summary::key(query.as_str(), aggregate.as_str());
+    let tenant = header(app, identity)?;
+    summary::may_see(&tenant, &key, &identity.principal)
+        .map_err(|why| ApiError::new(ErrorCode::Forbidden, why))?;
     let found =
         strata_storage_api::summaries::recount(&*app.store, &identity.tenant, &key, RECOUNT_PAGE)?
             .ok_or_else(|| {
@@ -168,6 +179,7 @@ pub fn recount(app: &App, identity: &Identity, named: &Named) -> Result<Json, Ap
         "millis": found.millis,
         "groups": found.recount.groups.len(),
         "differences": differences.len(),
+        "independent": found.mismatches.len(),
         "shown": groups,
     }))
 }

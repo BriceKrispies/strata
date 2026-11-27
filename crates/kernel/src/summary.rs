@@ -462,14 +462,22 @@ pub fn eligibility(schema: &TenantSchema, d: &Declared<'_>) -> Result<(), String
     }
     // A group key or a minimum or maximum is a field value kept in the clear for many subjects at
     // once: it cannot be sealed to one subject, so a personal field is not kept there (PRV-353).
-    let kept = d.agg.group_by.iter().chain(d.agg.group_by_second.iter()).chain(
+    let kept =
         d.agg
-            .field
+            .group_by
             .iter()
-            .filter(|_| matches!(d.agg.kind, AggregateKind::Minimum | AggregateKind::Maximum)),
-    );
+            .chain(d.agg.group_by_second.iter())
+            .chain(
+                d.agg.field.iter().filter(|_| {
+                    matches!(d.agg.kind, AggregateKind::Minimum | AggregateKind::Maximum)
+                }),
+            );
     for field in kept {
-        if object.fields.get(field).is_some_and(|f| f.personal.is_some()) {
+        if object
+            .fields
+            .get(field)
+            .is_some_and(|f| f.personal.is_some())
+        {
             return Err(format!(
                 "field {field} is personal, and a summary keeps its group keys and its minimum or \
                  maximum as plain values that cannot be sealed to one subject"
@@ -515,9 +523,22 @@ pub fn eligibility(schema: &TenantSchema, d: &Declared<'_>) -> Result<(), String
 
 /// Whether a reader is one the summary is served to: the owner, or a holder of a role of its
 /// audience. The system reads records by the policies like any reader, so it is not served one.
-fn in_audience(tenant: &TenantState, decl: &SummaryDecl, principal: &Principal) -> bool {
+pub fn in_audience(tenant: &TenantState, decl: &SummaryDecl, principal: &Principal) -> bool {
     let roles = roles_of(tenant, principal);
     roles.contains(&owner_role()) || decl.audience.iter().any(|role| roles.contains(role))
+}
+
+/// Whether a reader may see the state of a summary and recount it: only a reader it is served to,
+/// while its audience is eligible, so the reader may read every record the recount reads.
+pub fn may_see(tenant: &TenantState, key: &str, principal: &Principal) -> Result<(), String> {
+    let declared_here = declared(&tenant.schema);
+    let d = declared_here
+        .get(key)
+        .ok_or_else(|| format!("{key} is not a maintained summary"))?;
+    if !in_audience(tenant, d.decl, principal) {
+        return Err(format!("only the audience of {key} sees its state"));
+    }
+    eligibility(&tenant.schema, d).map_err(|why| format!("{key} is not served: {why}"))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -657,8 +678,11 @@ pub fn maintain(state: &State, transition: &mut Transition) -> Result<(), Domain
                                     "summary {key} declares a fan-out cap of {}, but a record counts                                      toward {widest} of its groups",
                                     d.decl.fan_out.unwrap_or_default()
                                 );
-                                return Err(DomainError::new(ErrorKind::LimitExceeded, message.clone())
-                                    .with(vec![Check::fail(FAN_OUT_EXCEEDED, message)]));
+                                return Err(DomainError::new(
+                                    ErrorKind::LimitExceeded,
+                                    message.clone(),
+                                )
+                                .with(vec![Check::fail(FAN_OUT_EXCEEDED, message)]));
                             }
                             Some((state, _)) => SummaryChange::Replace(Arc::new(state)),
                             None => SummaryChange::Reset { ready: false },
@@ -826,14 +850,24 @@ pub fn answer(
     if !held.ready || held.version > schema.version {
         return None;
     }
-    Some(result_of(schema, &d, held, tenant))
+    Some(result_of(schema, &d, held, tenant.revision))
+}
+
+/// The groups a ready summary is served as, by key: what [`answer`] serves its audience.
+pub fn served_groups(
+    schema: &TenantSchema,
+    key: &str,
+    held: &SummaryState,
+) -> Option<Result<Vec<AggregateGroup>, DomainError>> {
+    let d = *declared(schema).get(key)?;
+    Some(result_of(schema, &d, held, crate::types::StateRevision(0)).map(|r| r.groups))
 }
 
 fn result_of(
     schema: &TenantSchema,
     d: &Declared<'_>,
     held: &SummaryState,
-    tenant: &TenantState,
+    revision: crate::types::StateRevision,
 ) -> Result<AggregateResult, DomainError> {
     let ungrouped = d.agg.group_by.is_none();
     // Groups in the order of `aggregates::run`: by value, the records with none last.
@@ -899,7 +933,7 @@ fn result_of(
         groups,
         scanned: 0,
         depends_on: aggregates::dependencies(schema, &d.query.id, &d.agg.id).unwrap_or_default(),
-        revision: tenant.revision,
+        revision,
         schema_version: schema.version,
         maintained: Some(true),
     })

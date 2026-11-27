@@ -777,14 +777,14 @@ async fn reports_run(
     .await
 }
 
-/// The recount of a summary reads every record of its type: for whoever may change the schema.
+/// The recount of a summary reads every record of its type: for the readers it is served to.
 async fn reports_recount(
     State(app): State<Shared>,
     headers: HeaderMap,
     Json(request): Json<crate::reports::Named>,
 ) -> Result<impl IntoResponse, ApiError> {
     as_caller(&app, &headers, move |app, identity| {
-        require_schema_manager(app, identity)?;
+        require_member(identity)?;
         crate::reports::recount(app, identity, &request)
     })
     .await

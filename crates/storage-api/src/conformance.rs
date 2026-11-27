@@ -3302,7 +3302,10 @@ pub fn summaries_conform(store: &dyn Store) {
     pair.world.tenants.insert(alpha.clone(), restored);
     pair.agree("alpha");
     let back = store.load_complete(&alpha).unwrap().tenant.unwrap();
-    assert_eq!(back.summaries, complete.summaries, "the snapshot's summaries");
+    assert_eq!(
+        back.summaries, complete.summaries,
+        "the snapshot's summaries"
+    );
     for name in ["count_by_status", "rank_sum", "rank_min", "rank_avg"] {
         let key = summary::key("note_stats", name);
         let recounted = crate::summaries::recount(store, &alpha, &key, 2)

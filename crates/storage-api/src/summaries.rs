@@ -6,6 +6,7 @@
 use crate::{Store, StoreError, StoreResult};
 use std::time::Instant;
 use strata_kernel::summary::{self, Recount};
+use strata_kernel::summary_check::{Mismatch, Verify};
 use strata_kernel::{Need, StateRevision, SummaryState, TenantId};
 
 /// What a recount found.
@@ -20,15 +21,21 @@ pub struct Recounted {
     pub held: Option<SummaryState>,
     /// The groups the records give.
     pub recount: SummaryState,
+    /// Where the summary's served answer differs from the independent recount
+    /// ([`strata_kernel::summary_check`]).
+    pub mismatches: Vec<Mismatch>,
     pub millis: u128,
 }
 
 impl Recounted {
-    /// The summary is ready and holds exactly the groups of the recount.
+    /// The summary is ready, holds exactly the groups of the recount, and serves what the
+    /// independent recount computes.
     pub fn equal(&self) -> bool {
-        self.held
-            .as_ref()
-            .is_some_and(|h| h.ready && summary::same_groups(h, &self.recount))
+        self.mismatches.is_empty()
+            && self
+                .held
+                .as_ref()
+                .is_some_and(|h| h.ready && summary::same_groups(h, &self.recount))
     }
 
     /// The group ids on which the two differ.
@@ -58,6 +65,7 @@ pub fn recount(
     let Some(mut counting) = Recount::new(&schema, key) else {
         return Ok(None);
     };
+    let mut verify = Verify::new(&schema, key).expect("declared");
     let object = counting.object().clone();
     let mut after = None;
     loop {
@@ -83,6 +91,7 @@ pub fn recount(
             .map(|m| m.values().cloned().collect())
             .unwrap_or_default();
         counting.add(records.iter());
+        verify.add(records.iter());
         match records.last() {
             Some(last) if records.len() == page as usize => after = Some(last.id),
             _ => break,
@@ -95,12 +104,14 @@ pub fn recount(
         .as_ref()
         .and_then(|s| s.get(key))
         .map(|s| SummaryState::clone(s));
+    let mismatches = verify.compare(held.as_ref());
     Ok(Some(Recounted {
         key: key.to_string(),
         examined,
         revision,
         held,
         recount,
+        mismatches,
         millis: started.elapsed().as_millis(),
     }))
 }
