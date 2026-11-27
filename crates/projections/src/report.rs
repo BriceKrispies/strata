@@ -336,18 +336,19 @@ impl ProjectionDb {
     }
 
     fn check_report(&self, def: &ReportDef) -> Result<()> {
-        let base =
-            match &def.source {
-                Source::Summary(s) => return Err(Error::refused(
+        let base = match &def.source {
+            Source::Summary(s) => {
+                return Err(Error::refused(
                     "summary-source-unavailable",
                     format!(
                         "summary {s}: reports read projections and records until summaries land"
                     ),
-                )),
-                Source::Projection(p) => self.shape_of_projection(p)?,
-                // The shape of a records source is checked at run time against the schema.
-                Source::Records(_) => return self.check_window(def, None),
-            };
+                ))
+            }
+            Source::Projection(p) => self.shape_of_projection(p)?,
+            // The shape of a records source is checked at run time against the schema.
+            Source::Records(_) => return self.check_window(def, None),
+        };
         if def.group_by.len() > 2 {
             return Err(Error::refused(
                 "too-many-group-fields",

@@ -4140,6 +4140,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "strata-projections"
+version = "0.1.0"
+dependencies = [
+ "proptest",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "strata-kernel",
+ "strata-storage-api",
+]
+
+[[package]]
 name = "strata-protocol"
 version = "0.1.0"
 dependencies = [
