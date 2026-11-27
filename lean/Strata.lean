@@ -57,6 +57,9 @@ import Strata.Codec.Fixtures
 import Strata.Workflows
 import Strata.Reads
 import Strata.PlanProofs
+import Strata.Concurrency
+import Strata.Query.Plan
+import Strata.Query.Redaction
 import Strata.Search
 import Strata.Aggregates
 
