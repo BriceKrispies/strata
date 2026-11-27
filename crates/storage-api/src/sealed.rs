@@ -1062,6 +1062,21 @@ impl Store for SealedStore {
         self.inner.commit_with_segments(&sealed, write)
     }
 
+    fn commit_scoped(
+        &self,
+        commit: &Commit,
+        scope: &crate::scope::CommitScope,
+        rebase: &crate::scope::Rebase<'_>,
+    ) -> StoreResult<Receipt> {
+        let sealed = self.seal_commit_audit(self.seal_commit(commit)?)?;
+        let rebase_sealed = |base: &crate::scope::RebaseBase| -> StoreResult<Commit> {
+            Ok(self
+                .seal_commit_audit(self.seal_commit(&rebase(base)?)?)?
+                .into_owned())
+        };
+        self.inner.commit_scoped(&sealed, scope, &rebase_sealed)
+    }
+
     fn events_after(
         &self,
         tenant: &TenantId,

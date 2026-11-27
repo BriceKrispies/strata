@@ -145,6 +145,9 @@ pub struct Conflicts {
     pub retries: u64,
     /// Contended updates that lost their race at the revision the client had seen.
     pub contended_conflicts: u64,
+    /// Commits the store decided again on its own counters because only keys the decision did not
+    /// read had changed (ST-4): not a retry.
+    pub rebased: u64,
 }
 
 #[derive(Clone, Debug, Default, Serialize)]

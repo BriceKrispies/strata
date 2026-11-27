@@ -75,6 +75,15 @@ pub trait Hook: Send + Sync + 'static {
     ) -> StoreResult<Receipt> {
         inner.commit_with_segments(commit, write)
     }
+    fn commit_scoped(
+        &self,
+        inner: &dyn Store,
+        commit: &Commit,
+        scope: &strata_storage_api::scope::CommitScope,
+        rebase: &strata_storage_api::scope::Rebase<'_>,
+    ) -> StoreResult<Receipt> {
+        inner.commit_scoped(commit, scope, rebase)
+    }
     /// Called after every write through this layer, with the error when it failed.
     fn wrote(&self, _tenant: &TenantId, _error: Option<&StoreError>) {}
     fn stats(&self) -> WrapperStats {
@@ -116,6 +125,15 @@ impl<T: Hook + ?Sized> Hook for Arc<T> {
         write: &seg::SegmentWrite,
     ) -> StoreResult<Receipt> {
         (**self).commit_with_segments(inner, commit, write)
+    }
+    fn commit_scoped(
+        &self,
+        inner: &dyn Store,
+        commit: &Commit,
+        scope: &strata_storage_api::scope::CommitScope,
+        rebase: &strata_storage_api::scope::Rebase<'_>,
+    ) -> StoreResult<Receipt> {
+        (**self).commit_scoped(inner, commit, scope, rebase)
     }
     fn wrote(&self, tenant: &TenantId, error: Option<&StoreError>) {
         (**self).wrote(tenant, error)

@@ -38,6 +38,21 @@ fn memory_store_answers_pair_pages() {
     conformance::pair_pages_follow_writes_and_definitions(&MemoryStore::new());
 }
 
+/// Scoped commits (ST-4): a commit conflicts only on a write to what its decision read.
+#[test]
+fn memory_store_scopes_commits_by_read_and_write_set() {
+    conformance::scoped_commits_conform(&MemoryStore::new());
+}
+
+#[test]
+fn resident_store_over_memory_scopes_commits() {
+    let store = strata_storage_api::ResidentStore::new(
+        std::sync::Arc::new(MemoryStore::new()),
+        64 * 1024,
+    );
+    conformance::scoped_commits_conform(&store);
+}
+
 /// The generation of a tenant follows what a load returns, for every method of the trait; a
 /// commit is accepted only at the generation its decision was made on; a load's generation is the
 /// generation of its rows under concurrent commits; and a seeded store is reproducible.

@@ -601,6 +601,32 @@ fn raise_object_revision(t: &mut Transaction<'_>, object: &str) -> StoreResult<(
     Ok(())
 }
 
+/// Mark a scope key with the generation counter of the write transaction that wrote it.
+fn mark_scope(t: &mut Transaction<'_>, key: &str, counter: u64) -> StoreResult<()> {
+    t.execute(
+        "INSERT INTO object_revisions (object, revision, changed_gen) VALUES ($1, 0, $2)
+         ON CONFLICT (object) DO UPDATE SET changed_gen = excluded.changed_gen",
+        &[&key, &(counter as i64)],
+    )
+    .map_err(db)?;
+    Ok(())
+}
+
+/// The generation counter that last wrote a scope key, 0 for never.
+fn scope_mark(t: &mut Transaction<'_>, key: &str) -> StoreResult<u64> {
+    let row = t
+        .query_opt(
+            "SELECT changed_gen FROM object_revisions WHERE object = $1",
+            &[&key],
+        )
+        .map_err(db)?;
+    let mark: i64 = match row {
+        Some(row) => get(&row, 0)?,
+        None => 0,
+    };
+    Ok(mark.max(0) as u64)
+}
+
 /// The form of a schema the history keeps: without its teams, invitations and held operations
 /// (WG-5111, D-8400).
 fn history_form(schema: &TenantSchema) -> TenantSchema {
@@ -2175,6 +2201,9 @@ impl PostgresStore {
         for object in strata_storage_api::changed_objects(delta) {
             raise_object_revision(t, object.as_str())?;
         }
+        for key in strata_storage_api::scope::written_keys(delta) {
+            mark_scope(t, &key, produced.counter)?;
+        }
         // The generation is raised in the transaction that changes what a load returns, and is
         // in no hash and in no journalled form.
         write_generation(t, &produced)?;
@@ -2677,6 +2706,68 @@ impl Store for PostgresStore {
             }
         }
         result
+    }
+
+    fn commit_scoped(
+        &self,
+        commit: &Commit,
+        scope: &strata_storage_api::scope::CommitScope,
+        rebase: &strata_storage_api::scope::Rebase<'_>,
+    ) -> StoreResult<Receipt> {
+        use strata_storage_api::scope::{self as sc, Verdict};
+        let delta = &commit.delta;
+        let Some(db_scope) = self.tenant_db(&delta.tenant)? else {
+            return Err(sc::conflict(commit, None, None));
+        };
+        let wake = commit.jobs.iter().map(|job| job.due_at.0).min();
+        if let Some(due) = wake {
+            self.wake_at(&delta.tenant, due)?;
+        }
+        let nonces = &*self.nonces;
+        let receipt = db_scope.write(|t| {
+            // The tenant row is locked for the comparison, as in a commit.
+            t.query_opt(
+                "SELECT 1 FROM tenant WHERE id = $1 FOR UPDATE",
+                &[&delta.tenant.as_str()],
+            )
+            .map_err(db)?;
+            let current = header(t, &delta.tenant)?;
+            let found = current.as_ref().map(|h| h.revision);
+            let held = match current {
+                Some(_) => read_generation(t)?,
+                None => None,
+            };
+            let mut marks = std::collections::BTreeMap::new();
+            for key in scope.keys() {
+                let mark = scope_mark(t, &key)?;
+                marks.insert(key, mark);
+            }
+            let verdict = sc::verdict(commit, scope, found, held, |key| {
+                Ok(marks.get(key).copied().unwrap_or(0))
+            })?;
+            match verdict {
+                Verdict::Apply => Self::apply(t, commit, nonces),
+                Verdict::Rebase => {
+                    let (Some(current), Some(held)) = (current, held) else {
+                        return Err(sc::conflict(commit, found, held));
+                    };
+                    let base = sc::RebaseBase {
+                        revision: current.revision,
+                        next_record: current.next_record,
+                        event_seq: current.event_seq,
+                        generation: held,
+                    };
+                    let rebased = rebase(&base)?;
+                    sc::check_rebased(&rebased, &base)?;
+                    Self::apply(t, &rebased, nonces)
+                }
+                Verdict::Conflict => Err(sc::conflict(commit, found, held)),
+            }
+        })?;
+        if let Some(due) = wake {
+            let _ = self.wake_at(&delta.tenant, due);
+        }
+        Ok(receipt)
     }
 
     fn commit_with_segments(
@@ -4285,6 +4376,7 @@ impl Store for PostgresStore {
                 if done != Default::default() {
                     if let Some(held) = held {
                         write_generation(t, &held.raised())?;
+                        mark_scope(t, strata_storage_api::scope::HEADER, held.raised().counter)?;
                     }
                 }
                 Ok(done)

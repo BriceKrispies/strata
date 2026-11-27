@@ -481,6 +481,13 @@ fn open_tenant_files_are_bounded() {
 /// every method of the trait, a commit is accepted only at the generation its decision was made
 /// on, a load's generation is the generation of its rows under concurrent commits, and a seeded
 /// store is reproducible.
+/// Scoped commits on SQLite (ST-4): a commit conflicts only on a write to what its decision read.
+#[test]
+fn sqlite_scopes_commits_by_read_and_write_set() {
+    let store = SqliteStore::open_in_memory(Timestamp(1)).unwrap();
+    conformance::scoped_commits_conform(&store);
+}
+
 // Verifies: STO-001
 #[test]
 fn sqlite_keeps_the_tenant_generation() {
@@ -686,7 +693,8 @@ fn a_tenant_file_from_before_the_generation_gets_one() {
         let conn = rusqlite::Connection::open(&file).unwrap();
         conn.execute_batch(
             "DROP TABLE generation;
-             DELETE FROM tenant_migrations WHERE version = 24;",
+             ALTER TABLE object_revisions DROP COLUMN changed_gen;
+             DELETE FROM tenant_migrations WHERE version >= 24;",
         )
         .unwrap();
     }

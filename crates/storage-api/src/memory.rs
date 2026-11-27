@@ -34,6 +34,8 @@ struct Inner {
     generations: BTreeMap<TenantId, Generation>,
     /// The change counter of each object type of each tenant ([`Store::object_revisions`]).
     object_revisions: BTreeMap<(TenantId, ObjectTypeId), u64>,
+    /// The generation counter that last wrote each scope key of each tenant ([`crate::scope`]).
+    marks: BTreeMap<(TenantId, String), u64>,
     /// Every event in commit order, with its position in its tenant's outbox and whether it was
     /// published.
     events: Vec<(u64, DomainEvent, bool)>,
@@ -455,6 +457,43 @@ impl Store for MemoryStore {
     ) -> StoreResult<Receipt> {
         let mut inner = self.lock()?;
         commit_in(&mut inner, commit, Some(write), &*self.nonces)
+    }
+
+    fn commit_scoped(
+        &self,
+        commit: &Commit,
+        scope: &crate::scope::CommitScope,
+        rebase: &crate::scope::Rebase<'_>,
+    ) -> StoreResult<Receipt> {
+        let mut inner = self.lock()?;
+        let tenant = &commit.delta.tenant;
+        let current = inner.tenants.get(tenant).cloned();
+        let found = current.as_ref().map(|t| t.revision);
+        let held = inner.generations.get(tenant).copied();
+        let verdict = crate::scope::verdict(commit, scope, found, held, |key| {
+            Ok(inner
+                .marks
+                .get(&(tenant.clone(), key.to_string()))
+                .copied()
+                .unwrap_or(0))
+        })?;
+        match (verdict, current, held) {
+            (crate::scope::Verdict::Apply, _, _) => {
+                commit_in(&mut inner, commit, None, &*self.nonces)
+            }
+            (crate::scope::Verdict::Rebase, Some(current), Some(held)) => {
+                let base = crate::scope::RebaseBase {
+                    revision: current.revision,
+                    next_record: current.next_record,
+                    event_seq: current.event_seq,
+                    generation: held,
+                };
+                let rebased = rebase(&base)?;
+                crate::scope::check_rebased(&rebased, &base)?;
+                commit_in(&mut inner, &rebased, None, &*self.nonces)
+            }
+            _ => Err(crate::scope::conflict(commit, found, held)),
+        }
     }
 
     fn commit_segments(&self, commit: &crate::segments::SegmentCommit) -> StoreResult<Receipt> {
@@ -1438,6 +1477,10 @@ impl Store for MemoryStore {
         if done != Default::default() {
             if let Some(held) = held {
                 inner.generations.insert(tenant.clone(), held.raised());
+                inner.marks.insert(
+                    (tenant.clone(), crate::scope::HEADER.to_string()),
+                    held.raised().counter,
+                );
             }
         }
         Ok(done)
@@ -2356,6 +2399,9 @@ fn commit_in(
         None => Generation::first(nonces.draw(tenant)),
     };
     inner.generations.insert(tenant.clone(), produced);
+    for key in crate::scope::written_keys(&commit.delta) {
+        inner.marks.insert((tenant.clone(), key), produced.counter);
+    }
     for object in crate::changed_objects(&commit.delta) {
         *inner
             .object_revisions

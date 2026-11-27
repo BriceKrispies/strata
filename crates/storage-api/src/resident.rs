@@ -827,6 +827,17 @@ impl Store for ResidentStore {
         self.committed(commit, || self.inner.commit_with_segments(commit, write))
     }
 
+    // A rebased commit produces a generation the carry-forward does not expect, so what is held
+    // for the tenant is dropped, never carried.
+    fn commit_scoped(
+        &self,
+        commit: &Commit,
+        scope: &crate::scope::CommitScope,
+        rebase: &crate::scope::Rebase<'_>,
+    ) -> StoreResult<Receipt> {
+        self.committed(commit, || self.inner.commit_scoped(commit, scope, rebase))
+    }
+
     fn capabilities(&self) -> Capabilities {
         self.inner.capabilities()
     }

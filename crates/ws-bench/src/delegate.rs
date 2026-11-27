@@ -925,6 +925,19 @@ impl<H: Hook> Store for Layer<H> {
         self.inner.get().commit_segments(commit)
     }
 
+    fn commit_scoped(
+        &self,
+        commit: &Commit,
+        scope: &scope::CommitScope,
+        rebase: &scope::Rebase<'_>,
+    ) -> StoreResult<Receipt> {
+        let done = self
+            .hook
+            .commit_scoped(self.inner.get().as_ref(), commit, scope, rebase);
+        self.hook.wrote(&commit.delta.tenant, done.as_ref().err());
+        done
+    }
+
     fn search_candidates(
         &self,
         tenant: &TenantId,

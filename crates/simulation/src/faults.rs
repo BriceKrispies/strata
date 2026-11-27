@@ -1258,6 +1258,19 @@ impl Store for FaultyStore {
         self.inner.commit_segments(commit)
     }
 
+    fn commit_scoped(
+        &self,
+        commit: &Commit,
+        scope: &strata_storage_api::scope::CommitScope,
+        rebase: &strata_storage_api::scope::Rebase<'_>,
+    ) -> StoreResult<Receipt> {
+        self.commit_through(|| {
+            let receipt = self.inner.commit_scoped(commit, scope, rebase)?;
+            self.note_creation(commit);
+            Ok(receipt)
+        })
+    }
+
     fn search_candidates(
         &self,
         tenant: &TenantId,
