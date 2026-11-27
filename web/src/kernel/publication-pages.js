@@ -8,6 +8,7 @@ import * as actions from '../generated/actions.js';
 import { hrefFor } from '../generated/routes.js';
 import { rowActionsOn } from '../generated/screens.js';
 import { labView } from './lab.js';
+import { reportsView } from './reports.js';
 import { registerPageBuilder } from './page-builders.js';
 
 /** Cover images bundled with the application. Tenant data may only name one of these. */
@@ -247,3 +248,5 @@ registerPageBuilder('lab', (state, { session }) => {
   if (!session.may_manage_schema) return { kind: 'forbidden' };
   return labView(state);
 });
+
+registerPageBuilder('reports', (state) => reportsView(state));

@@ -614,4 +614,5 @@ pub(crate) const TENANT_MIGRATIONS: &[Migration] = &[
         WHERE EXISTS (SELECT 1 FROM tenant);
     ",
     },
+    crate::summaries::MIGRATION,
 ];

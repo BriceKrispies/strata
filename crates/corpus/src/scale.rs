@@ -10,6 +10,8 @@ pub enum Scale {
     Small,
     Medium,
     Large,
+    /// About a million records: Demo 1, where an aggregate over the orders passes the scan bound.
+    XLarge,
 }
 
 impl Scale {
@@ -21,6 +23,7 @@ impl Scale {
             Scale::Small => 3_000,
             Scale::Medium => 30_000,
             Scale::Large => 130_000,
+            Scale::XLarge => 1_000_000,
         }
     }
 
@@ -32,6 +35,7 @@ impl Scale {
             Scale::Small => 4,
             Scale::Medium => 6,
             Scale::Large => 10,
+            Scale::XLarge => 20,
         }
     }
 
@@ -41,6 +45,7 @@ impl Scale {
             Scale::Small => "small",
             Scale::Medium => "medium",
             Scale::Large => "large",
+            Scale::XLarge => "xlarge",
         }
     }
 }
@@ -60,8 +65,9 @@ impl FromStr for Scale {
             "small" => Ok(Scale::Small),
             "medium" => Ok(Scale::Medium),
             "large" => Ok(Scale::Large),
+            "xlarge" => Ok(Scale::XLarge),
             other => Err(format!(
-                "{other:?} is not a scale; use tiny, small, medium or large"
+                "{other:?} is not a scale; use tiny, small, medium, large or xlarge"
             )),
         }
     }

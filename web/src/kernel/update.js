@@ -16,6 +16,7 @@ import { enterSections, rowAction as rowButton, rowActionAsked as rowButtonAsked
 import { factorsEnter, factorsInit, factorsInput, factorsRequireStepUp, factorsUpdate, factorsWaiting, isStepUp } from './factors.js';
 import { invitesInit, invitesInput, invitesOpened, invitesUpdate } from './invites.js';
 import { labEnter, labInit, labUpdate } from './lab.js';
+import { reportsEnter, reportsInit, reportsUpdate } from './reports.js';
 import { linksInit, linksInput, linksLand, linksOpened, linksUpdate } from './links.js';
 import { oidcEnter, oidcInit, oidcLand, oidcOpened, oidcUpdate } from './oidc.js';
 import { passkeysEnter, passkeysInit, passkeysUpdate } from './passkeys.js';
@@ -59,6 +60,7 @@ import {
 
 const THEME_MODES = ['auto', 'light', 'dark'];
 const LAB_SCREEN = 'screen-lab';
+const REPORTS_SCREEN = 'screen-reports';
 const SIGN_IN = 'form-sign-in';
 const SETTINGS = 'form-settings';
 // The object type the editor writes: what the server tells the page of it rides in the editor's view.
@@ -66,12 +68,12 @@ const EDITOR_OBJECT = 'post';
 
 // Reads whose reply is applied only when it answers the latest request of its kind, as `view`
 // is: an older reply that arrives late must not overwrite a newer one (or a newer sign-in).
-const LATEST_ONLY = ['session', 'sessions.list', 'passkeys.list', 'factors.summary', 'lab.overview', 'ui.manifest', 'settings.definitions'];
+const LATEST_ONLY = ['session', 'sessions.list', 'passkeys.list', 'factors.summary', 'lab.overview', 'reports.overview', 'ui.manifest', 'settings.definitions'];
 // Requests made on behalf of the person signed in. A reply to one that was made before the
 // user-scoped state was cleared (sign-out, session end, account switch) belongs to someone else.
 /** How long a request may go unanswered, in milliseconds. */
 const REQUEST_TIMEOUT_MS = 30000;
-const USER_KIND_PREFIXES = ['sessions.', 'lab.', 'editor.', 'post.', 'settings.', 'tenant.'];
+const USER_KIND_PREFIXES = ['sessions.', 'lab.', 'reports.', 'editor.', 'post.', 'settings.', 'tenant.'];
 const USER_KINDS = [
   // The view is read for the person signed in (a guarded page, or the model's principal), so a reply to a
   // view asked for before the person changed belongs to the former person (F2).
@@ -115,6 +117,7 @@ export function initialState() {
     // The forms of the tenant screen on show, by id, and the action whose confirmation is armed.
     tenant: { forms: /** @type {Record<string, import('./tenant-ui.js').TenantForm>} */ ({}), confirm: /** @type {string | null} */ (null) },
     lab: labInit(),
+    reports: reportsInit(),
     settings: settingsInit(),
     sessions: sessionsInit(),
     passkeys: passkeysInit(),
@@ -362,6 +365,7 @@ function clearUserState(state) {
     passkeys: { ...passkeysInit(), supported: state.passkeys.supported },
     factors: factorsInit(),
     lab: { ...labInit(), timer: state.lab.timer + 1 },
+    reports: reportsInit(),
     settings: settingsInit(),
     // The sign-in form is cleared whole, its typed name included: it was typed for the former person (F6).
     forms: { ...state.forms, login: { ...login, values: forms.initialValues(SIGN_IN, {}), error: '' }, editor: null, settings: null },
@@ -426,7 +430,7 @@ function settingsFor(state, model) {
 function decodeView(state, body) {
   const screen = screenOf(state);
   const entry = screen ? routeOf(screen.screen) : null;
-  if (!entry?.viewModel || entry.catchAll || entry.screen === LAB_SCREEN) return body;
+  if (!entry?.viewModel || entry.catchAll || entry.screen === LAB_SCREEN || entry.screen === REPORTS_SCREEN) return body;
   return contracts.decode(entry.viewModel, body);
 }
 
@@ -681,6 +685,7 @@ const ENTER_HOOKS = new Map([
   ['passkeys', { enter: passkeysEnter, afterSession: false }],
   ['factors', { enter: factorsEnter, afterSession: false }],
   ['lab', { enter: labEnter, afterSession: true }],
+  ['reports', { enter: reportsEnter, afterSession: true }],
   ['settings', { enter: settingsEnter, afterSession: false }],
 ]);
 
@@ -801,6 +806,9 @@ function onHttp(state, msg) {
   }
   if (pending.kind.startsWith('lab.')) {
     return labUpdate(state, { ...msg, pending, error }, { request, toast }) ?? { state, effects: [] };
+  }
+  if (pending.kind.startsWith('reports.')) {
+    return reportsUpdate(state, { ...msg, pending, error }, { request }) ?? { state, effects: [] };
   }
   if (pending.kind.startsWith('sessions.')) {
     return sessionsUpdate(state, { ...msg, pending, error }, { request, toast }) ?? { state, effects: [] };
@@ -1246,6 +1254,7 @@ function onAction(state, msg) {
     }
     default:
       if (msg.name.startsWith('lab.')) return labUpdate(state, msg, { request, toast }) ?? { state, effects: [] };
+      if (msg.name.startsWith('reports.')) return reportsUpdate(state, msg, { request }) ?? { state, effects: [] };
       if (msg.name.startsWith('sessions.')) return sessionsUpdate(state, msg, { request, toast }) ?? { state, effects: [] };
       if (msg.name.startsWith('factors.')) return factorsUpdate(state, msg, { request, toast, signedIn: passkeySignedIn, redispatch }) ?? { state, effects: [] };
       if (msg.name.startsWith('passkeys.')) return passkeysUpdate(state, msg, { request, toast, signedIn: passkeySignedIn }) ?? { state, effects: [] };

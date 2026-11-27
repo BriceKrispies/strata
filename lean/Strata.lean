@@ -59,6 +59,7 @@ import Strata.Reads
 import Strata.PlanProofs
 import Strata.Search
 import Strata.Aggregates
+import Strata.Query.Summary
 
 import Strata.ObjectTypes
 

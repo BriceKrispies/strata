@@ -29,7 +29,7 @@ fn aggregate(
     field_name: Option<&str>,
     group: Option<&str>,
 ) -> AggregateDef {
-    AggregateDef {
+    AggregateDef { bucket: None, maintained: None,
         id: AggregateId::new(id).unwrap(),
         kind,
         field: field_name.map(field),

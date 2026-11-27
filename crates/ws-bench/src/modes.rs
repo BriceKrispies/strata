@@ -68,6 +68,7 @@ pub fn need_kind(need: &Need) -> &'static str {
         Need::Ledger(_) => "ledger",
         Need::IndexPage { .. } => "index-page",
         Need::PairPage { .. } => "pair-page",
+        Need::Summary(_) => "summary",
     }
 }
 

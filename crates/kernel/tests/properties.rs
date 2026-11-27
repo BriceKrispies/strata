@@ -271,7 +271,7 @@ fn partial(tenant: &Arc<TenantState>, wanted: &BTreeSet<Need>) -> State {
                 .cloned()
                 .collect(),
             // The clone keeps the whole ledger; the generator draws no posting.
-            Need::Ledger(_) => Vec::new(),
+            Need::Ledger(_) | Need::Summary(_) => Vec::new(),
             Need::IndexPage {
                 object,
                 field,

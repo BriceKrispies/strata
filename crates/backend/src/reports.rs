@@ -1,0 +1,172 @@
+//! The Reports screen of the desk (Demo 1, D-8707): every maintained summary of the tenant beside the
+//! aggregate it maintains, computed from the records (its twin `<aggregate>_live`, when the query
+//! declares one); the answer of either through the ordinary aggregate path, a refusal included; the
+//! recount of a summary from every record; and the plan each would take.
+//!
+//! Nothing here decides what a reader may count: `run` is `crate::aggregates::run`, and the kernel
+//! serves a summary only to its audience. The recount reads every record of the type with no
+//! bound, so it is for whoever may change the schema.
+
+use crate::app::{ApiError, App};
+use crate::auth::Identity;
+use crate::ops::header;
+use serde::Deserialize;
+use serde_json::{json, Value as Json};
+use std::time::Instant;
+use strata_kernel::summary;
+use strata_kernel::{AggregateId, AggregateRequest, Need, QueryId};
+use strata_protocol::api::{AggregateRunRequest, ErrorCode};
+
+/// The records one recount page reads.
+const RECOUNT_PAGE: u32 = 5_000;
+
+/// The groups of a recount shown at most.
+const SHOWN_GROUPS: usize = 50;
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Named {
+    pub query: String,
+    pub aggregate: String,
+}
+
+fn twin_of(def: &strata_kernel::QueryDef, aggregate: &str) -> Option<String> {
+    let live = format!("{aggregate}_live");
+    def.aggregates
+        .as_deref()
+        .unwrap_or_default()
+        .iter()
+        .any(|a| a.id.as_str() == live)
+        .then_some(live)
+}
+
+/// The maintained summaries of the tenant, with their state and their twins.
+pub fn overview(app: &App, identity: &Identity) -> Result<Json, ApiError> {
+    let tenant = header(app, identity)?;
+    let declared = summary::declared(&tenant.schema);
+    let needs: Vec<Need> = declared.keys().cloned().map(Need::Summary).collect();
+    let loaded = app.store.load(&identity.tenant, &needs)?;
+    let held = loaded.tenant.and_then(|t| t.summaries.clone());
+    let rows: Vec<Json> = declared
+        .values()
+        .map(|d| {
+            let key = d.key();
+            let state = held.as_ref().and_then(|s| s.get(&key));
+            json!({
+                "key": key,
+                "query": d.query.id.as_str(),
+                "object": d.query.object.as_str(),
+                "aggregate": d.agg.id.as_str(),
+                "kind": d.agg.kind.as_str(),
+                "measure": d.agg.field.as_ref().map(|f| f.as_str()),
+                "group_by": d.agg.group_by.as_ref().map(|f| f.as_str()),
+                "group_by_second": d.agg.group_by_second.as_ref().map(|f| f.as_str()),
+                "bucket": d.agg.bucket.as_ref().map(|b| format!("{:?}", b.unit).to_lowercase()),
+                "audience": d.decl.audience.iter().map(|r| r.as_str()).collect::<Vec<_>>(),
+                "eligible": summary::eligibility(&tenant.schema, d).err().map_or(Json::Null, Json::from),
+                "live": twin_of(d.query, d.agg.id.as_str()),
+                "ready": state.is_some_and(|s| s.ready),
+                "held": state.is_some(),
+                "groups": state.map_or(0, |s| s.groups.len()),
+                "version": state.map(|s| s.version.0),
+            })
+        })
+        .collect();
+    Ok(json!({
+        "tenant": identity.tenant.as_str(),
+        "revision": tenant.revision.0,
+        "schema_version": tenant.schema.version.0,
+        "summaries": rows,
+        "may_recount": crate::auth::session_view(&tenant, identity).may_manage_schema,
+    }))
+}
+
+/// Run one aggregate through the ordinary path, and say how long it took and how it was answered.
+/// A refusal is an answer here: its code, message and the rule it names.
+pub fn run(app: &App, identity: &Identity, named: &Named) -> Result<Json, ApiError> {
+    let started = Instant::now();
+    let request = AggregateRunRequest {
+        tenant: None,
+        query: named.query.clone(),
+        aggregate: named.aggregate.clone(),
+        filter: Default::default(),
+    };
+    let answered = crate::aggregates::run(app, identity, &request);
+    let millis = started.elapsed().as_secs_f64() * 1000.0;
+    let plan = plan(app, identity, named)?;
+    Ok(match answered {
+        Ok(result) => json!({ "ok": true, "result": result, "millis": millis, "plan": plan }),
+        Err(ApiError(reply, _)) => {
+            let rule = reply.failed.first().map(|c| c.rule.clone());
+            json!({
+                "ok": false,
+                "error": { "code": reply.code, "message": reply.message, "rule": rule },
+                "millis": millis,
+                "plan": plan,
+            })
+        }
+    })
+}
+
+fn ids(named: &Named) -> Result<(QueryId, AggregateId), ApiError> {
+    let missing = |what: &str| ApiError::new(ErrorCode::NotFound, format!("no {what}"));
+    Ok((
+        QueryId::new(named.query.as_str()).map_err(|_| missing("query"))?,
+        AggregateId::new(named.aggregate.as_str()).map_err(|_| missing("aggregate"))?,
+    ))
+}
+
+/// The plan of an aggregate for the caller. Seam: explain-query (ST-4) is to replace this with the
+/// planner's own statement of the plan and its cost.
+fn plan(app: &App, identity: &Identity, named: &Named) -> Result<Vec<String>, ApiError> {
+    let (query, aggregate) = ids(named)?;
+    let key = summary::key(query.as_str(), aggregate.as_str());
+    let state = app.store.load(&identity.tenant, &[Need::Summary(key)])?;
+    let request = AggregateRequest {
+        query,
+        aggregate,
+        params: Default::default(),
+        filter: Default::default(),
+    };
+    Ok(summary::plan(&state, &request, &identity.context(app)))
+}
+
+/// Recount a summary from every record of its type and compare it with the summary held.
+pub fn recount(app: &App, identity: &Identity, named: &Named) -> Result<Json, ApiError> {
+    let (query, aggregate) = ids(named)?;
+    let key = summary::key(query.as_str(), aggregate.as_str());
+    let found = strata_storage_api::summaries::recount(
+        &*app.store,
+        &identity.tenant,
+        &key,
+        RECOUNT_PAGE,
+    )?
+    .ok_or_else(|| ApiError::new(ErrorCode::NotFound, format!("{key} is not a maintained summary")))?;
+    let differences = found.differences();
+    let groups: Vec<Json> = found
+        .recount
+        .groups
+        .iter()
+        .take(SHOWN_GROUPS)
+        .map(|(id, recounted)| {
+            let held = found.held.as_ref().and_then(|h| h.groups.get(id));
+            json!({
+                "key": recounted.key,
+                "recount": { "count": recounted.count, "valued": recounted.valued, "sum": recounted.sum },
+                "summary": held.map(|g| json!({ "count": g.count, "valued": g.valued, "sum": g.sum })),
+                "same": held == Some(recounted),
+            })
+        })
+        .collect();
+    Ok(json!({
+        "key": key,
+        "equal": found.equal(),
+        "ready": found.held.as_ref().is_some_and(|h| h.ready),
+        "examined": found.examined,
+        "revision": found.revision.0,
+        "millis": found.millis,
+        "groups": found.recount.groups.len(),
+        "differences": differences.len(),
+        "shown": groups,
+    }))
+}

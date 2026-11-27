@@ -74,6 +74,11 @@ pub fn needs(schema: &TenantSchema, request: &AggregateRequest) -> Vec<Need> {
     if !aggregates_of(def).iter().any(|a| a.id == request.aggregate) {
         return Vec::new();
     }
+    // A maintained aggregate is answered from its summary when it can be; `run` asks for the
+    // records when it cannot.
+    if let Some(key) = crate::summary::served_key(schema, request) {
+        return vec![Need::Summary(key)];
+    }
     match filter_access(schema, def, &request.params, None) {
         // The principal is named by the filter and not known yet: `run` asks for those records.
         FilterAccess::Unknown => Vec::new(),
@@ -150,8 +155,9 @@ fn group_value(key: &[(u8, Value)], at: usize) -> Option<Value> {
 /// What one selected record contributes to an aggregate.
 struct Row {
     id: RecordId,
-    /// The record's group key, empty for an ungrouped aggregate.
-    key: GroupKey,
+    /// The record's group keys: one, empty for an ungrouped aggregate, or one per parent of a
+    /// roll-up grouped by a list of references.
+    keys: Vec<GroupKey>,
     /// The value of the field the aggregate reads, `None` for a record that has none.
     value: Option<Value>,
 }
@@ -424,6 +430,10 @@ pub fn run(
             ));
         }
     }
+    // D-8707: a maintained summary answers for the readers of its audience.
+    if let Some(answer) = crate::summary::answer(state, request, ctx) {
+        return answer;
+    }
 
     // The fields the aggregate names: the one it reads, the ones it groups by and the filter's.
     let mut named: BTreeSet<&FieldId> = request.filter.keys().collect();
@@ -581,11 +591,12 @@ pub fn run(
         .iter()
         .map(|record| Row {
             id: record.id,
-            key: group_fields
-                .iter()
-                .map(|field| match value_in(record, Some(*field), &types) {
-                    Some(value) => (0, value),
-                    None => (1, Value::Null),
+            keys: crate::summary::group_keys(record, agg, &types)
+                .into_iter()
+                .map(|key| {
+                    key.into_iter()
+                        .map(|v| if v.is_null() { (1, Value::Null) } else { (0, v) })
+                        .collect()
                 })
                 .collect(),
             value: value_in(record, agg.field.as_ref(), &types),
@@ -607,7 +618,9 @@ pub fn run(
         // exists only when a record of the reader falls in it.
         let mut keyed: BTreeMap<&GroupKey, Vec<&Row>> = BTreeMap::new();
         for row in &rows {
-            keyed.entry(&row.key).or_default().push(row);
+            for key in &row.keys {
+                keyed.entry(key).or_default().push(row);
+            }
         }
         for (key, members) in &keyed {
             let (value, listed) = finish(agg, members)?;
@@ -639,7 +652,13 @@ pub fn run(
         depends_on: depends_on(schema, def, agg),
         revision: tenant.revision,
         schema_version: schema.version,
+        maintained: None,
     })
+}
+
+/// A maintained summary grouped by a list of references, one group per parent (SCL-027).
+fn roll_up(agg: &AggregateDef) -> bool {
+    agg.maintained.as_ref().is_some_and(|d| d.fan_out.is_some())
 }
 
 /// The type of a field is one a minimum, a maximum or a top list can order.
@@ -744,15 +763,40 @@ pub fn problems(schema: &TenantSchema, problems: &mut Vec<String>) {
                 (kind, None) => problems.push(format!("{at}: a {} names a field", kind.as_str())),
             }
             if let Some(field) = &agg.group_by {
-                named_field(
-                    problems,
-                    &at,
-                    declared,
-                    object,
-                    "group field",
-                    field,
-                    groupable,
-                );
+                // A roll-up with a fan-out cap may group by a list of references.
+                let admits: fn(&FieldType) -> bool = if roll_up(agg) {
+                    |ty| matches!(ty, FieldType::List(item) if item.ref_target().is_some())
+                } else if agg.bucket.is_some() {
+                    |ty| matches!(ty, FieldType::Time)
+                } else {
+                    groupable
+                };
+                named_field(problems, &at, declared, object, "group field", field, admits);
+            } else if agg.bucket.is_some() {
+                problems.push(format!("{at}: a time bucket needs a group field"));
+            }
+            if let Some(decl) = &agg.maintained {
+                if agg.kind == AggregateKind::Top {
+                    problems.push(format!("{at}: a top list is not maintained"));
+                }
+                if decl.audience.is_empty() {
+                    problems.push(format!("{at}: a maintained summary names its audience"));
+                }
+                match decl.fan_out {
+                    Some(cap) if cap == 0 || cap > limits::MAX_SUMMARY_FAN_OUT => problems.push(
+                        format!(
+                            "limit: {at}: a fan-out cap of {cap} is outside 1 to {}",
+                            limits::MAX_SUMMARY_FAN_OUT
+                        ),
+                    ),
+                    Some(_) if agg.group_by_second.is_some() => problems.push(format!(
+                        "{at}: a roll-up groups by its list of references alone"
+                    )),
+                    _ => {}
+                }
+            }
+            if roll_up(agg) && agg.bucket.is_some() {
+                problems.push(format!("{at}: a roll-up has no time bucket"));
             }
             if let Some(field) = &agg.group_by_second {
                 if agg.group_by.is_none() {

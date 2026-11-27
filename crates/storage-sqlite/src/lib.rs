@@ -77,6 +77,7 @@ use strata_storage_api::{
 mod index_page;
 mod pair_index;
 mod search_index;
+mod summaries;
 
 /// The ledger table of the control database's migrations.
 const CONTROL_LEDGER: &str = "control_migrations";
@@ -597,6 +598,7 @@ const TENANT_MIGRATIONS: &[Migration] = &[
     SCHEDULES_RUN_KEYS_RETENTION,
     SEALING_MIGRATION,
     GENERATION_MIGRATION,
+    summaries::MIGRATION,
 ];
 
 /// Tenant step 24 (WG-5389): the generation of the tenant, in a row of its own beside the tenant
@@ -957,6 +959,7 @@ fn header_with(
         records: BTreeMap::new(),
         setting_values: setting_values(tx)?,
         ledger: None,
+        summaries: None,
     }))
 }
 
@@ -1192,6 +1195,7 @@ fn complete_from(conn: &Connection, mut state: TenantState) -> StoreResult<Tenan
     put_records(&mut state, rows)?;
     ledger::load_all(conn, &mut state)?;
     ledger::tidy(&mut state);
+    summaries::load_all(conn, &mut state)?;
     Ok(state)
 }
 
@@ -2458,7 +2462,8 @@ impl SqliteStore {
                 | DeltaOp::PutSettingOverride(_)
                 | DeltaOp::DeleteSettingOverride { .. }
                 | DeltaOp::PutSettingRevision { .. }
-                | DeltaOp::Ledger(_) => {}
+                | DeltaOp::Ledger(_)
+                | DeltaOp::Summary(_) => {}
             }
         }
         match (current.is_some(), created) {
@@ -2540,8 +2545,14 @@ impl SqliteStore {
             .map_err(db)?;
             pair_index::sync(tx, schema)?;
         }
+        // The schema version a summary change is applied under (SCL-024).
+        let mut in_force = current
+            .as_ref()
+            .map_or(strata_kernel::SchemaVersion(0), |h| h.schema.version);
         for op in &delta.ops {
             match op {
+                DeltaOp::PutSchema(next) => in_force = next.version,
+                DeltaOp::Summary(change) => summaries::apply(tx, change, in_force)?,
                 DeltaOp::PutRecord(record) => {
                     write_record(tx, record)?;
                     search_index::write_entries(tx, &search_schema, record)?;
@@ -3224,6 +3235,10 @@ impl Store for SqliteStore {
                     Need::ByFields { object, fields } => by_fields(tx, object, fields)?,
                     Need::Ledger(want) => {
                         ledger::load(tx, &mut state, want)?;
+                        Vec::new()
+                    }
+                    Need::Summary(key) => {
+                        summaries::load(tx, &mut state, key)?;
                         Vec::new()
                     }
                     Need::IndexPage {

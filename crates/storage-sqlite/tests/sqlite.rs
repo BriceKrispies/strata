@@ -27,6 +27,13 @@ fn fresh_path(name: &str) -> PathBuf {
     path
 }
 
+/// Maintained summaries are kept in the commits on disk and equal their recount (D-8707).
+// Verifies: SCL-022, SCL-024
+#[test]
+fn sqlite_store_keeps_maintained_summaries() {
+    conformance::summaries_conform(&SqliteStore::open(&fresh_path("summaries"), Timestamp(1)).unwrap());
+}
+
 /// Verifies: STO-002
 ///
 /// Every row of the table in the specification has a check and every check has a row, and each

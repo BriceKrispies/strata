@@ -4008,6 +4008,7 @@ dependencies = [
  "serde",
  "serde_json",
  "strata-kernel",
+ "strata-protocol",
  "strata-spec-compiler",
  "strata-spec-parts",
  "strata-storage-api",

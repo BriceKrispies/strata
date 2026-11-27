@@ -49,6 +49,12 @@ pub use strata_model_core::types::{
     ValueMap,
 };
 
+/// The maintained summaries of [`crate::summary`] (D-8707).
+pub use strata_model_core::types::{
+    SummaryChange, SummaryCount, SummaryDecl, SummaryDelta, SummaryGroup, SummaryState,
+    TimeBucket, TimeBucketUnit,
+};
+
 /// The settings and product capabilities of [`crate::settings`] and [`crate::capabilities`]:
 /// definitions held in the tenant schema, overrides held in the tenant state.
 pub use strata_model_core::types::{

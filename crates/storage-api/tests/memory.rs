@@ -31,6 +31,13 @@ fn memory_store_conforms() {
     );
 }
 
+/// Maintained summaries are kept by the commits and equal their recount (D-8707).
+// Verifies: SCL-022, SCL-024
+#[test]
+fn memory_store_keeps_maintained_summaries() {
+    conformance::summaries_conform(&MemoryStore::new());
+}
+
 /// The pair index of named queries follows writes and query definitions.
 // Verifies: KRN-2921
 #[test]

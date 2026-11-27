@@ -1471,7 +1471,7 @@ fn desk_capability(path: &str) -> Option<&'static str> {
     match address {
         "/desk/settings" => Some("site-configure"),
         "/settings" => Some("setting-read"),
-        "/desk" | "/desk/new" | "/lab" => Some("content-draft-read"),
+        "/desk" | "/desk/new" | "/lab" | "/reports" => Some("content-draft-read"),
         _ if address.starts_with("/desk/edit/") => Some("content-draft-read"),
         _ => None,
     }
@@ -2153,6 +2153,40 @@ async fn lab_verify(State(bff): State<Shared>, headers: HeaderMap) -> Result<Jso
     .admit(&bff, &visit)
     .await?;
     backend(&bff, &visit, "/internal/lab/verify", &json!({}))
+        .await
+        .map(Json)
+}
+
+/// The Reports screen of the desk (contracts read-report-summaries, run-report-aggregate and
+/// recount-report-summary). A run and a recount change nothing, so they take no write guard.
+async fn reports_overview(
+    State(bff): State<Shared>,
+    headers: HeaderMap,
+) -> Result<Json<Json_>, Failure> {
+    let visit = visit(&bff, &headers)?;
+    backend(&bff, &visit, "/internal/reports/overview", &json!({}))
+        .await
+        .map(Json)
+}
+
+async fn reports_run(
+    State(bff): State<Shared>,
+    headers: HeaderMap,
+    Json(body): Json<Json_>,
+) -> Result<Json<Json_>, Failure> {
+    let visit = visit(&bff, &headers)?;
+    backend(&bff, &visit, "/internal/reports/run", &body)
+        .await
+        .map(Json)
+}
+
+async fn reports_recount(
+    State(bff): State<Shared>,
+    headers: HeaderMap,
+    Json(body): Json<Json_>,
+) -> Result<Json<Json_>, Failure> {
+    let visit = visit(&bff, &headers)?;
+    backend(&bff, &visit, "/internal/reports/recount", &body)
         .await
         .map(Json)
 }
@@ -3379,6 +3413,9 @@ pub fn router(bff: Shared) -> Router {
         .route("/lab/apply", post(lab_apply))
         .route("/lab/replay", post(lab_replay))
         .route("/lab/verify", post(lab_verify))
+        .route("/reports/overview", get(reports_overview))
+        .route("/reports/run", post(reports_run))
+        .route("/reports/recount", post(reports_recount))
         .route("/diagnostics", get(diagnostics))
         .route("/dev/:action", post(dev))
         .route("/identity/*action", get(identity_read).post(identity_write))

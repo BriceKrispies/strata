@@ -1115,7 +1115,7 @@ fn tally_query() -> SchemaChange {
         params: BTreeSet::new(),
         order: vec![],
         limit: None,
-        aggregates: Some(vec![AggregateDef {
+        aggregates: Some(vec![AggregateDef { bucket: None, maintained: None,
             id: AggregateId::new("how_many").unwrap(),
             kind: AggregateKind::Count,
             field: None,

@@ -363,6 +363,11 @@ pub const TYPES: &[TypeDecl] = &[
                 ty: Ty::Named("schema-version"),
                 optional: false,
             },
+            Field {
+                wire: "maintained",
+                ty: Ty::Bool,
+                optional: true,
+            },
         ]),
     },
     TypeDecl {

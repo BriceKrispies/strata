@@ -75,9 +75,11 @@ fn decide_intent(
     pins: &PinBook,
     holding: bool,
 ) -> Result<(Transition, PinBook), DomainError> {
-    let (transition, pins) = decide_unguarded(state, intent, ctx, pins, holding)?;
+    let (mut transition, pins) = decide_unguarded(state, intent, ctx, pins, holding)?;
     // No path updates or deletes a record of an append-only type (D-8422, OBS-3128).
     crate::append_only::guard(state, intent, &transition)?;
+    // D-8707: the maintained summaries change in the commit of the writes they count.
+    crate::summary::maintain(state, &mut transition)?;
     Ok((transition, pins))
 }
 
@@ -508,6 +510,7 @@ pub fn needs(schema: Option<&TenantSchema>, intent: &Intent) -> Vec<Need> {
                 out.insert(Need::AllOf(object));
             }
             out.extend(crate::ledger::schema_change_needs(changes));
+            crate::summary::schema_change_needs(schema, &changed, &mut out);
             crate::object_meta::removal_needs(changes, &mut out);
         }
         Intent::InvokeOperation {
@@ -3093,6 +3096,7 @@ pub fn apply_delta(
                 records: BTreeMap::new(),
                 setting_values: None,
                 ledger: None,
+                summaries: None,
             }
         }
         (Some(tenant), Some(base)) if tenant.revision == base && tenant.id == delta.tenant => {
@@ -3129,6 +3133,10 @@ pub fn apply_delta(
             | DeltaOp::DeleteSettingOverride { .. }
             | DeltaOp::PutSettingRevision { .. } => crate::settings::apply_op(&mut next, op),
             DeltaOp::Ledger(change) => crate::ledger::apply(&mut next, change),
+            DeltaOp::Summary(change) => {
+                let in_force = next.schema.version;
+                crate::summary::apply(&mut next, change, in_force)
+            }
         }
     }
     next.revision = delta.new_revision;
