@@ -19,7 +19,7 @@ use serde_json::{json, Value as Json_};
 use std::time::Instant;
 use strata_protocol::api::{
     AggregateRunRequest, Empty, ErrorCode, IdRequest, MembersRequest, Mutation, SessionReply,
-    ViewRequest, HEADER_CORRELATION, HEADER_OPERATOR,
+    ViewRequest, HEADER_CORRELATION, HEADER_OPERATOR, HEADER_SESSION,
 };
 use strata_protocol::ws::MAX_FRAME;
 
@@ -697,7 +697,16 @@ async fn platform_explain_query(
         .get(HEADER_OPERATOR)
         .and_then(|value| value.to_str().ok());
     let scope = json!({ "tenant": request.tenant, "query": request.query });
+    // A tenant session is never the operator, whatever else the request carries.
+    let session = headers.contains_key(HEADER_SESSION);
     match (&app.operator_token, presented) {
+        _ if session => {
+            app.audit("platform.explain_refused", &correlation, scope);
+            return Err(ApiError::new(
+                ErrorCode::Forbidden,
+                "explain-query is for the platform operator",
+            ));
+        }
         (Some(expected), Some(given)) if auth::same_secret(given, expected) => {}
         (Some(_), _) => {
             app.audit("platform.explain_refused", &correlation, scope);

@@ -38,6 +38,15 @@ async fn start_with(adjust: impl FnOnce(&mut Config)) -> Backend {
 
 /// Start a backend on a store the test keeps a handle to.
 async fn start_on(store: Arc<MemoryStore>, adjust: impl FnOnce(&mut Config)) -> Backend {
+    start_operated(store, adjust, None).await
+}
+
+/// [`start_on`] with an operator credential configured, as `STRATA_OPERATOR_TOKEN` gives one.
+async fn start_operated(
+    store: Arc<MemoryStore>,
+    adjust: impl FnOnce(&mut Config),
+    operator: Option<&str>,
+) -> Backend {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -58,9 +67,9 @@ async fn start_on(store: Arc<MemoryStore>, adjust: impl FnOnce(&mut Config)) -> 
         limits: Default::default(),
     };
     adjust(&mut cfg);
-    tokio::spawn(strata_backend::run(
-        cfg,
-        store,
+    let app = strata_backend::app::App::with_operator(cfg, store, operator.map(str::to_string));
+    tokio::spawn(strata_backend::run_app(
+        app,
         listener,
         std::future::pending(),
     ));
@@ -2303,4 +2312,95 @@ async fn explain_query_is_served_to_the_operator() {
         )
         .await;
     assert!(platform.to_string().contains("platform.explain_read"));
+}
+
+const OPERATOR: &str = "operator-credential-0123456789abcdef";
+
+/// An operator call: the service credential, no site, the operator header when given.
+async fn operator_call(
+    backend: &Backend,
+    path: &str,
+    operator: Option<&str>,
+    session: Option<&str>,
+    body: Json,
+) -> (u16, Json) {
+    let mut request = backend
+        .http
+        .post(format!("{}{path}", backend.base))
+        .header(HEADER_SERVICE, TOKEN)
+        .header(HEADER_CORRELATION, "t-operator")
+        .json(&body);
+    if let Some(token) = operator {
+        request = request.header(strata_protocol::api::HEADER_OPERATOR, token);
+    }
+    if let Some(token) = session {
+        request = request.header(HEADER_SESSION, token);
+    }
+    let response = request.send().await.unwrap();
+    let status = response.status().as_u16();
+    (status, response.json().await.unwrap_or(Json::Null))
+}
+
+/// explain-query is refused to every caller but the operator (D-8703): without the operator
+/// credential, with a wrong one, and with a tenant session even beside the right one; each refusal
+/// is a `platform.explain_refused` audit entry and nothing of the plan or the statistics is in it.
+// Verifies: SCL-011
+#[tokio::test]
+async fn explain_query_is_refused_to_everyone_but_the_operator() {
+    let store = Arc::new(MemoryStore::new());
+    let backend = start_operated(store, |_| {}, Some(OPERATOR)).await;
+    let ask = json!({ "tenant": "fieldnotes", "query": "post_by_slug" });
+    let path = "/internal/platform/explain-query";
+    let (status, reply) = operator_call(&backend, path, None, None, ask.clone()).await;
+    assert_eq!(status, 401, "{reply}");
+    assert!(reply.get("stats").is_none() && reply.get("chosen").is_none());
+    let (status, _) = operator_call(
+        &backend,
+        path,
+        Some("not-the-operator-credential-at-all"),
+        None,
+        ask.clone(),
+    )
+    .await;
+    assert_eq!(status, 401);
+    let session = backend
+        .login("fieldnotes", "tomasz", "strata-dev-tomasz")
+        .await;
+    let (status, reply) = operator_call(&backend, path, None, Some(&session), ask.clone()).await;
+    assert_eq!(status, 403, "{reply}");
+    let (status, _) =
+        operator_call(&backend, path, Some(OPERATOR), Some(&session), ask.clone()).await;
+    assert_eq!(status, 403, "a tenant session is never the operator");
+    let (status, reply) = operator_call(&backend, path, Some(OPERATOR), None, ask).await;
+    assert_eq!(status, 200, "{reply}");
+    assert!(reply["chosen"]["plan"].is_string());
+    let (status, platform) = operator_call(
+        &backend,
+        "/internal/platform/diagnostics",
+        Some(OPERATOR),
+        None,
+        json!({}),
+    )
+    .await;
+    assert_eq!(status, 200);
+    let text = platform.to_string();
+    assert_eq!(
+        text.matches("platform.explain_refused").count(),
+        4,
+        "{text}"
+    );
+    assert_eq!(text.matches("platform.explain_read").count(), 1);
+
+    // In development with no operator credential configured, a tenant session is still refused.
+    let dev = start().await;
+    let session = dev.login("fieldnotes", "tomasz", "strata-dev-tomasz").await;
+    let (status, _) = operator_call(
+        &dev,
+        path,
+        None,
+        Some(&session),
+        json!({ "tenant": "fieldnotes", "query": "post_by_slug" }),
+    )
+    .await;
+    assert_eq!(status, 403);
 }

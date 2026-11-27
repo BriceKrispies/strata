@@ -36,6 +36,8 @@ struct Inner {
     object_revisions: BTreeMap<(TenantId, ObjectTypeId), u64>,
     /// The generation counter that last wrote each scope key of each tenant ([`crate::scope`]).
     marks: BTreeMap<(TenantId, String), u64>,
+    /// The field statistics of each tenant ([`crate::stats`]), maintained by every commit.
+    stats: BTreeMap<TenantId, crate::stats::Counts>,
     /// Every event in commit order, with its position in its tenant's outbox and whether it was
     /// published.
     events: Vec<(u64, DomainEvent, bool)>,
@@ -323,6 +325,21 @@ impl Store for MemoryStore {
             event_seq: t.event_seq,
             records: t.record_count() as u64,
         }))
+    }
+
+    fn field_stats(
+        &self,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+    ) -> StoreResult<Option<strata_kernel::query_plan::TypeStats>> {
+        let inner = self.lock()?;
+        Ok(Some(
+            inner
+                .stats
+                .get(tenant)
+                .map(|counts| counts.stats(object))
+                .unwrap_or_default(),
+        ))
     }
 
     fn object_revisions(
@@ -1799,6 +1816,15 @@ impl Store for MemoryStore {
         inner
             .journal
             .retain(|entry| entry.tenant != *tenant || entry.revision <= state.revision);
+        inner.stats.insert(
+            tenant.clone(),
+            crate::stats::Counts::of(
+                state
+                    .records
+                    .values()
+                    .flat_map(|records| records.values().map(|record| &**record)),
+            ),
+        );
         inner.tenants.insert(tenant.clone(), state);
         // A restore draws a new nonce and raises the counter: the rows are not any state the
         // generation was ever seen with.
@@ -1879,6 +1905,7 @@ impl Store for MemoryStore {
         let mut inner = self.lock()?;
         self.epoch.fetch_add(1, Ordering::Relaxed);
         inner.tenants.remove(tenant);
+        inner.stats.remove(tenant);
         inner.generations.remove(tenant);
         inner.positions.remove(tenant);
         inner.events.retain(|(_, event, _)| event.tenant != *tenant);
@@ -2397,6 +2424,24 @@ fn commit_in(
     }
 
     // Nothing above changed the store; everything below cannot fail.
+    let counts = inner.stats.entry(tenant.clone()).or_default();
+    for op in &commit.delta.ops {
+        let (object, id) = match op {
+            strata_kernel::DeltaOp::PutRecord(record) => (&record.object, record.id),
+            strata_kernel::DeltaOp::DeleteRecord { object, id } => (object, *id),
+            _ => continue,
+        };
+        let held = |state: Option<&TenantState>| {
+            state.and_then(|t| {
+                t.records
+                    .get(object)
+                    .and_then(|by_id| by_id.get(&id))
+                    .cloned()
+            })
+        };
+        let (old, new) = (held(current.as_deref()), held(Some(&next)));
+        let _ = crate::stats::apply(counts, old.as_deref(), new.as_deref());
+    }
     inner.tenants.insert(tenant.clone(), Arc::new(next));
     let produced = match held {
         Some(held) => held.raised(),

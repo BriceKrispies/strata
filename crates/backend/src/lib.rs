@@ -69,7 +69,15 @@ pub async fn run(
     listener: TcpListener,
     shutdown: impl Future<Output = ()> + Send + 'static,
 ) -> Result<(), String> {
-    let app: Shared = App::new(cfg, store);
+    run_app(App::new(cfg, store), listener, shutdown).await
+}
+
+/// [`run`] for an app already built, such as one given its operator credential.
+pub async fn run_app(
+    app: Shared,
+    listener: TcpListener,
+    shutdown: impl Future<Output = ()> + Send + 'static,
+) -> Result<(), String> {
     // The listener is bound but is not served until seeding is done: a connection made before
     // that waits in the socket's backlog and gets no answer, health included. So nothing is
     // answered by a store that is still being filled, and a tenant that failed to install is

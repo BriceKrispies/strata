@@ -266,6 +266,9 @@ fn cases<'a>() -> Vec<Case<'a>> {
     case!("tenant_summary", Expect::Same, |f| {
         let _ = f.store.tenant_summary(&f.alpha);
     });
+    case!("field_stats", Expect::Same, |f| {
+        let _ = f.store.field_stats(&f.alpha, &object("note"));
+    });
     case!("object_revisions", Expect::Same, |f| {
         let _ = f.store.object_revisions(&f.alpha, &[object("note")]);
     });

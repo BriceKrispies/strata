@@ -46,6 +46,14 @@ impl<H: Hook> Store for Layer<H> {
         self.inner.get().tenant_summary(tenant)
     }
 
+    fn field_stats(
+        &self,
+        tenant: &TenantId,
+        object: &strata_kernel::ObjectTypeId,
+    ) -> StoreResult<Option<strata_kernel::query_plan::TypeStats>> {
+        self.inner.get().field_stats(tenant, object)
+    }
+
     fn object_revisions(
         &self,
         tenant: &TenantId,

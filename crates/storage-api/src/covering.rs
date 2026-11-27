@@ -115,14 +115,27 @@ pub fn read_asking(
     ctx: &Context,
     asked: &mut Vec<Need>,
 ) -> Result<ReadResult, DomainError> {
-    let outcome = strata_kernel::read(state, request, ctx);
+    read_asking_with_stats(state, request, ctx, None, asked)
+}
+
+/// [`read_asking`] for a read planned with the store's statistics of the query's object type.
+pub fn read_asking_with_stats(
+    state: &State,
+    request: &ReadRequest,
+    ctx: &Context,
+    stats: Option<&strata_kernel::query_plan::TypeStats>,
+    asked: &mut Vec<Need>,
+) -> Result<ReadResult, DomainError> {
+    let outcome = strata_kernel::read_with_stats(state, request, ctx, stats);
     if let Err(DomainError {
         kind: ErrorKind::InsufficientState,
         missing,
         ..
     }) = &outcome
     {
-        asked.extend(strata_kernel::query_plan::read_missing(state, request, ctx));
+        asked.extend(strata_kernel::query_plan::read_missing_with_stats(
+            state, request, ctx, stats,
+        ));
         asked.extend(missing.iter().cloned());
     }
     outcome

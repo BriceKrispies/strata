@@ -63,6 +63,7 @@ pub mod search;
 pub mod segment_jobs;
 pub mod segment_pump;
 pub mod segments;
+pub mod stats;
 
 #[cfg(feature = "conformance")]
 pub mod conformance;
@@ -865,6 +866,19 @@ pub trait Store: Send + Sync {
     /// The default answers the tenant's revision for every type: it rises with every commit, so it
     /// is sound, and it only makes a result expire on a commit to another object type. An adapter
     /// keeps a counter per object type to do better.
+    /// The field statistics of an object type of a tenant, as the commits that wrote its records
+    /// left them ([`stats`], D-8705): what a read plans with. `None` when the store keeps none,
+    /// and a read then takes the planner's plan without statistics. Never more than the store
+    /// holds: statistics change which sound plan serves a read, never its rows (SCL-018).
+    fn field_stats(
+        &self,
+        tenant: &TenantId,
+        object: &strata_kernel::ObjectTypeId,
+    ) -> StoreResult<Option<strata_kernel::query_plan::TypeStats>> {
+        let _ = (tenant, object);
+        Ok(None)
+    }
+
     fn object_revisions(
         &self,
         tenant: &TenantId,
@@ -2100,6 +2114,12 @@ fn execute_guarded(
     }
     let mut conflicts = 0;
     'attempt: loop {
+        if let Some(error) = expired() {
+            return Err(error);
+        }
+        let first = store.load_at(&ctx.tenant, &[])?;
+        // Looked up after the load: a first use committed after this load writes the key's scope
+        // key past the generation, so a scoped commit of this attempt conflicts and replays.
         if let Some(key) = &ctx.idempotency_key {
             let scope = idempotency_scope_for(intent, ctx);
             if let Some(first) = store.idempotent_result(&ctx.tenant, &scope, key, ctx.now)? {
@@ -2118,10 +2138,6 @@ fn execute_guarded(
                 });
             }
         }
-        if let Some(error) = expired() {
-            return Err(error);
-        }
-        let first = store.load_at(&ctx.tenant, &[])?;
         // The generation of the attempt: the one the first load returned. The decision is made on
         // rows of this generation only, and the commit is accepted only while the tenant is
         // still at it.
@@ -2383,15 +2399,36 @@ pub fn query(
     request: &ReadRequest,
     ctx: &Context,
 ) -> Result<ReadResult, ExecuteError> {
+    Ok(query_planned(store, request, ctx)?.0)
+}
+
+/// [`query`], with the plan that served a named query: the one the store's statistics of its
+/// object type choose among the sound plans (`None` for any other read).
+pub fn query_planned(
+    store: &dyn Store,
+    request: &ReadRequest,
+    ctx: &Context,
+) -> Result<(ReadResult, Option<strata_kernel::query_plan::QueryPlan>), ExecuteError> {
     let header = store.load(&ctx.tenant, &[])?;
     let Some(tenant) = header.tenant.as_deref() else {
-        return strata_kernel::read(&header, request, ctx).map_err(ExecuteError::Domain);
+        let read = strata_kernel::read(&header, request, ctx).map_err(ExecuteError::Domain)?;
+        return Ok((read, None));
     };
-    let initial = strata_kernel::read_needs(&tenant.schema, request);
+    let def = match request {
+        ReadRequest::Named { query, .. } => tenant.schema.queries.get(query),
+        ReadRequest::Records { .. } => None,
+    };
+    let stats = match def {
+        Some(def) => store.field_stats(&ctx.tenant, &def.object)?,
+        None => None,
+    };
+    let plan =
+        def.map(|def| strata_kernel::query_plan::chosen_plan(&tenant.schema, def, stats.as_ref()));
+    let initial = strata_kernel::read_needs_with_stats(&tenant.schema, request, stats.as_ref());
     let covered = covering::load_covering(store, &ctx.tenant, initial, |state, asked| {
-        covering::read_asking(state, request, ctx, asked)
+        covering::read_asking_with_stats(state, request, ctx, stats.as_ref(), asked)
     })?;
-    covered.outcome.map_err(ExecuteError::Domain)
+    Ok((covered.outcome.map_err(ExecuteError::Domain)?, plan))
 }
 
 #[cfg(test)]

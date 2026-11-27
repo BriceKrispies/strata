@@ -170,6 +170,13 @@ fn postgres_scopes_commits_by_read_and_write_set() {
     conformance::scoped_commits_conform(&fresh_store());
 }
 
+/// Field statistics kept in the commit on PostgreSQL (ST-4).
+#[test]
+#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
+fn postgres_keeps_field_statistics() {
+    conformance::statistics_follow_commits(&fresh_store());
+}
+
 /// Writers at once on PostgreSQL (ST-4): the serial run in commit order, and one commit and one
 /// replay for two requests with one idempotency key.
 #[test]

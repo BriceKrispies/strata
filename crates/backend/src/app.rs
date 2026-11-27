@@ -326,6 +326,16 @@ pub type Clock = Arc<dyn Fn() -> Timestamp + Send + Sync>;
 
 impl App {
     pub fn new(cfg: Config, store: Arc<dyn Store>) -> Shared {
+        let operator = Some(strata_runtime::server::env_var("STRATA_OPERATOR_TOKEN", ""));
+        Self::with_operator(cfg, store, operator)
+    }
+
+    /// [`App::new`] with the operator credential given rather than read from the environment.
+    pub fn with_operator(
+        cfg: Config,
+        store: Arc<dyn Store>,
+        operator_token: Option<String>,
+    ) -> Shared {
         // Every read and write of the process goes through the sealed store: personal fields are
         // sealed under their subjects' keys on the way in and opened on the way out (D-350).
         let keys = Arc::new(SubjectKeys::new(Arc::new(InProcessKeyService::new(
@@ -347,8 +357,7 @@ impl App {
             hub: Hub::new(),
             stats: Stats::new(),
             started_at: now_ms(),
-            operator_token: Some(strata_runtime::server::env_var("STRATA_OPERATOR_TOKEN", ""))
-                .filter(|token| !token.is_empty()),
+            operator_token: operator_token.filter(|token| !token.is_empty()),
             audit: Recent::new(1000),
             decisions: Recent::new(1000),
             clock_skew_ms: AtomicI64::new(0),

@@ -12,10 +12,10 @@ use strata_kernel::ext::*;
 use strata_kernel::refs_in;
 use strata_kernel::rules::Lookup;
 use strata_kernel::{
-    read, read_needs, visible, Check, Context, DomainError, ErrorKind, Expr, FieldId, Intent,
-    InvitationId, Need, ObjectTypeId, Output, PageCursor, Principal, PrincipalId, QueryId,
-    ReadRequest, ReadResult, Record, RecordId, RoleId, SettingId, State, StateRevision, TeamId,
-    TenantId, TenantState, Value, ViewSection,
+    visible, Check, Context, DomainError, ErrorKind, Expr, FieldId, Intent, InvitationId, Need,
+    ObjectTypeId, Output, PageCursor, Principal, PrincipalId, QueryId, ReadRequest, ReadResult,
+    Record, RecordId, RoleId, SettingId, State, StateRevision, TeamId, TenantId, TenantState,
+    Value, ViewSection,
 };
 use strata_protocol::api::{
     ErrorCode, MembersReply, MembersRequest, Mutation, MutationReply, ViewRequest, MAX_VIEW_LIMIT,
@@ -682,9 +682,17 @@ fn read_loaded(
         *state = app.store.load(tenant, &wanted)?;
         Ok(())
     };
+    // A named query is served by the plan the store's statistics choose (D-8705).
+    let stats = match request {
+        ReadRequest::Named { query, .. } => match schema.queries.get(query) {
+            Some(def) => app.store.field_stats(tenant, &def.object)?,
+            None => None,
+        },
+        ReadRequest::Records { .. } => None,
+    };
     // The view's snapshot (`view_load`) normally covers the read already; only a read it does not
     // cover loads, and then everything this view has had to load so far.
-    let wanted = read_needs(schema, request);
+    let wanted = strata_kernel::read_needs_with_stats(schema, request, stats.as_ref());
     if wanted.iter().any(|need| !state.coverage.covers(need)) {
         needs.extend(wanted);
         reload(state, needs)?;
@@ -693,8 +701,17 @@ fn read_loaded(
     // again, a bounded number of times.
     for _ in 0..32 {
         let started = std::time::Instant::now();
-        let result = read(state, request, ctx);
-        slow_query_line(schema, request, ctx, started.elapsed(), &result);
+        let result = strata_kernel::read_with_stats(state, request, ctx, stats.as_ref());
+        if let Some(line) = slow_query_entry(
+            schema,
+            request,
+            ctx,
+            started.elapsed(),
+            &result,
+            stats.as_ref(),
+        ) {
+            LOG.warn("query.slow", &ctx.correlation, line);
+        }
         let missing = match &result {
             Err(error) if error.kind == ErrorKind::InsufficientState => error.missing.clone(),
             _ => None,
@@ -717,35 +734,31 @@ fn read_loaded(
 pub const SLOW_QUERY_MS: u128 = 250;
 
 /// The slow-query log line (D-8703): the tenant, the query, the plan that served it, the time
-/// and the row count. It goes to the operator's log only, and names no parameter, field value,
-/// record id or principal, so it tells nobody what a reader may not see (SCL-011).
-fn slow_query_line(
+/// and the row count, for a named query read that took at least [`SLOW_QUERY_MS`]. It goes to the
+/// operator's log only, and names no parameter, field value, record id or principal, so it tells
+/// nobody what a reader may not see (SCL-011).
+pub fn slow_query_entry(
     schema: &strata_kernel::TenantSchema,
     request: &ReadRequest,
     ctx: &Context,
     took: std::time::Duration,
     result: &Result<ReadResult, DomainError>,
-) {
+    stats: Option<&strata_kernel::query_plan::TypeStats>,
+) -> Option<Json> {
     let ReadRequest::Named { query, .. } = request else {
-        return;
+        return None;
     };
     if took.as_millis() < SLOW_QUERY_MS {
-        return;
+        return None;
     }
-    let Some(def) = schema.queries.get(query) else {
-        return;
-    };
-    LOG.warn(
-        "query.slow",
-        &ctx.correlation,
-        json!({
-            "tenant": ctx.tenant.as_str(),
-            "query": query.as_str(),
-            "plan": strata_kernel::query_plan::plan_name(schema, def),
-            "ms": took.as_millis() as u64,
-            "rows": result.as_ref().map_or(0, |r| r.rows.len()),
-        }),
-    );
+    let def = schema.queries.get(query)?;
+    Some(json!({
+        "tenant": ctx.tenant.as_str(),
+        "query": query.as_str(),
+        "plan": strata_kernel::query_plan::plan_name(schema, def, stats),
+        "ms": took.as_millis() as u64,
+        "rows": result.as_ref().map_or(0, |r| r.rows.len()),
+    }))
 }
 
 /// explain-query for the platform operator (D-8703, SCL-011): the plan statistics choose for a
@@ -757,8 +770,18 @@ pub fn platform_explain_query(app: &App, tenant: &str, query: &str) -> Result<Js
     let query = QueryId::new(query)
         .map_err(|_| ApiError::new(ErrorCode::Invalid, "query is not a query id"))?;
     let state = app.store.load_complete(&tenant)?;
-    let explained = strata_kernel::query_plan::explain_query(&state, &query, &Principal::System)
-        .map_err(|error| ApiError::domain(error, false))?;
+    let object = state
+        .tenant
+        .as_deref()
+        .and_then(|t| t.schema.queries.get(&query))
+        .map(|def| def.object.clone());
+    let kept = match object {
+        Some(object) => app.store.field_stats(&tenant, &object)?,
+        None => None,
+    };
+    let explained =
+        strata_kernel::query_plan::explain_query(&state, &query, &Principal::System, kept.as_ref())
+            .map_err(|error| ApiError::domain(error, false))?;
     serde_json::to_value(explained)
         .map_err(|e| ApiError::hidden(ErrorCode::Internal, format!("explain: {e}")))
 }
@@ -1417,4 +1440,76 @@ pub fn platform_diagnostics(app: &App) -> Result<Json, ApiError> {
         "audit": app.audit.list(),
         "decisions": app.decisions.list(),
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::BTreeMap;
+    use std::time::Duration;
+    use strata_kernel::testkit::*;
+
+    /// The slow-query line (D-8703): written from the threshold on and not below it, with the
+    /// tenant, query, plan, time and row count only: no parameter, field value, record id or
+    /// principal.
+    // Verifies: SCL-011
+    #[test]
+    fn a_slow_query_line_names_no_value_id_or_principal() {
+        let world = notes_world();
+        let tenant = world.tenants[&tenant_id("alpha")].clone();
+        let schema = tenant.schema.clone();
+        let request = ReadRequest::Named {
+            query: QueryId::new("note_by_slug").unwrap(),
+            params: BTreeMap::from([("slug".to_string(), text("secret-slug-7781"))]),
+            page_size: None,
+            cursor: None,
+        };
+        let ctx = ctx("alpha", user("alpha:writer-zed"), 5);
+        let row = Record {
+            id: RecordId(424_242),
+            object: object("note"),
+            version: 1,
+            created_by: Some(principal_id("alpha:writer-zed")),
+            created_at: strata_kernel::Timestamp(0),
+            updated_at: strata_kernel::Timestamp(0),
+            fields: BTreeMap::from([(field("title"), text("hidden-title-9137"))]),
+        };
+        let result = Ok(ReadResult {
+            rows: vec![std::sync::Arc::new(row)],
+            revision: tenant.revision,
+            schema_version: schema.version,
+            next: Some(PageCursor::After(RecordId(424_242))),
+            depths: None,
+        });
+        let fast = Duration::from_millis(SLOW_QUERY_MS as u64 - 1);
+        assert!(slow_query_entry(&schema, &request, &ctx, fast, &result, None).is_none());
+        let slow = Duration::from_millis(SLOW_QUERY_MS as u64);
+        let line = slow_query_entry(&schema, &request, &ctx, slow, &result, None)
+            .expect("a read at the threshold is logged");
+        let keys: Vec<&str> = line
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect();
+        assert_eq!(keys, ["ms", "plan", "query", "rows", "tenant"]);
+        assert_eq!(line["rows"], 1);
+        assert_eq!(line["query"], "note_by_slug");
+        let text = line.to_string();
+        for leak in [
+            "secret-slug",
+            "424242",
+            "writer-zed",
+            "hidden-title",
+            "slug\":",
+        ] {
+            assert!(!text.contains(leak), "{leak} in {text}");
+        }
+        // A read of records by id is never a slow-query line.
+        let by_id = ReadRequest::Records {
+            object: object("note"),
+            ids: vec![RecordId(424_242)],
+        };
+        assert!(slow_query_entry(&schema, &by_id, &ctx, slow, &result, None).is_none());
+    }
 }

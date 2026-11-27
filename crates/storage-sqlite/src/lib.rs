@@ -74,6 +74,7 @@ use strata_storage_api::{
     ThrottleRow, ThrottleRule, ThrottleSettle, ThrottleVerdict, TotpRecord,
 };
 
+mod field_stats;
 mod index_page;
 mod pair_index;
 mod search_index;
@@ -598,7 +599,16 @@ const TENANT_MIGRATIONS: &[Migration] = &[
     SEALING_MIGRATION,
     GENERATION_MIGRATION,
     SCOPE_MARKS_MIGRATION,
+    FIELD_STATS_MIGRATION,
 ];
+
+/// Tenant step 26 (ST-4): the field statistics kept in the commit ([`field_stats`]), counted
+/// from the records when the file is next opened.
+const FIELD_STATS_MIGRATION: Migration = Migration {
+    version: 26,
+    name: "field statistics",
+    sql: field_stats::STATS_SQL,
+};
 
 /// Tenant step 25 (ST-4): the generation counter that last wrote each scope key
 /// ([`strata_storage_api::scope`]), beside the change counter. Every view from before the step is
@@ -1252,6 +1262,7 @@ fn write_record(tx: &Transaction<'_>, record: &Record) -> StoreResult<()> {
             )));
         }
     }
+    field_stats::put(tx, record)?;
     tx.execute(
         "INSERT INTO records (object, id, version, data) VALUES (?1, ?2, ?3, ?4)
          ON CONFLICT (object, id) DO UPDATE SET version = excluded.version, data = excluded.data",
@@ -2028,6 +2039,7 @@ impl SqliteStore {
         db.write(dbe, index_page::rebuild_if_marked)?;
         db.write(dbe, pair_index::sync_stored)?;
         db.write(dbe, search_index::rebuild_if_marked)?;
+        db.write(dbe, field_stats::rebuild_if_marked)?;
         Ok(db)
     }
 
@@ -2586,6 +2598,7 @@ impl SqliteStore {
                     search_index::write_entries(tx, &search_schema, record)?;
                 }
                 DeltaOp::DeleteRecord { object, id } => {
+                    field_stats::delete(tx, object, id.0 as i64)?;
                     tx.execute(
                         "DELETE FROM records WHERE object = ?1 AND id = ?2",
                         params![object.as_str(), id.0 as i64],
@@ -3151,6 +3164,17 @@ impl Store for SqliteStore {
                 }))
             })?
             .flatten())
+    }
+
+    fn field_stats(
+        &self,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+    ) -> StoreResult<Option<strata_kernel::query_plan::TypeStats>> {
+        Ok(Some(
+            self.on_tenant(tenant, |conn| field_stats::read(conn, object))?
+                .unwrap_or_default(),
+        ))
     }
 
     fn object_revisions(
@@ -5456,6 +5480,7 @@ impl Store for SqliteStore {
             ledger::check_restorable(tx, &state)?;
             check_append_only_restorable(tx, tenant, &state)?;
             tx.execute("DELETE FROM records", []).map_err(db)?;
+            field_stats::clear(tx)?;
             raise_object_revision(tx, "")?;
             tx.execute(
                 "UPDATE tenant SET name = ?1, revision = ?2, next_record = ?3, event_seq = MAX(event_seq, ?4), schema = ?5, members = ?6

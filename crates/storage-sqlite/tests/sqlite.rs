@@ -484,6 +484,13 @@ fn sqlite_scopes_commits_by_read_and_write_set() {
     conformance::scoped_commits_conform(&store);
 }
 
+/// Field statistics kept in the commit on SQLite (ST-4).
+#[test]
+fn sqlite_keeps_field_statistics() {
+    let store = SqliteStore::open(&fresh_path("statistics"), Timestamp(1)).unwrap();
+    conformance::statistics_follow_commits(&store);
+}
+
 /// Writers at once on one SQLite file (ST-4): the serial run in commit order, and one commit and
 /// one replay for two requests with one idempotency key.
 #[test]
@@ -702,6 +709,9 @@ fn a_tenant_file_from_before_the_generation_gets_one() {
         conn.execute_batch(
             "DROP TABLE generation;
              ALTER TABLE object_revisions DROP COLUMN changed_gen;
+             DROP TABLE stat_fields;
+             DROP TABLE stat_values;
+             DROP TABLE stat_rebuild;
              DELETE FROM tenant_migrations WHERE version >= 24;",
         )
         .unwrap();
@@ -712,6 +722,15 @@ fn a_tenant_file_from_before_the_generation_gets_one() {
         .unwrap()
         .expect("the step wrote one");
     assert_eq!(held.counter, 1);
+    // The statistics step counted the records the file already held.
+    let kept = store.field_stats(&alpha, &object("note")).unwrap().unwrap();
+    let complete = store.load_complete(&alpha).unwrap();
+    let records = complete.tenant.as_ref().unwrap();
+    assert_eq!(
+        kept,
+        strata_kernel::query_plan::type_stats(records.records_of(&object("note")).map(|r| &**r))
+    );
+    assert_eq!(kept.records, 1);
     // The tenant commits from there.
     let executed = execute(
         &store,

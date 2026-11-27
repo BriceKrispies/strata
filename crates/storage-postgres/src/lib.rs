@@ -37,6 +37,7 @@ mod ledger;
 mod migrations;
 mod pool;
 
+mod field_stats;
 mod index_page;
 mod pair_index;
 mod search_index;
@@ -574,6 +575,7 @@ fn write_record(t: &mut Transaction<'_>, record: &Record) -> StoreResult<()> {
             )));
         }
     }
+    field_stats::put(t, record)?;
     let version: i64 = record.version as i64;
     t.execute(
         "INSERT INTO records (object, id, version, data) VALUES ($1, $2, $3, $4)
@@ -1567,7 +1569,8 @@ impl PostgresStore {
             migrate(t, TENANT_LEDGER, TENANT_MIGRATIONS, ran_at)?;
             index_page::rebuild_if_marked(t)?;
             pair_index::sync_stored(t)?;
-            search_index::rebuild_if_marked(t)
+            search_index::rebuild_if_marked(t)?;
+            field_stats::rebuild_if_marked(t)
         })
     }
 
@@ -2172,6 +2175,7 @@ impl PostgresStore {
                 }
                 DeltaOp::DeleteRecord { object, id } => {
                     let row_id: i64 = id.0 as i64;
+                    field_stats::delete(t, object, row_id)?;
                     t.execute(
                         "DELETE FROM records WHERE object = $1 AND id = $2",
                         &[&object.as_str(), &row_id],
@@ -2434,6 +2438,17 @@ impl Store for PostgresStore {
                 }))
             })?
             .flatten())
+    }
+
+    fn field_stats(
+        &self,
+        tenant: &TenantId,
+        object: &ObjectTypeId,
+    ) -> StoreResult<Option<strata_kernel::query_plan::TypeStats>> {
+        Ok(Some(
+            self.peek(tenant, |t| field_stats::read(t, object))?
+                .unwrap_or_default(),
+        ))
     }
 
     fn object_revisions(
@@ -4716,6 +4731,7 @@ impl Store for PostgresStore {
             ledger::check_restorable(t, &state)?;
             check_append_only_restorable(t, tenant, &state)?;
             t.execute("DELETE FROM records", &[]).map_err(db)?;
+            field_stats::clear(t)?;
             raise_object_revision(t, "")?;
             let revision: i64 = state.revision.0 as i64;
             let next_record: i64 = state.next_record as i64;

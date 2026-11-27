@@ -373,6 +373,14 @@ impl Store for FaultyStore {
         self.inner.tenant_summary(tenant)
     }
 
+    fn field_stats(
+        &self,
+        tenant: &TenantId,
+        object: &strata_kernel::ObjectTypeId,
+    ) -> StoreResult<Option<strata_kernel::query_plan::TypeStats>> {
+        self.inner.field_stats(tenant, object)
+    }
+
     fn object_revisions(
         &self,
         tenant: &TenantId,

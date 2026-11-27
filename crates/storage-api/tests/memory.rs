@@ -51,6 +51,13 @@ fn memory_store_commits_concurrent_writers_serially() {
     conformance::concurrent_commits_conform(&MemoryStore::new());
 }
 
+/// Field statistics kept in the commit (ST-4) equal a recount after every kind of write and a
+/// restore, and a read is served by the plan they choose.
+#[test]
+fn memory_store_keeps_field_statistics() {
+    conformance::statistics_follow_commits(&MemoryStore::new());
+}
+
 #[test]
 fn resident_store_over_memory_scopes_commits() {
     let store =

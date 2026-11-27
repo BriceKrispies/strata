@@ -1158,53 +1158,145 @@ fn a_read_whose_rows_follow_references_loads_exactly_the_records_they_name() {
     }
 }
 
-/// A query with two equalities an index answers: two sound plans besides the scan.
-fn two_equalities() -> QueryDef {
-    query(
-        "grp_owner",
+/// Queries with more than one condition an index answers, ordered and not: sound plans besides
+/// the default for those in record id order, the default alone for the others.
+fn stats_queries() -> Vec<QueryDef> {
+    let grp_owner = || {
         Expr::And(vec![
             eq(rec("grp"), param("g")),
             eq(rec("owner"), param("who")),
-        ]),
-        &["g", "who"],
-        vec![],
-    )
+        ])
+    };
+    vec![
+        query("grp_owner", grp_owner(), &["g", "who"], vec![]),
+        query(
+            "grp_owner_by_id",
+            grp_owner(),
+            &["g", "who"],
+            order("$id", false),
+        ),
+        query(
+            "grp_owner_by_score",
+            grp_owner(),
+            &["g", "who"],
+            order("score", true),
+        ),
+        query(
+            "grp_owner_id_down",
+            grp_owner(),
+            &["g", "who"],
+            order("$id", true),
+        ),
+        query(
+            "owner_in_groups",
+            Expr::And(vec![
+                Expr::In(
+                    Box::new(rec("grp")),
+                    Box::new(Expr::Lit(Value::List(vec![text("g1"), text("g2")]))),
+                ),
+                eq(rec("owner"), param("who")),
+                eq(rec("status"), lit("open")),
+            ]),
+            &["who"],
+            vec![],
+        ),
+        query(
+            "open_score_range",
+            Expr::And(vec![
+                eq(rec("status"), lit("open")),
+                cmp(CmpOp::Ge, rec("score"), param("lo")),
+                cmp(CmpOp::Lt, rec("score"), param("hi")),
+            ]),
+            &["lo", "hi"],
+            order("score", false),
+        ),
+        query(
+            "mine_in_group",
+            Expr::And(vec![
+                eq(rec("owner"), Expr::Principal),
+                eq(rec("grp"), param("g")),
+            ]),
+            &["g"],
+            vec![],
+        ),
+    ]
 }
 
-/// The item world with [`two_equalities`] and its scan twin defined.
+fn stats_params(rng: &mut Lcg, name: &str) -> BTreeMap<String, Value> {
+    let mut params = params_of(rng, name);
+    let who = |rng: &mut Lcg| match rng.below(6) {
+        0 => Value::Null,
+        1 => text(&"w".repeat(300)),
+        _ => text(rng.pick(&OWNERS)),
+    };
+    match name {
+        "grp_owner" | "grp_owner_by_id" | "grp_owner_by_score" | "grp_owner_id_down" => {
+            params.insert("g".into(), text(rng.pick(&GROUPS)));
+            params.insert("who".into(), who(rng));
+        }
+        "owner_in_groups" => {
+            params.insert("who".into(), who(rng));
+        }
+        "open_score_range" => {
+            params.insert("lo".into(), Value::Int(rng.below(30) as i64 - 20));
+            params.insert("hi".into(), Value::Int(rng.below(30) as i64 - 5));
+        }
+        "mine_in_group" => {
+            params.insert("g".into(), text(rng.pick(&GROUPS)));
+        }
+        _ => {}
+    }
+    params
+}
+
+/// The item world with [`stats_queries`] and their scan twins defined.
 fn stats_world() -> World {
-    let def = two_equalities();
+    let changes = stats_queries()
+        .iter()
+        .flat_map(|def| {
+            [
+                SchemaChange::DefineQuery(scan_twin(def)),
+                SchemaChange::DefineQuery(def.clone()),
+            ]
+        })
+        .collect();
     item_world()
         .step(
             &Intent::ChangeSchema {
-                changes: vec![
-                    SchemaChange::DefineQuery(scan_twin(&def)),
-                    SchemaChange::DefineQuery(def),
-                ],
+                changes,
                 expected_version: None,
                 existing: ExistingData::Reject,
             },
             &ctx(TENANT, owner(), 3_500),
         )
-        .expect("the query is accepted")
+        .expect("the queries are accepted")
         .0
 }
 
-/// Every row of a query read through `plan`, page by page, on the complete tenant.
-fn page_planned(
+/// Every query of the differential: the fixture's planned queries and [`stats_queries`].
+fn all_queries() -> Vec<QueryDef> {
+    planned_queries()
+        .into_iter()
+        .chain(stats_queries())
+        .collect()
+}
+
+/// The pages of a query read through `plan` on the complete tenant: the rows of each, and the
+/// cursor after each.
+fn pages_planned(
     tenant: &Arc<TenantState>,
     name: &str,
     params: &BTreeMap<String, Value>,
     size: u32,
     context: &Context,
     plan: &query_plan::QueryPlan,
-) -> Vec<Arc<Record>> {
+) -> Vec<(Vec<Arc<Record>>, Option<PageCursor>)> {
     let state = State {
         tenant_id: tenant_id(TENANT),
         tenant: Some(tenant.clone()),
         coverage: Coverage::Complete,
     };
-    let mut rows = Vec::new();
+    let mut pages = Vec::new();
     let mut cursor = None;
     for _ in 0..10_000 {
         let page = query_plan::read_named_planned(
@@ -1214,91 +1306,310 @@ fn page_planned(
             plan,
         )
         .expect("a planned read is answered");
-        rows.extend(page.rows);
+        pages.push((page.rows, page.next.clone()));
         match page.next {
-            None => return rows,
+            None => return pages,
             Some(next) => cursor = Some(next),
         }
     }
     panic!("{name} never ends");
 }
 
-/// Statistics never change the rows (D-8705): on generated data, every sound plan of a query, and
-/// the plan the planner chooses from any statistics, returns the scan's rows in the scan's order,
-/// for every reader and page size.
-// Verifies: SCL-018
+/// A read through the store loop with the store's statistics: the needs, the read and what it
+/// lacks all follow the plan the statistics choose, as `strata_storage_api::query` reads.
+fn run_with_stats(
+    tenant: &TenantState,
+    request: &ReadRequest,
+    context: &Context,
+    stats: &query_plan::TypeStats,
+) -> ReadResult {
+    let mut wanted: BTreeSet<Need> = read_needs_with_stats(&tenant.schema, request, Some(stats))
+        .into_iter()
+        .collect();
+    for _ in 1..=64 {
+        let state = partial(tenant, &wanted);
+        match read_with_stats(&state, request, context, Some(stats)) {
+            Err(DomainError {
+                kind: ErrorKind::InsufficientState,
+                missing: Some(need),
+                ..
+            }) if !wanted.contains(&need) => {
+                wanted.extend(query_plan::read_missing_with_stats(
+                    &state,
+                    request,
+                    context,
+                    Some(stats),
+                ));
+                wanted.insert(need);
+            }
+            other => return other.expect("the read is answered"),
+        }
+    }
+    panic!("the read kept asking for more");
+}
+
+/// Statistics drawn at random over every field of the item type: the planner may pick any plan.
+fn skewed(rng: &mut Lcg, count: u64) -> query_plan::TypeStats {
+    let fields = ["grp", "owner", "score", "at", "status", "team", "secret"]
+        .iter()
+        .map(|name| {
+            let common = (0..rng.below(3))
+                .map(|_| (text(rng.pick(&GROUPS)), rng.below(count + 1)))
+                .collect();
+            (
+                field(name),
+                query_plan::FieldStats {
+                    records: count,
+                    distinct: rng.below(count + 1),
+                    nulls: rng.below(count + 1),
+                    common,
+                },
+            )
+        })
+        .collect();
+    query_plan::TypeStats {
+        records: count,
+        fields,
+    }
+}
+
+fn ids(rows: &[Arc<Record>]) -> Vec<u64> {
+    rows.iter().map(|r| r.id.0).collect()
+}
+
+/// Statistics never change the rows (D-8705): on generated data, for every query of the fixture,
+/// every sound plan and the plan any statistics choose return the scan's rows in the scan's order
+/// with the same pages (each page as long, the same cursors) for every reader and page size, both
+/// read directly and through the store loop with the statistics.
+// Verifies: SCL-018, SCL-004
 #[test]
 fn every_sound_plan_and_every_statistics_choice_return_the_scan() {
     let world = stats_world();
-    let def = two_equalities();
     let schema = world.tenants[&tenant_id(TENANT)].schema.clone();
-    let plans = query_plan::sound_plans(&schema, &def);
-    assert_eq!(plans.len(), 2, "an index on each equality: {plans:?}");
     let mut rng = Lcg(0x0518);
-    let mut compared = 0;
-    let mut chose_each = BTreeSet::new();
-    for dataset in 0..20 {
-        let count = 40 + rng.below(80);
+    let (mut compared, mut alternatives, mut ordered_alone) = (0, 0, 0);
+    let mut chose: BTreeSet<String> = BTreeSet::new();
+    for dataset in 0..10 {
+        let count = 50 + rng.below(70);
         let tenant = with_items(&world, (1..=count).map(|id| random_item(&mut rng, id)));
         let state = State {
             tenant_id: tenant_id(TENANT),
             tenant: Some(tenant.clone()),
             coverage: Coverage::Complete,
         };
-        let real = query_plan::query_stats(&state, &def);
-        for _ in 0..4 {
+        for def in all_queries() {
+            let name = def.id.as_str().to_string();
+            let plans = query_plan::sound_plans(&schema, &def);
+            let in_id_order = matches!(def.order.as_slice(), [])
+                || matches!(def.order.as_slice(), [k] if k.field == "$id" && !k.descending);
+            if !in_id_order {
+                assert_eq!(
+                    plans.len(),
+                    1,
+                    "{name}: an ordered query keeps its own plan"
+                );
+                ordered_alone += 1;
+            }
+            alternatives += plans.len() - 1;
+            let real = query_plan::query_stats(&state, &def);
             let reader = rng.pick(&readers()).clone();
             let size = 1 + rng.below(20) as u32;
-            let params = BTreeMap::from([
-                ("g".to_string(), text(rng.pick(&GROUPS))),
-                ("who".to_string(), text(rng.pick(&OWNERS))),
-            ]);
+            let params = stats_params(&mut rng, &name);
             let context = ctx(TENANT, reader.clone(), 9_000);
-            let (scanned, _) = page_all(&tenant, "grp_owner_scan", &params, size, &context);
-            // Statistics drawn at random, the real ones among them: the planner may pick any.
-            let skewed = |rng: &mut Lcg| -> BTreeMap<FieldId, query_plan::FieldStats> {
-                ["grp", "owner"]
-                    .iter()
-                    .map(|name| {
-                        (
-                            field(name),
-                            query_plan::FieldStats {
-                                records: count,
-                                distinct: 1 + rng.below(count),
-                                nulls: rng.below(count / 2),
-                                common: Vec::new(),
-                            },
-                        )
-                    })
-                    .collect()
-            };
+            let (scanned, _) = page_all(&tenant, &format!("{name}_scan"), &params, size, &context);
             let mut choices = plans.clone();
-            for stats in [real.clone(), skewed(&mut rng), skewed(&mut rng)] {
-                let chosen = query_plan::plan_with_stats(&schema, &def, &stats, count);
-                assert!(plans.contains(&chosen), "the planner chooses a sound plan");
-                chose_each.insert(format!("{chosen:?}"));
-                choices.push(chosen);
+            for stats in [
+                real.clone(),
+                skewed(&mut rng, count),
+                skewed(&mut rng, count),
+            ] {
+                let chosen = query_plan::chosen_plan(&schema, &def, Some(&stats));
+                assert!(
+                    plans.contains(&chosen),
+                    "{name}: the planner chooses a sound plan"
+                );
+                chose.insert(format!("{name} {chosen:?}"));
+                choices.push(chosen.clone());
+                // The real read path with these statistics: the scan's rows, page by page.
+                let mut rows = Vec::new();
+                let mut cursors = Vec::new();
+                let mut cursor = None;
+                loop {
+                    let page = run_with_stats(
+                        &tenant,
+                        &named(&name, &params, size, cursor.clone()),
+                        &context,
+                        &stats,
+                    );
+                    let full = page.rows.len() == size as usize;
+                    rows.extend(page.rows);
+                    cursors.push(page.next.clone());
+                    match page.next {
+                        Some(next) => {
+                            assert!(full, "{name}: a page before the last is full");
+                            cursor = Some(next)
+                        }
+                        None => break,
+                    }
+                }
+                assert_eq!(
+                    ids(&rows),
+                    ids(&scanned),
+                    "dataset {dataset}: {name} through the store loop"
+                );
+                let direct = pages_planned(&tenant, &name, &params, size, &context, &chosen);
+                assert_eq!(
+                    cursors,
+                    direct.iter().map(|p| p.1.clone()).collect::<Vec<_>>(),
+                    "{name}: the store loop issues the chosen plan's cursors"
+                );
             }
+            let first = pages_planned(&tenant, &name, &params, size, &context, &choices[0]);
             for plan in &choices {
-                let rows = page_planned(&tenant, "grp_owner", &params, size, &context, plan);
+                let pages = pages_planned(&tenant, &name, &params, size, &context, plan);
+                let rows: Vec<Arc<Record>> = pages.iter().flat_map(|p| p.0.clone()).collect();
                 assert_eq!(
                     rows, scanned,
                     "dataset {dataset}: {plan:?} with {params:?} as {reader:?}, pages of {size}"
+                );
+                // The same pages: as long as each other, every one but the last full, and the
+                // same cursors, so a cursor of one plan is a cursor of every other.
+                let lengths = |pages: &[(Vec<Arc<Record>>, Option<PageCursor>)]| {
+                    pages.iter().map(|p| p.0.len()).collect::<Vec<_>>()
+                };
+                assert_eq!(lengths(&pages), lengths(&first), "{name}: {plan:?}");
+                for page in &pages[..pages.len() - 1] {
+                    assert_eq!(
+                        page.0.len(),
+                        size as usize,
+                        "{name}: a page before the last is full"
+                    );
+                }
+                assert_eq!(
+                    pages.iter().map(|p| p.1.clone()).collect::<Vec<_>>(),
+                    first.iter().map(|p| p.1.clone()).collect::<Vec<_>>(),
+                    "{name}: {plan:?} issues the same cursors"
                 );
                 compared += 1;
             }
         }
     }
-    assert!(compared >= 300, "{compared}");
-    assert_eq!(
-        chose_each.len(),
-        2,
-        "both plans were chosen by some statistics"
-    );
+    assert!(compared >= 600, "{compared}");
+    assert!(alternatives >= 30, "{alternatives}");
+    assert!(ordered_alone >= 20, "{ordered_alone}");
+    for name in [
+        "grp_owner",
+        "grp_owner_by_id",
+        "owner_in_groups",
+        "mine_in_group",
+    ] {
+        let distinct = chose
+            .iter()
+            .filter(|c| c.starts_with(&format!("{name} ")))
+            .count();
+        assert!(
+            distinct >= 2,
+            "{name}: more than one plan was chosen by some statistics"
+        );
+    }
+}
+
+/// A cursor resumes across a commit that changes the statistics and so the plan (SCL-006): the
+/// first page is read with one plan, records are inserted and deleted, the statistics now choose
+/// another plan, and the rest continues after the cursor with no row twice and none skipped.
+// Verifies: SCL-006
+#[test]
+fn a_cursor_resumes_after_a_commit_that_changes_the_chosen_plan() {
+    let world = stats_world();
+    let schema = world.tenants[&tenant_id(TENANT)].schema.clone();
+    let def = schema.queries[&QueryId::new("grp_owner").unwrap()].clone();
+    let favour = |name: &str, count: u64| query_plan::TypeStats {
+        records: count,
+        fields: ["grp", "owner"]
+            .iter()
+            .map(|f| {
+                let distinct = if *f == name { count } else { 1 };
+                (
+                    field(f),
+                    query_plan::FieldStats {
+                        records: count,
+                        distinct,
+                        nulls: 0,
+                        common: Vec::new(),
+                    },
+                )
+            })
+            .collect(),
+    };
+    let mut rng = Lcg(0x0506);
+    let mut resumed = 0;
+    for round in 0..30 {
+        let count = 80 + rng.below(40);
+        let before = with_items(&world, (1..=count).map(|id| random_item(&mut rng, id)));
+        let (a, b) = (favour("grp", count), favour("owner", count));
+        let (plan_a, plan_b) = (
+            query_plan::chosen_plan(&schema, &def, Some(&a)),
+            query_plan::chosen_plan(&schema, &def, Some(&b)),
+        );
+        assert_ne!(plan_a, plan_b, "the commit changes the plan");
+        let reader = rng.pick(&readers()).clone();
+        let context = ctx(TENANT, reader.clone(), 9_000);
+        let params = BTreeMap::from([
+            ("g".to_string(), text(rng.pick(&GROUPS))),
+            ("who".to_string(), text(rng.pick(&OWNERS))),
+        ]);
+        let size = 1 + rng.below(6) as u32;
+        let first = run_with_stats(
+            &before,
+            &named("grp_owner", &params, size, None),
+            &context,
+            &a,
+        );
+        let Some(cursor) = first.next.clone() else {
+            continue;
+        };
+        // The commit: new items on both sides of the cursor's position, and some deleted.
+        let mut after = TenantState::clone(&before);
+        let records = after.records.get_mut(&object("item")).unwrap();
+        for id in count + 1..=count + 30 {
+            records.insert(RecordId(id), random_item(&mut rng, id));
+        }
+        for _ in 0..10 {
+            let id = 1 + rng.below(count);
+            records.remove(&RecordId(id));
+        }
+        let after = Arc::new(after);
+        let mut rows = first.rows.clone();
+        let mut cursor = Some(cursor);
+        while let Some(at) = cursor.take() {
+            let page = run_with_stats(
+                &after,
+                &named("grp_owner", &params, size, Some(at)),
+                &context,
+                &b,
+            );
+            rows.extend(page.rows);
+            cursor = page.next;
+        }
+        let last = first.rows.last().map_or(0, |r| r.id.0);
+        let (scanned, _) = page_all(&after, "grp_owner_scan", &params, 200, &context);
+        let expected: Vec<u64> = ids(&first.rows)
+            .into_iter()
+            .chain(ids(&scanned).into_iter().filter(|id| *id > last))
+            .collect();
+        assert_eq!(
+            ids(&rows),
+            expected,
+            "round {round} as {reader:?}, pages of {size}"
+        );
+        resumed += 1;
+    }
+    assert!(resumed >= 10, "{resumed}");
 }
 
 /// explain-query, its statistics and the plans it names answer the system principal only; every
-/// other principal is refused with `unauthorized`, whatever the tenant holds (D-8703).
+/// other principal is refused with `unauthorized`, whatever the tenant holds (D-8703). The plan it
+/// names as chosen is the one the store's statistics choose for the read.
 // Verifies: SCL-011
 #[test]
 fn explain_query_answers_the_system_principal_only() {
@@ -1307,13 +1618,19 @@ fn explain_query_answers_the_system_principal_only() {
     let tenant = with_items(&world, (1..=50).map(|id| random_item(&mut rng, id)));
     let state = State {
         tenant_id: tenant_id(TENANT),
-        tenant: Some(tenant),
+        tenant: Some(tenant.clone()),
         coverage: Coverage::Complete,
     };
     let query = QueryId::new("grp_owner").unwrap();
-    let explained = query_plan::explain_query(&state, &query, &Principal::System)
+    let def = tenant.schema.queries[&query].clone();
+    let kept = query_plan::type_stats(tenant.records_of(&object("item")).map(|r| r.as_ref()));
+    let explained = query_plan::explain_query(&state, &query, &Principal::System, Some(&kept))
         .expect("the system principal is answered");
     assert_eq!(explained.sound.len(), 2);
+    assert_eq!(
+        explained.chosen.plan,
+        query_plan::plan_name(&tenant.schema, &def, Some(&kept))
+    );
     assert!(explained.stats.contains_key("grp") && explained.stats.contains_key("owner"));
     assert!(
         !explained.stats.contains_key("secret"),
@@ -1324,11 +1641,12 @@ fn explain_query_answers_the_system_principal_only() {
         &state,
         &QueryId::new("grp_owner_scan").unwrap(),
         &Principal::System,
+        Some(&kept),
     )
     .unwrap();
     assert!(scan.scan_reason.is_some() && scan.hint.is_some());
     for reader in readers().into_iter().filter(|p| *p != Principal::System) {
-        let refused = query_plan::explain_query(&state, &query, &reader).unwrap_err();
+        let refused = query_plan::explain_query(&state, &query, &reader, Some(&kept)).unwrap_err();
         assert_eq!(refused.kind, ErrorKind::Unauthorized, "{reader:?}");
         // The refusal is the same on an empty tenant: it tells nothing about the records.
         let empty = State {
@@ -1337,7 +1655,7 @@ fn explain_query_answers_the_system_principal_only() {
             coverage: Coverage::Complete,
         };
         assert_eq!(
-            query_plan::explain_query(&empty, &query, &reader).unwrap_err(),
+            query_plan::explain_query(&empty, &query, &reader, None).unwrap_err(),
             refused
         );
     }
