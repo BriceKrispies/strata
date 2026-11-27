@@ -58,6 +58,7 @@ import Strata.Workflows
 import Strata.Reads
 import Strata.PlanProofs
 import Strata.Search
+import Strata.Query.Projection
 import Strata.Aggregates
 
 import Strata.ObjectTypes
