@@ -4662,6 +4662,7 @@ impl Store for PostgresStore {
                 write_record(t, record)?;
                 search_index::write_entries(t, &state.schema, record)?;
             }
+            summaries::restore(t, &state)?;
             t.execute("DELETE FROM setting_overrides", &[]).map_err(db)?;
             t.execute("DELETE FROM setting_revisions", &[]).map_err(db)?;
             if let Some(values) = &state.setting_values {

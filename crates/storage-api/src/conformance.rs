@@ -3279,6 +3279,42 @@ pub fn summaries_conform(store: &dyn Store) {
     assert_eq!(min.maintained, Some(true));
     assert_eq!(min.groups[0].value, Some(Value::Int(3)));
 
+    // A restore puts back the summaries the snapshot holds, not those of later commits.
+    let kept_world = pair.world.clone();
+    let info = store
+        .create_snapshot(&alpha, "summaries", Timestamp(42))
+        .unwrap();
+    let late = pair.note("alpha", "After", "after");
+    pair.ok(
+        "alpha",
+        owner.clone(),
+        Intent::UpdateRecord {
+            object: object("note"),
+            id: late,
+            fields: BTreeMap::from([(field("rank"), Value::Int(1000))]),
+            expected_version: None,
+        },
+    );
+    let passed_seq = pair.world.tenants[&alpha].event_seq;
+    store.restore_snapshot(&alpha, info.id, None).unwrap();
+    let mut restored = kept_world.tenants[&alpha].clone();
+    std::sync::Arc::make_mut(&mut restored).event_seq = passed_seq;
+    pair.world.tenants.insert(alpha.clone(), restored);
+    pair.agree("alpha");
+    let back = store.load_complete(&alpha).unwrap().tenant.unwrap();
+    assert_eq!(back.summaries, complete.summaries, "the snapshot's summaries");
+    for name in ["count_by_status", "rank_sum", "rank_min", "rank_avg"] {
+        let key = summary::key("note_stats", name);
+        let recounted = crate::summaries::recount(store, &alpha, &key, 2)
+            .unwrap()
+            .expect("declared");
+        assert!(
+            recounted.equal(),
+            "{key} after restore: {:?}",
+            recounted.differences()
+        );
+    }
+
     // A change of groups computed under an older schema version leaves the summary not ready.
     let key = summary::key("note_stats", "count_by_status");
     let loaded = store.load_at(&alpha, &[]).unwrap();

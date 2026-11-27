@@ -170,3 +170,13 @@ pub(crate) fn load_all(t: &mut Transaction<'_>, state: &mut TenantState) -> Stor
     }
     Ok(())
 }
+
+/// Put back the summaries a snapshot holds, and only those (a restore).
+pub(crate) fn restore(t: &mut Transaction<'_>, state: &TenantState) -> StoreResult<()> {
+    t.execute("DELETE FROM summary_groups", &[]).map_err(db)?;
+    t.execute("DELETE FROM summaries", &[]).map_err(db)?;
+    for (key, held) in state.summaries.iter().flatten() {
+        put_state(t, key, held)?;
+    }
+    Ok(())
+}

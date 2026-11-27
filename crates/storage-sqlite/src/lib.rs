@@ -5400,6 +5400,7 @@ impl Store for SqliteStore {
             for record in state.records.values().flat_map(|records| records.values()) {
                 write_record(tx, record)?;
             }
+            summaries::restore(tx, &state)?;
             tx.execute("DELETE FROM setting_overrides", []).map_err(db)?;
             tx.execute("DELETE FROM setting_revisions", []).map_err(db)?;
             if let Some(values) = &state.setting_values {
