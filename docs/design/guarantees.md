@@ -1,14 +1,19 @@
 # Guarantees: what the proofs can honestly say about site as data and tenant code
 
-Status: design (ST-30), revised after review round 1. Companion to `site-as-data.md`, `tenant-code.md`,
+Status: design (ST-30), revised after review round 2. Companion to `site-as-data.md`, `tenant-code.md`,
 `seeding.md`, `bff-kernel.md` and `isolation-aws.md`, which own the designs this document reasons
 about. This document owns one question: for each piece of those designs, what can be proved, what
 can only be tested, what can only be reviewed, and how a proof stays attached to the code that runs.
 
-Everything under "today" cites a file and line read for this document (checkout `d4b49524`). The
-Lean build was not re-run for this document; the evidence that the proofs check is the gate's audit
-output (`lean/statements.txt`, written by `scripts/lean-audit.mjs --write`) and the gate's own
-checks, described in section 1.
+Everything under "today" cites a file and line read for this document (code at `d4b49524`; later
+commits on this branch touch only `docs/design`). The Lean build and the gate were **not re-run** for
+this document. Proof status comes only from a passing `scripts/spec-gate.mjs` run: `lake build -v`
+(written to `var/test-results/lake-build.txt`, checked for `sorry`), then the audit `lake env lean
+Audit.lean` (`lean-audit.txt`), then `auditProblems` and `statementProblems`
+(`spec-gate.mjs:499-519`). Those outputs are under the gitignored `/var` (`.gitignore:2`).
+`lean/statements.txt` is not proof evidence: it pins what each theorem states (name, dependency
+hash, statement; `gate-evidence.mjs:601-604`), written by a path that does not build
+(`lean-audit.mjs:46-49`).
 
 ## 0. The short answer
 
@@ -17,17 +22,22 @@ checks, described in section 1.
   for the abstract model ... does not mean that the Rust kernel has the property". The compiled-Lean
   kernel is a spike that reverses bytes (`crates/lean-kernel-ffi/lean/StrataFfi.lean:1-15`), and no
   crate but the spike's own depends on it (only `Cargo.toml:37` names it).
-- Only the **backend kernel** has a mechanical link between its Lean model and its code: committed
-  scenarios and a random differential. It covers the kernel's **writes** (22 intent kinds,
+- Only the **backend kernel** has a mechanical link between its Lean model and production code
+  (besides the boundary codec of L4, section 1, whose crate nothing in production depends on):
+  committed scenarios and a random differential. It covers the kernel's **writes** (22 intent kinds,
   `crates/verification/src/lean_diff.rs:32-55`) **and its reads**: records, named queries, search,
   aggregates, settings and ledger balances are a separate `read` line kind (`lean/Main.lean:11`,
-  parsers at `:311`, `:792-849`), rendered by `lean_diff.rs:288-369`, inserted into every random case
+  parsers from `:313`, `:792-849`), rendered by `lean_diff.rs:288-369`, inserted into every random case
   by `generate_reads` (`:3992-4006`, run at `correspondence.rs:346-351`), and present 351 times in the
   committed `lean/fixtures/scenarios.txt` (205 query, 43 records, 34 aggregate, 30 search, 20
   setting, 19 ledger). What is **outside** that link is everything after the kernel's read answer:
   the backend's view assembly (`crates/backend/src/ops.rs`), substrate's `project`, the BFF's
   `view_model`, and the browser. Everything in `lean/Strata/UI`, `Browser`, `Client` and `System` is
   connected to code by review only, and several of those models describe designs that are not built.
+  The link shows the kernel agrees with the model; it does not show the model is right. The read
+  model copies the kernel's paging, including its dependence on records the reader cannot see
+  (`lean/Strata/Reads.lean:16-19`, `docs/verification.md:1238`), so **non-interference of reads is
+  false of today's kernel** (section 3.4).
 - For site as data, the proofs can give real guarantees about **decisions made from data by pure
   functions**: whether a composition is valid, what a viewer is served of it, whether a token set
   meets contrast, which screen an address resolves to, whether an upgrade can leave a screen with
@@ -51,8 +61,8 @@ The repository uses six kinds of link. Every claim below is labelled with one.
 | Link | What it is | Where |
 |---|---|---|
 | **L0 model only** | A Lean model and its theorems; the code it describes is related by prose and review | most of `lean/Strata/UI`, `Browser`, `Client`, `System` |
-| **L1 Lean-to-Rust differential** | The Lean model is executable (`lake exe strata_model`); the Rust kernel and the model run the same scenarios and every outcome line, read answer and final state must match | `crates/verification/tests/correspondence.rs:110` (`the_lean_model_agrees_with_the_kernel`), `:340` (random sequences), `lean/fixtures/scenarios.txt`, `expected.txt`; the DRT run of 51,000 scenarios with 0 disagreements (`docs/formal-verification.md:329-334`) |
-| **L2 spec-to-generated differential** | Generated machines (Rust in `crates/model/machines`, JS in `web/src/generated/client-*-flow-impl.js`) are stepped through Exegra's traces of the specification's scenarios | `crates/spec-compiler/tests/strata_differential.rs:1-8`, `crates/system-differential/src/lib.rs:1-9` |
+| **L1 Lean-to-Rust differential** | The Lean model is executable (`lake exe strata_model`); the Rust kernel and the model run the same scenarios and every outcome line, read answer and final state must match | `crates/verification/tests/correspondence.rs:110` (`the_lean_model_agrees_with_the_kernel`), `:340` (random sequences), `lean/fixtures/scenarios.txt`, `expected.txt`; the DRT run of 51,000 scenarios with 0 disagreements (`docs/formal-verification.md:329-334`), whose cases are `lean_diff::generate_reads` (`verification/src/lean.rs:249`, `:290`), so they include reads; `formal-verification.md:298-303` still names `lean_diff::generate` and is stale |
+| **L2 spec-to-generated differential** | Generated machines (Rust in `crates/model/machines`, JS in `web/src/generated/client-*-flow-impl.js`) are stepped through Exegra's traces of the specification's scenarios. Of the generated Rust machines the backend runs only the outbox, through `strata_runtime::System` (`backend/src/outbox.rs:6`, `:38`); the rest tie the specification to code that mostly does not run (quotas, for example, are enforced by hand in `crate::quota` with generated limits, `backend/src/app.rs:171-173`, `:287`) | `crates/spec-compiler/tests/strata_differential.rs:1-8`, `crates/system-differential/src/lib.rs:1-9` |
 | **L3 generated-to-hand-written differential** | The hand-written kernel against the functions specc generates from the specification | `crates/kernel/tests/generated_differential.rs:1-6` |
 | **L4 byte fixtures** | Lean proves a codec lawful and evaluates fixtures; Rust asserts the same bytes | `lean/Strata/Codec/Fixtures.lean`, `crates/lean-kernel-ffi/src/codec.rs` (`docs/formal-verification.md:344-452`) |
 | **L5 mirrored by comment** | The same constants written in Lean and in code, with a comment saying so, and no test comparing them | `lean/Strata/Client/Dom.lean:60-87` and `web/src/components/dom.js:14` |
@@ -61,13 +71,17 @@ What the gate enforces on the Lean side, whatever the link:
 
 - A theorem counts for a requirement only with a `Verifies:` line, a built module and no `sorry`
   (`scripts/gate-evidence.mjs:1-11`). Only `propext`, `Classical.choice` and `Quot.sound` are allowed
-  (`:545`), and words that let a proof skip the kernel (`native_decide`, `axiom`, `implemented_by`,
+  (`:545`), and that axiom rule is checked only for theorems a requirement names (`auditProblems`
+  over the `Verifies:` sites, `spec-gate.mjs:514`); the other ~2,250 theorems' axiom rows are printed
+  but not gated (whether `crates/verification` consumes them was not traced). Words that let a proof skip the kernel (`native_decide`, `axiom`, `implemented_by`,
   `extern`, `opaque`, `partial`, macros and notation) are refused anywhere under `lean/Strata`
   (`:551-555`).
 - `lean/Audit.lean` is generated (`scripts/lean-audit.mjs:1-4`); Lean itself finds the `Verifies:`
   declarations and prints each statement and a hash of every Strata definition it rests on.
-  `lean/statements.txt` pins those (`gate-evidence.mjs:601-604`), so a change to a definition a
-  theorem uses shows up as a diff of what the theorem claims. A theorem with no `Verifies:` line is
+  `lean/statements.txt` pins those (written by `gate-evidence.mjs:601-604`, compared by
+  `statementProblems`, `:607`, called at `spec-gate.mjs:515`), so a change to a definition a
+  theorem uses shows up as a diff of what the theorem claims. A pin shows what a theorem claims, not
+  that it is proved. A theorem with no `Verifies:` line is
   not pinned: of the theorems this document relies on, `held_is_own`, `protocol_refines`,
   `frames_readable`, `stepX_refines`, `writeSettingT_ok_auth`, the `SchemaChange*` theorems and
   `text_is_only_text` are not (`cut -f1 lean/statements.txt` has 123 names and none in
@@ -76,9 +90,11 @@ What the gate enforces on the Lean side, whatever the link:
   case) and a `Broken:` variant (`gate-evidence.mjs:561`; `lean/Audit.lean`, `auditWitness`,
   `auditBroken`). These catch unsatisfiable hypotheses. They do **not** catch a theorem that merely
   restates its definitions: a witness of `check_iff` exists trivially, `auditBroken` accepts any
-  negation that shares one Strata constant with the theorem (`Audit.lean:54-60`), and the "trivial"
-  detector flags only a statement that is literally `True` (`gate-evidence.mjs:481`). Section 5.6
-  proposes a detector for restatements.
+  negation that shares one Strata constant with the theorem (`Audit.lean:58-60`), and the "trivial"
+  detector flags only a statement that is literally `True` (`gate-evidence.mjs:481`). `auditBroken`
+  also refuses a broken variant proved from the theorem only when the variant's proof term names the
+  theorem **directly** (`Audit.lean:55-57`, `getUsedConstants.contains thm`); a variant proved through
+  a lemma that uses the theorem passes. Section 5.6 proposes a detector for restatements.
 
 ## 2. Inventory: what is proved today, read from the sources
 
@@ -96,23 +112,23 @@ definition.
 | `SchemaChange*.lean` | General `ChangeSchema`: refusals, strict changes leave conforming records, removing a type with records refused (`SchemaChangeProofs.lean:13-282`) | content | no | Slice 11 abstractions | **L1** (`schema` intent) |
 | `Evolution/*` | Locality, compatibility, rewrite correctness, commutation of disjoint changes, `project_migrate` | content | partly | "Nothing here refers to the Rust code" (`Evolution/Proofs.lean:4-6`) | **L0** |
 | `Need.lean` | What a store's page answer must be | content | no (`Need.lean:31-35`) | | **L0**; store tests check the store side |
-| `Query/Plan`, `Redaction`, `Projection`, `Summary` | Pages concatenate to the scan; sound plans give the scan's rows; a read is a function of the reader's observable set (`redaction`, SCL-008); a hidden filter leaks (`hidden_filter_leaks`) | content | yes (SCL-) | A model of the contract, "not of `Strata.Reads`' executable planner" (`Query/Plan.lean:31-33`) | **L0** for the planner; the kernel's read answers themselves are **L1** |
-| `UI/Composition.lean` | `check_iff` (`:137`): the check equals `Valid`; `checked_bindings_resolve` (`:145`); refinement ends publishable; `incremental_valid` (`:329`); `orphan_valid` (`:374`), `orphan_removes_only_failing` (`:383`), `orphan_keeps_valid` (`:393`); `unguarded_removal_breaks` (`:355`) | `check_iff`: **definitional** (`unfold check Valid; simp [List.all_eq_true]`, `:137-140`). `checked_bindings_resolve`: near-definitional. `orphan_valid`: near-definitional (`orphan` is "filter by the check", `:362-363`; the content is that ids stay distinct). `incremental_valid`, `unguarded_removal_breaks`: content | DS-001, DS-013 | `has` and `accepts` are free parameters, so what "resolves" means is unconstrained; props beyond `accepts`, nested containers and overlays other than dropping are not modelled (`:44-45`) | **L0**, design **not built** (no `placeholder` or `orphan` in `crates/kernel/src`, `crates/substrate/src`; screens declare a layout and sections, `web/src/kernel/compose.js:7-8`) |
+| `Query/Plan`, `Redaction`, `Projection`, `Summary` | Pages concatenate to the scan; sound plans give the scan's rows; a read is a function of the reader's observable set (`redaction`, SCL-008); a hidden filter leaks (`hidden_filter_leaks`) | content | yes (SCL-) | A model of the contract, "not of `Strata.Reads`' executable planner" (`Query/Plan.lean:31-33`); `redaction` filters candidates by visibility **before** paging (`Query/Redaction.lean:111-121`, `candsOf p r.vis`), which the kernel does not (`kernel/src/query_plan.rs:1845-1856` examines hidden candidates) | **L0**, and `redaction` is false of the kernel until D-8703 (3.4). The kernel's read answers are **L1** against `Strata.Reads`, which shows field redaction matches; it does not show non-interference |
+| `UI/Composition.lean` | `check_iff` (`:137`): the check equals `Valid`; `checked_bindings_resolve` (`:145`); refinement ends publishable; `incremental_valid` (`:329`); `orphan_valid` (`:374`), `orphan_removes_only_failing` (`:383`), `orphan_keeps_valid` (`:393`); `unguarded_removal_breaks` (`:355`) | `check_iff`: **definitional** (`unfold check Valid; simp [List.all_eq_true]`, `:137-140`). `checked_bindings_resolve`: near-definitional. `orphan_valid`: near-definitional (`orphan` is "filter by the check", `:362-363`; the content is that ids stay distinct). `orphan_removes_only_failing` and `orphan_keeps_valid`: near-definitional (`List.mem_filter` and `List.filter_eq_self`, `:383-398`). `incremental_valid`, `unguarded_removal_breaks`: content | DS-001, DS-013 | `has` and `accepts` are free parameters, so what "resolves" means is unconstrained; props beyond `accepts`, nested containers and overlays other than dropping are not modelled (`:44-45`) | **L0**, design **not built** (no `placeholder` or `orphan` in `crates/kernel/src`, `crates/substrate/src`; screens declare a layout and sections, `web/src/kernel/compose.js:7-8`) |
 | `UI/Visibility.lean` | `render_sound` (`:174`); a hidden node leaves no trace; `admin_needs_role` (`:406`); first-match variants; narrowing equals rendering | content, but `admin_needs_role` concludes only `HoldsRole dflt v` (`:306`: some role other than `pub` and `dflt`), not "a role the admin audience names" as its docstring says (`:403-405`), and `dflt` is a free parameter | DS-011 | Audiences abstract; grants a list | **L0**, design **not built** |
 | `UI/Contrast.lean` | `onColour_meets_aa` (`:45`); `checkTheme_iff` (`:80`) | `onColour_meets_aa`: content. `checkTheme_iff`: **definitional** (`simp [List.all_eq_true]`, `:80-82`) | DS-006 | One luminance per token, one threshold 4.5; claims the implementation rounds conservatively (`:9-14`) | **L0**, and the code differs (finding 1) |
 | `UI/Loop.lean` | Draft steps frame the tenant; preview within the viewer; no stale draft write; approval applies exactly the held diff; staged upgrades invisible until the last stage | content | partly | One live state; classification a hypothesis (`Loop.lean:24-27`) | **L0**; implementation tests are backlog (WG-5464..5472, `docs/workgraph/tasks.md` export of 2026-11-26) |
 | `Browser/Session.lean`, `Page.lean` | For reachable states of `Allowed`: `held_is_own` (`:847`), a visitor sees no guarded page (`:874`), a person change drops the model (`:885`) | content | no | Slices 1-2 and parts of 3-13 (`docs/formal-verification.md:887-904`) | **L0**; no test runs `update.js` against it. It found a real bug by review (WG-5663) |
-| `Client/Dom.lean` | The render creates only allowed element kinds, sets no handler, `style`, `srcdoc` or `formaction`, and sets URL attributes only to accepted values (`:308`, `:319`, `:329`) | content | two of three (`text_is_only_text` no) | Trusts the DOM APIs, CSP, Trusted Types and the adapter (`:24-27`) | **L5**, and the JS filter is wider than the model (finding 4) |
+| `Client/Dom.lean` | The render creates only allowed element kinds, sets no handler, `style`, `srcdoc` or `formaction`, and sets URL attributes only to accepted values (`:308`, `:319`, `:329`) | `:308`, `:319`: content. `text_is_only_text` (`:329`): **definitional** (`rfl`) | two of three (`text_is_only_text` no) | Trusts the DOM APIs, CSP, Trusted Types and the adapter (`:24-27`) | **L5**, and the JS filter is wider than the model (finding 4) |
 | `Client/Cache`, `Privacy`, `Queue`, `Drafts` | Cache coherence; one principal's data never opens for another; sign-out erases; queue at most once | content | partly | Privacy excludes "code running in the origin while the person is signed in" (`Privacy.lean:22-23`) | **L0** |
 | `System/Spec`, `Protocol`, `Liveness` | `protocol_refines` (`:1523`); `frames_readable` (`:1584-1589`): a frame only for a committed event whose principal `K.readable e.post p`, a tenant-level predicate over an abstract `K` with static subscriptions; eventual reply and publication | content | no | The BFF "forwards ... and relays the backend's reply" (`Protocol.lean:9-10`); no host name; sessions static | **L0** |
 
 Findings that matter for this design:
 
 1. **The contrast model and the contrast code disagree.** `scripts/ui-tokens.mjs` computes luminance
-   in floating point (`:61-67`), compares with each pair's own minimum (`:177-187`; 4.5 text, 3
+   in floating point (`:61-67`), compares with each pair's own minimum (`:187`; 4.5 text, 3
    non-text, `specifications/ui-catalogue.jsonc:92-95`) and lets named pairs fall to a floor
-   (`acceptedShortfalls`, `:164-170`, applied at `ui-tokens.mjs:188-193`). The model has one
-   threshold, no waivers, and one luminance per token. Section 3.5 gives a scheme that is
+   (`acceptedShortfalls` read at `:172`, waiver at `:189-192`), keyed by pair and scheme only, whatever
+   the values. The model has one threshold, no waivers, and one luminance per token. Section 3.5 gives a scheme that is
    conservative per pair and the theorem it supports.
 2. **The UI models are ahead of the code**, and two of their headline theorems (`check_iff`,
    `checkTheme_iff`) are definitional. They are the specification site-as-data's composition must
@@ -126,17 +142,27 @@ Findings that matter for this design:
    the model.** In JS the filter is split: tags and attribute names in `h()` (`dom.js:79`), URLs in
    `setAttr` through `safeUrl` and `sitePath` (`dom.js:89-117`, `site-path.js:18-28`). `sitePath`
    uses the URL parser and an origin comparison and returns the parsed path, a superset of the model's
-   `sameSitePath` (which `Dom.lean:110-114` admits). Checked for this revision with bun:
-   `new URL('/.//evil.com', o).pathname` is `//evil.com` with `origin === o`, so `sitePath` returns a
-   protocol-relative address that the model's `sameSitePath` refuses. Today that is not an escape:
-   the CSP's `img-src 'self'` (`routes.rs:2610`) blocks it for `src`, an `href` to another site is
-   allowed anyway by the `https:` branch, and the sign-in `next` (`forms.js:308`, `sameSite`) reaches
-   `history.pushState` (`main.js:95-96`), which refuses a cross-origin URL. It is exactly the kind of
-   gap a list-equality test would miss. `value`, `checked` and `selected` are set as properties
+   `sameSitePath` (which `Dom.lean:110-114` admits). Checked with bun (reviewer's `sp.mjs`, re-run):
+   `/.//evil.com`, `/..//evil.com`, `/%2e//evil.com`, `/%2e%2e//evil.com`, `/a/..//evil.com` and
+   `/.///evil.com/x?y#z` all parse with `origin === o` and come back protocol-relative; `/.%2F/evil.com`
+   and a tab do not. The model's `sameSitePath` refuses all of them. In production that is not an
+   escape: the CSP's `img-src 'self'` and `form-action 'self'` (`routes.rs:2610`) block `src` and
+   `action`, an `href` to another site is allowed anyway by the `https:` branch, and the sign-in `next`
+   (`forms.js:308`, `sameSite`) reaches `history.pushState` (`main.js:95-96`), which refuses a
+   cross-origin URL. Two caveats: the development server sends no CSP (`routes.rs:2609`), so there a
+   tenant-data `src` of this form loads cross-site; and a `next` of this form probably reaches the
+   kernel's `navigate` (`update.js:554-562`) before `pushState` throws, so worker and address bar may
+   disagree (suspected, not traced). `site-path.js` is generated by specc from `spec.jsonc` (`:1`),
+   so the fix is in the spec compiler (5.5). It is exactly the kind of gap a list-equality test would
+   miss. `value`, `checked` and `selected` are set as properties
    (`dom.js:97-102`, `:130`, `:144`), outside the model's `Op`; the JS scheme test is case-insensitive, the model's
    is not.
 5. **The frontend kernel's purity is by convention.** Kernel and substrate are scanned
    (`crates/verification/tests/purity.rs`); `web/src/kernel` is not.
+6. **Requirements marked checked with nothing behind them.** `fe-020..fe-023` are
+   `"realisation":"checked"` (`specifications/frontend.jsonc:46-49`) with no code, test or Lean file;
+   only `fe-024..fe-026` have a model (`Client/Dom.lean:305-329`). Handed over by `tenant-code.md`
+   (`:30-35`). They should not be `checked` until something checks them (which value replaces it, for example `target`, is the specification owner's call; item 5 of 7).
 
 ## 3. The kernels, and where proofs attach
 
@@ -147,8 +173,8 @@ Findings that matter for this design:
 | Backend kernel | `crates/kernel` (`transition`, `read`, `needs`, `apply_delta`) | Yes, scanned | Model + executable refinement + **L1** for writes and reads |
 | Substrate | `crates/substrate` ("Pure interpreters over kernel data", `lib.rs:1`; bundle, project, markdown, theme, subscribe, ui, ...) | Yes, scanned | None |
 | Frontend kernel | `web/src/kernel` (`update.js:1` "Pure: no fetch, no socket, no clock, no DOM") | By convention | `Browser/*`, `Client/*` (**L0**) |
-| Generated machines | `crates/model/machines`; `web/src/generated/client-*-flow-impl.js` | Pure `step` | **L2** against Exegra |
-| **Gateway kernel (proposed)** | `crates/gateway-kernel`, designed in `bff-kernel.md` sections 3-4 | Would be scanned (`bff-kernel.md` 3.4) | None; `bff-kernel.md` 7.1 states T1-T6 |
+| Generated machines | `crates/model/machines`; `web/src/generated/client-*-flow-impl.js` | Pure `step`, but the crate depends on `strata-runtime` (`bff-kernel.md` 3.6) | **L2** against Exegra; only the outbox runs in the backend (section 1) |
+| **Gateway kernel (proposed)** | `crates/gateway-kernel`, designed in `bff-kernel.md` sections 3-4 | Would be scanned (`bff-kernel.md` 3.6) | None; `bff-kernel.md` 7.1 states T1-T8 |
 
 ### 3.2 Ownership: page content in substrate, edge security in a gateway kernel
 
@@ -187,20 +213,27 @@ reads `/internal/view`, then `/internal/ui` for a tenant screen's title (`routes
 `:3301`); a publish between the two gives a page whose title comes from a newer definition than its
 data. The fix: the backend's view reply carries the screen's stated title (or the manifest hash it
 was built under) from the same snapshot, and substrate computes the title from it. Without this no
-theorem about `f` is a statement about one state.
+theorem about `f` is a statement about one state. The rule fixes the BFF's reply, not the page: the
+browser builds a tenant page from a part fetched by hash and a reply fetched separately, and keeps an
+old part while its replacement loads (`acceptManifest`, `tenant-ui.js:46-67`). The page is therefore
+`compose(part_h, reply)` with `h` the part's hash, and "old part over new data" is the interpreter's
+totality (3.3, 4.2), not a disclosure question.
 
 Consequences for the proofs:
 
 1. The System protocol's BFF is refined twice: its forward step is allowed only when the gateway
    relation admits it, carrying the host's tenant (`bff-kernel.md` 7.1), and its reply step relays
    `f(reply)` with `f` a parameter, as `Kernel` already is (`System/Spec.lean:15`).
-2. Theorems about `f` (disclosure, contrast, routing) and about the gateway (T1-T6) compose with
+2. Theorems about `f` (disclosure, contrast, routing) and about the gateway (T1-T8) compose with
    `protocol_refines` without reasoning about the shell.
 3. Each gets an executable Lean model and a line-by-line differential, by the kernel's method.
 
 The generated machines cannot be either kernel: they are the backend's coordination flows, tied to
-the specification through Exegra, not Lean. The gateway's three state machines (host list, session
-copy, socket) are better generated the same way and get **L2** (`bff-kernel.md` 7.2).
+the specification through Exegra, not Lean, and their crate depends on `strata-runtime`, which the
+purity scan forbids. The gateway's three state machines (`ws_step`, `hosts_step`, the session copy)
+are therefore **hand-written pure steps** with an **L1**-style Lean differential (`bff-kernel.md`
+3.6, 7.2), not generated and not L2. Whether Exegra traces of the specification's
+`gateway-*-flow-impl` machines can also be replayed against them is `bff-kernel.md` open question 6.
 
 ### 3.3 Who owns each new piece, and what could be stated
 
@@ -212,60 +245,88 @@ with its differential, **L** a new model layer.
 | Composition check | Backend kernel (`ui::problems`, `site-as-data.md` 3.4) | With `has` and `accepts` concrete functions of the schema and the block catalogue: "every block of an accepted composition is allowed in its slot, and every binding names a field the current schema defines with the shape the block's fingerprint records". Not `check_iff`, which says nothing beyond its definition | `Composition.lean`, abstract | M, once the composition exists in the kernel |
 | Composition under schema change | Backend kernel | "After any accepted schema change, every stored composition is valid; orphaning removed exactly the failing blocks and kept every passing one" (`incremental_valid`, `orphan_removes_only_failing`, `orphan_keeps_valid`, over the concrete check; two-catalogue variant per `site-as-data.md` 3.5) | `Composition.lean` | M |
 | The interpreter | Frontend kernel (`compose.js`) | "Every node of the page model is a catalogue pattern; the page model is a total function of (part, view model)" | none | M (model); totality testable now |
-| Disclosure | Backend view assembly, substrate (`project`, `f`), BFF serialisation | D1 or D2 of section 3.4 | `Query/Redaction.lean` (`redaction`); kernel reads **L1** | S (test), L (substrate model, section 5.2) |
+| Disclosure | Kernel paging and refusals (D-8703), backend view assembly, substrate (`project`, `f`), BFF serialisation, socket notices | D1 (today, with its channels named) or D2 (target) of section 3.4 | `Query/Redaction.lean` (`redaction`, a contract model, false of the kernel today); kernel field redaction **L1** | M (D-8703 in the kernel and its Lean read model), S (test and site reply changes), L (substrate model, section 5.2) |
 | Admin blocks | Backend kernel (grants), substrate (serving) | "An admin block is served to V only if V holds a role named in the enclosing strict audience, and no role in it is obtainable without an administrator's grant", with `dflt` derived from the kernel's grant rules and the derivation differential-tested | `admin_needs_role` (weaker, finding in section 2) | M |
 | Token validation and contrast | Backend kernel, integer tables (`site-as-data.md` 6.2); the build check for presets uses the same tables | Section 3.5 | `Contrast.lean`, `ui-tokens.mjs` | S-M |
 | Route precedence | Frontend kernel (`screenOf`, `update.js:247-253`; `matchTenantRoute`, `tenant-ui.js:142-170`), backend kernel (reserved prefixes and pattern uniqueness, `site-as-data.md` 5.2-5.3) | **Anti-shadowing**: "no tenant screen answers an address a reserved prefix or a non-catch-all platform route matches; every address resolves to at most one tenant screen, independent of manifest order". It is not a phishing control (section 6) | none | S |
 | Live update of definitions | Substrate (`notice_with`), frontend kernel | Safety: "a notice about record r reaches V only if V could read r before or after the event, and carries only r's object, id and version" (per record, over `notice_with`, `subscribe.rs:388-460`; `admit`, `:359-381`, is object-level only). Liveness: "every page that stays connected eventually holds the current manifest hash" | `Notice` (`subscribe.rs:256-300`); `frames_readable` (tenant-level, **L0**) | Safety S-M, liveness L |
 | Upgrade never blank | Frontend kernel (`acceptManifest`, `held`, `tenant-ui.js:46-67`) | "A tenant screen listed before an upgrade whose part was held has a part to draw until its replacement arrives; a new screen shows the loading page" | none | M |
-| Host to tenant, origin kind | Gateway kernel | T1 of `bff-kernel.md` 7.1 (tenant only from host); "no platform or manage host maps to tenant-supplied assets" (T4) | none | S |
+| Host to tenant, origin kind | Gateway kernel | T1 of `bff-kernel.md` 7.1 (tenant only from host); T4 (a host whose binding kind is not the plane's yields 421 and no call). That the site build has no manage row is a build test, not a theorem (`bff-kernel.md` 7.1) | none | S |
 | Origin, CSRF, cookies | Gateway kernel | T2 (origin binding, CSRF token over the site) | `origin_allowed` (`routes.rs:249`), tests only | S-M |
-| Surface admission and sign-in method | Gateway kernel, backend gate | `tenant-code.md` section 5 items 1, 2, 5; the method dimension `method x surface -> allowed` (`isolation-aws.md` section 5): only the passkey method lists `manage` | none (`signin/mod.rs:75-81` makes one session for every method) | S model; security is in the tagging, reviewed |
+| Surface admission and sign-in method | Gateway kernel, backend gate | `tenant-code.md` section 5 items 1, 2, 5; the method dimension `method x surface -> allowed` (`isolation-aws.md` section 5): only the passkey method lists `manage` | none (one session for every method: module doc `signin/mod.rs:3-7`, `auth::start_session` at `:294`) | S model; security is in the tagging, reviewed |
 | Socket limits | Gateway kernel (`ws_step`) | T5 (frame size, queue bound, per-session cap) | `relay.rs`, tests | S-M |
 | Releases and rollback | Backend kernel | "Publishing R serves the content with R's hash; rolling back to R0 serves exactly R0's content" | `UI/Loop.lean` (`approve_applies_held`), `Evolution` (`project_migrate`) | M |
 | Seeding determinism | Backend shell over the kernel (`seed.rs:1-5`) | No theorem adds weight (`obligations.rs:97-104` says so of `step_deterministic`); the test `installing_the_same_bundles_into_an_empty_store_gives_the_same_state` (`crates/backend/tests/service.rs:1012`) | test | S |
 
 ### 3.4 Disclosure, stated so that it is true
 
-The first draft proposed "two tenant states that agree on everything V may read give V
-byte-identical view replies". That is false today:
+What a site viewer V receives, and what D1 and D2 range over: **view replies, aggregate replies,
+manifests, parts and socket notices**. The page is `compose(part_h, reply)` (3.2), so a statement over
+these outputs covers it.
 
-- Every view model carries `revision` and `schema_version` (`crates/substrate/src/project.rs:847-848`),
-  and so does every aggregate (`:584-585`). The view's `revision` starts as `tenant.revision`
-  (`crates/backend/src/ops.rs:963`); the aggregate's is `tenant.revision` (`crates/kernel/src/aggregates.rs:658`).
-  Any write advances it, including one to a record V cannot read. A test that compares bytes fails
-  on its first run; one that exempts `revision` silently accepts a channel through which V learns how
-  many hidden writes happened, and roughly when. `schema_version` does the same for schema changes.
-- A tenant screen's page comes from two backend calls (section 3.2), so it is not a function of one
-  state.
-- `scanned` is counted after visibility (`aggregates.rs:507-571`), so it is not a leak (reviewer's
-  check, re-read here).
+**Channels today.** Each row gives two states that agree on `Obs(V)` (the records V may read, with the
+fields V may see, as `redaction` defines it; `revision` can be held equal by padding with hidden
+writes) and still give V different outputs.
 
-Two statements, and which this design adopts:
+| # | Channel | Where | What V learns |
+|---|---|---|---|
+| 1 | **Page end.** A planned read buffers index pages of 200 candidates; when V's page fills, `next` is `None` only if every stream is done and empty, so a hidden candidate still buffered after V's last row gives `Some` | `kernel/src/query_plan.rs:1812-1826`, `:1863-1871` | A hidden record at or after V's last row in index order exists |
+| 2 | **Id-order cursor at the bound.** At 1,600 examined candidates an id-ordered read returns the last candidate examined, which may be hidden (the comment assumes ids are never hidden) | `:93`, `:1876-1880` | A hidden record's id |
+| 3 | **Window refusals.** An aggregate over a type with more than 10,000 records is refused "whatever the reader may read of them"; a named-query scan likewise | `aggregates.rs:20-24`, `:485-495`; `query_plan.rs:30-32` (KRN-1288) | Whether the type holds more than 10,000 records |
+| 4 | **Ledger listing.** The rank-scan bound counts accounts examined, readable or not | `ledger.rs:2166-2168`, refusal `:2284` | Roughly how many unreadable accounts lie in the walk |
+| 5 | **`revision`** in every view and aggregate reply | `substrate/src/project.rs:847-848`, `:584-585`; `backend/src/ops.rs:963`; `kernel/src/aggregates.rs:658` | Number and timing of all tenant writes |
+| 6 | **`schema_version`** in view and aggregate replies, in every manifest, and in `Notice::Schema` | `project.rs:847-848`; `substrate/src/ui.rs:77`, `:376`; `subscribe.rs:271`, `:454` | Number and timing of schema changes, admin-only ones included |
+| 7 | **Per-record `version` and `updated_at`** of readable rows, and the `Upsert` notice for any update after which V can read the record | `web/src/generated/contracts.js:108-111`; `subscribe.rs:470-477` | That, and when, a readable record was written, including writes only to fields V cannot see; not what changed |
+| 8 | **Configuration**: the tenant's theme configuration and the setting values a view reads | `bff/src/routes.rs:1518-1519` (`data.tenant_theme`); `project.rs:855-860` names the settings read; `Settings.lean` takes platform values as a parameter | Configuration, public by design; a platform default change alters replies with `Obs` fixed |
 
-**D1, true of today's code modulo the snapshot fix (not proved, testable now).** Let `Obs(V, s)` be
-V's observable set in state `s` (the records and fields the kernel's read lets V see, as `redaction`
-defines it), and let `M(s) = (revision, schema_version, definition)`, where the definition is public
-structure today (every part goes to every visitor, `site-as-data.md` D1). If `Obs(V, s1) = Obs(V, s2)`
-and `M(s1) = M(s2)`, V's view replies and page models in `s1` and `s2` are equal. This theorem names
-its leak: `M` is part of the statement, so a reader sees that V learns the tenant-wide revision.
+The repository records channels 1-4 itself. D-8703 ("What a reader observes of a read depends only on
+what the reader may see") is "Proposed, not yet accepted" and "corrects the scan fallback and the
+aggregates, which count every record of the type before visibility today"
+(`specifications/intent.jsonc:1919-1925`); the Lean read model "copies the kernel's paging as it is,
+including what D-8703 later corrects (a page boundary and the window's end show)"
+(`docs/verification.md:1238`). `scanned` is counted after visibility (`aggregates.rs:507-571`) and is
+not a channel. The two-call tenant page (3.2) is a consistency gap, not a channel.
 
-**D2, the target, needs a code change.** Replace `revision` in replies served to a site viewer with a
-per-viewer stamp, the maximum `version` over the rows the reply contains (each row already carries
-its `version`, so the stamp tells V nothing the rows do not), and replace `schema_version` with the
-hash of the viewer's class part once `site-as-data.md` section 4 lands. Then `M` shrinks to the
-definition as served to V's class, and D2 is "equal observable sets and equal served definitions
-give equal replies". `revision` is part of the generated view contract today
-(`web/src/generated/contracts.js:111`, `web/src/kernel/types.js:47`) but no frontend kernel code reads it
-from a view reply (a search of `web/src/kernel` finds it only in `lab.js` and `settings.js`, which read
-other replies); the reports page displays it (`web/src/views/reports.js:66`), which is a manage
-screen. So the change is a contract edit plus the reports page, size S. Cursors (`next`) must be
-checked to be functions of visible rows; not verified.
+**What L1 does and does not show.** L1 shows the Rust kernel's read answers equal those of the
+executable `Strata.Reads`, which has channels 1-4 too, so L1 confirms them as much as it confirms
+redaction. **Field redaction in read answers: L1. Non-interference of reads: L0** (`redaction`,
+SCL-008, over a contract model that filters candidates before paging, `Query/Redaction.lean:111-121`),
+**false of the kernel until D-8703.**
 
-This document adopts **D2** as the theorem to state, and D1 as the perturbation test's oracle until
-the change lands. The perturbation test (section 4.2) generates pairs of worlds that differ only
-outside `Obs(V)`; under D1 it holds `revision` and `schema_version` equal by construction, under D2 it
-lets them differ.
+**D1, what is true today (believed, not proved; checked by the perturbation test after the snapshot
+fix of 3.2).** Let
+
+- `Shape(s)`: for every object type, the sequence of `(id, plan key values)` of all its records,
+  readable or not, and for every ledger the ranked account list. This is what channels 1-4 read.
+- `Meta(s) = (revision, schema_version)` (channels 5, 6).
+- `Conf(s)`: tenant configuration and the setting values views read (channel 8).
+- `Def(s)`: the definition, public structure today (every part goes to every visitor,
+  `site-as-data.md` D1).
+
+If `Obs(V, s1) = Obs(V, s2)`, with `Obs` including each readable record's `version` and `updated_at`
+(channel 7), and `Shape`, `Meta`, `Conf` and `Def` agree, then V's view replies, aggregate replies,
+manifests and parts are equal, and so are V's notices for equal events. D1 is weak on purpose: `Shape`
+is nearly everything about hidden records except their field values. It is what the code does, with
+every channel in the statement.
+
+**D2, the target.** `M2(s) = (Def_V(s), Conf(s))`, with `Def_V` the definition as served to V's class
+and audience vector (`site-as-data.md` 4). If `Obs(V, s1) = Obs(V, s2)` (`version` and `updated_at`
+included) and `M2(s1) = M2(s2)`, all of V's outputs are equal. Per channel:
+
+| # | Decision | Change |
+|---|---|---|
+| 1-4 | **Changed** | Accept and implement D-8703 in the kernel **and** in `Strata.Reads` (L1 compares the two): the candidate bound counts readable candidates; a full page returns a cursor without looking further (a following page may be empty, which D-8702 already allows, `intent.jsonc:1917`); cursors name no record (D-8702); window and ledger bounds count readable records only. Restate `redaction` over `Strata.Reads` (or prove the contract model refines it) so that L1 carries non-interference. Size M. Cost: a type with few readable records among many hidden ones needs more store work; D-8712's query budget bounds the time, and timing stays outside `Obs` |
+| 5 | **Changed** | Drop `revision` from view and aggregate replies served on the site. Manage keeps it (the reports page shows it, `web/src/views/reports.js:66`); no frontend kernel code reads it from a view reply (only `lab.js` and `settings.js`, which read other replies). Contract edit, size S. Rejected: round 1's per-viewer max-`version` stamp, which is not monotonic (deleting the newest row lowers it) and undefined for an aggregate or empty reply |
+| 6 | **Changed** | Site manifests carry no `schema_version`; site notices carry the viewer's narrowed manifest hash (`Notice::Interface { hash }`, `site-as-data.md` 8.1), builders keep `Notice::Schema`. `manifestIsOlder` orders by `schema_version` (`tenant-ui.js:79-81`); replace it with latest-request-wins: the server only returns the current narrowed manifest, so a manifest reply is stale only if it answers an earlier request than the page's latest, and the frontend kernel numbers manifest requests as it does parts (`asked`, `tenant-ui.js:52-53`). Assumes a request is served from a snapshot no older than one the page has seen (one store today; read replicas would need a check). Rejected: a per-tenant publish sequence, which counts admin-only publishes. `site-as-data.md` 8.1 should state the ordering rule |
+| 7 | **Accepted, named** | `version` is the optimistic-concurrency token (`check_version`, `kernel/src/transition.rs:884-899`) that site writes (comments, own profile) send back; a per-viewer version would break that, and `updated_at` is shown content. Suppressing `Upsert` when V's redacted record is unchanged gains nothing, since the next read shows the new `version`. The theorem includes them in `Obs` |
+| 8 | **Accepted, named** | Configuration is public site structure; it is in `M2` |
+
+Until D-8703 lands, the perturbation test (4.2) uses D1 as its oracle and holds `Shape`, `Meta`,
+`Conf` and `Def` equal, varying hidden field values and hidden records' non-key content. A second,
+known-leak suite varies `Shape` (hidden records next to page ends and the 1,600 bound, a type pushed
+past 10,000 records with few readable, hidden ledger accounts) and asserts today that V's outputs
+**differ**, which documents channels 1-4; each case flips to asserting equality as D-8703 lands.
+Under D2 the generator varies `Shape`, `revision` and `schema_version` freely.
 
 ### 3.5 Contrast, conservatively per pair
 
@@ -281,26 +342,64 @@ channels, so per-channel rounding alone does not bound the sum's direction. The 
    `lumLo = floor((wR·linLo[r] + wG·linLo[g] + wB·linLo[b]) / S)` and
    `lumHi = ceil((wR·linHi[r] + wG·linHi[g] + wB·linHi[b]) / S)`. Because the weights are
    non-negative, `lumLo ≤ 10000·L ≤ lumHi` follows from the table bounds by monotonicity alone.
-3. **Orientation per pair, decided by the test.** A pair `(a, b)` with minimum `n/d` (4.5 = 9/2,
-   3 = 3/1) passes if `d·(lumLo a + 500) ≥ n·(lumHi b + 500)` or the same with `a` and `b` swapped.
-   If the first holds, then `(La + 0.05)/(Lb + 0.05) ≥ (lumLo a + 500)/(lumHi b + 500) ≥ n/d`, whichever
-   colour is truly lighter. No token needs a fixed role.
-4. **Per-pair minima and shortfalls** as `site-as-data.md` 6.2 defines them: a shortfall applies only
-   when both tokens equal the base preset's values.
+3. **Orientation per pair, decided by the test.** A pair `(a, b)` with applicable minimum `n/d` passes
+   if `d·(lumLo a + 500) ≥ n·(lumHi b + 500)` or the same with `a` and `b` swapped. If the first holds,
+   then `(La + 0.05)/(Lb + 0.05) ≥ (lumLo a + 500)/(lumHi b + 500) ≥ n/d`, whichever colour is truly
+   lighter. No token needs a fixed role. Minima as fractions: text `9/2`, non-text `3/1`; the shipped
+   floors `29/10`, `13/5`, `14/5` (`site-as-data.md` 6.2 table).
+4. **Shortfalls, as `site-as-data.md` 6.2 item 3 defines them.** A pair listed in the base preset's
+   `acceptedShortfalls` for a scheme is held to its floor instead of its minimum only when the pair's
+   two values occur **together in one shipped combination** (preset, paper variant, accent variant,
+   scheme) of that preset; the generated table holds the finite set of such value pairs and the test is
+   membership. Measured with the reviewer's `contrast-waivers.mjs` (re-run for this revision): 100
+   waived pair instances, all in fieldnotes; 40 equal the base preset's values and 60 (papers `stone`
+   and `chalk`, for example `border-strong` on `surface-sunk` = `#86857a`/`#dcdbd4`, ratio 2.677) do
+   not, so round 1's "both equal the base values" rule would have refused a shipped preset. Under the
+   membership rule all 100 pass the integer check against their floors.
 
-The Lean statement, replacing `checkTheme_iff` as the cited theorem: with `L : τ → ℚ` the WCAG
-luminance and hypotheses `lumLo t ≤ 10000·L t ≤ lumHi t` for every token, `checkThemeB lumLo lumHi pairs = true`
-implies, for every `(a, b, n/d)` in `pairs`, that the rational WCAG ratio of `L a` and `L b` is at least
-`n/d`. This is content: its right side is the real WCAG ratio over rationals, not the check restated.
-The hypotheses are discharged by the tables:
+**A waived pair is not WCAG AA.** It meets its floor (2.6 to 2.9), below the 3:1 that WCAG 2.2
+asks of non-text contrast. A guarantee quoted outward says "every declared pair meets WCAG AA, except
+the listed border pairs of the shipped presets, which meet their stated floors".
 
-- Option A (preferred if feasible): prove the tables in Lean. Above the linear segment
-  `lin(v) = ((v/255 + 0.055)/1.055)^2.4`, and `2.4 = 12/5`, so `linLo[v]/S ≤ x^(12/5)` is the integer
-  inequality `linLo[v]^5 · 269025^12 ≤ S^5 · (1000v + 14025)^12`; for `v ≤ 10` the function is
-  `10v/32946`, exact. 512 such checks by `decide` rely on the Lean kernel's GMP-backed `Nat`
-  arithmetic, not on `native_decide`. Feasibility (elaboration time) not verified.
-- Option B: an exhaustive test of all 512 entries against the float formula with a one-unit margin
-  each way, and the tables taken as trusted data in the theorem's hypotheses.
+**What Lean can state.** The Lean project has no Mathlib and no reals (`lean/lake-manifest.json`:
+`"packages": []`; toolchain `v4.36.0`). WCAG's transfer function raises to the power 2.4, so the
+luminance of almost every colour is irrational, and round 1's "`L : τ → ℚ` the WCAG luminance" named
+something no rational function is. The theorem is stated over natural-number interval arithmetic,
+for **every** assignment of channel values inside the certified intervals:
+
+```lean
+-- x v / K stands for lin(v); a luminance at scale 10000·K is a weighted sum of three x values
+theorem checkThemeB_sound (K : Nat) (hK : 0 < K) (x : Fin 256 → Nat)
+    (hx : ∀ v, linLo v * K ≤ S * x v ∧ S * x v ≤ linHi v * K)
+    (h : checkThemeB tok shortfalls pairs = true) :
+    ∀ p ∈ pairs, let (n, d) := applicable shortfalls tok p
+      d * (lumAt x (tok p.a) + 500 * K) ≥ n * (lumAt x (tok p.b) + 500 * K) ∨
+      d * (lumAt x (tok p.b) + 500 * K) ≥ n * (lumAt x (tok p.a) + 500 * K)
+```
+
+with `lumAt x c = 2126·x c.r + 7152·x c.g + 722·x c.b` and `applicable` the floor when the pair's value
+pair is in the shortfall set, else the minimum. The conclusion is the WCAG ratio formula applied to the
+arbitrary values `x`, which the check never reads; the check reads only the tables. That is the content.
+The proof is `Nat` monotonicity; no `native_decide`.
+
+What ties `x` to WCAG lies outside the theorem, and each piece says how it is checked:
+
+1. **The tables enclose sRGB's transfer function.** Option A (preferred if feasible): Lean proves for
+   every `v`, by `decide` on `Nat` (GMP-backed in the kernel), the predicates
+   `32946·linLo v ≤ 10·v·S ≤ 32946·linHi v` for `v ≤ 10` (the linear segment `10v/32946`, exact) and
+   `linLo v^5 · 269025^12 ≤ S^5 · (1000v + 14025)^12 ≤ linHi v^5 · 269025^12` above it, since
+   `(v/255 + 0.055)/1.055 = (1000v + 14025)/269025` and `2.4 = 12/5`. Reading these as
+   `linLo v / S ≤ lin(v) ≤ linHi v / S` uses only that `t ↦ t^5` is increasing on non-negative
+   reals: a reviewed step, not in Lean. 512 checks; elaboration time not verified. Option B: the
+   tables are trusted data in the hypotheses and the test of item 3 is their only check.
+2. **The real luminance is covered.** The conclusion is linear in `x/K` and holds for every rational
+   point of the box `hx` describes, so it holds at the real point inside it (reviewed, one line).
+3. **The constants are WCAG's: an exhaustive test** in the preset build check, (a) that for all 256
+   channel values the floating-point `lin(v)·S` of WCAG's formula lies in `[linLo v, linHi v]` with at
+   least one unit to spare each way (`ui-tokens.mjs`'s threshold 0.03928 and WCAG 2.2's 0.04045
+   select the same 8-bit values, `v ≤ 10`), and (b) that over every shipped combination and pair the
+   integer check never passes a pair the float formula fails, with the count of float passes it refuses
+   reported (0 of 1,120 pair instances today, smallest float margin 0.0296; review round 2).
 
 The kernel holds the tables as generated integer constants (`site-as-data.md` 6.2: no floats in the
 kernel, `kernel/src/settings.rs:197-198`), so the same check runs at every `ChangeSchema` and in the
@@ -320,12 +419,12 @@ socket decisions. Each becomes a guarantee about the running code only with an *
 
 | Property | Test kind |
 |---|---|
-| Disclosure end to end through view assembly, `project`, the BFF and the browser | **Perturbation test** with D1 as oracle now, D2 after the change (3.4): two worlds that differ only outside `Obs(V)`; compare V's `/api/view` replies and page models. It is the only near-term evidence for disclosure past the kernel's read |
+| Disclosure end to end through the kernel's paging, view assembly, `project`, the BFF and the socket | **Perturbation test** with D1 as oracle now, D2 after the changes (3.4): two worlds that agree on `Obs(V)` (and, under D1, on `Shape`, `Meta`, `Conf`, `Def`); compare V's view and aggregate replies, manifests, parts and notices. Plus the known-leak suite of 3.4 for channels 1-4. It is the only near-term evidence for disclosure past the kernel's read |
 | Interpreter totality, old part over new data | Property test over generated parts and view models, including a held part paired with a reply whose shape changed |
 | Seeding determinism and seeds at scale | Install twice, compare the store hash (`service.rs:1012`); generator purity (`seeding.md`); kernel invariants on the seeded state |
 | Hot reload of definitions | Golden manifests and parts (`crates/substrate/tests/hot_reload_fixtures.rs:106`); browser test of an open page restyled without reload |
-| Contrast tables | Option B of 3.5 if Option A is not feasible |
-| Dom adapter and sinks | Existing: `web/test/no-sinks.test.js`, `dom-vocabulary.test.js`, `tests/e2e/xss-fuzz.spec.js`. Added: a corpus test that every value `safeUrl` returns satisfies the model's acceptance (it fails today on `/.//evil.com`, finding 4) |
+| Contrast tables and WCAG constants | The exhaustive test of 3.5 item 3 (always; the only check of the tables under Option B) |
+| Dom adapter and sinks | Existing: `web/test/no-sinks.test.js`, `dom-vocabulary.test.js`, `tests/e2e/xss-fuzz.spec.js`. Added: a corpus test that every value `safeUrl` returns satisfies the model's acceptance, with the six protocol-relative variants of finding 4 (it fails today) |
 | Frontend kernel purity | A source scan of `web/src/kernel` like `purity.rs` (does not exist) |
 
 ### 4.3 Only reviewable
@@ -347,7 +446,8 @@ On a page that runs tenant JavaScript:
   it models (**L1**), for policies of the modelled shape, because tenant code reaches data only
   through requests the platform authorizes as some principal. Sessions, storage and the socket path
   are covered by tests, not proofs (`obligations.rs:93`). `frames_readable` is an **L0** statement
-  about a modelled socket, not a bound on the real one. Rate and write quotas apply (**L2**).
+  about a modelled socket, not a bound on the real one. Rate and write quotas apply: limits generated
+  from the specification, enforcement hand-written in `crate::quota` and tested (not L2, section 1).
 - **Void on that page**: `Client/Dom`, `Browser/*`, `Client/Privacy` (which excludes code in the
   origin, `Privacy.lean:22-23`), `UI/Visibility` as a statement about the screen
   (`tenant-code.md` section 5 agrees).
@@ -381,20 +481,29 @@ its own visitors is the tenant's responsibility."
    Until then, a test that parses `Dom.lean:60-87` and compares it with `ALLOWED_TAGS`/`ALLOWED_ATTRS`.
    List equality alone does not transfer the Dom theorems, because URLs are filtered elsewhere
    (finding 4): also either model `urlOk` as "`sitePath` returns non-null" with the URL parser trusted,
-   or narrow `sitePath` to refuse a result that starts with `//` and then to `sameSitePath`.
+   or narrow `sitePath` to refuse a result that starts with `//` (which covers every variant of
+   finding 4) and then to `sameSitePath`. `web/src/generated/site-path.js` is generated, so the
+   narrowing is a change to specc's emitter (`crates/spec-compiler`) or the `spec.jsonc` input it reads,
+   followed by regeneration; editing the generated file would be overwritten.
 6. **Pin, and flag restatements.**
    - A `Verifies:` line on every theorem this document cites (section 1 lists the unpinned ones).
    - `Witness:` and `Broken:` for every disclosure, authorization and gateway requirement (extend
      `WITNESS_PREFIXES`, `gate-evidence.mjs:561`).
    - **Definitional detector.** `lean/Audit.lean` gains `auditShallow`: for each `Verifies:`
      declaration, try to re-prove its statement with one fixed, heartbeat-bounded script (`intros`,
-     `unfold` every Strata definition the statement names, `simp`). If it succeeds, the row is
+     `unfold` every Strata definition the statement names, then `simp`, and as a second attempt
+     `simp_all` with the hypotheses in), and record which attempt succeeded. A success makes the row
      `shallow`, and the gate reports a requirement whose only theorems are shallow as
-     "Definitional", not "Proven". It would flag `check_iff` and `checkTheme_iff` (whose proofs are
-     exactly that script) and not `orphan_valid` or `incremental_valid`. It is a heuristic: it misses
-     a restatement that needs one more lemma, and it flags an easy but meaningful theorem, which is
-     why it relabels rather than refuses. The remedy for a flagged requirement is a statement against
-     an independent specification (as 3.5's rational WCAG ratio) or an **L1** link.
+     "Definitional", not "Proven". Predicted: the first attempt flags `check_iff`, `checkTheme_iff`
+     and `text_is_only_text`; only the second could flag `orphan_removes_only_failing` and
+     `orphan_keeps_valid` (they need a hypothesis); neither flags `checked_bindings_resolve`,
+     `orphan_valid` or `incremental_valid`. So today it relabels DS-006 only; DS-001 keeps
+     `checked_bindings_resolve`, and DS-013 keeps `orphan_valid` (`Composition.lean:136-145`, `:373-392`).
+     All three survivors are near-definitional, so the detector alone overstates them. The near-definitional theorems
+     it misses are why the Kind column of section 2 is kept by review. It is a heuristic: it misses a
+     restatement that needs one more lemma, and it flags an easy but meaningful theorem, which is why
+     it relabels rather than refuses. The remedy for a flagged requirement is a statement whose
+     conclusion the check does not read (as 3.5's `checkThemeB_sound`) or an **L1** link.
 7. **Byte fixtures (L4)** for anything that crosses a boundary by hash: manifests, parts, releases.
 
 Rejected: proving the JavaScript or the Rust directly (the owner chose compiled Lean over Aeneas or
@@ -405,16 +514,16 @@ differential, which is how finding 1 happened.
 
 | Attacker and capability | Threat | Control | Evidence or work |
 |---|---|---|---|
-| Tenant owner or agent writing definitions | A block bound to data its viewers may not read | Kernel binding check; reads under the viewer | Kernel read answers are **L1** (redaction included); past the read, the perturbation test (S) and D2 (3.4); binding check M |
+| Tenant owner or agent writing definitions | A block bound to data its viewers may not read | Kernel binding check; reads under the viewer | Field redaction in read answers **L1**; non-interference of reads **L0** (`redaction`), false of the kernel until D-8703 (3.4 channels 1-4); past the read, the perturbation test (S) and D2; binding check M |
 | Same | Admin block shown to members | Strict audiences, `dflt` derived from grant rules | `admin_needs_role` (**L0**, weaker than its docstring); not built |
 | Same | A definition that breaks after a schema change | Orphaning; held parts | `orphan_removes_only_failing`, `orphan_keeps_valid` (**L0**); `held` (`tenant-ui.js:54-66`), no property test |
 | Same | Unreadable theme | Kernel contrast check (3.5) | Not enforced for tenant values today; preset check has waivers and floats (finding 1) |
 | Same | Shadowing a platform route | Reserved prefixes and precedence (anti-shadowing) | `update.js:248-249` (catch-all excepted); no proof, S |
-| Same | **Collecting credentials with a lookalike form** on an unclaimed address, using the interpreter's `password` control (`tenant-ui.js:15-16`; `UiControl::Password`, `model-core/src/types.rs:10792-10794`) or a `text` control | Structural (`isolation-aws.md` 3.1): no manage credential can be typed (manage needs a passkey bound to the manage origin, C2, G2-G3); sign-in pages only on `M_t` (`site-as-data.md` 5.1). Refusing `password` in tenant forms (`site-as-data.md` T7) is a lint, not a control | Not held today: every sign-in method yields the same session (`signin/mod.rs:75-81`). Residual: a site-member password for that tenant, and the same password if the person reused it at another tenant (accounts appear tenant-scoped, `signin/mod.rs:121`; not fully verified). Route precedence does nothing here |
-| Tenant JavaScript | Acting as the platform or another tenant | Gateway kernel (tenant from host, surface admission, origin and CSRF), origin separation, kernel authorization | Kernel **L1**; gateway T1-T5 (S-M, 5.3); origins reviewable (`tenant-code.md`, `isolation-aws.md`) |
+| Same | **Collecting credentials with a lookalike form** on an unclaimed address, using the interpreter's `password` control (`tenant-ui.js:15-16`; `UiControl::Password`, `model-core/src/types.rs:10792-10794`) or a `text` control | Structural (`isolation-aws.md` 3.1): no manage credential can be typed (manage needs a passkey bound to the manage origin, C2, G2-G3); sign-in pages only on `M_t` (`site-as-data.md` 5.1). Refusing `password` in tenant forms (`site-as-data.md` T7) is a lint, not a control | Not held today: every sign-in method yields the same session (`signin/mod.rs:3-7`, `:294`). Residual: a site-member password for that tenant, and the same password if the person reused it at another tenant (accounts appear tenant-scoped, `signin/mod.rs:121`; not fully verified). Route precedence does nothing here |
+| Tenant JavaScript | Acting as the platform or another tenant | Gateway kernel (tenant from host, surface admission, origin and CSRF), origin separation, kernel authorization | Kernel **L1**; gateway T1-T8 (S-M, 5.3); origins reviewable (`tenant-code.md`, `isolation-aws.md`) |
 | Tenant JavaScript | Reading its own members' data and sending it out | None by design | Product terms (4.4) |
 | Member of tenant A | Reading tenant B's records, definitions or notices | Tenant from host and session (gateway); kernel reads under `ctx.tenant` | The model's read takes one tenant's state (`Main.lean:941`); the Rust `read` takes the whole `State` with a context (`kernel/src/read.rs:157-161`), so confinement there rests on the read differential, the storage conformance test `tenants_are_isolated` (`storage-api/src/conformance.rs:473`) and `a_session_of_one_tenant_is_nobody_on_another` (`backend/tests/service.rs:754`). `step_isolated` is a write property and is not cited here. Host-to-tenant: gateway T1, not yet modelled |
-| Member of tenant A | Learning the volume and timing of hidden writes | D2 (per-viewer stamp) | Leaks today through `revision` (3.4) |
+| Member of tenant A | Learning hidden state of their own tenant through paging, refusals and metadata: hidden records near V's page ends, a hidden id at the bound, a type's size past 10,000, tenant-wide write and schema-change volume | D-8703 in the kernel; drop `revision` and `schema_version` from site replies, manifests and notices (D2, 3.4) | Leaks today through channels 1-6 of 3.4. Residual by decision: per-record `version` and `updated_at` reveal that and when a readable record was written, hidden-field writes included (channel 7) |
 | A reader of the documentation | Taking a model theorem, or a definitional one, for a guarantee | Labels, pins, definitional detector | Section 2 "Kind" and "Pinned" columns; 5.6 |
 
 ## 7. Theorems and tests to add, in order
@@ -422,10 +531,10 @@ differential, which is how finding 1 happened.
 | # | Item (and link) | Owner | Difficulty | Why this order |
 |---|---|---|---|---|
 | 1 | Gateway: host to tenant and origin kind (T1, T4), origin and CSRF (T2), surface and method admission; executable model and line differential | Gateway kernel | S-M | Precondition of every kernel guarantee; small pure functions; today tests only |
-| 2 | Disclosure: perturbation test with D1 now; the single-snapshot title fix; the `revision` contract change, then D2 as the oracle | Backend, substrate, BFF | S each | The gap past the kernel's read; the test is the only near-term evidence |
-| 3 | Contrast per 3.5: lo/hi tables, per-pair minima and orientation, rational theorem, tables by Option A or B; kernel check differential-tested | Backend kernel | S-M | Fixes a present mismatch; prerequisite for tenant-chosen colours |
-| 4 | Dom: list equality, the `safeUrl` corpus test, narrow `sitePath`; pin `text_is_only_text`; "two pinned theorems" until then | Frontend | S | Makes the closest tenant-facing proof true of the code |
-| 5 | Pins and the definitional detector (5.6) | Gate | S | Stops definitional theorems counting as Proven |
+| 2 | Disclosure, in this order: (a) accept D-8703 and implement it in the kernel and in `Strata.Reads`, and restate `redaction` over `Strata.Reads`; (b) perturbation test with D1 and the known-leak suite, now; (c) the single-snapshot title fix; (d) drop `revision` and `schema_version` from site replies and manifests, `Notice::Interface` on the site, latest-request-wins for manifests; then D2 as the oracle | Kernel, Lean read model, backend, substrate, BFF, frontend kernel | M (a), S each (b-d) | Today's kernel fails non-interference (3.4); the test is the only near-term evidence past the read |
+| 3 | Contrast per 3.5: lo/hi tables, per-pair minima, membership shortfalls and orientation, `checkThemeB_sound`, tables by Option A or B, the exhaustive WCAG test; kernel check differential-tested | Backend kernel | S-M | Fixes a present mismatch; prerequisite for tenant-chosen colours |
+| 4 | Dom: list equality, the `safeUrl` corpus test, narrow `sitePath` in specc's emitter; "two content theorems" (`text_is_only_text` is definitional) | Frontend, spec compiler | S | Makes the closest tenant-facing proof true of the code |
+| 5 | Pins and the definitional detector (5.6); `fe-020..fe-023` off `checked` (finding 6) | Gate, specification | S | Stops definitional and empty requirements counting as Proven or checked |
 | 6 | Notice safety per record over `notice_with`, differential-tested | Substrate | S-M | Small; replaces the tenant-level `frames_readable` as the cited bound |
 | 7 | Route anti-shadowing and order independence, with pattern uniqueness in the kernel | Frontend, kernel | S | Small; not a phishing control |
 | 8 | Composition check and orphaning on concrete types, with content-bearing statements, in the executable model and DRT | Kernel | M | When site-as-data's composition lands |
@@ -442,11 +551,16 @@ Seeding gets tests, not theorems (`seeding.md`).
 - **Model-first versus code-first.** Lean for designs before code catches design errors cheaply
   (`docs/design-system.md:2240-2372`) but produces theorems nobody can cite as guarantees. Kept for
   design; a link is required before a theorem is quoted outward.
-- **D1 versus D2.** D1 is true now and honest about its leak; D2 needs a contract change but removes a
-  real covert channel. The change is small because no frontend kernel code reads `revision` from a view.
-- **Integer luminance.** Rounding conservatively rejects a few pairs that pass the real test. The gain
-  is a check whose soundness is a theorem against the rational WCAG ratio, with the transfer function
-  either proved (Option A) or tested exhaustively (Option B).
+- **D1 versus D2.** D1 is what the code does, with every channel in the statement, and so weak that
+  it protects only hidden field values. D2 needs D-8703 in the kernel (M; reads that page past many
+  hidden records cost more store work) and small reply, manifest and notice changes (S). It keeps
+  per-record `version` and `updated_at` as a named channel because the version is the write
+  concurrency token.
+- **Integer luminance.** Rounding conservatively rejects a few pairs that pass the real test (none of
+  the shipped ones). The gain is a check whose soundness for every channel value inside the certified
+  intervals is a Lean theorem; that the intervals enclose WCAG's transfer function is proved up to a
+  reviewed monotonicity step (Option A) or tested exhaustively (Option B), and the constants are
+  checked against WCAG's formula by test either way.
 - **A second pure crate.** The gateway kernel adds a crate and a purity scan entry. Rejected
   alternative: substrate as the one BFF kernel, which would couple six crates to browser policy and
   hide the edge decisions under "shell".
@@ -459,18 +573,23 @@ Seeding gets tests, not theorems (`seeding.md`).
 
 1. Owner: confirm the split of 3.2 (substrate for page content, `crates/gateway-kernel` for edge
    security), or choose the `substrate::gateway` fallback.
-2. Is the `revision` contract change of D2 acceptable now, and is `schema_version` acceptable in `M`
-   until class parts land?
+2. Owner: accept D-8703 (currently "Proposed, not yet accepted", `intent.jsonc:1919-1925`), and the
+   site reply changes of D2 (no `revision` or `schema_version` on the site)? And accept per-record
+   `version`/`updated_at` as a permanent named channel (3.4, channel 7)?
 3. Option A or B for the contrast tables (3.5)? A is worth one day's attempt.
 4. Does the owner accept "Proven (model)" as a public label, or only **L1**-linked theorems?
 5. Should requirements whose only theorems are flagged shallow be shown as "Definitional" in
    `docs/verification.md` immediately?
 6. Are platform accounts strictly per tenant, so that a site-member password phished on one tenant
    opens nothing elsewhere unless the person reused it? (`isolation-aws.md` C3 assumes so.)
-7. Are view cursors functions of visible rows only (3.4)?
+7. Closed (round 2): view cursors and page ends are **not** functions of visible rows today
+   (`query_plan.rs:1863-1880`; D-8703; `docs/verification.md:1238`); 3.4 channels 1-2.
 8. The obligation and assumption texts in `obligations.rs:110-117` and `docs/verification.md:209-210`
-   predate the read differential and the query, constraint, workflow and event modules: update them
-   with this work or separately?
+   predate the read differential and the query, constraint, workflow and event modules, and
+   `fe-020..fe-023` claim `checked` with nothing behind them (finding 6): fix them with this work or
+   separately?
+9. Do read replicas, if introduced, serve a manifest request from a snapshot older than one the page
+   has seen? Latest-request-wins (3.4, channel 6) assumes not.
 
 ## Review log
 
@@ -489,3 +608,18 @@ Seeding gets tests, not theorems (`seeding.md`).
 | 1 | B-F11 Dom transfer | minor | Accepted, and extended: `sitePath('/.//evil.com')` returns `//evil.com` (checked with bun); corpus test and narrowing in 4.2, 5.5, 7 |
 | 1 | B-F12 stale model scope | minor | Accepted; scope from `lean/Strata.lean` imports; both stale texts named; Q8 |
 | 1 | B-F13 substrate L1 sizing | minor | Accepted; sized L (5.2), perturbation test named as the near-term evidence |
+| 2 | F1 D1 false today (paging, bound cursor, 10,000 refusals, ledger) | blocker | Accepted, verified (`query_plan.rs:93`, `:1812-1880`; `aggregates.rs:20-24`, `:485-495`; `ledger.rs:2166-2168`; D-8703 proposed, `intent.jsonc:1919-1925`; `verification.md:1238`). 3.4 rewritten: channel table 1-8; D1 restated with `Shape`, `Meta`, `Conf`, `Def`; D2 needs D-8703 in kernel and `Strata.Reads`; known-leak suite; Q7 closed; item 2 of 7 starts with D-8703 |
+| 2 | F2 contrast theorem over a non-existent rational WCAG luminance | major | Accepted (no Mathlib, `lake-manifest.json`). `checkThemeB_sound` stated over `Nat` intervals for every channel assignment inside the tables; the fifth-power reading and the real point are named reviewed steps; WCAG constants tied by an exhaustive test; "real WCAG ratio" removed from 3.5 and 5.6 |
+| 2 | F3 shortfall rule contradicts `site-as-data.md` 6.2 | major | Accepted, re-measured (100 waived, 60 not equal to base). Membership rule copied; floors as `29/10`, `13/5`, `14/5`; conclusion is the applicable minimum; waived pairs stated as not AA |
+| 2 | F4 gateway machines "generated, L2"; T-ids; section number | major | Accepted (`bff-kernel.md` 3.6, 7.1). Hand-written pure steps with L1-style differential; T4 wording; T1-T8; 3.6 |
+| 2 | F5 `statements.txt` as proof evidence | major | Accepted (`gate-evidence.mjs:601-604`, `lean-audit.mjs:46-49`, `spec-gate.mjs:499-519`). Header names the gate's lake build and audit, not re-run; axiom rule limited to `Verifies:` theorems (1) |
+| 2 | F6 D2 leaves manifest, notice and row channels | major | Accepted, decided per channel (3.4 D2 table): `revision` dropped on the site (stamp rejected); manifest `schema_version` dropped, latest-request-wins ordering, `Notice::Interface` per `site-as-data.md` 8.1; per-row `version`/`updated_at` accepted and named (concurrency token, `transition.rs:884-899`); `Upsert` fires for hidden-field writes (verified, `subscribe.rs:470-477`); threat row narrowed |
+| 2 | F7 "L1 (redaction included)" | major | Accepted (`Redaction.lean:111-121` vs `query_plan.rs:1845-1856`). Field redaction L1, non-interference L0 and false until D-8703, in 0, 2, 3.3, 3.4, 6 |
+| 2 | F8 quotas L2 | minor | Accepted (`machines.rs:2345-2350`, `app.rs:171-173`, `outbox.rs`). 4.4 reworded; L2 row says the backend runs only the outbox |
+| 2 | F9 snapshot fixes the reply, not the page | minor | Accepted. `compose(part_h, reply)` in 3.2; D1/D2 over replies, manifests, parts and notices |
+| 2 | F10 more definitional theorems; detector prediction | minor | Accepted (`Dom.lean:329`, `Composition.lean:383-398`). Kind column; `simp_all` second attempt; predicted relabel DS-006 only, survivors near-definitional (DS-013 kept by `orphan_valid`, not by `incremental_valid`, which no `Verifies:` names) |
+| 2 | F11 `auditBroken` direct use only | minor | Accepted (`Audit.lean:55-57`); added to 1 |
+| 2 | F12 `sitePath` wider, generated | minor | Accepted, re-run (`sp.mjs`): six variants; `form-action`, dev server without CSP, suspected `navigate` divergence; fix in specc (5.5, 7) |
+| 2 | F13 `fe-020..fe-023` hand-off | minor | Accepted (`frontend.jsonc:46-49`); finding 6, item 5 of 7, Q8 |
+| 2 | F14 L4 is also mechanical | minor | Accepted; section 0 names the codec, which nothing in production runs |
+| 2 | F15 citation drift | minor | Accepted: `signin/mod.rs:3-7`, `:294`; `ui-tokens.mjs:172`, `:187`, `:189-192`; `statementProblems` `:607`, `spec-gate.mjs:515`; `Main.lean:313`; stale `formal-verification.md:298-303` noted in 1 |
