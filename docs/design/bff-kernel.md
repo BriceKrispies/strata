@@ -1,6 +1,6 @@
 # A kernel for the gateway (the BFF)
 
-Workgraph ST-31. Status: design, revised after adversarial review rounds 1 and 2, a consistency
+Workgraph ST-31. Status: design, revised after adversarial review rounds 1, 2 and 3, a consistency
 pass across the six design documents (round C) and the owner's decision on crate ownership of
 2026-11-28 (round C2; log at the end).
 Nothing here is built unless it carries a citation.
@@ -12,7 +12,7 @@ Nothing here is built unless it carries a citation.
 `site-as-data.md` (the site definition, its bootstrap, the route grammar), `tenant-code.md` (origins,
 surfaces, releases, host bindings), `isolation-aws.md` (planes, CloudFront, accounts), `seeding.md`,
 `guarantees.md` (proof levels L0/L1/L2 and what is proved today). What those docs had to change to agree
-with this one is listed in section 11 (all done).
+with this one is listed in section 11 (round 3 reopens `site-as-data.md` and `guarantees.md`).
 
 ## 0. Summary
 
@@ -49,8 +49,8 @@ with this one is listed in section 11 (all done).
   `gateway-outage-flow-impl`) are reused as generated steps after a bounded refactor that moves the
   `Machine` trait into a pure crate (3.6); host list and socket steps, which have no spec machine, are
   hand-written and tied to Lean.
-- About 24-34 weeks of focused work in thirteen steps, plus 1-2 weeks for the machine refactor; the
-  first seven steps (about 8-11 weeks) pay off without the rest (section 8).
+- About 24-35 weeks of focused work in thirteen steps, plus 1-2 weeks for the machine refactor; the
+  first seven steps (about 8-11.5 weeks) pay off without the rest (section 8).
 
 ## 1. Was the BFF kept kernel-free on purpose?
 
@@ -75,7 +75,7 @@ authorizer; removing a hand-written check still refuses". WG-5262 is cancelled a
 example (the socket upgrading a visitor) was settled by changing the contract (`subscribe-events` is
 `scheme: anonymous` under D-8260, `boundary.jsonc:325`, `intent.jsonc:1799`). Commit `ba40db97`
 settled WG-5261/5262 by copying capabilities, roles and step-up into ten `Admission { ... }` literals
-(six in `routes.rs`, four in `files.rs`; struct at `routes.rs:554-570`) plus the path table
+(six in `routes.rs`, four in `files.rs`; struct at `routes.rs:547-552`, its `admit` at `:554-570`) plus the path table
 `desk_capability` (`routes.rs:1468-1479`). The drift mechanism remains.
 
 ## 2. Inventory of the decisions the BFF makes
@@ -114,7 +114,7 @@ unless another file is named.
 | G2 | `guard_write`: origin, then a live session's token; no session is `unauthenticated` | 510-538 | Pure given the session answer |
 | G3 | A `tenant` input naming another tenant is refused 403 after `guard_request` (a visitor token suffices), before any session-liveness check | `json_after_guards` 455-507; `another_tenant` 410-431 | Pure |
 | G4 | JSON bodies capped at 2 MiB. A JSON content type with an unparsable body is refused after the guards; a non-JSON content type passes to the handler (470-473), where axum's `Json` extractor answers 415 before any guard. **Bodies are read before the guards everywhere**: `json_after_guards` reads at 474-478, and every handler's `Bytes` or `Json` extractor runs before its guard (uploads: `files.rs:129-136`, limits `routes.rs:3462, 3467`) | Pure decision; reading order is the defect of 2.9 |
-| G5 | Capabilities, roles, step-up hand-copied from contracts and asked of `/internal/admit` | `Admission` 554-570; `view` 1650-1661 via `desk_capability`; `files.rs:137-145` and others | Data hand-written. A second copy of part of it is `backend/src/precheck.rs:42-86` (`RULES`, 27 operations, all-of only, `holds_all` 114-136), applied by the backend's `gate` (`http.rs:1184-1197`), which passes any path not in the table (`precheck.rs:98-101`). No upload path is in `RULES` |
+| G5 | Capabilities, roles, step-up hand-copied from contracts and asked of `/internal/admit` | `Admission` 547-552, `admit` 554-570; `view` 1650-1661 via `desk_capability`; `files.rs:137-145` and others | Data hand-written. A second copy of part of it is `backend/src/precheck.rs:42-86` (`RULES`, 27 operations, all-of only, `holds_all` 114-136), applied by the backend's `gate` (`http.rs:1184-1197`), which passes any path not in the table (`precheck.rs:98-101`). No upload path is in `RULES` |
 | G6 | Development actions only when `cfg.dev`, owner only except `age-authentication` | `dev` 2216-2259 | Pure on the session answer |
 | G7 | Body fields forwarded per route | `signin.rs` `credentials`; `second_factor` 670-676; invite, recovery 788-825; `webhooks.rs:52-73`; identity 2800-2831; `SEGMENT_ROUTES` 3067-3075; `INBOX_ROUTES` 3210; `PRODUCT_WRITES` 3243; `JOB_WRITES` 2974; `upload_query` (`files.rs:111-120`) | Pure; hand tables |
 | G8 | View request limits (path, `fields`, `limit`, `cursor`, other parameters) | 1646-1682 | Pure |
@@ -136,7 +136,14 @@ Details that matter below. `page` calls `/internal/session`, then the view, **in
 (2387-2388), treats a session failure as presentation only (site name "Strata", no preset,
 2389-2393, 2421-2427), maps a view error other than not-found and unavailable to 200 with no view
 (2388-2394), and answers 503 when `index.html` is missing (2371-2374). The router's fallback is
-`get(page)` (3496), so an unmatched non-GET outside `/api` is answered 405.
+`get(page)` (3497), so an unmatched non-GET outside `/api` is answered 405.
+
+**Backend errors today.** `backend()` maps every non-success answer the same way: the body is parsed
+as `ErrorReply`, its `correlation` replaced with the visit's, and the browser status is
+`ErrorCode::status()` of the reply's `code`, not the backend's HTTP status; a transport error or an
+unparsable body is 503 `unavailable` (`routes.rs:317-333`, `Failure` 43-62,
+`protocol/src/api.rs` `ErrorCode::status`). The service relays (`oauth_token` and the rest) use the
+same builder (2694-2708).
 
 **Backend headers today.** Every backend call carries `x-strata-service` (the service credential),
 `x-strata-site`, `x-correlation-id`, and when present `x-strata-session` (the cookie's token),
@@ -233,37 +240,48 @@ pub fn cap_step(c: &Caps, key: &CapKey, event: CapEvent) -> (Caps, bool);
 ```
 
 ```rust
+use core::net::IpAddr;                          // not std::net: purity.rs:12 forbids it
+
+pub enum Method { Get, Head, Post, Put, Patch, Delete, Options, Other }  // kernel-owned, no `http`
 pub struct Head {
-    method: Method, target: String, peer: IpAddr,
-    headers: BTreeMap<String, Vec<String>>,     // every header, lower-cased, every line kept
+    method: Method,
+    target: Vec<u8>,                            // raw request-target; 3.4 rule 1 accepts origin-form only
+    peer: IpAddr,
+    headers: BTreeMap<String, Vec<Vec<u8>>>,    // name lower-cased; values as bytes, every line kept
 }
 pub struct Moment { now_ms: i64, entropy: [u8; 32] }
+pub struct Prefix { addr: IpAddr, len: u8 }      // hand-rolled CIDR (3.6 allowance)
 pub struct Config {
     plane: Plane,                               // Site | Manage | Dev (both); section 4.5
     sites: BTreeMap<Host, (Tenant, HostKind)>,  // development only, after step 7 (tenant-code.md 4.1)
-    origins: Vec<String>, trusted_proxies: Vec<IpAddr>, limits: Limits,
+    origins: Vec<String>, limits: Limits,
+    trusted: Vec<Prefix>,                       // peers whose forwarding headers are believed (E1)
+    viewer_header: Option<String>,              // "cloudfront-viewer-address" on AWS (isolation-aws.md 4.3)
     token_key: [u8; 32], service_token: Secret, refresh: Refresh, spec_hash: &'static str,
 }
-// tenant-code.md 4.1's binding snapshot, field for field
+// tenant-code.md 4.1's binding snapshot, field for field (the listing schema is 3.2.1)
 pub struct Binding {
     tenant: Tenant, kind: HostKind, origins: Vec<String>,
     verified: bool, verified_at: Option<Ms>, certificate_state: CertState,
     signin: OnOff, code: CodeMode, hold: Option<Hold>, epoch: u64, kind_since: Ms,
 }
+pub enum HostKind { Site, Manage, Legacy }       // Legacy: a kindless binding before step 7 (8)
 
 pub enum Event {
     Charged(bool),                              // answer to Action::Charge
     Fetched(Need, Result<Answer, Fault>),       // answer to Action::Fetch
-    Body(Result<Bytes, BodyFault>),             // answer to Action::ReadBody
+    Body(Result<Vec<u8>, BodyFault>),           // answer to Action::ReadBody
     Called(CallId, Result<BackendReply, Fault>),// answer to Action::Call
+    HostsRefreshed(Hosts),                      // answer to RefreshHosts { wait: true }: the current snapshot
 }
 pub enum Action {
     Charge(RateKey),                            // shell runs window_step under its lock
-    Fetch(Need),                                // a read: session, admission, release manifest, title
+    Fetch { need: Need, call: Call },           // a read the kernel built; gating or content per plan (3.4 rule 3)
     ReadBody { kind: BodyKind, limit: usize },  // only reachable after the guard phase (3.4)
     Call(Call),                                 // the operation; never retried by the shell
     Reply(Reply),                               // the last action of every run
-    Upgrade(UpgradeGrant), Log(LogLine), RefreshHosts { miss: bool }, Hold(CapKey),
+    RefreshHosts { miss: bool, wait: bool },    // shell runs hosts_step under its lock (3.2.1)
+    Upgrade(UpgradeGrant), Log(LogLine), Hold(CapKey),
 }
 pub enum Need {
     Session, SessionAnonymous, Release, TenantTitle(ViewId),
@@ -279,11 +297,63 @@ pub struct Reply { status: u16, headers: Vec<(String, String)>, body: ReplyBody 
 pub enum ReplyBody { Empty, Json(Value), Html(String), Relay { allow: &'static [&'static str] } }
 ```
 
-`Call.headers` is exactly: `x-strata-service` (from `Config`), `x-strata-host` (canonical host,
-3.4 rule 1), `x-strata-site` (cross-check, 4.2), `x-strata-source` (E1), `x-strata-origin` (only if it
-equals an `Origin` that passed the kind-aware check), `x-strata-session` (only a cookie value that
-passed V5), `x-strata-spec`, `x-correlation-id`, `idempotency-key` (only a value that passed V4). The
-socket relay's upstream set is the same minus origin and idempotency.
+Every request the gateway sends to the backend is a `Call` the kernel built, wherever it appears:
+`Action::Call`, the `call` of `Action::Fetch`, `HostAction::Fetch` (3.2.1) and the upstream request of
+`UpgradeGrant`. Each `Need` maps to one backend request:
+
+| Need | Backend request (all `POST` with JSON today, `routes.rs:298-303`) | Body | Header set |
+|---|---|---|---|
+| `Session` | `/internal/session` (363, 524, 574, 2387) | `{}` | visitor set |
+| `SessionAnonymous` | `/internal/session` (1440, after logout) | `{}` | visitor set without `x-strata-session` |
+| `Release` | the release read of `tenant-code.md` 4.6 (not built; path fixed there) | `{}` | visitor set without session and idempotency |
+| `TenantTitle(view)` | `/internal/ui`, then the screen of `view` (`tenant_title` 3299-3314) | `{}` | visitor set |
+| `Admit(row)` | `/internal/admit` (`Admission::admit` 554-570) | the row's `Admission` | visitor set |
+
+The **visitor set**, used by every `Call`, `Fetch` and the upgrade unless the table says otherwise, is
+exactly: `x-strata-service` (from `Config`), `x-strata-host` (canonical host, 3.4 rule 1),
+`x-strata-site` (cross-check, 4.2), `x-strata-source` (E1), `x-strata-origin` (only if it equals an
+`Origin` that passed the kind-aware check), `x-strata-session` (only a cookie value that passed V5),
+`x-strata-spec`, `x-correlation-id`, `idempotency-key` (only a value that passed V4). The socket
+relay's upstream set is the visitor set minus origin and idempotency. The **hostless set**, used only
+by `HostAction::Fetch` and the shell's health probe, is `x-strata-service`, `x-strata-spec`,
+`x-correlation-id`: these requests act for no visitor and carry no host (4.2, step 7).
+
+#### 3.2.1 The host list and the miss round trip
+
+The listing the gateway consumes is the answer of `POST /internal/platform/hosts` with body `{}`
+(today `{hosts: [{host, tenant, origins}]}`, `bff/src/hosts.rs:63-75, 199-213`). Step 7 widens it,
+in the backend, to:
+
+```json
+{ "listed_at": 1764300400000,
+  "hosts": [ { "host": "fieldnotes.strata-sites.example", "tenant": "fieldnotes", "kind": "site",
+               "origins": ["https://fieldnotes.strata-sites.example"], "verified": true,
+               "verified_at": 1764300300000, "certificate_state": "issued", "signin": "on",
+               "code": "enabled", "hold": null, "epoch": 41, "kind_since": 1764300000000 } ] }
+```
+
+Each entry is `tenant-code.md` 4.1's binding snapshot. On **every** plane the listing holds every
+binding of both kinds, so a site gateway can tell a manage host (421) from an unknown one (404);
+bindings are public in DNS, so this discloses nothing new. A listing with a duplicate host, an
+unknown `kind` or a malformed host is refused whole and the previous one kept (2.9 item 6). Before
+step 7 entries have no `kind` and parse as `HostKind::Legacy` (section 8, step 4).
+
+The round trip, with no decision in the shell:
+
+1. `start` resolves the canonical host in its `Hosts` snapshot. If it is unknown, or the snapshot is
+   older than `refresh.max_age`, `start` emits `RefreshHosts { miss: !known, wait: true }` and stops
+   in state `AwaitHosts`; nothing else of the head phase has run.
+2. The shell runs `hosts_step(meta, policy, Wanted { miss, now })` under the host lock. The step
+   returns `HostAction::Fetch(call)` only if due (miss interval passed, and a miss or an aged list),
+   which the shell performs and feeds back as `HostEvent::Listed(result)`. Either way the shell then
+   feeds `Event::HostsRefreshed(current snapshot)`.
+3. In `AwaitHosts` the kernel re-runs the head phase on the new snapshot exactly once. A host still
+   unknown is 404; the run never emits a second `RefreshHosts { wait: true }` (T8).
+
+This is today's behaviour (`envelope` awaits `refresh_if_due(&bff, !known)` before routing,
+`routes.rs:2571-2573`; one fetch at a time, `hosts.rs:178-192`), so it is not on the allow-list.
+`RefreshHosts { wait: false }` is fire-and-forget: the shell runs the same `hosts_step` on its own
+task and feeds nothing back; it is emitted before the `Reply` of a cross-check refusal (4.5 rule 4).
 
 `Head` has no `:authority` field: the server is HTTP/1 only (workspace `hyper` features `["http1",
 "server"]`, `hyper-util` `http1`, `Cargo.toml:86-87`; no `h2` crate in `Cargo.lock`), and behind an ALB
@@ -299,15 +369,17 @@ features = ["json"]` (`Cargo.toml:80`), and the crates the feature pulls (`tokio
 state their method set explicitly.
 
 The **shell driver** is one loop: perform the actions in order (a `Fetch` list may run concurrently),
-feed each answer back as an event, stop at `Reply`, apply `seal` (part of the kernel; it is the last
-transition of every run). A shell scan test (3.6) fails if the driver branches on anything but the
-`Action` variant.
+sending each `Call` exactly as built, feed each answer back as an event, stop at `Reply`, apply
+`seal` (part of the kernel; it is the last transition of every run). A shell scan test (3.6) fails if
+the driver branches on anything but the `Action` variant, or adds a header to a `Call`.
 
 ### 3.3 Plans
 
 `Req` is `{ head facts, plan: Plan, state }`. `Plan` is a closed enum, one variant per request shape
-that exists today; each has its own small state set. Four of them in full. Rows marked **(change)**
-differ from today on purpose and are on the shadow allow-list (3.8).
+that exists today; each has its own small state set. Every plan begins with the head phase of 3.4
+rule 1 (including the host round trip of 3.2.1), which is not repeated in the tables. `Fetch(N)`
+abbreviates `Fetch { need: N, call }` with the call of 3.2's table; `Reply(mapped)` is 3.3.1's
+mapping. Rows marked **(change)** differ from today on purpose and are on the shadow allow-list (3.8).
 
 **Guarded write** (`POST /api/records`, members, settings, ... ; `guard_write` today):
 
@@ -321,7 +393,7 @@ differ from today on purpose and are on the shadow allow-list (3.8).
 | AwaitAdmit | `Ok(admitted)` / `Ok(refused)` / `Fault` | `ReadBody(Json, 2 MiB)` / `Reply(403 or step-up)` / `Reply(503)` |
 | AwaitBody | `Body(Ok)`, valid JSON, no foreign `tenant` | `Call(op, Json(picked fields))` |
 | AwaitBody | not JSON content type / unparsable / foreign tenant / too large | `Reply(415 / 400 / 403 / 413)` **(change: today a non-JSON content type is refused 415 by the extractor before any guard)** |
-| AwaitCall | `Called(Ok or Err)` | `Reply(shaped)` |
+| AwaitCall | `Called(Ok or Err)` | `Reply(mapped)` |
 
 **Sign-out** (S4, today's three calls):
 
@@ -361,21 +433,74 @@ upload handlers check the capability, any-of per D-6591, on the head before read
 2.9 item 2), and a test proves a refused upload is refused before the backend reads a body byte. Until
 then a gateway that skipped admission would make the backend buffer the full body.
 
-Other plans: guarded request (sign-in, invite accept, recovery, provider start: token may be the
-visitor's), view (G8 limits, then `Call(/internal/view)`, then possibly `TenantTitle`), session read,
-provider start and callbacks (S5-S6, no backend call for callbacks), UI part, static, preview,
-delivery, webhook inbound, service relays (token, introspect, keys, SCIM), development, upgrade (hands
-over to `ws_step`), and in step 12 the `tenant-code.md` redirect sign-in (begin, redeem).
+The remaining plans, by state set. Each row is `state: event -> actions`; every `Fault` on a gating
+need is a refusal (3.4 rule 3), every `Called` ends in `Reply(mapped)` unless stated.
+
+| Plan (today's handler) | States and transitions |
+|---|---|
+| **Guarded request** (sign-in, invite accept, recovery, second factor; `guard_request` 362-396) | Start: `Fetch(Session)`. AwaitSession: live and token equals its token, or not live and a visitor token valid for `(tenant, origin)` -> `ReadBody(Json, 2 MiB)`; token wrong -> 403; `Fault` -> 503. AwaitBody: as the guarded write (415/400/403/413) -> `Call(op, picked fields)`. AwaitCall -> `Reply(mapped)`, plus the session cookie when the reply carries a new session (S1) |
+| **Session read** (`GET /api/session`, 572-589) | Start: `Charge(source)` (now rated, 3.8 item 6); true -> `Fetch(Session)`. AwaitSession: `Ok` -> 200 session view plus a fresh visitor token from `Moment`; `Fault` -> 503 |
+| **View** (`/api/view`, 1481-1539, 1646-1682) | Start: G8 limits (else 400), `Charge(source)`. Charged: `Call(/internal/view)`. AwaitView: `Ok` with screen -> 200 (P2 cache rule); `Ok` without -> `Fetch(TenantTitle)`, then 200 with or without title (content need); `Err` -> `Reply(mapped)` |
+| **Provider start** (S5, 924-997) | Start: `safe_path` on the return address -> `Call(provider start)` -> 303 to the provider with binding cookies (S1) or `Reply(mapped)` |
+| **Provider callback** (S6, 999-1112) | Start: binding cookie present and equal (else 303 to sign-in with an error fragment) -> `Call(finish)` -> 303 with the fragment and the session cookie, or 303 with the error fragment; never a body |
+| **UI part** (P4, 3279-3296) | Start: hash format (else 404), `Charge` -> `Call(/internal/ui/parts)` -> 200 `immutable` or `Reply(mapped)` |
+| **Static and asset** (`/assets`, `/media`, `/_t/r/*`, `/_strata/sdk.*.js`) | Start: E5 (`.map` 404) -> `Reply(Relay)` of the shell's file service with the row's header profile (4.3); no backend call. `/_t/r/*` before release serving exists: 404 |
+| **Release** (`/_strata/release`) | Start: `Fetch(Release)`; `Ok` -> 200 `{release, base, files}` `no-store`; `Fault` -> 503 (gating: the shell needs it to load code) |
+| **Preview** (P5 Markdown, 2059-2085) | As the guarded write with a 2 MiB JSON body; the reply is `substrate`'s Markdown rendering, no backend call after the guards. The `/_strata/preview` hand-off of `site-as-data.md` 8.2 is a redeem of the redirect sign-in plan below |
+| **Delivery** (F2, `files.rs:248-306`) | Start: `Range` syntax (else 416) -> `Call(/internal/files/deliver)` (`files.rs:263`) -> 200/206/416 with the F2 allow-list (`Relay`); `Err` -> `Reply(mapped)` with the `/files` header profile |
+| **Webhook inbound** (F3, `webhooks.rs:174-220`) | Start: `body_cap` slot (`Hold`), `ReadBody(Bytes, limit)` (no origin or token by design) -> `Call(inbound, Bytes)` -> `Reply(mapped)` |
+| **Service relays** (`/token`, `/introspect`, `/keys`, `/scim/v2/*rest`; 2677-2800, 3490) | Start: method in the row's explicit set (else 405), `Hold(body_cap)`, `ReadBody(Bytes or Json, limit)` -> `Call` with `x-strata-session` dropped for `/token` (2699) -> `uncached` `Reply(mapped)` |
+| **Development** (G6, 2216-2259) | Present only when `Config.plane` is `Dev`. Start: `Fetch(Session)`; owner (or any caller for `age-authentication`) -> `Call(/internal/dev/<action>)`; else 403 |
+| **Upgrade** (W1, 2261-2325) | Start: origin and token as the guarded request, `Hold(socket cap)`; false -> 429. Then `Upgrade(grant)` with the upstream visitor set (minus origin and idempotency), and the run ends; the connection belongs to `ws_step` (3.5) |
+| **Redirect sign-in** (step 12, `tenant-code.md` 4.2) | Begin: verifier from `Moment.entropy` -> `Call(/internal/site-sign-in/begin)` -> 303 with the PKCE cookie. Redeem (`/_strata/session`, and `/_strata/preview` with its preview code): `Call(/internal/site-sign-in/redeem)` -> 303 with the site cookie and the PKCE cookie cleared on every outcome |
+
+These state sets restate today's handlers at the cited lines; where a backend path is named by role
+("provider start", "inbound") it was not traced to a string. Step 5 captures each plan's current
+behaviour as goldens before porting, so a transition this table gets wrong shows as a shadow
+difference not on the 3.8 allow-list.
+
+#### 3.3.1 Backend answer to browser status
+
+One mapping for every plan, matching today (2.4 "Backend errors today"), with the overrides listed:
+
+| Backend answer | Browser reply |
+|---|---|
+| 2xx, body parses as the plan expects | the plan's success reply |
+| non-2xx, body is an `ErrorReply` | status `ErrorCode::status(code)` (401, 403, 404, 409, 422, 429, 503, 500), the `ErrorReply` with `correlation` set to the visit's |
+| non-2xx with an unparsable body, transport error, timeout | 503 `unavailable` |
+| `ErrorReply` with `kind: "host-mismatch"` (the `x-strata-site` cross-check, step 7) | 503 `unavailable`, `Retry-After: 5`, preceded by `RefreshHosts { miss: true, wait: false }` **(change)** |
+| `ErrorReply` with `kind: "spec-mismatch"` (4.2) | 503 `unavailable`, logged at error |
+
+Overrides: the page plan maps view `NotFound` to 404, `Unavailable` and `host-mismatch` to 503 with
+the shell, any other refusal to 200 with no view (today's rule, open question 7); sign-out adds the
+cookie clearing of its table; content needs never reach this table (their failure is the declared
+fallback); `Relay` replies pass 200/206/416 from the backend unchanged.
 
 ### 3.4 Rules every plan obeys
 
-1. **Head phase first, in this order, with no backend call:** exactly one `Host` and at most one
-   `Origin` (else 400); canonical host = lower-case, port removed, one trailing dot removed; binding
-   exists (else 404); binding kind admitted by this plane (else 421, 4.5); E2; E5; Fetch Metadata
+1. **Head phase first, in this order, with no backend call other than the host refresh of 3.2.1:**
+   the request-target is origin-form (`/path?query`), else 400: absolute-form (`POST http://x/...`,
+   whose authority RFC 9112 3.2.2 says replaces `Host`), authority-form and asterisk-form are all
+   refused, since no row has `OPTIONS *` (whether hyper's
+   http1 server passes absolute-form through is suspected, not exercised); exactly one `Host` and at
+   most one `Origin` (else 400); a header the kernel reads (`host`, `origin`, `cookie`, the token
+   header, `idempotency-key`, `x-correlation-id`, `sec-fetch-*`, forwarding headers) whose value is not
+   visible ASCII is refused 400, any other non-UTF-8 header is dropped; canonical host = lower-case,
+   port removed, one trailing dot removed; client address (E1 as revised below); binding exists, after
+   at most one refresh (3.2.1; else 404); binding kind admitted by this plane (else 421, 4.5); E2; E5; Fetch Metadata
    filter on site hosts (`tenant-code.md` 4.3); origin check for rows that need it; rate `Charge`.
    Origin-first is kept from today, so cross-site requests never cost a session lookup (the generated
    authorizer checks session first, `model/routes/src/routes.rs:189-275`; the gateway's staged order
    differs on purpose).
+
+   **Client address (adopts `isolation-aws.md` 4.3).** A peer is trusted when it falls in one of
+   `Config.trusted` (CIDR prefixes, so the ALB subnets can be named; today addresses only,
+   `bff/src/main.rs:42-50`). From a trusted peer, `Config.viewer_header` (on AWS
+   `CloudFront-Viewer-Address`, `ip:port` or `[v6]:port`, exactly one line, else 400) wins; without
+   it, the rightmost XFF hop over every line that is not in `trusted` (today's E1 rule); with neither,
+   the peer. From an untrusted peer both headers are ignored and stripped. E2 applies to both: either
+   header arriving while `trusted` is empty is 400 outside development. The address is then keyed
+   with IPv6 aggregated to /64 (3.5).
 2. **No body byte before the guards.** On a row whose guard needs origin or a token, `ReadBody` and
    `Call` with a body are reachable only from a state in which origin and token have passed (and, while
    the row has one, its `Admit`). A T2 corollary (section 7); fixes 2.9 item 1 structurally.
@@ -384,17 +509,19 @@ over to `ws_step`), and in step 12 the `tenant-code.md` redirect sign-in (begin,
    Only content needs (page session, tenant title, release manifest for a code-free fallback) have
    declared fallbacks.
 4. **Bounded runs.** Every plan reaches exactly one `Reply` within a fixed number of events (at most
-   three backend calls today, four while an `Admit` remains), and no action follows `Reply`.
-5. **Headers to the backend are the kernel's only.** `Call.headers` is built from scratch with the set
-   of 3.2; nothing the browser sent in the `x-strata-*` namespace is copied, and `x-strata-origin` and
-   `x-strata-session` carry only values that passed their checks.
+   three backend calls today, four while an `Admit` remains), plus at most one `RefreshHosts { wait:
+   true }`, and no action follows `Reply`.
+5. **Headers to the backend are the kernel's only.** Every backend-bound request (`Call`, the `call`
+   of `Fetch`, `HostAction::Fetch`, the upstream request of `Upgrade`) is built from scratch with the
+   visitor set or the hostless set of 3.2; nothing the browser sent in the `x-strata-*` namespace is
+   copied, and `x-strata-origin` and `x-strata-session` carry only values that passed their checks.
 
 ### 3.5 Other state, and what the shell must guarantee
 
 | State | Step | Replaces | Shell assumption (stated in the theorem) |
 |---|---|---|---|
 | `HostsMeta` | `hosts_step` (hand-written) | `hosts.rs:86-192` | The shell runs it read-modify-write under **one** lock; today's "one fetch at a time" depends on the mutex plus re-check (`hosts.rs:181-192`) |
-| `Window`, `Caps` | `window_step`, `cap_step` (hand-written) | `runtime/limits.rs:37-121` arithmetic | Same lock discipline. Keys: the verified session id (from the session answer) for signed-in callers; for everyone else **only** the source with IPv6 aggregated to /64. Not the visitor-token nonce: anyone can mint tokens without limit from `GET /api/session` (572-589), and each key would take a slot in the 20,000-key table, which refuses every new key once full (`runtime/limits.rs:13, 52-57`). `/api/session` joins the rated set |
+| `Window`, `Caps` | `window_step`, `cap_step` (hand-written) | `runtime/limits.rs:37-121` arithmetic | Same lock discipline. Keys: the verified session id (from the session answer) for signed-in callers; for everyone else **only** the source with IPv6 aggregated to /64. Not the visitor-token nonce: anyone can mint tokens without limit from `GET /api/session` (572-589), and each key would take a slot in a 20,000-key table. The two tables behave differently when full: `Cap::acquire` refuses every new key (`runtime/limits.rs:13, 52-57`), so nonce keys would lock honest callers out of the socket caps; `Rate::allow` forgets the key heard from longest ago (`:97-121`, the `latest` set), so nonce keys would evict honest keys' history and reset their rate. Either way the nonce is not a key. `/api/session` joins the rated set |
 | `Conn` | `ws_step` (hand-written) | `relay.rs:123-154` | The shell reports `WriterDrained` and holds the channel capacity equal to the model's 128; `ws_step` re-checks every frame length itself rather than relying on `max_message_size` (2318) |
 | `SessionCopy`, `Outage` (later) | generated `step` of `gateway-session-flow-impl`, `gateway-outage-flow-impl` (3.6) | none: every guarded request asks the backend (362-373) | Bounded by `m-revocation-bounded` (`behaviour.jsonc:14`) |
 
@@ -415,7 +542,12 @@ on browser policy. `substrate::gateway` with the same tests was the fallback and
 Dependencies: `strata-kernel` (identifiers), `strata-substrate`, `strata-model-core` (screens module),
 the plane edge crates (4.5), `strata-protocol` once pure (its `log.rs` and `tenants.rs` move out first;
 `protocol/src/log.rs:10-13, 40-44`, `tenants.rs:1-17`), `serde`, `serde_json`, `sha2`; later
-`strata-machine-core` and the gateway's generated machines.
+`strata-machine-core` and the gateway's generated machines. Nothing else: addresses are
+`core::net::IpAddr` (`purity.rs:12` forbids `std::net`), the method is the kernel's own enum, bodies
+and header values are `Vec<u8>`, so neither `http` nor `bytes` enters, and CIDR prefixes are the
+hand-rolled `Prefix` of 3.2 (`ipnet` is in `Cargo.lock` transitively, but adding it would be a
+dependency decision under D22, `docs/decisions.md:121`, for about 30 lines). D23 (step 0) lists this
+allowance exactly, and the allowance test enforces it.
 
 Purity: add `gateway-kernel` and `protocol` to `crates/verification/tests/purity.rs` (same `FORBIDDEN`
 list, `purity.rs:10-54`, and an allowance test). Shell scans in `crates/bff/tests`: no `/internal/`
@@ -475,12 +607,18 @@ and are listed so the gate does not fail on them:
 1. Guarded write: a foreign `tenant` input after a valid visitor token is answered 401 when no session
    is live, not 403 (G3).
 2. Guarded write: a non-JSON content type is refused 415 after the guards, not before (G4).
-3. Unmatched non-GET outside `/api`: 404 from the table, not 405 from the `get(page)` fallback (3496).
+3. Unmatched non-GET outside `/api`: 404 from the table, not 405 from the `get(page)` fallback (3497).
 4. Unknown `products/:action`: 404 before the guards (the table has no row), not after `guard_write`
    (3329-3339).
 5. Every body: read after the guards (2.9 item 1).
 6. Rate keys: /64 and verified ids (3.5); `/api/session` rated.
 7. Duplicate `Host` or `Origin` lines: 400; a host with a trailing dot resolves as without it.
+8. A non-origin-form request-target, or a non-visible-ASCII value in a header the kernel reads: 400
+   (3.4 rule 1).
+9. Client address from `CloudFront-Viewer-Address` from a trusted CIDR peer (3.4 rule 1); both
+   forwarding headers stripped from untrusted peers.
+10. A backend `host-mismatch` refusal: 503 with `Retry-After` and a background host refresh (3.3.1),
+    not the mapped status or, on the page, a 200 with no view.
 
 ## 4. The generated layer and who decides what
 
@@ -539,29 +677,89 @@ anonymous contracts `requires` is documentation of the policy, checked by a gene
 template's public grants, not at run time. The access row also carries `tenant_policies`, `secret` and
 `exposure` from `strata_runtime::Access` (`runtime/routes.rs:138-170`).
 
+**Hostless backend routes.** After step 7 the backend requires `x-strata-host` on every internal
+route except a named, generated list of hostless routes, which act for no visitor and take only the
+hostless header set (3.2): `/internal/health` (open today, `backend/src/http.rs:1184, 1211`) and
+`/internal/platform/hosts` (service credential only, no site header today, `bff/src/hosts.rs:199-213`;
+`http.rs:1212`). Each answers the same on both planes; the host listing holds every binding of both
+kinds (3.2.1). Operator and staff calls do not pass through a gateway; they are the control plane's
+(`isolation-aws.md` 3.4, 4.7). Today `auth::caller` refuses a request without `x-strata-site`
+("missing site", `backend/src/auth.rs:131-135`); step 7 replaces that with the host rule and keeps the
+site header only as the cross-check.
+
 **`x-strata-spec`.** The backend refuses a request whose `x-strata-spec` differs from its own with 503
 (gateway and runtime are one task and deploy together, `isolation-aws.md` 4.5; a mismatch is a
 misdeploy).
 
 ### 4.3 The edge table: one row per backend operation
 
-specc emits one row per gateway route, with `site-as-data.md` 5.2's columns and non-contract rows
-(static mounts `/assets`, `/media`; the `/login` redirect):
+specc emits one row per `(plane, method, path)`, with `site-as-data.md` 5.2's columns and the
+non-contract rows. Every key is `snake_case` (5.2's `reserved_site`, `reserved_manage`, `rated` are
+already; earlier drafts' `bodyCap`, `limitBytes`, `fetchMetadata` become `body_cap`, `limit_bytes`,
+`fetch_metadata`). A path served on both planes is **two rows**, each listing only the contracts of
+its plane's surfaces, so the site table never names a manage contract:
 
 ```json
-{ "key": { "method": "POST", "path": "/api/records" },
-  "surface": ["site", "manage"],
-  "reserved_site": "/api", "reserved_manage": "/api",
-  "rated": null, "bodyCap": true,
-  "plan": "guarded-write",
-  "guard": { "origin": true, "token": "session", "fetchMetadata": "same-origin" },
-  "backend": { "method": "POST", "path": "/internal/mutate" },
-  "body": { "kind": "json", "limitBytes": 2097152, "fields": "mutation" },
-  "access": { "phase": "post-parse", "discriminator": "intent.op+intent.object" },
-  "contracts": ["create-article", "update-article", "delete-article", "save-site-settings",
-                "mutate-record"],
-  "selection": "backend:intent" }
+[ { "plane": "site", "key": { "method": "POST", "path": "/api/records" },
+    "surface": ["site"], "reserved_site": "/api", "rated": null, "body_cap": true,
+    "plan": "guarded-write", "headers": "api",
+    "guard": { "origin": true, "token": "session", "fetch_metadata": "same-origin" },
+    "backend": { "method": "POST", "path": "/internal/mutate" },
+    "body": { "kind": "json", "limit_bytes": 2097152, "fields": "mutation" },
+    "access": { "phase": "post-parse", "discriminator": "intent.op+intent.object" },
+    "contracts": ["mutate-record"], "selection": "backend:intent" },
+  { "plane": "manage", "key": { "method": "POST", "path": "/api/records" },
+    "surface": ["manage"], "reserved_manage": "/api", "rated": null, "body_cap": true,
+    "plan": "guarded-write", "headers": "api",
+    "guard": { "origin": true, "token": "session", "fetch_metadata": "same-origin" },
+    "backend": { "method": "POST", "path": "/internal/mutate" },
+    "body": { "kind": "json", "limit_bytes": 2097152, "fields": "mutation" },
+    "access": { "phase": "post-parse", "discriminator": "intent.op+intent.object" },
+    "contracts": ["create-article", "update-article", "delete-article", "save-site-settings",
+                  "mutate-record"], "selection": "backend:intent" } ]
 ```
+
+The site row's contract list assumes the `surface` tags of `tenant-code.md` 4.2 (`mutate-record`
+tagged `site` and `manage`, the article and settings contracts `manage` by default); the tags are not
+in `boundary.jsonc` yet. **What the site row may forward** is still any intent body: the gateway
+cannot tell `save-site-settings` (`{op: update, object: publication}`, `tenant-code.md` 2) from a
+comment write, because the object's surface is tenant schema data. So the contract list is not a
+filter; it fixes what the site build contains and what the conformance subset expects. The control is
+the backend, in three layers, all on the site plane's own runtime: the operation gate
+(`/internal/mutate` is a `PerObject` row), the per-intent object-type surface check in `ops::mutate`
+(`publication` is fixed to `manage`, `tenant-code.md` 4.2), and the `site-commit` database role,
+whose write on `records` is confined by a row policy to `site_object_types`, which never lists
+`publication` (`isolation-aws.md` 4.5). The last is structural: even a site runtime whose surface gate
+had a bug cannot write a manage object.
+
+The multiplexed paths with a row on each plane, today: `POST /api/records` (`/internal/mutate`,
+discriminator intent op and object), `GET /api/view` (`/internal/view`, view id; 12 anonymous plus
+the site-tagged session views on site, the 7 desk views on manage), `/api/search` and the aggregate
+row (`PerObject`), `GET /ws` (subscriptions, `PerView`, `tenant-code.md` 4.2). `POST
+/api/invite/accept` carries two account contracts and is on the manage plane only.
+
+**Header profiles.** The `headers` column names one of a closed set that `seal` reads; `seal` never
+picks headers by path prefix (today's E6 and E7 do, `routes.rs:2608-2648`).
+
+| Profile | Rows | Headers |
+|---|---|---|
+| `page` | page fallback, `/_strata/sign-in-failed` | the host kind's CSP (`tenant-code.md` 4.3, or today's for code-free hosts), COOP, CORP `same-origin`, XFO, HSTS, nosniff, Referrer-Policy, Permissions-Policy; `private, no-store` |
+| `api` | `/api/*`, `/_strata/release` | nosniff, CORP `same-origin`, HSTS; cache per row (`no-store` default, `individual` per P2) |
+| `file` | `/files/*` | `default-src 'none'; sandbox`, nosniff, CORP `same-origin` (`routes.rs:2618-2621`), F2 allow-list |
+| `release-asset` | `/_t/r/*` | exactly `tenant-code.md` 4.13: `public, max-age=31536000, immutable`; `Content-Type` from the manifest and nosniff; `Access-Control-Allow-Origin: *` without credentials; CORP `cross-origin`; `default-src 'none'; sandbox`; no `Set-Cookie`, no `Service-Worker-Allowed`, no reporting headers; HSTS only |
+| `platform-asset` | `/assets/*`, `/media/*`, `/_strata/sdk.*.js` | `immutable` for hashed names, nosniff, CORP `same-origin` (`cross-origin` for the SDK once the base moves, `tenant-code.md` 4.13) |
+| `redirect` | `/login` on `S_t`, provider callbacks, `/_strata/sign-in`, `/_strata/session`, `/_strata/preview` | no body, `no-store`, `Location` from config or `safe_path` only |
+| `misroute` | 421, off-table 404 | empty body, `no-store` |
+
+A header table test asserts the `release-asset` profile byte for byte against `tenant-code.md` 4.13's
+table on both the BFF and (once it exists) the CDN response headers policy.
+
+Non-contract rows on the site plane, besides `/assets`, `/media` and `/login`: `GET /_t/r/*path`
+(plan static, profile `release-asset`), `GET /_strata/sdk.*` (static, `platform-asset`), `GET
+/_strata/sign-in` (redirect sign-in begin), `GET /_strata/session` (redeem), `GET /_strata/release`
+(release), `GET /_strata/preview` (the preview code redeemed like the site code, `site-as-data.md` 8.2), `GET /_strata/sign-in-failed` (page). They are added to the
+generator's input with step 12 for the redirect sign-in and with `tenant-code.md` 7 step 7 for
+releases; until then they are absent and 404 under the reserved `/_strata` and `/_t` prefixes.
 
 - **Path grammar and precedence: `site-as-data.md` 5.3**, with one extension that only platform rows
   may use: a trailing wildcard segment `*name` (`/scim/v2/*rest`, `/api/identity/*action`, and the page
@@ -570,13 +768,14 @@ specc emits one row per gateway route, with `site-as-data.md` 5.2's columns and 
   Two rows on the same plane that overlap and tie under that order fail generation. Reserved prefixes
   are 5.2's "under" relation, tested before tenant routes as 5.3 rule 4 says. Round 2 correctly noted
   that the previous "refuse any overlap" rule rejects `GET /*page` against every GET row.
-- **`surface`** is a set here, because a row can carry contracts of several surfaces, and a contract
-  itself may list several (default `manage`, `tenant-code.md` 4.2); `site-as-data.md` 5.2 writes one
-  value (section 11). The row's planes follow: the site plane if any contract is `site`, the manage
-  plane if any is `account`, `manage` or `service` (the manage plane admits those three,
-  `isolation-aws.md` 4.5); a row may be on both. `staff` rows are the control plane's and never in a
-  gateway table. The backend's surface gate refuses the non-site contracts that arrive on a site row.
-- **`rated`** is 5.2's column (page, view, search, UI parts, now also `/api/session`); **`bodyCap`**
+- **`surface`** is a set, because a row can carry contracts of several surfaces of its plane
+  (`account`, `manage`, `service` on the manage plane) and a contract itself may list several
+  (default `manage`, `tenant-code.md` 4.2). A path gets a site row if any of its contracts is
+  `site` and a manage row if any is `account`, `manage` or `service` (`isolation-aws.md` 4.5);
+  each row lists only its plane's contracts. `staff` rows are the control plane's and never in a
+  gateway table. On a multiplexed site row the backend is the sole control over which contract runs
+  (above).
+- **`rated`** is 5.2's column (page, view, search, UI parts, now also `/api/session`); **`body_cap`**
   marks the rows under the per-source concurrency cap.
 - **Guard** is the meet of the row's contracts: a non-GET row whose contracts would need different
   guards (one `session`, one visitor-token) fails generation and must be split. Today none does.
@@ -633,10 +832,14 @@ site gateway by whichever crate needs manage rows. Instead:
    is authoritative for CSP, COOP, CORP, XFO and HSTS; `seal` emits the same values so development and
    non-CloudFront deployments are covered, and a CI check compares the two. On the site plane `seal` is
    authoritative (the per-tenant CSP is built from the release).
-4. A host rebinding (tenant or kind) refuses requests for that host for up to the list's `max_age`
-   (60 s) through the backend's `x-strata-site` cross-check. The page plan must not turn that refusal
-   into a blank 200 (today's rule at 2389-2394 would): a cross-check refusal is 503 with `Retry-After`
-   (open question 7).
+4. A host rebinding (tenant or kind) is refused through the backend's `x-strata-site` cross-check
+   until the gateway's list catches up. A cross-check refusal answers 503 with `Retry-After` and
+   emits `RefreshHosts { miss: true, wait: false }` (3.3.1), so the refresh is asked for at once
+   rather than at the next aged refresh. Bound while the listing works: `max_age + miss_interval`
+   (the refresh may be inside the miss interval, `hosts.rs:156-167`). When the listing fails the old
+   list is believed until `max_stale` (10 x `max_age`, 600 s at today's 60 s, `hosts.rs:106-110`),
+   so the refusal lasts up to that; after it the host is unknown (404). The page plan must not turn the
+   refusal into a blank 200 (today's rule at 2389-2394 would).
 
 ### 4.6 Generated-layer work
 
@@ -663,7 +866,7 @@ site gateway by whichever crate needs manage rows. Instead:
 host-kind routing a pure, table-driven form: plane refusal, per-plane tables, the cookie chosen by host
 kind (`__Host-strata_site` Lax on site, `__Host-strata_sid` Strict on manage, owner decision 4), the
 kind-aware origin check and the `HMAC(secret, tenant | origin)` visitor token, `x-strata-host` on every
-call, Fetch Metadata filtering, COOP/CORP in `seal`, the CSP by host kind with `Need::Release` for the
+call, Fetch Metadata filtering, COOP/CORP in `seal` by the row's header profile (4.3), the CSP by host kind with `Need::Release` for the
 release-derived CSP, and the redirect sign-in as two plans (begin: verifier from `Moment.entropy`,
 `Call(/internal/site-sign-in/begin)` for the backend-sealed attempt, PKCE cookie, bodyless 303;
 redeem: `Call(/internal/site-sign-in/redeem)`, site cookie, clear PKCE, bodyless 303 on every
@@ -687,11 +890,11 @@ structural.
 
 | # | Attacker | Capability | Control | Evidence today | Work |
 |---|---|---|---|---|---|
-| A1 | Any client | Arbitrary `Host`, `Origin`, XFF, `x-strata-*`, `tenant` inputs, cookies, duplicate headers | Head phase: duplicates refused, canonical host, `x-strata-*` never copied; tenant from host; backend re-resolves from `x-strata-host` and checks session tenant | `edge.rs` `the_site_comes_from_the_host_and_nothing_the_client_says` (`gwy-001`); `auth.rs:258-270` | T1; backend host resolution (step 7) |
+| A1 | Any client | Arbitrary `Host`, `Origin`, XFF, `CloudFront-Viewer-Address`, `x-strata-*`, `tenant` inputs, cookies, duplicate headers, absolute-form targets, non-UTF-8 values | Head phase: origin-form only, duplicates refused, canonical host, forwarding headers believed only from trusted CIDRs, `x-strata-*` never copied; tenant from host; backend re-resolves from `x-strata-host` and checks session tenant | `edge.rs` `the_site_comes_from_the_host_and_nothing_the_client_says` (`gwy-001`); `auth.rs:258-270` | T1; backend host resolution (step 7) |
 | A2 | Another site in the victim's browser | Cross-site requests with cookies | Origin bound to tenant and kind, token, SameSite | `gwy-002`, `gwy-004`, `gwy-256`, `gwy-257` | T2 |
 | A3 | Tenant A's owner | Points a host or origin at B; mints visitor tokens on A | Host unique per tenant (D-6680); origin's binding same tenant and kind; MAC over tenant and origin | Code; no cross-tenant origin test found (not verified) | T1, T2 |
 | A4 | Signed-in person lacking a capability | Calls a contract they may not | Backend access table (pre-body or post-parse), then handler and kernel | `precheck.rs` for 27 operations; handler checks; BFF-only for `diagnostics-run`, `content-draft-read` (2.9 item 3) | Step 1 hand checks; T7 |
-| A5 | Tenant code on `S_t` | Script calls `/api`, `/ws` on the site and on `M_t` | Site plane has no manage, account or service rows; backend surface gate and host-kind refusal; kind-aware origin | Not built | T4 (defence in depth); T7; `tenant-code.md` 5 |
+| A5 | Tenant code on `S_t`, running with the visitor's site cookie (including an owner signed in on the site host) | Script calls `/api`, `/ws` on the site, posts any intent body (a `save-site-settings` intent included), calls `M_t` | **No manage-only row** on the site plane (binary scan). On the multiplexed site rows (`/api/records`, `/api/view`, `/api/search`, aggregates, `/ws`; 4.3) the gateway forwards any body and is **not** a control: the backend is the sole control, by the operation gate, the object-type and view surface checks, and the `site-commit` row policy that confines record writes to `site_object_types` (`isolation-aws.md` 4.5). `M_t` refuses `S_t` origins (kind-aware origin) and the site cookie never reaches it (host-only cookies) | Not built | T4 (manage-only rows); T7; per multiplexed site row, a step-9 test that every non-`site` contract and every manage object or view arriving on the site plane is refused before any effect, plus `isolation-aws.md`'s forbidden-write test as the `site-commit` role; `tenant-code.md` 5 |
 | A6 | Socket or request flooder | Many sockets, rotating cookies or IPv6 addresses, minted visitor tokens, huge frames, slow reads | Caps keyed on verified session ids and /64 only; frame re-check; bounded queue; `/api/session` rated | `limits.rs:185`; `ws-bench`; **IPv6 not aggregated today** (2.9 item 5) | Step 1; T5 |
 | A7 | Host scanner | Made-up host names | One fetch per miss interval under one lock | `hosts.rs:232-270`; `gwy-3065`, `gwy-3067` | T6 |
 | A8 | Reflected value | Text into title, header, redirect | `escape_html`, `<` escaped, `safe_path`, config-only absolute addresses | Code (P3, S5-S6) | Property tests on `shape_page` and redirects |
@@ -711,14 +914,14 @@ generates. All gateway theorems are defence in depth relative to the backend's c
 
 | Id | Statement | Notes |
 |---|---|---|
-| T1 | **Backend headers from validated inputs only.** For every head `h` (arbitrary header multimap, including browser `x-strata-*`, query and body `tenant`), every `Call` carries `x-strata-site = resolve(cfg, hosts, host h)` and `x-strata-host = canon(host h)`; `x-strata-origin`, if present, equals an `Origin` of `h` that passed the kind-aware check; `x-strata-session`, if present, equals a cookie value that passed V5; no other value from `h` in the `x-strata-*` namespace is emitted | Holds by construction once rule 5 is the model's definition of `Call.headers`. Its weight comes from the differential and the shell scan (no header built outside the kernel), not from the theorem |
-| T2 | **Origin and token before effect.** On a row whose guard needs origin, every `Call` and every `ReadBody` is preceded in the run by an `Origin` whose binding has the host's tenant and kind; with a token guard, by the session's token or a visitor token whose MAC is over `(tenant, origin)` and unexpired; with an `Admit` still on the row, by an admitted answer; a `Fault` on a gating need yields a refusal | HMAC uninterpreted with one unforgeability axiom; rules 2 and 3 of 3.4 |
+| T1 | **Backend headers from validated inputs only.** For every head `h` (arbitrary header multimap, including browser `x-strata-*`, query and body `tenant`), every backend-bound request the kernel emits (`Call`, the `call` of every `Fetch` including the session lookup, the upgrade's upstream request) carries `x-strata-site = resolve(cfg, hosts, host h)` and `x-strata-host = canon(host h)`; `x-strata-origin`, if present, equals an `Origin` of `h` that passed the kind-aware check; `x-strata-session`, if present, equals a cookie value that passed V5; no other value from `h` in the `x-strata-*` namespace is emitted; every `HostAction::Fetch` carries exactly the hostless set | Holds by construction once rule 5 is the model's definition of `Call.headers`. Its weight comes from the differential and the shell scan (no header built outside the kernel), not from the theorem |
+| T2 | **Origin and token before effect.** On a row whose guard needs origin, every `Call` and every `ReadBody` is preceded in the run by an `Origin` whose binding has the host's tenant and kind; with a token guard, by the session's token or a visitor token whose MAC is over `(tenant, origin)` and unexpired; with an `Admit` still on the row, by an admitted answer; a `Fault` on a gating need yields a refusal | No `axiom`: the repo forbids one in `lean/Strata` (`crates/verification/tests/correspondence.rs:278-309`; theorems must use standard axioms only, `:141-160`). The MAC is symbolic: `mac : Key -> Msg -> Tag` is a parameter of the model, the attacker's heads are drawn from a knowledge set closed under the attacker's operations that never contains `cfg.token_key`, and unforgeability ("a tag in attacker knowledge equal to `mac key m` implies `m` was issued by `start`") is a **hypothesis of T2**, a field of the model's `Mac` structure. T2 is conditional on it, which is what HMAC-SHA-256 is assumed to give; rules 2 and 3 of 3.4 |
 | T3 | **Routing matches the table.** Every `Call` is the backend operation of the highest-ranked row matching `(kind, method, path)` under 4.3's order, where `kind` is the plane, or in `Dev` the host's binding kind; a request matching no row yields 404 and no `Call` | Not authorization (4.4) |
 | T4 | **Plane.** A host whose binding kind the plane does not admit yields 421 and no `Call`. The site build containing no manage-plane-only row (manage, account, service) is a build test (4.5), not a theorem | Conditioned on a fresh directory |
 | T5 | **Socket.** In every reachable `Conn`: no forward before open or after closing; every forwarded frame parses and is at most 16 KiB; `queued <= 128`, the exceeding event closes. With `cap_step`: open sockets per verified session id at most 8, per /64 at most the source cap | Assumes the shell reports drains and holds capacity 128 |
-| T6 | **Host list.** A list older than `max_stale` is never used; between two fetches at least `miss_interval` passes; a listing with duplicate hosts is refused | Assumes one-lock read-modify-write |
+| T6 | **Host list.** A list older than `max_stale` is never used; between two fetches at least `miss_interval` passes; a listing with duplicate hosts or an unknown kind is refused; a request run emits at most one `RefreshHosts { wait: true }` and decides on the snapshot it is handed after it | Assumes one-lock read-modify-write |
 | T7 | **Backend authorization** (owned with the backend): an operation call is executed only if the backend's host resolution gives a binding whose kind `STRATA_SURFACE` admits, the generated `decide` over its access row (pre-body or post-parse, by the row's discriminator) and resolved facts admits it, and the surface gate admits its operation, object type and view | The pure core of 4.6 item 4; L1-style differential as for the kernel |
-| T8 | **Bounded runs.** Every run reaches exactly one `Reply` within `k` events, with at most `n_plan` calls; no action after `Reply` | Per plan |
+| T8 | **Bounded runs.** Every run reaches exactly one `Reply` within `k` events, with at most `n_plan` calls and at most one host refresh wait; no action after `Reply` | Per plan |
 
 **System refinement.** In `lean/Strata/System/Protocol.lean` the BFF forwards a request with its
 token and has no host (`:128-131`); the commit's tenant comes from the session (`begin`, `:137-141`,
@@ -735,8 +938,10 @@ The kernel's method (`crates/verification/tests/correspondence.rs:1-6`, D20) com
 executable and the Rust code on **committed scenario files**, line by line; evidence, not proof. The
 gateway needs more coverage than hand-written scenarios give, so step 9 adds a generator (new work,
 costed there) that draws heads from the edge table and a synthetic host list (known, unknown, ported,
-upper-case, trailing-dot, other-plane hosts; own, foreign-tenant, other-kind, unlisted origins;
-duplicate `Host` and `Origin`; multi-line XFF; well formed, short, foreign cookies; session,
+upper-case, trailing-dot, other-plane, newly bound hosts with the refresh answering or failing; own,
+foreign-tenant, other-kind, unlisted origins; duplicate `Host` and `Origin`; origin-, absolute-,
+authority- and asterisk-form targets; non-UTF-8 values in read and unread headers; multi-line XFF and
+`CloudFront-Viewer-Address` (v4, `[v6]:port`, malformed, two lines) from trusted and untrusted peers; well formed, short, foreign cookies; session,
 visitor-own, visitor-other, expired tokens; off-table paths), and answer sequences including faults at
 each `Need`, and commits its output as scenario files. The same method covers `ws_step` and
 `hosts_step`; the generated session and outage steps are tied to the specification through Exegra
@@ -757,23 +962,24 @@ Each step ships alone and keeps every test green.
 
 | Step | Change | Guarded by | Weeks |
 |---|---|---|---|
-| 0 | D23 ("the gateway decides in a pure kernel; the shell performs I/O"); empty crate in the purity scan; `backend` must not depend on it | `purity.rs` | 0.4 |
+| 0 | D23 ("the gateway decides in a pure kernel; the shell performs I/O", with the exact dependency allowance of 3.6); empty crate in the purity scan; `backend` must not depend on it | `purity.rs` | 0.4 |
 | 1 | **Present-day fixes** (2.9 items 1-7, none needing the tenant decision): every body-taking BFF handler reads after its guards; per-source concurrency cap on every body route; /64 keys; `/api/session` rated; duplicate-host listings refused; distinct token secret (`gwy-1400` edit); backend upload and chunk handlers check capability (any-of) before the body; backend checks `diagnostics-run` and, on desk views, `content-draft-read`; dead idempotency branch removed | New `edge.rs` and backend tests (refusal before body read); conformance | 1.5-2.5 |
 | 2 | `protocol` pure | Build, purity | 0.2-0.4 |
 | 3 | Move pure helpers verbatim (V1-V5, cookies, tokens, `client_address`, `hosts_step`, window and cap arithmetic with the new keys); specc emits the screens module into `model-core`, removing `include!` | Moved unit tests, `edge.rs` (23 tests); generated screens equal today's | 1.5-2 |
-| 4 | Head phase and `seal` (E1-E7, duplicate headers, canonical host) | Header table tests; Playwright | 0.6-0.8 |
-| 5 | `edge_step` and the driver; port session, sign-in, sign-out, page, view, upload and the guarded plans, **each keeping its `Admission` as `Fetch(Admit)`**; `shape_page` goldens; content and `shape_page` move to substrate | Goldens; conformance; `signin.rs` tests; driver scan | 2.5-3.5 |
+| 4 | Head phase and `seal` (E1-E7, duplicate headers, canonical host, origin-form target, header byte rules); **client address**: `STRATA_TRUSTED_PROXIES` takes CIDRs, `STRATA_VIEWER_HEADER` names the viewer-address header, E1 and E2 as 3.4 rule 1 (needed before any AWS deployment, `isolation-aws.md` 4.3); **header profiles**: `seal` keyed by a per-route profile (4.3), hand-assigned until step 8 generates the column, `release-asset` checked against `tenant-code.md` 4.13. Bindings carry `HostKind::Legacy` until step 7: `Dev` admits it and routes it to every row (today's behaviour), `Site` and `Manage` refuse it with 421, and the plane builds (step 10) come after step 7, so no plane gateway meets one | Header table tests; client-address unit and scenario tests; Playwright | 0.8-1.1 |
+| 5 | `edge_step` and the driver, with `Fetch { need, call }`, `RefreshHosts` and `HostsRefreshed` (3.2, 3.2.1) and the answer mapping of 3.3.1; port session, sign-in, sign-out, page, view, upload and the guarded plans, **each keeping its `Admission` as `Fetch(Admit)`**; `shape_page` goldens; content and `shape_page` move to substrate | Goldens; conformance; `signin.rs` tests; driver scan | 2.5-3.5 |
 | 6 | `ws_step` | Correspondence; `ws-bench`; Playwright live update | 1-1.5 |
-| 7 | Backend resolves tenant and kind from `x-strata-host`; `x-strata-site` cross-check; host-kind refusal against `STRATA_SURFACE`; `x-strata-spec`. **Decision and spec**: D24 superseding D15; rewrites of `gwy-1400`, `gwy-1401`, `gwy-3064` and the gateway component's "Resolve tenant by host"; `main.rs` no longer requires `STRATA_SITES`, static entries development-only per `tenant-code.md` 4.1; compose and `deploy.jsonc` bind hosts in the backend directory. About 18 backend test files set `x-strata-site` directly and move to `x-strata-host` (`crates/backend/tests/*.rs`, grep `HEADER_SITE`); relay upstream headers | Backend tests; conformance; requirement checks | 2-3 |
+| 7 | Backend resolves tenant and kind from `x-strata-host`; `x-strata-site` cross-check; host-kind refusal against `STRATA_SURFACE`; `x-strata-spec`. **Decision and spec**: D24 superseding D15; rewrites of `gwy-1400`, `gwy-1401`, `gwy-3064` and the gateway component's "Resolve tenant by host"; `main.rs` no longer requires `STRATA_SITES`, static entries development-only per `tenant-code.md` 4.1; compose and `deploy.jsonc` bind hosts in the backend directory. About 18 backend test files set `x-strata-site` directly and move to `x-strata-host` (`crates/backend/tests/*.rs`, grep `HEADER_SITE`); relay upstream headers. **Hostless routes** named and generated (`/internal/health`, `/internal/platform/hosts`; 4.2); **host listing** widened to 3.2.1's schema with `kind` on every binding, both kinds on every plane; the `host-mismatch` and `spec-mismatch` error kinds | Backend tests; conformance; requirement checks | 2-3 |
 | 8 | specc: structured `bffRoute` with the platform wildcard and 4.3's precedence check, edge crates per plane, access table in two parts with `match` and discriminators, per-view requires | Generated tests; conformance (142) | 3.5-4.5 |
-| 9 | Edge table in the path; hand tables deleted; `Admission` literals retired row by row (4.2); scenario generator; shadow comparison with the 3.8 allow-list first | Shadow; per-row refusal tests; conformance; generated route gate | 4-5 (the edge part of WG-5425) |
+| 9 | Edge table in the path; hand tables deleted; `Admission` literals retired row by row (4.2); scenario generator; shadow comparison with the 3.8 allow-list first; per multiplexed site row, the refusal test of A5 | Shadow; per-row refusal tests; conformance; generated route gate | 4-5 (the edge part of WG-5425) |
 | 10 | Plane builds: separate cargo invocation for the site gateway, binary scan, site-surface conformance subset, 421 rule, header parity with `cf-manage` | Binary scan; zero-manage-row test | 1-1.5 |
 | 11 | Lean: `Edge.lean` T1-T4, T8 with differential (3-4 weeks); protocol refinement (2-3); T5-T6 (1-2) | `lake build`; correspondence | 6-9 |
 | M | `strata-machine-core` refactor and per-subject emission (3.6); needed before the session copy (open question 2), independent of 0-11 | Purity; generated machine tests; Exegra traces | 1-2 |
 | 12 | `tenant-code.md` features as plans and inputs | Its section 7 | per `tenant-code.md` |
 
-**Cost, added up.** Steps 0-6: 0.4 + 1.5 + 0.2 + 1.5 + 0.6 + 2.5 + 1 = 7.7 weeks low, 0.4 + 2.5 + 0.4 +
-2 + 0.8 + 3.5 + 1.5 = 11.1 high. Steps 7-10: 10.5-14. Step 11: 6-9. **Total 24-34 weeks** before step M
+**Cost, added up.** Steps 0-6: 0.4 + 1.5 + 0.2 + 1.5 + 0.8 + 2.5 + 1 = 7.9 weeks low, 0.4 + 2.5 + 0.4 +
+2 + 1.1 + 3.5 + 1.5 = 11.4 high. Steps 7-10: 10.5-14. Step 11: 6-9. **Total 24-35 weeks** (24.4-34.4)
+before step M
 (1-2) and `tenant-code.md`'s items. Round 1 said 10-15 and round 2's draft 18-26; its own table summed
 to about 21-28, and the work it left out (the spec and decision changes, the backend test files, the
 relay, per-row admission retirement, the two-part access table, the wider step 1 and the scenario
@@ -832,11 +1038,14 @@ module the content move of step 5 has no dependency on step 8. Nothing in 0-6 de
    `uuid` allowed, and can specc emit the `subject: gateway` machines as their own module? Separately:
    write spec machines for the host list and the socket so they get the same link?
 7. `page` answers 200 with no view when the view call is refused for a reason other than not-found or
-   unavailable (2388-2394). Map refusals to their status, and the `x-strata-site` cross-check refusal
-   during a rebinding to 503 with `Retry-After` (4.5 rule 4)?
+   unavailable (2388-2394). 3.3.1 keeps that and maps only the cross-check refusal to 503 with
+   `Retry-After` (4.5 rule 4). Should the page also map 401 and 403 to their status?
 8. HSTS `includeSubDomains` whenever any origin is https (2611-2618): per host under the kernel; wanted
    before custom domains?
 9. Validate upstream (backend to browser) frames in `ws_step`? Today passed through (`relay.rs:144-149`).
+
+Settled in round 3: the host miss is a kernel round trip (3.2.1); the client address follows
+`isolation-aws.md` 4.3 (3.4 rule 1); T2 needs no axiom (7.1).
 
 Settled in round 2: streaming through `reqwest` is feasible with its `stream` feature (3.2); the server
 is HTTP/1 only, so there is no `:authority` to reconcile (3.2); a shadow gate that fails on any
@@ -844,8 +1053,8 @@ disagreement is acceptable with the allow-list of 3.8.
 
 ## 11. Changes owed by companion docs
 
-Each item is what the named doc had to change to agree with this one. Every item is done; the list is
-kept as the record.
+Each item is what the named doc had to change to agree with this one. Rounds C and C2 items are done
+and kept as the record; round 3 reopens two documents (marked **owed**).
 
 **`guarantees.md`**: **done** in round C (its 3.1, 3.2, 3.3 and review log rows "C Authority split"
 and "C Generated machines").
@@ -875,11 +1084,24 @@ table alignment").
    gateway kernel)" becomes `substrate::shape_page`, sealed by the gateway.
 4. 1.3(a) already agrees (substrate builds the bootstrap); no change.
 
-**`tenant-code.md`**: nothing owed. Round 2's four items (spec edits cited in 4.1's static host map,
+**`site-as-data.md`**: **owed** after round 3.
+5. 5.2 (`site-as-data.md:497`): the surface set is `site`, `account`, `manage`, `service` (`staff`
+   never in a gateway table), and a path on both planes is two rows, one per plane, each listing only
+   its plane's contracts (4.3).
+6. 5.2: the column is `body_cap`, not `bodyCap`; every edge-table key is `snake_case`; the table
+   also has `plane` and `headers` (the header profile, 4.3).
+
+**`guarantees.md`**: **owed** after round 3.
+6. The T2 row (gateway, origin and CSRF): T2 is conditional on a MAC unforgeability hypothesis, stated
+   as a premise of the theorem, not an `axiom` (`bff-kernel.md` 7.1).
+
+**`tenant-code.md`**: nothing owed; round 3 adopts its 4.13 asset headers as the `release-asset`
+profile (4.3) and its 4.2 surfaces as the per-plane contract lists. Round 2's four items (spec edits cited in 4.1's static host map,
 404 within a plane versus 421, `x-strata-host` and the full `Binding`, `x-strata-origin` named in
 the cutover) were applied there in round C.
 
-**`isolation-aws.md`**: **done** in round C2 (its 4.5 site row and "Fail closed", 4.9).
+**`isolation-aws.md`**: **done** in round C2 (its 4.5 site row and "Fail closed", 4.9). Round 3 adopts
+its 4.3 client address (CIDR-trusted peers, `CloudFront-Viewer-Address`); nothing new owed.
 1. 4.5 and 4.9: "gateway built without manage, account or service routes (a cargo feature)" needs
    the gateway built in its own cargo invocation with `--no-default-features --features plane-site`;
    the plane's `"features": ["site-only"]` applies to the gateway unit only, and
@@ -930,3 +1152,17 @@ the cutover) were applied there in round C.
 | C | Section 11 `tenant-code.md` items | consistency | Applied in `tenant-code.md` this round; list replaced by "nothing owed"; `isolation-aws.md` item 1 quotes its current wording; 4.5 rule 2 cites `tenant-code.md` 4.1 by topic | 4.5, 11 |
 | C2 | Owner decision 11: the gateway-kernel split is decided | consistency | Applied: summary and 3.6 say "decided, owner decision 11, 2026-11-28"; `substrate::gateway` fallback not taken; open question 1 closed | 0, 3.6, 10 |
 | C2 | Section 11 items still listed as owed | consistency | Marked done: `guarantees.md` and `site-as-data.md` (round C), `isolation-aws.md` (4.5, 4.9 in round C2) | 11 |
+| 3 | F1 T2's unforgeability axiom cannot be written (`correspondence.rs:278-309` forbids `axiom `) | major | Accepted, verified. Symbolic MAC as a model parameter; attacker knowledge excludes the key; unforgeability a hypothesis of T2; `guarantees.md` item owed | 7.1, 11 |
+| 3 | F2 `Fetch(Need)` is a backend call outside T1, rule 5 and the scan | major | Accepted, verified (`routes.rs:298-315`, `/internal/session` at 363, 524, 574, 2387). `Fetch { need, call }` with a Need-to-request table; visitor and hostless header sets; T1, rule 5 and the driver scan cover `Call`, `Fetch`, `HostAction::Fetch`, the upgrade | 3.2, 3.4, 7.1 |
+| 3 | F3 host miss has no event | major | Accepted, verified (`routes.rs:2571-2573`, `hosts.rs:178-192`). `RefreshHosts { miss, wait }` and `Event::HostsRefreshed`; one re-run of the head phase; today's behaviour, so not on the allow-list; T6, T8 bounded | 3.2.1, 3.4, 7.1 |
+| 3 | F4 client address contradicts `isolation-aws.md` 4.3 | major | Accepted, verified (`main.rs:42-50` addresses only). Adopted: `trusted: Vec<Prefix>` (CIDR), `viewer_header`, viewer header wins from trusted peers, both stripped otherwise, E2 over both; step 4; generator cases | 3.2, 3.4, 3.8, 8, 7.2 |
+| 3 | F5 A5 overclaims: site plane carries manage contracts on multiplexed rows | major | Accepted, verified (`tenant-code.md` 2 row on `save-site-settings`). Rows split per plane, each listing its plane's contracts; stated that the site row forwards any intent body and the backend is the sole control (operation gate, object surface, `site-commit` row policy of `isolation-aws.md` 4.5, which is structural); multiplexed rows listed; per-row refusal test in step 9 | 4.3, 6, 8 |
+| 3 | F6 `/_t/*`, `/_strata/*` rows and header profiles missing | major | Accepted. `headers` column with seven profiles; `release-asset` is `tenant-code.md` 4.13 verbatim with a byte-for-byte test; `/_t/r/*`, `/_strata/sdk`, sign-in, session, release, preview, sign-in-failed rows and their plans | 3.3, 4.3, 8 |
+| 3 | F7 rate table eviction misdescribed | minor | Accepted, verified (`runtime/limits.rs:52, 97-121`): caps refuse, rates evict; conclusion unchanged | 3.5 |
+| 3 | F8 kernel types fail purity or the allowance | minor | Accepted, verified (`purity.rs:12`, D22 at `decisions.md:121`). `core::net::IpAddr`, own `Method`, `Vec<u8>`, hand-rolled `Prefix`; exact allowance in D23 | 3.2, 3.6, 8 |
+| 3 | F9 rebinding window understated; no refresh on refusal | minor | Accepted, verified (`hosts.rs:106-110, 156-167`). Refusal emits a background refresh; bound `max_age + miss_interval`, `max_stale` when listing fails | 4.5, 3.3.1 |
+| 3 | F10 hostless calls and the listing per plane unspecified | minor | Accepted, verified (`auth.rs:131-135`, `hosts.rs:199-213`, `http.rs:1184, 1211-1212`). Hostless routes named; listing holds both kinds on every plane; step 7 | 3.2.1, 4.2, 8 |
+| 3 | F11 request-target and header bytes undefined | minor | Accepted. Origin-form only, header values as bytes, read headers must be visible ASCII; hyper's acceptance of absolute-form left as suspected | 3.2, 3.4, 3.8, 7.2 |
+| 3 | F12 `site-as-data.md` 5.2 omits `account` | minor | Accepted, verified (`site-as-data.md:497`). Reopened as owed with the casing and per-plane rows | 11 |
+| 3 | F13 citation drift | minor | Accepted: `Admission` 547-552 (`admit` 554-570), fallback 3497 | 1, 2.3, 2.4, 3.8 |
+| 3 | Readiness 1-7 | readiness | Applied: state sets for every plan (3.3); Need mapping and host round trip (3.2, 3.2.1); answer mapping (3.3.1); listing schema and the step that changes it (3.2.1, step 7); `snake_case` keys (4.3); `HostKind::Legacy` until step 7 (step 4); client address and header profiles in step 4 (+0.2-0.3 weeks) | 3, 4.3, 8 |
