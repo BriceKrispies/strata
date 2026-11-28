@@ -52,6 +52,22 @@ pub fn match_route<'a>(
     best.map(|(_, view, params)| (view, params))
 }
 
+/// The capability a platform view requires (read-desk-view and its siblings), by an address or a
+/// route pattern read the way [`match_route`] reads it, so `//desk` and `/desk//edit/7` need what
+/// `/desk` and `/desk/edit/7` need.
+pub fn view_capability(path: &str) -> Option<&'static str> {
+    let address = path.split(['?', '#']).next().unwrap_or(path);
+    let segments: Vec<&str> = address.split('/').filter(|s| !s.is_empty()).collect();
+    match segments.as_slice() {
+        ["desk", "settings"] => Some("site-configure"),
+        ["settings"] => Some("setting-read"),
+        ["desk"] | ["desk", "new"] | ["lab"] | ["reports"] | ["desk", "edit", _, ..] => {
+            Some("content-draft-read")
+        }
+        _ => None,
+    }
+}
+
 /// The reference fields of a section's object, as the reader may follow them: the target object
 /// type, and the title of each target record the reader may read. A target that is not here is not
 /// readable, and the reply says so without its id.

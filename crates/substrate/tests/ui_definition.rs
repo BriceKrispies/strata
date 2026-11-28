@@ -11,7 +11,10 @@ use strata_substrate::bundle::{
     install_into, install_product, remove_product, upgrade_product, Bundle, ProductBundle,
     ProductInstall, ProductInstallError, ProductTarget,
 };
-use strata_substrate::ui::{definition, definition_for, Definition, Viewer, ERRORS_ID};
+use strata_substrate::project::view_capability;
+use strata_substrate::ui::{
+    definition, definition_for, screen_view_access, Definition, Viewer, ERRORS_ID,
+};
 
 /// The bundle `specc bundle` writes for `tests/fixtures/products/bundle/ticket-desk.jsonc`.
 const TICKET_DESK: &str =
@@ -302,6 +305,7 @@ fn narrowed(tenant: &TenantState, principal: Principal, signed_in: bool) -> Defi
         tenant,
         principal: &principal,
         signed_in,
+        agent: None,
     })
 }
 
@@ -347,7 +351,8 @@ fn each_viewer_is_served_only_the_screens_forms_and_shapes_it_may_have() {
         .clone();
 
     let anonymous = narrowed(&tenant, Principal::Anonymous, false);
-    assert_eq!(ids(&anonymous), ["ticket_desk__public_screen", ERRORS_ID]);
+    // The one error message words a form the visitor is not served, so it is not served either.
+    assert_eq!(ids(&anonymous), ["ticket_desk__public_screen"]);
     let bytes = served(&anonymous);
     for hidden in [
         "ticket_desk__board_screen",
@@ -356,6 +361,8 @@ fn each_viewer_is_served_only_the_screens_forms_and_shapes_it_may_have() {
         "secret_field",
         "ticket_desk__close_ticket",
         "ticket_desk__open_ticket",
+        "ticket_desk__open_form",
+        "ticket_desk__title_needed",
     ] {
         assert!(
             !bytes.contains(hidden),
@@ -441,4 +448,261 @@ fn what_a_viewer_may_not_have_does_not_move_its_manifest() {
     let after = narrowed(&tickets_public(&staffed), Principal::Anonymous, false);
     assert_eq!(json!(before.manifest.parts), json!(after.manifest.parts));
     assert_eq!(before.manifest.hash, after.manifest.hash);
+}
+
+/// The staffed tenant with what a narrowed definition must not let slip: a form for the owner on
+/// the board, an action of the board that opens it, a navigation from the board's form to the
+/// staff screen, error messages for the owner's form and for a check of the notes, a reference to
+/// the notes, a field only the owner reads and a field whose rule reads the record.
+fn with_references(world: &World) -> TenantState {
+    let mut tenant = tickets_public(world);
+    let mut schema = (*tenant.schema).clone();
+    let element = |value: Json| -> UiElement { serde_json::from_value(value).unwrap() };
+    let ui = schema.ui.get_or_insert_with(Default::default);
+    let mut close_here = ui["ticket_desk__close_form"].clone();
+    if let UiElement::Form(form) = &mut close_here {
+        form.screen = "ticket_desk__board_screen".into();
+    }
+    ui.insert("ticket_desk__close_here".into(), close_here);
+    ui.insert(
+        "ticket_desk__close_again".into(),
+        element(json!({ "Action": {
+            "arguments": { "title": "form.title" }, "form": "ticket_desk__close_here",
+            "label": "Close it", "on_error": "toast", "on_success": { "toast": "Closed." },
+            "operation": "ticket_desk__open_ticket", "screen": "ticket_desk__board_screen"
+        }})),
+    );
+    if let Some(UiElement::Form(form)) = ui.get_mut("ticket_desk__open_form") {
+        form.on_success.navigate = Some("ticket_desk__staff_screen".into());
+    }
+    ui.insert(
+        "ticket_desk__staff_wording".into(),
+        element(json!({ "ErrorMessage": {
+            "applies_to": ["ticket_desk__close_here"], "kinds": ["required"], "on": "check",
+            "text": "Staff wording."
+        }})),
+    );
+    ui.insert(
+        "ticket_desk__note_wording".into(),
+        element(json!({ "ErrorMessage": {
+            "applies_to": [], "kinds": ["constraint:ticket_desk__note.secret_field"],
+            "on": "check", "text": "Note wording."
+        }})),
+    );
+    let ticket = schema
+        .objects
+        .get_mut(&ObjectTypeId::new("ticket_desk__ticket").unwrap())
+        .unwrap();
+    let field = |id: &str, ty: FieldType, read: Option<Expr>| FieldDef {
+        id: FieldId::new(id).unwrap(),
+        label: id.into(),
+        ty,
+        required: false,
+        unique: false,
+        default: None,
+        read,
+        personal: None,
+        normalise: None,
+        computed: None,
+    };
+    let note = ObjectTypeId::new("ticket_desk__note").unwrap();
+    for def in [
+        field(
+            "about",
+            FieldType::Ref {
+                target: note.clone(),
+                on_delete: OnDelete::SetNull,
+            },
+            None,
+        ),
+        field(
+            "owner_only",
+            FieldType::Str,
+            Some(Expr::HasRole(RoleId("owner".into()))),
+        ),
+        field(
+            "by_record",
+            FieldType::Str,
+            Some(Expr::Cmp(
+                CmpOp::Eq,
+                Box::new(Expr::Var(Scope::Record, "title".into())),
+                Box::new(Expr::Principal),
+            )),
+        ),
+    ] {
+        ticket.fields.insert(def.id.clone(), def);
+    }
+    tenant.schema = std::sync::Arc::new(schema);
+    tenant
+}
+
+/// The part of the screen `id` in a definition.
+fn part_of<'d>(definition: &'d Definition, id: &str) -> &'d Json {
+    let entry = definition
+        .manifest
+        .parts
+        .iter()
+        .find(|entry| entry.id == id)
+        .unwrap_or_else(|| panic!("no {id}"));
+    definition.part(&entry.hash).unwrap()
+}
+
+/// D1 of docs/design/site-as-data.md 1.2.
+///
+/// What a member is served names nothing it is not served: no action opening the owner's form,
+/// no navigation to the staff screen, no error message wording the owner's form or a check of the
+/// notes, no name of the notes behind a reference, and no field whose rule refuses the member
+/// whatever the record. A field whose rule reads the record is kept, for the kernel to redact per
+/// record. The owner is served all of it.
+#[test]
+fn what_a_viewer_is_served_never_names_what_it_is_not() {
+    let mut world = world();
+    installed(&mut world, &with_staff_screen());
+    let tenant = with_references(&world);
+    let member = narrowed(
+        &tenant,
+        Principal::User(PrincipalId::new("user:bob").unwrap()),
+        true,
+    );
+    let bytes = served(&member);
+    for hidden in [
+        "ticket_desk__close_here",
+        "ticket_desk__close_again",
+        "ticket_desk__staff_screen",
+        "ticket_desk__staff_wording",
+        "ticket_desk__note_wording",
+        "ticket_desk__note",
+        "owner_only",
+    ] {
+        assert!(!bytes.contains(hidden), "a member is served {hidden}");
+    }
+    let board = part_of(&member, "ticket_desk__board_screen");
+    assert!(board["actions"]["ticket_desk__open_again"].is_object());
+    assert_eq!(
+        board["forms"]["ticket_desk__open_form"]["on_success"],
+        json!({ "toast": "Ticket opened." })
+    );
+    let fields = &board["sections"]["open"]["shape"]["fields"];
+    let typed = |id: &str| {
+        fields
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|f| f["id"] == id)
+            .map(|f| f["type"].clone())
+    };
+    assert_eq!(typed("about"), Some(json!("ref")));
+    assert_eq!(typed("by_record"), Some(json!("str")));
+    assert_eq!(typed("owner_only"), None);
+    let errors = part_of(&member, ERRORS_ID);
+    assert_eq!(
+        errors["messages"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .collect::<Vec<_>>(),
+        ["ticket_desk__title_needed"]
+    );
+
+    let owner = narrowed(&tenant, admin(), true);
+    let bytes = served(&owner);
+    for kept in [
+        "ticket_desk__close_again",
+        "ticket_desk__staff_wording",
+        "ticket_desk__note_wording",
+        "ref<ticket_desk__note>",
+        "owner_only",
+    ] {
+        assert!(bytes.contains(kept), "the owner is not served {kept}");
+    }
+    let board = part_of(&owner, "ticket_desk__board_screen");
+    assert_eq!(
+        board["forms"]["ticket_desk__open_form"]["on_success"]["navigate"],
+        "ticket_desk__staff_screen"
+    );
+}
+
+/// docs/design/site-as-data.md section 4, "Other principals".
+///
+/// An agent acting for the owner is served what both may have: an agent with no role invokes no
+/// operation and reads no notes, so it gets no form and no staff screen.
+#[test]
+fn an_agent_is_served_what_both_it_and_its_person_may_have() {
+    let mut world = world();
+    installed(&mut world, &with_staff_screen());
+    let tenant = tickets_public(&world);
+    let owner = admin();
+    let agent = PrincipalId::new("agent:helper").unwrap();
+    let served_to = definition_for(&Viewer {
+        tenant: &tenant,
+        principal: &owner,
+        signed_in: true,
+        agent: Some(&agent),
+    });
+    assert!(!ids(&served_to).contains(&"ticket_desk__staff_screen"));
+    let bytes = served(&served_to);
+    assert!(!bytes.contains("ticket_desk__close_ticket"), "{bytes}");
+    assert!(!bytes.contains("ticket_desk__open_ticket"), "{bytes}");
+}
+
+/// D1 of docs/design/site-as-data.md 1.2.
+///
+/// A view a tenant screen shows answers through its address only as its screen is served: not at
+/// all to a viewer served no screen of it, and with only the sections the viewer may read. A view
+/// no screen shows is not decided here.
+#[test]
+fn a_screens_view_is_read_only_as_its_screen_is_served() {
+    let mut world = world();
+    installed(&mut world, &with_staff_screen());
+    let tenant = tickets_public(&world);
+    let access = |principal: Principal, signed_in: bool, view: &str| {
+        screen_view_access(
+            &Viewer {
+                tenant: &tenant,
+                principal: &principal,
+                signed_in,
+                agent: None,
+            },
+            &ViewId::new(view).unwrap(),
+        )
+    };
+    assert_eq!(
+        access(Principal::Anonymous, false, "ticket_desk__staff"),
+        Some(None)
+    );
+    assert_eq!(
+        access(Principal::Anonymous, false, "ticket_desk__board"),
+        Some(None),
+        "the board is for signed-in people"
+    );
+    assert_eq!(
+        access(Principal::Anonymous, false, "ticket_desk__public"),
+        Some(Some(["open".to_string()].into()))
+    );
+    assert_eq!(
+        access(admin(), true, "ticket_desk__staff"),
+        Some(Some(["notes".to_string()].into()))
+    );
+    assert_eq!(access(admin(), true, "no_screen_shows_it"), None);
+}
+
+/// read-desk-view and its siblings: the capability is decided on the address as the router reads
+/// it, so an empty segment does not get past it.
+#[test]
+fn a_platform_views_capability_is_decided_on_the_matched_segments() {
+    for (path, wanted) in [
+        ("/desk", Some("content-draft-read")),
+        ("//desk", Some("content-draft-read")),
+        ("/desk//edit/7", Some("content-draft-read")),
+        ("/desk/edit/:slug", Some("content-draft-read")),
+        ("//lab/", Some("content-draft-read")),
+        ("/reports?x=1", Some("content-draft-read")),
+        ("/desk/settings", Some("site-configure")),
+        ("//desk//settings", Some("site-configure")),
+        ("/settings", Some("setting-read")),
+        ("/posts/desk", None),
+        ("/", None),
+    ] {
+        assert_eq!(view_capability(path), wanted, "{path}");
+    }
 }
