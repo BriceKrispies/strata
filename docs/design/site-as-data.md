@@ -1,8 +1,9 @@
 # The entire site as data (data tier, no tenant code)
 
 Workgraph ST-27. Status: design, revised after review round 2, a consistency pass (round C) and the
-owner's second batch of decisions of 2026-11-28 (round C2: budget pools, rule-set window, crate split).
-Nothing here is built unless it carries a citation.
+owner's second batch of decisions of 2026-11-28 (round C2: budget pools, rule-set window, crate split),
+then review round 3 (object surfaces, pooled budget numbers, cache footprint, preview scope, `frozen`,
+planes as separate processes, data shapes, tests). Nothing here is built unless it carries a citation.
 
 This doc covers the tier where a tenant changes its whole site (content, structure, look, navigation)
 by writing **data only**: no JavaScript, no CSS text, no HTML. Companion docs own the rest and are
@@ -118,7 +119,7 @@ serialises, and (b) the reserved-route projections are pure data generated from 
 Two constraints from the code shape where things run:
 
 - **The kernel cannot call substrate.** `crates/kernel/Cargo.toml` depends only on `strata-model-core`,
-  serde, sha2 and the Unicode crates; substrate imports the kernel (`substrate/src/ui.rs:33`).
+  serde, serde_json, sha2 and the Unicode crates; substrate imports the kernel (`substrate/src/ui.rs:33`).
 - **The kernel holds no floats** (`kernel/src/settings.rs:197-198`); a float decision could differ by
   host and break replay (`docs/architecture.md:37`).
 
@@ -135,7 +136,7 @@ Keeping it in the schema gives one writer (the kernel, under `ChangeSchema`), ow
 
 | Variant | What | Part |
 |---|---|---|
-| `screen` (changed) | gains optional `body` (a block tree), `audience` and `surface` (`site` or `manage`, default `manage`; see below); `kind` without `body` means one `auto-screen` block (3.6) | one part per screen per class |
+| `screen` (changed) | gains optional `body` (a block tree), `audience` (replaces `auth` from rule set 1) and `surface` (`site` or `manage`, required from rule set 1; see below); `kind` without `body` means one `auto-screen` block (3.6) | one part per screen per class |
 | `shell` (new) | header, footer, side regions as block trees; one per audience variant | `shell` part |
 | `nav` (new) | named menus: ordered entries with label, target, audience | inside the `shell` part |
 | `theme` (new) | the resolved token map plus the seeds it came from (section 6); one per tenant | `theme` part, inlined in the bootstrap |
@@ -143,15 +144,22 @@ Keeping it in the schema gives one writer (the kernel, under `ChangeSchema`), ow
 | `form`, `action`, `live-binding`, `error-message`, `presentation` | unchanged | as today |
 
 Every `ui-element` and every view also gains `rules` (the rule set it was accepted under, 3.5) and
-`frozen` (set only by the platform migration job, 3.5 item 8).
+`frozen`, which is **kernel-only state**: the kernel accepts a change of `frozen` only as 3.5 item 8
+states (platform principal, superseded stamp), and specc refuses `frozen` in any bundle.
 
-**Surface default.** Owner decision 5 and `tenant-code.md` 4.2 and 7 step 1 make `manage` the default
-surface of contracts, objects, views and screens; an element moves to `site` only by an explicit
-`surface: site`. This doc follows that: a view or screen stamped rule set 1 or later with no `surface`
-is `manage`. Applied to stored elements, the default would stop every public page on `S_t`, so the
-rule set 1 migration (5.2 table, 8.3 step 2) writes `surface` explicitly on every view and screen
-stamped rule set 0 before set 1 becomes current; the default therefore never decides a stored public
-page.
+**Surface: required on views and screens, per operation on objects.** Owner decision 5 and
+`tenant-code.md` 4.2 and 7 step 1 make `manage` the default surface of contracts, objects, views and
+screens; an element moves to `site` only by an explicit entry. For views and screens this doc follows
+`tenant-code.md` 4.2's key table: from rule set 1 the kernel refuses a view or screen with no `surface`
+(`ui.surface.missing`), and the tools (author tool, specc, seed compiler) write `manage` when the
+author names none, so "omitted means `manage`" holds at the tool level (`seeding.md` 2.1 relies on
+that). For **object types** this doc adopts `tenant-code.md` 4.2 "Public reads" by reference:
+`surface: {read, write}`, each a set, absent meaning `manage` both ways; `publication` fixed to
+`{read: [site, manage], write: [manage]}`; `$`-prefixed platform stores `manage` both ways; a bundle
+whose `site` view reads an object type without `site` in its `read` set is refused
+(`bundle.surface-mismatch`). The rule set 1 migration (5.2 table, 8.3 step 2) writes `surface` on every
+stored view, screen and object type before set 1 becomes current, so no default ever decides a stored
+public page.
 
 **Size.** The `ui` member sits in the tenant schema document, which storage reads on every load and
 commit (D5). New kernel limits, checked on the canonical encoding (`canon`); aggregates follow 3.5
@@ -168,11 +176,80 @@ item 5 (an intent may not increase a total that is over its cap):
 
 Content-addressed bodies outside the header were considered and deferred (section 11).
 
+### 2.1 Data shapes (proposed, for `boundary.jsonc` and `ui-catalogue.jsonc`)
+
+**`audience`** (screen, block, shell variant, nav entry). Today `UiAuth` has only `anyone` and
+`session` (`types.rs:10712-10719`), which cannot say "a manage-scope session" (5.1 rule 2).
+
+```jsonc
+"audience": "anyone"                                   // every visitor
+          | "signed-in"                                // any session of the host's surface
+          | "manage"                                   // a manage-scope session (tenant-code.md 4.2); only on M_t
+          | { "session": "signed-in" | "manage", "roles": ["editor"] }   // and holds one of the roles
+```
+
+From rule set 1 `audience` replaces `auth` on screens (`auth: anyone` reads as `"anyone"`,
+`auth: session` as `"signed-in"`). The kernel refuses `"manage"` (or `session: manage`) on a `site`
+element and requires it on a `manage` screen (5.1 rule 2). `account` sessions match `"signed-in"` on
+`M_t` but never `"manage"`. Absent on a block or nav entry means the enclosing element's audience.
+
+**Block** (3.1): `{ id, block, slot?, props, bind?, audience?, children? }`. `slot` names one of the
+parent's slots (absent: the parent's first slot).
+
+**Catalogue entry**, one per block, compiled into the kernel table and the JS table:
+
+```jsonc
+"record-card": { "family": "data", "binds": ["section"], "children": "row-template", "slots": [],
+  "props": { "title": { "type": "field", "required": true }, "body": { "type": "field" },
+             "meta":  { "type": "field-list", "max": 4 },
+             "size":  { "type": "enum", "values": ["lead", "regular"], "default": "regular" } } },
+"split": { "family": "layout", "binds": [], "children": "blocks", "slots": ["main", "aside"], "props": {
+             "ratio": { "type": "enum", "values": ["2:1", "3:1", "1:1"] } } }
+```
+
+Prop types are a closed list: `field` and `field-list` (names in the bound section's shape), `text`
+(one line, 200 bytes), `markdown` (20 KB, `markdown.rs`), `enum`, `int` (with `min`, `max`), `bool`,
+`target` (section 7), `file` (a file id). No free-form object.
+
+**`bind` variants**, a closed union:
+
+| Variant | Used by | Checked against |
+|---|---|---|
+| `{ "section": s }` | data blocks | a section of the screen's view (or, in the shell, of the site view) |
+| `{ "section": s, "field": f }` | `field` | a `single` section and a field of its shape |
+| `{ "nav": id }` | `menu` | a `nav` element |
+| `{ "platform": "site-name" \| "account" \| "languages" \| "search" }` | navigation blocks | a fixed list of platform sources |
+| `{ "form": id }`, `{ "action": id }` | `form`, `action-button`, `row-actions` | existing `form` and `action` elements |
+
+**View reply**, new members beside today's (`ops.rs` `view`):
+
+```jsonc
+{ "...": "today's members",
+  "shell": { "sections": { "site": { "...": "rows" } } },          // site view, same snapshot (3.2); null on M_t
+  "assets": { "<file id>": { "url": "/files/...", "expires_at": 1764331200000 } },   // 3.1
+  "manifest_hash": "sha256:..." }                                    // the viewer's narrowed manifest (8.1)
+```
+
+**Notices**: `Notice::Interface { hash: String }` (the narrowed manifest hash) and
+`Notice::Release { hash: String }` join `Notice` in `subscribe.rs` (8.1).
+
+**Theme token table** (catalogue schema, 6.1), one row per token:
+`{ "type": "colour" | "length" | "number" | "duration" | "fixed", "unit"?: "rem" | "px" | "em" | "ms",
+"range"?: [min, max], "tenant": bool }`, where `tenant: false` means base preset value only. The
+generated table holds ranges in thousandths of the unit, and the kernel parses a stored value (6.1)
+to the same scale, so it compares integers.
+
+**Rule-set parameter table**, generated into the kernel crate, one row per set, never deleted:
+`{ "set": 1, "catalogue": <catalogue version>, "limits": { "MAX_UI_BYTES": 524288, ... },
+"reserved": <edge-table projection hash>, "checks": ["ui.route.reserved", "ui.route.prefix", ...] }`.
+A check's `since` is the first set that lists it.
+
 ## 3. The composition model
 
 ### 3.1 Blocks
 
-A screen body is a tree of typed blocks `{ id, block, props, bind?, audience?, children? }`. `id` is
+A screen body is a tree of typed blocks `{ id, block, slot?, props, bind?, audience?, children? }`
+(shapes in 2.1). `id` is
 unique in its screen and is what overlays address. `block` names an entry of a new `blocks` section in
 `specifications/ui-catalogue.jsonc`, compiled into a Rust table in the kernel crate and a JS table for
 the interpreter (the pattern the token table uses today).
@@ -190,9 +267,13 @@ the interpreter (the pattern the token table uses today).
 **Images.** `image` binds a file id (static) or a file field of a section, never a URL. A part is
 content-addressed and shared by a class, so it cannot carry signed, expiring addresses. The backend
 mints addresses at read time: for bound images inside the view read; for static images, the view reply
-gains an `assets` map (file id to address) for the file ids the screen and shell parts name. Files in
-an anonymous class's parts must be public (`Scope::Public`, `address.rs:28-35`). A page open past an
-address's expiry re-reads the view. SVG and other markup stay refused at upload (`files/sniff.rs:6`).
+gains an `assets` map (file id to address) for the file ids the screen and shell parts name. `Scope`
+describes an address, not a permission (`address.rs:28-35`), and an author can name any file id of the
+tenant, a member's private upload included. So the backend mints an address only after the file read
+check for **this viewer** (`files/access.rs`: readable when some referring record and field are
+readable to the principal), at read time, because readability can change after publish; a file the
+viewer may not read is left out of `assets` and the block draws nothing. Files named in an anonymous
+class's parts must also be `Scope::Public`. A page open past an address's expiry re-reads the view. SVG and other markup stay refused at upload (`files/sniff.rs:6`).
 
 Front page body sketch:
 
@@ -225,7 +306,15 @@ screen's view, never a query, record id or another tenant's anything.
   reply gains a `shell` member: the site view read in the same request, from the same snapshot, under
   one budget admission (`view_charge(page) + view_charge(site)`). The kernel restricts the site view to
   single sections and sections of at most 24 rows on `Window` or `Index` plans (no scans). Its
-  `depends_on` joins the page's, so the existing live binding re-reads both.
+  `depends_on` joins the page's, so the existing live binding re-reads both. It reads `publication`,
+  which `tenant-code.md` 4.2 fixes to `{read: [site, manage], write: [manage]}`, so the site plane
+  serves it and never writes it.
+- **The site view's route.** `ViewDef` requires a unique route starting with `/` (`schema.rs:585-594`).
+  The site view gets the reserved route `/_strata/site`, created by the `publication_site` install
+  (8.3 step 5). The kernel's reserved-prefix refusal exempts exactly the view id `site` at that route;
+  since reserved prefixes are tested before any tenant route (5.3 rule 4), `/api/view?path=/_strata/site`
+  answers not-found, and the backend reads the site view only by id, as it reads platform-bound views
+  (5.2). It takes nothing from the tenant's route space.
 - **Consumers of today's per-view `site` section** must move: the BFF theme resolution
   (`routes.rs:1503-1523`) reads the `theme` element; the BFF first-paint description (`routes.rs:2421`)
   and the frontend chrome (`update.js:439,447`) read `shell`; the desk settings form (`update.js:418`)
@@ -259,23 +348,41 @@ The scan count is plan-dependent only through `plan_query`, which is a kernel fu
 1. **Whole-view refusal stays.** Per-section admission was rejected: the charge is taken from the
    schema alone so a refusal reveals nothing about records (`:12-13`); partial admission would need an
    order of sections and makes pages draw differently under load.
-2. **Define-time check.** The kernel enforces the plan-independent caps above; the backend's publish
-   preflight refuses a view whose `view_charge` alone exceeds the tenant's current plan quota (the
-   rule that would make every read `invalid`), naming the view and the quota.
+2. **Define-time check, against the pool.** The kernel enforces the plan-independent caps above. The
+   backend's publish preflight checks each view's page charge (view plus site view) against the
+   **smallest share it can be charged to** (3.7), not the whole quota: a `manage` view against the
+   manage reserve, a `site` view open only to sessions against the site signed-in pool, and a `site`
+   view whose audience admits anonymous visitors against **a quarter of the anonymous pool**. It
+   names the view, its charge and the share. On the default plan the last bound is 37,500, so an
+   anonymous page holds at most one scan there (two scans alone cost 40,000); the 2-scan cap applies
+   to other views and larger plans. A plan downgrade runs the same preflight and lists the views it
+   would refuse.
 3. **Shell is counted.** A page's charge is its view plus the site view (3.2).
 4. **D4 is closed** by bounding the fallback: `view_state` refuses to fall back when the dependencies
    hold more than `queries x MAX_SCAN_RECORDS` records (the store counts) and returns `unavailable`.
-5. **Anonymous load, stated with the right numbers.** On the default plan (cost 500,000 per minute,
-   `query_budget.rs:57-61`) a page with one scan query plus a window-plan site view costs 20,200, so
-   about **24 uncached reads a minute** exhaust the tenant. One source may make 600 page and view
-   requests a minute (`crates/bff/src/limits.rs:20-28`). Today the budget is one per tenant
-   (`ops.rs:944-946`), shared by public pages and the owner's desk. Section 3.7 changes that.
+   This refusal depends on record counts, which the budget design otherwise avoids
+   (`query_budget.rs:12-13`): a reader learns that the dependencies of a view it may open hold more
+   than that many records in total, hidden ones included. Accepted and stated; the bound is at least
+   10,000 records, and the alternative (an always-unbounded load) is the defect.
+5. **Anonymous load, stated with pooled numbers.** Default plan: cost 500,000 per minute
+   (`query_budget.rs:57-61`); anonymous pool 150,000 (3.7). The template's `categories` and `authors`
+   queries order by `name` with no filter, which `plan_query` plans as a scan
+   (`query_plan.rs:304-311`), so the home page is publication window 200 + `featured_post` and
+   `recent_posts` 1,600 each (an equality on `status` ordered by `published_at`, served by the pair
+   index, `query_plan.rs:415-421`; plans not run) + `categories` 20,000 = 23,400, plus 200 for the site
+   view: **23,600**. The anonymous pool admits about **6 uncached home reads a minute** for the whole
+   tenant; a page with no scan (search: 200 + 1,600 + 200 = 2,000) about 75. With the per-source share
+   of 3.7 (47,200 here) one source gets 2 uncached home reads or 23 uncached searches a minute. One
+   source may make 600 page and view requests a minute (`crates/bff/src/limits.rs:20-28`), so the
+   reply cache, not the budget, is what serves anonymous traffic. Today the budget is one per tenant
+   (`ops.rs:944-946`), about 21 uncached home reads a minute shared with the owner's desk.
 
 ### 3.4 Validation and where each step runs
 
 | Step | Runs in | When |
 |---|---|---|
-| Author-time catalogue lookups, codes `ui.catalogue.unknown`, `ui.block.placement`, `ui.block.binding`, `ui.block.limit`, `ui.route.reserved`, `ui.route.prefix`, `ui.control.credential`; `bundle.ui-unsupported` stays for undrawn features | specc (`bundle_ui.rs`) | bundle build |
+| Author-time catalogue lookups, codes `ui.catalogue.unknown`, `ui.block.placement`, `ui.block.binding`, `ui.block.limit`, `ui.route.reserved`, `ui.route.prefix`, `ui.control.credential`, `ui.surface.missing`,
+`bundle.surface-mismatch`, `bundle.frozen-reserved`; `bundle.ui-unsupported` stays for undrawn features | specc (`bundle_ui.rs`) | bundle build |
 | Theme derivation from seeds (floats, OKLCH) | substrate, called by the author tool, specc, or the backend theme endpoint | **before** the intent |
 | Rule-set stamping of changed elements; field-removal orphaning edits | substrate change planner | before the intent |
 | Structure, bindings, limits, reserved routes, theme types and integer contrast, stamps, all per rule set | kernel `ui::problems` (`kernel/src/ui.rs:585`) and the view part of `schema::problems` | every `ChangeSchema` |
@@ -298,8 +405,8 @@ Every check this doc adds narrows what is accepted today, and stored data alread
   (`publication.json:282-344`). A scan of every route in `tests/corpus/enterprise/*.jsonc` and
   `tenants/` finds no other collision (first segments are the product ids, `/desk`, and the template's
   public paths);
-- caps, pattern uniqueness, view route grammar, the `manage` default of `surface`, the block catalogue, contrast
-  pairs, the `/apps/` rule on `M_t` (5.1).
+- caps, pattern uniqueness, view route grammar, required `surface` on views and screens and the
+  `manage` default on objects, the block catalogue, contrast pairs, the `/apps/` rule on `M_t` (5.1).
 
 With the whole-schema re-check, the release that adds any of them would refuse every later schema
 change of an affected tenant, and replay would re-decide history under it (1.1). The rules:
@@ -311,7 +418,13 @@ change of an affected tenant, and replay would re-decide history under it (1.1).
 2. **A stamp per element.** Every `ui-element` and view carries `rules: k` (absent means 0). An element
    that the intent defines or changes must carry `rules = ctx.rules` and pass that set. An unchanged
    element must pass the set of its own stamp. The kernel checks stamps; substrate's change planner
-   writes them.
+   writes them. **This needs a kernel refactor first:** `TenantSchema::problems` returns unattributed
+   strings and the transition reports only `problems[0]` (`schema.rs:686-701`, `transition.rs:2404-2406`).
+   Per-element stamps, rule 4's "pair with one changed element" and rule 5's "no increase" need
+   `problems_between(prior, next, rules) -> Vec<Problem>` with `Problem { code, element: Option<ElementRef>,
+   set, message }`, the prior schema passed in so the kernel knows which elements changed and what a
+   total was, and every problem reported (the transition's evidence already carries a list). It is its
+   own task in 8.3 step 2.
 3. **The deciding set is in the context.** `Context` gains `rules`, defaulting to 0 on decode, as
    `verified_address` does (`model-core/src/types.rs:5657-5670`). The backend sets it to
    `CURRENT_RULES` on every live intent; it is server-built like `tenant` and `now`, never tenant input.
@@ -346,8 +459,18 @@ change of an affected tenant, and replay would re-decide history under it (1.1).
    - platform-shipped products (the template, `publication_site`, the corpus products): a
      platform-pushed upgrade in the same release;
    - third-party product-owned elements still failing on the date: **frozen** (`frozen: true`): kept,
-     not drawn, excluded from every check, reported to the owner and the publisher. Redefining the
-     element unfreezes it, under the current set.
+     not drawn, reported to the owner and the publisher.
+
+   `frozen` is kernel-only state. The kernel accepts `frozen: true` only when `ctx.principal` is
+   `Principal::System` (`types.rs:5422-5429`; the backend builds it only for its own jobs, e.g.
+   `retention.rs:253`, `worker/segment_work.rs:103`) **and** the element's stamp is below `ctx.rules`;
+   specc refuses `frozen` in any bundle (`bundle.frozen-reserved`), so a provisioning install run as
+   `System` cannot carry it. A frozen element is exempt only from its own stamped set's per-element
+   checks (the reason it was frozen); it **still counts** toward every aggregate cap (bytes, elements,
+   screens). It reserves no route and takes no part in relational checks while frozen, because it is not
+   drawn. Unfreezing is a define of the element under `ctx.rules`, by whoever may define it, with every
+   check including the relational ones against all live elements; so two frozen elements whose routes
+   collide cannot both come back.
    No tenant waits on a publisher past the date. Replay is unaffected, because sets are never deleted
    from the kernel.
 9. **Schema changes that remove a field a block names**: refused while a product-owned block names it;
@@ -389,23 +512,72 @@ cache).
 **An anonymous view-reply cache in the backend.** An anonymous read is the same for every anonymous
 visitor: one anonymous principal, settings resolved for it, the same subject-rights restrictions
 (`ops.rs:929-946`). So a reply is reusable, keyed by `(tenant, view id, route params, the normalised
-request including page and cursor, schema version, build id)`. An entry is dropped when a committed
-transition's events touch an object type in the view's `depends_on` (the matching that
-`subscribe.rs` already does for live notices), or when the tenant's settings or restrictions change.
-Exactness has one exception: visibility and queries can read the clock (`Expr::Now`,
-`query_plan.rs:1274`; `visible_in(..., ctx.now)`, `:1446`). A view whose queries, policies or
-redactions reference the clock is not cached; that is decided from the schema once per schema
-version. A hit charges nothing. The cache is bounded per tenant (proposed 2,000 entries, 32 MiB) and
-per process, least recently used first.
+request including page and cursor, schema version, build id)`. It ships with or after `revision` is
+removed from site replies (`guarantees.md` 3.4 channel 5, obligation C1), since a hit would serve a
+stale one.
 
-**Budget pools.** The tenant's minute budget is split by the request's surface and session, which the
-backend knows (`tenant-code.md` 4.1-4.2): **manage** (a reserve of 40%, decided), **site signed-in**
-(30%) and **site anonymous** (30%). Public traffic can never spend the manage reserve; manage may
-borrow unspent site budget. Within the anonymous pool no single source (the BFF's `x-strata-source`)
-may spend more than 1/8 a minute. So a cache-defeating client (varying cursors or search terms)
-throttles only anonymous reads, and only after several sources; the owner's desk stays usable.
-Residual: many sources together can still drain the anonymous pool; the edge rate rules
+**Invalidation by the full read footprint.** The view's `depends_on` holds only the section, mark and
+join query objects and `include` targets (`ops.rs:887-913`), but read authorisation evaluates policies
+and field read rules that look into other records (`visible_in` -> `authorize_needing(..., Some(lookup))`,
+`kernel/src/read.rs:97-119`) and expressions read through references (`Expr::Through`,
+`Expr::AncestorOf`, `types.rs:4915-4960`). A post visible "while its author is active" would stay
+cached after the author is suspended. So the key for invalidation is the view's **read footprint**:
+the object types of every cell read by the view's queries, by the read policies and field read rules
+of every object type those queries return or include, and by everything those reach through
+references, taken from `DependencyGraph::of` (`kernel/src/dependencies.rs:1-10`, which already records
+policy and read-rule read sets at field level, a read through a reference counting both cells),
+computed once per schema version. An entry is dropped when a committed event touches an object type in
+the footprint, or when the tenant's settings, restrictions or schema change. Exactness has one more
+exception: visibility and queries can read the clock (`Expr::Now`, `query_plan.rs:1274`;
+`visible_in(..., ctx.now)`, `:1446`). A view whose footprint includes a clock read is not cached,
+decided from the schema once per schema version. A hit charges nothing. The cache is per process,
+bounded per tenant (proposed 2,000 entries, 32 MiB), least recently used first.
+
+**Budget pools.** The tenant's minute budget (cost, scan and time alike) is split by the request's
+surface and session, which the backend knows (`tenant-code.md` 4.1-4.2). Default plan figures:
+
+| Pool | Share | Default plan (cost per minute) | Charged by | Preflight share (3.3 item 2) |
+|---|---|---|---|---|
+| manage | 40% reserve (decided) | 200,000 | manage plane | 200,000 |
+| site signed-in | 30% | 150,000 | site plane | 150,000 |
+| site anonymous | 30% | 150,000 | site plane | 37,500 (a quarter) |
+
+No pool borrows from another: the pools are charged on different planes, so borrowing would need a
+cross-plane counter for no gain the reserve does not already give. Within the anonymous pool `P`, one
+source (the BFF's `x-strata-source`) may spend at most
+`s = min(P/2, max(P/8, 2·C))`, where `C` is the largest page charge among the tenant's `site` views
+open to anonymous visitors, recomputed per schema version. The preflight keeps `C ≤ P/4`, so
+`s ≥ 2·C`: every source can make at least two uncached reads of the costliest page a minute, and at
+least two sources are needed to drain the pool (template: `C` = 23,600, `s` = 47,200; 3.3 item 5).
+Over `s` or over the pool, the read is `throttled` with the next minute as retry time. A grandfathered
+view with `C > s` (stored before the preflight) is charged to the pool only, without the per-source
+share, and listed to the owner by the 8.3 step 2 dry run. So a cache-defeating client (varying cursors
+or search terms) throttles only anonymous reads, and only after several sources; the owner's desk stays
+usable. Residual: many sources together can still drain the anonymous pool; the edge rate rules
 (`isolation-aws.md` 4.4) are the control there.
+
+**Across processes and planes.** Budget windows are counted in process memory today
+(`query_budget.rs:13-14`), and site and manage are separate planes with several processes each
+(`isolation-aws.md` 4.5, `bff-kernel.md` 4.5). So:
+
+- **Counters are shared, per plane.** Each pool's minute counter (and each anonymous source's) is a
+  counter document in the tenant's database, added through `quota_add(kind, key, delta)`, which both
+  runtime roles may execute and no role may write directly (`isolation-aws.md` 4.5, "Quota counters").
+  One round trip per uncached read, which already goes to the store; a hit adds none. The function
+  prefixes the key with the calling role's plane, so a compromised site runtime cannot spend the
+  manage reserve (an item owed by `isolation-aws.md`, below). This departs from `quota.rs`'s rule that
+  windows of a minute or less are counted in memory (`quota.rs:15-18`), for the budget only. Rejected:
+  per-process counters with the quota divided by the process count, which drift with autoscaling and
+  with uneven balancing of one source.
+- **Caches are per process; invalidation comes from the event log.** Each backend process that holds
+  reply caches follows the store's committed-event sequence, the same feed live notices need once a
+  manage-plane commit must reach site-plane sockets (`hub.rs:1-7` is in-process today and publishes
+  from the outbox after commit). The feed carries a heartbeat each second; a process that has not
+  advanced past a heartbeat for **2 seconds**, or cannot read the feed, serves no hits until it catches
+  up (it reads uncached and charges the pool). Staleness after a commit is therefore at most 2 s plus
+  the time to apply one batch, on every process of either plane. The class and narrowing caches of
+  section 4 are keyed by content hashes and need no feed.
+- **T13 holds per tenant, not per process**, because the counters are shared.
 
 **Live re-reads.** The frontend kernel coalesces re-reads of one view to one per two seconds; after a
 notice the first anonymous re-read misses and the rest hit.
@@ -417,7 +589,12 @@ good.
 
 - **The interface class** of a request: surface (`site` or `manage`, from the host kind,
   `tenant-code.md` 4.1), signed in or not, and the deciding role groups the viewer holds (at most
-  `MAX_DECIDING_GROUPS`, section 2).
+  `MAX_DECIDING_GROUPS`, section 2); on `M_t`, also the session scope (`account` or `manage`), which
+  decides `"manage"` audiences (2.1).
+- **Other principals** (design-system.md "Serving and caching", `:1110-1112`): automation principals
+  are refused by `/internal/ui`; an agent acting for a person (`Context.agent`) is served that person's
+  class narrowed by its delegation, and writes only as that person with the agent recorded as actor.
+  The delegation's narrowing is one more input to the audience vector, so it is cached the same way.
 - **Class parts.** The backend calls a substrate function `definition_for(schema, class)`. It drops
   screens of the other surface and frozen elements, applies declared audiences (screen `audience` and
   `auth`, block, shell variant and nav entry audiences) and prunes empty containers. The class part
@@ -472,15 +649,19 @@ are allowed only under these rules, all kernel checks of rule set 1 or serving r
 1. **One prefix.** A `manage` screen's route is `/apps/<product id>/...`, never anything else; the
    platform owns every other path on `M_t`. The `cf-manage` WAF allowlist (`isolation-aws.md` 4.4) is
    the manage half of the edge table plus `/apps/*`.
-2. **Manage sessions only.** A `manage` screen's audience must require a manage-scope session; it is
-   never served to an anonymous visitor or to a site-scope session. The people who type site passwords
-   on `M_t` (site members signing in, `isolation-aws.md` 3.3) therefore never see tenant-composed
-   content there, and the people who do see it hold no typed credential that opens manage (manage is
-   passkey-only, `isolation-aws.md` C2-C5, G3).
+2. **Manage sessions only.** A `manage` screen's audience must be `"manage"` or `{ "session":
+   "manage", ... }` (2.1); it is never served to an anonymous visitor, an account session or a
+   site-scope session. The people who type site passwords on `M_t` (site members signing in,
+   `isolation-aws.md` 3.3) therefore never see tenant-composed content there, and the people who do
+   see it hold no typed credential that opens manage: only attested, device-bound keys from an
+   allow-listed model open a manage session, and synced passkeys never do (owner decision 10;
+   `isolation-aws.md` C2-C5, G3).
 3. **No credential controls.** A form on a `manage` screen may not use the `password` control
-   (`UiControl::Password`, `types.rs:10785-10795`) or any control with a credential `autocomplete`
-   hint (`current-password`, `new-password`, `one-time-code`). A `text` control can still ask for a
-   secret; rule 2 bounds who can be asked and what they hold.
+   (`UiControl::Password`, `types.rs:10785-10795`), code `ui.control.credential`. The tenant UI model
+   has no `autocomplete` hint at all (`UiField` is `name`, `input`, `label`, `control`, `options`,
+   `trim`, `types.rs:10761-10776`; hints exist only in platform views, `web/src/views/pages.js:308,315`),
+   and none may be added to it: a generated test fails if `ui-field` gains an `autocomplete` member. A
+   `text` control can still ask for a secret; rule 2 bounds who can be asked and what they hold.
 4. **Marked as tenant content.** The platform frame draws the region inside a labelled boundary naming
    the product; the platform's own navigation, account controls and sign-in never appear inside it.
 5. **Drawn by platform code only.** The region is the platform interpreter over data, under the
@@ -494,16 +675,20 @@ titles, member names); this doc adds tenant UI definitions as data, drawn by pla
 
 ### 5.2 One route table, generated
 
-There is one source: `bff-kernel.md`'s generated edge table (its 4.3), which gains rows for routes
-that are not contracts (static mounts `/assets`, `/media`; the `/login` redirect) and the columns this
-doc needs: `surface` (a set of `site`, `manage`, `service`, because one row can carry contracts of
-both surfaces), `reserved_site`, `reserved_manage` and `rated`. Its other columns (`bodyCap`,
-`access`, `selection`, ...) are `bff-kernel.md`'s. Every list in this doc set is a projection of it:
-the kernel's reserved prefixes (generated into `strata-model-core`, which the kernel may read), the
-frontend kernel's JS table, the `cf-manage` WAF allowlist, and `is_page_or_view` (the `rated` column:
-pages, `/api/view`, `/api/search`, `/api/ui`, `/api/ui/parts/*` and `/api/session`, which today it
-cannot rate because it excludes `/api/`, `routes.rs:2504-2520`). `tenant-code.md` 4.3's 404 list is
-the same projection.
+There is one source: `bff-kernel.md`'s generated edge table (its 4.3), one row per `(plane, method,
+path)`, which gains rows for routes that are not contracts (static mounts `/assets`, `/media`; the
+`/login` redirect; the `/_t/` and `/_strata/` rows) and the columns this doc needs: `surface` (a set
+drawn from `site`, `account`, `manage`, `service`; `staff` is the control plane's and never in a
+gateway table), `reserved_site`, `reserved_manage` and `rated`. A path served on both planes is two
+rows, one per plane, each listing only its plane's contracts. Every key is `snake_case`; its other
+columns (`plane`, `headers`, `body_cap`, `access`, `selection`, ...) are `bff-kernel.md`'s. Every list
+in this doc set is a projection of it: the kernel's reserved prefixes (generated into
+`strata-model-core`, which the kernel may read), the frontend kernel's JS table, the `cf-manage` WAF
+allowlist, and `is_page_or_view` (the `rated` column: pages, `/api/view`, `/api/search`, `/api/ui`,
+`/api/ui/parts/*`, `/api/session`, and `/_strata/sign-in`, `session`, `release`, `preview`, which
+today it cannot rate because it excludes `/api/`, `routes.rs:2504-2520`). `/_t/` and `/_strata/sdk.*`
+(static, immutable) are **not** rated, so a 500-file release behind a shared address does not count
+as 500 pages (`tenant-code.md` 4.8). `tenant-code.md` 4.3's 404 list is the same projection.
 
 Reserved on `S_t` (each entry reserves the path and every path under it):
 
@@ -534,7 +719,11 @@ routes are not used on `M_t`.
 
 | Stored | Becomes |
 |---|---|
-| Template views `/`, `/posts/:slug`, `/topics`, `/topics/:slug`, `/authors`, `/authors/:slug`, `/search`, `/about` | `surface: site` |
+| Template object `publication` | `surface: {read: [site, manage], write: [manage]}`, fixed (`tenant-code.md` 4.2 "Public reads" item 2) |
+| Template objects `post`, `author`, `category` | `surface: {read: [site, manage], write: [manage]}` (`tenant-code.md` 4.2 table); rows and fields a site reader sees are still decided by policies and read rules under capped roles, so drafts stay hidden |
+| `$members` and other `$` stores | `manage` both ways, fixed |
+| Every object type of the 14 corpus products and other installed products | `manage` both ways |
+| Template views `/`, `/posts/:slug`, `/topics`, `/topics/:slug`, `/authors`, `/authors/:slug`, `/search`, `/about` | `surface: site`; each reads only `publication`, `post`, `author`, `category` (`publication.json:202-282`), all site-readable above, so none is refused by `bundle.surface-mismatch` |
 | Template views `/login`, `/desk`, `/desk/new`, `/desk/edit/:slug`, `/desk/settings`, `/lab`, `/reports`, `/settings` | `surface: manage`, platform-bound |
 | `assets` product views and screens under `/assets/...` | `surface: manage`, routes `/apps/assets/...` (also fixes today's defect: on a full page load `/assets` is the build directory, `nest_service(ServeDir)`, which answers before the SPA fallback, `routes.rs:3494-3496`) |
 | The other 13 corpus products (`/crm/...`, `/people/...`, ...) | `surface: manage`, routes `/apps/<product>/...` |
@@ -773,14 +962,24 @@ Proposed, following design-system.md's serving model (`:1096-1105`):
 - **Draft.** One interface draft per tenant outside tenant state, compare-and-swap, as design-system.md
   specifies (`Loop.lean` `draft_steps_frame`, `no_stale_draft_write`). Not built: there is no interface
   draft store in `crates/backend` (only content drafts).
-- **Preview is drawn only on `S_t`.** The author starts it on `M_t`; `M_t` issues a single-use,
-  60-second preview code carried to `S_t/_strata/preview` and redeemed like the site code
-  (`tenant-code.md` 4.2 steps 3-4: bodyless 303, burnt on first presentation, bound to a verifier cookie).
-  It yields a preview session of 15 minutes that grants reading the draft through `definition_for`
-  for that author, with data from the author's viewer-scoped snapshot (`Loop.lean` `snapshot_readable`,
-  `preview_depends_on_readable_only`), and nothing else: no writes, no manage contract. Tenant code on a
-  code-tier site can read that session's request token (`isolation-aws.md` C10); it gains the draft,
-  which the tenant owns anyway. `M_t` never draws the tenant's theme, shell or blocks (5.1).
+- **Preview is drawn only on `S_t`, with site rights only.** The author starts it on `M_t`; `M_t`
+  issues a single-use, 60-second preview code carried to `S_t/_strata/preview` and redeemed like the
+  site code (`tenant-code.md` 4.2 steps 3-4: bodyless 303, burnt on first presentation, bound to a
+  verifier cookie; a `site_codes` row with `purpose: preview` and the draft revision). It yields a
+  **site-scope** session row (`site_sessions`, `purpose: preview`, 15 minutes) for `Principal::Site`
+  of the author, so its data is exactly what the site plane would serve that author as a site
+  session: object types with `site` in their `read` set, roles capped by the site ceiling (never
+  `owner`), the personal-data rule (`tenant-code.md` 4.2). It differs from a site session in two ways
+  only: `definition_for` reads the **draft** definition instead of the published one, with surface
+  `site` (the draft's `manage` screens are dropped), and every write is refused (`forbidden`). Manage
+  data cannot appear in a preview by construction: the site plane serves no `manage` row
+  (`STRATA_SURFACE=site`, `bff-kernel.md` 4.2, `isolation-aws.md` 4.5). Cookie `__Host-strata_preview`, `Secure; HttpOnly;
+  SameSite=Lax; Path=/; Max-Age=900` (`Lax` as the site cookie, owner decision 4, because it is set at
+  the end of a navigation that began on `M_t`). Its request token is the site token (`isolation-aws.md`
+  C10); script on the page, a third-party origin the owner declared (decision 7) included, gains the
+  draft definition, which is tenant data every owner reads on `M_t` anyway, and the author's capped
+  site reads, which that script already has while the author browses `S_t` signed in. Preview tests:
+  8.4. `M_t` never draws the tenant's theme, shell or blocks (5.1).
 - **Publish is one change.** A new schema change kind `ui-replace` carries the whole canonical `ui`
   member, counts as one change against `MAX_SCHEMA_CHANGES` and is bounded by `MAX_UI_BYTES`; the
   kernel diffs it against the stored member to find the changed elements it stamps-checks, ownership-
@@ -812,19 +1011,31 @@ Both use `tenants/_templates/publication.json`; they differ in records and `acce
 (`fieldnotes/tenant.json:25-26`: `moss`, `linen`; `tidewater/tenant.json:17-18`: `ink`, `stone`).
 Neither sets a preset, so both resolve to fieldnotes (`routes.rs:1517-1522`).
 
-1. **Fix D1-D5.** Ship the phase-1 limits of section 2, the 3.3 caps, the definition and narrowing
-   caches, the `/api/ui` rate, the anonymous reply cache and the budget pools (3.7).
-2. **Rule set 1, expand then contract (3.5 item 7).** Release A knows set 1; release B makes it current
-   and runs the 3.5 job with the data migration of 5.2 (explicit `surface` on every view and screen,
-   corpus products under `/apps/`). With it: the origin split (`tenant-code.md` 7), the edge-table
-   projections, platform screens binding views by id, one matcher. A replay test over a pre-migration
-   journal must agree fully.
+1. **Fix D1-D5.**
+   a. **D1 first, as its own task:** the backend resolves the caller's identity in `/internal/ui`,
+      which `of_site` does not do today (`backend/src/ui.rs:5-7,19-34`), then filters the manifest and
+      guards parts (1.2).
+   b. The phase-1 limits of section 2, the 3.3 caps, the definition and narrowing caches, the
+      `/api/ui` rate, D4's bound, D5's header compare.
+   c. The anonymous reply cache with footprint invalidation (after `revision` leaves site replies)
+      and a **two-pool** budget: anonymous 30% with the per-source share, signed-in 70%; counters
+      shared through `quota_add` (3.7). Surfaces do not exist yet, so the manage reserve waits for
+      step 2.
+2. **Rule set 1, expand then contract (3.5 item 7).** First the kernel refactor of 3.5 item 2
+   (attributed problems, prior schema passed in). Release A knows set 1; release B makes it current
+   and runs the 3.5 job with the data migration of 5.2 (explicit `surface` on every view, screen and
+   object type, corpus products under `/apps/`), whose dry run lists anonymous views over the
+   preflight share (3.7). With it: the origin split (`tenant-code.md` 7), the surface gate, the
+   edge-table projections, platform screens binding views by id, one matcher, and the budget split
+   into the three pools of 3.7 (signed-in 70% becomes manage 40% and site signed-in 30%), each charged
+   on its own plane. A replay test over a pre-migration journal must agree fully.
 3. Ship the catalogue, tree interpreter, `shell`/`nav`/`theme`, class serving; inactive while no tenant
    has them. Mark public platform screens yieldable.
 4. Build `publication_site` whose screens reproduce today's pages (custom bodies, or `auto-screen` where
    the page is a product screen today). Prove parity with `scripts/shots.mjs` per tenant, including
    pages with empty and non-empty sections.
 5. **Install it into both tenants by the normal path, with a theme that passes the kernel check.** The
+   install also defines the site view (id `site`, route `/_strata/site`, 3.2). The
    base preset comes from the record's `theme` field, else the `ui_theme` setting, else fieldnotes. The
    `tokens` are that preset's values for the tenant's paper and accent variant, with `{token}`
    references resolved (`ui-catalogue.jsonc:8`), checked by a test against `tokens-<preset>.css`. Why
@@ -845,6 +1056,24 @@ Neither sets a preset, so both resolve to fieldnotes (`routes.rs:1517-1522`).
    `site` sections and the BFF's `site`-section theme path.
 7. Delete the yieldable platform screens, builders, renderers and generated public navigation.
 
+### 8.4 Tests this design adds
+
+Already stated above: the replay test (3.5, 8.3 step 2), the route conformance corpus (5.3), the
+perturbation test (section 4), cache-key tests (T6), `shots.mjs` parity (8.3 step 4), every shipped
+theme combination passing the integer check (6.2), the `commit_schema` caller test (8.2). New:
+
+| Test | Asserts |
+|---|---|
+| Pool accounting | a read on each surface and session charges only its pool; anonymous traffic never charges the manage counter; two processes of one plane share one counter; a site-role `quota_add` cannot touch a manage key |
+| Per-source share | with `C` = 23,600 a third uncached home read from one source in a minute is `throttled` while a second source is served; the preflight refuses an anonymous view with page charge over `P/4` and names it |
+| Footprint invalidation | a cached anonymous reply of a view whose policy reads the author through a reference is dropped when the author record changes so the row becomes unreadable; the next read is a miss and omits the row. Also: a clock-reading view is never cached |
+| Feed lag | a process whose event feed is held back past 2 s serves no hits; it serves hits again after catching up |
+| Rollback guard | deploy tooling refuses a rollback to a release that does not know the highest `rules` stamp in a store |
+| Main-thread token re-validation | a theme part carrying a hostile value (`"red; background:url(x)"`, `var(--x)`, an out-of-range length) reaching the main thread is not written by `setToken` and is reported |
+| `frozen` | `frozen: true` from a tenant principal, or from `System` on an element stamped `ctx.rules`, is refused; a bundle carrying `frozen` is refused at specc; frozen elements count toward `MAX_UI_BYTES`; an unfreeze colliding with a live route is refused |
+| Preview scope | a preview session reads no object type outside the `site` read sets, no draft post for an author without an `edit` pair, no `manage` screen of the draft, and every write is refused; its cookie attributes are exactly those of 8.2 |
+| Object surfaces | after migration every template public view reads its rows on `S_t`; a bundle whose `site` view reads a `manage`-read type is refused (`bundle.surface-mismatch`) |
+
 ## 9. Security in the data tier
 
 Attacker: a tenant owner, or an agent for one, who can write any definition the kernel accepts and any
@@ -860,21 +1089,25 @@ credentials, learn admin structure.
 | T4 | Exhaustion by huge definitions | Byte, element, view, screen, block, depth caps; header compared by version outside the lock (D5); class and narrowing caches; bounded rebuild on a miss; `/api/ui` rated | None exist today (D2, D5). Work: 8.3 step 1 |
 | T5 | Expensive pages | Blocks add no reads; per-view budget with the shell counted; queries-per-view and scan caps; publish preflight; bounded fallback | `query_budget.rs`, `ops.rs:944-946`; fallback unbounded today (D4) |
 | T6 | Cross-tenant leak through bindings | Names resolve only in the tenant's schema; reads under `ctx.tenant`; part guard per viewer manifest; every cache key includes tenant | `backend/src/ui.rs:5-7,67-73`. Work: cache-key tests for class, narrowing and anonymous reply caches |
-| T7 | Phishing by imitating platform screens | Structural (owner decision 3): no credential screen on `S_t`; sign-in only on `M_t`, which never draws tenant theme, shell or blocks; reserved prefixes; platform screens read views by id; manage credentials are passkeys and cannot be typed | Today sign-in is on the tenant's styled origin and fed by a path-matched tenant view (D3). Work: `tenant-code.md` 4.1-4.2, `isolation-aws.md` 3, section 5. Residual: a lookalike form on `S_t` can collect a site-member password of that tenant, bounded as `isolation-aws.md` C3 |
+| T7 | Phishing by imitating platform screens | Structural (owner decision 3): no credential screen on `S_t`; sign-in only on `M_t`, which never draws tenant theme, shell or blocks; reserved prefixes; platform screens read views by id; manage opens only with attested, device-bound keys from an allow-listed model, never synced passkeys, and nothing typed (owner decision 10) | Today sign-in is on the tenant's styled origin and fed by a path-matched tenant view (D3). Work: `tenant-code.md` 4.1-4.2, `isolation-aws.md` 3, section 5. Residual: a lookalike form on `S_t` can collect a site-member password of that tenant, bounded as `isolation-aws.md` C3 |
 | T8 | Disclosure of restricted structure or schema | Parts built per class and narrowed per audience vector; part guard; no audiences in served parts; anonymous parts withdrawable within 300 s | Today every part goes to every visitor (D1). Work: section 4; perturbation test |
 | T9 | Admin UI exposed by restructuring | Platform admin stays code on `M_t`; tenant admin screens are `manage`, under `/apps/`, manage sessions only | `admin_needs_role`, `admin_never_to_default_member` are model theorems; not built |
 | T10 | Unauthorised definition change | `commit_schema` with an `Authority` only step-up or the platform job can make; audit, owner notice, optional two owners | `products.rs:10-12`. Owned by the backend shell |
 | T11 | Replay of an old definition to a client | Latest-request-wins manifest ordering (8.1); content hashes; build id | Today `tenant-ui.js` `manifestIsOlder` (by `schema_version`), `acceptManifest`. Work: request numbering for manifests |
 | T12 | Stale site after publish | `manifest_hash` on every view reply; interface notices | Window exists today (`update.js:598-604`) |
-| T13 | One anonymous client drains a tenant's budget, locking out its pages and its owner | Anonymous reply cache; budget pools with a manage reserve; per-source share of the anonymous pool; edge rate rules | Today one budget per tenant (`ops.rs:944-946`), about 24 scan-page reads a minute against a 600-a-minute source rate (3.3 item 5). Work: 3.7 |
-| T14 | A tenant form on `M_t` asks for a secret under the trusted domain | `/apps/` prefix only; manage sessions only; no `password` or credential-hint controls; labelled tenant region; manage is passkey-only | No such check today (`kernel/src/ui.rs` has none; `UiControl::Password` exists). Work: 5.1 rules 1-5. Residual: a `text` control can ask a manage user for their site password, bounded as C3 |
+| T13 | One anonymous client drains a tenant's budget, locking out its pages and its owner | Anonymous reply cache invalidated by the full read footprint; budget pools with a 40% manage reserve, counters shared per plane; per-source share `s ≥ 2·C` with the preflight at `P/4`; edge rate rules | Today one budget per tenant (`ops.rs:944-946`), about 21 uncached home reads a minute against a 600-a-minute source rate, counted per process (`query_budget.rs:13-14`). Work: 3.7, tests 8.4 |
+| T14 | A tenant form on `M_t` asks for a secret under the trusted domain | `/apps/` prefix only; `"manage"` audience only; no `password` control and no hint field in the tenant UI model; labelled tenant region; manage opens only with attested device-bound keys (owner decision 10) | No such check today (`kernel/src/ui.rs` has none; `UiControl::Password` exists). Work: 5.1 rules 1-5. Residual: a `text` control can ask a manage user for their site password, bounded as C3 |
+| T16 | Tenant or third-party script on `S_t` reads the preview token and uses it for more than the draft | Preview session is site scope (`Principal::Site`, capped roles, `site` read sets), reads only the draft definition beyond a site session, refuses every write; the site plane serves no `manage` row | Not built. Work: 8.2, preview tests 8.4 |
+| T17 | A tenant sets `frozen` to escape checks and caps | `frozen` kernel-only (`System` and a superseded stamp), refused in bundles; frozen elements still count toward aggregate caps; unfreeze fully checked | Not built; `Context` carries no authority but carries `principal` (`types.rs:5657-5680`). Work: 3.5 item 8, tests 8.4 |
+| T18 | Stale cached reply shows a record that has become hidden | Footprint invalidation from `DependencyGraph`; clock-reading views uncached; no hits from a process more than 2 s behind the event feed | Today `depends_on` misses policy reads (`ops.rs:887-913`, `read.rs:97-119`). Work: 3.7, tests 8.4 |
 | T15 | A platform release locks tenants out or breaks replay | Rule sets with per-element stamps, context-recorded set, expand-then-contract releases, a closing window with freeze | Not built; today every new check applies to all data and history (1.1). Work: 3.5 |
 
 Owners: T1, T3 frontend kernel and main thread (Dom model); T2 kernel plus main thread; T4 kernel
 (caps), storage (D5) and backend (caches); T5, T6, T13 kernel `read` plus backend loading, caches and
 budget; T7, T14 kernel (route and control refusals) plus `tenant-code.md` and `isolation-aws.md`
 (origins, credentials); T8 substrate `definition_for` plus the backend's part guard; T9 kernel; T10
-backend shell; T15 kernel and the backend job. Every Lean citation above is a model of the design;
+backend shell; T15, T17 kernel and the backend job; T16 backend (site sessions) and gateway (redeem);
+T18 kernel (`DependencyGraph`) and backend caches. Every Lean citation above is a model of the design;
 none is linked to an implementation today (`guarantees.md` section 2).
 
 ## 10. Where the code lives
@@ -884,13 +1117,15 @@ none is linked to an implementation today (`guarantees.md` section 2).
 | `shell`, `nav`, `theme`, `screen.body`, `surface`, `rules`, `frozen`; `Context.rules`; `ui-replace` | `specifications/boundary.jsonc` (`ui-element` `:2866`, `ui-screen` `:2867`), generated into `model-core` | spec |
 | Block catalogue, token units, ranges and scales, shortfall value pairs | `specifications/ui-catalogue.jsonc`, generated Rust (kernel crate) and JS tables | spec |
 | Edge table columns and non-contract rows; reserved projections | specc, per `bff-kernel.md` 4.3; projections into `model-core` | spec |
-| Structure, limits, reserved routes, `/apps/` rule, credential controls, route grammar and pattern uniqueness, theme and integer contrast check, rule sets and stamps | `crates/kernel/src/ui.rs`, `schema.rs`, `limits.rs` | kernel |
+| Structure, limits, reserved routes, `/apps/` rule, credential controls, route grammar and pattern uniqueness, theme and integer contrast check, rule sets and stamps, `frozen` rule, `audience` checks, required view/screen `surface` | `crates/kernel/src/ui.rs`, `schema.rs`, `limits.rs` | kernel |
+| Attributed problems: `problems_between(prior, next, rules) -> Vec<Problem>` replacing `TenantSchema::problems` strings and the `problems[0]` report | `crates/kernel/src/schema.rs:686-701`, `transition.rs:2404-2406` | kernel refactor |
+| Read footprint of a view for cache invalidation | `crates/kernel/src/dependencies.rs` (`DependencyGraph`), called by the backend per schema version | kernel (pure), backend |
 | Theme derivation, `definition_for`, narrowing by vector, `ui::orphan`, change planner stamps, canonical route matcher | `crates/substrate/src/ui.rs`, `theme.rs`, new `route.rs` | substrate |
 | Header compare by version, one header per view read | `crates/storage-sqlite/src/lib.rs`, `crates/backend/src/view_load.rs` | storage, backend |
-| Class, narrowing and anonymous reply caches; part guard; budget pools; view `shell`, `assets`, `manifest_hash`; fallback bound; preflight; draft store; history; `commit_schema`; rule-set job; interface notices | `crates/backend` (`ui.rs`, `ops.rs`, `query_budget.rs`, `view_load.rs`, new `interface_drafts.rs`, `worker`) | backend shell |
+| Class, narrowing and anonymous reply caches and their event-feed follower; part guard; budget pools on shared `quota_add` counters; view `shell`, `assets` (with the viewer's file read check), `manifest_hash`; fallback bound; pool preflight; draft store; history; `commit_schema`; rule-set job; interface notices; preview sessions | `crates/backend` (`ui.rs`, `ops.rs`, `query_budget.rs`, `quota.rs`, `hub.rs`, `view_load.rs`, `files/access.rs`, new `interface_drafts.rs`, `worker`) | backend shell |
 | Bootstrap inlining and theme from the element | `substrate::shape_page`, sealed by the gateway (`bff-kernel.md` 3.6) | substrate |
 | `/api/ui` rate via `rated`, preview redemption | `crates/bff`, then the gateway kernel (`bff-kernel.md`) | gateway |
-| Author-time checks, new codes | `crates/spec-compiler/src/bundle_ui.rs` | specc |
+| Author-time checks, new codes (incl. `bundle.surface-mismatch`, `bundle.frozen-reserved`); writing `surface: manage` when omitted | `crates/spec-compiler/src/bundle_ui.rs` | specc |
 | Precedence, manifest always, `manifest_hash` refetch, re-read coalescing, tree interpreter, JS matcher | `web/src/kernel/update.js`, `tenant-ui.js`, `compose.js`, new `route.js` | frontend kernel |
 | New renderers, shell renderer, per-scheme and reduced-motion token application | `web/src/views/patterns/`, `shell.js`, `main.js` | main thread |
 | `publication_site` product | location decided by `seeding.md` | data |
@@ -926,7 +1161,9 @@ none is linked to an implementation today (`guarantees.md` section 2).
 ## 12. Open questions
 
 1. Closed (owner decision 12, 2026-11-28): a 40% manage reserve plus the anonymous reply cache (3.7).
-   The 30/30 site split and the 1/8 per-source share are tuning values, not open design.
+   The 30/30 site split, the per-source formula and the `P/4` preflight are tuning values; on the
+   default plan they allow one scan per anonymous page. Is that acceptable for the default plan, or
+   should the default cost quota rise?
 2. Is `MAX_UI_BYTES` (target 1 MiB after D5) enough for `seeding.md`'s engagement product, or do bodies
    move to blobs?
 3. The window before the interpreter drops a superseded rule set is decided at 90 days (owner
@@ -944,16 +1181,26 @@ none is linked to an implementation today (`guarantees.md` section 2).
    reconstruct a past `ui` member (not verified)?
 9. Closed (owner decision 11, 2026-11-28): `crates/gateway-kernel` for edge security, substrate for
    page content (1.3).
+10. Is a 2-second bound on cache staleness across processes (3.7) right, and does the cross-plane
+    committed-event feed that live notices need have an owner doc (today `hub.rs` is in-process)?
 
 ### Cross-document items
 
-Owned by the other docs; listed so their authors can align. After the consistency pass (round C)
-`seeding.md`, `guarantees.md` and `isolation-aws.md` owe nothing further to this doc.
+Owned by the other docs; listed so their authors can align. This revision changes only this file.
 
-- `bff-kernel.md`: nothing; its edge table (4.3) carries the non-contract rows and the columns of 5.2,
-  and its references to this doc are current.
-- `tenant-code.md`: nothing. Its section 6 no longer asks anything of this doc's open questions, and
-  its item "5.2 gains `/account`" is applied in 5.2 (round C2).
+- `tenant-code.md`: nothing. Its section 9 round 3 item 1 is applied here: object rows in 5.2, 8.3
+  step 2, the site view's `publication` read (3.2), `bundle.surface-mismatch` (section 2), the `rated`
+  exemption of `/_t/` and `/_strata/sdk.` (5.2).
+- `bff-kernel.md`: its section 11 items 5-6 are applied in 5.2 (surface set with `account`, two rows
+  per plane, `snake_case`, `plane` and `headers`). Owed there: 4.3's sentence "`publication` is fixed to
+  `manage`" should read "fixed to `manage` for writes" (`tenant-code.md` 4.2 "Public reads").
+- `isolation-aws.md`: owed: (a) `quota_add` prefixes the counter key with the caller role's plane, so
+  the site runtime cannot spend the manage reserve (3.7); (b) the C9 row covers the preview code
+  (`purpose: preview`) and the C10 row the preview session's site token (8.2); (c) `site_codes` and
+  `site_sessions` gain `purpose`.
+- `guarantees.md`: owed: obligation C1 (3.4 channel 11) names the full read footprint
+  (`DependencyGraph`) instead of `depends_on`, and the 2-second feed bound.
+- `seeding.md`: nothing; its 2.1 "an omitted one is `manage`" holds at the tool level (section 2).
 
 ## Review log
 
@@ -1011,3 +1258,19 @@ Owned by the other docs; listed so their authors can align. After the consistenc
 | C2 | Owner decision 11: crate split | consistency | Applied: 1.3 states the split as decided; open question 9 closed |
 | C2 | `/account` owed by `tenant-code.md` 4.3 and 9 item 1 | consistency | Applied: 5.2 reserved-on-`S_t` row gains `/account` (the account scope lives on `M_t`, so `S_t` must 404 it and no tenant route may take it); no stored route under `/account` (searched) |
 | C2 | Cross-document items | consistency | `tenant-code.md` entry reduced to "nothing": its section 6 has no request of this doc, `/account` applied |
+| 3 | F1 object surfaces: `publication` fixed `manage`, public pages read nothing | blocker | Verified (`publication.json:208`, every view's `site` section). Adopted `tenant-code.md` 4.2 "Public reads" by reference: per-operation `{read, write}`, `publication` `{read: [site, manage], write: [manage]}` fixed, `post`/`author`/`category` site-readable, `$` stores `manage`, `bundle.surface-mismatch` (section 2); object rows added to the 5.2 migration table and 8.3 step 2; site view's `publication` read stated (3.2) |
+| 3 | F2 per-source share below one scan page; preflight against the whole quota | major | Verified (`query_budget.rs:57-61,96-108`; `categories` and `authors` plan as scans, `query_plan.rs:304-311`). Fixed: per-source share `s = min(P/2, max(P/8, 2·C))`; preflight per pool, anonymous views at `P/4` (37,500 default), so one scan per anonymous page on the default plan; over-share reads `throttled`; grandfathered views pool-only; 3.3 item 5 restated (home 23,600, 6 uncached a minute per tenant, 2 per source). Decision 12's 40% reserve kept; borrowing dropped |
+| 3 | F3 cache invalidation misses policy reads | major | Verified (`ops.rs:887-913`, `read.rs:97-119`, `dependencies.rs:1-10`). Fixed: invalidation by the view's read footprint from `DependencyGraph` (queries, policies, field read rules, reference reach), per schema version; clock exclusion over the footprint; T18; test in 8.4 |
+| 3 | F4 preview token carries manage-scope reads on `S_t` | major | Fixed by scoping, not moving: the preview session is a site-scope session of `Principal::Site(author)` (site read sets, capped roles), differing only in reading the draft definition with surface `site` and refusing writes; cookie `__Host-strata_preview` `Lax`; request token is the C10 site token; T16; `isolation-aws.md` C9/C10 qualifier listed as owed. Preview stays at `/_strata/preview`, which `tenant-code.md` 4.3 and `bff-kernel.md` 4.3 already route |
+| 3 | F5 `frozen` settable by tenants | major | Fixed: kernel-only; accepted only from `Principal::System` on an element stamped below `ctx.rules`; specc refuses it in bundles (`bundle.frozen-reserved`, since provisioning runs as `System`); frozen elements count toward aggregates; unfreeze is a fully checked define (3.5 item 8); T17; tests |
+| 3 | F6 pools and cache specified in-process across separate planes | major | Verified (`query_budget.rs:13-14`, `hub.rs:1-7`, `isolation-aws.md` 4.5 `quota_add`). Fixed: pool counters shared per plane through `quota_add` with plane-prefixed keys (owed by `isolation-aws.md`); no cross-plane borrowing; caches per process invalidated from the committed-event feed with a 2 s heartbeat bound, no hits when behind; open question 10 |
+| 3 | F7 "passkey-only" understates decision 10 | minor | Fixed: 5.1 rule 2, T7, T14 say attested device-bound keys from an allow-listed model, never synced passkeys |
+| 3 | F8 surface default vs `tenant-code.md`; surface set | minor | Fixed: views and screens require `surface` from set 1 (`ui.surface.missing`), tools write `manage`; objects absent means `manage`; 5.2 set is `site`, `account`, `manage`, `service`, two rows per plane (also `bff-kernel.md` 11 items 5-6: `snake_case`, `plane`, `headers`) |
+| 3 | F9 site view's route undefined | minor | Fixed: reserved route `/_strata/site`, exempt by view id, read by id only, created by the `publication_site` install (3.2, 8.3 step 5) |
+| 3 | F10 credential `autocomplete` hints do not exist | minor | Verified (`types.rs:10761-10776`). Fixed: refusal is the `password` control only; a generated test forbids adding a hint field to `ui-field` (5.1 rule 3) |
+| 3 | F11 static image minting by scope only | minor | Fixed: addresses minted after the viewer's file read check (`files/access.rs`) at read time (3.1) |
+| 3 | F12 D4 bound is record-count dependent | minor | Accepted and stated in 3.3 item 4 |
+| 3 | F13 pools before surfaces | minor | Fixed: 8.3 step 1c ships a two-pool budget (anonymous, signed-in); step 2 splits in the manage reserve with surfaces; D1 identity resolution in `/internal/ui` is its own first task (1a) |
+| 3 | F14 citation nits | minor | Fixed: `serde_json` in 1.3; `slot` in the block shape (3.1, 2.1); agents acting for a person in section 4 |
+| 3 | Readiness: data shapes, kernel refactor, order, tests | readiness | Added 2.1 (`audience` incl. `"manage"`, block and catalogue entry with props schemas, `bind` variants, `slot`, view reply `shell`/`assets`/`manifest_hash`, notices, token table, rule-set table); 3.5 item 2 and section 10 state the attributed-problems refactor; 8.3 order; 8.4 tests (pools, per-source, footprint, feed lag, rollback guard, token re-validation, `frozen`, preview, object surfaces) |
+| 3 | Owed by `tenant-code.md` 9 item 1 and `bff-kernel.md` 11 items 5-6 | consistency | Applied (section 2, 3.2, 5.2, 8.3); cross-document items rewritten with what `bff-kernel.md`, `isolation-aws.md` and `guarantees.md` now owe |
