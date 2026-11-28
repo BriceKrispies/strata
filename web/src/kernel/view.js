@@ -61,7 +61,8 @@ function page(state) {
   const build = pageBuilderOf(screenOfView(model.view)?.kind);
   if (build) return build(state, { model, d, session, signedIn, canWrite });
   // The tenant's interface definition is on its way: the view may be one of its screens.
-  const asking = Object.values(state.pending ?? {}).some((p) => p.kind === 'ui.manifest');
+  // A request made for the former person does not count: its reply will be dropped.
+  const asking = Object.values(state.pending ?? {}).some((p) => p.kind === 'ui.manifest' && (p.generation ?? 0) === (state.generation ?? 0));
   if (asking) return { kind: 'loading' };
   // A visitor is not served screens for signed-in people, so a view no screen of theirs shows
   // may be one: they are asked to sign in rather than told there is nothing here.

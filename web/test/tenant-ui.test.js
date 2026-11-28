@@ -257,3 +257,31 @@ test('a visitor at an address whose screen is for signed-in people is asked to s
   const done = run(start.state, [answer(manifestAsked, visitorManifest), answer(viewAsked, boardModel)]);
   assert.equal(view(done.state).page.kind, 'signin_required');
 });
+
+test('a role granted or refused in the session drops the interface definition and reads it again', () => {
+  const welcome = { type: 'ws_message', message: { type: 'welcome', v: 1, conn: 'c', head: 40, session: 'active', heartbeat_ms: 10000 } };
+  const live = run(loaded(), [welcome]).state;
+  const frame = { type: 'ws_message', message: { type: 'event', sub: 'site', n: 1, seq: 41, correlation: '', notice: { kind: 'membership' } } };
+  const noticed = update(live, { ...stamp, ...frame });
+  const read = http(noticed.effects).find((e) => e.path === '/api/session');
+  assert.ok(read, 'a change of membership reads the session');
+  const same = update(noticed.state, { ...stamp, ...answer(read, { session: member, state: 'active' }) });
+  assert.ok(same.state.ui.manifest, 'the same audience keeps its definition');
+  const again = update(same.state, { ...stamp, ...frame, message: { ...frame.message, n: 2, seq: 42 } });
+  const reread = http(again.effects).find((e) => e.path === '/api/session');
+  const promoted = update(again.state, { ...stamp, ...answer(reread, { session: { ...member, roles: ['member', 'staff'] }, state: 'active' }) });
+  assert.equal(promoted.state.ui.manifest, null, 'the former audience\'s manifest is not kept');
+  assert.deepEqual(promoted.state.ui.parts, {}, 'nor its parts');
+  const paths = http(promoted.effects).map((e) => e.path);
+  assert.ok(paths.includes('/api/ui'), 'the manifest is read again');
+  assert.ok(paths.includes('/api/view?path=%2Ftickets'), 'and so is the view');
+});
+
+test('a manifest asked for the former person does not keep the page loading', () => {
+  const start = opened(anonymous);
+  const ready = { status: 'ready', model: { ...boardModel, view: 'nothing_known' }, error: null, request: 0 };
+  const asked = { ...start.state, view: ready };
+  assert.equal(view(asked).page.kind, 'loading', 'the manifest asked for this person is awaited');
+  const moved = { ...asked, generation: (asked.generation ?? 0) + 1 };
+  assert.notEqual(view(moved).page.kind, 'loading', 'one asked for the former person is not');
+});

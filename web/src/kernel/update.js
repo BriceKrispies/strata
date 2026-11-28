@@ -308,6 +308,11 @@ function personOf(session) {
   return session?.authenticated === true ? session.principal ?? null : null;
 }
 
+/** What the server narrows the interface definition by, beyond the person: their roles and grants. */
+function audienceOf(session) {
+  return JSON.stringify([session?.roles ?? [], session?.may ?? {}]);
+}
+
 /** The scope the generated expressions read on the current screen. */
 function scopeOf(state, extra = {}) {
   const screen = screenOf(state);
@@ -841,11 +846,18 @@ function onHttp(state, msg) {
       // is read again for the person the session names (F4; the specification's learnSession).
       const learned = state.sessionKnown === false;
       const changed = !learned && personOf(state.session) !== personOf(outputs.session);
+      // The same person granted or refused a role is served another definition: it is read again.
+      const regranted = !learned && !changed && audienceOf(state.session) !== audienceOf(outputs.session);
       let known = sessionRead({ ...state, session: outputs.session }, outputs.session.authenticated === true, msg.at);
       /** @type {Effect[]} */
       const reread = [];
       if (changed) known = clearUserState(known);
-      if (changed || learned) {
+      if (regranted) {
+        // Replies to what was asked for the former audience are not taken in.
+        const pending = Object.fromEntries(Object.entries(known.pending).filter(([, p]) => !p.kind.startsWith('ui.')));
+        known = { ...known, pending, ui: { ...uiInit(), reread: Boolean(known.ui?.manifest) || known.ui?.reread === true } };
+      }
+      if (changed || learned || regranted) {
         const fetched = fetchView({ ...known, view: { status: 'loading', model: null, error: null, request: 0 } }, msg, true);
         known = fetched.state;
         reread.push(...fetched.effects);
