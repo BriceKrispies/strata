@@ -1,8 +1,9 @@
 # Tenant code: tenants shipping their own JavaScript and CSS
 
-Status: proposal (ST-28), revised after adversarial review rounds 1 and 2, the owner's decisions
+Status: proposal (ST-28), revised after adversarial review rounds 1, 2 and 3, the owner's decisions
 of 2026-11-28 (both batches) and consistency passes across the six design documents (rounds C and
-C2). Nothing here is built. Statements about today cite the code read at `d4b49524`; everything under "The design" is
+C2). Round 3 also fixed the surface model for public reads (`site-as-data.md` round 3 F1), which
+`site-as-data.md` adopts. Nothing here is built. Statements about today cite the code read at `d4b49524`; everything under "The design" is
 proposed.
 
 Companion documents: `site-as-data.md` owns the site's data model, the single route table and its
@@ -26,8 +27,10 @@ the tenant.
 Three recorded decisions already speak to tenant code, and the requirement goes past two of them:
 
 - **NG-3 / D-506** (`specifications/intent.jsonc:1352`, `:1488`): no tenant code runs in a platform
-  process. The design keeps this unchanged: tenant JS and CSS are bytes the server stores and serves,
-  never parses as code, never executes.
+  process. The design keeps that rule: tenant JS and CSS are bytes the server stores and serves,
+  never parses as code, never executes. NG-3's last sentence, "The browser sandbox is the one place
+  tenant code runs (D-FE-14)", does not survive: site code runs outside the sandbox, so the sentence
+  is reworded in step 1 (section 7).
 - **D-FE-14** (`specifications/frontend.jsonc:19`, described in `docs/frontend.md:661-686`): a tenant
   script is a WebAssembly module in a dedicated worker in a sandboxed iframe on its own origin under
   `default-src 'none'`, with no network, timers, DOM or storage; it returns a UI tree the kernel
@@ -36,7 +39,9 @@ Three recorded decisions already speak to tenant code, and the requirement goes 
   whose DOM and CSS it controls. Nothing of it is built (`docs/formal-verification.md:968`: "no
   `iframe` is created"). Note: fe-020..fe-023 are marked `"realisation":"checked"`
   (`frontend.jsonc:46-49`) with no code, test or Lean file behind them; only fe-024..fe-026 have a
-  model (`lean/Strata/Client/Dom.lean:305-329`). That over-claim is passed to `guarantees.md`.
+  model (`lean/Strata/Client/Dom.lean:305-329`). That over-claim is passed to `guarantees.md`. Its
+  title, "Tenant scripts run in the browser, in a sandbox the browser kernel owns" (`:19`), is
+  exclusive as worded and is retitled in step 1.
 - **K-12** (`intent.jsonc:2036`): "Tenant-authored content cannot inject script, markup or style into
   a page." Taken literally this forbids the requirement.
 
@@ -61,16 +66,19 @@ section 4.1 never run on an origin that runs site code.
 | **Site and manage share wire routes.** Settings saves are record writes: `save-site-settings` is `POST /api/records` with `{op: update, object: publication}`, the same route and backend call (`/internal/mutate`) as writing a post or a comment; the template's `editor` role may update `publication`. Desk, settings, Lab and reports views are all `GET /api/view`, differing only in the `path` parameter | `web/src/generated/contracts.js:549, 841`; `tenants/_templates/publication.json:28, 70`; `boundary.jsonc:506, 509` (`read-desk-view`, `read-settings-view`, `bffRoute: "GET /api/view"`); `crates/backend/src/ops.rs:302` (`mutate`), `:874` (`view`) |
 | The desk capability is checked only in the BFF's `/api/view` handler by path match. The HTML `page` fallback calls `view_model` without it; the backend `/internal/view` relies on read policy | `routes.rs:1640-1661` (`view`, `desk_capability`); `routes.rs:2366-2389` (`page`); `crates/backend/src/ops.rs:874` |
 | Search and aggregates do not go through `ops::view`: `/internal/search` runs `search::run` ("what the caller may read, whatever the audience"), not scoped to a view; `/internal/aggregate` runs `aggregates::run` over a named query. Subscriptions are admitted per selector in the socket (`ws.rs:288`, substrate `admit`). Fields can carry a `personal` declaration | `crates/backend/src/http.rs:515-540, 1261-1262`; `crates/backend/src/ws.rs:25, 288-350`; `crates/model-core/src/types.rs:4994-4996` |
+| Roles are resolved from `(tenant, principal)` at each decision point by `roles_of`, never carried with the request: policies, `has_role` in field read rules and checks (evaluated against `env.roles`), subscription admission and owner tests all call it again. The built-in `owner` role short-circuits every permission check. `Principal` is `system | anonymous | user(id)` | `crates/kernel/src/rules.rs:181-195, 206-221, 249-261, 422`; `crates/kernel/src/expr.rs:331-339`; `crates/backend/src/ws.rs:351`; `subject_rights.rs:340-342`; `crates/kernel/src/audience.rs:20-48`; `crates/model-core/src/types.rs:5422-5429` |
+| A subscription `Selector` is `{objects, kinds, segments, units, transitions}`, every member optional, "an absent member matches everything"; it names no view | `crates/model-core/src/types.rs:3850-3870` |
+| Host bindings are one small document per host under its tenant; no tenant-level host document exists. The BFF does not believe a host list older than `max_stale_ms`, which is `max_age_ms * 10` and so follows `STRATA_HOSTS_MAX_AGE_SECS` (default 60 s, so 600 s) | `crates/backend/src/hosts.rs:1-9, 31`; `crates/bff/src/hosts.rs:9-11, 42-60`; `crates/bff/src/main.rs:21` |
 | Subject export and every subject-rights request require a fresh step-up | `crates/backend/src/subject_export.rs:119-126`; `subject_rights.rs:475, 520, 557, 619` |
 | The platform runtime is JavaScript under `/assets/` (Vite build of `web/index.html`'s `/src/main.js`), and the kernel's module worker is an `/assets/` script started with `new Worker(..., {type: 'module'})` | `crates/bff/src/routes.rs:3495`; `web/src/main.js:13-19` |
-| The page shell substitution escapes only `<` in the bootstrap JSON and replaces every occurrence of `<!--strata:bootstrap-->` | `crates/bff/src/routes.rs:2439-2471` |
+| The page shell substitution escapes only `<` in the bootstrap JSON and replaces every occurrence of `<!--strata:bootstrap-->` | `crates/bff/src/routes.rs:2439-2475` |
 | The publication template defines roles `author`, `editor`, `moderator`; there is no "member" role | `tenants/_templates/publication.json:2-57` |
-| The backend gate runs two hand-written tables, both **fail open**: `precheck::admit` returns `Ok` for a path with no rule; `quota::admit` returns `Ok` for a path not in `ROUTES` (21 entries out of 103 registered `/internal` routes) and lets the call through when a counter cannot be reached | `crates/backend/src/http.rs:1184-1197` (`gate`), `:1209, 1482`; `crates/backend/src/precheck.rs:98-111`; `crates/backend/src/quota.rs:81-116, 320-330` |
+| The backend gate runs two hand-written tables, both **fail open**: `precheck::admit` returns `Ok` for a path with no rule; `quota::admit` returns `Ok` for a path not in `ROUTES` (21 entries out of 131 registered `/internal` paths) and lets the call through when a counter cannot be reached | `crates/backend/src/http.rs:1184-1197` (`gate`), `:1209, 1482`; `crates/backend/src/precheck.rs:98-111`; `crates/backend/src/quota.rs:81-116, 320-330` |
 | Session cookie `__Host-strata_sid`: `Secure; HttpOnly; SameSite=Strict; Path=/`, no `Domain`; the backend stores its SHA-256 | `crates/bff/src/lib.rs:41-43`; `routes.rs:113-118` (`host_cookie`), `339-345` |
-| The request token is readable by page script: it is in `GET /api/session` (no guard) and in the page's bootstrap JSON. A token for a browser without a session is `HMAC(secret, tenant)`: bound to the tenant, not the host | `routes.rs:347-357, 572-589, 2439-2445`; `crates/bff/src/token.rs:1-12, 71-92` |
+| The request token is readable by page script: it is in `GET /api/session` (no guard) and in the page's bootstrap JSON. A token for a browser without a session is `expiry.nonce.HMAC(secret, "request-token|" + site + "|" + expiry.nonce)`, good for 12 h: bound to the tenant, not the host | `routes.rs:347-357, 572-589, 2439-2445`; `crates/bff/src/token.rs:16, 62-75` |
 | Origin check: `Origin` must be a configured or learned origin **and** belong to the same tenant as the host; nothing knows a host's kind. Writes also need `x-csrf-token`; the socket takes it as `?csrf=`. The BFF has no CORS handling at all | `routes.rs:235-254` (`origin_site`, `origin_allowed`), `375-396`, `510-540`, `2261-2290` (`socket`); no `cors`/`access-control` in `crates/bff/src` |
 | A `tenant` named in a query or JSON body that differs from the host's tenant is refused before the handler | `routes.rs:411-507` (`names_another_tenant`, `json_after_guards`) |
-| Response headers on everything: CSP `default-src 'self'; script-src 'self'; ...; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types strata-worker` (+ `upgrade-insecure-requests` and HSTS `includeSubDomains` when any origin is https), `Permissions-Policy`, `nosniff`, `Referrer-Policy: same-origin`, `X-Frame-Options: DENY`. No COOP/COEP/CORP on pages | `routes.rs:2554-2660`, policy string at `:2610`, HSTS `:2611-2618`, XFO `:2633` (`docs/frontend.md:126` cites `:2530`, stale) |
+| Response headers on everything: CSP `default-src 'self'; script-src 'self'; ...; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types strata-worker` (+ `upgrade-insecure-requests` and HSTS `includeSubDomains` when any origin is https), `Permissions-Policy`, `nosniff`, `Referrer-Policy: same-origin`, `X-Frame-Options: DENY`. No COOP/COEP/CORP on pages | `routes.rs:2554-2660`, policy string at `:2610`, HSTS `:2611-2619`, XFO `:2633` (`docs/frontend.md:126` cites `:2530`, stale) |
 | Browser architecture: the main thread issues no application requests; a module worker owns fetch and the one WebSocket | `web/src/main.js:1-19`; `web/src/worker/main.js:1-104`; `web/src/trusted-urls.js:1-71` |
 | Live update: schema notices make the kernel re-read the manifest; other notices re-read the view | `web/src/kernel/update.js:606-632` |
 | OIDC: start stores the PKCE verifier server-side and the hash of a binding nonce; the nonce goes only into a `__Host-`, `HttpOnly`, `Strict` cookie, and redemption checks it. The callback moves `state` and `code` into the **fragment** of `/login` for the page to post back | `crates/backend/src/signin/oidc/mod.rs:6-13, 177-196`; `routes.rs:924-1040` |
@@ -79,7 +87,7 @@ section 4.1 never run on an origin that runs site code.
 | Passkey relying party id is the host of the origin the person is at | `crates/backend/src/signin/passkey.rs:8-10, 57-84` |
 | Step-up: role assignment, team members, invitations, passkeys, TOTP, recovery codes, erasure, subject export, products need an authentication within 15 minutes from the same network | `crates/backend/src/signin/stepup.rs:44-70`; `http.rs:553-572`; `app.rs:133` |
 | Accounts are per tenant. No platform-staff identity or impersonation exists | `crates/storage-api/src/lib.rs:460-471`; no `staff`/`impersonat` in `crates/backend/src` |
-| Files: content sniffed against an allow-list refusing HTML, SVG, XML; scanned by a `Scanner` trait (dev scanner: EICAR only); delivered with `default-src 'none'; sandbox`, `nosniff`, CORP `same-origin` | `crates/backend/src/files/storage.rs:1-14`; `sniff.rs:24-44`; `scan.rs:1-40`; `deliver.rs:1-12, 116-127`; `routes.rs:2618-2621` |
+| Files: content sniffed against an allow-list refusing HTML, SVG, XML; scanned by a `Scanner` trait (dev scanner: EICAR only); delivered with `default-src 'none'; sandbox`, `nosniff`, CORP `same-origin` | `crates/backend/src/files/storage.rs:1-14`; `sniff.rs:24-44`; `scan.rs:1-40`; `deliver.rs:1-12, 116-127`; `routes.rs:2620-2622` |
 | Limits: BFF caps sockets per session (8), per source (32), page/view requests per source (600/min). Connection caps `STRATA_MAX_CONNECTIONS` 2048 and 512 per source are in the shared server. Backend per-tenant read budgets and per-contract quotas | `crates/bff/src/limits.rs:11-31`; `crates/runtime/src/server.rs:222-273`; `crates/backend/src/query_budget.rs:1-40`; `quota.rs:1-25` |
 | `diag` frames from browsers are logged only when `cfg.dev` is set; otherwise dropped. No aggregation, no attribution | `crates/backend/src/ws.rs:462-483`; `crates/backend/src/limits.rs:25-28` |
 | Browser privacy design (IndexedDB, device keys) is proposed, not built; it states it does not protect against code in the origin | `docs/frontend.md:49-51, 566-570`; `lean/Strata/Client/Privacy.lean:14-22` |
@@ -112,7 +120,7 @@ cannot run on any origin that serves platform screens or admin routes.
 | T3 | Other tenants' data | Read/write another tenant's data from site code | Host-derived tenant, per-tenant origin check, `tenant` input refused if it differs, per-tenant accounts | Holds: `routes.rs:235-254, 411-507`; `storage-api/src/lib.rs:460` |
 | T4 | Other tenants' members | A's code uses a B member's session | Origin plus request token on every write and socket, and no CORS so A cannot read B's responses (holds today). The PSL listing (B is another *site*) is defence in depth: with `Lax` site cookies, top-level navigations from A carry B's cookie anyway (4.2) | Holds today: `routes.rs:235-254, 2261-2290`; PSL is work |
 | T5 | Platform screens | Site code reads passwords, assertions, tokens; drives admin routes | Platform screens and sign-in never served on a site origin; redirect hand-off whose code tenant script never observes (4.2) | Work |
-| T6 | Owner's control | A2/A3/A5 code acts with owner rights when the owner browses the site | Site surface: manage operations never admitted; every site-surface request capped by the site role ceiling (default: signed-in with no role), whatever session it carries; a manage or account session is never accepted on a site host; site session minted only after a deliberate interaction on `M_t` | Work |
+| T6 | Owner's control | A2/A3/A5 code acts with owner rights when the owner browses the site | Site surface: manage operations never admitted; every principal on the site surface is `site(id)` or anonymous, and `roles_of` caps `site(id)` to the ceiling, never `owner`, so the owner short-circuit, `has_role(owner)` and owner tests all fail there (4.2); a manage or account session is never accepted on a site host; site session minted only after a deliberate interaction on `M_t` | Work |
 | T7 | Platform staff | Staff visiting a tenant site are attacked | Staff realm and console on its own registrable domain; placement owned by `isolation-aws.md` | Work; no staff identity today |
 | T8 | Browser cache and privacy | Site code reads cached data and keys | No platform persistent cache or key material on a site-code origin (4.12) | Design change to `docs/frontend.md` |
 | T9 | Shared capacity | Site code makes every visitor hold sockets or loop requests | Per-tenant fair share under contention, per-owner aggregate across tenants (4.8) | Work |
@@ -176,8 +184,9 @@ edits are listed and costed in `bff-kernel.md` section 8, step 7.
 **Kind-aware origin check (A-F3, B-F2).** `origin_allowed` today compares tenants only
 (`routes.rs:245-254`), so `S_t` would be an accepted origin on `M_t`, for `/api` and for `/ws` (which
 has no CORS protection at all). Proposed: an origin is accepted on a host only if it is bound to the
-same tenant **and the same kind**. The anonymous request token becomes `HMAC(secret, tenant | origin)`
-(`token.rs:71-92` gains the origin), so a token fetched on `S_t` is worthless on `M_t`. Invariants,
+same tenant **and the same kind**. The anonymous request token keeps its expiry and nonce and its MAC
+becomes `HMAC(secret, "request-token|" + tenant + "|" + origin + "|" + expiry.nonce)` (`token.rs:62-75`
+gains the origin), so a token fetched on `S_t` is worthless on `M_t`. Invariants,
 each an isolation-suite case: no CORS response header on `M_t` or `P`, ever; from `S_t`, `fetch` and
 `new WebSocket` to `M_t` both refused by the server (not only by the browser).
 
@@ -259,7 +268,7 @@ both `account` and `manage` (the scope is in the row), `SameSite=Strict`. All ho
 `HttpOnly`. **A session is accepted only on a host whose kind matches its scope**: the backend treats
 a `manage` or `account` session presented with a site host, or a `site` session with a manage host,
 as no session (anonymous), and audits it. On a site host the BFF reads only `__Host-strata_site` and
-`__Host-strata_pkce` and never forwards `__Host-strata_sid`; on a manage host it reads only
+`__Host-strata_pkce_*` and never forwards `__Host-strata_sid`; on a manage host it reads only
 `__Host-strata_sid` and the OIDC/SAML binding cookies (B2-F3). With `Lax`, A's page can open B's pages
 signed in by top-level navigation (B-F11): every state change on `S_t` stays non-GET except the code
 redemption (which is single use and bound, below), and the cross-site leak residual (frame counting,
@@ -278,17 +287,59 @@ in the backend:
 | Key | Where declared | Default | Checked in |
 |---|---|---|---|
 | Operation (internal route) | `surface` on the contract in `boundary.jsonc` (decision 5); compiled to a route table | `manage` | New layer of `gate` (`http.rs:1184-1197`), after the access check (today `precheck`, later the generated access table of `bff-kernel.md` 4.2), before `quota` |
-| Object type (for record writes and reads) | `surface` on the object in the tenant schema (product file); platform objects such as `publication` fixed to `manage` | `manage` | `ops::mutate` per intent (`ops.rs:302`), `ops::view` per row source, inside `search::run` and `aggregates::run` before the query is planned (B2-F6) |
-| View and screen (for `/internal/view`, `/internal/ui`, subscriptions) | `surface` on the view and on the screen, in the spec (`screen-desk` etc.) and in tenant UI manifests | none: explicit by the rule set 1 migration, then required; tools write `manage` (`site-as-data.md` section 2, B2-F9) | `ops::view` (`ops.rs:874`), so the `page` fallback is covered too (A-F7); subscription admission (`ws.rs:288`) refuses a selector on a view whose surface excludes the socket's |
+| Object type, **per operation** (round 3) | `surface: {read, write}` on the object in the tenant schema (product file), each a set; a plain string sets both | `{read: [manage], write: [manage]}` | `read`: `ops::view` per row source, inside `search::run` and `aggregates::run` before the query is planned (B2-F6), subscription admission. `write`: `ops::mutate` per intent (`ops.rs:302`), covering create, update, delete and transitions |
+| View and screen (for `/internal/view`, `/internal/ui`) | `surface` on the view and on the screen, in the spec (`screen-desk` etc.) and in tenant UI manifests | none: explicit by the rule set 1 migration, then required; tools write `manage` (`site-as-data.md` section 2, B2-F9) | `ops::view` (`ops.rs:874`), so the `page` fallback is covered too (A-F7). Bundle time: a `site` view whose row sources include an object type without `site` in its `read` set is refused (`bundle.surface-mismatch`), so a public page cannot be silently empty |
+| Subscription selector (round 3 F2) | none: derived from the selector's members | n/a | subscription admission (`ws.rs:288-351`), below |
 | Field (personal data) | the existing `personal` declaration on a field (`types.rs:4994-4996`; it names `kind`, `subject`, `searchable`, `:11560-11567`) | n/a | on the site surface, a projection, search hit or aggregate that would include a `personal` field whose subject is not the caller and whose read rule does not admit the public audience (a published byline does), or that reads the membership store, is refused (`wrong_surface`) |
 
 **Search, aggregates and subscriptions (B2-F6).** Today none passes through `ops::view` (section 2).
-`/internal/search`, `/internal/aggregate` and subscribe are `PerObject` / `PerView` rows: on the site
-surface `search::run` drops object types whose surface excludes `site` and personal fields of other
-principals from the plan before it runs, `aggregates::run` refuses a named query that reads such a
-type or field, and a site socket may subscribe only to site views (so a site page gets no change
-signal on admin views). The router-completeness test expects these three rows to be `PerObject` /
-`PerView`, never `Fixed(site)`.
+`/internal/search` and `/internal/aggregate` are `PerObject` rows and subscribe is a `PerSelector`
+row. On the site surface `search::run` drops object types whose `read` set excludes `site`, and
+personal fields of other principals, from the plan before it runs; `aggregates::run` refuses a named
+query that reads such a type or field. A `Selector` names no view and an absent member matches
+everything (section 2), so "subscribe only to site views" cannot be built; the rule is per member
+instead. On the site surface:
+
+| Selector member | Site rule |
+|---|---|
+| `objects` | required and non-empty; every type must have `site` in its `read` set. An absent or empty `objects` is refused, so the empty selector ("everything") never reaches a site socket |
+| `kinds` | absent, or only record event kinds; any other kind refused |
+| `segments`, `units`, `transitions` | must be absent; any value refused (no site tag admits them in this design) |
+
+Admission then runs today's audience check (`admit`, `ws.rs:351`) with the capped principal below, so
+the roles it sees are the site's. A site page that wants "this view changed" subscribes to the view's
+row-source object types (the SDK derives them from the manifest); notices carry no data, so the page
+re-reads the view, which `ops::view` gates again. The router-completeness test expects these three
+rows to be `PerObject` / `PerSelector`, never `Fixed(site)`.
+
+**Public reads (round 3; `site-as-data.md` round 3 F1).** Earlier text fixed `publication` to `manage`
+and defaulted every object to `manage` for reads as well as writes, so every public page, which reads
+`publication`, `post`, `author` and `category` (`tenants/_templates/publication.json:208` and every
+view's `"site": {"query": "publication", "single": true}`), read nothing on `S_t`. The rule now:
+
+1. Object surface is per operation: `read` and `write` are separate sets. A site-surface read of an
+   object type is admitted only if `site` is in its `read` set; a site-surface write only if `site`
+   is in its `write` set. Which rows and fields a reader then sees is decided by the ordinary read
+   policies and field read rules, evaluated with the capped roles below, so a site session of an
+   editor sees what the public role and the ceiling admit (published posts), not drafts.
+2. Platform objects: `publication` is fixed to `{read: [site, manage], write: [manage]}`; the
+   membership store (`$members`, `publication.json:156`) and every other `$`-prefixed platform store
+   are fixed to `manage` both ways. A tenant schema may not change either (refused at bundle time).
+3. Absent `surface` on an object stamped rule set 1 or later means `{read: [manage], write:
+   [manage]}` (decision 5). The rule set 1 migration writes `surface` explicitly on every existing
+   object type, so the default never decides a stored public page:
+
+| Object types (at rule set 0) | `surface` written by the rule set 1 migration |
+|---|---|
+| Publication template: `publication` | `{read: [site, manage], write: [manage]}` (fixed, item 2) |
+| Publication template: `post`, `author`, `category` | `{read: [site, manage], write: [manage]}` |
+| `$members` and other `$` stores | `manage` (fixed) |
+| Every object type of the 14 corpus products (`tests/corpus/enterprise`) and any other installed product; `tenants/fieldnotes` and `tenants/tidewater` use the template and define no objects of their own (`tenant.json` names `template`, no `objects`) | `manage` |
+
+The template has no comment object (`publication.json` objects: `publication`, `author`, `category`,
+`post`), so no type gets `site` in its `write` set by migration; a tenant that adds comments declares
+`{read: [site, manage], write: [site, manage]}` on that type, and the policies decide whose
+writes pass. `site-as-data.md` 5.2 adopts this table beside its view and screen rows.
 
 **Screens are never `site` by default (B2-F9).** A screen carries no data, but an untagged product
 admin screen that defaulted to `site` would be listed and drawn on `S_t`, relying on audience alone.
@@ -298,7 +349,8 @@ the public template views `site` and admin and product views `manage`; from rule
 required, and tools write `manage` unless told otherwise.
 
 The surface gate is its own check, **deny by default and fail closed**: every registered internal
-route must have a row (`Fixed(surfaces)` or `PerObject` / `PerView`, which defer to the ops check);
+route must have a row (`Fixed(surfaces)`, or `PerObject` / `PerView` / `PerSelector`, which defer to
+the ops and admission checks);
 an unmapped route is refused with `forbidden`, kind `wrong_surface`, audited; a session lookup that
 fails refuses. It does not share the quota path, which stays fail-open for availability. A test
 walks `router` (`http.rs:1209`) and fails on any route without a row; the table is generated once
@@ -315,11 +367,14 @@ explicit entry. Site keeps a visitor's own actions:
 
 | Family | Surface |
 |---|---|
-| `read-view` on site views; search over site object types; aggregates over site object types; `subscribe` to site views; `read-session`; sign-out; release manifest | site |
-| Record writes on site-tagged object types within the ceiling (comments, own profile) | site |
+| `read-view` on site views; search and aggregates over object types readable on site; `subscribe` with a selector that passes the site rules above; `read-session`; sign-out; release manifest; `/internal/site-sign-in/begin` and `redeem` | site |
+| Record writes on object types with `site` in their `write` set, within the ceiling (comments, own profile) | site |
 | File upload/sign for member content within quota | site |
-| Own credentials (password change, TOTP, `class: site` passkeys, site recovery codes), own site and account sessions list/revoke; for an account that is not manage-capable also own subject-rights requests (export, erasure of oneself; step-up by the sign-in's method class) | account (on `M_t`; also open to manage sessions). The site links to `M_t/account` (B2-F5) |
+| Own inbox: `/internal/inbox/list`, `count`, `read`, `remove`, own only; messages from a template whose surface is `manage` (the default) are left out of site replies | site |
+| Own person-level settings: `/internal/settings/set-person` and `/internal/settings/resolve`, for definitions marked `surface: site` only (the template's `reading_width`, `publication.json:191-200`); other definitions are refused on site | site |
+| Own credentials (password change, TOTP, `class: site` passkeys, site recovery codes), own site and account sessions list/revoke; for an account that is not manage-capable also own subject-rights requests (export, erasure of oneself; step-up by the sign-in's method class); `/internal/inbox/preferences`; `/internal/segments/mine`; `/internal/site-sign-in/issue` (the consent click); `/internal/mail/subscription` (signed unsubscribe links, no sign-in, CT-827; mailed links are built from the manage binding, 7 step 4.2) | account (on `M_t`; also open to manage sessions). The site links to `M_t/account` (B2-F5) |
 | For a manage-capable account: manage recovery codes, contact addresses, manage-session revocation, manage-passkey removal, own subject export and erasure (passkey step-up) | manage (`isolation-aws.md` 3.3) |
+| `/internal/feed/status` (needs the setting-read permission, `projections.rs:225-234`; not a visitor's own route); `/internal/inbox/send`, `templates`; the other `settings/*`, `segments/*`, `mail/*` routes | manage |
 | Desk, settings, Lab, reports views; any write to platform objects; members, roles, invitations; schema, products; domains; releases; safe mode; webhooks; mail sending; ledger operations; automation; operations invoke; manage passkeys; recovery of manage credentials; manage step-up | manage |
 | `/webhooks/inbound/:endpoint`, `/token`, `/introspect`, `/keys`, `/.well-known/jwks.json`, `/scim/v2/*` | service (machine callers, defined in `isolation-aws.md` 3.4): answered on the manage host only, never on `S_t` |
 | Staff confirmations, platform hold, reads under a tenant grant | staff (`isolation-aws.md` 3.4): control plane only |
@@ -329,19 +384,63 @@ A generated test fails if any contract with an admin `requires`, a `stepUp`, or 
 is tagged `site` (B-F13, B-F15); subject-rights requests call `require_fresh` (section 2), so they
 could never be `site` (B2-F5). The tagging is reviewed, not proved.
 
-**Site role ceiling (B-F3, B2-F3, B2-F15).** **Every request on the site surface**, whatever session
-it carries, exercises `capabilities(role) ∩ ceiling(tenant)`: the ceiling is keyed on the request's
-surface, not on the session's scope, so a manage session that somehow arrived on `S_t` (it cannot,
-above) would still be capped. The ceiling is tenant-declared on `M_t`; default: the capabilities of a
-signed-in principal with no role (the template has no "member" role, section 2). In-place editing on
-the site by editors or the owner is opt-in, confined to object types the owner lists, and rate
-limited per site session (a starting value of 30 writes a minute), because a per-intent bound is
-defeated by a loop of single intents. Bulk writes (more than one record per intent), deletes, and
-reads that hit the personal-data rule above are `manage` regardless. So code an editor slips in, a
-compromised third-party script, or an A5 stored XSS acts with at most the no-role site rights of
-whoever is browsing, or the opted-in editing rights at the rate limit. The previous text
-said an editor's path "through content" is kept inert by the renderer: false on a site with code,
-where tenant code renders content; the ceiling is what bounds it.
+**Site role ceiling: capped roles, resolved in one place (B-F3, B2-F3, B2-F15, round 3 F1).**
+Authorization is not a capability list a request carries: roles are recomputed from `(tenant,
+principal)` by `roles_of` at every decision point, and the built-in owner short-circuits every
+permission check (section 2). Intersecting capabilities at the gate would leave `has_role(owner)` in
+read rules, the owner short-circuit in `holds_any` / `holds_policy_power`, `ws::admit`, `is_owner`
+and the audience class keys untouched, so an owner browsing `S_t` would keep owner powers on every
+site-readable or site-writable type. The ceiling is therefore a cap on **roles**, applied where roles
+are resolved:
+
+- `Principal` (`types.rs:5422-5429`, generated from the spec, mirrored by Lean's `Principal` and the
+  FFI codec, `lean-kernel-ffi/src/codec.rs:146-153`) gains a variant `site(id)`. The backend builds
+  `Principal::Site(id)` for every request carrying a site session, and `Anonymous` for one carrying
+  none; a site host accepts no other session (above), so no other principal reaches the site
+  surface.
+- `roles_of(tenant, Site(id))` is `{public} ∪ (assigned_roles(id) ∩ ceiling.roles(tenant))`, and
+  never contains `owner`: the bundle check refuses `owner` in a ceiling, and the function removes it
+  regardless. Lean's `rolesOf` gets the same clause and a theorem, `owner ∉ rolesOf t (site p)`.
+- Identity is unchanged: the `principal` value in expressions (`expr.rs:331-336`), `$created_by`
+  stamping and `DataSubject::creator` comparisons treat `site(id)` as `id`, so own comments and own
+  profile work. Adding the variant makes every exhaustive `match` on `Principal` fail to compile
+  until it handles `site`; a test lists every wildcard arm on `Principal` in `crates/` and fails on
+  any arm not reviewed for `site` (a wildcard that grants would fail open).
+- Because every check calls `roles_of`, the cap reaches policies, field read rules, `has_role`, the
+  owner short-circuit, `ws::admit` (`ws.rs:351`), `is_owner` (`subject_rights.rs:340-342`), the
+  owner tests in `dev.rs`, `erasure.rs`, `files/upload.rs`, `service`, `worker` and `precheck`, and
+  audience class keys (`audience.rs:20-48`): a capped principal is in a different audience class
+  from the same person on `M_t`, so no cached reply crosses surfaces.
+
+The ceiling is part of the tenant schema, so both kernels see it and a change rides the schema
+notice. It is set on `M_t` by a manage contract `set-site-ceiling` (owner, 15-minute step-up):
+
+```json
+"site_ceiling": {
+  "roles": [],                                    // roles a site principal keeps; never "owner"
+  "edit": [ { "role": "editor", "object": "post" } ],
+  "writes_per_minute": 30                         // per site session, all edit pairs together
+}
+```
+
+Default (absent, and what the rule set 1 migration writes): `{"roles": [], "edit": [],
+"writes_per_minute": 30}`: a signed-in principal holds only `public` plus what policies grant to any
+signed-in principal (the template has no "member" role, section 2). An `edit` pair keeps that role in
+`roles_of` and makes `ops::mutate` admit that role's writes on the site surface only on the listed
+object type, which must have `site` in its `write` set; the role's reads come along (an editor
+editing in place sees drafts on `S_t`, which is tenant content). An owner who wants in-place editing
+must hold the listed role as well; ownership itself never crosses. The rate is per site session,
+because a per-intent bound is defeated by a loop of single intents. Bulk writes (more than one record
+per intent), deletes, and reads that hit the personal-data rule above are `manage` regardless. So
+code an editor slips in, a compromised third-party script, or an A5 stored XSS acts with at most the
+public-plus-signed-in rights of whoever is browsing, or the opted-in editing rights at the rate
+limit. The renderer does not keep content inert on a site with code (tenant code renders content);
+the capped roles are what bound it.
+
+Generated tests: on a site host, an owner's site session fails every owner-only check in the
+contract list, every `has_role(owner)` read rule, subscription admission for an owner-only selector
+and `is_owner`; an editor's site session sees no draft post through `read-view`, search, aggregate or
+subscribe unless an `edit` pair names `editor`.
 
 **Redirect sign-in (redesigned after B-F1).** Passwords, passkeys, OIDC and SAML happen only on
 `M_t`. The protection is that **tenant script never observes the code, and never chooses the
@@ -353,8 +452,10 @@ platform alone terminates; see "What is guaranteed per host type" below.
    refuses if the host's binding is not `verified` or has `signin: off` (4.10), and otherwise returns
    a **sealed attempt** `AEAD(k_attempt, {tenant, site origin, challenge, next, exp: now+300 s})`. No
    row is stored, so an unauthenticated GET creates no server state (B2-F13); single use is enforced on
-   the code, not the attempt. The BFF sets `__Host-strata_pkce=<verifier>` (`HttpOnly; Secure;
-   SameSite=Lax; Max-Age=300`, overwriting any value present) and answers a bodyless 303 to
+   the code, not the attempt. The BFF sets `__Host-strata_pkce_<c>=<verifier>`, where `<c>` is the
+   first 8 hex digits of the challenge (`HttpOnly; Secure; SameSite=Lax; Max-Age=300`), so two tabs
+   signing in at once keep separate verifiers (round 3 F14); it keeps at most 4 such cookies, expiring
+   the oldest, and answers a bodyless 303 to
    `M_t/sign-in?attempt=<sealed>`. The challenge never travels in clear, and `M_t` accepts only
    sealed attempts it can open, so a flow cannot be started in a browser with a verifier the attacker
    knows. `k_attempt` is shared by the site-plane and manage-plane backends for this purpose only
@@ -369,15 +470,42 @@ platform alone terminates; see "What is guaranteed per host type" below.
    activation. This makes minting require a deliberate interaction on `M_t`; it does not make it
    immune to every trick (B2-F12: a double-click that opens `M_t` under the cursor between the clicks
    is defeated by the delay). OIDC redirect URIs and SAML ACS are `M_t` addresses.
-3. **Issue.** On the click, the backend opens the sealed attempt, mints a site code (256 bits, 60 s,
-   stored hashed with the attempt's challenge and origin, principal, parent session, auth time,
-   factors) and `M_t` 303s to `S_t/_strata/session?code=<code>`, where the `S_t` origin comes from the
-   attempt checked against the tenant's current site bindings, never from a URL parameter.
-4. **Redeem at `S_t`.** The BFF posts `{code, verifier}` to `/internal/site-sign-in/redeem`. The
-   backend marks the code spent **before** checking anything else (first presentation burns it,
-   whatever the outcome), then checks `SHA-256(verifier) = challenge`, the origin, expiry, and that
-   the host is still `verified` with sign-in on, creates the site session, and the BFF sets
-   `__Host-strata_site` and clears the PKCE cookie.
+3. **Issue.** On the click, `M_t` calls `/internal/site-sign-in/issue {attempt}`. The backend opens
+   the sealed attempt and refuses it unless `attempt.tenant` is `M_t`'s tenant (one `k_attempt`
+   serves every tenant, `isolation-aws.md` 4.5), it has not expired, and its origin is one of the
+   tenant's current site bindings. It then mints a site code (256 bits, 60 s) and stores one
+   `site_codes` row (below), and `M_t` 303s to `S_t/_strata/session?code=<code>`, where the `S_t`
+   origin comes from the attempt, never from a URL parameter.
+4. **Redeem at `S_t`.** The BFF cannot tell which attempt a code belongs to, so it posts `{code,
+   verifiers}`, the verifiers of every `__Host-strata_pkce_*` cookie (at most 4), to
+   `/internal/site-sign-in/redeem`. The backend marks
+   the code spent **before** checking anything else (first presentation burns it, whatever the
+   outcome), then checks that `code.tenant` is the host's tenant, that one verifier hashes to the
+   challenge, the origin, expiry, and that the host is still `verified` with sign-in on, creates the
+   site session, and the BFF sets `__Host-strata_site`, clears the matching PKCE cookie and 303s to
+   the row's `next`.
+
+The site code row, one field list for this document and `isolation-aws.md` 4.5's `site_codes`:
+
+| Field | Value |
+|---|---|
+| `code_hash` | SHA-256 of the code; primary key |
+| `tenant` | from the attempt; checked equal to the host's tenant at redeem |
+| `origin` | site origin from the attempt |
+| `challenge` | from the attempt |
+| `next` | from the attempt, already checked by `safe_path` at begin |
+| `principal`, `parent_session` | the consenting person and the account or manage session that issued it |
+| `auth_time`, `factors` | of the parent session, copied to the site session |
+| `expires` | issue time + 60 s |
+| `spent` | set at first presentation, before any other check |
+
+Contracts (all new; quotas are starting values):
+
+| Contract | Surface | Input | Reply | Errors | Quota |
+|---|---|---|---|---|---|
+| `site-sign-in-begin` (`/internal/site-sign-in/begin`) | site, anonymous | `{challenge: base64url 32 bytes, next: path ≤ 2,048 bytes}`; host from `x-strata-host` | `{attempt}` | `invalid` (challenge or `next` malformed, `next` fails `safe_path`); `unavailable`, kind `signin_off` (unverified or `signin: off`) | 20/min per source, 1,200/min per tenant |
+| `site-sign-in-issue` (`/internal/site-sign-in/issue`) | account | `{attempt}`, with an account or manage session | `{redirect}` (the `S_t/_strata/session?code=` URL) | `invalid`, kind `attempt_rejected` (cannot open, expired, other tenant, origin not bound); `forbidden` (no session) | 30/min per session |
+| `site-sign-in-redeem` (`/internal/site-sign-in/redeem`) | site, anonymous | `{code, verifiers: [≤ 4]}` | `{session, next, expires_at, matched}` (the BFF turns `session` into the cookie; `matched` is the 8-hex suffix of the cookie to clear) | `invalid`, kind `code_rejected`, one kind for spent, expired, unknown, wrong tenant, wrong origin and bad verifier, so the reply is no oracle; `unavailable`, kind `signin_off` | 20/min per source |
 
 **What is guaranteed per host type (B2-F1).** The code travels in the URL of a 303 to the site
 host. Whoever answers that host receives it.
@@ -414,7 +542,7 @@ Non-observability requirements, each an isolation-suite case with a hostile rele
   pages, `history`, the Navigation API, `performance.getEntriesByType('navigation')`, CSP reports and a
   service worker registration.
 
-**Residual: login CSRF on the tenant's own site.** Tenant script can set a `__Host-strata_pkce`
+**Residual: login CSRF on the tenant's own site.** Tenant script can set a `__Host-strata_pkce_*`
 cookie it chose (script may set a non-`HttpOnly` `__Host-` cookie, or evict the `HttpOnly` one by
 jar overflow) and present a code the attacker obtained in its own browser, signing the visitor into
 the attacker's account on `S_t`. This needs no platform secret, reaches nothing outside the tenant's
@@ -435,14 +563,14 @@ With `code: enabled` the BFF at a site host:
 
 - serves `GET /` and page paths with an HTML shell from the current release: the release's `index`
   template (decision 2) or the platform shell with the release's styles and modules appended; the
-  bootstrap JSON (`routes.rs:2439-2470`) carries a site-scoped session view and a site request token
+  bootstrap JSON (`routes.rs:2439-2475`) carries a site-scoped session view and a site request token
   only. Every shell: `Cache-Control: private, no-store` (B-F19);
 - serves release assets under `/_t/r/<release>/<path>` (4.13); `/_strata/sdk.<hash>.js`,
   `/_strata/sign-in`, `/_strata/session`, `/_strata/release`, `/_strata/preview` (the definition
   preview hand-off, `site-as-data.md` 8.2); `/api/*` and `/ws` for site rows; `/assets/*` (the
   platform runtime) when `runtime: platform`; `/media/*`;
 - serves `/files/...` (member uploads, a site-surface feature) with today's `default-src 'none';
-  sandbox` CSP, `nosniff` and CORP `same-origin` (`routes.rs:2618-2621`) until `isolation-aws.md`
+  sandbox` CSP, `nosniff` and CORP `same-origin` (`routes.rs:2620-2622`) until `isolation-aws.md`
   moves user files to their own domain (B2-F18);
 - answers 404 for every manage, account and service route, except `/login`, which 303s to
   `/_strata/sign-in`. The list is not restated here: it is the reserved-on-`S_t` projection of the
@@ -451,8 +579,12 @@ With `code: enabled` the BFF at a site host:
 - refuses cross-site non-navigation requests to `/api`, `/ws`, `/_strata/*` before any charge
   (`Sec-Fetch-Site: cross-site` with `Sec-Fetch-Mode` other than `navigate`); refuses, on **every**
   page of every site host (code-free ones included), a cross-site request with `Sec-Fetch-Dest`
-  `iframe`, `frame`, `embed` or `object` when the page's effective `frame-ancestors` excludes the
-  requester; answers cross-site `Sec-Purpose: prefetch` with the static shell; and serves any other
+  `iframe`, `frame`, `embed` or `object` when the release declares no `frame_ancestors` (the
+  default, and always on code-free hosts). A frame navigation carries no `Origin` and `Referer` may
+  be stripped, so the BFF cannot tell a declared ancestor from any other site (round 3 F7): when
+  `frame_ancestors` is non-empty it serves such a request the shell without the view model (no
+  backend read) and leaves the decision to CSP `frame-ancestors`. It answers cross-site
+  `Sec-Purpose: prefetch` with the static shell; and serves any other
   cross-site navigation the shell without the embedded view model (4.8). Filters, not guarantees.
 
 **Invariant (B-F17, B2-F7).** No response on `S_t` has a JavaScript `Content-Type` except
@@ -486,6 +618,11 @@ domain; each is shown in the release diff on `M_t`; subresource integrity is opt
 (decision 7). `report-uri`/`report-to` are never emitted. `require-trusted-types-for` is the tenant's
 opt-in; when on, the runtime's `strata-worker` policy (`trusted-urls.js`) is always listed. `S_t` without code keeps today's CSP verbatim (`routes.rs:2610`).
 
+**CSP on `M_t` (round 3 F12).** Today's policy (`routes.rs:2610`), unchanged, until widgets ship
+(step 11); then the same policy plus `frame-src https://*.strata-widgets.example` (4.5). Without it
+`frame-src` falls back to `default-src 'self'` and every widget iframe is blocked. `isolation-aws.md`'s
+`cf-manage` response headers policy must carry the same addition at step 11 (owed item, section 9).
+
 ### 4.4 The client SDK and runtime modes
 
 Tenant code reaches data through the same API and WebSocket as the platform kernel. The SDK is a
@@ -505,8 +642,10 @@ It adds no authority. Modes (decision 8): `runtime: "platform"` (default) keeps 
 and renderer drawing the data-driven site, tenant code adding through the SDK; `runtime: "none"` for
 fully custom sites. On a page with any tenant code, platform DOM-safety claims (fe-024..fe-026, the
 XSS fuzz) do not hold, and with `platform` the browser-kernel theorems describe the relation
-`Allowed`, not what the person sees: tenant modules share the main thread, can wrap `Worker` and
-`postMessage` and rewrite the DOM (`lean/Strata/Browser/Types.lean:14-15`, B-F12). Security on such
+`Allowed`, not what the person sees. The model itself says the relation is not trusted to match the
+JavaScript (`lean/Strata/Browser/Types.lean:14-15`, B-F12); beyond that, tenant modules run on the
+same main thread as the platform runtime, so they can wrap `Worker` and `postMessage` before the
+runtime calls them and rewrite the DOM after it renders, which no browser-kernel theorem models. Security on such
 pages rests on the server and the origin boundary only.
 
 ### 4.5 Widgets on platform pages
@@ -553,7 +692,7 @@ Publish checks (none interprets code): hashes match; types from a fixed list (`t
 `text/javascript`, `application/json`, `font/woff2`, `image/png|jpeg|webp|avif`, `image/svg+xml` as
 image only, `text/html` for `index` only); UTF-8 for text; sizes within quota; CSP declarations valid
 and free of reporting directives. An `index` template is served as-is with exactly two literal
-substitutions: `<!--strata:bootstrap-->` (as `page` does today, `routes.rs:2448-2475`) and the token
+substitutions: `<!--strata:bootstrap-->` (as `page` does today, `routes.rs:2439-2475`) and the token
 `%STRATA_ASSETS%`, replaced by the release's asset base. No template language. Today's substitution
 escapes only `<` and replaces every occurrence (section 2), safe in the platform's own `index.html`
 where the marker sits in body context, but a tenant template could put it inside an attribute, where
@@ -569,6 +708,28 @@ the same content-addressed store in a single-host deployment. The store kind is 
 never by the file upload contracts. Then `publish-release { manifest }` checks each object's size,
 checksum and type (`HeadObject` on AWS) and commits the manifest and moves the pointer in one intent.
 Publish writes each file's path object for the CDN seam (4.13).
+
+Shapes (round 3 F15). `start-release-upload { files: [{path, sha256, type, bytes}] }` replies:
+
+```json
+{ "upload": "up-7f3a...", "expires_at": 1764300900000,
+  "targets": [ { "path": "app.js", "sha256": "bb02...", "method": "PUT",
+                 "url": "https://<release bucket presigned URL>",
+                 "headers": { "x-amz-checksum-sha256": "<base64>", "content-type": "text/javascript" } } ] }
+```
+
+On a single host `url` is `https://<M_t>/api/releases/uploads/<upload>/<sha256>`, a manage-surface
+BFF route that streams the body (capped at the file's declared `bytes` and the per-file limit, 4.8)
+to `/internal/releases/put`, which writes the content-addressed path and checks the hash; the
+target never names another store. Files already in the store are returned with no `url`.
+
+A release is stored as a tenant document of kind `release`, keyed by its hash, holding the manifest
+and `{state: pending | ready | blocked, approvals: [principal], published_by, published_at}`; the
+tenant's single document of kind `site-code` holds `{current, previous, code: enabled | safe | none,
+two_owner: bool}`. `publish-release` writes the `release` document and moves `site-code.current` in
+one intent (`pending` instead when two owners are required, 4.7). Both are small documents in the
+tenant's store, beside the host documents (`backend/src/hosts.rs:6-7`); they are not kernel
+records, so no product schema sees them.
 
 ### 4.7 Permission, audit, rollback, safe mode, platform hold
 
@@ -589,10 +750,33 @@ Publish writes each file's path object for the CDN seam (4.13).
   step-up and every enablement precondition below. No contract reachable from a browser can act as
   that actor.
 - **Enablement preconditions**, checked by both `publish-release` and `set-site-code enabled` (B2-F3):
-  the host is `kind: site`, `verified`, not held; `kind_since + max_stale` (600 s) has passed; every
-  BFF instance has reported the current epoch and none names the host in a static map (4.1); and no
-  live session, outstanding link, invitation or passkey is bound to the host's origin with a manage
-  or account scope.
+  the host is `kind: site`, `verified`, not held; `now - kind_since` exceeds the largest `max_stale_ms`
+  any BFF instance has reported in the last 24 hours (round 3 F6); every BFF instance has reported
+  the current epoch and none names the host in a static map (4.1); and no live session, outstanding
+  link, invitation or passkey is bound to the host's origin with a manage or account scope.
+
+  Why the wait is the reported value and not a constant: `max_stale_ms` is `max_age_ms * 10` and
+  `STRATA_HOSTS_MAX_AGE_SECS` sets `max_age_ms` (section 2), so a BFF configured at 120 s believes an
+  old binding for 1,200 s. A BFF partitioned from the backend never reports, so the epoch report
+  cannot tell it from a dead one; but a BFF does not believe a list older than its `max_stale_ms`
+  (`bff/src/hosts.rs:9-11`), so once that much time has passed after the flip, every instance either
+  has the new binding or serves the host from no list at all. Outside development a BFF refuses to
+  start with `max_stale_ms` above 600 s, so the wait is at most 600 s there; development may shorten
+  it (4.14).
+
+  The BFF report (`/internal/platform/bff-report`, service surface, sent with every host refresh):
+  `{instance, started_at, epochs: {tenant: epoch}, static_hosts: [host], max_stale_ms, at}`. The
+  backend keeps the last report per instance; an instance silent for longer than its own
+  `max_stale_ms` drops out of "every instance" (it can no longer be serving from its old list), and
+  its last `max_stale_ms` still counts towards the 24-hour maximum.
+
+  Epoch storage: bindings stay one document per host (section 2). A new tenant-level document of
+  kind `host-epoch` holds `{epoch, hold}`; every binding change writes the host documents with the
+  new epoch and then the `host-epoch` document, and the directory the BFF fetches returns each
+  binding with the tenant's `host-epoch`. Whether `doc_put` can write several documents atomically is
+  not verified; with writes in that order and the directory reading `host-epoch` before the host
+  documents, a directory that reports the new epoch also holds every changed host document, given
+  that each `doc_put` is visible before the next starts (not verified).
 - **Always on publish:** step-up, an audit entry via `change_audit` with old and new release hash
   (`change_audit.rs:1-12`) in the tamper-evident chain (`audit_log.rs:1-10`), a notice by mail and on
   `M_t` to every owner, and a one-click rollback link on `M_t` (never in the mail: mailed links carry
@@ -632,8 +816,9 @@ tenants of one owning account bounds A1's sybil tenants.
 reads a view model (`routes.rs:2366-2389`) charged to the host tenant's per-minute quota, refused
 `throttled` past it (`query_budget.rs:1-14`), and navigations pass the Fetch Metadata filter and carry
 no `Origin`, so they cannot be charged to an initiator. Controls:
-- **Navigations that cost nothing.** Cross-site framing of any site page is refused where
-  `frame-ancestors` excludes the requester, cross-site prefetches get the static shell, and every
+- **Navigations that cost nothing.** Cross-site framing of any site page is refused when the release
+  declares no `frame_ancestors` and gets the shell without the view model otherwise (4.3),
+  cross-site prefetches get the static shell, and every
   other cross-site navigation (`Sec-Fetch-Site: cross-site`, `Sec-Fetch-Mode: navigate`) gets the
   shell without the embedded view model; the page then reads its data same-origin after load. A
   hidden frame or prefetch farm on A's site then costs B no backend read. Popups still load fully,
@@ -644,7 +829,13 @@ no `Origin`, so they cannot be charged to an initiator. Controls:
   never throttles B's desk, and same-origin reads that A's popups cause on B's ordinary pages are
   cache hits. The residual (many sources draining B's anonymous pool) and its control (edge rate
   rules) are stated there.
-- The per-source page rate (600/min, `routes.rs:2503-2520`) stays as is.
+- The per-source page rate (600/min) stays, but its classifier changes (round 3 F9):
+  `is_page_or_view` counts every GET outside nine prefixes (`routes.rs:2503-2520`), so each
+  `/_t/r/...` asset and `/_strata/sdk.*.js` would count as a page and a 500-file release behind a
+  shared NAT would exhaust it. `/_t/` and `/_strata/sdk.` (static, immutable) join the exempt
+  prefixes; `/_strata/sign-in`, `/_strata/session`, `/_strata/release` and `/_strata/preview` stay
+  rated.
+  The `rated` column of `site-as-data.md` 5.2 carries this.
 
 ### 4.9 Live reload and release telemetry
 
@@ -666,13 +857,16 @@ Custom domains bind as `kind: site` only; `M_t` is always on the platform's doma
 `bind-domain` (owner, step-up) plus a TXT ownership token and certificate issuance
 (`rec-domain-binding`, `boundary.jsonc:3008`). HSTS on a custom domain omits `includeSubDomains` and
 `preload` unless the owner asks (THR-252, `requirements.jsonc:525`); today's BFF sends
-`includeSubDomains` whenever any origin is https (`routes.rs:2611-2618`), which becomes per host.
+`includeSubDomains` whenever any origin is https (`routes.rs:2611-2619`), which becomes per host.
 
 **Continuous re-verification (B2-F1).** Every 5 minutes the control plane re-checks each custom
 domain: the TXT ownership token, that the name resolves (CNAME or alias) to the platform's site
 target, and the certificate state. On any failure the binding gets `verified: false`, which sets
 `code: none` and `signin: off`: `/_strata/sign-in` begin and redeem are refused for that host (4.2),
-and its live site sessions are suspended until the domain re-verifies. This bounds A6 to one check
+and its live site sessions are suspended until the domain re-verifies. Suspension changes no
+session row: the session lookup reads the binding of the session's origin and treats the session as
+none (anonymous, audited) while that binding is `verified: false`, so re-verification resumes the
+sessions with no write and revocation from `M_t/account` still works meanwhile. This bounds A6 to one check
 interval plus the 60 s code lifetime. It proves nothing against A1, who can answer the platform's
 resolvers differently from its visitors' (4.2, per host type). Members learn a custom domain is run
 by its tenant from the consent screen.
@@ -777,6 +971,33 @@ the CDN) for the retention period. Releases, the SDK API, tenant code and worker
 unchanged. Once the move is done no tenant bytes are served on `S_t`, which also retires the
 service-worker scope argument in 4.2.
 
+### 4.14 Development and test topology (round 3 F13)
+
+Today's compose file names `127.0.0.1`, `localhost` and `tidewater.localhost` statically
+(`deploy/compose.yaml:49-51`). Those cannot express "no site host is same-site with a manage host",
+static hosts are always `code: none` (4.1), and the enablement wait is up to 600 s (4.7). Proposed, as
+a compose overlay for development and CI:
+
+- **Domains.** `strata-sites.test`, `strata-manage.test`, `strata-widgets.test` and
+  `strata-assets.test`, each its own registrable domain (`.test` is reserved; no PSL entry exists for
+  these names, so `a.strata-sites.test` and `b.strata-sites.test` are one site), resolved to the
+  loopback by a resolver container in the overlay. Two extra site hosts on separate registrable
+  domains, `fieldnotes-site.test` and `tidewater-site.test`, stand in for custom domains.
+- **TLS.** A local CA generated per checkout by a script, trusted only by the Playwright browser
+  profile; TLS terminates at the BFF (or a proxy in front of it). `__Host-` cookies and HSTS behave as
+  in production.
+- **Hosts.** Bound in the backend directory by the seed's `host` steps with their kinds
+  (`seeding.md`), never statically, so code can be enabled on them.
+- **Wait.** `STRATA_DEV=1` permits a short `STRATA_HOSTS_MAX_AGE_SECS` (for example 1 s, so
+  `max_stale` is 10 s); the 600 s cap of 4.7 applies only outside development.
+
+| Test kind | Needs |
+|---|---|
+| Surface gate router-completeness, generated tagging tests, capped-role tests, token binding, cutover order, `index` tokenizer, Fetch Metadata filter | none: backend and BFF unit and integration tests |
+| `tenant-isolation` cases on one tenant (manage contracts from `S_t`, code observation, service worker, `/ws` to `M_t`, framing `M_t`) | the overlay: separate site and manage domains, local CA |
+| Cross-tenant cases (cookie tossing, `/ws` to another tenant, flooding and framing another tenant) | two site hosts on separate registrable domains (`fieldnotes-site.test`, `tidewater-site.test`); default hosts under one domain are same-site locally because the PSL entry cannot exist |
+| PSL-gap behaviour (4.1) | not testable locally; stated as browser-enforced |
+
 ## 5. Guarantees that stop holding on a site with code, and what replaces them
 
 | Guarantee today | Evidence | On `S_t` with code | Replacement |
@@ -788,6 +1009,11 @@ service-worker scope argument in 4.2.
 | Client privacy at rest | `Privacy.lean:23-40` | Assumption fails | No persistent cache on `S_t` (4.12) |
 | Browser-kernel theorems | `lean/Strata/Browser/*`, `Types.lean:14-15` | Describe `Allowed`; say nothing about what the person sees on a page with tenant code | Stated as such in `guarantees.md` |
 | K-12, D-204 | `intent.jsonc:2036, 1470` | Contradicted | Narrowed (section 1) |
+| NG-3's last sentence, D-FE-14's title | `intent.jsonc:1352`; `frontend.jsonc:19` | Contradicted (site code runs outside the sandbox) | Reworded (step 1) |
+| gwy-250: script only by declared hash or nonce | `requirements.jsonc:492` | Not met by the `S_t` CSP, which allows by path and origin. Today's CSP (`script-src 'self'`, `routes.rs:2610`) does not meet it either | Scoped (step 1); the shortfall on platform pages is passed to `guarantees.md` |
+| gwy-251: framing by other origins forbidden | `requirements.jsonc:493` | A release may declare `frame_ancestors` | Scoped (step 1) |
+| gwy-253: Trusted Types required | `requirements.jsonc:495` | Tenant opt-in | Scoped (step 1) |
+| gwy-257: sign-in and sign-out carry a gateway request token | `requirements.jsonc:499` | `/_strata/sign-in` and `/_strata/session` are tokenless GETs, safe because the attempt is sealed and the verifier is in an `HttpOnly` cookie (4.2) | Carve-out with that rationale (step 1) |
 
 New properties (proof side in `guarantees.md`):
 
@@ -805,15 +1031,22 @@ New properties (proof side in `guarantees.md`):
    device secret in any `S_t` response.
 5. **Kind-aware origins**: an `S_t` origin and token are refused on `M_t` for `/api` and `/ws`.
 6. **Scope matches host**: a session is accepted only on a host whose kind matches its scope, and
-   every site-surface request is capped by the ceiling regardless of session.
+   every principal on the site surface is `site(id)` or `anonymous`.
+7. **Capped roles**: `owner ∉ rolesOf t (site p)` and `rolesOf t (site p) ⊆ {public} ∪ ceiling.roles
+   t` (Lean, over the `rolesOf` clause of 4.2); every authorization decision reads roles only through
+   `rolesOf`, which is a code property held by the wildcard-arm test and the owner-on-site generated
+   tests, not proved.
 
 The `tenant-isolation` Playwright project, a gate for step 7: a hostile release that reads
 `__Host-strata_sid`, calls every manage contract and every manage view through `/api/records` and
 `/api/view`, opens `/ws` on `M_t` and on another tenant, frames `M_t`, tosses `Domain=` cookies,
 forges a sign-in attempt and tries every code-observation channel of 4.2, registers a service worker,
 floods and frames another tenant, presents a leftover `__Host-strata_sid` on `S_t`, searches and
-aggregates over manage object types and personal fields, subscribes to a manage view, loads a worker
-from `/_t/`, and reaches `P`. Every attempt must fail.
+aggregates over manage object types and personal fields, subscribes with an empty selector, a
+manage object type, a segment and a ledger unit, acts in the owner's site session against owner-only
+checks, loads a worker from `/_t/`, and reaches `P`. Every attempt must fail. It also checks that an
+anonymous visitor and a signed-in member both read the front page, a post, the topics and authors
+pages with data on `S_t` (the public-read rule of 4.2). Its topology is 4.14's.
 
 ## 6. Server-side tenant code: deferred
 
@@ -830,16 +1063,59 @@ fuel/memory/time caps, kernel-validated output, its own process.
 
 Each step ships behind the per-tenant `code` setting.
 
-1. **Spec**: D-FE-15, narrowed K-12 and D-204, `surface` on contracts (default manage), on objects and
-   views and screens (`site-as-data.md` section 2), the `account` surface beside `isolation-aws.md`
-   3.4's `service` and `staff`, capability `site-code-publish`, `release` record and notice, binding
-   `kind`/`code`/`signin`/`verified_at`/`epoch`, tenant `hold`, session `scope: site | account |
-   manage` and passkey `class` (stored in `isolation-aws.md`'s tables, 4.2), site role ceiling. D24
-   superseding D15 and the gateway requirement edits (`bff-kernel.md` step 7). Correct fe-020..023's
-   `checked`.
-2. **Surface gate** in the backend, deny by default, with the router-completeness test, per-object and
-   per-view checks in `ops::mutate`/`ops::view`. All existing sessions `manage`.
-3. **Kind-aware origin check and host-bound request token**; isolation cases for `/api` and `/ws`.
+Each step names the tests that gate it; the `tenant-isolation` project (section 5) gates step 7 and
+runs on 4.14's topology.
+
+1. **Spec.** New and changed records:
+   - D-FE-15 (site code, section 1); K-12 and D-204 narrowed as in section 1.
+   - **NG-3** (`intent.jsonc:1352`): last sentence becomes "Tenant code runs only in browsers: in the
+     D-FE-14 sandbox on platform pages, and as site code on a host of kind `site` (D-FE-15)."
+   - **D-FE-14 title** (`frontend.jsonc:19`): "Tenant widgets on platform pages run in the browser,
+     in a sandbox the browser kernel owns, and never on the server".
+   - **gwy-250** (`requirements.jsonc:492`): add "except a page on a host of kind `site` with `code:
+     enabled`, whose script sources are the release's declared paths and origins (D-FE-15)". Record
+     that today's platform pages do not meet gwy-250 (`script-src 'self'`, `routes.rs:2610`).
+   - **gwy-251** (`:493`): add "except a page on a host of kind `site` with `code: enabled`, which
+     forbids framing unless its release declares `frame_ancestors`".
+   - **gwy-253** (`:495`): add "except a page on a host of kind `site` with `code: enabled`, where
+     Trusted Types are the tenant's opt-in".
+   - **gwy-257** (`:499`): add "The site sign-in hand-off (`/_strata/sign-in`, `/_strata/session`)
+     carries no request token: its attempt is sealed by the backend and its verifier is held in an
+     `HttpOnly` cookie, which together stop login CSRF from another site (tenant-code 4.2)".
+   - `surface` on contracts (a set, default `[manage]`), on objects (`{read, write}`, 4.2), on views
+     and screens (`site-as-data.md` section 2); the `account` surface beside `isolation-aws.md` 3.4's
+     `service` and `staff`; the `site(id)` principal variant and `site_ceiling` (4.2); the three
+     site sign-in contracts and the site code record (4.2); capability `site-code-publish`;
+     `release`, `site-code` and `host-epoch` documents and the `release` notice (4.6, 4.7); binding
+     `kind`/`code`/`signin`/`verified_at`/`epoch`; tenant `hold`; session `scope` and passkey
+     `class` (stored in `isolation-aws.md`'s tables, 4.2); the BFF report contract (4.7).
+   - D24 superseding D15 and the gateway requirement edits (`bff-kernel.md` step 7). Correct
+     fe-020..023's `checked`.
+   Tests: spec validation and `specc` regeneration; the requirement checks for the reworded records.
+
+1b. **Backend host resolution (`bff-kernel.md` step 7, its backend half).** Today the backend takes the
+   tenant from `x-strata-site`, set by the BFF, and knows no host (`protocol/src/api.rs:3-18`,
+   `backend/src/auth.rs:126-135`). This step makes the BFF send `x-strata-host`, the backend resolve
+   tenant and kind from its own bindings (`x-strata-site` kept as a cross-check), stores binding
+   `kind` and `epoch` and the `host-epoch` document, and moves the about 18 backend test files from
+   `x-strata-site` to `x-strata-host` (`bff-kernel.md` 8, step 7, 2-3 weeks). It needs only one header
+   added in today's BFF, not the gateway kernel of `bff-kernel.md` steps 2-6 (whether that doc orders
+   it so is its own). **Steps 2 and 4 are blocked on it**: without it the surface gate has no kind to
+   key on and step 4.3's "a stale BFF cannot get a manage operation admitted" does not hold. Tests:
+   backend resolution from `x-strata-host`, mismatch with `x-strata-site` refused and audited,
+   unknown host refused.
+2. **Surface gate** in the backend, deny by default: the route table, per-object `{read, write}`
+   checks in `ops::mutate`/`ops::view`/`search::run`/`aggregates::run`, the per-member selector rules
+   in subscription admission, the `site(id)` principal and capped `roles_of` (and Lean `rolesOf`), the
+   rule set 1 migration writing object surfaces (4.2 table) and `site_ceiling`. All existing sessions
+   `manage`. Tests: router-completeness; generated tagging tests (no admin `requires`, `stepUp` or
+   mail side effect tagged `site`); owner-on-site and editor-on-site tests (4.2); the wildcard-arm
+   test on `Principal`; bundle refusal of a `site` view over a manage-read object; public pages read
+   their data as anonymous and as a member on a site-kind host; `lake build` with the `rolesOf`
+   theorem.
+3. **Kind-aware origin check and host-bound request token**. Tests: token issued on `S_t` refused on
+   `M_t` and the reverse; `fetch` and `new WebSocket` from an `S_t` origin to `M_t` refused by the
+   server; no CORS header on `M_t`.
 4. **Cutover (decision 6): the current host becomes the site host.** No production users exist, so
    breaking credentials is acceptable; the cutover makes the break total rather than partial. Per
    tenant, in order:
@@ -862,18 +1138,31 @@ Each step ships behind the per-tenant `code` setting.
       assertion whose rpId or origin is a site host. Re-enrolment follows `isolation-aws.md` 3.3
       (Migration): development tenants are re-created by seeding with development manage passkeys
       (`seeding.md` 2.7); any other tenant's first owner re-enrols through Claim (residual R3).
-   5. Code may be enabled on that host only when the enablement preconditions of 4.7 hold (600 s
-      after `kind_since`, every BFF reported the epoch and names the host in no static map, nothing
-      manage- or account-scoped bound to the host); `publish-release` and `set-site-code` both check
-      them.
+   5. Code may be enabled on that host only when the enablement preconditions of 4.7 hold (the
+      reported `max_stale` after `kind_since`, at most 600 s outside development; every BFF reported
+      the epoch and names the host in no static map; nothing manage- or account-scoped bound to the
+      host); `publish-release` and `set-site-code` both check them.
    6. The static `STRATA_SITES` entries for these hosts are removed outside development (4.1).
-   With these, none of B-F4's risks remains, and the decision stands.
+   With these, none of B-F4's risks remains, and the decision stands. **Accepted gap:** between this
+   step and step 5 no site sign-in exists, so members cannot sign in on the site host; public pages
+   still work (anonymous reads, 4.2). Only development tenants exist (decision 6), so the gap is
+   accepted. Tests: cutover order (after the flip, sign-in, invitation acceptance, recovery and
+   passkey registration on the old host are refused before the revoke runs); leftover
+   `__Host-strata_sid` on the old host treated as anonymous; mailed links built from the manage
+   binding; enablement refused before the wait, with a static entry, or with a manage-scoped row
+   bound to the host.
 5. **Redirect sign-in** (4.2), `/_strata/*`, host-kind route tags, COOP/CORP headers, Fetch Metadata
-   filter, fair-share caps.
+   filter, fair-share caps. Tests: begin, issue and redeem contracts (every error kind, single use,
+   tenant and origin checks, two concurrent attempts in one browser); every `/_strata/session` outcome
+   a bodyless 303; Fetch Metadata filter cases; frame refusal with and without `frame_ancestors`.
 6. **PSL listing** of the default site domain and the asset domain; code on default hosts only once
    current stable browsers carry it.
 7. **Releases, CSS only**, then **JS and the SDK**, behind the `tenant-isolation` gate. Assets served
-   from `S_t` under the 4.13 scheme and headers from day one.
+   from `S_t` under the 4.13 scheme and headers from day one. Tests: `index` tokenizer (marker once,
+   in comment context; `%STRATA_ASSETS%` only in `src`/`href`; attribute-context markers refused);
+   JSON escaping of the bootstrap; publish checks (hash, type, size, CSP reporting directives);
+   upload targets fixed to the release store; page-rate exemption of `/_t/`; the `tenant-isolation`
+   project.
 8. **Custom domains** with per-host HSTS and continuous re-verification (4.10).
 9. **Staff realm on `P`**, platform hold (with `isolation-aws.md`).
 10. **CDN move** of the asset base (4.13), with `isolation-aws.md`.
@@ -889,8 +1178,16 @@ Each step ships behind the per-tenant `code` setting.
    architecture must make phishing platform or manage credentials structurally impossible; owned by
    `isolation-aws.md`. The platform hold stays as an operational tool only (4.7).
 4. *Site cookie?* **Decided:** site `Lax`, manage `Strict` (4.2).
-5. *Which contracts are site?* **Decided:** contracts default to manage; site only by explicit entry;
-   site keeps a visitor's own actions. Implemented on operations, object types and views (4.2).
+5. *Which contracts are site?* **Decided:** "Contracts default to `manage`; a contract moves to
+   `site` only by an explicit entry. Site keeps a visitor's own actions (comments, own profile,
+   uploads within quota, own subject-rights requests)." Implemented on operations, object types (per
+   operation, read and write) and views (4.2). **Deviation, owner to confirm:** own subject-rights
+   requests are reached from the site (it links to `M_t/account`) but performed on `M_t`, in the
+   account scope (manage scope for a manage-capable account), not on the site surface. Reason: every
+   subject-rights path calls `require_fresh` (`subject_rights.rs:475, 520, 557, 619`;
+   `subject_export.rs:126`), the site surface has no step-up, and putting step-up on `S_t` would let
+   tenant script read the password typed for it (B2-F5). The other three items stay on site as
+   decided.
 6. *Which surface gets the current host?* **Decided:** the current host becomes the site host; manage
    gets a new host. Cutover in step 4.
 7. *Third-party script origins?* **Decided:** allowed, owner-declared, shown in the release diff, SRI
@@ -918,6 +1215,7 @@ window (`site-as-data.md` 3.7, 3.5).
    or should custom-domain site sessions get a shorter lifetime, or wait for Device Bound Session
    Credentials?
 6. Is a 5-minute re-verification interval for custom domains acceptable for DNS and CA query cost?
+7. Owner: confirm the decision 5 deviation (own subject-rights requests performed on `M_t`, section 8).
 
 ### Items owned by companion documents (to change there)
 
@@ -926,7 +1224,25 @@ carries the C9 qualifier, adopts the 4.13 seam, the widget CSP, `k_attempt` and 
 `x-strata-host`; `site-as-data.md` section 2 no longer defaults screens to `site`; `bff-kernel.md`
 uses `x-strata-host`, the full `Binding` and development-only static entries. Round C's two items are
 done too (round C2): `site-as-data.md` 5.2 reserves `/account` on `S_t`, and `isolation-aws.md`'s
-back-references cite this document's text and mark its section 9 list done. Nothing is owed.
+back-references cite this document's text and mark its section 9 list done.
+
+Owed after round 3:
+
+1. **`site-as-data.md`** (its round 3 F1): adopt the per-operation object surface of 4.2 ("Public
+   reads"): add the object rows of 4.2's migration table to its 5.2 table and 8.3 step 2, state that
+   its site view reads `publication` under `{read: [site, manage], write: [manage]}`, and the bundle
+   refusal `bundle.surface-mismatch`. Its 5.2 `rated` column exempts `/_t/` and `/_strata/sdk.`
+   (4.8).
+2. **`isolation-aws.md`** 4.5: the `site_codes` columns become 4.2's field list (adds `tenant`,
+   `next`, `auth_time`, `factors`, `expires`); `k_attempt` opens attempts for every tenant, so the
+   issue-time tenant check of 4.2 step 3 is the control. Its `cf-manage` response headers policy adds
+   `frame-src https://*.strata-widgets.example` when widgets ship (4.3, step 11).
+3. **`guarantees.md`**: the new property 7 (capped roles, a Lean theorem over `rolesOf`); the spec
+   rows added to section 5's table (NG-3, D-FE-14 title, gwy-250, gwy-251, gwy-253, gwy-257),
+   including that today's platform pages do not meet gwy-250.
+4. **`bff-kernel.md`**: step 7's backend half is a dependency of this document's steps 2 and 4
+   (step 1b); the BFF report of 4.7 and the `max_stale` cap outside development are gateway-shell
+   behaviour.
 
 ## Review log
 
@@ -1004,3 +1320,19 @@ back-references cite this document's text and mark its section 9 list done. Noth
 | C2 | Platform-actor publish versus owner decision 1 (publishing always needs step-up) | consistency | Resolved in 4.7: only the seed pipeline, only for a tenant still `provisioning` (no owner signed in, no host, no visitor), refused once `active`; not an owner publish, so decision 1 does not apply; it records the release and moves the pointer only; hosts are bound afterwards with `code: none` and code goes live only by an owner's `set-site-code enabled` with step-up and every enablement precondition. Matches `seeding.md` 2.6 |
 | C2 | Owner decisions 10-13 | consistency | Section 8 notes the second batch and where each is owned; no option (c) wording existed here |
 | C2 | Items owned by companions; 4.3 "must include `/account`" | consistency | `site-as-data.md` 5.2 now reserves `/account`, `isolation-aws.md` back-references and section 9 list updated; 4.3 and the companion list say so. Section 6 had no remaining request of `site-as-data.md` |
+| 3 | F1 ceiling as capability intersection leaves owner powers on `S_t` | major | Accepted, verified (`rules.rs:181-261, 422`, `expr.rs:337`, `ws.rs:351`, `subject_rights.rs:340`). 4.2 ceiling redefined as capped roles: `Principal::Site(id)`, `roles_of` caps it to `{public} ∪ (assigned ∩ ceiling.roles)`, never `owner`; identity unchanged; wildcard-arm test; owner-on-site generated tests; Lean `owner ∉ rolesOf t (site p)`; 5 item 7; T6 |
+| 3 | F2 selectors name no view; empty selector matches everything | major | Accepted, verified (`types.rs:3850-3870`). 4.2 per-member site rules: `objects` required and site-readable, `kinds` record events only, `segments`/`units`/`transitions` refused; subscribe is `PerSelector`; isolation case renamed |
+| 3 | F3 step 1 misses NG-3, D-FE-14 title, gwy-250/251/253/257 | major | Accepted, verified. Step 1 lists each with new wording scoped to a `site` host with `code: enabled`; gwy-250 shortfall of today's CSP recorded; section 5 rows; section 1 notes |
+| 3 | F4 decision 5 restated without own subject-rights requests | major | Accepted. Section 8 quotes the decision and records the deviation (performed on `M_t` because of `require_fresh`) as owner to confirm; OQ 7 |
+| 3 | F5 build order never orders `bff-kernel.md` step 7 | major | Accepted, verified (`api.rs:3-18`, `auth.rs:126-135`). New step 1b (backend half); steps 2 and 4 blocked on it |
+| 3 | `site-as-data.md` r3 F1 (owned here): `publication` fixed `manage` and object default `manage` empty every public page | blocker | Accepted, verified (`publication.json:208` and every view). Object surface is per operation `{read, write}`; `publication` fixed `{read: [site, manage], write: [manage]}`; rule set 1 migration writes `post`, `author`, `category` the same, `$` stores and all product objects `manage`; bundle refuses a site view over a manage-read object; isolation suite checks public pages read data. Owed to `site-as-data.md` 5.2 |
+| 3 | F6 600 s wait fixed while `max_stale` configurable; partitioned BFF | minor | Accepted, verified (`bff/src/hosts.rs:42-60`). Wait is the largest reported `max_stale`; BFF refuses > 600 s outside development; a BFF never believes a list older than its `max_stale`, which covers the partitioned case; BFF report contract (4.7) |
+| 3 | F7 frame filter cannot identify the framer | minor | Accepted. Refuse every cross-site frame when `frame_ancestors` is empty; otherwise shell without view model and CSP decides (4.3, 4.8) |
+| 3 | F8 site code fields, tenant checks, disagreement with `isolation-aws.md` | minor | Accepted. One field list in 4.2; issue checks attempt tenant = `M_t` tenant, redeem checks code tenant = host tenant; contracts table; owed item 2 |
+| 3 | F9 release assets count against the page rate | minor | Accepted, verified (`routes.rs:2503-2520`). `/_t/` and `/_strata/sdk.` exempt; sign-in, session, release, preview stay rated |
+| 3 | F10 visitor-own routes unclassified | minor | Accepted in part, verified. Inbox list/count/read/remove and person-level settings (site-marked definitions) site; inbox preferences, `segments/mine`, `mail/subscription` account. Rebutted for `feed/status`: it needs the setting-read permission (`projections.rs:225-234`), an admin read, so manage |
+| 3 | F11 citation errors | minor | Accepted, verified: 131 `/internal` paths; token shape with expiry and nonce (`token.rs:16, 62-75`); shell 2439-2475 everywhere; `/files` 2620-2622, HSTS 2611-2619; `Types.lean` cite kept for its own claim, main-thread point argued in prose |
+| 3 | F12 `M_t` CSP unstated, widgets need `frame-src` | minor | Accepted. 4.3 states `M_t` CSP (today's, plus `frame-src https://*.strata-widgets.example` at step 11); owed to `isolation-aws.md` `cf-manage` |
+| 3 | F13 no dev or test topology | minor | Accepted. New 4.14: `.test` registrable domains, local CA, directory-bound hosts, dev-only short `max_stale`, test-kind table |
+| 3 | F14 second sign-in overwrites the verifier | minor | Accepted. Per-attempt cookie `__Host-strata_pkce_<8 hex of challenge>`, at most 4, all sent at redeem, matched one cleared |
+| 3 | F15 readiness: shapes and tests | minor | Accepted. Shapes: `site_ceiling` (4.2), object/contract `surface` (4.2, step 1), sign-in contracts (4.2), release and `site-code` documents and upload reply (4.6), `host-epoch` document and BFF report (4.7), suspension at lookup (4.10), gap window accepted (step 4). Tests named per step (section 7) |
