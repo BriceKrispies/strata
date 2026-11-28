@@ -24,7 +24,7 @@ import { compose } from './compose.js';
 /**
  * @typedef {{ kind: string, id: string, hash: string, route?: string, view?: string, title?: string, layout?: string, auth?: string, query?: string[] }} ManifestEntry
  * @typedef {{ hash: string, schema_version: number, parts: ManifestEntry[] }} Manifest
- * @typedef {{ manifest: Manifest | null, parts: Record<string, any>, asked: Record<string, number>, held?: Record<string, any> }} TenantUi
+ * @typedef {{ manifest: Manifest | null, parts: Record<string, any>, asked: Record<string, number>, held?: Record<string, any>, reread?: boolean }} TenantUi
  */
 
 /** The definition a page holds before the manifest arrives. @returns {TenantUi} */

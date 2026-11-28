@@ -227,3 +227,33 @@ test('a refusal with no wording of the tenant says what the server said', () => 
   const said = explainRefusal(null, 'f', { fields: [{ name: 'title' }] }, { code: 'invalid', message: 'No.', failed: [{ rule: 'constraint:x.title', detail: 'too long' }] });
   assert.deepEqual(said, { message: 'No.', fields: { title: 'too long' } });
 });
+
+test('the end of a session drops the interface definition and reads it again for the visitor', () => {
+  const welcome = { type: 'ws_message', message: { type: 'welcome', v: 1, conn: 'c', head: 40, session: 'active', heartbeat_ms: 10000 } };
+  const live = run(loaded(), [welcome]).state;
+  // On a platform page too: the tenant's screens feed the navigation there.
+  const home = run(live, [{ type: 'navigate', href: '/' }]).state;
+  const ended = update(home, { ...stamp, type: 'ws_message', message: { type: 'session', state: 'expired' } });
+  assert.equal(ended.state.ui.manifest, null, 'the member\'s manifest is not kept');
+  assert.deepEqual(ended.state.ui.parts, {}, 'nor the parts served to the member');
+  assert.ok(http(ended.effects).some((e) => e.path === '/api/ui'), 'the manifest is read again');
+});
+
+test('a part asked for before the person changed is not taken in after', () => {
+  const start = opened();
+  const [, manifestAsked] = http(start.effects);
+  const withManifest = run(start.state, [answer(manifestAsked, manifest)]);
+  const screen = http(withManifest.effects).find((e) => e.path === `/api/ui/parts/${SCREEN_HASH}`);
+  const ended = update(withManifest.state, { ...stamp, type: 'ws_message', message: { type: 'session', state: 'expired' } });
+  const late = update(ended.state, { ...stamp, ...answer(screen, screenPart) });
+  assert.ok(!(SCREEN_HASH in late.state.ui.parts), 'the reply belongs to the former person');
+});
+
+test('a visitor at an address whose screen is for signed-in people is asked to sign in', () => {
+  const start = opened(anonymous);
+  const [viewAsked, manifestAsked] = http(start.effects);
+  // The visitor's manifest leaves the screen out; the view of the address still answers.
+  const visitorManifest = { ...manifest, parts: manifest.parts.filter((p) => p.kind === 'errors') };
+  const done = run(start.state, [answer(manifestAsked, visitorManifest), answer(viewAsked, boardModel)]);
+  assert.equal(view(done.state).page.kind, 'signin_required');
+});

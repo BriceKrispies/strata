@@ -62,7 +62,10 @@ function page(state) {
   if (build) return build(state, { model, d, session, signedIn, canWrite });
   // The tenant's interface definition is on its way: the view may be one of its screens.
   const asking = Object.values(state.pending ?? {}).some((p) => p.kind === 'ui.manifest');
-  return asking ? { kind: 'loading' } : { kind: 'missing', path: state.route.path };
+  if (asking) return { kind: 'loading' };
+  // A visitor is not served screens for signed-in people, so a view no screen of theirs shows
+  // may be one: they are asked to sign in rather than told there is nothing here.
+  return !signedIn && state.ui?.manifest ? { kind: 'signin_required', next: hrefOf(state.route) } : { kind: 'missing', path: state.route.path };
 }
 
 /** The titles of the states the page frame shows itself, which no screen states. */

@@ -73,7 +73,7 @@ const LATEST_ONLY = ['session', 'sessions.list', 'passkeys.list', 'factors.summa
 // user-scoped state was cleared (sign-out, session end, account switch) belongs to someone else.
 /** How long a request may go unanswered, in milliseconds. */
 const REQUEST_TIMEOUT_MS = 30000;
-const USER_KIND_PREFIXES = ['sessions.', 'lab.', 'reports.', 'editor.', 'post.', 'settings.', 'tenant.'];
+const USER_KIND_PREFIXES = ['sessions.', 'lab.', 'reports.', 'editor.', 'post.', 'settings.', 'tenant.', 'ui.'];
 const USER_KINDS = [
   // The view is read for the person signed in (a guarded page, or the model's principal), so a reply to a
   // view asked for before the person changed belongs to the former person (F2).
@@ -282,7 +282,10 @@ function fetchParts(state, msg, screen) {
  * page of the platform's own screens never needs it.
  */
 function wantsManifest(state) {
-  if (state.ui.manifest || Object.values(state.pending).some((p) => p.kind === 'ui.manifest')) return false;
+  // A request made for the former person does not count: its reply will be dropped.
+  const asking = Object.values(state.pending).some((p) => p.kind === 'ui.manifest' && (p.generation ?? 0) === (state.generation ?? 0));
+  if (state.ui.manifest || asking) return false;
+  if (state.ui.reread) return true;
   const platform = matchRoute(state.route.path, state.route.query);
   return !platform || routeOf(platform.screen)?.catchAll === true;
 }
@@ -372,6 +375,9 @@ function clearUserState(state) {
     optimistic: {},
     confirmDelete: null,
     view: { status: 'loading', model: null, error: null, request: 0 },
+    // The server narrows the interface definition to the person, so the former person's is dropped
+    // and read again for the new one.
+    ui: { ...uiInit(), reread: Boolean(state.ui?.manifest) || state.ui?.reread === true },
   };
 }
 
