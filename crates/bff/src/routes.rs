@@ -408,6 +408,10 @@ fn typed_body<T: DeserializeOwned>(body: Json_, visit: &Visit) -> Result<T, Fail
 /// The most of a JSON body the gateway reads before the handler does (axum's own default).
 const JSON_BODY_LIMIT: usize = 2 * 1024 * 1024;
 
+/// The writes of the `/api` router whose credential is a signed address and not a session's
+/// request token (CT-827), as the nested router sees their paths.
+const SIGNED_ADDRESS_WRITES: [&str; 1] = ["/mail/subscription"];
+
 /// The refusal of a request that names another tenant than the one of its host, once the checks
 /// that come before the input have passed: our origin and the request token for a request that
 /// changes state.
@@ -439,8 +443,12 @@ fn names_another_tenant(bff: &Bff, headers: &HeaderMap, named: Option<&str>) -> 
     }
 }
 
-/// Two checks that come before a handler reads its input, which the handlers cannot make
+/// The checks that come before a handler reads its input, which the handlers cannot make
 /// themselves because they take their input typed.
+///
+/// A write is refused on its head unless it comes from our origin with the request token of its
+/// session (or a visitor token), before any byte of its body is read; the handler's own guard
+/// then decides what else it needs. Only the writes of [`SIGNED_ADDRESS_WRITES`] are left to it.
 ///
 /// A tenant that a request names (the `tenant` input of a contract, in the query of a read or the
 /// body of a write) must be the tenant of the host it is made at; another is refused `forbidden`
@@ -466,6 +474,22 @@ async fn json_after_guards(State(bff): State<Shared>, request: Request, next: Ne
             return another_tenant(&bff, &parts, false).await;
         }
         return next.run(request).await;
+    }
+    // Our origin and the request token are checked on the head, so a caller who has shown neither
+    // makes this process read no byte of its body (bff-kernel.md 2.9 item 1).
+    let path = request.uri().path();
+    let path = path.strip_prefix("/api").unwrap_or(path);
+    if !SIGNED_ADDRESS_WRITES.contains(&path) {
+        // A copy of the head: the body is not `Sync`, so the request is not held across the await.
+        let headers = request.headers().clone();
+        let head = async {
+            let visit = visit(&bff, &headers)?;
+            guard_request(&bff, &visit, &headers).await
+        }
+        .await;
+        if let Err(failure) = head {
+            return failure.into_response();
+        }
     }
     let json = text(request.headers(), CONTENT_TYPE).is_some_and(|kind| kind.contains("json"));
     if !json {
@@ -2632,12 +2656,10 @@ async fn envelope(State(bff): State<Shared>, mut request: Request, next: Next) -
     headers.insert("referrer-policy", HeaderValue::from_static("same-origin"));
     headers.insert("x-frame-options", HeaderValue::from_static("DENY"));
     if path.starts_with(UI_PARTS) && response_status.is_success() {
-        // A part of an interface definition is named by the hash of its content (INT-3253): it
-        // never changes, and it is the site's own, so only the browser keeps it.
-        headers.insert(
-            CACHE_CONTROL,
-            HeaderValue::from_static("private, max-age=31536000, immutable"),
-        );
+        // `ui_part` decides by audience; nothing it did not mark is kept.
+        if !headers.contains_key(CACHE_CONTROL) {
+            headers.insert(CACHE_CONTROL, HeaderValue::from_static(PART_PRIVATE));
+        }
     } else if path.starts_with("/api/") {
         headers.insert(CACHE_CONTROL, HeaderValue::from_static("no-store"));
     } else if path.starts_with("/assets/")
@@ -3271,16 +3293,23 @@ async fn ui_manifest(State(bff): State<Shared>, headers: HeaderMap) -> Result<Re
     Ok(uncached(reply))
 }
 
+/// How a part served without a session is kept: by anyone for five minutes, so a part a publish
+/// withdraws stops being served soon (`docs/design/site-as-data.md` section 4). Not `immutable`.
+pub const PART_PUBLIC: &str = "public, max-age=300";
+/// How a part served to a session is kept: not at all, since it may hold what only that audience
+/// may see, and a shared browser or cache must not hand it to the next visitor.
+pub const PART_PRIVATE: &str = "private, no-store";
+
 /// `GET /api/ui/parts/<hash>`: one part of the interface definition of the site's tenant, only
-/// when its current definition holds a part with that hash (INT-3254); kept by the browser, since
-/// the hash names the content (`envelope`).
+/// when the backend's definition narrowed to this visitor holds a part with that hash (INT-3254).
+/// Without a session only anonymous parts can be served, so those alone are cacheable by anyone.
 ///
 /// Implements: CT-1901
 async fn ui_part(
     State(bff): State<Shared>,
     headers: HeaderMap,
     Path(hash): Path<String>,
-) -> Result<Json<Json_>, Failure> {
+) -> Result<Response, Failure> {
     let visit = visit(&bff, &headers)?;
     if hash.len() != 64 || !hash.chars().all(|c| c.is_ascii_hexdigit()) {
         return Err(Failure::new(
@@ -3290,7 +3319,16 @@ async fn ui_part(
         ));
     }
     let part: Json_ = backend(&bff, &visit, "/internal/ui/part", &json!({ "hash": hash })).await?;
-    Ok(Json(part))
+    let kept = if visit.token.is_none() {
+        PART_PUBLIC
+    } else {
+        PART_PRIVATE
+    };
+    let mut response = Json(part).into_response();
+    response
+        .headers_mut()
+        .insert(CACHE_CONTROL, HeaderValue::from_static(kept));
+    Ok(response)
 }
 
 /// The title the tenant's interface definition gives the screen of a view, for a view that no

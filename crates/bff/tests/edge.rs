@@ -1384,18 +1384,45 @@ async fn forwarded_headers_without_trusted_proxies_are_refused_outside_developme
 
 /// Verifies: INT-3254, INT-3255
 ///
-/// A product that declares its interface is installed into the first site; the gateway serves the
-/// manifest of that site's interface definition and each part by its hash, kept by the browser as
-/// immutable, and the view of the product's screen is titled as the screen states. The other site's
+/// A product that declares its interface is installed into the first site, with a staff screen
+/// beside it whose section and form only the owner may use. Each visitor is served the manifest
+/// narrowed to them (D1 of docs/design/site-as-data.md 1.2): an anonymous visitor gets neither the
+/// screen for signed-in people nor the staff screen, a member without the role gets no staff
+/// screen, and neither can fetch a part outside their own manifest. A part served without a session
+/// is cacheable for five minutes; one served to a session is kept by no cache. The other site's
 /// definition holds none of it, and a part of the first site is not found from the second.
 #[tokio::test]
 async fn a_tenants_interface_definition_is_served_by_hash_to_its_own_site_only() {
     let edge = start().await;
     let (owner, csrf) = edge.login("127.0.0.1", "admin", "strata-dev-admin").await;
-    let bundle: Json = serde_json::from_str(include_str!(
+    let (member, _) = edge.login("127.0.0.1", "ines", "strata-dev-ines").await;
+    let mut bundle: Json = serde_json::from_str(include_str!(
         "../../spec-compiler/tests/fixtures/products/expected/ticket-desk.bundle.json"
     ))
     .unwrap();
+    let content = &mut bundle["content"];
+    content["objects"]["ticket_desk__note"] = json!({
+        "constraints": {}, "id": "ticket_desk__note", "label": "Note",
+        "fields": { "secret_field": { "id": "secret_field", "label": "Secret", "required": true, "ty": "Str", "unique": false } }
+    });
+    content["queries"]["ticket_desk__notes"] = json!({
+        "id": "ticket_desk__notes", "limit": 50, "object": "ticket_desk__note", "order": [], "params": []
+    });
+    content["views"]["ticket_desk__staff"] = json!({
+        "id": "ticket_desk__staff", "route": "/staff", "title": "Staff",
+        "sections": { "notes": { "args": {}, "include": [], "markdown": [], "query": "ticket_desk__notes", "single": false } }
+    });
+    let mut close = content["operations"][0].clone();
+    close["id"] = json!("ticket_desk__close_ticket");
+    close["invokers"] = json!({ "roles": ["owner"], "signed-in": false });
+    content["operations"].as_array_mut().unwrap().push(close);
+    content["ui"]["ticket_desk__staff_screen"] = json!({ "Screen": {
+        "auth": "anyone", "kind": "list", "query": [], "route": "/staff", "title": "Staff", "view": "ticket_desk__staff"
+    }});
+    let mut form = content["ui"]["ticket_desk__open_form"].clone();
+    form["Form"]["screen"] = json!("ticket_desk__staff_screen");
+    form["Form"]["operation"] = json!("ticket_desk__close_ticket");
+    content["ui"]["ticket_desk__close_form"] = form;
     let (status, installed, _) = edge
         .send(
             edge.post(
@@ -1409,13 +1436,20 @@ async fn a_tenants_interface_definition_is_served_by_hash_to_its_own_site_only()
         .await;
     assert_eq!(status, 200, "{installed}");
 
-    // Every visitor of the site routes with the same definition: no session is needed.
-    let (status, manifest, reply) = edge.get("127.0.0.1", "/api/ui", None).await;
+    let entry = |manifest: &Json, id: &str| -> Option<String> {
+        manifest["parts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|entry| entry["id"] == id)
+            .map(|entry| entry["hash"].as_str().unwrap().to_string())
+    };
+    let (status, manifest, reply) = edge.get("127.0.0.1", "/api/ui", Some(&owner)).await;
     assert_eq!(status, 200, "{manifest}");
     assert_eq!(
         reply.headers.get("cache-control").unwrap(),
         "no-store",
-        "the manifest changes with the schema"
+        "the manifest changes with the schema and the session"
     );
     let screen = manifest["parts"]
         .as_array()
@@ -1427,20 +1461,103 @@ async fn a_tenants_interface_definition_is_served_by_hash_to_its_own_site_only()
     assert_eq!(screen["route"], "/tickets");
     assert_eq!(screen["view"], "ticket_desk__board");
     let hash = screen["hash"].as_str().unwrap().to_string();
+    let staff =
+        entry(&manifest, "ticket_desk__staff_screen").expect("the owner sees the staff screen");
 
     let (status, part, reply) = edge
-        .get("127.0.0.1", &format!("/api/ui/parts/{hash}"), None)
+        .get("127.0.0.1", &format!("/api/ui/parts/{hash}"), Some(&owner))
         .await;
     assert_eq!(status, 200, "{part}");
     assert_eq!(
         reply.headers.get("cache-control").unwrap(),
-        "private, max-age=31536000, immutable"
+        "private, no-store",
+        "a part served to a session is kept by no cache"
     );
     assert_eq!(part["id"], "ticket_desk__board_screen");
     assert_eq!(
         part["forms"]["ticket_desk__open_form"]["operation"],
         "ticket_desk__open_ticket"
     );
+    let (status, part, _) = edge
+        .get("127.0.0.1", &format!("/api/ui/parts/{staff}"), Some(&owner))
+        .await;
+    assert_eq!(status, 200, "{part}");
+    assert_eq!(
+        part["sections"]["notes"]["shape"]["object"],
+        "ticket_desk__note"
+    );
+
+    // An anonymous visitor is listed neither screen, and cannot fetch either part by its hash.
+    let (status, anonymous, _) = edge.get("127.0.0.1", "/api/ui", None).await;
+    assert_eq!(status, 200, "{anonymous}");
+    let text = anonymous.to_string();
+    for hidden in [
+        "ticket_desk__board_screen",
+        "ticket_desk__staff",
+        "/tickets",
+        "/staff",
+    ] {
+        assert!(
+            !text.contains(hidden),
+            "an anonymous visitor is listed {hidden}: {text}"
+        );
+    }
+    for hidden in [&hash, &staff] {
+        let (status, body, reply) = edge
+            .get("127.0.0.1", &format!("/api/ui/parts/{hidden}"), None)
+            .await;
+        assert_eq!(status, 404, "{body}");
+        assert_eq!(reply.headers.get("cache-control").unwrap(), "no-store");
+        assert!(!body.to_string().contains("secret_field"));
+    }
+    // What an anonymous visitor is served is the same for every one of them.
+    let errors = entry(&anonymous, "errors").expect("the error messages are public");
+    let (status, _, reply) = edge
+        .get("127.0.0.1", &format!("/api/ui/parts/{errors}"), None)
+        .await;
+    assert_eq!(status, 200);
+    assert_eq!(
+        reply.headers.get("cache-control").unwrap(),
+        "public, max-age=300"
+    );
+
+    // A member without the role gets the screen for signed-in people, not the staff screen.
+    let (status, mine, _) = edge.get("127.0.0.1", "/api/ui", Some(&member)).await;
+    assert_eq!(status, 200, "{mine}");
+    assert!(
+        entry(&mine, "ticket_desk__board_screen").is_some(),
+        "{mine}"
+    );
+    let text = mine.to_string();
+    assert!(!text.contains("ticket_desk__staff"), "{text}");
+    let (status, body, _) = edge
+        .get(
+            "127.0.0.1",
+            &format!("/api/ui/parts/{staff}"),
+            Some(&member),
+        )
+        .await;
+    assert_eq!(status, 404, "{body}");
+    let board = entry(&mine, "ticket_desk__board_screen").unwrap();
+    let (status, part, _) = edge
+        .get(
+            "127.0.0.1",
+            &format!("/api/ui/parts/{board}"),
+            Some(&member),
+        )
+        .await;
+    assert_eq!(status, 200, "{part}");
+    let text = part.to_string();
+    for hidden in [
+        "ticket_desk__close_ticket",
+        "ticket_desk__note",
+        "secret_field",
+    ] {
+        assert!(
+            !text.contains(hidden),
+            "a member is served {hidden}: {text}"
+        );
+    }
 
     // The second site has no such screen, and does not serve the first site's part.
     let (status, other, _) = edge.get("localhost", "/api/ui", None).await;
@@ -1691,4 +1808,167 @@ async fn a_person_sees_the_settings_and_writes_only_their_own_person_level() {
         body["source"], "default",
         "the owner's own value is not Ines's: {body}"
     );
+}
+
+/// Send `POST path` to `addr` with a head that declares `length` bytes of body and none of the
+/// bytes: the start of the answer, or `None` when nothing came back within five seconds, which is
+/// what a server that reads the body before deciding does.
+async fn head_only(
+    addr: String,
+    path: &str,
+    headers: Vec<(String, String)>,
+    length: usize,
+) -> Option<String> {
+    use std::io::{Read, Write};
+    let mut head = format!("POST {path} HTTP/1.1\r\ncontent-length: {length}\r\n");
+    for (name, value) in headers {
+        head.push_str(&format!("{name}: {value}\r\n"));
+    }
+    head.push_str("\r\n");
+    tokio::task::spawn_blocking(move || {
+        let mut stream = std::net::TcpStream::connect(addr).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(5)))
+            .unwrap();
+        stream.write_all(head.as_bytes()).unwrap();
+        let mut answer = vec![0u8; 4096];
+        match stream.read(&mut answer) {
+            Ok(n) if n > 0 => Some(String::from_utf8_lossy(&answer[..n]).into_owned()),
+            _ => None,
+        }
+    })
+    .await
+    .unwrap()
+}
+
+fn status_of(answer: &Option<String>) -> Option<u16> {
+    answer.as_deref()?.split(' ').nth(1)?.parse().ok()
+}
+
+/// bff-kernel.md 2.9 items 1 to 3.
+///
+/// A write whose head shows neither our origin nor the request token is refused before a byte of
+/// its body is read: each request below declares a body of up to 8 MiB and sends none of it, so
+/// an answer at all proves the body was not waited for. The control, a caller who passes every
+/// check, is answered only once the body arrives. The backend likewise refuses an upload without
+/// a session, `read-diagnostics` without `diagnostics-run` and a desk view without
+/// `content-draft-read`, whichever gateway check is left out.
+#[tokio::test]
+async fn bodies_are_not_read_before_the_origin_the_token_and_the_capability() {
+    let edge = start().await;
+    let (session, csrf) = edge.login("127.0.0.1", "ines", "strata-dev-ines").await;
+    let bff = format!("127.0.0.1:{}", edge.port);
+    let ours = edge.origin("127.0.0.1");
+    let host = ("host".to_string(), bff.clone());
+    let cookie = ("cookie".to_string(), format!("{SESSION_COOKIE}={session}"));
+    let origin = ("origin".to_string(), ours.clone());
+    let json = ("content-type".to_string(), "application/json".to_string());
+    let bytes = (
+        "content-type".to_string(),
+        "application/octet-stream".to_string(),
+    );
+    let cases: Vec<(&str, Vec<(String, String)>, usize)> = vec![
+        (
+            "/api/records",
+            vec![host.clone(), json.clone()],
+            2 * 1024 * 1024,
+        ),
+        (
+            "/api/records",
+            vec![host.clone(), json.clone(), origin.clone(), cookie.clone()],
+            2 * 1024 * 1024,
+        ),
+        (
+            "/api/files/upload?type=image/png&name=a.png",
+            vec![host.clone(), bytes.clone()],
+            1_048_576,
+        ),
+        (
+            "/api/files/upload?type=image/png&name=a.png",
+            vec![
+                host.clone(),
+                bytes.clone(),
+                origin.clone(),
+                cookie.clone(),
+                ("x-csrf-token".into(), "0000".into()),
+            ],
+            1_048_576,
+        ),
+        (
+            "/api/files/uploads/u1/chunks/0",
+            vec![host.clone(), bytes.clone(), cookie.clone()],
+            8_388_608,
+        ),
+    ];
+    for (path, headers, length) in cases {
+        let answer = head_only(bff.clone(), path, headers.clone(), length).await;
+        assert_eq!(
+            status_of(&answer),
+            Some(403),
+            "{path} {headers:?}: {answer:?}"
+        );
+    }
+    // The control: every check passes, so the gateway waits for the body it was promised.
+    let control = head_only(
+        bff.clone(),
+        "/api/files/upload?type=image/png&name=a.png",
+        vec![
+            host.clone(),
+            bytes.clone(),
+            origin.clone(),
+            cookie.clone(),
+            ("x-csrf-token".into(), csrf.clone()),
+        ],
+        1_048_576,
+    )
+    .await;
+    assert_eq!(control, None, "an admitted upload is read: {control:?}");
+
+    // The backend decides an upload before its body, whoever calls it.
+    let backend = edge.backend.trim_start_matches("http://").to_string();
+    let service = vec![
+        ("host".to_string(), backend.clone()),
+        (
+            strata_protocol::api::HEADER_SERVICE.to_string(),
+            TOKEN.to_string(),
+        ),
+        (
+            strata_protocol::api::HEADER_SITE.to_string(),
+            "fieldnotes".to_string(),
+        ),
+        bytes.clone(),
+    ];
+    for path in [
+        "/internal/files/upload?type=image/png&name=a.png",
+        "/internal/files/uploads/chunk?upload=u1&index=0",
+    ] {
+        let answer = head_only(backend.clone(), path, service.clone(), 8_388_608).await;
+        assert_eq!(status_of(&answer), Some(401), "{path}: {answer:?}");
+    }
+    let call = |path: &str, session: Option<&str>, body: Json| {
+        let mut request = edge
+            .http
+            .post(format!("{}{path}", edge.backend))
+            .header(strata_protocol::api::HEADER_SERVICE, TOKEN)
+            .header(strata_protocol::api::HEADER_SITE, "fieldnotes")
+            .json(&body);
+        if let Some(session) = session {
+            request = request.header(strata_protocol::api::HEADER_SESSION, session);
+        }
+        edge.send(request)
+    };
+    let (status, body, _) = call("/internal/diagnostics", Some(&session), json!({})).await;
+    assert_eq!(status, 403, "{body}");
+    assert!(
+        body["message"]
+            .as_str()
+            .unwrap()
+            .contains("diagnostics-run"),
+        "{body}"
+    );
+    let (status, body, _) = call("/internal/view", None, json!({ "path": "/desk" })).await;
+    assert_eq!(status, 401, "a desk view needs content-draft-read: {body}");
+    let (status, body, _) =
+        call("/internal/view", Some(&session), json!({ "path": "/desk" })).await;
+    assert_eq!(status, 200, "an editor reads the desk: {body}");
 }

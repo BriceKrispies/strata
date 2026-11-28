@@ -872,6 +872,7 @@ fn keep_preflight_budget(session: &str, left: u32) {
 }
 
 pub fn view(app: &App, identity: &Identity, request: &ViewRequest) -> Result<ViewData, ApiError> {
+    crate::precheck::admit_view(app, identity, &request.path)?;
     let tenant = header(app, identity)?;
     let schema = &tenant.schema;
     let (def, route) = match_route(schema, &request.path).ok_or_else(|| {

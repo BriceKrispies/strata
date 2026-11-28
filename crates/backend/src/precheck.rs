@@ -26,15 +26,33 @@ use strata_kernel::rules::{holds_any, roles_of};
 use strata_kernel::{Grant, RoleId};
 use strata_protocol::api::ErrorCode;
 
-/// An operation of the backend and the capabilities its contract requires (every one).
+/// An operation of the backend and the capabilities its contract requires: every one, or one of
+/// them when `any` (D-6591).
 struct Rule {
     path: &'static str,
     requires: &'static [&'static str],
+    any: bool,
 }
 
 const fn rule(path: &'static str, requires: &'static [&'static str]) -> Rule {
-    Rule { path, requires }
+    Rule {
+        path,
+        requires,
+        any: false,
+    }
 }
+
+const fn rule_any(path: &'static str, requires: &'static [&'static str]) -> Rule {
+    Rule {
+        path,
+        requires,
+        any: true,
+    }
+}
+
+/// What an upload asks before its body is read: one of the two (D-6591); the field-level part of
+/// the check needs the request and is made by the handler.
+const UPLOAD: &[&str] = &["content-write", "self-file-upload"];
 
 /// The operations, by the path the gateway calls them at. The reads of the ledger are not here:
 /// whoever owns an account reads it with or without a capability, and a ledger policy can grant a
@@ -83,20 +101,47 @@ const RULES: &[Rule] = &[
     rule("/internal/products/install", &["bundle-install"]),
     rule("/internal/products/upgrade", &["bundle-install"]),
     rule("/internal/products/remove", &["bundle-install"]),
+    // Uploads: refused before a byte of the body is read.
+    rule_any("/internal/files/upload", UPLOAD),
+    rule_any("/internal/files/uploads/chunk", UPLOAD),
+    // read-diagnostics requires it; the gateway's check alone is not enough.
+    rule("/internal/diagnostics", &["diagnostics-run"]),
 ];
 
-/// The capabilities the operation at `path` requires, when it has an entry.
-fn requires(path: &str) -> Option<&'static [&'static str]> {
+/// The capabilities the operation at `path` requires, and whether one suffices, when it has an
+/// entry.
+fn requires(path: &str) -> Option<(&'static [&'static str], bool)> {
     RULES
         .iter()
         .find(|rule| rule.path == path)
-        .map(|rule| rule.requires)
+        .map(|rule| (rule.requires, rule.any))
+}
+
+/// The capability a view of the desk, the lab or the reports requires, by its address
+/// (read-desk-view and its siblings). The gateway checks it too; this is the check that holds
+/// whichever route reads the view.
+pub fn view_requires(path: &str) -> Option<&'static str> {
+    let address = path.split(['?', '#']).next().unwrap_or(path);
+    let address = address.trim_end_matches('/');
+    match address {
+        "/desk" | "/desk/new" | "/lab" | "/reports" => Some("content-draft-read"),
+        _ if address.starts_with("/desk/edit/") => Some("content-draft-read"),
+        _ => None,
+    }
+}
+
+/// Refuse a view read whose address needs a capability the caller lacks.
+pub fn admit_view(app: &crate::app::App, identity: &Identity, path: &str) -> Result<(), ApiError> {
+    match view_requires(path) {
+        Some(capability) => holds_all(app, identity, &[capability], false),
+        None => Ok(()),
+    }
 }
 
 /// Refuse a call of an operation of the table whose caller has no session or lacks a capability
 /// the contract requires. Anything else, and any operation not in the table, goes on.
 pub async fn admit(app: &Shared, path: &str, headers: &HeaderMap) -> Result<(), ApiError> {
-    let Some(required) = requires(path) else {
+    let Some((required, any)) = requires(path) else {
         return Ok(());
     };
     let caller = auth::caller(headers)?;
@@ -104,17 +149,19 @@ pub async fn admit(app: &Shared, path: &str, headers: &HeaderMap) -> Result<(), 
     let tenant = caller.site.as_str().to_string();
     app.blocking_for(&tenant, move |app| {
         let identity = auth::identify(app, &caller)?;
-        holds_all(app, &identity, required)
+        holds_all(app, &identity, required, any)
     })
     .await?
     .map_err(|error| error.with_correlation(&correlation))
 }
 
-/// The caller is signed in and holds every capability of `required`; the owner holds all of them.
+/// The caller is signed in and holds every capability of `required`, or one of them when `any`;
+/// the owner holds all of them.
 fn holds_all(
     app: &crate::app::App,
     identity: &Identity,
     required: &[&str],
+    any: bool,
 ) -> Result<(), ApiError> {
     if identity.anonymous() {
         return Err(ApiError::new(
@@ -123,6 +170,19 @@ fn holds_all(
         ));
     }
     let tenant = ops::header(app, identity)?;
+    if any {
+        let wanted: BTreeSet<Grant> = required
+            .iter()
+            .map(|name| Grant::Capability((*name).to_string()))
+            .collect();
+        if wanted.is_empty() || holds_any(&tenant, &identity.principal, &wanted) {
+            return Ok(());
+        }
+        return Err(ApiError::new(
+            ErrorCode::Forbidden,
+            format!("This needs the permission {}.", required.join(" or ")),
+        ));
+    }
     for name in required {
         let wanted = BTreeSet::from([Grant::Capability((*name).to_string())]);
         if !holds_any(&tenant, &identity.principal, &wanted) {
@@ -227,5 +287,20 @@ mod tests {
             assert!(!rule.requires.is_empty(), "{} asks for nothing", rule.path);
             assert!(seen.insert(rule.path), "{} is listed twice", rule.path);
         }
+    }
+
+    /// The upload routes that carry a body are decided before it, on one of the two capabilities.
+    #[test]
+    fn uploads_and_diagnostics_are_decided_before_the_body() {
+        for path in ["/internal/files/upload", "/internal/files/uploads/chunk"] {
+            assert_eq!(requires(path), Some((UPLOAD, true)), "{path}");
+        }
+        assert_eq!(
+            requires("/internal/diagnostics"),
+            Some((&["diagnostics-run"][..], false))
+        );
+        assert_eq!(view_requires("/desk/edit/7"), Some("content-draft-read"));
+        assert_eq!(view_requires("/desk/"), Some("content-draft-read"));
+        assert_eq!(view_requires("/posts/one"), None);
     }
 }

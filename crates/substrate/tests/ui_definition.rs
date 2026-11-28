@@ -325,7 +325,7 @@ fn served(definition: &Definition) -> String {
     format!("{}{}", json!(definition.manifest), json!(parts))
 }
 
-/// Verifies: INT-3253 (D1 of docs/design/site-as-data.md 1.2)
+/// D1 of docs/design/site-as-data.md 1.2.
 ///
 /// An anonymous visitor and a signed-in member without a role are served no screen for signed-in
 /// people they may not open, no staff screen, no form of an operation they may not invoke and no
@@ -421,7 +421,7 @@ fn each_viewer_is_served_only_the_screens_forms_and_shapes_it_may_have() {
     assert!(part["forms"]["ticket_desk__close_form"].is_object());
 }
 
-/// Verifies: INT-3253 (D1 of docs/design/site-as-data.md 1.2)
+/// D1 of docs/design/site-as-data.md 1.2.
 ///
 /// What is hidden from a viewer does not reach that viewer even as a change of hash: adding the
 /// staff screen, its object type and its operation leaves the anonymous manifest byte-identical.

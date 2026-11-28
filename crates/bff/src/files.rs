@@ -2,8 +2,8 @@
 //!
 //! Every upload route is a state-changing request: it must come from one of the site's pages with
 //! the session's request token (`routes::guard_write`). The content is the raw request body and
-//! goes to the backend as it came; a body longer than the route allows is refused before it is
-//! read (`DefaultBodyLimit`, set where the routes are mounted). Delivery is a plain `GET` of the
+//! goes to the backend as it came. It is read only after the guards and the admission, and one
+//! longer than the route allows is refused once that many bytes have arrived. Delivery is a plain `GET` of the
 //! signed address, so an `<img>` can use it; the backend decides everything and sets every
 //! header, which this process passes on.
 //!
@@ -15,7 +15,7 @@ use axum::body::{Body, Bytes};
 use axum::extract::{Path, Query, State};
 use axum::http::header::RANGE;
 use axum::http::{HeaderMap, HeaderName, HeaderValue, StatusCode};
-use axum::response::Response;
+use axum::response::{IntoResponse, Response};
 use axum::Json;
 use serde_json::{json, Value as Json_};
 use std::collections::BTreeMap;
@@ -108,6 +108,12 @@ async fn answer(
     }
 }
 
+/// Read an upload's content once its caller has been admitted: taking it as `Bytes` would read it
+/// before the guards. `None` when it is longer than `limit`.
+async fn read_body(body: Body, limit: usize) -> Option<Bytes> {
+    axum::body::to_bytes(body, limit).await.ok()
+}
+
 /// The query of an upload as the backend reads it: only the names it knows, each as given.
 fn upload_query(query: &BTreeMap<String, String>) -> Vec<(String, String)> {
     ["type", "name", "object", "field", "tenant"]
@@ -130,8 +136,8 @@ pub async fn upload(
     State(bff): State<Shared>,
     headers: HeaderMap,
     Query(query): Query<BTreeMap<String, String>>,
-    body: Bytes,
-) -> Result<Json<Json_>, Failure> {
+    body: Body,
+) -> Result<Response, Failure> {
     let visit = visit(&bff, &headers)?;
     guard_write(&bff, &visit, &headers).await?;
     // Either capability suffices (D-6591); the caller is refused before anything about the
@@ -144,12 +150,17 @@ pub async fn upload(
     }
     .admit(&bff, &visit)
     .await?;
+    let Some(body) = read_body(body, UPLOAD_LIMIT).await else {
+        return Ok(StatusCode::PAYLOAD_TOO_LARGE.into_response());
+    };
     let path = "/internal/files/upload";
     let request = backend_request(&bff, &visit, path)
         .query(&upload_query(&query))
         .header("content-type", "application/octet-stream")
         .body(body);
-    answer(&visit, path, request).await
+    answer(&visit, path, request)
+        .await
+        .map(IntoResponse::into_response)
 }
 
 /// Start a chunked upload: `POST /api/files/uploads/start` with `{declared_type, name, size,
@@ -186,8 +197,8 @@ pub async fn put_chunk(
     State(bff): State<Shared>,
     headers: HeaderMap,
     Path((upload, index)): Path<(String, String)>,
-    body: Bytes,
-) -> Result<Json<Json_>, Failure> {
+    body: Body,
+) -> Result<Response, Failure> {
     let visit = visit(&bff, &headers)?;
     guard_write(&bff, &visit, &headers).await?;
     // Either capability suffices (D-6591); the caller is refused before anything about the
@@ -200,12 +211,17 @@ pub async fn put_chunk(
     }
     .admit(&bff, &visit)
     .await?;
+    let Some(body) = read_body(body, CHUNK_LIMIT).await else {
+        return Ok(StatusCode::PAYLOAD_TOO_LARGE.into_response());
+    };
     let path = "/internal/files/uploads/chunk";
     let request = backend_request(&bff, &visit, path)
         .query(&[("upload", upload.as_str()), ("index", index.as_str())])
         .header("content-type", "application/octet-stream")
         .body(body);
-    answer(&visit, path, request).await
+    answer(&visit, path, request)
+        .await
+        .map(IntoResponse::into_response)
 }
 
 /// Finish a chunked upload: `POST /api/files/uploads/:upload/finish` (contract finish-upload).
