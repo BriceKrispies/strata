@@ -1,6 +1,6 @@
 # Isolation on AWS: making credential phishing by tenants structurally impossible
 
-Status: proposal (ST-32), revised after adversarial review rounds 1 and 2, the owner's second batch
+Status: proposal (ST-32), revised after adversarial review rounds 1, 2 and 3, the owner's second batch
 of decisions (2026-11-28: manage credentials are option (a) of 3.3) and a consistency pass across the
 six design documents (round C2; review log at the end). Nothing here is
 built. Statements about today cite code read at `d4b49524`; everything under "Proposed" is
@@ -36,8 +36,11 @@ assumptions**:
   victim's phone from completing it is that the attacker's client is not near the phone.
 - A2. The victim's authenticator is not compromised, and the attestation trust list is truthful:
   a credential that holds power was registered with an attestation chaining to a model on the
-  platform's allow-list (3.3), the FIDO Metadata Service entry for that model correctly says its keys
-  are hardware-bound and not exportable, and the vendor's attestation key has not leaked. This is a
+  platform's allow-list (3.3, 3.7), the FIDO Metadata Service entry for that model correctly says its
+  keys are hardware-bound and not exportable, and the vendor's attestation key had not leaked when the
+  credential was registered. The default certification floor is L2, so this rests on evaluated
+  vendors, not on any vendor's own declaration; an L1 model admitted by a recorded reviewer decision
+  (3.7) adds that vendor's self-declaration to A2. This is a
   statement about one physical device and its vendor, not about any account a person can recover by
   typing. Every credential that opens a manage session must qualify (owner decision 10, 3.3), so no
   manage session rests on a passkey provider's account recovery.
@@ -46,7 +49,7 @@ assumptions**:
   account in the organisation, and DNS, certificate and image changes for the manage plane go
   through two-person pipelines (4.7); the management account, which no SCP governs, holds no
   permission-set assignment (R4).
-- A4. The steps listed in section 3.5 (R1-R8) are the complete set of places where a person, or a
+- A4. The steps listed in section 3.5 (R1-R9) are the complete set of places where a person, or a
   third party's claim, rather than a mechanism decides. Each is named, bounded and audited; none is a
   credential a tenant page can capture.
 - A5. Only where a tenant uses IdP-bound enrolment (3.3): the tenant's IdP truthfully asserts
@@ -82,7 +85,7 @@ where it remains (R1, R2, R3).
 | A separate operator credential (`STRATA_OPERATOR_TOKEN`), never held by the gateway, guards platform diagnostics | `crates/protocol/src/api.rs:15-17`; `backend/src/http.rs:636-672`; `backend/src/main.rs:7, 195-205` |
 | One factor key seals TOTP secrets, signing keys and (through the in-process key service) every tenant key | `backend/src/main.rs:27`; `sealing.rs:1-7`; `subject_keys.rs:6-12` |
 | Service accounts get tokens with a client secret; a scope is `action:object` or `action:*` "for every object of the site" | `backend/src/service/tokens.rs:1-21` |
-| Credential tables per tenant schema: `sessions` (looked up by `token_hash`, no scope), `accounts` (`password_hash TEXT NOT NULL`), `passkeys` (`rp_id`, no scope), `totp_factors`, `recovery_codes`, `pending_sign_ins`, `recovery_requests`, `sign_in_links`, `oidc_flows`, `saml_requests`, `saml_assertions` | `crates/storage-postgres/src/migrations.rs:223-240, 269-277, 296, 311, 336-370, 379-395` |
+| Credential tables per tenant schema: `sessions` (looked up by `token_hash`, no scope), `accounts` (`password_hash TEXT NOT NULL`), `passkeys` (`rp_id`, no scope), `totp_factors`, `recovery_codes`, `pending_sign_ins`, `recovery_requests`, `manage_recovery_requests` (3.7), `sign_in_links`, `oidc_flows`, `saml_requests`, `saml_assertions` | `crates/storage-postgres/src/migrations.rs:223-240, 269-277, 296, 311, 336-370, 379-395` |
 | `session_directory` in the control schema maps every session's `token_hash` to its tenant | `migrations.rs:112-116` |
 | `identity_docs` is one generic `(kind, key, value)` table per tenant holding both kinds a visitor's actions write (`file`, `file-upload`, `file-erasure`, `quota-*`, subject-export requests, subject keys) and kinds that grant power (`host`, `invite`, `client`, `signing-key`, `grant`) | `migrations.rs:402-408`; `files/mod.rs:83-89`; `quota.rs:62-71`; `hosts.rs:32`; `signin/invite.rs:44`; `service/clients.rs:21`; `service/keys.rs:30`; `service/tokens.rs:39` |
 | Role membership is the `members` column of the per-tenant `tenant` row. A commit always updates `revision`, `next_record`, `event_seq`, and `members` or `schema` only when an op changes them | `migrations.rs:180-189`; `storage-postgres/src/lib.rs:2128-2148` |
@@ -194,7 +197,7 @@ in `Cargo.lock`. The options, with the owner's choice first:
 
 | Option | What it requires | Cost to users | What G2 then rests on |
 |---|---|---|---|
-| **(a) Attested hardware-bound, every manage credential (decided, owner decision 10)** | Registration through `start_attested_passkey_registration` with a CA list built from FIDO MDS entries whose metadata says the key is hardware-protected and not exportable, filtered to models without known compromise; every manage assertion through the attested API (BE change refused) | Every manage user (owners, editors with desk access, admins) needs a qualifying authenticator. Apple and Google synced passkeys never qualify; most platform authenticators do not attest. In practice: security keys (two per person, about $25-60 each, NFC for phones), and TPM-attested Windows Hello where MDS covers it (assumption to verify). Lost keys mean the recovery ceremonies. A vendor revocation in MDS forces re-enrolment of that model | A1, A2 (vendor and MDS truthful). No account anywhere whose typed recovery restores the key |
+| **(a) Attested hardware-bound, every manage credential (decided, owner decision 10)** | Registration through `start_attested_passkey_registration` with a CA list built from the platform's reviewed allow-list (3.7: models whose FIDO MDS entry says the key is hardware-protected and not exportable, certified L2 or higher unless a reviewer records why not, with no compromise status); every manage assertion through the attested API (BE change refused) | Every manage user (owners, editors with desk access, admins) needs a qualifying authenticator. Apple and Google synced passkeys never qualify; most platform authenticators do not attest. In practice: security keys (two per person, about $25-60 each, NFC for phones). TPM-attested Windows Hello stays off the allow-list until open question 11 settles virtual TPMs. Lost keys mean the recovery ceremonies. A model downgraded in MDS gets a replacement window or a cut by status class (3.7) | A1, A2 (vendor and MDS truthful). No account anywhere whose typed recovery restores the key |
 | (rejected) (b) Accept any passkey, synced included | Today's API; no attestation | None beyond a passkey on the phone or laptop | The passkey provider's account recovery (Apple ID, Google account, password-manager master password) is not phished. A tenant page can imitate those recoveries, so manage is phishable through them: this is not "structurally impossible" |
 | (rejected) (c) Attested hardware-bound for power capabilities only | (a) for owner, `site-code-publish`, domains, members and roles, invitations, sign-in settings, service clients and SCIM tokens; (b) for manage roles without power (editors, moderators, report readers) | Security keys for the few power holders per tenant; everyone else uses a phone passkey | Non-power manage access would rest on the provider's account recovery not being phished, which a tenant page can imitate. Rejected by owner decision 10: it leaves manage phishable for every non-power role |
 | (rejected) BE clear, unattested | Today's API plus a `danger-` feature to read BE | None | Every authenticator reporting BE truthfully: an assumption about third-party software, not a structure |
@@ -206,14 +209,17 @@ open manage. Option (c) was offered as the cost-reduced alternative and rejected
 decision 3 asks for manage credentials to be structurally unphishable and (c) delivers that only for
 power roles.
 
-**Qualification is recorded per credential and checked per session (round 2 F8).** Each
-`manage_passkeys` row stores the attestation outcome (`qualifying: true | false`, AAGUID, CA).
-Manage registration refuses a non-qualifying authenticator, so a `qualifying: false` row arises only
-when the platform removes a model from the allow-list (MDS revocation) or, outside development
-builds, for an `origin: dev` row (below). The manage session records whether the credential that made
-it qualifies, and the backend gate refuses every manage request in a session whose credential does
-not qualify, so a revocation takes effect on live sessions at once. Manage sign-in with a
-non-qualifying row makes no session; the person re-enrols through a ceremony below.
+**Qualification is stored as facts and evaluated per request (round 2 F8, round 3 F1, F2).** Each
+`manage_passkeys` row stores what registration proved: AAGUID, the attestation root's key id, the
+attestation format, the registration time and the model's MDS status at that time (schema in 3.7).
+It stores no `qualifying` flag, and a manage session stores only the id of the credential that made
+it. On every manage request the backend gate computes `standing(row, allow-list, now)` as `full`,
+`replace-only` or `none` from those facts and the allow-list loaded in the process (3.7), so a
+change to the allow-list or to the row takes effect on live sessions at their next request without
+rewriting any session. Manage registration refuses a model the allow-list does not admit, so a row
+falls below `full` only when the platform downgrades its model (the MDS status table of 3.7, which
+gives most downgrades a replacement window instead of a cut), when the row's signature counter
+regresses (3.7), or for an `origin: dev` row outside development builds (below).
 
 **Passkey scope is a table.** `tenant-code.md` 4.2 gives passkeys a `class` and sessions a `scope`.
 Storage, which this document owns: `class: manage` rows are `manage_passkeys`, `class: site` rows
@@ -248,20 +254,30 @@ below always means a qualifying credential (decision 10).
 
 | Ceremony | When | Steps | Residual |
 |---|---|---|---|
-| **Creation** | A person creates a tenant | The bare `strata-manage.example` host (platform code only) draws a fresh random tenant id `t` in the server and answers a 303 to `m-<label(t)>.strata-manage.example/create?t=<t>`. That page checks `label = 16 hex of SHA-256(t)` and that no binding for `t` exists, sets a `__Host-` verifier cookie on that host, and runs one ceremony there: enrol a passkey with the `M_t` rpId, then create tenant, owner account, `manage_passkeys` row and `manage` binding in one transaction that fails if `t` exists. `t` is not a secret | None: nothing exists before the ceremony. If someone else completes `t` first, they own an empty tenant and the person's ceremony fails with "already created"; no credential or data of the person is involved. (Round 1 ran the ceremony on the bare host, whose only possible rpId cannot be used at `M_t`, review F7) |
-| **In-person enrolment** | An owner adds a power holder they can meet | In the owner's manage session with step-up, the invitee's security key is enrolled on the owner's device (or the owner enrols a new key and hands it over); the row is confirmed by the same session | None: no remote binding step exists to phish. Recommended for power roles |
+| **Creation** | A person creates a tenant | The bare `strata-manage.example` host (platform code only) draws a fresh random tenant id `t` in the server and answers a 303 to `m-<label(t)>.strata-manage.example/create?t=<t>`. That page checks `label = 16 hex of SHA-256(t)` and that no binding for `t` exists, sets a `__Host-` verifier cookie on that host, and runs one ceremony there: enrol a passkey with the `M_t` rpId, then create tenant, owner account, `manage_passkeys` row and `manage` binding in one transaction that fails if `t` exists. `t` is not a secret. Creation is **not complete** until the owner has enrolled a second qualifying key or generated manage recovery codes and typed one back (both recommended); until then manage shows a blocking banner and refuses `bind-domain` and publishing code (round 3 F4) | None: nothing exists before the ceremony. If someone else completes `t` first, they own an empty tenant and the person's ceremony fails with "already created"; no credential or data of the person is involved. (Round 1 ran the ceremony on the bare host, whose only possible rpId cannot be used at `M_t`, review F7) |
+| **In-person enrolment** | An owner adds a power holder they can meet | In the owner's manage session with step-up, the invitee's security key is enrolled on the owner's device (or the owner enrols a new key and hands it over); the row is confirmed by the same session. Contract `enrol_in_person` in 3.7 | None: no remote binding step exists to phish. Recommended for power roles |
 | **Invitation** | An owner invites a new person remotely, or grants a manage role to an account with no manage credential | (1) The mail carries a link to `M_t/invite`; the page, which draws no tenant-authored text, enrols a passkey into a **pending** row. (2) The page shows a four-word phrase derived from the pending credential, and the invitee's address gets a notice "a device was enrolled for you at <time>; if not you, tell your administrator". (3) A confirmer (any owner, or two if the tenant requires two owners, decision 1) sees device model (from attestation), time, coarse network and the phrase, and confirms only after the invitee has read the phrase on a live call; confirming takes the confirmer's own qualifying passkey. (4) The credential starts in **probation** for 72 h: it can sign in and use the role's non-power capabilities, but cannot invite, change members or roles, bind domains, publish or roll back releases, change sign-in settings, create service clients or SCIM tokens, or export member data in bulk; every owner is notified and any owner can revoke | **R1** |
 | **IdP-bound invitation** | The tenant has an IdP that asserts phishing-resistant authentication (`amr` containing `hwk`/`phr`, or a mapped SAML context) | Step (3) is replaced by an IdP sign-in at `M_t` in the enrolling browser, whose subject must equal the invited identity and whose assertion must claim phishing-resistant authentication; probation still applies | **R8**: rests on A5 |
 | **Elevation** | An account that already holds a qualifying manage credential is given a power role | A manage-session action by an owner; no new credential | None at the credential level. An account with no manage credential gets one through In-person enrolment or Invitation |
+| **Replacement** | The person's model was downgraded with a replacement window (3.7) | The old credential signs in with standing `replace-only`; the session may only enrol a new qualifying key for the same principal (step-up by the old key) and sign out. The new row is `active` at once, the old row becomes `disqualified`, every owner is notified | None: the old key is already bound to the person; no remote binding step |
 | **Recovery, with another owner** | A person lost every manage passkey | Another owner runs In-person enrolment or Invitation | None or R1 |
-| **Recovery, sole owner** | The only owner lost every passkey | A **manage** recovery code (C5) or the account's contact address opens a 24 h request (today's delay, `recover.rs:10-11`); every owner contact is notified; the new pending passkey is confirmed by platform staff on the `staff` surface (3.4) after an out-of-band identity check against the contract record | **R2** |
+| **Recovery, sole owner** | The only owner lost every passkey | A **manage** recovery code (C5) opens a 24 h request (today's delay, `recover.rs:10-11`). The account's contact address opens one only if the account never had manage recovery codes. Notices go to every owner contact; any manage sign-in by the account cancels the request, and any other owner sees and can cancel it. After the delay, platform staff on the `staff` surface (3.4) run the check of 3.7 and confirm the pending passkey, which then starts in probation. State machine and what staff check: 3.7 | **R2** |
 | **Claim** | A tenant created by an operator for a named person | Avoided by default: the customer creates the tenant through Creation and the operator attaches the plan afterwards. Where an operator must create it, the first owner enrols through Invitation with platform staff as the confirmer, on the `staff` surface | R2 |
 | **Migration** (owner decision 6) | Existing tenants, all development tenants | Development tenants are re-created by seeding with development manage passkeys (`seeding.md` 2.7, development builds only). A non-development tenant existing at the cutover of `tenant-code.md` 7 step 4 has, after the flip and revoke, no manage passkey to confirm with; its first owner re-enrols through Claim | **R3**: empty if no non-development tenant exists before phase 1 |
 
 **Development exception (`seeding.md` 2.7).** Development builds write manage passkeys with
 published key pairs and `localhost` rpIds directly, skipping the ceremonies, marked `origin: dev` and
 treated as qualifying only in builds with the `development` feature. A row that escaped to a real
-store cannot answer an assertion at a real `M_t` (rpId) and does not qualify (feature).
+store cannot answer an assertion at a real `M_t` (rpId) and does not qualify (feature). Every
+`manage_passkeys` row stores an `AttestedPasskey`, which `start_attested_passkey_authentication`
+needs (`webauthn-rs-0.6.2/src/lib.rs:1251-1254`). A development row is written as that type's serde
+JSON with empty attestation data (`AttestedPasskey` derives `Deserialize`, `interface.rs:179-181`),
+not through `From<Credential>`, which needs `danger-credential-internals` (`interface.rs:308-310`) and
+stays off; its AAGUID and root key id are null, so outside development builds `standing` is `none`.
+Tests of the attested path use the soft token already in the dev dependencies
+(`webauthn-authenticator-rs` feature `softpasskey` enables `softtoken`,
+`crates/backend/Cargo.toml:57`), which makes packed attestations under its own generated CA
+(`softtoken.rs:213-243`), admitted by a test-only allow-list.
 
 **Site members keep the realm's methods.** A commenter may still use a password, a link or social
 OIDC; those produce account sessions and site codes only. One person can be both: their password
@@ -270,7 +286,8 @@ opens manage.
 
 **The sign-in screen is on `M_t`**, as in `tenant-code.md` 4.2: a manage session is created only if
 the authentication used a credential from `manage_passkeys`; any other method yields an account
-session.
+session. Manage sign-in is **identifier-first** with uniform decoy answers, because attested
+credentials are not discoverable (3.7, round 3 F5).
 
 **WebAuthn related origins.** `M_t` answers 404 to `/.well-known/webauthn`; the platform never lists any
 origin as related to a manage rpId.
@@ -313,13 +330,14 @@ impersonation** (`tenant-code.md` 4.11 states the same).
 | # | Step | Who or what decides | True bound | Evidence that it is the only path |
 |---|---|---|---|---|
 | R1 | Confirming an invited person's pending device | An owner of the tenant | The live-call phrase check is all that stops an attacker who took the link first and shows the invitee the phrase on a tenant page. Probation bounds only power for 72 h; the attacker's credential reads what the role's non-power capabilities allow, and after probation is an ordinary credential. What finally exposes it is the invitee noticing their own enrolment failed: detection, not a mechanism | Every other route to a `manage_passkeys` row is Creation, In-person enrolment, Elevation, IdP-bound (R8) or R2. R1 is avoidable for power roles by In-person enrolment |
-| R2 | Confirming a sole owner's recovery, or an operator-created tenant's first owner | Platform staff on the `staff` surface | Out-of-band identity check against the contract record; 24 h delay; every contact notified; audited. The request opens only from a manage recovery code or a contact address, neither of which an account session can change (3.3) | `staff` has no other enrolment power (3.4) |
+| R2 | Confirming a sole owner's recovery, or an operator-created tenant's first owner | Platform staff on the `staff` surface | By tenant record (3.7): a contract tenant, a call-back to the signatory at the contract's number; a paying tenant without a contract, a match with the billing record held by the payment processor; a free self-created tenant, **no identity check exists**, and the bound is possession of a manage recovery code, the 24 h delay with no cancel from a manage sign-in, notices, probation and audit. For a sole owner every notice goes to the same mailbox, so notices protect only an owner whose mailbox is not the attacker's. The request opens only from a manage recovery code, or from the contact address of an account that never had codes; an account session can change neither (3.3) | `staff` has no other enrolment power (3.4) |
 | R3 | Migration of tenants that predate phase 1 | Platform staff (Claim) | Empty if no non-development tenant exists before phase 1 | Decision 6 |
 | R4 | The management account, which no SCP governs | Two named holders of its root credential | No permission-set assignment and no IAM role usable by people in it; root sign-in needs the root password and a FIDO2 key registered to the root user, whose assertion is bound to AWS's sign-in origin, so a lookalike page gets nothing usable; root sign-in alarms to `security`. Phishing would need the password and the physical key | Organizations behaviour (SCPs do not apply to the management account); Identity Center's instance lives there (assumption to verify that delegated administration from `security` needs no assignment in it) |
 | R5 | Containers in one Fargate task share a microVM | Isolation of the Fargate runtime | Gateway code execution plus an escape into the runtime container yields the runtime's secrets | 4.5 |
 | R6 | An approved AWS device code | The SCP condition logic | Reconnaissance: the account and permission-set list. Credentials are refused outside the ops network in every account (root SCP) | 4.7; condition logic an assumption to verify |
 | R7 | Code that reaches the manage plane | A second engineer's review | One phished engineer's GitHub session can push and approve, not merge or deploy alone (C17) | 4.7, image promotion |
 | R8 | Third-party claims the design accepts | The attestation trust list (A2) and the tenant's IdP (A5). No passkey provider's account recovery: option (c) of 3.3, which would have added one, is rejected | As stated in A2, A5, 3.3 | 3.3 |
+| R9 | Adding a model to the manage authenticator allow-list | Two engineers: the author of the change and a second reviewer (3.7) | One wrong addition (a software or syncable model) reopens typed-recovery phishing for every tenant, so it is as powerful as a manage-plane image and gets the same two-person path; automatic MDS processing can only downgrade | 3.7, 4.7 table |
 
 Also accepted, owned by `tenant-code.md` 4.2: on a custom domain the tenant can receive the site code
 (site scope only). Removed as residuals by design: support impersonation (3.4); first owners of new
@@ -340,6 +358,198 @@ tenants (Creation).
 | Cross-tenant cookies and storage on default site hosts | `strata-sites.example` on the PSL; tenant code off on default hosts until the entry ships in current stable browsers (`tenant-code.md` 4.1) |
 | Cross-tenant cookie bombing for visitors whose browser never gets the PSL entry (`tenant-code.md` 4.1, "the gap is permanent") | **Accepted residual, availability only.** CloudFront and the ALB refuse an oversize request before any Function or origin code runs (assumption to verify), so no edge component can trim the `Cookie` header, and the round 1 claim that no trimming is needed was wrong once code is on for default hosts. Bounds: only visitors with a stale PSL, only B's default host, never a credential; B's pages on `M_t` and on a custom domain are unaffected; the BFF reads only its own cookie names. Tenants that need robustness use a custom domain. `tenant-code.md` 4.1 and T15 state this residual |
 | Manage route reachable on a site host by a routing bug | Site plane image built without manage routes, backend fixed to `STRATA_SURFACE=site` and resolving the host's kind itself from `x-strata-host` (`tenant-code.md` 4.1), both failing closed (4.5); BFF route tags as a second layer |
+
+### 3.7 Manage credentials in operation (round 3)
+
+Everything here is proposed. Library facts are from `webauthn-rs` 0.6.2 in the cargo registry.
+
+**What the library does and does not do.** `register_credential` with a CA list checks the chain
+at the current time and then the per-CA AAGUID set, refusing an AAGUID the CA does not list
+(`AttestationUntrustedAaguid`) and a format without an AAGUID (`AttestationFormatMissingAaguid`),
+unless the CA is `blanket_allow` (`webauthn-rs-core-0.6.2/src/core.rs:689-713`). That is the only
+AAGUID check. `AttestedPasskey::verify_attestation(&ca_list)`, documented as the way "to re-assert
+your credentials match an updated or changed ca_list" (`webauthn-rs-0.6.2/src/interface.rs:233-251`),
+re-runs only the chain, at `SystemTime::now()` (`webauthn-rs-core-0.6.2/src/interface.rs:355-366`).
+Used for re-qualification it would keep every row of a removed model whose vendor root still serves
+other allowed models (one root covers a vendor's whole range), and would drop good rows whose
+attestation certificates have since expired. **Re-qualification never calls it.** It is called once,
+at registration (where "now" is the registration time), only to learn which CA matched, whose
+`get_kid()` (`webauthn-attestation-ca-0.6.2/src/lib.rs:121`) is stored. The registration builder's
+`attestation_formats` (Packed, Tpm) and `hints` are sent to the browser, not enforced
+(`lib.rs:1187-1199`); what refuses other formats is the AAGUID set, so no CA may be `blanket_allow`
+(loader rules below).
+
+**`manage_passkeys`** (manage plane writes; site plane no privilege, 4.5):
+
+| Column | Type | Meaning |
+|---|---|---|
+| `credential_id` | `BYTEA` primary key | |
+| `principal` | `TEXT` | owner of the credential |
+| `credential` | `JSONB` | `AttestedPasskey` serde JSON; its counter is updated after each assertion |
+| `aaguid` | `UUID` null | from the attestation metadata (`Packed` or `Tpm`); null only for `origin: dev` |
+| `root_kid` | `BYTEA` null | SHA-256 key id of the matched attestation root |
+| `format` | `TEXT` | `packed` or `tpm` |
+| `registered_at` | `TIMESTAMPTZ` | server time of the registration |
+| `mds_status_at_registration` | `TEXT` | the model's status in the loaded allow-list then |
+| `allow_list_version` | `INT` | version of the allow-list that admitted it |
+| `origin` | `TEXT` | `creation`, `in-person`, `invitation`, `idp-invitation`, `replacement`, `recovery`, `claim`, `dev` |
+| `state` | `TEXT` | `pending`, `probation`, `active`, `disqualified` |
+| `probation_until` | `TIMESTAMPTZ` null | end of the 72 h probation |
+| `enrolled_by` | `TEXT` | session id that ran the ceremony |
+| `confirmed_by` | `TEXT` null | confirming owner's credential id, or `staff:<operator>` |
+| `disqualified_reason` | `TEXT` null | `counter-regression`, `replaced`, `revoked-by-owner`, `model-cut` |
+
+`standing(row, list, now)`: `none` unless `state` is `probation` or `active` and the list has an
+entry for (`aaguid`, `root_kid`); otherwise the entry's status class decides (table below).
+`probation` limits capabilities as in 3.3 Invitation. A `manage_sessions` row stores
+`credential_id`; the gate reads the row (one primary-key lookup beside the session lookup it already
+does) and computes standing per request. `full` admits the role's capabilities; `replace-only`
+admits exactly list own passkeys, `enrol_replacement`, sign out; `none` admits nothing and is
+answered as signed out.
+
+**MDS status to action (round 3 F1).** A downgrade never moves a whole population into a remote
+ceremony when the key itself is still the person's. FIDO MDS3 status names below are as recalled,
+not re-read from the specification (assumption to verify).
+
+| Status of the model | New registrations | Existing rows | Why |
+|---|---|---|---|
+| `USER_VERIFICATION_BYPASS`, `USER_KEY_REMOTE_COMPROMISE`, `REVOKED` | refused | `none` at once; owners notified; the person uses another key, or Recovery | The key can be used without the person, or the vendor withdrew it |
+| `ATTESTATION_KEY_COMPROMISE` with effective date `d` | refused | `none` for rows with `registered_at >= d`; unchanged before `d` | Forged attestations are possible only after the leak; earlier registrations proved a real device |
+| `USER_KEY_PHYSICAL_COMPROMISE` | refused | `replace-only` for 30 days from the downgrade, then `none` | The attacker needs the device itself (for example a side channel on one firmware line) |
+| Platform removal for end of life or a certification downgrade below the floor | refused | `replace-only` for 90 days, then `none` | No known attack; only retirement |
+| Any other status (`UPDATE_AVAILABLE`, certification changes above the floor) | unchanged | unchanged | Informational |
+
+Status reports may name a firmware version, but most attestations do not carry one, so actions apply
+to the whole AAGUID (assumption to verify). The replacement window is safer than forcing R1 or R2:
+the old key is already bound to the person, while those ceremonies re-bind over a distance. When
+every owner of a tenant holds the same model, the window lets each replace their own key with no
+confirmer and no staff; only the cut classes can send a tenant to Recovery, and only when nobody
+holds a second key of another model, which is one reason Creation asks for a second key.
+
+**Signature counter (round 3 F10).** The core refuses an assertion whose counter did not increase
+(`require_valid_counter_value: true`, `core.rs:215`; `CredentialPossibleCompromise`,
+`core.rs:1196-1203`; skipped when both counters are 0, `:1186`). On a manage row that is the one
+signal of a cloned hardware key: the row becomes `disqualified` (`counter-regression`), every manage
+session made by it is revoked, and every owner is notified. It is not a failed sign-in to retry.
+
+**The allow-list artifact and who changes it (round 3 F3, F7, F9).** One JSON file in the strata
+repository, `policy/manage-authenticators.json`:
+
+```json
+{ "version": 18,
+  "floor": "L2",
+  "entries": [
+    { "aaguid": "<uuid>", "description": "<vendor model>",
+      "roots": ["<base64 DER of the attestation root>"],
+      "formats": ["packed"],
+      "certification": "L2",
+      "key_protection": ["hardware", "secure_element"],
+      "class": "admitted",
+      "since": "2027-01-10",
+      "review": { "author": "<login>", "reviewer": "<login>", "below_floor_reason": null } } ] }
+```
+
+`class` is `admitted`, or a downgrade carrying its date (`physical-compromise` with `since`,
+`attestation-key-compromise` with `effective`, `retired` with `since`, `cut`). Loader rules, in a
+small pure crate shared by the manage plane and the CI tool: refuse the file if any entry has no
+root, no AAGUID, an empty root list, a `key_protection` containing `software`, a certification
+below `floor` without `below_floor_reason`, or a version lower than the highest the process has
+loaded. The registration `AttestationCaList` is built from `admitted` entries only, with
+`AttestationCaListBuilder::insert_device_der` per (root, AAGUID) (`webauthn-attestation-ca-0.6.2/src/lib.rs:350`), which never sets
+`blanket_allow` (`:134`); the loader never deserialises a `SerialisableAttestationCaList`, whose
+`blanket_allow` field could be true (`:56-60, 92-104`). A unit test refuses a `blanket_allow` CA and
+an empty AAGUID set.
+
+Who changes it:
+
+- **Additions and loosening** only by a pull request to that file, through the two-person path of
+  4.7 (R7, R9): the author generates the entry from the model's MDS entry with a CI tool; the second
+  person checks `keyProtection`, certification level and attestation roots against the MDS entry.
+  The file is compiled into the manage image, so it reaches production only through `promote`. In
+  phase 1 (before the AWS pipeline exists) the same file ships through the protected-branch review;
+  phase 2 adds the signed `promoted/*` path. A separate signed artifact is rejected: it would be a
+  second path into the manage plane with the same power as an image.
+- **Downgrades from MDS, automatically and only stricter.** A CI job (not the manage plane, which has
+  no internet egress, 4.3) fetches the MDS blob daily and stores it unchanged as one object in
+  `platform-<env>`, readable by the manage AWS broker (4.5) through the S3 gateway endpoint. The
+  manage plane verifies it itself: a JWS whose `x5c` chain must end at the FIDO MDS
+  root compiled into the image, with a serial (`no`) not lower than the highest it has accepted. From
+  a verified blob it applies only the downgrade classes of the table, only to AAGUIDs already in the
+  compiled list, and never adds or loosens. Whoever can write the stored blob can at most withhold
+  updates (refused replays of older serials; a stale blob alarms after 7 days); forging a downgrade
+  needs FIDO's signing key. The job also opens a pull request mirroring each downgrade into the file
+  so the compiled list catches up.
+- **Build work.** The workspace has no MDS parser (`Cargo.lock` holds `webauthn-attestation-ca` but
+  nothing named `fido` or `device-catalog`). Phase 1 adds JWS verification (ES256 and RS256 with an
+  `x5c` chain) and parsing of the metadata fields used here (`aaguid`, `statusReports`,
+  `attestationRootCertificates`, `keyProtection`, certification level), either from an existing
+  crate or written in the policy crate; which is decided in phase 1 after checking what exists.
+
+**Browser consent (round 3 F6).** With `attestation: direct` a browser may ask the person whether
+the site may see the key's make and model; a refusal returns no attestation and registration with a
+CA list fails. The registration page says so before the ceremony and maps that error to "allow the
+browser to share your key's model, then try again". Behaviour per browser, and Safari and iOS with
+security keys over NFC, is suspected from memory, not tested (open question 11).
+
+**Manage sign-in contract (round 3 F5).** Attested registration sets `require_resident_key(false)`
+(`lib.rs:1182`), which the core sends as `residentKey: discouraged` (`core.rs:298-302`), and
+`start_attested_passkey_authentication` takes the account's credentials (`lib.rs:1251-1254`). Today's
+discoverable flow (`start_discoverable_authentication`, `passkey.rs:175`) sends no credential list
+and cannot find such credentials. So manage sign-in on `M_t` gives up the property of
+`passkey.rs:14-15` ("there is no login whose existence a challenge could give away") and must restore
+it by uniform answers:
+
+1. `POST /manage/sign-in/start { login }`. Throttled like sign-in today (per source, per login, per
+   tenant, `login_throttle`), counted whatever the answer.
+2. The server looks up the account and its rows with standing `full` or `replace-only`. It answers
+   `allowCredentials` with exactly `max(4, n)` ids: the real ones, padded with decoys
+   `HMAC(k_decoy, tenant | login | i)`, truncated to the common credential id lengths of admitted
+   models. A login that is unknown or not manage-capable gets four decoys only. Decoys are stable per
+   login, so repeating the request shows nothing; the challenge row is written either way. Unknown
+   ids are ignored by authenticators, so padding costs nothing.
+3. `POST /manage/sign-in/finish` verifies with the stored `AttestedPasskeyAuthentication`; a decoy
+   login fails with the same error and timing class as a wrong key.
+
+Residual: an account with more than four manage keys answers with more than four ids. `k_decoy` is a
+manage-plane secret (4.5). Rejected: the attested resident-key API, which exists only behind
+`resident-key-support` with a doc comment of `/// TODO` (`lib.rs:1448-1450`), and resident slots on
+security keys are few. `tenant-code.md` 4.2's sign-in flow and G2's evidence take this shape.
+
+**`enrol_in_person` contract (round 3 F11).** Today a registration takes the user handle and login
+from the asking session's principal and ties the challenge to that session (`passkey.rs:314-326`).
+In-person enrolment is a distinct operation: `enrol_in_person { principal }` on the `manage` surface,
+capability `members-manage` (owner), passkey step-up in the same request. The challenge row records
+both the asking session and the target principal; the registration uses the target's user handle and
+login; finishing requires the same asking session. The row is written `active` with `origin:
+in-person`, `confirmed_by` the asking credential, and every owner and the target are notified.
+Granting the target a manage role, if it lacks one, is a separate Elevation in the same session.
+
+**Sole-owner recovery (round 3 F4; closes open question 3).** `manage_recovery_requests`, one row
+per request, manage plane only:
+
+| State | Entered by | Leaves to |
+|---|---|---|
+| `opened` | A manage recovery code typed at `M_t/recover` (a page with no tenant-authored text), or, only for an account that never had manage recovery codes, the contact address; the requesting browser enrols a `pending` passkey (`origin: recovery`) bound to the request by a `__Host-` cookie; notices to every owner contact with a cancel link; `eligible_at = opened_at + 24 h` | `cancelled`, `eligible`, `expired` |
+| `eligible` | Time passes `eligible_at` with no cancel | `confirmed`, `refused`, `cancelled`, `expired` (7 days) |
+| `cancelled` | The mailed cancel link (as today, `recover.rs:303-317`); **any manage sign-in by the account** (automatic, with a notice: holding a key shows the request is not needed); one click by any other owner in a manage session | terminal |
+| `confirmed` | Staff on the `staff` surface, after the check below; audited in both chains | `completed` |
+| `refused` | Staff, check failed | terminal |
+| `completed` | The pending row becomes `probation` (72 h, as Invitation); the code used is spent and the account's other manage recovery codes are revoked; every manage session of the account ends; owners notified | terminal |
+
+Every manage sign-in shows the tenant's open requests to every owner. What staff check, by the
+tenant's record: a **contract** tenant, a call-back to the contract signatory at the number in the
+contract; a **paying** tenant without a contract, a match of name and payment instrument with the
+payment processor's record, by call-back; a **free self-created** tenant, nothing, because the
+platform holds no identity for it. Staff then confirm only that the code path, the delay and the
+notices ran. Stated weaknesses: for a sole owner every notice goes to the one contact mailbox, so if
+the attacker controls that mailbox the notices and the mailed cancel link tell only the attacker;
+what remains is the code (which only a manage session could have shown) and the cancel by a manage
+sign-in. The contact-address path opens a request only for an account that never had manage
+recovery codes, and staff confirm such a request only for a contract or paying tenant. So a free
+tenant whose sole owner has lost every key and has no code has no recovery path: manage is lost,
+which Creation says when the owner picks the second-key option over codes. Data export then has no
+route either, because export is a manage action; accepted, since any staff route would be a
+mailbox-only takeover.
 
 ## 4. Proposed AWS layout
 
@@ -571,7 +781,7 @@ forbidden write per row.
 
 | Data | Site runtime role | `site-commit` role | Manage role (`manage`, `worker`) |
 |---|---|---|---|
-| Credentials and manage-side sessions: `manage_sessions` (scopes `account`, `manage`), `manage_session_directory`, `manage_passkeys`, `site_passkeys`, `passkey_challenges`, `totp_factors`, `recovery_codes`, `pending_sign_ins`, `recovery_requests`, `sign_in_links`, `oidc_flows`, `saml_requests`, `saml_assertions`, `federated_identities`, `login_throttle` | none | none | all |
+| Credentials and manage-side sessions: `manage_sessions` (scopes `account`, `manage`), `manage_session_directory`, `manage_passkeys`, `site_passkeys`, `passkey_challenges`, `totp_factors`, `recovery_codes`, `pending_sign_ins`, `recovery_requests`, `manage_recovery_requests` (3.7), `sign_in_links`, `oidc_flows`, `saml_requests`, `saml_assertions`, `federated_identities`, `login_throttle` | none | none | all |
 | `accounts` | select on `login`, `principal`, `display_name` (column grant; not `password_hash`) | same | all |
 | `site_sessions`, `site_session_directory` | all | select (`token_hash`, `principal`, `tenant`, `expires_at`) | select, update, delete (revoke from `M_t`) |
 | `site_codes` (hashed code, challenge, origin, principal, parent session, `spent`) | select; update of `spent` only (column grant) | none | insert, select |
@@ -744,7 +954,7 @@ bytes. Tenant code never runs server-side (NG-3, `intent.jsonc:1352`).
   origin and so is not usable from a lookalike page; the device-code flow does not issue root
   credentials).
 - **Changes that own manage, defended a second time (round 2 F1).** The root SCP is the control
-  against a phished device code. Because its condition logic is an assumption to verify, the three
+  against a phished device code. Because its condition logic is an assumption to verify, the four
   effects that would hand a tenant the manage plane are also each confined to a pipeline that one
   person cannot drive:
 
@@ -754,9 +964,11 @@ bytes. Tenant code never runs server-side (NG-3, `intent.jsonc:1352`).
   | Obtain a certificate for a manage host | Only through a DNS change (above) | CAA to Amazon only; null MX on the manage domain so ACM email validation has no mailbox (3.6); CT monitoring as detection |
   | Put code into the manage plane | Only the `promote` role, assumed by CI from a protected ref after a second person's review (R7) | ECR repositories `promoted/*` in `shared-services` with tag immutability; repository policy allows `ecr:PutImage` only to `promote`; image signed in the pipeline (AWS Signer or Notation, key usable only by `promote`) and verified before `UpdateService`; task definitions pin digests from `promoted/*`; execution roles of platform tasks may pull only from `promoted/*`; human permission sets in `shared-services` have no ECR write, no `iam:PassRole`, no trust-policy edits |
 
+  | Admit a model to the manage authenticator allow-list, or loosen an entry | Only through a reviewed change to `policy/manage-authenticators.json`, compiled into the manage image and promoted as above (3.7, R9) | No runtime path adds or loosens: the MDS job's blob can only downgrade AAGUIDs already listed, and the manage plane accepts it only with a valid FIDO signature and a non-decreasing serial |
+
   A phished device code on any member account then yields nothing usable (root SCP), and if the SCP
-  logic were wrong, still no DNS change, certificate or image in the manage plane without a second
-  person.
+  logic were wrong, still no DNS change, certificate, image or allow-list entry in the manage plane
+  without a second person.
 - **Tenant content seen by staff**: never rendered on `P`; releases shown as text (`text/plain`,
   `sandbox`); "see the site as a visitor" opens `S_t` anonymously, in a browser profile with no staff
   session.
@@ -808,7 +1020,7 @@ SCPs and CloudFront stay hand-written Terraform, reviewed line by line.
 | # | Guarantee | Rests on | Evidence today | Work |
 |---|---|---|---|---|
 | G1 | A tenant page cannot read, send or set a manage or account cookie | Browser SOP, `__Host-`, `SameSite=Strict`, distinct registrable domain | Cookie attributes hold (`routes.rs:335-345`) | `M_t` on `strata-manage.example`; two cookies (`tenant-code.md` 4.2) |
-| G2 | No WebAuthn assertion for a manage credential can be produced, relayed or restored by a tenant; every manage credential is qualifying, and every manage request is served only in a session made by a credential that still qualifies | Browser rpId/origin rules; signature over `clientDataJSON`; attestation to an allow-listed hardware-bound model (A2); BE change refused on every manage assertion; per-request qualification check; hybrid proximity (A1); A3 for DNS. Every manage role requires qualification (owner decision 10, 3.3); no passkey provider's recovery is in the chain | rpId follows the origin host and origin is verified (`passkey.rs:8-10, 57-75`); registration unattested (`passkey.rs:322`, `webauthn-rs lib.rs:567`); discoverable sign-in refuses BE change (`lib.rs:1329`) | Attested registration and authentication APIs, MDS-built CA list with refresh, `qualifying` per row and per session, gate check; 404 on `/.well-known/webauthn` |
+| G2 | No WebAuthn assertion for a manage credential can be produced, relayed or restored by a tenant; every manage credential is qualifying, and every manage request is served only in a session made by a credential that still qualifies | Browser rpId/origin rules; signature over `clientDataJSON`; attestation to an allow-listed hardware-bound model (A2); BE change refused on every manage assertion; per-request qualification check; hybrid proximity (A1); A3 for DNS. Every manage role requires qualification (owner decision 10, 3.3); no passkey provider's recovery is in the chain | rpId follows the origin host and origin is verified (`passkey.rs:8-10, 57-75`); registration unattested (`passkey.rs:322`, `webauthn-rs lib.rs:567`); today's discoverable sign-in refuses BE change (`lib.rs:1329`) but cannot find attested credentials, which are registered non-discoverable (`lib.rs:1182`, 3.7) | Attested registration and authentication APIs; identifier-first manage sign-in with decoys (3.7); `manage_passkeys` schema and per-request `standing` from stored AAGUID and root key id against the loaded allow-list (never `verify_attestation`); allow-list file, loader rules, MDS blob verification and status table (3.7); counter-regression disqualification; 404 on `/.well-known/webauthn` |
 | G3 | No typed secret opens a manage session or passes manage step-up | Method policy per surface; manage sign-in reads only `manage_passkeys` | Not held: every method makes the same session (`signin/mod.rs:75-81`); step-up takes passwords (`stepup.rs:9-11`) | `SignInMethod::surfaces()`; only passkey lists `manage`; `second.rs` never upgrades |
 | G4 | No tenant file or tenant code is served under the manage or staff domains; tenant data (records, and tenant UI definitions under `/apps/` for manage sessions, `site-as-data.md` 5.1) is drawn there only by the platform interpreter | `cf-manage` one origin; zone in `dns`; DNS pipeline; Config | Not held: files on the tenant host (`deliver.rs`) | `strata-files.example`; Config rule over `cf-manage` origins |
 | G5 | OIDC codes and SAML responses reach only `M_t` | IdP exact redirect match; route absent from the site image | Not held (`oidc/mod.rs:194`, `saml/mod.rs:251`) | Derive from the manage binding |
@@ -821,19 +1033,27 @@ SCPs and CloudFront stay hand-written Terraform, reviewed line by line.
 | G12 | Manage pages lose any opener, refuse framing, and ignore activation just after focus | COOP, `frame-ancestors`, activation delay | `frame-ancestors`, XFO hold (`routes.rs:2610, 2633`) | COOP/CORP on `M_t`; delay on confirmation buttons |
 | G13 | Surface separation in the backend gate (`site`, `account`, `manage`, `service`, `staff`) | strata code | Not built | As `tenant-code.md` 4.2 and 3.4; defence in depth under G6 |
 | G14 | No `service` caller (token, SCIM, agent) can produce a manage-only effect | Gate table for `service`; scope intersection | Not held: scopes are `action:*` over every object (`tokens.rs:13`) | 3.4 |
-| G15 | Every manage credential was bound by Creation, In-person enrolment, Elevation of a qualifying credential, or a named step (R1-R3, R8) | Ceremony code; `manage_passkeys` written only by the manage plane | Not held: invitation sets a password (`invite.rs:11-15`) | 3.3 |
+| G15 | Every manage credential was bound by Creation, In-person enrolment, Elevation of a qualifying credential, Replacement by a credential with standing `replace-only`, or a named step (R1-R3, R8) | Ceremony code; `manage_passkeys` written only by the manage plane | Not held: invitation sets a password (`invite.rs:11-15`) | 3.3 |
 | G16 | No CloudFront behaviour in front of the ALBs caches a response the origin marks private, and only `/api/ui/parts/*` caches at all | `CachingDisabled`; one minimum-TTL-0 behaviour; Config rule | n/a | 4.4 |
 | G17 | `staff` admits exactly the operations of 3.4, only from the control plane with a per-operator credential; no staff action yields a session for a person | Gate table for `staff`; network path from `ops` only | Not built | 3.4, 4.7 |
 | G18 | A typed secret of a manage-capable account can do nothing a manage passkey has not confirmed | Account-scope restriction (3.3) in the gate | Not built; specified in `tenant-code.md` 4.2 ("Manage-capable accounts") | 3.3, `tenant-code.md` 4.2 |
-| G19 | No DNS change, certificate or manage-plane image without a second person, even with a staff role compromised | `dns` and `shared-services` SCPs, protected refs, signed promoted images | n/a | 4.7 |
+| G19 | No DNS change, certificate, manage-plane image or allow-list addition without a second person, even with a staff role compromised | `dns` and `shared-services` SCPs, protected refs, signed promoted images | n/a | 4.7 |
 
 Checks: the `tenant-isolation` Playwright project of `tenant-code.md` section 5, extended with (a) a
 hostile release rendering a pixel-identical manage sign-in, asserting no passkey is offered and no
 password field exists on a real `M_t` sign-in for a manage-capable account; (b) at manage
 registration, an unattested authenticator, a synced passkey and one attesting a model off the
-allow-list are refused; an assertion whose BE flips to set after registration is refused; after a
-model is removed from the allow-list, manage sign-in with its row makes no session and a live session
-it made is refused on its next manage request; (c) a forged `x-strata-host`
+allow-list are refused; an assertion whose BE flips to set after registration is refused; for each
+status class of the 3.7 table, with two owners of one tenant on the same model: a live session is
+refused on its next manage request when the class cuts, each owner completes Replacement alone when
+the class gives a window, no tenant reaches Recovery under a window class, and an attestation-key
+compromise keeps rows registered before its date; an AAGUID removed while its root stays listed loses
+standing; a row whose attestation certificate has expired keeps standing; a counter regression
+disqualifies the row, revokes its sessions and notifies the owners; the allow-list loader refuses a
+`blanket_allow` CA, an empty AAGUID set, a `software` key protection, a below-floor entry with no
+reason and a lower version; an MDS blob with a bad signature or a lower serial is refused, and a
+valid one never adds a model; all of it with the soft token under a test-only list (3.3 development
+exception); (c) a forged `x-strata-host`
 naming a manage host against the site plane; (d) a unit test that only the passkey method lists
 `manage`; (e) a database test per role per row of the 4.5 table (for example: the site role fails to
 insert into `manage_sessions` or `manage_jobs`; `site-commit` fails to update `snapshots`, to write a
@@ -841,7 +1061,15 @@ insert into `manage_sessions` or `manage_jobs`; `site-commit` fails to update `s
 `pg_tables` classification test; the kind-constant test; (f) two sessions fetching one shell and one
 signed-in part through the real distribution; (g) an account session of a manage-capable account
 refused on manage recovery codes, contacts, manage-session revocation and self-erasure; (h) a
-restore of a snapshot whose `data` was altered in the database is refused. AWS: Config rules for G4,
+restore of a snapshot whose `data` was altered in the database is refused; (i) manage sign-in start
+for an unknown login, a site-only login and a manage login with one key returns the same shape
+(four ids, stable across repeats, same status), and the finish step fails alike for a decoy and a
+wrong key; (j) sole-owner recovery: a manage sign-in by the account cancels an open request, another
+owner's manage session lists it and cancels it in one click, the contact-address path is refused when
+the account has manage recovery codes, staff confirmation is refused before `eligible_at`, and the
+completed credential is in probation; Creation without a second key or acknowledged codes refuses
+`bind-domain` and publishing; (k) `enrol_in_person` registers a key under the target principal's
+user handle, needs step-up, and its challenge refuses to finish from another session. AWS: Config rules for G4,
 G8, G16, the content RCP, the root SCP's attachment, the `dns` and `shared-services` SCPs and ECR
 repository policies; Access Analyzer for external access. Lean: the surface relation of
 `tenant-code.md` section 5 gains the method dimension (`method x surface -> allowed`) and the
@@ -885,6 +1113,16 @@ qualification dimension (`surface x qualifying -> allowed`: `manage` only when q
 - **Hash URLs for release assets.** Break relative references (`tenant-code.md` 4.13).
 - **Client VPN for staff.** No per-request identity; Verified Access has it.
 - **Rendering the shell at the edge.** Platform code at the edge with tenant data, no isolation gain.
+- **Re-qualifying with `verify_attestation`.** Ignores the AAGUID set and checks expired chains at
+  the current time (3.7).
+- **One immediate cut for every MDS downgrade.** Sends every holder of a model, often every owner of
+  a tenant, to staff recovery at once (3.7 status table).
+- **Attested discoverable credentials (`resident-key-support`).** Unfinished upstream, few resident
+  slots on keys (3.7).
+- **A runtime-loaded signed allow-list artifact.** A second path into the manage plane as powerful as
+  an image; the compiled file plus a downgrade-only MDS blob covers both speed and review (3.7).
+- **A staff identity check for free self-created tenants** (email or phone verification). Ends at
+  the mailbox the attacker may hold; no check is stated instead (3.7).
 
 ## 7. Cost and operations
 
@@ -908,7 +1146,7 @@ Operational cost that matters more: Terraform for 4 shared accounts plus 2 per e
 images and six services per environment rolled out with the surface epoch; custom-domain
 certificates at CloudFront scale; **qualifying authenticators**: two security keys for every manage
 user, power or not (decision 10; about $50-120 per person, and support for
-lost keys through the recovery ceremonies); MDS refresh and re-enrolment when a model is revoked;
+lost keys through the recovery ceremonies); the allow-list's two-person review for each added model, the daily MDS job, and replacement windows when a model is downgraded (3.7);
 staff working from admin workstations rather than laptops for AWS; DNS changes and image promotion
 only through two-person pipelines (slower incident response; break-glass is the escape, audited);
 PSL listings are effectively permanent.
@@ -917,14 +1155,14 @@ PSL listings are effectively permanent.
 
 1. **Domains and the manage split.** Register domains (including `strata-assets.example`); submit PSL
    entries; `M_t` on `m-<label>.strata-manage.example` (decision 6: today's hosts become site hosts);
-   manage passkey-only with attestation for every manage credential (decision 10), `qualifying` per row and session,
+   manage passkey-only with attestation for every manage credential (decision 10), `manage_passkeys` schema and per-request standing, identifier-first sign-in with decoys, the allow-list file compiled into the manage image (reviewed through the protected branch until phase 2 adds `promote`) with its loader, the MDS parser and blob verification and the status table, Replacement, `enrol_in_person`, the sole-owner recovery state machine and Creation's second-key-or-codes requirement (3.7),
    `manage_passkeys`/`site_passkeys`, ceremonies of 3.3, account-scope restriction for manage-capable
    accounts, `service` and `staff` definitions of 3.4, OIDC/SAML to `M_t`, COOP and activation delay on
    `M_t`. Delivers G1-G3, G5, G12, G14, G15, G18 on any hosting. Development tenants re-created (R3).
 2. **AWS organisation skeleton.** Accounts, SCPs attached at the root including the SSO-role network
    condition, `dns` and `shared-services` pipeline SCPs, IdP with attested FIDO2, admin workstations,
    member root credentials removed, management account without assignments, org CloudTrail, `dns`
-   with DNSSEC, CAA, null MX and registrar lock, `promoted/*` ECR and signing (G7 partly, G8, G19).
+   with DNSSEC, CAA, null MX and registrar lock, `promoted/*` ECR and signing, which from then on also carries the allow-list inside the manage image (G7 partly, G8, G19).
 3. **Runtime on ECS.** VPC, internal ALBs, VPC origins, `cf-site` and `cf-manage` with the cache
    policies of 4.4 and WAF, `site`, `manage` and `worker` services with fail-closed `STRATA_SURFACE`,
    no task roles, per-container secrets, prefix-scoped brokers per cell, RDS per cell with the 4.5
@@ -945,7 +1183,7 @@ PSL listings are effectively permanent.
 2. Site-member sign-in: keep passwords and links for site members (proposed), or default site members
    to passkeys or OIDC too? Passwords stay phishable by any site on the internet, bounded to account
    scope.
-3. R2's out-of-band identity check: against what record (contract signatory, verified phone)?
+3. Closed (round 3): R2's check is by tenant record (contract call-back, payment-processor match, or none for free self-created tenants, whose bound is the manage recovery code and the delay), 3.7.
 4. Device trust provider for Verified Access (which MDM/EDR).
 5. When should the asset base move to `strata-assets.example`: with phase 5, or when the first tenant
    enables code? The design needs no change either way.
@@ -968,11 +1206,30 @@ PSL listings are effectively permanent.
     delegated administration needs no assignment in the management account; centralised root access
     for member accounts; ACM's validation mailboxes and CAA account binding; IdP enforcement of
     attested AAGUID allow-lists; which platform authenticators attest and appear in MDS as
-    hardware-bound (TPM Windows Hello); IdP SCIM clients' authentication options.
+    hardware-bound (TPM Windows Hello), and whether Windows Hello in virtual machines (Hyper-V or
+    cloud vTPM) gets AIK certificates under the same root and AAGUID, whose keys a snapshot clones; if
+    so, restrict TPM attestations by the AIK certificate's TPM manufacturer, or keep Windows Hello off
+    the allow-list (its current state); browsers' consent prompt under `attestation: direct` and
+    Safari and iOS with security keys over NFC; FIDO MDS3 status names and whether status reports can
+    be applied per firmware version; which common security-key models are certified L2 or higher (if
+    few are, the floor needs recorded L1 exceptions, 3.7); IdP SCIM clients' authentication
+    options.
 
 ### Changes owed by companion documents
 
-Every item below is done; the list is kept as the record of what each companion changed.
+Items from rounds 1, 2 and C are done; the list is kept as the record of what each companion
+changed. **Owed after round 3** (not edited by this round; other documents are revised in parallel):
+
+- `guarantees.md` 3.3 surface row (line 266 at writing): "`qualifying` is recorded on the session from
+  the credential that made it" becomes "standing is computed per request from the stored AAGUID and
+  root key id of the session's credential against the loaded allow-list (`isolation-aws.md` 3.7)";
+  the qualification dimension gains the `replace-only` value (`surface x standing -> allowed`, where
+  `replace-only` admits only listing own passkeys, `enrol_replacement` and sign-out).
+- `tenant-code.md` 4.2 sign-in flow: manage sign-in on `M_t` is identifier-first with decoy
+  credential ids (`isolation-aws.md` 3.7); discoverable sign-in remains for `class: site` passkeys.
+- `seeding.md` 2.7: the dev writer emits `AttestedPasskey` serde JSON with empty attestation data and
+  null AAGUID and root key id (3.3 development exception).
+
 
 `tenant-code.md` (contradictions 1-16 of review round 2; items this document owns are resolved here).
 **Done** in round C: items 1-10 are applied in `tenant-code.md` 4.1, 4.2, 4.11, 4.13, T15, 7 step
@@ -1080,3 +1337,23 @@ Round C2 (consistency pass after the owner's second batch of decisions, 2026-11-
 | C2-3 | 3.6 cited a bundle refusal in `tenant-ui.js` for the `password` control | consistency | Fixed: a kernel refusal on `surface: manage` (`site-as-data.md` 5.1 rule 3) |
 | C2-4 | Back-references to `tenant-code.md` changes that are now made | consistency | Fixed: 3.3 account scope, G18 evidence and work, 3.4 impersonation, 3.6 cookie bombing, 4.2 `m-` label, 4.4 item 2 layout now cite where `tenant-code.md` states them; section 9 lists for `tenant-code.md`, `bff-kernel.md`, `seeding.md` and `guarantees.md` marked done |
 | C2-5 | `bff-kernel.md` 11 items for this document | consistency | Applied: 4.5 site row and 4.9 build the site gateway in its own cargo invocation (`plane-site`), plane features apply to the gateway unit only; 4.5 "Fail closed" adds the backend's refusal of an `x-strata-host` whose kind `STRATA_SURFACE` does not admit |
+
+Round 3, angles A and B (`isolation-aws-r3.md`). Library citations re-opened in the cargo registry
+(`webauthn-rs`, `-core`, `webauthn-attestation-ca`, `webauthn-authenticator-rs` 0.6.2) and the
+worktree before each resolution.
+
+| # | Finding | Severity | Resolution |
+|---|---|---|---|
+| F1 | Allow-list removal is a cliff into staff recovery; no graded response; session flag undefined | major | Accepted. MDS status-to-action table (3.7): cut for remote compromise, UV bypass, revoked; attestation-key compromise disqualifies only rows registered after its date; physical compromise 30-day and retirement 90-day replacement windows with standing `replace-only`; Replacement ceremony (3.3). Standing computed per request from row facts; sessions store only the credential id. Check (b) covers two owners on one model under each class |
+| F2 | `verify_attestation` ignores AAGUIDs and checks chains at now | major | Verified (`interface.rs:233-251`; core `interface.rs:355-366`; `core.rs:689-713`). Registration stores AAGUID, root key id (`get_kid`), format, time, MDS status; standing is a lookup of (AAGUID, root kid) in the loaded list; `verify_attestation` used only at registration to learn the matched CA. Tests: AAGUID removed under a kept root; expired certificate keeps standing |
+| F3 | Nothing confines who changes the allow-list; no MDS parser | major | Verified (`Cargo.lock`: no `fido` or device-catalog crate). File `policy/manage-authenticators.json` compiled into the manage image, additions only by two-person review and `promote` (4.7 fourth row, R9, G19); MDS blob fetched by CI, verified by the manage plane against the compiled FIDO root, downgrade-only, serial non-decreasing; MDS parser and JWS verification as phase 1 work; phase 1 uses the protected-branch review until phase 2's pipeline |
+| F4 | Sole-owner recovery has nothing to check; cannot be cancelled from manage; no second key | major | Verified (`recover.rs:7-11, 126-146, 303-317`). Creation incomplete until a second key or acknowledged codes (blocking banner, no domain binding or code publishing); contact path closed once codes exist; manage sign-in by the account cancels, other owners see and cancel; `manage_recovery_requests` state machine; staff check by record (contract, payment processor, or none); mailbox-only weakness and the no-recovery case for free tenants stated (3.7, R2). Open question 3 closed |
+| F5 | Attested credentials are non-discoverable; sign-in must be identifier-first | major | Verified (`lib.rs:1182, 1251-1254, 1448-1450`; `core.rs:298-302`; `passkey.rs:14-15, 175`). Manage sign-in contract with `max(4, n)` ids padded by HMAC decoys, stable per login, same throttles and failure (3.7); `resident-key-support` rejected; G2 evidence updated; `tenant-code.md` 4.2 change listed as owed; check (i) |
+| F6 | Browser attestation consent, Safari/NFC | minor | Registration page explains and maps the error (3.7); open question 11 |
+| F7 | Formats and hints not enforced; `blanket_allow` from a file | minor | Verified (`lib.rs:1187-1199`; `webauthn-attestation-ca` `lib.rs:56-60, 92-104, 134`). Loader builds with `insert_device_der`, never deserialises a CA list, refuses `blanket_allow` and empty AAGUID sets; unit test in check (b) |
+| F8 | Virtual TPMs may share Windows Hello's root and AAGUID | minor | Windows Hello kept off the allow-list until settled (3.3 option (a) row); open question 11 |
+| F9 | MDS `keyProtection` is vendor-declared at L1 | minor | L2 floor in the loader; an L1 entry needs a recorded reason, and A2 then names that vendor's declaration |
+| F10 | Counter regression unhandled | minor | Verified (`core.rs:215, 1186-1203`). Disqualifies the row, revokes its sessions, notifies owners (3.7); check (b) |
+| F11 | In-person enrolment for another principal undefined | minor | Verified (`passkey.rs:314-326`). `enrol_in_person { principal }` contract (3.7); check (k) |
+| F12 | Development rows' stored type | minor | Verified (`interface.rs:179-181, 308-310`; `softtoken.rs:213-243`). Serde `AttestedPasskey` with empty attestation, null AAGUID; soft-token tests under a test-only list (3.3); `seeding.md` 2.7 change listed as owed |
+| Readiness | `manage_passkeys` schema, allow-list format, sign-in and in-person contracts, recovery state machine, phase ordering, tests | | Schema, artifact, loader, status table, contracts and state machine in 3.7; phase 1 ships the compiled list through protected-branch review, phase 2 adds `promote`; tests (b), (i), (j), (k) in section 5. Owed by companions: `guarantees.md` 3.3, `tenant-code.md` 4.2, `seeding.md` 2.7 (section 9 list) |
