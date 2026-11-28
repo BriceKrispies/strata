@@ -26,12 +26,21 @@
 //! shape, the fingerprint and the part's hash, and a client that formats values by type redraws.
 //!
 //! Pure: the same schema gives the same definition, byte for byte.
+//!
+//! What a visitor is served is [`definition_for`], narrowed to that viewer before anything is
+//! hashed (D1 of `docs/design/site-as-data.md` 1.2): screens whose `auth` the viewer does not meet,
+//! forms and actions whose operation the viewer may not invoke, and section shapes of object types
+//! the viewer may not read are left out, and so is a screen that keeps none of what it had.
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value as Json};
 use std::collections::BTreeMap;
 use strata_kernel::canon::hash_of;
-use strata_kernel::{FieldType, TenantSchema, UiElement, ViewId};
+use strata_kernel::rules::{may_attempt, roles_of};
+use strata_kernel::{
+    Action, FieldType, ObjectTypeId, Principal, QueryId, Resource, TenantSchema, TenantState,
+    UiAuth, UiElement, ViewId,
+};
 
 /// The kind of a part that holds one screen.
 pub const SCREEN_PART: &str = "screen";
@@ -113,13 +122,80 @@ fn on_screen(
     schema: &TenantSchema,
     screen: &str,
     pick: fn(&TenantSchema, &UiElement) -> Option<(String, Json)>,
+    viewer: Option<&Viewer<'_>>,
 ) -> Map<String, Json> {
     strata_kernel::ui::elements(schema)
+        .filter(|(_, element)| viewer.is_none_or(|v| v.may_use(element)))
         .filter_map(|(id, element)| {
             let (on, value) = pick(schema, element)?;
             (on == screen).then(|| (id.clone(), value))
         })
         .collect()
+}
+
+/// The viewer a definition is narrowed for: the tenant as it is now, the principal, and whether
+/// the request carried a live session.
+pub struct Viewer<'a> {
+    pub tenant: &'a TenantState,
+    pub principal: &'a Principal,
+    pub signed_in: bool,
+}
+
+impl Viewer<'_> {
+    /// Whether some policy could let the viewer read records of `object`.
+    fn may_read(&self, object: &ObjectTypeId) -> bool {
+        may_attempt(
+            self.tenant,
+            self.principal,
+            Action::Read,
+            &Resource::Object(object.clone()),
+        )
+    }
+
+    /// Whether the viewer may read what `query` reads.
+    fn may_query(&self, query: &QueryId) -> bool {
+        self.tenant
+            .schema
+            .queries
+            .get(query)
+            .is_some_and(|q| self.may_read(&q.object))
+    }
+
+    /// The kernel's own invoker check (`stage_invoker`): a signed-in person the invokers name.
+    fn may_invoke(&self, operation: &str) -> bool {
+        if !self.signed_in {
+            return false;
+        }
+        self.tenant
+            .schema
+            .operations
+            .iter()
+            .flatten()
+            .find(|(id, _)| id.0 == operation)
+            .is_some_and(|(_, op)| {
+                op.invokers.signed_in
+                    || !op
+                        .invokers
+                        .roles
+                        .is_disjoint(&roles_of(self.tenant, self.principal))
+            })
+    }
+
+    /// Whether a form or action is kept; other elements are decided with their screen.
+    fn may_use(&self, element: &UiElement) -> bool {
+        match element {
+            UiElement::Form(form) => self.may_invoke(&form.operation.0),
+            UiElement::Action(action) => self.may_invoke(&action.operation.0),
+            _ => true,
+        }
+    }
+
+    fn may_open(&self, auth: &UiAuth) -> bool {
+        match auth {
+            UiAuth::Anyone => true,
+            UiAuth::Session => self.signed_in,
+        }
+    }
 }
 
 /// A field type as a shape writes it: `str`, `int`, `bool`, `time`, `file`, `language`,
@@ -211,12 +287,18 @@ fn lookup_shape(
 }
 
 /// The shapes of the sections of a view, by section name.
-fn section_shapes(schema: &TenantSchema, view: &ViewId) -> Map<String, Json> {
+fn section_shapes(
+    schema: &TenantSchema,
+    view: &ViewId,
+    viewer: Option<&Viewer<'_>>,
+) -> Map<String, Json> {
     let Some(def) = schema.views.get(view) else {
         return Map::new();
     };
+    let readable = |query: &QueryId| viewer.is_none_or(|v| v.may_query(query));
     def.sections
         .iter()
+        .filter(|(_, section)| readable(&section.query))
         .filter_map(|(name, section)| {
             let query = schema.queries.get(&section.query)?;
             let mut shape = object_shape(schema, &query.object);
@@ -232,6 +314,7 @@ fn section_shapes(schema: &TenantSchema, view: &ViewId) -> Map<String, Json> {
             if let Some(marks) = section.marks.as_ref().filter(|m| !m.is_empty()) {
                 let by_name: Map<String, Json> = marks
                     .iter()
+                    .filter(|(_, m)| readable(&m.query))
                     .map(|(mark, m)| (mark.clone(), lookup_shape(schema, &m.query, &m.aggregate)))
                     .collect();
                 shape.insert("marks".into(), Json::Object(by_name));
@@ -239,6 +322,7 @@ fn section_shapes(schema: &TenantSchema, view: &ViewId) -> Map<String, Json> {
             if let Some(joins) = section.joins.as_ref().filter(|j| !j.is_empty()) {
                 let by_name: Map<String, Json> = joins
                     .iter()
+                    .filter(|(_, j)| readable(&j.query))
                     .map(|(join, j)| (join.clone(), lookup_shape(schema, &j.query, &j.aggregate)))
                     .collect();
                 shape.insert("joins".into(), Json::Object(by_name));
@@ -317,22 +401,51 @@ fn live_of(_: &TenantSchema, element: &UiElement) -> Option<(String, Json)> {
     }
 }
 
-/// The definition of a tenant, from its schema.
+/// The whole definition of a tenant, from its schema, for checks and tests. What a visitor is
+/// served is [`definition_for`].
 pub fn definition(schema: &TenantSchema) -> Definition {
+    build(schema, None)
+}
+
+/// The definition of a tenant narrowed to one viewer, so a part or shape the viewer may not have
+/// is never listed in its manifest.
+pub fn definition_for(viewer: &Viewer<'_>) -> Definition {
+    build(&viewer.tenant.schema, Some(viewer))
+}
+
+fn build(schema: &TenantSchema, viewer: Option<&Viewer<'_>>) -> Definition {
     let mut parts = BTreeMap::new();
     let mut entries = Vec::new();
     for (id, element) in strata_kernel::ui::elements(schema) {
         let UiElement::Screen(screen) = element else {
             continue;
         };
+        if viewer.is_some_and(|v| !v.may_open(&screen.auth)) {
+            continue;
+        }
+        let sections = section_shapes(schema, &screen.view, viewer);
+        let forms = on_screen(schema, id, form_of, viewer);
+        let actions = on_screen(schema, id, action_of, viewer);
+        // A screen that keeps none of the sections, forms and actions it had is not the viewer's.
+        if viewer.is_some() && sections.is_empty() && forms.is_empty() && actions.is_empty() {
+            let had = schema
+                .views
+                .get(&screen.view)
+                .is_some_and(|v| !v.sections.is_empty())
+                || !on_screen(schema, id, form_of, None).is_empty()
+                || !on_screen(schema, id, action_of, None).is_empty();
+            if had {
+                continue;
+            }
+        }
         let part = json!({
             "kind": SCREEN_PART,
             "id": id,
             "screen": screen,
-            "sections": section_shapes(schema, &screen.view),
-            "forms": on_screen(schema, id, form_of),
-            "actions": on_screen(schema, id, action_of),
-            "live": on_screen(schema, id, live_of),
+            "sections": sections,
+            "forms": forms,
+            "actions": actions,
+            "live": on_screen(schema, id, live_of, viewer),
         });
         let hash = hash_of(&part);
         entries.push(ManifestEntry {

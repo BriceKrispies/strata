@@ -11,7 +11,7 @@ use strata_substrate::bundle::{
     install_into, install_product, remove_product, upgrade_product, Bundle, ProductBundle,
     ProductInstall, ProductInstallError, ProductTarget,
 };
-use strata_substrate::ui::definition;
+use strata_substrate::ui::{definition, definition_for, Definition, Viewer, ERRORS_ID};
 
 /// The bundle `specc bundle` writes for `tests/fixtures/products/bundle/ticket-desk.jsonc`.
 const TICKET_DESK: &str =
@@ -237,4 +237,208 @@ fn a_section_shape_carries_the_declared_display_types_and_title() {
         shape["fingerprint"], before["sections"]["open"]["shape"]["fingerprint"],
         "a declared display type changes the fingerprint"
     );
+}
+
+/// The ticket desk with a staff screen beside it: a screen any visitor may open whose section
+/// reads notes nobody but the owner reads and whose form invokes an operation for the owner only,
+/// and a public screen showing the board.
+fn with_staff_screen() -> Json {
+    let mut doc = ticket_desk();
+    let content = &mut doc["content"];
+    content["objects"]["ticket_desk__note"] = json!({
+        "constraints": {}, "id": "ticket_desk__note", "label": "Note",
+        "fields": { "secret_field": { "id": "secret_field", "label": "Secret", "required": true, "ty": "Str", "unique": false } }
+    });
+    content["queries"]["ticket_desk__notes"] = json!({
+        "id": "ticket_desk__notes", "limit": 50, "object": "ticket_desk__note", "order": [], "params": []
+    });
+    content["views"]["ticket_desk__staff"] = json!({
+        "id": "ticket_desk__staff", "route": "/staff", "title": "Staff",
+        "sections": { "notes": { "args": {}, "include": [], "markdown": [], "query": "ticket_desk__notes", "single": false } }
+    });
+    let mut close = content["operations"][0].clone();
+    close["id"] = json!("ticket_desk__close_ticket");
+    close["invokers"] = json!({ "roles": ["owner"], "signed-in": false });
+    content["operations"].as_array_mut().unwrap().push(close);
+    let ui = &mut content["ui"];
+    ui["ticket_desk__staff_screen"] = json!({ "Screen": {
+        "auth": "anyone", "kind": "list", "query": [], "route": "/staff", "title": "Staff", "view": "ticket_desk__staff"
+    }});
+    let mut form = ui["ticket_desk__open_form"].clone();
+    form["Form"]["screen"] = json!("ticket_desk__staff_screen");
+    form["Form"]["operation"] = json!("ticket_desk__close_ticket");
+    ui["ticket_desk__close_form"] = form;
+    ui["ticket_desk__public_screen"] = json!({ "Screen": {
+        "auth": "anyone", "kind": "list", "query": [], "route": "/open", "title": "Open", "view": "ticket_desk__public"
+    }});
+    let mut public = content["views"]["ticket_desk__board"].clone();
+    public["id"] = json!("ticket_desk__public");
+    public["route"] = json!("/open");
+    content["views"]["ticket_desk__public"] = public;
+    doc
+}
+
+/// The tenant of `world`, with tickets readable by every visitor.
+fn tickets_public(world: &World) -> TenantState {
+    let mut tenant = (*world.tenants[&tenant()]).clone();
+    let mut schema = (*tenant.schema).clone();
+    let id = PolicyId::new("public_reads_tickets").unwrap();
+    schema.policies.insert(
+        id.clone(),
+        PolicyDef {
+            id,
+            role: RoleId("public".into()),
+            resource: Resource::Object(ObjectTypeId::new("ticket_desk__ticket").unwrap()),
+            actions: [Action::Read].into_iter().collect(),
+            condition: None,
+        },
+    );
+    tenant.schema = std::sync::Arc::new(schema);
+    tenant
+}
+
+fn narrowed(tenant: &TenantState, principal: Principal, signed_in: bool) -> Definition {
+    definition_for(&Viewer {
+        tenant,
+        principal: &principal,
+        signed_in,
+    })
+}
+
+fn ids(definition: &Definition) -> Vec<&str> {
+    definition
+        .manifest
+        .parts
+        .iter()
+        .map(|entry| entry.id.as_str())
+        .collect()
+}
+
+/// Every byte a viewer is served: the manifest and every part it lists.
+fn served(definition: &Definition) -> String {
+    let parts: Vec<&Json> = definition
+        .manifest
+        .parts
+        .iter()
+        .map(|entry| definition.part(&entry.hash).expect("a listed part is held"))
+        .collect();
+    format!("{}{}", json!(definition.manifest), json!(parts))
+}
+
+/// Verifies: INT-3253 (D1 of docs/design/site-as-data.md 1.2)
+///
+/// An anonymous visitor and a signed-in member without a role are served no screen for signed-in
+/// people they may not open, no staff screen, no form of an operation they may not invoke and no
+/// shape of an object type they may not read; the owner is served all of it. A part outside a
+/// viewer's own manifest is not held for that viewer.
+#[test]
+fn each_viewer_is_served_only_the_screens_forms_and_shapes_it_may_have() {
+    let mut world = world();
+    installed(&mut world, &with_staff_screen());
+    let tenant = tickets_public(&world);
+    let whole = definition(&tenant.schema);
+    let staff_hash = whole
+        .manifest
+        .parts
+        .iter()
+        .find(|entry| entry.id == "ticket_desk__staff_screen")
+        .unwrap()
+        .hash
+        .clone();
+
+    let anonymous = narrowed(&tenant, Principal::Anonymous, false);
+    assert_eq!(ids(&anonymous), ["ticket_desk__public_screen", ERRORS_ID]);
+    let bytes = served(&anonymous);
+    for hidden in [
+        "ticket_desk__board_screen",
+        "ticket_desk__staff",
+        "ticket_desk__note",
+        "secret_field",
+        "ticket_desk__close_ticket",
+        "ticket_desk__open_ticket",
+    ] {
+        assert!(
+            !bytes.contains(hidden),
+            "an anonymous visitor is served {hidden}"
+        );
+    }
+    let public = anonymous.part(&anonymous.manifest.parts[0].hash).unwrap();
+    assert_eq!(
+        public["sections"]["open"]["shape"]["object"],
+        "ticket_desk__ticket"
+    );
+    assert_eq!(
+        public["forms"],
+        json!({}),
+        "only a signed-in person invokes"
+    );
+    assert!(anonymous.part(&staff_hash).is_none());
+
+    let member = narrowed(
+        &tenant,
+        Principal::User(PrincipalId::new("user:bob").unwrap()),
+        true,
+    );
+    assert_eq!(
+        ids(&member),
+        [
+            "ticket_desk__board_screen",
+            "ticket_desk__public_screen",
+            ERRORS_ID
+        ]
+    );
+    let bytes = served(&member);
+    for hidden in [
+        "ticket_desk__staff",
+        "ticket_desk__note",
+        "secret_field",
+        "ticket_desk__close_ticket",
+    ] {
+        assert!(
+            !bytes.contains(hidden),
+            "a member without the role is served {hidden}"
+        );
+    }
+    assert!(
+        bytes.contains("ticket_desk__open_ticket"),
+        "every signed-in person invokes it"
+    );
+    assert!(member.part(&staff_hash).is_none());
+
+    let owner = narrowed(&tenant, admin(), true);
+    assert!(ids(&owner).contains(&"ticket_desk__staff_screen"));
+    let staff = owner
+        .manifest
+        .parts
+        .iter()
+        .find(|entry| entry.id == "ticket_desk__staff_screen")
+        .unwrap();
+    let part = owner.part(&staff.hash).unwrap();
+    assert_eq!(
+        part["sections"]["notes"]["shape"]["object"],
+        "ticket_desk__note"
+    );
+    assert!(part["forms"]["ticket_desk__close_form"].is_object());
+}
+
+/// Verifies: INT-3253 (D1 of docs/design/site-as-data.md 1.2)
+///
+/// What is hidden from a viewer does not reach that viewer even as a change of hash: adding the
+/// staff screen, its object type and its operation leaves the anonymous manifest byte-identical.
+#[test]
+fn what_a_viewer_may_not_have_does_not_move_its_manifest() {
+    let staffed_doc = with_staff_screen();
+    let mut doc = ticket_desk();
+    doc["content"]["ui"]["ticket_desk__public_screen"] =
+        staffed_doc["content"]["ui"]["ticket_desk__public_screen"].clone();
+    doc["content"]["views"]["ticket_desk__public"] =
+        staffed_doc["content"]["views"]["ticket_desk__public"].clone();
+    let mut public_only = world();
+    installed(&mut public_only, &doc);
+    let mut staffed = world();
+    installed(&mut staffed, &staffed_doc);
+    let before = narrowed(&tickets_public(&public_only), Principal::Anonymous, false);
+    let after = narrowed(&tickets_public(&staffed), Principal::Anonymous, false);
+    assert_eq!(json!(before.manifest.parts), json!(after.manifest.parts));
+    assert_eq!(before.manifest.hash, after.manifest.hash);
 }
