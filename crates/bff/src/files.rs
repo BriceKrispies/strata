@@ -9,7 +9,7 @@
 //!
 //! The browser's uploader is not built (WG-5226); these routes are what it will call.
 
-use crate::routes::{guard_write, visit, Admission, Failure, Visit};
+use crate::routes::{guard_write, names_another_tenant, visit, Admission, Failure, Visit};
 use crate::{Shared, LOG};
 use axum::body::{Body, Bytes};
 use axum::extract::{Path, Query, State};
@@ -114,6 +114,37 @@ async fn read_body(body: Body, limit: usize) -> Option<Bytes> {
     axum::body::to_bytes(body, limit).await.ok()
 }
 
+/// A JSON body that names another tenant is refused once read: the gateway leaves the body of an
+/// upload to its handler, so the check it makes of other bodies is made here, after admission.
+fn another_tenant(
+    bff: &Shared,
+    visit: &Visit,
+    headers: &HeaderMap,
+    body: &Bytes,
+) -> Result<(), Failure> {
+    let json = headers
+        .get(axum::http::header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|kind| kind.contains("json"));
+    let named = json
+        .then(|| serde_json::from_slice::<Json_>(body).ok())
+        .flatten()
+        .and_then(|value| {
+            value
+                .get("tenant")
+                .and_then(Json_::as_str)
+                .map(str::to_string)
+        });
+    if names_another_tenant(bff, headers, named.as_deref()) {
+        return Err(Failure::new(
+            ErrorCode::Forbidden,
+            "The request names another tenant than the one it is made at.",
+            &visit.correlation,
+        ));
+    }
+    Ok(())
+}
+
 /// The query of an upload as the backend reads it: only the names it knows, each as given.
 fn upload_query(query: &BTreeMap<String, String>) -> Vec<(String, String)> {
     ["type", "name", "object", "field", "tenant"]
@@ -153,6 +184,7 @@ pub async fn upload(
     let Some(body) = read_body(body, UPLOAD_LIMIT).await else {
         return Ok(StatusCode::PAYLOAD_TOO_LARGE.into_response());
     };
+    another_tenant(&bff, &visit, &headers, &body)?;
     let path = "/internal/files/upload";
     let request = backend_request(&bff, &visit, path)
         .query(&upload_query(&query))
@@ -214,6 +246,7 @@ pub async fn put_chunk(
     let Some(body) = read_body(body, CHUNK_LIMIT).await else {
         return Ok(StatusCode::PAYLOAD_TOO_LARGE.into_response());
     };
+    another_tenant(&bff, &visit, &headers, &body)?;
     let path = "/internal/files/uploads/chunk";
     let request = backend_request(&bff, &visit, path)
         .query(&[("upload", upload.as_str()), ("index", index.as_str())])

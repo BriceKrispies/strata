@@ -274,6 +274,11 @@ async fn the_session_cookie_is_host_prefixed_http_only_strict_and_never_in_a_bod
         )
         .await;
     assert_eq!(csrf_status, 200);
+    // A shared browser drops what it kept for the person who signed out (site-as-data.md 4).
+    assert_eq!(
+        logout_reply.headers.get("clear-site-data").unwrap(),
+        "\"cache\""
+    );
     // Every cookie the gateway sets carries the attributes: the one that signs in, the one that
     // signs out and the one that clears a session that ended.
     let signed_out = logout_reply.cookie.expect("sign-out sets a cookie");
@@ -1423,6 +1428,10 @@ async fn a_tenants_interface_definition_is_served_by_hash_to_its_own_site_only()
     form["Form"]["screen"] = json!("ticket_desk__staff_screen");
     form["Form"]["operation"] = json!("ticket_desk__close_ticket");
     content["ui"]["ticket_desk__close_form"] = form;
+    // A wording for every refusal, which every visitor is served.
+    content["ui"]["ticket_desk__any_refusal"] = json!({ "ErrorMessage": {
+        "applies-to": [], "kinds": [], "on": "error", "text": "That did not work."
+    }});
     let (status, installed, _) = edge
         .send(
             edge.post(
@@ -1511,8 +1520,8 @@ async fn a_tenants_interface_definition_is_served_by_hash_to_its_own_site_only()
         assert!(!body.to_string().contains("secret_field"));
     }
     // What an anonymous visitor is served is the same for every one of them.
-    let errors = entry(&anonymous, "errors").expect("the error messages are public");
-    let (status, _, reply) = edge
+    let errors = entry(&anonymous, "errors").expect("the wording for every refusal is public");
+    let (status, part, reply) = edge
         .get("127.0.0.1", &format!("/api/ui/parts/{errors}"), None)
         .await;
     assert_eq!(status, 200);
@@ -1520,6 +1529,28 @@ async fn a_tenants_interface_definition_is_served_by_hash_to_its_own_site_only()
         reply.headers.get("cache-control").unwrap(),
         "public, max-age=300"
     );
+    // The wording of the form the visitor is not served is not served either, nor its id.
+    let text = part.to_string();
+    assert!(text.contains("ticket_desk__any_refusal"), "{text}");
+    for hidden in ["ticket_desk__open_form", "ticket_desk__title_needed"] {
+        assert!(!text.contains(hidden), "{hidden}: {text}");
+    }
+
+    // A hidden screen does not answer through its address either: the visitor is asked to sign
+    // in, a member is told there is nothing there, and only the owner reads it.
+    let (status, body, _) = edge.get("127.0.0.1", "/api/view?path=/staff", None).await;
+    assert_eq!(status, 401, "{body}");
+    assert!(!body.to_string().contains("ticket_desk__staff"), "{body}");
+    let (status, body, _) = edge
+        .get("127.0.0.1", "/api/view?path=/staff", Some(&member))
+        .await;
+    assert_eq!(status, 404, "{body}");
+    assert!(!body.to_string().contains("ticket_desk__"), "{body}");
+    let (status, body, _) = edge
+        .get("127.0.0.1", "/api/view?path=/staff", Some(&owner))
+        .await;
+    assert_eq!(status, 200, "{body}");
+    assert_eq!(body["view"], "ticket_desk__staff");
 
     // A member without the role gets the screen for signed-in people, not the staff screen.
     let (status, mine, _) = edge.get("127.0.0.1", "/api/ui", Some(&member)).await;
@@ -1923,6 +1954,84 @@ async fn bodies_are_not_read_before_the_origin_the_token_and_the_capability() {
     )
     .await;
     assert_eq!(control, None, "an admitted upload is read: {control:?}");
+
+    // A visitor's token, which anyone can have, opens only the visitor writes: elsewhere it is
+    // refused on the head, and an unknown path or method is answered as such, unread.
+    let visitor = (
+        "x-csrf-token".to_string(),
+        edge.request_token("127.0.0.1").await,
+    );
+    for (path, wanted) in [
+        ("/api/records", 401),
+        ("/api/files/uploads/start", 401),
+        ("/api/nonexistent", 404),
+        ("/api/session", 405),
+    ] {
+        let answer = head_only(
+            bff.clone(),
+            path,
+            vec![host.clone(), json.clone(), origin.clone(), visitor.clone()],
+            2 * 1024 * 1024,
+        )
+        .await;
+        assert_eq!(status_of(&answer), Some(wanted), "{path}: {answer:?}");
+    }
+    // A signed address and a SCIM token are decided without the body as well.
+    let answer = head_only(
+        bff.clone(),
+        "/api/mail/subscription?r=1&c=news&a=unsubscribe&s=00",
+        vec![host.clone(), json.clone()],
+        2 * 1024 * 1024,
+    )
+    .await;
+    assert!(status_of(&answer).is_some(), "{answer:?}");
+    let answer = head_only(
+        bff.clone(),
+        "/scim/v2/Users",
+        vec![host.clone(), json.clone()],
+        2 * 1024 * 1024,
+    )
+    .await;
+    assert_eq!(status_of(&answer), Some(401), "{answer:?}");
+
+    // A member who holds neither upload capability is refused before an upload's body, whatever
+    // type it claims; nor may they preview the desk's text.
+    let (admin, admin_csrf) = edge.login("127.0.0.1", "admin", "strata-dev-admin").await;
+    let (status, body, _) = edge
+        .send(
+            edge.post(
+                "127.0.0.1",
+                "/api/members/revoke-role",
+                json!({ "principal": "user:tomasz", "role": "author" }),
+            )
+            .header("cookie", format!("{SESSION_COOKIE}={admin}"))
+            .header("x-csrf-token", admin_csrf),
+        )
+        .await;
+    assert_eq!(status, 200, "{body}");
+    let (tomasz, tomasz_csrf) = edge.login("127.0.0.1", "tomasz", "strata-dev-tomasz").await;
+    let answer = head_only(
+        bff.clone(),
+        "/api/files/upload?type=image/png&name=a.png",
+        vec![
+            host.clone(),
+            json.clone(),
+            origin.clone(),
+            ("cookie".into(), format!("{SESSION_COOKIE}={tomasz}")),
+            ("x-csrf-token".into(), tomasz_csrf.clone()),
+        ],
+        1_048_576,
+    )
+    .await;
+    assert_eq!(status_of(&answer), Some(403), "{answer:?}");
+    let (status, body, _) = edge
+        .send(
+            edge.post("127.0.0.1", "/api/preview", json!({ "markdown": "# Hi" }))
+                .header("cookie", format!("{SESSION_COOKIE}={tomasz}"))
+                .header("x-csrf-token", tomasz_csrf),
+        )
+        .await;
+    assert_eq!(status, 403, "preview needs content-draft-read: {body}");
 
     // The backend decides an upload before its body, whoever calls it.
     let backend = edge.backend.trim_start_matches("http://").to_string();

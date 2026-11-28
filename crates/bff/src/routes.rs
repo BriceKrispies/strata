@@ -10,10 +10,10 @@ use axum::http::header::{
     CACHE_CONTROL, CONTENT_SECURITY_POLICY, CONTENT_TYPE, COOKIE as COOKIE_HEADER, HOST, LOCATION,
     ORIGIN, SET_COOKIE,
 };
-use axum::http::{HeaderMap, HeaderValue, Method, StatusCode};
+use axum::http::{HeaderMap, HeaderName, HeaderValue, Method, StatusCode};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{any, get, post};
+use axum::routing::{any, get, post, MethodRouter};
 use axum::{Json, Router};
 use serde::de::DeserializeOwned;
 use serde_json::{json, Value as Json_};
@@ -409,8 +409,18 @@ fn typed_body<T: DeserializeOwned>(body: Json_, visit: &Visit) -> Result<T, Fail
 const JSON_BODY_LIMIT: usize = 2 * 1024 * 1024;
 
 /// The writes of the `/api` router whose credential is a signed address and not a session's
-/// request token (CT-827), as the nested router sees their paths.
+/// request token (CT-827), as the nested router sees their paths. Their handlers read no body.
 const SIGNED_ADDRESS_WRITES: [&str; 1] = ["/mail/subscription"];
+
+/// The writes whose handler takes its body raw and reads it only after its own admission (the
+/// upload routes): the gateway does not read it for them, whatever its type says.
+fn raw_body_write(path: &str) -> bool {
+    let segments: Vec<&str> = path.split('/').filter(|s| !s.is_empty()).collect();
+    matches!(
+        segments.as_slice(),
+        ["files", "upload"] | ["files", "uploads", _, "chunks", _]
+    )
+}
 
 /// The writes whose handler takes a visitor's token (`guard_request`): signing in and out,
 /// recovery and invitations. Every other write needs a live session (`guard_write`).
@@ -423,9 +433,9 @@ fn visitor_write(path: &str) -> bool {
 }
 
 /// Our origin and a request token, checked on the head of a write before its body is read: the
-/// live session's token, or a visitor's token this process issued. A request with neither is
-/// refused as its handler would refuse it: `forbidden` on a [`visitor_write`] path, and
-/// `unauthenticated` where the handler needs a live session (`guard_write`).
+/// live session's token, or, on a [`visitor_write`] path only, a visitor's token this process
+/// issued. A request with neither is refused as its handler would refuse it: `forbidden` on a
+/// visitor path, and `unauthenticated` where the handler needs a live session (`guard_write`).
 async fn head_guard(bff: &Bff, path: &str, headers: &HeaderMap) -> Result<(), Failure> {
     let visit = visit(bff, headers)?;
     if !origin_allowed(bff, &visit.site, headers) {
@@ -453,9 +463,12 @@ async fn head_guard(bff: &Bff, path: &str, headers: &HeaderMap) -> Result<(), Fa
     match &reply.session.csrf_token {
         Some(expected) if same(given, expected) => Ok(()),
         Some(_) => Err(stale(&visit)),
-        None if bff
-            .tokens
-            .check(visit.site.as_str(), given, strata_protocol::log::now_ms()) =>
+        // A visitor's token is handed to anyone, so it opens only the writes whose handler takes
+        // one; a write missing from that list fails closed.
+        None if visitor_write(path)
+            && bff
+                .tokens
+                .check(visit.site.as_str(), given, strata_protocol::log::now_ms()) =>
         {
             Ok(())
         }
@@ -492,7 +505,7 @@ async fn another_tenant(bff: &Bff, parts: &axum::http::request::Parts, writes: b
 
 /// Whether `named` is a tenant other than the one `headers` address. A host that serves no site is
 /// left to the handler, which refuses it.
-fn names_another_tenant(bff: &Bff, headers: &HeaderMap, named: Option<&str>) -> bool {
+pub(crate) fn names_another_tenant(bff: &Bff, headers: &HeaderMap, named: Option<&str>) -> bool {
     match (named, visit(bff, headers)) {
         (Some(named), Ok(visit)) => named != visit.site.as_str(),
         _ => false,
@@ -503,7 +516,10 @@ fn names_another_tenant(bff: &Bff, headers: &HeaderMap, named: Option<&str>) -> 
 /// themselves because they take their input typed.
 ///
 /// A write is refused on its head, before any byte of its body is read, by the guard its handler
-/// makes ([`head_guard`]); the handler then decides what else it needs. Only the writes of [`SIGNED_ADDRESS_WRITES`] are left to it.
+/// makes ([`head_guard`]); the handler then decides what else it needs. Only the writes of
+/// [`SIGNED_ADDRESS_WRITES`] are left to it, and the body of a [`raw_body_write`] is left to its
+/// handler. Applied to each route's own methods, so an unknown path or method is answered 404 or
+/// 405 first.
 ///
 /// A tenant that a request names (the `tenant` input of a contract, in the query of a read or the
 /// body of a write) must be the tenant of the host it is made at; another is refused `forbidden`
@@ -533,13 +549,24 @@ async fn json_after_guards(State(bff): State<Shared>, request: Request, next: Ne
     // Our origin and the request token are checked on the head, so a caller who has shown neither
     // makes this process read no byte of its body (bff-kernel.md 2.9 item 1).
     let path = request.uri().path();
-    let path = path.strip_prefix("/api").unwrap_or(path);
-    if !SIGNED_ADDRESS_WRITES.contains(&path) {
-        // A copy of the head: the body is not `Sync`, so the request is not held across the await.
-        let headers = request.headers().clone();
-        if let Err(failure) = head_guard(&bff, path, &headers).await {
-            return failure.into_response();
+    let path = path.strip_prefix("/api").unwrap_or(path).to_string();
+    if SIGNED_ADDRESS_WRITES.contains(&path.as_str()) {
+        return next.run(request).await;
+    }
+    // A copy of the head: the body is not `Sync`, so the request is not held across the await.
+    let headers = request.headers().clone();
+    if let Err(failure) = head_guard(&bff, &path, &headers).await {
+        return failure.into_response();
+    }
+    if raw_body_write(&path) {
+        let named = Query::<BTreeMap<String, String>>::try_from_uri(request.uri())
+            .ok()
+            .and_then(|query| query.0.get("tenant").cloned());
+        if names_another_tenant(&bff, request.headers(), named.as_deref()) {
+            let (parts, _) = request.into_parts();
+            return another_tenant(&bff, &parts, true).await;
         }
+        return next.run(request).await;
     }
     let json = text(request.headers(), CONTENT_TYPE).is_some_and(|kind| kind.contains("json"));
     if !json {
@@ -1490,6 +1517,9 @@ async fn logout(State(bff): State<Shared>, headers: HeaderMap) -> Result<Respons
             .headers_mut()
             .insert(SET_COOKIE, session_cookie("", 0));
         response
+            .headers_mut()
+            .insert(CLEAR_SITE_DATA, HeaderValue::from_static(CLEAR_CACHE));
+        response
     };
     // A call with no session to end is `unauthenticated` (contract sign-out-of-site); the cookie
     // that named no session is cleared with the refusal.
@@ -1524,8 +1554,15 @@ async fn logout(State(bff): State<Shared>, headers: HeaderMap) -> Result<Respons
     response
         .headers_mut()
         .insert(SET_COOKIE, session_cookie("", 0));
+    // Parts once kept for a year by the browser may hold what only the former person saw.
+    response
+        .headers_mut()
+        .insert(CLEAR_SITE_DATA, HeaderValue::from_static(CLEAR_CACHE));
     Ok(response)
 }
+
+const CLEAR_SITE_DATA: HeaderName = HeaderName::from_static("clear-site-data");
+const CLEAR_CACHE: &str = "\"cache\"";
 
 /// What a view request asks beyond the path and the request map (CMS-163, CMS-164): the fields to
 /// keep, the cursor of one section's next page and the size of a page.
@@ -1540,15 +1577,7 @@ struct Paging {
 /// screen: the contracts read-desk-view, read-new-article-view, read-edit-article-view,
 /// read-settings-view, read-lab-view and read-settings-page.
 fn desk_capability(path: &str) -> Option<&'static str> {
-    let address = path.split(['?', '#']).next().unwrap_or(path);
-    let address = address.trim_end_matches('/');
-    match address {
-        "/desk/settings" => Some("site-configure"),
-        "/settings" => Some("setting-read"),
-        "/desk" | "/desk/new" | "/lab" | "/reports" => Some("content-draft-read"),
-        _ if address.starts_with("/desk/edit/") => Some("content-draft-read"),
-        _ => None,
-    }
+    strata_substrate::project::view_capability(path)
 }
 
 /// Fetch a view from the backend and project it into the browser's view model.
@@ -2136,10 +2165,17 @@ async fn preview(
     body: axum::body::Bytes,
 ) -> Result<Json<Json_>, Failure> {
     let visit = visit(&bff, &headers)?;
-    // The contract says a signed-in principal: our origin, the session's request token and a live
-    // session, so a visitor with no session cannot make this process parse text. The guard comes
-    // before the body is read, so a request without a token is refused whatever it carries.
+    // A signed-in principal holding content-draft-read (CT-261): our origin, the session's request
+    // token and a live session, then the capability, before the text is parsed.
     guard_write(&bff, &visit, &headers).await?;
+    Admission {
+        capabilities: &["content-draft-read"],
+        any: false,
+        roles: &[],
+        step_up: false,
+    }
+    .admit(&bff, &visit)
+    .await?;
     let request: PreviewRequest = serde_json::from_slice(&body).map_err(|_| {
         Failure::new(
             ErrorCode::Invalid,
@@ -2809,6 +2845,9 @@ async fn signing_keys(State(bff): State<Shared>, headers: HeaderMap) -> Result<R
     Ok(uncached(reply))
 }
 
+/// The most of a SCIM body this process reads (axum's own default for a body).
+const SCIM_BODY_LIMIT: usize = 2 * 1024 * 1024;
+
 fn scim_reply(status: u16, body: Json_) -> Response {
     let code = StatusCode::from_u16(status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
     if code == StatusCode::NO_CONTENT {
@@ -2834,10 +2873,27 @@ async fn scim(
     method: Method,
     Path(rest): Path<String>,
     Query(query): Query<BTreeMap<String, String>>,
-    body: axum::body::Bytes,
+    body: axum::body::Body,
 ) -> Result<Response, Failure> {
     let mut visit = visit(&bff, &headers)?;
     visit.token = None;
+    let authorization = text(&headers, axum::http::header::AUTHORIZATION);
+    // The token is decided before a byte of the body is read, so a caller without one cannot
+    // make this process buffer anything.
+    let probe: Json_ = backend(
+        &bff,
+        &visit,
+        "/internal/scim",
+        &json!({ "probe": true, "authorization": authorization }),
+    )
+    .await?;
+    if probe["status"] != 204 {
+        let status = probe["status"].as_u64().unwrap_or(500) as u16;
+        return Ok(scim_reply(status, probe["body"].clone()));
+    }
+    let Ok(body) = axum::body::to_bytes(body, SCIM_BODY_LIMIT).await else {
+        return Ok(StatusCode::PAYLOAD_TOO_LARGE.into_response());
+    };
     let parsed = if body.is_empty() {
         Json_::Null
     } else {
@@ -2860,7 +2916,7 @@ async fn scim(
         "method": method.as_str(),
         "path": rest,
         "query": query,
-        "authorization": text(&headers, axum::http::header::AUTHORIZATION),
+        "authorization": authorization,
         "body": parsed,
     });
     let reply: Json_ = backend(&bff, &visit, "/internal/scim", &envelope).await?;
@@ -3446,121 +3502,163 @@ async fn products_write(
 }
 
 pub fn router(bff: Shared) -> Router {
+    // Each route's own methods are guarded, so a path or method it does not take is answered
+    // 404 or 405 before any guard.
+    let guarded = |route: MethodRouter<Shared>| {
+        route.route_layer(middleware::from_fn_with_state(
+            bff.clone(),
+            json_after_guards,
+        ))
+    };
     let api = Router::new()
-        .route("/session", get(session))
-        .route("/login", post(login))
-        .route("/sign-in/second-factor", post(second_factor))
-        .route("/sign-in/:method", post(login_with))
-        .route("/sign-in/link/request", post(link_request))
-        .route("/sign-in/providers", get(oidc_providers))
-        .route("/sign-in/oidc/start", post(oidc_start))
-        .route("/sign-in/saml/start", post(saml_start))
-        .route("/passkeys", get(passkeys))
-        .route("/passkeys/challenge", post(passkey_challenge))
-        .route("/passkeys/register/start", post(passkey_register_start))
-        .route("/passkeys/register/finish", post(passkey_register_finish))
-        .route("/passkeys/remove", post(passkey_remove))
-        .route("/session/step-up", post(step_up))
-        .route("/factors", get(factors))
-        .route("/factors/totp/start", post(totp_start))
-        .route("/factors/totp/confirm", post(totp_confirm))
-        .route("/factors/totp/remove", post(totp_remove))
-        .route("/factors/recovery-codes", post(recovery_codes))
-        .route("/recovery/request", post(recovery_request))
-        .route("/recovery/complete", post(recovery_complete))
-        .route("/invite/accept", post(invite_accept))
-        .route("/recovery/cancel", post(recovery_cancel))
-        .route("/sessions", get(sessions))
-        .route("/sessions/revoke", post(session_revoke))
-        .route("/sessions/revoke-others", post(sessions_revoke_others))
-        .route("/logout", post(logout))
-        .route("/view", get(view))
-        .route("/aggregate", get(aggregate_run))
-        .route("/audit/verify", get(audit_verify))
-        .route("/search", get(search_run))
-        .route("/records", post(records))
-        .route("/members/:op", post(members))
-        .route("/subject-rights/erase", post(subject_erase))
+        .route("/session", guarded(get(session)))
+        .route("/login", guarded(post(login)))
+        .route("/sign-in/second-factor", guarded(post(second_factor)))
+        .route("/sign-in/:method", guarded(post(login_with)))
+        .route("/sign-in/link/request", guarded(post(link_request)))
+        .route("/sign-in/providers", guarded(get(oidc_providers)))
+        .route("/sign-in/oidc/start", guarded(post(oidc_start)))
+        .route("/sign-in/saml/start", guarded(post(saml_start)))
+        .route("/passkeys", guarded(get(passkeys)))
+        .route("/passkeys/challenge", guarded(post(passkey_challenge)))
+        .route(
+            "/passkeys/register/start",
+            guarded(post(passkey_register_start)),
+        )
+        .route(
+            "/passkeys/register/finish",
+            guarded(post(passkey_register_finish)),
+        )
+        .route("/passkeys/remove", guarded(post(passkey_remove)))
+        .route("/session/step-up", guarded(post(step_up)))
+        .route("/factors", guarded(get(factors)))
+        .route("/factors/totp/start", guarded(post(totp_start)))
+        .route("/factors/totp/confirm", guarded(post(totp_confirm)))
+        .route("/factors/totp/remove", guarded(post(totp_remove)))
+        .route("/factors/recovery-codes", guarded(post(recovery_codes)))
+        .route("/recovery/request", guarded(post(recovery_request)))
+        .route("/recovery/complete", guarded(post(recovery_complete)))
+        .route("/invite/accept", guarded(post(invite_accept)))
+        .route("/recovery/cancel", guarded(post(recovery_cancel)))
+        .route("/sessions", guarded(get(sessions)))
+        .route("/sessions/revoke", guarded(post(session_revoke)))
+        .route(
+            "/sessions/revoke-others",
+            guarded(post(sessions_revoke_others)),
+        )
+        .route("/logout", guarded(post(logout)))
+        .route("/view", guarded(get(view)))
+        .route("/aggregate", guarded(get(aggregate_run)))
+        .route("/audit/verify", guarded(get(audit_verify)))
+        .route("/search", guarded(get(search_run)))
+        .route("/records", guarded(post(records)))
+        .route("/members/:op", guarded(post(members)))
+        .route("/subject-rights/erase", guarded(post(subject_erase)))
         .route(
             "/subject-rights/erasure-receipts",
-            post(subject_erasure_receipts),
+            guarded(post(subject_erasure_receipts)),
         )
-        .route("/subject-rights/:op", post(subject_rights))
-        .route("/settings", get(settings_resolve_all))
-        .route("/settings/definitions", get(settings_definitions))
-        .route("/settings/save-definition", post(setting_save_definition))
-        .route("/settings/set-tenant", post(setting_set_tenant))
-        .route("/settings/set-team", post(setting_set_team))
-        .route("/settings/set-person", post(setting_set_person))
-        .route("/settings/:setting", get(setting_resolve))
-        .route("/operations/invoke", post(operations_invoke))
-        .route("/ledger/:op", post(ledger))
-        .route("/segments/:action", post(segments))
-        .route("/inbox/:action", post(inbox))
-        .route("/preview", post(preview))
-        .route("/lab/overview", get(lab_overview))
-        .route("/lab/run", post(lab_run))
-        .route("/lab/runs/:id", get(lab_result))
-        .route("/lab/apply", post(lab_apply))
-        .route("/lab/replay", post(lab_replay))
-        .route("/lab/verify", post(lab_verify))
-        .route("/reports/overview", get(reports_overview))
-        .route("/reports/run", post(reports_run))
-        .route("/reports/recount", post(reports_recount))
-        .route("/diagnostics", get(diagnostics))
-        .route("/dev/:action", post(dev))
-        .route("/identity/*action", get(identity_read).post(identity_write))
-        .route("/automation/runs", get(automation_runs))
-        .route("/automation/runs/:run/steps", get(automation_steps))
-        .route("/automation/exceptions", get(automation_exceptions))
-        .route("/automation/exceptions/settle", post(automation_settle))
-        .route("/jobs", get(jobs_list))
-        .route("/jobs/:action", post(jobs_write))
-        .route("/schedules/define", post(schedule_define))
-        .route("/automation/commands/:action", post(automation_command))
-        .route("/mail/send", post(mail_send))
-        .route("/mail/categories", post(mail_categories))
-        .route("/mail/suppressions", post(mail_suppressions))
-        .route("/mail/messages", get(mail_messages))
-        .route("/mail/counts", get(mail_counts))
-        .route("/mail/subscription", post(mail_subscription))
-        .route("/products", get(products_list))
-        .route("/ui", get(ui_manifest))
-        .route("/ui/parts/:hash", get(ui_part))
-        .route("/products/:action", post(products_write))
-        .route("/webhooks/deliveries", get(crate::webhooks::deliveries))
+        .route("/subject-rights/:op", guarded(post(subject_rights)))
+        .route("/settings", guarded(get(settings_resolve_all)))
+        .route("/settings/definitions", guarded(get(settings_definitions)))
+        .route(
+            "/settings/save-definition",
+            guarded(post(setting_save_definition)),
+        )
+        .route("/settings/set-tenant", guarded(post(setting_set_tenant)))
+        .route("/settings/set-team", guarded(post(setting_set_team)))
+        .route("/settings/set-person", guarded(post(setting_set_person)))
+        .route("/settings/:setting", guarded(get(setting_resolve)))
+        .route("/operations/invoke", guarded(post(operations_invoke)))
+        .route("/ledger/:op", guarded(post(ledger)))
+        .route("/segments/:action", guarded(post(segments)))
+        .route("/inbox/:action", guarded(post(inbox)))
+        .route("/preview", guarded(post(preview)))
+        .route("/lab/overview", guarded(get(lab_overview)))
+        .route("/lab/run", guarded(post(lab_run)))
+        .route("/lab/runs/:id", guarded(get(lab_result)))
+        .route("/lab/apply", guarded(post(lab_apply)))
+        .route("/lab/replay", guarded(post(lab_replay)))
+        .route("/lab/verify", guarded(post(lab_verify)))
+        .route("/reports/overview", guarded(get(reports_overview)))
+        .route("/reports/run", guarded(post(reports_run)))
+        .route("/reports/recount", guarded(post(reports_recount)))
+        .route("/diagnostics", guarded(get(diagnostics)))
+        .route("/dev/:action", guarded(post(dev)))
+        .route(
+            "/identity/*action",
+            guarded(get(identity_read).post(identity_write)),
+        )
+        .route("/automation/runs", guarded(get(automation_runs)))
+        .route(
+            "/automation/runs/:run/steps",
+            guarded(get(automation_steps)),
+        )
+        .route(
+            "/automation/exceptions",
+            guarded(get(automation_exceptions)),
+        )
+        .route(
+            "/automation/exceptions/settle",
+            guarded(post(automation_settle)),
+        )
+        .route("/jobs", guarded(get(jobs_list)))
+        .route("/jobs/:action", guarded(post(jobs_write)))
+        .route("/schedules/define", guarded(post(schedule_define)))
+        .route(
+            "/automation/commands/:action",
+            guarded(post(automation_command)),
+        )
+        .route("/mail/send", guarded(post(mail_send)))
+        .route("/mail/categories", guarded(post(mail_categories)))
+        .route("/mail/suppressions", guarded(post(mail_suppressions)))
+        .route("/mail/messages", guarded(get(mail_messages)))
+        .route("/mail/counts", guarded(get(mail_counts)))
+        .route("/mail/subscription", guarded(post(mail_subscription)))
+        .route("/products", guarded(get(products_list)))
+        .route("/ui", guarded(get(ui_manifest)))
+        .route("/ui/parts/:hash", guarded(get(ui_part)))
+        .route("/products/:action", guarded(post(products_write)))
+        .route(
+            "/webhooks/deliveries",
+            guarded(get(crate::webhooks::deliveries)),
+        )
         .route(
             "/webhooks/endpoints",
-            post(crate::webhooks::endpoint_create),
+            guarded(post(crate::webhooks::endpoint_create)),
         )
         .route(
             "/webhooks/endpoints/rotate",
-            post(crate::webhooks::endpoint_rotate),
+            guarded(post(crate::webhooks::endpoint_rotate)),
         )
         .route(
             "/webhooks/subscriptions",
-            post(crate::webhooks::subscription_create),
+            guarded(post(crate::webhooks::subscription_create)),
         )
         .route(
             "/webhooks/subscriptions/rotate",
-            post(crate::webhooks::subscription_rotate),
+            guarded(post(crate::webhooks::subscription_rotate)),
         )
         .route(
             "/files/upload",
-            post(crate::files::upload).layer(DefaultBodyLimit::max(crate::files::UPLOAD_LIMIT)),
+            guarded(
+                post(crate::files::upload).layer(DefaultBodyLimit::max(crate::files::UPLOAD_LIMIT)),
+            ),
         )
-        .route("/files/uploads/start", post(crate::files::start))
+        .route("/files/uploads/start", guarded(post(crate::files::start)))
         .route(
             "/files/uploads/:upload/chunks/:index",
-            post(crate::files::put_chunk).layer(DefaultBodyLimit::max(crate::files::CHUNK_LIMIT)),
+            guarded(
+                post(crate::files::put_chunk)
+                    .layer(DefaultBodyLimit::max(crate::files::CHUNK_LIMIT)),
+            ),
         )
-        .route("/files/uploads/:upload/finish", post(crate::files::finish))
-        .route("/files/sign", post(crate::files::sign))
-        .fallback(api_not_found)
-        .layer(middleware::from_fn_with_state(
-            bff.clone(),
-            json_after_guards,
-        ));
+        .route(
+            "/files/uploads/:upload/finish",
+            guarded(post(crate::files::finish)),
+        )
+        .route("/files/sign", guarded(post(crate::files::sign)))
+        .fallback(api_not_found);
     Router::new()
         .nest("/api", api)
         .route("/ws", get(socket))
