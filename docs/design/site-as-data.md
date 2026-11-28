@@ -1,19 +1,20 @@
 # The entire site as data (data tier, no tenant code)
 
-Workgraph ST-27. Status: design, revised after review round 1. Nothing here is built unless it
+Workgraph ST-27. Status: design, revised after review round 2. Nothing here is built unless it
 carries a citation.
 
 This doc covers the tier where a tenant changes its whole site (content, structure, look, navigation)
 by writing **data only**: no JavaScript, no CSS text, no HTML. Companion docs own the rest and are
-referenced, not repeated: `tenant-code.md` (tenant JS/CSS, the site and manage origins, sessions),
-`isolation-aws.md` (physical separation and the structural answer to phishing, being drafted),
-`guarantees.md` (what is proved and how a proof is tied to code), `seeding.md` (producing many sites).
+referenced, not repeated: `tenant-code.md` (tenant JS/CSS, the site and manage origins, sessions,
+surfaces), `isolation-aws.md` (physical separation and the structural answer to phishing),
+`bff-kernel.md` (the gateway kernel and its generated edge table), `guarantees.md` (what is proved and
+how a proof is tied to code), `seeding.md` (producing many sites).
 
 It builds on `docs/design-system.md` ("Screens as compositions", "Tenant-arranged layouts", "Tokens and
 themes", "Visibility", "Serving and caching"). That doc already designs templates, regions, widgets,
 overlays, theme seeds and per-class serving. Little of it is built. This doc says what is, adopts its
-serving model, extends it to the platform's public screens, chrome and theme, and fixes limits and the
-security model.
+serving model, extends it to the platform's public screens, chrome and theme, and fixes limits, rule
+evolution and the security model.
 
 "Kernel" means the backend kernel `crates/kernel`; "frontend kernel" is `web/src/kernel`.
 
@@ -26,7 +27,7 @@ security model.
 | Records (posts, authors, categories) | Tenant data, written through the kernel | `tenants/tidewater/tenant.json` `records`; `crates/backend/src/seed.rs` |
 | Publication record (name, tagline, about, colophon, accent, paper) | Tenant data, one record per tenant | `tenants/_templates/publication.json:58-75` (`singleton`, `accent_token`, `paper_token`) |
 | Settings, incl. the preset `ui_theme` | Tenant data | `crates/substrate/src/theme.rs:19-41` |
-| Schema: objects, queries, **views** with routes and sections | Tenant data, changed by `ChangeSchema` | `publication.json:170` (`queries`), `:202-345` (`views`, including `/login`, `/desk/**`, `/lab`, `/reports`, `/settings` at `:284-340`); `ViewDef` `crates/model-core/src/types.rs:5264-5337` |
+| Schema: objects, queries, **views** with routes and sections | Tenant data, changed by `ChangeSchema` | `publication.json:170` (`queries`), `:202-345` (`views`; `/login`, `/desk`, `/desk/new`, `/desk/edit/:slug`, `/desk/settings`, `/lab`, `/reports`, `/settings` at `:282-344`); `ViewDef` `crates/model-core/src/types.rs:5264-5337` |
 | Product screens, forms, actions, live bindings, error messages | Tenant data: `ui-element`s in `tenant-schema.ui` | `crates/kernel/src/ui.rs:1-34`; `UiElement` `types.rs:10635-10648` |
 | Manifest and parts of those | Derived by substrate, hash-named | `crates/substrate/src/ui.rs:1-27`, `definition` `:321-350`; served by `crates/backend/src/ui.rs:18-74` |
 | Layout of a product screen | Code: four kinds; pattern and region per section chosen by data-dependent heuristics | `UiScreenKind` `types.rs:10678-10691`; `compose` `web/src/kernel/compose.js:676-750` |
@@ -37,42 +38,48 @@ security model.
 | Navigation | Code, from spec `navLabel/navOrder/...` | `web/src/generated/screens.js:49,101`; `web/src/kernel/view.js:100-102` |
 | Header and footer | Code; site name and tagline are data, read from each view's `site` section | `web/src/views/shell.js:32-85`; `update.js:439,447` |
 | Theme | Names from fixed lists; CSS generated per preset at build time; the BFF reads the preset from the page view's `site` section | `theme.rs:14-17`, `resolve` `:94-113`; `routes.rs:1503-1523`, `data-*` on `<html>` `:2450-2453`; `web/src/main.js:61-64` |
-| Token catalogue, contrast pairs, accepted shortfalls | Platform data, build time only | `specifications/ui-catalogue.jsonc:8` (shape), `:92-107` (`contrastPairs`), `:108` (`themes`), `:164-172` (fieldnotes `acceptedShortfalls`: 8 pairs, floors 2.6-2.9); `ui-catalogue.jsonc:2` names `scripts/ui-tokens.mjs` as the reader |
+| Token catalogue, contrast pairs, accepted shortfalls | Platform data, build time only | `specifications/ui-catalogue.jsonc:8` (shape), `:92-107` (`contrastPairs`), `:108` (`themes`), `:164-172` (fieldnotes `acceptedShortfalls`: 8 pairs per scheme, floors 2.6-2.9), `:225-258` (paper and accent variants); `ui-catalogue.jsonc:2` names `scripts/ui-tokens.mjs` as the reader |
 | Rich text | Constrained Markdown, parsed to blocks, never HTML | `crates/substrate/src/markdown.rs:1-16`; `MAX_SOURCE_BYTES` `:11` |
-| Query budgets | **Built**: per-tenant scan, time and cost per minute, charged per whole view before any read | `crates/backend/src/query_budget.rs:1-18`, `plan_budget` `:45-63`, `view_charge` `:131-147`; charged at `ops.rs:944-946` |
-| Tenant files | Under `/files/` at **signed, expiring** addresses (at most 3,600 s), re-checked at delivery; `/media` is the frontend build directory, shared by all tenants | `crates/backend/src/files/address.rs:1-17`, `files/mod.rs:76`; `files/deliver.rs:1-12`; `routes.rs:3496` |
+| Query budgets | **Built**: per-tenant scan, time and cost per minute, charged per whole view before any read | `crates/backend/src/query_budget.rs:1-18`, `plan_budget` `:45-63`, `BoundCost` `:86-111`, `view_charge` `:131-147`; charged at `ops.rs:944-946` |
+| Tenant files | Under `/files/` at **signed, expiring** addresses (at most 3,600 s), re-checked at delivery; `/assets` and `/media` are the frontend build directories, shared by all tenants | `crates/backend/src/files/address.rs:1-17`, `files/mod.rs:76`; `files/deliver.rs:1-12`; `routes.rs:3494-3495` |
 
 So today content and data shape are tenant data; structure and look are mostly code. The one
 data-driven structure path is the product interface definition (D-8250), with a fixed vocabulary
 (`bundle.ui-unsupported`, `crates/spec-compiler/src/bundle_ui.rs:29-34,45`; `tenant-ui.js:14-18`).
 
 Routing today: the frontend kernel opens a platform screen whose route matches literally, then a
-tenant screen, then the catch-all (`update.js:247-252`); the kernel's screen check covers only route
-syntax, uniqueness among tenant screens and equality with the view's route (`kernel/src/ui.rs:190-227`);
-view routes are checked only for a leading `/` and string uniqueness (`kernel/src/schema.rs:588-592`).
-Platform pages read the manifest only when no non-catch-all platform route answers (`update.js:284-288`).
+tenant screen, then the catch-all (`update.js:247-252`); the kernel's screen check covers route syntax
+(`route_params`, `kernel/src/ui.rs:116-136`), uniqueness among tenant screens and equality with the
+view's route (`:190-227`); view routes are checked only for a leading `/` and string uniqueness
+(`kernel/src/schema.rs:585-594`). Platform pages read the manifest only when no non-catch-all platform
+route answers (`update.js:284-288`).
+
+**How a schema is checked and replayed today.** Every `ChangeSchema` re-checks the whole resulting
+schema: `TenantSchema::problems` runs every module's check, `ui::problems` last
+(`kernel/src/schema.rs:686-701`), and any problem refuses the intent (`transition.rs:2404`). The store
+journals every accepted intent with its exact context (`crates/simulation/src/journal.rs:1-9`);
+replay steps each through the current kernel and records "the kernel now rejects it" as a mismatch
+(`:96-122`); the Impact Lab's `basis` replays the journal to an earlier revision, which "must
+reproduce every recorded delta" (`crates/backend/src/lab.rs:455-460`). So any check added later is
+applied to all stored data and to all of history. Section 3.5 is the answer to that.
 
 ### 1.2 Defects to fix first, independent of this design
-
-These hold today and are worth fixing before any of the redesign.
 
 **D1. Every visitor is served the whole interface definition.** `of_site` loads the tenant and returns
 one definition per site; the session plays no part (`crates/backend/src/ui.rs:5-7,19-34`). The
 manifest lists every screen with its hash, so an anonymous visitor can fetch every part, including
 screens marked `auth: session` (`UiAuth`, `types.rs:10712-10719`) and admin screens. Each part carries
-the shapes of what it binds: object types, field ids, types and required flags, and the operations and
-inputs of its forms and actions (`substrate/src/ui.rs:21-26`, `definition` `:321-350`). So admin-only
-blocks, labels, action ids and the schema of admin-only objects are public. Minimal fix, before class
-serving (section 4): the backend resolves the caller's identity from the forwarded token, omits screens
-whose `auth` the caller does not meet and forms/actions whose operation the caller may not invoke, and
-serves a part only if its hash is in that caller's filtered manifest.
+the shapes of what it binds (`substrate/src/ui.rs:21-26`, `definition` `:321-350`). Minimal fix, before
+class serving (section 4): the backend resolves the caller's identity from the forwarded token, omits
+screens whose `auth` the caller does not meet and forms/actions whose operation the caller may not
+invoke, and serves a part only if its hash is in that caller's filtered manifest.
 
 **D2. `/api/ui` is unrated, uncached and unbounded.** It is under the `/api/` prefix that
 `is_page_or_view` excludes from the per-source request rate (`routes.rs:2504-2520,2574`); the manifest
 is served `uncached` (`:3268-3271`); every manifest or part request loads the tenant and builds the
-whole definition (`backend/src/ui.rs:24-30`), so a random-hash part request costs a full build. Nothing
-caps UI elements or views per tenant, or sections per view: `kernel/src/limits.rs` has `MAX_QUERIES`
-(`:19`) and `MAX_OBJECTS` but no view, element or schema-bytes cap.
+whole definition (`backend/src/ui.rs:24-30`). Nothing caps UI elements or views per tenant, or
+sections per view: `kernel/src/limits.rs` has `MAX_QUERIES` (`:19`) and `MAX_OBJECTS` but no view,
+element or schema-bytes cap.
 
 **D3. Platform screens take their data from whatever tenant view matches the path.** A tenant view
 with more literal segments, or a redefined `login` view, changes what the sign-in, desk and settings
@@ -82,23 +89,38 @@ template's `login` view answers `/login` (`kernel/src/ui.rs:213-221`).
 
 **D4. A view read can fall back to loading every record of every type it depends on.** When the
 covering load does not settle within `MAX_ROUNDS` (32, `crates/storage-api/src/covering.rs:22`),
-`view_state` loads `Need::AllOf` for every dependency (`crates/backend/src/view_load.rs:9-10,37-41`).
-The query budget charges the view from the schema (`view_charge`), not this load; its time is added
-afterwards (`query_budget.rs:9-10`). Whether a tenant can shape sections so the covering load never
-settles is suspected, not constructed.
+`view_state` loads `Need::AllOf` for every dependency (`crates/backend/src/view_load.rs:37-41`). The
+query budget charges the view from the schema, not this load; its time is added afterwards
+(`query_budget.rs:9-10`). Whether a tenant can shape sections so the covering load never settles is
+suspected, not constructed.
 
-### 1.3 Is there a BFF kernel?
+**D5. The schema header is read twice per view and compared as text under one process-wide lock.**
+`SchemaCache::decoded` compares the stored text with the cached text (`held == text`) while the guard
+of the `entries` mutex is alive, and that mutex serves every tenant of the process
+(`crates/storage-sqlite/src/lib.rs:938-961`). Every view read loads the header twice: in `ops::view`
+(`header(app, identity)`, `ops.rs:874`) and again in `view_state` (`store.load(&ctx.tenant, &[])`,
+`view_load.rs:29`). Today's largest header is about 440 KB (`lib.rs:934`). The cost grows with schema
+size and serialises other tenants' loads, so it must be fixed before any cap above today's size
+(section 2). Fix: compare a stored schema version or hash column, outside the lock; pass the header
+loaded by `ops::view` into `view_state` (which also gives both reads one schema).
 
-No. `crates/bff` depends on `protocol`, `substrate`, `kernel` (types) and `runtime`
-(`docs/architecture.md:40`). `guarantees.md` section 3.2 reads this in full and proposes naming
-**substrate** the BFF kernel (every page-shaping decision is one substrate function the BFF only
-serialises); this doc follows that. Two constraints from the code shape where things run:
+### 1.3 Where the pure functions live
+
+`crates/bff` depends on `protocol`, `substrate`, `kernel` (types) and `runtime`
+(`docs/architecture.md:40`); there is no BFF kernel today. `guarantees.md` 3.2 recommends substrate
+for page content (every decision about what a page or part contains) and a separate
+`crates/gateway-kernel` (`bff-kernel.md`) for edge security; both docs leave the crate choice as their
+open question 1. This doc needs only two things of that choice: (a) the parts, manifests and bootstrap
+are substrate functions the BFF serialises, and (b) the reserved-route projections are pure data
+generated from one table (5.2) into `strata-model-core`, which the kernel, substrate and either gateway
+placement can all read. It works with either answer.
+
+Two constraints from the code shape where things run:
 
 - **The kernel cannot call substrate.** `crates/kernel/Cargo.toml` depends only on `strata-model-core`,
-  serde, sha2 and the Unicode crates; substrate imports the kernel (`substrate/src/ui.rs:33`). Anything
-  the kernel decides must be in the kernel crate.
-- **The kernel holds no floats** (`kernel/src/settings.rs:197-198`). A float decision inside a kernel
-  check could differ by host and break journal replay (`docs/architecture.md:37`).
+  serde, sha2 and the Unicode crates; substrate imports the kernel (`substrate/src/ui.rs:33`).
+- **The kernel holds no floats** (`kernel/src/settings.rs:197-198`); a float decision could differ by
+  host and break replay (`docs/architecture.md:37`).
 
 So pure steps that need floats or produce data (theme derivation, rich preset expansion) run in
 substrate **before** the intent is built, and the kernel checks the result in integer arithmetic.
@@ -107,31 +129,40 @@ substrate **before** the intent is built, and the kernel checks the result in in
 
 The site definition is the set of interface elements in `tenant-schema.ui`, extended with new kinds.
 Keeping it in the schema gives one writer (the kernel, under `ChangeSchema`), ownership by product
-(`entity-kind` includes `ui-element`, `boundary.jsonc:2863`), the 200-change cap (`limits.rs:21`), a
-version, a schema notice to every open page (`substrate/src/subscribe.rs:271,454`) and install/upgrade
-with dry run and step-up (`backend/src/products.rs:10-12`).
+(`entity-kind` includes `ui-element`, `boundary.jsonc:2863`), a version, a notice to open pages
+(`substrate/src/subscribe.rs:271,454`) and install/upgrade with dry run and step-up
+(`backend/src/products.rs:10-12`).
 
 | Variant | What | Part |
 |---|---|---|
-| `screen` (changed) | gains optional `body` (a block tree), `audience` and `surface` (`site` default, or `manage`); `kind` without `body` means one `auto-screen` block (3.6) | one part per screen per class |
+| `screen` (changed) | gains optional `body` (a block tree), `audience` and `surface` (`site` or `manage`, required from rule set 1; see below); `kind` without `body` means one `auto-screen` block (3.6) | one part per screen per class |
 | `shell` (new) | header, footer, side regions as block trees; one per audience variant | `shell` part |
 | `nav` (new) | named menus: ordered entries with label, target, audience | inside the `shell` part |
 | `theme` (new) | the resolved token map plus the seeds it came from (section 6); one per tenant | `theme` part, inlined in the bootstrap |
 | `layout` (design-system.md) | a tenant overlay on a product screen | merged by substrate into the screen part |
 | `form`, `action`, `live-binding`, `error-message`, `presentation` | unchanged | as today |
 
-**Size.** The `ui` member sits in the tenant schema document, which storage reads on every load and
-commit and compares as text against the cached copy (`crates/storage-sqlite/src/lib.rs:933-961`;
-today's largest is about 440 KB for fourteen enterprise products, `:934`). Per-part caps alone would
-let it grow to tens of MiB. New kernel limits, checked on the canonical encoding (`canon`):
+Every `ui-element` and every view also gains `rules` (the rule set it was accepted under, 3.5) and
+`frozen` (set only by the platform migration job, 3.5 item 8).
 
-| Limit | Value | Note |
-|---|---|---|
-| `MAX_UI_BYTES` (encoded `ui` member) | 1 MiB | the aggregate; per-screen caps are derived from it |
-| `MAX_SCHEMA_BYTES` (whole schema document) | 4 MiB | about 9x today's largest; protects the hot header whatever grows |
-| `MAX_UI_ELEMENTS` | 2,000 | |
-| `MAX_VIEWS` | 500 | as `MAX_QUERIES` |
-| Screens | 300 | within `MAX_UI_BYTES` |
+**Surface default.** Owner decision 5 and `tenant-code.md` 4.2 make `manage` the default surface of
+contracts, objects and views. Applied to stored views with no `surface`, that would stop every public
+page on `S_t`. So: a view or screen stamped rule set 0 (every stored one) has no default; the rule
+set 1 migration (8.3 step 2) writes `surface` on every one explicitly. From rule set 1, `surface` is
+required on every changed view and screen; tools write `manage` unless told otherwise.
+
+**Size.** The `ui` member sits in the tenant schema document, which storage reads on every load and
+commit (D5). New kernel limits, checked on the canonical encoding (`canon`); aggregates follow 3.5
+item 5 (an intent may not increase a total that is over its cap):
+
+| Limit | Phase 1 (until D5 is fixed) | After D5, from a measurement | Note |
+|---|---|---|---|
+| `MAX_SCHEMA_BYTES` (whole schema document) | 1 MiB | set from `crates/ws-bench` per-request cost; target 4 MiB | today's largest is about 440 KB |
+| `MAX_UI_BYTES` (encoded `ui` member) | 512 KiB | target 1 MiB | the aggregate; per-part caps in 3.3 |
+| `MAX_UI_ELEMENTS` | 2,000 | | |
+| `MAX_VIEWS` | 500 | | as `MAX_QUERIES` |
+| Screens | 300 | | within `MAX_UI_BYTES` |
+| `MAX_DECIDING_GROUPS` | 32 per tenant | | D-DS-24, in the kernel's table because the class space is exponential in it (section 4) |
 
 Content-addressed bodies outside the header were considered and deferred (section 11).
 
@@ -158,15 +189,14 @@ the interpreter (the pattern the token table uses today).
 content-addressed and shared by a class, so it cannot carry signed, expiring addresses. The backend
 mints addresses at read time: for bound images inside the view read; for static images, the view reply
 gains an `assets` map (file id to address) for the file ids the screen and shell parts name. Files in
-an anonymous class's parts must be public (`Scope::Public`, `address.rs:28-35`), whose addresses are
-content-derived and edge-cacheable (`copy-edge-public-media`, `boundary.jsonc:10079`). A page open past
-an address's expiry re-reads the view. SVG and other markup stay refused at upload (`files/sniff.rs:6`).
+an anonymous class's parts must be public (`Scope::Public`, `address.rs:28-35`). A page open past an
+address's expiry re-reads the view. SVG and other markup stay refused at upload (`files/sniff.rs:6`).
 
 Front page body sketch:
 
 ```jsonc
-{ "id": "publication_site__home", "route": "/", "view": "home", "title": "${data.site.fields.name}",
-  "auth": "anyone", "query": [],
+{ "id": "publication_site__home", "route": "/", "view": "home", "surface": "site", "rules": 1,
+  "title": "${data.site.fields.name}", "auth": "anyone", "query": [],
   "body": { "id": "root", "block": "split", "children": [
     { "id": "lead", "block": "record-card", "bind": { "section": "featured" },
       "props": { "title": "title", "body": "body", "meta": ["author", "published_at"], "size": "lead" } },
@@ -183,27 +213,26 @@ screen's view, never a query, record id or another tenant's anything.
 
 - **No new read path.** The view is read as today (`view_load.rs`, `substrate/src/view_needs.rs`), each
   section through the kernel's `read` under the viewer's `Context`; substrate projects the rows
-  (`project.rs:810-830`: principals never sent, unreadable references become `{"ref": null}`). Which
-  records and fields a viewer receives is the kernel's decision, whatever the tenant writes.
+  (`project.rs:810-830`: principals never sent, unreadable references become `{"ref": null}`).
 - **Shape checking.** Field names in props are checked at define time against the section's shape
   (already fingerprinted per part, `substrate/src/ui.rs:22-26`).
+- **Surface.** A `site` screen binds a `site` view. Forms and actions whose operation the backend's
+  surface gate classifies as `manage` (`tenant-code.md` 4.2) are dropped from parts served on `S_t` by
+  narrowing (section 4); the author tool warns at define time.
 - **The shell's data.** The shell binds a dedicated **site view** (view id `site`). The backend's view
   reply gains a `shell` member: the site view read in the same request, from the same snapshot, under
-  one budget admission (`view_charge(page) + view_charge(site)`). The site view is restricted by the
-  kernel to single sections and sections of at most 24 rows on `Window` or `Index` plans (no scans),
-  so its charge is small and a post write does not fan out into large re-reads. Its `depends_on` joins
-  the page's, so the existing live binding re-reads both.
+  one budget admission (`view_charge(page) + view_charge(site)`). The kernel restricts the site view to
+  single sections and sections of at most 24 rows on `Window` or `Index` plans (no scans). Its
+  `depends_on` joins the page's, so the existing live binding re-reads both.
 - **Consumers of today's per-view `site` section** must move: the BFF theme resolution
-  (`routes.rs:1503-1523`) reads the `theme` element instead; the BFF first-paint description
-  (`routes.rs:2421`) and the frontend chrome (`update.js:439,447`) read `shell`; the desk settings form
-  (`update.js:418`) and the publication page builders (`publication-pages.js:114,156-158`) keep the
-  `site` section on their own views until those screens are deleted or moved (8.3).
-- **Who is served a block** is decided when parts are built per audience class (section 4), not in the
-  browser.
+  (`routes.rs:1503-1523`) reads the `theme` element; the BFF first-paint description (`routes.rs:2421`)
+  and the frontend chrome (`update.js:439,447`) read `shell`; the desk settings form (`update.js:418`)
+  and the publication page builders (`publication-pages.js:114,156-158`) keep the `site` section on
+  their own views until those screens are deleted or moved (8.3).
 
 ### 3.3 Limits and cost
 
-Structure, checked by the kernel at define time:
+Structure, checked by the kernel at define time (all rule set 1):
 
 | Limit | Value | Basis |
 |---|---|---|
@@ -213,76 +242,128 @@ Structure, checked by the kernel at define time:
 | Static `text` | 20 KB Markdown | below `markdown::MAX_SOURCE_BYTES` (`markdown.rs:11`) |
 | Labels, titles | 200 bytes, one line | `MAX_TEXT` (`kernel/src/ui.rs:47`) |
 | Nav | 100 entries per menu, 8 menus | new |
-| Sections per view | 16, of which at most 2 on a `Scan` plan | new; nothing bounds it today (D2) |
+| **Queries per view** (sections + marks + joins) | 24, of which at most 2 on a `Scan` plan | `view_charge` charges every section, mark and join query (`query_budget.rs:131-147`), so a section cap alone bounds nothing |
 | Rows per section | the query's page, at most `MAX_PAGE_SIZE` 200 | `limits.rs:31`; scans at most `MAX_SCAN_RECORDS` 10,000 (`:33`) |
 
-**Cost uses the budget that exists.** Each view read is charged before any record is read:
-`view_charge` sums every section's query plus marks and joins under `BoundCost` (a window charges a
-page, an index plan `MAX_PLAN_CANDIDATES`, a scan 10,000 counted twice for cost;
-`query_budget.rs:86-111,131-147`). Over the minute's quota the whole read is `throttled`; a charge
-alone past a quota is `invalid` (`:5-9`). Decisions:
+The scan count is plan-dependent only through `plan_query`, which is a kernel function of the schema
+(`kernel/src/query_plan.rs`), so the kernel can enforce it.
 
-1. **Whole-view refusal stays.** A refused page shows the frame's error state. Per-section admission
-   was rejected: the charge is taken before any read from the schema alone so a refusal reveals nothing
-   about records (`:12-13`); partial admission would need an order of sections and makes pages draw
-   differently under load.
-2. **Define-time check.** `view_charge` depends only on the schema, so it is the worst case. The kernel
-   cannot see plans (they are backend configuration), so it enforces the plan-independent caps above;
-   the backend's publish preflight refuses a view whose `view_charge` alone exceeds the tenant's current
-   plan quota (the same rule that would make every read `invalid`), naming the view and the quota.
+**Cost uses the budget that exists.** Each view read is charged before any record is read:
+`view_charge` sums every query under `BoundCost` (a window charges a page of 200, an index plan
+`MAX_PLAN_CANDIDATES` = 1,600, a scan 10,000 scan and **20,000 cost**, weight 2;
+`query_budget.rs:86-111`; `query_plan.rs:90-93`). Over the minute's quota the whole read is
+`throttled`; a charge alone past a quota is `invalid` (`query_budget.rs:5-9`). Decisions:
+
+1. **Whole-view refusal stays.** Per-section admission was rejected: the charge is taken from the
+   schema alone so a refusal reveals nothing about records (`:12-13`); partial admission would need an
+   order of sections and makes pages draw differently under load.
+2. **Define-time check.** The kernel enforces the plan-independent caps above; the backend's publish
+   preflight refuses a view whose `view_charge` alone exceeds the tenant's current plan quota (the
+   rule that would make every read `invalid`), naming the view and the quota.
 3. **Shell is counted.** A page's charge is its view plus the site view (3.2).
 4. **D4 is closed** by bounding the fallback: `view_state` refuses to fall back when the dependencies
-   hold more than `sections x MAX_SCAN_RECORDS` records (the store counts) and returns `unavailable`
-   for that view; the fallback's time is already charged afterwards.
-5. **Consequence to state plainly.** Anonymous reads spend the tenant's budget. On the default plan
-   (scan 500,000 per minute, `:57-61`) a page with one scan section can be read about 50 times a minute
-   before every page of that tenant throttles. Public sites need index-backed sections or a cache of
-   anonymous view replies (open question 3).
+   hold more than `queries x MAX_SCAN_RECORDS` records (the store counts) and returns `unavailable`.
+5. **Anonymous load, stated with the right numbers.** On the default plan (cost 500,000 per minute,
+   `query_budget.rs:57-61`) a page with one scan query plus a window-plan site view costs 20,200, so
+   about **24 uncached reads a minute** exhaust the tenant. One source may make 600 page and view
+   requests a minute (`crates/bff/src/limits.rs:20-28`). Today the budget is one per tenant
+   (`ops.rs:944-946`), shared by public pages and the owner's desk. Section 3.7 changes that.
 
 ### 3.4 Validation and where each step runs
 
 | Step | Runs in | When |
 |---|---|---|
-| Author-time catalogue lookups, new codes `ui.catalogue.unknown`, `ui.block.placement`, `ui.block.binding`, `ui.block.limit`, `ui.route.reserved`; `bundle.ui-unsupported` stays for undrawn features | specc (`bundle_ui.rs`) | bundle build |
-| Theme derivation from seeds (floats, OKLCH) | substrate, called by the author tool, specc, or the backend shell's theme endpoint | **before** the intent |
-| Rich preset expansion (if any beyond `auto-screen`) | substrate, same callers | before the intent |
-| Structure, bindings, limits, reserved routes, theme types and integer contrast | kernel `ui::problems` (`kernel/src/ui.rs:585-604`) | every `ChangeSchema` (install, upgrade, owner edits, agents, seeding through the normal path, `seed.rs`) |
+| Author-time catalogue lookups, codes `ui.catalogue.unknown`, `ui.block.placement`, `ui.block.binding`, `ui.block.limit`, `ui.route.reserved`, `ui.route.prefix`, `ui.control.credential`; `bundle.ui-unsupported` stays for undrawn features | specc (`bundle_ui.rs`) | bundle build |
+| Theme derivation from seeds (floats, OKLCH) | substrate, called by the author tool, specc, or the backend theme endpoint | **before** the intent |
+| Rule-set stamping of changed elements; field-removal orphaning edits | substrate change planner | before the intent |
+| Structure, bindings, limits, reserved routes, theme types and integer contrast, stamps, all per rule set | kernel `ui::problems` (`kernel/src/ui.rs:585`) and the view part of `schema::problems` | every `ChangeSchema` |
 | Plan-dependent cost preflight | backend shell | publish |
-| Tolerance: an unknown block or missing section draws nothing | frontend kernel | draw |
+| Tolerance: an unknown block, a frozen element or a missing section draws nothing | frontend kernel | draw |
 
-The kernel decides intents; it does not rewrite them (`kernel/src/transition.rs:2404`). Whatever
-substrate produced arrives in the intent and is checked as data.
+The kernel decides intents; it does not rewrite them (`kernel/src/transition.rs:2404`).
 
 `Composition.lean` models a flat widget list (`check_iff`, `incremental_valid`, `orphan_valid`). Trees,
-per-slot counts and row templates need the model extended; that, and tying it to the kernel check, is
-`guarantees.md`'s (its section 3.3, "Composition model and its check").
+per-slot counts, row templates and the rule-set stamps of 3.5 need the model extended; that is
+`guarantees.md`'s (its 3.3, "Composition model and its check").
 
-### 3.5 Catalogue evolution and orphaning
+### 3.5 Rule sets: a new check never locks out stored data or history
 
-The kernel re-checks the whole schema on every `ChangeSchema`: `TenantSchema::problems` runs
-`ui::problems` over every element (`kernel/src/schema.rs:690-701`) and any problem refuses the intent
-(`transition.rs:2404`). If a platform release narrowed the catalogue, every tenant whose stored site no
-longer passes would have every later schema change refused, including unrelated product installs.
+Every check this doc adds narrows what is accepted today, and stored data already violates several:
 
-Rules:
+- reserved routes: the enterprise `assets` product defines seven views and six screens under
+  `/assets/...` (`tests/corpus/enterprise/assets.jsonc:130-167`); the template has views at `/login`,
+  `/desk`, `/desk/new`, `/desk/edit/:slug`, `/desk/settings`, `/lab`, `/reports`, `/settings`
+  (`publication.json:282-344`). A scan of every route in `tests/corpus/enterprise/*.jsonc` and
+  `tenants/` finds no other collision (first segments are the product ids, `/desk`, and the template's
+  public paths);
+- caps, pattern uniqueness, view route grammar, required `surface`, the block catalogue, contrast
+  pairs, the `/apps/` rule on `M_t` (5.1).
 
-1. **A catalogue only widens within a major version.** Adding blocks, props or tokens, or loosening a
-   limit, needs nothing.
-2. **A narrowing is a two-release migration.** Release N+1 carries catalogues N and N+1. The kernel
-   checks elements **changed by the intent** against N+1 and unchanged elements against N. A backend
-   worker job, run as the platform principal, builds for each tenant one `ChangeSchema` with
-   `expected_version` (substrate `ui::orphan(schema, catalogue) -> (changes, report)`): it drops failing
-   **tenant overlay** entries and tenant-owned blocks, and records the report in the change audit
-   (`backend/src/change_audit.rs`) with a notice to every owner. **Product-owned** elements that fail are
-   not touched: the product's next upgrade must fix them, and the job reports the tenant as blocked on
-   that product. Release N+2 drops catalogue N once the job reports every tenant migrated.
-3. **Schema changes that remove a field a block names**: refused while a product-owned block names it;
-   a tenant overlay entry that names it is orphaned in the same intent, which the change planner
-   (substrate, before the intent) adds as explicit remove edits, so the kernel still only accepts or
-   refuses.
+With the whole-schema re-check, the release that adds any of them would refuse every later schema
+change of an affected tenant, and replay would re-decide history under it (1.1). The rules:
 
-The "changed against N+1, unchanged against N" rule is not what `incremental_valid` states (that rule
-assumes the catalogue does not narrow); `guarantees.md` needs the two-catalogue variant modelled.
+1. **Numbered rule sets.** Every check a release adds or tightens in `ui::problems` or the view part
+   of `schema::problems` belongs to a rule set `k`: a `since` number on the check plus versioned
+   parameter tables (catalogue version, limits, reserved projection). Today's checks are set 0. The
+   kernel crate keeps every set; they are tables and `since` gates, not copies of code.
+2. **A stamp per element.** Every `ui-element` and view carries `rules: k` (absent means 0). An element
+   that the intent defines or changes must carry `rules = ctx.rules` and pass that set. An unchanged
+   element must pass the set of its own stamp. The kernel checks stamps; substrate's change planner
+   writes them.
+3. **The deciding set is in the context.** `Context` gains `rules`, defaulting to 0 on decode, as
+   `verified_address` does (`model-core/src/types.rs:5657-5670`). The backend sets it to
+   `CURRENT_RULES` on every live intent; it is server-built like `tenant` and `now`, never tenant input.
+   The journal records the exact context, so replay and the Lab's `basis` decide each entry under the
+   set it was decided under, and old entries read 0. A kernel refuses a context naming a set it does not
+   know; replay by an older kernel reports such entries as decided by a newer kernel (as it lists other
+   `kernel_version`s today, `journal.rs:90-92`), not as mismatches.
+4. **Relational rules** (route pattern uniqueness, reserved prefixes, bindings): checked under
+   `ctx.rules` for every pair in which at least one element changed; a pair of unchanged elements under
+   the older stamp. Overlaps among grandfathered routes are broken by view id order in both matchers
+   (5.3).
+5. **Aggregates** (byte caps, counts): an intent that leaves a total over the current cap is accepted
+   only if it does not increase that total.
+6. **Serving declines; writing never blocks.** Where a serving rule would need a stored element changed
+   (a `site` view under a reserved prefix, a `manage` screen outside `/apps/`), the server does not draw
+   it and the kernel still accepts every unrelated intent.
+7. **Expand, then contract.** A release that introduces set `k+1` first ships knowing it with
+   `CURRENT_RULES = k` (it accepts and draws `k+1` stamps on unchanged elements); the next release makes
+   `k+1` current. Rolling back one release is then always safe. Deploy tooling refuses a rollback to a
+   release that does not know the highest stamp in any store (one query per cell). Schema changes are
+   `manage`-surface contracts (`tenant-code.md` 4.2), so only the manage plane writes schemas
+   (`isolation-aws.md` 4.5); a site plane on an older release only reads, and draws nothing for an
+   element whose stamp it does not know.
+8. **A window that closes.** The interpreter may drop what only set `k` allowed on a date fixed when
+   `k+1` becomes current (proposed 90 days). Before it, a backend worker job, as the platform principal,
+   builds per tenant one `ChangeSchema` with `expected_version`, recorded in the change audit
+   (`backend/src/change_audit.rs`) with a notice to every owner:
+   - tenant-owned elements: substrate `ui::orphan(schema, rules) -> (changes, report)` rewrites them to
+     pass the current set (failing overlay entries and blocks are dropped and listed);
+   - the theme: re-derived by substrate from its stored seeds against the current set; if that fails,
+     the base preset with the tenant's accent variant. Never dropped;
+   - platform-shipped products (the template, `publication_site`, the corpus products): a
+     platform-pushed upgrade in the same release;
+   - third-party product-owned elements still failing on the date: **frozen** (`frozen: true`): kept,
+     not drawn, excluded from every check, reported to the owner and the publisher. Redefining the
+     element unfreezes it, under the current set.
+   No tenant waits on a publisher past the date. Replay is unaffected, because sets are never deleted
+   from the kernel.
+9. **Schema changes that remove a field a block names**: refused while a product-owned block names it;
+   a tenant overlay entry that names it is orphaned in the same intent by explicit remove edits the
+   change planner adds.
+10. **Platform paths stop narrowing tenant routes.** After set 1, new platform paths on `S_t` go only
+    under `/_strata/` or `/.well-known/`, and tenant screens on `M_t` only under `/apps/` (5.1-5.2). A
+    new platform route then needs no new rule set.
+
+Widenings need none of this, except that rule 7 still applies (a release that adds a block is a
+narrowing for the release before it). Adding a theme token is a widening because a missing token
+resolves to the base preset's value (6.1). Adding a contrast pair is a set `k+1` rule, so it applies
+to a theme when the theme next changes.
+
+`incremental_valid` assumes the rules never narrow; the per-element-stamp variant, and a replay
+theorem ("deciding every journalled entry under its recorded set reproduces the recorded deltas"),
+are `guarantees.md`'s to state. A test replays a journal holding the template install (set 0) on the
+release that makes set 1 current and expects full agreement.
 
 ### 3.6 One fixed interpreter and presets
 
@@ -292,167 +373,283 @@ gains a tree walk. Layout blocks become layout nodes; data blocks reuse the node
 pattern nodes with values formatted (`compose.js:1-5`).
 
 **Presets do not expand into per-section blocks.** Today a section's region depends on the data and
-on the other sections: notifications go aside depending on how many lists there are, lists go aside
-when small and others are non-empty, and the template is `split` only when both columns end up
-non-empty (`compose.js:723-749`). A static tree written at define time cannot reproduce that. So a
-screen with `kind` and no `body` is drawn as one `auto-screen` block, which is today's `compose`
-unchanged. No expansion runs anywhere, the kernel checks `kind` as today, existing parts keep their
-hashes, and the migration is exact by construction. A tenant that wants control writes a `body`.
+on the other sections (`compose.js:723-749`). A static tree written at define time cannot reproduce
+that. So a screen with `kind` and no `body` is drawn as one `auto-screen` block, which is today's
+`compose` unchanged. Existing parts keep their hashes, and the migration is exact by construction.
+
+### 3.7 Anonymous reads and budget pools
+
+Two changes, so that one anonymous client cannot hold a tenant's pages, or its owner, at `throttled`.
+
+**An anonymous view-reply cache in the backend.** An anonymous read is the same for every anonymous
+visitor: one anonymous principal, settings resolved for it, the same subject-rights restrictions
+(`ops.rs:929-946`). So a reply is reusable, keyed by `(tenant, view id, route params, the normalised
+request including page and cursor, schema version, build id)`. An entry is dropped when a committed
+transition's events touch an object type in the view's `depends_on` (the matching that
+`subscribe.rs` already does for live notices), or when the tenant's settings or restrictions change.
+Exactness has one exception: visibility and queries can read the clock (`Expr::Now`,
+`query_plan.rs:1274`; `visible_in(..., ctx.now)`, `:1446`). A view whose queries, policies or
+redactions reference the clock is not cached; that is decided from the schema once per schema
+version. A hit charges nothing. The cache is bounded per tenant (proposed 2,000 entries, 32 MiB) and
+per process, least recently used first.
+
+**Budget pools.** The tenant's minute budget is split by the request's surface and session, which the
+backend knows (`tenant-code.md` 4.1-4.2): **manage** (a reserve, proposed 40%), **site signed-in**
+(30%) and **site anonymous** (30%). Public traffic can never spend the manage reserve; manage may
+borrow unspent site budget. Within the anonymous pool no single source (the BFF's `x-strata-source`)
+may spend more than 1/8 a minute. So a cache-defeating client (varying cursors or search terms)
+throttles only anonymous reads, and only after several sources; the owner's desk stays usable.
+Residual: many sources together can still drain the anonymous pool; the edge rate rules
+(`isolation-aws.md` 4.4) are the control there.
+
+**Live re-reads.** The frontend kernel coalesces re-reads of one view to one per two seconds; after a
+notice the first anonymous re-read misses and the rest hit.
 
 ## 4. Serving per audience class
 
 This adopts design-system.md "Serving and caching" (`docs/design-system.md:1085-1115`) and fixes D1 for
 good.
 
-- **The interface class** of a request: surface (`site` or `manage`, from the host kind, `tenant-code.md`
-  4.1), signed in or not, and the deciding role groups the viewer holds (the per-screen deciding-group
-  cap of D-DS-24, 32 groups per tenant).
-- **Class parts.** The backend (it holds the session and the schema) calls a substrate function
-  `definition_for(schema, class)`. It drops screens of the other surface, applies declared audiences
-  (screen `audience` and `auth`, block, shell variant and nav entry audiences), and prunes empty
-  containers. Per request it **narrows** the class part by the viewer's data audiences (forms and
-  actions whose operation the viewer may not invoke; section shapes of object types the viewer may not
-  read) and prunes again. `Visibility.lean` states this pipeline: `narrow_class_eq_render` (the narrowed
-  class part equals rendering for that viewer alone) and `renderClass_shared` (viewers agreeing on every
-  declared audience share the class part), `Visibility.lean:42-45,821,871`.
+- **The interface class** of a request: surface (`site` or `manage`, from the host kind,
+  `tenant-code.md` 4.1), signed in or not, and the deciding role groups the viewer holds (at most
+  `MAX_DECIDING_GROUPS`, section 2).
+- **Class parts.** The backend calls a substrate function `definition_for(schema, class)`. It drops
+  screens of the other surface and frozen elements, applies declared audiences (screen `audience` and
+  `auth`, block, shell variant and nav entry audiences) and prunes empty containers. The class part
+  keeps the **data audiences** of its elements: the Read audience of each section's object type and the
+  invoker audience of each form's or action's operation (`Visibility.lean` `dataAud`, `:565-567`).
+- **Narrowing is cached by audience vector.** A class part holds a finite list of distinct data
+  audiences `D1..Dn`. A viewer's **audience vector** is one bit per `Di`, `sees v Di`, which is
+  exactly what `narrow` reads (`Visibility.lean:800-810`). Narrowed parts and the narrowed manifest are
+  cached keyed by `(class key, vector)`, so two viewers with the same class and vector share them; the
+  part guard is then a lookup, not a narrowing. Computing a vector is `n` membership tests over the
+  viewer's roles. `Visibility.lean` states the pipeline: `narrow_class_eq_render` and
+  `renderClass_shared` (`:42-45,821,871`).
 - **What the viewer sees is computed on the narrowed result:** the manifest lists only the hashes of
   that viewer's narrowed parts; the **part guard** serves a part only if its hash is in the viewer's own
-  manifest; served parts carry no audiences or group names; class parts never leave the backend.
-- **Caching.** Class parts are cached in the backend keyed by `(tenant, interface hash, definition
-  format version, class)`. The interface hash is design-system.md's closed-list hash over schema members
-  (`:1115-1121`). The definition format version covers catalogue and substrate changes that alter parts
-  at an unchanged schema; it is bumped by the release, and the bootstrap carries the build id so a page
-  holding a manifest from an older build refetches it. A part request is answered from the cached hash
-  set, never by a build.
-- **Anonymous parts** are `public, immutable`; the anonymous manifest is revalidated with its hash as
-  entity tag. Everyone else: `no-store`. `/api/ui` and `/api/ui/parts/*` count in the per-source request
-  rate (D2).
+  narrowed manifest; served parts carry no audiences or group names; class parts never leave the
+  backend.
+- **Keys and misses.** Class parts are cached keyed by `(tenant, interface hash, definition format
+  version, class)`; the interface hash is design-system.md's closed-list hash (`:1115-1121`); the
+  definition format version is bumped by a release whose catalogue or substrate change alters parts at
+  an unchanged schema, and the bootstrap carries the build id so a page holding an older manifest
+  refetches. After an eviction or restart, a part request whose hash is in the viewer's freshly
+  computed narrowed manifest is built (bounded by the part caps, and counted against the per-source
+  request rate); any other hash is 404 and the client refetches the manifest. Caches are bounded by
+  entries and bytes.
+- **HTTP caching.** Anonymous parts: `public, max-age=300`, not `immutable`, so a part that a publish
+  withdraws (a confidential text published to `anyone` by mistake) stops being served by browsers
+  within five minutes; `cf-site` may cache `/api/ui/parts/*` for the same time, keyed by host and path
+  only. That is safe because a hash names its bytes: an edge copy can only ever be the anonymous part it
+  was. Signed-in parts: `private, no-store`. Every manifest, anonymous included: `private, no-cache`
+  with the narrowed manifest hash as entity tag; `cf-site` passes `/api/ui` and `/api/view` through
+  uncached with cookies (`isolation-aws.md` 4.4 needs that behaviour stated). `/api/ui` and
+  `/api/ui/parts/*` count in the per-source request rate (D2, 5.2).
 - **What remains public by design:** the anonymous class's parts, i.e. the public site's structure,
-  static text and the shapes of sections an anonymous visitor may read. Static text in a block with a
-  narrow audience is served only to that audience; a lint still warns when such text looks like data.
+  static text and the shapes of sections an anonymous visitor may read.
 
-What is not proved: the code against the model. design-system.md itself lists "the gateway's
-filtering" as not proved of the code (`:2002-2005`). The tie is a perturbation test (`guarantees.md`
-4.2): two definitions differing only in blocks hidden from class C give C byte-identical manifests and
-parts.
+What is not proved: the code against the model. design-system.md lists "the gateway's filtering" as
+not proved of the code (`:2002-2005`). The tie is a perturbation test (`guarantees.md` 4.2): two
+definitions differing only in blocks hidden from class C give C byte-identical manifests and parts.
 
 ## 5. Routing
 
-### 5.1 Origins
+### 5.1 Origins, and tenant screens on `M_t`
 
 Per owner decision 6, every tenant's current host becomes its **site** origin `S_t` and a new **manage**
 origin `M_t` serves sign-in, account, factors, desk, settings, Lab, reports and admin (`tenant-code.md`
-4.1-4.3, including the redirect-based sign-in with one-time codes). This applies to data-tier tenants
-too, so no credential screen is drawn on a tenant-styled origin. `M_t` pages use the platform preset
-only; the tenant's theme, shell and blocks are never applied there. Tenant screens with
-`surface: manage` (product admin screens) are served only on `M_t`, inside the platform frame.
+4.1-4.3). This applies to data-tier tenants too, so no credential screen is drawn on a tenant-styled
+origin. `M_t` never applies the tenant's theme, shell or blocks to platform pages.
 
-### 5.2 One reserved-route table
+**Tenant screens on `M_t`** (product admin screens: the corpus products' boards, libraries, settings)
+are allowed only under these rules, all kernel checks of rule set 1 or serving rules:
 
-Generated once from the spec (platform screens with their surface) plus the BFF router, into Rust
-(kernel, BFF) and JS (frontend kernel), and reused for `is_page_or_view` so the BFF and the kernel
-cannot drift. On `S_t`:
+1. **One prefix.** A `manage` screen's route is `/apps/<product id>/...`, never anything else; the
+   platform owns every other path on `M_t`. The `cf-manage` WAF allowlist (`isolation-aws.md` 4.4) is
+   the manage half of the edge table plus `/apps/*`.
+2. **Manage sessions only.** A `manage` screen's audience must require a manage-scope session; it is
+   never served to an anonymous visitor or to a site-scope session. The people who type site passwords
+   on `M_t` (site members signing in, `isolation-aws.md` 3.3) therefore never see tenant-composed
+   content there, and the people who do see it hold no typed credential that opens manage (manage is
+   passkey-only, `isolation-aws.md` C2-C5, G3).
+3. **No credential controls.** A form on a `manage` screen may not use the `password` control
+   (`UiControl::Password`, `types.rs:10785-10795`) or any control with a credential `autocomplete`
+   hint (`current-password`, `new-password`, `one-time-code`). A `text` control can still ask for a
+   secret; rule 2 bounds who can be asked and what they hold.
+4. **Marked as tenant content.** The platform frame draws the region inside a labelled boundary naming
+   the product; the platform's own navigation, account controls and sign-in never appear inside it.
+5. **Drawn by platform code only.** The region is the platform interpreter over data, under the
+   platform preset; no tenant theme, shell, block styling, script or stylesheet.
+
+**Reconciliation with `isolation-aws.md`.** Its "platform code only" (4.2) and "no tenant byte is ever
+served under the manage domain" (C1, G4) are about tenant-supplied *files and code* (G4's evidence and
+work are file delivery and `cf-manage` origins). `M_t` already draws tenant *records* (desk article
+titles, member names); this doc adds tenant UI definitions as data, drawn by platform code, only under
+`/apps/`, only to manage sessions. `isolation-aws.md` should state that reading in C1, 4.2 and G4 (5.4,
+"Cross-document items").
+
+### 5.2 One route table, generated
+
+There is one source: `bff-kernel.md`'s generated edge table (its 4.2), which gains rows for routes
+that are not contracts (static mounts `/assets`, `/media`; the `/login` redirect) and four columns:
+`surface` (`site`, `manage`, `service`), `reserved_site`, `reserved_manage` and `rated`. Every list
+in this doc set is a projection of it: the kernel's reserved prefixes (generated into
+`strata-model-core`, which the kernel may read), the frontend kernel's JS table, the `cf-manage` WAF
+allowlist, and `is_page_or_view` (the `rated` column: pages, `/api/view`, `/api/search`, `/api/ui`,
+`/api/ui/parts/*`, which today it cannot rate because it excludes `/api/`, `routes.rs:2504-2520`).
+`tenant-code.md` 4.3's 404 list is the same projection.
+
+Reserved on `S_t` (each entry reserves the path and every path under it):
 
 | Prefix | Owner |
 |---|---|
-| `/api/**`, `/ws` | site contracts (`tenant-code.md` 4.2) |
-| `/_strata/**` | sign-in redirect, session redeem, SDK, release manifest (`tenant-code.md` 4.3) |
-| `/_t/**` | release assets, the CDN seam of owner decision 9 |
-| `/files/**`, `/assets/**`, `/media/**`, `/.well-known/**` | file delivery and platform build assets (`routes.rs:3476-3497`) |
-| `/login`, `/desk/**`, `/settings`, `/lab`, `/reports`, `/federation/**`, `/scim/**`, `/token`, `/introspect`, `/keys`, `/webhooks/**` | manage routes: 404 on `S_t`, `/login` redirects to `/_strata/sign-in` (`tenant-code.md` 4.3) |
+| `/api`, `/ws` | site contracts (`tenant-code.md` 4.2) |
+| `/_strata`, `/.well-known` | platform; **every future platform path on `S_t` goes here** (3.5 item 10) |
+| `/_t` | release assets, the CDN seam of owner decision 9 |
+| `/files`, `/assets`, `/media` | file delivery and build assets (`routes.rs:3490-3495`); `/assets` and `/media` move under `/_strata/` later |
+| `/login` (303 to `/_strata/sign-in`), `/desk`, `/settings`, `/lab`, `/reports`, `/invite`, `/recovery`, `/federation`, `/scim`, `/token`, `/introspect`, `/keys`, `/webhooks` | manage and service routes: 404 on `S_t` (`tenant-code.md` 4.3) |
 
-The kernel refuses a `site` **view** or a `site` **screen** whose route falls under a reserved prefix
-(`ui.route.reserved`). Views gain a `surface` like screens; the template's `/login`, `/desk/**`,
-`/lab`, `/reports` and `/settings` views (`publication.json:284-340`) become `surface: manage`.
+Reserved on `M_t`: everything except `/apps/`.
+
+**"Under"** is a literal prefix of segments: a route falls under a prefix when its first segments are
+literals equal to the prefix's segments. `/:slug` falls under nothing, and at run time reserved
+prefixes are tested before any tenant route (5.3 rule 4), so `/:slug` never answers `/login`. The kernel
+refuses (`ui.route.reserved`) a `site` view or screen under a reserved-on-`S_t` prefix, and
+(`ui.route.prefix`) a `manage` screen outside `/apps/`.
 
 **Platform screens bind views by id, not by path (fixes D3).** On `M_t` the backend resolves a platform
 screen's view by the fixed view id the spec names (`viewName`), never by `match_route`, and returns
 only the sections the screen's contract declares as outputs (for sign-in, the `site` singleton,
-`contracts.js:288`). A tenant cannot add sections to, or shadow, what a platform screen reads.
+`contracts.js:288`). These platform-bound `manage` views (the template's `login`, `desk`, `desk_new`,
+`desk_edit`, `desk_settings`, `lab`, `reports`, `settings`) are exempt from the `/apps/` rule; their
+routes are not used on `M_t`.
 
-### 5.3 One path matcher
+**Data migration of rule set 1** (8.3 step 2), by the 3.5 job and platform-pushed upgrades:
 
-Three matchers disagree today: the Rust `match_route` drops empty segments and does not decode
-parameters (`project.rs:26-52`); the JS `matchTenantRoute` decodes and refuses empty segments
-(`tenant-ui.js:142-178`); the platform router strips trailing slashes (`update.js:159`); ties break by
-view-id order in Rust and manifest order in JS. One normalisation, specified once and implemented in
+| Stored | Becomes |
+|---|---|
+| Template views `/`, `/posts/:slug`, `/topics`, `/topics/:slug`, `/authors`, `/authors/:slug`, `/search`, `/about` | `surface: site` |
+| Template views `/login`, `/desk`, `/desk/new`, `/desk/edit/:slug`, `/desk/settings`, `/lab`, `/reports`, `/settings` | `surface: manage`, platform-bound |
+| `assets` product views and screens under `/assets/...` | `surface: manage`, routes `/apps/assets/...` (also fixes today's defect: on a full page load `/assets` is the build directory, `nest_service(ServeDir)`, which answers before the SPA fallback, `routes.rs:3494-3496`) |
+| The other 13 corpus products (`/crm/...`, `/people/...`, ...) | `surface: manage`, routes `/apps/<product>/...` |
+
+### 5.3 One path matcher and one route grammar
+
+Three matchers disagree today: the Rust `match_route` drops empty segments, does not decode parameters
+and requires equal segment counts (`project.rs:26-52`); the JS `matchTenantRoute` decodes and refuses
+empty segments (`tenant-ui.js:142-178`); the platform router strips trailing slashes (`update.js:159`);
+ties break by view-id order in Rust and manifest order in JS. One specification, implemented in
 `substrate::route` (canonical) and `web/src/kernel/route.js`:
 
-1. The path is split on `/`; a single trailing `/` is dropped; an empty interior segment (`//`) matches
+1. **Grammar, for views and screens alike** (today's screen grammar, `route_params`,
+   `kernel/src/ui.rs:116-136`, applied to views from set 1): `/` then segments that are lower-case
+   letters, digits, `-` and `_`, or a parameter `:name`. No empty segment, `%`, `?`, `#`, `.` or `..`,
+   and no wildcard; `match_route` compares `**` as a literal today, so the reserved table's prefix
+   notation is a property of the table, not a matcher feature.
+2. A request path is split on `/`; a single trailing `/` is dropped; an empty interior segment matches
    nothing (404).
-2. Literal segments compare byte for byte on the raw segment, case-sensitive.
-3. A parameter is percent-decoded once, after matching; a malformed escape matches nothing.
+3. Literal segments compare byte for byte on the raw segment; a parameter is percent-decoded once,
+   after matching; a malformed escape matches nothing.
 4. Reserved prefixes are tested on the normalised path before any tenant route.
-5. **Uniqueness is by pattern**, not string: two routes conflict when some path matches both with the
-   same literal count (`/posts/:a` and `/posts/:b`; `/a/:x` and `/:y/b`). The kernel refuses the pair, so
-   order never decides.
+5. **Precedence:** most literal segments wins (as `match_route`, `project.rs:48`); two routes whose
+   patterns overlap with the same literal count (`/posts/:a` and `/posts/:b`; `/a/:x` and `/:y/b`) are
+   refused by the kernel from set 1, so order never decides for stamped routes. Grandfathered overlaps
+   (3.5 item 4) break by view id order in both implementations.
 
 A conformance test runs one path corpus (`tests/routes/corpus.json`) through both implementations and
-the BFF's reserved-prefix test.
+the gateway's reserved-prefix projection, including parameter patterns against reserved names.
 
 ### 5.4 Precedence on `S_t`
 
 1. Reserved prefixes (platform, never tenant).
-2. Tenant screens (by 5.3).
+2. Tenant `site` screens (by 5.3).
 3. Yieldable platform public screens (front page, article, topics, ...) while the tenant has no screen
    there; deleted after migration (8.3).
 4. The tenant's not-found screen, else the platform's.
 
-Every page now needs the manifest (`wantsManifest` becomes "always"); the BFF inlines the viewer's
-manifest, shell part and theme part into the bootstrap (8.1).
+Every page now needs the manifest; the BFF inlines the viewer's manifest, shell part and theme part
+into the bootstrap (8.1).
 
 ## 6. Theme as validated tokens
 
 ### 6.1 Shape
 
-The `theme` element stores the **resolved token map** per scheme, plus the seeds it came from:
+The `theme` element stores the **resolved token map** for both schemes, plus the seeds it came from:
 
 ```jsonc
 { "theme": {
-    "base": "fieldnotes",
-    "seeds": { "accent": "#3f6b4a", "neutral": "warm", "schemes": ["light", "dark"], "density": "regular" },
-    "tokens": { "light": { "surface": "#f4f1ea", "accent": "#3f6b4a", "radius-1": "0.125rem", ... },
+    "base": "fieldnotes", "rules": 1,
+    "seeds": { "accent": "#3f6b4a", "neutral": "warm", "density": "regular" },
+    "tokens": { "light": { "surface": "#f4f1ea", "accent": "#3f6b4a", "radius-1": "2px", ... },
                 "dark":  { ... } } } }
 ```
 
-`tokens` is tenant-supplied data, typically produced by substrate's derivation from `seeds` in the
-author tool or the backend theme endpoint. The kernel checks `tokens`; `seeds` are kept only for
-re-editing and are not a guarantee. There is no derivation hash: a later change to the derivation
-recolours no tenant because the stored map is what is served.
+`tokens` is tenant-supplied data, typically produced by substrate's derivation from `seeds`. The kernel
+checks `tokens`; `seeds` are kept for re-editing and for the 3.5 job's repair, and are not a guarantee.
+A later change to the derivation recolours no tenant because the stored map is what is served.
+
+**Both schemes are required.** The visitor's light/dark toggle is chrome a shell cannot remove
+(section 7), so a theme that offered one scheme would meet a toggle with nothing to show.
+
+**A missing token resolves to the base preset's value**, at check and at serve time. Adding a token to
+the catalogue is therefore a widening (3.5).
 
 Token types, against the catalogue's real types (35 colour, 28 length, 5 number, 4 family, 3 shadow,
-2 duration, 1 easing):
+2 duration, 1 easing; `ui-catalogue.jsonc:12-90`):
 
-| Type | Accepted | Note |
+| Tokens | Accepted | Why |
 |---|---|---|
-| colour | `#rrggbb`, stored lower-case | |
-| length | a number with `rem` or `px` within the token's range | radius tokens are `length` (`ui-catalogue.jsonc:73-75`); the range cap is what refuses a pill (D-DS-31) |
-| number, duration | a number in range | |
-| family, shadow, easing | the base preset's value only, until the catalogue gains named scales | shadows are per-preset literal strings today (`:78-80` types, values in `themes`); family pairings are a design-system.md proposal, not catalogue data |
+| Colour, except the `Fixed` group | `#rrggbb`, stored lower-case | |
+| `Fixed` group: `swatch-*`, `qr-ground` (`:39-47`) | the base preset's value only (platform-only) | swatches name the accent choices; a dark `qr-ground` makes platform QR codes unreadable |
+| Fixed-unit length (`text-xs`, `text-sm`, `space-*`, `radius-*`, `border-*`, `size-control`, `width-*`) | a number with the token's one unit (`rem` or `px`, as the presets use it) within the token's range | the range cap is what refuses a pill radius (D-DS-31) |
+| `tracking-display` | a number with `em`, in a range (proposed -0.05 to 0.05) | presets use `-0.01em` and `-0.022em` (`:121,187`) |
+| Fluid length: `text-md` to `text-3xl`, `gutter` | the base preset's value only, until the catalogue gains named fluid scales | presets use `clamp(... rem + ... vw, ...)` (`:128,182-186,193`); accepting `clamp` and `vw` would reopen the CSS-function grammar |
+| Number (`leading-*`, `density`, `image-dim`), duration (`ms`) | a number in range | |
+| Family, shadow, easing | the base preset's value only, until the catalogue gains named scales | shadows are per-preset strings; family pairings are a design-system.md proposal |
 
-No free strings, no `url()`, `var()` or `calc()`, no fonts by URL. Ranges, and the named scales for
-family, shadow and easing, are additions to the catalogue.
+No free strings, no `url()`, `var()` or `calc()`, no fonts by URL. Every range is a catalogue addition
+and must include every shipped preset's value (a generated test).
 
 ### 6.2 The kernel's check, in integers
 
 In the kernel crate, from a generated table of the catalogue (token types and ranges, `contrastPairs`,
-each preset's values and `acceptedShortfalls`):
+each shipped combination's values, `acceptedShortfalls`):
 
-1. Every token of every offered scheme is present and of its type and range.
-2. Every pair of `contrastPairs` (text 4.5, non-text 3) meets its minimum in every offered scheme, in
-   fixed point as `Contrast.lean` models it (luminance 0..10000, AA as `9*(lo+500) <= 2*(hi+500)`,
-   `Contrast.lean:9-14,36`; the 3:1 test is the same form). Channel to linear luminance comes from two
-   256-entry integer tables (rounded down and up); the lighter colour uses the low bound and the darker
-   the high bound, so a pair the integer test accepts passes the real formula.
-3. A pair listed in the base preset's `acceptedShortfalls` is held to its floor instead, **only if both
-   tokens equal the base preset's values**. A tenant may keep fieldnotes as shipped (8 shortfalls,
-   `ui-catalogue.jsonc:164-172`) but may not introduce a new shortfall.
+1. Every token of both schemes is present (after base fill-in) and of its type and range.
+2. Every pair of `contrastPairs` (text 4.5, non-text 3) meets its minimum in both schemes, by the
+   conservative integer scheme of `guarantees.md` 3.5: per-channel lower and upper tables at a fixed
+   scale, exact integer weights 2126/7152/722, the lower luminance rounded down and the upper rounded
+   up, and the orientation chosen per pair by the test, so a pair the integer test accepts passes the
+   real formula whichever colour is lighter.
+3. **Shortfalls.** A pair listed in the base preset's `acceptedShortfalls` for a scheme is held to its
+   floor instead of its minimum only when the pair's two values occur **together in one shipped
+   combination** (preset, paper variant, accent variant, scheme) of that preset. The generated table
+   holds, per shortfall pair, the finite set of such value pairs; the test is membership. A tenant can
+   keep any shipped paper as it is, but cannot mix tokens from different variants into a combination
+   the floor was never measured for, and cannot introduce a shortfall.
 
-Proved: `onColour_meets_aa`, `search_finds` and `checkTheme_iff` (`Contrast.lean:44-83`). Not proved:
-the 3:1 minimum (the model is 4.5 only), the shortfall rule, and the tables. The tables are checked
-exhaustively against the float formula, as `guarantees.md` 4.2 proposes. This moves the tenant contrast
-check from substrate (where `guarantees.md` 3.3 places it) into the kernel, which is the only place
-every write path passes.
+Measured over every shipped combination (a scratch script over `ui-catalogue.jsonc`, float formula):
+every pair below its minimum is one that `acceptedShortfalls` lists, accent variants change none of
+them, and each is over its floor:
+
+| Paper | Scheme | `border-strong` and `control-border` on | Ratio | Floor |
+|---|---|---|---|---|
+| linen (default) | light | `surface` / `surface-sunk` | 2.948 / 2.615 | 2.9 / 2.6 |
+| linen | dark | `surface-raised`, `surface-overlay` | 2.995 | 2.8 |
+| stone | light | `surface-sunk` | 2.677 | 2.6 |
+| stone | dark | `surface-raised`, `surface-overlay` | 2.965 | 2.8 |
+| chalk | light | `surface-sunk` | 2.759 | 2.6 |
+| chalk | dark | `surface-raised`, `surface-overlay` | 2.879 | 2.8 |
+
+Neutral has no pair below its minimum. Reviewer B's integer reproduction of the scheme passes every
+shipped pair with a tightest margin of 2.6128 against the floor 2.6, so the margin is small and a test
+asserts that every shipped combination passes the integer check.
+
+Proved today: `onColour_meets_aa`, `search_finds`, `checkTheme_iff` (`Contrast.lean:44-83`), which take
+one luminance per token and are not this check. The theorem to add is `guarantees.md` 3.5's
+`checkThemeB` over lower and upper bounds, plus the 3:1 minimum and the shortfall membership; the
+`Contrast.lean` header (which describes float rounding, `:11-14`) is updated with it. This puts the
+tenant contrast check in the kernel, where `guarantees.md` 3.3 now places it.
 
 ### 6.3 From tokens to styles, with no CSS text
 
@@ -464,21 +661,25 @@ every write path passes.
 - **Per scheme.** Inline custom properties override every `[data-scheme]` and `prefers-color-scheme`
   rule, so the main thread holds both maps and re-applies the active scheme's map on `system_theme`
   (`main.js:130`) and on the visitor's toggle (`shell.js:64`).
+- **Reduced motion.** The same override would defeat the generated rule that sets `--dur-quick` and
+  `--dur-settle` to `0ms` under `prefers-reduced-motion` (`tokens-fieldnotes.css:277-282`; catalogue
+  `"reduced": "0ms"`, `ui-catalogue.jsonc:83-84`). So the main thread writes each token's catalogue
+  `reduced` value while `matchMedia('(prefers-reduced-motion: reduce)')` matches, and re-applies on its
+  change.
 - **The Dom model must grow.** `Client/Dom.lean` proves no attribute named `style` is ever set
-  (`script_output_sets_no_handler_style_or_url`, `:16-21`); a custom-property write is outside its
-  vocabulary. Add an op `setToken(name, value)` with `name` from the catalogue token list and `value`
-  from the typed grammar, and a theorem that no other style write exists (`guarantees.md`).
+  (`script_output_sets_no_handler_style_or_url`, `:16-21`). Add an op `setToken(name, value)` with
+  `name` from the catalogue token list and `value` from the typed grammar, and a theorem that no other
+  style write exists (`guarantees.md`).
 - First paint: the token map goes into the bootstrap JSON, never into a `<style>` element or attribute.
   The `data-accent`/`data-paper`/`data-theme` attributes (`routes.rs:2450-2453`) stay during migration.
 
-**Authority changes.** Today accent and paper are fields of the publication record, so whoever the
-publication object's policies allow to update it changes them (the desk settings form,
-`update.js:418`). As a `ui-element` the theme is published like the rest of the definition (8.2):
-owner, step-up. This is a product change to announce.
+**Authority changes.** Today accent and paper are fields of the publication record, writable by
+whoever its policies allow (the desk settings form, `update.js:418`). As a `ui-element` the theme is
+published like the rest of the definition (8.2): owner, step-up. This is a product change to announce.
 
 Rejected: a per-tenant stylesheet generated on the server (a serializer bug becomes CSS injection);
-other colour syntaxes; per-component restyling (tier-2 CSS, `tenant-code.md`); constructable
-stylesheets (`replaceSync` takes CSS text).
+other colour syntaxes; `clamp()`/`vw` in the length grammar; per-component restyling (tier-2 CSS,
+`tenant-code.md`); constructable stylesheets (`replaceSync` takes CSS text).
 
 ## 7. Navigation, header, footer and chrome
 
@@ -498,14 +699,14 @@ The `shell` replaces the masthead and colophon (`shell.js:32-85`):
 
 ```jsonc
 { "nav": { "id": "main", "entries": [
-    { "label": "Essays", "target": { "screen": "publication_site__home" }, "current": ["/", "/posts/*"] },
+    { "label": "Essays", "target": { "screen": "publication_site__home" }, "current": ["/", "/posts/:slug"] },
     { "label": "Desk", "target": { "platform": "screen-desk" }, "audience": "session" },
     { "label": "Mastodon", "target": { "href": "https://example.social/@x" } } ] } }
 ```
 
 - A target is a tenant screen id with params, a platform screen id (resolved to its `M_t` address), or an
   absolute `https:` or `mailto:` URL. That rule is a **new kernel check**: `safeUrl` also accepts
-  `http:` (`web/src/components/dom.js:89-92`).
+  `http:` (`web/src/components/dom.js:89-92`). `current` entries use the route grammar of 5.3.
 - Shell variants and nav entries are selected per class when parts are built (section 4); first match
   wins as `Visibility.lean` `select_sees`, `select_first` model it.
 - **Platform chrome a shell cannot remove:** the live-connection status, toasts and announcements, the
@@ -516,23 +717,31 @@ The `shell` replaces the masthead and colophon (`shell.js:32-85`):
 
 ## 8. Live update, publishing, migration
 
-### 8.1 Flow
+### 8.1 Flow and notices
 
 Today a `ChangeSchema` commit emits `SchemaChanged`, which becomes `Notice::Schema { version }`
-(`subscribe.rs:454`); the page refetches the manifest (`update.js:625`), keeps parts still listed, holds
-a replaced part until its successor arrives (`tenant-ui.js` `acceptManifest`, `held`) and ignores an
-older manifest (`manifestIsOlder`). Verified for the accent in a headless browser (shared brief; not
+(`subscribe.rs:271,454`); the page refetches the manifest (`update.js:625`), keeps parts still listed,
+holds a replaced part until its successor arrives (`tenant-ui.js` `acceptManifest`, `held`) and ignores
+an older manifest (`manifestIsOlder`). Verified for the accent in a headless browser (shared brief; not
 re-run here).
 
-Extended:
+Proposed, following design-system.md's serving model (`:1096-1105`):
 
-- Every page holds its class's manifest; the BFF inlines `{ manifest, shell part, theme part }`.
+- **Interface notices carry the viewer's manifest hash, not the schema version.** On a schema commit
+  the backend recomputes the narrowed manifest hash for each `(class, vector)` key held by a connected
+  socket (bounded by the distinct keys connected) and sends `Notice::Interface { hash }` only to
+  connections whose hash changed. An admin-only change therefore refetches nothing on public pages, and
+  a non-builder never learns the schema version. Builders (manage sessions with schema rights) keep
+  `Notice::Schema { version }`.
+- **`Notice::Release { hash }`** (the notice `tenant-code.md` 4.9 refers to): emitted when a release is
+  published, to every connection of that tenant on `S_t`; it carries the release manifest hash only.
+- Every page holds its class's narrowed manifest; the BFF inlines `{ manifest, shell part, theme part }`.
 - **Stale bootstrap.** A publish between the BFF building the HTML and the socket subscribing sends no
   notice, and the first `welcome` re-reads the view, not the manifest (`update.js:598-604`). The view
-  reply already carries `schema_version` (`contracts.js:288`); the frontend kernel refetches the
-  manifest whenever a view reply's `schema_version` is newer than the manifest's. Same on a build id
-  change (section 4).
-- A notice may change the viewer's class (membership, `update.js:629`): the manifest is refetched.
+  reply gains the viewer's `manifest_hash` from the same snapshot; the frontend kernel refetches the
+  manifest whenever it differs from the held one, and on a build id change (section 4).
+- A notice may change the viewer's class or vector (membership, `update.js:629`): the manifest is
+  refetched.
 - Changed `shell` and `theme` parts apply without reload (theme by re-applying the active scheme's map,
   shell by redrawing the frame).
 
@@ -540,41 +749,75 @@ Extended:
 
 - **Draft.** One interface draft per tenant outside tenant state, compare-and-swap, as design-system.md
   specifies (`Loop.lean` `draft_steps_frame`, `no_stale_draft_write`). Not built: there is no interface
-  draft store in `crates/backend` (only content drafts, `draft_save_flow`).
-- **Preview.** The draft run through `definition_for` against the live schema plus the draft, under a
-  preview token for the author only, data from the viewer-scoped snapshot (`Loop.lean`
-  `snapshot_readable`, `preview_depends_on_readable_only`).
-- **Publish.** One `ChangeSchema` with `expected_version`, by the owner with step-up. Per owner decision
-  1, as for code: an audit entry, a notice to every owner, one-click rollback, and an optional per-tenant
-  "require two owners" setting. Over 200 changes uses design-system.md's staged path.
-- **Step-up is per endpoint in the backend shell, not a kernel check** (`products.rs:10-12`,
-  `lab_apply.rs:13-14`). Every path that builds `Intent::ChangeSchema` (today `products.rs`,
-  `lab_apply.rs`, `lab.rs`, `settings.rs`, `inbox.rs`, `ledger.rs`, `change_audit.rs`,
-  `worker/commands.rs`) is listed in a test that asserts any path able to carry a `ui-element` change
-  requires owner plus step-up, or is the platform migration job of 3.5.
+  draft store in `crates/backend` (only content drafts).
+- **Preview is drawn only on `S_t`.** The author starts it on `M_t`; `M_t` issues a single-use,
+  60-second preview code carried to `S_t/_strata/preview` and redeemed like the site code
+  (`tenant-code.md` 4.2 steps 3-4: bodyless 303, burnt on first presentation, bound to a verifier cookie).
+  It yields a preview session of 15 minutes that grants reading the draft through `definition_for`
+  for that author, with data from the author's viewer-scoped snapshot (`Loop.lean` `snapshot_readable`,
+  `preview_depends_on_readable_only`), and nothing else: no writes, no manage contract. Tenant code on a
+  code-tier site can read that session's request token (`isolation-aws.md` C10); it gains the draft,
+  which the tenant owns anyway. `M_t` never draws the tenant's theme, shell or blocks (5.1).
+- **Publish is one change.** A new schema change kind `ui-replace` carries the whole canonical `ui`
+  member, counts as one change against `MAX_SCHEMA_CHANGES` and is bounded by `MAX_UI_BYTES`; the
+  kernel diffs it against the stored member to find the changed elements it stamps-checks, ownership-
+  checks and rule-checks. A definition publish is therefore always atomic: visitors never see an
+  intermediate site. Owner with step-up; per owner decision 1, an audit entry, a notice to every owner,
+  one-click rollback and an optional per-tenant "require two owners" setting. Installs that also add
+  objects, queries or views past 200 changes use design-system.md's staged path with the `ui-replace`
+  as the **last** stage, so no screen is drawn before its data exists (`seeding.md` relies on this for
+  full products). The 3.5 job uses the same shape.
+- **Every schema commit goes through one function.** `commit_schema(app, intent, authority)` in the
+  backend, where `Authority` can be constructed only by the step-up check (owner plus fresh step-up,
+  `products.rs:10-12`, `lab_apply.rs:13-14`) or as the platform job principal (the 3.5 job, seeding and
+  provisioning through `seed.rs` and `provision.rs`). A test asserts that nothing else passes an
+  `Intent::ChangeSchema` to `execute`: today intents are built in backend modules (`change_audit.rs`,
+  `inbox.rs`, `lab.rs`, `lab_apply.rs`, `ledger.rs`, `settings.rs`, `worker/commands.rs`) and in
+  substrate (`affordance.rs`, `bundle.rs`, `product.rs`, `staged.rs`, `stages.rs`), and executed by
+  `seed.rs`, `provision.rs` and `product_segments.rs`, so a list of builders would miss executors and
+  any new substrate builder.
 - **Rollback.** Keep the last 20 published `ui` members (canonical encoding, by hash) in a definition
-  history outside the schema. Rollback publishes an old one as a new `ChangeSchema`, checked against
-  the current schema and catalogue (it may be refused, or orphan entries by 3.5).
+  history outside the schema. Rollback publishes an old one as a new `ui-replace`; its changed elements
+  are re-stamped with the current set and must pass it. The dry run lists elements that fail; the owner
+  chooses to orphan them (3.5 item 8, tenant-owned only) or not to roll back.
 - **Products vs tenant edits.** Product-owned screens change by upgrade; tenant edits to them are
   overlays, so an upgrade never silently drops a tenant change.
 
 ### 8.3 Migration of fieldnotes and tidewater
 
 Both use `tenants/_templates/publication.json`; they differ in records and `accent`/`paper`
-(`tidewater/tenant.json`: `ink`, `stone`).
+(`fieldnotes/tenant.json:25-26`: `moss`, `linen`; `tidewater/tenant.json:17-18`: `ink`, `stone`).
+Neither sets a preset, so both resolve to fieldnotes (`routes.rs:1517-1522`).
 
-1. Fix D1-D4. Ship the limits of section 2 and 3.3, the definition cache and the `/api/ui` rate.
-2. Origin split (`tenant-code.md` 7), reserved table, view `surface`, platform screens binding views by
-   id, one matcher.
+1. **Fix D1-D5.** Ship the phase-1 limits of section 2, the 3.3 caps, the definition and narrowing
+   caches, the `/api/ui` rate, the anonymous reply cache and the budget pools (3.7).
+2. **Rule set 1, expand then contract (3.5 item 7).** Release A knows set 1; release B makes it current
+   and runs the 3.5 job with the data migration of 5.2 (explicit `surface` on every view and screen,
+   corpus products under `/apps/`). With it: the origin split (`tenant-code.md` 7), the edge-table
+   projections, platform screens binding views by id, one matcher. A replay test over a pre-migration
+   journal must agree fully.
 3. Ship the catalogue, tree interpreter, `shell`/`nav`/`theme`, class serving; inactive while no tenant
    has them. Mark public platform screens yieldable.
 4. Build `publication_site` whose screens reproduce today's pages (custom bodies, or `auto-screen` where
    the page is a product screen today). Prove parity with `scripts/shots.mjs` per tenant, including
    pages with empty and non-empty sections.
-5. Install it into both tenants by the normal path. The theme's base preset comes from the record's
-   `theme` field, else the `ui_theme` setting, else fieldnotes (the order `routes.rs:1517-1522` uses), so
-   a neutral-preset tenant stays neutral; `tokens` equal that preset's values for the tenant's accent and
-   paper variant, checked by a test against `tokens-<preset>.css`.
+5. **Install it into both tenants by the normal path, with a theme that passes the kernel check.** The
+   base preset comes from the record's `theme` field, else the `ui_theme` setting, else fieldnotes. The
+   `tokens` are that preset's values for the tenant's paper and accent variant, with `{token}`
+   references resolved (`ui-catalogue.jsonc:8`), checked by a test against `tokens-<preset>.css`. Why
+   that passes 6.1-6.2 for both tenants:
+
+   | Check | fieldnotes (linen, moss) | tidewater (stone, ink) |
+   |---|---|---|
+   | Colours | `#rrggbb` from the preset and variant | same |
+   | `Fixed` group | base values | base values |
+   | Fixed-unit lengths | `rem`/`px` values; ranges include every preset value by construction | same |
+   | `tracking-display` | `-0.022em`, in range | same |
+   | Fluid lengths (`text-md`..`text-3xl`, `gutter`) | equal the base preset's `clamp(...)` values | same |
+   | Family, shadow, easing, durations | base values; `120ms`, `520ms` in range | same |
+   | Contrast minima | all pairs pass except the six linen shortfall pairs per scheme (6.2 table) | all pass except stone's (6.2 table) |
+   | Shortfalls | each value pair occurs in the shipped (fieldnotes, linen, moss) combination; ratios 2.615-2.995 over floors 2.6-2.9 | each occurs in (fieldnotes, stone, ink); 2.677 and 2.965 over 2.6 and 2.8 |
+
 6. Keep reading `accent`/`paper` for one release, then drop the fields and constraints, the per-view
    `site` sections and the BFF's `site`-section theme path.
 7. Delete the yieldable platform screens, builders, renderers and generated public navigation.
@@ -582,43 +825,50 @@ Both use `tenants/_templates/publication.json`; they differ in records and `acce
 ## 9. Security in the data tier
 
 Attacker: a tenant owner, or an agent for one, who can write any definition the kernel accepts and any
-records, and can lure visitors (its own, or people who also hold accounts at other tenants). Goals: run
-script, read data they should not, exhaust shared capacity, harvest credentials, learn admin structure.
+records, and can lure visitors (its own, or people who also hold accounts at other tenants); also any
+anonymous HTTP client. Goals: run script, read data they should not, exhaust shared capacity, harvest
+credentials, learn admin structure.
 
 | # | Threat | Control | Evidence today / work needed |
 |---|---|---|---|
 | T1 | XSS through values, props, labels | No block takes HTML; text nodes only; allowed elements and attribute names; URL policy; constrained Markdown | `Client/Dom.lean` (three theorems); `markdown.rs:1-6`; CSP with Trusted Types (`routes.rs:2610`). Work: new blocks render through `dom.js` and join the Dom model's element list |
-| T2 | CSS injection through tokens | Typed tokens checked in the kernel and again on the main thread; `setProperty` on custom properties only; no generated CSS | Today: names from fixed lists, test with `"><script>` and `url(//evil)` (`theme.rs:87-113,137-142`). Work: kernel type check (6.2), main-thread check, `setToken` in the Dom model |
+| T2 | CSS injection through tokens | Typed tokens checked in the kernel and again on the main thread; `setProperty` on custom properties only; no generated CSS; no `clamp`/`calc`/`var`/`url` | Today: names from fixed lists, test with `"><script>` and `url(//evil)` (`theme.rs:87-113,137-142`). Work: 6.1-6.3, `setToken` in the Dom model |
 | T3 | Hostile links and images | Targets are screen ids or `https:`/`mailto:`; images are file ids with addresses minted per read; markup files refused | `safeUrl` accepts `http:` too (`dom.js:89-92`); `sniff.rs:6`. Work: kernel target check, `assets` map |
-| T4 | Exhaustion by huge definitions | `MAX_UI_BYTES`, `MAX_SCHEMA_BYTES`, element, view, screen, block, depth caps; class-part cache; part requests answered from cached hashes; `/api/ui` rated | Today none of these exist (D2). Work: all, in step 1 of 8.3 |
-| T5 | Expensive pages | Blocks add no reads; existing per-view budget, shell counted; section and scan caps; publish preflight; bounded fallback | `query_budget.rs`, `ops.rs:944-946`; fallback unbounded today (D4) |
-| T6 | Cross-tenant leak through bindings | Names resolve only in the tenant's schema; reads under `ctx.tenant`; part guard per viewer manifest; cache key includes tenant | `backend/src/ui.rs:5-7,67-73` (part lookup scoped to the site's current definition). Work: cache-key test |
-| T7 | Phishing by imitating platform screens | Structural, not by detection (owner decision 3): no credential screen on `S_t`; sign-in only on `M_t`, which never draws tenant theme, shell or blocks; reserved prefixes refused for site views and screens; platform screens read views by id | Today sign-in is on the tenant's styled origin and fed by a path-matched tenant view (D3). Work: `tenant-code.md` 4.1-4.2, section 5. **Residual:** a tenant page can still show a lookalike form built from a `text` control. The kernel refuses the `password` control in tenant forms as a lint-level defence (`UiControl`, `types.rs:10785-10795`), which stops nothing on its own. What makes a lookalike useless (separate registrable domains, what the user is trained to check) is `isolation-aws.md`'s |
-| T8 | Disclosure of restricted structure or schema | Parts built per class and narrowed per viewer; part guard; no audiences in served parts | Today every part goes to every visitor (D1). Work: section 4; perturbation test |
-| T9 | Admin UI exposed by restructuring | Platform admin stays code on `M_t`; tenant admin screens are `surface: manage` and under a strict role audience (design-system.md admin check) | `admin_needs_role`, `admin_never_to_default_member` are model theorems; the implementation is not built and not checked against them |
-| T10 | Unauthorised definition change | Owner plus step-up per endpoint; the `ChangeSchema` path test (8.2); audit, owner notice, optional two owners | `products.rs:10-12`. Owned by the backend shell, not the kernel |
-| T11 | Replay of an old definition to a client | Manifest version ordering; content hashes; build id | `tenant-ui.js` `manifestIsOlder`, `acceptManifest` |
-| T12 | Stale site after publish | `schema_version` comparison on every view reply | Window exists today (`update.js:598-604`) |
+| T4 | Exhaustion by huge definitions | Byte, element, view, screen, block, depth caps; header compared by version outside the lock (D5); class and narrowing caches; bounded rebuild on a miss; `/api/ui` rated | None exist today (D2, D5). Work: 8.3 step 1 |
+| T5 | Expensive pages | Blocks add no reads; per-view budget with the shell counted; queries-per-view and scan caps; publish preflight; bounded fallback | `query_budget.rs`, `ops.rs:944-946`; fallback unbounded today (D4) |
+| T6 | Cross-tenant leak through bindings | Names resolve only in the tenant's schema; reads under `ctx.tenant`; part guard per viewer manifest; every cache key includes tenant | `backend/src/ui.rs:5-7,67-73`. Work: cache-key tests for class, narrowing and anonymous reply caches |
+| T7 | Phishing by imitating platform screens | Structural (owner decision 3): no credential screen on `S_t`; sign-in only on `M_t`, which never draws tenant theme, shell or blocks; reserved prefixes; platform screens read views by id; manage credentials are passkeys and cannot be typed | Today sign-in is on the tenant's styled origin and fed by a path-matched tenant view (D3). Work: `tenant-code.md` 4.1-4.2, `isolation-aws.md` 3, section 5. Residual: a lookalike form on `S_t` can collect a site-member password of that tenant, bounded as `isolation-aws.md` C3 |
+| T8 | Disclosure of restricted structure or schema | Parts built per class and narrowed per audience vector; part guard; no audiences in served parts; anonymous parts withdrawable within 300 s | Today every part goes to every visitor (D1). Work: section 4; perturbation test |
+| T9 | Admin UI exposed by restructuring | Platform admin stays code on `M_t`; tenant admin screens are `manage`, under `/apps/`, manage sessions only | `admin_needs_role`, `admin_never_to_default_member` are model theorems; not built |
+| T10 | Unauthorised definition change | `commit_schema` with an `Authority` only step-up or the platform job can make; audit, owner notice, optional two owners | `products.rs:10-12`. Owned by the backend shell |
+| T11 | Replay of an old definition to a client | Manifest ordering; content hashes; build id | `tenant-ui.js` `manifestIsOlder`, `acceptManifest` |
+| T12 | Stale site after publish | `manifest_hash` on every view reply; interface notices | Window exists today (`update.js:598-604`) |
+| T13 | One anonymous client drains a tenant's budget, locking out its pages and its owner | Anonymous reply cache; budget pools with a manage reserve; per-source share of the anonymous pool; edge rate rules | Today one budget per tenant (`ops.rs:944-946`), about 24 scan-page reads a minute against a 600-a-minute source rate (3.3 item 5). Work: 3.7 |
+| T14 | A tenant form on `M_t` asks for a secret under the trusted domain | `/apps/` prefix only; manage sessions only; no `password` or credential-hint controls; labelled tenant region; manage is passkey-only | No such check today (`kernel/src/ui.rs` has none; `UiControl::Password` exists). Work: 5.1 rules 1-5. Residual: a `text` control can ask a manage user for their site password, bounded as C3 |
+| T15 | A platform release locks tenants out or breaks replay | Rule sets with per-element stamps, context-recorded set, expand-then-contract releases, a closing window with freeze | Not built; today every new check applies to all data and history (1.1). Work: 3.5 |
 
-Owners: T1, T3 frontend kernel and main thread (Dom model); T2 kernel plus main thread; T4, T7 (route
-and control refusals), T9 kernel; T5, T6 kernel `read` plus backend loading and budget; T8 substrate
-`definition_for` plus the backend's part guard; T10 backend shell; T7's origin split BFF and deployment
-(`tenant-code.md`, `isolation-aws.md`). Every Lean citation above is a model of the design; none is
-linked to an implementation today (`guarantees.md` section 2).
+Owners: T1, T3 frontend kernel and main thread (Dom model); T2 kernel plus main thread; T4 kernel
+(caps), storage (D5) and backend (caches); T5, T6, T13 kernel `read` plus backend loading, caches and
+budget; T7, T14 kernel (route and control refusals) plus `tenant-code.md` and `isolation-aws.md`
+(origins, credentials); T8 substrate `definition_for` plus the backend's part guard; T9 kernel; T10
+backend shell; T15 kernel and the backend job. Every Lean citation above is a model of the design;
+none is linked to an implementation today (`guarantees.md` section 2).
 
 ## 10. Where the code lives
 
 | Work | Crate / module | Kind |
 |---|---|---|
-| `shell`, `nav`, `theme`, `screen.body`, `surface` on screens and views; reserved table | `specifications/boundary.jsonc` (`ui-element` `:2866`, `ui-screen` `:2867`), generated into `model-core` | spec |
-| Block catalogue, token ranges and scales | `specifications/ui-catalogue.jsonc`, generated Rust (kernel crate) and JS tables | spec |
-| Structure, limits, reserved routes, pattern route uniqueness, theme type and integer contrast check, two-catalogue window | `crates/kernel/src/ui.rs`, `schema.rs`, `limits.rs` | kernel |
-| Theme derivation, rich preset expansion, `definition_for`, narrowing, `ui::orphan`, canonical route matcher | `crates/substrate/src/ui.rs`, `theme.rs`, new `route.rs` | substrate |
-| Class-part cache, part guard, view `shell` and `assets` members, fallback bound, publish preflight, draft store, history, migration job | `crates/backend` (`ui.rs`, `ops.rs`, `view_load.rs`, new `interface_drafts.rs`, `worker`) | backend shell |
-| Bootstrap inlining, `/api/ui` rate, reserved table in `is_page_or_view`, theme from the element | `crates/bff/src/routes.rs` | BFF |
+| `shell`, `nav`, `theme`, `screen.body`, `surface`, `rules`, `frozen`; `Context.rules`; `ui-replace` | `specifications/boundary.jsonc` (`ui-element` `:2866`, `ui-screen` `:2867`), generated into `model-core` | spec |
+| Block catalogue, token units, ranges and scales, shortfall value pairs | `specifications/ui-catalogue.jsonc`, generated Rust (kernel crate) and JS tables | spec |
+| Edge table columns and non-contract rows; reserved projections | specc, per `bff-kernel.md` 4.2; projections into `model-core` | spec |
+| Structure, limits, reserved routes, `/apps/` rule, credential controls, route grammar and pattern uniqueness, theme and integer contrast check, rule sets and stamps | `crates/kernel/src/ui.rs`, `schema.rs`, `limits.rs` | kernel |
+| Theme derivation, `definition_for`, narrowing by vector, `ui::orphan`, change planner stamps, canonical route matcher | `crates/substrate/src/ui.rs`, `theme.rs`, new `route.rs` | substrate |
+| Header compare by version, one header per view read | `crates/storage-sqlite/src/lib.rs`, `crates/backend/src/view_load.rs` | storage, backend |
+| Class, narrowing and anonymous reply caches; part guard; budget pools; view `shell`, `assets`, `manifest_hash`; fallback bound; preflight; draft store; history; `commit_schema`; rule-set job; interface notices | `crates/backend` (`ui.rs`, `ops.rs`, `query_budget.rs`, `view_load.rs`, new `interface_drafts.rs`, `worker`) | backend shell |
+| Bootstrap inlining, `/api/ui` rate via `rated`, theme from the element, preview redemption | `crates/bff` (or the gateway kernel, `bff-kernel.md`) | gateway |
 | Author-time checks, new codes | `crates/spec-compiler/src/bundle_ui.rs` | specc |
-| Precedence, manifest always, `schema_version` refetch, tree interpreter, JS matcher | `web/src/kernel/update.js`, `tenant-ui.js`, `compose.js`, new `route.js` | frontend kernel |
-| New renderers, shell renderer, per-scheme token application | `web/src/views/patterns/`, `shell.js`, `main.js` | main thread |
+| Precedence, manifest always, `manifest_hash` refetch, re-read coalescing, tree interpreter, JS matcher | `web/src/kernel/update.js`, `tenant-ui.js`, `compose.js`, new `route.js` | frontend kernel |
+| New renderers, shell renderer, per-scheme and reduced-motion token application | `web/src/views/patterns/`, `shell.js`, `main.js` | main thread |
 | `publication_site` product | location decided by `seeding.md` | data |
 
 ## 11. Alternatives rejected
@@ -626,40 +876,67 @@ linked to an implementation today (`guarantees.md` section 2).
 - **Blocks that carry their own queries.** Every block becomes a read path to authorise and budget, and
   the covering load loses its one-snapshot property.
 - **A separate site-definition store.** Duplicates versioning, ownership, notices and checks.
-- **Screen bodies as content-addressed blobs outside the schema header.** Keeps the hot header small but
-  adds a second store and breaks one-commit atomicity of a publish. `MAX_UI_BYTES` is the first answer;
-  revisit if 1 MiB is too small for `seeding.md`'s full product.
+- **Screen bodies as content-addressed blobs outside the schema header.** Keeps the header small but
+  adds a second store and breaks one-commit atomicity of a publish. Revisit if `MAX_UI_BYTES` after D5
+  is too small for `seeding.md`'s full product.
 - **Audience as a browser-side filter over one public definition.** Leaks admin structure and schema
-  shapes; the class-part model is already designed and modelled.
-- **Theme derivation inside the kernel check.** The kernel cannot call substrate and holds no floats;
-  OKLCH in floats would make acceptance host-dependent.
+  shapes.
+- **Theme derivation inside the kernel check.** The kernel cannot call substrate and holds no floats.
 - **Expanding presets into per-section blocks.** Region placement depends on the data (3.6).
 - **Per-section budget admission.** See 3.3.
-- **Only the kernel checks changed elements, forever.** Leaves stored elements invalid under the live
-  catalogue indefinitely; the bounded two-catalogue window plus orphaning ends in a valid state.
+- **Applying new checks only to changed elements, with no stamps.** An element changed under set `k+1`
+  is unchanged in the next intent and would then be judged by whichever set the kernel picks; replay
+  would still re-decide history under today's rules. Stamps plus the recorded context fix both.
+- **A tenant-level rule-set version.** Cannot express a schema that holds elements accepted under
+  different sets, which every tenant has during a migration.
+- **No tenant screens on `M_t`.** Forces product admin screens (member lists, bulk edits) onto `S_t`,
+  which `tenant-code.md` 4.2 classifies `manage` regardless; the `/apps/` region keeps them on `M_t`
+  without tenant code or styling there.
+- **Allowing `clamp()` and `vw` in theme lengths.** A CSS-function grammar in the data tier, for a
+  look the named fluid scales give.
+- **A per-tenant budget with no pools.** One anonymous client locks out the owner (T13).
 - **Same-origin sign-in with a locked frame for data-tier tenants.** A tenant-styled origin can surround
-  any frame with lookalike content, and the theme cascades through the document. The manage origin
-  removes the case.
-- **Free CSS-like style props on blocks.** A styling language in the data tier that bypasses the
-  contrast check.
+  any frame with lookalike content.
+- **Free CSS-like style props on blocks.** A styling language that bypasses the contrast check.
 
 ## 12. Open questions
 
-1. `tenant-code.md` 4.1 keeps a transitional combined host for `code: none` tenants; owner decision 6
-   splits every tenant now. This doc assumes the split everywhere; `tenant-code.md` should drop the
-   transitional mode or say which data-tier tenants keep it.
-2. Is 1 MiB `MAX_UI_BYTES` enough for `seeding.md`'s engagement product, or do bodies move to blobs?
-3. A shared cache of anonymous view replies (keyed by tenant, view, params, interface hash) so public
-   traffic does not spend the tenant's query budget: worth it, and how is it invalidated on record
-   notices?
-4. Should a tenant's not-found screen that fails its check or read fall back to the platform's
+1. The pool split (proposed manage 40%, site signed-in 30%, site anonymous 30%) and the per-source
+   share of the anonymous pool (1/8): right values, and per plan?
+2. Is `MAX_UI_BYTES` (target 1 MiB after D5) enough for `seeding.md`'s engagement product, or do bodies
+   move to blobs?
+3. The window before the interpreter drops a superseded rule set (proposed 90 days), and whether
+   freezing third-party product elements needs the publisher's consent.
+4. Clock-dependent views are not cached (3.7). Should they get a short time to live, accepting that a
+   record whose visibility window has closed stays visible to anonymous visitors for that long?
+5. Should a tenant's not-found screen that fails its check or read fall back to the platform's
    (proposed: yes, always)?
-5. Fonts beyond the vendored pairings: platform-reviewed additions only, or tenant font files (binary
+6. Fonts beyond the vendored pairings: platform-reviewed additions only, or tenant font files (binary
    assets, arguably tier 2)?
-6. Does `M_t` show the tenant's name and logo at all, or only text, given `isolation-aws.md`'s answer to
-   what the user checks?
-7. How many published definitions to keep for rollback (proposed 20), and can the event log already
+7. Does `M_t` show the tenant's name and logo at all, and how is the `/apps/` region labelled, given
+   `isolation-aws.md`'s answer to what the user checks?
+8. How many published definitions to keep for rollback (proposed 20), and can the event log already
    reconstruct a past `ui` member (not verified)?
+9. Crate placement of the gateway functions (`bff-kernel.md` and `guarantees.md` open question 1). This
+   doc works with either (1.3).
+
+### Cross-document items
+
+Owned by the other docs; listed so their authors can align:
+
+- `seeding.md`: section references to this doc predate the current numbering (theme "5", "5.1",
+  "5.2 steps 1 and 3" are now 6, 6.1, 6.2; "7.3 steps" are 8.3; "site-as-data.md 4 hands this here" is
+  10). Its line 261 says the theme is checked by a substrate validator; the check is in the kernel
+  (6.2). Generated manage screens must use `/apps/<product>/` routes and explicit `surface` (5.1-5.2).
+- `bff-kernel.md`: "§7.1" and "§5.3" are now 8.1 and 6.3. Its edge table needs the non-contract rows
+  and the four columns of 5.2.
+- `guarantees.md` 3.5 item 4: the shortfall rule is now "both values from one shipped combination"
+  (6.2). Its 3.3 already places the contrast check in the kernel.
+- `isolation-aws.md`: the reading of "platform code only" and "no tenant byte" in 5.1; the `cf-manage`
+  allowlist includes `/apps/*`; the `cf-site` cache behaviours of section 4.
+- `tenant-code.md`: line 433's `release` notice is now defined (8.1). Its open question about this
+  doc's former open question 1 is closed: the transitional combined host is gone there, and this doc
+  never needs server-side rendering of tenant code.
 
 ## Review log
 
@@ -691,3 +968,19 @@ linked to an implementation today (`guarantees.md` section 2).
 | 1 | B-F12 Dom and Contrast proofs | minor | Fixed: 6.2, 6.3, last paragraph of section 9 |
 | 1 | B-F13 `/api/ui` outside the rate | minor | Fixed: D2, section 4 |
 | 1 | B-F14 site view not counted | minor | Fixed: 3.2 (site view read in the same request, restricted shape), 3.3 item 3 |
+| 2 | B-F1 every new rule is a narrowing; replay and rollback | blocker | Verified (route scan: `assets` and the template are the only collisions; replay and `basis` as cited). Fixed: 3.5 rewritten as rule sets with per-element stamps, `Context.rules` recorded in the journal, relational and aggregate rules, serving declines instead of writes blocking, expand-then-contract releases with a rollback guard, closing window with freeze; data migration table in 5.2; `/_strata/` and `/apps/` as the only places new platform paths go; replay test in 3.5 and 8.3 step 2; T15. The template has no `/desk/**` view (it lists `/desk`, `/desk/new`, `/desk/edit/:slug`, `/desk/settings`); 1.1 corrected |
+| 2 | B-F2 theme grammar refuses presets; shortfalls vs tidewater; `Fixed` group | major | Verified (fluid `clamp` values, `em` tracking, stone/chalk ratios re-measured). Fixed: 6.1 per-token units, fluid tokens base-only, `tracking-display` in `em`, `Fixed` group platform-only; 6.2 item 3 "one shipped combination" as a value-pair membership table; measured table; 8.3 step 5 shows both tenants pass |
+| 2 | B-F3 tenant manage screens vs "platform code only" | major | Fixed: 5.1 rules (only `/apps/<product>/`, manage sessions only, no credential controls as a kernel check, labelled region, platform interpreter only) and the reconciliation with `isolation-aws.md` C1/G4 (files and code, not records); T14; cross-document item. Rejected "no tenant screens on `M_t`" (section 11) |
+| 2 | B-F4 anonymous load, number off | major | Verified (cost weight 2, quota 500,000, 600/min source rate, one budget per tenant). Fixed: 3.3 item 5 corrected to about 24; new 3.7 (anonymous reply cache with clock-dependent views excluded, pools with a manage reserve, per-source share, re-read coalescing); T13. The reviewer's "exact" holds only for clock-independent views (`Expr::Now`, `visible_in(..., ctx.now)`) |
+| 2 | B-F5 4 MiB on a hot path under a global lock | major | Verified (`lib.rs:938-961`, two loads per view). Fixed: D5; section 2 phase-1 caps (1 MiB / 512 KiB) until the header is compared by version outside the lock and loaded once, then caps from a `ws-bench` measurement |
+| 2 | B-F6 window cannot close; theme in the orphan job | major | Fixed: 3.5 item 8 (fixed date, freeze for third-party product elements, theme repaired from seeds, never dropped); missing tokens resolve to base (6.1) so adding a token widens; new contrast pairs are rule-set rules applied on the theme's next change |
+| 2 | B-F7 narrowing is per viewer | major | Verified against `Visibility.lean` `dataAud` and `narrow`. Fixed: section 4 narrowing cached by audience vector; bounded rebuild on a miss counted against the source rate, 404 otherwise; `MAX_DECIDING_GROUPS` in the kernel limits (section 2) |
+| 2 | B-F8 reduced motion; one-scheme themes | minor | Fixed: 6.3 reduced-motion application; 6.1 both schemes required |
+| 2 | B-F9 immutable public parts; manifest caching | minor | Fixed: section 4 `public, max-age=300`, manifest `private, no-cache`, `cf-site` behaviours; cross-document item for `isolation-aws.md` |
+| 2 | B-F10 where preview draws | minor | Fixed: 8.2 preview only on `S_t` via a single-use preview code, read-only draft session |
+| 2 | B-F11 matcher terms | minor | Fixed: 5.2 "under" as literal segment prefix; 5.3 one grammar for views and screens, no wildcard, precedence and grandfathered ties. Partly rebutted: the template holds no `**` route; the `**` was this doc's notation only |
+| 2 | B-F12 two reserved lists; rating `/api/ui` | minor | Fixed: 5.2 one table (`bff-kernel.md`'s) with `surface`, `reserved_site`, `reserved_manage`, `rated` columns; `/invite`, `/recovery` merged; every list a projection |
+| 2 | B-F13 `Contrast.lean` citation | minor | Fixed: 6.2 follows `guarantees.md` 3.5 (lower/upper tables, directional rounding of the weighted sum, `checkThemeB`); margin and integer test stated |
+| 2 | B-F14 step-up path test enumerates builders | minor | Verified (backend and substrate builders, three executors). Fixed: 8.2 `commit_schema` with an `Authority` only step-up or the platform job constructs; test on `execute` callers |
+| 2 | B-F15 section caps vs reads; staged intermediates | minor | Fixed: 3.3 caps queries per view (sections, marks, joins) and scans across them; 8.2 `ui-replace` makes a definition publish atomic, staged installs put it last |
+| 2 | B-F16 consistency | minor | Fixed here: 1.3 dependency on a pure function only; surface default (section 2) and site screens dropping manage forms (3.2); notices by manifest hash and `Notice::Release` (8.1); open question 1 replaced. Other docs' stale references listed under "Cross-document items" for their authors (this revision changes only this file). Rebutted in part: `guarantees.md` 3.3 already places the contrast check in the kernel |
