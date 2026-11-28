@@ -1,6 +1,6 @@
 # Seeding: many sites, from a small blog to a full product
 
-Status: design (ST-29), revised after review round 2 and consistency passes (rounds C and C2). Owner of:
+Status: design (ST-29), revised after review rounds 2 and 3 and consistency passes (rounds C and C2). Owner of:
 the seed format, the seed tool, the install module it shares with the backend, and the worked
 engagement-product target. It relies on `site-as-data.md` for what a site definition and a theme
 are, on `tenant-code.md` for tenant-supplied code and host kinds, on `isolation-aws.md` for manage
@@ -64,8 +64,10 @@ HTTP routes do work outside that function:
 | Route effect | Where | Notes |
 |---|---|---|
 | Change audit before and after | `run_intent_by`, `ops.rs:93-111` | skipped by the unaudited variant, by design |
-| Ledger expiry chain | route `declare-unit` calls `start_expiry_chain` after the `ChangeSchema` (`crates/backend/src/ledger.rs:403-423`); the function creates the `ExpireLedgerCredits` job due at `app.now()` + 1 h (`:702-716`, `EXPIRY_INTERVAL_MS` `:74`) | its only caller is `:419`. A unit with expiry declared any other way (a product install, a bundle) gets no chain, so its credits never expire. This is a gap today, not only for seeds |
+| Ledger expiry chain | route `declare-unit` calls `start_expiry_chain` after the `ChangeSchema` (`crates/backend/src/ledger.rs:403-423`); the function creates the `ExpireLedgerCredits` job due at `app.now()` + 1 h (`:702-716`, `EXPIRY_INTERVAL_MS` `:74`); each later job is due one interval after the previous job's due time, "a chain that fell behind catches up one run at a time" (`next_expiry_job`, `:717-736`), while the run itself uses the worker's `now` (`:742`) | its only caller is `:419`. A unit with expiry declared any other way (a product install, a bundle) gets no chain, so its credits never expire. This is a gap today, not only for seeds |
 | Product install sequencing | `products.rs:181-292`: `ProductTarget` with `now: app.now()` and `release: PLATFORM_RELEASE`; `product_segments::precheck` and `take` before `run_planned`; `put_back` on failure; `define_all` after; `undo_install` when a segment fails; `ensure` repairs an install that stopped between schema change and segments (`:271`) | the helpers take an `Identity` |
+| Segment membership | defining a segment commits the definition and returns a batch count (`storage-api/src/segments.rs:261-283`); the members are decided by continuation batches that run as worker jobs (`backend/src/segments.rs:4-7`, `worker/segment_work.rs:5-10`), created in the defining commit (`segment_jobs.rs:134-158`); entry and exit events reach the triggers only through `segment_pump::pump`, which moves the tenant's log cursor (`segment_pump.rs:1-17`, `:67`). A time-dependent segment's refresh chain is due on multiples of its interval after the run's `now` (`segment_jobs.rs:128-132`, `segment_work.rs:263`), so it never builds a backlog | the worker starts after `seed::seed` returns (`lib.rs:111-128`), so a segment defined during an install has no members until after start; `product_segments` builds its `Context` with `identity.context(app)`, i.e. `app.now()` (`product_segments.rs:153`) |
+| File scan | an upload creates a `ScanFile` job due at `ctx.now` (`files/upload.rs:352`); only the worker runs it (`worker/steps.rs:278`); a clean verdict creates one rendition job per declared rendition (`files/scan.rs:98-140`, `:225`), and a rendition job always fails because no image library is linked (`scan.rs:9-11`, `:233-245`) | no file reaches `clean` during an install today |
 | Retention | the janitor runs every 600 s (`lib.rs:113`) and calls `retention::ensure_all` (`lib.rs:143`), which gives every listed tenant a retention chain due at `app.now()` (`crates/backend/src/retention.rs:47-75`, `:83-95`) | `Store::tenants()` lists only `active` tenants on SQLite (`crates/storage-sqlite/src/lib.rs:2033-2043`, `:3125`), so a `provisioning` tenant is not swept. A seeded personal record older than its retention period is deleted shortly after the tenant goes active |
 
 ### 1.3 Quota and plans
@@ -127,6 +129,16 @@ in-process `announced` set (`storage-sqlite/src/lib.rs:6259-6265`,
    (`:1587-1602`), so process B's `CreateTenant` for an id process A is provisioning removes A's
    install.
 
+Nothing fences the commits in between either. On Postgres a process keeps the scope it opened
+(`cached(tenant)` first, `:1587-1602`), and the schema comes from `placement.place(tenant)`, a
+function of the id (`:1643-1647`), so a stalled process whose tenant was removed and re-created by
+another writes into the new install. On SQLite the open map caches the `Database` handle
+(`storage-sqlite/src/lib.rs:2228-2230`). `finish_provisioning` is a plain state flip with no owner
+check (`storage-postgres/src/lib.rs:5513-5515`, `storage-sqlite/src/lib.rs:6267-6269`).
+`begin_provisioning` is implemented by five decorators (`storage-api/src/resident.rs:1577`,
+`sealed.rs:1889`, `simulation/src/faults.rs:1132`, `projections/tests/common/hooked.rs:804`,
+`ws-bench/src/delegate.rs:819`); the memory adapter uses the trait default.
+
 ### 1.6 `tenants/` layout, templates and hosts
 
 - `crates/protocol/src/tenants.rs` loads a directory per tenant: `tenant.json`, an optional
@@ -145,7 +157,7 @@ in-process `announced` set (`storage-sqlite/src/lib.rs:6259-6265`,
   `tokens` the kernel checks.
 - The image copies `tenants/` and points `STRATA_TENANTS` at it (`deploy/Containerfile:59`, `:63`).
 - Hosts: start-time seeding binds no host. The shipped compose file maps hosts statically
-  (`deploy/compose.yaml:49`, `:51`: `localhost=fieldnotes,tidewater.localhost=tidewater`).
+  (`deploy/compose.yaml:49`, `:51`: `127.0.0.1=fieldnotes,localhost=fieldnotes,tidewater.localhost=tidewater`).
   `tenant-code.md` 4.1 makes static maps development-only and gives each tenant a `site` and a
   `manage` binding from the backend's directory.
 
@@ -228,7 +240,7 @@ retries). A long start-time install therefore fails health checks and is restart
 
 ### 1.13 A hand-made gap inventory: `docs/plinth`
 
-`docs/plinth/` keeps a generated table of 72 platform capabilities (`docs/plinth/PORTING.md`); some
+`docs/plinth/` keeps a table of 72 platform capabilities (`docs/plinth/PORTING.md`); some
 rows have since landed (`AssignScopedRole` at `crates/model-core/src/types.rs:5999`,
 `PostLedgerTransaction`, `ExpireLedger`, `RefreshComputed`, `FileHold`, `DecideHold`). Not
 re-verified row by row. Section 3.2 makes this a property of seeds.
@@ -286,7 +298,7 @@ into a separate plan file (2.7).
 | Section | Lowers to | Exists today? |
 |---|---|---|
 | `tenant` | the whole-tenant `Bundle`; `site_product` is kept as a bundle field (5.2) | bundle yes; field new |
-| `hosts` | `host` steps after the tenant is active: one `site` and one `manage` binding through the backend host directory (`tenant-code.md` 4.1), patterns expanded per tenant | `bind_origin` binds one kindless origin (`hosts.rs:104`); kinds new there |
+| `hosts` | `host` steps after the `finish` step, idempotent and reconciled at every start (2.6): one `site` and one `manage` binding through the backend host directory (`tenant-code.md` 4.1), patterns expanded per tenant | `bind_origin` binds one kindless origin (`hosts.rs:104`); kinds new there |
 | `products` | `specc bundle`, then `install_product` (2.6), the function the product route also calls | route yes; extraction new |
 | `site` | install of the site product through `install_product`; `layouts` become `layout` elements over its screens (`site-as-data.md` section 2); `own` becomes owner `ChangeSchema` defines of elements no product owns, staged past 200 with the `ui-replace` last (`site-as-data.md` 8.2). Every view and screen a seed or product defines states `surface`; an omitted one is `manage`, and a `manage` screen's route must be `/apps/<product id>/...` (`site-as-data.md` 2, 5.1-5.2), else the kernel refuses it | elements proposed there |
 | `theme` | one `theme` element carrying `tokens`, derived from `seeds` by the substrate at plan time, checked by the kernel on the `ChangeSchema` (`site-as-data.md` 3.4, 6.1-6.2) | proposed there |
@@ -295,9 +307,9 @@ into a separate plan file (2.7).
 | `records` | `CreateRecord`, then `UpdateRecord` for back references and `then` | yes |
 | `generate` | per-intent commits, or bulk jobs where a group of records shares one principal (2.6 Bulk) | kernel and store yes; backend wiring no |
 | `ledger` | `PostLedger` / `PostLedgerTransaction`; expiry through the chain the commit hook starts (2.6) | intents yes; hook new |
-| segments | product segments through `install_product`, deferred past bulk loads of their subject (2.6) | route yes |
-| `files` | upload of a blob from the plan's `blobs/` by hash, scan wait, attach in a record write | upload path yes (`files/mod.rs:1-20`) |
-| `code` | a platform-actor publish while `provisioning`; code stays off on every host until an owner enables it (2.6, `tenant-code.md` 4.7) | no; stated in `tenant-code.md` 4.7 |
+| segments | product segments through `install_product`, deferred past bulk loads of their subject; members decided inline at the step's time (2.6 Inline jobs) | route yes; inline batches new |
+| `files` | upload of a blob from the plan's `blobs/` by hash, scan run inline at the step's time, attach in a record write | upload path yes (`files/mod.rs:1-20`); inline scan new |
+| `code` | a publish by the platform job principal (`PlatformJob`) while `provisioning`; code stays off on every host until an owner enables it (2.6, `tenant-code.md` 4.7) | no; stated in `tenant-code.md` 4.7 |
 
 ### 2.2 Install plan
 
@@ -306,17 +318,26 @@ into a separate plan file (2.7).
 {"n":1,"tenant":"blog-1","as":"user:admin","at":1736035200000,"kind":"intent","intent":{"CreateTenant":{...}}}
 {"n":2,"tenant":"blog-1","as":"user:admin","at":1736035200050,"kind":"product","bundle":"sha256:..."}
 {"n":3,"tenant":"blog-1","as":"user:directory-sync","at":1736035200100,"kind":"bulk","object":"person","bulk":"load","intents":[...]}
-{"n":4,"tenant":"blog-1","as":"user:ines","at":1736121600000,"kind":"file","blob":"sha256:9f2c..."}
-{"n":5,"tenant":"blog-1","kind":"host","host":"blog-1.localhost","host_kind":"site"}
-{"trailer":{"seed":"blog-small@1.0.0","params":{...},"epoch":1736035200000,"spec_hash":"...","requires_plan":"standard","steps":5,"plan_hash":"..."}}
+{"n":4,"tenant":"blog-1","as":"user:ines","at":1736121600000,"kind":"file","blob":"sha256:9f2c...","key":"cover1"}
+{"n":5,"tenant":"blog-1","as":"user:admin","at":1736121600100,"kind":"segment-ensure","product":"badges"}
+{"n":6,"tenant":"blog-1","at":1736121600200,"kind":"release","manifest":"sha256:...","blobs":["sha256:..."]}
+{"n":7,"tenant":"blog-1","at":1736121600300,"kind":"finish"}
+{"n":8,"tenant":"blog-1","kind":"host","host":"blog-1.localhost","host_kind":"site"}
+{"trailer":{"seed":"blog-small@1.0.0","params":{...},"epoch":1736035200000,"spec_hash":"...",
+  "requires_plan":"standard","counts":{"records":412,"bytes_est":1843200,"jobs_peak_minute":12,
+  "jobs_peak_day":380},"check_at":1736208000300,"jobs":"drop","steps":8,"plan_hash":"..."}}
 ```
 
-Step kinds: `intent`, `product`, `bulk`, `file`, `segment-ensure`, `host`, `release`. There is no
-`dev-account` or `dev-credential` kind in `plan.jsonl`. Intents are the kernel's serialised form,
+Step kinds: `intent`, `product`, `bulk`, `file`, `segment-ensure`, `release`, `finish`, `host`.
+There is no `dev-account` or `dev-credential` kind in `plan.jsonl`. Exactly one `finish` step, after
+every step that writes tenant state and before every `host` step; `release` steps come before it;
+`host` steps carry no `at` (they write no tenant state). Intents are the kernel's serialised form,
 checked against the generated types at load. Records refer to earlier records by plan-local keys
 (`@hello`), resolved from step outputs at apply time, as `RecordSpec.key` does
-(`bundle.rs:375-376`); a bulk batch that needs a key created in the same batch is split. A plan
-never contains a record id it invented. `at` is absolute and non-decreasing. A file step names a
+(`bundle.rs:375-376`); a bulk step returns the created id of each item (2.6 Bulk), and a bulk batch
+that needs a key created in the same batch is split. A plan never contains a record id it invented.
+`counts` is what `requires_plan` is checked against; `check_at` is the clock the gate's after-apply
+checks run at (2.5). `at` is absolute and non-decreasing. A file step names a
 blob by hash only; the runtime opens `blobs/<sha256>` inside the plan directory, checks the hash,
 and never resolves a seed path.
 
@@ -402,24 +423,33 @@ tenant (refused).
 
 **Two hashes.** `tenant_hash` (`load.rs:674-679`) covers kernel `TenantState`. `seed_hash` adds a
 canonical digest of the non-kernel state the plan writes: file metadata without upload ids and
-times (stored ids are random, `files/upload.rs:411`), segment catalogue and membership, ledger
+times (stored ids are random, `files/upload.rs:411`) but with the scan verdict and `scanned_at`,
+segment catalogue, membership and the segment log cursor (all decided inline, 2.6), ledger
 limits, host bindings, release manifests by hash, held exception records, and account rows
 without password hashes (Argon2id with a fresh salt per hash, `auth.rs:332`). Jobs, idempotency
 entries, job usage counters and bulk progress documents are excluded. `seed_hash` is taken after
-the last step and before `finish_provisioning`.
+the last `host` step, so it covers the bindings it lists.
 
-**After apply.** Clock-driven work acts on seeded data at wall time once the tenant is active:
-retention deletes seeded personal records older than their period (1.2); the expiry chain (2.6)
-expires credits whose expiry has passed; computed fields that read `now`
+**After apply.** Clock-driven work acts on seeded data once the tenant is active: retention
+deletes seeded personal records older than their period (1.2); the expiry chain (2.6) expires
+credits whose expiry has passed; computed fields that read `now`
 (`crates/kernel/src/computed.rs:10-11`); the 24-hour purge of unreferenced files
 (`files/mod.rs:22-24`). These are outside `seed_hash`. A seed with retained personal data either
 generates ages inside the retention period or lists the expected deletions in
-`expect.deleted_after_start`; the gate runs one janitor pass and one worker drain after apply and
-checks the list.
+`expect.deleted_after_start`. The gate checks the list at a fixed clock, never at the calendar
+date: it builds a fresh `App` over the seeded store, sets its clock to the trailer's `check_at`
+(`App::set_clock`, `app.rs:548-550`, a once-only clock meant for deterministic runs), then runs one
+janitor pass and one worker drain. `check_at` defaults to the last `at` plus one day. So the list is
+a function of the plan alone, and an expectation written today holds next year. In a served
+deployment the same work runs at wall time; that is the intended behaviour, not a gate input.
 
-**Files.** An upload is `scanning` until the scanner decides (`files/mod.rs:15-17`). Apply waits
-for every verdict before the first step that attaches the file, with a timeout; `rejected` fails
-the plan. Test targets may use a stub scanner answering `clean`; the verdict is in the hash.
+**Files.** An upload is `scanning` until the scanner decides (`files/mod.rs:15-17`). The install
+module scans inline at the step's `at` (2.6 Inline jobs); `rejected` fails the plan. The scanner is
+the `App`'s (`app.files.scanner()`, `scan.rs:182`), so a served start uses the deployment's real
+scanner, and an unreachable scanner fails the plan after the scan job's retry policy. A stub
+answering `clean` without reading the bytes exists only in test builds and development builds
+(feature `development`), stated as development-only; the shipped `DevScanner` (`scan.rs:39-77`,
+rejects the EICAR string) is the default there. The verdict is in the hash.
 
 **Proved:** seeding adds no proof obligation and gets no proof. Seeded kernel state is reached only
 through kernel transitions, so it has the same coverage as runtime state: L1 for the intent kinds
@@ -427,26 +457,84 @@ in `crates/verification/src/lean_diff.rs:32-56` (`GENERATED_INTENTS`, which incl
 `setting`, `ledger`, `team`, `assign`), in the fixture's world of two tenants plus one created
 (`guarantees.md`, kernel core row); tests and differential runs for the rest, including product
 `ChangeSchema` with ownership, `AssignScopedRole`, `PostLedgerTransaction`, `ExpireLedger` and bulk
-batches. Accounts, credentials, files, segments, hosts and the provisioning row are covered by no
-Lean statement. Generator determinism is tested, not proved.
+batches. Segments have L0 statements: `lean/Strata/Segments.lean` (slice 16, imported by
+`Strata.lean:2-3`) models `segDefine`, the record pass and the rebuild, but no L1 (`segment` is not
+in `GENERATED_INTENTS`), and its abstraction 4 leaves out batches and continuations, which is the
+path seeds use (2.6 Inline jobs). Accounts, credentials, files, hosts and the provisioning row are
+covered by no Lean statement. Generator determinism is tested, not proved.
 
 ### 2.6 Installing: one implementation, shared with the backend
 
 **The same per-intent path plus the same route effects.** A new module
-`crates/backend/src/install.rs` holds the provisioning bracket, the per-step dispatch and the bulk
-wrapper, and is the only install code `seed.rs`, `provision.rs` and the seed tool use. Every target
-builds a backend `App` over its `Store` (`App::new`, `crates/backend/src/app.rs:332`; the
-simulation crate already does, `lib.rs:50`) with mail stubbed for tests and a scanner per 2.5.
-Intent steps call `run_intent_unaudited` with `ctx.now = at`. The route effects of 1.2 are shared,
-not copied:
+`crates/backend/src/install.rs` holds the provisioning bracket, the per-step dispatch, the bulk
+wrapper and the inline job runner, and is the only install code `seed.rs`, `provision.rs` and the
+seed tool use. Every target builds a backend `App` over its `Store` (`App::new`,
+`crates/backend/src/app.rs:332`; the simulation crate already does, `lib.rs:50`) with mail stubbed
+for tests and a scanner per 2.5. Intent steps call `run_intent_unaudited` with `ctx.now = at`.
+
+**Schema commits go through `commit_schema`.** `site-as-data.md` 8.2 makes
+`commit_schema(app, intent, authority)` the only function that passes an `Intent::ChangeSchema` to
+`execute`, with a test asserting it. The install module routes every `ChangeSchema` through it:
+the whole-tenant bundle's schema intents, `site.own`, the `theme` element, product installs
+(inside `install_product`, both its `run_planned` stages and the ownership record) and the staged
+stages past 200 changes. The `Authority` it passes is the platform job one.
+
+**The platform job principal.** One named principal, `Principal::PlatformJob`, is the identity of
+seeding, provisioning and the `site-as-data.md` 3.5 job; `site-as-data.md` 8.2 calls it "the
+platform job principal" and this document uses the same name (earlier drafts said "platform
+actor"). It is distinct from `Principal::System`, the identity jobs and automations act as
+(`backend/src/ledger.rs:775-786`, `segment_pump.rs` `Context { principal: Principal::System }`).
+Its value and the matching `Authority` are constructible only through a sealed constructor visible
+to `install.rs` and the 3.5 job module; no contract, route, job kind or automation step can name it
+(proposed: the kernel refuses `PlatformJob` wherever a schema names a principal).
+Test: a grep-style unit test that the constructor has exactly those callers, and a kernel test that
+a trigger or automation naming it is refused. Intent steps of a seed still run `as` the principal
+the plan names (owner, importer, a person); `PlatformJob` is the identity only for schema commits,
+the bracket and `release` steps.
+
+The route effects of 1.2 are shared, not copied:
 
 | Effect | Change |
 |---|---|
-| Ledger expiry chain | moves out of the `declare-unit` route into a post-commit hook in `run_intent_unaudited_by`'s success branch: a committed `ChangeSchema` that declares a unit with an expiry starts the chain under the existing once-only key, due `ctx.now + EXPIRY_INTERVAL_MS`. The route, product installs, bundles and seeds all get it. Product installs that declare expiring units start expiring credits: a behaviour change that fixes today's gap |
-| Product install | the body of the route (`products.rs:181-292`) becomes `install_product(app, actor, bundle, now, segments)` with `actor` a `Context` plus its capabilities instead of an `Identity`; the route calls it with the request's identity and `app.now()`, the install module with the owner's context and the step time. It keeps the platform range check, `precheck`, `take`, `put_back`, `define_all` and `undo_install` |
-| Deferred segments | `install_product(..., segments: Deferred)` commits the schema change and ownership record and defines no segment; a later `segment-ensure` step calls `product_segments::ensure`, today's repair path for an install that stopped between the two (`products.rs:271`), which defines the missing segments and decides their members over the records present. Only the install module may defer, only while the tenant is `provisioning` (no reader sees the gap), and a failed ensure fails the plan |
+| Ledger expiry chain | moves out of the `declare-unit` route into a post-commit hook in `run_intent_unaudited_by`'s success branch: a committed `ChangeSchema` that declares a unit with an expiry starts the chain under the existing once-only key, due at the first multiple of `EXPIRY_INTERVAL_MS` after `ctx.now`. The route, product installs, bundles and seeds all get it. Product installs that declare expiring units start expiring credits: a behaviour change that fixes today's gap |
+| Expiry chain catch-up | `next_expiry_job` (`ledger.rs:717-736`) changes from "previous due plus one interval" to the first multiple of the interval after `max(previous due, now of the run)`, the rule segment refresh chains already follow (`segment_jobs.rs:128-132`). A seed whose epoch is a year back leaves one historic job, not ~8,760: its first run expires everything due at the run's `now`, and the next job is due in the next hour. Idempotence holds: two attempts of one job in one interval create the same key; attempts in different intervals create two jobs that both land on the grid and merge on the next key, and every expiry entry is keyed `expiry:<bucket start>` (`:737-741`), so nothing posts twice. Test: a chain whose first job is 30 days late runs once and leaves exactly one waiting job |
+| Product install | the body of the route (`products.rs:181-292`) becomes `install_product(app, actor, bundle, now, segments)` with `actor` a `Context` plus its capabilities instead of an `Identity`; `product_segments::{precheck, take, put_back, define_all, ensure}` and `define_changes` take that `Context` too, so a definition carries the step's `at` and not `app.now()` (`product_segments.rs:153`). The route calls it with the request's identity and `app.now()`; the install module with the platform job `Authority`, the owner as the recorded installer, and the step time. It keeps the platform range check and `undo_install` |
+| Deferred segments | `install_product(..., segments: Deferred)` commits the schema change and ownership record and defines no segment; a later `segment-ensure` step calls `ensure` (today's repair path, `products.rs:271`) to define the missing segments, then the inline job runner decides their members (below). Only the install module may defer, only while the tenant is `provisioning`, and a failed ensure fails the plan |
 | Change audit | skipped, as today's seed; one `platform.tenant_seeded` entry per tenant |
 | Retention | unchanged; 2.5 After apply |
+
+**Inline jobs.** Some worker jobs produce state the seeded tenant is defined by; the worker does not
+run during an install (1.12), so the install module runs those inline. One rule decides which:
+
+| Job kind | During apply | Why |
+|---|---|---|
+| Segment batch (`SegmentWork::Batch`) | run inline: after each `define`, loop `segments::run_batch` with `ctx.now = at` until `next` is `None` | membership is seeded state and in `seed_hash` |
+| Segment events (`SegmentWork::Events`) | run inline: after every step that wrote segment events (a batch, or a record commit that moved a membership, which `execute_by` decides with the change), call `segment_pump::pump(store, tenant, at, false)` until it hands on nothing | the cursor must reach the end of the log before `finish`; a cancelled events job leaves the cursor behind, and the next real event would then hand the whole seeded history to the triggers |
+| File scan (`ScanFile`) | run inline: `scan::run_scan_job(app, tenant, file, false, at)` right after the upload, before any step that attaches the file | the verdict is seeded state; no worker exists to run it |
+| Rendition | cancelled while the job kind can only fail (`scan.rs:233-245`); run inline at `at` once it produces output | a rendition is file state like the verdict |
+| Platform chains: ledger expiry, retention, segment refresh | kept, due on their grid (above) | they must exist after start; the grid rule bounds each to one catch-up run |
+| Everything else: automation runs started by triggers or the pump, fan-out batches, mail, digests, webhooks, exports | governed by `jobs` | these are effects on the world, not tenant state |
+
+The batch jobs created by a `define` are left behind once their rows are run: a job whose row has
+moved on or is gone runs nothing (`segment_jobs.rs:4-10`). The module cancels them anyway so no
+stale row reaches the worker. The inline runner runs jobs as the worker would (same functions, same
+`Principal::System` for pump and batches) with the step's time; only the trigger lies outside it.
+
+**The `jobs` policy** governs only the last row:
+
+- `drop` (default): before `finish`, the install module cancels every waiting job of that row with
+  `Store::job_cancel` (`storage-api/src/lib.rs:1506`). The pump has already moved the cursor past the
+  seeded events, so a historic audience entering a segment starts nothing after start and a later
+  real event hands on only itself. Historic recognitions send no mail.
+- `keep`: those jobs stay, due at their placed (historic) times, and run on the first worker pass:
+  seeded audiences fire their automations and mail goes out. Allowed on in-process targets and
+  development starts; the image build refuses a `seeds.lock` entry with `jobs: keep`, because a
+  served start would send historic mail to whatever addresses the plan holds.
+
+Either way the compiler spaces `at` times so that an upper bound of jobs per minute and per day
+(triggers on the object type times intents, plus segment events) stays within the target plan's
+admission allowance, so no job is held; `counts.jobs_peak_*` records the bound. Any held exception
+record that still occurs is in `seed_hash` and must match `expect.held`.
 
 **Bulk.** A bulk job fixes its principal and its time (1.9) and varies only the intents. So:
 
@@ -461,81 +549,126 @@ not copied:
   orders every bulk load of a subject type before the `segment-ensure` step that defines segments
   over it, and installs those products with deferred segments. A seed that needs a segment defined
   before a bulk load of its subject is a compile error (`seed.bulk-segment-subject`).
-- `run_bulk_unaudited(app, ctx, spec, batches)` wraps `BulkJob::run`: before each batch the attach
-  check of every intent, the record quota as `held + creates <= allowance` and bytes as
-  `held + sum(sizes)` with `check_write`'s arithmetic; job admission through `JobAdmitter` (needs a
-  `commit_batch` path that takes an admitter, step 1); after each batch statistics and logs; after
-  the job one hub notice and the rebuild of the `Maintained` list.
+- `run_bulk_unaudited(app, ctx, spec, batches) -> Vec<BulkItem>` wraps `BulkJob::run`: before each
+  batch the attach check of every intent, the record quota as `held + creates <= allowance` and bytes
+  as `held + sum(sizes)` with `check_write`'s arithmetic; job admission through `JobAdmitter` (needs a
+  `commit_batch` path that takes an admitter, step 1); after each batch statistics and logs; after the
+  job one hub notice and the rebuild of the `Maintained` list.
+- **Created ids.** `BulkJob::run` returns `Progress`, counts only (`storage-api/src/bulk.rs:196-210`),
+  and ids are allocated in decision order from `next_record` (`kernel/src/operations.rs:1210`), which
+  automations also advance, so the module cannot predict them. `run` changes to return, per item in
+  input order, `BulkItem { index, id: Option<RecordId> }` taken from the batch's transitions; the
+  progress document stores each committed batch's ids (at most 1,000), written in the batch's own
+  transaction, so a batch found committed on a replay inside one apply (`Progress.skipped`) returns
+  the same ids from there. The install module binds the plan-local keys of the step from that list.
+- **Lenient bulk.** A batch is decided whole, and one domain refusal refuses it
+  (`BulkError::Refused`, `storage-api/src/bulk.rs:330-331`). Under `--lenient`, a refused batch is
+  committed again as per-intent commits with the job's `ctx`, the refused intents are counted and
+  skipped, and their keys stay unbound (a later step that needs one fails the plan). Without
+  `--lenient`, a refused batch fails the plan.
 - Job ids are `seed-<plan_hash prefix>-<n>`, so a batch committed twice within one apply is
   recognised. They do not make a crashed apply resumable (below).
 
-**Jobs created by seeded commits.** Seeded records fire the tenant's automations. Two policies, by
-the `jobs` parameter:
+**Atomic claim with fencing (fixes 1.5).**
 
-- `drop` (default): before `finish_provisioning`, the install module cancels every waiting job the
-  apply created except the platform chains (expiry, retention), with `Store::job_cancel`
-  (`storage-api/src/lib.rs:1506`). Historic recognitions do not send mail after start.
-- `keep`: jobs stay, due at their placed times (in the past, so they run when the worker starts).
+```rust
+pub struct Claim {
+    pub token: ClaimToken,     // process instance id + 128 random bits
+    pub generation: u64,       // per tenant id, strictly increasing across claims
+    pub lease_until: Timestamp,
+    pub plan: PlanName,        // billing plan, from the operator (below)
+}
+// Store trait, no default bodies:
+fn begin_provisioning(&self, tenant: &TenantId, claim: &Claim) -> StoreResult<bool>;
+fn renew_claim(&self, tenant: &TenantId, token: &ClaimToken, until: Timestamp) -> StoreResult<bool>;
+fn finish_provisioning(&self, tenant: &TenantId, token: &ClaimToken) -> StoreResult<bool>;
+fn release_claim(&self, tenant: &TenantId, token: &ClaimToken) -> StoreResult<bool>;
+```
 
-Either way the compiler spaces `at` times so that an upper bound of jobs per minute and per day
-(triggers on the object type times intents) stays within the target plan's admission allowance,
-so no job is held. Any held exception record that still occurs is in `seed_hash` and must match
-`expect.held`.
+- `begin_provisioning` inserts the directory row as `provisioning` with the claim, and returns
+  `false`, changing nothing, if any row for the id exists. `generation` is one more than the
+  highest generation the control database has recorded for the id (kept after removal).
+- **Every transition of a claimed row is a compare-and-set on the token**: renew, finish (the flip
+  to `active`) and release (compare-and-remove). A `false` answer means the claim is lost and the
+  install fails without removing anything.
+- **Commits are fenced by the generation.** The tenant's schema name (Postgres) or file name
+  (SQLite) carries the generation: `placement.place(tenant)` plus `_g<generation>`, and
+  `tenant_file_name(tenant)` plus `.g<generation>`, recorded in the directory row as both adapters
+  already record the schema and file (`directory_schema`, `directory_file`). A stale process's
+  cached scope or handle points at the old generation's schema or file, which removal dropped, so
+  its commits fail instead of landing in the new install. After activation the generation is only
+  part of the stored name; existing tenants keep their names (generation 0, no suffix).
+- `create_tenant_db`, on finding a `provisioning` row: if its token equals the token this process
+  registered for the id (the `announced` set becomes a map of id to claim), it creates the schema or
+  file under that row; otherwise it refuses `TenantExists` and removes nothing. Removal of an expired
+  foreign claim happens only in `rollback_provisioning` and the start-up wait (below), never inside a
+  commit. This closes path 3 of 1.5.
+- **Lease and renewal.** The lease is 30 s. A renewal thread owned by the install module, independent
+  of step duration, renews every 10 s; if a renewal answers `false` or fails for longer than the
+  lease, it sets an abort flag the dispatcher checks before every step and every bulk batch. A long
+  batch that outlives the lease is still fenced by the generation.
+- **Start-up after a crash.** The restarted process has a new token. For a `provisioning` row with
+  an unexpired foreign lease, start-time seeding waits until the lease expires (at most 30 s, inside
+  the health budget of 1.12 with the 60 s install cap), then `rollback_provisioning` removes it by
+  compare-and-remove on the token it read, and the install runs. A row whose lease is renewed while
+  waiting belongs to a live process; the tenant is skipped, logged and retried on the next start.
+- `rollback_provisioning` removes only rows whose lease has expired.
+- **Decorators and memory.** The trait methods have no default body, so every decorator of 1.5
+  (`resident.rs`, `sealed.rs`, `faults.rs`, `hooked.rs`, `ws-bench/src/delegate.rs`) must forward
+  them, and a missed one fails to compile instead of silently turning the claim off. The memory
+  adapter implements the same contract in a map.
 
-**Atomic claim (fixes 1.5).** `begin_provisioning(tenant, Claim { token, lease_until, plan })`
-inserts the directory row as `provisioning` with a claim token (process instance id plus a random
-value), a lease and the plan, and returns `false`, changing nothing, if any row for the id exists.
-The adapters change in three places:
-
-1. `create_tenant_db`, on finding a `provisioning` row: if its token equals the token this process
-   registered for the id (the `announced` set becomes a map of id to token), it creates the file or
-   schema under that row; if the lease has expired, it removes the tenant and proceeds; otherwise
-   it refuses `TenantExists` and removes nothing. This closes path 3 of 1.5 on both adapters.
-2. The failure branch removes the tenant only if the row still carries its token
-   (`release_claim`, compare-and-remove). The process renews its leases while installing.
-3. `rollback_provisioning` at start removes only rows whose lease has expired.
-
-The memory adapter keeps the same contract in a map. Conformance tests in step 1: two threads, one
-id, exactly one tenant and the loser removes nothing; two processes on one Postgres, A mid-install
-while B runs `CreateTenant` on the same id, exactly one tenant remains and A's install is intact.
+Conformance tests in step 1, on memory, SQLite and Postgres: two threads, one id, exactly one tenant
+and the loser removes nothing; two processes on one Postgres, A mid-install while B runs
+`CreateTenant` on the same id, A intact; **A paused past its lease** (a fault-injecting decorator
+blocks A's next commit), B rolls back and installs, A resumes: A's commits and its
+`finish_provisioning` fail, B's tenant is byte-identical to a run without A; a restart that finds a
+live foreign lease waits and then installs once.
 
 **Plan during the install (fixes the `standard`-only gap of 1.3).** The plan travels in the claim.
 `tenant_plan` reads the plan of the row in either `provisioning` or `active` state;
 `set_tenant_plan` stays `active`-only, so `change_plan` is unchanged. The plan value comes only
-from the operator: `--plan <name>` on the in-process target, `STRATA_SEED_PLANS` (tenant id to plan)
-at start. The seed only states `requires_plan`; apply refuses when the claim's plan allows less than
-the trailer's counts (records, bytes estimated from the plan). The plan is in the
+from the operator: `--plan <name>` on the in-process target; at start `STRATA_SEED_PLANS`, a
+comma-separated list of `<tenant id>=<plan name>` (for example `eng-1=business,eng-2=business`),
+any tenant not listed taking `standard`; on run-time provisioning (1.7) an optional `plan` field of
+the operator-authenticated request, default `standard`. The seed only states `requires_plan`;
+apply refuses when the claim's plan allows less than the trailer's `counts`. The plan is in the
 `platform.tenant_seeded` audit entry. Rejected: a per-tenant allowance document written after
 `CreateTenant` (`allowance` prefers it, `quota.rs:528`): it overrides the plan for the tenant's
 whole life and would outlive the seed. Test: seed `engagement@xlarge` with `--plan business` into a
 new SQLite file and assert no `quota:stored-records` refusal; the same with no `--plan` is refused
-before the first step.
+before the first step; a run-time provisioning request with `plan: business` installs a bundle
+larger than `standard` allows.
 
 **A crashed apply is rolled back and re-applied from nothing.** The tenant stays `provisioning`
-until the last step; on restart, once the lease has expired, `rollback_provisioning` removes it
-with its bulk progress and idempotency entries, and start-time seeding installs it again. Resume
-was rejected: plan-local keys resolve from step outputs held in memory, so re-entering at a step
-needs those outputs persisted with the claim, and a claim that survives its process is the lease
-problem again. The cost is bounded by the start-time cap below; in-process targets just run again.
+until `finish`; on restart, once the lease has expired, `rollback_provisioning` removes it with its
+bulk progress and idempotency entries, and start-time seeding installs it again. Resume was
+rejected: plan-local keys resolve from step outputs held in memory, so re-entering at a step needs
+those outputs persisted with the claim, and a claim that survives its process is the lease problem
+again. The cost is bounded by the start-time cap below; in-process targets just run again.
 
 **Lenient.** `--lenient` (kept for the corpus) skips records the kernel refuses with a domain error
-and counts them. A quota refusal (`quota:*`), an attach refusal or a store error always fails the
-plan.
+and counts them, per intent and per bulk batch as above. A quota refusal (`quota:*`), an attach
+refusal or a store error always fails the plan.
 
 **Audit.** Unaudited per step, one `platform.tenant_seeded` entry per tenant (seed id, plan hash,
-plan, step count, `seed_hash`), as `provision.rs:102` does for `platform.tenant_created`.
+plan, step count, `seed_hash`), written after the host steps, as `provision.rs:102` does for
+`platform.tenant_created`.
 
 **Targets.**
 
 - **In-process** (tests, `demo-scale`, the corpus): only `memory`, or a SQLite file the tool
   creates (refused if the path exists). No Postgres URL, no `--replace` on a store the tool did not
   create. Any size.
-- **At start**: the backend reads compiled plans from `STRATA_SEEDS` and installs each tenant it
-  lacks, before serving (1.12). A start-time plan is capped: at most 20,000 steps and an estimated
-  60 s on the reference machine, so start stays inside the health-check budget. The image build
-  refuses a `seeds.lock` that lists a plan over the cap. Larger tenants are built in-process into a
-  SQLite file and mounted (what `demo-scale` does today). Plans are listed by hash in `seeds.lock`;
-  a plan whose hash is not listed is refused.
+- **At start**: the backend reads compiled plans from `STRATA_SEEDS` (a list of plan directories)
+  and installs each tenant it lacks, before serving (1.12). A start-time plan is capped: at most
+  20,000 steps and an estimated 60 s on the reference machine, so start stays inside the health-check
+  budget. The image build refuses a `seeds.lock` that lists a plan over the cap or with
+  `jobs: keep`. Larger tenants are built in-process into a SQLite file and mounted (what
+  `demo-scale` does today). Plans are listed by hash in `seeds.lock`; a plan whose hash is not
+  listed is refused.
+- **Run-time provisioning** (`provision.rs`): installs a bundle, not a seed plan, through the same
+  module and claim, with the plan from the request as above; the inline job runner applies to it.
 - **No run-time seed route in v1.** A later route needs: a background job, the claim, caps on steps
   and tenants per call, one seed job per process, readable progress, plans named by hash, no dev
   steps, no `--replace`, and a worker and janitor that skip `provisioning` tenants (SQLite's
@@ -545,27 +678,46 @@ Seeding after serving begins was considered for large start-time plans (tenant h
 `provisioning`, health reporting "seeding") and rejected for v1: the janitor and worker would then
 run during installs, and the worker's handling of `provisioning` tenants is not verified.
 
-**Hosts.** After `finish_provisioning`, the `host` steps bind the `site` and `manage` hosts through
-the backend host directory, as `provision.rs:76` binds one origin after the bracket today; a
-failed binding removes the tenant, as there. Outside development these bindings are the only way a
-host reaches a seeded tenant (`tenant-code.md` 4.1). The dev patterns are `{tenant}.localhost`
-(site, today's dev host per decision 6) and `{tenant}.manage.localhost`; non-dev seeds take the
-patterns from operator configuration, never from the seed, and the manage label follows
-`isolation-aws.md` 3.6 (`m-<16 hex>`).
+**Hosts.** The `finish` step flips the row to `active` (compare-and-set on the token). The `host`
+steps then bind the `site` and `manage` hosts through the backend host directory, as
+`provision.rs:76` binds one origin after the bracket today. Host steps are idempotent (binding a
+host already bound to this tenant with the same kind is a no-op) and reconciled: at every start,
+for each tenant a listed plan installed, the backend re-runs the plan's `host` steps that are not
+bound. A crash between `finish` and the bindings therefore leaves a tenant without a host only
+until the next start; a binding that fails is logged and retried at the next start, and no longer
+removes the tenant, because removal after `finish` is outside the claim. Outside development these
+bindings are the only way a host reaches a seeded tenant (`tenant-code.md` 4.1). The development
+default patterns are `{tenant}.localhost` (site) and `{tenant}.manage.localhost`; a seed may override
+the site pattern in development only. The `fieldnotes` seed does, keeping `localhost` and
+`127.0.0.1` (`deploy/compose.yaml:51`), so decision 6 (the existing host becomes the site host)
+holds and journeys and scripts that use `localhost` keep working; `tidewater` keeps
+`tidewater.localhost` under the default. Non-dev seeds take the patterns from operator
+configuration, never from the seed, and the manage label follows `isolation-aws.md` 3.6
+(`m-<16 hex>`).
 
-**Code.** A `release` step publishes a release as a **platform actor**, performed by this pipeline,
-not by a person, and only while the tenant is `provisioning`: the compiler orders `release` steps
-before `finish_provisioning`, and the backend refuses a platform-actor publish for an `active`
-tenant. At that point no owner has signed in, no host is bound and no visitor can be served, so it
-is not an owner publish and owner decision 1 (step-up, the two-owner setting) does not apply. It
-still writes the `change_audit` entry and the owner notice of `tenant-code.md` 4.7. It records the
-release and moves the pointer only; it skips none of the conditions for running code on a host. The
-`host` steps bind hosts afterwards with `code: none`, and code goes live on a host only through an
-owner's `set-site-code enabled`, with step-up and every enablement precondition of
-`tenant-code.md` 4.7 (host `kind: site`, verified, not held, 600 s after `kind_since`, every BFF on
-the epoch, nothing manage- or account-scoped bound to it). A seeded tenant therefore starts with its
-release published and code off. Release manifests are in `seed_hash`; release bytes are
-content-addressed blobs of the plan. `tenant-code.md` 4.7 states the same rule.
+**Code.** A `release` step publishes a release as the **platform job principal**, performed by this
+pipeline, not by a person, and only while the tenant is `provisioning`: the compiler orders
+`release` steps before `finish`, and the backend refuses a `PlatformJob` publish for an `active`
+tenant. At that point no owner has signed in, no host is bound and no visitor can be served, so this
+document and `tenant-code.md` 4.7 treat it as not an owner publish, to which owner decision 1's
+step-up and two-owner setting do not apply. That is a reading of a decision written with "always",
+and is listed for the owner to confirm (open question 11). It still writes the `change_audit` entry
+and the owner notice of `tenant-code.md` 4.7, and records the release and moves the pointer only;
+it skips none of the conditions for running code on a host. The `host` steps bind hosts afterwards
+with `code: none`, and code goes live on a host only through an owner's `set-site-code enabled`,
+with step-up and every enablement precondition of `tenant-code.md` 4.7 (host `kind: site`,
+verified, not held, past the reported staleness bound, every BFF on the epoch, nothing manage- or
+account-scoped bound to it).
+
+**Owner review of a seeded release (decision 7).** Decision 7 says declared third-party origins are
+"shown in the release diff"; a seeded release was never shown to any owner. So the first
+`set-site-code enabled` on a release published by `PlatformJob` shows its whole manifest (declared
+script origins, `index` templates, file list) as a diff from an empty release and requires the
+owner to acknowledge it in the same step-up; the acknowledgement is in the audit entry. After that
+the release has been reviewed by an owner before any of it runs. This is owed by `tenant-code.md`
+4.7 (Items for companion documents). A seeded tenant therefore starts with its release published,
+unreviewed and off. Release manifests are in `seed_hash`; release bytes are content-addressed
+blobs of the plan.
 
 ### 2.7 Development credentials under seeds
 
@@ -590,8 +742,17 @@ a password cannot open manage at all. The design:
    published keys carry no attestation, so under option (a) of `isolation-aws.md` 3.3 (owner
    decision 10: every manage credential attested) they could never qualify by the attested path. The
    backend gate treats an `origin: dev` row (item 4) as qualifying only in a build with the
-   `development` feature, so dev journeys can open manage at all; every other build treats it as non-qualifying, besides sweeping it (item 6)
-   (`isolation-aws.md` 3.3, "Development exception"). Rejected: a dev-mode password branch on
+   `development` feature, so dev journeys can open manage at all; every other build treats it as
+   non-qualifying, besides sweeping it (item 6) (`isolation-aws.md` 3.3, "Development exception").
+   **Stored type**: every `manage_passkeys` row holds an `AttestedPasskey`, which attested sign-in
+   needs. The dev writer emits that type's serde JSON with empty attestation data and a null AAGUID
+   and root key id, not through `From<Credential>` (which needs the `danger-credential-internals`
+   feature, kept off); outside development builds the null AAGUID gives `standing: none` under the
+   per-request standing computation of `isolation-aws.md` 3.7. Manage sign-in is identifier-first
+   (attested credentials are non-discoverable, `isolation-aws.md` 3.7), so dev journeys type the dev
+   login and the virtual authenticator answers for the credential id in `allowCredentials`. Tests
+   of the attested path itself use the soft token and test-only allow-list that `isolation-aws.md`
+   3.3 names, not the published dev keys. Rejected: a dev-mode password branch on
    manage sign-in, which would put a password path into the manage code and make every dev journey
    test a path production does not have.
 4. **Marker in the same transaction as the credential.** `accounts`, `manage_passkeys` and
@@ -655,6 +816,55 @@ wraps `run` into a new `var/` database; `demo-scale.mjs` becomes `strata-seed ru
 - `crates/seed-cli` (binary): builds a store and an `App`, calls `strata_backend::install`.
 - `crates/corpus` becomes a wrapper that compiles `seeds/enterprise` and keeps its report.
 
+### 2.10 Data shapes for the spec
+
+`seed-def` is a spec type in `specifications/` (5.1, 5.3), so `model-core` generates its Rust
+types and `specc lint` checks seed files. Sketch, in the spec's JSONC style:
+
+```jsonc
+"seed-def": {
+  "seed":     { "id": "slug", "version": "semver", "platform": { "min": "semver" },
+                "extends": ["seed-path"], "requires_plan": "plan-name?",
+                "params": { "<name>": "json" } },
+  "tenant":   { "name": "template-string", "owner": "principal", "template": "path?",
+                "site_product": "product-id?" },
+  "hosts":    { "site": "host-pattern?", "manage": "host-pattern?" },   // dev only, 2.6
+  "products": [ { "file": "seed-path", "segments": "now | deferred?" } ],
+  "site":     { "product": "seed-path", "layouts": "file-ref?", "own": "file-ref?" },
+  "theme":    { "base": "preset", "seeds": { "<token>": "string" }, "tokens": { "<token>": "json" } },
+  "settings": [ { "id": "setting-id", "level": "tenant | team | person", "scope": "key?", "value": "SettingValue" } ],
+  "people":   { "count": "scale-map | expr", "roles": [["role-id", "share"]], "importer": "principal" },
+  "members":  [ { "principal": "principal", "roles": ["role-id"] } ],
+  "records":  [ { "key": "key", "object": "object-id", "as": "principal | expr", "at": "offset?",
+                  "fields": { "<field>": "json | gen | ref | expr" } } ],
+  "generate": [ { "object": "object-id", "count": "expr", "as": "expr",
+                  "fields": { "<field>": "gen | ref | expr" },
+                  "then": [ { "set": { "<field>": "expr" }, "share": "0..1" } ] } ],
+  "ledger":   [ { "unit": "unit-id", "postings": { "per_person": ["int", "int"], "skew": "number" } } ],
+  "files":    [ { "blob": "sha256", "as": "principal", "attach": "@key.field" } ],
+  "code":     [ "file-ref" ],
+  "expect":   { "refused": ["code"], "gaps": [ { "code": "code", "capability": "string" } ],
+                "held": "int", "deleted_after_start": ["@key"] }
+}
+```
+
+**Expressions** (`count`, `as`, `set`, field values). A closed grammar evaluated by the compiler
+with no access to the clock, environment or files:
+
+```text
+expr    := literal | path | call | expr "*" int
+literal := "'" text "'" | int | decimal | "true" | "false"
+path    := "scale." name | "params." name | "@" key ("." field)?
+call    := "people." ( "role(" role-id ")" | "any()" | "in_unit(" "@" key ")" )
+         | "pick(" expr ("," expr)* ")"
+```
+
+`scale.posts` reads the per-scale count table; `people.role(author)` draws a principal holding the
+role, by the generator's RNG stream and skew; `'published'` is a string literal; `@hello.title`
+reads a field of a keyed record known at compile time. A name outside the grammar is
+`seed.expr-unknown` at compile time. Generators (`gen`) are a fixed list: `words`, `markdown`,
+`name`, `email` (always under a reserved test domain), `date_within`, `int`, `choice`.
+
 ## 3. Uses
 
 ### 3.1 Where seeds are consumed
@@ -687,17 +897,16 @@ Described only by capabilities any vendor in the field ships, mapped to strata.
 ### 4.1 The shape
 
 - **Organisations and structure**: a tenant per customer; a tree of organisational units;
-  budgeted programs; configuration resolved through several tiers.
+  programs; configuration resolved through several tiers.
 - **People**: a directory with identifiers, hierarchy and groups; profile content and reactions;
   field visibility rules; milestones.
 - **Recognition**: giver, recipient, message, optional points; giving rules and limits; company
   values; a feed and search; nominations and approvals.
 - **Badges**: definitions, one award per person and badge, certificates.
-- **Points and rewards**: a points ledger (issue, transfer, redeem, reverse, expire, balance,
-  history); budgets with ceilings; bulk issue; a rewards catalogue with orders; promotions and
-  codes; exports.
-- **Incentives**: eligibility rules; event-driven awards; campaigns with audiences and dates;
-  claims with evidence and review.
+- **Points**: a points ledger (issue, transfer, reverse, expire, balance, history); budgets with
+  ceilings; exports.
+- **Rules and campaigns**: eligibility rules; event-driven awards; campaigns with audiences and
+  dates.
 - **Site**: pages, menus, layouts and themes with drafts, versions and rollback; feature switches;
   a media library.
 - **Communications and analytics**: event emails; webhooks; reports and statistics.
@@ -729,13 +938,9 @@ the `expect.gaps` list.
 | Certificates | none for signing; a certificate unlocked by others is not a computed field (`computed.rs:1-22`) | partial; signing a gap |
 | Points ledger | units, pools, limits; `PostLedger`, `PostLedgerTransaction`, `ExpireLedger`; expiry needs the chain hook (2.6) | partial: no reservation; a hold is a transfer (`kernel/src/ledger_transaction.rs:1-20`) |
 | Budgets and ceilings | a pool per budget, ledger limits | ceilings expressible |
-| Bulk issue | an operation over an uploaded file | gap: bounded fan-out over a file's rows |
-| Catalogue and orders | objects and workflows as the corpus `commerce` product | expressible |
-| Promotions and codes | `promotions.jsonc` fixture | expressible |
 | Eligibility rules | admin-authored rules evaluated by the kernel | gap: expressions live in schema |
 | Event-driven awards | triggers and automations (`bundle.rs:51-61`) | single events yes; thresholds a gap |
 | Campaigns and audiences | object; segments (`product.rs:32-37`) | partial: membership not usable in rules |
-| Claims | object with a file field and a review workflow | expressible |
 | Pages, menus, layouts, themes | `site-as-data.md` screens, `shell`, `nav`, `theme`, `layout` | proposed there; today four layouts and eight controls (`web/src/kernel/tenant-ui.js:15-19`) |
 | Feature switches | product install and remove; boolean settings | expressible |
 | Media library | file store (`files/mod.rs:1-20`) | expressible |
@@ -750,9 +955,10 @@ the `expect.gaps` list.
 
 `engagement@large`: one tenant, ~12 product files, ~5,000 people in ~200 units (bulk, by the
 directory importer), ~150k recognitions with Zipf-skewed givers (per-intent commits, each giver its
-own principal), ~40 badges and ~60k awards, ledger postings for every valued recognition and
-redemption, ~500 catalogue items (bulk) and ~20k orders, ~30 campaigns with segment audiences
-defined after the people load, a site of ~25 screens. Under the standard plan's 1M records, but
+own principal), ~40 badges and ~60k awards, ledger postings for every valued recognition, ~30
+campaigns with segment audiences defined after the people load (membership decided inline, ~50
+batches per segment over 5,000 people at 100 a batch, `storage-api/src/segments.rs:273-276`), a site
+of ~25 screens. Under the standard plan's 1M records, but
 far over the 20,000-step start-time cap: in-process only. `engagement@xlarge` declares
 `requires_plan: "business"` and needs `--plan business`. `tenants: 50` with `vary_per_tenant: true`
 gives fifty differently themed and sized organisations for isolation and noisy-neighbour work.
@@ -764,7 +970,7 @@ gives fifty differently themed and sized organisations for isolation and noisy-n
 3. Unit and program as settings tiers.
 4. Run-time-authored rules evaluated by the kernel.
 5. Windowed counts, threshold triggers, segment membership in expressions.
-6. Bounded fan-out over a file or a computed set.
+6. Bounded fan-out over a computed set.
 7. Credential signing and anonymous single-record pages.
 8. Request language and direction.
 9. Ledger reservations as a lifecycle.
@@ -791,6 +997,17 @@ gives fifty differently themed and sized organisations for isolation and noisy-n
   one release only as a migration aid (2.7).
 - **A cross-tenant dev-account index.** Cannot be written atomically with the account (2.7).
 - **A dev password path on manage.** 2.7.
+- **Starting the worker before seeding so it runs the seeded jobs.** It runs every job kind at wall
+  time, automations and mail included, and segment membership would still be decided at wall time,
+  outside `seed_hash`. The inline job runner runs only the kinds that define tenant state, at the
+  step's time (2.6).
+- **Exempting segment batch jobs from `drop`.** Membership would then be decided after start at the
+  worker's clock, and the entry events would fire historic automations on the first pass (2.6).
+- **Checking the claim token inside every commit.** It puts a control-database read on every tenant
+  commit during installs. The generation in the schema or file name fences stale writers with no
+  per-commit cost (2.6).
+- **A scan stub in every build.** A `clean` answer without reading the bytes is development- and
+  test-only; served starts use the deployment's scanner (2.5).
 
 ### 5.2 Where `publication_site` lives
 
@@ -815,28 +1032,65 @@ run-time route gains that step and audits it in its `platform.tenant_created` en
 
 ### 5.4 Steps
 
-1. **Install module.** `install.rs` with the bracket; the atomic claim with lease, plan and
-   compare-and-remove, the `create_tenant_db` change on both adapters, and `tenant_plan` over
-   `provisioning` rows (2.6); `install_product` and the expiry-chain hook factored out of the
-   routes; the corpus builds an `App` and goes through it. Behaviour changes: the corpus gains
-   attach, quota and admission, so `demo-scale` xlarge needs `--plan business`; concurrent installs
-   of one id leave exactly one tenant; product installs with expiring units start expiry chains.
+| Step | Depends on (outside this doc) |
+|---|---|
+| 1 | `site-as-data.md` 8.2 `commit_schema` and `Authority` (built first, or in this step if that one has not landed) |
+| 2 | `isolation-aws.md` phase 1: the `manage_passkeys` and `site_passkeys` tables, the `AttestedPasskey` row type and the per-request standing check (3.3, 3.7) |
+| 3 | `tenant-code.md` 4.1 binding kinds for `host_kind`; before they land, a `host` step binds one kindless origin with `bind_origin` and the manage host is skipped |
+| 7 | `site-as-data.md` 8.3 steps 1-3; `tenant-code.md` 7 step 7 and the owner-review diff of 2.6 |
+
+1. **Install module.** `install.rs` with the bracket and the per-step dispatch; the `Claim` type with
+   token, generation, lease and plan; compare-and-set renew, finish and release; the generation in
+   the schema or file name on both adapters; the `create_tenant_db` change; `tenant_plan` over
+   `provisioning` rows; the renewal thread and the start-up wait (2.6). The `begin_provisioning`
+   trait default is removed and the five decorators of 1.5 forward the new methods.
+   `Principal::PlatformJob` and the platform job `Authority`; every `ChangeSchema` through
+   `commit_schema`. `install_product` and the expiry-chain hook factored out of the routes, with
+   `product_segments` taking a `Context`; `next_expiry_job` on the interval grid. The inline job
+   runner for segment batches, the segment pump and file scans. The corpus builds an `App` and goes
+   through it. Behaviour changes: the corpus gains attach, quota and admission, so `demo-scale`
+   xlarge needs `--plan business`; concurrent installs of one id leave exactly one tenant; product
+   installs with expiring units start expiry chains; a late expiry chain catches up in one run.
 2. **Dev credentials.** Feature gate on dev writers, `origin` columns, the flag, the sweep, the
-   migration and the one-release legacy withdrawal, dev manage passkeys and the dev browser (2.7).
-3. **Seed format v1** (tenant, hosts, products, members, records, generators as per-intent commits,
-   params, absolute-time plans, apply, hash, paths, the start-time cap). Express `fieldnotes` and
-   `tidewater` as seeds with the same `seed_hash` as the bundle path; switch to `STRATA_SEEDS` and
-   `seeds.lock`.
-4. **Bulk.** `run_bulk_unaudited`, grouping by principal, deferred segments with `segment-ensure`,
+   migration and the one-release legacy withdrawal, dev manage passkeys as `AttestedPasskey` JSON and
+   the dev browser (2.7).
+3. **Seed format v1** (tenant, hosts with the `finish` step and start-time reconciliation, products,
+   members, records, generators as per-intent commits, params, absolute-time plans, the trailer with
+   `counts` and `check_at`, apply, hash, paths, the start-time cap, `STRATA_SEED_PLANS`). Express
+   `fieldnotes` (site host override `localhost`) and `tidewater` as seeds with the same `seed_hash`
+   as the bundle path; switch to `STRATA_SEEDS` and `seeds.lock`.
+4. **Bulk.** `run_bulk_unaudited` returning created ids, ids in the progress document, lenient
+   fallback to per-intent commits, grouping by principal, deferred segments with `segment-ensure`,
    the `jobs` policy; `seeds/enterprise` reproduces today's corpus at small scale (same record set;
    `tenant_hash` may differ where job placement differs).
 5. Composition, matrix, locales, edge profiles; browser journeys parameterised by seed.
-6. Ledger postings, segments, settings, files with scan wait, `expect.deleted_after_start`.
-7. `site` and `theme` (after `site-as-data.md` 8.3 steps 1-3) and `code` (after `tenant-code.md`
-   7 step 7 and the platform-actor publish).
+6. Ledger postings, segments with inline membership, settings, files with inline scan,
+   `expect.deleted_after_start` at `check_at`.
+7. `site` and `theme` and `code` (the `PlatformJob` release step and the owner-review diff).
 8. `seeds/engagement` with its gap list; `strata-seed gaps` replaces hand inventories.
 
-### 5.5 Threat model
+### 5.5 Tests the steps add
+
+| Test | Step | Asserts |
+|---|---|---|
+| Claim conformance (memory, SQLite, Postgres) | 1 | two threads one id: one tenant, loser removes nothing; A mid-install, B `CreateTenant`: A intact |
+| Stalled holder | 1 | A blocked past its lease, B rolls back and installs, A resumes: A's commits and `finish_provisioning` fail; B's `seed_hash` equals a run without A |
+| Restart with a live foreign lease | 1 | start waits up to the lease, then installs exactly once |
+| Decorator forwarding | 1 | compile-time (no default body); plus a test per decorator that a second `begin_provisioning` answers `false` |
+| `commit_schema` only | 1 | `site-as-data.md` 8.2's test passes with seeding, provisioning and products routed through it |
+| `PlatformJob` confinement | 1 | its constructor has only the install module and the 3.5 job as callers; a trigger or automation naming it is refused |
+| Expiry catch-up | 1 | a chain 30 days late runs once and leaves one waiting job; two attempts in different hours converge on one key; no entry posted twice |
+| Inline segment membership | 4, 6 | a segment over a bulk-loaded subject: membership and log cursor in `seed_hash` before `finish`; under `drop` no automation job exists after start; under `keep` the expected runs exist; same `seed_hash` on memory and SQLite |
+| Start-time file | 6 | a start-time plan with one file step installs within the cap, verdict `clean`, attach succeeds; an EICAR blob fails the plan |
+| Bulk ids | 4 | records referenced by key after a bulk load resolve; a replayed batch returns the same ids |
+| Lenient bulk | 4 | one refused intent in a batch: the other 999 commit, one counted refusal |
+| Fixed-clock after-apply | 6 | `expect.deleted_after_start` checked at `check_at` gives the same result with the system clock moved a year |
+| Host reconciliation | 3 | crash after `finish`: next start binds the missing hosts; `seed_hash` after hosts equals an uninterrupted run |
+| Run-time provisioning plan | 1 | a request with `plan: business` installs past `standard`'s allowance; without it, refused |
+| xlarge plan | 1 | `engagement@xlarge --plan business` installs; without `--plan` refused before the first step |
+| Dev credentials | 2 | 2.7 gate test |
+
+### 5.6 Threat model
 
 | # | Attacker | Capability | Control | Evidence or work |
 |---|---|---|---|---|
@@ -844,13 +1098,15 @@ run-time route gains that step and audits it in its `platform.tenant_created` en
 | T2 | Anyone with the image, a backup, or a promoted dev store | signs in with a published dev password or a published dev key | dev writers only in `development` builds; dev plans excluded from images; marker in the credential's own row; flag before first write; every non-dev start sweeps every tenant (`active` and `provisioning`) and refuses to start on failure; dev passkeys bound to a `localhost` rpId and qualifying only in `development` builds; migration marks today's unmarked dev accounts | today: withdrawal only for logins in loadable tenant directories (`seed.rs:38-39`, `160-207`), and dev writes compiled into release builds (`seed.rs:118`). All of 2.7 is new (step 2) |
 | T3 | Seeded hostile content | script or style injection | renderer inertness asserted by `hostile`; theme `tokens` checked by the kernel (no free strings, no `url()`/`var()`/`calc()`) | check proposed in `site-as-data.md` 6.2; browser assertions new |
 | T4 | Large seed | fills disk or record count | every write through the quota check, per intent and per batch; the plan only from the operator, carried in the claim; `requires_plan` refused up front | per-intent exists (`ops.rs:135`); per-batch and claim plan new |
-| T5 | Two installs of one id, or a second process | one install deletes another's tenant | claim with token and lease; `create_tenant_db` honours it; compare-and-remove; rollback only of expired leases; colliding matrix ids refused at compile | today three paths (1.5); fix in step 1 |
+| T5 | Two installs of one id, a second process, or a stalled one | one install deletes or writes into another's tenant, or activates it half-built | claim with token, generation and a 30 s lease renewed by its own thread; renew, finish and release compare-and-set on the token; the generation in the schema or file name fences stale handles; `create_tenant_db` honours the claim; rollback only of expired leases; colliding matrix ids refused at compile | today three paths plus unfenced commits (1.5); fix in step 1 |
 | T6 | Seed as denial of service | hours of commits; a stack that never becomes healthy | no run-time route; start-time plans capped and refused at image build when over; large plans in-process only | start-time install blocks serving today (`lib.rs:84-92`); cap new |
 | T7 | In-process target against a shared store | writes with no token, audit or step-up; `--replace` of another tenant | only `memory` or a new SQLite file; no Postgres URL; no foreign `--replace` | the corpus does this today (`load.rs:239-262`); restriction new |
 | T8 | Path tricks in a seed | reads files outside the seed tree into records | declared root and aliases; canonicalised paths; files as blobs by hash; runtime opens no seed path | `tenants.rs:96-113` precedent |
 | T9 | Seed writes beyond its tenant | platform settings, steps naming another tenant | platform level refused (`settings.rs:25-27`); the install module refuses a step whose tenant is not the plan's; host patterns from operator configuration | per-step check new |
 | T10 | Bypassing the kernel | direct store writes | `crates/seed` has no `Store` in scope; only `seed-cli` builds stores | dependency check new |
-| T11 | Seeded release or deferred segment | content published without owner sign-off; a product half-installed | release by platform actor only while `provisioning`, with audit entry and owner notice; code off on every host until an owner's `set-site-code enabled` with step-up and the enablement preconditions; deferral only while `provisioning` and only by the install module; failed `ensure` fails the plan | design; stated in `tenant-code.md` 4.7 |
+| T11 | Seeded release or deferred segment | content published without owner sign-off; a product half-installed | release by `PlatformJob` only while `provisioning`, with audit entry and owner notice; code off on every host until an owner's `set-site-code enabled` with step-up and the enablement preconditions, the first enablement showing the whole manifest for acknowledgement; deferral only while `provisioning` and only by the install module; failed `ensure` fails the plan | design; publish rule stated in `tenant-code.md` 4.7, acknowledgement owed there |
+| T12 | Seeded history | historic audiences and records fire automations and mail after start | inline pump moves the segment cursor before `finish`; `drop` cancels automation jobs; `keep` refused in images | design (2.6) |
+| T13 | A job or automation acting as the seed's identity | publishes a release or commits schema as the platform | `Principal::PlatformJob` distinct from `System`, constructible only by the install module and the 3.5 job; kernel refuses it in schema; publish refused for `active` tenants | design (2.6); test in 5.5 |
 
 A tenant-applied "starter" seed is not part of this design. If `site-as-data.md` adopts site
 templates, a template is an operator-published plan picked by id, restricted to `site` and `theme`,
@@ -872,11 +1128,31 @@ run as the requesting owner with step-up, with times from the clock; every other
    run-time route.
 10. Is bulk grouping at 100 records per principal the right threshold, or should importer-shaped
     loads be declared explicitly in the seed?
+11. **For the owner** (decision 1): may the seed pipeline publish a release for a `provisioning`
+    tenant without step-up, as this document and `tenant-code.md` 4.7 read it, given that decision 1
+    says "always"? The alternative is that seeds never carry releases and an owner publishes the
+    first one after sign-in.
+12. Is a 30 s lease with 10 s renewal right for Postgres deployments with long failovers, or should
+    the lease be configurable per store?
 
 ### Items for companion documents (to change there)
 
-None owed. `tenant-code.md` 4.7 states the platform-actor publish (round C), limited to
-`provisioning` tenants with code enabled only by an owner (round C2), as in 2.6.
+Owed after round 3 (not edited by this round):
+
+- `tenant-code.md` 4.7: rename "platform actor" to "platform job principal" (`Principal::PlatformJob`,
+  the name `site-as-data.md` 8.2 uses); add that the first `set-site-code enabled` on a release
+  published by it shows the whole manifest (declared origins, `index` templates, files) as a diff from
+  empty and requires the owner's acknowledgement under the same step-up, recorded in the audit entry
+  (2.6, owner decision 7).
+- `site-as-data.md` 8.2: name the principal `Principal::PlatformJob` and state that it is distinct
+  from `Principal::System` and constructible only by the install module and the 3.5 job (2.6).
+
+Done in round 3: `isolation-aws.md` section 9's item for 2.7 (dev rows as `AttestedPasskey` serde
+JSON with empty attestation data and null AAGUID and root key id) is in 2.7 item 3, with
+identifier-first manage sign-in for dev journeys.
+
+`tenant-code.md` 4.7 states the publish itself (round C), limited to `provisioning` tenants with code
+enabled only by an owner (round C2), as in 2.6.
 
 Resolved in the consistency pass (round C): `site-as-data.md` 6.1 now says no reader trusts `seeds`;
 `isolation-aws.md` 3.3 carries the development exception for dev manage passkeys, which 2.7 item 3
@@ -924,3 +1200,20 @@ follows (qualifying only in `development` builds).
 | C | Companion items resolved by `site-as-data.md` 6.1 and `isolation-aws.md` 3.3 | minor | Fixed: the list keeps only the `tenant-code.md` 4.7 platform-actor publish, still unstated there |
 | C2 | Platform-actor publish versus owner decision 1 (publishing always needs step-up) | consistency | Resolved in 2.6: only this pipeline, only while `provisioning` (`release` steps before `finish_provisioning`, refused for `active` tenants); not an owner publish, so decision 1 does not apply; records the release and pointer only; hosts bound afterwards with `code: none`, code enabled only by an owner's `set-site-code enabled` with step-up and every `tenant-code.md` 4.7 precondition. 2.1 `code` row, T11 and the companion list updated |
 | C2 | Owner decision 10 (option (a)) | consistency | 2.7 item 3 names option (a) instead of "either owner option"; dev rows qualify only in `development` builds, which is what lets dev journeys open manage at all |
+| 3 | F1 segment membership decided by worker jobs after start, at wall time | major | Verified (`storage-api/src/segments.rs:261-283`, `backend/src/segments.rs:4-7`, `segment_work.rs:5-10`, `product_segments.rs:153`, `lib.rs:111-128`). Inline job runner: after each `define`, `run_batch` at the step's `at` until done, then `segment_pump::pump` at `at` until empty, so the cursor is at the end before `finish`; membership and cursor in `seed_hash`; `product_segments` takes a `Context`; automation jobs the pump starts follow `jobs` (`drop` cancels, `keep` refused in images); test in 5.5 (2.6, 1.2) |
+| 3 | F2 file scan is a worker job; renditions cancelled | major | Verified (`upload.rs:352`, `scan.rs:98-140,157-231,233-245`, `steps.rs:278`). Scan run inline with the `App`'s scanner at `at`; a `clean`-without-reading stub only in test and development builds; rendition jobs cancelled while they can only fail, inline once they produce output; start-time file test (2.5, 2.6) |
+| 3 | F3 no fencing; stalled holder; crash restart; lease unstated | major | Verified (`storage-postgres:1587-1602,1643-1647,5513-5515`; `storage-sqlite:2228-2230,6267-6269`). `Claim` with generation; renew, finish, release compare-and-set on the token; generation in schema and file name fences stale handles; 30 s lease, 10 s renewal thread with abort flag; start-up waits out a foreign lease then rolls back; stalled-holder and restart tests (1.5, 2.6, T5) |
+| 3 | F4 `commit_schema` and `Authority` of `site-as-data.md` 8.2 | major | Verified (`site-as-data.md` 8.2). Every `ChangeSchema` of an install, including inside `install_product` and staged stages, goes through `commit_schema` with the platform job `Authority`; one name, `Principal::PlatformJob`; step 1 depends on 8.2; companion item for `site-as-data.md` (2.6, 5.4) |
+| 3 | F5 expiry chain queues one job per elapsed hour | major | Verified (`ledger.rs:702-746`). `next_expiry_job` moves to the interval grid after `max(previous due, run now)`, as segment refresh does (`segment_jobs.rs:128-132`); first job on the grid after `ctx.now`; idempotence argued from grid keys and `expiry:<bucket start>` entry keys; code change in step 1; test (2.6) |
+| 3 | F6 after-apply expectations drift with the calendar | major | Verified (`lib.rs:139-145`, `retention.rs:83-95`, `ledger.rs:742`, `app.rs:548-550`). Trailer `check_at` (default last `at` plus one day); the gate checks on a fresh `App` with `set_clock(check_at)`; test with the system clock moved a year (2.2, 2.5) |
+| 3 | F7 `seed_hash` before host steps; hostless tenant after a crash | minor | Fixed: explicit `finish` step; `seed_hash` after host steps; host steps idempotent and reconciled at every start; a failed binding no longer removes the tenant (2.2, 2.5, 2.6) |
+| 3 | F8 bulk returns no ids | minor | Verified (`storage-api/src/bulk.rs:196-210`, `operations.rs:1210`). `run` returns `BulkItem { index, id }` per item; ids per batch kept in the progress document so a replayed batch returns them (2.6) |
+| 3 | F9 lenient bulk undefined | minor | Fixed: a refused batch is re-committed per intent with the job's `ctx`, refusals counted, their keys unbound (2.6) |
+| 3 | F10 segments under-claimed in Lean | minor | Verified (`lean/Strata/Segments.lean` header, `Strata.lean:2-3`). Reworded: L0 statements, no L1, batches outside the model (2.5) |
+| 3 | F11 decisions 1 and 7 settled by argument | minor | Decision 1 reading put to the owner (open question 11); decision 7: the first enablement of a `PlatformJob` release shows the whole manifest for acknowledgement; owed by `tenant-code.md` 4.7 (2.6) |
+| 3 | F12 platform actor identity unspecified | minor | `Principal::PlatformJob`, distinct from `System`, sealed constructor for the install module and the 3.5 job, kernel refuses it in schema; T13 and a test (2.6) |
+| 3 | F13 fieldnotes dev host moves | minor | Verified (`compose.yaml:51`). The `fieldnotes` seed overrides the site pattern to `localhost` and `127.0.0.1` (development only); `tidewater` keeps its host (1.6, 2.6) |
+| 3 | F14 claim signature must reach every decorator | minor | Verified (five decorators, trait default at `storage-api/src/lib.rs:1645`). Defaults removed; decorators listed; compile-time and per-decorator tests (1.5, 2.6, 5.5) |
+| 3 | Readiness: data shapes, order, tests, inline-job rule | | `Claim`, trailer `counts` and `check_at`, `segment-ensure`, `release` and `finish` lines, `STRATA_SEED_PLANS` format (2.2, 2.6); `seed-def` sketch and expression grammar (2.10); dependency table on `site-as-data.md` 8.2, `isolation-aws.md` phase 1, `tenant-code.md` 4.1 (5.4); test table (5.5); one inline-job rule (2.6) |
+| 3 | `isolation-aws.md` 9 item for 2.7 | consistency | Applied: dev rows are `AttestedPasskey` serde JSON with empty attestation, null AAGUID and root key id; identifier-first manage sign-in for dev journeys (2.7 item 3) |
+| 3 | 4.1 reads as one product category as a set | minor | Dropped the rewards catalogue with orders and promotions, incentive claims with evidence, bulk issue from a file, and "budgeted"; matching 4.2 rows, 4.3 counts and gap 6 adjusted |
