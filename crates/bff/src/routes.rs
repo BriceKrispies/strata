@@ -412,6 +412,62 @@ const JSON_BODY_LIMIT: usize = 2 * 1024 * 1024;
 /// request token (CT-827), as the nested router sees their paths.
 const SIGNED_ADDRESS_WRITES: [&str; 1] = ["/mail/subscription"];
 
+/// The writes whose handler takes a visitor's token (`guard_request`): signing in and out,
+/// recovery and invitations. Every other write needs a live session (`guard_write`).
+fn visitor_write(path: &str) -> bool {
+    matches!(
+        path,
+        "/login" | "/logout" | "/invite/accept" | "/passkeys/challenge"
+    ) || path.starts_with("/sign-in/")
+        || path.starts_with("/recovery/")
+}
+
+/// Our origin and a request token, checked on the head of a write before its body is read: the
+/// live session's token, or a visitor's token this process issued. A request with neither is
+/// refused as its handler would refuse it: `forbidden` on a [`visitor_write`] path, and
+/// `unauthenticated` where the handler needs a live session (`guard_write`).
+async fn head_guard(bff: &Bff, path: &str, headers: &HeaderMap) -> Result<(), Failure> {
+    let visit = visit(bff, headers)?;
+    if !origin_allowed(bff, &visit.site, headers) {
+        LOG.warn(
+            "csrf.origin_refused",
+            &visit.correlation,
+            json!({ "origin": text(headers, ORIGIN) }),
+        );
+        return Err(Failure::new(
+            ErrorCode::Forbidden,
+            "This request did not come from the site.",
+            &visit.correlation,
+        ));
+    }
+    let stale = |visit: &Visit| {
+        LOG.warn("csrf.token_refused", &visit.correlation, json!({}));
+        Failure::new(
+            ErrorCode::Forbidden,
+            "The request token is missing or stale. Reload the page and try again.",
+            &visit.correlation,
+        )
+    };
+    let given = text(headers, "x-csrf-token").unwrap_or("");
+    let reply: SessionReply = backend(bff, &visit, "/internal/session", &json!({})).await?;
+    match &reply.session.csrf_token {
+        Some(expected) if same(given, expected) => Ok(()),
+        Some(_) => Err(stale(&visit)),
+        None if bff
+            .tokens
+            .check(visit.site.as_str(), given, strata_protocol::log::now_ms()) =>
+        {
+            Ok(())
+        }
+        None if visitor_write(path) => Err(stale(&visit)),
+        None => Err(Failure::new(
+            ErrorCode::Unauthenticated,
+            "Sign in to do this.",
+            &visit.correlation,
+        )),
+    }
+}
+
 /// The refusal of a request that names another tenant than the one of its host, once the checks
 /// that come before the input have passed: our origin and the request token for a request that
 /// changes state.
@@ -446,9 +502,8 @@ fn names_another_tenant(bff: &Bff, headers: &HeaderMap, named: Option<&str>) -> 
 /// The checks that come before a handler reads its input, which the handlers cannot make
 /// themselves because they take their input typed.
 ///
-/// A write is refused on its head unless it comes from our origin with the request token of its
-/// session (or a visitor token), before any byte of its body is read; the handler's own guard
-/// then decides what else it needs. Only the writes of [`SIGNED_ADDRESS_WRITES`] are left to it.
+/// A write is refused on its head, before any byte of its body is read, by the guard its handler
+/// makes ([`head_guard`]); the handler then decides what else it needs. Only the writes of [`SIGNED_ADDRESS_WRITES`] are left to it.
 ///
 /// A tenant that a request names (the `tenant` input of a contract, in the query of a read or the
 /// body of a write) must be the tenant of the host it is made at; another is refused `forbidden`
@@ -482,12 +537,7 @@ async fn json_after_guards(State(bff): State<Shared>, request: Request, next: Ne
     if !SIGNED_ADDRESS_WRITES.contains(&path) {
         // A copy of the head: the body is not `Sync`, so the request is not held across the await.
         let headers = request.headers().clone();
-        let head = async {
-            let visit = visit(&bff, &headers)?;
-            guard_request(&bff, &visit, &headers).await
-        }
-        .await;
-        if let Err(failure) = head {
+        if let Err(failure) = head_guard(&bff, path, &headers).await {
             return failure.into_response();
         }
     }
