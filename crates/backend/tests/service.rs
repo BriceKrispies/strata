@@ -770,11 +770,16 @@ async fn a_session_of_one_tenant_is_nobody_on_another() {
         .await;
     assert_eq!(there["session"]["authenticated"], false);
     assert_eq!(there["session"]["may_manage_schema"], false);
-    let desk = backend.view("fieldnotes", Some(&tide), "/desk").await;
-    assert!(
-        titles(&desk, "posts").is_empty(),
-        "no fieldnotes drafts for a tidewater owner"
-    );
+    // The desk needs content-draft-read, which nobody holds: no fieldnotes drafts for a tidewater owner.
+    let (status, desk) = backend
+        .call(
+            "fieldnotes",
+            Some(&tide),
+            "/internal/view",
+            json!({ "path": "/desk" }),
+        )
+        .await;
+    assert_eq!(status, 401, "{desk}");
     let steal =
         json!({ "op": "update", "object": "post", "id": 9, "fields": { "title": "Taken" } });
     assert_eq!(
