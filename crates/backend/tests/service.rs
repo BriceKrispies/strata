@@ -2409,3 +2409,56 @@ async fn explain_query_is_refused_to_everyone_but_the_operator() {
     .await;
     assert_eq!(status, 403);
 }
+
+/// Verifies: read-desk-view, read-settings-view, read-settings-page
+///
+/// A platform view's capability is decided on the view the address matched, by the backend
+/// itself: an empty segment (`//desk`, `/desk//edit/…`) does not get past it, and the publication
+/// settings and the Settings page need `site-configure` and `setting-read` here too, whatever the
+/// gateway checked.
+#[tokio::test]
+async fn a_platform_views_capability_holds_on_the_matched_view() {
+    let backend = start().await;
+    let view = |session: Option<String>, path: &'static str| {
+        let backend = &backend;
+        async move {
+            backend
+                .call(
+                    "fieldnotes",
+                    session.as_deref(),
+                    "/internal/view",
+                    json!({ "path": path }),
+                )
+                .await
+        }
+    };
+    for path in ["//desk", "/desk//new", "//lab", "/desk//edit/field-notes"] {
+        let (status, body) = view(None, path).await;
+        assert_eq!(status, 401, "{path}: {body}");
+    }
+    let tomasz = backend
+        .login("fieldnotes", "tomasz", "strata-dev-tomasz")
+        .await;
+    let (status, body) = view(Some(tomasz.clone()), "/desk/settings").await;
+    assert_eq!(status, 403, "an author does not configure the site: {body}");
+    assert!(
+        body["message"].as_str().unwrap().contains("site-configure"),
+        "{body}"
+    );
+    let (status, body) = view(Some(tomasz), "//settings").await;
+    assert_eq!(status, 403, "{body}");
+    assert!(
+        body["message"].as_str().unwrap().contains("setting-read"),
+        "{body}"
+    );
+    let admin = backend
+        .login("fieldnotes", "admin", "strata-dev-admin")
+        .await;
+    for path in ["/desk/settings", "/settings", "//desk"] {
+        let (status, body) = view(Some(admin.clone()), path).await;
+        assert_eq!(
+            status, 200,
+            "the owner holds every capability: {path} {body}"
+        );
+    }
+}

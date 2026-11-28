@@ -30,6 +30,7 @@ use strata_substrate::project::{
     view_reads_reader, with_page, PersonInfo, RefTargets, SectionData, ViewData,
     MEMBER_NAMES_SETTING,
 };
+use strata_substrate::ui::{screen_view_access, Viewer};
 
 /// The tenant's schema, members and counters, without records.
 pub fn header(app: &App, identity: &Identity) -> Result<Arc<TenantState>, ApiError> {
@@ -872,12 +873,30 @@ fn keep_preflight_budget(session: &str, left: u32) {
 }
 
 pub fn view(app: &App, identity: &Identity, request: &ViewRequest) -> Result<ViewData, ApiError> {
-    crate::precheck::admit_view(app, identity, &request.path)?;
     let tenant = header(app, identity)?;
     let schema = &tenant.schema;
-    let (def, route) = match_route(schema, &request.path).ok_or_else(|| {
-        ApiError::new(ErrorCode::NotFound, format!("nothing at {}", request.path))
-    })?;
+    let nothing = || ApiError::new(ErrorCode::NotFound, format!("nothing at {}", request.path));
+    let (def, route) = match_route(schema, &request.path).ok_or_else(nothing)?;
+    // Decided on the view the address matched, so `//desk` needs what `/desk` needs.
+    crate::precheck::admit_view(app, identity, &def.route)?;
+    // A view a tenant screen shows answers only as that screen is served to the caller (D1).
+    let viewer = Viewer {
+        tenant: &tenant,
+        principal: &identity.principal,
+        signed_in: !identity.anonymous(),
+        agent: identity.agent.as_ref().map(|call| &call.agent),
+    };
+    let readable = match screen_view_access(&viewer, &def.id) {
+        None => None,
+        Some(Some(readable)) => Some(readable),
+        Some(None) if identity.anonymous() => {
+            return Err(ApiError::new(
+                ErrorCode::Unauthenticated,
+                "Sign in to see this.",
+            ))
+        }
+        Some(None) => return Err(nothing()),
+    };
     let (limit, continued) = page_of_request(def, request)?;
     let selected = request
         .fields
@@ -1204,6 +1223,11 @@ pub fn view(app: &App, identity: &Identity, request: &ViewRequest) -> Result<Vie
                 depths: result.depths.clone(),
             },
         );
+    }
+    // A screen's view keeps only the sections, and names only the record types, its screen does.
+    if let Some(readable) = &readable {
+        sections.retain(|name, _| readable.contains(name));
+        depends_on.retain(|object| viewer.may_read(object));
     }
     // The record types the reader asked about (`rules=post`): the kernel's own account of what it
     // will check on them, for this reader and trimmed to what they may read (WG-5143). Asked for

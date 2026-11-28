@@ -1142,6 +1142,11 @@ pub fn handle(app: &App, caller: &Caller, request: &Json) -> Result<Json, ApiErr
         let (status, body) = error(401, "A provisioning token is required.", None);
         return Ok(json!({ "status": status, "body": body }));
     };
+    // The gateway asks this before it reads the body (`probe`), so a request without a right
+    // token makes it buffer nothing.
+    if request.get("probe") == Some(&Json::Bool(true)) {
+        return Ok(json!({ "status": 204, "body": null }));
+    }
     // What the request changes is attributed to the provider and the token it presented.
     let caller = &Caller {
         provisioning_token: Some(presented.id),

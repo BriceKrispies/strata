@@ -13,17 +13,34 @@ use axum::extract::State;
 use axum::http::HeaderMap;
 use axum::Json;
 use serde_json::{json, Value as Json_};
+use strata_kernel::automation::automation_named;
+use strata_kernel::Principal;
 use strata_protocol::api::ErrorCode;
 use strata_substrate::ui::{definition_for, Definition, Viewer};
 
-/// The definition of the tenant of the site the request names, as the caller may see it.
+/// An automation is not a viewer of the interface (`docs/design/site-as-data.md` section 4); no
+/// session names one today, and none is served if one ever does.
+fn refuse_automation(principal: &Principal) -> Result<(), ApiError> {
+    match principal {
+        Principal::User(id) if automation_named(id).is_some() => Err(ApiError::new(
+            ErrorCode::Forbidden,
+            "An automation is not served the interface definition.",
+        )),
+        _ => Ok(()),
+    }
+}
+
+/// The definition of the tenant of the site the request names, as the caller may see it: an agent
+/// acting for a person is served what both may have.
 async fn of_caller(app: &Shared, headers: &HeaderMap) -> Result<Definition, ApiError> {
     let Json(definition) = crate::http::as_caller(app, headers, |app, identity| {
+        refuse_automation(&identity.principal)?;
         let tenant = crate::ops::header(app, identity)?;
         Ok(definition_for(&Viewer {
             tenant: &tenant,
             principal: &identity.principal,
             signed_in: !identity.anonymous(),
+            agent: identity.agent.as_ref().map(|call| &call.agent),
         }))
     })
     .await?;
@@ -69,4 +86,19 @@ pub async fn part(
             "The interface definition of this site holds no part with that hash.",
         )
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use strata_kernel::PrincipalId;
+
+    #[test]
+    fn an_automation_is_refused_and_a_person_is_not() {
+        let automation = Principal::User(PrincipalId::new("automation:nightly").unwrap());
+        assert!(refuse_automation(&automation).is_err());
+        let person = Principal::User(PrincipalId::new("user:ines").unwrap());
+        assert!(refuse_automation(&person).is_ok());
+        assert!(refuse_automation(&Principal::Anonymous).is_ok());
+    }
 }

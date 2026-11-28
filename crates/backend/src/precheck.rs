@@ -117,22 +117,11 @@ fn requires(path: &str) -> Option<(&'static [&'static str], bool)> {
         .map(|rule| (rule.requires, rule.any))
 }
 
-/// The capability a view of the desk, the lab or the reports requires, by its address
-/// (read-desk-view and its siblings). The gateway checks it too; this is the check that holds
-/// whichever route reads the view.
-pub fn view_requires(path: &str) -> Option<&'static str> {
-    let address = path.split(['?', '#']).next().unwrap_or(path);
-    let address = address.trim_end_matches('/');
-    match address {
-        "/desk" | "/desk/new" | "/lab" | "/reports" => Some("content-draft-read"),
-        _ if address.starts_with("/desk/edit/") => Some("content-draft-read"),
-        _ => None,
-    }
-}
-
-/// Refuse a view read whose address needs a capability the caller lacks.
-pub fn admit_view(app: &crate::app::App, identity: &Identity, path: &str) -> Result<(), ApiError> {
-    match view_requires(path) {
+/// Refuse a view read whose matched view needs a capability the caller lacks (read-desk-view and
+/// its siblings). The gateway checks it too; this is the check that holds whichever route reads
+/// the view. `route` is the route pattern of the view the address matched.
+pub fn admit_view(app: &crate::app::App, identity: &Identity, route: &str) -> Result<(), ApiError> {
+    match strata_substrate::project::view_capability(route) {
         Some(capability) => holds_all(app, identity, &[capability], false),
         None => Ok(()),
     }
@@ -299,8 +288,5 @@ mod tests {
             requires("/internal/diagnostics"),
             Some((&["diagnostics-run"][..], false))
         );
-        assert_eq!(view_requires("/desk/edit/7"), Some("content-draft-read"));
-        assert_eq!(view_requires("/desk/"), Some("content-draft-read"));
-        assert_eq!(view_requires("/posts/one"), None);
     }
 }
