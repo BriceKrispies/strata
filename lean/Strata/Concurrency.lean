@@ -213,8 +213,8 @@ theorem serial_append (S : Sys W K P D C) (txs : Nat → Txn K P D E C S.holds) 
     transactions in commit order, and every accepted transaction is accepted there, after the ones
     before it.
 Verifies: SCL-014
-Witness: serializable_witness
-Broken: unchecked_not_serializable -/
+Witness: Strata.Concurrency.serializable_witness
+Broken: Strata.Concurrency.unchecked_not_serializable -/
 theorem serializable (S : Sys W K P D C) (txs : Nat → Txn K P D E C S.holds) (w : W) (c : Nat)
     (evs : List Ev) :
     serial S txs (w, c, [], []) ((runE S txs (Run.start w c) evs).log.map Prod.fst) =
@@ -257,8 +257,8 @@ theorem serializable (S : Sys W K P D C) (txs : Nat → Txn K P D E C S.holds) (
     condition holds (an insert that matches its lookup, say) is not accepted: its commit changes
     neither the world nor the log.
 Verifies: SCL-015
-Witness: conflict_on_condition_witness
-Broken: unchecked_not_serializable -/
+Witness: Strata.Concurrency.conflict_on_condition_witness
+Broken: Strata.Concurrency.unchecked_not_serializable -/
 theorem conflict_on_condition (S : Sys W K P D C) (txs : Nat → Txn K P D E C S.holds)
     (r : Run W D) (i : Nat) (snap : W) (ds : List D) (hv : r.view i = some (snap, ds)) (d : D)
     (hd : d ∈ ds) (k : K) (hr : S.holds (txs i).reads k = true) (hw : S.writes d k = true) :
@@ -319,8 +319,8 @@ theorem counted_step (S : Sys W K P D C) (txs : Nat → Txn K P D E C S.holds) (
     ids, revisions and outbox positions are allocated after validation, each greater than every
     earlier commit's.
 Verifies: SCL-016
-Witness: counters_after_validation_witness
-Broken: unchecked_not_serializable -/
+Witness: Strata.Concurrency.counters_after_validation_witness
+Broken: Strata.Concurrency.unchecked_not_serializable -/
 theorem counters_after_validation (S : Sys W K P D C) (txs : Nat → Txn K P D E C S.holds)
     (w : W) (c : Nat) (evs : List Ev) : Counted txs c (runE S txs (Run.start w c) evs) := by
   suffices H : ∀ (evs : List Ev) (r0 : Run W D), Counted txs c r0 →

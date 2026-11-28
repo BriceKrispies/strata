@@ -106,8 +106,8 @@ theorem cands_observable (r : Reader α) (pos : α → P) (pass : α → Bool) (
     every page of a read through a plan that reads only visible fields has the same redacted rows,
     cursor, end and count examined, and the whole read the same redacted rows and end.
 Verifies: SCL-008
-Witness: redaction_witness
-Broken: hidden_filter_leaks -/
+Witness: Strata.Query.redaction_witness
+Broken: Strata.Query.hidden_filter_leaks -/
 theorem redaction (o : POrd P) (pos : α → P) (pass : α → Bool) (p : Plan α) (r : Reader α)
     (h : ReadsVisible r pos pass p) (o1 o2 : List α) (he : observable r o1 = observable r o2)
     (n B fuel : Nat) (cur : Option P) :
@@ -131,8 +131,8 @@ theorem redaction (o : POrd P) (pos : α → P) (pass : α → Bool) (p : Plan �
     and what it answers otherwise as redacted, is the same for two orderings equal on the
     observable set.
 Verifies: SCL-010
-Witness: refusal_visible_witness
-Broken: hidden_filter_leaks -/
+Witness: Strata.Query.refusal_visible_witness
+Broken: Strata.Query.hidden_filter_leaks -/
 theorem refusal_visible (o : POrd P) (pos : α → P) (pass : α → Bool) (p : Plan α) (r : Reader α)
     (h : ReadsVisible r pos pass p) (o1 o2 : List α) (he : observable r o1 = observable r o2)
     (n B fuel limit : Nat) :
@@ -164,8 +164,8 @@ def explain {S : Type} (who : Principal) (planOf : S → Plan α) (stats : S) : 
 /-- **The kernel's explain guard.** Every principal but the system is refused, and the refusal is
     the same whatever the statistics and the planner. True of `explain` by its definition; it says
     nothing of the route or the slow-query log, which the backend's tests check.
-Witness: explain_system_only_witness
-Broken: explain_open_leaks -/
+Witness: Strata.Query.explain_system_only_witness
+Broken: Strata.Query.explain_open_leaks -/
 theorem explain_system_only {S : Type} (who : Principal) (hw : who ≠ .system)
     (planOf planOf' : S → Plan α) (s1 s2 : S) :
     explain who planOf s1 = .error () ∧ explain who planOf s1 = explain who planOf' s2 := by

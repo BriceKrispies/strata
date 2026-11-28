@@ -242,8 +242,8 @@ theorem readOver_same (o : POrd P) (pos : α → P) (pass : α → Bool) (n B : 
     `B` candidates a page, and enough pages, a read finishes and its rows are the scan: the
     candidates in order that pass the filter.
 Verifies: SCL-005
-Witness: pages_concat_witness
-Broken: pages_without_resume_repeat -/
+Witness: Strata.Query.pages_concat_witness
+Broken: Strata.Query.pages_without_resume_repeat -/
 theorem pages_concat (o : POrd P) (pos : α → P) (pass : α → Bool) (n B fuel : Nat) (hn : 0 < n)
     (hB : 0 < B) (cands : List α) (h : Sorted o pos cands) (hf : cands.length < fuel) :
     read o pos pass n B fuel cands = (cands.filter pass, true) :=
@@ -252,8 +252,8 @@ theorem pages_concat (o : POrd P) (pos : α → P) (pass : α → Bool) (n B fue
 /-- **Cost within the bound.** A page examines at most `B` candidates, and candidates are only
     records the reader may read.
 Verifies: SCL-013
-Witness: cost_le_bound_witness
-Broken: pages_without_resume_repeat -/
+Witness: Strata.Query.cost_le_bound_witness
+Broken: Strata.Query.pages_without_resume_repeat -/
 theorem cost_le_bound (o : POrd P) (pos : α → P) (pass vis : α → Bool) (records : List α)
     (n B : Nat) (cur : Option P) :
     (page o pos pass (records.filter vis) n B cur).examined ≤ B ∧
@@ -309,8 +309,8 @@ def choose {S : Type} (pick : S → List (Plan α) → Nat) (stats : S) (plans :
 /-- **Statistics never change the rows.** Whatever the statistics and however the planner picks
     among sound plans, a read returns the scan's rows.
 Verifies: SCL-018
-Witness: stats_never_change_rows_witness
-Broken: unsound_plan_changes_rows -/
+Witness: Strata.Query.stats_never_change_rows_witness
+Broken: Strata.Query.unsound_plan_changes_rows -/
 theorem stats_never_change_rows {S : Type} (o : POrd P) (pos : α → P)
     (pick : S → List (Plan α) → Nat) (s1 s2 : S) (plans : List (Plan α))
     (vis pass : α → Bool) (hs : ∀ p ∈ plans, p.Sound pass) (ordered : List α)
@@ -465,8 +465,8 @@ theorem readOver_mem (o : POrd P) (pos : α → P) (pass : α → Bool) (n B : N
     before. A record that is a candidate of every page and passes on each (it exists for the whole
     read and is never moved across the cursor), in a read that finishes, is returned exactly once.
 Verifies: SCL-006
-Witness: exactly_once_witness
-Broken: pages_without_resume_repeat -/
+Witness: Strata.Query.exactly_once_witness
+Broken: Strata.Query.pages_without_resume_repeat -/
 theorem exactly_once [DecidableEq α] (o : POrd P) (pos : α → P) (pass : α → Bool) (n B : Nat) (x : α)
     (hx : pass x = true) (css : List (List α)) (hall : ∀ cs ∈ css, Sorted o pos cs ∧ x ∈ cs)
     (hd : (readOver o pos pass n B css none).2 = true) :
@@ -556,8 +556,8 @@ theorem take_map_zip {F V : Type} [DecidableEq V] (g : F → V) (fold : V → V)
     fields and a condition on the next. With `plan_eq_scan` its pages are the scan ordered by the
     same folded key, and a record whose key is over the limit is found through its marker. The
     model's plan, not a store's: see the module note.
-Witness: composite_sound_witness
-Broken: unfolded_plan_unsound -/
+Witness: Strata.Query.composite_sound_witness
+Broken: Strata.Query.unfolded_plan_unsound -/
 theorem composite_sound {F V : Type} [DecidableEq V] (ix : Composite F V) (eqs : List V)
     (next : V → Bool) : (ix.plan eqs next).Sound (ix.filter eqs next) := by
   intro r hr
