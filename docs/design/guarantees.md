@@ -1,9 +1,11 @@
 # Guarantees: what the proofs can honestly say about site as data and tenant code
 
-Status: design (ST-30), revised after review round 2. Companion to `site-as-data.md`, `tenant-code.md`,
-`seeding.md`, `bff-kernel.md` and `isolation-aws.md`, which own the designs this document reasons
-about. This document owns one question: for each piece of those designs, what can be proved, what
-can only be tested, what can only be reviewed, and how a proof stays attached to the code that runs.
+Status: design (ST-30), revised after review round 2, a consistency pass (round C) and the owner's
+second batch of decisions of 2026-11-28 (round C2). Companion to
+`site-as-data.md`, `tenant-code.md`, `seeding.md`, `bff-kernel.md` and `isolation-aws.md`, which own
+the designs this document reasons about. This document owns one question: for each piece of those
+designs, what can be proved, what can only be tested, what can only be reviewed, and how a proof
+stays attached to the code that runs.
 
 Everything under "today" cites a file and line read for this document (code at `d4b49524`; later
 commits on this branch touch only `docs/design`). The Lean build and the gate were **not re-run** for
@@ -50,9 +52,10 @@ hash, statement; `gate-evidence.mjs:601-604`), written by a path that does not b
   the writes and reads the kernel model covers, for policies of the modelled shape**; sessions,
   storage and sockets are tested, not proved (`crates/verification/src/obligations.rs:81`, `:93`).
   All of it rests on two decisions made before the kernel runs, which tenant a request is for and
-  which surface it may reach. Those are gateway decisions (section 3.2), today untested by any
-  model, and they in turn rest on an origin boundary enforced by browsers, which is an assumption to
-  review, not a theorem (section 4).
+  which surface it may reach. Under `bff-kernel.md` 4.2 the backend makes both (host resolution and
+  its surface gate), with the gateway kernel as defence in depth (section 3.2); today neither is
+  tested against any model, and both rest on an origin boundary enforced by browsers, which is an
+  assumption to review, not a theorem (section 4).
 
 ## 1. How a proof is connected to code in this repository
 
@@ -162,7 +165,7 @@ Findings that matter for this design:
 6. **Requirements marked checked with nothing behind them.** `fe-020..fe-023` are
    `"realisation":"checked"` (`specifications/frontend.jsonc:46-49`) with no code, test or Lean file;
    only `fe-024..fe-026` have a model (`Client/Dom.lean:305-329`). Handed over by `tenant-code.md`
-   (`:30-35`). They should not be `checked` until something checks them (which value replaces it, for example `target`, is the specification owner's call; item 5 of 7).
+   (section 1). They should not be `checked` until something checks them (which value replaces it, for example `target`, is the specification owner's call; item 5 of 7).
 
 ## 3. The kernels, and where proofs attach
 
@@ -178,35 +181,40 @@ Findings that matter for this design:
 
 ### 3.2 Ownership: page content in substrate, edge security in a gateway kernel
 
-**Recommended, owner to confirm.** The first draft of this document named substrate the BFF kernel
-and called the gateway's other decisions "shell". Review showed that wrong, and `bff-kernel.md` 3.5
-reached the same conclusion. The split adopted here:
+**Decided (owner decision 11, 2026-11-28).** The first draft of this document named substrate the
+BFF kernel and called the gateway's other decisions "shell". Review showed that wrong, and
+`bff-kernel.md` 3.6 reached the same conclusion. The split, now the owner's decision:
 
 1. **Substrate keeps page content.** Every decision about what a served page or part contains is one
    substrate function `f` of (definition, kernel read result, viewer, host): projection, Markdown,
    theme derivation and precedence, titles, derived outputs, echoed parameters, UI parts. The BFF
    serialises the result and does nothing else to it.
-2. **`crates/gateway-kernel` owns edge security decisions**: host to tenant and origin kind
-   (site or manage, `site-as-data.md` 5.1, `tenant-code.md` 4.1), origin and CSRF checks, cookie
-   attributes, session scope and surface admission, sign-in method per surface (`isolation-aws.md`
-   G3), and WebSocket frame and connection limits. Its contract and placement are `bff-kernel.md`'s.
+2. **The backend holds the authority; `crates/gateway-kernel` holds edge security as defence in
+   depth** (`bff-kernel.md` 4.2). The backend resolves host to tenant and origin kind (site or
+   manage, `site-as-data.md` 5.1, `tenant-code.md` 4.1) from `x-strata-host`, and its gate decides
+   surface admission, sign-in method per surface (`isolation-aws.md` G3) and credential
+   qualification for every manage request (`isolation-aws.md` 3.3, G2). The gateway kernel holds host routing,
+   plane refusal, the kind-aware origin and CSRF checks, cookie attributes, the sign-in plans and
+   WebSocket frame and connection limits. Its contract and placement are `bff-kernel.md`'s.
 
 Why a separate crate rather than substrate. Substrate interprets kernel data; none of the edge
 decisions does. Substrate is linked by `backend`, `protocol`, `storage-sqlite`, `corpus`,
 `simulation` and `spec-compiler` (their `Cargo.toml`); browser policy there would couple all of them
-to it. A separate crate lets a test forbid `backend` from depending on it (`bff-kernel.md:256-257`).
-`substrate::gateway` with the same tests is the fallback if the owner prefers one crate.
+to it. A separate crate lets a test forbid `backend` from depending on it (`bff-kernel.md` 3.6).
+`substrate::gateway` (one crate, the same tests) was the fallback and is not taken.
 
 Why the edge decisions rank high, not low. Every kernel guarantee is relative to `c.tenant`, and
 which tenant that is, and which surface the request may reach, is decided before the kernel runs
-(today in `crates/bff/src/routes.rs:188`, `visit`; `:249`, `origin_allowed`; `hosts.rs`). A wrong
-answer there voids isolation however correct the kernel is. These are small pure functions over
-finite inputs, the cheapest place in the system to get an **L1**-style link.
+(today in the BFF, `crates/bff/src/routes.rs:188`, `visit`; `:249`, `origin_allowed`; `hosts.rs`;
+after `bff-kernel.md` step 7 in the backend, checked again by the gateway). A wrong answer there
+voids isolation however correct the kernel is. These are small pure functions over finite inputs,
+the cheapest place in the system to get an **L1**-style link (`bff-kernel.md` T1-T4 for the gateway,
+T7 for the backend's half).
 
 What has to move for the content rule to be true. Substrate does not hold every content decision
 today: theme precedence (`routes.rs:1517-1522`), `echo_request`, `derive_outputs` and
 `tenant_title`/`stated_title` (`:1526-1533`, `:3299`) are in the BFF. They move to substrate
-(`bff-kernel.md` 3.5 agrees for `derive_outputs`, `echo_request`, `title_text`).
+(`bff-kernel.md` 3.6 agrees for `derive_outputs`, `echo_request`, `title_text` and `shape_page`).
 
 **One snapshot.** `f` must take the definition and the data from one kernel snapshot. Today the BFF
 reads `/internal/view`, then `/internal/ui` for a tenant screen's title (`routes.rs:1490-1533`,
@@ -228,12 +236,14 @@ Consequences for the proofs:
    `protocol_refines` without reasoning about the shell.
 3. Each gets an executable Lean model and a line-by-line differential, by the kernel's method.
 
-The generated machines cannot be either kernel: they are the backend's coordination flows, tied to
-the specification through Exegra, not Lean, and their crate depends on `strata-runtime`, which the
-purity scan forbids. The gateway's three state machines (`ws_step`, `hosts_step`, the session copy)
-are therefore **hand-written pure steps** with an **L1**-style Lean differential (`bff-kernel.md`
-3.6, 7.2), not generated and not L2. Whether Exegra traces of the specification's
-`gateway-*-flow-impl` machines can also be replayed against them is `bff-kernel.md` open question 6.
+The generated machines are neither kernel: they are coordination flows tied to the specification
+through Exegra, not Lean, and today their crate depends on `strata-runtime`, which the purity scan
+forbids. `bff-kernel.md` 3.6 splits the gateway's state machines accordingly. The session copy and
+the outage behaviour have spec machines, so after its step M (a pure `strata-machine-core` crate)
+they are the generated machines, linked **L2**. The host list (`hosts_step`), the socket (`ws_step`)
+and the per-request plans have no spec machine and are **hand-written pure steps** with an
+**L1**-style Lean differential (`bff-kernel.md` 7.2), unless spec machines are written for them
+(`bff-kernel.md` open question 6).
 
 ### 3.3 Who owns each new piece, and what could be stated
 
@@ -251,9 +261,9 @@ with its differential, **L** a new model layer.
 | Route precedence | Frontend kernel (`screenOf`, `update.js:247-253`; `matchTenantRoute`, `tenant-ui.js:142-170`), backend kernel (reserved prefixes and pattern uniqueness, `site-as-data.md` 5.2-5.3) | **Anti-shadowing**: "no tenant screen answers an address a reserved prefix or a non-catch-all platform route matches; every address resolves to at most one tenant screen, independent of manifest order". It is not a phishing control (section 6) | none | S |
 | Live update of definitions | Substrate (`notice_with`), frontend kernel | Safety: "a notice about record r reaches V only if V could read r before or after the event, and carries only r's object, id and version" (per record, over `notice_with`, `subscribe.rs:388-460`; `admit`, `:359-381`, is object-level only). Liveness: "every page that stays connected eventually holds the current manifest hash" | `Notice` (`subscribe.rs:256-300`); `frames_readable` (tenant-level, **L0**) | Safety S-M, liveness L |
 | Upgrade never blank | Frontend kernel (`acceptManifest`, `held`, `tenant-ui.js:46-67`) | "A tenant screen listed before an upgrade whose part was held has a part to draw until its replacement arrives; a new screen shows the loading page" | none | M |
-| Host to tenant, origin kind | Gateway kernel | T1 of `bff-kernel.md` 7.1 (tenant only from host); T4 (a host whose binding kind is not the plane's yields 421 and no call). That the site build has no manage row is a build test, not a theorem (`bff-kernel.md` 7.1) | none | S |
+| Host to tenant, origin kind | Backend (resolution from `x-strata-host`, `bff-kernel.md` 4.2), with the gateway kernel (T1) | T1 of `bff-kernel.md` 7.1 (backend headers from validated inputs only); T7 (the backend executes an operation only for a binding whose kind `STRATA_SURFACE` admits); T4 (a host whose binding kind is not the plane's yields 421 and no call). That the site build has no manage row is a build test, not a theorem (`bff-kernel.md` 7.1). "No platform or manage host serves tenant-supplied files or code" is not a gateway theorem: it is `isolation-aws.md` G4, reviewed (4.3) | none | S |
 | Origin, CSRF, cookies | Gateway kernel | T2 (origin binding, CSRF token over the site) | `origin_allowed` (`routes.rs:249`), tests only | S-M |
-| Surface admission and sign-in method | Gateway kernel, backend gate | `tenant-code.md` section 5 items 1, 2, 5; the method dimension `method x surface -> allowed` (`isolation-aws.md` section 5): only the passkey method lists `manage` | none (one session for every method: module doc `signin/mod.rs:3-7`, `auth::start_session` at `:294`) | S model; security is in the tagging, reviewed |
+| Surface admission, sign-in method and credential qualification | Backend gate (T7); gateway kernel as defence in depth | `tenant-code.md` section 5 items 1, 2, 5, over the surfaces `site`, `account`, `manage`, `service`, `staff` (`isolation-aws.md` 3.4); the **method** dimension `method x surface -> allowed` (G3: only the passkey method lists `manage`); the **qualification** dimension `surface x qualifying -> allowed`, where `qualifying` is recorded on the session from the credential that made it (`isolation-aws.md` 3.3, G2: under owner decision 10 every manage credential must qualify, so a `manage` request is refused in a session whose credential does not, for example after its model left the allow-list); the **account-scope** restriction for manage-capable accounts (G18: an account session may only issue site codes, list and revoke its own site and account sessions, and change its password and site factors); the **`staff`** table (G17: exactly the operations listed in `isolation-aws.md` 3.4, no session for a person) | none (one session for every method: module doc `signin/mod.rs:3-7`, `auth::start_session` at `:294`; registration unattested, `passkey.rs:322`) | S model; security is in the tagging (which operations are manage-only), reviewed. That `qualifying` is true only of an attested allow-listed model is A2, reviewed (4.3) |
 | Socket limits | Gateway kernel (`ws_step`) | T5 (frame size, queue bound, per-session cap) | `relay.rs`, tests | S-M |
 | Releases and rollback | Backend kernel | "Publishing R serves the content with R's hash; rolling back to R0 serves exactly R0's content" | `UI/Loop.lean` (`approve_applies_held`), `Evolution` (`project_migrate`) | M |
 | Seeding determinism | Backend shell over the kernel (`seed.rs:1-5`) | No theorem adds weight (`obligations.rs:97-104` says so of `step_deterministic`); the test `installing_the_same_bundles_into_an_empty_store_gives_the_same_state` (`crates/backend/tests/service.rs:1012`) | test | S |
@@ -317,7 +327,7 @@ included) and `M2(s1) = M2(s2)`, all of V's outputs are equal. Per channel:
 |---|---|---|
 | 1-4 | **Changed** | Accept and implement D-8703 in the kernel **and** in `Strata.Reads` (L1 compares the two): the candidate bound counts readable candidates; a full page returns a cursor without looking further (a following page may be empty, which D-8702 already allows, `intent.jsonc:1917`); cursors name no record (D-8702); window and ledger bounds count readable records only. Restate `redaction` over `Strata.Reads` (or prove the contract model refines it) so that L1 carries non-interference. Size M. Cost: a type with few readable records among many hidden ones needs more store work; D-8712's query budget bounds the time, and timing stays outside `Obs` |
 | 5 | **Changed** | Drop `revision` from view and aggregate replies served on the site. Manage keeps it (the reports page shows it, `web/src/views/reports.js:66`); no frontend kernel code reads it from a view reply (only `lab.js` and `settings.js`, which read other replies). Contract edit, size S. Rejected: round 1's per-viewer max-`version` stamp, which is not monotonic (deleting the newest row lowers it) and undefined for an aggregate or empty reply |
-| 6 | **Changed** | Site manifests carry no `schema_version`; site notices carry the viewer's narrowed manifest hash (`Notice::Interface { hash }`, `site-as-data.md` 8.1), builders keep `Notice::Schema`. `manifestIsOlder` orders by `schema_version` (`tenant-ui.js:79-81`); replace it with latest-request-wins: the server only returns the current narrowed manifest, so a manifest reply is stale only if it answers an earlier request than the page's latest, and the frontend kernel numbers manifest requests as it does parts (`asked`, `tenant-ui.js:52-53`). Assumes a request is served from a snapshot no older than one the page has seen (one store today; read replicas would need a check). Rejected: a per-tenant publish sequence, which counts admin-only publishes. `site-as-data.md` 8.1 should state the ordering rule |
+| 6 | **Changed** | Site manifests carry no `schema_version`; site notices carry the viewer's narrowed manifest hash (`Notice::Interface { hash }`, `site-as-data.md` 8.1), builders keep `Notice::Schema`. `manifestIsOlder` orders by `schema_version` (`tenant-ui.js:79-81`); replace it with latest-request-wins: the server only returns the current narrowed manifest, so a manifest reply is stale only if it answers an earlier request than the page's latest, and the frontend kernel numbers manifest requests as it does parts (`asked`, `tenant-ui.js:52-53`). Assumes a request is served from a snapshot no older than one the page has seen (one store today; read replicas would need a check). Rejected: a per-tenant publish sequence, which counts admin-only publishes. The ordering rule is stated in `site-as-data.md` 8.1 |
 | 7 | **Accepted, named** | `version` is the optimistic-concurrency token (`check_version`, `kernel/src/transition.rs:884-899`) that site writes (comments, own profile) send back; a per-viewer version would break that, and `updated_at` is shown content. Suppressing `Upsert` when V's redacted record is unchanged gains nothing, since the next read shows the new `version`. The theorem includes them in `Obs` |
 | 8 | **Accepted, named** | Configuration is public site structure; it is in `M2` |
 
@@ -411,8 +421,9 @@ build check for presets, and the executable Lean model runs it for the different
 
 Pure decisions over finite, declared vocabularies: the composition check and orphaning, audience
 selection, the contrast check of 3.5, route resolution, manifest and part handling, notice
-admission per record, release selection by hash, and the gateway's host, origin, CSRF, surface and
-socket decisions. Each becomes a guarantee about the running code only with an **L1** or **L4** link
+admission per record, release selection by hash, the backend's host resolution and surface gate
+(with its method, qualification, account-scope and `staff` dimensions, 3.3), and the gateway's
+origin, CSRF, plane and socket decisions. Each becomes a guarantee about the running code only with an **L1** or **L4** link
 (section 5). Until then the label is "Proven (model)" in the sense of `docs/verification.md:6-12`.
 
 ### 4.2 Testable, not provable
@@ -434,6 +445,14 @@ socket decisions. Each becomes a guarantee about the running code only with an *
 - That DNS, TLS, CloudFront and the load balancers send a manage host only to the manage plane and
   never serve tenant bytes under it (`isolation-aws.md` 4.4, G4); that the host list the gateway
   kernel receives is the deployed one.
+- Attestation (`isolation-aws.md` 3.3, A2): that the FIDO MDS entries and vendor chains behind the
+  allow-list are truthful, so `qualifying` means a key that cannot leave its authenticator. Every
+  manage credential must qualify (owner decision 10), so no manage access rests on a passkey
+  provider's account recovery.
+- The organisational controls: that `staff` requests arrive only from `ops` over PrivateLink (G17's
+  network half), and that no DNS change, certificate or manage-plane image happens without a second
+  person (G19: SCPs on `dns` and `shared-services`, protected refs, signed promoted images,
+  `isolation-aws.md` 4.7). Checked by AWS Config rules and review, not by any model.
 - The trusted computing base the repository names (`docs/formal-verification.md:182-193`).
 - That a theorem's statement says what the requirement means. Pinning makes it reviewable; the
   definitional detector of 5.6 flags the worst case; neither reviews it.
@@ -451,15 +470,19 @@ On a page that runs tenant JavaScript:
 - **Void on that page**: `Client/Dom`, `Browser/*`, `Client/Privacy` (which excludes code in the
   origin, `Privacy.lean:22-23`), `UI/Visibility` as a statement about the screen
   (`tenant-code.md` section 5 agrees).
-- **Conditional on the gateway and the origin boundary**: that a request from tenant code is
-  attributed to the right tenant and surface (gateway kernel, T1, T4, surface admission), and that no
-  platform credential is ever in reach of a tenant page (`isolation-aws.md` 3.1-3.2: the only manage
-  credential is a WebAuthn assertion bound to the manage origin).
+- **Conditional on host resolution, the surface gate and the origin boundary**: that a request from
+  tenant code is attributed to the right tenant and surface (backend resolution and gate, T7; gateway
+  kernel T1, T4 as defence in depth), and that no platform credential is ever in reach of a tenant
+  page (`isolation-aws.md` 3.1-3.2: the only manage credential is a WebAuthn assertion bound to the
+  manage origin, made by a qualifying, attested credential for every manage role, G2).
 
 The honest product wording: "Whatever code a tenant ships, the platform's kernel decides every read
 and write it makes, as the person using it, inside that tenant, and no credential that opens the
 platform's management is ever typed or held where a tenant page can reach it. What that code shows
-its own visitors is the tenant's responsibility."
+its own visitors is the tenant's responsibility." The second clause holds for every manage role,
+because every manage credential is an attested, device-bound key (`isolation-aws.md` 3.3, owner
+decision 10). Option (c), under which the clause would have held for power roles only (non-power
+roles on synced passkeys, phishable through the provider's account recovery), is rejected.
 
 ## 5. Keeping proofs connected to the implementation
 
@@ -473,7 +496,8 @@ its own visitors is the tenant's responsibility."
    layer, not an extension. Until it exists the perturbation test is the evidence for disclosure.
 3. **Gateway kernel (size S-M).** `lean/Strata/Gateway/Edge.lean` and a generator over heads drawn
    from the edge table, both emitting JSON decisions compared line by line (`bff-kernel.md` 7.2). This
-   is the cheapest new **L1** in this list and protects the precondition of every kernel guarantee.
+   is the cheapest new **L1** in this list and, with the backend's half (T7, same method), protects
+   the precondition of every kernel guarantee.
 4. **Frontend kernel: trace validation.** Make `Browser/Session.lean`'s `Allowed` decidable, run
    `update.js` under bun on generated message sequences, and check each `(s, m, s', effects)` step.
 5. **One source for shared constants (replace L5).** Generate Dom tags and attributes, contrast pairs,
@@ -519,8 +543,8 @@ differential, which is how finding 1 happened.
 | Same | A definition that breaks after a schema change | Orphaning; held parts | `orphan_removes_only_failing`, `orphan_keeps_valid` (**L0**); `held` (`tenant-ui.js:54-66`), no property test |
 | Same | Unreadable theme | Kernel contrast check (3.5) | Not enforced for tenant values today; preset check has waivers and floats (finding 1) |
 | Same | Shadowing a platform route | Reserved prefixes and precedence (anti-shadowing) | `update.js:248-249` (catch-all excepted); no proof, S |
-| Same | **Collecting credentials with a lookalike form** on an unclaimed address, using the interpreter's `password` control (`tenant-ui.js:15-16`; `UiControl::Password`, `model-core/src/types.rs:10792-10794`) or a `text` control | Structural (`isolation-aws.md` 3.1): no manage credential can be typed (manage needs a passkey bound to the manage origin, C2, G2-G3); sign-in pages only on `M_t` (`site-as-data.md` 5.1). Refusing `password` in tenant forms (`site-as-data.md` T7) is a lint, not a control | Not held today: every sign-in method yields the same session (`signin/mod.rs:3-7`, `:294`). Residual: a site-member password for that tenant, and the same password if the person reused it at another tenant (accounts appear tenant-scoped, `signin/mod.rs:121`; not fully verified). Route precedence does nothing here |
-| Tenant JavaScript | Acting as the platform or another tenant | Gateway kernel (tenant from host, surface admission, origin and CSRF), origin separation, kernel authorization | Kernel **L1**; gateway T1-T8 (S-M, 5.3); origins reviewable (`tenant-code.md`, `isolation-aws.md`) |
+| Same | **Collecting credentials with a lookalike form** on an unclaimed address, using the interpreter's `password` control (`tenant-ui.js:15-16`; `UiControl::Password`, `model-core/src/types.rs:10792-10794`) or a `text` control | Structural (`isolation-aws.md` 3.1): no manage credential can be typed (manage needs a passkey bound to the manage origin, C2, G2-G3), and every manage credential is a qualifying, attested one (G2, owner decision 10); sign-in pages only on `M_t` (`site-as-data.md` 5.1). Refusing credential controls on `manage` screens (`site-as-data.md` 5.1 rule 3) bounds who can be asked on `M_t`; it does nothing against a lookalike on `S_t` | Not held today: every sign-in method yields the same session (`signin/mod.rs:3-7`, `:294`). Residual: a site-member password for that tenant, and the same password if the person reused it at another tenant (accounts appear tenant-scoped, `signin/mod.rs:121`; not fully verified). Route precedence does nothing here |
+| Tenant JavaScript | Acting as the platform or another tenant | Backend host resolution and surface gate (T7); gateway kernel (origin and CSRF, plane) as defence in depth; origin separation; kernel authorization | Kernel **L1**; gateway T1-T8 (S-M, 5.3); origins reviewable (`tenant-code.md`, `isolation-aws.md`) |
 | Tenant JavaScript | Reading its own members' data and sending it out | None by design | Product terms (4.4) |
 | Member of tenant A | Reading tenant B's records, definitions or notices | Tenant from host and session (gateway); kernel reads under `ctx.tenant` | The model's read takes one tenant's state (`Main.lean:941`); the Rust `read` takes the whole `State` with a context (`kernel/src/read.rs:157-161`), so confinement there rests on the read differential, the storage conformance test `tenants_are_isolated` (`storage-api/src/conformance.rs:473`) and `a_session_of_one_tenant_is_nobody_on_another` (`backend/tests/service.rs:754`). `step_isolated` is a write property and is not cited here. Host-to-tenant: gateway T1, not yet modelled |
 | Member of tenant A | Learning hidden state of their own tenant through paging, refusals and metadata: hidden records near V's page ends, a hidden id at the bound, a type's size past 10,000, tenant-wide write and schema-change volume | D-8703 in the kernel; drop `revision` and `schema_version` from site replies, manifests and notices (D2, 3.4) | Leaks today through channels 1-6 of 3.4. Residual by decision: per-record `version` and `updated_at` reveal that and when a readable record was written, hidden-field writes included (channel 7) |
@@ -530,7 +554,7 @@ differential, which is how finding 1 happened.
 
 | # | Item (and link) | Owner | Difficulty | Why this order |
 |---|---|---|---|---|
-| 1 | Gateway: host to tenant and origin kind (T1, T4), origin and CSRF (T2), surface and method admission; executable model and line differential | Gateway kernel | S-M | Precondition of every kernel guarantee; small pure functions; today tests only |
+| 1 | Host to tenant and origin kind (backend resolution, T7; gateway T1, T4), origin and CSRF (T2), surface admission with its method, qualification, account-scope and `staff` dimensions (3.3; `isolation-aws.md` G2, G3, G17, G18); executable models and line differentials | Backend gate, gateway kernel | S-M | Precondition of every kernel guarantee; small pure functions; today tests only |
 | 2 | Disclosure, in this order: (a) accept D-8703 and implement it in the kernel and in `Strata.Reads`, and restate `redaction` over `Strata.Reads`; (b) perturbation test with D1 and the known-leak suite, now; (c) the single-snapshot title fix; (d) drop `revision` and `schema_version` from site replies and manifests, `Notice::Interface` on the site, latest-request-wins for manifests; then D2 as the oracle | Kernel, Lean read model, backend, substrate, BFF, frontend kernel | M (a), S each (b-d) | Today's kernel fails non-interference (3.4); the test is the only near-term evidence past the read |
 | 3 | Contrast per 3.5: lo/hi tables, per-pair minima, membership shortfalls and orientation, `checkThemeB_sound`, tables by Option A or B, the exhaustive WCAG test; kernel check differential-tested | Backend kernel | S-M | Fixes a present mismatch; prerequisite for tenant-chosen colours |
 | 4 | Dom: list equality, the `safeUrl` corpus test, narrow `sitePath` in specc's emitter; "two content theorems" (`text_is_only_text` is definitional) | Frontend, spec compiler | S | Makes the closest tenant-facing proof true of the code |
@@ -571,8 +595,8 @@ Seeding gets tests, not theorems (`seeding.md`).
 
 ## 9. Open questions
 
-1. Owner: confirm the split of 3.2 (substrate for page content, `crates/gateway-kernel` for edge
-   security), or choose the `substrate::gateway` fallback.
+1. Closed (owner decision 11, 2026-11-28): substrate for page content, `crates/gateway-kernel` for
+   edge security (3.2).
 2. Owner: accept D-8703 (currently "Proposed, not yet accepted", `intent.jsonc:1919-1925`), and the
    site reply changes of D2 (no `revision` or `schema_version` on the site)? And accept per-record
    `version`/`updated_at` as a permanent named channel (3.4, channel 7)?
@@ -623,3 +647,9 @@ Seeding gets tests, not theorems (`seeding.md`).
 | 2 | F13 `fe-020..fe-023` hand-off | minor | Accepted (`frontend.jsonc:46-49`); finding 6, item 5 of 7, Q8 |
 | 2 | F14 L4 is also mechanical | minor | Accepted; section 0 names the codec, which nothing in production runs |
 | 2 | F15 citation drift | minor | Accepted: `signin/mod.rs:3-7`, `:294`; `ui-tokens.mjs:172`, `:187`, `:189-192`; `statementProblems` `:607`, `spec-gate.mjs:515`; `Main.lean:313`; stale `formal-verification.md:298-303` noted in 1 |
+| C | Passkey qualification and G17-G19 owed by `isolation-aws.md` 5 | major | Fixed: 3.2 item 2 and the 3.3 surface row gain the qualification dimension `capability x qualifying -> allowed`, the account-scope restriction (G18) and the `staff` table (G17); 4.3 adds attestation (A2, A2') and the organisational controls (G17 network half, G19) as reviewable; 4.4, 6 and the product wording qualified for option (c) |
+| C | Authority split owed by `bff-kernel.md` 11 items 2 and 5 | major | Fixed: host to tenant, surface admission, sign-in method and qualification are backend authority (T7), the gateway kernel defence in depth; section 0, 3.2, 3.3 rows, 4.1, 5.3, 6 and item 1 of 7 updated; G4 named as the owner of "no tenant files under manage hosts" |
+| C | Generated machines owed by `bff-kernel.md` 11 item 4 | minor | Fixed: 3.2, session copy and outage generated with L2 after step M; host list, socket and plans hand-written with an L1-style differential |
+| C | Stale references | minor | Fixed: `bff-kernel.md` 3.5 and `:256-257` are 3.6; `site-as-data.md` 8.1 now states the manifest ordering (3.4 channel 6); the credential row cites `site-as-data.md` 5.1 rule 3 instead of the removed T7 lint; `tenant-code.md` line citation replaced by its section |
+| C2 | Owner decision 10: every manage credential is option (a) of `isolation-aws.md` 3.3 | consistency | Applied: 3.2 item 2, 3.3 surface row (qualification is `surface x qualifying`, `manage` only when qualifying; tagging of qualifying capabilities dropped), 4.3 (A2' removed), 4.4 conditional and product wording, section 6 credential row; option (c) appears only as rejected |
+| C2 | Owner decision 11: gateway-kernel split decided | consistency | Applied: 3.2 "Decided (owner decision 11, 2026-11-28)", `substrate::gateway` fallback not taken; open question 1 closed. Round 1 log row B-F4 kept as history |

@@ -1,7 +1,8 @@
 # The entire site as data (data tier, no tenant code)
 
-Workgraph ST-27. Status: design, revised after review round 2. Nothing here is built unless it
-carries a citation.
+Workgraph ST-27. Status: design, revised after review round 2, a consistency pass (round C) and the
+owner's second batch of decisions of 2026-11-28 (round C2: budget pools, rule-set window, crate split).
+Nothing here is built unless it carries a citation.
 
 This doc covers the tier where a tenant changes its whole site (content, structure, look, navigation)
 by writing **data only**: no JavaScript, no CSS text, no HTML. Companion docs own the rest and are
@@ -107,13 +108,12 @@ loaded by `ops::view` into `view_state` (which also gives both reads one schema)
 ### 1.3 Where the pure functions live
 
 `crates/bff` depends on `protocol`, `substrate`, `kernel` (types) and `runtime`
-(`docs/architecture.md:40`); there is no BFF kernel today. `guarantees.md` 3.2 recommends substrate
-for page content (every decision about what a page or part contains) and a separate
-`crates/gateway-kernel` (`bff-kernel.md`) for edge security; both docs leave the crate choice as their
-open question 1. This doc needs only two things of that choice: (a) the parts, manifests and bootstrap
-are substrate functions the BFF serialises, and (b) the reserved-route projections are pure data
-generated from one table (5.2) into `strata-model-core`, which the kernel, substrate and either gateway
-placement can all read. It works with either answer.
+(`docs/architecture.md:40`); there is no BFF kernel today. Decided (owner decision 11, 2026-11-28;
+`guarantees.md` 3.2, `bff-kernel.md` 3.6): substrate holds page content (every decision about what a
+page or part contains) and a separate pure crate `crates/gateway-kernel` holds edge security. This doc
+needs two things of that split: (a) the parts, manifests and bootstrap are substrate functions the BFF
+serialises, and (b) the reserved-route projections are pure data generated from one table (5.2) into
+`strata-model-core`, which the kernel, substrate and the gateway kernel can all read.
 
 Two constraints from the code shape where things run:
 
@@ -135,7 +135,7 @@ Keeping it in the schema gives one writer (the kernel, under `ChangeSchema`), ow
 
 | Variant | What | Part |
 |---|---|---|
-| `screen` (changed) | gains optional `body` (a block tree), `audience` and `surface` (`site` or `manage`, required from rule set 1; see below); `kind` without `body` means one `auto-screen` block (3.6) | one part per screen per class |
+| `screen` (changed) | gains optional `body` (a block tree), `audience` and `surface` (`site` or `manage`, default `manage`; see below); `kind` without `body` means one `auto-screen` block (3.6) | one part per screen per class |
 | `shell` (new) | header, footer, side regions as block trees; one per audience variant | `shell` part |
 | `nav` (new) | named menus: ordered entries with label, target, audience | inside the `shell` part |
 | `theme` (new) | the resolved token map plus the seeds it came from (section 6); one per tenant | `theme` part, inlined in the bootstrap |
@@ -145,11 +145,13 @@ Keeping it in the schema gives one writer (the kernel, under `ChangeSchema`), ow
 Every `ui-element` and every view also gains `rules` (the rule set it was accepted under, 3.5) and
 `frozen` (set only by the platform migration job, 3.5 item 8).
 
-**Surface default.** Owner decision 5 and `tenant-code.md` 4.2 make `manage` the default surface of
-contracts, objects and views. Applied to stored views with no `surface`, that would stop every public
-page on `S_t`. So: a view or screen stamped rule set 0 (every stored one) has no default; the rule
-set 1 migration (8.3 step 2) writes `surface` on every one explicitly. From rule set 1, `surface` is
-required on every changed view and screen; tools write `manage` unless told otherwise.
+**Surface default.** Owner decision 5 and `tenant-code.md` 4.2 and 7 step 1 make `manage` the default
+surface of contracts, objects, views and screens; an element moves to `site` only by an explicit
+`surface: site`. This doc follows that: a view or screen stamped rule set 1 or later with no `surface`
+is `manage`. Applied to stored elements, the default would stop every public page on `S_t`, so the
+rule set 1 migration (5.2 table, 8.3 step 2) writes `surface` explicitly on every view and screen
+stamped rule set 0 before set 1 becomes current; the default therefore never decides a stored public
+page.
 
 **Size.** The `ui` member sits in the tenant schema document, which storage reads on every load and
 commit (D5). New kernel limits, checked on the canonical encoding (`canon`); aggregates follow 3.5
@@ -296,7 +298,7 @@ Every check this doc adds narrows what is accepted today, and stored data alread
   (`publication.json:282-344`). A scan of every route in `tests/corpus/enterprise/*.jsonc` and
   `tenants/` finds no other collision (first segments are the product ids, `/desk`, and the template's
   public paths);
-- caps, pattern uniqueness, view route grammar, required `surface`, the block catalogue, contrast
+- caps, pattern uniqueness, view route grammar, the `manage` default of `surface`, the block catalogue, contrast
   pairs, the `/apps/` rule on `M_t` (5.1).
 
 With the whole-schema re-check, the release that adds any of them would refuse every later schema
@@ -334,7 +336,7 @@ change of an affected tenant, and replay would re-decide history under it (1.1).
    (`isolation-aws.md` 4.5); a site plane on an older release only reads, and draws nothing for an
    element whose stamp it does not know.
 8. **A window that closes.** The interpreter may drop what only set `k` allowed on a date fixed when
-   `k+1` becomes current (proposed 90 days). Before it, a backend worker job, as the platform principal,
+   `k+1` becomes current: 90 days later (decided, owner decision 13, 2026-11-28). Before it, a backend worker job, as the platform principal,
    builds per tenant one `ChangeSchema` with `expected_version`, recorded in the change audit
    (`backend/src/change_audit.rs`) with a notice to every owner:
    - tenant-owned elements: substrate `ui::orphan(schema, rules) -> (changes, report)` rewrites them to
@@ -381,6 +383,9 @@ that. So a screen with `kind` and no `body` is drawn as one `auto-screen` block,
 
 Two changes, so that one anonymous client cannot hold a tenant's pages, or its owner, at `throttled`.
 
+Both are decided (owner decision 12, 2026-11-28: a 40% manage reserve plus the anonymous reply
+cache).
+
 **An anonymous view-reply cache in the backend.** An anonymous read is the same for every anonymous
 visitor: one anonymous principal, settings resolved for it, the same subject-rights restrictions
 (`ops.rs:929-946`). So a reply is reusable, keyed by `(tenant, view id, route params, the normalised
@@ -394,7 +399,7 @@ version. A hit charges nothing. The cache is bounded per tenant (proposed 2,000 
 per process, least recently used first.
 
 **Budget pools.** The tenant's minute budget is split by the request's surface and session, which the
-backend knows (`tenant-code.md` 4.1-4.2): **manage** (a reserve, proposed 40%), **site signed-in**
+backend knows (`tenant-code.md` 4.1-4.2): **manage** (a reserve of 40%, decided), **site signed-in**
 (30%) and **site anonymous** (30%). Public traffic can never spend the manage reserve; manage may
 borrow unspent site budget. Within the anonymous pool no single source (the BFF's `x-strata-source`)
 may spend more than 1/8 a minute. So a cache-defeating client (varying cursors or search terms)
@@ -443,7 +448,7 @@ good.
   only. That is safe because a hash names its bytes: an edge copy can only ever be the anonymous part it
   was. Signed-in parts: `private, no-store`. Every manifest, anonymous included: `private, no-cache`
   with the narrowed manifest hash as entity tag; `cf-site` passes `/api/ui` and `/api/view` through
-  uncached with cookies (`isolation-aws.md` 4.4 needs that behaviour stated). `/api/ui` and
+  uncached with cookies (`isolation-aws.md` 4.4, G16). `/api/ui` and
   `/api/ui/parts/*` count in the per-source request rate (D2, 5.2).
 - **What remains public by design:** the anonymous class's parts, i.e. the public site's structure,
   static text and the shapes of sections an anonymous visitor may read.
@@ -485,19 +490,20 @@ are allowed only under these rules, all kernel checks of rule set 1 or serving r
 served under the manage domain" (C1, G4) are about tenant-supplied *files and code* (G4's evidence and
 work are file delivery and `cf-manage` origins). `M_t` already draws tenant *records* (desk article
 titles, member names); this doc adds tenant UI definitions as data, drawn by platform code, only under
-`/apps/`, only to manage sessions. `isolation-aws.md` should state that reading in C1, 4.2 and G4 (5.4,
-"Cross-document items").
+`/apps/`, only to manage sessions. `isolation-aws.md` states that reading in G4 and 3.6.
 
 ### 5.2 One route table, generated
 
-There is one source: `bff-kernel.md`'s generated edge table (its 4.2), which gains rows for routes
-that are not contracts (static mounts `/assets`, `/media`; the `/login` redirect) and four columns:
-`surface` (`site`, `manage`, `service`), `reserved_site`, `reserved_manage` and `rated`. Every list
-in this doc set is a projection of it: the kernel's reserved prefixes (generated into
-`strata-model-core`, which the kernel may read), the frontend kernel's JS table, the `cf-manage` WAF
-allowlist, and `is_page_or_view` (the `rated` column: pages, `/api/view`, `/api/search`, `/api/ui`,
-`/api/ui/parts/*`, which today it cannot rate because it excludes `/api/`, `routes.rs:2504-2520`).
-`tenant-code.md` 4.3's 404 list is the same projection.
+There is one source: `bff-kernel.md`'s generated edge table (its 4.3), which gains rows for routes
+that are not contracts (static mounts `/assets`, `/media`; the `/login` redirect) and the columns this
+doc needs: `surface` (a set of `site`, `manage`, `service`, because one row can carry contracts of
+both surfaces), `reserved_site`, `reserved_manage` and `rated`. Its other columns (`bodyCap`,
+`access`, `selection`, ...) are `bff-kernel.md`'s. Every list in this doc set is a projection of it:
+the kernel's reserved prefixes (generated into `strata-model-core`, which the kernel may read), the
+frontend kernel's JS table, the `cf-manage` WAF allowlist, and `is_page_or_view` (the `rated` column:
+pages, `/api/view`, `/api/search`, `/api/ui`, `/api/ui/parts/*` and `/api/session`, which today it
+cannot rate because it excludes `/api/`, `routes.rs:2504-2520`). `tenant-code.md` 4.3's 404 list is
+the same projection.
 
 Reserved on `S_t` (each entry reserves the path and every path under it):
 
@@ -507,7 +513,7 @@ Reserved on `S_t` (each entry reserves the path and every path under it):
 | `/_strata`, `/.well-known` | platform; **every future platform path on `S_t` goes here** (3.5 item 10) |
 | `/_t` | release assets, the CDN seam of owner decision 9 |
 | `/files`, `/assets`, `/media` | file delivery and build assets (`routes.rs:3490-3495`); `/assets` and `/media` move under `/_strata/` later |
-| `/login` (303 to `/_strata/sign-in`), `/desk`, `/settings`, `/lab`, `/reports`, `/invite`, `/recovery`, `/federation`, `/scim`, `/token`, `/introspect`, `/keys`, `/webhooks` | manage and service routes: 404 on `S_t` (`tenant-code.md` 4.3) |
+| `/login` (303 to `/_strata/sign-in`), `/account`, `/desk`, `/settings`, `/lab`, `/reports`, `/invite`, `/recovery`, `/federation`, `/scim`, `/token`, `/introspect`, `/keys`, `/webhooks` | account, manage and service routes: 404 on `S_t` (`tenant-code.md` 4.3; `/account` is the account scope on `M_t`, `tenant-code.md` 4.2). No stored template or corpus route is under `/account` (searched `specifications`, `tenants`, `web/src`, `crates/bff`) |
 
 Reserved on `M_t`: everything except `/apps/`.
 
@@ -556,8 +562,13 @@ ties break by view-id order in Rust and manifest order in JS. One specification,
    refused by the kernel from set 1, so order never decides for stamped routes. Grandfathered overlaps
    (3.5 item 4) break by view id order in both implementations.
 
+The edge table uses this grammar too, plus one extension only platform rows may use: a trailing
+wildcard segment, ranked below a non-wildcard pattern at equal literal count, with `GET /*page` last
+(`bff-kernel.md` 4.3). Tenant routes never get it, so rules 1 and 5 are unchanged for them.
+
 A conformance test runs one path corpus (`tests/routes/corpus.json`) through both implementations and
-the gateway's reserved-prefix projection, including parameter patterns against reserved names.
+the gateway's reserved-prefix projection, including parameter patterns against reserved names and the
+edge table's rows.
 
 ### 5.4 Precedence on `S_t`
 
@@ -587,6 +598,12 @@ The `theme` element stores the **resolved token map** for both schemes, plus the
 `tokens` is tenant-supplied data, typically produced by substrate's derivation from `seeds`. The kernel
 checks `tokens`; `seeds` are kept for re-editing and for the 3.5 job's repair, and are not a guarantee.
 A later change to the derivation recolours no tenant because the stored map is what is served.
+
+**No reader trusts `seeds`.** The kernel does not check them beyond the `ui` byte cap (`MAX_UI_BYTES`, section 2);
+the author tool and the seed compiler refuse invalid ones before an intent exists (`seeding.md` 2.4,
+`seed.theme-seed-invalid`), which is a convenience, not a control. The served theme part carries
+`tokens` only. The one consumer, the 3.5 job, derives new `tokens` from them, which the kernel checks
+like any others, and falls back to the base preset when derivation fails.
 
 **Both schemes are required.** The visitor's light/dark toggle is chrome a shell cannot remove
 (section 7), so a theme that offered one scheme would meet a toggle with nothing to show.
@@ -735,7 +752,13 @@ Proposed, following design-system.md's serving model (`:1096-1105`):
   `Notice::Schema { version }`.
 - **`Notice::Release { hash }`** (the notice `tenant-code.md` 4.9 refers to): emitted when a release is
   published, to every connection of that tenant on `S_t`; it carries the release manifest hash only.
-- Every page holds its class's narrowed manifest; the BFF inlines `{ manifest, shell part, theme part }`.
+- Every page holds its class's narrowed manifest; the bootstrap inlines `{ manifest, shell part, theme part }`.
+- **Manifest ordering: latest request wins** (`guarantees.md` 3.4, channel 6). Site manifests carry
+  no `schema_version`, so `manifestIsOlder` (`tenant-ui.js:79-81`) goes. The server only ever returns
+  the current narrowed manifest, so the frontend kernel numbers its manifest requests, as it numbers
+  part requests (`asked`, `tenant-ui.js:52-53`), and drops a reply that answers an earlier request than
+  the latest one it sent. This assumes a request is served from a snapshot no older than one the page
+  has seen (one store today; read replicas would need a check, `guarantees.md` open question 9).
 - **Stale bootstrap.** A publish between the BFF building the HTML and the socket subscribing sends no
   notice, and the first `welcome` re-reads the view, not the manifest (`update.js:598-604`). The view
   reply gains the viewer's `manifest_hash` from the same snapshot; the frontend kernel refetches the
@@ -841,7 +864,7 @@ credentials, learn admin structure.
 | T8 | Disclosure of restricted structure or schema | Parts built per class and narrowed per audience vector; part guard; no audiences in served parts; anonymous parts withdrawable within 300 s | Today every part goes to every visitor (D1). Work: section 4; perturbation test |
 | T9 | Admin UI exposed by restructuring | Platform admin stays code on `M_t`; tenant admin screens are `manage`, under `/apps/`, manage sessions only | `admin_needs_role`, `admin_never_to_default_member` are model theorems; not built |
 | T10 | Unauthorised definition change | `commit_schema` with an `Authority` only step-up or the platform job can make; audit, owner notice, optional two owners | `products.rs:10-12`. Owned by the backend shell |
-| T11 | Replay of an old definition to a client | Manifest ordering; content hashes; build id | `tenant-ui.js` `manifestIsOlder`, `acceptManifest` |
+| T11 | Replay of an old definition to a client | Latest-request-wins manifest ordering (8.1); content hashes; build id | Today `tenant-ui.js` `manifestIsOlder` (by `schema_version`), `acceptManifest`. Work: request numbering for manifests |
 | T12 | Stale site after publish | `manifest_hash` on every view reply; interface notices | Window exists today (`update.js:598-604`) |
 | T13 | One anonymous client drains a tenant's budget, locking out its pages and its owner | Anonymous reply cache; budget pools with a manage reserve; per-source share of the anonymous pool; edge rate rules | Today one budget per tenant (`ops.rs:944-946`), about 24 scan-page reads a minute against a 600-a-minute source rate (3.3 item 5). Work: 3.7 |
 | T14 | A tenant form on `M_t` asks for a secret under the trusted domain | `/apps/` prefix only; manage sessions only; no `password` or credential-hint controls; labelled tenant region; manage is passkey-only | No such check today (`kernel/src/ui.rs` has none; `UiControl::Password` exists). Work: 5.1 rules 1-5. Residual: a `text` control can ask a manage user for their site password, bounded as C3 |
@@ -860,12 +883,13 @@ none is linked to an implementation today (`guarantees.md` section 2).
 |---|---|---|
 | `shell`, `nav`, `theme`, `screen.body`, `surface`, `rules`, `frozen`; `Context.rules`; `ui-replace` | `specifications/boundary.jsonc` (`ui-element` `:2866`, `ui-screen` `:2867`), generated into `model-core` | spec |
 | Block catalogue, token units, ranges and scales, shortfall value pairs | `specifications/ui-catalogue.jsonc`, generated Rust (kernel crate) and JS tables | spec |
-| Edge table columns and non-contract rows; reserved projections | specc, per `bff-kernel.md` 4.2; projections into `model-core` | spec |
+| Edge table columns and non-contract rows; reserved projections | specc, per `bff-kernel.md` 4.3; projections into `model-core` | spec |
 | Structure, limits, reserved routes, `/apps/` rule, credential controls, route grammar and pattern uniqueness, theme and integer contrast check, rule sets and stamps | `crates/kernel/src/ui.rs`, `schema.rs`, `limits.rs` | kernel |
 | Theme derivation, `definition_for`, narrowing by vector, `ui::orphan`, change planner stamps, canonical route matcher | `crates/substrate/src/ui.rs`, `theme.rs`, new `route.rs` | substrate |
 | Header compare by version, one header per view read | `crates/storage-sqlite/src/lib.rs`, `crates/backend/src/view_load.rs` | storage, backend |
 | Class, narrowing and anonymous reply caches; part guard; budget pools; view `shell`, `assets`, `manifest_hash`; fallback bound; preflight; draft store; history; `commit_schema`; rule-set job; interface notices | `crates/backend` (`ui.rs`, `ops.rs`, `query_budget.rs`, `view_load.rs`, new `interface_drafts.rs`, `worker`) | backend shell |
-| Bootstrap inlining, `/api/ui` rate via `rated`, theme from the element, preview redemption | `crates/bff` (or the gateway kernel, `bff-kernel.md`) | gateway |
+| Bootstrap inlining and theme from the element | `substrate::shape_page`, sealed by the gateway (`bff-kernel.md` 3.6) | substrate |
+| `/api/ui` rate via `rated`, preview redemption | `crates/bff`, then the gateway kernel (`bff-kernel.md`) | gateway |
 | Author-time checks, new codes | `crates/spec-compiler/src/bundle_ui.rs` | specc |
 | Precedence, manifest always, `manifest_hash` refetch, re-read coalescing, tree interpreter, JS matcher | `web/src/kernel/update.js`, `tenant-ui.js`, `compose.js`, new `route.js` | frontend kernel |
 | New renderers, shell renderer, per-scheme and reduced-motion token application | `web/src/views/patterns/`, `shell.js`, `main.js` | main thread |
@@ -901,12 +925,13 @@ none is linked to an implementation today (`guarantees.md` section 2).
 
 ## 12. Open questions
 
-1. The pool split (proposed manage 40%, site signed-in 30%, site anonymous 30%) and the per-source
-   share of the anonymous pool (1/8): right values, and per plan?
+1. Closed (owner decision 12, 2026-11-28): a 40% manage reserve plus the anonymous reply cache (3.7).
+   The 30/30 site split and the 1/8 per-source share are tuning values, not open design.
 2. Is `MAX_UI_BYTES` (target 1 MiB after D5) enough for `seeding.md`'s engagement product, or do bodies
    move to blobs?
-3. The window before the interpreter drops a superseded rule set (proposed 90 days), and whether
-   freezing third-party product elements needs the publisher's consent.
+3. The window before the interpreter drops a superseded rule set is decided at 90 days (owner
+   decision 13, 2026-11-28; 3.5 item 8). Still open: does freezing third-party product elements need
+   the publisher's consent?
 4. Clock-dependent views are not cached (3.7). Should they get a short time to live, accepting that a
    record whose visibility window has closed stays visible to anonymous visitors for that long?
 5. Should a tenant's not-found screen that fails its check or read fall back to the platform's
@@ -917,26 +942,18 @@ none is linked to an implementation today (`guarantees.md` section 2).
    `isolation-aws.md`'s answer to what the user checks?
 8. How many published definitions to keep for rollback (proposed 20), and can the event log already
    reconstruct a past `ui` member (not verified)?
-9. Crate placement of the gateway functions (`bff-kernel.md` and `guarantees.md` open question 1). This
-   doc works with either (1.3).
+9. Closed (owner decision 11, 2026-11-28): `crates/gateway-kernel` for edge security, substrate for
+   page content (1.3).
 
 ### Cross-document items
 
-Owned by the other docs; listed so their authors can align:
+Owned by the other docs; listed so their authors can align. After the consistency pass (round C)
+`seeding.md`, `guarantees.md` and `isolation-aws.md` owe nothing further to this doc.
 
-- `seeding.md`: section references to this doc predate the current numbering (theme "5", "5.1",
-  "5.2 steps 1 and 3" are now 6, 6.1, 6.2; "7.3 steps" are 8.3; "site-as-data.md 4 hands this here" is
-  10). Its line 261 says the theme is checked by a substrate validator; the check is in the kernel
-  (6.2). Generated manage screens must use `/apps/<product>/` routes and explicit `surface` (5.1-5.2).
-- `bff-kernel.md`: "§7.1" and "§5.3" are now 8.1 and 6.3. Its edge table needs the non-contract rows
-  and the four columns of 5.2.
-- `guarantees.md` 3.5 item 4: the shortfall rule is now "both values from one shipped combination"
-  (6.2). Its 3.3 already places the contrast check in the kernel.
-- `isolation-aws.md`: the reading of "platform code only" and "no tenant byte" in 5.1; the `cf-manage`
-  allowlist includes `/apps/*`; the `cf-site` cache behaviours of section 4.
-- `tenant-code.md`: line 433's `release` notice is now defined (8.1). Its open question about this
-  doc's former open question 1 is closed: the transitional combined host is gone there, and this doc
-  never needs server-side rendering of tenant code.
+- `bff-kernel.md`: nothing; its edge table (4.3) carries the non-contract rows and the columns of 5.2,
+  and its references to this doc are current.
+- `tenant-code.md`: nothing. Its section 6 no longer asks anything of this doc's open questions, and
+  its item "5.2 gains `/account`" is applied in 5.2 (round C2).
 
 ## Review log
 
@@ -984,3 +1001,13 @@ Owned by the other docs; listed so their authors can align:
 | 2 | B-F14 step-up path test enumerates builders | minor | Verified (backend and substrate builders, three executors). Fixed: 8.2 `commit_schema` with an `Authority` only step-up or the platform job constructs; test on `execute` callers |
 | 2 | B-F15 section caps vs reads; staged intermediates | minor | Fixed: 3.3 caps queries per view (sections, marks, joins) and scans across them; 8.2 `ui-replace` makes a definition publish atomic, staged installs put it last |
 | 2 | B-F16 consistency | minor | Fixed here: 1.3 dependency on a pure function only; surface default (section 2) and site screens dropping manage forms (3.2); notices by manifest hash and `Notice::Release` (8.1); open question 1 replaced. Other docs' stale references listed under "Cross-document items" for their authors (this revision changes only this file). Rebutted in part: `guarantees.md` 3.3 already places the contrast check in the kernel |
+| C | Surface default disagreed with owner decision 5 and `tenant-code.md` 4.2/7 | major | Fixed: section 2 table and "Surface default": absent `surface` means `manage` from rule set 1; the set 1 migration writes it explicitly on every stored element, so the default never decides a stored public page; 3.5 list reworded |
+| C | Manifest ordering owed by `guarantees.md` 3.4 channel 6 | major | Fixed: 8.1 states latest-request-wins (request numbering, `manifestIsOlder` removed, snapshot assumption, `guarantees.md` Q9); T11 updated |
+| C | Theme `seeds` trust owed by `seeding.md` | minor | Fixed: 6.1 "No reader trusts `seeds`": unchecked beyond `MAX_UI_BYTES`, refused only by tools, not served, the 3.5 job's output kernel-checked |
+| C | Edge table alignment owed by `bff-kernel.md` 11 | minor | Fixed: 5.2 cites its 4.3, `surface` a set, other columns theirs, `rated` adds `/api/session`; 5.3 notes the platform-only trailing wildcard and its precedence, corpus covers edge rows; section 10 puts bootstrap inlining in `substrate::shape_page` |
+| C | Stale cross-references and resolved items | minor | Fixed: 5.1 reconciliation now cites `isolation-aws.md` G4 and 3.6; section 4 cites `isolation-aws.md` 4.4/G16; "Cross-document items" reduced to what is still open; the transitional combined host line removed |
+| C2 | Owner decision 12: budget pools | consistency | Applied: 3.7 states the 40% manage reserve and the anonymous reply cache as decided; open question 1 closed (the 30/30 site split and 1/8 per-source share left as tuning values) |
+| C2 | Owner decision 13: rule-set window | consistency | Applied: 3.5 item 8 fixes the window at 90 days; open question 3 keeps only the publisher-consent question |
+| C2 | Owner decision 11: crate split | consistency | Applied: 1.3 states the split as decided; open question 9 closed |
+| C2 | `/account` owed by `tenant-code.md` 4.3 and 9 item 1 | consistency | Applied: 5.2 reserved-on-`S_t` row gains `/account` (the account scope lives on `M_t`, so `S_t` must 404 it and no tenant route may take it); no stored route under `/account` (searched) |
+| C2 | Cross-document items | consistency | `tenant-code.md` entry reduced to "nothing": its section 6 has no request of this doc, `/account` applied |

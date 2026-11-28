@@ -1,6 +1,8 @@
 # A kernel for the gateway (the BFF)
 
-Workgraph ST-31. Status: design, revised after adversarial review rounds 1 and 2 (log at the end).
+Workgraph ST-31. Status: design, revised after adversarial review rounds 1 and 2, a consistency
+pass across the six design documents (round C) and the owner's decision on crate ownership of
+2026-11-28 (round C2; log at the end).
 Nothing here is built unless it carries a citation.
 
 "Gateway" and "BFF" name the same process: the specification calls `crates/bff` the gateway
@@ -9,8 +11,8 @@ Nothing here is built unless it carries a citation.
 `web/src/kernel`. Where this doc needs something another design owns, it names the doc:
 `site-as-data.md` (the site definition, its bootstrap, the route grammar), `tenant-code.md` (origins,
 surfaces, releases, host bindings), `isolation-aws.md` (planes, CloudFront, accounts), `seeding.md`,
-`guarantees.md` (proof levels L0/L1/L2 and what is proved today). What those docs must change to agree
-with this one is listed in section 11.
+`guarantees.md` (proof levels L0/L1/L2 and what is proved today). What those docs had to change to agree
+with this one is listed in section 11 (all done).
 
 ## 0. Summary
 
@@ -23,8 +25,8 @@ with this one is listed in section 11.
   `/internal/admit` call, and two capability requirements (`diagnostics-run`, `content-draft-read`) are
   enforced by the BFF alone; the BFF's rate keys do not aggregate IPv6.
 - Proposal: a pure crate `crates/gateway-kernel` for edge security; page content (including the
-  bootstrap, `shape_page`) moves to substrate, which `site-as-data.md` 1.3 also assumes (recommended,
-  owner to confirm). Each request is a small **state machine** `edge_step(Req, Event) -> (Req,
+  bootstrap, `shape_page`) moves to substrate, which `site-as-data.md` 1.3 also assumes (decided,
+  owner decision 11, 2026-11-28). Each request is a small **state machine** `edge_step(Req, Event) -> (Req,
   Vec<Action>)`: the kernel decides every backend call, its order, and what each failure leads to; a
   generic shell driver performs the actions (section 3).
 - **Authority moves to the backend.** The gateway enforces only browser-facing checks (host, plane,
@@ -402,13 +404,13 @@ down, close. Rules are W2's.
 
 ### 3.6 Crate, ownership, purity, and the generated machines
 
-**Ownership (recommended, owner to confirm).** `crates/gateway-kernel` owns edge security decisions
+**Ownership (decided, owner decision 11, 2026-11-28).** `crates/gateway-kernel` owns edge security decisions
 and `seal` (headers, CSP, cookies). Substrate owns every page-content decision: `derive_outputs`,
 `echo_request`, the screen title, theme precedence and **`shape_page`** (the bootstrap document), as
 `site-as-data.md` 1.3(a) requires; the gateway calls `shape_page` and seals the result. Reasons for a
 separate edge crate: substrate is linked by the backend and five other crates and interprets kernel
 data; none of the edge decisions does; a separate crate lets a test forbid `backend` from depending
-on browser policy. `substrate::gateway` with the same tests is the fallback.
+on browser policy. `substrate::gateway` with the same tests was the fallback and is not taken.
 
 Dependencies: `strata-kernel` (identifiers), `strata-substrate`, `strata-model-core` (screens module),
 the plane edge crates (4.5), `strata-protocol` once pure (its `log.rs` and `tenants.rs` move out first;
@@ -514,7 +516,7 @@ intent's op and object, from the view path, and from stored data (the invitation
 | Decision | Authority | Gateway's part | Why |
 |---|---|---|---|
 | Which tenant | **Backend**, from `x-strata-host` against its own bindings; `x-strata-site` becomes a cross-check (mismatch refused, audited); session tenant must equal it (`auth.rs:258-270`, kept) | Resolves the host for routing, static files, CSP, rate keys; 404 for unknown hosts | One resolver of record. Supersedes D15 and needs the spec edits of step 7. Follows `tenant-code.md` 4.1, where the backend resolves kind from `x-strata-host` and static entries become development-only; this doc depends on that choice |
-| Which surface (site/manage) | **Backend** surface gate over operation, object type and view (`tenant-code.md` 4.2), with `STRATA_SURFACE` fixed per plane (`isolation-aws.md` 4.5). The backend **refuses any `x-strata-host` whose bound kind `STRATA_SURFACE` does not admit**, so a compromised or stale gateway cannot reach the other plane's operations | Plane refusal (4.5), defence in depth | Rows are multiplexed; only the backend sees the object type and view |
+| Which surface (`site`, `account`, `manage`, `service`; `staff` only on the control plane) | **Backend** surface gate over operation, object type and view (`tenant-code.md` 4.2; `service` and `staff` defined in `isolation-aws.md` 3.4), with `STRATA_SURFACE` fixed per plane: `site` on the site plane, `manage` (admitting `account`, `manage`, `service`) on the manage plane (`isolation-aws.md` 4.5). The backend **refuses any `x-strata-host` whose bound kind `STRATA_SURFACE` does not admit**, so a compromised or stale gateway cannot reach the other plane's operations | Plane refusal (4.5), defence in depth | Rows are multiplexed; only the backend sees the object type and view |
 | Capability, role, step-up, `fixed` rows | **Backend** `gate`, before the body, from the generated access table (`scheme: session` contracts, `match: all \| any`, roles, step-up) | `Fetch(Admit)` until the row is retired (3.3) | Applied to the call it guards; one generated copy instead of three hand copies |
 | Capability, role, step-up, `backend:*` rows | **Backend handler**, after parsing, through the same generated `decide`, keyed by the row's discriminator (intent op and object for `/internal/mutate`; view id for `/internal/view`; operation for members) | None | Which contract applies is in the body, so nothing can decide before parsing; this is where the checks run today |
 | View-level capability (today `desk_capability`) | **Backend** `ops::view`, per view, from the screen's contract (platform views, bound by `viewName` per `site-as-data.md` 5.2) and the tenant manifest (tenant views) | None | Covers `/api/view` and the page fallback alike (2.9 item 4) |
@@ -568,11 +570,12 @@ specc emits one row per gateway route, with `site-as-data.md` 5.2's columns and 
   Two rows on the same plane that overlap and tie under that order fail generation. Reserved prefixes
   are 5.2's "under" relation, tested before tenant routes as 5.3 rule 4 says. Round 2 correctly noted
   that the previous "refuse any overlap" rule rejects `GET /*page` against every GET row.
-- **`surface`** is a set here, because a row can carry contracts of both surfaces (default `manage`,
-  `tenant-code.md` 4.2); `site-as-data.md` 5.2 writes one value (section 11). The row's planes follow:
-  on `site` if any contract is `site`; `service` rows go to the manage plane, which admits `manage` and
-  `service` (`isolation-aws.md` 4.5). The backend's surface gate refuses the manage contracts that
-  arrive on a site row.
+- **`surface`** is a set here, because a row can carry contracts of several surfaces, and a contract
+  itself may list several (default `manage`, `tenant-code.md` 4.2); `site-as-data.md` 5.2 writes one
+  value (section 11). The row's planes follow: the site plane if any contract is `site`, the manage
+  plane if any is `account`, `manage` or `service` (the manage plane admits those three,
+  `isolation-aws.md` 4.5); a row may be on both. `staff` rows are the control plane's and never in a
+  gateway table. The backend's surface gate refuses the non-site contracts that arrive on a site row.
 - **`rated`** is 5.2's column (page, view, search, UI parts, now also `/api/session`); **`bodyCap`**
   marks the rows under the per-source concurrency cap.
 - **Guard** is the meet of the row's contracts: a non-GET row whose contracts would need different
@@ -604,16 +607,17 @@ specc emits one row per gateway route, with `site-as-data.md` 5.2's columns and 
 substrate and backend (`purity.rs:262-282`). So a feature on `model-core` would be switched on for the
 site gateway by whichever crate needs manage rows. Instead:
 
-1. specc emits the edge rows into two crates, `strata-edge-site` and `strata-edge-manage`, that only
-   `gateway-kernel` depends on (optional dependencies behind its `plane-site` and `plane-manage`
-   features). The backend access table and `site-as-data.md`'s reserved-prefix projection stay in
-   `model-core`; the projection names manage prefixes, which are public, but holds no manage row,
-   backend path or plan.
+1. specc emits the edge rows into two crates, `strata-edge-site` (rows on the site plane) and
+   `strata-edge-manage` (rows on the manage plane: `account`, `manage` and `service` contracts),
+   that only `gateway-kernel` depends on (optional dependencies behind its `plane-site` and
+   `plane-manage` features). The backend access table and `site-as-data.md`'s reserved-prefix
+   projection stay in `model-core`; the projection names manage prefixes, which are public, but holds
+   no manage row, backend path or plan.
 2. The site gateway is built in its **own** invocation, `cargo build -p strata-bff
    --no-default-features --features plane-site`, separate from the runtime's build. `isolation-aws.md`
    4.9's plane `"features": ["site-only"]` applies to the gateway unit only (section 11).
-3. A test inspects the built site binary: no string equal to a backend path or route of a manage-only
-   row (taken from the manage table). The conformance suite's site-surface subset runs against the site
+3. A test inspects the built site binary: no string equal to a backend path or route of a row that is
+   only on the manage plane (taken from the manage table), so no manage, account or service route. The conformance suite's site-surface subset runs against the site
    build, not only the `Dev` build.
 
 **Rules.**
@@ -624,7 +628,7 @@ site gateway by whichever crate needs manage rows. Instead:
    and stated.
 2. In `Dev` both tables are linked, and the row lookup is keyed by the **host's binding kind**, not by
    `Config.plane`, so a site host never answers a manage row; a row absent for that kind is 404
-   (`tenant-code.md` 4.1 "a route on the wrong kind answers 404").
+   (`tenant-code.md` 4.1, host-kind routing).
 3. Header authority. On the manage plane, `cf-manage`'s response headers policy (`isolation-aws.md` 4.4)
    is authoritative for CSP, COOP, CORP, XFO and HSTS; `seal` emits the same values so development and
    non-CloudFront deployments are covered, and a CI check compares the two. On the site plane `seal` is
@@ -660,8 +664,10 @@ host-kind routing a pure, table-driven form: plane refusal, per-plane tables, th
 kind (`__Host-strata_site` Lax on site, `__Host-strata_sid` Strict on manage, owner decision 4), the
 kind-aware origin check and the `HMAC(secret, tenant | origin)` visitor token, `x-strata-host` on every
 call, Fetch Metadata filtering, COOP/CORP in `seal`, the CSP by host kind with `Need::Release` for the
-release-derived CSP, and the redirect sign-in as two plans (begin: verifier from `Moment.entropy`, PKCE
-cookie, 303; redeem: call, site cookie, clear PKCE). These are **defence in depth**: the surface control
+release-derived CSP, and the redirect sign-in as two plans (begin: verifier from `Moment.entropy`,
+`Call(/internal/site-sign-in/begin)` for the backend-sealed attempt, PKCE cookie, bodyless 303;
+redeem: `Call(/internal/site-sign-in/redeem)`, site cookie, clear PKCE, bodyless 303 on every
+outcome; `tenant-code.md` 4.2 owns the protocol). These are **defence in depth**: the surface control
 is the backend gate and the plane, as `tenant-code.md` 4.2 and `isolation-aws.md` 4.5 say. Per-tenant
 caps (`tenant-code.md` 4.8) are keys in `window_step` and `cap_step`.
 
@@ -685,7 +691,7 @@ structural.
 | A2 | Another site in the victim's browser | Cross-site requests with cookies | Origin bound to tenant and kind, token, SameSite | `gwy-002`, `gwy-004`, `gwy-256`, `gwy-257` | T2 |
 | A3 | Tenant A's owner | Points a host or origin at B; mints visitor tokens on A | Host unique per tenant (D-6680); origin's binding same tenant and kind; MAC over tenant and origin | Code; no cross-tenant origin test found (not verified) | T1, T2 |
 | A4 | Signed-in person lacking a capability | Calls a contract they may not | Backend access table (pre-body or post-parse), then handler and kernel | `precheck.rs` for 27 operations; handler checks; BFF-only for `diagnostics-run`, `content-draft-read` (2.9 item 3) | Step 1 hand checks; T7 |
-| A5 | Tenant code on `S_t` | Script calls `/api`, `/ws` on the site and on `M_t` | Site plane has no manage rows; backend surface gate and host-kind refusal; kind-aware origin | Not built | T4 (defence in depth); T7; `tenant-code.md` 5 |
+| A5 | Tenant code on `S_t` | Script calls `/api`, `/ws` on the site and on `M_t` | Site plane has no manage, account or service rows; backend surface gate and host-kind refusal; kind-aware origin | Not built | T4 (defence in depth); T7; `tenant-code.md` 5 |
 | A6 | Socket or request flooder | Many sockets, rotating cookies or IPv6 addresses, minted visitor tokens, huge frames, slow reads | Caps keyed on verified session ids and /64 only; frame re-check; bounded queue; `/api/session` rated | `limits.rs:185`; `ws-bench`; **IPv6 not aggregated today** (2.9 item 5) | Step 1; T5 |
 | A7 | Host scanner | Made-up host names | One fetch per miss interval under one lock | `hosts.rs:232-270`; `gwy-3065`, `gwy-3067` | T6 |
 | A8 | Reflected value | Text into title, header, redirect | `escape_html`, `<` escaped, `safe_path`, config-only absolute addresses | Code (P3, S5-S6) | Property tests on `shape_page` and redirects |
@@ -708,7 +714,7 @@ generates. All gateway theorems are defence in depth relative to the backend's c
 | T1 | **Backend headers from validated inputs only.** For every head `h` (arbitrary header multimap, including browser `x-strata-*`, query and body `tenant`), every `Call` carries `x-strata-site = resolve(cfg, hosts, host h)` and `x-strata-host = canon(host h)`; `x-strata-origin`, if present, equals an `Origin` of `h` that passed the kind-aware check; `x-strata-session`, if present, equals a cookie value that passed V5; no other value from `h` in the `x-strata-*` namespace is emitted | Holds by construction once rule 5 is the model's definition of `Call.headers`. Its weight comes from the differential and the shell scan (no header built outside the kernel), not from the theorem |
 | T2 | **Origin and token before effect.** On a row whose guard needs origin, every `Call` and every `ReadBody` is preceded in the run by an `Origin` whose binding has the host's tenant and kind; with a token guard, by the session's token or a visitor token whose MAC is over `(tenant, origin)` and unexpired; with an `Admit` still on the row, by an admitted answer; a `Fault` on a gating need yields a refusal | HMAC uninterpreted with one unforgeability axiom; rules 2 and 3 of 3.4 |
 | T3 | **Routing matches the table.** Every `Call` is the backend operation of the highest-ranked row matching `(kind, method, path)` under 4.3's order, where `kind` is the plane, or in `Dev` the host's binding kind; a request matching no row yields 404 and no `Call` | Not authorization (4.4) |
-| T4 | **Plane.** A host whose binding kind the plane does not admit yields 421 and no `Call`. The site build containing no manage row is a build test (4.5), not a theorem | Conditioned on a fresh directory |
+| T4 | **Plane.** A host whose binding kind the plane does not admit yields 421 and no `Call`. The site build containing no manage-plane-only row (manage, account, service) is a build test (4.5), not a theorem | Conditioned on a fresh directory |
 | T5 | **Socket.** In every reachable `Conn`: no forward before open or after closing; every forwarded frame parses and is at most 16 KiB; `queued <= 128`, the exceeding event closes. With `cap_step`: open sockets per verified session id at most 8, per /64 at most the source cap | Assumes the shell reports drains and holds capacity 128 |
 | T6 | **Host list.** A list older than `max_stale` is never used; between two fetches at least `miss_interval` passes; a listing with duplicate hosts is refused | Assumes one-lock read-modify-write |
 | T7 | **Backend authorization** (owned with the backend): an operation call is executed only if the backend's host resolution gives a binding whose kind `STRATA_SURFACE` admits, the generated `decide` over its access row (pre-body or post-parse, by the row's discriminator) and resolved facts admits it, and the surface gate admits its operation, object type and view | The pure core of 4.6 item 4; L1-style differential as for the kernel |
@@ -813,8 +819,8 @@ module the content move of step 5 has no dependency on step 8. Nothing in 0-6 de
 
 ## 10. Open questions
 
-1. Owner: confirm `crates/gateway-kernel` for edge security and substrate for page content including
-   `shape_page`.
+1. Closed (owner decision 11, 2026-11-28): `crates/gateway-kernel` for edge security, substrate for
+   page content including `shape_page` (3.6).
 2. Session copy (`gateway-session-flow-impl`): build with the kernel (after step M), removing the
    session call per guarded request, or wait for the identity service of D-4?
 3. Backend binding: `backendRoute` on contracts, or serve every contract at `/<component>/<contract-id>`?
@@ -838,9 +844,11 @@ disagreement is acceptable with the allow-list of 3.8.
 
 ## 11. Changes owed by companion docs
 
-Each item is what the named doc must change to agree with this one. This doc does not edit them.
+Each item is what the named doc had to change to agree with this one. Every item is done; the list is
+kept as the record.
 
-**`guarantees.md`**
+**`guarantees.md`**: **done** in round C (its 3.1, 3.2, 3.3 and review log rows "C Authority split"
+and "C Generated machines").
 1. 3.1 table, gateway row: "states T1-T6" becomes T1-T8 (T7 owned with the backend); "would be scanned
    (`bff-kernel.md` 3.4)" becomes 3.6.
 2. 3.2 item 2: host to tenant, surface admission and sign-in method per surface are backend
@@ -856,7 +864,8 @@ Each item is what the named doc must change to agree with this one. This doc doe
    refusal) and needs its own owner, `tenant-code.md` or `isolation-aws.md`. Row "Surface admission":
    owner backend gate (T7), gateway defence in depth.
 
-**`site-as-data.md`**
+**`site-as-data.md`**: **done** in round C (its 5.2, 5.3, section 10 and review log row "C Edge
+table alignment").
 1. 5.2: "its 4.2" becomes 4.3; `surface` is a set for rows that carry both surfaces; the table also
    has `bodyCap`, `access` and `selection`; `rated` adds `/api/session`.
 2. 5.3: the edge table uses this grammar plus a trailing wildcard segment for platform rows only, and
@@ -866,21 +875,15 @@ Each item is what the named doc must change to agree with this one. This doc doe
    gateway kernel)" becomes `substrate::shape_page`, sealed by the gateway.
 4. 1.3(a) already agrees (substrate builds the bootstrap); no change.
 
-**`tenant-code.md`**
-1. 4.1 static host map: cite the spec edits this design lists in step 7 (D24, `gwy-1400`, `gwy-1401`,
-   `gwy-3064`, the gateway component responsibility, `deploy.jsonc`, compose); today it names only
-   `main.rs`.
-2. 4.1 host-kind routing: 404 for a row absent on the host's kind holds within a plane; a host of the
-   wrong kind for the plane is 421 (`bff-kernel.md` 4.5).
-3. 9 item 3 is done here (`x-strata-host`, full `Binding`, static entries development-only).
-4. The gateway keeps forwarding `x-strata-origin`, which the backend uses for the passkey relying
-   party and link and invitation binding; 7's cutover should name it.
+**`tenant-code.md`**: nothing owed. Round 2's four items (spec edits cited in 4.1's static host map,
+404 within a plane versus 421, `x-strata-host` and the full `Binding`, `x-strata-origin` named in
+the cutover) were applied there in round C.
 
-**`isolation-aws.md`**
-1. 4.5 and 4.9: "gateway built without manage or service routes (a cargo feature)" needs the gateway
-   built in its own cargo invocation with `--no-default-features --features plane-site`; the plane's
-   `"features": ["site-only"]` applies to the gateway unit only, and `deploy/Containerfile`'s single
-   `cargo build -p strata-backend -p strata-bff` splits.
+**`isolation-aws.md`**: **done** in round C2 (its 4.5 site row and "Fail closed", 4.9).
+1. 4.5 and 4.9: "gateway built without manage, account or service routes (a cargo feature)" needs
+   the gateway built in its own cargo invocation with `--no-default-features --features plane-site`;
+   the plane's `"features": ["site-only"]` applies to the gateway unit only, and
+   `deploy/Containerfile`'s single `cargo build -p strata-backend -p strata-bff` splits.
 2. 4.5 "Fail closed": add the backend rule that refuses any `x-strata-host` whose bound kind
    `STRATA_SURFACE` does not admit.
 
@@ -922,3 +925,8 @@ Each item is what the named doc must change to agree with this one. This doc doe
 | 2 | F14 host-kind and plane gaps | minor | Accepted; backend host-kind refusal (4.2, T7), canonical host, `Dev` keyed by binding kind, 421 oracle stated, rebinding not a blank 200 | 3.4, 4.2, 4.5, T3, T7 |
 | 2 | F15 2.9 item 4 partly settled | minor | Accepted; impact stated for the shipped template and for arbitrary bundles | 2.9 |
 | 2 | F16 T1, T3, scenario generator | minor | Accepted; T1's weight attributed to the differential and scan, T3 with precedence and `Dev` key, generator costed as new work in step 9 | 7.1, 7.2, 8 |
+| C | `isolation-aws.md` 9 (`bff-kernel.md` item): site gateway also built without `account` routes; surfaces now five | consistency | Applied: surface row names `site`, `account`, `manage`, `service` (`staff` on the control plane) and what each plane's `STRATA_SURFACE` admits; rows go to the manage plane when any contract is `account`, `manage` or `service`; `strata-edge-manage`, binary scan, T4 and A5 cover account and service rows | 4.2, 4.3, 4.5, 6, 7.1 |
+| C | Redirect sign-in plans omitted the backend calls | consistency | Applied: begin calls `/internal/site-sign-in/begin` for the sealed attempt, redeem calls `/redeem`, bodyless 303s, protocol owned by `tenant-code.md` 4.2 | 5 |
+| C | Section 11 `tenant-code.md` items | consistency | Applied in `tenant-code.md` this round; list replaced by "nothing owed"; `isolation-aws.md` item 1 quotes its current wording; 4.5 rule 2 cites `tenant-code.md` 4.1 by topic | 4.5, 11 |
+| C2 | Owner decision 11: the gateway-kernel split is decided | consistency | Applied: summary and 3.6 say "decided, owner decision 11, 2026-11-28"; `substrate::gateway` fallback not taken; open question 1 closed | 0, 3.6, 10 |
+| C2 | Section 11 items still listed as owed | consistency | Marked done: `guarantees.md` and `site-as-data.md` (round C), `isolation-aws.md` (4.5, 4.9 in round C2) | 11 |

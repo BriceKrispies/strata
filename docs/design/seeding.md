@@ -1,10 +1,10 @@
 # Seeding: many sites, from a small blog to a full product
 
-Status: design (ST-29), revised after review round 2. Owner of: the seed format, the seed tool,
-the install module it shares with the backend, and the worked engagement-product target. It relies
-on `site-as-data.md` for what a site definition and a theme are, on `tenant-code.md` for
-tenant-supplied code and host kinds, on `isolation-aws.md` for manage credentials, and on
-`guarantees.md` for what the proofs say about seeded state.
+Status: design (ST-29), revised after review round 2 and consistency passes (rounds C and C2). Owner of:
+the seed format, the seed tool, the install module it shares with the backend, and the worked
+engagement-product target. It relies on `site-as-data.md` for what a site definition and a theme
+are, on `tenant-code.md` for tenant-supplied code and host kinds, on `isolation-aws.md` for manage
+credentials, and on `guarantees.md` for what the proofs say about seeded state.
 
 The goal: one tool that produces any number of tenants, each a different site, from a two-page
 blog to something with the shape of a large employee engagement product, deterministically,
@@ -288,7 +288,7 @@ into a separate plan file (2.7).
 | `tenant` | the whole-tenant `Bundle`; `site_product` is kept as a bundle field (5.2) | bundle yes; field new |
 | `hosts` | `host` steps after the tenant is active: one `site` and one `manage` binding through the backend host directory (`tenant-code.md` 4.1), patterns expanded per tenant | `bind_origin` binds one kindless origin (`hosts.rs:104`); kinds new there |
 | `products` | `specc bundle`, then `install_product` (2.6), the function the product route also calls | route yes; extraction new |
-| `site` | install of the site product through `install_product`; `layouts` become `layout` elements over its screens (`site-as-data.md` section 2); `own` becomes owner `ChangeSchema` defines of elements no product owns, staged past 200 | elements proposed there |
+| `site` | install of the site product through `install_product`; `layouts` become `layout` elements over its screens (`site-as-data.md` section 2); `own` becomes owner `ChangeSchema` defines of elements no product owns, staged past 200 with the `ui-replace` last (`site-as-data.md` 8.2). Every view and screen a seed or product defines states `surface`; an omitted one is `manage`, and a `manage` screen's route must be `/apps/<product id>/...` (`site-as-data.md` 2, 5.1-5.2), else the kernel refuses it | elements proposed there |
 | `theme` | one `theme` element carrying `tokens`, derived from `seeds` by the substrate at plan time, checked by the kernel on the `ChangeSchema` (`site-as-data.md` 3.4, 6.1-6.2) | proposed there |
 | `settings` | `WriteSetting` at tenant or team level; person level only `as` that person (`types.rs:6112-6123`); platform level refused (`kernel/src/settings.rs:25-27`) | yes |
 | `people`, `members`, teams | `AssignRole`, `AssignScopedRole`, `DefineTeam` (team and label, `types.rs:6017-6022`), `AddTeamMember`; hierarchy is a record tree (4.2) | yes |
@@ -297,7 +297,7 @@ into a separate plan file (2.7).
 | `ledger` | `PostLedger` / `PostLedgerTransaction`; expiry through the chain the commit hook starts (2.6) | intents yes; hook new |
 | segments | product segments through `install_product`, deferred past bulk loads of their subject (2.6) | route yes |
 | `files` | upload of a blob from the plan's `blobs/` by hash, scan wait, attach in a record write | upload path yes (`files/mod.rs:1-20`) |
-| `code` | a platform-actor publish (2.6, `tenant-code.md` 4.7) | no; needs a change there |
+| `code` | a platform-actor publish while `provisioning`; code stays off on every host until an owner enables it (2.6, `tenant-code.md` 4.7) | no; stated in `tenant-code.md` 4.7 |
 
 ### 2.2 Install plan
 
@@ -553,11 +553,19 @@ host reaches a seeded tenant (`tenant-code.md` 4.1). The dev patterns are `{tena
 patterns from operator configuration, never from the seed, and the manage label follows
 `isolation-aws.md` 3.6 (`m-<16 hex>`).
 
-**Code.** A `release` step publishes a release as a **platform actor**: no session and no
-step-up, exempt from the per-tenant two-owner setting (there is no second owner at seed time),
-but it writes the `change_audit` entry and the owner notice of `tenant-code.md` 4.7 like any
-publish. Release manifests are in `seed_hash`; release bytes are content-addressed blobs of the
-plan. This exemption must be stated in `tenant-code.md` 4.7 (items for companions, end).
+**Code.** A `release` step publishes a release as a **platform actor**, performed by this pipeline,
+not by a person, and only while the tenant is `provisioning`: the compiler orders `release` steps
+before `finish_provisioning`, and the backend refuses a platform-actor publish for an `active`
+tenant. At that point no owner has signed in, no host is bound and no visitor can be served, so it
+is not an owner publish and owner decision 1 (step-up, the two-owner setting) does not apply. It
+still writes the `change_audit` entry and the owner notice of `tenant-code.md` 4.7. It records the
+release and moves the pointer only; it skips none of the conditions for running code on a host. The
+`host` steps bind hosts afterwards with `code: none`, and code goes live on a host only through an
+owner's `set-site-code enabled`, with step-up and every enablement precondition of
+`tenant-code.md` 4.7 (host `kind: site`, verified, not held, 600 s after `kind_since`, every BFF on
+the epoch, nothing manage- or account-scoped bound to it). A seeded tenant therefore starts with its
+release published and code off. Release manifests are in `seed_hash`; release bytes are
+content-addressed blobs of the plan. `tenant-code.md` 4.7 states the same rule.
 
 ### 2.7 Development credentials under seeds
 
@@ -578,9 +586,14 @@ a password cannot open manage at all. The design:
    skipping the Creation and Invitation ceremonies. Browser journeys load the private half into a
    CDP virtual authenticator; `npm run dev:browser` starts a browser with them loaded for people.
    This is development-only and stated as such: the rpId is a `localhost` name, so a row that
-   escaped to a real store still cannot answer an assertion at a real `M_t`. Rejected: a dev-mode
-   password branch on manage sign-in, which would put a password path into the manage code and
-   make every dev journey test a path production does not have.
+   escaped to a real store still cannot answer an assertion at a real `M_t`. **Qualification**: the
+   published keys carry no attestation, so under option (a) of `isolation-aws.md` 3.3 (owner
+   decision 10: every manage credential attested) they could never qualify by the attested path. The
+   backend gate treats an `origin: dev` row (item 4) as qualifying only in a build with the
+   `development` feature, so dev journeys can open manage at all; every other build treats it as non-qualifying, besides sweeping it (item 6)
+   (`isolation-aws.md` 3.3, "Development exception"). Rejected: a dev-mode password branch on
+   manage sign-in, which would put a password path into the manage code and make every dev journey
+   test a path production does not have.
 4. **Marker in the same transaction as the credential.** `accounts`, `manage_passkeys` and
    `site_passkeys` gain `origin: dev | normal` (default `normal`), in the tenant's own database or
    schema, written `dev` only by the dev writers, in the row's own insert. An upsert keeps `dev`
@@ -828,7 +841,7 @@ run-time route gains that step and audits it in its `platform.tenant_created` en
 | # | Attacker | Capability | Control | Evidence or work |
 |---|---|---|---|---|
 | T1 | Seed author with repo write | writes records as any principal, at chosen times | seeds compiled in CI; image provenance (the image build is the control); `seeds.lock` is a consistency check between the plans in one image, not an integrity control; no run-time route | lock check new; provenance per `isolation-aws.md` |
-| T2 | Anyone with the image, a backup, or a promoted dev store | signs in with a published dev password or a published dev key | dev writers only in `development` builds; dev plans excluded from images; marker in the credential's own row; flag before first write; every non-dev start sweeps every tenant (`active` and `provisioning`) and refuses to start on failure; dev passkeys bound to a `localhost` rpId; migration marks today's unmarked dev accounts | today: withdrawal only for logins in loadable tenant directories (`seed.rs:38-39`, `160-207`), and dev writes compiled into release builds (`seed.rs:118`). All of 2.7 is new (step 2) |
+| T2 | Anyone with the image, a backup, or a promoted dev store | signs in with a published dev password or a published dev key | dev writers only in `development` builds; dev plans excluded from images; marker in the credential's own row; flag before first write; every non-dev start sweeps every tenant (`active` and `provisioning`) and refuses to start on failure; dev passkeys bound to a `localhost` rpId and qualifying only in `development` builds; migration marks today's unmarked dev accounts | today: withdrawal only for logins in loadable tenant directories (`seed.rs:38-39`, `160-207`), and dev writes compiled into release builds (`seed.rs:118`). All of 2.7 is new (step 2) |
 | T3 | Seeded hostile content | script or style injection | renderer inertness asserted by `hostile`; theme `tokens` checked by the kernel (no free strings, no `url()`/`var()`/`calc()`) | check proposed in `site-as-data.md` 6.2; browser assertions new |
 | T4 | Large seed | fills disk or record count | every write through the quota check, per intent and per batch; the plan only from the operator, carried in the claim; `requires_plan` refused up front | per-intent exists (`ops.rs:135`); per-batch and claim plan new |
 | T5 | Two installs of one id, or a second process | one install deletes another's tenant | claim with token and lease; `create_tenant_db` honours it; compare-and-remove; rollback only of expired leases; colliding matrix ids refused at compile | today three paths (1.5); fix in step 1 |
@@ -837,7 +850,7 @@ run-time route gains that step and audits it in its `platform.tenant_created` en
 | T8 | Path tricks in a seed | reads files outside the seed tree into records | declared root and aliases; canonicalised paths; files as blobs by hash; runtime opens no seed path | `tenants.rs:96-113` precedent |
 | T9 | Seed writes beyond its tenant | platform settings, steps naming another tenant | platform level refused (`settings.rs:25-27`); the install module refuses a step whose tenant is not the plan's; host patterns from operator configuration | per-step check new |
 | T10 | Bypassing the kernel | direct store writes | `crates/seed` has no `Store` in scope; only `seed-cli` builds stores | dependency check new |
-| T11 | Seeded release or deferred segment | content published without owner sign-off; a product half-installed | release by platform actor with audit entry and owner notice; deferral only while `provisioning` and only by the install module; failed `ensure` fails the plan | design; `tenant-code.md` change |
+| T11 | Seeded release or deferred segment | content published without owner sign-off; a product half-installed | release by platform actor only while `provisioning`, with audit entry and owner notice; code off on every host until an owner's `set-site-code enabled` with step-up and the enablement preconditions; deferral only while `provisioning` and only by the install module; failed `ensure` fails the plan | design; stated in `tenant-code.md` 4.7 |
 
 A tenant-applied "starter" seed is not part of this design. If `site-as-data.md` adopts site
 templates, a template is an operator-published plan picked by id, restricted to `site` and `theme`,
@@ -862,12 +875,12 @@ run as the requesting owner with step-up, with times from the clock; every other
 
 ### Items for companion documents (to change there)
 
-1. `tenant-code.md` 4.7: a platform-actor publish for seeding, exempt from two-owner approval, with
-   the audit entry and owner notice kept.
-2. `site-as-data.md` 6.1: either check `seeds` in the kernel or say they are never trusted by any
-   reader; this doc assumes the latter.
-3. `isolation-aws.md` 3.3: dev manage passkeys (2.7) as a development-only exception to the
-   ceremonies, bound to `localhost` rpIds and swept by the marker.
+None owed. `tenant-code.md` 4.7 states the platform-actor publish (round C), limited to
+`provisioning` tenants with code enabled only by an owner (round C2), as in 2.6.
+
+Resolved in the consistency pass (round C): `site-as-data.md` 6.1 now says no reader trusts `seeds`;
+`isolation-aws.md` 3.3 carries the development exception for dev manage passkeys, which 2.7 item 3
+follows (qualifying only in `development` builds).
 
 ## Review log
 
@@ -906,3 +919,8 @@ run as the requesting owner with step-up, with times from the clock; every other
 | 2 | F14 `code` vs publish rules; path-addressed files; `seeds.lock` | minor | Fixed: platform-actor publish with audit and notice, companion item; files as blobs by hash; `seeds.lock` described as a consistency check, provenance as the control (2.2, 2.6, T1) |
 | 2 | F15 4.1 fingerprints one product | minor | Fixed: 4.1 and 4.2 reduced to generic capabilities |
 | 2 | F16 citation errors | minor | Fixed every row: `scoped.rs:29`, `ops.rs` lines, `quota.rs:662-669`, `auth.rs:332`, `upload.rs:411` only, `limits.rs:7,11`, `lean_diff.rs:32-56` with the fixture-world caveat, `tenants.rs:78-88,96-113,174-179`, `seed.rs:38-39`, `--lenient`, `service.rs:1012` |
+| C | Dev manage passkeys vs passkey qualification (`isolation-aws.md` 3.3, owed item) | major | Fixed: 2.7 item 3, an `origin: dev` passkey qualifies only in `development` builds and never by attestation; T2 control updated |
+| C | Generated screens vs `site-as-data.md` surface default and `/apps/` rule | minor | Fixed: 2.1 `site` row states explicit `surface`, `manage` as the default, `/apps/<product id>/` for manage screens, `ui-replace` last in staged installs |
+| C | Companion items resolved by `site-as-data.md` 6.1 and `isolation-aws.md` 3.3 | minor | Fixed: the list keeps only the `tenant-code.md` 4.7 platform-actor publish, still unstated there |
+| C2 | Platform-actor publish versus owner decision 1 (publishing always needs step-up) | consistency | Resolved in 2.6: only this pipeline, only while `provisioning` (`release` steps before `finish_provisioning`, refused for `active` tenants); not an owner publish, so decision 1 does not apply; records the release and pointer only; hosts bound afterwards with `code: none`, code enabled only by an owner's `set-site-code enabled` with step-up and every `tenant-code.md` 4.7 precondition. 2.1 `code` row, T11 and the companion list updated |
+| C2 | Owner decision 10 (option (a)) | consistency | 2.7 item 3 names option (a) instead of "either owner option"; dev rows qualify only in `development` builds, which is what lets dev journeys open manage at all |
