@@ -3,7 +3,7 @@
 Workgraph ST-27. Status: design, revised after review round 2, a consistency pass (round C) and the
 owner's second batch of decisions of 2026-11-28 (round C2: budget pools, rule-set window, crate split),
 then review round 3 (object surfaces, pooled budget numbers, cache footprint, preview scope, `frozen`,
-planes as separate processes, data shapes, tests). Nothing here is built unless it carries a citation.
+planes as separate processes, data shapes, tests) and a final consistency pass (round C3). Nothing here is built unless it carries a citation.
 
 This doc covers the tier where a tenant changes its whole site (content, structure, look, navigation)
 by writing **data only**: no JavaScript, no CSS text, no HTML. Companion docs own the rest and are
@@ -462,10 +462,11 @@ change of an affected tenant, and replay would re-decide history under it (1.1).
      not drawn, reported to the owner and the publisher.
 
    `frozen` is kernel-only state. The kernel accepts `frozen: true` only when `ctx.principal` is
-   `Principal::System` (`types.rs:5422-5429`; the backend builds it only for its own jobs, e.g.
-   `retention.rs:253`, `worker/segment_work.rs:103`) **and** the element's stamp is below `ctx.rules`;
-   specc refuses `frozen` in any bundle (`bundle.frozen-reserved`), so a provisioning install run as
-   `System` cannot carry it. A frozen element is exempt only from its own stamped set's per-element
+   `Principal::PlatformJob`, the identity this job runs as (8.2; `seeding.md` 2.6: distinct from
+   `Principal::System`, `types.rs:5422-5429`, which jobs and automations act as), **and** the
+   element's stamp is below `ctx.rules`; specc refuses `frozen` in any bundle
+   (`bundle.frozen-reserved`), so a seeding or provisioning install, which also commits as
+   `PlatformJob`, cannot carry it. A frozen element is exempt only from its own stamped set's per-element
    checks (the reason it was frozen); it **still counts** toward every aggregate cap (bytes, elements,
    screens). It reserves no route and takes no part in relational checks while frozen, because it is not
    drawn. Unfreezing is a define of the element under `ctx.rules`, by whoever may define it, with every
@@ -565,7 +566,7 @@ usable. Residual: many sources together can still drain the anonymous pool; the 
   runtime roles may execute and no role may write directly (`isolation-aws.md` 4.5, "Quota counters").
   One round trip per uncached read, which already goes to the store; a hit adds none. The function
   prefixes the key with the calling role's plane, so a compromised site runtime cannot spend the
-  manage reserve (an item owed by `isolation-aws.md`, below). This departs from `quota.rs`'s rule that
+  manage reserve (`isolation-aws.md` 4.5, "Quota counters"). This departs from `quota.rs`'s rule that
   windows of a minute or less are counted in memory (`quota.rs:15-18`), for the budget only. Rejected:
   per-process counters with the quota divided by the process count, which drift with autoscaling and
   with uneven balancing of one source.
@@ -992,7 +993,10 @@ Proposed, following design-system.md's serving model (`:1096-1105`):
 - **Every schema commit goes through one function.** `commit_schema(app, intent, authority)` in the
   backend, where `Authority` can be constructed only by the step-up check (owner plus fresh step-up,
   `products.rs:10-12`, `lab_apply.rs:13-14`) or as the platform job principal (the 3.5 job, seeding and
-  provisioning through `seed.rs` and `provision.rs`). A test asserts that nothing else passes an
+  provisioning through `seed.rs` and `provision.rs`). That principal is `Principal::PlatformJob`
+  (`seeding.md` 2.6): distinct from `Principal::System`, the identity jobs and automations act as, and
+  constructible, with its `Authority`, only by the install module and the 3.5 job; no contract, route,
+  job kind or automation step can name it. A test asserts that nothing else passes an
   `Intent::ChangeSchema` to `execute`: today intents are built in backend modules (`change_audit.rs`,
   `inbox.rs`, `lab.rs`, `lab_apply.rs`, `ledger.rs`, `settings.rs`, `worker/commands.rs`) and in
   substrate (`affordance.rs`, `bundle.rs`, `product.rs`, `staged.rs`, `stages.rs`), and executed by
@@ -1070,7 +1074,7 @@ theme combination passing the integer check (6.2), the `commit_schema` caller te
 | Feed lag | a process whose event feed is held back past 2 s serves no hits; it serves hits again after catching up |
 | Rollback guard | deploy tooling refuses a rollback to a release that does not know the highest `rules` stamp in a store |
 | Main-thread token re-validation | a theme part carrying a hostile value (`"red; background:url(x)"`, `var(--x)`, an out-of-range length) reaching the main thread is not written by `setToken` and is reported |
-| `frozen` | `frozen: true` from a tenant principal, or from `System` on an element stamped `ctx.rules`, is refused; a bundle carrying `frozen` is refused at specc; frozen elements count toward `MAX_UI_BYTES`; an unfreeze colliding with a live route is refused |
+| `frozen` | `frozen: true` from a tenant principal, from `System`, or from `PlatformJob` on an element stamped `ctx.rules`, is refused; a bundle carrying `frozen` is refused at specc; frozen elements count toward `MAX_UI_BYTES`; an unfreeze colliding with a live route is refused |
 | Preview scope | a preview session reads no object type outside the `site` read sets, no draft post for an author without an `edit` pair, no `manage` screen of the draft, and every write is refused; its cookie attributes are exactly those of 8.2 |
 | Object surfaces | after migration every template public view reads its rows on `S_t`; a bundle whose `site` view reads a `manage`-read type is refused (`bundle.surface-mismatch`) |
 
@@ -1098,7 +1102,7 @@ credentials, learn admin structure.
 | T13 | One anonymous client drains a tenant's budget, locking out its pages and its owner | Anonymous reply cache invalidated by the full read footprint; budget pools with a 40% manage reserve, counters shared per plane; per-source share `s ≥ 2·C` with the preflight at `P/4`; edge rate rules | Today one budget per tenant (`ops.rs:944-946`), about 21 uncached home reads a minute against a 600-a-minute source rate, counted per process (`query_budget.rs:13-14`). Work: 3.7, tests 8.4 |
 | T14 | A tenant form on `M_t` asks for a secret under the trusted domain | `/apps/` prefix only; `"manage"` audience only; no `password` control and no hint field in the tenant UI model; labelled tenant region; manage opens only with attested device-bound keys (owner decision 10) | No such check today (`kernel/src/ui.rs` has none; `UiControl::Password` exists). Work: 5.1 rules 1-5. Residual: a `text` control can ask a manage user for their site password, bounded as C3 |
 | T16 | Tenant or third-party script on `S_t` reads the preview token and uses it for more than the draft | Preview session is site scope (`Principal::Site`, capped roles, `site` read sets), reads only the draft definition beyond a site session, refuses every write; the site plane serves no `manage` row | Not built. Work: 8.2, preview tests 8.4 |
-| T17 | A tenant sets `frozen` to escape checks and caps | `frozen` kernel-only (`System` and a superseded stamp), refused in bundles; frozen elements still count toward aggregate caps; unfreeze fully checked | Not built; `Context` carries no authority but carries `principal` (`types.rs:5657-5680`). Work: 3.5 item 8, tests 8.4 |
+| T17 | A tenant sets `frozen` to escape checks and caps | `frozen` kernel-only (`PlatformJob` and a superseded stamp), refused in bundles; frozen elements still count toward aggregate caps; unfreeze fully checked | Not built; `Context` carries no authority but carries `principal` (`types.rs:5657-5680`). Work: 3.5 item 8, tests 8.4 |
 | T18 | Stale cached reply shows a record that has become hidden | Footprint invalidation from `DependencyGraph`; clock-reading views uncached; no hits from a process more than 2 s behind the event feed | Today `depends_on` misses policy reads (`ops.rs:887-913`, `read.rs:97-119`). Work: 3.7, tests 8.4 |
 | T15 | A platform release locks tenants out or breaks replay | Rule sets with per-element stamps, context-recorded set, expand-then-contract releases, a closing window with freeze | Not built; today every new check applies to all data and history (1.1). Work: 3.5 |
 
@@ -1186,21 +1190,22 @@ none is linked to an implementation today (`guarantees.md` section 2).
 
 ### Cross-document items
 
-Owned by the other docs; listed so their authors can align. This revision changes only this file.
+Owned by the other docs. Every item is **done** (round C3); the list is kept as the record.
 
 - `tenant-code.md`: nothing. Its section 9 round 3 item 1 is applied here: object rows in 5.2, 8.3
   step 2, the site view's `publication` read (3.2), `bundle.surface-mismatch` (section 2), the `rated`
   exemption of `/_t/` and `/_strata/sdk.` (5.2).
 - `bff-kernel.md`: its section 11 items 5-6 are applied in 5.2 (surface set with `account`, two rows
-  per plane, `snake_case`, `plane` and `headers`). Owed there: 4.3's sentence "`publication` is fixed to
-  `manage`" should read "fixed to `manage` for writes" (`tenant-code.md` 4.2 "Public reads").
-- `isolation-aws.md`: owed: (a) `quota_add` prefixes the counter key with the caller role's plane, so
-  the site runtime cannot spend the manage reserve (3.7); (b) the C9 row covers the preview code
-  (`purpose: preview`) and the C10 row the preview session's site token (8.2); (c) `site_codes` and
-  `site_sessions` gain `purpose`.
-- `guarantees.md`: owed: obligation C1 (3.4 channel 11) names the full read footprint
+  per plane, `snake_case`, `plane` and `headers`). **Done** there: 4.3 reads `publication` as `{read:
+  [site, manage], write: [manage]}` (`tenant-code.md` 4.2 "Public reads").
+- `isolation-aws.md`: **done** in its 4.5 and 3.2: (a) `quota_add` prefixes the counter key with the
+  caller role's plane, so the site runtime cannot spend the manage reserve (3.7); (b) the C9 row covers
+  the preview code (`purpose: preview`) and the C10 row the preview session's site token (8.2); (c)
+  `site_codes` and `site_sessions` gain `purpose`.
+- `guarantees.md`: **done** in its 3.4 channel 11: obligation C1 names the full read footprint
   (`DependencyGraph`) instead of `depends_on`, and the 2-second feed bound.
-- `seeding.md`: nothing; its 2.1 "an omitted one is `manage`" holds at the tool level (section 2).
+- `seeding.md`: nothing; its 2.1 "an omitted one is `manage`" holds at the tool level (section 2). Its
+  item for 8.2 (`Principal::PlatformJob`) is applied there and in 3.5 item 8 (`frozen`).
 
 ## Review log
 
@@ -1274,3 +1279,6 @@ Owned by the other docs; listed so their authors can align. This revision change
 | 3 | F14 citation nits | minor | Fixed: `serde_json` in 1.3; `slot` in the block shape (3.1, 2.1); agents acting for a person in section 4 |
 | 3 | Readiness: data shapes, kernel refactor, order, tests | readiness | Added 2.1 (`audience` incl. `"manage"`, block and catalogue entry with props schemas, `bind` variants, `slot`, view reply `shell`/`assets`/`manifest_hash`, notices, token table, rule-set table); 3.5 item 2 and section 10 state the attributed-problems refactor; 8.3 order; 8.4 tests (pools, per-source, footprint, feed lag, rollback guard, token re-validation, `frozen`, preview, object surfaces) |
 | 3 | Owed by `tenant-code.md` 9 item 1 and `bff-kernel.md` 11 items 5-6 | consistency | Applied (section 2, 3.2, 5.2, 8.3); cross-document items rewritten with what `bff-kernel.md`, `isolation-aws.md` and `guarantees.md` now owe |
+| C3 | `seeding.md` item for 8.2: name the platform job principal | consistency | Applied: 8.2 names `Principal::PlatformJob` (distinct from `System`, constructible only by the install module and the 3.5 job, never nameable by a contract, route, job kind or automation step) |
+| C3 | 3.5 item 8 accepted `frozen` only from `Principal::System`, while 8.2 and `seeding.md` 2.6 run the 3.5 job as `PlatformJob` | consistency | Fixed: `frozen` accepted only from `PlatformJob` on an element stamped below `ctx.rules`; the bundle refusal still keeps seeding and provisioning installs (also `PlatformJob`) from carrying it; 8.4 test row and T17 updated. Round 3 F5's row kept as history |
+| C3 | Cross-document items | consistency | Every item marked done (`bff-kernel.md` 4.3, `isolation-aws.md` 3.2 and 4.5, `guarantees.md` 3.4 channel 11); 3.7's "owed by `isolation-aws.md`" now cites its 4.5 "Quota counters" row |

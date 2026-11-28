@@ -1,8 +1,8 @@
 # Isolation on AWS: making credential phishing by tenants structurally impossible
 
 Status: proposal (ST-32), revised after adversarial review rounds 1, 2 and 3, the owner's second batch
-of decisions (2026-11-28: manage credentials are option (a) of 3.3) and a consistency pass across the
-six design documents (round C2; review log at the end). Nothing here is
+of decisions (2026-11-28: manage credentials are option (a) of 3.3) and consistency passes across the
+six design documents (rounds C2 and C3; review log at the end). Nothing here is
 built. Statements about today cite code read at `d4b49524`; everything under "Proposed" is
 design. No AWS resource was inspected or created to write this. AWS behaviour this design depends on
 and that was not confirmed against current AWS documentation is marked **assumption to verify**;
@@ -151,8 +151,8 @@ page (approving a device code, confirming a stranger's device). Therefore:
 | C6 | Email sign-in link | First factor, browser-bound (`link.rs:12-14`) | Account-scope sign-in; links point at `M_t` | Yes: the tenant requests a link in its own browser (holding the binding cookie) and lures the victim to paste it | Bounded as C3 |
 | C7 | Invitation link | Sets a password (`invite.rs:11-15`) | Opens a passkey enrolment at `M_t` that is **pending**; confirmation, probation and the IdP-bound variant in 3.3 | Yes: a pasted link lets the attacker enrol first | **Residual R1** (3.5): the confirmer may be persuaded; its true bound is detection by the invitee. Avoided by In-person enrolment (3.3) |
 | C8 | IdP session (OIDC/SAML) | Sole factor; callback on the tenant host | `redirect_uri` and ACS fixed to `M_t` addresses; an IdP assertion never opens a manage session alone | The tenant can phish the IdP's own password (the IdP's problem); it never sees the code or `SAMLResponse` | The IdP result is a gate, not the credential; manage still needs C2. Used for enrolment only as in 3.3 (A5) |
-| C9 | Site code (`tenant-code.md` 4.2) | none | 60 s, single use, burned on first presentation, bound to a sealed attempt whose verifier the BFF chose and holds in an `HttpOnly` cookie; stored hashed in `site_codes` (4.5) | **Never observed by tenant script on platform-terminated hosts; the verifier is the second line.** On a custom domain the tenant controls DNS and can receive the code (`tenant-code.md` 4.2 per-host table) | The site session it yields is site scope, which the tenant's code already exercises in the visitor's browser. Residual stated in `tenant-code.md` 4.2: login CSRF on the tenant's own site. Edge and ALB logs drop the query (4.8) |
-| C10 | Request token | Readable by page script | Site request token on `S_t` (site scope), `HMAC(secret, tenant \| origin)`; manage token never sent to `S_t` | Site token yes, by design | Grants nothing beyond the visitor's site session |
+| C9 | Site code (`tenant-code.md` 4.2), and the preview code (`site-as-data.md` 8.2) | none | 60 s, single use, burned on first presentation, bound to a sealed attempt whose verifier the BFF chose and holds in an `HttpOnly` cookie; stored hashed in `site_codes` (4.5) with `purpose` `sign-in` or `preview` (a preview row also names the draft revision) | **Never observed by tenant script on platform-terminated hosts; the verifier is the second line.** On a custom domain the tenant controls DNS and can receive the code (`tenant-code.md` 4.2 per-host table) | The site session it yields is site scope, which the tenant's code already exercises in the visitor's browser; a preview code yields a read-only site-scope session over the draft definition (`site-as-data.md` 8.2), whose extra content is the draft, which every owner reads on `M_t` anyway. Residual stated in `tenant-code.md` 4.2: login CSRF on the tenant's own site. Edge and ALB logs drop the query (4.8) |
+| C10 | Request token | Readable by page script | Site request token on `S_t` (site scope), `HMAC(secret, tenant \| origin)`, also for a preview session (`site_sessions` with `purpose: preview`, `site-as-data.md` 8.2); manage token never sent to `S_t` | Site token yes, by design | Grants nothing beyond the visitor's site session; with a preview session, nothing beyond its read-only site reads, every write refused |
 | C11 | Service-account secret, agent grant | Client secret shown to the owner (`tokens.rs:6-7`) | `private_key_jwt` (owner registers a public key); scopes intersected with `site` and `service` objects; `service` defined in 3.4 to exclude every power effect | Only by persuading an owner to hand over a private key they generated | Structural for manage: no token, of any scope, can produce an effect listed as manage-only in 3.4 |
 | C12 | BFF to backend service token | One static secret, three uses (`bff/src/main.rs:81-86`, `auth.rs:386-393`) | Per-plane, per-container secrets (4.5); request-token key and network-hash key separated | No: never in a browser, never on a network | Reachable only by code execution in a platform task; NG-3 (`intent.jsonc:1352`) keeps tenant code out of every platform process |
 | C13 | Staff/operator credentials | Static operator token (`http.rs:636-672`); no staff identity | External IdP federated into Identity Center, FIDO2 only with an attested allow-list of authenticator models (4.7); console only through Verified Access; staff never hold a session on any `S_t` or `M_t` | No | WebAuthn bound to the IdP's rpId; no public login page. Device-code approvals are made useless by the network SCP attached at the organisation root (4.7) |
@@ -650,7 +650,7 @@ throttles and the step-up network binding (`stepup.rs:14-16`) depend on it.
 | Distribution | Hosts | Behaviours and origins | Cache | Response headers |
 |---|---|---|---|---|
 | `cf-site` (multi-tenant, distribution tenants for custom domains; assumption to verify) | `*.strata-sites.example`, custom domains | Everything to `alb-site` (VPC origin), including `/_t/*` while the asset base is `S_t` | `CachingDisabled` on every behaviour except `/api/ui/parts/*` (below); origin request policy forwards `Host`, `Origin`, `Cookie`, `Sec-Fetch-*`, viewer address | From the origin: per-tenant CSP from the release (`tenant-code.md` 4.3), shells `private, no-store`; CloudFront adds `nosniff`, HSTS without `includeSubDomains` for custom domains |
-| `cf-manage` | `strata-manage.example`, `*.strata-manage.example` | One origin: `alb-manage`. **No S3 origin, no other behaviour** | `CachingDisabled` | Response headers policy: today's CSP (`routes.rs:2610`), COOP `same-origin`, CORP `same-origin`, XFO `DENY`, HSTS `includeSubDomains; preload` |
+| `cf-manage` | `strata-manage.example`, `*.strata-manage.example` | One origin: `alb-manage`. **No S3 origin, no other behaviour** | `CachingDisabled` | Response headers policy: today's CSP (`routes.rs:2610`), plus `frame-src https://*.strata-widgets.example` once widgets ship (`tenant-code.md` 4.3, 4.5, step 11), COOP `same-origin`, CORP `same-origin`, XFO `DENY`, HSTS `includeSubDomains; preload` |
 | `cf-assets` (after the move) | `a-*.strata-assets.example` | S3 `releases` in content (OAC); a CloudFront Function turns host label into key prefix | Host and path only; query stripped; no cookies or headers except normalised `Accept-Encoding` | Response headers policy with `tenant-code.md` 4.13's table: `public, max-age=31536000, immutable`, `nosniff`, ACAO `*`, CORP `cross-origin`, CSP `default-src 'none'; sandbox`; no `Set-Cookie` |
 | `cf-files` | `*.strata-files.example` | S3 `usercontent` in content (OAC), signed URLs | Host and path | `default-src 'none'; sandbox`, `nosniff`, `Content-Disposition: attachment` except allow-listed image types |
 | `cf-widgets` | `*.strata-widgets.example` | S3 runner documents | Host and path | `default-src 'none'; script-src 'sha256-<runner>' 'wasm-unsafe-eval'; worker-src blob:` |
@@ -753,7 +753,10 @@ Proposed:
   containers of `site` (seals attempts at begin) and `manage` (opens them), and nothing else. A
   compromised site runtime can seal attempts with a challenge it chose; that gains it nothing, since
   it can already mint site sessions directly (hop table below), and an attempt only ever returns a
-  code to a registered site origin of its tenant.
+  code to a registered site origin of its tenant. One `k_attempt` opens attempts for every tenant, so
+  the key does not separate tenants: the control is the issue-time check of `tenant-code.md` 4.2 step
+  3 (`attempt.tenant` equals the `M_t` tenant and the origin is one of its current site bindings) and
+  the redeem-time check that `code.tenant` is the host's tenant.
 - **Residual R5**: containers in one Fargate task share a microVM. Stated, not removed.
 
 **Broker scopes (round 2 F10).** A presigned URL carries its signer's authority, so each broker's
@@ -783,8 +786,8 @@ forbidden write per row.
 |---|---|---|---|
 | Credentials and manage-side sessions: `manage_sessions` (scopes `account`, `manage`), `manage_session_directory`, `manage_passkeys`, `site_passkeys`, `passkey_challenges`, `totp_factors`, `recovery_codes`, `pending_sign_ins`, `recovery_requests`, `manage_recovery_requests` (3.7), `sign_in_links`, `oidc_flows`, `saml_requests`, `saml_assertions`, `federated_identities`, `login_throttle` | none | none | all |
 | `accounts` | select on `login`, `principal`, `display_name` (column grant; not `password_hash`) | same | all |
-| `site_sessions`, `site_session_directory` | all | select (`token_hash`, `principal`, `tenant`, `expires_at`) | select, update, delete (revoke from `M_t`) |
-| `site_codes` (hashed code, challenge, origin, principal, parent session, `spent`) | select; update of `spent` only (column grant) | none | insert, select |
+| `site_sessions` (with `purpose`: `sign-in` or `preview`, `site-as-data.md` 8.2), `site_session_directory` | all | select (`token_hash`, `principal`, `tenant`, `purpose`, `expires_at`; a `preview` session is refused by `site-commit`) | select, update, delete (revoke from `M_t`) |
+| `site_codes`, columns as `tenant-code.md` 4.2's field list (`code_hash`, `tenant`, `origin`, `challenge`, `next`, `principal`, `parent_session`, `auth_time`, `factors`, `expires`, `spent`) plus `purpose` and, for `preview`, the draft revision | select; update of `spent` only (column grant) | none | insert, select |
 | `tenant` | select | update of `revision`, `next_record`, `event_seq` only (column grant; never `members`, `schema`) | all |
 | `snapshots`, `schema_history` | select | **none** | all |
 | `records`, `object_revisions` | select | insert, update, delete under a row policy `object IN (SELECT object FROM site_object_types)` for both `USING` and `WITH CHECK` | all |
@@ -796,7 +799,7 @@ forbidden write per row.
 | `manage_jobs` (today's `jobs`), `automation_runs`, `automation_steps`, `automation_exceptions`, `automation_run_keys`, `schedules`, `segments`, `segment_memberships`, `segment_wakes`, `segment_batches`, `segment_erased`, `ledger_accounts`, `ledger_entries`, `ledger_limits` | none | none | all |
 | `site_docs` (kinds `file`, `file-upload`) | all | all | all |
 | `key_docs` (`tenant-key`, `subject-key`, `subject-key-of`) | select | select; insert of `subject-key` and `subject-key-of` only (row policy on `kind`); no update or delete | all (deletion of a subject key only through the erasure path) |
-| Quota counters (`quota-counter`, `quota-usage`) | execute `quota_add(kind, key, delta)` with `delta > 0` (`SECURITY DEFINER`, owned by manage); no table privilege | same | all |
+| Quota counters (`quota-counter`, `quota-usage`) | execute `quota_add(kind, key, delta)` with `delta > 0` (`SECURITY DEFINER`, owned by manage); the function prefixes `key` with the calling role's plane (`site` or `manage`, from `current_user`), so the site runtime can charge only site pools and never spend the manage reserve (`site-as-data.md` 3.7); no table privilege | same (`site` prefix) | all |
 | `manage_docs`: every other kind, listed from the constants: `invite`, `client`, `signing-key`, `grant`, `quota-allowance`, `feature-switch`, `feature-release`, `subject-export-request`, `subject-export-part`, `subject-export`, `restriction`, `legal-hold`, `erasure-receipt`, `file-erasure`, `webhook-subscription`, `webhook-delivery`, `webhook-endpoint`, `webhook-seen`, `mail-message`, `mail-suppression`, `mail-allowance`, `mail-category`, `message-category`, `mail-report-seen`, `mail-breaker`, `mail-housekeeping`, `notice-digest`, `inbox-recipient`, `notice-preference`, inbox items; and any kind not listed elsewhere | none | none | all |
 | `host_bindings` (moved out of `identity_docs`) | select | select | control plane writes |
 | `audit_log` | execute `append_audit(kind, event, data)` (`SECURITY DEFINER`: computes the chain value, stamps `writer := current_user`); no table privilege | same | insert, select |
@@ -1031,7 +1034,7 @@ SCPs and CloudFront stay hand-written Terraform, reviewed line by line.
 | G10 | Tenant code is never executed by the platform | NG-3; presigned upload; no parser | NG-3 recorded (`intent.jsonc:1352`) | Keep the release path bytes-only |
 | G11 | Default site hosts are cross-site from each other, for browsers that carry the PSL entry | PSL | Not held outside development | PSL submission; stale browsers are the cookie-bombing residual (3.6) |
 | G12 | Manage pages lose any opener, refuse framing, and ignore activation just after focus | COOP, `frame-ancestors`, activation delay | `frame-ancestors`, XFO hold (`routes.rs:2610, 2633`) | COOP/CORP on `M_t`; delay on confirmation buttons |
-| G13 | Surface separation in the backend gate (`site`, `account`, `manage`, `service`, `staff`) | strata code | Not built | As `tenant-code.md` 4.2 and 3.4; defence in depth under G6 |
+| G13 | Surface separation in the backend gate (`site`, `account`, `manage`, `service`, `staff`) | strata code | Not built | As `tenant-code.md` 4.2 and 3.4 here; defence in depth under G6 |
 | G14 | No `service` caller (token, SCIM, agent) can produce a manage-only effect | Gate table for `service`; scope intersection | Not held: scopes are `action:*` over every object (`tokens.rs:13`) | 3.4 |
 | G15 | Every manage credential was bound by Creation, In-person enrolment, Elevation of a qualifying credential, Replacement by a credential with standing `replace-only`, or a named step (R1-R3, R8) | Ceremony code; `manage_passkeys` written only by the manage plane | Not held: invitation sets a password (`invite.rs:11-15`) | 3.3 |
 | G16 | No CloudFront behaviour in front of the ALBs caches a response the origin marks private, and only `/api/ui/parts/*` caches at all | `CachingDisabled`; one minimum-TTL-0 behaviour; Config rule | n/a | 4.4 |
@@ -1218,7 +1221,8 @@ PSL listings are effectively permanent.
 ### Changes owed by companion documents
 
 Items from rounds 1, 2 and C are done; the list is kept as the record of what each companion
-changed. **Owed after round 3** (not edited by this round; other documents are revised in parallel):
+changed. Round 3's three items are **done** (round C3): `guarantees.md` 3.3 surface row (and 4.3,
+7 item 1), `tenant-code.md` 4.2 step 2, `seeding.md` 2.7 item 3.
 
 - `guarantees.md` 3.3 surface row (line 266 at writing): "`qualifying` is recorded on the session from
   the credential that made it" becomes "standing is computed per request from the stored AAGUID and
@@ -1357,3 +1361,12 @@ worktree before each resolution.
 | F11 | In-person enrolment for another principal undefined | minor | Verified (`passkey.rs:314-326`). `enrol_in_person { principal }` contract (3.7); check (k) |
 | F12 | Development rows' stored type | minor | Verified (`interface.rs:179-181, 308-310`; `softtoken.rs:213-243`). Serde `AttestedPasskey` with empty attestation, null AAGUID; soft-token tests under a test-only list (3.3); `seeding.md` 2.7 change listed as owed |
 | Readiness | `manage_passkeys` schema, allow-list format, sign-in and in-person contracts, recovery state machine, phase ordering, tests | | Schema, artifact, loader, status table, contracts and state machine in 3.7; phase 1 ships the compiled list through protected-branch review, phase 2 adds `promote`; tests (b), (i), (j), (k) in section 5. Owed by companions: `guarantees.md` 3.3, `tenant-code.md` 4.2, `seeding.md` 2.7 (section 9 list) |
+
+Round C3 (final consistency pass across the six documents, 2026-11-28).
+
+| # | Finding | Severity | Resolution |
+|---|---|---|---|
+| C3-1 | `site-as-data.md` (a): `quota_add` counters not keyed by plane | consistency | Applied: 4.5 "Quota counters" row: the function prefixes the key with the calling role's plane, so the site runtime cannot spend the manage reserve |
+| C3-2 | `site-as-data.md` (b), (c): preview code and preview session | consistency | Applied: C9 covers the preview code (`purpose: preview`, draft revision), C10 the preview session's site token; `site_codes` and `site_sessions` gain `purpose`; `site-commit` refuses a preview session |
+| C3-3 | `tenant-code.md` 9 item 2: `site_codes` columns, `k_attempt`, `cf-manage` frame-src | consistency | Applied: 4.5 `site_codes` row uses `tenant-code.md` 4.2's field list; `k_attempt` paragraph states one key for every tenant, the issue- and redeem-time tenant checks being the control; `cf-manage` CSP adds `frame-src https://*.strata-widgets.example` once widgets ship |
+| C3-4 | Round 3 items owed by companions | consistency | All three done (`guarantees.md` 3.3, `tenant-code.md` 4.2 step 2, `seeding.md` 2.7); list marked. G13 reference clarified ("3.4 here") |

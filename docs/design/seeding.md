@@ -1,6 +1,6 @@
 # Seeding: many sites, from a small blog to a full product
 
-Status: design (ST-29), revised after review rounds 2 and 3 and consistency passes (rounds C and C2). Owner of:
+Status: design (ST-29), revised after review rounds 2 and 3 and consistency passes (rounds C, C2 and C3). Owner of:
 the seed format, the seed tool, the install module it shares with the backend, and the worked
 engagement-product target. It relies on `site-as-data.md` for what a site definition and a theme
 are, on `tenant-code.md` for tenant-supplied code and host kinds, on `isolation-aws.md` for manage
@@ -1137,7 +1137,10 @@ run as the requesting owner with step-up, with times from the clock; every other
 
 ### Items for companion documents (to change there)
 
-Owed after round 3 (not edited by this round):
+Owed after round 3, both **done** in round C3 (`tenant-code.md` 4.7 bullets "Publish by the
+platform job principal" and "Owner acknowledgement of a seeded release", and its 8 item 7;
+`site-as-data.md` 8.2 "Every schema commit goes through one function", and 3.5 item 8, where
+`frozen` is now accepted only from `PlatformJob`):
 
 - `tenant-code.md` 4.7: rename "platform actor" to "platform job principal" (`Principal::PlatformJob`,
   the name `site-as-data.md` 8.2 uses); add that the first `set-site-code enabled` on a release
@@ -1217,3 +1220,4 @@ follows (qualifying only in `development` builds).
 | 3 | Readiness: data shapes, order, tests, inline-job rule | | `Claim`, trailer `counts` and `check_at`, `segment-ensure`, `release` and `finish` lines, `STRATA_SEED_PLANS` format (2.2, 2.6); `seed-def` sketch and expression grammar (2.10); dependency table on `site-as-data.md` 8.2, `isolation-aws.md` phase 1, `tenant-code.md` 4.1 (5.4); test table (5.5); one inline-job rule (2.6) |
 | 3 | `isolation-aws.md` 9 item for 2.7 | consistency | Applied: dev rows are `AttestedPasskey` serde JSON with empty attestation, null AAGUID and root key id; identifier-first manage sign-in for dev journeys (2.7 item 3) |
 | 3 | 4.1 reads as one product category as a set | minor | Dropped the rewards catalogue with orders and promotions, incentive claims with evidence, bulk issue from a file, and "budgeted"; matching 4.2 rows, 4.3 counts and gap 6 adjusted |
+| C3 | Items for companion documents after round 3 | consistency | Both done: `tenant-code.md` 4.7 (principal name, first-enablement acknowledgement of the whole manifest) and `site-as-data.md` 8.2 (principal named, distinct from `System`); `site-as-data.md` 3.5 now also accepts `frozen` only from `PlatformJob`. Open question 11 stays with the owner, now mirrored as `tenant-code.md` open question 8 |

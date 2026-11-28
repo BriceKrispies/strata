@@ -2,7 +2,7 @@
 
 Workgraph ST-31. Status: design, revised after adversarial review rounds 1, 2 and 3, a consistency
 pass across the six design documents (round C) and the owner's decision on crate ownership of
-2026-11-28 (round C2; log at the end).
+2026-11-28 (round C2), then a final consistency pass (round C3; log at the end).
 Nothing here is built unless it carries a citation.
 
 "Gateway" and "BFF" name the same process: the specification calls `crates/bff` the gateway
@@ -12,7 +12,7 @@ Nothing here is built unless it carries a citation.
 `site-as-data.md` (the site definition, its bootstrap, the route grammar), `tenant-code.md` (origins,
 surfaces, releases, host bindings), `isolation-aws.md` (planes, CloudFront, accounts), `seeding.md`,
 `guarantees.md` (proof levels L0/L1/L2 and what is proved today). What those docs had to change to agree
-with this one is listed in section 11 (round 3 reopens `site-as-data.md` and `guarantees.md`).
+with this one is listed in section 11 (all done after round C3).
 
 ## 0. Summary
 
@@ -727,7 +727,8 @@ comment write, because the object's surface is tenant schema data. So the contra
 filter; it fixes what the site build contains and what the conformance subset expects. The control is
 the backend, in three layers, all on the site plane's own runtime: the operation gate
 (`/internal/mutate` is a `PerObject` row), the per-intent object-type surface check in `ops::mutate`
-(`publication` is fixed to `manage`, `tenant-code.md` 4.2), and the `site-commit` database role,
+(`publication` is fixed to `{read: [site, manage], write: [manage]}`, so public pages read it on the
+site but only `manage` writes it, `tenant-code.md` 4.2 "Public reads"), and the `site-commit` database role,
 whose write on `records` is confined by a row policy to `site_object_types`, which never lists
 `publication` (`isolation-aws.md` 4.5). The last is structural: even a site runtime whose surface gate
 had a bug cannot write a manage object.
@@ -969,7 +970,7 @@ Each step ships alone and keeps every test green.
 | 4 | Head phase and `seal` (E1-E7, duplicate headers, canonical host, origin-form target, header byte rules); **client address**: `STRATA_TRUSTED_PROXIES` takes CIDRs, `STRATA_VIEWER_HEADER` names the viewer-address header, E1 and E2 as 3.4 rule 1 (needed before any AWS deployment, `isolation-aws.md` 4.3); **header profiles**: `seal` keyed by a per-route profile (4.3), hand-assigned until step 8 generates the column, `release-asset` checked against `tenant-code.md` 4.13. Bindings carry `HostKind::Legacy` until step 7: `Dev` admits it and routes it to every row (today's behaviour), `Site` and `Manage` refuse it with 421, and the plane builds (step 10) come after step 7, so no plane gateway meets one | Header table tests; client-address unit and scenario tests; Playwright | 0.8-1.1 |
 | 5 | `edge_step` and the driver, with `Fetch { need, call }`, `RefreshHosts` and `HostsRefreshed` (3.2, 3.2.1) and the answer mapping of 3.3.1; port session, sign-in, sign-out, page, view, upload and the guarded plans, **each keeping its `Admission` as `Fetch(Admit)`**; `shape_page` goldens; content and `shape_page` move to substrate | Goldens; conformance; `signin.rs` tests; driver scan | 2.5-3.5 |
 | 6 | `ws_step` | Correspondence; `ws-bench`; Playwright live update | 1-1.5 |
-| 7 | Backend resolves tenant and kind from `x-strata-host`; `x-strata-site` cross-check; host-kind refusal against `STRATA_SURFACE`; `x-strata-spec`. **Decision and spec**: D24 superseding D15; rewrites of `gwy-1400`, `gwy-1401`, `gwy-3064` and the gateway component's "Resolve tenant by host"; `main.rs` no longer requires `STRATA_SITES`, static entries development-only per `tenant-code.md` 4.1; compose and `deploy.jsonc` bind hosts in the backend directory. About 18 backend test files set `x-strata-site` directly and move to `x-strata-host` (`crates/backend/tests/*.rs`, grep `HEADER_SITE`); relay upstream headers. **Hostless routes** named and generated (`/internal/health`, `/internal/platform/hosts`; 4.2); **host listing** widened to 3.2.1's schema with `kind` on every binding, both kinds on every plane; the `host-mismatch` and `spec-mismatch` error kinds | Backend tests; conformance; requirement checks | 2-3 |
+| 7 | Backend resolves tenant and kind from `x-strata-host`; `x-strata-site` cross-check; host-kind refusal against `STRATA_SURFACE`; `x-strata-spec`. **Decision and spec**: D24 superseding D15; rewrites of `gwy-1400`, `gwy-1401`, `gwy-3064` and the gateway component's "Resolve tenant by host"; `main.rs` no longer requires `STRATA_SITES`, static entries development-only per `tenant-code.md` 4.1; compose and `deploy.jsonc` bind hosts in the backend directory. About 18 backend test files set `x-strata-site` directly and move to `x-strata-host` (`crates/backend/tests/*.rs`, grep `HEADER_SITE`); relay upstream headers. **Hostless routes** named and generated (`/internal/health`, `/internal/platform/hosts`; 4.2); **host listing** widened to 3.2.1's schema with `kind` on every binding, both kinds on every plane; the `host-mismatch` and `spec-mismatch` error kinds. The backend half of this step is `tenant-code.md` step 1b, on which its steps 2 and 4 wait; the BFF report and the refusal to start with `max_stale` above 600 s outside development (`tenant-code.md` 4.7) are gateway-shell behaviour added here | Backend tests; conformance; requirement checks | 2-3 |
 | 8 | specc: structured `bffRoute` with the platform wildcard and 4.3's precedence check, edge crates per plane, access table in two parts with `match` and discriminators, per-view requires | Generated tests; conformance (142) | 3.5-4.5 |
 | 9 | Edge table in the path; hand tables deleted; `Admission` literals retired row by row (4.2); scenario generator; shadow comparison with the 3.8 allow-list first; per multiplexed site row, the refusal test of A5 | Shadow; per-row refusal tests; conformance; generated route gate | 4-5 (the edge part of WG-5425) |
 | 10 | Plane builds: separate cargo invocation for the site gateway, binary scan, site-surface conformance subset, 421 rule, header parity with `cf-manage` | Binary scan; zero-manage-row test | 1-1.5 |
@@ -1053,8 +1054,8 @@ disagreement is acceptable with the allow-list of 3.8.
 
 ## 11. Changes owed by companion docs
 
-Each item is what the named doc had to change to agree with this one. Rounds C and C2 items are done
-and kept as the record; round 3 reopens two documents (marked **owed**).
+Each item is what the named doc had to change to agree with this one. Every item is done (the round 3
+items in round C3) and kept as the record.
 
 **`guarantees.md`**: **done** in round C (its 3.1, 3.2, 3.3 and review log rows "C Authority split"
 and "C Generated machines").
@@ -1084,21 +1085,24 @@ table alignment").
    gateway kernel)" becomes `substrate::shape_page`, sealed by the gateway.
 4. 1.3(a) already agrees (substrate builds the bootstrap); no change.
 
-**`site-as-data.md`**: **owed** after round 3.
+**`site-as-data.md`**: round 3 items, **done** (its 5.2, review log row "3 Owed by ...").
 5. 5.2 (`site-as-data.md:497`): the surface set is `site`, `account`, `manage`, `service` (`staff`
    never in a gateway table), and a path on both planes is two rows, one per plane, each listing only
    its plane's contracts (4.3).
 6. 5.2: the column is `body_cap`, not `bodyCap`; every edge-table key is `snake_case`; the table
    also has `plane` and `headers` (the header profile, 4.3).
 
-**`guarantees.md`**: **owed** after round 3.
+**`guarantees.md`**: round 3 item, **done** (its 3.3 T2 row, 4.3, 5.3; review log row "3 F5").
 6. The T2 row (gateway, origin and CSRF): T2 is conditional on a MAC unforgeability hypothesis, stated
    as a premise of the theorem, not an `axiom` (`bff-kernel.md` 7.1).
 
 **`tenant-code.md`**: nothing owed; round 3 adopts its 4.13 asset headers as the `release-asset`
 profile (4.3) and its 4.2 surfaces as the per-plane contract lists. Round 2's four items (spec edits cited in 4.1's static host map,
 404 within a plane versus 421, `x-strata-host` and the full `Binding`, `x-strata-origin` named in
-the cutover) were applied there in round C.
+the cutover) were applied there in round C. In the other direction, `tenant-code.md` 9 item 4 (its
+step 1b is the backend half of step 7; the BFF report and the `max_stale` cap are gateway shell) is
+applied in section 8, step 7 (round C3), and 4.3 now reads `publication` as `{read: [site, manage],
+write: [manage]}` (`site-as-data.md` cross-document items).
 
 **`isolation-aws.md`**: **done** in round C2 (its 4.5 site row and "Fail closed", 4.9). Round 3 adopts
 its 4.3 client address (CIDR-trusted peers, `CloudFront-Viewer-Address`); nothing new owed.
@@ -1166,3 +1170,6 @@ its 4.3 client address (CIDR-trusted peers, `CloudFront-Viewer-Address`); nothin
 | 3 | F12 `site-as-data.md` 5.2 omits `account` | minor | Accepted, verified (`site-as-data.md:497`). Reopened as owed with the casing and per-plane rows | 11 |
 | 3 | F13 citation drift | minor | Accepted: `Admission` 547-552 (`admit` 554-570), fallback 3497 | 1, 2.3, 2.4, 3.8 |
 | 3 | Readiness 1-7 | readiness | Applied: state sets for every plan (3.3); Need mapping and host round trip (3.2, 3.2.1); answer mapping (3.3.1); listing schema and the step that changes it (3.2.1, step 7); `snake_case` keys (4.3); `HostKind::Legacy` until step 7 (step 4); client address and header profiles in step 4 (+0.2-0.3 weeks) | 3, 4.3, 8 |
+| C3 | 4.3 said "`publication` is fixed to `manage`" (owed per `site-as-data.md`) | consistency | Applied: `{read: [site, manage], write: [manage]}` per `tenant-code.md` 4.2 "Public reads"; the site-commit row policy still keeps writes off | 4.3 |
+| C3 | `tenant-code.md` 9 item 4: step 7 ordering and shell behaviour | consistency | Applied: step 7 names `tenant-code.md` step 1b as its backend half (its steps 2 and 4 wait on it); the BFF report and the 600 s `max_stale` refusal are gateway-shell work in step 7 | 8 |
+| C3 | Section 11 round 3 items | consistency | `site-as-data.md` 5-6 and `guarantees.md` 6 verified applied and marked done; header line updated | 11, header |

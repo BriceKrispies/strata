@@ -1,8 +1,8 @@
 # Tenant code: tenants shipping their own JavaScript and CSS
 
 Status: proposal (ST-28), revised after adversarial review rounds 1, 2 and 3, the owner's decisions
-of 2026-11-28 (both batches) and consistency passes across the six design documents (rounds C and
-C2). Round 3 also fixed the surface model for public reads (`site-as-data.md` round 3 F1), which
+of 2026-11-28 (both batches) and consistency passes across the six design documents (rounds C, C2
+and C3). Round 3 also fixed the surface model for public reads (`site-as-data.md` round 3 F1), which
 `site-as-data.md` adopts. Nothing here is built. Statements about today cite the code read at `d4b49524`; everything under "The design" is
 proposed.
 
@@ -463,7 +463,9 @@ platform alone terminates; see "What is guaranteed per host type" below.
 2. **Sign in on `M_t`, then consent.** The `Strict` cookie is absent on this cross-site arrival
    (B-F9), so the `M_t` page reads its session (account or manage scope) same-origin after load; if
    there is none, the person signs in with any realm method and gets an **account** session (manage
-   only with a manage passkey). The page then shows "Continue to <site host> as <name>", and for a
+   only with a manage passkey). Manage sign-in on `M_t` is identifier-first with uniform decoy
+   credential ids (`isolation-aws.md` 3.7); discoverable sign-in remains for `class: site` passkeys.
+   The page then shows "Continue to <site host> as <name>", and for a
    custom domain adds "a site run by <tenant name>; it can act as you on that site". The button
    enables only after the `M_t` document has been visible for 500 ms and has received a fresh
    `pointerdown`/`pointerup` pair (or key press) inside it, and the code is issued only on that
@@ -740,15 +742,23 @@ records, so no product schema sees them.
   until a second owner approves (decision 1). Turning that setting off is itself a two-owner action,
   and every owner is notified when it is requested, so a compromised owner session (A3) cannot
   disable it and publish alone (B2-F16).
-- **Platform-actor publish (seeding only).** The seed pipeline (`seeding.md` 2.6), not a person,
-  may publish a release for a tenant whose directory row is still `provisioning`: no owner has signed
-  in, no host is bound and no visitor can be served. It is not an owner publish, so decision 1 (step-up,
-  the two-owner setting) does not apply to it; it has no session, and it is refused once the tenant is
-  `active`. It still writes the audit entry and sends the owner notice below. It only records the
-  release and moves the pointer: the seed's `host` steps bind hosts after `finish_provisioning` with
-  `code: none`, and code goes live on a host only through an owner's `set-site-code enabled`, with
-  step-up and every enablement precondition below. No contract reachable from a browser can act as
-  that actor.
+- **Publish by the platform job principal (seeding only).** The seed pipeline (`seeding.md` 2.6),
+  not a person, may publish a release as `Principal::PlatformJob` (the name `seeding.md` 2.6 and
+  `site-as-data.md` 8.2 use; distinct from `Principal::System`, constructible only by the install
+  module and the `site-as-data.md` 3.5 job) for a tenant whose directory row is still
+  `provisioning`: no owner has signed in, no host is bound and no visitor can be served. It is not an
+  owner publish, so decision 1 (step-up, the two-owner setting) does not apply to it; it has no
+  session, and it is refused once the tenant is `active`. That reading of decision 1 is for the owner
+  to confirm (`seeding.md` open question 11). It still writes the audit entry and sends the owner
+  notice below. It only records the release and moves the pointer: the seed's `host` steps bind hosts
+  after `finish_provisioning` with `code: none`, and code goes live on a host only through an owner's
+  `set-site-code enabled`, with step-up and every enablement precondition below. No contract
+  reachable from a browser can act as that principal.
+- **Owner acknowledgement of a seeded release (decision 7).** The first `set-site-code enabled` on a
+  release published by `PlatformJob` shows its whole manifest (declared third-party origins, `index`
+  templates, file list) as a diff from an empty release and requires the owner to acknowledge it
+  under the same step-up; the acknowledgement is recorded in the audit entry. No seeded release runs
+  on a host before an owner has seen what decision 7 says a release diff shows.
 - **Enablement preconditions**, checked by both `publish-release` and `set-site-code enabled` (B2-F3):
   the host is `kind: site`, `verified`, not held; `now - kind_since` exceeds the largest `max_stale_ms`
   any BFF instance has reported in the last 24 hours (round 3 F6); every BFF instance has reported
@@ -1191,7 +1201,8 @@ runs on 4.14's topology.
 6. *Which surface gets the current host?* **Decided:** the current host becomes the site host; manage
    gets a new host. Cutover in step 4.
 7. *Third-party script origins?* **Decided:** allowed, owner-declared, shown in the release diff, SRI
-   optional (4.3, 4.6).
+   optional (4.3, 4.6). A release published by the seed pipeline is shown whole, as a diff from
+   empty, at its first enablement (4.7).
 8. *Platform runtime on `S_t`?* **Decided:** both modes; `platform` default, `none` for fully custom
    sites; platform DOM-safety claims explicitly do not hold on pages with tenant code (4.4).
 9. *CDN?* **Decided:** serve from `S_t` now, with a designed seam (4.13), CloudFront per
@@ -1216,6 +1227,8 @@ window (`site-as-data.md` 3.7, 3.5).
    Credentials?
 6. Is a 5-minute re-verification interval for custom domains acceptable for DNS and CA query cost?
 7. Owner: confirm the decision 5 deviation (own subject-rights requests performed on `M_t`, section 8).
+8. Owner: confirm that a `PlatformJob` publish for a `provisioning` tenant is outside decision 1's
+   "always step-up" (4.7; asked as `seeding.md` open question 11). If not, seeds carry no releases.
 
 ### Items owned by companion documents (to change there)
 
@@ -1226,21 +1239,21 @@ uses `x-strata-host`, the full `Binding` and development-only static entries. Ro
 done too (round C2): `site-as-data.md` 5.2 reserves `/account` on `S_t`, and `isolation-aws.md`'s
 back-references cite this document's text and mark its section 9 list done.
 
-Owed after round 3:
+Owed after round 3, all **done** in round C3 (kept as the record):
 
-1. **`site-as-data.md`** (its round 3 F1): adopt the per-operation object surface of 4.2 ("Public
+1. **`site-as-data.md`** (its round 3 F1), **done** (its 5.2, 8.3 step 2, 3.2, section 2): adopt the per-operation object surface of 4.2 ("Public
    reads"): add the object rows of 4.2's migration table to its 5.2 table and 8.3 step 2, state that
    its site view reads `publication` under `{read: [site, manage], write: [manage]}`, and the bundle
    refusal `bundle.surface-mismatch`. Its 5.2 `rated` column exempts `/_t/` and `/_strata/sdk.`
    (4.8).
-2. **`isolation-aws.md`** 4.5: the `site_codes` columns become 4.2's field list (adds `tenant`,
+2. **`isolation-aws.md`** 4.5, **done** (its 4.5 table and `k_attempt` paragraph, 4.4 `cf-manage`): the `site_codes` columns become 4.2's field list (adds `tenant`,
    `next`, `auth_time`, `factors`, `expires`); `k_attempt` opens attempts for every tenant, so the
    issue-time tenant check of 4.2 step 3 is the control. Its `cf-manage` response headers policy adds
    `frame-src https://*.strata-widgets.example` when widgets ship (4.3, step 11).
-3. **`guarantees.md`**: the new property 7 (capped roles, a Lean theorem over `rolesOf`); the spec
+3. **`guarantees.md`**, **done** (its 3.3 capped-roles row, 4.4 scoped-statements bullet, 7 item 1): the new property 7 (capped roles, a Lean theorem over `rolesOf`); the spec
    rows added to section 5's table (NG-3, D-FE-14 title, gwy-250, gwy-251, gwy-253, gwy-257),
    including that today's platform pages do not meet gwy-250.
-4. **`bff-kernel.md`**: step 7's backend half is a dependency of this document's steps 2 and 4
+4. **`bff-kernel.md`**, **done** (its section 8 step 7): step 7's backend half is a dependency of this document's steps 2 and 4
    (step 1b); the BFF report of 4.7 and the `max_stale` cap outside development are gateway-shell
    behaviour.
 
@@ -1336,3 +1349,7 @@ Owed after round 3:
 | 3 | F13 no dev or test topology | minor | Accepted. New 4.14: `.test` registrable domains, local CA, directory-bound hosts, dev-only short `max_stale`, test-kind table |
 | 3 | F14 second sign-in overwrites the verifier | minor | Accepted. Per-attempt cookie `__Host-strata_pkce_<8 hex of challenge>`, at most 4, all sent at redeem, matched one cleared |
 | 3 | F15 readiness: shapes and tests | minor | Accepted. Shapes: `site_ceiling` (4.2), object/contract `surface` (4.2, step 1), sign-in contracts (4.2), release and `site-code` documents and upload reply (4.6), `host-epoch` document and BFF report (4.7), suspension at lookup (4.10), gap window accepted (step 4). Tests named per step (section 7) |
+| C3 | `seeding.md` items: `Principal::PlatformJob` and owner acknowledgement of a seeded release | consistency | Applied: 4.7 bullet renamed "Publish by the platform job principal" with the principal's name and confinement; new 4.7 bullet: the first `set-site-code enabled` on a `PlatformJob` release shows the whole manifest as a diff from empty and needs the owner's acknowledgement under the same step-up, audited; section 8 item 7 notes it |
+| C3 | `isolation-aws.md` 9 round 3 item: identifier-first manage sign-in | consistency | Applied: 4.2 step 2 (decoy credential ids, `isolation-aws.md` 3.7; discoverable sign-in only for `class: site` passkeys) |
+| C3 | Decision 1 reading for seeded releases left only in `seeding.md` | consistency | Open question 8 added (owner), pointing at `seeding.md` open question 11 |
+| C3 | Items owed by companions after round 3 | consistency | All four marked done with where each landed (`site-as-data.md` 5.2/8.3/3.2; `isolation-aws.md` 4.5 and 4.4; `guarantees.md` 3.3, 4.4, 7 item 1; `bff-kernel.md` 8 step 7) |
