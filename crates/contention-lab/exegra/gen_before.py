@@ -8,9 +8,12 @@ request (CONTENTION_CALLS=1 strata-contention-lab profile --n 1):
   before the attempt loop  load_at, doc_get, tenant_plan (control connection), stored_bytes
   each attempt             load_at (the attempt's generation), load_at x3 (each compares its generation
                            with the first: a change starts the attempt again, with no pause),
-                           segment_catalog, load_at (decide_change; no comparison), commit_with_segments
-                           (accepted only at the attempt's generation; a lost commit pauses 5 ms x the
-                           number of conflicts so far, then the attempt starts again)
+                           segment_catalog (decide_change, which returns at once with no segments), load_at
+                           (SealedStore::seal_commit inside commit_with_segments, crates/storage-api/src/
+                           sealed.rs: a revision other than the attempt's is a Conflict of the commit, which
+                           pauses 5 ms x the conflicts so far), commit_with_segments (accepted only at the
+                           attempt's generation; a lost commit pauses likewise), then the attempt again.
+                           The profile agrees: 100 pauses against 11 failed commits.
 
   A request fails on its ninth conflict (MAX_CONFLICT_RETRIES = 8). Every call takes the tenant's lock
   (the working set's per-tenant lock and the adapter's connection) for its whole duration and releases
@@ -20,7 +23,11 @@ request (CONTENTION_CALLS=1 strata-contention-lab profile --n 1):
   code before each point is CPU time. CPU and I/O are drawn independently from their recorded samples
   (the pairing is lost; the means are kept). Cores are a FIFO queue, not time-sliced.
 
-Usage: gen_before.py <out.json> [--wake-median US]   (default 25; the lab measured about 9 to 50)
+  The wake-up delay of a lock is drawn from samples measured on this machine with 0, 1 or 3 other cores busy
+  (strata-contention-lab handoff --busy K --out results/wake-busyK.json): about 54, 59 and 8 us at the median.
+  The delay depends on the load at that moment, which one distribution does not follow; results are a band.
+
+Usage: gen_before.py <out.json> [--wake busy0|busy1|busy3]   (default busy0)
 """
 import json, os, sys
 
@@ -30,7 +37,7 @@ calls = {(e['call'], e['failed']): e['samples'] for e in prof['calls']}
 gaps = prof['gaps']
 args = sys.argv[1:]
 out = args[0]
-wake_median = int(args[args.index('--wake-median') + 1]) if '--wake-median' in args else 25
+wake = args[args.index('--wake') + 1] if '--wake' in args else 'busy0'
 
 SRC = {"kind": "measurement", "ref": "crates/contention-lab/results/v2/profile.json (strata repository): real runs at 2 and 4 concurrent writers"}
 def sub(xs, k=48):
@@ -42,15 +49,15 @@ def cpu(call, failed=False): return emp([c for (c, w) in calls[(call, failed)]])
 def io(call, failed=False): return emp([max(0, w - c) for (c, w) in calls[(call, failed)]])
 def gap(point): return emp(gaps[point])
 
-WAKE = {"lognormal": {"median": f"{wake_median} us", "p99": f"{round(wake_median * 4.6)} us"},
-        "source": {"kind": "measurement", "ref": "wake-up delay of a contended std::sync::Mutex on this machine, measured by the contention lab (measure_wake_ns): about 50 us idle, about 9 us with 3 cores busy; the result is reported as a band over this range"}}
+WAKE = emp(json.load(open(os.path.join(HERE, 'results', f'wake-{wake}.json')))['wake_ns'])
+WAKE["source"] = {"kind": "measurement", "ref": f"crates/contention-lab/exegra/results/wake-{wake}.json: the wake-up delay of a std::sync::Mutex waiter on this machine (strata-contention-lab handoff, {wake[4:]} other cores busy)"}
 
 C, T = "perf-client", "perf-tenant"
 TLOCK, CLOCK, CPU = "perf-tenant-lock", "perf-control-lock", "perf-cpu"
 # The calls of one request, in order: (point, lock, after the I/O).
 PREFIX = [("load_at", TLOCK, None), ("doc_get", TLOCK, None), ("tenant_plan", CLOCK, None), ("stored_bytes", TLOCK, None)]
 ATTEMPT = [("load_at", TLOCK, "first"), ("load_at", TLOCK, "check"), ("load_at", TLOCK, "check"), ("load_at", TLOCK, "check"),
-           ("segment_catalog", TLOCK, None), ("load_at", TLOCK, None), ("commit_with_segments", TLOCK, "commit")]
+           ("segment_catalog", TLOCK, None), ("load_at", TLOCK, "seal"), ("commit_with_segments", TLOCK, "commit")]
 CALLS = PREFIX + ATTEMPT
 FIRST = len(PREFIX)  # the position of the attempt's first load
 COMMIT = len(CALLS) - 1
@@ -64,9 +71,8 @@ def tr(tid, frm, to, on, guard=None, effects=()):
 def at(p): return f"pos == {p}"
 def to_call(p):  # run the code before call p (CPU), then take its lock
     return [{"set": "pos", "to": str(p)}, {"use": CPU, "demand": gap(CALLS[p][0]), "then": "perf-gap-done"}]
-def finish(outcome):
-    return [{"emit": f"perf-{outcome}", "payload": {"request": "req"}}, {"set": "n", "to": "n + 1"},
-            {"use": CPU, "demand": gap("end"), "then": "perf-ended"}]
+def finish(outcome):  # the code after the last call runs (CPU) before the request ends
+    return [{"set": "res", "to": f"'{outcome}'"}, {"set": "n", "to": "n + 1"}, {"use": CPU, "demand": gap("end"), "then": "perf-ended"}]
 def conflict(pause):
     """The ninth conflict fails the request; another starts the attempt again (after the pause of a lost commit)."""
     return ([{"set": "c", "to": "c + 1"}, {"use": CPU, "demand": gap("pause"), "then": "perf-pause-code"}] if pause
@@ -99,6 +105,11 @@ for p, (point, lock, after) in enumerate(CALLS):
     nxt = to_call(p + 1)
     if after == "first":
         tr(f"done-{p}", "io-in-call", "gap", "perf-io-done", at(p), rel + [{"set": "rev0", "to": f"{T}.revision"}] + nxt)
+    elif after == "seal":
+        # The seal's load: a revision other than the attempt's is a Conflict of commit_with_segments, which pauses.
+        tr(f"done-{p}", "io-in-call", "gap", "perf-io-done", f"{at(p)} && {T}.revision == rev0", rel + nxt)
+        tr(f"seal-lost-retry", "io-in-call", "pausing", "perf-io-done", f"{at(p)} && {T}.revision != rev0 && c < {MAX_RETRIES}", rel + conflict(True))
+        tr(f"seal-lost-fail", "io-in-call", "between", "perf-io-done", f"{at(p)} && {T}.revision != rev0 && c >= {MAX_RETRIES}", rel + finish("failed"))
     elif after == "check":
         tr(f"done-{p}", "io-in-call", "gap", "perf-io-done", f"{at(p)} && {T}.revision == rev0", rel + nxt)
         tr(f"moved-retry-{p}", "io-in-call", "gap", "perf-io-done", f"{at(p)} && {T}.revision != rev0 && c < {MAX_RETRIES}", rel + conflict(False))
@@ -108,8 +119,9 @@ for p, (point, lock, after) in enumerate(CALLS):
 # The pause of a lost commit: 5 ms times the conflicts so far (a computed delay), then the attempt again.
 tr("pause", "pausing", "pausing", "perf-pause-code", None, [{"timer": "pause", "after": {"expr": "5 * c", "unit": "ms"}, "emit": "perf-paused"}])
 tr("paused", "pausing", "gap", "perf-paused", None, to_call(FIRST))
-tr("next", "between", "ticket", "perf-ended", "n < m", [{"emit": "perf-ticket"}])
-tr("all-done", "between", "done", "perf-ended", "n >= m", [])
+for res in ["ok", "failed"]:
+    tr(f"next-{res}", "between", "ticket", "perf-ended", f"n < m && res == '{res}'", [{"emit": f"perf-{res}", "payload": {"request": "req"}}, {"emit": "perf-ticket"}])
+    tr(f"all-done-{res}", "between", "done", "perf-ended", f"n >= m && res == '{res}'", [{"emit": f"perf-{res}", "payload": {"request": "req"}}])
 
 model = {
   "events": [{"id": "perf-config", "name": "perf-config", "payload": [{"name": "m", "type": "u32"}]},
@@ -130,7 +142,7 @@ model = {
     {"id": C, "name": "Commit path of one writer (optimistic, as built)", "subject": "runtime", "initial": "idle",
      "instances": {"key": "client", "max": 1000},
      "variables": [{"name": n, "type": t, "initial": v} for n, t, v in
-                   [("c", "number", 0), ("rev0", "number", 0), ("pos", "number", 0), ("won", "boolean", False),
+                   [("c", "number", 0), ("rev0", "number", 0), ("pos", "number", 0), ("won", "boolean", False), ("res", "string", ""),
                     ("n", "number", 0), ("m", "number", 1), ("req", "number", 0)]],
      "states": [{"id": s, "name": s} for s in ["idle", "ticket", "gap", "wait-lock", "cpu-in-call", "io-in-call", "pausing", "between", "done"]],
      "transitions": transitions},
@@ -160,4 +172,4 @@ def scenario(sid, workers, m):
             "metrics": {"quantiles": ["0.5", "0.9", "0.99"]}}
 model["scenarios"] = [scenario(f"perf-burst-{w}", w, 1) for w in SIZES] + [scenario(f"perf-sustained-{w}", w, m) for w, m in SUSTAINED.items()]
 json.dump(model, open(out, 'w'), indent=1)
-print('wrote', out, len(transitions), 'transitions, wake median', wake_median, 'us')
+print('wrote', out, len(transitions), 'transitions, wake', wake)
