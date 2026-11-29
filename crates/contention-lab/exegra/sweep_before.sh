@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # The model as built, over the band of wake-up delays the contention lab measured; five seeds a scenario.
 # usage: sweep_before.sh <out.jsonl>   (Node 24 on the PATH; Exegra beside this repository or EXEGRA_HOME)
-# A burst of 256 or a sustained run takes about 6.4 GB in the Lean engine: those run two at a time.
 set -e
 here=$(cd "$(dirname "$0")" && pwd); out=$1; : > "$out"
 tmp=$(mktemp -d)
@@ -9,9 +8,10 @@ for wake in 9 25 50; do
   python3 "$here/gen_before.py" "$tmp/m$wake.json" --wake-median $wake > /dev/null
   python3 "$here/standalone.py" "$tmp/m$wake.json" "$tmp/s$wake.json"
 done
-run() { xargs -P "$1" -L 1 sh -c 'node "'"$here"'/run.mjs" "'"$tmp"'/s$0.json" $1 $2 | python3 "'"$here"'/summarize.py" "{\"wake_us\": $0}"' >> "$out"; }
+run() { xargs -P "$1" -L 1 sh -c 'node "'"$here"'/run.mjs" "'"$tmp"'/s$0.json" $1 $2 | python3 "'"$here"'/summarize.py" "{\"wake_us\": $0}" > "'"$tmp"'/out-$0-$1-$2.jsonl"'; }
 for wake in 9 25 50; do for sc in perf-burst-8 perf-burst-16 perf-burst-32 perf-burst-64 perf-burst-128; do for s in 1 2 3 4 5; do
   echo "$wake $sc $s"; done; done; done | run 4
 for wake in 9 25 50; do for sc in perf-burst-256 perf-sustained-16 perf-sustained-32 perf-sustained-64; do for s in 1 2 3 4 5; do
-  echo "$wake $sc $s"; done; done; done | run 2
+  echo "$wake $sc $s"; done; done; done | run 4
+cat "$tmp"/out-*.jsonl | sort > "$out"   # one file a run: parallel appends to one file can interleave
 rm -rf "$tmp"
