@@ -52,6 +52,7 @@ pub mod generation;
 pub mod jobs;
 pub mod ledger_audit;
 pub mod memory;
+pub mod pause;
 pub mod resident;
 pub mod schedules;
 pub mod sealed;
@@ -2193,7 +2194,7 @@ fn execute_guarded(
                 // Pause before reloading, longer on each retry (at most 8 retries: 5 ms to 40 ms
                 // per pause, 180 ms in all), so that the commit which won can finish.
                 let pause_ms = 5 * (conflicts as u64);
-                std::thread::sleep(std::time::Duration::from_millis(pause_ms));
+                pause::pause(std::time::Duration::from_millis(pause_ms));
             }
             Err(error) => return Err(error.into()),
         }

@@ -326,15 +326,30 @@ pub type Clock = Arc<dyn Fn() -> Timestamp + Send + Sync>;
 
 impl App {
     pub fn new(cfg: Config, store: Arc<dyn Store>) -> Shared {
+        // The working set sits below the sealed store, so what it holds is the stored form (sealed
+        // tokens) and a destroyed key shows on the next read (`docs/working-set.md`, placement).
+        Self::new_over_working_set(cfg, |store| {
+            Arc::new(ResidentStore::new(store, RESIDENT_BUDGET_BYTES))
+        }, store)
+    }
+
+    /// [`App::new`] with the layer between the sealed store and the adapter made by `working_set`
+    /// from the adapter. A deployed process uses [`App::new`], which puts the [`ResidentStore`]
+    /// there. A simulator that runs the real request path under virtual time wraps that working set
+    /// in a layer of its own, so every store call of the process passes through it with no lock of
+    /// the process held (crates/contention-lab).
+    pub fn new_over_working_set(
+        cfg: Config,
+        working_set: impl FnOnce(Arc<dyn Store>) -> Arc<dyn Store>,
+        store: Arc<dyn Store>,
+    ) -> Shared {
         // Every read and write of the process goes through the sealed store: personal fields are
         // sealed under their subjects' keys on the way in and opened on the way out (D-350).
         let keys = Arc::new(SubjectKeys::new(Arc::new(InProcessKeyService::new(
             cfg.factors.seal_key,
             cfg.factors.previous_seal_keys.clone(),
         ))));
-        // The working set sits below the sealed store, so what it holds is the stored form (sealed
-        // tokens) and a destroyed key shows on the next read (`docs/working-set.md`, placement).
-        let resident = Arc::new(ResidentStore::new(store, RESIDENT_BUDGET_BYTES));
+        let resident = working_set(store);
         let sealed = Arc::new(SealedStore::new(resident, keys.clone()));
         Arc::new(App {
             lab: Lab::with_limits(&cfg.limits),
