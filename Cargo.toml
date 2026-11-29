@@ -35,6 +35,7 @@ members = [
     "crates/system-differential",
     "crates/ws-bench",
     "crates/lean-kernel-ffi",
+    "crates/contention-lab",
 ]
 
 [workspace.package]
