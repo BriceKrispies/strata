@@ -10,7 +10,8 @@
     "requirements.jsonc",
     "functions.jsonc",
     "frontend.jsonc",
-    "design-system.jsonc"
+    "design-system.jsonc",
+    "performance.jsonc"
   ],
   "specSections": {
     "actions": "boundary.jsonc",
@@ -50,7 +51,9 @@
     "quotas": "boundary.jsonc",
     "records": "boundary.jsonc",
     "relationships": "boundary.jsonc",
+    "requestClasses": "performance.jsonc",
     "releaseStages": "intent.jsonc",
+    "resources": "performance.jsonc",
     "retentions": "boundary.jsonc",
     "roles": "boundary.jsonc",
     "scenarios": "behaviour.jsonc",
@@ -63,6 +66,7 @@
     "uiScenarios": "behaviour.jsonc",
     "validations": "boundary.jsonc",
     "views": "intent.jsonc",
-    "vocabulary": "intent.jsonc"
+    "vocabulary": "intent.jsonc",
+    "workloads": "performance.jsonc"
   }
 }

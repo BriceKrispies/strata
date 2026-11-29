@@ -460,6 +460,9 @@ pub fn gate<T>(
 ) -> T {
     if let Some(recorder) = RECORDING.with(Cell::get) {
         recorder.gap(name);
+        if std::env::var_os("CONTENTION_CALLS").is_some() {
+            eprintln!("CALL {:?} {name} {}", std::thread::current().id(), tenant.is_some());
+        }
         INNER_IO.with(|io| io.set(0));
         let cpu0 = cpu_ns();
         let out = call();
@@ -516,6 +519,9 @@ pub fn gate<T>(
 fn pause(duration: Duration) {
     if let Some(recorder) = RECORDING.with(Cell::get) {
         recorder.gap("pause");
+        if std::env::var_os("CONTENTION_CALLS").is_some() {
+            eprintln!("CALL {:?} pause {}", std::thread::current().id(), duration.as_millis());
+        }
         std::thread::sleep(duration);
         mark_resumed();
         return;
@@ -542,6 +548,9 @@ fn pause(duration: Duration) {
 pub fn end_of_request() -> Option<u64> {
     if let Some(recorder) = RECORDING.with(Cell::get) {
         recorder.gap("end");
+        if std::env::var_os("CONTENTION_CALLS").is_some() {
+            eprintln!("CALL {:?} end", std::thread::current().id());
+        }
         mark_resumed();
         return None;
     }
