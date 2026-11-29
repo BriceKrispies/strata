@@ -36,6 +36,12 @@ pub enum Grant {
     Fifo,
     /// Any of them, drawn from the seeded generator (a lock that does not queue fairly).
     Random,
+    /// As `std::sync::Mutex` on Linux behaves: a release frees the lock and wakes the waiter that
+    /// has slept longest, which takes a wake-up delay (drawn from `SimConfig::wake_ns`, measured on
+    /// this machine by [`measure_wake_ns`]) before it can try again. A task that is running and asks
+    /// for the lock while it is free takes it at once, ahead of the one being woken; a woken waiter
+    /// that finds the lock held goes back to sleep at the end of the queue.
+    Futex,
 }
 
 #[derive(Clone, Debug)]
@@ -43,6 +49,34 @@ pub struct SimConfig {
     pub cores: usize,
     pub grant: Grant,
     pub seed: u64,
+    /// Measured wake-up delays of a sleeping `std::sync::Mutex` waiter, in nanoseconds, for
+    /// [`Grant::Futex`]; one is drawn per wake-up.
+    pub wake_ns: Vec<u64>,
+}
+
+/// Measure, `samples` times, how long a thread asleep on a `std::sync::Mutex` takes to hold it after
+/// its holder releases it. Made apart from any contention run.
+pub fn measure_wake_ns(samples: usize) -> Vec<u64> {
+    let mut ns = Vec::with_capacity(samples);
+    for _ in 0..samples {
+        let lock = Arc::new(Mutex::new(Instant::now()));
+        let guard = lock.lock().unwrap();
+        let waiter = {
+            let lock = lock.clone();
+            std::thread::spawn(move || {
+                let released_at = *lock.lock().unwrap();
+                released_at.elapsed().as_nanos() as u64
+            })
+        };
+        // Long enough for the waiter to have stopped spinning and gone to sleep in the kernel.
+        std::thread::sleep(Duration::from_millis(2));
+        let mut guard = guard;
+        *guard = Instant::now();
+        drop(guard);
+        ns.push(waiter.join().unwrap());
+    }
+    ns.sort_unstable();
+    ns
 }
 
 type Task = usize;
@@ -84,8 +118,13 @@ struct State {
     resources: BTreeMap<Resource, Holder>,
     rng: u64,
     grant: Grant,
+    wake_ns: Vec<u64>,
+    /// Wake-ups of a sleeping waiter that found the lock taken by a running task.
+    lost_wakeups: u64,
     /// Total wall time the real code ran, to report how much of the run was the code itself.
     real_ns: u64,
+    /// Whether each task is a waiter being woken (for counting lost wake-ups).
+    waking: Vec<bool>,
 }
 
 impl State {
@@ -128,15 +167,32 @@ impl State {
                     None => self.cores_free += 1,
                 },
                 Step::Take(resource) => {
+                    let woken = std::mem::take(&mut self.waking[task]);
                     let holder = self.resources.entry(resource).or_insert(Holder {
                         held: false,
                         waiters: VecDeque::new(),
                     });
                     if holder.held {
                         holder.waiters.push_back(task);
+                        if woken {
+                            self.lost_wakeups += 1;
+                        }
                         return false;
                     }
                     holder.held = true;
+                }
+                Step::Release(resource) if self.grant == Grant::Futex => {
+                    let holder = self.resources.get_mut(&resource).unwrap();
+                    holder.held = false;
+                    if let Some(next) = holder.waiters.pop_front() {
+                        // The woken waiter tries again after the wake-up delay; until then the
+                        // lock is free for whoever runs first.
+                        let draw = self.next_random() as usize % self.wake_ns.len();
+                        let at = self.now + self.wake_ns[draw];
+                        self.tasks[next].steps.push_front(Step::Take(resource));
+                        self.waking[next] = true;
+                        self.schedule(at, next);
+                    }
                 }
                 Step::Release(resource) => {
                     let pick = {
@@ -145,6 +201,7 @@ impl State {
                             (0, _) => None,
                             (_, Grant::Fifo) => Some(0),
                             (n, Grant::Random) => Some((self.next_random() % n as u64) as usize),
+                            (_, Grant::Futex) => unreachable!(),
                         }
                     };
                     let holder = self.resources.get_mut(&resource).unwrap();
@@ -174,7 +231,10 @@ impl State {
 
 pub struct Sim {
     state: Mutex<State>,
+    /// The scheduler waits on this for the running task to hand the baton back.
     turn: Condvar,
+    /// Task `t` waits on `task_turn[t]` for the baton, so a handoff wakes one thread, not all.
+    task_turn: Vec<Condvar>,
 }
 
 thread_local! {
@@ -208,9 +268,11 @@ impl Sim {
         let mut state = self.lock();
         state.tasks[task].steps.extend(steps);
         state.baton = None;
-        self.turn.notify_all();
+        self.turn.notify_one();
         while state.baton != Some(task) {
-            state = self.turn.wait(state).unwrap_or_else(|p| p.into_inner());
+            state = self.task_turn[task]
+                .wait(state)
+                .unwrap_or_else(|p| p.into_inner());
         }
         drop(state);
         mark_resumed();
@@ -285,6 +347,7 @@ pub struct RunReport<T> {
     pub tasks: Vec<TaskReport<T>>,
     pub virtual_ns: u64,
     pub real_code_ns: u64,
+    pub lost_wakeups: u64,
 }
 
 /// Run `n` tasks, all started at virtual time 0, each running `work(i)` on a thread of its own
@@ -308,9 +371,13 @@ pub fn run<T: Send + 'static>(
             resources: BTreeMap::new(),
             rng: config.seed,
             grant: config.grant,
+            wake_ns: config.wake_ns.clone(),
+            lost_wakeups: 0,
             real_ns: 0,
+            waking: vec![false; n],
         }),
         turn: Condvar::new(),
+        task_turn: (0..n).map(|_| Condvar::new()).collect(),
     }));
     let work = Arc::new(work);
     let mut threads = Vec::new();
@@ -330,7 +397,9 @@ pub fn run<T: Send + 'static>(
                     {
                         let mut state = sim.lock();
                         while state.baton != Some(task) {
-                            state = sim.turn.wait(state).unwrap_or_else(|p| p.into_inner());
+                            state = sim.task_turn[task]
+                                .wait(state)
+                                .unwrap_or_else(|p| p.into_inner());
                         }
                     }
                     mark_resumed();
@@ -341,7 +410,7 @@ pub fn run<T: Send + 'static>(
                     let mut state = sim.lock();
                     state.tasks[task].steps.extend(steps);
                     state.baton = None;
-                    sim.turn.notify_all();
+                    sim.turn.notify_one();
                     output
                 })
                 .expect("a task thread"),
@@ -357,7 +426,7 @@ pub fn run<T: Send + 'static>(
         state.now = at;
         if state.advance(task) {
             state.baton = Some(task);
-            sim.turn.notify_all();
+            sim.task_turn[task].notify_one();
             while state.baton.is_some() {
                 state = sim.turn.wait(state).unwrap_or_else(|p| p.into_inner());
             }
@@ -372,6 +441,7 @@ pub fn run<T: Send + 'static>(
     assert!(stuck.is_empty(), "the simulation ran out of events with tasks {stuck:?} unfinished");
     let virtual_ns = state.now;
     let real_code_ns = state.real_ns;
+    let lost_wakeups = state.lost_wakeups;
     let meta: Vec<(u64, BTreeMap<&'static str, u32>, u64)> = state
         .tasks
         .iter()
@@ -392,5 +462,6 @@ pub fn run<T: Send + 'static>(
         tasks,
         virtual_ns,
         real_code_ns,
+        lost_wakeups,
     }
 }

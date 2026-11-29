@@ -14,9 +14,9 @@ def load(path):
     by_n = defaultdict(list)
     for line in open(path):
         line = line.strip()
-        if not line.startswith('{"mode"'):
+        if not line.startswith('RESULT '):
             continue
-        rec = json.loads(line)
+        rec = json.loads(line[len('RESULT '):])
         by_n[rec['summary']['n']].append(rec)
     return by_n
 
