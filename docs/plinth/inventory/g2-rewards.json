@@ -5657,20 +5657,20 @@
         },
         {
           "id": "promotions.analytics",
-          "description": "Redemptions, cost, series by bucket, by tier and region, uplift against an equal earlier window.",
+          "description": "Redemptions, cost, series by bucket, by tier and region, lift against an equal earlier window.",
           "filter": "slug, bucket hour|day",
           "aggregates": [
             "count and sum over redemptions per bucket, tier and region",
-            "uplift ratio"
+            "lift ratio"
           ],
           "visibility": "promotions:simulate",
           "source": [
-            "CONTRACT.md §8.3 uplift paragraph",
+            "CONTRACT.md §8.3 lift paragraph",
             "CONTRACT.md §8 Endpoints GET /suite/promotions/:slug/analytics"
           ],
           "strata": {
             "status": "partly",
-            "how": "Count and sum group-by over Redemption records with time bucket; by tier and region needs denormalised member fields; uplift needs windowed order counts per member-day.",
+            "how": "Count and sum group-by over Redemption records with time bucket; by tier and region needs denormalised member fields; lift needs windowed order counts per member-day.",
             "fundamentals": [
               "F-activity-windows",
               "F-computed-fields"
@@ -5747,7 +5747,7 @@
           "widgets": [
             {
               "id": "promotions.performance",
-              "purpose": "Redemptions, cost, budget, by tier and region, uplift; for one promotion or all active.",
+              "purpose": "Redemptions, cost, budget, by tier and region, lift; for one promotion or all active.",
               "data": "promotions.analytics, promotions.list",
               "interactions": [
                 "choose bucket",

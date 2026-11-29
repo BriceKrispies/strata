@@ -490,7 +490,7 @@
   ],
   "views": [],
   "screens": [
-    // PLANNED F-windowed-aggregates (promotions.performance): Counts, sums and streaks over time windows. F-windowed-aggregates: Redemptions, cost, budget, by tier and region, uplift; for one promotion or all active.
+    // PLANNED F-windowed-aggregates (promotions.performance): Counts, sums and streaks over time windows. F-windowed-aggregates: Redemptions, cost, budget, by tier and region, lift; for one promotion or all active.
     // {
     // "widget": "promotions.performance"
     // }
