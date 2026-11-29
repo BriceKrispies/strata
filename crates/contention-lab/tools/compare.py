@@ -17,7 +17,10 @@ def load(path):
         if not line.startswith('RESULT '):
             continue
         rec = json.loads(line[len('RESULT '):])
-        by_n[rec['summary']['n']].append(rec)
+        if rec.get('mode') not in ('real', 'sim'):
+            continue
+        key = (rec.get('workers', rec['summary']['n']), rec.get('loop', 1))
+        by_n[key].append(rec)
     return by_n
 
 
@@ -41,7 +44,7 @@ def row(recs):
 def main(paths):
     data = {p: load(p) for p in paths}
     ns = sorted({n for d in data.values() for n in d})
-    head = f"{'n':>5} {'run':<28} {'trials':>6} {'fail%':>7} {'worst%':>7} {'retries':>8} {'maxret':>6} {'p50ms':>8} {'p90ms':>8} {'p99ms':>8} {'maxms':>8}"
+    head = f"{'n×loop':>8} {'run':<28} {'trials':>6} {'fail%':>7} {'worst%':>7} {'retries':>8} {'maxret':>6} {'p50ms':>8} {'p90ms':>8} {'p99ms':>8} {'maxms':>8}"
     print(head)
     print('-' * len(head))
     for n in ns:
@@ -50,7 +53,8 @@ def main(paths):
                 continue
             r = row(data[p][n])
             name = p.rsplit('/', 1)[-1].replace('.jsonl', '')
-            print(f"{n:>5} {name:<28} {r['trials']:>6} {100*r['fail_mean']:>7.1f} {100*r['fail_worst']:>7.1f} "
+            label = f"{n[0]}x{n[1]}"
+            print(f"{label:>8} {name:<28} {r['trials']:>6} {100*r['fail_mean']:>7.1f} {100*r['fail_worst']:>7.1f} "
                   f"{r['retries_mean']:>8.2f} {r['retries_max']:>6} {r['p50']:>8.2f} {r['p90']:>8.2f} {r['p99']:>8.2f} {r['max']:>8.2f}")
         print()
 

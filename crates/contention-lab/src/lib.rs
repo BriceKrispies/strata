@@ -60,14 +60,18 @@ pub fn real_app(store: Arc<dyn Store>) -> Shared {
     App::new(config(), store)
 }
 
-/// The process under the simulator: the same, with [`sim_store::SimStore`] between the sealed
-/// store and the working set.
+/// The process under the simulator (and while recording a profile): the same, with
+/// [`sim_store::SimStore`] between the sealed store and the working set, and
+/// [`sim_store::IoProbe`] directly around the adapter.
 pub fn simulated_app(store: Arc<dyn Store>) -> Shared {
     App::new_over_working_set(
         config(),
         |store| {
             Arc::new(sim_store::SimStore {
-                inner: Arc::new(ResidentStore::new(store, RESIDENT_BUDGET_BYTES)),
+                inner: Arc::new(ResidentStore::new(
+                    Arc::new(sim_store::IoProbe { inner: store }),
+                    RESIDENT_BUDGET_BYTES,
+                )),
             })
         },
         store,
