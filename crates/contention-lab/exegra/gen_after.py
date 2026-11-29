@@ -14,9 +14,11 @@ What each step costs, and where it comes from:
                        of building the commit in today's code (profile gaps before segment_catalog and
                        before commit_with_segments)
   append               a batch of k entries in one SQLite transaction (WAL, synchronous = FULL), measured
-                       by append_bench on this machine: wall time base + per-entry x k, fitted, plus a
-                       residual drawn from the measured spread. The append is not split into CPU and
-                       I/O: its CPU share is measured and reported, and it holds no core here
+                       by append_bench on this machine (results/append.jsonl): an append of k entries
+                       takes a draw from the samples of the measured batch size at or above k (1, 2, 4,
+                       ... 256: rounded up, so pessimistic); beyond 256 the slope between the medians
+                       at 128 and 256 is added per entry. The append is not split into CPU and I/O: its
+                       CPU share (about 40%) is reported, and it holds no core here
   deadline             the request's 30 s deadline (STRATA_REQUEST_TIMEOUT_SECS): a write not answered
                        by then is a timeout
 
@@ -30,16 +32,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 prof = json.load(open(os.path.join(HERE, '..', 'results', 'v2', 'profile.json')))
 calls = {(e['call'], e['failed']): e['samples'] for e in prof['calls']}
 gaps = prof['gaps']
-fit = json.load(open(os.path.join(HERE, 'results', 'append-fit.json')))
+bench = [json.loads(l) for l in open(os.path.join(HERE, 'results', 'append.jsonl')) if l.startswith('{')]
 args = sys.argv[1:]
 out = args[0]
 serial = '--serial' in args
 checks_cost = '--checks-cost' in args
 entry_bytes = args[args.index('--entry-bytes') + 1] if '--entry-bytes' in args else '2048'
-af = fit[entry_bytes]
+runs = {r['batch']: [w for c, w in r['samples_cpu_wall_ns']] for r in bench if r['entry_bytes'] == int(entry_bytes)}
+BUCKETS = sorted(runs)
+med = lambda k: sorted(runs[k])[len(runs[k]) // 2]
+SLOPE_NS = round((med(BUCKETS[-1]) - med(BUCKETS[-2])) / (BUCKETS[-1] - BUCKETS[-2]))
 
 SRC = {"kind": "measurement", "ref": "crates/contention-lab/results/v2/profile.json (strata repository): real runs at 2 and 4 concurrent writers"}
-ASRC = {"kind": "measurement", "ref": f"crates/contention-lab/exegra/results/append-fit.json: append_bench on this machine, {entry_bytes}-byte entries"}
+ASRC = {"kind": "measurement", "ref": f"crates/contention-lab/exegra/results/append.jsonl: append_bench on this machine, {entry_bytes}-byte entries"}
 def sub(xs, k=48):
     xs = sorted(xs)
     return xs if len(xs) <= k else [xs[int(i * (len(xs) - 1) / (k - 1))] for i in range(k)]
@@ -59,8 +64,7 @@ C, T, W, LOG, CPU = "perf-client", "perf-tenant", "perf-writer", "perf-log", "pe
 HANDLING = emp(ranked_sum(gaps['load_at'], gaps['doc_get'], gaps['tenant_plan'], gaps['stored_bytes']))
 DECIDE = emp(ranked_sum(gaps['segment_catalog'], gaps['commit_with_segments']))
 CHECKS = cpu_of('doc_get', 'tenant_plan', 'stored_bytes')
-# the spread of the measured appends about the fit, shifted to start at 0 (the fit's base is lowered by as much)
-RESIDUAL = {"empirical": {"samples": [f"{round(x)} us" for x in af['residual_us']]}, "source": ASRC}
+def append_dist(k): return emp(runs[k], ASRC)
 
 transitions = []
 def tr(tid, frm, to, on, guard=None, effects=()):
@@ -96,27 +100,39 @@ for s in ["handling", "queued", "checking", "deciding", "joining", "awaiting"]:
 tr("next", "between", "ticket", "perf-ended", "n < m", [{"emit": "perf-ticket"}])
 tr("all-done", "between", "done", "perf-ended", "n >= m", [])
 
-# The log: entries are numbered as they arrive; an idle log starts an append of every waiting entry (at most
-# maxBatch), and each append's time follows its size: base + perEntry x k, plus a drawn residual.
-# Whole microseconds: the per-entry cost is in nanoseconds, rounded down (the language has no integer division).
-per = f"k * {af['per_entry_ns']}"
-append_delay = {"expr": f"{af['base_us']} + ({per} - ({per}) % 1000) / 1000 + jitter", "unit": "us"}
+# The log: entries are numbered as they arrive; an idle log starts an append of every waiting entry (one at a time
+# with --serial). Its time is drawn from the measured appends of the batch size at or above it.
+def appending(kexpr, guard_extra, ident, to, extra_effects):
+    """One transition per measured batch size: the append of k = kexpr entries."""
+    out, lo = [], 1
+    for idx, b in enumerate(BUCKETS):
+        last = idx == len(BUCKETS) - 1
+        cond = f"{kexpr} >= {lo}" + ("" if last else f" && {kexpr} <= {b}")
+        if last:
+            per = f"(({kexpr}) - {b}) * {SLOPE_NS}"
+            delay = [{"set": "jitter", "to": {"sample": append_dist(b)}},
+                     {"timer": "flush", "after": {"expr": f"jitter + ({per} - ({per}) % 1000) / 1000", "unit": "us"}, "emit": "perf-log-flushed"}]
+        else:
+            delay = [{"timer": "flush", "after": append_dist(b), "emit": "perf-log-flushed"}]
+        g = " && ".join(x for x in [guard_extra, cond] if x)
+        out.append({"id": f"{ident}-{b}", "from": ident_from[ident], "to": to, "on": ident_on[ident], "guard": g,
+                    "effects": extra_effects + [{"set": "k", "to": kexpr}, {"set": "upto", "to": f"upto + k" if ident != "perf-log-start" else "durable + 1"}] + delay})
+        lo = b + 1
+        if kexpr == "1": break
+    return out
 NEXT_K = "1" if serial else "decided - upto"
-log = [
-  {"id": "perf-log-number-idle", "from": "log-idle", "to": "log-flushing", "on": "perf-append",
-   "effects": [{"set": "decided", "to": "decided + 1"}, {"emit": "perf-seq", "target": "reply", "payload": {"seq": "decided"}},
-               {"set": "k", "to": "1"}, {"set": "upto", "to": "durable + 1"}, {"set": "jitter", "to": {"sample": RESIDUAL}},
-               {"timer": "flush", "after": append_delay, "emit": "perf-log-flushed"}]},
-  {"id": "perf-log-number-busy", "from": "log-flushing", "to": "log-flushing", "on": "perf-append",
-   "effects": [{"set": "decided", "to": "decided + 1"}, {"emit": "perf-seq", "target": "reply", "payload": {"seq": "decided"}}]},
-  {"id": "perf-log-done-more", "from": "log-flushing", "to": "log-flushing", "on": "perf-log-flushed", "guard": "decided > upto",
-   "effects": [{"set": "durable", "to": "upto"}, {"emit": "perf-flushed", "payload": {"upto": "upto"}},
-               {"set": "k", "to": NEXT_K}, {"set": "upto", "to": "upto + k"},
-               {"set": "jitter", "to": {"sample": RESIDUAL}}, {"set": "appends", "to": "appends + 1"},
-               {"timer": "flush", "after": append_delay, "emit": "perf-log-flushed"}]},
-  {"id": "perf-log-done-idle", "from": "log-flushing", "to": "log-idle", "on": "perf-log-flushed", "guard": "decided <= upto",
-   "effects": [{"set": "durable", "to": "upto"}, {"set": "appends", "to": "appends + 1"}, {"emit": "perf-flushed", "payload": {"upto": "upto"}}]},
-]
+ident_from = {"perf-log-start": "log-idle", "perf-log-next": "log-flushing"}
+ident_on = {"perf-log-start": "perf-append", "perf-log-next": "perf-log-flushed"}
+log = (appending("1", None, "perf-log-start", "log-flushing",
+                 [{"set": "decided", "to": "decided + 1"}, {"emit": "perf-seq", "target": "reply", "payload": {"seq": "decided"}}])
+  + [{"id": "perf-log-number-busy", "from": "log-flushing", "to": "log-flushing", "on": "perf-append",
+      "effects": [{"set": "decided", "to": "decided + 1"}, {"emit": "perf-seq", "target": "reply", "payload": {"seq": "decided"}}]}]
+  + appending(NEXT_K, "decided > upto", "perf-log-next", "log-flushing",
+              [{"set": "durable", "to": "upto"}, {"set": "appends", "to": "appends + 1"}, {"emit": "perf-flushed", "payload": {"upto": "upto"}}])
+  + [{"id": "perf-log-done-idle", "from": "log-flushing", "to": "log-idle", "on": "perf-log-flushed", "guard": "decided <= upto",
+      "effects": [{"set": "durable", "to": "upto"}, {"set": "appends", "to": "appends + 1"}, {"emit": "perf-flushed", "payload": {"upto": "upto"}}]}])
+for x in log:
+    if x.get("guard") is None: x.pop("guard", None)
 
 model = {
   "events": [{"id": "perf-config", "name": "perf-config", "payload": [{"name": "m", "type": "u32"}]},
@@ -137,7 +153,7 @@ model = {
     {"id": C, "name": "Writes of one client (one writer per tenant, proposed)", "subject": "runtime", "initial": "idle",
      "instances": {"key": "client", "max": 1000},
      "variables": [{"name": n, "type": "number", "initial": 0} for n in ["n", "req", "seq"]] + [{"name": "m", "type": "number", "initial": 1}],
-     "states": [{"id": s, "name": s} for s in ["idle", "ticket", "handling", "queued", "checking", "deciding", "joining", "awaiting", "between", "done"]],
+     "states": [{"id": s, "name": s} for s in ["idle", "ticket", "handling", "queued"] + (["checking"] if checks_cost else []) + ["deciding", "joining", "awaiting", "between", "done"]],
      "transitions": transitions},
     {"id": T, "name": "Request numbers", "subject": "runtime", "initial": "live",
      "variables": [{"name": "tickets", "type": "number", "initial": 0}],
@@ -165,4 +181,4 @@ def scenario(sid, workers, m):
             "steps": [{"at": 0, "event": "perf-config", "payload": {"m": m}}], "metrics": {"quantiles": ["0.5", "0.9", "0.99"]}}
 model["scenarios"] = [scenario(f"perf-burst-{w}", w, 1) for w in SIZES] + [scenario(f"perf-sustained-{w}", w, m) for w, m in SUSTAINED.items()]
 json.dump(model, open(out, 'w'), indent=1)
-print('wrote', out, len(transitions), 'client transitions', 'serial' if serial else 'group commit', 'checks cost' if checks_cost else '', entry_bytes, 'bytes')
+print('wrote', out, len(transitions), 'client transitions,', len(log), 'log transitions,', 'serial' if serial else 'group commit', 'checks cost' if checks_cost else '', entry_bytes, 'bytes')
