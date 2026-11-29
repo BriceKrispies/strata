@@ -8535,6 +8535,91 @@
         "a-model-abstraction"
       ],
       "faultBasis": "restatement"
+    },
+    {
+      "id": "m-twr-stale-writer-cannot-append",
+      "kind": "invariant",
+      "models": "twr-001",
+      "statement": "In the write-protocol scenarios, the log never accepts an append made under a superseded lease.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "twr-stale-writer",
+          "twr-writes-in-order"
+        ],
+        "expr": "twr-log-flow.stale == false",
+        "negatives": [
+          {
+            "scenario": "twr-stale-writer",
+            "faults": [
+              "defect-twr-accept-stale"
+            ]
+          }
+        ]
+      },
+      "faultBasis": "fault",
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ]
+    },
+    {
+      "id": "m-twr-no-reply-before-durable",
+      "kind": "temporal",
+      "models": "twr-003",
+      "statement": "Every reply of a writer is preceded by the log making a batch durable.",
+      "evaluate": {
+        "method": "precedes",
+        "scenarios": [
+          "twr-writes-in-order",
+          "twr-durability-slow"
+        ],
+        "first": {
+          "event": "twr-appended"
+        },
+        "then": {
+          "event": "twr-replied"
+        },
+        "negatives": [
+          {
+            "scenario": "twr-durability-slow",
+            "faults": [
+              "defect-twr-reply-early"
+            ]
+          }
+        ]
+      },
+      "faultBasis": "fault",
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ]
+    },
+    {
+      "id": "m-twr-acknowledged-writes-survive",
+      "kind": "invariant",
+      "models": "twr-006",
+      "statement": "In the takeover scenario, the writes the writers acknowledged never exceed the entries the log holds.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "twr-takeover-after-writes"
+        ],
+        "expr": "twr-writer-a-flow.replied + twr-writer-b-flow.replied <= twr-log-flow.length",
+        "negatives": [
+          {
+            "scenario": "twr-takeover-after-writes",
+            "faults": [
+              "defect-twr-forget-log"
+            ]
+          }
+        ]
+      },
+      "faultBasis": "restatement",
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ]
     }
   ],
   "uiScenarios": [
@@ -14161,7 +14246,89 @@
     {"id":"nre-evaluated","name":"Dependent evaluated","description":"The dependent is evaluated and resolves what it is bound to."},
     {"id":"swb-migrated-forward","name":"Dependent migrated forward","description":"The dependent migrates to the new structural version."},
     {"id":"swb-element-added","name":"Second element written","description":"The dependent writes a second element in the new shape."},
-    {"id":"swb-switch-back-requested","name":"Switch back requested","description":"The dependent is asked to go back to the earlier pinned version."}
+    {"id":"swb-switch-back-requested","name":"Switch back requested","description":"The dependent is asked to go back to the earlier pinned version."},
+    {
+      "id": "twr-takeover",
+      "name": "A writer takes over the tenant",
+      "payload": [
+        {
+          "name": "writer",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "twr-lease-granted",
+      "name": "A lease is granted",
+      "payload": [
+        {
+          "name": "epoch",
+          "type": "u32"
+        },
+        {
+          "name": "writer",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "twr-intent",
+      "name": "An intent reaches the tenant's writer"
+    },
+    {
+      "id": "twr-decided",
+      "name": "The writer decided an intent",
+      "payload": [
+        {
+          "name": "writer",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "twr-append",
+      "name": "The writer appends a batch",
+      "payload": [
+        {
+          "name": "epoch",
+          "type": "u32"
+        },
+        {
+          "name": "writer",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "twr-appended",
+      "name": "The log made the batch durable",
+      "payload": [
+        {
+          "name": "writer",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "twr-fenced",
+      "name": "The log refused a superseded writer's append",
+      "payload": [
+        {
+          "name": "writer",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "twr-replied",
+      "name": "The writer replied to the batch",
+      "payload": [
+        {
+          "name": "writer",
+          "type": "string"
+        }
+      ]
+    }
   ],
   "behaviors": [
     {"id":"emailed-link-flow","name":"Emailed link","subject":"identity-service","initial":"ml-idle","description":"One sign-in link: issued, presented, accepted once in the requesting browser within its lifetime of 15 ticks.","variables":[{"name":"issuedAt","type":"number","initial":0},{"name":"sessions","type":"number","initial":0}],"states":[{"id":"ml-idle","name":"No link"},{"id":"ml-pending","name":"Link issued"},{"id":"ml-used","name":"Link used"}],"transitions":[{"id":"ml-issue","from":"ml-idle","to":"ml-pending","on":"ml-requested","effects":[{"set":"issuedAt","to":"time"},{"emit":"ml-mailed"}]},{"id":"ml-accept-unchecked","from":"ml-pending","to":"ml-used","on":"ml-presented","faultOnly":true,"guard":"event.token == 'good'","description":"Defect: accepts the right token without checking lifetime or browser.","effects":[{"set":"sessions","to":"sessions + 1"},{"emit":"ml-session-issued"}]},{"id":"ml-accept-untimed","from":"ml-pending","to":"ml-used","on":"ml-presented","faultOnly":true,"guard":"event.token == 'good' && event.browser == 'requester'","description":"Defect: accepts the right token without checking lifetime or browser.","effects":[{"set":"sessions","to":"sessions + 1"},{"emit":"ml-session-issued"}]},{"id":"ml-accept-unbrowsed","from":"ml-pending","to":"ml-used","on":"ml-presented","faultOnly":true,"guard":"event.token == 'good' && time - issuedAt <= 15","description":"Defect: accepts the right token without checking lifetime or browser.","effects":[{"set":"sessions","to":"sessions + 1"},{"emit":"ml-session-issued"}]},{"id":"ml-accept","from":"ml-pending","to":"ml-used","on":"ml-presented","guard":"event.token == 'good' && event.browser == 'requester' && time - issuedAt <= 15","effects":[{"set":"sessions","to":"sessions + 1"},{"emit":"ml-session-issued"}]},{"id":"ml-refuse-pending","from":"ml-pending","to":"ml-pending","on":"ml-presented","effects":[{"emit":"ml-refused"}]},{"id":"ml-accept-again","from":"ml-used","to":"ml-used","on":"ml-presented","faultOnly":true,"description":"Defect: accepts a link that was already used.","effects":[{"set":"sessions","to":"sessions + 1"},{"emit":"ml-session-issued"}]},{"id":"ml-refuse-used","from":"ml-used","to":"ml-used","on":"ml-presented","effects":[{"emit":"ml-refused"}]}],"realisation":"target"},
@@ -41485,6 +41652,457 @@
           ]
         }
       ]
+    },
+    {
+      "id": "twr-lease-flow",
+      "name": "Write leases of one tenant",
+      "subject": "runtime",
+      "initial": "tq-open",
+      "description": "Grants the tenant's write lease with an epoch that rises on every grant (D-11).",
+      "variables": [
+        {
+          "name": "epoch",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "tq-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "tq-grant",
+          "from": "tq-open",
+          "to": "tq-open",
+          "on": "twr-takeover",
+          "effects": [
+            {
+              "set": "epoch",
+              "to": "epoch + 1"
+            },
+            {
+              "emit": "twr-lease-granted",
+              "payload": {
+                "epoch": "epoch + 1",
+                "writer": "event.writer"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "twr-log-flow",
+      "name": "The log of one tenant",
+      "subject": "tenant-database",
+      "initial": "tl-open",
+      "description": "Accepts an append only under the current lease; an accepted append is durable one tick later (D-PERF-2).",
+      "variables": [
+        {
+          "name": "epoch",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "length",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "stale",
+          "type": "boolean",
+          "initial": false
+        }
+      ],
+      "states": [
+        {
+          "id": "tl-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "tl-forget",
+          "from": "tl-open",
+          "to": "tl-open",
+          "on": "twr-lease-granted",
+          "effects": [
+            {
+              "set": "epoch",
+              "to": "event.epoch"
+            },
+            {
+              "set": "length",
+              "to": "0"
+            }
+          ],
+          "guard": "event.epoch > 1",
+          "faultOnly": true,
+          "description": "Defect: a new writer starts from an empty log."
+        },
+        {
+          "id": "tl-grant",
+          "from": "tl-open",
+          "to": "tl-open",
+          "on": "twr-lease-granted",
+          "effects": [
+            {
+              "set": "epoch",
+              "to": "event.epoch"
+            }
+          ]
+        },
+        {
+          "id": "tl-accept-stale",
+          "from": "tl-open",
+          "to": "tl-open",
+          "on": "twr-append",
+          "effects": [
+            {
+              "set": "stale",
+              "to": true
+            },
+            {
+              "set": "length",
+              "to": "length + 1"
+            },
+            {
+              "emit": "twr-appended",
+              "after": 1,
+              "payload": {
+                "writer": "event.writer"
+              }
+            }
+          ],
+          "guard": "event.epoch != epoch",
+          "faultOnly": true,
+          "description": "Defect: an append under a superseded lease is accepted."
+        },
+        {
+          "id": "tl-accept",
+          "from": "tl-open",
+          "to": "tl-open",
+          "on": "twr-append",
+          "effects": [
+            {
+              "set": "length",
+              "to": "length + 1"
+            },
+            {
+              "emit": "twr-appended",
+              "after": 1,
+              "payload": {
+                "writer": "event.writer"
+              }
+            }
+          ],
+          "guard": "event.epoch == epoch"
+        },
+        {
+          "id": "tl-fence",
+          "from": "tl-open",
+          "to": "tl-open",
+          "on": "twr-append",
+          "effects": [
+            {
+              "emit": "twr-fenced",
+              "payload": {
+                "writer": "event.writer"
+              }
+            }
+          ],
+          "guard": "event.epoch != epoch"
+        }
+      ]
+    },
+    {
+      "id": "twr-writer-a-flow",
+      "name": "Writer A of one tenant",
+      "subject": "runtime",
+      "initial": "twa-standby",
+      "description": "A writer that, once it holds the lease, decides intents in order, appends each and replies once it is durable (D-PERF-1).",
+      "variables": [
+        {
+          "name": "epoch",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "replied",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "twa-standby",
+          "name": "Standby"
+        },
+        {
+          "id": "twa-ready",
+          "name": "Ready"
+        },
+        {
+          "id": "twa-deciding",
+          "name": "Deciding"
+        },
+        {
+          "id": "twa-appending",
+          "name": "Appending"
+        },
+        {
+          "id": "twa-fenced",
+          "name": "Fenced",
+          "terminal": true
+        }
+      ],
+      "transitions": [
+        {
+          "id": "twa-grant",
+          "from": "twa-standby",
+          "to": "twa-ready",
+          "on": "twr-lease-granted",
+          "effects": [
+            {
+              "set": "epoch",
+              "to": "event.epoch"
+            }
+          ],
+          "guard": "event.writer == 'a'"
+        },
+        {
+          "id": "twa-decide",
+          "from": "twa-ready",
+          "to": "twa-deciding",
+          "on": "twr-intent",
+          "effects": [
+            {
+              "emit": "twr-decided",
+              "after": 1,
+              "payload": {
+                "writer": "'a'"
+              }
+            }
+          ]
+        },
+        {
+          "id": "twa-reply-early",
+          "from": "twa-deciding",
+          "to": "twa-appending",
+          "on": "twr-decided",
+          "effects": [
+            {
+              "set": "replied",
+              "to": "replied + 1"
+            },
+            {
+              "emit": "twr-replied",
+              "payload": {
+                "writer": "'a'"
+              }
+            },
+            {
+              "emit": "twr-append",
+              "payload": {
+                "epoch": "epoch",
+                "writer": "'a'"
+              }
+            }
+          ],
+          "guard": "event.writer == 'a'",
+          "faultOnly": true,
+          "description": "Defect: replies before the batch is durable."
+        },
+        {
+          "id": "twa-append",
+          "from": "twa-deciding",
+          "to": "twa-appending",
+          "on": "twr-decided",
+          "effects": [
+            {
+              "emit": "twr-append",
+              "payload": {
+                "epoch": "epoch",
+                "writer": "'a'"
+              }
+            }
+          ],
+          "guard": "event.writer == 'a'"
+        },
+        {
+          "id": "twa-acked",
+          "from": "twa-appending",
+          "to": "twa-ready",
+          "on": "twr-appended",
+          "effects": [
+            {
+              "set": "replied",
+              "to": "replied + 1"
+            },
+            {
+              "emit": "twr-replied",
+              "payload": {
+                "writer": "'a'"
+              }
+            }
+          ],
+          "guard": "event.writer == 'a'"
+        },
+        {
+          "id": "twa-refused",
+          "from": "twa-appending",
+          "to": "twa-fenced",
+          "on": "twr-fenced",
+          "effects": [],
+          "guard": "event.writer == 'a'"
+        }
+      ]
+    },
+    {
+      "id": "twr-writer-b-flow",
+      "name": "Writer B of one tenant",
+      "subject": "runtime",
+      "initial": "twb-standby",
+      "description": "A writer that, once it holds the lease, decides intents in order, appends each and replies once it is durable (D-PERF-1).",
+      "variables": [
+        {
+          "name": "epoch",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "replied",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "twb-standby",
+          "name": "Standby"
+        },
+        {
+          "id": "twb-ready",
+          "name": "Ready"
+        },
+        {
+          "id": "twb-deciding",
+          "name": "Deciding"
+        },
+        {
+          "id": "twb-appending",
+          "name": "Appending"
+        },
+        {
+          "id": "twb-fenced",
+          "name": "Fenced",
+          "terminal": true
+        }
+      ],
+      "transitions": [
+        {
+          "id": "twb-grant",
+          "from": "twb-standby",
+          "to": "twb-ready",
+          "on": "twr-lease-granted",
+          "effects": [
+            {
+              "set": "epoch",
+              "to": "event.epoch"
+            }
+          ],
+          "guard": "event.writer == 'b'"
+        },
+        {
+          "id": "twb-decide",
+          "from": "twb-ready",
+          "to": "twb-deciding",
+          "on": "twr-intent",
+          "effects": [
+            {
+              "emit": "twr-decided",
+              "after": 1,
+              "payload": {
+                "writer": "'b'"
+              }
+            }
+          ]
+        },
+        {
+          "id": "twb-reply-early",
+          "from": "twb-deciding",
+          "to": "twb-appending",
+          "on": "twr-decided",
+          "effects": [
+            {
+              "set": "replied",
+              "to": "replied + 1"
+            },
+            {
+              "emit": "twr-replied",
+              "payload": {
+                "writer": "'b'"
+              }
+            },
+            {
+              "emit": "twr-append",
+              "payload": {
+                "epoch": "epoch",
+                "writer": "'b'"
+              }
+            }
+          ],
+          "guard": "event.writer == 'b'",
+          "faultOnly": true,
+          "description": "Defect: replies before the batch is durable."
+        },
+        {
+          "id": "twb-append",
+          "from": "twb-deciding",
+          "to": "twb-appending",
+          "on": "twr-decided",
+          "effects": [
+            {
+              "emit": "twr-append",
+              "payload": {
+                "epoch": "epoch",
+                "writer": "'b'"
+              }
+            }
+          ],
+          "guard": "event.writer == 'b'"
+        },
+        {
+          "id": "twb-acked",
+          "from": "twb-appending",
+          "to": "twb-ready",
+          "on": "twr-appended",
+          "effects": [
+            {
+              "set": "replied",
+              "to": "replied + 1"
+            },
+            {
+              "emit": "twr-replied",
+              "payload": {
+                "writer": "'b'"
+              }
+            }
+          ],
+          "guard": "event.writer == 'b'"
+        },
+        {
+          "id": "twb-refused",
+          "from": "twb-appending",
+          "to": "twb-fenced",
+          "on": "twr-fenced",
+          "effects": [],
+          "guard": "event.writer == 'b'"
+        }
+      ]
     }
   ],
   "faults": [
@@ -43724,7 +44342,45 @@
     {"id":"defect-window-closes-silently","name":"Defect: ends a pin at the close of the window without reporting the dependent","kind":"enable-transition","transition":"rpn-window-close-silent","description":"Defect: ends a pin at the close of the window without reporting the dependent."},
     {"id":"another-entity-takes-the-name","name":"Another entity is created under the former name","kind":"inject-event","event":"nre-b-created","at":2,"description":"A concurrent actor creates a different entity under the name the first entity had."},
     {"id":"defect-resolves-by-name","name":"Defect: resolves a dependent by name instead of by identity","kind":"enable-transition","transition":"nre-resolve-by-name","description":"Defect: resolves a dependent by name instead of by identity."},
-    {"id":"defect-lossy-switch-back","name":"Defect: switches back to the old shape although it cannot hold the data written","kind":"enable-transition","transition":"swb-switch-back-lossy","description":"Defect: switches back to the old shape although it cannot hold the data written."}
+    {"id":"defect-lossy-switch-back","name":"Defect: switches back to the old shape although it cannot hold the data written","kind":"enable-transition","transition":"swb-switch-back-lossy","description":"Defect: switches back to the old shape although it cannot hold the data written."},
+    {
+      "id": "twr-append-slow",
+      "name": "An append is slow to become durable",
+      "kind": "delay-event",
+      "event": "twr-append",
+      "by": 3,
+      "description": "A slow fsync: the reply must still wait for durability."
+    },
+    {
+      "id": "twr-append-stalled",
+      "name": "A writer stalls before its append reaches the log",
+      "kind": "delay-event",
+      "event": "twr-append",
+      "by": 10,
+      "occurrence": 1,
+      "description": "The writer is paused long enough for another writer to take over (fm-worker-stalls)."
+    },
+    {
+      "id": "defect-twr-accept-stale",
+      "name": "The log accepts an append under a superseded lease",
+      "kind": "enable-transition",
+      "transition": "tl-accept-stale",
+      "description": "The defect that TWR-001 forbids."
+    },
+    {
+      "id": "defect-twr-reply-early",
+      "name": "Writer A replies before its batch is durable",
+      "kind": "enable-transition",
+      "transition": "twa-reply-early",
+      "description": "The defect that TWR-003 forbids."
+    },
+    {
+      "id": "defect-twr-forget-log",
+      "name": "A writer that takes over starts from an empty log",
+      "kind": "enable-transition",
+      "transition": "tl-forget",
+      "description": "The defect that TWR-006 forbids."
+    }
   ],
   "scenarios": [
     {"id":"link-used-twice","name":"A link is used, then presented again","description":"The second presentation is refused.","behaviors":["emailed-link-flow"],"steps":[{"at":0,"event":"ml-requested"},{"at":2,"event":"ml-presented","payload":{"token":"good","browser":"requester"},"note":"The person follows the link."},{"at":4,"event":"ml-presented","payload":{"token":"good","browser":"requester"},"note":"The same link again."}]},
@@ -58429,7 +59085,145 @@
     {"id":"window-closes-on-an-unmigrated-dependent","name":"The window closes on a dependent that has not migrated","description":"A removal is refused while the pin remains. The deprecation window closes and the dependent is reported. The removal is requested again and applies.","behaviors":["pinned-removal-flow"],"steps":[{"at":0,"event":"rpn-removal-requested"},{"at":1,"event":"rpn-window-closed"},{"at":2,"event":"rpn-removal-requested"}]},
     {"id":"old-name-is-taken-by-another-entity","name":"A different entity takes the former name","description":"The entity is renamed, a different entity is created under its former name, and the dependent is evaluated.","behaviors":["name-reuse-flow"],"faults":["another-entity-takes-the-name"],"steps":[{"at":1,"event":"nre-a-renamed"},{"at":3,"event":"nre-evaluated"}]},
     {"id":"switch-back-after-new-data","name":"A switch back after the dependent wrote a second element","description":"The dependent migrates forward, writes a second element and is asked to switch back.","behaviors":["switch-back-flow"],"steps":[{"at":1,"event":"swb-migrated-forward"},{"at":2,"event":"swb-element-added"},{"at":3,"event":"swb-switch-back-requested"}]},
-    {"id":"switch-back-before-new-data","name":"A switch back before the dependent wrote anything new","description":"The dependent migrates forward and is asked to switch back before it writes.","behaviors":["switch-back-flow"],"steps":[{"at":1,"event":"swb-migrated-forward"},{"at":2,"event":"swb-switch-back-requested"}]}
+    {"id":"switch-back-before-new-data","name":"A switch back before the dependent wrote anything new","description":"The dependent migrates forward and is asked to switch back before it writes.","behaviors":["switch-back-flow"],"steps":[{"at":1,"event":"swb-migrated-forward"},{"at":2,"event":"swb-switch-back-requested"}]},
+    {
+      "id": "twr-writes-in-order",
+      "name": "Two writes by one writer",
+      "description": "Writer A takes the lease and two intents follow.",
+      "behaviors": [
+        "twr-lease-flow",
+        "twr-log-flow",
+        "twr-writer-a-flow",
+        "twr-writer-b-flow"
+      ],
+      "faults": [],
+      "steps": [
+        {
+          "at": 0,
+          "event": "twr-takeover",
+          "payload": {
+            "writer": "a"
+          }
+        },
+        {
+          "at": 2,
+          "event": "twr-intent"
+        },
+        {
+          "at": 6,
+          "event": "twr-intent"
+        }
+      ]
+    },
+    {
+      "id": "twr-durability-slow",
+      "name": "Two writes with a slow append",
+      "description": "As twr-writes-in-order, with every append 3 ticks slow.",
+      "behaviors": [
+        "twr-lease-flow",
+        "twr-log-flow",
+        "twr-writer-a-flow",
+        "twr-writer-b-flow"
+      ],
+      "faults": [
+        "twr-append-slow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "twr-takeover",
+          "payload": {
+            "writer": "a"
+          }
+        },
+        {
+          "at": 2,
+          "event": "twr-intent"
+        },
+        {
+          "at": 9,
+          "event": "twr-intent"
+        }
+      ]
+    },
+    {
+      "id": "twr-stale-writer",
+      "name": "A stalled writer resumes after a takeover",
+      "description": "Writer A decides an intent and stalls before its append reaches the log; writer B takes over and writes; A's append then arrives under the superseded lease.",
+      "behaviors": [
+        "twr-lease-flow",
+        "twr-log-flow",
+        "twr-writer-a-flow",
+        "twr-writer-b-flow"
+      ],
+      "faults": [
+        "twr-append-stalled"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "twr-takeover",
+          "payload": {
+            "writer": "a"
+          }
+        },
+        {
+          "at": 2,
+          "event": "twr-intent"
+        },
+        {
+          "at": 5,
+          "event": "twr-takeover",
+          "payload": {
+            "writer": "b"
+          }
+        },
+        {
+          "at": 7,
+          "event": "twr-intent"
+        }
+      ]
+    },
+    {
+      "id": "twr-takeover-after-writes",
+      "name": "A takeover after acknowledged writes",
+      "description": "Writer A acknowledges two writes; writer B takes over and writes a third.",
+      "behaviors": [
+        "twr-lease-flow",
+        "twr-log-flow",
+        "twr-writer-a-flow",
+        "twr-writer-b-flow"
+      ],
+      "faults": [],
+      "steps": [
+        {
+          "at": 0,
+          "event": "twr-takeover",
+          "payload": {
+            "writer": "a"
+          }
+        },
+        {
+          "at": 2,
+          "event": "twr-intent"
+        },
+        {
+          "at": 6,
+          "event": "twr-intent"
+        },
+        {
+          "at": 10,
+          "event": "twr-takeover",
+          "payload": {
+            "writer": "b"
+          }
+        },
+        {
+          "at": 12,
+          "event": "twr-intent"
+        }
+      ]
+    }
   ],
   "failureModes": [
     {"id":"fm-worker-stalls","name":"A worker stalls while holding a lease","kind":"stop","target":"automation-worker","scope":"process","rate":{"value":1,"per":"day","source":"a-planning-rates"},"description":"A worker stops responding and later resumes with the lease it held.","modelling":"exercised"},
