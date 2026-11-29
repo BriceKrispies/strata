@@ -1,0 +1,51 @@
+12:51:41 calibration
+12:51:41 profile burst
+12:51:42 profile loop
+12:51:42 profile merged
+12:51:42 real (held out)
+12:51:43 done real: real --n 8 --trials 10
+12:51:43 done real: real --n 16 --trials 10
+12:51:45 done real: real --n 32 --trials 10
+12:51:47 done real: real --n 64 --trials 10
+12:51:50 done real: real --n 128 --trials 10
+12:51:56 done real: real --n 256 --trials 10
+12:52:02 done real: real --n 1000 --trials 3
+12:52:07 done real-loop: real --n 16 --loop 40 --trials 5
+12:52:13 done real-loop: real --n 32 --loop 20 --trials 5
+12:52:19 done real-loop: real --n 64 --loop 10 --trials 5
+12:52:19 simulated (predictions)
+12:52:27 done sim-busy0: sim --n 8 --trials 10 --profile crates/contention-lab/results/v2/profile.json --wake-busy 0
+12:52:35 done sim-busy0: sim --n 16 --trials 10 --profile crates/contention-lab/results/v2/profile.json --wake-busy 0
+12:52:43 done sim-busy0: sim --n 32 --trials 10 --profile crates/contention-lab/results/v2/profile.json --wake-busy 0
+12:52:54 done sim-busy0: sim --n 64 --trials 10 --profile crates/contention-lab/results/v2/profile.json --wake-busy 0
+12:53:07 done sim-busy0: sim --n 128 --trials 10 --profile crates/contention-lab/results/v2/profile.json --wake-busy 0
+12:53:27 done sim-busy0: sim --n 256 --trials 10 --profile crates/contention-lab/results/v2/profile.json --wake-busy 0
+12:53:44 done sim-busy0: sim --n 1000 --trials 3 --profile crates/contention-lab/results/v2/profile.json --wake-busy 0
+12:53:58 done sim-loop-busy0: sim --n 16 --loop 40 --trials 5 --profile crates/contention-lab/results/v2/profile.json --wake-busy 0
+12:54:15 done sim-loop-busy0: sim --n 32 --loop 20 --trials 5 --profile crates/contention-lab/results/v2/profile.json --wake-busy 0
+12:54:32 done sim-loop-busy0: sim --n 64 --loop 10 --trials 5 --profile crates/contention-lab/results/v2/profile.json --wake-busy 0
+12:54:40 done sim-busy1: sim --n 8 --trials 10 --profile crates/contention-lab/results/v2/profile.json --wake-busy 1
+12:54:47 done sim-busy1: sim --n 16 --trials 10 --profile crates/contention-lab/results/v2/profile.json --wake-busy 1
+12:54:56 done sim-busy1: sim --n 32 --trials 10 --profile crates/contention-lab/results/v2/profile.json --wake-busy 1
+12:55:06 done sim-busy1: sim --n 64 --trials 10 --profile crates/contention-lab/results/v2/profile.json --wake-busy 1
+12:55:20 done sim-busy1: sim --n 128 --trials 10 --profile crates/contention-lab/results/v2/profile.json --wake-busy 1
+12:55:39 done sim-busy1: sim --n 256 --trials 10 --profile crates/contention-lab/results/v2/profile.json --wake-busy 1
+12:55:56 done sim-busy1: sim --n 1000 --trials 3 --profile crates/contention-lab/results/v2/profile.json --wake-busy 1
+12:56:10 done sim-loop-busy1: sim --n 16 --loop 40 --trials 5 --profile crates/contention-lab/results/v2/profile.json --wake-busy 1
+12:56:26 done sim-loop-busy1: sim --n 32 --loop 20 --trials 5 --profile crates/contention-lab/results/v2/profile.json --wake-busy 1
+12:56:44 done sim-loop-busy1: sim --n 64 --loop 10 --trials 5 --profile crates/contention-lab/results/v2/profile.json --wake-busy 1
+12:56:51 done sim-busy3: sim --n 8 --trials 10 --profile crates/contention-lab/results/v2/profile.json --wake-busy 3
+12:56:59 done sim-busy3: sim --n 16 --trials 10 --profile crates/contention-lab/results/v2/profile.json --wake-busy 3
+12:57:07 done sim-busy3: sim --n 32 --trials 10 --profile crates/contention-lab/results/v2/profile.json --wake-busy 3
+12:57:18 done sim-busy3: sim --n 64 --trials 10 --profile crates/contention-lab/results/v2/profile.json --wake-busy 3
+12:57:31 done sim-busy3: sim --n 128 --trials 10 --profile crates/contention-lab/results/v2/profile.json --wake-busy 3
+12:57:51 done sim-busy3: sim --n 256 --trials 10 --profile crates/contention-lab/results/v2/profile.json --wake-busy 3
+12:58:08 done sim-busy3: sim --n 1000 --trials 3 --profile crates/contention-lab/results/v2/profile.json --wake-busy 3
+12:58:24 done sim-loop-busy3: sim --n 16 --loop 40 --trials 5 --profile crates/contention-lab/results/v2/profile.json --wake-busy 3
+12:58:43 done sim-loop-busy3: sim --n 32 --loop 20 --trials 5 --profile crates/contention-lab/results/v2/profile.json --wake-busy 3
+12:59:02 done sim-loop-busy3: sim --n 64 --loop 10 --trials 5 --profile crates/contention-lab/results/v2/profile.json --wake-busy 3
+12:59:02 live-cost simulator, for comparison
+12:59:06 done sim-live: sim --n 16 --trials 5 --live
+12:59:11 done sim-live: sim --n 64 --trials 5 --live
+12:59:24 done sim-live: sim --n 256 --trials 5 --live
+12:59:24 all done
