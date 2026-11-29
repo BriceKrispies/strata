@@ -717,6 +717,6 @@ groups:
           boundary: "b-2"
           severity: warning
         annotations:
-          summary: "One tenant SHALL sustain 5,000 writes per second with the commit confirmed within 50 ms at the 99th percentile and no write refused for a conflict."
+          summary: "One tenant SHALL sustain 5,000 writes per second with the commit confirmed within 50 milliseconds at the 99th percentile."
           metric_placeholder: "true"
           threshold: "p99 latency above 0.05 s"
