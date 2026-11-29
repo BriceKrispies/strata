@@ -67,6 +67,7 @@ section, the items of its area:
 | `functions.jsonc` | `functions`, `exampleFixtures` | specc (the transcribed function layer) |
 | `frontend.jsonc` | an area part: the items of any section whose id starts `fe-`, `d-fe-` or `copy-browser-` (today decisions, copies and requirements of the browser client; docs/frontend.md) | each item's consumer, as above, through the manifest |
 | `design-system.jsonc` | an area part: the items of any section whose id is `ds-` and a number or starts `d-ds-` (today decisions and requirements of the design system and agentic composition; docs/design-system.md) | each item's consumer, as above, through the manifest |
+| `performance.jsonc` | an area part: the items of any section whose id starts `perf-` or `d-perf-`, and the sections `resources`, `workloads` and `requestClasses` (the performance model of a tenant's write path, with costs measured by `crates/contention-lab`, run by Exegra; docs/ for the design it models) | Exegra, which simulates it |
 
 An area part keeps one area's items in one file for the people who work on it. The tools resolve the
 manifest, so it changes nothing they compute: an array section may be in several parts, and an id in
