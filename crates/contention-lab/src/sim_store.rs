@@ -3,9 +3,11 @@
 use crate::sim::gate;
 use std::sync::Arc;
 use strata_storage_api::*;
-use strata_storage_api::segments as seg;
+use strata_storage_api::jobs::*;
 use strata_kernel::*;
-use strata_kernel::segments as kseg;
+use strata_kernel::ext::*;
+use strata_kernel::segments as seg;
+use strata_storage_api::segments;
 
 /// The store the simulated process sees: every call passes the simulator's gate (which charges
 /// it virtual time and holds the resources it needs), then reaches `inner`.

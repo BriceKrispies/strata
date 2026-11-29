@@ -121,7 +121,10 @@ impl State {
                 }
                 Step::ReleaseCore => match self.core_waiters.pop_front() {
                     // The core passes straight to the next waiter, whose TakeCore is now done.
-                    Some(next) => self.schedule(self.now, next),
+                    Some(next) => {
+                        let now = self.now;
+                        self.schedule(now, next)
+                    }
                     None => self.cores_free += 1,
                 },
                 Step::Take(resource) => {
@@ -148,13 +151,15 @@ impl State {
                     match pick {
                         Some(at) => {
                             let next = holder.waiters.remove(at).unwrap();
-                            self.schedule(self.now, next);
+                            let now = self.now;
+                            self.schedule(now, next);
                         }
                         None => holder.held = false,
                     }
                 }
                 Step::Wait(ns) => {
-                    self.schedule(self.now + ns, task);
+                    let at = self.now + ns;
+                    self.schedule(at, task);
                     return false;
                 }
                 Step::Resume => return true,
@@ -357,7 +362,8 @@ pub fn run<T: Send + 'static>(
                 state = sim.turn.wait(state).unwrap_or_else(|p| p.into_inner());
             }
             // The task queued its next steps; take them now, at the same virtual time.
-            state.schedule(state.now, task);
+            let now = state.now;
+            state.schedule(now, task);
         }
     }
     let stuck: Vec<Task> = (0..n)
