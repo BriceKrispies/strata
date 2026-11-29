@@ -7,7 +7,7 @@
 //! contention-lab profile --n 2,4 [--trials T] --out FILE
 //! contention-lab sim     --n N [--loop M] [--trials T] [--grant futex|fifo|random] [--cores C]
 //!                        (--profile FILE | --live) [--wake-busy K]
-//! contention-lab handoff [--samples S] [--busy K]
+//! contention-lab handoff [--samples S] [--busy K] [--out FILE]
 //! ```
 //!
 //! `--n` is the number of concurrent workers. Each makes `--loop` requests one after another
@@ -237,6 +237,11 @@ fn main() {
         "handoff" => {
             let ns = sim::measure_wake_ns(args.num("samples", 2000), args.num("busy", 0));
             let at = |p: f64| ns[((p / 100.0) * (ns.len() - 1) as f64).round() as usize];
+            // --out FILE: every sample, for a model that draws from them.
+            if let Some(out) = args.get("out") {
+                let line = json!({"mode": "handoff", "busy": args.num("busy", 0), "wake_ns": ns});
+                std::fs::write(out, line.to_string()).unwrap();
+            }
             eprintln!(
                 "RESULT {}",
                 json!({"mode": "handoff", "busy": args.num("busy", 0), "samples": ns.len(),

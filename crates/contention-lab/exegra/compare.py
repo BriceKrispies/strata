@@ -14,7 +14,7 @@ def real(path, loop):
 R = {**real('real.jsonl', False), **real('real-loop.jsonl', True)}
 M = collections.defaultdict(list)
 for l in open(sys.argv[1]):
-    r = json.loads(l); M[(r['scenario'], r.get('wake_us', r.get('variant')))].append((r['fail_pct'], r['latency_ms']['0.5'], r['latency_ms']['0.9']))
+    r = json.loads(l); M[(r['scenario'], r.get('wake_us', r.get('wake', r.get('variant'))))].append((r['fail_pct'], r['latency_ms']['0.5'], r['latency_ms']['0.9']))
 mean = lambda xs, i: statistics.fmean(x[i] for x in xs)
 wakes = sorted({w for _, w in M}, key=lambda w: (w is None, str(w)))
 order = [f"perf-burst-{n}" for n in (8, 16, 32, 64, 128, 256)] + [f"perf-sustained-{n}" for n in (16, 32, 64)]
