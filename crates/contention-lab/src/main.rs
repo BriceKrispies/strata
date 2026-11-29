@@ -1,15 +1,51 @@
-//! `contention-lab real <n> [trials]` and `contention-lab sim <n> [trials] [fifo|random|futex] [cores]`.
+//! The contention lab's command line. Every command writes its results to standard error as lines
+//! starting `RESULT ` (a JSON object), so the backend's log lines on standard output can never be
+//! spliced into them; a `progress:` line follows each trial.
 //!
-//! Each trial uses a fresh database file under `target/contention-lab/` and writes one line to
-//! standard error, `RESULT ` and a JSON object: the mode, the trial, and the summary of
-//! [`strata_contention_lab::summarise`]. A `progress:` line follows each trial.
+//! ```text
+//! contention-lab real    --n N [--loop M] [--trials T]
+//! contention-lab profile --n 2,4 [--trials T] --out FILE
+//! contention-lab sim     --n N [--loop M] [--trials T] [--grant futex|fifo|random] [--cores C]
+//!                        (--profile FILE | --live) [--wake-busy K]
+//! contention-lab handoff [--samples S] [--busy K]
+//! ```
+//!
+//! `--n` is the number of concurrent workers. Each makes `--loop` requests one after another
+//! (default 1: a burst of N requests released together); with `--loop`, N stays the number in
+//! flight, as under the backend's admission limit of 16 per tenant.
 
-use serde_json::json;
+use serde_json::{json, Value};
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Barrier};
 use std::time::Instant;
-use strata_contention_lab::sim::{self, Grant, SimConfig};
+use strata_contention_lab::sim::{self, Costs, Grant, Profile, Recorder, SimConfig};
 use strata_contention_lab::*;
+
+struct Args(BTreeMap<String, String>);
+
+impl Args {
+    fn parse(raw: &[String]) -> Args {
+        let mut map = BTreeMap::new();
+        let mut it = raw.iter();
+        while let Some(flag) = it.next() {
+            let key = flag.strip_prefix("--").unwrap_or_else(|| panic!("unexpected {flag}"));
+            if key == "live" {
+                map.insert(key.to_string(), "true".to_string());
+            } else {
+                let value = it.next().unwrap_or_else(|| panic!("--{key} needs a value"));
+                map.insert(key.to_string(), value.clone());
+            }
+        }
+        Args(map)
+    }
+    fn get(&self, key: &str) -> Option<&str> {
+        self.0.get(key).map(String::as_str)
+    }
+    fn num(&self, key: &str, default: usize) -> usize {
+        self.get(key).map_or(default, |v| v.parse().expect(key))
+    }
+}
 
 fn db_path(mode: &str, n: usize, trial: usize) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -17,142 +53,199 @@ fn db_path(mode: &str, n: usize, trial: usize) -> PathBuf {
         .join(format!("{mode}-{n}-{trial}-{}.db", std::process::id()))
 }
 
-fn real(n: usize, trial: usize) -> serde_json::Value {
-    let app = real_app(fresh_store(&db_path("real", n, trial)));
+/// One worker: `m` requests one after another, each timed by `clock` around the request.
+fn worker(
+    app: &strata_backend::app::Shared,
+    note: strata_kernel::RecordId,
+    w: usize,
+    m: usize,
+    clock: fn() -> u64,
+) -> Vec<(Outcome, u64)> {
+    (0..m)
+        .map(|j| {
+            let started = clock();
+            let outcome = update(app, note, w * m + j);
+            let ended = sim::end_of_request().unwrap_or_else(clock);
+            (outcome, ended - started)
+        })
+        .collect()
+}
+
+fn wall_ns() -> u64 {
+    static START: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
+    START.get_or_init(Instant::now).elapsed().as_nanos() as u64
+}
+
+fn virtual_ns() -> u64 {
+    sim::now_ns().expect("a simulated task")
+}
+
+/// `n` real threads released together; `recorder` records their costs when given.
+fn real(n: usize, m: usize, trial: usize, recorder: Option<&'static Recorder>) -> Value {
+    let store = fresh_store(&db_path("real", n, trial));
+    // Recording needs the measuring layer; it changes no decision of the real code.
+    let app = if recorder.is_some() {
+        simulated_app(store)
+    } else {
+        real_app(store)
+    };
     let note = install(&app);
     let before = revision(&app);
     let barrier = Arc::new(Barrier::new(n));
+    let started = Instant::now();
     let threads: Vec<_> = (0..n)
-        .map(|i| {
+        .map(|w| {
             let app = app.clone();
             let barrier = barrier.clone();
             std::thread::Builder::new()
                 .stack_size(8 << 20)
                 .spawn(move || {
+                    if let Some(recorder) = recorder {
+                        recorder.on_this_thread();
+                    }
                     barrier.wait();
-                    let started = Instant::now();
-                    let outcome = update(&app, note, i);
-                    (outcome, started.elapsed().as_nanos() as u64)
+                    worker(&app, note, w, m, wall_ns)
                 })
                 .unwrap()
         })
         .collect();
-    let (outcomes, latencies): (Vec<_>, Vec<_>) =
-        threads.into_iter().map(|t| t.join().unwrap()).unzip();
+    let all: Vec<(Outcome, u64)> = threads.into_iter().flat_map(|t| t.join().unwrap()).collect();
+    let elapsed = started.elapsed();
+    let (outcomes, latencies): (Vec<_>, Vec<_>) = all.into_iter().unzip();
     let mut summary = summarise(&outcomes, &latencies);
     summary["commits_by_revision"] = json!(revision(&app) - before);
+    summary["elapsed_ms"] = json!(elapsed.as_secs_f64() * 1e3);
     summary
 }
 
-fn simulated(n: usize, trial: usize, grant: Grant, cores: usize) -> serde_json::Value {
+fn simulated(n: usize, m: usize, trial: usize, config: SimConfig) -> Value {
     let app = simulated_app(fresh_store(&db_path("sim", n, trial)));
     // Installing runs outside the simulator (no task is current), as in the real run.
     let note = install(&app);
     let before = revision(&app);
-    let wake_ns = if grant == Grant::Futex {
-        sim::measure_wake_ns(300)
-    } else {
-        Vec::new()
-    };
-    let wake_p50 = wake_ns.get(wake_ns.len() / 2).copied();
-    let config = SimConfig {
-        cores,
-        grant,
-        seed: 0x5EED ^ trial as u64,
-        wake_ns,
-    };
-    let worker = app.clone();
-    let report = sim::run(&config, n, move |i| update(&worker, note, i));
-    let outcomes: Vec<Outcome> = report.tasks.iter().map(|t| t.output.clone()).collect();
-    let latencies: Vec<u64> = report.tasks.iter().map(|t| t.finished_ns).collect();
+    let worker_app = app.clone();
+    let report = sim::run(&config, n, move |w| worker(&worker_app, note, w, m, virtual_ns));
+    let all: Vec<(Outcome, u64)> = report.tasks.iter().flat_map(|t| t.output.clone()).collect();
+    let (outcomes, latencies): (Vec<_>, Vec<_>) = all.into_iter().unzip();
     let mut summary = summarise(&outcomes, &latencies);
     summary["commits_by_revision"] = json!(revision(&app) - before);
-    let mut calls = std::collections::BTreeMap::<&str, u64>::new();
+    let mut calls = BTreeMap::<&str, u64>::new();
     for t in &report.tasks {
         for (name, count) in &t.calls {
             *calls.entry(name).or_default() += *count as u64;
         }
     }
     summary["store_calls"] = json!(calls);
-    summary["virtual_ms"] = json!(report.virtual_ns as f64 / 1e6);
-    summary["real_code_ms"] = json!(report.real_code_ns as f64 / 1e6);
+    summary["elapsed_ms"] = json!(report.virtual_ns as f64 / 1e6);
     summary["lost_wakeups"] = json!(report.lost_wakeups);
-    summary["wake_p50_us"] = json!(wake_p50.map(|ns| ns as f64 / 1e3));
+    summary["unprofiled"] = json!(report.unprofiled);
     summary
 }
 
-/// `contention-lab handoff [samples]`: how long a thread asleep on a `std::sync::Mutex` takes to
-/// hold it after the holder releases it, on this machine. A measurement of the lock alone, made
-/// apart from any contention run: the simulator's `futex` grant uses it as the wake-up delay.
-fn handoff(samples: usize) {
-    use std::sync::Mutex;
-    let mut ns = Vec::with_capacity(samples);
-    for _ in 0..samples {
-        let lock = Arc::new(Mutex::new(Instant::now()));
-        let guard = lock.lock().unwrap();
-        let waiter = {
-            let lock = lock.clone();
-            std::thread::spawn(move || {
-                let released_at = *lock.lock().unwrap();
-                released_at.elapsed().as_nanos() as u64
-            })
-        };
-        // Long enough for the waiter to have stopped spinning and gone to sleep in the kernel.
-        std::thread::sleep(std::time::Duration::from_millis(2));
-        let mut guard = guard;
-        *guard = Instant::now();
-        drop(guard);
-        ns.push(waiter.join().unwrap());
-    }
-    ns.sort_unstable();
-    let at = |p: f64| ns[((p / 100.0) * (ns.len() - 1) as f64).round() as usize];
+fn emit(line: Value, what: &str, trial: usize, trials: usize, started: Instant) {
+    eprintln!("RESULT {line}");
     eprintln!(
-        "RESULT {}",
-        json!({"mode": "handoff", "samples": samples,
-               "ns": {"p10": at(10.0), "p50": at(50.0), "p90": at(90.0), "p99": at(99.0)}})
+        "progress: {what} trial {}/{trials} done, {:.1}s since start",
+        trial + 1,
+        started.elapsed().as_secs_f64()
     );
 }
 
 fn main() {
-    let args: Vec<String> = std::env::args().collect();
-    if args.get(1).map(String::as_str) == Some("handoff") {
-        handoff(args.get(2).map_or(2000, |s| s.parse().unwrap()));
-        return;
-    }
-    let usage = "usage: contention-lab real <n> [trials] | sim <n> [trials] [fifo|random|futex] [cores]";
-    let mode = args.get(1).expect(usage).clone();
-    let n: usize = args.get(2).expect(usage).parse().expect(usage);
-    let trials: usize = args.get(3).map_or(1, |t| t.parse().expect(usage));
-    let grant = match args.get(4).map(String::as_str) {
-        None | Some("random") => Grant::Random,
-        Some("fifo") => Grant::Fifo,
-        Some("futex") => Grant::Futex,
-        Some(_) => panic!("{usage}"),
-    };
-    let cores: usize = args.get(5).map_or_else(
-        || std::thread::available_parallelism().map_or(1, |c| c.get()),
-        |c| c.parse().expect(usage),
-    );
+    let raw: Vec<String> = std::env::args().collect();
+    let command = raw.get(1).map(String::as_str).unwrap_or("");
+    let args = Args::parse(&raw[2.min(raw.len())..]);
     let started = Instant::now();
-    for trial in 0..trials {
-        let summary = match mode.as_str() {
-            "real" => real(n, trial),
-            "sim" => simulated(n, trial, grant, cores),
-            _ => panic!("{usage}"),
-        };
-        let mut line = json!({ "mode": mode, "trial": trial });
-        if mode == "sim" {
-            line["grant"] = json!(format!("{grant:?}"));
-            line["cores"] = json!(cores);
+    let trials = args.num("trials", 1);
+    let m = args.num("loop", 1);
+    match command {
+        "real" => {
+            let n = args.num("n", 1);
+            for trial in 0..trials {
+                let summary = real(n, m, trial, None);
+                let line = json!({"mode": "real", "workers": n, "loop": m, "trial": trial, "summary": summary});
+                emit(line, &format!("real n={n} loop={m}"), trial, trials, started);
+            }
         }
-        line["summary"] = summary;
-        // Results go to standard error, prefixed, so that the backend's log lines on standard
-        // output can never be spliced into them.
-        eprintln!("RESULT {line}");
-        eprintln!(
-            "progress: {mode} n={n} trial {}/{trials} done, {:.1}s since start",
-            trial + 1,
-            started.elapsed().as_secs_f64()
-        );
+        "profile" => {
+            let recorder: &'static Recorder = Box::leak(Box::default());
+            let ns: Vec<usize> = args
+                .get("n")
+                .unwrap_or("2,4")
+                .split(',')
+                .map(|s| s.parse().unwrap())
+                .collect();
+            for &n in &ns {
+                for trial in 0..trials {
+                    real(n, m, trial, Some(recorder));
+                    eprintln!("progress: profile n={n} trial {}/{trials}", trial + 1);
+                }
+            }
+            let profile = recorder.profile();
+            let out = args.get("out").expect("--out FILE");
+            std::fs::write(out, profile.to_json().to_string()).unwrap();
+            eprintln!(
+                "RESULT {}",
+                json!({"mode": "profile", "from_n": ns, "trials": trials, "loop": m, "out": out, "summary": profile.summary()})
+            );
+        }
+        "sim" => {
+            let n = args.num("n", 1);
+            let grant = match args.get("grant").unwrap_or("futex") {
+                "futex" => Grant::Futex,
+                "fifo" => Grant::Fifo,
+                "random" => Grant::Random,
+                other => panic!("unknown grant {other}"),
+            };
+            let cores = args.num(
+                "cores",
+                std::thread::available_parallelism().map_or(1, |c| c.get()),
+            );
+            let busy = args.num("wake-busy", 0);
+            let (costs, costs_name) = match (args.get("profile"), args.get("live")) {
+                (Some(path), None) => {
+                    let text = std::fs::read_to_string(path).expect("the profile file");
+                    let profile = Profile::from_json(&serde_json::from_str(&text).unwrap());
+                    (Costs::Profile(Arc::new(profile)), path.to_string())
+                }
+                (None, Some(_)) => (Costs::Live, "live".to_string()),
+                _ => panic!("give --profile FILE or --live"),
+            };
+            for trial in 0..trials {
+                let wake_ns = if grant == Grant::Futex {
+                    sim::measure_wake_ns(300, busy)
+                } else {
+                    Vec::new()
+                };
+                let wake_p50_us = wake_ns.get(wake_ns.len() / 2).map(|ns| *ns as f64 / 1e3);
+                let config = SimConfig {
+                    cores,
+                    grant,
+                    seed: 0x5EED ^ trial as u64,
+                    wake_ns,
+                    costs: costs.clone(),
+                };
+                let summary = simulated(n, m, trial, config);
+                let line = json!({
+                    "mode": "sim", "workers": n, "loop": m, "trial": trial,
+                    "grant": format!("{grant:?}"), "cores": cores, "costs": costs_name,
+                    "wake_busy": busy, "wake_p50_us": wake_p50_us, "summary": summary,
+                });
+                emit(line, &format!("sim n={n} loop={m}"), trial, trials, started);
+            }
+        }
+        "handoff" => {
+            let ns = sim::measure_wake_ns(args.num("samples", 2000), args.num("busy", 0));
+            let at = |p: f64| ns[((p / 100.0) * (ns.len() - 1) as f64).round() as usize];
+            eprintln!(
+                "RESULT {}",
+                json!({"mode": "handoff", "busy": args.num("busy", 0), "samples": ns.len(),
+                       "ns": {"p10": at(10.0), "p50": at(50.0), "p90": at(90.0), "p99": at(99.0)}})
+            );
+        }
+        _ => {
+            eprintln!("usage: see the documentation at the top of src/main.rs");
+            std::process::exit(2);
+        }
     }
 }
