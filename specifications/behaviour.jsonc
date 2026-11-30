@@ -13922,6 +13922,814 @@
           "tbl-records"
         ]
       }
+    },
+    {
+      "id": "m-role-closure-every-path-cases",
+      "kind": "invariant",
+      "models": "adm-1626",
+      "statement": "On the org fixtures, a principal holds exactly its direct, team and group-mapped roles and every role they imply, and no principal holds both roles of a conflicting pair; a conflict reached through each path (direct, team, implied) is detected.",
+      "evaluate": {
+        "method": "data-cases",
+        "relations": [
+          {
+            "id": "implies",
+            "statement": "Role r implies role s, directly or through other roles.",
+            "params": [
+              {
+                "name": "r",
+                "kinds": [
+                  "roles"
+                ]
+              },
+              {
+                "name": "s",
+                "kinds": [
+                  "roles"
+                ]
+              }
+            ],
+            "clauses": [
+              "s in r.value",
+              "exists m in r.value, implies(m, s)"
+            ]
+          },
+          {
+            "id": "holds",
+            "statement": "Principal p holds role r: directly, through a team, through an identity-provider group mapping, or implied by a role it holds.",
+            "params": [
+              {
+                "name": "p",
+                "kinds": [
+                  "members"
+                ]
+              },
+              {
+                "name": "r",
+                "kinds": [
+                  "roles"
+                ]
+              }
+            ],
+            "clauses": [
+              "r in p.value",
+              "exists m : memberships where m.principal == p, exists t in m.team, r in t.value",
+              "exists g : groupGrants where g.principal == p, exists q in g.group, r in q.value",
+              "exists q : roles, holds(p, q) && implies(q, r)"
+            ]
+          }
+        ],
+        "cases": [
+          {
+            "name": "paths",
+            "fixture": "fx-org-example-paths",
+            "expect": [
+              {
+                "relation": "holds",
+                "tuples": [
+                  [
+                    "user:ann",
+                    "owner"
+                  ],
+                  [
+                    "user:ann",
+                    "editor"
+                  ],
+                  [
+                    "user:ann",
+                    "author"
+                  ],
+                  [
+                    "user:bob",
+                    "editor"
+                  ],
+                  [
+                    "user:bob",
+                    "author"
+                  ],
+                  [
+                    "user:cy",
+                    "auditor"
+                  ],
+                  [
+                    "user:dan",
+                    "approver"
+                  ],
+                  [
+                    "user:eve",
+                    "payer"
+                  ]
+                ]
+              },
+              {
+                "rule": "forall c : conflicts, forall p : members, !(forall r in c.roles, holds(p, r))",
+                "holds": true
+              }
+            ]
+          },
+          {
+            "name": "separation",
+            "fixture": "fx-org-example-paths",
+            "expect": [
+              {
+                "rule": "forall c : conflicts, forall p : members, !(forall r in c.roles, holds(p, r))",
+                "holds": true
+              }
+            ]
+          }
+        ],
+        "negatives": [
+          {
+            "case": "separation",
+            "with": {
+              "members.user:cy": [
+                "auditor",
+                "owner"
+              ]
+            },
+            "note": "direct path: cy is given owner beside auditor"
+          },
+          {
+            "case": "separation",
+            "with": {
+              "memberships.0.principal": "user:cy"
+            },
+            "note": "team path: cy joins the desk team, which carries owner"
+          },
+          {
+            "case": "separation",
+            "with": {
+              "members.user:cy": [
+                "auditor",
+                "editor"
+              ]
+            },
+            "note": "implied path: cy is given editor, which implies author, beside auditor"
+          },
+          {
+            "case": "paths",
+            "with": {
+              "roles.editor": []
+            },
+            "note": "editor no longer implies author: the closure must change"
+          }
+        ]
+      }
+    },
+    {
+      "id": "m-role-conflict-group-path-cases",
+      "kind": "invariant",
+      "models": "adm-3215",
+      "statement": "On the org fixtures, a role granted through an identity-provider group mapping counts toward a conflicting pair, so a group grant that gives one principal both roles is detected.",
+      "evaluate": {
+        "method": "data-cases",
+        "relations": [
+          {
+            "id": "holds",
+            "statement": "Principal p holds role r directly or through an identity-provider group mapping.",
+            "params": [
+              {
+                "name": "p",
+                "kinds": [
+                  "members"
+                ]
+              },
+              {
+                "name": "r",
+                "kinds": [
+                  "roles"
+                ]
+              }
+            ],
+            "clauses": [
+              "r in p.value",
+              "exists g : groupGrants where g.principal == p, exists q in g.group, r in q.value"
+            ]
+          }
+        ],
+        "cases": [
+          {
+            "name": "separation",
+            "fixture": "fx-org-example-paths",
+            "expect": [
+              {
+                "relation": "holds",
+                "tuples": [
+                  [
+                    "user:bob",
+                    "editor"
+                  ],
+                  [
+                    "user:cy",
+                    "auditor"
+                  ],
+                  [
+                    "user:dan",
+                    "approver"
+                  ],
+                  [
+                    "user:eve",
+                    "payer"
+                  ]
+                ]
+              },
+              {
+                "rule": "forall c : conflicts, forall p : members, !(forall r in c.roles, holds(p, r))",
+                "holds": true
+              }
+            ]
+          },
+          {
+            "name": "rule-only",
+            "fixture": "fx-org-example-paths",
+            "expect": [
+              {
+                "rule": "forall c : conflicts, forall p : members, !(forall r in c.roles, holds(p, r))",
+                "holds": true
+              }
+            ]
+          }
+        ],
+        "negatives": [
+          {
+            "case": "rule-only",
+            "with": {
+              "groupGrants.0.principal": "user:eve"
+            },
+            "note": "eve, who holds payer, joins finance-approvers and so holds approver"
+          }
+        ]
+      }
+    },
+    {
+      "id": "m-role-implication-acyclic-cases",
+      "kind": "invariant",
+      "models": "adm-3214",
+      "statement": "On the org fixtures, the implication closure terminates on a cyclic declaration and names exactly the roles on the cycle (the RoleCycle refusal condition), and a conflicting pair one of whose roles implies the other is detected.",
+      "evaluate": {
+        "method": "data-cases",
+        "relations": [
+          {
+            "id": "implies",
+            "statement": "Role r implies role s, directly or through other roles.",
+            "params": [
+              {
+                "name": "r",
+                "kinds": [
+                  "roles"
+                ]
+              },
+              {
+                "name": "s",
+                "kinds": [
+                  "roles"
+                ]
+              }
+            ],
+            "clauses": [
+              "s in r.value",
+              "exists m in r.value, implies(m, s)"
+            ]
+          },
+          {
+            "id": "role-on-cycle",
+            "statement": "Role r implies itself.",
+            "params": [
+              {
+                "name": "r",
+                "kinds": [
+                  "roles"
+                ]
+              }
+            ],
+            "clauses": [
+              "implies(r, r)"
+            ]
+          },
+          {
+            "id": "holds",
+            "statement": "Principal p holds role r directly or implied.",
+            "params": [
+              {
+                "name": "p",
+                "kinds": [
+                  "members"
+                ]
+              },
+              {
+                "name": "r",
+                "kinds": [
+                  "roles"
+                ]
+              }
+            ],
+            "clauses": [
+              "r in p.value",
+              "exists q : roles, holds(p, q) && implies(q, r)"
+            ]
+          }
+        ],
+        "cases": [
+          {
+            "name": "cycle",
+            "fixture": "fx-org-example-cycle",
+            "expect": [
+              {
+                "relation": "role-on-cycle",
+                "tuples": [
+                  [
+                    "a"
+                  ],
+                  [
+                    "b"
+                  ],
+                  [
+                    "c"
+                  ]
+                ]
+              },
+              {
+                "relation": "holds",
+                "tuples": [
+                  [
+                    "user:zed",
+                    "a"
+                  ],
+                  [
+                    "user:zed",
+                    "b"
+                  ],
+                  [
+                    "user:zed",
+                    "c"
+                  ],
+                  [
+                    "user:zed",
+                    "d"
+                  ]
+                ]
+              },
+              {
+                "rule": "forall r : roles, !implies(r, r)",
+                "holds": false
+              }
+            ]
+          },
+          {
+            "name": "acyclic",
+            "fixture": "fx-org-example-paths",
+            "expect": [
+              {
+                "relation": "role-on-cycle",
+                "tuples": []
+              },
+              {
+                "rule": "forall r : roles, !implies(r, r)",
+                "holds": true
+              },
+              {
+                "rule": "forall c : conflicts, forall r in c.roles, forall s in c.roles, !implies(r, s)",
+                "holds": true
+              }
+            ]
+          },
+          {
+            "name": "conflict-implied",
+            "fixture": "fx-org-example-paths",
+            "with": {
+              "conflicts.0.roles": [
+                "owner",
+                "author"
+              ]
+            },
+            "expect": [
+              {
+                "rule": "forall c : conflicts, forall r in c.roles, forall s in c.roles, !implies(r, s)",
+                "holds": false
+              }
+            ]
+          }
+        ],
+        "negatives": [
+          {
+            "case": "cycle",
+            "with": {
+              "roles.c": []
+            },
+            "note": "breaking the cycle leaves no role on it"
+          },
+          {
+            "case": "acyclic",
+            "with": {
+              "roles.author": [
+                "owner"
+              ]
+            },
+            "note": "author implying owner closes owner -> editor -> author -> owner"
+          },
+          {
+            "case": "acyclic",
+            "with": {
+              "conflicts.2.roles": [
+                "owner",
+                "editor"
+              ]
+            },
+            "note": "a conflicting pair whose first role implies the second"
+          }
+        ]
+      }
+    },
+    {
+      "id": "m-ancestor-closure-cases",
+      "kind": "invariant",
+      "models": "krn-5513",
+      "statement": "On the acyclic four-level fixture, ancestor_of is exactly the reflexive-transitive closure of the parent reference (a case model of KRN-5513, not the proof over every snapshot).",
+      "evaluate": {
+        "method": "data-cases",
+        "relations": [
+          {
+            "id": "ancestor",
+            "statement": "y is x, or the parent of x, or an ancestor of its parent.",
+            "params": [
+              {
+                "name": "x",
+                "kinds": [
+                  "records"
+                ]
+              },
+              {
+                "name": "y",
+                "kinds": [
+                  "records"
+                ]
+              }
+            ],
+            "clauses": [
+              "x == y",
+              "y in x.parent",
+              "exists m in x.parent, ancestor(m, y)"
+            ]
+          },
+          {
+            "id": "on-cycle",
+            "statement": "x reaches itself through one or more parent hops.",
+            "params": [
+              {
+                "name": "x",
+                "kinds": [
+                  "records"
+                ]
+              }
+            ],
+            "clauses": [
+              "exists m in x.parent, ancestor(m, x)"
+            ]
+          }
+        ],
+        "cases": [
+          {
+            "name": "tree",
+            "fixture": "fx-ancestry-four-level",
+            "expect": [
+              {
+                "relation": "ancestor",
+                "tuples": [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    5
+                  ],
+                  [
+                    6,
+                    6
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    6,
+                    2
+                  ],
+                  [
+                    6,
+                    1
+                  ]
+                ]
+              },
+              {
+                "relation": "on-cycle",
+                "tuples": []
+              }
+            ]
+          }
+        ],
+        "negatives": [
+          {
+            "case": "tree",
+            "with": {
+              "records.3.parent": 2
+            },
+            "note": "4 moves under 2: it no longer has 3 as an ancestor"
+          },
+          {
+            "case": "tree",
+            "with": {
+              "records.0.parent": 4
+            },
+            "note": "the root is given a parent below it, closing a cycle"
+          }
+        ]
+      }
+    },
+    {
+      "id": "m-ancestor-cycle-detected-cases",
+      "kind": "invariant",
+      "models": "cms-5510",
+      "statement": "On the cyclic fixture, the ancestor closure terminates and names exactly the records on the cycle, the ones whose walk CMS-5510 makes an evaluation error rather than false; the hop limit of 32 is not expressible here.",
+      "evaluate": {
+        "method": "data-cases",
+        "relations": [
+          {
+            "id": "ancestor",
+            "statement": "y is x, or the parent of x, or an ancestor of its parent.",
+            "params": [
+              {
+                "name": "x",
+                "kinds": [
+                  "records"
+                ]
+              },
+              {
+                "name": "y",
+                "kinds": [
+                  "records"
+                ]
+              }
+            ],
+            "clauses": [
+              "x == y",
+              "y in x.parent",
+              "exists m in x.parent, ancestor(m, y)"
+            ]
+          },
+          {
+            "id": "on-cycle",
+            "statement": "x reaches itself through one or more parent hops.",
+            "params": [
+              {
+                "name": "x",
+                "kinds": [
+                  "records"
+                ]
+              }
+            ],
+            "clauses": [
+              "exists m in x.parent, ancestor(m, x)"
+            ]
+          },
+          {
+            "id": "walk-meets-cycle",
+            "statement": "The walk up from x reaches a record on a cycle, so it never reaches a root.",
+            "params": [
+              {
+                "name": "x",
+                "kinds": [
+                  "records"
+                ]
+              }
+            ],
+            "clauses": [
+              "exists y : records, ancestor(x, y) && on-cycle(y)"
+            ]
+          }
+        ],
+        "cases": [
+          {
+            "name": "cycle",
+            "fixture": "fx-ancestry-cycle",
+            "expect": [
+              {
+                "relation": "on-cycle",
+                "tuples": [
+                  [
+                    7
+                  ],
+                  [
+                    8
+                  ]
+                ]
+              },
+              {
+                "relation": "walk-meets-cycle",
+                "tuples": [
+                  [
+                    7
+                  ],
+                  [
+                    8
+                  ],
+                  [
+                    9
+                  ]
+                ]
+              },
+              {
+                "relation": "ancestor",
+                "tuples": [
+                  [
+                    7,
+                    7
+                  ],
+                  [
+                    8,
+                    8
+                  ],
+                  [
+                    9,
+                    9
+                  ],
+                  [
+                    10,
+                    10
+                  ],
+                  [
+                    7,
+                    8
+                  ],
+                  [
+                    8,
+                    7
+                  ],
+                  [
+                    9,
+                    7
+                  ],
+                  [
+                    9,
+                    8
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "negatives": [
+          {
+            "case": "cycle",
+            "with": {
+              "records.1.parent": null
+            },
+            "note": "8 becomes a root: no record is on a cycle"
+          },
+          {
+            "case": "cycle",
+            "with": {
+              "records.3.parent": 9
+            },
+            "note": "10 is moved below 9 and its walk now meets the cycle"
+          }
+        ]
+      }
+    },
+    {
+      "id": "m-subtree-read-cases",
+      "kind": "invariant",
+      "models": "krn-5511",
+      "statement": "On the four-level fixture, a read grant over the subtree of a record admits exactly the records that have it as an ancestor, and nothing above or beside it.",
+      "evaluate": {
+        "method": "data-cases",
+        "relations": [
+          {
+            "id": "ancestor",
+            "statement": "y is x, or the parent of x, or an ancestor of its parent.",
+            "params": [
+              {
+                "name": "x",
+                "kinds": [
+                  "records"
+                ]
+              },
+              {
+                "name": "y",
+                "kinds": [
+                  "records"
+                ]
+              }
+            ],
+            "clauses": [
+              "x == y",
+              "y in x.parent",
+              "exists m in x.parent, ancestor(m, y)"
+            ]
+          },
+          {
+            "id": "reads",
+            "statement": "Manager g may read record x: the root of g's grant is an ancestor of x.",
+            "params": [
+              {
+                "name": "g",
+                "kinds": [
+                  "managers"
+                ]
+              },
+              {
+                "name": "x",
+                "kinds": [
+                  "records"
+                ]
+              }
+            ],
+            "clauses": [
+              "exists r in g.root, ancestor(x, r)"
+            ]
+          }
+        ],
+        "cases": [
+          {
+            "name": "subtree",
+            "fixture": "fx-ancestry-four-level",
+            "expect": [
+              {
+                "relation": "reads",
+                "tuples": [
+                  [
+                    "mia",
+                    2
+                  ],
+                  [
+                    "mia",
+                    3
+                  ],
+                  [
+                    "mia",
+                    4
+                  ],
+                  [
+                    "mia",
+                    6
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "negatives": [
+          {
+            "case": "subtree",
+            "with": {
+              "records.5.parent": 5
+            },
+            "note": "6 moves below 5, out of mia's subtree"
+          },
+          {
+            "case": "subtree",
+            "with": {
+              "managers.0.root": 3
+            },
+            "note": "the grant names 3: 2 and 6 fall outside it"
+          }
+        ]
+      }
     }
   ],
   "uiScenarios": [
