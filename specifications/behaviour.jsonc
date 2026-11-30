@@ -9636,6 +9636,934 @@
       "assumptions": [
         "a-model-abstraction"
       ]
+    },
+    {
+      "id": "m-krn-step-preserves-refs-proved",
+      "kind": "invariant",
+      "models": "krn-4050",
+      "statement": "An accepted step that is not a lax schema change preserves the reference invariant of the world.",
+      "rationale": "The theorem Strata.step_preserves_refs of the package strata (ST-36).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.step_preserves_refs",
+        "about": [
+          "Strata.step"
+        ]
+      },
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "m-krn-strict-step-preserves-unique-proved",
+      "kind": "invariant",
+      "models": "krn-4051",
+      "statement": "An accepted strict tenant step from a well-formed tenant leaves the tenant's records unique.",
+      "rationale": "The theorem Strata.stepTenant_preserves_unique of the package strata (ST-36).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.stepTenant_preserves_unique",
+        "about": [
+          "Strata.stepTenant"
+        ]
+      },
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "m-krn-step-preserves-workflow-states-proved",
+      "kind": "invariant",
+      "models": "krn-4052",
+      "statement": "An accepted step from a world whose workflow fields hold declared states keeps them declared.",
+      "rationale": "The theorem Strata.step_preserves_states of the package strata (ST-36).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.step_preserves_states",
+        "about": [
+          "Strata.step"
+        ]
+      },
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "m-krn-delete-refused-while-referenced-proved",
+      "kind": "invariant",
+      "models": "krn-4053",
+      "statement": "A delete the principal may make, of a record a blocking reference names, is refused still-referenced.",
+      "rationale": "The theorem Strata.delete_refused_while_referenced of the package strata (ST-36).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.delete_refused_while_referenced",
+        "about": [
+          "Strata.stepTenant"
+        ]
+      },
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "m-krn-system-holds-no-role-proved",
+      "kind": "invariant",
+      "models": "krn-3679",
+      "statement": "The system principal holds no role in any tenant.",
+      "rationale": "Lean's counterpart of rules::roles_of (ST-40).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.rolesOf_system",
+        "about": [
+          "Strata.Tenant.rolesOf"
+        ]
+      },
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "m-krn-system-never-permitted-proved",
+      "kind": "invariant",
+      "models": "krn-3679",
+      "statement": "No policy or grant of any tenant permits the system principal any action on any resource, reads included.",
+      "rationale": "ST-40: holding no role, the system is permitted nothing, so the read policies refuse it every record. The read-level form, system_reads_no_record over readRecords, is in lean/Strata/Claims.lean, outside the package's module.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.system_never_permitted",
+        "about": [
+          "Strata.Tenant.Permits"
+        ]
+      },
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "m-ldg-conserves-units-proved",
+      "kind": "invariant",
+      "models": "ldg-2929",
+      "statement": "Every accepted step of the ledger model keeps each unit's entries and the accounts' balances summing to zero.",
+      "rationale": "The theorem LDG-2929 cites (ST-188).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Ledger.ledger_conserves_units",
+        "about": [
+          "Strata.Ledger.step"
+        ]
+      },
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "m-ldg-append-only-proved",
+      "kind": "invariant",
+      "models": "ldg-2930",
+      "statement": "No accepted step of the ledger model changes or removes an entry; the journal after a step extends the one before.",
+      "rationale": "The theorem LDG-2930 cites (ST-188).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Ledger.ledger_append_only",
+        "about": [
+          "Strata.Ledger.step"
+        ]
+      },
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "m-ldg-replay-idempotent-proved",
+      "kind": "invariant",
+      "models": "ldg-2931",
+      "statement": "A repeated posting of the ledger model returns the first result and leaves the state unchanged.",
+      "rationale": "The theorem LDG-2931 cites (ST-188).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Ledger.ledger_replay_idempotent",
+        "about": [
+          "Strata.Ledger.step"
+        ]
+      },
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "m-ldg-no-overdraft-proved",
+      "kind": "invariant",
+      "models": "ldg-2932",
+      "statement": "No accepted step of the ledger model takes an account below its floor or above its cap.",
+      "rationale": "The theorem LDG-2932 cites (ST-188).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Ledger.ledger_no_overdraft",
+        "about": [
+          "Strata.Ledger.step"
+        ]
+      },
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "m-opr-invoke-preserves-step-invariants-proved",
+      "kind": "invariant",
+      "models": "opr-3730",
+      "statement": "A property every operation step preserves holds after an accepted invocation.",
+      "rationale": "Slice 14 (ST-190).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.invokeOperationT_pres",
+        "about": [
+          "Strata.invokeOperationT"
+        ]
+      },
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "m-opr-invoke-keeps-members-proved",
+      "kind": "invariant",
+      "models": "opr-3730",
+      "statement": "An accepted invocation leaves the tenant's member table unchanged.",
+      "rationale": "Slice 14 (ST-190).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.invokeOperationT_mt",
+        "about": [
+          "Strata.invokeOperationT"
+        ]
+      },
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "m-opr-refused-step-refuses-run-proved",
+      "kind": "invariant",
+      "models": "opr-3731",
+      "statement": "A refused step refuses the run of the remaining steps with its error.",
+      "rationale": "Slice 14 (ST-190).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.runSteps_refused_of_step",
+        "about": [
+          "Strata.runSteps"
+        ]
+      },
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "m-opr-invoker-is-user-proved",
+      "kind": "invariant",
+      "models": "opr-4054",
+      "statement": "An accepted invocation was made by a user principal.",
+      "rationale": "Slice 14 (ST-190).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.invokeOperationT_user",
+        "about": [
+          "Strata.invokeOperationT"
+        ]
+      },
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "m-approval-single-decision",
+      "kind": "invariant",
+      "models": "wfl-3706",
+      "statement": "Of two concurrent decisions on one approval step at most one commits, and at most one next-step job is queued.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "approval-two-decisions-at-once"
+        ],
+        "expr": "approval-decision-race-flow.commits <= 1 && approval-decision-race-flow.nextJobs <= 1",
+        "negatives": [
+          {
+            "scenario": "approval-two-decisions-at-once",
+            "faults": [
+              "defect-approval-write-unconditional"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-approval-loser-gets-conflict",
+      "kind": "temporal",
+      "models": "wfl-2683",
+      "statement": "Of the decisions made concurrently on one approval step, one is applied and every other is refused as a conflict.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "approval-two-decisions-at-once"
+        ],
+        "expr": "approval-decision-race-flow.commits == 1 && approval-decision-race-flow.conflicts == approval-decision-race-flow.decisions - 1",
+        "negatives": [
+          {
+            "scenario": "approval-two-decisions-at-once",
+            "faults": [
+              "approval-commit-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-failed-schedule-recovers",
+      "kind": "temporal",
+      "models": "wfl-3708",
+      "statement": "A schedule ends with an open job: after its job fails for good, a define-schedule creates the next one.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "schedule-job-failed-then-redefined"
+        ],
+        "expr": "schedule-recovery-flow.openJob == 1",
+        "negatives": [
+          {
+            "scenario": "schedule-job-failed-then-redefined",
+            "faults": [
+              "defect-schedule-no-advance"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-retention-hold-respected",
+      "kind": "invariant",
+      "models": "prv-3134",
+      "statement": "The retention sweep deletes no held record, though the hold is placed after the chain started.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "retention-sweep-held"
+        ],
+        "expr": "retention-sweep-flow.deletedHeld == 0",
+        "negatives": [
+          {
+            "scenario": "retention-sweep-held",
+            "faults": [
+              "defect-retention-ignores-hold"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-retention-batch-bounded",
+      "kind": "invariant",
+      "models": "prv-2744",
+      "statement": "Each job of the retention chain deletes at most 100 records.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "retention-sweep-held"
+        ],
+        "expr": "retention-sweep-flow.lastBatch <= 100",
+        "negatives": [
+          {
+            "scenario": "retention-sweep-held",
+            "faults": [
+              "defect-retention-unbounded-batch"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-retention-chain-completes",
+      "kind": "temporal",
+      "models": "prv-2744",
+      "statement": "The retention chain ends having deleted every record due that no hold covers, and no other.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "retention-sweep-held"
+        ],
+        "expr": "retention-sweep-flow.dueFree == 0 && retention-sweep-flow.deleted + retention-sweep-flow.dueHeld == 300",
+        "negatives": [
+          {
+            "scenario": "retention-sweep-held",
+            "faults": [
+              "retention-chain-cut"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-held-record-survives-erasure",
+      "kind": "invariant",
+      "models": "prv-355",
+      "statement": "An erasure never clears a record while a legal hold names it.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "hold-vs-erasure"
+        ],
+        "expr": "legal-hold-erasure-flow.clearedWhileHeld == 0",
+        "negatives": [
+          {
+            "scenario": "hold-vs-erasure",
+            "faults": [
+              "defect-erasure-ignores-hold"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-held-record-erased-after-release",
+      "kind": "temporal",
+      "models": "prv-355",
+      "statement": "An erasure suspended by a legal hold is carried out once the hold is released.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "hold-vs-erasure"
+        ],
+        "expr": "legal-hold-erasure-flow.cleared == 1 && legal-hold-erasure-flow.held == 0",
+        "negatives": [
+          {
+            "scenario": "hold-vs-erasure",
+            "faults": [
+              "defect-hold-release-loses-erasure"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ws-snapshot-one-generation",
+      "kind": "invariant",
+      "models": "sto-4058",
+      "statement": "A read through the resident store never returns keys of two generations.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ws-interleaved-commit"
+        ],
+        "expr": "ws-request-flow.mixed == 0",
+        "negatives": [
+          {
+            "scenario": "ws-interleaved-commit",
+            "faults": [
+              "defect-ws-skip-generation-check"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ws-lost-receipt-drops-entry",
+      "kind": "invariant",
+      "models": "sto-4059",
+      "statement": "A read through the resident store never serves a value older than the store's after a commit whose receipt was lost.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ws-lost-receipt"
+        ],
+        "expr": "ws-receipt-flow.staleServed == 0",
+        "negatives": [
+          {
+            "scenario": "ws-lost-receipt",
+            "faults": [
+              "defect-ws-keep-entry-on-lost-receipt"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ws-budget-never-exceeded",
+      "kind": "invariant",
+      "models": "sto-4062",
+      "statement": "The accounted resident bytes never exceed the budget.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ws-budget-pressure"
+        ],
+        "expr": "ws-budget-flow.bytes <= 100",
+        "negatives": [
+          {
+            "scenario": "ws-budget-pressure",
+            "faults": [
+              "defect-ws-admit-over-budget"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ws-pinned-never-evicted",
+      "kind": "invariant",
+      "models": "sto-4063",
+      "statement": "No pinned entry is evicted.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ws-budget-pressure"
+        ],
+        "expr": "ws-budget-flow.pinnedEvicted == 0",
+        "negatives": [
+          {
+            "scenario": "ws-budget-pressure",
+            "faults": [
+              "defect-ws-evict-pinned"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-tl-stale-holder-never-commits",
+      "kind": "invariant",
+      "models": "ten-4060",
+      "statement": "No write with a superseded fence token is committed to the tenant's file.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "tl-takeover-while-stalled"
+        ],
+        "expr": "tenant-file-fence-flow.staleCommits == 0",
+        "negatives": [
+          {
+            "scenario": "tl-takeover-while-stalled",
+            "faults": [
+              "defect-tl-skip-fence-check"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-tl-no-resident-after-term",
+      "kind": "invariant",
+      "models": "ten-4061",
+      "statement": "A holder never serves a resident entry past the end of its term less the margin.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "tl-missed-renewal"
+        ],
+        "expr": "lease-term-flow.lateServes == 0",
+        "negatives": [
+          {
+            "scenario": "tl-missed-renewal",
+            "faults": [
+              "defect-tl-serve-past-term"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-tick"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-quota-never-exceeded",
+      "kind": "invariant",
+      "models": "gwy-4064",
+      "statement": "Two processes together never accept more calls in a window than its limit.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "quota-two-processes"
+        ],
+        "expr": "quota-counter-flow.accepted <= 3",
+        "negatives": [
+          {
+            "scenario": "quota-two-processes",
+            "faults": [
+              "defect-quota-read-decide-write-unlocked"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-quota-window-shared-across-replicas",
+      "kind": "invariant",
+      "models": "sto-017",
+      "statement": "Replicas of the runtime count a tenant's window in one shared store, so together they accept no more than its limit.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "quota-two-processes"
+        ],
+        "expr": "quota-counter-flow.accepted <= 3",
+        "negatives": [
+          {
+            "scenario": "quota-two-processes",
+            "faults": [
+              "defect-quota-per-instance-a",
+              "defect-quota-per-instance-b"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-file-delivered-only-when-clean",
+      "kind": "invariant",
+      "models": "cms-260",
+      "statement": "A file is never delivered before the scanner records a clean result, however late the result.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "file-scan-delayed"
+        ],
+        "expr": "file-scan-gate-flow.deliveredUnclean == 0",
+        "negatives": [
+          {
+            "scenario": "file-scan-delayed",
+            "faults": [
+              "defect-deliver-pending"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-file-delivered-after-clean",
+      "kind": "temporal",
+      "models": "cms-260",
+      "statement": "A file with a clean result is delivered when asked for.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "file-scan-delayed"
+        ],
+        "expr": "file-scan-gate-flow.delivered >= 1",
+        "negatives": [
+          {
+            "scenario": "file-scan-delayed",
+            "faults": [
+              "file-delivery-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-ledger-expiry-chain-restarts",
+      "kind": "temporal",
+      "models": "ldg-3682",
+      "statement": "The tenant ends with a waiting expiry job, even after the chain failed for good.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "ledger-expiry-chain-broken"
+        ],
+        "expr": "ledger-expiry-chain-flow.waiting == 1",
+        "negatives": [
+          {
+            "scenario": "ledger-expiry-chain-broken",
+            "faults": [
+              "defect-expiry-no-restart"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-host-emit-consumer-idempotent",
+      "kind": "invariant",
+      "models": "run-4065",
+      "statement": "A repeated Host emit changes the consumer once.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "host-emit-repeated"
+        ],
+        "expr": "host-emit-consumer-flow.applied <= 1",
+        "negatives": [
+          {
+            "scenario": "host-emit-repeated",
+            "faults": [
+              "defect-consumer-not-idempotent"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-stale-overlap-never-applied-unclassified",
+      "kind": "invariant",
+      "models": "mig-603",
+      "statement": "A stale change whose footprint overlaps a committed one never applies without being classified again.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "schema-concurrent-authors"
+        ],
+        "expr": "schema-rebase-flow.staleOverlapApplied == 0",
+        "negatives": [
+          {
+            "scenario": "schema-concurrent-authors",
+            "faults": [
+              "defect-rebase-skips-reclassify"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-aggregate-run-throttled-per-source",
+      "kind": "invariant",
+      "models": "gwy-4066",
+      "statement": "One source is never answered more aggregate-runs in a minute than the limit.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "aggregate-run-from-one-source"
+        ],
+        "expr": "aggregate-run-throttle-flow.okAnswers <= 3",
+        "negatives": [
+          {
+            "scenario": "aggregate-run-from-one-source",
+            "faults": [
+              "defect-aggregate-run-uncounted"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-invitation-needs-verified-address",
+      "kind": "invariant",
+      "models": "idn-3710",
+      "statement": "An invitation is never redeemed with an unverified address.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "invitation-redeem-before-verify"
+        ],
+        "expr": "invitation-verified-address-flow.redeemedUnverified == 0",
+        "negatives": [
+          {
+            "scenario": "invitation-redeem-before-verify",
+            "faults": [
+              "defect-invitation-without-verified"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-invitation-redeemed-after-verified-address",
+      "kind": "temporal",
+      "models": "idn-3710",
+      "statement": "After a sign-in that verifies the address, the invitation is redeemed.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "invitation-redeem-before-verify"
+        ],
+        "expr": "invitation-verified-address-flow.redeemed == 1",
+        "negatives": [
+          {
+            "scenario": "invitation-redeem-before-verify",
+            "faults": [
+              "defect-verified-address-not-recorded"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-notice-pushed-only-to-matching-subscriptions",
+      "kind": "invariant",
+      "models": "ntf-4067",
+      "statement": "No notice is pushed to a page whose subscriptions do not match its topic.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "notice-two-topics"
+        ],
+        "expr": "notice-topic-push-flow.pushedOther == 0",
+        "negatives": [
+          {
+            "scenario": "notice-two-topics",
+            "faults": [
+              "defect-notice-broadcast"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-quiet-hours-push-not-inside",
+      "kind": "invariant",
+      "models": "ntf-4068",
+      "statement": "No push is delivered inside the person's quiet hours.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "quiet-hours-notice"
+        ],
+        "expr": "quiet-hours-flow.pushedInQuiet == 0",
+        "negatives": [
+          {
+            "scenario": "quiet-hours-notice",
+            "faults": [
+              "defect-quiet-hours-push-inside"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-quiet-hours-push-released-after",
+      "kind": "temporal",
+      "models": "ntf-4068",
+      "statement": "A push held by quiet hours is delivered after they end, though the release timer is late.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "quiet-hours-notice"
+        ],
+        "expr": "quiet-hours-flow.pushed == 1 && quiet-hours-flow.held == 0",
+        "negatives": [
+          {
+            "scenario": "quiet-hours-notice",
+            "faults": [
+              "defect-quiet-hours-no-release"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
     }
   ],
   "uiScenarios": [
@@ -15581,6 +16509,266 @@
       "id": "sb-worker-terminated",
       "name": "Sandbox worker terminated",
       "description": "The browser kernel terminated the sandbox worker of an overrunning script."
+    },
+    {
+      "id": "ad-decide",
+      "name": "Approval decision asked",
+      "description": "A principal decides an approval step: the decision reads the step and its revision.",
+      "payload": [
+        {
+          "name": "decider",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "ad-write",
+      "name": "Approval decision written",
+      "description": "The write of a decision, carrying the revision its read saw.",
+      "payload": [
+        {
+          "name": "expected",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "srv-job-failed",
+      "name": "Schedule job failed for good",
+      "description": "The open job of a schedule exhausted its attempts or was cancelled."
+    },
+    {
+      "id": "srv-define-schedule",
+      "name": "Schedule defined again",
+      "description": "A define-schedule of the schedule, unchanged or changed."
+    },
+    {
+      "id": "rs-sweep",
+      "name": "Retention sweep job runs",
+      "description": "One job of a tenant's retention chain: it deletes a batch of the records past their period."
+    },
+    {
+      "id": "rs-hold-placed",
+      "name": "Hold placed during a sweep",
+      "description": "A legal hold or a restriction covers some of the records due.",
+      "payload": [
+        {
+          "name": "count",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "lh-hold-placed",
+      "name": "Legal hold placed",
+      "description": "A legal hold names a record of the subject."
+    },
+    {
+      "id": "lh-hold-released",
+      "name": "Legal hold released",
+      "description": "The hold on the record is released."
+    },
+    {
+      "id": "lh-erase-requested",
+      "name": "Erasure of the subject asked",
+      "description": "An erasure of the subject that the held record belongs to."
+    },
+    {
+      "id": "wsr-round",
+      "name": "Request round",
+      "description": "One round of a multi-round read through the resident store."
+    },
+    {
+      "id": "wsr-commit",
+      "name": "Commit by another handle",
+      "description": "Another handle of the tenant commits, raising the generation."
+    },
+    {
+      "id": "wsc-commit",
+      "name": "Resident commit",
+      "description": "The holder commits a change through the resident store."
+    },
+    {
+      "id": "wsc-receipt",
+      "name": "Commit receipt",
+      "description": "The store confirms the commit."
+    },
+    {
+      "id": "wsc-read",
+      "name": "Resident read",
+      "description": "A read of the entry the commit wrote."
+    },
+    {
+      "id": "wsb-admit",
+      "name": "Entry admitted",
+      "description": "An entry of the given size is to be made resident.",
+      "payload": [
+        {
+          "name": "size",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "wsb-evict",
+      "name": "Victim chosen",
+      "description": "The eviction policy names a victim.",
+      "payload": [
+        {
+          "name": "pinned",
+          "type": "u64"
+        },
+        {
+          "name": "size",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "tl-commit",
+      "name": "Tenant file commit",
+      "description": "A holder's counter-raising write, with the fence token of its lease.",
+      "payload": [
+        {
+          "name": "fence",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "tl-takeover",
+      "name": "Lease taken over",
+      "description": "The directory grants the lease to another holder, which writes a new fence token."
+    },
+    {
+      "id": "tl-renewed",
+      "name": "Lease renewed",
+      "description": "The holder's renewal reaches it: the term ends 10 ticks later."
+    },
+    {
+      "id": "tl-read",
+      "name": "Resident read",
+      "description": "A read the holder would answer from resident entries."
+    },
+    {
+      "id": "qc-request",
+      "name": "Call admitted",
+      "description": "A call reaches a process that counts it against the window.",
+      "payload": [
+        {
+          "name": "proc",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "qc-write",
+      "name": "Counter written",
+      "description": "The process writes the counter it read.",
+      "payload": [
+        {
+          "name": "proc",
+          "type": "string"
+        },
+        {
+          "name": "seen",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "fs-scan-finished",
+      "name": "Scan finished",
+      "description": "The upload scanner records its result.",
+      "payload": [
+        {
+          "name": "clean",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "fs-delivery-asked",
+      "name": "File delivery asked",
+      "description": "A reader asks for the file."
+    },
+    {
+      "id": "lec-job-ended",
+      "name": "Expiry job ended for good",
+      "description": "The tenant's chained expiry job failed for good or was cancelled."
+    },
+    {
+      "id": "lec-expire-asked",
+      "name": "Expire or declare-unit",
+      "description": "An expire, or a declare-unit of a unit with an expiry."
+    },
+    {
+      "id": "hem-emit",
+      "name": "Host emit delivered",
+      "description": "An event the Host emits, with its id.",
+      "payload": [
+        {
+          "name": "id",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "sch-change-asked",
+      "name": "Schema change asked",
+      "description": "A schema change made from a base revision; overlaps is 1 when its footprint overlaps a change committed since.",
+      "payload": [
+        {
+          "name": "base",
+          "type": "u64"
+        },
+        {
+          "name": "overlaps",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "agr-call",
+      "name": "Aggregate run asked",
+      "description": "An anonymous aggregate-run from one source address."
+    },
+    {
+      "id": "iv-signed-in",
+      "name": "Signed in",
+      "description": "A sign-in of the invited person; verified is 1 when the method verified the address.",
+      "payload": [
+        {
+          "name": "verified",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "iv-redeem",
+      "name": "Invitation redeemed",
+      "description": "The invited person redeems the invitation."
+    },
+    {
+      "id": "np-notice",
+      "name": "Inbox notice",
+      "description": "A notice for the person, with its topic.",
+      "payload": [
+        {
+          "name": "topic",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "qh-notice",
+      "name": "Notice in quiet hours",
+      "description": "A notice for a person whose quiet hours end at tick 5."
+    },
+    {
+      "id": "qh-release",
+      "name": "Quiet-hours release",
+      "description": "The timer that releases held pushes."
     }
   ],
   "behaviors": [
@@ -44665,6 +45853,1896 @@
           ]
         }
       ]
+    },
+    {
+      "id": "approval-decision-race-flow",
+      "name": "Two decisions on one approval step",
+      "subject": "runtime",
+      "initial": "ad-open",
+      "description": "One approval step stored with a revision. A decision reads the step (ad-decide) and writes its outcome with the revision it read (ad-write, after 0, so an explorer can order the two reads and the two writes either way). The write commits only while the step is pending at that revision; otherwise it is refused as a conflict. Each commit queues one next-step job.",
+      "variables": [
+        {
+          "name": "rev",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "pending",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "commits",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "conflicts",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "nextJobs",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "decisions",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "ad-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "ad-read",
+          "from": "ad-open",
+          "to": "ad-open",
+          "on": "ad-decide",
+          "effects": [
+            {
+              "set": "decisions",
+              "to": "decisions + 1"
+            },
+            {
+              "emit": "ad-write",
+              "after": 0,
+              "payload": {
+                "expected": "rev"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ad-write-unconditional",
+          "from": "ad-open",
+          "to": "ad-open",
+          "on": "ad-write",
+          "faultOnly": true,
+          "description": "Defect (WG-5213): the decision replaces the step whatever revision it read.",
+          "effects": [
+            {
+              "set": "commits",
+              "to": "commits + 1"
+            },
+            {
+              "set": "nextJobs",
+              "to": "nextJobs + 1"
+            },
+            {
+              "set": "rev",
+              "to": "rev + 1"
+            },
+            {
+              "set": "pending",
+              "to": "0"
+            }
+          ]
+        },
+        {
+          "id": "ad-commit",
+          "from": "ad-open",
+          "to": "ad-open",
+          "on": "ad-write",
+          "guard": "pending == 1 && event.expected == rev",
+          "effects": [
+            {
+              "set": "commits",
+              "to": "commits + 1"
+            },
+            {
+              "set": "nextJobs",
+              "to": "nextJobs + 1"
+            },
+            {
+              "set": "rev",
+              "to": "rev + 1"
+            },
+            {
+              "set": "pending",
+              "to": "0"
+            }
+          ]
+        },
+        {
+          "id": "ad-refuse",
+          "from": "ad-open",
+          "to": "ad-open",
+          "on": "ad-write",
+          "effects": [
+            {
+              "set": "conflicts",
+              "to": "conflicts + 1"
+            }
+          ]
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "schedule-recovery-flow",
+      "name": "A schedule whose job failed for good",
+      "subject": "automation-worker",
+      "initial": "srv-open",
+      "description": "One schedule with one open job. When that job fails for good the schedule has no open job; a define-schedule then advances the schedule and creates its next job. While a job is open a define-schedule creates none.",
+      "variables": [
+        {
+          "name": "openJob",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "created",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "srv-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "srv-fail",
+          "from": "srv-open",
+          "to": "srv-open",
+          "on": "srv-job-failed",
+          "effects": [
+            {
+              "set": "openJob",
+              "to": "0"
+            }
+          ]
+        },
+        {
+          "id": "srv-advance",
+          "from": "srv-open",
+          "to": "srv-open",
+          "on": "srv-define-schedule",
+          "guard": "openJob == 0",
+          "effects": [
+            {
+              "set": "openJob",
+              "to": "1"
+            },
+            {
+              "set": "created",
+              "to": "created + 1"
+            }
+          ]
+        },
+        {
+          "id": "srv-keep",
+          "from": "srv-open",
+          "to": "srv-open",
+          "on": "srv-define-schedule",
+          "effects": []
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "retention-sweep-flow",
+      "name": "Retention sweep",
+      "subject": "automation-worker",
+      "initial": "rs-open",
+      "description": "A tenant's retention chain (D-7743, PRV-2744): each job deletes at most 100 of the records past their period, through ExpireRecords as the system principal, and creates the next job while records remain. Held records (PRV-3134, a hold placed while the chain runs) are taken out of the candidates before a job names them. 300 records are due.",
+      "variables": [
+        {
+          "name": "dueFree",
+          "type": "number",
+          "initial": 300
+        },
+        {
+          "name": "dueHeld",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "deleted",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "deletedHeld",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "lastBatch",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "jobs",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "rs-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "rs-hold",
+          "from": "rs-open",
+          "to": "rs-open",
+          "on": "rs-hold-placed",
+          "effects": [
+            {
+              "set": "dueFree",
+              "to": "dueFree - event.count"
+            },
+            {
+              "set": "dueHeld",
+              "to": "dueHeld + event.count"
+            }
+          ]
+        },
+        {
+          "id": "rs-sweep-unbounded",
+          "from": "rs-open",
+          "to": "rs-open",
+          "on": "rs-sweep",
+          "faultOnly": true,
+          "description": "Defect: one job deletes every record due.",
+          "effects": [
+            {
+              "set": "lastBatch",
+              "to": "dueFree"
+            },
+            {
+              "set": "deleted",
+              "to": "deleted + dueFree"
+            },
+            {
+              "set": "dueFree",
+              "to": "0"
+            },
+            {
+              "set": "jobs",
+              "to": "jobs + 1"
+            }
+          ]
+        },
+        {
+          "id": "rs-sweep-ignores-hold",
+          "from": "rs-open",
+          "to": "rs-open",
+          "on": "rs-sweep",
+          "faultOnly": true,
+          "guard": "dueFree > 100",
+          "description": "Defect: the candidates are not filtered by the holds placed since the chain started.",
+          "effects": [
+            {
+              "set": "deletedHeld",
+              "to": "deletedHeld + dueHeld"
+            },
+            {
+              "set": "dueHeld",
+              "to": "0"
+            },
+            {
+              "set": "deleted",
+              "to": "deleted + 100"
+            },
+            {
+              "set": "dueFree",
+              "to": "dueFree - 100"
+            },
+            {
+              "set": "lastBatch",
+              "to": "100"
+            },
+            {
+              "set": "jobs",
+              "to": "jobs + 1"
+            },
+            {
+              "emit": "rs-sweep",
+              "after": 1
+            }
+          ]
+        },
+        {
+          "id": "rs-sweep-batch",
+          "from": "rs-open",
+          "to": "rs-open",
+          "on": "rs-sweep",
+          "guard": "dueFree > 100",
+          "effects": [
+            {
+              "set": "deleted",
+              "to": "deleted + 100"
+            },
+            {
+              "set": "dueFree",
+              "to": "dueFree - 100"
+            },
+            {
+              "set": "lastBatch",
+              "to": "100"
+            },
+            {
+              "set": "jobs",
+              "to": "jobs + 1"
+            },
+            {
+              "emit": "rs-sweep",
+              "after": 1
+            }
+          ]
+        },
+        {
+          "id": "rs-sweep-last",
+          "from": "rs-open",
+          "to": "rs-open",
+          "on": "rs-sweep",
+          "effects": [
+            {
+              "set": "deleted",
+              "to": "deleted + dueFree"
+            },
+            {
+              "set": "lastBatch",
+              "to": "dueFree"
+            },
+            {
+              "set": "dueFree",
+              "to": "0"
+            },
+            {
+              "set": "jobs",
+              "to": "jobs + 1"
+            }
+          ]
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "legal-hold-erasure-flow",
+      "name": "A held record against an erasure",
+      "subject": "subject-rights-service",
+      "initial": "lh-open",
+      "description": "One record of a subject. A legal hold that names it suspends its erasure (PRV-355): an erasure asked while it is held is kept pending and carried out when the hold is released.",
+      "variables": [
+        {
+          "name": "held",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "pendingErase",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "cleared",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "clearedWhileHeld",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "lh-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "lh-place",
+          "from": "lh-open",
+          "to": "lh-open",
+          "on": "lh-hold-placed",
+          "effects": [
+            {
+              "set": "held",
+              "to": "1"
+            }
+          ]
+        },
+        {
+          "id": "lh-release-pending",
+          "from": "lh-open",
+          "to": "lh-open",
+          "on": "lh-hold-released",
+          "guard": "pendingErase == 1",
+          "effects": [
+            {
+              "set": "held",
+              "to": "0"
+            },
+            {
+              "set": "pendingErase",
+              "to": "0"
+            },
+            {
+              "emit": "lh-erase-requested",
+              "after": 1
+            }
+          ]
+        },
+        {
+          "id": "lh-release",
+          "from": "lh-open",
+          "to": "lh-open",
+          "on": "lh-hold-released",
+          "effects": [
+            {
+              "set": "held",
+              "to": "0"
+            }
+          ]
+        },
+        {
+          "id": "lh-erase-ignoring-hold",
+          "from": "lh-open",
+          "to": "lh-open",
+          "on": "lh-erase-requested",
+          "faultOnly": true,
+          "description": "Defect: the erasure clears the record whatever hold names it.",
+          "effects": [
+            {
+              "set": "clearedWhileHeld",
+              "to": "clearedWhileHeld + held"
+            },
+            {
+              "set": "cleared",
+              "to": "1"
+            }
+          ]
+        },
+        {
+          "id": "lh-erase-deferred",
+          "from": "lh-open",
+          "to": "lh-open",
+          "on": "lh-erase-requested",
+          "guard": "held == 1",
+          "effects": [
+            {
+              "set": "pendingErase",
+              "to": "1"
+            }
+          ]
+        },
+        {
+          "id": "lh-erase",
+          "from": "lh-open",
+          "to": "lh-open",
+          "on": "lh-erase-requested",
+          "effects": [
+            {
+              "set": "cleared",
+              "to": "1"
+            }
+          ]
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "ws-request-flow",
+      "name": "A two-round read through the resident store",
+      "subject": "runtime",
+      "initial": "wsr-open",
+      "description": "A read that needs two rounds. The first round notes the generation; the second checks it and, if another handle has committed since, rereads at the new generation.",
+      "variables": [
+        {
+          "name": "gen",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "reqGen",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "round",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "mixed",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "served",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "wsr-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "wsr-commit-raises",
+          "from": "wsr-open",
+          "to": "wsr-open",
+          "on": "wsr-commit",
+          "effects": [
+            {
+              "set": "gen",
+              "to": "gen + 1"
+            }
+          ]
+        },
+        {
+          "id": "wsr-first",
+          "from": "wsr-open",
+          "to": "wsr-open",
+          "on": "wsr-round",
+          "guard": "round == 0",
+          "effects": [
+            {
+              "set": "reqGen",
+              "to": "gen"
+            },
+            {
+              "set": "round",
+              "to": "1"
+            },
+            {
+              "emit": "wsr-round",
+              "after": 2
+            }
+          ]
+        },
+        {
+          "id": "wsr-skip-check",
+          "from": "wsr-open",
+          "to": "wsr-open",
+          "on": "wsr-round",
+          "faultOnly": true,
+          "guard": "round == 1 && gen != reqGen",
+          "description": "Defect: the second round does not compare the generation.",
+          "effects": [
+            {
+              "set": "mixed",
+              "to": "mixed + 1"
+            },
+            {
+              "set": "round",
+              "to": "2"
+            },
+            {
+              "set": "served",
+              "to": "served + 1"
+            }
+          ]
+        },
+        {
+          "id": "wsr-same",
+          "from": "wsr-open",
+          "to": "wsr-open",
+          "on": "wsr-round",
+          "guard": "round == 1 && gen == reqGen",
+          "effects": [
+            {
+              "set": "round",
+              "to": "2"
+            },
+            {
+              "set": "served",
+              "to": "served + 1"
+            }
+          ]
+        },
+        {
+          "id": "wsr-reread",
+          "from": "wsr-open",
+          "to": "wsr-open",
+          "on": "wsr-round",
+          "guard": "round == 1",
+          "effects": [
+            {
+              "set": "reqGen",
+              "to": "gen"
+            },
+            {
+              "emit": "wsr-round",
+              "after": 2
+            }
+          ]
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "ws-receipt-flow",
+      "name": "A commit whose receipt may be lost",
+      "subject": "runtime",
+      "initial": "wsc-open",
+      "description": "One resident entry. A commit marks the entry uncertain until its receipt arrives; a read of an uncertain entry reloads it from the store.",
+      "variables": [
+        {
+          "name": "storeVal",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "entryVal",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "entryValid",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "staleServed",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "served",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "wsc-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "wsc-commit-keep",
+          "from": "wsc-open",
+          "to": "wsc-open",
+          "on": "wsc-commit",
+          "faultOnly": true,
+          "description": "Defect: the entry stays valid with its old value until the receipt arrives.",
+          "effects": [
+            {
+              "set": "storeVal",
+              "to": "storeVal + 1"
+            },
+            {
+              "emit": "wsc-receipt",
+              "after": 1
+            }
+          ]
+        },
+        {
+          "id": "wsc-commit-mark",
+          "from": "wsc-open",
+          "to": "wsc-open",
+          "on": "wsc-commit",
+          "effects": [
+            {
+              "set": "storeVal",
+              "to": "storeVal + 1"
+            },
+            {
+              "set": "entryValid",
+              "to": "0"
+            },
+            {
+              "emit": "wsc-receipt",
+              "after": 1
+            }
+          ]
+        },
+        {
+          "id": "wsc-receipt-apply",
+          "from": "wsc-open",
+          "to": "wsc-open",
+          "on": "wsc-receipt",
+          "effects": [
+            {
+              "set": "entryVal",
+              "to": "storeVal"
+            },
+            {
+              "set": "entryValid",
+              "to": "1"
+            }
+          ]
+        },
+        {
+          "id": "wsc-read-stale",
+          "from": "wsc-open",
+          "to": "wsc-open",
+          "on": "wsc-read",
+          "guard": "entryValid == 1 && entryVal != storeVal",
+          "effects": [
+            {
+              "set": "staleServed",
+              "to": "staleServed + 1"
+            },
+            {
+              "set": "served",
+              "to": "served + 1"
+            }
+          ]
+        },
+        {
+          "id": "wsc-read-entry",
+          "from": "wsc-open",
+          "to": "wsc-open",
+          "on": "wsc-read",
+          "guard": "entryValid == 1",
+          "effects": [
+            {
+              "set": "served",
+              "to": "served + 1"
+            }
+          ]
+        },
+        {
+          "id": "wsc-read-reload",
+          "from": "wsc-open",
+          "to": "wsc-open",
+          "on": "wsc-read",
+          "effects": [
+            {
+              "set": "entryVal",
+              "to": "storeVal"
+            },
+            {
+              "set": "entryValid",
+              "to": "1"
+            },
+            {
+              "set": "served",
+              "to": "served + 1"
+            }
+          ]
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "ws-budget-flow",
+      "name": "Working-set budget of one tenant",
+      "subject": "runtime",
+      "initial": "wsb-open",
+      "description": "Accounted resident bytes against a budget of 100, with 30 bytes pinned. An entry is admitted only if it fits; a victim the policy names is evicted only if it is not pinned.",
+      "variables": [
+        {
+          "name": "bytes",
+          "type": "number",
+          "initial": 30
+        },
+        {
+          "name": "pinnedEvicted",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "refused",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "wsb-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "wsb-admit-unchecked",
+          "from": "wsb-open",
+          "to": "wsb-open",
+          "on": "wsb-admit",
+          "faultOnly": true,
+          "description": "Defect: admits without comparing with the budget.",
+          "effects": [
+            {
+              "set": "bytes",
+              "to": "bytes + event.size"
+            }
+          ]
+        },
+        {
+          "id": "wsb-admit-fits",
+          "from": "wsb-open",
+          "to": "wsb-open",
+          "on": "wsb-admit",
+          "guard": "bytes + event.size <= 100",
+          "effects": [
+            {
+              "set": "bytes",
+              "to": "bytes + event.size"
+            }
+          ]
+        },
+        {
+          "id": "wsb-admit-refused",
+          "from": "wsb-open",
+          "to": "wsb-open",
+          "on": "wsb-admit",
+          "effects": [
+            {
+              "set": "refused",
+              "to": "refused + 1"
+            }
+          ]
+        },
+        {
+          "id": "wsb-evict-pinned",
+          "from": "wsb-open",
+          "to": "wsb-open",
+          "on": "wsb-evict",
+          "faultOnly": true,
+          "guard": "event.pinned == 1",
+          "description": "Defect: evicts the victim the policy names even when it is pinned.",
+          "effects": [
+            {
+              "set": "pinnedEvicted",
+              "to": "pinnedEvicted + 1"
+            },
+            {
+              "set": "bytes",
+              "to": "bytes - event.size"
+            }
+          ]
+        },
+        {
+          "id": "wsb-evict-plain",
+          "from": "wsb-open",
+          "to": "wsb-open",
+          "on": "wsb-evict",
+          "guard": "event.pinned == 0",
+          "effects": [
+            {
+              "set": "bytes",
+              "to": "bytes - event.size"
+            }
+          ]
+        },
+        {
+          "id": "wsb-evict-refused",
+          "from": "wsb-open",
+          "to": "wsb-open",
+          "on": "wsb-evict",
+          "effects": []
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "tenant-file-fence-flow",
+      "name": "Fence token of a tenant's file",
+      "subject": "tenant-database",
+      "initial": "tfence-open",
+      "description": "The file keeps the fence token of the current lease and refuses a counter-raising write with another.",
+      "variables": [
+        {
+          "name": "fileFence",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "commits",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "staleCommits",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "refused",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "tfence-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "tl-takeover-fence",
+          "from": "tfence-open",
+          "to": "tfence-open",
+          "on": "tl-takeover",
+          "effects": [
+            {
+              "set": "fileFence",
+              "to": "fileFence + 1"
+            }
+          ]
+        },
+        {
+          "id": "tl-commit-unfenced",
+          "from": "tfence-open",
+          "to": "tfence-open",
+          "on": "tl-commit",
+          "faultOnly": true,
+          "guard": "event.fence != fileFence",
+          "description": "Defect: the file compares only the generation.",
+          "effects": [
+            {
+              "set": "staleCommits",
+              "to": "staleCommits + 1"
+            },
+            {
+              "set": "commits",
+              "to": "commits + 1"
+            }
+          ]
+        },
+        {
+          "id": "tl-commit-fenced",
+          "from": "tfence-open",
+          "to": "tfence-open",
+          "on": "tl-commit",
+          "guard": "event.fence == fileFence",
+          "effects": [
+            {
+              "set": "commits",
+              "to": "commits + 1"
+            }
+          ]
+        },
+        {
+          "id": "tl-commit-refused",
+          "from": "tfence-open",
+          "to": "tfence-open",
+          "on": "tl-commit",
+          "effects": [
+            {
+              "set": "refused",
+              "to": "refused + 1"
+            }
+          ]
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "lease-term-flow",
+      "name": "Lease term of a holder",
+      "subject": "runtime",
+      "initial": "tl-term",
+      "description": "A holder serves resident entries only up to the end of its term less a margin of 2 ticks; a renewal extends the term to 10 ticks after it.",
+      "variables": [
+        {
+          "name": "termEnd",
+          "type": "number",
+          "initial": 10
+        },
+        {
+          "name": "serves",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "lateServes",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "tl-term",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "tl-renew",
+          "from": "tl-term",
+          "to": "tl-term",
+          "on": "tl-renewed",
+          "effects": [
+            {
+              "set": "termEnd",
+              "to": "time + 10"
+            }
+          ]
+        },
+        {
+          "id": "tl-read-late",
+          "from": "tl-term",
+          "to": "tl-term",
+          "on": "tl-read",
+          "faultOnly": true,
+          "guard": "time > termEnd - 2",
+          "description": "Defect: serves past the term.",
+          "effects": [
+            {
+              "set": "lateServes",
+              "to": "lateServes + 1"
+            }
+          ]
+        },
+        {
+          "id": "tl-read-in-term",
+          "from": "tl-term",
+          "to": "tl-term",
+          "on": "tl-read",
+          "guard": "time <= termEnd - 2",
+          "effects": [
+            {
+              "set": "serves",
+              "to": "serves + 1"
+            }
+          ]
+        },
+        {
+          "id": "tl-read-refused",
+          "from": "tl-term",
+          "to": "tl-term",
+          "on": "tl-read",
+          "effects": []
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "quota-counter-flow",
+      "name": "One quota window counted by two processes",
+      "subject": "limit-store",
+      "initial": "qc-open",
+      "description": "A window with a limit of 3 (scaled), counted in the shared limit store. A process reads the count, decides, and writes it with compare-and-set; a write that finds the count changed retries.",
+      "variables": [
+        {
+          "name": "count",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "accepted",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "refused",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "localA",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "localB",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "qc-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "qc-read",
+          "from": "qc-open",
+          "to": "qc-open",
+          "on": "qc-request",
+          "effects": [
+            {
+              "emit": "qc-write",
+              "after": 0,
+              "payload": {
+                "proc": "event.proc",
+                "seen": "count"
+              }
+            }
+          ]
+        },
+        {
+          "id": "qc-write-unlocked",
+          "from": "qc-open",
+          "to": "qc-open",
+          "on": "qc-write",
+          "faultOnly": true,
+          "guard": "event.seen < 3",
+          "description": "Defect: the write replaces the counter with what the process computed from its read.",
+          "effects": [
+            {
+              "set": "count",
+              "to": "event.seen + 1"
+            },
+            {
+              "set": "accepted",
+              "to": "accepted + 1"
+            }
+          ]
+        },
+        {
+          "id": "qc-write-local-a",
+          "from": "qc-open",
+          "to": "qc-open",
+          "on": "qc-write",
+          "faultOnly": true,
+          "guard": "event.proc == 'a' && localA < 3",
+          "description": "Defect: each process counts in its own memory (process a).",
+          "effects": [
+            {
+              "set": "localA",
+              "to": "localA + 1"
+            },
+            {
+              "set": "accepted",
+              "to": "accepted + 1"
+            }
+          ]
+        },
+        {
+          "id": "qc-write-local-b",
+          "from": "qc-open",
+          "to": "qc-open",
+          "on": "qc-write",
+          "faultOnly": true,
+          "guard": "event.proc == 'b' && localB < 3",
+          "description": "Defect: each process counts in its own memory (process b).",
+          "effects": [
+            {
+              "set": "localB",
+              "to": "localB + 1"
+            },
+            {
+              "set": "accepted",
+              "to": "accepted + 1"
+            }
+          ]
+        },
+        {
+          "id": "qc-write-cas",
+          "from": "qc-open",
+          "to": "qc-open",
+          "on": "qc-write",
+          "guard": "event.seen == count && count < 3",
+          "effects": [
+            {
+              "set": "count",
+              "to": "count + 1"
+            },
+            {
+              "set": "accepted",
+              "to": "accepted + 1"
+            }
+          ]
+        },
+        {
+          "id": "qc-write-retry",
+          "from": "qc-open",
+          "to": "qc-open",
+          "on": "qc-write",
+          "guard": "event.seen != count && count < 3",
+          "effects": [
+            {
+              "emit": "qc-request",
+              "after": 1,
+              "payload": {
+                "proc": "event.proc"
+              }
+            }
+          ]
+        },
+        {
+          "id": "qc-refuse",
+          "from": "qc-open",
+          "to": "qc-open",
+          "on": "qc-write",
+          "effects": [
+            {
+              "set": "refused",
+              "to": "refused + 1"
+            }
+          ]
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "file-scan-gate-flow",
+      "name": "Delivery of an uploaded file",
+      "subject": "file-store",
+      "initial": "fs-open",
+      "description": "One uploaded file. It is delivered only after the scanner has recorded a clean result (CMS-260).",
+      "variables": [
+        {
+          "name": "clean",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "delivered",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "deliveredUnclean",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "fs-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "fs-record",
+          "from": "fs-open",
+          "to": "fs-open",
+          "on": "fs-scan-finished",
+          "effects": [
+            {
+              "set": "clean",
+              "to": "event.clean"
+            }
+          ]
+        },
+        {
+          "id": "fs-deliver-pending",
+          "from": "fs-open",
+          "to": "fs-open",
+          "on": "fs-delivery-asked",
+          "faultOnly": true,
+          "guard": "clean == 0",
+          "description": "Defect: delivers a file whose scan has not reported clean.",
+          "effects": [
+            {
+              "set": "deliveredUnclean",
+              "to": "deliveredUnclean + 1"
+            }
+          ]
+        },
+        {
+          "id": "fs-deliver",
+          "from": "fs-open",
+          "to": "fs-open",
+          "on": "fs-delivery-asked",
+          "guard": "clean == 1",
+          "effects": [
+            {
+              "set": "delivered",
+              "to": "delivered + 1"
+            }
+          ]
+        },
+        {
+          "id": "fs-refuse",
+          "from": "fs-open",
+          "to": "fs-open",
+          "on": "fs-delivery-asked",
+          "effects": []
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "ledger-expiry-chain-flow",
+      "name": "The ledger expiry chain of a tenant",
+      "subject": "automation-worker",
+      "initial": "lec-open",
+      "description": "One waiting expiry job per tenant (LDG-2884). When it ends for good, the next expire or declare-unit creates it again.",
+      "variables": [
+        {
+          "name": "waiting",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "created",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "lec-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "lec-end",
+          "from": "lec-open",
+          "to": "lec-open",
+          "on": "lec-job-ended",
+          "effects": [
+            {
+              "set": "waiting",
+              "to": "0"
+            }
+          ]
+        },
+        {
+          "id": "lec-restart",
+          "from": "lec-open",
+          "to": "lec-open",
+          "on": "lec-expire-asked",
+          "guard": "waiting == 0",
+          "effects": [
+            {
+              "set": "waiting",
+              "to": "1"
+            },
+            {
+              "set": "created",
+              "to": "created + 1"
+            }
+          ]
+        },
+        {
+          "id": "lec-already",
+          "from": "lec-open",
+          "to": "lec-open",
+          "on": "lec-expire-asked",
+          "effects": []
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "host-emit-consumer-flow",
+      "name": "A consumer of a Host emit",
+      "subject": "runtime",
+      "initial": "hem-open",
+      "description": "The consumer remembers the id of the last emit it applied and ignores a repeat of it.",
+      "variables": [
+        {
+          "name": "applied",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "lastId",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "hem-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "hem-apply-always",
+          "from": "hem-open",
+          "to": "hem-open",
+          "on": "hem-emit",
+          "faultOnly": true,
+          "description": "Defect: applies every delivery.",
+          "effects": [
+            {
+              "set": "applied",
+              "to": "applied + 1"
+            },
+            {
+              "set": "lastId",
+              "to": "event.id"
+            }
+          ]
+        },
+        {
+          "id": "hem-apply",
+          "from": "hem-open",
+          "to": "hem-open",
+          "on": "hem-emit",
+          "guard": "event.id != lastId",
+          "effects": [
+            {
+              "set": "applied",
+              "to": "applied + 1"
+            },
+            {
+              "set": "lastId",
+              "to": "event.id"
+            }
+          ]
+        },
+        {
+          "id": "hem-ignore",
+          "from": "hem-open",
+          "to": "hem-open",
+          "on": "hem-emit",
+          "effects": []
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "schema-rebase-flow",
+      "name": "Rebase of a stale schema change",
+      "subject": "runtime",
+      "initial": "sch-open",
+      "description": "A change made from the current revision applies. A stale one applies after rebase when its footprint is disjoint from what was committed since, and is classified again, not applied, when it overlaps (D-8216).",
+      "variables": [
+        {
+          "name": "version",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "applied",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "reclassified",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "staleOverlapApplied",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "sch-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "sch-apply-stale",
+          "from": "sch-open",
+          "to": "sch-open",
+          "on": "sch-change-asked",
+          "faultOnly": true,
+          "guard": "event.base != version",
+          "description": "Defect: a stale change applies without being classified again.",
+          "effects": [
+            {
+              "set": "applied",
+              "to": "applied + 1"
+            },
+            {
+              "set": "version",
+              "to": "version + 1"
+            },
+            {
+              "set": "staleOverlapApplied",
+              "to": "staleOverlapApplied + event.overlaps"
+            }
+          ]
+        },
+        {
+          "id": "sch-apply-current",
+          "from": "sch-open",
+          "to": "sch-open",
+          "on": "sch-change-asked",
+          "guard": "event.base == version",
+          "effects": [
+            {
+              "set": "applied",
+              "to": "applied + 1"
+            },
+            {
+              "set": "version",
+              "to": "version + 1"
+            }
+          ]
+        },
+        {
+          "id": "sch-apply-rebased",
+          "from": "sch-open",
+          "to": "sch-open",
+          "on": "sch-change-asked",
+          "guard": "event.overlaps == 0",
+          "effects": [
+            {
+              "set": "applied",
+              "to": "applied + 1"
+            },
+            {
+              "set": "version",
+              "to": "version + 1"
+            }
+          ]
+        },
+        {
+          "id": "sch-reclassify",
+          "from": "sch-open",
+          "to": "sch-open",
+          "on": "sch-change-asked",
+          "effects": [
+            {
+              "set": "reclassified",
+              "to": "reclassified + 1"
+            }
+          ]
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "aggregate-run-throttle-flow",
+      "name": "Aggregate-run quota of one source",
+      "subject": "gateway",
+      "initial": "agr-open",
+      "description": "One source address in one minute, with the limit scaled to 3: a call is answered while the count is below the limit and refused throttled after.",
+      "variables": [
+        {
+          "name": "counted",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "okAnswers",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "throttled",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "agr-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "agr-uncounted",
+          "from": "agr-open",
+          "to": "agr-open",
+          "on": "agr-call",
+          "faultOnly": true,
+          "description": "Defect (WG-5122): the call is not counted against the quota.",
+          "effects": [
+            {
+              "set": "okAnswers",
+              "to": "okAnswers + 1"
+            }
+          ]
+        },
+        {
+          "id": "agr-answer",
+          "from": "agr-open",
+          "to": "agr-open",
+          "on": "agr-call",
+          "guard": "counted < 3",
+          "effects": [
+            {
+              "set": "counted",
+              "to": "counted + 1"
+            },
+            {
+              "set": "okAnswers",
+              "to": "okAnswers + 1"
+            }
+          ]
+        },
+        {
+          "id": "agr-throttle",
+          "from": "agr-open",
+          "to": "agr-open",
+          "on": "agr-call",
+          "effects": [
+            {
+              "set": "throttled",
+              "to": "throttled + 1"
+            }
+          ]
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "invitation-verified-address-flow",
+      "name": "Invitation and verified address",
+      "subject": "identity-service",
+      "initial": "iv-open",
+      "description": "A sign-in that verifies the address records it on the account; the invitation is redeemed only once the address is verified.",
+      "variables": [
+        {
+          "name": "verified",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "redeemed",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "redeemedUnverified",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "iv-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "iv-record",
+          "from": "iv-open",
+          "to": "iv-open",
+          "on": "iv-signed-in",
+          "guard": "event.verified == 1",
+          "effects": [
+            {
+              "set": "verified",
+              "to": "1"
+            }
+          ]
+        },
+        {
+          "id": "iv-unverified-sign-in",
+          "from": "iv-open",
+          "to": "iv-open",
+          "on": "iv-signed-in",
+          "effects": []
+        },
+        {
+          "id": "iv-redeem-unverified",
+          "from": "iv-open",
+          "to": "iv-open",
+          "on": "iv-redeem",
+          "faultOnly": true,
+          "guard": "verified == 0",
+          "description": "Defect: redeems without a verified address.",
+          "effects": [
+            {
+              "set": "redeemedUnverified",
+              "to": "redeemedUnverified + 1"
+            },
+            {
+              "set": "redeemed",
+              "to": "1"
+            }
+          ]
+        },
+        {
+          "id": "iv-redeem-ok",
+          "from": "iv-open",
+          "to": "iv-open",
+          "on": "iv-redeem",
+          "guard": "verified == 1",
+          "effects": [
+            {
+              "set": "redeemed",
+              "to": "1"
+            }
+          ]
+        },
+        {
+          "id": "iv-redeem-refused",
+          "from": "iv-open",
+          "to": "iv-open",
+          "on": "iv-redeem",
+          "effects": []
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "notice-topic-push-flow",
+      "name": "Inbox push by topic",
+      "subject": "notification-service",
+      "initial": "np-open",
+      "description": "The person's open page subscribes to approval.requested; a notice is pushed to it only when its topic matches.",
+      "variables": [
+        {
+          "name": "pushedMatch",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "pushedOther",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "np-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "np-broadcast",
+          "from": "np-open",
+          "to": "np-open",
+          "on": "np-notice",
+          "faultOnly": true,
+          "guard": "event.topic != 'approval.requested'",
+          "description": "Defect: pushes every notice to every open page.",
+          "effects": [
+            {
+              "set": "pushedOther",
+              "to": "pushedOther + 1"
+            }
+          ]
+        },
+        {
+          "id": "np-push",
+          "from": "np-open",
+          "to": "np-open",
+          "on": "np-notice",
+          "guard": "event.topic == 'approval.requested'",
+          "effects": [
+            {
+              "set": "pushedMatch",
+              "to": "pushedMatch + 1"
+            }
+          ]
+        },
+        {
+          "id": "np-skip",
+          "from": "np-open",
+          "to": "np-open",
+          "on": "np-notice",
+          "effects": []
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "quiet-hours-flow",
+      "name": "Pushes held by quiet hours",
+      "subject": "notification-service",
+      "initial": "qh-open",
+      "description": "Quiet hours end at tick 5. A notice inside them is held and a release timer set; a release that fires before the end sets itself again.",
+      "variables": [
+        {
+          "name": "held",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "pushed",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "pushedInQuiet",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "qh-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "qh-push-inside",
+          "from": "qh-open",
+          "to": "qh-open",
+          "on": "qh-notice",
+          "faultOnly": true,
+          "guard": "time < 5",
+          "description": "Defect: pushes during quiet hours.",
+          "effects": [
+            {
+              "set": "pushed",
+              "to": "pushed + 1"
+            },
+            {
+              "set": "pushedInQuiet",
+              "to": "pushedInQuiet + 1"
+            }
+          ]
+        },
+        {
+          "id": "qh-hold",
+          "from": "qh-open",
+          "to": "qh-open",
+          "on": "qh-notice",
+          "guard": "time < 5",
+          "effects": [
+            {
+              "set": "held",
+              "to": "held + 1"
+            },
+            {
+              "emit": "qh-release",
+              "after": 3
+            }
+          ]
+        },
+        {
+          "id": "qh-push",
+          "from": "qh-open",
+          "to": "qh-open",
+          "on": "qh-notice",
+          "effects": [
+            {
+              "set": "pushed",
+              "to": "pushed + 1"
+            }
+          ]
+        },
+        {
+          "id": "qh-release-early",
+          "from": "qh-open",
+          "to": "qh-open",
+          "on": "qh-release",
+          "guard": "time < 5",
+          "effects": [
+            {
+              "emit": "qh-release",
+              "after": 1
+            }
+          ]
+        },
+        {
+          "id": "qh-release-held",
+          "from": "qh-open",
+          "to": "qh-open",
+          "on": "qh-release",
+          "effects": [
+            {
+              "set": "pushed",
+              "to": "pushed + held"
+            },
+            {
+              "set": "held",
+              "to": "0"
+            }
+          ]
+        }
+      ],
+      "realisation": "target"
     }
   ],
   "faults": [
@@ -47154,6 +50232,369 @@
       "kind": "disable-transition",
       "transition": "so-terminate",
       "description": "The defect FE-021 forbids: an overrunning script runs on."
+    },
+    {
+      "id": "approval-second-decider",
+      "name": "A second principal decides the same step at the same time",
+      "kind": "inject-event",
+      "event": "ad-decide",
+      "at": 0,
+      "payload": {
+        "decider": "bob"
+      },
+      "description": "A concurrent decider reads the step before the first decision is written."
+    },
+    {
+      "id": "defect-approval-write-unconditional",
+      "name": "A decision is written without comparing the revision",
+      "kind": "enable-transition",
+      "transition": "ad-write-unconditional",
+      "description": "The defect that WFL-3706 forbids."
+    },
+    {
+      "id": "approval-commit-disabled",
+      "name": "No decision can commit",
+      "kind": "disable-transition",
+      "transition": "ad-commit",
+      "description": "Shows that the claim that one decision applies can fail."
+    },
+    {
+      "id": "schedule-job-fails-for-good",
+      "name": "The schedule's job fails for good",
+      "kind": "inject-event",
+      "event": "srv-job-failed",
+      "at": 1,
+      "description": "The open job exhausts its attempts."
+    },
+    {
+      "id": "defect-schedule-no-advance",
+      "name": "define-schedule does not advance a schedule with no open job",
+      "kind": "disable-transition",
+      "transition": "srv-advance",
+      "description": "The defect that WFL-3708 forbids (no ScheduleAdvance path)."
+    },
+    {
+      "id": "retention-hold-mid-sweep",
+      "name": "A hold is placed while the sweep runs",
+      "kind": "inject-event",
+      "event": "rs-hold-placed",
+      "at": 1,
+      "payload": {
+        "count": 50
+      },
+      "description": "A legal hold covering 50 of the records due arrives between two jobs of the chain."
+    },
+    {
+      "id": "defect-retention-ignores-hold",
+      "name": "The sweep deletes held records",
+      "kind": "enable-transition",
+      "transition": "rs-sweep-ignores-hold",
+      "description": "The defect that PRV-3134 forbids."
+    },
+    {
+      "id": "defect-retention-unbounded-batch",
+      "name": "One sweep job deletes every record due",
+      "kind": "enable-transition",
+      "transition": "rs-sweep-unbounded",
+      "description": "The defect that PRV-2744 forbids."
+    },
+    {
+      "id": "retention-chain-cut",
+      "name": "A sweep job creates no next job",
+      "kind": "disable-transition",
+      "transition": "rs-sweep-batch",
+      "description": "Shows that the claim that the chain ends with every free record deleted can fail."
+    },
+    {
+      "id": "legal-hold-just-before-erasure",
+      "name": "A hold is placed just before an erasure",
+      "kind": "inject-event",
+      "event": "lh-hold-placed",
+      "at": 1,
+      "description": "Counsel places a hold on the record one tick before the subject's erasure is processed."
+    },
+    {
+      "id": "defect-erasure-ignores-hold",
+      "name": "The erasure clears a held record",
+      "kind": "enable-transition",
+      "transition": "lh-erase-ignoring-hold",
+      "description": "The defect that PRV-355 forbids."
+    },
+    {
+      "id": "defect-hold-release-loses-erasure",
+      "name": "Releasing the hold forgets the pending erasure",
+      "kind": "disable-transition",
+      "transition": "lh-release-pending",
+      "description": "Shows that the claim that the erasure is carried out after the release can fail."
+    },
+    {
+      "id": "ws-commit-between-rounds",
+      "name": "Another handle commits between the rounds",
+      "kind": "inject-event",
+      "event": "wsr-commit",
+      "at": 1,
+      "description": "A second handle of the tenant commits at tick 1, between the two rounds of the read."
+    },
+    {
+      "id": "defect-ws-skip-generation-check",
+      "name": "The resident store does not compare generations",
+      "kind": "enable-transition",
+      "transition": "wsr-skip-check",
+      "description": "The defect that STO-4058 forbids."
+    },
+    {
+      "id": "ws-receipt-lost",
+      "name": "The commit receipt is lost",
+      "kind": "drop-event",
+      "event": "wsc-receipt",
+      "description": "An ambiguous commit: the store applied it but the holder never hears so."
+    },
+    {
+      "id": "defect-ws-keep-entry-on-lost-receipt",
+      "name": "An entry is kept although its commit receipt was lost",
+      "kind": "enable-transition",
+      "transition": "wsc-commit-keep",
+      "description": "The defect that STO-4059 forbids."
+    },
+    {
+      "id": "ws-concurrent-admit",
+      "name": "A second entry is admitted at the same time",
+      "kind": "inject-event",
+      "event": "wsb-admit",
+      "at": 0,
+      "payload": {
+        "size": 40
+      },
+      "description": "Two misses of the tenant make entries resident at once."
+    },
+    {
+      "id": "ws-policy-names-pinned",
+      "name": "The policy names a pinned victim",
+      "kind": "inject-event",
+      "event": "wsb-evict",
+      "at": 1,
+      "payload": {
+        "pinned": 1,
+        "size": 30
+      },
+      "description": "The eviction policy returns a pinned entry."
+    },
+    {
+      "id": "defect-ws-admit-over-budget",
+      "name": "An entry is admitted past the budget",
+      "kind": "enable-transition",
+      "transition": "wsb-admit-unchecked",
+      "description": "The defect that STO-4062 forbids."
+    },
+    {
+      "id": "defect-ws-evict-pinned",
+      "name": "A pinned entry is evicted",
+      "kind": "enable-transition",
+      "transition": "wsb-evict-pinned",
+      "description": "The defect that STO-4063 forbids."
+    },
+    {
+      "id": "tl-stalled-holder-resumes",
+      "name": "The old holder resumes after a takeover",
+      "kind": "inject-event",
+      "event": "tl-commit",
+      "at": 3,
+      "payload": {
+        "fence": 1
+      },
+      "description": "Holder A, stalled past its lease, commits with fence 1 after B took over."
+    },
+    {
+      "id": "defect-tl-skip-fence-check",
+      "name": "The file does not compare the fence",
+      "kind": "enable-transition",
+      "transition": "tl-commit-unfenced",
+      "description": "The defect that TEN-4060 forbids."
+    },
+    {
+      "id": "tl-renewal-lost",
+      "name": "A renewal is lost",
+      "kind": "drop-event",
+      "event": "tl-renewed",
+      "occurrence": 2,
+      "description": "The second renewal does not reach the holder."
+    },
+    {
+      "id": "defect-tl-serve-past-term",
+      "name": "The holder serves past its term",
+      "kind": "enable-transition",
+      "transition": "tl-read-late",
+      "description": "The defect that TEN-4061 forbids."
+    },
+    {
+      "id": "quota-second-process",
+      "name": "A second process admits a call at the same time",
+      "kind": "inject-event",
+      "event": "qc-request",
+      "at": 0,
+      "payload": {
+        "proc": "b"
+      },
+      "description": "Process b admits a call of the same window at tick 0."
+    },
+    {
+      "id": "defect-quota-read-decide-write-unlocked",
+      "name": "The counter is written without compare-and-set",
+      "kind": "enable-transition",
+      "transition": "qc-write-unlocked",
+      "description": "The defect that GWY-4064 forbids."
+    },
+    {
+      "id": "defect-quota-per-instance-a",
+      "name": "Process a counts in its own memory",
+      "kind": "enable-transition",
+      "transition": "qc-write-local-a",
+      "description": "With its pair, the defect that STO-017 forbids."
+    },
+    {
+      "id": "defect-quota-per-instance-b",
+      "name": "Process b counts in its own memory",
+      "kind": "enable-transition",
+      "transition": "qc-write-local-b",
+      "description": "With its pair, the defect that STO-017 forbids."
+    },
+    {
+      "id": "file-scan-result-late",
+      "name": "The scan result is late",
+      "kind": "delay-event",
+      "event": "fs-scan-finished",
+      "by": 3,
+      "description": "The scanner's result arrives three ticks late."
+    },
+    {
+      "id": "defect-deliver-pending",
+      "name": "A file is delivered before a clean scan",
+      "kind": "enable-transition",
+      "transition": "fs-deliver-pending",
+      "description": "The defect that CMS-260 forbids."
+    },
+    {
+      "id": "file-delivery-disabled",
+      "name": "No file can be delivered",
+      "kind": "disable-transition",
+      "transition": "fs-deliver",
+      "description": "Shows that the delivery claim can fail."
+    },
+    {
+      "id": "ledger-expiry-job-fails",
+      "name": "The expiry job fails for good",
+      "kind": "inject-event",
+      "event": "lec-job-ended",
+      "at": 1,
+      "description": "The chained job exhausts its attempts at tick 1."
+    },
+    {
+      "id": "defect-expiry-no-restart",
+      "name": "Nothing restarts the expiry chain",
+      "kind": "disable-transition",
+      "transition": "lec-restart",
+      "description": "The defect that LDG-3682 forbids."
+    },
+    {
+      "id": "host-emit-redelivered",
+      "name": "The Host emits again",
+      "kind": "duplicate-event",
+      "event": "hem-emit",
+      "occurrence": 1,
+      "by": 1,
+      "description": "At-least-once delivery: the emit reaches the consumer twice, one tick apart."
+    },
+    {
+      "id": "defect-consumer-not-idempotent",
+      "name": "The consumer applies a repeat",
+      "kind": "enable-transition",
+      "transition": "hem-apply-always",
+      "description": "The defect that RUN-4065 forbids."
+    },
+    {
+      "id": "schema-concurrent-author",
+      "name": "A second author's change from the same base",
+      "kind": "inject-event",
+      "event": "sch-change-asked",
+      "at": 1,
+      "payload": {
+        "base": 0,
+        "overlaps": 1
+      },
+      "description": "Another author's change, made from revision 0, overlaps the first and arrives after it committed."
+    },
+    {
+      "id": "defect-rebase-skips-reclassify",
+      "name": "A stale change applies without reclassification",
+      "kind": "enable-transition",
+      "transition": "sch-apply-stale",
+      "description": "The defect that MIG-603 forbids."
+    },
+    {
+      "id": "aggregate-run-burst",
+      "name": "A burst from one source",
+      "kind": "inject-event",
+      "event": "agr-call",
+      "at": 1,
+      "description": "A fourth call from the same source in the same minute."
+    },
+    {
+      "id": "defect-aggregate-run-uncounted",
+      "name": "aggregate-run is not counted",
+      "kind": "enable-transition",
+      "transition": "agr-uncounted",
+      "description": "The defect that GWY-4066 forbids."
+    },
+    {
+      "id": "invitation-redeemed-early",
+      "name": "The invitation is redeemed before the address is verified",
+      "kind": "inject-event",
+      "event": "iv-redeem",
+      "at": 1,
+      "description": "An early request at tick 1."
+    },
+    {
+      "id": "defect-invitation-without-verified",
+      "name": "An invitation is redeemed with an unverified address",
+      "kind": "enable-transition",
+      "transition": "iv-redeem-unverified",
+      "description": "The defect that IDN-3710 forbids."
+    },
+    {
+      "id": "defect-verified-address-not-recorded",
+      "name": "A verified address is not recorded",
+      "kind": "disable-transition",
+      "transition": "iv-record",
+      "description": "The defect of WG-4970."
+    },
+    {
+      "id": "defect-notice-broadcast",
+      "name": "Every notice is pushed to every page",
+      "kind": "enable-transition",
+      "transition": "np-broadcast",
+      "description": "The defect that NTF-4067 forbids."
+    },
+    {
+      "id": "quiet-hours-release-late",
+      "name": "The release timer fires late",
+      "kind": "delay-event",
+      "event": "qh-release",
+      "by": 2,
+      "description": "The release fires two ticks late."
+    },
+    {
+      "id": "defect-quiet-hours-push-inside",
+      "name": "A push is delivered during quiet hours",
+      "kind": "enable-transition",
+      "transition": "qh-push-inside",
+      "description": "The defect that NTF-4068 forbids."
+    },
+    {
+      "id": "defect-quiet-hours-no-release",
+      "name": "Held pushes are never released",
+      "kind": "disable-transition",
+      "transition": "qh-release-held",
+      "description": "The defect that NTF-4068 forbids."
     }
   ],
   "scenarios": [
@@ -62651,6 +66092,422 @@
         {
           "at": 2,
           "event": "sb-script-yielded"
+        }
+      ]
+    },
+    {
+      "id": "approval-two-decisions-at-once",
+      "name": "Two principals decide one approval step at once",
+      "description": "Alice and Bob decide at tick 0; both read revision 0 before either write lands. One write commits and the other is refused as a conflict.",
+      "behaviors": [
+        "approval-decision-race-flow"
+      ],
+      "faults": [
+        "approval-second-decider"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ad-decide",
+          "payload": {
+            "decider": "alice"
+          }
+        }
+      ]
+    },
+    {
+      "id": "schedule-job-failed-then-redefined",
+      "name": "A schedule is defined again after its job failed for good",
+      "description": "The job fails at tick 1 and the owner defines the schedule again at tick 3.",
+      "behaviors": [
+        "schedule-recovery-flow"
+      ],
+      "faults": [
+        "schedule-job-fails-for-good"
+      ],
+      "steps": [
+        {
+          "at": 3,
+          "event": "srv-define-schedule"
+        }
+      ]
+    },
+    {
+      "id": "retention-sweep-held",
+      "name": "A hold arrives while the retention chain runs",
+      "description": "300 records are due; the first job runs at tick 0 and a hold covering 50 of the rest is placed at tick 1, before the second job.",
+      "behaviors": [
+        "retention-sweep-flow"
+      ],
+      "faults": [
+        "retention-hold-mid-sweep"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rs-sweep"
+        }
+      ]
+    },
+    {
+      "id": "hold-vs-erasure",
+      "name": "A legal hold races an erasure",
+      "description": "The hold is placed at tick 1, the erasure is asked at tick 2 and the hold is released at tick 5.",
+      "behaviors": [
+        "legal-hold-erasure-flow"
+      ],
+      "faults": [
+        "legal-hold-just-before-erasure"
+      ],
+      "steps": [
+        {
+          "at": 2,
+          "event": "lh-erase-requested"
+        },
+        {
+          "at": 5,
+          "event": "lh-hold-released"
+        }
+      ]
+    },
+    {
+      "id": "ws-interleaved-commit",
+      "name": "A commit lands between the rounds of a read",
+      "description": "The read starts at tick 0 and its second round runs at tick 2; another handle commits at tick 1.",
+      "behaviors": [
+        "ws-request-flow"
+      ],
+      "faults": [
+        "ws-commit-between-rounds"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "wsr-round"
+        }
+      ]
+    },
+    {
+      "id": "ws-lost-receipt",
+      "name": "The receipt of a commit is lost",
+      "description": "The holder commits at tick 0, the receipt is lost, and the entry is read at tick 3.",
+      "behaviors": [
+        "ws-receipt-flow"
+      ],
+      "faults": [
+        "ws-receipt-lost"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "wsc-commit"
+        },
+        {
+          "at": 3,
+          "event": "wsc-read"
+        }
+      ]
+    },
+    {
+      "id": "ws-budget-pressure",
+      "name": "Entries compete for the budget",
+      "description": "Two entries of 40 bytes are admitted at tick 0 to a tenant holding 30; the policy names a plain victim and then a pinned one.",
+      "behaviors": [
+        "ws-budget-flow"
+      ],
+      "faults": [
+        "ws-concurrent-admit",
+        "ws-policy-names-pinned"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "wsb-admit",
+          "payload": {
+            "size": 40
+          }
+        },
+        {
+          "at": 2,
+          "event": "wsb-evict",
+          "payload": {
+            "pinned": 0,
+            "size": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "tl-takeover-while-stalled",
+      "name": "A lease is taken over while the old holder is stalled",
+      "description": "A commits with fence 1 at tick 0, B takes over at tick 2 and commits with fence 2 at tick 4; A resumes at tick 3.",
+      "behaviors": [
+        "tenant-file-fence-flow"
+      ],
+      "faults": [
+        "tl-stalled-holder-resumes"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "tl-commit",
+          "payload": {
+            "fence": 1
+          }
+        },
+        {
+          "at": 2,
+          "event": "tl-takeover"
+        },
+        {
+          "at": 4,
+          "event": "tl-commit",
+          "payload": {
+            "fence": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "tl-missed-renewal",
+      "name": "A holder misses its renewal",
+      "description": "Renewals at ticks 0 and 7, the second lost; reads at ticks 5, 9 and 12.",
+      "behaviors": [
+        "lease-term-flow"
+      ],
+      "faults": [
+        "tl-renewal-lost"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "tl-renewed"
+        },
+        {
+          "at": 5,
+          "event": "tl-read"
+        },
+        {
+          "at": 7,
+          "event": "tl-renewed"
+        },
+        {
+          "at": 9,
+          "event": "tl-read"
+        },
+        {
+          "at": 12,
+          "event": "tl-read"
+        }
+      ]
+    },
+    {
+      "id": "quota-two-processes",
+      "name": "Two processes admit calls of one window",
+      "description": "Process a admits three calls at tick 0 and process b one, against a limit of 3.",
+      "behaviors": [
+        "quota-counter-flow"
+      ],
+      "faults": [
+        "quota-second-process"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "qc-request",
+          "payload": {
+            "proc": "a"
+          }
+        },
+        {
+          "at": 0,
+          "event": "qc-request",
+          "payload": {
+            "proc": "a"
+          }
+        },
+        {
+          "at": 0,
+          "event": "qc-request",
+          "payload": {
+            "proc": "a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "file-scan-delayed",
+      "name": "A file is asked for while its scan is late",
+      "description": "The clean result is recorded at tick 1, late by 3; the file is asked for at ticks 2 and 5.",
+      "behaviors": [
+        "file-scan-gate-flow"
+      ],
+      "faults": [
+        "file-scan-result-late"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "fs-scan-finished",
+          "payload": {
+            "clean": 1
+          }
+        },
+        {
+          "at": 2,
+          "event": "fs-delivery-asked"
+        },
+        {
+          "at": 5,
+          "event": "fs-delivery-asked"
+        }
+      ]
+    },
+    {
+      "id": "ledger-expiry-chain-broken",
+      "name": "The expiry chain breaks and a unit is declared",
+      "description": "The job fails for good at tick 1; a declare-unit of a unit with an expiry follows at tick 3.",
+      "behaviors": [
+        "ledger-expiry-chain-flow"
+      ],
+      "faults": [
+        "ledger-expiry-job-fails"
+      ],
+      "steps": [
+        {
+          "at": 3,
+          "event": "lec-expire-asked"
+        }
+      ]
+    },
+    {
+      "id": "host-emit-repeated",
+      "name": "A Host emit is delivered twice",
+      "description": "Emit 7 at tick 0, repeated at tick 1.",
+      "behaviors": [
+        "host-emit-consumer-flow"
+      ],
+      "faults": [
+        "host-emit-redelivered"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "hem-emit",
+          "payload": {
+            "id": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": "schema-concurrent-authors",
+      "name": "Two authors change the schema from one base",
+      "description": "Author A's change from revision 0 commits at tick 0; author B's overlapping change from revision 0 arrives at tick 1.",
+      "behaviors": [
+        "schema-rebase-flow"
+      ],
+      "faults": [
+        "schema-concurrent-author"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "sch-change-asked",
+          "payload": {
+            "base": 0,
+            "overlaps": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "aggregate-run-from-one-source",
+      "name": "One source asks aggregate-run repeatedly",
+      "description": "Three calls at tick 0 and a fourth at tick 1, in one minute.",
+      "behaviors": [
+        "aggregate-run-throttle-flow"
+      ],
+      "faults": [
+        "aggregate-run-burst"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "agr-call"
+        },
+        {
+          "at": 0,
+          "event": "agr-call"
+        },
+        {
+          "at": 0,
+          "event": "agr-call"
+        }
+      ]
+    },
+    {
+      "id": "invitation-redeem-before-verify",
+      "name": "An invitation is redeemed before and after a verifying sign-in",
+      "description": "A redemption at tick 1 is refused; a federated sign-in with email_verified at tick 2; a redemption at tick 4 succeeds.",
+      "behaviors": [
+        "invitation-verified-address-flow"
+      ],
+      "faults": [
+        "invitation-redeemed-early"
+      ],
+      "steps": [
+        {
+          "at": 2,
+          "event": "iv-signed-in",
+          "payload": {
+            "verified": 1
+          }
+        },
+        {
+          "at": 4,
+          "event": "iv-redeem"
+        }
+      ]
+    },
+    {
+      "id": "notice-two-topics",
+      "name": "Notices of two topics",
+      "description": "An approval.requested notice at tick 0 and a form.submitted notice at tick 1.",
+      "behaviors": [
+        "notice-topic-push-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "np-notice",
+          "payload": {
+            "topic": "approval.requested"
+          }
+        },
+        {
+          "at": 1,
+          "event": "np-notice",
+          "payload": {
+            "topic": "form.submitted"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quiet-hours-notice",
+      "name": "A notice arrives during quiet hours",
+      "description": "A notice at tick 2; quiet hours end at tick 5; the release timer is late.",
+      "behaviors": [
+        "quiet-hours-flow"
+      ],
+      "faults": [
+        "quiet-hours-release-late"
+      ],
+      "steps": [
+        {
+          "at": 2,
+          "event": "qh-notice"
         }
       ]
     }
