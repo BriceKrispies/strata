@@ -3393,7 +3393,7 @@
     {
       "id": "opr-1813",
       "kind": "requirement",
-      "statement": "A find-record step SHALL bind the one record of its object that its predicate matches, or null when none matches, and SHALL refuse the invocation with its error code when more than one matches.",
+      "statement": "A find-record step SHALL bind the one record of its object that its predicate matches, or null when none matches, the invocation being refused with the step's error code when more than one matches.",
       "rationale": "ST-150.",
       "evaluate": {
         "method": "example"
@@ -3514,7 +3514,7 @@
     {
       "id": "cms-3242",
       "kind": "requirement",
-      "statement": "The tenant rule language SHALL evaluate graphemes(x) to the number of extended grapheme clusters of a text, and len(x) SHALL keep counting Unicode scalar values.",
+      "statement": "The tenant rule language SHALL evaluate graphemes(x) to the number of extended grapheme clusters of a text while len(x) keeps counting Unicode scalar values.",
       "rationale": "A reaction is one emoji, which may be several code points. ST-151.",
       "evaluate": {
         "method": "example"
@@ -3641,7 +3641,7 @@
     {
       "id": "agg-3115",
       "kind": "requirement",
-      "statement": "A view section with a row mark, or with an argument whose source is the principal, SHALL be computed and stored for the reader alone and never served to another reader.",
+      "statement": "A view section with a row mark, or with an argument whose source is the principal, SHALL be computed and stored for the reader alone, and served to no other reader.",
       "rationale": "A mark says what this reader did; another reader must never see it. ST-153.",
       "evaluate": {
         "method": "scenario"
@@ -3666,7 +3666,7 @@
     {
       "id": "agg-3116",
       "kind": "requirement",
-      "statement": "A screen part SHALL describe a section's marks and joins, and the client page model SHALL receive them on each row.",
+      "statement": "A screen part SHALL describe a section's marks and joins, so that the client page model receives them on each row.",
       "rationale": "ST-153.",
       "evaluate": {
         "method": "example"
@@ -3729,7 +3729,7 @@
     {
       "id": "set-3167",
       "kind": "requirement",
-      "statement": "The setting definitions route SHALL return, for each definition the viewer may see, the effective value, the level it comes from, whether it is locked and the levels the viewer may write.",
+      "statement": "The setting definitions route SHALL return, per definition the viewer may see, the effective value, the level it comes from, whether it is locked and the levels the viewer may write.",
       "rationale": "The generated Settings screen is drawn from this route. ST-154.",
       "evaluate": {
         "method": "example"
@@ -3838,7 +3838,7 @@
     {
       "id": "opr-1820",
       "kind": "requirement",
-      "statement": "A write-setting step at person level SHALL write only the invoker's own value, and at tenant level SHALL be refused unless the invoker holds setting-write-tenant.",
+      "statement": "A write-setting step SHALL write at person level only the invoker's own value, and at tenant level be refused unless the invoker holds setting-write-tenant.",
       "rationale": "ST-160.",
       "evaluate": {
         "method": "property"
@@ -3962,7 +3962,7 @@
     {
       "id": "mig-659",
       "kind": "requirement",
-      "statement": "A data migration declared by an upgrade SHALL run as a durable job in batches of the erasure batch size, one commit each, with its progress in job state and not in records, and planning it SHALL be refused past the scan bound, naming the job.",
+      "statement": "A data migration declared by an upgrade SHALL run as a durable job in batches of the erasure batch size, one commit each, with its progress in job state and not in records, its planning refused past the scan bound, naming the job.",
       "rationale": "ST-141.",
       "evaluate": {
         "method": "scenario"
@@ -4059,7 +4059,7 @@
     {
       "id": "mig-663",
       "kind": "requirement",
-      "statement": "A conversion SHALL come from the platform vocabulary and its destination SHALL be at least as protected as its source, else the migration is refused, and an undo after the rebind SHALL be a reverse migration, refused with migration.not-invertible when there is no inverse.",
+      "statement": "A migration SHALL be refused unless its conversion comes from the platform vocabulary and its destination is at least as protected as its source, an undo after the rebind being a reverse migration refused with migration.not-invertible when there is no inverse.",
       "rationale": "ST-141.",
       "evaluate": {
         "method": "example"
@@ -4143,7 +4143,7 @@
     {
       "id": "krn-3022",
       "kind": "requirement",
-      "statement": "Change assessment and schema rewriting SHALL treat operations and templates as dependents for every schema change.",
+      "statement": "Change assessment and schema rewriting SHALL treat operations and templates as dependents in a schema change.",
       "rationale": "A rename that misses an operation step leaves the operation naming a field that is gone. ST-141.",
       "evaluate": {
         "method": "example"

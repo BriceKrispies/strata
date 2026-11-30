@@ -475,7 +475,7 @@
     {
       "id": "ds-102",
       "kind": "requirement",
-      "statement": "No stylesheet of the web application outside the generated token stylesheets SHALL name a literal colour or font family, and the neutral preset SHALL load no font file.",
+      "statement": "Stylesheets of the web application outside the generated token stylesheets SHALL name no literal colour or font family, and the neutral preset loads no font file.",
       "rationale": "Every colour and font comes from a token, so a preset changes the whole site and nothing else. ST-86.",
       "evaluate": {
         "method": "property"
@@ -538,7 +538,7 @@
     {
       "id": "ds-105",
       "kind": "requirement",
-      "statement": "Generating from the catalogue SHALL be idempotent for the web catalogue module and the Rust tables, and GET /api/ui/catalogue SHALL serve the catalogue named by its hash, public and immutable.",
+      "statement": "Generating from the catalogue SHALL be idempotent for the web catalogue module and the Rust tables, with GET /api/ui/catalogue serving the catalogue named by its hash, public and immutable.",
       "rationale": "One catalogue feeds both sides; a second generation that changes a file means the two can drift. ST-87.",
       "evaluate": {
         "method": "example"
@@ -615,7 +615,7 @@
     {
       "id": "ds-115",
       "kind": "requirement",
-      "statement": "No primitive SHALL attach a shadow root, and no custom element SHALL hold state that changes the data shown: such state is reported by an event and returned in the view model.",
+      "statement": "A primitive SHALL attach no shadow root and hold no state that changes the data shown, such state being reported by an event and returned in the view model.",
       "rationale": "Custom elements draw and the kernel decides (D-FE-4); state kept in an element would decide outside the kernel. ST-89.",
       "evaluate": {
         "method": "property"
@@ -653,7 +653,7 @@
     {
       "id": "ds-117",
       "kind": "requirement",
-      "statement": "Under forced colours every primitive SHALL keep its boundaries as borders and show no state by colour alone, and every primitive SHALL reflow at 320 CSS pixels with no scrolling in two directions.",
+      "statement": "Every primitive SHALL keep its boundaries as borders and show no state by colour alone under forced colours, and reflow at 320 CSS pixels with no scrolling in two directions.",
       "rationale": "WCAG 1.4.1, 1.4.10 and 1.4.11 in the high-contrast modes the catalogue promises. ST-89.",
       "evaluate": {
         "method": "example"
@@ -723,7 +723,7 @@
     {
       "id": "ds-120",
       "kind": "requirement",
-      "statement": "A number or money value SHALL be formatted from its exact decimal string, beyond 2^53 and in fractional minor units, money rounding half-even unless its field type or props say otherwise, and a civil date SHALL be formatted as itself in any time zone.",
+      "statement": "A number or money value SHALL be formatted from its exact decimal string, beyond 2^53 and in fractional minor units, money rounding half-even unless its field type or props say otherwise, and a civil date as itself in any time zone.",
       "rationale": "Converting through a float loses digits a ledger keeps; a civil date shifted by a zone is another day. ST-90.",
       "evaluate": {
         "method": "example"
@@ -805,7 +805,7 @@
     {
       "id": "ds-124",
       "kind": "requirement",
-      "statement": "A view reply SHALL name people only through its people table, resolved only for principals in fields the reader may read and under the member-name setting, and SHALL send a reference to a record the reader may not read without its target or id.",
+      "statement": "A view reply SHALL name people only through its people table, resolved only for principals in fields the reader may read and under the member-name setting, and send a reference to a record the reader may not read without its target or id.",
       "rationale": "A principal string or an unreadable record id is a disclosure even when nothing draws it. ST-91.",
       "evaluate": {
         "method": "property"
@@ -828,7 +828,7 @@
     {
       "id": "ds-144",
       "kind": "requirement",
-      "statement": "Preflight SHALL run stages 1, 3 and 4 of decide-tenant-operation with the same code, and SHALL never answer allowed where the decision refuses at those stages for the same state and inputs.",
+      "statement": "Preflight SHALL run stages 1, 3 and 4 of decide-tenant-operation with the same code and answer allowed only where the decision allows at those stages for the same state and inputs.",
       "rationale": "An enabled button that the click then refuses is the failure preflight exists to avoid. ST-94.",
       "evaluate": {
         "method": "property"
@@ -866,10 +866,10 @@
     {
       "id": "ds-146",
       "kind": "requirement",
-      "statement": "A view reply SHALL carry, for each row action, allowed, refused with its code, or unknown, drawn under the action's when-refused rule, and a reply whose affordances read the principal or the clock SHALL be individual and never stored as a shared copy.",
+      "statement": "A view reply SHALL carry allowed, refused with its code, or unknown per row action, drawn under the action's when-refused rule, and be individual, never stored as a shared copy, when its affordances read the principal or the clock.",
       "rationale": "A refusal at the click refreshes the row; a shared copy of a principal-dependent affordance would show one reader another's rights. ST-94.",
       "evaluate": {
-        "method": "example"
+        "method": "property"
       },
       "ref": "DS-146",
       "area": "design-system",
@@ -947,7 +947,7 @@
     {
       "id": "ds-192",
       "kind": "requirement",
-      "statement": "An aggregate section SHALL be drawn by a stat tile, aggregate bars, a reaction bar or a chart, and never as raw JSON.",
+      "statement": "An aggregate section SHALL be drawn by a stat tile, aggregate bars, a reaction bar or a chart, not as raw JSON.",
       "rationale": "A reader never sees the wire form of a value. ST-95.",
       "evaluate": {
         "method": "example"
@@ -985,7 +985,7 @@
     {
       "id": "ds-148",
       "kind": "requirement",
-      "statement": "The tenant SHALL configure an ordered shell list with audiences, a product SHALL NOT set the shell, and a list that does not cover everyone SHALL be refused with ui.shell.uncovered.",
+      "statement": "The tenant SHALL configure an ordered shell list with audiences that no product can set, a list that does not cover everyone being refused with ui.shell.uncovered.",
       "rationale": "Every person gets exactly one shell, chosen by the tenant. ST-96.",
       "evaluate": {
         "method": "example"
@@ -1004,7 +1004,7 @@
     {
       "id": "ds-149",
       "kind": "requirement",
-      "statement": "Every shell variant SHALL reserve a header acting-as slot and a platform bar that only the platform fills, and no composition or overlay SHALL target or cover them.",
+      "statement": "Every shell variant SHALL reserve a header acting-as slot and a platform bar that only the platform fills and that no composition or overlay can target or cover.",
       "rationale": "Acting as another person and platform notices must stay visible whatever a tenant builds. ST-96.",
       "evaluate": {
         "method": "example"
@@ -1042,7 +1042,7 @@
     {
       "id": "ds-151",
       "kind": "requirement",
-      "statement": "Every catalogue shell variant SHALL draw its regions responsively, and the bottom-tab variant SHALL respect safe-area insets and 44-pixel targets at phone width.",
+      "statement": "Every catalogue shell variant SHALL draw its regions responsively, the bottom-tab variant respecting safe-area insets and 44-pixel targets at phone width.",
       "rationale": "ST-96.",
       "evaluate": {
         "method": "example"
@@ -1062,7 +1062,7 @@
     {
       "id": "ds-156",
       "kind": "requirement",
-      "statement": "A builder's request with preview roles (roles, groups or anonymous) SHALL be served exactly that audience class, its variants and shell included, and the preview route SHALL be refused while acting as another person.",
+      "statement": "A builder's request with preview roles (roles, groups or anonymous) SHALL be served exactly that audience class, variants and shell included, and refused while the builder acts as another person.",
       "rationale": "A builder checks what each audience sees before publishing. ST-98.",
       "evaluate": {
         "method": "example"
@@ -1081,7 +1081,7 @@
     {
       "id": "ds-157",
       "kind": "requirement",
-      "statement": "Preview data SHALL be intersected, per row and per field, with the builder's own reads from the redacted snapshot, and a section the builder may not read SHALL be drawn as its skeleton with a notice.",
+      "statement": "Preview data SHALL be intersected, per row and per field, with the builder's own reads from the redacted snapshot, a section the builder may not read being drawn as its skeleton with a notice.",
       "rationale": "Previewing as an administrator must not let a builder read what they could not read themselves. ST-98.",
       "evaluate": {
         "method": "property"
@@ -1119,7 +1119,7 @@
     {
       "id": "ds-159",
       "kind": "requirement",
-      "statement": "Writes in preview SHALL be refused except draft operations on the ephemeral state, which are never committed, and preview replies SHALL be no-store.",
+      "statement": "Writes in preview SHALL be refused except draft operations on the ephemeral state, which are not committed, with the preview replies no-store.",
       "rationale": "ST-98.",
       "evaluate": {
         "method": "example"
@@ -1138,7 +1138,7 @@
     {
       "id": "ds-176",
       "kind": "requirement",
-      "statement": "The gallery at /design SHALL draw every catalogue example in every state and every composition of the UI corpus, a new example appearing without a code change, and its screenshots SHALL be compared exactly in one pinned image over the pair-table matrix.",
+      "statement": "The gallery at /design SHALL draw each catalogue example in each state and each composition of the UI corpus, a new example appearing without a code change, with its screenshots compared exactly in one pinned image over the pair-table matrix.",
       "rationale": "ST-103.",
       "evaluate": {
         "method": "example"
@@ -1214,7 +1214,7 @@
     {
       "id": "ds-208",
       "kind": "requirement",
-      "statement": "A renderer registry entry SHALL be data, and a module whose hash does not match its entry SHALL NOT be registered.",
+      "statement": "A renderer registry entry SHALL be data, a module whose hash does not match its entry not being registered.",
       "rationale": "ST-107.",
       "evaluate": {
         "method": "example"
@@ -1233,7 +1233,7 @@
     {
       "id": "ds-209",
       "kind": "requirement",
-      "statement": "A catalogue gap SHALL move only through open, triaged, accepted or declined, and resolved (naming what resolved it) or duplicate (naming its original), and a declined gap SHALL refuse publishing while its placeholders remain.",
+      "statement": "A catalogue gap SHALL move only through open, triaged, accepted or declined, and resolved (naming what resolved it) or duplicate (naming its original), a declined gap refusing publishing while its placeholders remain.",
       "rationale": "ST-107.",
       "evaluate": {
         "method": "example"
@@ -1252,7 +1252,7 @@
     {
       "id": "ds-178",
       "kind": "requirement",
-      "statement": "GET /api/ui/screens and GET /api/ui/bindings SHALL return, to builders only, every live and draft screen with its widget, container and region ids, and each view section with its shape, fingerprint, forms, actions and accepting patterns, and SHALL refuse anyone else.",
+      "statement": "GET /api/ui/screens and GET /api/ui/bindings SHALL return, to builders only and refusing anyone else, the live and draft screens with their widget, container and region ids, and the view sections with their shape, fingerprint, forms, actions and accepting patterns.",
       "rationale": "An agent composes against the ids and shapes it reads here. ST-108.",
       "evaluate": {
         "method": "example"
@@ -1271,7 +1271,7 @@
     {
       "id": "ds-179",
       "kind": "requirement",
-      "statement": "A holder of ui-build SHALL be able to read the tenant schema's policies and operation invokers, and a headless tool SHALL return a screen's page model for a role set or anonymous, and a screenshot in the pinned environment, through the gateway with an agent credential.",
+      "statement": "A holder of ui-build SHALL be able to read the tenant schema's policies and operation invokers and to get from a headless tool, through the gateway with an agent credential, a screen's page model for a role set or anonymous and a screenshot in the pinned environment.",
       "rationale": "ST-108.",
       "evaluate": {
         "method": "example"
@@ -1290,7 +1290,7 @@
     {
       "id": "ds-180",
       "kind": "requirement",
-      "statement": "The showcase corpus SHALL hold no JavaScript, CSS or HTML beyond its live script and the agent build script, and every showcase screen as admin, member and anonymous, in both themes, schemes and widths, SHALL match owner-accepted baselines with no accessibility violation and no raw epoch, principal, JSON or record id outside a code display.",
+      "statement": "The showcase screens as admin, member and anonymous, in both themes, schemes and widths, SHALL match owner-accepted baselines with no accessibility violation and no raw epoch, principal, JSON or record id outside a code display, from a corpus that holds no JavaScript, CSS or HTML beyond its live script and the agent build script.",
       "rationale": "The acceptance target of the design system: a product expressed only as data. ST-109.",
       "evaluate": {
         "method": "example"
@@ -1309,7 +1309,7 @@
     {
       "id": "ds-181",
       "kind": "requirement",
-      "statement": "A member SHALL get the same status and text at /admin as at an unknown address, with no administration navigation entry or byte naming an administration-only element, and the agent build script SHALL publish only through the owner upgrade of an approved revision.",
+      "statement": "A member SHALL get the same status and text at /admin as at an unknown address, with no administration navigation entry or byte naming an administration-only element, while the agent build script publishes only through the owner upgrade of an approved revision.",
       "rationale": "ST-109.",
       "evaluate": {
         "method": "example"
@@ -1347,7 +1347,7 @@
     {
       "id": "ds-126",
       "kind": "requirement",
-      "statement": "The interpreter SHALL pick, for every text value, the request language, then the tenant default, then the value's default.",
+      "statement": "The interpreter SHALL pick the request language, then the tenant default, then the value's default, for a text value.",
       "rationale": "ST-110.",
       "evaluate": {
         "method": "example"
@@ -1385,7 +1385,7 @@
     {
       "id": "ds-128",
       "kind": "requirement",
-      "statement": "The gallery matrix SHALL include right-to-left (Arabic) and Japanese rows for every primitive, and right-to-left rows for every pattern at desk width.",
+      "statement": "The gallery matrix SHALL include right-to-left (Arabic) and Japanese rows of each primitive, and right-to-left rows of each pattern at desk width.",
       "rationale": "ST-110.",
       "evaluate": {
         "method": "example"
@@ -1442,7 +1442,7 @@
     {
       "id": "ds-165",
       "kind": "requirement",
-      "statement": "Every refusal of a product route SHALL reply with a code, severity, message, path, related entities, entity, catalogue and clears, kernel refusals mapped to pointers by the gateway, and an orphaned overlay entry SHALL be listed in orphans and never refused.",
+      "statement": "A refusal of a product route SHALL reply with a code, severity, message, path, related entities, entity, catalogue and clears, kernel refusals mapped to pointers by the gateway and an orphaned overlay entry listed in orphans rather than refused.",
       "rationale": "ST-100.",
       "evaluate": {
         "method": "example"
@@ -1499,7 +1499,7 @@
     {
       "id": "ds-172",
       "kind": "requirement",
-      "statement": "The gate SHALL keep page-model, DOM and pinned screenshot goldens per example for the current and previous rendering major, and SHALL classify a diff as major when a class, structure or exact pixels outside the allow-list change, a Security-Fix: trailer alone moving goldens on both majors.",
+      "statement": "The gate SHALL keep page-model, DOM and pinned screenshot goldens per example for the current and previous rendering major and classify a diff as major when a class, structure or exact pixels outside the allow-list change, a Security-Fix: trailer alone moving goldens on both majors.",
       "rationale": "ST-102.",
       "evaluate": {
         "method": "example"
@@ -1519,7 +1519,7 @@
     {
       "id": "ds-173",
       "kind": "requirement",
-      "statement": "A manifest, a shell and each part SHALL name the rendering contract version and the highest catalogue minor they need, and a mismatch, or a part needing a higher minor than the shell, SHALL never be drawn.",
+      "statement": "A manifest, a shell and each part SHALL name the rendering contract version and the highest catalogue minor they need, so that a mismatch, or a part needing a higher minor than the shell, is not drawn.",
       "rationale": "Drawing a part the shell does not understand shows a broken page instead of the reload notice. ST-102.",
       "evaluate": {
         "method": "scenario"
@@ -1539,7 +1539,7 @@
     {
       "id": "ds-174",
       "kind": "requirement",
-      "statement": "On a floor notice the page SHALL purge the parts of the old audience class before reading the new manifest, and after a shell rollback SHALL purge each part at most once per manifest.",
+      "statement": "On a floor notice the page SHALL purge the parts of the old audience class before reading the new manifest, and after a shell rollback purge each part at most once per manifest.",
       "rationale": "A part of the old class drawn after a narrowing shows what the reader no longer may see; a purge loop never draws. ST-102.",
       "evaluate": {
         "method": "scenario"
@@ -1558,7 +1558,7 @@
     {
       "id": "ds-175",
       "kind": "requirement",
-      "statement": "A tenant's move to a new rendering major SHALL follow two warnings opened at separate builder sessions or mailed, be one recorded definition step reversible within the grace period, and a tenant two majors behind SHALL run each migration in turn, at most two.",
+      "statement": "A tenant's move to a new rendering major SHALL follow two warnings opened at separate builder sessions or mailed, as one recorded definition step reversible within the grace period, a tenant two majors behind running each migration in turn, at most two.",
       "rationale": "ST-102.",
       "evaluate": {
         "method": "scenario"
@@ -1577,7 +1577,7 @@
     {
       "id": "ds-200",
       "kind": "requirement",
-      "statement": "A grouped binding SHALL accept a closed field of at most 20 values, or a reference field whose lanes section the product declares, read under the viewer's policies and paged, with cards in an unreadable lane in a catch-all lane, and a reference group without a lanes section SHALL be refused with ui.binding.open-group.",
+      "statement": "A grouped binding SHALL accept a closed field of at most 20 values, or a reference field whose lanes section the product declares, read under the viewer's policies and paged, with cards in an unreadable lane in a catch-all lane and a reference group without a lanes section refused with ui.binding.open-group.",
       "rationale": "ST-106.",
       "evaluate": {
         "method": "example"
@@ -1615,7 +1615,7 @@
     {
       "id": "ds-202",
       "kind": "requirement",
-      "statement": "A positioned binding SHALL require a window and return at most 2000 records with the count of the window, and plane images SHALL come from a file field or a tenant file, never a URL.",
+      "statement": "A positioned binding SHALL require a window and return at most 2000 records with the count of the window, its plane images coming from a file field or a tenant file and not from a URL.",
       "rationale": "ST-106.",
       "evaluate": {
         "method": "example"
@@ -1787,7 +1787,7 @@
     {
       "id": "ds-211",
       "kind": "requirement",
-      "statement": "A decide action SHALL be derived administration exactly when the operation its outcome runs is, and an outcome whose operation the interface does not know SHALL give a lint warning on the decision form.",
+      "statement": "A decide action SHALL be derived administration exactly when the operation its outcome runs is, an outcome whose operation the interface does not know giving a lint warning on the decision form.",
       "rationale": "ST-138.",
       "evaluate": {
         "method": "example"
@@ -1825,7 +1825,7 @@
     {
       "id": "ds-213",
       "kind": "requirement",
-      "statement": "Un-reserving the task entries SHALL be a catalogue minor change, and compositions written against the reserved schema SHALL validate unchanged.",
+      "statement": "Un-reserving the task entries SHALL be a catalogue minor change under which compositions written against the reserved schema validate unchanged.",
       "rationale": "ST-138.",
       "evaluate": {
         "method": "example"
@@ -1844,7 +1844,7 @@
     {
       "id": "ds-109",
       "kind": "requirement",
-      "statement": "A theme definition SHALL store its seeds, its derivation version, the derived token set and that set's hash, reads SHALL use the stored set, and the stored hash SHALL always be the hash of the set in force.",
+      "statement": "A theme definition SHALL store its seeds, its derivation version, the derived token set that reads use, and the hash of the set in force.",
       "rationale": "Themes are derived once and stored (D-DS-15); caches key on the hash, so a hash that is not the set's serves a stale theme. ST-88.",
       "evaluate": {
         "method": "scenario"
@@ -1887,7 +1887,7 @@
     {
       "id": "ds-111",
       "kind": "requirement",
-      "statement": "A contrast pair added to the catalogue later SHALL never change a stored theme: the owner gets a warning that blocks nothing, and no later theme step is accepted while it fails the new pair.",
+      "statement": "A contrast pair added to the catalogue later SHALL leave every stored theme unchanged, the owner getting a warning that blocks nothing and no later theme step being accepted while it fails the new pair.",
       "rationale": "New pairs never restyle a tenant silently (D-DS-15). ST-88.",
       "evaluate": {
         "method": "scenario"
@@ -1930,7 +1930,7 @@
     {
       "id": "ds-113",
       "kind": "requirement",
-      "statement": "Theme tokens SHALL be applied only through style.setProperty after a type check, and a value holding a semicolon, a brace or url( SHALL NOT be applied.",
+      "statement": "Theme tokens SHALL be applied only through style.setProperty after a type check, which refuses a value holding a semicolon, a brace or url(.",
       "rationale": "Tokens are data, never stylesheet text: a value cannot open a rule or fetch a URL. ST-88.",
       "evaluate": {
         "method": "example"
@@ -1949,7 +1949,7 @@
     {
       "id": "ds-114",
       "kind": "requirement",
-      "statement": "The hash of the effective token set SHALL be computed once per catalogue minor and rendering major, and caches SHALL key on it.",
+      "statement": "The hash of the effective token set SHALL be computed once per catalogue minor and rendering major as the key of the caches that hold the set.",
       "rationale": "ST-88.",
       "evaluate": {
         "method": "example"
@@ -1989,7 +1989,7 @@
     {
       "id": "ds-131",
       "kind": "requirement",
-      "statement": "A draft write SHALL apply only at the draft's current revision, else be refused with draft.revision-moved, and SHALL record the person and the agent that made it.",
+      "statement": "A draft write SHALL apply only at the draft's current revision, recording the person and the agent that made it, and else be refused with draft.revision-moved.",
       "rationale": "The implementation of DS-015: two agents editing one draft cannot overwrite each other unseen. ST-92.",
       "evaluate": {
         "method": "scenario"
@@ -2078,7 +2078,7 @@
     {
       "id": "ds-135",
       "kind": "requirement",
-      "statement": "A preview SHALL be built from a viewer-scoped redacted snapshot, draft filters, policies and conversions SHALL run only on that snapshot with at most 20 samples per draft type, and draft operations SHALL never be committed.",
+      "statement": "A preview SHALL be built from a viewer-scoped redacted snapshot on which alone draft filters, policies and conversions run, with at most 20 samples per draft type and no draft operation committed.",
       "rationale": "The implementation of DS-018; the narrowing rule for draft policies is DS-158. ST-92.",
       "evaluate": {
         "method": "property"
@@ -2097,7 +2097,7 @@
     {
       "id": "ds-136",
       "kind": "requirement",
-      "statement": "A placeholder SHALL be refused at upgrade planning, and discarding a draft SHALL delete it.",
+      "statement": "A placeholder SHALL be refused at upgrade planning, and discarding a draft deletes it.",
       "rationale": "A wireframe can be drafted, never installed (DS-002). ST-92.",
       "evaluate": {
         "method": "example"
@@ -2154,7 +2154,7 @@
     {
       "id": "ds-139",
       "kind": "requirement",
-      "statement": "Any group edit SHALL run the administration check again on every screen, variant and shell naming the group, and its approval SHALL list who gains and who loses access.",
+      "statement": "A group edit SHALL run the administration check again on the screens, variants and shells naming the group, with an approval that lists who gains and who loses access.",
       "rationale": "ST-93.",
       "evaluate": {
         "method": "example"
@@ -2173,7 +2173,7 @@
     {
       "id": "ds-140",
       "kind": "requirement",
-      "statement": "The gateway SHALL serve a reader only the class result narrowed for that reader's audience class, the class part and its hash SHALL never leave the gateway, and a part outside the caller's class manifest SHALL be answered as an unknown hash.",
+      "statement": "The gateway SHALL serve a reader only the class result narrowed for that reader's audience class, keeping the class part and its hash inside the gateway and answering a part outside the caller's class manifest as an unknown hash.",
       "rationale": "The executable side of DS-019 and DS-020. ST-93.",
       "evaluate": {
         "method": "scenario"
@@ -2198,7 +2198,7 @@
     {
       "id": "ds-141",
       "kind": "requirement",
-      "statement": "Anonymous parts SHALL be public and immutable, the anonymous manifest SHALL revalidate, and the parts of every other class SHALL be no-store in the principal's partition.",
+      "statement": "Anonymous parts SHALL be public and immutable, with a revalidating anonymous manifest and the parts of other classes no-store in the principal's partition.",
       "rationale": "ST-93.",
       "evaluate": {
         "method": "example"
@@ -2260,7 +2260,7 @@
     {
       "id": "ds-152",
       "kind": "requirement",
-      "statement": "The effective screen SHALL be the product base plus the tenant overlay checked as one screen, only overlay entries SHALL be orphaned, and an orphan SHALL be kept, listed in the upgrade result and its dry run, notified to the owner and the author, and restorable.",
+      "statement": "The effective screen SHALL be the product base plus the tenant overlay checked as one screen, in which only overlay entries are orphaned and an orphan is kept, listed in the upgrade result and its dry run, notified to the owner and the author, and restorable.",
       "rationale": "ST-97; DS-013 proves orphaning removes only failing widgets.",
       "evaluate": {
         "method": "scenario"
@@ -2284,7 +2284,7 @@
     {
       "id": "ds-153",
       "kind": "requirement",
-      "statement": "An upgrade SHALL never be held for an overlay: its orphans are listed and never block, and an audience left with nothing at a route is served the product base screen.",
+      "statement": "An upgrade SHALL go ahead whatever the tenant overlay, its orphans listed and blocking nothing, and an audience left with nothing at a route being served the product base screen.",
       "rationale": "A security fix must not wait on a tenant's layout. ST-97.",
       "evaluate": {
         "method": "scenario"
@@ -2307,7 +2307,7 @@
     {
       "id": "ds-154",
       "kind": "requirement",
-      "statement": "At a move to a new rendering major, failing base widgets SHALL be orphaned and an audience left with nothing SHALL get the not-found page, shown first in preview.",
+      "statement": "At a move to a new rendering major, failing base widgets SHALL be orphaned, an audience left with nothing getting the not-found page, shown first in preview.",
       "rationale": "ST-97.",
       "evaluate": {
         "method": "example"
@@ -2327,7 +2327,7 @@
     {
       "id": "ds-155",
       "kind": "requirement",
-      "statement": "Overlay rebind steps for a renamed or retyped field SHALL be offered at the migration's rebind commit and applied, owner-approved, in it, and the layout editor SHALL be available to builders only.",
+      "statement": "Overlay rebind steps for a renamed or retyped field SHALL be offered at the migration's rebind commit and applied, owner-approved, in it, from a layout editor available to builders only.",
       "rationale": "Shares the rebind commit of MIG-661. ST-97.",
       "evaluate": {
         "method": "example"
@@ -2433,7 +2433,7 @@
     {
       "id": "ds-167",
       "kind": "requirement",
-      "statement": "POST /api/products/compile SHALL return a bundle, a provenance table and diagnostics, and a builder, or an agent under a delegation scoped to one draft, SHALL write, discard and preview that draft as its person with no step-up, while no delegation carries bundle-install.",
+      "statement": "POST /api/products/compile SHALL return a bundle, a provenance table and diagnostics to a builder, or to an agent under a delegation scoped to one draft that writes, discards and previews that draft as its person with no step-up and without bundle-install.",
       "rationale": "ST-101.",
       "evaluate": {
         "method": "example"
@@ -2453,7 +2453,7 @@
     {
       "id": "ds-168",
       "kind": "requirement",
-      "statement": "Submitting a draft SHALL append an immutable snapshot hashed over source and bundle, and publishing SHALL take a revision id and hash, read the snapshot from the draft store, recompute the hash, refuse a mismatch and need the owner's step-up.",
+      "statement": "Publishing a submitted draft SHALL take a revision id and hash, read from the draft store the immutable snapshot that submission appended, recompute its hash over source and bundle, refuse a mismatch and need the owner's step-up.",
       "rationale": "The owner approves exactly what they read (DS-016). ST-101.",
       "evaluate": {
         "method": "example"
@@ -2497,7 +2497,7 @@
     {
       "id": "ds-170",
       "kind": "requirement",
-      "statement": "The approval SHALL show a kernel-computed permission delta per source, and a line opening anything to the public or to all members SHALL need the owner's explicit confirmation, while builders and agents get no live record counts.",
+      "statement": "The approval SHALL show a kernel-computed permission delta per source, a line opening anything to the public or to all members needing the owner's explicit confirmation, and builders and agents getting no live record counts.",
       "rationale": "ST-101.",
       "evaluate": {
         "method": "example"
@@ -2517,7 +2517,7 @@
     {
       "id": "ds-171",
       "kind": "requirement",
-      "statement": "A draft set SHALL apply new unreferenced groups and narrowing first, product drafts staged within the cap next, then widening, the shell list, group deletes and renames and overlays, and stopped between any two steps it SHALL serve no element outside the final audience.",
+      "statement": "A draft set SHALL apply new unreferenced groups and narrowing first, product drafts staged within the cap next, then widening, the shell list, group deletes and renames and overlays, so that stopped between two steps it serves no element outside the final audience.",
       "rationale": "ST-101.",
       "evaluate": {
         "method": "scenario"
@@ -2540,7 +2540,7 @@
     {
       "id": "ds-194",
       "kind": "requirement",
-      "statement": "Each gesture SHALL state a pure pending-write projection, and the projection SHALL reproduce the catalogue examples of the gesture.",
+      "statement": "Each gesture SHALL state a pure pending-write projection that reproduces the catalogue examples of the gesture.",
       "rationale": "ST-105.",
       "evaluate": {
         "method": "example"
@@ -2559,7 +2559,7 @@
     {
       "id": "ds-195",
       "kind": "requirement",
-      "statement": "A move SHALL take row.id, target.group and target.rank in one operation, ranks being fractional strings of at most 32 characters ordered by rank then id, and when no rank fits the lane page SHALL be rebalanced in one operation before the gesture.",
+      "statement": "A move SHALL take row.id, target.group and target.rank in one operation, ranks being fractional strings of at most 32 characters ordered by rank then id, with the lane page rebalanced in one operation before the gesture when no rank fits.",
       "rationale": "ST-105.",
       "evaluate": {
         "method": "example"
@@ -2597,7 +2597,7 @@
     {
       "id": "ds-197",
       "kind": "requirement",
-      "statement": "A pending write SHALL be drawn by its projection until its receipt or refusal, a refusal SHALL restore the server's view result and say why, and a repeated gesture while one is pending SHALL send no second write.",
+      "statement": "A pending write SHALL be drawn by its projection until its receipt or refusal, a refusal restoring the server's view result and saying why, and a repeated gesture while one is pending sending no second write.",
       "rationale": "ST-105.",
       "evaluate": {
         "method": "scenario"
@@ -2702,7 +2702,7 @@
     {
       "id": "ds-226",
       "kind": "requirement",
-      "statement": "A setting binding SHALL write through the same contract as the Settings screen, and both SHALL show the new value after a setting notice.",
+      "statement": "A setting binding SHALL write through the same contract as the Settings screen, both showing the new value after a setting notice.",
       "rationale": "ST-155.",
       "evaluate": {
         "method": "example"
