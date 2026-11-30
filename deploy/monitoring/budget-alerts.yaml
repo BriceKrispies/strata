@@ -746,3 +746,16 @@ groups:
           summary: "One tenant SHALL sustain 5,000 writes per second with the commit confirmed within 50 milliseconds at the 99th percentile."
           metric_placeholder: "true"
           threshold: "p99 latency above 0.05 s"
+      # PLACEHOLDER metric strata_b_1_tenant_import: derived from the boundary detail, not yet an instrument that exists.
+      # The statement's target was not read: this expression has no threshold and never fires.
+      - alert: Budget_MIG_622
+        expr: "strata_b_1_tenant_import"
+        for: 5m
+        labels:
+          requirement: "MIG-622"
+          boundary: "b-1"
+          severity: warning
+        annotations:
+          summary: "An import of 100,000 records SHALL complete within the budget that the reference load states."
+          metric_placeholder: "true"
+          threshold: "unparsed"
