@@ -1086,7 +1086,7 @@
       "milestone": 6,
       "realisation": "checked",
       "statement": "The specification compiler SHALL refuse the tenant-generation guard on a contract that is not a write.",
-      "rationale": "A guard on a read has nothing to protect and would only make reads fail.",
+      "rationale": "A guard on a read has nothing to protect and would only make reads fail. Exegra already refuses guards on a contract that does not write (contract.guard-on-write) in this specification; specc does not read contract guards yet, and no contract declares one until a write implements the expected tenant generation (FE-040).",
       "ref": "FE-041",
       "section": "Offline writes",
       "boundaryDetail": "the specification compiler's check of contract guards",
@@ -1696,6 +1696,30 @@
       "boundaryDetail": "the custom elements of web/src/components",
       "traces": [
         "d-fe-4"
+      ]
+    },
+    {
+      "id": "fe-4170",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A live-connection trace recorded from the browser kernel (machines.js) SHALL replay through client-live-flow-impl with no divergence: every input accepted in the state it arrives in, the state after it the one the kernel held, and every subscribe, ack, ping and close the kernel sent predicted with the same payload, including heartbeat timers set from the welcome frame's interval and a resync.",
+      "rationale": "ST-63 (machine trace parity). The trace is recorded by scripts/record-live-trace.mjs, which drives liveStep and liveTimer in Node from a scripted socket; a run in a browser would record the same rows, since the kernel is pure.",
+      "ref": "FE-4170",
+      "section": "Live connection",
+      "boundaryDetail": "web/src/kernel/machines.js live connection",
+      "traces": [
+        "g-206"
+      ],
+      "check": "model-claim",
+      "checkedBy": [
+        "m-client-live-impl-trace-parity"
       ]
     }
   ],

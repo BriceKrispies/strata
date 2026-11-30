@@ -3335,7 +3335,8 @@
     {"id":"ret-tbl-segment-batches","description":"How long tbl-segment-batches keeps its rows: until the batches of the version end or a newer version supersedes it; the latest bound is the deletion of the tenant file.","record":"tbl-segment-batches","until":"td-tenant-deleted","then":"delete","source":"ten-001"},
     {"id":"ret-tbl-segment-events","description":"How long tbl-segment-events keeps its rows: until the job worker has handed the event on and the retention of the event log has passed; the latest bound is the deletion of the tenant file.","record":"tbl-segment-events","until":"td-tenant-deleted","then":"delete","source":"ten-001"},
     {"id":"ret-notification-preference","description":"The structured form of the prose retention of rec-notification-preference.","record":"rec-notification-preference","until":"ev-principal-erased","then":"delete","source":"ntf-3100"},
-    {"id":"ret-notification-digest","description":"How long rec-notification-digest keeps its markers: until the tenant file is deleted, which is the latest bound; no sweep removes a marker yet.","record":"rec-notification-digest","until":"td-tenant-deleted","then":"delete","source":"d-8100"}
+    {"id":"ret-notification-digest","description":"How long rec-notification-digest keeps its markers: until the tenant file is deleted, which is the latest bound; no sweep removes a marker yet.","record":"rec-notification-digest","until":"td-tenant-deleted","then":"delete","source":"d-8100"},
+    {"id":"ret-read-event","description":"The structured form of the prose retention of rec-read-event: at least one year (D-539), at most the longest period a tenant policy may state (PRV-356), suspended while a legal hold covers the event.","record":"rec-read-event","keepFor":"3650 d","minimum":"365 d","then":"delete","suspendedBy":["rec-legal-hold"],"source":"d-539"}
   ],
   "types": [
     {"id":"tenant-id","name":"tenant-id","kind":"id","repr":"string","description":"Lower-case name, [a-z][a-z0-9_]*, at most 64 bytes (kernel TenantId).","constraints":{"pattern":"^[a-z][a-z0-9_]*$","maxLength":64}},
@@ -4230,7 +4231,79 @@
     {"id":"rec-subject-key","name":"Subject key","owner":"key-service","key":["key-id"],"fields":[{"name":"key-id","type":"key-id"},{"name":"subject","type":"principal-id","refersTo":"principal","role":"subject","constraints":{"pattern":"^[A-Za-z0-9_:.-]+$","maxLength":96},"onDelete":"restrict"},{"name":"wrapped-key","type":"wrapped-secret"},{"name":"state","type":"subject-key-state"},{"name":"destroyed-at","type":"timestamp","optional":true},{"name":"key-state","type":"string","optional":true}],"retention":"Until destroyed. Destruction removes the wrapped key and the subject, and keeps the key identifier and the time (PRV-358, PRV-362).","schemaVersion":1,"scope":"platform","realisation":"target","description":"Held today in the tenant database as identity documents (kind subject-key by key id, kind subject-key-of from the principal to its live key), wrapped under the tenant key, which the key service wraps (D-7722, crates/backend/src/subject_keys.rs)."},
     {"id":"rec-subprocessor","name":"Subprocessor","owner":"control-plane","key":["subprocessor-id"],"fields":[{"name":"subprocessor-id","type":"subprocessor-id"},{"name":"name","type":"text"},{"name":"role","type":"string"},{"name":"region","type":"region-id"},{"name":"data-categories","type":"list<string>"},{"name":"transfer-basis","type":"text"}],"retention":"Kept while the subprocessor is used, and one year after it is removed, as the record of processing (PRV-373).","schemaVersion":1,"scope":"platform","realisation":"target"},
     {"id":"rec-restriction","name":"Restriction","owner":"subject-rights-service","key":["principal-id"],"fields":[{"name":"principal-id","type":"principal-id","refersTo":"principal","role":"subject","constraints":{"pattern":"^[A-Za-z0-9_:.-]+$","maxLength":96},"onDelete":"restrict"},{"name":"restricted-since","type":"timestamp"},{"name":"reason","type":"text"}],"retention":"Until lifted or the principal is erased (PRV-352). Kept as a document of the kind restriction in tbl-identity-docs, under the principal.","schemaVersion":1,"scope":"platform","realisation":"target"},
-    {"id":"rec-legal-hold","name":"Legal hold","owner":"runtime","key":["hold-id"],"fields":[{"name":"hold-id","type":"hold-id"},{"name":"subject","type":"principal-id","optional":true,"refersTo":"principal","role":"subject","constraints":{"pattern":"^[A-Za-z0-9_:.-]+$","maxLength":96},"onDelete":"restrict","description":"The person the hold covers, or absent when it covers a record type."},{"name":"object","type":"string","optional":true,"description":"The record type the hold covers, or absent when it covers a person."},{"name":"set-by","type":"principal-id","refersTo":"principal","role":"party","constraints":{"pattern":"^[A-Za-z0-9_:.-]+$","maxLength":96},"onDelete":"restrict"},{"name":"set-at","type":"timestamp"},{"name":"reason","type":"text"},{"name":"released-at","type":"timestamp","optional":true}],"retention":"Until released by the tenant owner, then kept as the record of the hold until the tenant file is deleted (PRV-355). Kept as a document of the kind legal-hold in tbl-identity-docs.","schemaVersion":1,"scope":"platform","realisation":"target"},
+    {
+      "id": "rec-legal-hold",
+      "name": "Legal hold",
+      "owner": "runtime",
+      "key": [
+        "hold-id"
+      ],
+      "fields": [
+        {
+          "name": "hold-id",
+          "type": "hold-id"
+        },
+        {
+          "name": "subject",
+          "type": "principal-id",
+          "optional": true,
+          "refersTo": "principal",
+          "role": "subject",
+          "constraints": {
+            "pattern": "^[A-Za-z0-9_:.-]+$",
+            "maxLength": 96
+          },
+          "onDelete": "restrict",
+          "description": "The person the hold covers, or absent when it covers a record type."
+        },
+        {
+          "name": "object",
+          "type": "string",
+          "optional": true,
+          "description": "The record type the hold covers, or absent when it covers something else."
+        },
+        {
+          "name": "set-by",
+          "type": "principal-id",
+          "refersTo": "principal",
+          "role": "party",
+          "constraints": {
+            "pattern": "^[A-Za-z0-9_:.-]+$",
+            "maxLength": 96
+          },
+          "onDelete": "restrict"
+        },
+        {
+          "name": "set-at",
+          "type": "timestamp"
+        },
+        {
+          "name": "reason",
+          "type": "text"
+        },
+        {
+          "name": "released-at",
+          "type": "timestamp",
+          "optional": true
+        },
+        {
+          "name": "record",
+          "type": "record-id",
+          "optional": true,
+          "description": "The one record the hold covers (PRV-3173, D-8954 proposed), or absent."
+        },
+        {
+          "name": "query",
+          "type": "string",
+          "optional": true,
+          "description": "The named query whose matches the hold covers, evaluated when the sweep or an erasure acts (PRV-3173, D-8954 proposed), or absent. Exactly one of subject, object, record and query is present."
+        }
+      ],
+      "retention": "Until released by the tenant owner, then kept as the record of the hold until the tenant file is deleted (PRV-355). Kept as a document of the kind legal-hold in tbl-identity-docs.",
+      "schemaVersion": 1,
+      "scope": "platform",
+      "realisation": "target"
+    },
     {"id":"rec-access-grant","name":"Access grant","owner":"identity-service","key":["grant-id"],"fields":[{"name":"grant-id","type":"grant-id"},{"name":"operator","type":"principal-id","refersTo":"principal","role":"party","constraints":{"pattern":"^[A-Za-z0-9_:.-]+$","maxLength":96},"onDelete":"restrict"},{"name":"issued-by","type":"principal-id","refersTo":"principal","role":"party","constraints":{"pattern":"^[A-Za-z0-9_:.-]+$","maxLength":96},"onDelete":"restrict"},{"name":"purpose","type":"text"},{"name":"expires-at","type":"timestamp"},{"name":"withdrawn-at","type":"timestamp","optional":true},{"name":"shown-to-tenant","type":"bool"},{"name":"scope","type":"list<string>"}],"retention":"Kept in the tenant database for the life of the tenant, as the record of who read its data (PRV-370). It stops authorising anything when it expires or is withdrawn.","schemaVersion":1,"scope":"platform","realisation":"target"},
     {"id":"rec-file-bytes","name":"Stored file content","owner":"file-store","key":["content-hash"],"fields":[{"name":"content-hash","type":"hash"},{"name":"public-bytes","type":"bytes"},{"name":"private-bytes","type":"bytes","personal":"other"},{"name":"uploaded-by","type":"principal-id","refersTo":"principal","role":"party","constraints":{"pattern":"^[A-Za-z0-9_:.-]+$","maxLength":96},"onDelete":"restrict"}],"retention":"Until no record refers to it. Private bytes are removed when the uploader is erased (PRV-353).","erasure":{"point":"the removal of the last record that refers to it; private bytes at the erasure of the uploader (PRV-353)"},"schemaVersion":1,"scope":"platform","realisation":"target"},
     {"id":"rec-content-token","name":"Content token","owner":"runtime","key":["token-name"],"fields":[{"name":"token-name","type":"string"},{"name":"expression","type":"expression"},{"name":"fallback","type":"text"},{"name":"description","type":"text"}],"retention":"Every version is kept in the schema history.","schemaVersion":1,"scope":"platform","realisation":"target"},
@@ -11322,6 +11395,120 @@
       "describedBy": "tenant-schema",
       "realisation": "target",
       "description": "A versioned layout bound to an object type, from which documents of its records are rendered (D-8955)."
+    },
+    {
+      "id": "rec-template-author",
+      "name": "Author (publication template)",
+      "owner": "sqlite-adapter",
+      "scope": "tenant-meta",
+      "describedBy": "tenant-schema",
+      "key": [
+        "author-key"
+      ],
+      "unique": [
+        [
+          "slug"
+        ],
+        [
+          "principal"
+        ]
+      ],
+      "read": {
+        "roles": [
+          "visitor",
+          "member"
+        ]
+      },
+      "guards": [
+        {
+          "name": "slug_format",
+          "fields": [
+            "slug"
+          ],
+          "description": "The template's constraint is_slug(new.slug)."
+        }
+      ],
+      "fields": [
+        {
+          "name": "author-key",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "slug",
+          "type": "string"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "bio",
+          "type": "text",
+          "optional": true
+        },
+        {
+          "name": "principal",
+          "type": "principal-id",
+          "optional": true,
+          "refersTo": "principal",
+          "erasedForm": "null",
+          "read": {
+            "roles": [
+              "owner",
+              "editor",
+              "author"
+            ],
+            "condition": "has_role(editor) or has_role(owner) or record.principal == principal"
+          },
+          "description": "The author's login identity. Readable by an editor, the owner and the author it names; the system principal holds no role (KRN-3679), so no read of it reaches this field either.",
+          "onDelete": "set-null"
+        }
+      ],
+      "retention": "As every tenant record (tbl-records, PRV-356).",
+      "schemaVersion": 1,
+      "realisation": "shipped",
+      "description": "Object type author of the publication template (tenants/_templates/publication.json), a tenant record in tbl-records: anyone reads an author (policy public_reads_authors), and the field principal carries its own read expression. The template declares no field personal, so the kernel's erasure does not clear principal today; onDelete set-null and erasedForm null state what erasing it as an optional personal field leaves (ST-193)."
+    },
+    {
+      "id": "rec-regulated-record",
+      "name": "Record of a regulated type",
+      "owner": "sqlite-adapter",
+      "scope": "tenant-meta",
+      "describedBy": "tenant-schema",
+      "key": [
+        "object",
+        "id"
+      ],
+      "fields": [
+        {
+          "name": "object",
+          "type": "object-type-id"
+        },
+        {
+          "name": "id",
+          "type": "record-id"
+        },
+        {
+          "name": "version",
+          "type": "u64"
+        },
+        {
+          "name": "data",
+          "type": "record"
+        }
+      ],
+      "retention": "Permanent: never deleted by retention, archived (PRV-3172, D-8954 proposed). No structured retention yet: specc generates keepFor only as a duration, so keepFor permanent waits on the retention table gaining a permanent period.",
+      "erasure": {
+        "point": "an erasure clears its personal fields as for every tenant record; the record itself stays"
+      },
+      "schemaVersion": 1,
+      "realisation": "target",
+      "description": "A record of an object type the tenant declares regulated, held in tbl-records like every tenant record; such a type may keep its records beyond ten years or permanently (D-8954, proposed)."
     }
   ],
   "copies": [
