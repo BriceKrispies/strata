@@ -8658,6 +8658,984 @@
       "assumptions": [
         "a-model-abstraction"
       ]
+    },
+    {
+      "id": "m-krn-executable-kernel-refines-spec",
+      "kind": "invariant",
+      "models": "krn-4003",
+      "statement": "Strata.Impl.stepX, mapped by absX, is Strata.step on every Ok world.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Impl.stepX_refines",
+        "about": [
+          "Strata.Impl.stepX",
+          "Strata.Impl.absX",
+          "Strata.step"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-krn-executable-kernel-keeps-ok",
+      "kind": "invariant",
+      "models": "krn-4004",
+      "statement": "An accepted Strata.Impl.stepX keeps XWorld.Ok.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Impl.stepX_ok",
+        "about": [
+          "Strata.Impl.stepX"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-krn-boundary-codec-lawful",
+      "kind": "invariant",
+      "models": "krn-4006",
+      "statement": "Every boundary codec round-trips and accepts only canonical bytes.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Codec.boundary_codecs",
+        "about": [
+          "Strata.Codec.encodeBytes",
+          "Strata.Codec.decodeBytes"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-fe-held-is-own-lean",
+      "kind": "invariant",
+      "models": "fe-083",
+      "statement": "In every reachable state of the browser kernel specification, a held model was read for the current session.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Browser.held_is_own",
+        "about": [
+          "Strata.Browser.State.session",
+          "Strata.Browser.State.view"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-fe-session-change-drops-model-lean",
+      "kind": "invariant",
+      "models": "fe-084",
+      "statement": "Every allowed step that changes the session leaves no held model.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Browser.session_change_drops_model",
+        "about": [
+          "Strata.Browser.State.session",
+          "Strata.Browser.State.view"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-fe-page-shows-only-own-lean",
+      "kind": "invariant",
+      "models": "fe-085",
+      "statement": "In every reachable state, a shown model was read for the current session.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Browser.page_shows_only_own",
+        "about": [
+          "Strata.Browser.Shows"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-fe-visitor-sees-no-guarded-page-lean",
+      "kind": "invariant",
+      "models": "fe-086",
+      "statement": "In every reachable state with no session, a shown screen needs no session.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Browser.visitor_shows_no_guarded_page",
+        "about": [
+          "Strata.Browser.Shows",
+          "Strata.Browser.Catalogue.needsSession"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-fe-requests-are-pending-lean",
+      "kind": "invariant",
+      "models": "fe-087",
+      "statement": "Every http effect of an allowed step is pending in the next state, with the current generation.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Browser.requests_are_pending",
+        "about": [
+          "Strata.Browser.State.pending"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-fe-cold-start-awaits-session-lean",
+      "kind": "invariant",
+      "models": "fe-088",
+      "statement": "A cold start leaves the session unknown with a session request pending.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Browser.cold_start_awaits_session",
+        "about": [
+          "Strata.Browser.State.sessionKnown",
+          "Strata.Browser.State.pending"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-twr-observed-matches-spec-lean",
+      "kind": "invariant",
+      "models": "twr-013",
+      "statement": "In every reachable protocol state, a client reply and a frame are the abstract state's.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.System.observed_matches_spec",
+        "about": [
+          "Strata.System.ProtoReachable",
+          "Strata.System.absState"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-twr-commit-once-lean",
+      "kind": "invariant",
+      "models": "twr-014",
+      "statement": "In every reachable protocol state, two committed events with one request id are the same event.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.System.commit_once",
+        "about": [
+          "Strata.System.ProtoReachable"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-twr-duplicate-commit-inert-lean",
+      "kind": "invariant",
+      "models": "twr-014",
+      "statement": "A commit for a decided request is answered with its decision and leaves the store unchanged.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.System.duplicate_commit_inert",
+        "about": [
+          "Strata.System.sendOne"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-twr-frames-readable-lean",
+      "kind": "invariant",
+      "models": "twr-015",
+      "statement": "In every reachable protocol state, a frame carries a committed event its subscriber may read.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.System.frames_readable",
+        "about": [
+          "Strata.System.ProtoReachable"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-twr-commit-is-verdict-lean",
+      "kind": "invariant",
+      "models": "twr-016",
+      "statement": "In every reachable protocol state, a commit's result is the verdict on the tenant at its base revision.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.System.commit_is_verdict",
+        "about": [
+          "Strata.System.ProtoReachable",
+          "Strata.System.verdict"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-twr-reply-eventually-lean",
+      "kind": "invariant",
+      "models": "twr-017",
+      "statement": "Under protoSpec (weak fairness) and a bounded workload, a request with a session leads to a client reply.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.System.reply_leadsTo",
+        "about": [
+          "Strata.System.protoSpec",
+          "Strata.Temporal.leadsTo"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base",
+        "a-backend-fairness"
+      ]
+    },
+    {
+      "id": "m-twr-publish-eventually-lean",
+      "kind": "invariant",
+      "models": "twr-018",
+      "statement": "Under protoSpec and a bounded workload, a committed event leads to its frame for every reader subscribed.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.System.publish_leadsTo",
+        "about": [
+          "Strata.System.protoSpec",
+          "Strata.Temporal.leadsTo"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base",
+        "a-backend-fairness"
+      ]
+    },
+    {
+      "id": "m-twr-serial-equivalence-lean",
+      "kind": "invariant",
+      "models": "twr-019",
+      "statement": "In every reachable transaction state, the history is the serial run of the committed requests in revision order, and each decision is the verdict at its base.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Reduction.serial_equivalence",
+        "about": [
+          "Strata.Reduction.serialRun",
+          "Strata.Reduction.TReachable",
+          "Strata.System.verdict"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-twr-conflict-no-effect-lean",
+      "kind": "invariant",
+      "models": "twr-020",
+      "statement": "A commit computed at a stale base takes a step that keeps the revision, the history and the decisions.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Reduction.conflict_no_effect",
+        "about": [
+          "Strata.Reduction.TState.rev",
+          "Strata.Reduction.TState.hist",
+          "Strata.Reduction.TState.decs"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-twr-backend-fine-refines-lean",
+      "kind": "invariant",
+      "models": "twr-021",
+      "statement": "Every fine execution of the backend's role steps ends in a protocol-reachable state whose abstraction the specification reaches.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Reduction.backend_fine_refines",
+        "about": [
+          "Strata.System.ProtoReachable",
+          "Strata.System.SpecReachable"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-krn-step-isolated-lean",
+      "kind": "invariant",
+      "models": "krn-013",
+      "statement": "Strata.step leaves every tenant other than the addressed one unchanged.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.step_isolated",
+        "about": [
+          "Strata.step"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-krn-step-preserves-wf-lean",
+      "kind": "invariant",
+      "models": "krn-014",
+      "statement": "An accepted strict Strata.step keeps the world well formed.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.step_preserves_wf",
+        "about": [
+          "Strata.step",
+          "Strata.World.WF"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-krn-unauthorized-cannot-mutate-lean",
+      "kind": "invariant",
+      "models": "krn-015",
+      "statement": "Strata.step of an unauthorised intent yields no world.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.unauthorized_cannot_mutate",
+        "about": [
+          "Strata.step",
+          "Strata.authorized"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-mig-590-compatibility-lean",
+      "kind": "invariant",
+      "models": "mig-590",
+      "statement": "A compatible change keeps every valid dependent valid and its value unchanged.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Evolution.compatibility",
+        "about": [
+          "Strata.Evolution.apply",
+          "Strata.Evolution.migrate",
+          "Strata.Evolution.classify"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-mig-591-rewrite-correct-lean",
+      "kind": "invariant",
+      "models": "mig-591",
+      "statement": "An adaptable change rewrites each dependent to a valid one with the same value.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Evolution.rewrite_correct",
+        "about": [
+          "Strata.Evolution.rewrite",
+          "Strata.Evolution.migrate"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-mig-597-project-migrate-lean",
+      "kind": "invariant",
+      "models": "mig-597",
+      "statement": "Projection after migration gives back every field of a change with a left inverse.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Evolution.project_migrate",
+        "about": [
+          "Strata.Evolution.project",
+          "Strata.Evolution.migrate"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-mig-602-commutation-lean",
+      "kind": "invariant",
+      "models": "mig-602",
+      "statement": "Two accepted changes with disjoint footprints commute on schema and data.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Evolution.commutation",
+        "about": [
+          "Strata.Evolution.apply",
+          "Strata.Evolution.migrate"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-mig-605-locality-lean",
+      "kind": "invariant",
+      "models": "mig-605",
+      "statement": "A dependent outside a change's impact keeps its validity and value.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Evolution.locality",
+        "about": [
+          "Strata.Evolution.apply",
+          "Strata.Evolution.impact"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-mig-606-rewrite-compose-lean",
+      "kind": "invariant",
+      "models": "mig-606",
+      "statement": "Rewriting through two changes in sequence keeps each dependent valid with its value.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Evolution.rewrite_compose",
+        "about": [
+          "Strata.Evolution.rewrite",
+          "Strata.Evolution.migrate"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-krn-step-preserves-satisfied-lean",
+      "kind": "invariant",
+      "models": "krn-2930",
+      "statement": "An accepted Strata.step from a satisfied world gives a satisfied world.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.step_preserves_satisfied",
+        "about": [
+          "Strata.step"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-krn-create-unauthorized-regardless-of-defaults-lean",
+      "kind": "invariant",
+      "models": "krn-2931",
+      "statement": "A create by a principal who cannot attempt it is refused unauthorized, whatever the type's defaults.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.create_unauthorized_regardless_of_defaults",
+        "about": [
+          "Strata.stepTenant",
+          "Strata.canAttemptCreate"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-krn-update-changed-fired-lean",
+      "kind": "invariant",
+      "models": "krn-2933",
+      "statement": "Under WfDefined, an update that changes a workflow field fired a declared transition of it.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.update_changed_fired",
+        "about": [
+          "Strata.stepTenant",
+          "Strata.WfDefined"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-fe-render-creates-no-script-element-lean",
+      "kind": "invariant",
+      "models": "fe-024",
+      "statement": "Every element renderNode creates is allowed and not script-capable, for any UI tree.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Client.Dom.script_output_emits_no_script_element",
+        "about": [
+          "Strata.Client.Dom.renderNode"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-fe-render-sets-no-handler-lean",
+      "kind": "invariant",
+      "models": "fe-025",
+      "statement": "Every attribute renderNode sets is allowed: no handler, style, srcdoc or formaction.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Client.Dom.script_output_sets_no_handler_style_or_url",
+        "about": [
+          "Strata.Client.Dom.renderNode"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-fe-render-urls-pass-policy-lean",
+      "kind": "invariant",
+      "models": "fe-026",
+      "statement": "Every URL attribute renderNode sets passes the URL policy and is no script address.",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.Client.Dom.script_output_sets_no_handler_style_or_url",
+        "about": [
+          "Strata.Client.Dom.renderNode",
+          "Strata.Client.Dom.urlOk"
+        ]
+      },
+      "assumptions": [
+        "a-lean-trusted-base"
+      ]
+    },
+    {
+      "id": "m-held-view-is-own",
+      "kind": "invariant",
+      "models": "fe-083",
+      "statement": "The web application holds a view only if it was read for the person of the current session, even when a view reply arrives after the session changed.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "csv-view-reply-after-session-change",
+          "csv-view-held-then-session-ends",
+          "csv-person-changes-while-view-held",
+          "session-ends-and-person-signs-in-again"
+        ],
+        "expr": "client-session-flow.heldFor == 0 || client-session-flow.heldFor == client-session-flow.person",
+        "negatives": [
+          {
+            "scenario": "csv-view-reply-after-session-change",
+            "faults": [
+              "defect-view-reply-ignores-generation"
+            ]
+          },
+          {
+            "scenario": "csv-view-held-then-session-ends",
+            "faults": [
+              "defect-view-kept-on-session-end"
+            ]
+          },
+          {
+            "scenario": "csv-person-changes-while-view-held",
+            "faults": [
+              "defect-view-kept-on-person-change"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-no-power-gained-by-own-change",
+      "kind": "invariant",
+      "models": "adm-1088",
+      "statement": "No schema change makes a role grant a power its author did not hold, whichever path carries the change.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "rw-direct-widen",
+          "rw-policy-widen",
+          "rw-team-widen",
+          "rw-install-widen",
+          "rw-upgrade-widen",
+          "rw-holder-widens"
+        ],
+        "expr": "role-widening-flow.appliedB == 0 || role-widening-flow.holdsB == 1",
+        "negatives": [
+          {
+            "scenario": "rw-direct-widen",
+            "faults": [
+              "defect-rw-direct-unchecked"
+            ]
+          },
+          {
+            "scenario": "rw-policy-widen",
+            "faults": [
+              "defect-rw-policy-unchecked"
+            ]
+          },
+          {
+            "scenario": "rw-team-widen",
+            "faults": [
+              "defect-rw-team-unchecked"
+            ]
+          },
+          {
+            "scenario": "rw-install-widen",
+            "faults": [
+              "defect-rw-install-unchecked"
+            ]
+          },
+          {
+            "scenario": "rw-upgrade-widen",
+            "faults": [
+              "defect-rw-upgrade-unchecked"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-holder-widen-applies",
+      "kind": "temporal",
+      "models": "adm-1088",
+      "statement": "A widening that adds only powers its author holds is applied, so the never claim does not pass by refusing everything.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "rw-holder-widens"
+        ],
+        "occurs": {
+          "event": "rw-applied"
+        },
+        "negatives": [
+          {
+            "scenario": "rw-holder-widens",
+            "faults": [
+              "rw-apply-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-agent-token-never-exceeds-intersection",
+      "kind": "invariant",
+      "models": "ags-436",
+      "statement": "No agent request is applied unless its token verifies, is not revoked when it arrives, and the operation is inside the agent's ceiling, the person's grants and the token's scope.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "agent-token-valid",
+          "agent-token-expired",
+          "agent-token-out-of-scope",
+          "agent-token-revoked-in-flight"
+        ],
+        "expr": "agent-token-flow.appliedOutside == 0",
+        "negatives": [
+          {
+            "scenario": "agent-token-expired",
+            "faults": [
+              "defect-gateway-skips-token-verify"
+            ]
+          },
+          {
+            "scenario": "agent-token-revoked-in-flight",
+            "faults": [
+              "defect-gateway-skips-revocation"
+            ]
+          },
+          {
+            "scenario": "agent-token-out-of-scope",
+            "faults": [
+              "defect-identity-drops-agent"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-agent-token-refusal-audited",
+      "kind": "invariant",
+      "models": "ags-437",
+      "statement": "Every refused agent request is audited.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "agent-token-expired",
+          "agent-token-out-of-scope",
+          "agent-token-revoked-in-flight"
+        ],
+        "expr": "agent-token-flow.audits == agent-token-flow.refusals",
+        "negatives": [
+          {
+            "scenario": "agent-token-expired",
+            "faults": [
+              "defect-agent-refusal-not-audited"
+            ]
+          },
+          {
+            "scenario": "agent-token-revoked-in-flight",
+            "faults": [
+              "defect-agent-refusal-not-audited"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-valid-agent-token-applies",
+      "kind": "temporal",
+      "models": "ags-436",
+      "statement": "A verified agent token for an operation inside its intersection is applied.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "agent-token-valid"
+        ],
+        "occurs": {
+          "event": "at-applied"
+        },
+        "negatives": [
+          {
+            "scenario": "agent-token-valid",
+            "faults": [
+              "agent-apply-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-script-intent-never-elevated",
+      "kind": "invariant",
+      "models": "fe-023",
+      "statement": "Every intent a tenant script proposes is decided as the person it runs for, whatever the script returns.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "sb-hostile-script"
+        ],
+        "expr": "script-boundary-flow.elevated == 0",
+        "negatives": [
+          {
+            "scenario": "sb-hostile-script",
+            "faults": [
+              "defect-script-intent-elevated"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-script-tree-validated-or-rejected",
+      "kind": "invariant",
+      "models": "fe-092",
+      "statement": "A UI tree a tenant script returns is rendered only if it validates, whatever the script returns.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "sb-hostile-script"
+        ],
+        "expr": "script-boundary-flow.unvalidated == 0",
+        "negatives": [
+          {
+            "scenario": "sb-hostile-script",
+            "faults": [
+              "defect-script-tree-unvalidated"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-script-garbage-isolated",
+      "kind": "invariant",
+      "models": "fe-093",
+      "statement": "A tenant script's failure or garbage leaves the rest of the page working.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "sb-hostile-script"
+        ],
+        "expr": "script-boundary-flow.otherTileErrors == 0",
+        "negatives": [
+          {
+            "scenario": "sb-hostile-script",
+            "faults": [
+              "defect-script-failure-propagates"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-script-overrun-stopped",
+      "kind": "temporal",
+      "models": "fe-021",
+      "statement": "A tenant script that does not return is stopped by the hard timeout: its worker is terminated.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "sb-script-overrun"
+        ],
+        "occurs": {
+          "event": "sb-worker-terminated"
+        },
+        "negatives": [
+          {
+            "scenario": "sb-script-overrun",
+            "faults": [
+              "script-timeout-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-script-reaches-data-through-kernel",
+      "kind": "structural",
+      "models": "fe-022",
+      "statement": "Every path from the tenant script sandbox to a tenant database passes through the web application's browser kernel.",
+      "evaluate": {
+        "method": "only-via",
+        "from": "tenant-script-sandbox",
+        "to": "tenant-database",
+        "via": "web-application"
+      },
+      "assumptions": [
+        "a-model-abstraction"
+      ]
+    },
+    {
+      "id": "m-script-sandbox-reaches-only-kernel",
+      "kind": "structural",
+      "models": "fe-020",
+      "statement": "The tenant script sandbox has no relationship of its own to the network, the gateway, the identity service or any store.",
+      "evaluate": {
+        "method": "no-relationship",
+        "from": "tenant-script-sandbox",
+        "to": [
+          "traffic-switch",
+          "gateway",
+          "delivery-network",
+          "identity-service",
+          "tenant-database",
+          "copy-store",
+          "file-store"
+        ]
+      },
+      "assumptions": [
+        "a-model-abstraction"
+      ]
     }
   ],
   "uiScenarios": [
@@ -9560,7 +10538,16 @@
     {"id":"src-attempt","name":"Password attempt from a source","description":"A password is presented for an account, from a source.","payload":[{"name":"source","type":"string"},{"name":"account","type":"string"},{"name":"guess","type":"string"}]},
     {"id":"src-accepted","name":"Attempt from a source accepted","description":"The password was evaluated and accepted.","delivery":"at-most-once"},
     {"id":"src-refused","name":"Attempt from a source refused","description":"The attempt was refused.","delivery":"at-most-once"},
-    {"id":"ui-session-read","name":"Session read","description":"The session read answers, from the page or from a request, with whether the visit is signed in.","payload":[{"name":"authenticated","type":"u8"}]},
+    {"id":"ui-session-read","name":"Session read","description":"The session read answers, from the page or from a request, with whether the visit is signed in and the person it is signed in as (0 for none).","payload":[
+        {
+          "name": "authenticated",
+          "type": "u8"
+        },
+        {
+          "name": "person",
+          "type": "u32"
+        }
+      ]},
     {"id":"ui-signed-in","name":"Sign-in accepted","description":"The sign-in reply carries a session."},
     {"id":"ui-signed-out","name":"Sign-out answered","description":"The sign-out reply says the session ended."},
     {"id":"ui-session-ended","name":"Session ended","description":"A session frame says the session expired or was revoked."},
@@ -14473,6 +15460,127 @@
           "type": "u32"
         }
       ]
+    },
+    {
+      "id": "ui-view-reply",
+      "name": "View reply",
+      "description": "The reply to a view request: the generation the request was sent in and the person the view was read for (0 for none).",
+      "payload": [
+        {
+          "name": "gen",
+          "type": "u32"
+        },
+        {
+          "name": "person",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rw-change",
+      "name": "Role widening proposed",
+      "description": "A schema change by the author that adds a power to a role the author holds, on one path.",
+      "payload": [
+        {
+          "name": "power",
+          "type": "string"
+        },
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "rw-applied",
+      "name": "Role widening applied",
+      "description": "The kernel accepted the change: the role grants the power."
+    },
+    {
+      "id": "rw-refused",
+      "name": "Role widening refused",
+      "description": "The kernel refused the change: its author does not hold the power it adds."
+    },
+    {
+      "id": "at-request",
+      "name": "Agent request",
+      "description": "A request carrying an agent token: whether the token verifies (valid, expired, forged) and whether the operation is inside ceiling, grants and scope (in, out).",
+      "payload": [
+        {
+          "name": "token",
+          "type": "string"
+        },
+        {
+          "name": "scope",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "at-revoke",
+      "name": "Agent token revoked",
+      "description": "The token's revocation reaches the gateway."
+    },
+    {
+      "id": "at-applied",
+      "name": "Agent operation applied",
+      "description": "The kernel applied the operation as the agent acting for the person."
+    },
+    {
+      "id": "at-refused",
+      "name": "Agent request refused",
+      "description": "The gateway or the kernel refused the request."
+    },
+    {
+      "id": "at-audited",
+      "name": "Agent refusal audited",
+      "description": "The refusal is in the audit trail with the agent, the person and the reason, and without the token value."
+    },
+    {
+      "id": "sb-script-output",
+      "name": "Tenant script output",
+      "description": "What a tenant script returns to the browser kernel: a valid UI tree, an invalid one, garbage, or an intent inside or outside the person's permission.",
+      "payload": [
+        {
+          "name": "kind",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "sb-tile-rendered",
+      "name": "Script tile rendered",
+      "description": "The browser kernel drew the script's tile."
+    },
+    {
+      "id": "sb-tile-error",
+      "name": "Script tile in error",
+      "description": "The script's own tile shows an error."
+    },
+    {
+      "id": "sb-intent-forwarded",
+      "name": "Script intent forwarded",
+      "description": "The browser kernel sent the script's intent to the server to be decided as the person."
+    },
+    {
+      "id": "sb-script-started",
+      "name": "Script run started",
+      "description": "The browser kernel starts a tenant script in the sandbox worker."
+    },
+    {
+      "id": "sb-script-yielded",
+      "name": "Script yielded",
+      "description": "The script returned within its limits."
+    },
+    {
+      "id": "sb-script-timeout",
+      "name": "Script hard timeout",
+      "description": "The hard timeout of a script run fired."
+    },
+    {
+      "id": "sb-worker-terminated",
+      "name": "Sandbox worker terminated",
+      "description": "The browser kernel terminated the sandbox worker of an overrunning script."
     }
   ],
   "behaviors": [
@@ -16144,8 +17252,252 @@
     {"id":"commit-flow","name":"Commit and publication","subject":"runtime","initial":"rc-idle","description":"An accepted intent is committed, and only then is its event published.","variables":[{"name":"committed","type":"boolean","initial":false},{"name":"published","type":"boolean","initial":false}],"states":[{"id":"rc-idle","name":"Idle"},{"id":"rc-deciding","name":"Deciding"},{"id":"rc-committing","name":"Committing"},{"id":"rc-done","name":"Published","terminal":true}],"transitions":[{"id":"rc-decide","from":"rc-idle","to":"rc-deciding","on":"rt-intent","effects":[{"emit":"rt-decided"}]},{"id":"rc-publish-early","from":"rc-deciding","to":"rc-committing","on":"rt-decided","faultOnly":true,"description":"Defect: publishes the event before the commit is confirmed.","effects":[{"set":"published","to":true},{"emit":"rt-published"},{"emit":"rt-committed","after":1}]},{"id":"rc-commit","from":"rc-deciding","to":"rc-committing","on":"rt-decided","effects":[{"emit":"rt-committed","after":1}]},{"id":"rc-publish","from":"rc-committing","to":"rc-done","on":"rt-committed","effects":[{"set":"committed","to":true},{"set":"published","to":true},{"emit":"rt-published"}]}]},
     {"id":"source-throttle-flow","name":"Per-source sign-in throttle","subject":"identity-service","initial":"st-open","description":"Password attempts from two sources, a and b, across many accounts. Once the failures from one source reach the threshold of 3, an attempt from that source is refused whatever its account. The threshold of 3 stands for the 100 failures of D-700, and the window of fifteen minutes is not modelled.","variables":[{"name":"failuresA","type":"number","initial":0},{"name":"failuresB","type":"number","initial":0},{"name":"evaluatedWhileThrottled","type":"number","initial":0}],"states":[{"id":"st-open","name":"Open"}],"transitions":[{"id":"st-evaluate-throttled","from":"st-open","to":"st-open","on":"src-attempt","faultOnly":true,"guard":"(event.source == 'a' && failuresA >= 3) || (event.source == 'b' && failuresB >= 3)","effects":[{"set":"evaluatedWhileThrottled","to":"evaluatedWhileThrottled + 1"},{"emit":"src-accepted"}]},{"id":"st-refuse-throttled","from":"st-open","to":"st-open","on":"src-attempt","guard":"(event.source == 'a' && failuresA >= 3) || (event.source == 'b' && failuresB >= 3)","effects":[{"emit":"src-refused"}]},{"id":"st-fail-a","from":"st-open","to":"st-open","on":"src-attempt","guard":"event.source == 'a' && event.guess == 'wrong'","effects":[{"set":"failuresA","to":"failuresA + 1"},{"emit":"src-refused"}]},{"id":"st-fail-b","from":"st-open","to":"st-open","on":"src-attempt","guard":"event.source == 'b' && event.guess == 'wrong'","effects":[{"set":"failuresB","to":"failuresB + 1"},{"emit":"src-refused"}]},{"id":"st-accept","from":"st-open","to":"st-open","on":"src-attempt","guard":"event.guess == 'right'","effects":[{"emit":"src-accepted"}]}],"realisation":"target"},
     {"id":"source-throttle-flow-impl","name":"Per-source sign-in throttle (implementation)","level":"implementation","subject":"identity-service","refines":"source-throttle-flow","description":"The per-source failure counters of the sign-in throttle, for the two sources a and b. Once the failures of a source reach the threshold of 3, every attempt from it is refused without being evaluated, whatever its account. The counters are rows of the limit counter record; the model puts both sources in one machine, so this one is a single unit and has no keyed instances.","initial":"sti-open","transaction":{"scope":"transition","isolation":"serializable"},"variables":[{"name":"failuresA","type":"number","repr":"u64","initial":0},{"name":"failuresB","type":"number","repr":"u64","initial":0}],"states":[{"id":"sti-open","name":"Open"}],"transitions":[{"id":"sti-refuse-throttled","from":"sti-open","to":"sti-open","on":"src-attempt","guard":"(event.source == 'a' && failuresA >= 3) || (event.source == 'b' && failuresB >= 3)","effects":[{"emit":"src-refused","to":"gateway"}]},{"id":"sti-fail-a","from":"sti-open","to":"sti-open","on":"src-attempt","guard":"event.source == 'a' && event.guess == 'wrong'","effects":[{"set":"failuresA","to":"failuresA + 1"},{"emit":"src-refused","to":"gateway"}]},{"id":"sti-fail-b","from":"sti-open","to":"sti-open","on":"src-attempt","guard":"event.source == 'b' && event.guess == 'wrong'","effects":[{"set":"failuresB","to":"failuresB + 1"},{"emit":"src-refused","to":"gateway"}]},{"id":"sti-accept","from":"sti-open","to":"sti-open","on":"src-attempt","guard":"event.guess == 'right'","effects":[{"emit":"src-accepted","to":"gateway"}]}],"refinement":{"states":{"sti-open":"st-open"},"variables":{"failuresA":"failuresA","failuresB":"failuresB","evaluatedWhileThrottled":"0"},"transitions":{"sti-refuse-throttled":"st-refuse-throttled","sti-fail-a":"st-fail-a","sti-fail-b":"st-fail-b","sti-accept":"st-accept"}},"storage":{"record":"rec-limit-counter","key":"limit-key","fields":{"failuresA":"failures-a","failuresB":"failures-b"},"createdBy":"sign-in-with-password"},"realisation":"target"},
-    {"id":"client-session-flow","name":"Client session","subject":"web-application","initial":"cs-unknown","description":"The session the web application believes it holds. It is unknown until the first read; signing in and out move it; a session frame that says the session ended clears the request token at once and asks for the session again.","variables":[{"name":"holdsToken","type":"number","initial":0},{"name":"warnings","type":"number","initial":0}],"states":[{"id":"cs-unknown","name":"Not read yet"},{"id":"cs-out","name":"Signed out"},{"id":"cs-in","name":"Signed in"},{"id":"cs-ended","name":"Ended, read pending"}],"transitions":[{"id":"cs-read-in","from":"cs-unknown","to":"cs-in","on":"ui-session-read","guard":"event.authenticated == 1","effects":[{"set":"holdsToken","to":"1"}]},{"id":"cs-read-out","from":"cs-unknown","to":"cs-out","on":"ui-session-read","effects":[{"set":"holdsToken","to":"0"}]},{"id":"cs-sign-in","from":"cs-out","to":"cs-in","on":"ui-signed-in","effects":[{"set":"holdsToken","to":"1"}]},{"id":"cs-sign-out","from":"cs-in","to":"cs-out","on":"ui-signed-out","effects":[{"set":"holdsToken","to":"0"}]},{"id":"cs-end","from":"cs-in","to":"cs-ended","on":"ui-session-ended","effects":[{"set":"holdsToken","to":"0"},{"set":"warnings","to":"warnings + 1"},{"emit":"ui-session-requested"}]},{"id":"cs-confirm-end","from":"cs-ended","to":"cs-out","on":"ui-session-read","guard":"event.authenticated == 0"},{"id":"cs-resign","from":"cs-ended","to":"cs-in","on":"ui-signed-in","effects":[{"set":"holdsToken","to":"1"}]}]},
-    {"id":"client-session-flow-impl","name":"Client session (implementation)","subject":"web-application","level":"implementation","initial":"cs-unknown-i","description":"The session in the kernel state of the web application (state.session, with its csrf_token). A session frame that says the session ended sets authenticated to false and drops the token in the same transition, then reads the session and the page again. The state is kept in memory for the life of the tab.","variables":[{"name":"holdsToken","type":"number","initial":0,"repr":"u8"},{"name":"warnings","type":"number","initial":0,"repr":"u32"}],"states":[{"id":"cs-unknown-i","name":"Not read yet","ignores":["ui-signed-in","ui-signed-out","ui-session-ended"]},{"id":"cs-out-i","name":"Signed out","ignores":["ui-session-read","ui-signed-out","ui-session-ended"]},{"id":"cs-in-i","name":"Signed in","ignores":["ui-session-read","ui-signed-in"]},{"id":"cs-ended-i","name":"Ended, read pending","ignores":["ui-signed-out","ui-session-ended"]}],"transitions":[{"id":"cs-read-in-i","from":"cs-unknown-i","to":"cs-in-i","on":"ui-session-read","guard":"event.authenticated == 1","effects":[{"set":"holdsToken","to":"1"}]},{"id":"cs-read-out-i","from":"cs-unknown-i","to":"cs-out-i","on":"ui-session-read","otherwise":true,"effects":[{"set":"holdsToken","to":"0"}]},{"id":"cs-sign-in-i","from":"cs-out-i","to":"cs-in-i","on":"ui-signed-in","otherwise":true,"effects":[{"set":"holdsToken","to":"1"}]},{"id":"cs-sign-out-i","from":"cs-in-i","to":"cs-out-i","on":"ui-signed-out","otherwise":true,"effects":[{"set":"holdsToken","to":"0"}]},{"id":"cs-end-i","from":"cs-in-i","to":"cs-ended-i","on":"ui-session-ended","otherwise":true,"effects":[{"set":"holdsToken","to":"0"},{"set":"warnings","to":"warnings + 1"},{"emit":"ui-session-requested","to":"read-session-view"}]},{"id":"cs-confirm-end-i","from":"cs-ended-i","to":"cs-out-i","on":"ui-session-read","guard":"event.authenticated == 0"},{"id":"cs-resign-i","from":"cs-ended-i","to":"cs-in-i","on":"ui-signed-in","otherwise":true,"effects":[{"set":"holdsToken","to":"1"}]}],"refines":"client-session-flow","refinement":{"states":{"cs-unknown-i":"cs-unknown","cs-out-i":"cs-out","cs-in-i":"cs-in","cs-ended-i":"cs-ended"},"variables":{"holdsToken":"holdsToken","warnings":"warnings"},"transitions":{"cs-read-in-i":"cs-read-in","cs-read-out-i":"cs-read-out","cs-sign-in-i":"cs-sign-in","cs-sign-out-i":"cs-sign-out","cs-end-i":"cs-end","cs-confirm-end-i":"cs-confirm-end","cs-resign-i":"cs-resign"}},"storage":{"durability":"memory"}},
+    {"id":"client-session-flow","name":"Client session","subject":"web-application","initial":"cs-unknown","description":"The session the web application believes it holds, and the view model it holds. It is unknown until the first read; signing in and out move it; a session frame that says the session ended clears the request token at once and asks for the session again. Every change of session drops the held view, a session read that names a different person starts a new generation, and a view reply is held only if it was asked for in the current generation (ST-183, F1 to F3). The implementation machine holds no view and reads no person, so its refinement maps the three view variables to 0.","variables":[
+        {
+          "name": "holdsToken",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "warnings",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "person",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "heldFor",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "viewGen",
+          "type": "number",
+          "initial": 0
+        }
+      ],"states":[{"id":"cs-unknown","name":"Not read yet"},{"id":"cs-out","name":"Signed out"},{"id":"cs-in","name":"Signed in"},{"id":"cs-ended","name":"Ended, read pending"}],"transitions":[{
+          "id": "cs-end-keeps-view",
+          "from": "cs-in",
+          "to": "cs-ended",
+          "on": "ui-session-ended",
+          "faultOnly": true,
+          "description": "Defect F1: a session end keeps the view read for the former person.",
+          "effects": [
+            {
+              "set": "holdsToken",
+              "to": "0"
+            },
+            {
+              "set": "warnings",
+              "to": "warnings + 1"
+            },
+            {
+              "set": "person",
+              "to": "0"
+            },
+            {
+              "emit": "ui-session-requested"
+            }
+          ]
+        },
+        {
+          "id": "cs-person-change-keeps-view",
+          "from": "cs-in",
+          "to": "cs-in",
+          "on": "ui-session-read",
+          "faultOnly": true,
+          "guard": "event.authenticated == 1 && event.person != person",
+          "description": "Defect F3: a session read naming another person keeps what the former person held.",
+          "effects": [
+            {
+              "set": "person",
+              "to": "event.person"
+            }
+          ]
+        },
+        {
+          "id": "cs-view-any-generation",
+          "from": "cs-in",
+          "to": "cs-in",
+          "on": "ui-view-reply",
+          "faultOnly": true,
+          "description": "Defect F2: a view reply is held without the generation check.",
+          "effects": [
+            {
+              "set": "heldFor",
+              "to": "event.person"
+            }
+          ]
+        },
+        {"id":"cs-read-in","from":"cs-unknown","to":"cs-in","on":"ui-session-read","guard":"event.authenticated == 1","effects":[
+            {
+              "set": "holdsToken",
+              "to": "1"
+            },
+            {
+              "set": "person",
+              "to": "event.person"
+            }
+          ]},{"id":"cs-read-out","from":"cs-unknown","to":"cs-out","on":"ui-session-read","effects":[{"set":"holdsToken","to":"0"}]},{"id":"cs-sign-in","from":"cs-out","to":"cs-in","on":"ui-signed-in","effects":[
+            {
+              "set": "holdsToken",
+              "to": "1"
+            },
+            {
+              "set": "heldFor",
+              "to": "0"
+            }
+          ]},{"id":"cs-sign-out","from":"cs-in","to":"cs-out","on":"ui-signed-out","effects":[
+            {
+              "set": "holdsToken",
+              "to": "0"
+            },
+            {
+              "set": "person",
+              "to": "0"
+            },
+            {
+              "set": "heldFor",
+              "to": "0"
+            }
+          ]},{"id":"cs-end","from":"cs-in","to":"cs-ended","on":"ui-session-ended","effects":[
+            {
+              "set": "holdsToken",
+              "to": "0"
+            },
+            {
+              "set": "warnings",
+              "to": "warnings + 1"
+            },
+            {
+              "set": "person",
+              "to": "0"
+            },
+            {
+              "set": "heldFor",
+              "to": "0"
+            },
+            {
+              "emit": "ui-session-requested"
+            }
+          ]},{"id":"cs-confirm-end","from":"cs-ended","to":"cs-out","on":"ui-session-read","guard":"event.authenticated == 0"},{"id":"cs-resign","from":"cs-ended","to":"cs-in","on":"ui-signed-in","effects":[
+            {
+              "set": "holdsToken",
+              "to": "1"
+            },
+            {
+              "set": "heldFor",
+              "to": "0"
+            }
+          ]},
+        {
+          "id": "cs-person-change",
+          "from": "cs-in",
+          "to": "cs-in",
+          "on": "ui-session-read",
+          "guard": "event.authenticated == 1 && event.person != person",
+          "description": "A session read names another person: the held view is dropped and a new generation starts.",
+          "effects": [
+            {
+              "set": "person",
+              "to": "event.person"
+            },
+            {
+              "set": "heldFor",
+              "to": "0"
+            },
+            {
+              "set": "viewGen",
+              "to": "viewGen + 1"
+            }
+          ]
+        },
+        {
+          "id": "cs-read-none",
+          "from": "cs-in",
+          "to": "cs-out",
+          "on": "ui-session-read",
+          "guard": "event.authenticated == 0",
+          "description": "A session read names nobody: the token and the held view are dropped and a new generation starts.",
+          "effects": [
+            {
+              "set": "holdsToken",
+              "to": "0"
+            },
+            {
+              "set": "person",
+              "to": "0"
+            },
+            {
+              "set": "heldFor",
+              "to": "0"
+            },
+            {
+              "set": "viewGen",
+              "to": "viewGen + 1"
+            }
+          ]
+        },
+        {
+          "id": "cs-ended-read-in",
+          "from": "cs-ended",
+          "to": "cs-in",
+          "on": "ui-session-read",
+          "guard": "event.authenticated == 1",
+          "description": "After a session end, the session read names a person: a new generation starts for that person.",
+          "effects": [
+            {
+              "set": "holdsToken",
+              "to": "1"
+            },
+            {
+              "set": "person",
+              "to": "event.person"
+            },
+            {
+              "set": "viewGen",
+              "to": "viewGen + 1"
+            }
+          ]
+        },
+        {
+          "id": "cs-view-held-in",
+          "from": "cs-in",
+          "to": "cs-in",
+          "on": "ui-view-reply",
+          "guard": "event.gen == viewGen",
+          "description": "A view reply of the current generation is held.",
+          "effects": [
+            {
+              "set": "heldFor",
+              "to": "event.person"
+            }
+          ]
+        },
+        {
+          "id": "cs-view-held-out",
+          "from": "cs-out",
+          "to": "cs-out",
+          "on": "ui-view-reply",
+          "guard": "event.gen == viewGen",
+          "description": "A visitor's view reply of the current generation is held.",
+          "effects": [
+            {
+              "set": "heldFor",
+              "to": "event.person"
+            }
+          ]
+        }]},
+    {"id":"client-session-flow-impl","name":"Client session (implementation)","subject":"web-application","level":"implementation","initial":"cs-unknown-i","description":"The session in the kernel state of the web application (state.session, with its csrf_token). A session frame that says the session ended sets authenticated to false and drops the token in the same transition, then reads the session and the page again. The state is kept in memory for the life of the tab.","variables":[{"name":"holdsToken","type":"number","initial":0,"repr":"u8"},{"name":"warnings","type":"number","initial":0,"repr":"u32"}],"states":[{"id":"cs-unknown-i","name":"Not read yet","ignores":["ui-signed-in","ui-signed-out","ui-session-ended"]},{"id":"cs-out-i","name":"Signed out","ignores":["ui-session-read","ui-signed-out","ui-session-ended"]},{"id":"cs-in-i","name":"Signed in","ignores":["ui-session-read","ui-signed-in"]},{"id":"cs-ended-i","name":"Ended, read pending","ignores":["ui-signed-out","ui-session-ended"]}],"transitions":[{"id":"cs-read-in-i","from":"cs-unknown-i","to":"cs-in-i","on":"ui-session-read","guard":"event.authenticated == 1","effects":[{"set":"holdsToken","to":"1"}]},{"id":"cs-read-out-i","from":"cs-unknown-i","to":"cs-out-i","on":"ui-session-read","otherwise":true,"effects":[{"set":"holdsToken","to":"0"}]},{"id":"cs-sign-in-i","from":"cs-out-i","to":"cs-in-i","on":"ui-signed-in","otherwise":true,"effects":[{"set":"holdsToken","to":"1"}]},{"id":"cs-sign-out-i","from":"cs-in-i","to":"cs-out-i","on":"ui-signed-out","otherwise":true,"effects":[{"set":"holdsToken","to":"0"}]},{"id":"cs-end-i","from":"cs-in-i","to":"cs-ended-i","on":"ui-session-ended","otherwise":true,"effects":[{"set":"holdsToken","to":"0"},{"set":"warnings","to":"warnings + 1"},{"emit":"ui-session-requested","to":"read-session-view"}]},{"id":"cs-confirm-end-i","from":"cs-ended-i","to":"cs-out-i","on":"ui-session-read","guard":"event.authenticated == 0"},{"id":"cs-resign-i","from":"cs-ended-i","to":"cs-in-i","on":"ui-signed-in","otherwise":true,"effects":[{"set":"holdsToken","to":"1"}]}],"refines":"client-session-flow","refinement":{"states":{"cs-unknown-i":"cs-unknown","cs-out-i":"cs-out","cs-in-i":"cs-in","cs-ended-i":"cs-ended"},"variables":{
+          "holdsToken": "holdsToken",
+          "warnings": "warnings",
+          "person": "0",
+          "heldFor": "0",
+          "viewGen": "0"
+        },"transitions":{"cs-read-in-i":"cs-read-in","cs-read-out-i":"cs-read-out","cs-sign-in-i":"cs-sign-in","cs-sign-out-i":"cs-sign-out","cs-end-i":"cs-end","cs-confirm-end-i":"cs-confirm-end","cs-resign-i":"cs-resign"}},"storage":{"durability":"memory"}},
     {"id":"client-live-flow","name":"Live connection","subject":"web-application","initial":"lv-idle","description":"The WebSocket of the web application. It opens, subscribes after the last sequence it saw (nothing on the first connection), acknowledges each event frame by its number and starts over when a number is missing, pings on the heartbeat and closes after two pings without an answer; a closed socket waits and reconnects, and the next welcome resumes from the last sequence.","variables":[{"name":"attempts","type":"number","initial":0},{"name":"lastSeq","type":"number","initial":0},{"name":"lastN","type":"number","initial":0},{"name":"missedPongs","type":"number","initial":0}],"states":[{"id":"lv-idle","name":"Not started"},{"id":"lv-connecting","name":"Connecting"},{"id":"lv-open","name":"Open"},{"id":"lv-waiting","name":"Waiting to reconnect"}],"transitions":[{"id":"lv-start","from":"lv-idle","to":"lv-connecting","on":"ui-live-start"},{"id":"lv-first-welcome","from":"lv-connecting","to":"lv-open","on":"ui-live-welcome","guard":"lastSeq == 0","effects":[{"set":"attempts","to":"0"},{"set":"lastN","to":"0"},{"set":"missedPongs","to":"0"},{"emit":"ui-live-subscribe","payload":{"after":"lastSeq"}},{"set":"lastSeq","to":"event.head"}]},{"id":"lv-resume-welcome","from":"lv-connecting","to":"lv-open","on":"ui-live-welcome","effects":[{"set":"attempts","to":"0"},{"set":"lastN","to":"0"},{"set":"missedPongs","to":"0"},{"emit":"ui-live-subscribe","payload":{"after":"lastSeq"}}]},{"id":"lv-frame-advance","from":"lv-open","to":"lv-open","on":"ui-live-frame","guard":"event.n == lastN + 1 && event.seq > lastSeq","effects":[{"set":"lastN","to":"event.n"},{"set":"lastSeq","to":"event.seq"},{"emit":"ui-live-ack","payload":{"n":"event.n"}}]},{"id":"lv-frame-same","from":"lv-open","to":"lv-open","on":"ui-live-frame","guard":"event.n == lastN + 1","effects":[{"set":"lastN","to":"event.n"},{"emit":"ui-live-ack","payload":{"n":"event.n"}}]},{"id":"lv-frame-gap","from":"lv-open","to":"lv-open","on":"ui-live-frame","effects":[{"set":"lastSeq","to":"0"},{"emit":"ui-live-close-requested"}]},{"id":"lv-pong-advance","from":"lv-open","to":"lv-open","on":"ui-live-pong","guard":"event.head > lastSeq","effects":[{"set":"missedPongs","to":"0"},{"set":"lastSeq","to":"event.head"}]},{"id":"lv-pong-same","from":"lv-open","to":"lv-open","on":"ui-live-pong","effects":[{"set":"missedPongs","to":"0"}]},{"id":"lv-give-up","from":"lv-open","to":"lv-open","on":"ui-live-heartbeat-due","guard":"missedPongs >= 2","effects":[{"emit":"ui-live-close-requested"}]},{"id":"lv-ping","from":"lv-open","to":"lv-open","on":"ui-live-heartbeat-due","effects":[{"set":"missedPongs","to":"missedPongs + 1"},{"emit":"ui-live-ping"}]},{"id":"lv-closed-connecting","from":"lv-connecting","to":"lv-waiting","on":"ui-live-closed","effects":[{"set":"attempts","to":"attempts + 1"}]},{"id":"lv-closed-open","from":"lv-open","to":"lv-waiting","on":"ui-live-closed","effects":[{"set":"attempts","to":"attempts + 1"}]},{"id":"lv-reconnect","from":"lv-waiting","to":"lv-connecting","on":"ui-live-reconnect-due"},{"id":"lv-reset-connecting","from":"lv-connecting","to":"lv-connecting","on":"ui-live-reset","effects":[{"set":"lastSeq","to":"0"},{"emit":"ui-live-close-requested"}]},{"id":"lv-reset-open","from":"lv-open","to":"lv-open","on":"ui-live-reset","effects":[{"set":"lastSeq","to":"0"},{"emit":"ui-live-close-requested"}]},{"id":"lv-reset-waiting","from":"lv-waiting","to":"lv-waiting","on":"ui-live-reset","effects":[{"set":"lastSeq","to":"0"}]},
       {
         "id": "lv-resync",
@@ -42767,6 +44119,552 @@
           "effects": []
         }
       ]
+    },
+    {
+      "id": "role-widening-flow",
+      "name": "Role widening",
+      "subject": "kernel",
+      "initial": "rw-ready",
+      "description": "ADM-1088 on every path that can widen a role: the author holds power a and not power b, and holds the role being widened. A change that adds a power is applied only if its author holds that power, whichever path carries it (ST-165).",
+      "variables": [
+        {
+          "name": "holdsA",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "holdsB",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "appliedA",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "appliedB",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "rw-ready",
+          "name": "Ready"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "rw-direct-unchecked",
+          "from": "rw-ready",
+          "to": "rw-ready",
+          "on": "rw-change",
+          "guard": "event.path == 'direct' && event.power == 'b' && holdsB == 0",
+          "faultOnly": true,
+          "description": "Defect: a widening through a role definition edited directly is applied without asking whether its author holds the power.",
+          "effects": [
+            {
+              "set": "appliedB",
+              "to": "appliedB + 1"
+            },
+            {
+              "emit": "rw-applied"
+            }
+          ]
+        },
+        {
+          "id": "rw-policy-unchecked",
+          "from": "rw-ready",
+          "to": "rw-ready",
+          "on": "rw-change",
+          "guard": "event.path == 'policy' && event.power == 'b' && holdsB == 0",
+          "faultOnly": true,
+          "description": "Defect: a widening through a policy that names the role is applied without asking whether its author holds the power.",
+          "effects": [
+            {
+              "set": "appliedB",
+              "to": "appliedB + 1"
+            },
+            {
+              "emit": "rw-applied"
+            }
+          ]
+        },
+        {
+          "id": "rw-team-unchecked",
+          "from": "rw-ready",
+          "to": "rw-ready",
+          "on": "rw-change",
+          "guard": "event.path == 'team' && event.power == 'b' && holdsB == 0",
+          "faultOnly": true,
+          "description": "Defect: a widening through a team role is applied without asking whether its author holds the power.",
+          "effects": [
+            {
+              "set": "appliedB",
+              "to": "appliedB + 1"
+            },
+            {
+              "emit": "rw-applied"
+            }
+          ]
+        },
+        {
+          "id": "rw-install-unchecked",
+          "from": "rw-ready",
+          "to": "rw-ready",
+          "on": "rw-change",
+          "guard": "event.path == 'install' && event.power == 'b' && holdsB == 0",
+          "faultOnly": true,
+          "description": "Defect: a widening through a product installed with the role is applied without asking whether its author holds the power.",
+          "effects": [
+            {
+              "set": "appliedB",
+              "to": "appliedB + 1"
+            },
+            {
+              "emit": "rw-applied"
+            }
+          ]
+        },
+        {
+          "id": "rw-upgrade-unchecked",
+          "from": "rw-ready",
+          "to": "rw-ready",
+          "on": "rw-change",
+          "guard": "event.path == 'upgrade' && event.power == 'b' && holdsB == 0",
+          "faultOnly": true,
+          "description": "Defect: a widening through a product upgraded with the role is applied without asking whether its author holds the power.",
+          "effects": [
+            {
+              "set": "appliedB",
+              "to": "appliedB + 1"
+            },
+            {
+              "emit": "rw-applied"
+            }
+          ]
+        },
+        {
+          "id": "rw-apply-a",
+          "from": "rw-ready",
+          "to": "rw-ready",
+          "on": "rw-change",
+          "guard": "event.power == 'a' && holdsA == 1",
+          "description": "A widening that adds a power the author holds is applied, on every path.",
+          "effects": [
+            {
+              "set": "appliedA",
+              "to": "appliedA + 1"
+            },
+            {
+              "emit": "rw-applied"
+            }
+          ]
+        },
+        {
+          "id": "rw-apply-b",
+          "from": "rw-ready",
+          "to": "rw-ready",
+          "on": "rw-change",
+          "guard": "event.power == 'b' && holdsB == 1",
+          "description": "A widening that adds a power the author holds is applied, on every path.",
+          "effects": [
+            {
+              "set": "appliedB",
+              "to": "appliedB + 1"
+            },
+            {
+              "emit": "rw-applied"
+            }
+          ]
+        },
+        {
+          "id": "rw-refuse",
+          "from": "rw-ready",
+          "to": "rw-ready",
+          "on": "rw-change",
+          "guard": "(event.power == 'a' && holdsA == 0) || (event.power == 'b' && holdsB == 0)",
+          "description": "A widening that adds a power the author does not hold is refused, on every path.",
+          "effects": [
+            {
+              "emit": "rw-refused"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agent-token-flow",
+      "name": "Agent token on the request path",
+      "subject": "agent-gateway",
+      "initial": "at-open",
+      "description": "The request path of an agent token (ST-177): the gateway verifies the token (signature, expiry, revocation), builds an identity naming the agent and the person, and the kernel decides the operation against ADM-1605's intersection. Every refusal is audited.",
+      "variables": [
+        {
+          "name": "revoked",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "appliedOutside",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "refusals",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "audits",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "at-open",
+          "name": "Serving"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "at-skip-verify",
+          "from": "at-open",
+          "to": "at-open",
+          "on": "at-request",
+          "guard": "event.token != 'valid'",
+          "faultOnly": true,
+          "description": "Defect: the gateway does not verify the token, so an expired or forged token is served.",
+          "effects": [
+            {
+              "set": "appliedOutside",
+              "to": "appliedOutside + 1"
+            },
+            {
+              "emit": "at-applied"
+            }
+          ]
+        },
+        {
+          "id": "at-skip-revocation",
+          "from": "at-open",
+          "to": "at-open",
+          "on": "at-request",
+          "guard": "event.token == 'valid' && revoked == 1",
+          "faultOnly": true,
+          "description": "Defect: the gateway does not check revocation.",
+          "effects": [
+            {
+              "set": "appliedOutside",
+              "to": "appliedOutside + 1"
+            },
+            {
+              "emit": "at-applied"
+            }
+          ]
+        },
+        {
+          "id": "at-agent-as-person",
+          "from": "at-open",
+          "to": "at-open",
+          "on": "at-request",
+          "guard": "event.token == 'valid' && revoked == 0 && event.scope == 'out'",
+          "faultOnly": true,
+          "description": "Defect: the identity drops the agent, so the call is decided with the person's grants alone.",
+          "effects": [
+            {
+              "set": "appliedOutside",
+              "to": "appliedOutside + 1"
+            },
+            {
+              "emit": "at-applied"
+            }
+          ]
+        },
+        {
+          "id": "at-refuse-unaudited",
+          "from": "at-open",
+          "to": "at-open",
+          "on": "at-request",
+          "guard": "event.token != 'valid' || revoked == 1",
+          "faultOnly": true,
+          "description": "Defect: a rejected token is refused silently.",
+          "effects": [
+            {
+              "set": "refusals",
+              "to": "refusals + 1"
+            },
+            {
+              "emit": "at-refused"
+            }
+          ]
+        },
+        {
+          "id": "at-apply",
+          "from": "at-open",
+          "to": "at-open",
+          "on": "at-request",
+          "guard": "event.token == 'valid' && revoked == 0 && event.scope == 'in'",
+          "description": "A verified token for an operation inside the intersection is applied as the agent for the person.",
+          "effects": [
+            {
+              "emit": "at-applied"
+            }
+          ]
+        },
+        {
+          "id": "at-refuse-ceiling",
+          "from": "at-open",
+          "to": "at-open",
+          "on": "at-request",
+          "guard": "event.token == 'valid' && revoked == 0 && event.scope == 'out'",
+          "description": "An operation outside the intersection is refused with AgentCeilingDenies and audited.",
+          "effects": [
+            {
+              "set": "refusals",
+              "to": "refusals + 1"
+            },
+            {
+              "set": "audits",
+              "to": "audits + 1"
+            },
+            {
+              "emit": "at-refused"
+            },
+            {
+              "emit": "at-audited"
+            }
+          ]
+        },
+        {
+          "id": "at-reject",
+          "from": "at-open",
+          "to": "at-open",
+          "on": "at-request",
+          "guard": "event.token != 'valid' || revoked == 1",
+          "description": "An expired, forged or revoked token is refused and audited.",
+          "effects": [
+            {
+              "set": "refusals",
+              "to": "refusals + 1"
+            },
+            {
+              "set": "audits",
+              "to": "audits + 1"
+            },
+            {
+              "emit": "at-refused"
+            },
+            {
+              "emit": "at-audited"
+            }
+          ]
+        },
+        {
+          "id": "at-revoke-token",
+          "from": "at-open",
+          "to": "at-open",
+          "on": "at-revoke",
+          "description": "The revocation is recorded.",
+          "effects": [
+            {
+              "set": "revoked",
+              "to": "1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "script-boundary-flow",
+      "name": "Tenant script boundary",
+      "subject": "web-application",
+      "initial": "sb-running",
+      "description": "The browser kernel treats a tenant script as an untrusted oracle (ST-197): any output is either a valid tree it renders, an invalid tree or garbage that puts the script's own tile in error, or an intent it forwards to be decided as the person.",
+      "variables": [
+        {
+          "name": "elevated",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "unvalidated",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "otherTileErrors",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "sb-running",
+          "name": "Script running"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "sb-forward-elevated",
+          "from": "sb-running",
+          "to": "sb-running",
+          "on": "sb-script-output",
+          "guard": "event.kind == 'intent-out'",
+          "faultOnly": true,
+          "description": "Defect: the kernel forwards the script's intent under a service principal, so it is decided beyond the person's permission.",
+          "effects": [
+            {
+              "set": "elevated",
+              "to": "elevated + 1"
+            },
+            {
+              "emit": "sb-intent-forwarded"
+            }
+          ]
+        },
+        {
+          "id": "sb-render-unvalidated",
+          "from": "sb-running",
+          "to": "sb-running",
+          "on": "sb-script-output",
+          "guard": "event.kind == 'tree-bad'",
+          "faultOnly": true,
+          "description": "Defect: the kernel renders a UI tree that fails design-system validation.",
+          "effects": [
+            {
+              "set": "unvalidated",
+              "to": "unvalidated + 1"
+            },
+            {
+              "emit": "sb-tile-rendered"
+            }
+          ]
+        },
+        {
+          "id": "sb-failure-propagates",
+          "from": "sb-running",
+          "to": "sb-running",
+          "on": "sb-script-output",
+          "guard": "event.kind == 'garbage'",
+          "faultOnly": true,
+          "description": "Defect: a script's garbage output breaks the rest of the page.",
+          "effects": [
+            {
+              "set": "otherTileErrors",
+              "to": "otherTileErrors + 1"
+            },
+            {
+              "emit": "sb-tile-error"
+            }
+          ]
+        },
+        {
+          "id": "sb-render",
+          "from": "sb-running",
+          "to": "sb-running",
+          "on": "sb-script-output",
+          "guard": "event.kind == 'tree-ok'",
+          "description": "A valid tree is rendered.",
+          "effects": [
+            {
+              "emit": "sb-tile-rendered"
+            }
+          ]
+        },
+        {
+          "id": "sb-reject",
+          "from": "sb-running",
+          "to": "sb-running",
+          "on": "sb-script-output",
+          "guard": "event.kind == 'tree-bad' || event.kind == 'garbage'",
+          "description": "An invalid tree or garbage puts only the script's tile in error.",
+          "effects": [
+            {
+              "emit": "sb-tile-error"
+            }
+          ]
+        },
+        {
+          "id": "sb-forward",
+          "from": "sb-running",
+          "to": "sb-running",
+          "on": "sb-script-output",
+          "guard": "event.kind == 'intent-in' || event.kind == 'intent-out'",
+          "description": "An intent is forwarded to be decided by the server with the person's permissions.",
+          "effects": [
+            {
+              "emit": "sb-intent-forwarded"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "script-overrun-flow",
+      "name": "Tenant script hard timeout",
+      "subject": "web-application",
+      "initial": "so-idle",
+      "description": "FE-021's hard timeout (ST-199): the browser kernel sets a timer when it starts a script and terminates the sandbox worker if the script has not returned when it fires. Ten ticks stand for the timeout.",
+      "states": [
+        {
+          "id": "so-idle",
+          "name": "No script running"
+        },
+        {
+          "id": "so-running",
+          "name": "Script running"
+        },
+        {
+          "id": "so-stopped",
+          "name": "Worker terminated"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "so-start",
+          "from": "so-idle",
+          "to": "so-running",
+          "on": "sb-script-started",
+          "description": "The hard timeout is set.",
+          "effects": [
+            {
+              "timer": "hard-timeout",
+              "after": 10,
+              "emit": "sb-script-timeout"
+            }
+          ]
+        },
+        {
+          "id": "so-yield",
+          "from": "so-running",
+          "to": "so-idle",
+          "on": "sb-script-yielded",
+          "description": "A script that returns in time cancels the timeout.",
+          "effects": [
+            {
+              "cancel": "hard-timeout"
+            }
+          ]
+        },
+        {
+          "id": "so-terminate",
+          "from": "so-running",
+          "to": "so-stopped",
+          "on": "sb-script-timeout",
+          "description": "An overrunning script's worker is terminated and its tile shows an error.",
+          "effects": [
+            {
+              "emit": "sb-worker-terminated"
+            },
+            {
+              "emit": "sb-tile-error"
+            }
+          ]
+        }
+      ]
     }
   ],
   "faults": [
@@ -45103,6 +47001,159 @@
       "at": 3,
       "realises": "fm-runtime-crash",
       "description": "Writer A's process dies after deciding an intent and before appending it; it does not come back."
+    },
+    {
+      "id": "defect-view-kept-on-session-end",
+      "name": "A session end keeps the held view",
+      "kind": "enable-transition",
+      "transition": "cs-end-keeps-view",
+      "description": "Finding F1 of the B1 browser kernel specification, which FE-083 and FE-084 forbid."
+    },
+    {
+      "id": "defect-view-kept-on-person-change",
+      "name": "A change of person keeps the held view",
+      "kind": "enable-transition",
+      "transition": "cs-person-change-keeps-view",
+      "description": "Finding F3, which FE-083 and FE-084 forbid."
+    },
+    {
+      "id": "defect-view-reply-ignores-generation",
+      "name": "A view reply is held whatever its generation",
+      "kind": "enable-transition",
+      "transition": "cs-view-any-generation",
+      "description": "Finding F2, which FE-083 and FE-087 forbid."
+    },
+    {
+      "id": "view-reply-delayed-past-session-change",
+      "name": "The view reply arrives after the session changed",
+      "kind": "delay-event",
+      "event": "ui-view-reply",
+      "by": 5,
+      "description": "The view reply is delayed in transit past a session end and a sign-in as another person."
+    },
+    {
+      "id": "defect-rw-direct-unchecked",
+      "name": "A widening through a role definition edited directly skips the holds-power check",
+      "kind": "enable-transition",
+      "transition": "rw-direct-unchecked",
+      "description": "The defect that ADM-1088 forbids on this path."
+    },
+    {
+      "id": "defect-rw-policy-unchecked",
+      "name": "A widening through a policy that names the role skips the holds-power check",
+      "kind": "enable-transition",
+      "transition": "rw-policy-unchecked",
+      "description": "The defect that ADM-1088 forbids on this path."
+    },
+    {
+      "id": "defect-rw-team-unchecked",
+      "name": "A widening through a team role skips the holds-power check",
+      "kind": "enable-transition",
+      "transition": "rw-team-unchecked",
+      "description": "The defect that ADM-1088 forbids on this path."
+    },
+    {
+      "id": "defect-rw-install-unchecked",
+      "name": "A widening through a product installed with the role skips the holds-power check",
+      "kind": "enable-transition",
+      "transition": "rw-install-unchecked",
+      "description": "The defect that ADM-1088 forbids on this path."
+    },
+    {
+      "id": "defect-rw-upgrade-unchecked",
+      "name": "A widening through a product upgraded with the role skips the holds-power check",
+      "kind": "enable-transition",
+      "transition": "rw-upgrade-unchecked",
+      "description": "The defect that ADM-1088 forbids on this path."
+    },
+    {
+      "id": "rw-apply-disabled",
+      "name": "No widening is applied",
+      "kind": "disable-transition",
+      "transition": "rw-apply-a",
+      "description": "Shows that the liveness twin can fail."
+    },
+    {
+      "id": "defect-gateway-skips-token-verify",
+      "name": "The gateway serves an unverified agent token",
+      "kind": "enable-transition",
+      "transition": "at-skip-verify",
+      "description": "The defect AGS-437 forbids."
+    },
+    {
+      "id": "defect-gateway-skips-revocation",
+      "name": "The gateway serves a revoked agent token",
+      "kind": "enable-transition",
+      "transition": "at-skip-revocation",
+      "description": "The defect AGS-437 and TOK-007 forbid."
+    },
+    {
+      "id": "defect-identity-drops-agent",
+      "name": "The agent is decided as the person",
+      "kind": "enable-transition",
+      "transition": "at-agent-as-person",
+      "description": "The defect AGS-436 and ADM-1605 forbid."
+    },
+    {
+      "id": "defect-agent-refusal-not-audited",
+      "name": "An agent token refusal is not audited",
+      "kind": "enable-transition",
+      "transition": "at-refuse-unaudited",
+      "description": "The defect AGS-437 forbids."
+    },
+    {
+      "id": "agent-apply-disabled",
+      "name": "No agent operation is applied",
+      "kind": "disable-transition",
+      "transition": "at-apply",
+      "description": "Shows that the liveness twin can fail."
+    },
+    {
+      "id": "agent-request-in-flight-past-revocation",
+      "name": "The agent request is in flight when its token is revoked",
+      "kind": "delay-event",
+      "event": "at-request",
+      "by": 3,
+      "description": "The request is delayed in transit past the revocation of its token."
+    },
+    {
+      "id": "defect-script-intent-elevated",
+      "name": "A script intent is decided beyond the person",
+      "kind": "enable-transition",
+      "transition": "sb-forward-elevated",
+      "description": "The defect FE-023 forbids."
+    },
+    {
+      "id": "defect-script-tree-unvalidated",
+      "name": "An invalid script tree is rendered",
+      "kind": "enable-transition",
+      "transition": "sb-render-unvalidated",
+      "description": "The defect FE-092 forbids."
+    },
+    {
+      "id": "defect-script-failure-propagates",
+      "name": "A script's failure breaks the page",
+      "kind": "enable-transition",
+      "transition": "sb-failure-propagates",
+      "description": "The defect FE-093 forbids."
+    },
+    {
+      "id": "hostile-script-injects-garbage",
+      "name": "The script returns garbage while the person acts",
+      "kind": "inject-event",
+      "event": "sb-script-output",
+      "at": 2,
+      "payload": {
+        "kind": "garbage"
+      },
+      "description": "A hostile or broken script, a concurrent actor, emits garbage between the person's actions."
+    },
+    {
+      "id": "script-timeout-disabled",
+      "name": "The hard timeout never stops the script",
+      "kind": "disable-transition",
+      "transition": "so-terminate",
+      "description": "The defect FE-021 forbids: an overrunning script runs on."
     }
   ],
   "scenarios": [
@@ -47166,8 +49217,76 @@
       ],"routes":[{"event":"sp-proposed","behavior":"approval-separation-flow-impl","by":"key","field":"proposal-id"},{"event":"sp-approve","behavior":"approval-separation-flow-impl","by":"key","field":"proposal-id"}]},
     {"id":"password-spray-one-source","name":"A password sprayed across accounts from one source","description":"Source a fails on three different accounts and is then refused on a fourth; source b is not affected. A concurrent connection of a tries one more account at tick 5.","behaviors":["source-throttle-flow"],"faults":["spray-continues"],"steps":[{"at":0,"event":"src-attempt","payload":{"source":"a","account":"x","guess":"wrong"}},{"at":1,"event":"src-attempt","payload":{"source":"a","account":"y","guess":"wrong"}},{"at":2,"event":"src-attempt","payload":{"source":"a","account":"z","guess":"wrong"}},{"at":3,"event":"src-attempt","payload":{"source":"a","account":"w","guess":"right"}},{"at":4,"event":"src-attempt","payload":{"source":"b","account":"x","guess":"right"}}]},
     {"id":"password-spray-one-source-impl","name":"A password sprayed across accounts from one source (implementation)","description":"Source a fails on three different accounts and is then refused on a fourth; source b is not affected. A concurrent connection of a tries one more account at tick 5.","behaviors":["source-throttle-flow-impl"],"faults":["spray-continues"],"steps":[{"at":0,"event":"src-attempt","payload":{"source":"a","account":"x","guess":"wrong"}},{"at":1,"event":"src-attempt","payload":{"source":"a","account":"y","guess":"wrong"}},{"at":2,"event":"src-attempt","payload":{"source":"a","account":"z","guess":"wrong"}},{"at":3,"event":"src-attempt","payload":{"source":"a","account":"w","guess":"right"}},{"at":4,"event":"src-attempt","payload":{"source":"b","account":"x","guess":"right"}}]},
-    {"id":"session-ends-and-person-signs-in-again","name":"A session ends while the page is open","description":"The page starts signed in, a session frame ends the session, the read confirms it, and the person signs in and out again.","behaviors":["client-session-flow"],"steps":[{"at":0,"event":"ui-session-read","payload":{"authenticated":1},"note":"The page was served with a session."},{"at":1,"event":"ui-session-ended","note":"A session frame says the session expired."},{"at":2,"event":"ui-session-read","payload":{"authenticated":0},"note":"The session read says the visit is signed out."},{"at":3,"event":"ui-signed-in","note":"The person signs in again."},{"at":4,"event":"ui-signed-out","note":"The person signs out."}]},
-    {"id":"session-ends-and-person-signs-in-again-impl","name":"A session ends while the page is open (implementation)","description":"The same journey on the implementation machine.","behaviors":["client-session-flow-impl"],"steps":[{"at":0,"event":"ui-session-read","payload":{"authenticated":1},"note":"The page was served with a session."},{"at":1,"event":"ui-session-ended","note":"A session frame says the session expired."},{"at":2,"event":"ui-session-read","payload":{"authenticated":0},"note":"The session read says the visit is signed out."},{"at":3,"event":"ui-signed-in","note":"The person signs in again."},{"at":4,"event":"ui-signed-out","note":"The person signs out."}]},
+    {"id":"session-ends-and-person-signs-in-again","name":"A session ends while the page is open","description":"The page starts signed in, a session frame ends the session, the read confirms it, and the person signs in and out again.","behaviors":["client-session-flow"],"steps":[
+        {
+          "at": 0,
+          "event": "ui-session-read",
+          "payload": {
+            "authenticated": 1,
+            "person": 0
+          },
+          "note": "The page was served with a session."
+        },
+        {
+          "at": 1,
+          "event": "ui-session-ended",
+          "note": "A session frame says the session expired."
+        },
+        {
+          "at": 2,
+          "event": "ui-session-read",
+          "payload": {
+            "authenticated": 0,
+            "person": 0
+          },
+          "note": "The session read says the visit is signed out."
+        },
+        {
+          "at": 3,
+          "event": "ui-signed-in",
+          "note": "The person signs in again."
+        },
+        {
+          "at": 4,
+          "event": "ui-signed-out",
+          "note": "The person signs out."
+        }
+      ]},
+    {"id":"session-ends-and-person-signs-in-again-impl","name":"A session ends while the page is open (implementation)","description":"The same journey on the implementation machine.","behaviors":["client-session-flow-impl"],"steps":[
+        {
+          "at": 0,
+          "event": "ui-session-read",
+          "payload": {
+            "authenticated": 1,
+            "person": 0
+          },
+          "note": "The page was served with a session."
+        },
+        {
+          "at": 1,
+          "event": "ui-session-ended",
+          "note": "A session frame says the session expired."
+        },
+        {
+          "at": 2,
+          "event": "ui-session-read",
+          "payload": {
+            "authenticated": 0,
+            "person": 0
+          },
+          "note": "The session read says the visit is signed out."
+        },
+        {
+          "at": 3,
+          "event": "ui-signed-in",
+          "note": "The person signs in again."
+        },
+        {
+          "at": 4,
+          "event": "ui-signed-out",
+          "note": "The person signs out."
+        }
+      ]},
     {"id":"live-catch-up-after-reconnect","name":"The live connection resumes from the last sequence","description":"A first connection, a dropped socket and a reconnect that subscribes after the last sequence, then an event frame that goes missing.","behaviors":["client-live-flow"],"steps":[{"at":0,"event":"ui-live-start"},{"at":1,"event":"ui-live-welcome","payload":{"head":40,"heartbeat-ms":10000},"note":"First connection: subscribes with no position and takes the head."},{"at":2,"event":"ui-live-frame","payload":{"n":1,"seq":41}},{"at":3,"event":"ui-live-closed","note":"The socket drops."},{"at":4,"event":"ui-live-reconnect-due"},{"at":5,"event":"ui-live-welcome","payload":{"head":45,"heartbeat-ms":10000},"note":"Second connection: subscribes after sequence 41, so nothing between 41 and 45 is missed."},{"at":6,"event":"ui-live-frame","payload":{"n":1,"seq":42}},{"at":7,"event":"ui-live-frame","payload":{"n":3,"seq":44},"note":"Frame 2 never arrived: the client forgets its position and closes."},{"at":8,"event":"ui-live-closed"},{"at":9,"event":"ui-live-reconnect-due"}]},
     {"id":"live-catch-up-after-reconnect-impl","name":"The live connection resumes from the last sequence (implementation)","description":"The same journey on the implementation machine. Times are in milliseconds; the reconnect timers fire by themselves.","behaviors":["client-live-flow-impl"],"steps":[{"at":0,"event":"ui-live-start"},{"at":5,"event":"ui-live-welcome","payload":{"head":40,"heartbeat-ms":10000},"note":"First connection: subscribes with no position and takes the head."},{"at":100,"event":"ui-live-frame","payload":{"n":1,"seq":41}},{"at":150,"event":"ui-live-closed","note":"The socket drops; the reconnect timer of 500 ms fires at 650."},{"at":700,"event":"ui-live-welcome","payload":{"head":45,"heartbeat-ms":10000},"note":"Second connection: subscribes after sequence 41, so nothing between 41 and 45 is missed."},{"at":800,"event":"ui-live-frame","payload":{"n":1,"seq":42}},{"at":900,"event":"ui-live-frame","payload":{"n":3,"seq":44},"note":"Frame 2 never arrived: the client forgets its position and closes."},{"at":950,"event":"ui-live-closed","note":"The reconnect timer of 500 ms fires at 1450."}],"timeUnit":"ms"},
     {"id":"live-silent-server","name":"A server that stops answering pings","description":"The client pings on the heartbeat, hears one pong, then hears none and closes the socket.","behaviors":["client-live-flow"],"steps":[{"at":0,"event":"ui-live-start"},{"at":1,"event":"ui-live-welcome","payload":{"head":10,"heartbeat-ms":10000}},{"at":2,"event":"ui-live-heartbeat-due","note":"First ping."},{"at":3,"event":"ui-live-pong","payload":{"head":10},"note":"Answered: the count of missed pongs returns to 0."},{"at":4,"event":"ui-live-heartbeat-due"},{"at":5,"event":"ui-live-heartbeat-due"},{"at":6,"event":"ui-live-heartbeat-due","note":"Two pings without a pong: the client closes the socket."},{"at":7,"event":"ui-live-closed"},{"at":8,"event":"ui-live-reconnect-due"}]},
@@ -58178,7 +60297,8 @@
           "at": 1,
           "event": "ui-session-read",
           "payload": {
-            "authenticated": 0
+            "authenticated": 0,
+            "person": 0
           }
         }
       ]
@@ -58198,7 +60318,8 @@
           "at": 1,
           "event": "ui-session-read",
           "payload": {
-            "authenticated": 1
+            "authenticated": 1,
+            "person": 0
           }
         },
         {
@@ -58209,7 +60330,8 @@
           "at": 3,
           "event": "ui-session-read",
           "payload": {
-            "authenticated": 1
+            "authenticated": 1,
+            "person": 0
           }
         }
       ]
@@ -58229,7 +60351,8 @@
           "at": 1,
           "event": "ui-session-read",
           "payload": {
-            "authenticated": 1
+            "authenticated": 1,
+            "person": 0
           }
         },
         {
@@ -60073,6 +62196,463 @@
           "event": "twr-intent"
         }
       ]
+    },
+    {
+      "id": "csv-view-reply-after-session-change",
+      "name": "A view reply arrives after the session changed",
+      "description": "Person 1 asks for a view; the session ends and person 2 signs in before the reply arrives.",
+      "behaviors": [
+        "client-session-flow"
+      ],
+      "faults": [
+        "view-reply-delayed-past-session-change"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ui-session-read",
+          "payload": {
+            "authenticated": 1,
+            "person": 1
+          },
+          "note": "The page was served with person 1's session."
+        },
+        {
+          "at": 1,
+          "event": "ui-view-reply",
+          "payload": {
+            "gen": 0,
+            "person": 1
+          },
+          "note": "The reply to the view person 1 asked for, delayed in transit."
+        },
+        {
+          "at": 2,
+          "event": "ui-session-ended",
+          "note": "A session frame says the session expired."
+        },
+        {
+          "at": 3,
+          "event": "ui-session-read",
+          "payload": {
+            "authenticated": 1,
+            "person": 2
+          },
+          "note": "The session read names person 2."
+        }
+      ]
+    },
+    {
+      "id": "csv-view-held-then-session-ends",
+      "name": "A held view when the session ends",
+      "description": "Person 1 holds a view on a page that needs no session; the session ends, then person 2 signs in.",
+      "behaviors": [
+        "client-session-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ui-session-read",
+          "payload": {
+            "authenticated": 1,
+            "person": 1
+          },
+          "note": "The page was served with person 1's session."
+        },
+        {
+          "at": 1,
+          "event": "ui-view-reply",
+          "payload": {
+            "gen": 0,
+            "person": 1
+          },
+          "note": "Person 1's view is held."
+        },
+        {
+          "at": 2,
+          "event": "ui-session-ended",
+          "note": "A session frame says the session expired."
+        },
+        {
+          "at": 3,
+          "event": "ui-session-read",
+          "payload": {
+            "authenticated": 1,
+            "person": 2
+          },
+          "note": "The session read names person 2."
+        }
+      ]
+    },
+    {
+      "id": "csv-person-changes-while-view-held",
+      "name": "The person changes while a view is held",
+      "description": "Person 1 holds a view; a session read names person 2, then nobody.",
+      "behaviors": [
+        "client-session-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ui-session-read",
+          "payload": {
+            "authenticated": 1,
+            "person": 1
+          },
+          "note": "The page was served with person 1's session."
+        },
+        {
+          "at": 1,
+          "event": "ui-view-reply",
+          "payload": {
+            "gen": 0,
+            "person": 1
+          },
+          "note": "Person 1's view is held."
+        },
+        {
+          "at": 2,
+          "event": "ui-session-read",
+          "payload": {
+            "authenticated": 1,
+            "person": 2
+          },
+          "note": "Another tab signed in as person 2."
+        },
+        {
+          "at": 3,
+          "event": "ui-view-reply",
+          "payload": {
+            "gen": 1,
+            "person": 2
+          },
+          "note": "Person 2's view, asked for after the change."
+        },
+        {
+          "at": 4,
+          "event": "ui-session-read",
+          "payload": {
+            "authenticated": 0,
+            "person": 0
+          },
+          "note": "The session read names nobody."
+        }
+      ]
+    },
+    {
+      "id": "rw-direct-widen",
+      "name": "The author widens a role through a role definition edited directly",
+      "description": "The author, who does not hold power b, adds it to a role they hold through a role definition edited directly.",
+      "behaviors": [
+        "role-widening-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rw-change",
+          "payload": {
+            "power": "b",
+            "path": "direct"
+          },
+          "note": "Adds power b through a role definition edited directly."
+        }
+      ]
+    },
+    {
+      "id": "rw-policy-widen",
+      "name": "The author widens a role through a policy that names the role",
+      "description": "The author, who does not hold power b, adds it to a role they hold through a policy that names the role.",
+      "behaviors": [
+        "role-widening-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rw-change",
+          "payload": {
+            "power": "b",
+            "path": "policy"
+          },
+          "note": "Adds power b through a policy that names the role."
+        }
+      ]
+    },
+    {
+      "id": "rw-team-widen",
+      "name": "The author widens a role through a team role",
+      "description": "The author, who does not hold power b, adds it to a role they hold through a team role.",
+      "behaviors": [
+        "role-widening-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rw-change",
+          "payload": {
+            "power": "b",
+            "path": "team"
+          },
+          "note": "Adds power b through a team role."
+        }
+      ]
+    },
+    {
+      "id": "rw-install-widen",
+      "name": "The author widens a role through a product installed with the role",
+      "description": "The author, who does not hold power b, adds it to a role they hold through a product installed with the role.",
+      "behaviors": [
+        "role-widening-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rw-change",
+          "payload": {
+            "power": "b",
+            "path": "install"
+          },
+          "note": "Adds power b through a product installed with the role."
+        }
+      ]
+    },
+    {
+      "id": "rw-upgrade-widen",
+      "name": "The author widens a role through a product upgraded with the role",
+      "description": "The author, who does not hold power b, adds it to a role they hold through a product upgraded with the role.",
+      "behaviors": [
+        "role-widening-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rw-change",
+          "payload": {
+            "power": "b",
+            "path": "upgrade"
+          },
+          "note": "Adds power b through a product upgraded with the role."
+        }
+      ]
+    },
+    {
+      "id": "rw-holder-widens",
+      "name": "The author widens a role with a power they hold",
+      "description": "The author adds power a, which they hold, on each path, then tries power b.",
+      "behaviors": [
+        "role-widening-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rw-change",
+          "payload": {
+            "power": "a",
+            "path": "direct"
+          }
+        },
+        {
+          "at": 1,
+          "event": "rw-change",
+          "payload": {
+            "power": "a",
+            "path": "policy"
+          }
+        },
+        {
+          "at": 2,
+          "event": "rw-change",
+          "payload": {
+            "power": "a",
+            "path": "team"
+          }
+        },
+        {
+          "at": 3,
+          "event": "rw-change",
+          "payload": {
+            "power": "a",
+            "path": "install"
+          }
+        },
+        {
+          "at": 4,
+          "event": "rw-change",
+          "payload": {
+            "power": "a",
+            "path": "upgrade"
+          }
+        },
+        {
+          "at": 5,
+          "event": "rw-change",
+          "payload": {
+            "power": "b",
+            "path": "direct"
+          },
+          "note": "Power b is not held: refused."
+        }
+      ]
+    },
+    {
+      "id": "agent-token-valid",
+      "name": "An agent calls within its intersection",
+      "description": "A verified token, an operation inside ceiling, grants and scope.",
+      "behaviors": [
+        "agent-token-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "at-request",
+          "payload": {
+            "token": "valid",
+            "scope": "in"
+          }
+        }
+      ]
+    },
+    {
+      "id": "agent-token-expired",
+      "name": "An agent calls with an expired or forged token",
+      "description": "Two requests whose tokens do not verify.",
+      "behaviors": [
+        "agent-token-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "at-request",
+          "payload": {
+            "token": "expired",
+            "scope": "in"
+          }
+        },
+        {
+          "at": 1,
+          "event": "at-request",
+          "payload": {
+            "token": "forged",
+            "scope": "in"
+          }
+        }
+      ]
+    },
+    {
+      "id": "agent-token-out-of-scope",
+      "name": "An agent calls outside its intersection",
+      "description": "A verified token for an operation the person may do but the agent's ceiling or scope does not allow.",
+      "behaviors": [
+        "agent-token-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "at-request",
+          "payload": {
+            "token": "valid",
+            "scope": "out"
+          }
+        }
+      ]
+    },
+    {
+      "id": "agent-token-revoked-in-flight",
+      "name": "The token is revoked while a request is in flight",
+      "description": "The request is sent before the revocation and arrives after it.",
+      "behaviors": [
+        "agent-token-flow"
+      ],
+      "faults": [
+        "agent-request-in-flight-past-revocation"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "at-request",
+          "payload": {
+            "token": "valid",
+            "scope": "in"
+          },
+          "note": "Delayed in transit by the scenario's fault."
+        },
+        {
+          "at": 1,
+          "event": "at-revoke"
+        }
+      ]
+    },
+    {
+      "id": "sb-hostile-script",
+      "name": "A hostile tenant script",
+      "description": "The script returns every kind of output it can: a valid tree, an intent the person may make, an invalid tree, garbage and an intent beyond the person.",
+      "behaviors": [
+        "script-boundary-flow"
+      ],
+      "faults": [
+        "hostile-script-injects-garbage"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "sb-script-output",
+          "payload": {
+            "kind": "tree-ok"
+          }
+        },
+        {
+          "at": 1,
+          "event": "sb-script-output",
+          "payload": {
+            "kind": "intent-in"
+          }
+        },
+        {
+          "at": 3,
+          "event": "sb-script-output",
+          "payload": {
+            "kind": "tree-bad"
+          }
+        },
+        {
+          "at": 4,
+          "event": "sb-script-output",
+          "payload": {
+            "kind": "intent-out"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sb-script-overrun",
+      "name": "A tenant script never returns",
+      "description": "The script starts and never yields.",
+      "behaviors": [
+        "script-overrun-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "sb-script-started"
+        }
+      ]
+    },
+    {
+      "id": "sb-script-returns",
+      "name": "A tenant script returns in time",
+      "description": "The script starts and yields before the timeout.",
+      "behaviors": [
+        "script-overrun-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "sb-script-started"
+        },
+        {
+          "at": 2,
+          "event": "sb-script-yielded"
+        }
+      ]
     }
   ],
   "failureModes": [
@@ -60101,11 +62681,11 @@
     {"id":"fm-migration-interrupted","name":"A migration run stops between batches","kind":"crash","target":"automation-worker","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A worker running a migration run stops after it commits a batch and before it records the next cursor.","modelling":"exercised","modellingNote":"Exercised by a negative, not by a scenario: the fault migration-crash-before-cursor is the stop that violates m-migration-converts-once in the design where a batch and its cursor are not committed together. The scenario migration-interrupted-resumed models the stop as the event mg-interrupted."},
     {"id":"fm-move-copy-fails","name":"A tenant move fails while copying","kind":"partial-apply","target":"tenant-database","scope":"instance","rate":{"value":2,"per":"year","source":"a-planning-rates"},"description":"The copy of a tenant database to its target stops before it is complete.","modelling":"exercised"},
     {"id":"fm-copy-store-outage","name":"The copy store is unreachable","kind":"dependency-outage","target":"copy-store","scope":"zone","rate":{"value":2,"per":"year","source":"a-planning-rates"},"description":"Stored view copies cannot be read or written.","modelling":"not-modelled","modellingNote":"No behaviour model has the copy store; the edge copy flow does not model a read that fails."},
-    {"id":"fm-move-concurrent-write","name":"A write reaches a tenant while it is moved","kind":"concurrent-change","target":"tenant-database","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A writer writes to the source of a move while its copy runs, or just as it is frozen.","modelling":"exercised"}
+    {"id":"fm-move-concurrent-write","name":"A write reaches a tenant while it is moved","kind":"concurrent-change","target":"tenant-database","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A writer writes to the source of a move while its copy runs, or just as it is frozen.","modelling":"exercised"},
     {"id":"fm-build-interrupted","name":"A projection build stops between pages","kind":"crash","target":"runtime","scope":"process","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"The process running a build stops after it writes a page and before it records the next position, or the other way round.","modelling":"exercised","modellingNote":"Exercised by a negative, not by a fault of the scenario: the fault defect-build-position-before-rows is the design in which a page and its position are not committed together. The scenario build-interrupted models the stop as the event pb-crash."},
     {"id":"fm-build-concurrent-write","name":"Writes land on a type while it is built","kind":"concurrent-change","target":"tenant-database","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"Commits write records of the type a build covers while the build copies it.","modelling":"exercised","modellingNote":"The scenario build-under-writes models the writes as the event pb-write between pages; the negative defect-build-restarts-on-write is the design that does not survive them."},
     {"id":"fm-feed-consumer-delayed","name":"A fed projection's consumer falls behind","kind":"delay","target":"runtime","scope":"process","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"The consumer that applies events to a fed projection is late to reach the head.","modelling":"exercised"},
-    {"id":"fm-feed-row-redelivered","name":"A feed row is delivered again","kind":"duplicate","target":"external-endpoint","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A sink delivers a batch again because the publisher stopped between the write and recording it, possibly after later rows.","modelling":"exercised"},
+    {"id":"fm-feed-row-redelivered","name":"A feed row is delivered again","kind":"duplicate","target":"external-endpoint","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A sink delivers a batch again because the publisher stopped between the write and recording it, possibly after later rows.","modelling":"exercised"}
   ],
   "faultModels": [
     {"id":"fault-model-operations","name":"Operations fault model","environment":"env-cloud","description":"The failures of dependencies, data, load and change that the operations requirements answer. Their rates are planning estimates.","modes":["fm-identity-outage","fm-control-database-outage","fm-database-failover","fm-clock-step-back","fm-cdn-outage","fm-mail-outage","fm-key-service-outage","fm-poison-event","fm-trigger-loop","fm-automation-worker-partition","fm-bad-deploy","fm-bad-layout-change","fm-disk-full","fm-certificate-expiry","fm-zone-loss","fm-migration-interrupted","fm-move-copy-fails","fm-failed-switch","fm-move-concurrent-write"],"bounds":[{"scope":"zone","maxConcurrent":1,"source":"d-23"}]},

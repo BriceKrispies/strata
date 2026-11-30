@@ -18,7 +18,11 @@
     {"id":"krn-013","kind":"requirement","statement":"The step function of the abstract model SHALL leave every tenant other than the addressed one unchanged.","rationale":"Tenant isolation, machine-checked for the model.","evaluate":{"method":"proof"},"check":"test","checkedBy":["lean/Strata/Proofs.lean::step_isolated"],"ref":"KRN-013","area":"01-core","section":"Purity and proof","lifecycle":"active","boundary":"b-1","boundaryDetail":"`Strata.step`","traces":["g-43"],"milestone":1,"inSection":"sec-kernel-4","realisation":"checked"},
     {"id":"krn-014","kind":"requirement","statement":"An accepted strict step of the abstract model SHALL preserve the well-formedness of every tenant.","rationale":"Invariant preservation, machine-checked for the model.","evaluate":{"method":"proof"},"check":"test","checkedBy":["lean/Strata/Proofs.lean::step_preserves_wf"],"ref":"KRN-014","area":"01-core","section":"Purity and proof","lifecycle":"active","boundary":"b-1","boundaryDetail":"`Strata.step`","traces":["g-43"],"milestone":1,"inSection":"sec-kernel-4","realisation":"checked"},
     {"id":"krn-015","kind":"requirement","statement":"A step of the abstract model requested by an unauthorised principal SHALL yield no new world.","rationale":"Authorisation, machine-checked for the model.","evaluate":{"method":"proof"},"check":"test","checkedBy":["lean/Strata/Proofs.lean::unauthorized_cannot_mutate"],"ref":"KRN-015","area":"01-core","section":"Purity and proof","lifecycle":"active","boundary":"b-1","boundaryDetail":"`Strata.step`","traces":["g-43","k-13"],"milestone":1,"inSection":"sec-kernel-4","realisation":"checked"},
-    {"id":"krn-016","kind":"requirement","statement":"The kernel and the abstract model SHALL produce identical outcomes, and identical final states, for every scenario of the correspondence fixtures and every operation sequence the differential generator produces.","rationale":"The proofs are about the model. This is what ties the model to the code.","evaluate":{"method":"property"},"check":"differential","checkedBy":["crates/verification/tests/correspondence.rs::the_lean_model_agrees_with_the_kernel","crates/verification/tests/correspondence.rs::random_sequences_run_the_same_on_the_lean_model_and_the_kernel"],"ref":"KRN-016","area":"01-core","section":"Purity and proof","lifecycle":"active","boundary":"b-1","boundaryDetail":"`strata_verification::lean::kernel_output`","traces":["g-43"],"milestone":1,"inSection":"sec-kernel-4","realisation":"checked"},
+    {"id":"krn-016","kind":"requirement","statement":"The kernel and the abstract model SHALL produce identical outcomes, and identical final states, for every scenario of the correspondence fixtures and every operation sequence the differential generator produces.","rationale":"The proofs are about the model. This is what ties the model to the code.","evaluate":{"method":"property"},"check":"differential","checkedBy":[
+        "crates/verification/tests/correspondence.rs::the_lean_model_agrees_with_the_kernel",
+        "crates/verification/tests/correspondence.rs::random_sequences_run_the_same_on_the_lean_model_and_the_kernel",
+        "crates/verification/tests/correspondence.rs::the_differential_harness_runs_through_the_model"
+      ],"ref":"KRN-016","area":"01-core","section":"Purity and proof","lifecycle":"active","boundary":"b-1","boundaryDetail":"`strata_verification::lean::kernel_output`","traces":["g-43"],"milestone":1,"inSection":"sec-kernel-4","realisation":"checked"},
     {"id":"sto-001","kind":"requirement","statement":"The memory adapter SHALL pass every check of the storage conformance table.","rationale":"The reference adapter states the contract in the simplest code.","evaluate":{"method":"conformance"},"check":"test","checkedBy":["crates/storage-api/tests/memory.rs::memory_store_conforms"],"ref":"STO-001","area":"01-core","section":"Adapters","lifecycle":"active","boundary":"b-2","boundaryDetail":"`strata_storage_api::Store`","traces":["g-38"],"milestone":1,"cases":["cases-storage-conformance"],"inSection":"sec-storage-2","realisation":"checked"},
     {"id":"sto-002","kind":"requirement","statement":"The SQLite adapter SHALL pass every check of the storage conformance table on a database file.","rationale":"The adapter used for single-process local work and for simulation.","evaluate":{"method":"conformance"},"check":"test","checkedBy":["crates/storage-sqlite/tests/sqlite.rs::sqlite_store_conforms_on_disk"],"ref":"STO-002","area":"01-core","section":"Adapters","lifecycle":"active","boundary":"b-2","boundaryDetail":"`strata_storage_api::Store`","traces":["g-38","g-36"],"milestone":1,"cases":["cases-storage-conformance"],"inSection":"sec-storage-2","realisation":"checked"},
     {"id":"sto-003","kind":"requirement","statement":"Data acknowledged by the SQLite adapter SHALL be readable after the database file is reopened.","rationale":"Durability is claimed by the adapter and checked.","evaluate":{"method":"example"},"check":"test","checkedBy":["crates/storage-sqlite/tests/sqlite.rs::committed_data_survives_a_reopen"],"ref":"STO-003","area":"01-core","section":"Adapters","lifecycle":"active","boundary":"b-2","boundaryDetail":"`strata_storage_api::Store`","traces":["g-39"],"milestone":1,"inSection":"sec-storage-2","realisation":"checked"},
@@ -749,23 +753,179 @@
     {"id":"mig-583","kind":"requirement","lifecycle":"active","statement":"A plan change SHALL be refused while the tenant holds more of a metered quantity than the new plan allows, with that quantity named.","rationale":"A downgrade is a migration of the tenant's own usage, and it is refused where the tenant would be out of line (BIL-151).","evaluate":{"method":"scenario"},"ref":"MIG-583","area":"02-tenancy","section":"Plans","boundary":"b-3","boundaryDetail":"`tenant plan`","traces":["g-157","g-4"],"milestone":6,"inSection":"sec-migration-10","realisation":"checked"},
     {"id":"mig-584","kind":"requirement","lifecycle":"active","statement":"A migration run SHALL carry each published version of a record across its change, with the schema version under which that version was written.","rationale":"A record's history reads the same after a change of schema, and each version says which schema it was written under (CMS-006, G-32).","evaluate":{"method":"scenario"},"ref":"MIG-584","area":"02-tenancy","section":"Schema changes","boundary":"b-552","boundaryDetail":"`record history`","traces":["g-32","g-556"],"milestone":11,"inSection":"sec-migration-3","realisation":"checked"},
     {"id":"mig-589","kind":"requirement","lifecycle":"active","statement":"The platform SHALL assign each schema change the class compatible, adaptable or breaking, computed from the dependents of the entities it changes and not stated by its author.","rationale":"A class that the author states can be wrong in the author's favour. The dependency graph decides it (D-8212, D-8210).","evaluate":{"method":"property"},"ref":"MIG-589","area":"02-tenancy","section":"Change classes, pins and projections","boundary":"b-1","boundaryDetail":"`schema change class`","traces":["g-556","g-44","d-8212"],"milestone":2,"inSection":"sec-migration-11","realisation":"checked"},
-    {"id":"mig-590","kind":"requirement","lifecycle":"active","statement":"A compatible schema change (add a field, widen a type, add an enum value) SHALL leave each valid dependent valid and evaluating the same on existing data.","rationale":"This is what lets a compatible change be applied without a preview of each dependent. Carried by a Lean theorem of compatibility over the change forms that are compatible (D-8212).","evaluate":{"method":"proof"},"ref":"MIG-590","area":"02-tenancy","section":"Change classes, pins and projections","boundary":"b-1","boundaryDetail":"`compatible schema change`","traces":["g-556","g-557","d-8212"],"milestone":2,"inSection":"sec-migration-11","realisation":"checked"},
-    {"id":"mig-591","kind":"requirement","lifecycle":"active","statement":"An adaptable schema change (rename, move a field, total split) SHALL be applied together with a rewrite of each dependent that makes it evaluate the same on the migrated data.","rationale":"A rename that leaves its readers pointing at the old name is a break. Carried by a Lean theorem of rewrite correctness: the rewritten dependent on the migrated data gives what the dependent gave on the data before (D-8212).","evaluate":{"method":"proof"},"ref":"MIG-591","area":"02-tenancy","section":"Change classes, pins and projections","boundary":"b-1","boundaryDetail":"`adaptable schema change`","traces":["g-556","g-557","d-8212"],"milestone":2,"inSection":"sec-migration-11","realisation":"checked"},
+    {
+      "id": "mig-590",
+      "kind": "requirement",
+      "lifecycle": "active",
+      "statement": "A compatible schema change (add a field, widen a type, add an enum value) SHALL leave each valid dependent valid and evaluating the same on existing data.",
+      "rationale": "This is what lets a compatible change be applied without a preview of each dependent. Carried by a Lean theorem of compatibility over the change forms that are compatible (D-8212).",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "MIG-590",
+      "area": "02-tenancy",
+      "section": "Change classes, pins and projections",
+      "boundary": "b-1",
+      "boundaryDetail": "`compatible schema change`",
+      "traces": [
+        "g-556",
+        "g-557",
+        "d-8212"
+      ],
+      "milestone": 2,
+      "inSection": "sec-migration-11",
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "lean/Strata/Evolution/Proofs.lean::compatibility"
+      ]
+    },
+    {
+      "id": "mig-591",
+      "kind": "requirement",
+      "lifecycle": "active",
+      "statement": "An adaptable schema change (rename, move a field, total split) SHALL be applied together with a rewrite of each dependent that makes it evaluate the same on the migrated data.",
+      "rationale": "A rename that leaves its readers pointing at the old name is a break. Carried by a Lean theorem of rewrite correctness: the rewritten dependent on the migrated data gives what the dependent gave on the data before (D-8212).",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "MIG-591",
+      "area": "02-tenancy",
+      "section": "Change classes, pins and projections",
+      "boundary": "b-1",
+      "boundaryDetail": "`adaptable schema change`",
+      "traces": [
+        "g-556",
+        "g-557",
+        "d-8212"
+      ],
+      "milestone": 2,
+      "inSection": "sec-migration-11",
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "lean/Strata/Evolution/Rewrite.lean::rewrite_correct"
+      ]
+    },
     {"id":"mig-592","kind":"requirement","lifecycle":"active","statement":"A breaking schema change SHALL be refused naming each affected dependent, unless that dependent is pinned to a projection.","rationale":"The refusal lists the dependents so the author can see what to migrate first, and the pin is the only thing that excuses one (D-8212, D-8214).","evaluate":{"method":"scenario"},"ref":"MIG-592","area":"02-tenancy","section":"Change classes, pins and projections","boundary":"b-1","boundaryDetail":"`breaking schema change`","traces":["g-556","g-557","d-8212","d-8214"],"milestone":2,"inSection":"sec-migration-11","realisation":"checked"},
     {"id":"mig-593","kind":"requirement","lifecycle":"active","statement":"The preview of a schema change (MIG-550) SHALL show the class of the change and its impact set.","rationale":"The owner decides on what the change does to others as well as to records (D-8212).","evaluate":{"method":"scenario"},"ref":"MIG-593","area":"02-tenancy","section":"Change classes, pins and projections","boundary":"b-1","boundaryDetail":"`schema change preview`","traces":["g-556","g-44","d-8212"],"milestone":2,"inSection":"sec-migration-11","realisation":"checked"},
     {"id":"mig-594","kind":"requirement","lifecycle":"active","statement":"The structural version of an entity SHALL change only on a breaking change.","rationale":"A version that rose on every edit would pin dependents to versions that differ in nothing they read (D-8213).","evaluate":{"method":"property"},"ref":"MIG-594","area":"02-tenancy","section":"Change classes, pins and projections","boundary":"b-1","boundaryDetail":"`structural version`","traces":["g-556","d-8213"],"milestone":2,"inSection":"sec-migration-11","realisation":"checked"},
     {"id":"mig-595","kind":"requirement","lifecycle":"active","statement":"A dependent SHALL record the structural version of each entity it was validated against.","rationale":"The record is the pin, and a breaking change reads it to find the dependents it leaves behind (D-8213).","evaluate":{"method":"example"},"ref":"MIG-595","area":"02-tenancy","section":"Change classes, pins and projections","boundary":"b-1","boundaryDetail":"`dependent`","traces":["g-556","d-8213"],"milestone":2,"inSection":"sec-migration-11","realisation":"checked"},
     {"id":"mig-596","kind":"requirement","lifecycle":"active","statement":"A dependent pinned to an earlier structural version of an entity SHALL read the entity through a projection of that version until it is migrated or its deprecation window closes.","rationale":"A breaking change by another product or another author does not break a dependent that has not migrated yet (D-8214).","evaluate":{"method":"scenario"},"ref":"MIG-596","area":"02-tenancy","section":"Change classes, pins and projections","boundary":"b-1","boundaryDetail":"`pinned dependent`","traces":["g-556","g-557","d-8214"],"milestone":2,"inSection":"sec-migration-11","realisation":"checked"},
-    {"id":"mig-597","kind":"requirement","lifecycle":"active","statement":"A projection SHALL be defined only for a change that has a left inverse on the data the dependent reads.","rationale":"Without a left inverse the old shape cannot be rebuilt from the new data, so the dependent would read something it never held. The irreversible changes of MIG-557 have none. Carried by a Lean theorem of the lens laws: reading the new shape back returns what the old shape held (D-8214).","evaluate":{"method":"proof"},"ref":"MIG-597","area":"02-tenancy","section":"Change classes, pins and projections","boundary":"b-1","boundaryDetail":"`projection`","traces":["g-557","d-8214","d-571"],"milestone":2,"inSection":"sec-migration-11","realisation":"checked"},
+    {
+      "id": "mig-597",
+      "kind": "requirement",
+      "lifecycle": "active",
+      "statement": "A projection SHALL be defined only for a change that has a left inverse on the data the dependent reads.",
+      "rationale": "Without a left inverse the old shape cannot be rebuilt from the new data, so the dependent would read something it never held. The irreversible changes of MIG-557 have none. Carried by a Lean theorem of the lens laws: reading the new shape back returns what the old shape held (D-8214).",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "MIG-597",
+      "area": "02-tenancy",
+      "section": "Change classes, pins and projections",
+      "boundary": "b-1",
+      "boundaryDetail": "`projection`",
+      "traces": [
+        "g-557",
+        "d-8214",
+        "d-571"
+      ],
+      "milestone": 2,
+      "inSection": "sec-migration-11",
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "lean/Strata/Evolution/Lens.lean::project_migrate"
+      ]
+    },
     {"id":"mig-598","kind":"requirement","lifecycle":"active","statement":"A dependent whose pin is still held when its deprecation window closes SHALL be reported and refused.","rationale":"A pin does not last for ever: after the window the owner of the entity is no longer held to the old shape, and the dependent's owner is told (D-8214).","evaluate":{"method":"scenario"},"ref":"MIG-598","area":"02-tenancy","section":"Change classes, pins and projections","boundary":"b-1","boundaryDetail":"`deprecation window`","traces":["g-556","d-8214"],"milestone":2,"inSection":"sec-migration-11","realisation":"checked"},
     {"id":"mig-599","kind":"requirement","lifecycle":"active","statement":"The old shape of an entity after a breaking change across an ownership boundary SHALL be removed only when no pin on it remains.","rationale":"Expand, migrate and contract is the order that keeps a dependent working; the contract step waits for the last pin (D-8215).","evaluate":{"method":"scenario"},"ref":"MIG-599","area":"02-tenancy","section":"Change classes, pins and projections","boundary":"b-1","boundaryDetail":"`contract step`","traces":["g-556","g-557","d-8215"],"milestone":2,"inSection":"sec-migration-11","realisation":"checked"},
     {"id":"mig-600","kind":"requirement","lifecycle":"active","statement":"The interface definition held by an open client SHALL be a dependent pinned to the structural versions it was loaded under.","rationale":"An open page keeps working under its pin when a breaking change lands, and is told to reload when the pin ends, which is the live client control of WG-5292 (D-8214).","evaluate":{"method":"scenario"},"ref":"MIG-600","area":"02-tenancy","section":"Change classes, pins and projections","boundary":"b-1","boundaryDetail":"`open client`","traces":["g-556","g-206","d-8214"],"milestone":2,"inSection":"sec-migration-11","realisation":"checked"},
     {"id":"mig-601","kind":"requirement","lifecycle":"active","statement":"A workflow run and a draft SHALL each be a dependent pinned to the structural versions under which it began.","rationale":"MIG-562 and MIG-561 are this rule for a run and for a draft; stating the general rule keeps them from drifting apart (D-8214).","evaluate":{"method":"scenario"},"ref":"MIG-601","area":"02-tenancy","section":"Change classes, pins and projections","boundary":"b-1","boundaryDetail":"`pinned dependent`","traces":["g-16","g-556","g-206","d-8214"],"milestone":2,"inSection":"sec-migration-11","realisation":"checked"},
-    {"id":"mig-602","kind":"requirement","lifecycle":"active","statement":"Two schema changes made from one base revision whose footprints are disjoint SHALL both apply, in either order, to the same schema.","rationale":"Changes that touch nothing in common need not wait for each other. Carried by a Lean theorem of commutation (D-8216).","evaluate":{"method":"proof"},"ref":"MIG-602","area":"02-tenancy","section":"Change classes, pins and projections","boundary":"b-1","boundaryDetail":"`schema change footprint`","traces":["g-556","g-557","d-8216"],"milestone":2,"inSection":"sec-migration-11","realisation":"checked"},
+    {
+      "id": "mig-602",
+      "kind": "requirement",
+      "lifecycle": "active",
+      "statement": "Two schema changes made from one base revision whose footprints are disjoint SHALL both apply, in either order, to the same schema.",
+      "rationale": "Changes that touch nothing in common need not wait for each other. Carried by a Lean theorem of commutation (D-8216).",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "MIG-602",
+      "area": "02-tenancy",
+      "section": "Change classes, pins and projections",
+      "boundary": "b-1",
+      "boundaryDetail": "`schema change footprint`",
+      "traces": [
+        "g-556",
+        "g-557",
+        "d-8216"
+      ],
+      "milestone": 2,
+      "inSection": "sec-migration-11",
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "lean/Strata/Evolution/Commute.lean::commutation"
+      ]
+    },
     {"id":"mig-603","kind":"requirement","lifecycle":"active","statement":"A schema change whose footprint overlaps that of a change committed since its base revision SHALL be classified again against the current schema before it applies.","rationale":"A class and an impact set computed at the base revision describe a schema that is gone (D-8216).","evaluate":{"method":"scenario"},"ref":"MIG-603","area":"02-tenancy","section":"Change classes, pins and projections","boundary":"b-1","boundaryDetail":"`schema change rebase`","traces":["g-556","g-557","d-8216"],"milestone":2,"inSection":"sec-migration-11","realisation":"checked"},
     {"id":"mig-604","kind":"requirement","lifecycle":"active","statement":"A dependent SHALL stay bound to the entity it was validated against when a different entity later takes that entity's former name.","rationale":"A name reused by another entity must not silently retarget what depends on the first (D-8217).","evaluate":{"method":"property"},"ref":"MIG-604","area":"02-tenancy","section":"Change classes, pins and projections","boundary":"b-1","boundaryDetail":"`dependent binding`","traces":["g-556","g-557","d-8217"],"milestone":2,"inSection":"sec-migration-11","realisation":"checked"},
-    {"id":"mig-605","kind":"requirement","lifecycle":"active","statement":"A schema change SHALL leave unchanged each entity outside its footprint.","rationale":"The impact set is the whole of what a change reaches, so a dependent outside it is not rewritten or revalidated. Carried by a Lean theorem of locality (D-8212, D-8216).","evaluate":{"method":"proof"},"ref":"MIG-605","area":"02-tenancy","section":"Change classes, pins and projections","boundary":"b-1","boundaryDetail":"`schema change impact set`","traces":["g-556","g-557","d-8212"],"milestone":2,"inSection":"sec-migration-11","realisation":"checked"},
-    {"id":"mig-606","kind":"requirement","lifecycle":"active","statement":"Schema changes applied in sequence SHALL leave the dependents in the state that applying their composition as one change gives.","rationale":"A change split into steps and the same change made at once must not differ in what they leave behind. Carried by a Lean theorem of composition (D-8212).","evaluate":{"method":"proof"},"ref":"MIG-606","area":"02-tenancy","section":"Change classes, pins and projections","boundary":"b-1","boundaryDetail":"`schema change sequence`","traces":["g-556","g-557","d-8212"],"milestone":2,"inSection":"sec-migration-11","realisation":"checked"},
+    {
+      "id": "mig-605",
+      "kind": "requirement",
+      "lifecycle": "active",
+      "statement": "A schema change SHALL leave unchanged each entity outside its footprint.",
+      "rationale": "The impact set is the whole of what a change reaches, so a dependent outside it is not rewritten or revalidated. Carried by a Lean theorem of locality (D-8212, D-8216).",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "MIG-605",
+      "area": "02-tenancy",
+      "section": "Change classes, pins and projections",
+      "boundary": "b-1",
+      "boundaryDetail": "`schema change impact set`",
+      "traces": [
+        "g-556",
+        "g-557",
+        "d-8212"
+      ],
+      "milestone": 2,
+      "inSection": "sec-migration-11",
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "lean/Strata/Evolution/Proofs.lean::locality"
+      ]
+    },
+    {
+      "id": "mig-606",
+      "kind": "requirement",
+      "lifecycle": "active",
+      "statement": "Schema changes applied in sequence SHALL leave the dependents in the state that applying their composition as one change gives.",
+      "rationale": "A change split into steps and the same change made at once must not differ in what they leave behind. Carried by a Lean theorem of composition (D-8212).",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "MIG-606",
+      "area": "02-tenancy",
+      "section": "Change classes, pins and projections",
+      "boundary": "b-1",
+      "boundaryDetail": "`schema change sequence`",
+      "traces": [
+        "g-556",
+        "g-557",
+        "d-8212"
+      ],
+      "milestone": 2,
+      "inSection": "sec-migration-11",
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "lean/Strata/Evolution/Compose.lean::rewrite_compose"
+      ]
+    },
     {"id":"mig-607","kind":"requirement","lifecycle":"active","statement":"A switch of a dependent back to an earlier pinned version SHALL be refused when data written since cannot be read through that version without loss.","rationale":"After a forward migration the data may hold what the old shape cannot, and a switch back would silently drop it (D-8214, MIG-597).","evaluate":{"method":"scenario"},"ref":"MIG-607","area":"02-tenancy","section":"Change classes, pins and projections","boundary":"b-1","boundaryDetail":"`pin switch back`","traces":["g-557","d-8214"],"milestone":2,"inSection":"sec-migration-11","realisation":"checked"},
     {"id":"mig-608","kind":"requirement","lifecycle":"active","statement":"The dependents rewritten by an adaptable schema change SHALL each be rewritten once, after the entities they depend on.","rationale":"In a diamond, where two dependents of a field are both depended on by a third, a rewrite that reaches the third twice or before the others reads a half-rewritten definition (D-8212).","evaluate":{"method":"property"},"ref":"MIG-608","area":"02-tenancy","section":"Change classes, pins and projections","boundary":"b-1","boundaryDetail":"`schema change rewrite`","traces":["g-556","g-557","d-8212"],"milestone":2,"inSection":"sec-migration-11","realisation":"checked"},
     {"id":"mig-586","kind":"requirement","lifecycle":"active","statement":"A request that began before a placement switch SHALL complete on the source placement, and a request that begins after it uses the target placement.","rationale":"A switch that changes the placement under a request in flight writes to the wrong database for that request.","evaluate":{"method":"scenario"},"ref":"MIG-586","area":"02-tenancy","section":"Moving a tenant","boundary":"b-553","boundaryDetail":"`placement switch`","traces":["g-558"],"milestone":2,"inSection":"sec-migration-7","realisation":"checked"},
@@ -919,7 +1079,33 @@
     {"id":"adm-1087","kind":"requirement","statement":"A revoked invitation SHALL NOT be redeemed.","rationale":"Revocation is only useful if a revoked invitation cannot still be redeemed.","evaluate":{"method":"scenario"},"ref":"ADM-1087","area":"09-administration","section":"Invitations and onboarding","lifecycle":"active","boundary":"b-1","boundaryDetail":"`strata_kernel::transition`","traces":["g-153","k-13"],"milestone":3,"inSection":"sec-administration-3","realisation":"checked"},
     {"id":"adm-1088","kind":"requirement","statement":"A schema change that adds a permission, a capability or a power of a policy to a role SHALL be refused unless the principal making it holds every power it adds.","rationale":"A role is the set of powers it grants, so a principal who may change the schema and holds a role could otherwise widen that role and gain the added powers at once, which the conferral check on assignment does not stop.","evaluate":{"method":"scenario"},"check":"test","checkedBy":["crates/kernel/tests/role_widening.rs::a_role_definition_that_widens_a_role_is_refused_unless_the_changer_holds_each_power","crates/kernel/tests/role_widening.rs::a_policy_naming_a_role_is_refused_unless_the_changer_holds_its_power","crates/kernel/tests/role_widening.rs::an_operation_that_a_widening_role_invokes_is_defined_only_with_the_definers_powers","crates/kernel/tests/role_widening.rs::a_role_a_team_holds_is_not_widened_by_a_member_who_lacks_the_power","crates/kernel/tests/role_widening.rs::a_product_install_that_widens_a_role_is_refused_unless_the_installer_holds_each_power","crates/kernel/tests/role_widening.rs::a_product_upgrade_that_widens_a_role_is_refused_unless_the_upgrader_holds_each_power","crates/kernel/tests/role_widening.rs::a_refusal_names_every_power_the_changer_lacks"],"ref":"ADM-1088","area":"09-administration","section":"Roles and teams","lifecycle":"active","boundary":"b-1","boundaryDetail":"`strata_kernel::transition`","traces":["g-153","k-13","d-8308"],"milestone":1,"inSection":"sec-administration-2","realisation":"checked"},
     {"id":"adm-1084","kind":"requirement","statement":"Redeeming an invitation SHALL be refused unless its issuer still manages members and could confer every role that the invitation offers at the time of redemption.","rationale":"The invitation stands on the authority of the person who issued it, so an invitation from someone who has since been demoted grants nothing.","evaluate":{"method":"scenario"},"ref":"ADM-1084","area":"09-administration","section":"Invitations and onboarding","lifecycle":"active","boundary":"b-1","boundaryDetail":"`strata_kernel::transition`","traces":["g-153","k-13"],"milestone":3,"inSection":"sec-administration-3","realisation":"checked"},
-    {"id":"krn-1080","kind":"requirement","statement":"A request to create, update or delete a record that the acting principal has no permission to make SHALL be refused with the same error whether or not the object type or the record exists.","rationale":"A refusal that differs between a missing and an existing record lets a caller with no permission list which ids and object types exist.","evaluate":{"method":"scenario"},"ref":"KRN-1080","area":"01-core","section":"Decisions","lifecycle":"active","boundary":"b-1","boundaryDetail":"`strata_kernel::transition`","traces":["g-24","g-11"],"milestone":3,"inSection":"sec-kernel-2","realisation":"checked"},
+    {
+      "id": "krn-1080",
+      "kind": "requirement",
+      "statement": "A request to create, update or delete a record that the acting principal has no permission to make SHALL be refused with the same error whether or not the object type or the record exists, whatever the expression defaults of the type evaluate to.",
+      "rationale": "A refusal that differs between a missing and an existing record lets a caller with no permission list which ids and object types exist.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "KRN-1080",
+      "area": "01-core",
+      "section": "Decisions",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`strata_kernel::transition`",
+      "traces": [
+        "g-24",
+        "g-11"
+      ],
+      "milestone": 3,
+      "inSection": "sec-kernel-2",
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "crates/kernel/tests/behaviour.rs::an_unauthorised_caller_cannot_tell_a_missing_record_from_an_existing_one",
+        "crates/kernel/tests/create_permission.rs::an_unauthorised_create_is_refused_before_a_failing_default_is_evaluated"
+      ]
+    },
     {"id":"krn-1081","kind":"requirement","statement":"Only a principal who may make a request to create, update or delete a record SHALL be told that the object type or the record is missing.","rationale":"Disclosing which objects exist to a caller who could not change them would let that caller probe the data.","evaluate":{"method":"scenario"},"ref":"KRN-1081","area":"01-core","section":"Decisions","lifecycle":"active","boundary":"b-1","boundaryDetail":"`strata_kernel::transition`","traces":["g-24","g-11"],"milestone":3,"inSection":"sec-kernel-2","realisation":"checked"},
     {"id":"ops-1260","kind":"requirement","statement":"A write that carries an idempotency key SHALL record the key in the tenant's own database, in the same atomic step as the commit, scoped by the tenant and by the principal that chose it, so that a key is unknown to every other principal and every other tenant.","rationale":"A key recorded after the commit, or in a shared place, can be lost or leak between callers: a retry then commits twice or reads another caller's result.","evaluate":{"method":"property"},"ref":"OPS-1260","area":"09-operations","section":"Failure containment","lifecycle":"active","boundary":"b-2","boundaryDetail":"`strata_storage_api::Store::commit`","traces":["g-15","g-14"],"milestone":2,"inSection":"sec-operations-6","realisation":"checked"},
     {"id":"ops-1261","kind":"requirement","statement":"A request that repeats an idempotency key which the tenant has recorded for the same principal, with the same intent, SHALL receive the output, evidence, revision and event sequence of the first request without a second decision and without a second commit, including after the process has restarted.","rationale":"A client that retries after a lost reply or a restart must change the tenant once and learn what the first request did.","evaluate":{"method":"scenario"},"ref":"OPS-1261","area":"09-operations","section":"Failure containment","lifecycle":"active","boundary":"b-2","boundaryDetail":"`strata_storage_api::execute_by`","traces":["g-15","g-14"],"milestone":2,"inSection":"sec-operations-6","realisation":"checked"},
@@ -3347,7 +3533,838 @@
     {"id":"twr-009","kind":"requirement","statement":"One tenant SHALL sustain 5,000 writes per second with the commit confirmed within 50 milliseconds at the 99th percentile.","rationale":"Placeholder bound for the owner to set, from an estimate for 50,000 active users per tenant.","evaluate":{"method":"budget"},"ref":"TWR-009","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the writer of a tenant","traces":["d-perf-1"],"milestone":16,"realisation":"operational"},
     {"id":"twr-010","kind":"requirement","statement":"A read that names a revision SHALL be answered from a state at or after that revision.","rationale":"Read-your-writes through a follower (D-PERF-2). No test names this requirement yet: milestone 15 is not started, and its realisation label states the intended check.","evaluate":{"method":"example"},"ref":"TWR-010","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the tenant reader","traces":["d-perf-2"],"milestone":16,"realisation":"checked"},
     {"id":"twr-011","kind":"requirement","statement":"At most one writer SHALL hold the write lease of a tenant at a time.","rationale":"Two writers deciding on the same state would give the tenant two orders (D-PERF-1, D-11). No test names this requirement yet: milestone 15 is not started, and its realisation label states the intended check.","evaluate":{"method":"scenario"},"ref":"TWR-011","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the tenant's log","traces":["d-perf-1","d-11"],"milestone":16,"realisation":"checked"},
-    {"id":"twr-012","kind":"requirement","statement":"An intent SHALL NOT be refused or decided again because another intent of the same tenant was decided first.","rationale":"The measured cost of the optimistic design is the conflicts themselves (crates/contention-lab). No test names this requirement yet: milestone 15 is not started, and its realisation label states the intended check.","evaluate":{"method":"property"},"ref":"TWR-012","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the writer of a tenant","traces":["d-perf-1"],"milestone":16,"realisation":"checked"}
+    {"id":"twr-012","kind":"requirement","statement":"An intent SHALL NOT be refused or decided again because another intent of the same tenant was decided first.","rationale":"The measured cost of the optimistic design is the conflicts themselves (crates/contention-lab). No test names this requirement yet: milestone 15 is not started, and its realisation label states the intended check.","evaluate":{"method":"property"},"ref":"TWR-012","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the writer of a tenant","traces":["d-perf-1"],"milestone":16,"realisation":"checked"},
+    {
+      "id": "krn-4001",
+      "kind": "requirement",
+      "statement": "The kernel, the browser kernel and the backend hosts that run SHALL be compiled Lean definitions proved to refine their Lean specifications, with no sorry and no axiom beyond Lean's standard three.",
+      "rationale": "D-8716, D-8719: the top refinement of the IronFleet method. Today the kernel layer is proved for slices 0 to 5 (KRN-4003), the protocol layer and its reduction are proved (TWR-013 to TWR-021), and the browser layer is specified but not implemented (FE-089).",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "KRN-4001",
+      "area": "01-core",
+      "section": "Purity and proof",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "the compiled kernel, browser kernel and backend hosts",
+      "traces": [
+        "g-43",
+        "d-8716",
+        "d-8719"
+      ],
+      "milestone": 17,
+      "realisation": "checked"
+    },
+    {
+      "id": "krn-4002",
+      "kind": "requirement",
+      "statement": "A differential run that does not reach every outcome kind the abstract model prints SHALL fail.",
+      "rationale": "KRN-016 is only as strong as what the generator reaches: the recorded 1,015,305-operation run (seed 20261125, 0 disagreements) used --require-coverage. No test holds the coverage rule yet.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "KRN-4002",
+      "area": "01-core",
+      "section": "Purity and proof",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`strata_verification::drt`",
+      "traces": [
+        "g-43"
+      ],
+      "milestone": 17,
+      "realisation": "checked"
+    },
+    {
+      "id": "krn-4003",
+      "kind": "requirement",
+      "statement": "For every well-formed executable world, intent and context, the executable Lean kernel's result SHALL abstract to the result of the kernel specification's step.",
+      "rationale": "D-8716: the executable (indexed) kernel refines Strata.step for the decisions it implements (slices 0 to 5).",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "KRN-4003",
+      "area": "01-core",
+      "section": "Purity and proof",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`Strata.Impl.stepX`",
+      "traces": [
+        "g-43",
+        "d-8716"
+      ],
+      "milestone": 17,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-krn-executable-kernel-refines-spec"
+      ]
+    },
+    {
+      "id": "krn-4004",
+      "kind": "requirement",
+      "statement": "Every step the executable Lean kernel accepts SHALL keep its world well formed.",
+      "rationale": "The refinement of KRN-4003 assumes an Ok world, so the executable kernel must keep it.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "KRN-4004",
+      "area": "01-core",
+      "section": "Purity and proof",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`Strata.Impl.stepX`",
+      "traces": [
+        "g-43",
+        "d-8716"
+      ],
+      "milestone": 17,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-krn-executable-kernel-keeps-ok"
+      ]
+    },
+    {
+      "id": "krn-4005",
+      "kind": "requirement",
+      "statement": "The executable Lean kernel SHALL decide every kernel decision listed in the gap analysis of docs/verification.md.",
+      "rationale": "The refinement of KRN-4003 covers only what the executable kernel implements; this is what makes it the whole kernel. Open until the remaining slices land.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "KRN-4005",
+      "area": "01-core",
+      "section": "Purity and proof",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`Strata.Impl`",
+      "traces": [
+        "g-43",
+        "d-8716"
+      ],
+      "milestone": 17,
+      "realisation": "checked"
+    },
+    {
+      "id": "krn-4006",
+      "kind": "requirement",
+      "statement": "Each kernel value that crosses the Lean and Rust boundary SHALL have one canonical byte encoding: decoding its encoding gives the value back, and only canonical bytes decode.",
+      "rationale": "docs/formal-verification.md section 7b. A lawful codec is what lets the backend hand the compiled kernel the values the Rust side holds.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "KRN-4006",
+      "area": "01-core",
+      "section": "Purity and proof",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`Strata.Codec` boundary codecs",
+      "traces": [
+        "g-43",
+        "d-8716"
+      ],
+      "milestone": 17,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-krn-boundary-codec-lawful"
+      ]
+    },
+    {
+      "id": "krn-4007",
+      "kind": "requirement",
+      "statement": "The Rust encoder and decoder of the kernel boundary SHALL agree byte for byte with the Lean codec and refuse a value their types cannot hold.",
+      "rationale": "The Lean codec is proved (KRN-4006); the Rust mirror is tested against the fixture bytes and generated round trips in crates/lean-kernel-ffi/tests/lean_kernel_ffi_it.rs, which carries no Verifies: line yet.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "KRN-4007",
+      "area": "01-core",
+      "section": "Purity and proof",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`lean_kernel_ffi::codec`",
+      "traces": [
+        "g-43",
+        "d-8716"
+      ],
+      "milestone": 17,
+      "realisation": "checked"
+    },
+    {
+      "id": "krn-4008",
+      "kind": "requirement",
+      "statement": "The backend, the simulator and the BFF SHALL decide transitions, reads, needs and deltas only through the compiled Lean kernel, with no decision function left in the Rust kernel crate.",
+      "rationale": "D-8716. Not started: the backend still calls the Rust kernel. Once done, KRN-012's purity scan moves to the Lean kernel and its FFI crate, and KRN-016 is superseded by KRN-4003.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "KRN-4008",
+      "area": "01-core",
+      "section": "Purity and proof",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`strata_kernel`, `lean_kernel_ffi`",
+      "traces": [
+        "g-43",
+        "d-8716"
+      ],
+      "milestone": 17,
+      "realisation": "checked"
+    },
+    {
+      "id": "twr-013",
+      "kind": "requirement",
+      "statement": "Every reply a client receives SHALL be the system specification's reply to its request, and every frame a subscriber receives a frame of the specification.",
+      "rationale": "Strata.System: the protocol of the BFF, backend, store and publisher refines the 85-line system specification.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "TWR-013",
+      "area": "01-core",
+      "section": "Runtime",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "the replies and frames of the backend protocol",
+      "traces": [
+        "g-43",
+        "d-8717",
+        "d-8718"
+      ],
+      "milestone": 17,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-twr-observed-matches-spec-lean"
+      ]
+    },
+    {
+      "id": "twr-014",
+      "kind": "requirement",
+      "statement": "A request SHALL commit at most one event however many times its commit is delivered.",
+      "rationale": "Retries and duplicate delivery are allowed on the network; the store's decision record makes a repeated commit inert (D-8760 (2)).",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "TWR-014",
+      "area": "01-core",
+      "section": "Runtime",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "the store's commit of a request",
+      "traces": [
+        "g-43",
+        "d-8718"
+      ],
+      "milestone": 17,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-twr-commit-once-lean",
+        "m-twr-duplicate-commit-inert-lean"
+      ]
+    },
+    {
+      "id": "twr-015",
+      "kind": "requirement",
+      "statement": "A subscriber SHALL receive a frame only for a committed event of its tenant that its principal may read.",
+      "rationale": "Frames are the protocol's only push; the theorem ties each one to a committed event and the reader's permission.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "TWR-015",
+      "area": "01-core",
+      "section": "Runtime",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "the frames the publisher sends",
+      "traces": [
+        "g-43",
+        "g-20"
+      ],
+      "milestone": 17,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-twr-frames-readable-lean"
+      ]
+    },
+    {
+      "id": "twr-016",
+      "kind": "requirement",
+      "statement": "A commit's result SHALL be the kernel's verdict on the tenant at the revision it was based on, which is no later than the current revision.",
+      "rationale": "D-8760 (1): the decision is made at the base revision and the store's revision guard keeps it current.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "TWR-016",
+      "area": "01-core",
+      "section": "Runtime",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "the store's commit of a request",
+      "traces": [
+        "g-43",
+        "d-8717"
+      ],
+      "milestone": 17,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-twr-commit-is-verdict-lean"
+      ]
+    },
+    {
+      "id": "twr-017",
+      "kind": "requirement",
+      "statement": "A request with a valid session SHALL eventually receive a reply, when the backend hosts are weakly fair and the competing requests are bounded.",
+      "rationale": "Backend liveness (docs/formal-verification.md 'Backend liveness'), under A-BACKEND-FAIRNESS.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "TWR-017",
+      "area": "01-core",
+      "section": "Runtime",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "the replies of the backend protocol",
+      "traces": [
+        "g-43",
+        "d-8760"
+      ],
+      "milestone": 17,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-twr-reply-eventually-lean"
+      ]
+    },
+    {
+      "id": "twr-018",
+      "kind": "requirement",
+      "statement": "A committed event SHALL eventually reach every subscriber of its tenant whose principal may read it, when the backend hosts are weakly fair and the competing requests are bounded.",
+      "rationale": "Backend liveness, under A-BACKEND-FAIRNESS.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "TWR-018",
+      "area": "01-core",
+      "section": "Runtime",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "the frames the publisher sends",
+      "traces": [
+        "g-43",
+        "d-8760"
+      ],
+      "milestone": 17,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-twr-publish-eventually-lean"
+      ]
+    },
+    {
+      "id": "sch-4010",
+      "kind": "requirement",
+      "statement": "A job whose lease has expired SHALL eventually be leased again, when the job worker is weakly fair.",
+      "rationale": "ST-176 names lease retake; Strata.System.Liveness does not prove it yet, and the job worker is not part of the system specification.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "SCH-4010",
+      "area": "04-automation",
+      "section": "Leases",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`job lease`",
+      "traces": [
+        "g-43",
+        "d-8760"
+      ],
+      "milestone": 17,
+      "realisation": "checked"
+    },
+    {
+      "id": "twr-019",
+      "kind": "requirement",
+      "statement": "Every interleaving of one tenant's transactions SHALL be equivalent to the serial execution of its committed transactions in revision order.",
+      "rationale": "D-8717: concurrency is kept and its reduction is machine-checked.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "TWR-019",
+      "area": "01-core",
+      "section": "Runtime",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "one tenant's concurrent transactions",
+      "traces": [
+        "g-43",
+        "d-8717"
+      ],
+      "milestone": 17,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-twr-serial-equivalence-lean"
+      ]
+    },
+    {
+      "id": "twr-020",
+      "kind": "requirement",
+      "statement": "A commit refused by the revision guard SHALL leave the tenant's state, history and decisions unchanged.",
+      "rationale": "A conflict costs a retry and nothing else.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "TWR-020",
+      "area": "01-core",
+      "section": "Runtime",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "the store's revision guard",
+      "traces": [
+        "g-43",
+        "d-8717"
+      ],
+      "milestone": 17,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-twr-conflict-no-effect-lean"
+      ]
+    },
+    {
+      "id": "twr-021",
+      "kind": "requirement",
+      "statement": "Every fine-grained execution of the backend hosts, each step doing its receives, then at most one time-dependent input, then its sends, SHALL reach only states the system specification reaches.",
+      "rationale": "D-8760 (6): the reduction obligation of IronFleet, machine-checked (Strata.Reduction.Distributed, Backend).",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "TWR-021",
+      "area": "01-core",
+      "section": "Runtime",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "the backend hosts' implementation steps",
+      "traces": [
+        "g-43",
+        "d-8717"
+      ],
+      "milestone": 17,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-twr-backend-fine-refines-lean"
+      ]
+    },
+    {
+      "id": "twr-022",
+      "kind": "requirement",
+      "statement": "Each backend host (BFF, backend, publisher and job worker) SHALL decide its outputs by a Lean step function proved to refine its protocol host.",
+      "rationale": "D-8761. Not started: no host step function exists in Lean yet.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "TWR-022",
+      "area": "01-core",
+      "section": "Runtime",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "the backend hosts",
+      "traces": [
+        "g-43",
+        "d-8761"
+      ],
+      "milestone": 17,
+      "realisation": "checked"
+    },
+    {
+      "id": "twr-023",
+      "kind": "requirement",
+      "statement": "The store SHALL keep one decision record per request id and refuse a commit whose base revision is not the tenant's current revision.",
+      "rationale": "A-SQLITE-SPEC: the store behaviour the protocol proofs assume (D-8760 (1) and (2)).",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "TWR-023",
+      "area": "01-core",
+      "section": "Runtime",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "the SQLite store of the backend",
+      "traces": [
+        "d-8760",
+        "d-8761"
+      ],
+      "milestone": 17,
+      "realisation": "checked"
+    },
+    {
+      "id": "twr-024",
+      "kind": "requirement",
+      "statement": "A backend host's Rust shell SHALL follow the fixed main-loop shape of receive, step and send, with no decision logic of its own.",
+      "rationale": "D-8761: the shells are trusted, so they are kept small enough to read line by line.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "TWR-024",
+      "area": "01-core",
+      "section": "Runtime",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "the Rust shells of the backend hosts",
+      "traces": [
+        "d-8761"
+      ],
+      "milestone": 17,
+      "realisation": "checked"
+    },
+    {
+      "id": "asr-4011",
+      "kind": "requirement",
+      "statement": "The gate SHALL fail when a requirement's checkedBy names a Lean theorem that does not exist, was not built, uses sorry or depends on an axiom beyond Lean's standard three.",
+      "rationale": "D-8719. gate-evidence.mjs already audits a theorem that carries a Verifies: line; this makes the requirement's own checkedBy the trigger.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "ASR-4011",
+      "area": "08-platform",
+      "section": "Assurance",
+      "lifecycle": "active",
+      "boundary": "b-19",
+      "boundaryDetail": "`gate`",
+      "traces": [
+        "g-41",
+        "g-43",
+        "d-8719"
+      ],
+      "milestone": 15,
+      "realisation": "checked"
+    },
+    {
+      "id": "asr-4012",
+      "kind": "requirement",
+      "statement": "The gate SHALL fail when the requirement counts in the repository README or the specification README differ from the counts it generates from the specification.",
+      "rationale": "Counts written by hand drift from the specification they describe.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "ASR-4012",
+      "area": "08-platform",
+      "section": "Assurance",
+      "lifecycle": "active",
+      "boundary": "b-19",
+      "boundaryDetail": "`gate`",
+      "traces": [
+        "g-41"
+      ],
+      "milestone": 15,
+      "realisation": "checked"
+    },
+    {
+      "id": "asr-4013",
+      "kind": "requirement",
+      "statement": "Each requirement of the kernel and protocol areas SHALL name the Lean theorem that states it, or carry a recorded reason it is outside the Lean authority.",
+      "rationale": "D-8719: the Lean specification is the authority for these areas, so a requirement that names no theorem must say why.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "ASR-4013",
+      "area": "08-platform",
+      "section": "Assurance",
+      "lifecycle": "active",
+      "boundary": "b-19",
+      "boundaryDetail": "the kernel and protocol requirements",
+      "traces": [
+        "g-43",
+        "d-8719"
+      ],
+      "milestone": 15,
+      "realisation": "checked"
+    },
+    {
+      "id": "krn-2929",
+      "kind": "requirement",
+      "statement": "A delete whose clearing of a set-null reference would leave a referrer breaking a constraint of its type SHALL be refused with a constraint violation.",
+      "rationale": "ST-184: the clearing changes the referrer, so the referrer's constraints are asked again (clear-breaks).",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "KRN-2929",
+      "area": "01-core",
+      "section": "Decisions",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`strata_kernel::transition` delete",
+      "traces": [
+        "g-24"
+      ],
+      "milestone": 3,
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "crates/kernel/tests/delete_constraints.rs::a_delete_that_would_leave_a_referrer_breaking_its_constraint_is_refused"
+      ]
+    },
+    {
+      "id": "krn-2930",
+      "kind": "requirement",
+      "statement": "An accepted step of the abstract model SHALL leave every stored record satisfying every state constraint of its type.",
+      "rationale": "ST-184 in the model: the delete clearing case included.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "KRN-2930",
+      "area": "01-core",
+      "section": "Decisions",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`Strata.step`",
+      "traces": [
+        "g-43"
+      ],
+      "milestone": 3,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-krn-step-preserves-satisfied-lean"
+      ]
+    },
+    {
+      "id": "krn-2931",
+      "kind": "requirement",
+      "statement": "In the abstract model, a create by a principal who may not create on the type SHALL be refused as unauthorised whatever its defaults evaluate to.",
+      "rationale": "ST-185: a failing default evaluated before the permission check revealed that the type exists.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "KRN-2931",
+      "area": "01-core",
+      "section": "Decisions",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`Strata.stepTenant` create",
+      "traces": [
+        "g-24",
+        "g-43"
+      ],
+      "milestone": 3,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-krn-create-unauthorized-regardless-of-defaults-lean"
+      ]
+    },
+    {
+      "id": "krn-2932",
+      "kind": "requirement",
+      "statement": "A workflow definition SHALL be refused when a transition assigns another workflow's field, or assigns its own workflow's field anything but a literal state of that workflow.",
+      "rationale": "ST-186: otherwise a transition's assignments move or clear another workflow field without its transition.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "KRN-2932",
+      "area": "01-core",
+      "section": "Decisions",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`strata_kernel::schema` workflow problems",
+      "traces": [
+        "g-24"
+      ],
+      "milestone": 3,
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "crates/kernel/tests/definitions.rs::a_transition_that_assigns_another_workflows_field_is_refused",
+        "crates/kernel/tests/definitions.rs::a_transition_that_assigns_null_to_a_workflow_field_is_refused"
+      ]
+    },
+    {
+      "id": "krn-2933",
+      "kind": "requirement",
+      "statement": "In the abstract model, for a type whose workflows pass the definition rule, an accepted update that changes a workflow field SHALL have fired a declared transition of that workflow.",
+      "rationale": "ST-186 in the model. The theorem takes the definition rule (WfDefined) as its hypothesis; KRN-2932 is the kernel refusing definitions that break it.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "KRN-2933",
+      "area": "01-core",
+      "section": "Decisions",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`Strata.stepTenant` update",
+      "traces": [
+        "g-43"
+      ],
+      "milestone": 3,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-krn-update-changed-fired-lean"
+      ]
+    },
+    {
+      "id": "ags-436",
+      "kind": "requirement",
+      "statement": "A request carrying a valid agent token SHALL reach operations as that agent acting for the person the token names, decided against the agent's ceiling, the person's grants and the token's scope.",
+      "rationale": "ST-177: the governance rules of ADM-1605 to ADM-1607 apply only if the request path turns a bearer agent token into an identity that names both.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "AGS-436",
+      "area": "06-agents",
+      "section": "Delegation and authority",
+      "lifecycle": "active",
+      "boundary": "b-11",
+      "boundaryDetail": "the agent token on the request path",
+      "traces": [
+        "g-25",
+        "d-8401"
+      ],
+      "milestone": 13,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-agent-token-never-exceeds-intersection",
+        "m-valid-agent-token-applies"
+      ]
+    },
+    {
+      "id": "ags-437",
+      "kind": "requirement",
+      "statement": "A request carrying an invalid, expired, revoked or out-of-scope agent token SHALL be refused and audited with the agent and the reason, and without the token's value.",
+      "rationale": "ST-177. The model holds the refusal and the audit; that the audit record carries no token material is a data-model property not modelled here.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "AGS-437",
+      "area": "06-agents",
+      "section": "Delegation and authority",
+      "lifecycle": "active",
+      "boundary": "b-11",
+      "boundaryDetail": "the agent token on the request path",
+      "traces": [
+        "g-25",
+        "d-8401"
+      ],
+      "milestone": 13,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-agent-token-refusal-audited"
+      ]
+    },
+    {
+      "id": "prv-3156",
+      "kind": "requirement",
+      "statement": "Schema publication SHALL refuse a definition (a constraint, a unique rule, a workflow guard or a required personal field) that could refuse the erased form of a personal field.",
+      "rationale": "D-8763. Exegra's data-model rule for erased forms is not built yet (EX-7), so no model claim holds it.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "PRV-3156",
+      "area": "09-privacy",
+      "section": "Data subject rights",
+      "lifecycle": "active",
+      "boundary": "b-350",
+      "boundaryDetail": "`strata_kernel::schema` publication",
+      "traces": [
+        "g-350",
+        "d-8763"
+      ],
+      "milestone": 10,
+      "realisation": "checked"
+    },
+    {
+      "id": "prv-3157",
+      "kind": "requirement",
+      "statement": "An erasure SHALL leave every kernel invariant of the tenant holding, whatever constraints the tenant has defined.",
+      "rationale": "D-8763: the subject's right does not depend on how the tenant wrote its schema.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "PRV-3157",
+      "area": "09-privacy",
+      "section": "Data subject rights",
+      "lifecycle": "active",
+      "boundary": "b-350",
+      "boundaryDetail": "`strata_kernel::erasure`",
+      "traces": [
+        "g-350",
+        "d-8763"
+      ],
+      "milestone": 10,
+      "realisation": "checked"
+    },
+    {
+      "id": "prv-3158",
+      "kind": "requirement",
+      "statement": "A unique rule SHALL treat erased values as distinct from each other and from every live value.",
+      "rationale": "D-8763: two erased people do not collide, and an erased value never blocks a live one.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "PRV-3158",
+      "area": "09-privacy",
+      "section": "Data subject rights",
+      "lifecycle": "active",
+      "boundary": "b-350",
+      "boundaryDetail": "`strata_kernel` unique rules",
+      "traces": [
+        "g-350",
+        "d-8763"
+      ],
+      "milestone": 10,
+      "realisation": "checked"
+    },
+    {
+      "id": "prv-3159",
+      "kind": "requirement",
+      "statement": "Personal data kept after an erasure SHALL be kept only under a named retention policy, with each such keep written to the audit trail.",
+      "rationale": "D-8763: what an erasure leaves behind is a decision someone can name, not an accident of the schema.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "PRV-3159",
+      "area": "09-privacy",
+      "section": "Data subject rights",
+      "lifecycle": "active",
+      "boundary": "b-350",
+      "boundaryDetail": "`strata_kernel::erasure`",
+      "traces": [
+        "g-350",
+        "d-8763"
+      ],
+      "milestone": 10,
+      "realisation": "checked"
+    },
+    {
+      "id": "prv-3160",
+      "kind": "requirement",
+      "statement": "The derived data of an erased subject (aggregates, search entries, segment logs, caches and exports) SHALL hold no identifying value after the erasure bound.",
+      "rationale": "D-8763. The copies themselves are covered by the copy erasure points (m-erasure-reaches-copy); this states it for every derived form.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "PRV-3160",
+      "area": "09-privacy",
+      "section": "Data subject rights",
+      "lifecycle": "active",
+      "boundary": "b-350",
+      "boundaryDetail": "the derived data of a tenant",
+      "traces": [
+        "g-350",
+        "d-8763"
+      ],
+      "milestone": 10,
+      "realisation": "checked"
+    }
   ],
   "caseTables": [
     {"id":"cases-storage-conformance","path":"specifications/spec.jsonc","title":"Storage conformance","document":"doc-cases-storage-conformance","body":"# Storage conformance\n\nEvery check an adapter of the store contract passes. The checks are run by `strata_storage_api::conformance::run` against a fresh, empty store.\n\n## Cases\n\n| Case | Establishes |\n|---|---|\n| absent-tenant | A tenant that does not exist loads as absent, with no events |\n| state-equals-kernel | After a sequence of intents the stored state has the canonical hash of the state the kernel computed |\n| stale-commit | A commit based on an old revision conflicts and changes nothing |\n| malformed-commit | A commit whose events do not continue the sequence is refused whole |\n| partial-load | A load returns the records its needs name, and the tenant header |\n| list-containment | A lookup by value finds records whose list field contains the value |\n| tenant-isolation | Equal record identifiers in two tenants resolve to different records |\n| outbox-order | Unpublished events are returned in commit order within each tenant, with per-tenant positions, until marked published for their tenant |\n| publish-after-commit | An event is in the outbox only once its commit is: a refused or conflicting commit leaves nothing there, and marking one tenant published leaves the others waiting |\n| journal-replay | The journal replays through the kernel to the stored state |\n| sessions | Sessions are stored, found by token hash, revoked with a commit and purged |\n| accounts | A login is scoped to its tenant |\n| snapshots | A snapshot restores to a state with the same canonical hash |\n| idempotency | A repeated idempotency key returns the first result and commits nothing; the key is scoped to its tenant and principal, refused for another intent and forgotten after its retention, and a request past its deadline commits nothing |\n| reset | A reset removes everything |\n| ledger | Ledger postings are stored by the commit that decided them and read back whole and through each ledger need; erasure clears the principal and keeps every amount and balance; a snapshot older than an entry is not restored |\n","columns":["Case","Establishes"],"rowCount":16},
