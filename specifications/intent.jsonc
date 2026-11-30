@@ -2095,6 +2095,14 @@
       "decided": "2026-11-30",
       "source": "ST-193.",
       "statement": "**Erasure is a kernel primitive that no tenant definition can refuse.** Erasure is distinct from deactivation and from deletion. Every personal field declares the form it takes when erased, and schema publication refuses a constraint, unique rule, workflow guard or required field that could refuse that form, so an erasure always applies and always leaves the tenant's invariants holding. Personal data kept after an erasure is kept only under a named retention policy (legal holds, PRV-355 and PRV-2743, are such policies)."
+    },
+    {
+      "id": "d-8609",
+      "ref": "D-8609",
+      "group": "Kernel",
+      "decided": "2026-11-30",
+      "title": "The Lean model is the single reference model of the kernel",
+      "statement": "**The Lean model is the single reference model of the kernel.** (ST-35; recorded 2026-11-30 from docs/assurance.md, Target architecture.) The kernel's decision surface is held to one reference model, the Lean model in lean/, by three checks: proofs about the model, the differential test that runs the Rust kernel and the Lean model on the same generated operation sequences (KRN-016), and mutation testing of the kernel, where a mutant no test, property or differential run kills is a gap. The model grows feature by feature, each with its differential coverage, and states outcomes, not algorithms. Exegra checks the model's theorems through lean-theorem claims over the package strata, so a requirement whose check is a theorem is evaluated by Exegra as well as by the gate. The transcribed specification functions stop being a reference model once the differential covers them (ST-38)."
     }
   ],
   "constraints": [
@@ -2136,7 +2144,8 @@
   ],
   "openQuestions": [
     {"id":"q-1","statement":"Is the control directory (tenant directory, session directory, job wake index, platform settings) held on RDS PostgreSQL or on DynamoDB? Either serves every cell on either backend; the choice turns on the wake-index and session-lookup access patterns and on whether a second PostgreSQL dependency is wanted in a deployment whose cells are all SQLite.","ref":"Q-1"},
-    {"id":"q-3","statement":"Does the streaming tool of D-8300 stream and restore a tenant file encrypted under D-8305 correctly, reading its write-ahead log frames without the key, or does the file need a plaintext header (SQLCipher's cipher_plaintext_header_size) or a different streaming tool? D-8305 holds either way; this decides the mechanism.","ref":"Q-3"}
+    {"id":"q-3","statement":"Does the streaming tool of D-8300 stream and restore a tenant file encrypted under D-8305 correctly, reading its write-ahead log frames without the key, or does the file need a plaintext header (SQLCipher's cipher_plaintext_header_size) or a different streaming tool? D-8305 holds either way; this decides the mechanism.","ref":"Q-3"},
+    {"id":"q-4","ref":"Q-4","statement":"Should a read by the system principal return every record of its tenant, unredacted, or none? Today the kernel and the Lean model agree that it returns none: the system holds no role, so no read policy reaches it (KRN-3679). The kernel's redact() and the model's shownField nevertheless treat the system as reading every field, a branch no read reaches. Retention (D-7743, PRV-2744) deletes through the intent ExpireRecords, decided for the system alone, and finds its candidates without a read, so it does not depend on the answer; a job that would read records as the system (an export, an erasure report, a system audit) does (ST-40, ST-194)."}
   ],
   "releaseStages": [
     {"id":"r0","name":"Foundation","purpose":"The specification gates the code, and a tenant is a database behind clean seams, running locally in containers","milestones":"1, 2","exitEvidence":"Every goal tagged R0 verified. Both tools pass on every commit of the main line.","ref":"R0"},
