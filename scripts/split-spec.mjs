@@ -33,7 +33,7 @@ export const PARTS = [
   ['functions.jsonc', 'the transcribed function layer and its example fixtures'],
   ['frontend.jsonc', 'the browser client: its decisions, the copies it keeps, and the requirements its model is held to (an area part: items whose id starts fe-, d-fe- or copy-browser-)'],
   ['design-system.jsonc', 'the design system and agentic composition: its decisions and the requirements its models are held to (an area part: items whose id is ds- and a number, or starts d-ds-; docs/design-system.md)'],
-  ['performance.jsonc', 'the performance model of a tenant\'s write path that Exegra simulates (an area part: items whose id starts perf- or d-perf-, and the sections resources, workloads and requestClasses)'],
+  ['performance.jsonc', 'the performance model of a tenant\'s write path: resources, workloads and request classes (an area part: items whose id starts perf- or d-perf-)'],
 ];
 
 const intent = 'intent.jsonc';
@@ -48,6 +48,7 @@ export const SECTION_PART = {
   system: intent, exegra: intent, vocabulary: intent, goals: intent, nonGoals: intent, boundaries: intent,
   decisions: intent, constraints: intent, openQuestions: intent, assumptions: intent, releaseStages: intent,
   milestones: intent, terms: intent, documents: intent, sections: intent, views: intent, environments: intent,
+  integrityRules: intent,
 
   types: boundary, records: boundary, copies: boundary, contracts: boundary, capabilities: boundary, roles: boundary,
   quotas: boundary, retentions: boundary, plans: boundary, grants: boundary, delegations: boundary,
