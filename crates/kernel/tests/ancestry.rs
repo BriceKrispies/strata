@@ -149,6 +149,7 @@ fn chain(world: &World, n: usize) -> (World, Vec<RecordId>) {
     (world, ids)
 }
 
+// Verifies: CMS-5510
 #[test]
 fn a_record_is_its_own_ancestor_and_the_ancestors_of_its_chain_are_found() {
     let world = comment_world();
@@ -164,6 +165,7 @@ fn a_record_is_its_own_ancestor_and_the_ancestors_of_its_chain_are_found() {
     assert!(!found.contains(&outside.0));
 }
 
+// Verifies: CMS-5510
 #[test]
 fn a_walk_of_exactly_the_limit_answers_and_a_longer_one_is_refused() {
     let limit = limits::MAX_ANCESTOR_HOPS as usize;
@@ -192,6 +194,7 @@ fn a_walk_of_exactly_the_limit_answers_and_a_longer_one_is_refused() {
     );
 }
 
+// Verifies: CMS-5510
 #[test]
 fn a_cycle_through_the_reference_is_refused_and_not_answered_as_false() {
     let world = comment_world();
@@ -222,6 +225,7 @@ fn a_cycle_through_the_reference_is_refused_and_not_answered_as_false() {
     );
 }
 
+// Verifies: KRN-5511
 #[test]
 fn a_manager_reads_the_subtree_of_a_four_level_tree_and_nothing_above_it() {
     let world = comment_world();
@@ -434,6 +438,7 @@ fn a_hidden_intermediate_comment_hides_what_is_below_it() {
 
 /// The plan declares the reads a descendants query makes: the pair index of its parent field, ordered by
 /// creation, which the storage keeps for the query.
+// Verifies: KRN-5512
 #[test]
 fn a_descendants_query_declares_the_pair_index_it_reads_each_level_through() {
     let world = define(&comment_world(), vec![descendants("below", 3)]);

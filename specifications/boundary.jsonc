@@ -4038,6 +4038,11 @@
           "name": "rejected",
           "type": "u32",
           "optional": true
+        },
+        {
+          "name": "body-hash",
+          "type": "hash",
+          "optional": true
         }
       ],
       "retention": "Ninety days after the delivery.",
@@ -10089,6 +10094,342 @@
       "schemaVersion": 1,
       "scope": "platform",
       "realisation": "target"
+    },
+    {
+      "id": "rec-workflow-branch",
+      "name": "Workflow branch",
+      "owner": "automation-worker",
+      "key": [
+        "run-id",
+        "branch-id"
+      ],
+      "fields": [
+        {
+          "name": "run-id",
+          "type": "identifier"
+        },
+        {
+          "name": "branch-id",
+          "type": "identifier"
+        },
+        {
+          "name": "cursor-step",
+          "type": "identifier"
+        },
+        {
+          "name": "state",
+          "type": "identifier"
+        }
+      ],
+      "retention": "As the run it belongs to.",
+      "schemaVersion": 1,
+      "scope": "platform",
+      "realisation": "target"
+    },
+    {
+      "id": "rec-run-signal",
+      "name": "Run signal",
+      "owner": "automation-worker",
+      "key": [
+        "signal-id"
+      ],
+      "fields": [
+        {
+          "name": "signal-id",
+          "type": "identifier"
+        },
+        {
+          "name": "correlation",
+          "type": "identifier"
+        },
+        {
+          "name": "payload-hash",
+          "type": "hash"
+        },
+        {
+          "name": "outcome",
+          "type": "identifier"
+        }
+      ],
+      "retention": "Ninety days after the signal.",
+      "schemaVersion": 1,
+      "scope": "platform",
+      "realisation": "target"
+    },
+    {
+      "id": "rec-business-calendar",
+      "name": "Business calendar",
+      "owner": "automation-worker",
+      "key": [
+        "calendar-id",
+        "version"
+      ],
+      "fields": [
+        {
+          "name": "calendar-id",
+          "type": "identifier"
+        },
+        {
+          "name": "version",
+          "type": "u32"
+        },
+        {
+          "name": "zone",
+          "type": "identifier"
+        },
+        {
+          "name": "working-days",
+          "type": "identifier"
+        },
+        {
+          "name": "holidays",
+          "type": "identifier"
+        },
+        {
+          "name": "working-hours",
+          "type": "identifier"
+        }
+      ],
+      "retention": "While the tenant exists; superseded versions while a deadline refers to them.",
+      "schemaVersion": 1,
+      "scope": "platform",
+      "realisation": "target"
+    },
+    {
+      "id": "rec-sla-clock",
+      "name": "SLA clock",
+      "owner": "automation-worker",
+      "key": [
+        "clock-id"
+      ],
+      "fields": [
+        {
+          "name": "clock-id",
+          "type": "identifier"
+        },
+        {
+          "name": "calendar-id",
+          "type": "identifier"
+        },
+        {
+          "name": "target",
+          "type": "u64"
+        },
+        {
+          "name": "accrued",
+          "type": "u64"
+        },
+        {
+          "name": "state",
+          "type": "identifier"
+        },
+        {
+          "name": "due-at",
+          "type": "u64"
+        }
+      ],
+      "retention": "As the run it belongs to.",
+      "schemaVersion": 1,
+      "scope": "platform",
+      "realisation": "target"
+    },
+    {
+      "id": "rec-event-subscription",
+      "name": "Event subscription",
+      "owner": "runtime",
+      "key": [
+        "subscription-id"
+      ],
+      "fields": [
+        {
+          "name": "subscription-id",
+          "type": "identifier"
+        },
+        {
+          "name": "selector",
+          "type": "identifier"
+        },
+        {
+          "name": "acked-offset",
+          "type": "u64"
+        },
+        {
+          "name": "owner-principal",
+          "type": "identifier"
+        }
+      ],
+      "retention": "While the subscription exists.",
+      "schemaVersion": 1,
+      "scope": "platform",
+      "realisation": "target"
+    },
+    {
+      "schemaVersion": 1,
+      "realisation": "target",
+      "owner": "sqlite-adapter",
+      "id": "tbl-record-revisions",
+      "name": "Record revisions (tenant file)",
+      "scope": "tenant-meta",
+      "describedBy": "tenant-schema",
+      "key": [
+        "object",
+        "id",
+        "revision"
+      ],
+      "fields": [
+        {
+          "name": "object",
+          "type": "object-type-id"
+        },
+        {
+          "name": "id",
+          "type": "record-id"
+        },
+        {
+          "name": "revision",
+          "type": "u64"
+        },
+        {
+          "name": "tx-time",
+          "type": "u64"
+        },
+        {
+          "name": "valid-from",
+          "type": "u64"
+        },
+        {
+          "name": "valid-to",
+          "type": "u64",
+          "optional": true
+        },
+        {
+          "name": "actor",
+          "type": "string"
+        },
+        {
+          "name": "data",
+          "type": "record",
+          "description": "The canonical JSON of the record as of this revision; personal fields sealed under their subject's key."
+        }
+      ],
+      "retention": "As the record it belongs to (PRV-356); an erasure of a subject redacts its personal fields in every revision (D-5503).",
+      "erasure": {
+        "point": "the erasure of the subject, which redacts its personal fields in every revision, or the deletion of the record or the tenant file"
+      },
+      "description": "Every revision of a tenant record with its transaction time and valid time (D-5503)."
+    },
+    {
+      "id": "rec-sequence-counter",
+      "name": "Sequence counter",
+      "owner": "kernel",
+      "key": [
+        "object",
+        "field",
+        "period"
+      ],
+      "fields": [
+        {
+          "name": "object",
+          "type": "object-type-id"
+        },
+        {
+          "name": "field",
+          "type": "field-id"
+        },
+        {
+          "name": "period",
+          "type": "identifier"
+        },
+        {
+          "name": "next",
+          "type": "u64"
+        }
+      ],
+      "retention": "While the object type declares the sequence field.",
+      "schemaVersion": 1,
+      "scope": "tenant-meta",
+      "describedBy": "tenant-schema",
+      "realisation": "target",
+      "description": "The last number a sequence field of an object type allocated in one period; updated under the revision guard in the commit of the create that uses it (D-8448)."
+    },
+    {
+      "id": "rec-read-event",
+      "name": "Read event",
+      "owner": "audit-log",
+      "key": [
+        "seq"
+      ],
+      "fields": [
+        {
+          "name": "seq",
+          "type": "u64"
+        },
+        {
+          "name": "principal",
+          "type": "principal-id",
+          "refersTo": "principal",
+          "role": "party",
+          "constraints": {
+            "pattern": "^[A-Za-z0-9_:.-]+$",
+            "maxLength": 96
+          },
+          "onDelete": "restrict"
+        },
+        {
+          "name": "target",
+          "type": "string",
+          "description": "The object type and record id read, as the audit entry target names them."
+        },
+        {
+          "name": "contract",
+          "type": "string"
+        },
+        {
+          "name": "at",
+          "type": "u64"
+        }
+      ],
+      "retention": "As the audit retention of the tenant policy, at least one year (D-539); append-only.",
+      "erasure": {
+        "point": "the erasure of the principal: its identifier is sealed under its subject key, which the erasure destroys (PRV-358)"
+      },
+      "schemaVersion": 1,
+      "scope": "platform",
+      "realisation": "target",
+      "description": "One read of a record of an object type that declares read auditing (OBS-3140)."
+    },
+    {
+      "id": "rec-document-template",
+      "name": "Document template",
+      "owner": "runtime",
+      "key": [
+        "template-id",
+        "version"
+      ],
+      "fields": [
+        {
+          "name": "template-id",
+          "type": "identifier"
+        },
+        {
+          "name": "version",
+          "type": "u32"
+        },
+        {
+          "name": "object",
+          "type": "object-type-id"
+        },
+        {
+          "name": "layout",
+          "type": "string"
+        }
+      ],
+      "retention": "While the tenant exists; superseded versions while a generated document refers to them.",
+      "schemaVersion": 1,
+      "scope": "tenant-meta",
+      "describedBy": "tenant-schema",
+      "realisation": "target",
+      "description": "A versioned layout bound to an object type, from which documents of its records are rendered (D-8955)."
     }
   ],
   "copies": [
@@ -10100,9 +10441,85 @@
     {"id":"copy-edge-page","name":"Edge page","of":["rec-published-page"],"fields":["record-id","version"],"heldBy":"delivery-network","scope":"shared","freshness":{"bound":5,"unit":"second","mechanism":"surrogate-key purge sent by the commit, with the lifetime as backstop","source":"edg-007"},"description":"copy-classes: edge-page. The published page as the edge holds it; its content is the published fields of a tenant record in tbl-records.","erasure":{"point":"the purge sent by the commit of the deletion"}},
     {"id":"copy-runtime-directory-entry","name":"Directory entry held by the runtime","of":["rec-tenant","rec-placement","rec-domain-binding"],"fields":["rec-tenant.tenant-id","state","cell","cluster","region","database","host"],"heldBy":"runtime","scope":"internal","freshness":{"bound":15,"unit":"minute","mechanism":"refreshed from the tenant directory; served for at most 15 minutes after the control plane was last reached","source":"arc-500"},"description":"copy-classes: directory-entry. The runtime holds the cell and the placement it opens a tenant database with.","erasure":{"point":"the next refresh after a tenant is deleted"}},
     {"id":"copy-cnv-model-context","name":"Model request context","of":["rec-cnv-turn","tbl-records"],"heldBy":"model-provider","scope":"per-principal","freshness":{"bound":"zero","mechanism":"built from the current records for each request and held by the provider only for that request","source":"cnv-233"},"erasure":{"point":"the end of the request, or the retention the tenant contract sets with the provider, whichever is earlier","source":"cnv-235"},"dependsOnAuthority":true,"description":"The content of one model request, as far as the tenant policy permits it for the person served."},
-    {"id":"copy-tenant-backup","name":"Tenant backup image","of":["rec-principal","rec-credential","rec-identity-link","rec-provider-config","rec-session","rec-challenge","rec-grant","tbl-schema-history","tbl-records","rec-event","rec-job","rec-job-attempt","rec-schedule","rec-workflow-run","rec-audit-entry","rec-proposal","rec-consent-record","rec-effect-record","rec-restriction","rec-legal-hold","rec-file","rec-file-bytes","rec-access-grant","rec-cnv-conversation","rec-cnv-turn","rec-cnv-pending-action","rec-mail-template","rec-mail-message","rec-mail-suppression","rec-sender-domain","rec-content-token","rec-migration-run","rec-delivery-key","rec-form","rec-redirect","rec-inbox-item","rec-subscription","rec-webhook-subscription","rec-connector-secret","rec-erasure-receipt"],"heldBy":"backup-archive","scope":"internal","freshness":{"bound":24,"unit":"hour","mechanism":"a new image is taken at each backup, and a restore reads the newest image","source":"d-25"},"erasure":{"point":"destruction of the subject key that seals each personal field of the image (PRV-358), and removal of the image at the end of its retention (D-351)","bound":35,"unit":"day","source":"d-706"},"description":"Encrypted images of a tenant database and of its files. A snapshot of tenant state is an image of this kind. An image holds the subject keys wrapped as they were when it was taken, so an image older than a key destruction opens the erased fields until it is removed; a restore re-applies the destructions recorded after its point (D-7727). On a SQLite cell the image is the stream of the tenant file under the key of its tenant. On a PostgreSQL cell it is the instance-level snapshot or point-in-time recovery of the managed database, which is not under the key of its tenant and holds other tenants too, so the key destruction below does not reach it and its erasure point is the end of its retention (D-8303)."},
+    {"id":"copy-tenant-backup","name":"Tenant backup image","of":[
+        "rec-principal",
+        "rec-credential",
+        "rec-identity-link",
+        "rec-provider-config",
+        "rec-session",
+        "rec-challenge",
+        "rec-grant",
+        "tbl-schema-history",
+        "tbl-records",
+        "tbl-record-revisions",
+        "rec-event",
+        "rec-job",
+        "rec-job-attempt",
+        "rec-schedule",
+        "rec-workflow-run",
+        "rec-audit-entry",
+        "rec-proposal",
+        "rec-consent-record",
+        "rec-effect-record",
+        "rec-restriction",
+        "rec-legal-hold",
+        "rec-file",
+        "rec-file-bytes",
+        "rec-access-grant",
+        "rec-cnv-conversation",
+        "rec-cnv-turn",
+        "rec-cnv-pending-action",
+        "rec-mail-template",
+        "rec-mail-message",
+        "rec-mail-suppression",
+        "rec-sender-domain",
+        "rec-content-token",
+        "rec-migration-run",
+        "rec-delivery-key",
+        "rec-form",
+        "rec-redirect",
+        "rec-inbox-item",
+        "rec-subscription",
+        "rec-webhook-subscription",
+        "rec-connector-secret",
+        "rec-erasure-receipt"
+      ],"heldBy":"backup-archive","scope":"internal","freshness":{"bound":24,"unit":"hour","mechanism":"a new image is taken at each backup, and a restore reads the newest image","source":"d-25"},"erasure":{"point":"destruction of the subject key that seals each personal field of the image (PRV-358), and removal of the image at the end of its retention (D-351)","bound":35,"unit":"day","source":"d-706"},"description":"Encrypted images of a tenant database and of its files. A snapshot of tenant state is an image of this kind. An image holds the subject keys wrapped as they were when it was taken, so an image older than a key destruction opens the erased fields until it is removed; a restore re-applies the destructions recorded after its point (D-7727). On a SQLite cell the image is the stream of the tenant file under the key of its tenant. On a PostgreSQL cell it is the instance-level snapshot or point-in-time recovery of the managed database, which is not under the key of its tenant and holds other tenants too, so the key destruction below does not reach it and its erasure point is the end of its retention (D-8303)."},
     {"id":"copy-control-backup","name":"Control database backup image","of":["rec-tenant","rec-placement","rec-domain-binding","rec-wake-entry","rec-subprocessor","rec-plan"],"heldBy":"backup-archive","scope":"internal","freshness":{"bound":24,"unit":"hour","mechanism":"a new image is taken at each backup","source":"d-2"},"erasure":{"point":"removal of the image at the end of its retention (D-351); the operator identifiers in the access grants are sealed as PRV-358 requires","bound":35,"unit":"day","source":"d-706"},"description":"Encrypted images of the control database, which holds no tenant content."},
-    {"id":"copy-tenant-export","name":"Tenant export archive","of":["rec-principal","rec-identity-link","tbl-schema-history","tbl-records","rec-event","rec-job","rec-job-attempt","rec-schedule","rec-workflow-run","rec-audit-entry","rec-proposal","rec-consent-record","rec-effect-record","rec-restriction","rec-legal-hold","rec-file","rec-file-bytes","rec-cnv-conversation","rec-cnv-turn","rec-cnv-pending-action","rec-mail-template","rec-mail-message","rec-mail-suppression","rec-sender-domain","rec-content-token","rec-migration-run","rec-form","rec-redirect","rec-inbox-item","rec-subscription","rec-webhook-subscription","rec-erasure-receipt"],"heldBy":"file-store","scope":"internal","freshness":{"bound":7,"unit":"day","mechanism":"a point-in-time archive that is not refreshed; it is removed at the end of its download window","source":"d-351"},"erasure":{"point":"removal of the archive at the end of its download window, or earlier at the tenant's request; the sealed fields are covered by PRV-358","bound":7,"unit":"day","source":"d-351"},"description":"The archive of a tenant export (TEN-010), written to the file namespace of the tenant. It holds no credential, session, challenge, API grant, provider secret, connector secret or delivery key (TEN-1200, D-6200). Its personal fields are in their sealed form and its subject keys only wrapped by the key service, never in clear and never a destroyed one; an import re-applies the key destructions recorded after its point (D-7727)."},
+    {"id":"copy-tenant-export","name":"Tenant export archive","of":[
+        "rec-principal",
+        "rec-identity-link",
+        "tbl-schema-history",
+        "tbl-records",
+        "tbl-record-revisions",
+        "rec-event",
+        "rec-job",
+        "rec-job-attempt",
+        "rec-schedule",
+        "rec-workflow-run",
+        "rec-audit-entry",
+        "rec-proposal",
+        "rec-consent-record",
+        "rec-effect-record",
+        "rec-restriction",
+        "rec-legal-hold",
+        "rec-file",
+        "rec-file-bytes",
+        "rec-cnv-conversation",
+        "rec-cnv-turn",
+        "rec-cnv-pending-action",
+        "rec-mail-template",
+        "rec-mail-message",
+        "rec-mail-suppression",
+        "rec-sender-domain",
+        "rec-content-token",
+        "rec-migration-run",
+        "rec-form",
+        "rec-redirect",
+        "rec-inbox-item",
+        "rec-subscription",
+        "rec-webhook-subscription",
+        "rec-erasure-receipt"
+      ],"heldBy":"file-store","scope":"internal","freshness":{"bound":7,"unit":"day","mechanism":"a point-in-time archive that is not refreshed; it is removed at the end of its download window","source":"d-351"},"erasure":{"point":"removal of the archive at the end of its download window, or earlier at the tenant's request; the sealed fields are covered by PRV-358","bound":7,"unit":"day","source":"d-351"},"description":"The archive of a tenant export (TEN-010), written to the file namespace of the tenant. It holds no credential, session, challenge, API grant, provider secret, connector secret or delivery key (TEN-1200, D-6200). Its personal fields are in their sealed form and its subject keys only wrapped by the key service, never in clear and never a destroyed one; an import re-applies the key destructions recorded after its point (D-7727)."},
     {"id":"copy-mail-outbox","name":"Mail provider outbox","of":["rec-mail-message"],"fields":["address"],"heldBy":"mail-service","scope":"internal","freshness":{"bound":30,"unit":"day","mechanism":"the provider keeps each message for its own retention and then removes it","source":"d-9"},"erasure":{"point":"deletion by the provider at the end of its retention, and on the request of the controller","bound":30,"unit":"day","source":"d-9"},"description":"The provider holds the recipient address of each message it accepted, for its own retention. Messages carry the sign-in link; its token exists in no record in plain form, only as its hash."},
     {"id":"copy-support-snapshot","name":"Support view","of":["rec-principal","rec-identity-link"],"heldBy":"operator-console","scope":"per-principal","freshness":{"bound":1,"unit":"hour","mechanism":"a view made for one access grant and ended when the grant ends","source":"prv-367"},"erasure":{"point":"the end of the access grant, or the erasure of the principal (PRV-353)","bound":1,"unit":"hour","source":"prv-367"},"dependsOnAuthority":true,"description":"A view that a support engineer reads under an access grant."},
     {"id":"copy-telemetry-backend","name":"Telemetry backend","of":["rec-log-line"],"heldBy":"telemetry-pipeline","scope":"internal","freshness":{"bound":14,"unit":"day","mechanism":"lines are removed at the end of their retention","source":"prv-363"},"erasure":{"point":"removal at the end of retention","bound":14,"unit":"day","source":"prv-363"},"description":"The store of the telemetry export, which the pipeline itself keeps."},
@@ -10225,6 +10642,28 @@
       },
       "dependsOnAuthority": true,
       "description": "The tenant's change stream for its warehouse."
+    },
+    {
+      "id": "copy-generated-document",
+      "name": "Generated document",
+      "of": [
+        "tbl-records"
+      ],
+      "heldBy": "file-store",
+      "scope": "per-principal",
+      "freshness": {
+        "bound": "zero",
+        "mechanism": "a document is rendered from one record version and names it; a later version is a new document",
+        "source": "d-8955"
+      },
+      "erasure": {
+        "point": "the erasure of a data subject of a field it holds deletes the generated file and lists it in the erasure receipt (CMS-3013, PRV-1586)",
+        "bound": 1,
+        "unit": "day",
+        "source": "d-8955"
+      },
+      "dependsOnAuthority": true,
+      "description": "A PDF rendered from a record for one principal, stored as a file field of the record (CMS-3010)."
     }
   ],
   "errorMessages": [
