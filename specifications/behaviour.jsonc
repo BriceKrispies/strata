@@ -13922,6 +13922,233 @@
           "tbl-records"
         ]
       }
+    },
+    {
+      "id": "m-ui-guarded-screens-signed-out-journey",
+      "kind": "temporal",
+      "models": "fe-082",
+      "statement": "In ui-guarded-screens-signed-out each of the six guarded screens, opened with no session and its view refused unauthenticated, draws the sign-in prompt and never the error.",
+      "evaluate": {
+        "method": "journey",
+        "journey": "ui-guarded-screens-signed-out",
+        "behaviors": [
+          "fe-client-route-flow",
+          "fe-guarded-view-bff",
+          "fe-route-draw-tally"
+        ],
+        "acts": [
+          {
+            "step": 0,
+            "event": "fcr-route-entered",
+            "payload": {
+              "guarded": 1
+            }
+          },
+          {
+            "step": 2,
+            "event": "fcr-route-entered",
+            "payload": {
+              "guarded": 1
+            }
+          },
+          {
+            "step": 4,
+            "event": "fcr-route-entered",
+            "payload": {
+              "guarded": 1
+            }
+          },
+          {
+            "step": 6,
+            "event": "fcr-route-entered",
+            "payload": {
+              "guarded": 1
+            }
+          },
+          {
+            "step": 8,
+            "event": "fcr-route-entered",
+            "payload": {
+              "guarded": 1
+            }
+          },
+          {
+            "step": 10,
+            "event": "fcr-route-entered",
+            "payload": {
+              "guarded": 1
+            }
+          }
+        ],
+        "expect": [
+          {
+            "step": 1,
+            "expr": "fe-route-draw-tally.prompts == 1 && fe-route-draw-tally.errors == 0"
+          },
+          {
+            "step": 3,
+            "expr": "fe-route-draw-tally.prompts == 2 && fe-route-draw-tally.errors == 0"
+          },
+          {
+            "step": 5,
+            "expr": "fe-route-draw-tally.prompts == 3 && fe-route-draw-tally.errors == 0"
+          },
+          {
+            "step": 7,
+            "expr": "fe-route-draw-tally.prompts == 4 && fe-route-draw-tally.errors == 0"
+          },
+          {
+            "step": 9,
+            "expr": "fe-route-draw-tally.prompts == 5 && fe-route-draw-tally.errors == 0"
+          },
+          {
+            "step": 11,
+            "expr": "fe-route-draw-tally.prompts == 6 && fe-route-draw-tally.errors == 0"
+          }
+        ],
+        "negatives": [
+          {
+            "faults": [
+              "defect-fcr-error-before-guard"
+            ],
+            "note": "The WG-5604 regression: the view's error is checked before the session guard."
+          }
+        ]
+      },
+      "faultModel": "fault-model-browser",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ui-reconnect-catches-up-journey",
+      "kind": "temporal",
+      "models": "fe-079",
+      "statement": "In ui-reconnect-catches-up the reader's live connection is open after the first load and open again after going offline and online, resumed from the sequence it had seen; a lost welcome after the reconnect, or a reconnect mutant, breaks it.",
+      "evaluate": {
+        "method": "journey",
+        "journey": "ui-reconnect-catches-up",
+        "behaviors": [
+          "client-live-flow",
+          "fe-journey-live-socket"
+        ],
+        "acts": [
+          {
+            "step": 0,
+            "event": "ui-live-start"
+          }
+        ],
+        "link": {
+          "offline": "ui-live-closed",
+          "online": "ui-live-reconnect-due"
+        },
+        "expect": [
+          {
+            "step": 2,
+            "expr": "client-live-flow.state == 'lv-open' && client-live-flow.lastSeq == 40"
+          },
+          {
+            "step": 22,
+            "expr": "client-live-flow.state == 'lv-open' && client-live-flow.attempts == 0 && client-live-flow.lastSeq == 40 && fe-journey-live-socket.welcomes == 2"
+          }
+        ],
+        "negatives": [
+          {
+            "faults": [
+              "fe-journey-second-welcome-lost"
+            ],
+            "note": "The reconnect is never welcomed."
+          },
+          {
+            "faults": [
+              "defect-lv-reconnect-mutant"
+            ],
+            "note": "The reconnect mutant."
+          }
+        ]
+      },
+      "faultModel": "fault-model-browser",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ui-reconnect-catches-up-delayed-journey",
+      "kind": "temporal",
+      "models": "fe-079",
+      "statement": "In ui-reconnect-catches-up with every welcome frame delayed at the driver boundary, the reader's live connection still opens after the first load and again after going offline and online, resumed from the sequence it had seen; a reconnect mutant breaks it.",
+      "evaluate": {
+        "method": "journey",
+        "journey": "ui-reconnect-catches-up",
+        "behaviors": [
+          "client-live-flow",
+          "fe-journey-live-socket"
+        ],
+        "faults": [
+          "fe-journey-welcome-delayed"
+        ],
+        "acts": [
+          {
+            "step": 0,
+            "event": "ui-live-start"
+          }
+        ],
+        "link": {
+          "offline": "ui-live-closed",
+          "online": "ui-live-reconnect-due"
+        },
+        "expect": [
+          {
+            "step": 2,
+            "expr": "client-live-flow.state == 'lv-open' && client-live-flow.lastSeq == 40"
+          },
+          {
+            "step": 22,
+            "expr": "client-live-flow.state == 'lv-open' && client-live-flow.attempts == 0 && client-live-flow.lastSeq == 40 && fe-journey-live-socket.welcomes == 2"
+          }
+        ],
+        "negatives": [
+          {
+            "faults": [
+              "defect-lv-reconnect-mutant"
+            ],
+            "note": "The reconnect mutant, with the welcomes still delayed."
+          }
+        ]
+      },
+      "faultModel": "fault-model-browser",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ds-reaction-toggle-settles",
+      "kind": "temporal",
+      "models": "ds-222",
+      "statement": "An accepted reaction toggle settles on the value the server holds, drawn and no longer pending.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "ds-reaction-toggle-accepted"
+        ],
+        "expr": "ds-pending-write-flow.pending == 0 && ds-pending-write-flow.drawn == 2 && ds-pending-write-flow.server == 2",
+        "negatives": [
+          {
+            "scenario": "ds-reaction-toggle-accepted",
+            "faults": [
+              "ds-pw-receipt-lost"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
     }
   ],
   "uiScenarios": [
@@ -65510,6 +65737,20 @@
       "event": "aa-truncate",
       "at": 2,
       "description": "Someone with database access drops the newest audit line before verification."
+    },
+    {
+      "id": "defect-lv-reconnect-mutant",
+      "name": "A closed socket never reconnects",
+      "kind": "disable-transition",
+      "transition": "lv-reconnect",
+      "description": "The reconnect mutant FE-079 names: the waiting socket ignores its reconnect timer."
+    },
+    {
+      "id": "ds-pw-receipt-lost",
+      "name": "The write receipt is lost",
+      "kind": "drop-event",
+      "event": "ds-pw-receipt",
+      "description": "The server accepted the write but its receipt never reaches the page."
     }
   ],
   "scenarios": [
@@ -83838,6 +84079,25 @@
       ],
       "faults": [
         "audit-tail-dropped"
+      ]
+    },
+    {
+      "id": "ds-reaction-toggle-accepted",
+      "name": "A reaction toggle the server accepts",
+      "description": "The reader taps a reaction (count 1 to 2); the server accepts it.",
+      "behaviors": [
+        "ds-pending-write-flow",
+        "ds-pending-write-server"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-pw-gesture",
+          "payload": {
+            "rank": 2,
+            "ok": 1
+          }
+        }
       ]
     }
   ],
