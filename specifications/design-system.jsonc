@@ -1038,7 +1038,12 @@
         "d-8250"
       ],
       "milestone": 7,
-      "realisation": "checked"
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "crates/substrate/tests/ui_definition.rs::a_field_type_change_moves_the_section_fingerprint",
+        "crates/substrate/tests/ui_definition.rs::a_section_shape_carries_the_declared_display_types_and_title"
+      ]
     },
     {
       "id": "ds-123",
@@ -3035,7 +3040,8 @@
       "realisation": "checked",
       "check": "model-claim",
       "checkedBy": [
-        "m-ds-reaction-toggle-reverts"
+        "m-ds-reaction-toggle-reverts",
+        "m-ds-reaction-toggle-settles"
       ]
     },
     {
