@@ -417,6 +417,8 @@ fn words(code: &str) -> impl Iterator<Item = (&str, &str)> {
 /// The differential harness (`drt::run`, the example `drt`) runs end to end through the model: a
 /// small count, in batches, with one Lean process per batch. The minimiser's logic is tested
 /// without Lean, in `tests/minimise.rs`.
+///
+/// Verifies: KRN-016
 #[test]
 fn the_differential_harness_runs_through_the_model() {
     let _lake = require_lake();

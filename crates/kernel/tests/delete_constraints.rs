@@ -81,6 +81,7 @@ fn delete(world: &World, id: RecordId, now: i64) -> Result<World, DomainError> {
         .map(|(next, _)| next)
 }
 
+/// Verifies: KRN-2929
 #[test]
 fn a_delete_that_would_leave_a_referrer_breaking_its_constraint_is_refused() {
     let (world, a) = create(&world_with_nodes(), &[], 9_100).expect("a node with no flag");

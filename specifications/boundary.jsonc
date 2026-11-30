@@ -78,6 +78,21 @@
       "implementation": {
         "status": "not-implemented"
       }
+    },
+    {
+      "id": "tenant-script-sandbox",
+      "name": "Tenant script sandbox",
+      "category": "client",
+      "purpose": "Runs a tenant script in a sandboxed iframe and dedicated worker on its own origin, with only the browser kernel's functions as imports (D-FE-14).",
+      "responsibilities": [
+        "Run tenant scripts under fuel, memory, output and time limits",
+        "Reach nothing but the browser kernel"
+      ],
+      "trustZone": "public",
+      "implementation": {
+        "status": "not-implemented",
+        "notes": "web (not built: ST-199)"
+      }
     }
   ],
   "relationships": [
@@ -253,6 +268,13 @@
       "from": "tenant-database",
       "to": "tenant-reader",
       "label": "log entries"
+    },
+    {
+      "id": "script-sandbox-calls-browser-kernel",
+      "kind": "calls",
+      "from": "tenant-script-sandbox",
+      "to": "web-application",
+      "description": "The script reads the redacted view, returns a UI tree, proposes intents and keeps its state only through the functions the browser kernel imports into it."
     }
   ],
   "contracts": [
@@ -1159,8 +1181,8 @@
     {"id":"screen-desk-edit","name":"Edit article","route":"/desk/edit/:slug","viewModel":"read-edit-article-view","kind":"desk.editor","auth":"session","description":"web/src/views/desk.js editor, for an existing article.","local":[{"name":"preview","type":"json"}],"viewName":"desk_edit","title":"Editing: ${data.post.fields.title}","viewOutputs":["topics choices categories; leading-label=No topic","authors choices authors","article_id copy post.id","article_version copy post.version"]},
     {"id":"screen-desk-settings","name":"Publication settings","route":"/desk/settings","viewModel":"read-settings-view","kind":"desk.settings","auth":"session","description":"web/src/views/desk.js settings.","viewName":"desk_settings","title":"Publication settings","viewOutputs":["accents theme-names accents","papers theme-names papers","publication_id copy site.id","publication_version copy site.version"]},
     {"id":"screen-settings","name":"Settings","route":"/settings","viewModel":"read-settings-page","kind":"account.preferences","auth":"session","description":"web/src/views/settings.js settings: one section per product area, each setting with its value and where it comes from, and the levels this person may change. Drawn for a signed-in person.","viewName":"settings","title":"Settings","navLabel":"Settings","navOrder":60,"navArea":"tools","navVisibleTo":"session","navCurrent":["/settings*"],"onEnter":["settings"]},
-    {"id":"screen-lab","name":"Impact lab","route":"/lab","viewModel":"read-lab-view","kind":"lab.lab","auth":"session","description":"web/src/views/lab.js lab. Drawn only for a principal who may manage the schema.","viewName":"lab","title":"Impact Lab","onEnter":["lab"]}
-    {"id":"screen-reports","name":"Reports","route":"/reports","viewModel":"read-reports-view","kind":"reports.reports","auth":"session","description":"web/src/views/reports.js reports. The maintained summaries of the tenant beside the aggregates they maintain (D-8707).","viewName":"reports","title":"Reports","onEnter":["reports"]},
+    {"id":"screen-lab","name":"Impact lab","route":"/lab","viewModel":"read-lab-view","kind":"lab.lab","auth":"session","description":"web/src/views/lab.js lab. Drawn only for a principal who may manage the schema.","viewName":"lab","title":"Impact Lab","onEnter":["lab"]},
+    {"id":"screen-reports","name":"Reports","route":"/reports","viewModel":"read-reports-view","kind":"reports.reports","auth":"session","description":"web/src/views/reports.js reports. The maintained summaries of the tenant beside the aggregates they maintain (D-8707).","viewName":"reports","title":"Reports","onEnter":["reports"]}
   ],
   "forms": [
     {"id":"form-setting-set-tenant","screen":"screen-settings","contract":"setting-set-tenant","fields":[{"name":"setting","input":"setting","label":"Setting","control":"text"},{"name":"expected-version","input":"expected-version","label":"Revision","control":"number"}],"submitLabel":"Save","onSuccess":{"toast":"Saved."},"onError":{"show":"toast"}},

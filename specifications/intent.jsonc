@@ -2019,6 +2019,82 @@
       "group": "Verification",
       "decided": "2026-11-25",
       "statement": "**Where each property of data at scale is held.** (Proposed, not yet accepted.) The Lean model holds plan soundness on the store contract, what a reader observes, summaries against an unbounded recount, the in-commit projection, serializability, and the bounds on cost and on refusals that read nothing. Exegra behaviour claims under faults hold the feed, the readiness switch, the lag of fed projections, the liveness of builds and a consumer catching up. Property tests and benches hold hot rows, skew, backfill and collation across stores."
+    },
+    {
+      "id": "d-8716",
+      "ref": "D-8716",
+      "title": "The kernel runs as compiled Lean called from the backend",
+      "group": "Verification",
+      "decided": "2026-11-25",
+      "owner": "owner",
+      "source": "Owner decision of 2026-11-25, docs/formal-verification.md section 5, decision 1 (ST-168, ST-169).",
+      "statement": "**The kernel runs as compiled Lean called from the backend.** The kernel is specified and implemented in Lean, compiled, and called from the backend through a plain C ABI (a C shim, dynamically linked; `lean-kernel-ffi` is the only crate allowed `unsafe`). The Rust kernel is kept only as a differential oracle until the Lean kernel runs in its place, then its decision code is deleted. Not chosen: proving the Rust itself with Aeneas or Verus."
+    },
+    {
+      "id": "d-8717",
+      "ref": "D-8717",
+      "title": "Concurrent optimistic transactions are kept, and their reduction is machine-checked",
+      "group": "Verification",
+      "decided": "2026-11-25",
+      "owner": "owner",
+      "source": "Owner decision of 2026-11-25, docs/formal-verification.md section 5, decision 2 (ST-168).",
+      "statement": "**Concurrent optimistic transactions are kept, and their reduction is machine-checked.** The backend keeps serving a tenant's requests concurrently, resolved by the revision guard and retry. The argument that every interleaving is equivalent to the committed transactions run one at a time in revision order is proved in Lean, not on paper. Not chosen: serialising each tenant onto one event loop."
+    },
+    {
+      "id": "d-8718",
+      "ref": "D-8718",
+      "title": "The prototype topology is proved first",
+      "group": "Verification",
+      "decided": "2026-11-25",
+      "owner": "owner",
+      "source": "Owner decision of 2026-11-25, docs/formal-verification.md section 5, decision 3 (ST-168).",
+      "statement": "**The prototype topology is proved first.** The BFF, the backend, the outbox publisher, the job worker and SQLite on one machine are proved first. The target topology of the specification (a PostgreSQL database per tenant, the identity service, the gateway, replication and edge copies) comes after."
+    },
+    {
+      "id": "d-8719",
+      "ref": "D-8719",
+      "title": "The Lean specification is the authority for the kernel and the protocol",
+      "group": "Verification",
+      "decided": "2026-11-25",
+      "owner": "owner",
+      "source": "Owner decision of 2026-11-25, docs/formal-verification.md section 5, decision 4 (ST-168, ST-182).",
+      "statement": "**The Lean specification is the authority for the kernel and the protocol.** The requirements of those areas point to the Lean theorems that state them. The JSONC specification remains the authority for everything the Lean does not cover."
+    },
+    {
+      "id": "d-8760",
+      "ref": "D-8760",
+      "title": "The modelling decisions of the system specification are obligations on the backend hosts",
+      "group": "Verification",
+      "decided": "2026-11-30",
+      "source": "docs/formal-verification.md section 8, 'Modelling decisions the code must meet' (ST-175, ST-180).",
+      "statement": "**The modelling decisions of the system specification are obligations on the backend hosts.** (1) A refusal is checked against the base revision the store decides at, and the backend's refusal path must do the same or show that its refusal does not depend on the revision. (2) The store keeps a decision record per request id, part of the trusted SQLite specification. (3) The outbox is the store's messages to the publisher; its crash and replay are not yet modelled. (4) Sessions and subscriptions are static configuration and every tenant exists from the start. (5) The protocol states no fairness; its liveness is proved under explicit weak fairness and a bounded workload. (6) The host steps are atomic, and the reduction of finer implementation steps to them (Strata.Reduction, step_refines_store and backend_fine_refines) is the obligation the host implementations meet."
+    },
+    {
+      "id": "d-8761",
+      "ref": "D-8761",
+      "title": "What stays trusted in the backend: the I/O shells and the SQLite specification",
+      "group": "Verification",
+      "decided": "2026-11-30",
+      "source": "docs/formal-verification.md sections 4 and 8 (ST-181).",
+      "statement": "**What stays trusted in the backend: the I/O shells and the SQLite specification.** Each backend host decides its outputs by a Lean step function; the Rust shell around it does sockets, HTTP and SQLite calls only, in a fixed main-loop shape, and holds no decision. The shells and the SQLite specification of the decision record and the revision guard are trusted, and listed as such (A-SQLITE-SPEC)."
+    },
+    {
+      "id": "d-8762",
+      "ref": "D-8762",
+      "title": "The browser kernel specification fixes the behaviour where the JavaScript differed",
+      "group": "Frontend",
+      "decided": "2026-11-30",
+      "source": "docs/formal-verification.md section 7.3, findings F1 to F7 (ST-179, ST-183).",
+      "statement": "**The browser kernel specification fixes the behaviour where the JavaScript differed.** For each of F1 to F7 the specification's behaviour is the refinement target: a session change drops the held model on every page (F1, F3); a view reply of an earlier generation changes nothing (F2); a view answered before the session is known is dropped and read again (F4); every emitted message is declared (F5); a change of person clears the whole sign-in form (F6); a refused upgrade is counted when the socket closes (F7)."
+    },
+    {
+      "id": "d-8763",
+      "ref": "D-8763",
+      "title": "Erasure is a kernel primitive that no tenant definition can refuse",
+      "group": "Privacy",
+      "decided": "2026-11-30",
+      "source": "ST-193.",
+      "statement": "**Erasure is a kernel primitive that no tenant definition can refuse.** Erasure is distinct from deactivation and from deletion. Every personal field declares the form it takes when erased, and schema publication refuses a constraint, unique rule, workflow guard or required field that could refuse that form, so an erasure always applies and always leaves the tenant's invariants holding. Personal data kept after an erasure is kept only under a named retention policy (legal holds, PRV-355 and PRV-2743, are such policies)."
     }
   ],
   "constraints": [
@@ -2094,7 +2170,17 @@
       "proves": "that one tenant with millions of records answers lookups, counts and reports from indexes, maintained summaries and typed copies, each held equal to a full recount and none revealing what its reader may not read.",
       "detail": "**Proves:** that one tenant with millions of records answers lookups, counts and reports from indexes, maintained summaries and typed copies, each held equal to a full recount and none revealing what its reader may not read.\n\nThe verification prerequisites come first (d-8700): the Lean gate guards, the read differential and the extended kernel model. Then concurrency scope, the planner, composite indexes, maintained summaries, typed projections, reports, the warehouse feed, bulk operations and the archive tier, in that order."
     },
-    {"id":"rm-16","ref":"RM-16","number":16,"name":"One writer per tenant","proves":"that a tenant's writes are applied in order by one writer, with no conflict and no retry, at the throughput the platform needs.","stage":"R4","stageRef":"r4","detail":"**Proves:** that a tenant's writes are applied in order by one writer, with no conflict and no retry, at the throughput the platform needs.\n\nThe design of D-PERF-1 to D-PERF-3. Not started: the requirements of this milestone describe the target and are not held to the code until it is started in gate.json."}
+    {"id":"rm-16","ref":"RM-16","number":16,"name":"One writer per tenant","proves":"that a tenant's writes are applied in order by one writer, with no conflict and no retry, at the throughput the platform needs.","stage":"R4","stageRef":"r4","detail":"**Proves:** that a tenant's writes are applied in order by one writer, with no conflict and no retry, at the throughput the platform needs.\n\nThe design of D-PERF-1 to D-PERF-3. Not started: the requirements of this milestone describe the target and are not held to the code until it is started in gate.json."},
+    {
+      "id": "rm-17",
+      "ref": "RM-17",
+      "name": "Verified implementation",
+      "number": 17,
+      "stage": "R4",
+      "stageRef": "r4",
+      "proves": "that the kernel, the browser kernel and the backend hosts that run are compiled Lean proved to refine their Lean specifications, with a short, named trusted base.",
+      "detail": "**Proves:** that the kernel, the browser kernel and the backend hosts that run are compiled Lean proved to refine their Lean specifications, with a short, named trusted base.\n\nThe IronFleet method of docs/formal-verification.md, under D-8716 to D-8719. Not started: its requirements describe the target and are not held to the code until it is started in gate.json. Its proved parts are held by Exegra lean-theorem claims over the Strata Lean package."
+    }
   ],
   "terms": [
     {"id":"term-tenant","term":"Tenant","definition":"an organisation's isolated installation: one database, one file namespace, one identity realm, one key."},
@@ -2707,7 +2793,11 @@
     {"id":"a-reference-load","statement":"The reference load is a set of planning values for the tenant count, the traffic mix, the payload sizes and the connections, and each budget that names it is measured under those values.","rationale":"No production traffic exists yet. The values are replaced by measured traffic and by the tenant plans (D-508)."},
     {"id":"a-stage-parity","statement":"The stage environment runs the same versions and the same definitions as production, so a verification in stage is evidence about production.","rationale":"The release gates test in stage. The parity table is the list of what that evidence covers."},
     {"id":"a-model-abstraction","statement":"The behaviour models are abstractions of code that is not written yet, and say what that code is to do.","rationale":"Until an implementation exists, a verified model claim is a statement about the design."},
-    {"id":"a-tick","statement":"In the behaviour models one tick stands for one minute for every bound that a requirement or a decision states in minutes: the lifetime of an emailed link, 15 ticks (D-9), and the access token lifetime, 5 ticks (D-537), which the session revocation bound of the gateway copy follows (TOK-007). The edge lifetime and the erasure bound of 5 ticks, and the 15 ticks of a preview link, are model values that no requirement states in minutes. A delay or a gap of a few ticks between two messages fixes an order and is not a duration; a delay of 20 ticks is 20 minutes.","rationale":"A model has logical time only (Exegra simulation), so each number of ticks needs a stated relation to the time of the requirement it models. The relation is stated once, here and in specifications/README.md, and the model claims name this assumption where they depend on a bound in ticks."}
+    {"id":"a-tick","statement":"In the behaviour models one tick stands for one minute for every bound that a requirement or a decision states in minutes: the lifetime of an emailed link, 15 ticks (D-9), and the access token lifetime, 5 ticks (D-537), which the session revocation bound of the gateway copy follows (TOK-007). The edge lifetime and the erasure bound of 5 ticks, and the 15 ticks of a preview link, are model values that no requirement states in minutes. A delay or a gap of a few ticks between two messages fixes an order and is not a duration; a delay of 20 ticks is 20 minutes.","rationale":"A model has logical time only (Exegra simulation), so each number of ticks needs a stated relation to the time of the requirement it models. The relation is stated once, here and in specifications/README.md, and the model claims name this assumption where they depend on a bound in ticks."},
+    {"id":"a-lean-trusted-base","statement":"The Lean kernel, the Lean compiler and its C output, the C compiler, the Rust FFI glue, the I/O shells, the trusted specifications of SQLite, the network and the browser APIs, the OS and the hardware behave as specified.","rationale":"docs/formal-verification.md section 4: what a reader of the proofs must still trust. A lean-theorem claim shows a property of the Lean definitions; that the code which runs is those definitions rests on this list."},
+    {"id":"a-lean-wasm-runtime","statement":"The Emscripten build of the Lean runtime, the browser's WebAssembly engine, the JavaScript effect driver and the main-thread DOM adapter behave as specified.","rationale":"docs/formal-verification.md layer B and section 4: the trusted base of a browser kernel compiled from Lean to WebAssembly."},
+    {"id":"a-sqlite-spec","statement":"SQLite keeps the decision record per request id and refuses a commit whose base revision is not current, as the trusted SQLite specification of the backend states.","rationale":"D-8761: the store behaviour the backend refinement proofs assume and do not prove."},
+    {"id":"a-backend-fairness","statement":"Every backend host step that stays enabled is eventually taken (weak fairness), and the requests competing for one tenant are bounded in number.","rationale":"The hypotheses of Strata.System.reply_leadsTo and publish_leadsTo (protoSpec and the bound N on request ids). Without them no reply or frame is promised."}
   ],
   "environments": [
     {"id":"env-local","name":"Local container stack","description":"Every component and its dependencies in containers on one machine (D-22).","guarantees":[{"aspect":"zone-count","value":1,"source":"d-22"},{"aspect":"clock-skew","value":0,"unit":"millisecond","source":"d-22"}]},
