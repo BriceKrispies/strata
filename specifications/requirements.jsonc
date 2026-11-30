@@ -1846,7 +1846,7 @@
     {"id":"adm-1625","kind":"requirement","statement":"Defining or redefining a role, adding or removing a policy and changing the invokers of an operation are refused with `RolePowerNotHeld` unless the maker holds every permission and policy power that the change adds, and each refusal SHALL be audited.","rationale":"F-role-definition-authority. Serves ADM-152, whose conferral check these paths skip, and g4-governance A-R-ROLE.","evaluate":{"method":"scenario"},"ref":"ADM-1625","area":"09-administration","section":"Roles, grants and owners","lifecycle":"active","boundary":"b-1","boundaryDetail":"`role definition`","traces":["d-8416"],"milestone":13,"inSection":"sec-administration-14","realisation":"checked"},
     {"id":"adm-1626","kind":"requirement","statement":"A role declares the roles it implies, and a principal holding it holds the permissions of the implied roles and no others, and an assignment that gives one principal two roles that a conflicting-role declaration names SHALL be refused with `ConflictingRoles`, and the refusal is audited.","rationale":"F-role-composition. Serves g4-governance A-CONFER-NO-ESCALATION and the owner role conferral in rules.rs.","evaluate":{"method":"property"},"ref":"ADM-1626","area":"09-administration","section":"Roles, grants and owners","lifecycle":"active","boundary":"b-1","boundaryDetail":"`role implication and conflict`","traces":["d-8417"],"milestone":13,"inSection":"sec-administration-14","realisation":"checked"},
     {"id":"adm-1627","kind":"requirement","statement":"Creating, rotating or revoking a service account, a provisioning token, an identity-provider group mapping or a signing key requires the named identity-administration capability of that operation rather than the owner role, and a service account SHALL hold no scope its creator does not hold, and a grant of one is refused with `ScopeNotHeld` and is audited.","rationale":"F-identity-admin-capabilities. Serves the owner-only gates in service/clients.rs and service/scim.rs, and the baseline's F-service-account-role-bounds.","evaluate":{"method":"scenario"},"ref":"ADM-1627","area":"09-administration","section":"Roles, grants and owners","lifecycle":"active","boundary":"b-6","boundaryDetail":"`identity administration`","traces":["d-8418"],"milestone":13,"inSection":"sec-administration-14","realisation":"checked"},
-    {"id":"adm-1628","kind":"requirement","statement":"The platform defines one platform administration role that a product's policies can name, a product cannot define a role with its identifier, and a product definition that does so SHALL be refused at definition with `ReservedRole`.","rationale":"F-platform-admin-role. Serves WG-5474 and the platform admin role that the Suite's admin widgets name.","evaluate":{"method":"scenario"},"ref":"ADM-1628","area":"09-administration","section":"Roles, grants and owners","lifecycle":"active","boundary":"b-21","boundaryDetail":"`platform administration role`","traces":["d-8419"],"milestone":13,"inSection":"sec-administration-14","realisation":"checked"},
+    {"id":"adm-1628","kind":"requirement","statement":"The platform defines one platform administration role that a product's policies, operation invokers and interface audiences can name, a product cannot define a role with its identifier, and a product definition that does so SHALL be refused at definition with `ReservedRole`.","rationale":"F-platform-admin-role. Serves WG-5474 and the platform admin role that the Suite's admin widgets name.","evaluate":{"method":"scenario"},"ref":"ADM-1628","area":"09-administration","section":"Roles, grants and owners","lifecycle":"active","boundary":"b-21","boundaryDetail":"`platform administration role`","traces":["d-8419"],"milestone":13,"inSection":"sec-administration-14","realisation":"checked"},
     {"id":"adm-1629","kind":"requirement","statement":"A principal SHALL NOT post an adjustment or a reversal to a ledger account whose owner is that principal, whichever roles it holds, and such a post is refused with `SelfAction` and is audited.","rationale":"F-separation-of-duties. Owner rule 3 of 2026-11-25. Serves g2-rewards points.sod-adjust, points.adjust and ledger.reverse, which have no self check.","evaluate":{"method":"property"},"ref":"ADM-1629","area":"09-administration","section":"Separation, delegation and sessions","lifecycle":"active","boundary":"b-1","boundaryDetail":"`ledger adjustment by its owner`","traces":["d-8426"],"milestone":13,"inSection":"sec-administration-13","realisation":"checked"},
     {"id":"adm-1630","kind":"requirement","statement":"No principal SHALL hold both the role that posts ledger adjustments (the capability `ledger-post`) and the role that reviews the ledger (the capability `ledger-read`), and an assignment on any path that would give one principal both, directly, through a team, narrowed by a scope, by an invitation or by a change of what a role grants, is refused with `ConflictingRoles` and is audited. The built-in owner is not counted.","rationale":"F-separation-of-duties, declared with F-role-composition. Owner rule 3 of 2026-11-25. Serves g2-rewards points.accounts, where finance holds points:adjust and points:ledger together.","evaluate":{"method":"property"},"ref":"ADM-1630","area":"09-administration","section":"Separation, delegation and sessions","lifecycle":"active","boundary":"b-1","boundaryDetail":"`adjusting and reviewing roles`","traces":["d-8426"],"milestone":13,"inSection":"sec-administration-13","realisation":"checked"},
     {"id":"adm-1642","kind":"requirement","statement":"A tenant SHALL declare a separation of duties, two capabilities that no principal holds together, by the schema change `define-separation` and take it away by `remove-separation`, each needing the capability `separations-define`.","rationale":"F-separation-of-duties, completed (WG-5642). Serves F-role-composition adm-1626, which shares the rule, and g2-rewards.","evaluate":{"method":"property"},"ref":"ADM-1642","area":"09-administration","section":"Separation, delegation and sessions","lifecycle":"active","boundary":"b-1","boundaryDetail":"`declared separation of duties`","traces":["d-8482"],"milestone":13,"inSection":"sec-administration-13","realisation":"checked"},
@@ -3347,7 +3347,820 @@
     {"id":"twr-009","kind":"requirement","statement":"One tenant SHALL sustain 5,000 writes per second with the commit confirmed within 50 milliseconds at the 99th percentile.","rationale":"Placeholder bound for the owner to set, from an estimate for 50,000 active users per tenant.","evaluate":{"method":"budget"},"ref":"TWR-009","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the writer of a tenant","traces":["d-perf-1"],"milestone":16,"realisation":"operational"},
     {"id":"twr-010","kind":"requirement","statement":"A read that names a revision SHALL be answered from a state at or after that revision.","rationale":"Read-your-writes through a follower (D-PERF-2). No test names this requirement yet: milestone 15 is not started, and its realisation label states the intended check.","evaluate":{"method":"example"},"ref":"TWR-010","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the tenant reader","traces":["d-perf-2"],"milestone":16,"realisation":"checked"},
     {"id":"twr-011","kind":"requirement","statement":"At most one writer SHALL hold the write lease of a tenant at a time.","rationale":"Two writers deciding on the same state would give the tenant two orders (D-PERF-1, D-11). No test names this requirement yet: milestone 15 is not started, and its realisation label states the intended check.","evaluate":{"method":"scenario"},"ref":"TWR-011","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the tenant's log","traces":["d-perf-1","d-11"],"milestone":16,"realisation":"checked"},
-    {"id":"twr-012","kind":"requirement","statement":"An intent SHALL NOT be refused or decided again because another intent of the same tenant was decided first.","rationale":"The measured cost of the optimistic design is the conflicts themselves (crates/contention-lab). No test names this requirement yet: milestone 15 is not started, and its realisation label states the intended check.","evaluate":{"method":"property"},"ref":"TWR-012","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the writer of a tenant","traces":["d-perf-1"],"milestone":16,"realisation":"checked"}
+    {"id":"twr-012","kind":"requirement","statement":"An intent SHALL NOT be refused or decided again because another intent of the same tenant was decided first.","rationale":"The measured cost of the optimistic design is the conflicts themselves (crates/contention-lab). No test names this requirement yet: milestone 15 is not started, and its realisation label states the intended check.","evaluate":{"method":"property"},"ref":"TWR-012","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the writer of a tenant","traces":["d-perf-1"],"milestone":16,"realisation":"checked"},
+    {
+      "id": "adm-3305",
+      "kind": "requirement",
+      "statement": "Assigning the platform administration role to a member SHALL grant that member what every installed product gives the role, with no assignment per product.",
+      "rationale": "F-platform-admin-role. One assignment makes a person an administrator of every product the tenant installs (ST-104).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "ADM-3305",
+      "area": "09-administration",
+      "section": "Roles, grants and owners",
+      "inSection": "sec-administration-14",
+      "lifecycle": "active",
+      "boundary": "b-21",
+      "boundaryDetail": "`platform administration role`",
+      "traces": [
+        "d-8419"
+      ],
+      "milestone": 13,
+      "realisation": "checked"
+    },
+    {
+      "id": "krn-3020",
+      "kind": "requirement",
+      "statement": "Product versions SHALL be ordered by a semantic-version comparator that orders pre-release versions, while the platform range check keeps the release comparator, the two agreeing on every version without a pre-release part.",
+      "rationale": "Stage versions are pre-releases of the target; the platform range must not admit them as releases. ST-99.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "KRN-3020",
+      "area": "01-core",
+      "section": "Products and versions",
+      "inSection": "sec-product-guard-2900",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`product version comparator`",
+      "traces": [
+        "d-ds-16"
+      ],
+      "milestone": 13,
+      "realisation": "checked"
+    },
+    {
+      "id": "opr-1813",
+      "kind": "requirement",
+      "statement": "A find-record step SHALL bind the one record of its object that its predicate matches, or null when none matches, and SHALL refuse the invocation with its error code when more than one matches.",
+      "rationale": "ST-150.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "OPR-1813",
+      "area": "10-product",
+      "section": "Tenant operations",
+      "inSection": "sec-composition-4",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`decide-tenant-operation`",
+      "traces": [
+        "d-8306"
+      ],
+      "milestone": 13,
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "crates/kernel/tests/operations.rs::two_readable_matches_refuse_with_the_steps_error_code"
+      ]
+    },
+    {
+      "id": "opr-1814",
+      "kind": "requirement",
+      "statement": "A find-record step SHALL consider only records the invoker may read, so a record outside the invoker's rights is not found and its existence is not revealed.",
+      "rationale": "ST-150.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "OPR-1814",
+      "area": "10-product",
+      "section": "Tenant operations",
+      "inSection": "sec-composition-4",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`decide-tenant-operation`",
+      "traces": [
+        "d-8306"
+      ],
+      "milestone": 13,
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "crates/kernel/tests/operations.rs::a_find_does_not_see_a_record_the_invoker_may_not_read"
+      ]
+    },
+    {
+      "id": "opr-1815",
+      "kind": "requirement",
+      "statement": "A branch step SHALL run its matched steps when its test holds and its unmatched steps otherwise, hold only record and posting steps, and make a binding made inside it visible only there.",
+      "rationale": "ST-150.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "OPR-1815",
+      "area": "10-product",
+      "section": "Tenant operations",
+      "inSection": "sec-composition-4",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`decide-tenant-operation`",
+      "traces": [
+        "d-8306"
+      ],
+      "milestone": 13,
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "crates/kernel/tests/operations.rs::a_toggle_removes_the_callers_reaction_when_present_and_creates_it_otherwise"
+      ]
+    },
+    {
+      "id": "opr-1816",
+      "kind": "requirement",
+      "statement": "A tenant operation whose step reads a binding that no earlier step makes SHALL be refused at definition.",
+      "rationale": "ST-150.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "OPR-1816",
+      "area": "10-product",
+      "section": "Tenant operations",
+      "inSection": "sec-composition-4",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`change-schema`",
+      "traces": [
+        "d-8306"
+      ],
+      "milestone": 13,
+      "realisation": "checked"
+    },
+    {
+      "id": "opr-1817",
+      "kind": "requirement",
+      "statement": "Two concurrent toggles by one person on one subject and kind SHALL leave at most one record, the loser refused with a conflict and a retry deciding again.",
+      "rationale": "ST-150.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "OPR-1817",
+      "area": "10-product",
+      "section": "Tenant operations",
+      "inSection": "sec-composition-4",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`decide-tenant-operation`",
+      "traces": [
+        "d-8306"
+      ],
+      "milestone": 13,
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "crates/kernel/tests/operations.rs::two_concurrent_toggles_by_one_person_leave_at_most_one_reaction"
+      ]
+    },
+    {
+      "id": "cms-3242",
+      "kind": "requirement",
+      "statement": "The tenant rule language SHALL evaluate graphemes(x) to the number of extended grapheme clusters of a text, and len(x) SHALL keep counting Unicode scalar values.",
+      "rationale": "A reaction is one emoji, which may be several code points. ST-151.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "CMS-3242",
+      "area": "07-content",
+      "section": "Arithmetic and time in rules",
+      "inSection": "sec-composition-2",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`tenant rule language`",
+      "traces": [
+        "d-6540"
+      ],
+      "milestone": 13,
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "crates/kernel/tests/text_rules.rs::is_emoji_and_graphemes_hold_for_each_case_of_the_table",
+        "crates/kernel/tests/text_rules.rs::len_still_counts_code_points_where_graphemes_counts_the_clusters"
+      ]
+    },
+    {
+      "id": "cms-3243",
+      "kind": "requirement",
+      "statement": "is_emoji(x) SHALL be true exactly when x is one grapheme that is an emoji (a ZWJ sequence, a flag, a keycap, a tag sequence, a skin-tone sequence or a text-default emoji with VS16), false for other text, digits and symbols, and null for null.",
+      "rationale": "ST-151.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "CMS-3243",
+      "area": "07-content",
+      "section": "Arithmetic and time in rules",
+      "inSection": "sec-composition-2",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`tenant rule language`",
+      "traces": [
+        "d-6540"
+      ],
+      "milestone": 13,
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "crates/kernel/tests/text_rules.rs::is_emoji_and_graphemes_hold_for_each_case_of_the_table"
+      ]
+    },
+    {
+      "id": "cms-3244",
+      "kind": "requirement",
+      "statement": "A text field that declares normalisation nfc SHALL store the NFC form of every value written to it.",
+      "rationale": "ST-151.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "CMS-3244",
+      "area": "07-content",
+      "section": "Arithmetic and time in rules",
+      "inSection": "sec-composition-2",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`text field normalisation`",
+      "traces": [
+        "d-6558"
+      ],
+      "milestone": 13,
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "crates/kernel/tests/text_rules.rs::an_nfc_field_stores_composed_text"
+      ]
+    },
+    {
+      "id": "cms-3245",
+      "kind": "requirement",
+      "statement": "A text field that declares normalisation emoji SHALL store one form for the VS16 and the bare spelling of an emoji, so that a unique constraint refuses the second spelling.",
+      "rationale": "Two spellings of one emoji are one reaction. ST-151.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "CMS-3245",
+      "area": "07-content",
+      "section": "Arithmetic and time in rules",
+      "inSection": "sec-composition-2",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`text field normalisation`",
+      "traces": [
+        "d-6558"
+      ],
+      "milestone": 13,
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "crates/kernel/tests/text_rules.rs::an_emoji_field_stores_the_vs16_form_of_either_spelling",
+        "crates/kernel/tests/text_rules.rs::a_unique_emoji_field_stores_one_value_for_both_spellings_and_refuses_the_second"
+      ]
+    },
+    {
+      "id": "ldg-3223",
+      "kind": "requirement",
+      "statement": "A reverse-ledger step SHALL name a post-ledger step of the same operation and find that step's entry by its reference in a later invocation.",
+      "rationale": "A toggle off reverses what its toggle on posted. ST-152.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "LDG-3223",
+      "area": "10-product",
+      "section": "Balance and journal",
+      "inSection": "sec-ledger-6",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`reverse-ledger`",
+      "traces": [
+        "d-8306"
+      ],
+      "milestone": 13,
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "crates/kernel/tests/operations.rs::a_toggle_that_reverses_its_postings_on_remove_leaves_balances_and_the_cap_count_of_additions"
+      ]
+    },
+    {
+      "id": "agg-3115",
+      "kind": "requirement",
+      "statement": "A view section with a row mark, or with an argument whose source is the principal, SHALL be computed and stored for the reader alone and never served to another reader.",
+      "rationale": "A mark says what this reader did; another reader must never see it. ST-153.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "AGG-3115",
+      "area": "07-content",
+      "section": "Aggregate scope and delivery",
+      "inSection": "sec-content-257",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`strata_kernel::read`",
+      "traces": [
+        "d-5067"
+      ],
+      "milestone": 13,
+      "realisation": "checked",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ag-mark-stays-with-reader"
+      ]
+    },
+    {
+      "id": "agg-3116",
+      "kind": "requirement",
+      "statement": "A screen part SHALL describe a section's marks and joins, and the client page model SHALL receive them on each row.",
+      "rationale": "ST-153.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "AGG-3116",
+      "area": "07-content",
+      "section": "Aggregate scope and delivery",
+      "inSection": "sec-content-257",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`strata_kernel::read`",
+      "traces": [
+        "d-5067"
+      ],
+      "milestone": 13,
+      "realisation": "checked"
+    },
+    {
+      "id": "set-3165",
+      "kind": "requirement",
+      "statement": "A setting definition whose area is not the product that declares it SHALL be refused.",
+      "rationale": "Settings are grouped by area on the Settings screen. ST-154.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "SET-3165",
+      "area": "09-administration",
+      "section": "Setting definitions",
+      "inSection": "sec-administration-7",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "boundaryDetail": "`setting definition`",
+      "traces": [
+        "d-ds-62"
+      ],
+      "milestone": 13,
+      "realisation": "checked"
+    },
+    {
+      "id": "set-3166",
+      "kind": "requirement",
+      "statement": "A write of a value outside the allowed values of a setting (not in its closed list, outside its range, or not the id of a record of its object that the writer may read) SHALL be refused with a stated code and change nothing.",
+      "rationale": "ST-154; OPR-1821 applies the same rules to the operation step.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "SET-3166",
+      "area": "09-administration",
+      "section": "Writing settings",
+      "inSection": "sec-administration-9",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "boundaryDetail": "`setting override`",
+      "traces": [
+        "d-ds-62"
+      ],
+      "milestone": 13,
+      "realisation": "checked"
+    },
+    {
+      "id": "set-3167",
+      "kind": "requirement",
+      "statement": "The setting definitions route SHALL return, for each definition the viewer may see, the effective value, the level it comes from, whether it is locked and the levels the viewer may write.",
+      "rationale": "The generated Settings screen is drawn from this route. ST-154.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "SET-3167",
+      "area": "09-administration",
+      "section": "Setting resolution",
+      "inSection": "sec-administration-8",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "boundaryDetail": "`setting definitions route`",
+      "traces": [
+        "d-ds-62"
+      ],
+      "milestone": 13,
+      "realisation": "checked"
+    },
+    {
+      "id": "set-3168",
+      "kind": "requirement",
+      "statement": "A resolve of a setting SHALL be refused unless the caller holds setting-read.",
+      "rationale": "ST-154.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "SET-3168",
+      "area": "09-administration",
+      "section": "Setting resolution",
+      "inSection": "sec-administration-8",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`setting resolution`",
+      "traces": [
+        "d-ds-62"
+      ],
+      "milestone": 13,
+      "realisation": "checked"
+    },
+    {
+      "id": "set-3169",
+      "kind": "requirement",
+      "statement": "member_names SHALL be declared as a platform-owned tenant setting.",
+      "rationale": "The people table resolves names under it (DS-124). ST-154.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "SET-3169",
+      "area": "09-administration",
+      "section": "Setting definitions",
+      "inSection": "sec-administration-7",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "boundaryDetail": "`setting definition`",
+      "traces": [
+        "d-ds-9"
+      ],
+      "milestone": 13,
+      "realisation": "checked"
+    },
+    {
+      "id": "set-3170",
+      "kind": "requirement",
+      "statement": "The web kernel SHALL read again every open view whose arguments name a setting when a setting notice for that setting arrives.",
+      "rationale": "ST-154.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "SET-3170",
+      "area": "09-administration",
+      "section": "Change, pages and copies",
+      "inSection": "sec-administration-10",
+      "lifecycle": "active",
+      "boundary": "b-16",
+      "boundaryDetail": "`setting notice`",
+      "traces": [
+        "d-ds-62"
+      ],
+      "milestone": 13,
+      "realisation": "checked"
+    },
+    {
+      "id": "opr-1819",
+      "kind": "requirement",
+      "statement": "A tenant operation whose write-setting step names a setting its product does not own, or a level the setting does not allow, SHALL be refused at definition.",
+      "rationale": "ST-160.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "OPR-1819",
+      "area": "10-product",
+      "section": "Tenant operations",
+      "inSection": "sec-composition-4",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`change-schema`",
+      "traces": [
+        "d-ds-62"
+      ],
+      "milestone": 13,
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "crates/kernel/tests/operation_settings.rs::an_operation_that_writes_an_undefined_setting_or_a_closed_level_is_refused_when_defined"
+      ]
+    },
+    {
+      "id": "opr-1820",
+      "kind": "requirement",
+      "statement": "A write-setting step at person level SHALL write only the invoker's own value, and at tenant level SHALL be refused unless the invoker holds setting-write-tenant.",
+      "rationale": "ST-160.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "OPR-1820",
+      "area": "10-product",
+      "section": "Tenant operations",
+      "inSection": "sec-composition-4",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`decide-tenant-operation`",
+      "traces": [
+        "d-ds-62"
+      ],
+      "milestone": 13,
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "crates/kernel/tests/operation_settings.rs::a_person_step_writes_only_the_invokers_own_value_and_makes_one_event",
+        "crates/kernel/tests/operation_settings.rs::a_tenant_step_needs_setting_write_tenant_of_its_invoker"
+      ]
+    },
+    {
+      "id": "opr-1821",
+      "kind": "requirement",
+      "statement": "A write-setting step SHALL apply the type, allowed-values, lock and revision rules of the settings route and append one audit entry and one setting-changed event per write.",
+      "rationale": "ST-160.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "OPR-1821",
+      "area": "10-product",
+      "section": "Tenant operations",
+      "inSection": "sec-composition-4",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`decide-tenant-operation`",
+      "traces": [
+        "d-ds-62"
+      ],
+      "milestone": 13,
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "crates/kernel/tests/operation_settings.rs::a_value_outside_the_allowed_list_is_refused_as_the_settings_route_refuses_it",
+        "crates/kernel/tests/operation_settings.rs::a_range_is_enforced_for_a_tenant_write_as_the_route_enforces_it",
+        "crates/kernel/tests/operation_settings.rs::each_write_of_an_invocation_makes_one_event_and_the_second_reads_the_first"
+      ]
+    },
+    {
+      "id": "krn-3000",
+      "kind": "requirement",
+      "statement": "A composite's when-equals over a computed field SHALL draw the recomputed value after a write.",
+      "rationale": "ST-140.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "KRN-3000",
+      "area": "10-product",
+      "section": "Derived values, sequences and uniqueness",
+      "inSection": "sec-data-query-values",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`page model`",
+      "traces": [
+        "d-8445"
+      ],
+      "milestone": 13,
+      "realisation": "checked"
+    },
+    {
+      "id": "qry-3168",
+      "kind": "requirement",
+      "statement": "A recurring system job per tenant and time-dependent object type SHALL submit refresh-computed as the system principal, follow the next_after cursor until more is false, and start again on the next interval.",
+      "rationale": "The scheduler half that QRY-3022 assumes. ST-161.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "QRY-3168",
+      "area": "10-product",
+      "section": "Derived values, sequences and uniqueness",
+      "inSection": "sec-data-query-values",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`refresh-computed job`",
+      "traces": [
+        "d-8445"
+      ],
+      "milestone": 13,
+      "realisation": "checked",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ds-computed-job-covers-all"
+      ]
+    },
+    {
+      "id": "qry-3169",
+      "kind": "requirement",
+      "statement": "A refresh that finds a computed value unchanged SHALL write nothing to the record.",
+      "rationale": "ST-161.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "QRY-3169",
+      "area": "10-product",
+      "section": "Derived values, sequences and uniqueness",
+      "inSection": "sec-data-query-values",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`refresh-computed`",
+      "traces": [
+        "d-8445"
+      ],
+      "milestone": 13,
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "crates/kernel/tests/computed.rs::a_clock_step_refreshes_only_the_values_that_changed"
+      ]
+    },
+    {
+      "id": "mig-659",
+      "kind": "requirement",
+      "statement": "A data migration declared by an upgrade SHALL run as a durable job in batches of the erasure batch size, one commit each, with its progress in job state and not in records, and planning it SHALL be refused past the scan bound, naming the job.",
+      "rationale": "ST-141.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "MIG-659",
+      "area": "02-tenancy",
+      "section": "Batched runs",
+      "inSection": "sec-migration-4",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`migration job`",
+      "traces": [
+        "d-ds-50"
+      ],
+      "milestone": 13,
+      "realisation": "checked"
+    },
+    {
+      "id": "mig-660",
+      "kind": "requirement",
+      "statement": "Migration writes SHALL emit events of kind migration that no trigger or automation matches, while segments, notices, the search index, aggregate copies and erasure consume them like any write.",
+      "rationale": "Copying a field must not fire every trigger on every record. ST-141.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "MIG-660",
+      "area": "02-tenancy",
+      "section": "Batched runs",
+      "inSection": "sec-migration-4",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`migration job`",
+      "traces": [
+        "d-ds-50"
+      ],
+      "milestone": 13,
+      "realisation": "checked",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-mig-trigger-silent"
+      ]
+    },
+    {
+      "id": "mig-661",
+      "kind": "requirement",
+      "statement": "The rebind commit SHALL require a complete report at a sequence S and finished segment rewrites, run a last pass over records changed after S (refused migration.not-ready when more than a batch), be one schema change within the cap, and be refused while writers or dependents of the old field remain.",
+      "rationale": "ST-141.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "MIG-661",
+      "area": "02-tenancy",
+      "section": "Batched runs",
+      "inSection": "sec-migration-4",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`migration job`",
+      "traces": [
+        "d-ds-50"
+      ],
+      "milestone": 13,
+      "realisation": "checked",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-mig-no-value-lost",
+        "m-mig-rebind-needs-report"
+      ]
+    },
+    {
+      "id": "mig-662",
+      "kind": "requirement",
+      "statement": "A frozen field SHALL refuse a changed value from record intents, other products, automations, imports and write-answers, accept an unchanged value, and leave erasure and retention working.",
+      "rationale": "The freeze is the fallback when the rebind is too large. ST-141.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "MIG-662",
+      "area": "02-tenancy",
+      "section": "Batched runs",
+      "inSection": "sec-migration-4",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`migration job`",
+      "traces": [
+        "d-ds-50"
+      ],
+      "milestone": 13,
+      "realisation": "checked",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-mig-frozen-refuses-change"
+      ]
+    },
+    {
+      "id": "mig-663",
+      "kind": "requirement",
+      "statement": "A conversion SHALL come from the platform vocabulary and its destination SHALL be at least as protected as its source, else the migration is refused, and an undo after the rebind SHALL be a reverse migration, refused with migration.not-invertible when there is no inverse.",
+      "rationale": "ST-141.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "MIG-663",
+      "area": "02-tenancy",
+      "section": "Batched runs",
+      "inSection": "sec-migration-4",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`migration job`",
+      "traces": [
+        "d-ds-50"
+      ],
+      "milestone": 13,
+      "realisation": "checked"
+    },
+    {
+      "id": "mig-664",
+      "kind": "requirement",
+      "statement": "While a migration job runs, an upgrade that alters the migrating fields SHALL be refused with migration.in-progress, while read-rule, policy and invoker changes of the type go through.",
+      "rationale": "ST-141.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "MIG-664",
+      "area": "02-tenancy",
+      "section": "Batched runs",
+      "inSection": "sec-migration-4",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`migration job`",
+      "traces": [
+        "d-ds-50"
+      ],
+      "milestone": 13,
+      "realisation": "checked"
+    },
+    {
+      "id": "mig-708",
+      "kind": "requirement",
+      "statement": "A retype of a stored field that a computed field reads through a reference SHALL recompute the referring records' computed values in the schema change that retypes it.",
+      "rationale": "The retype backfill of ST-161, run as part of the migration job of ST-141.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "MIG-708",
+      "area": "02-tenancy",
+      "section": "Batched runs",
+      "inSection": "sec-migration-4",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`schema change retype`",
+      "traces": [
+        "d-8445"
+      ],
+      "milestone": 13,
+      "realisation": "checked"
+    },
+    {
+      "id": "krn-3021",
+      "kind": "requirement",
+      "statement": "The kernel's need type SHALL include the record events of an object after a sequence, served by the store's events-after read.",
+      "rationale": "The last pass of a rebind reads the records changed after the report. ST-141.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "KRN-3021",
+      "area": "01-core",
+      "section": "Decisions",
+      "inSection": "sec-kernel-2",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`strata_kernel::needs`",
+      "traces": [
+        "d-ds-50"
+      ],
+      "milestone": 13,
+      "realisation": "checked"
+    },
+    {
+      "id": "krn-3022",
+      "kind": "requirement",
+      "statement": "Change assessment and schema rewriting SHALL treat operations and templates as dependents for every schema change.",
+      "rationale": "A rename that misses an operation step leaves the operation naming a field that is gone. ST-141.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "KRN-3022",
+      "area": "02-tenancy",
+      "section": "Change classes, pins and projections",
+      "inSection": "sec-migration-11",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`schema change impact set`",
+      "traces": [
+        "d-ds-50"
+      ],
+      "milestone": 13,
+      "realisation": "checked"
+    }
   ],
   "caseTables": [
     {"id":"cases-storage-conformance","path":"specifications/spec.jsonc","title":"Storage conformance","document":"doc-cases-storage-conformance","body":"# Storage conformance\n\nEvery check an adapter of the store contract passes. The checks are run by `strata_storage_api::conformance::run` against a fresh, empty store.\n\n## Cases\n\n| Case | Establishes |\n|---|---|\n| absent-tenant | A tenant that does not exist loads as absent, with no events |\n| state-equals-kernel | After a sequence of intents the stored state has the canonical hash of the state the kernel computed |\n| stale-commit | A commit based on an old revision conflicts and changes nothing |\n| malformed-commit | A commit whose events do not continue the sequence is refused whole |\n| partial-load | A load returns the records its needs name, and the tenant header |\n| list-containment | A lookup by value finds records whose list field contains the value |\n| tenant-isolation | Equal record identifiers in two tenants resolve to different records |\n| outbox-order | Unpublished events are returned in commit order within each tenant, with per-tenant positions, until marked published for their tenant |\n| publish-after-commit | An event is in the outbox only once its commit is: a refused or conflicting commit leaves nothing there, and marking one tenant published leaves the others waiting |\n| journal-replay | The journal replays through the kernel to the stored state |\n| sessions | Sessions are stored, found by token hash, revoked with a commit and purged |\n| accounts | A login is scoped to its tenant |\n| snapshots | A snapshot restores to a state with the same canonical hash |\n| idempotency | A repeated idempotency key returns the first result and commits nothing; the key is scoped to its tenant and principal, refused for another intent and forgotten after its retention, and a request past its deadline commits nothing |\n| reset | A reset removes everything |\n| ledger | Ledger postings are stored by the commit that decided them and read back whole and through each ledger need; erasure clears the principal and keeps every amount and balance; a snapshot older than an entry is not restored |\n","columns":["Case","Establishes"],"rowCount":16},
