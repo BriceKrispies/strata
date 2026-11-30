@@ -10564,6 +10564,1246 @@
         "a-model-abstraction"
       ],
       "faultBasis": "fault"
+    },
+    {
+      "id": "m-ds-theme-not-patched",
+      "kind": "temporal",
+      "models": "ds-111",
+      "statement": "A contrast pair deployed later never changes a stored theme.",
+      "evaluate": {
+        "method": "never",
+        "scenarios": [
+          "ds-theme-pair-added"
+        ],
+        "occurs": {
+          "event": "ds-theme-set-rewritten"
+        },
+        "negatives": [
+          {
+            "scenario": "ds-theme-pair-added",
+            "faults": [
+              "defect-ds-theme-pair-patches"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ds-theme-step-passes-new-pairs",
+      "kind": "invariant",
+      "models": "ds-111",
+      "statement": "No theme step is stored while it fails a deployed contrast pair.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ds-theme-pair-added"
+        ],
+        "expr": "ds-theme-flow.acceptedFailing == 0",
+        "negatives": [
+          {
+            "scenario": "ds-theme-pair-added",
+            "faults": [
+              "defect-ds-theme-step-unchecked"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ds-theme-hash-in-force",
+      "kind": "invariant",
+      "models": "ds-109",
+      "statement": "The stored hash of a theme is always the hash of the set in force.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ds-theme-pair-added"
+        ],
+        "expr": "ds-theme-flow.storedHash == ds-theme-flow.setInForce",
+        "negatives": [
+          {
+            "scenario": "ds-theme-pair-added",
+            "faults": [
+              "defect-ds-theme-upgrade-keeps-hash"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-ds-no-stale-draft-write",
+      "kind": "invariant",
+      "models": "ds-131",
+      "statement": "No draft write is applied at a revision other than the one it read.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ds-draft-stale-write"
+        ],
+        "expr": "ds-draft-store.staleApplied == 0",
+        "negatives": [
+          {
+            "scenario": "ds-draft-stale-write",
+            "faults": [
+              "defect-ds-draft-write-unchecked"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ds-publish-base-stale-refused",
+      "kind": "temporal",
+      "models": "ds-132",
+      "statement": "A draft is never installed over a base that moved after it was planned.",
+      "evaluate": {
+        "method": "never",
+        "scenarios": [
+          "ds-draft-publish-base-moved"
+        ],
+        "occurs": {
+          "event": "ds-draft-published-on-moved-base"
+        },
+        "negatives": [
+          {
+            "scenario": "ds-draft-publish-base-moved",
+            "faults": [
+              "defect-ds-draft-publish-unchecked"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ds-draft-steps-frame",
+      "kind": "invariant",
+      "models": "ds-133",
+      "statement": "Draft writes and discards never write tenant state.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ds-draft-stale-write"
+        ],
+        "expr": "ds-draft-store.tenantWrites == 0",
+        "negatives": [
+          {
+            "scenario": "ds-draft-stale-write",
+            "faults": [
+              "defect-ds-draft-touches-tenant"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-ds-served-part-in-viewer-class",
+      "kind": "invariant",
+      "models": "ds-140",
+      "statement": "A served part is the part of the class of the reader who asked.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ds-two-viewers-one-class",
+          "ds-team-change-refetch"
+        ],
+        "expr": "ds-class-cache.asks == 0 || ds-class-cache.servedClass == ds-class-cache.askedClass",
+        "negatives": [
+          {
+            "scenario": "ds-two-viewers-one-class",
+            "faults": [
+              "defect-ds-serve-other-class"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-ds-class-part-never-served",
+      "kind": "temporal",
+      "models": "ds-140",
+      "statement": "The unnarrowed class part never leaves the gateway.",
+      "evaluate": {
+        "method": "never",
+        "scenarios": [
+          "ds-two-viewers-one-class"
+        ],
+        "occurs": {
+          "event": "ds-cc-class-part-served"
+        },
+        "negatives": [
+          {
+            "scenario": "ds-two-viewers-one-class",
+            "faults": [
+              "defect-ds-serve-class-part"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-ds-team-change-refetches",
+      "kind": "temporal",
+      "models": "ds-143",
+      "statement": "After a team change the open browser reads the manifest of the new generation, even when the notice is delayed.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "ds-team-change-refetch"
+        ],
+        "occurs": {
+          "event": "ds-cc-browser-refetched"
+        },
+        "negatives": [
+          {
+            "scenario": "ds-team-change-refetch",
+            "faults": [
+              "defect-ds-generation-not-raised"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ds-overlay-never-blocks-upgrade",
+      "kind": "temporal",
+      "models": "ds-153",
+      "statement": "An upgrade that breaks overlay entries is applied.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "ds-upgrade-orphans-overlay"
+        ],
+        "occurs": {
+          "event": "ds-ov-upgrade-applied"
+        },
+        "negatives": [
+          {
+            "scenario": "ds-upgrade-orphans-overlay",
+            "faults": [
+              "defect-ds-overlay-blocks-upgrade"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-ds-orphan-kept",
+      "kind": "invariant",
+      "models": "ds-152",
+      "statement": "Every overlay entry an upgrade orphans is kept.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ds-upgrade-orphans-overlay"
+        ],
+        "expr": "ds-overlay-upgrade.orphansKept == ds-overlay-upgrade.orphansMade",
+        "negatives": [
+          {
+            "scenario": "ds-upgrade-orphans-overlay",
+            "faults": [
+              "defect-ds-orphan-lost"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-ds-orphan-owner-notified",
+      "kind": "temporal",
+      "models": "ds-152",
+      "statement": "The owner is told of orphaned overlay entries, even when the notice is delayed.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "ds-upgrade-orphans-overlay"
+        ],
+        "occurs": {
+          "event": "ds-ov-owner-notified"
+        },
+        "negatives": [
+          {
+            "scenario": "ds-upgrade-orphans-overlay",
+            "faults": [
+              "ds-ov-notify-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ds-staged-invisible-until-last",
+      "kind": "invariant",
+      "models": "ds-162",
+      "statement": "Nothing a staged install creates is reachable by a member before its last stage commits.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ds-staged-install-interrupted-resumed",
+          "ds-staged-install-abandoned"
+        ],
+        "expr": "ds-staged-install-flow.memberVisible == 0 || ds-staged-install-flow.committed == ds-staged-install-flow.last",
+        "negatives": [
+          {
+            "scenario": "ds-staged-install-interrupted-resumed",
+            "faults": [
+              "defect-ds-si-grant-early"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ds-stage-commits-once",
+      "kind": "invariant",
+      "models": "ds-162",
+      "statement": "A staged install that stops and resumes commits each stage once.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ds-staged-install-interrupted-resumed"
+        ],
+        "expr": "ds-staged-install-flow.stageCommits <= 3",
+        "negatives": [
+          {
+            "scenario": "ds-staged-install-interrupted-resumed",
+            "faults": [
+              "defect-ds-si-resume-restarts"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ds-staged-install-finishes",
+      "kind": "temporal",
+      "models": "ds-162",
+      "statement": "A staged install that stops and is resumed completes.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "ds-staged-install-interrupted-resumed"
+        ],
+        "occurs": {
+          "event": "ds-si-complete"
+        },
+        "negatives": [
+          {
+            "scenario": "ds-staged-install-interrupted-resumed",
+            "faults": [
+              "ds-si-resume-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-ds-staging-blocks-other-upgrades",
+      "kind": "temporal",
+      "models": "ds-163",
+      "statement": "No other upgrade of a product is applied while it is staging.",
+      "evaluate": {
+        "method": "never",
+        "scenarios": [
+          "ds-staged-install-concurrent-upgrade"
+        ],
+        "occurs": {
+          "event": "ds-si-other-applied"
+        },
+        "negatives": [
+          {
+            "scenario": "ds-staged-install-concurrent-upgrade",
+            "faults": [
+              "defect-ds-si-other-unchecked"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ds-abandon-restores",
+      "kind": "invariant",
+      "models": "ds-163",
+      "statement": "An abandoned staged install leaves nothing it created.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ds-staged-install-abandoned"
+        ],
+        "expr": "ds-staged-install-flow.abandoned == 0 || ds-staged-install-flow.created == 0",
+        "negatives": [
+          {
+            "scenario": "ds-staged-install-abandoned",
+            "faults": [
+              "defect-ds-si-abandon-keeps"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-ds-driver-stops-within-budget",
+      "kind": "invariant",
+      "models": "ds-184",
+      "statement": "The reference driver counts no more refusals than its budget.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ds-driver-same-code-returns"
+        ],
+        "expr": "ds-agent-driver-flow.refused <= ds-agent-driver-flow.budget",
+        "negatives": [
+          {
+            "scenario": "ds-driver-same-code-returns",
+            "faults": [
+              "ds-drv-budget-stop-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ds-driver-sequence-not-counted",
+      "kind": "temporal",
+      "models": "ds-184",
+      "statement": "Refusals inside a declared restructure sequence do not stop the driver.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "ds-driver-restructure-sequence"
+        ],
+        "occurs": {
+          "event": "ds-drv-sequence-complete"
+        },
+        "negatives": [
+          {
+            "scenario": "ds-driver-restructure-sequence",
+            "faults": [
+              "defect-ds-drv-count-sequence"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-ds-publish-replans-once",
+      "kind": "invariant",
+      "models": "ds-169",
+      "statement": "An owner upgrade plans again at most once.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ds-publish-races-team-change"
+        ],
+        "expr": "ds-publish-flow.replans <= 1",
+        "negatives": [
+          {
+            "scenario": "ds-publish-races-team-change",
+            "faults": [
+              "defect-ds-pub-replan-loop"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ds-publish-applies-unchanged-diff",
+      "kind": "temporal",
+      "models": "ds-169",
+      "statement": "A diff that changed after the owner approved it is never installed.",
+      "evaluate": {
+        "method": "never",
+        "scenarios": [
+          "ds-publish-base-moved"
+        ],
+        "occurs": {
+          "event": "ds-pub-applied-changed-diff"
+        },
+        "negatives": [
+          {
+            "scenario": "ds-publish-base-moved",
+            "faults": [
+              "defect-ds-pub-skip-diff"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ds-publish-once-per-key",
+      "kind": "invariant",
+      "models": "ds-169",
+      "statement": "A publish request delivered twice installs once.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ds-publish-delivered-twice"
+        ],
+        "expr": "ds-publish-flow.applied <= ds-publish-flow.keys",
+        "negatives": [
+          {
+            "scenario": "ds-publish-delivered-twice",
+            "faults": [
+              "defect-ds-pub-no-key"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ds-draft-set-never-wider-than-final",
+      "kind": "invariant",
+      "models": "ds-171",
+      "statement": "A draft set stopped between any two steps serves no element outside the final audience.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ds-draft-set-stopped-each-step"
+        ],
+        "expr": "ds-draft-set-apply-flow.outside == 0",
+        "negatives": [
+          {
+            "scenario": "ds-draft-set-stopped-each-step",
+            "faults": [
+              "defect-ds-dset-widen-first"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ds-no-old-class-part-after-floor",
+      "kind": "invariant",
+      "models": "ds-174",
+      "statement": "After a floor notice no part of the old audience class is drawn, even when the new manifest cannot be read.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ds-floor-notice-part-fetch-fails"
+        ],
+        "expr": "ds-shell-skew-flow.drawnOld == 0",
+        "negatives": [
+          {
+            "scenario": "ds-floor-notice-part-fetch-fails",
+            "faults": [
+              "defect-ds-sk-floor-late-purge"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ds-mismatch-never-drawn",
+      "kind": "temporal",
+      "models": "ds-173",
+      "statement": "A part needing a newer catalogue minor than the shell is never drawn.",
+      "evaluate": {
+        "method": "never",
+        "scenarios": [
+          "ds-swap-parts-delayed"
+        ],
+        "occurs": {
+          "event": "ds-sk-drawn-mismatch"
+        },
+        "negatives": [
+          {
+            "scenario": "ds-swap-parts-delayed",
+            "faults": [
+              "defect-ds-sk-part-unchecked"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-ds-purge-at-most-once",
+      "kind": "invariant",
+      "models": "ds-174",
+      "statement": "A page purges at most once per manifest, however often it sees a rollback.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ds-shell-rollback-older-part"
+        ],
+        "expr": "ds-shell-skew-flow.purgesThisManifest <= 1",
+        "negatives": [
+          {
+            "scenario": "ds-shell-rollback-older-part",
+            "faults": [
+              "defect-ds-sk-rollback-repurge"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ds-move-after-warnings",
+      "kind": "invariant",
+      "models": "ds-175",
+      "statement": "A tenant moves to a new rendering major only after two warnings, and runs at most two migrations.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ds-major-two-behind-move"
+        ],
+        "expr": "(ds-major-lifecycle-flow.moved == 0 || ds-major-lifecycle-flow.warnings >= 2) && ds-major-lifecycle-flow.migrationsRun <= 2",
+        "negatives": [
+          {
+            "scenario": "ds-major-two-behind-move",
+            "faults": [
+              "defect-ds-mj-move-unwarned"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ds-major-move-happens",
+      "kind": "temporal",
+      "models": "ds-175",
+      "statement": "A tenant past end of support is moved once warned.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "ds-major-owner-moves"
+        ],
+        "occurs": {
+          "event": "ds-mj-moved"
+        },
+        "negatives": [
+          {
+            "scenario": "ds-major-owner-moves",
+            "faults": [
+              "ds-mj-move-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-ds-refusal-restores-view",
+      "kind": "invariant",
+      "models": "ds-197",
+      "statement": "Once no write is pending, the row is drawn at the rank the server holds.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ds-gesture-refused",
+          "ds-gesture-double-submit"
+        ],
+        "expr": "ds-pending-write-flow.pending == 1 || ds-pending-write-flow.drawn == ds-pending-write-flow.server",
+        "negatives": [
+          {
+            "scenario": "ds-gesture-refused",
+            "faults": [
+              "defect-ds-refusal-keeps-projection"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-ds-gesture-one-write",
+      "kind": "invariant",
+      "models": "ds-197",
+      "statement": "A gesture made while a write is pending sends no second write.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ds-gesture-double-submit"
+        ],
+        "expr": "ds-pending-write-flow.writesSent == ds-pending-write-flow.accepted",
+        "negatives": [
+          {
+            "scenario": "ds-gesture-double-submit",
+            "faults": [
+              "defect-ds-gesture-while-pending"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ds-wizard-cleared-on-end",
+      "kind": "invariant",
+      "models": "ds-198",
+      "statement": "Wizard state is cleared when the wizard is submitted, discarded or idles out.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ds-wizard-back-and-submit"
+        ],
+        "expr": "ds-wizard-flow.ended == 0 || ds-wizard-flow.stored == 0",
+        "negatives": [
+          {
+            "scenario": "ds-wizard-back-and-submit",
+            "faults": [
+              "defect-ds-wizard-kept-after-submit"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-operation-toggle-at-most-one",
+      "kind": "invariant",
+      "models": "opr-1817",
+      "statement": "Two concurrent toggles by one person leave at most one reaction.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "toggle-twice-concurrent"
+        ],
+        "expr": "reaction-toggle-flow.present <= 1",
+        "negatives": [
+          {
+            "scenario": "toggle-twice-concurrent",
+            "faults": [
+              "defect-toggle-unguarded"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-operation-toggle-loser-retries",
+      "kind": "temporal",
+      "models": "opr-1817",
+      "statement": "The losing toggle decides again.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "toggle-twice-scripted"
+        ],
+        "occurs": {
+          "event": "tg-retried"
+        },
+        "negatives": [
+          {
+            "scenario": "toggle-twice-scripted",
+            "faults": [
+              "tg-retry-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-ledger-reversal-never-double-counts",
+      "kind": "invariant",
+      "models": "ldg-2901",
+      "statement": "A posting is reversed at most once, and the balance is the additions less the reversals.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ledger-toggle-on-off-on"
+        ],
+        "expr": "ledger-reversal-flow.doubleReversed == 0 && ledger-reversal-flow.balance == ledger-reversal-flow.posted - ledger-reversal-flow.reversed",
+        "negatives": [
+          {
+            "scenario": "ledger-toggle-on-off-on",
+            "faults": [
+              "defect-ledger-reversal-applies-twice"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ledger-cap-counts-additions-only",
+      "kind": "invariant",
+      "models": "ldg-2902",
+      "statement": "The cap of a period counts the additions posted in it, and a reversal frees none of it.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ledger-toggle-on-off-on"
+        ],
+        "expr": "ledger-reversal-flow.capUsed == ledger-reversal-flow.posted",
+        "negatives": [
+          {
+            "scenario": "ledger-toggle-on-off-on",
+            "faults": [
+              "defect-ledger-cap-counts-reversal"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-ledger-second-reversal-refused",
+      "kind": "temporal",
+      "models": "ldg-2901",
+      "statement": "A second reversal of one posting is refused.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "ledger-reversal-asked-twice"
+        ],
+        "occurs": {
+          "event": "ldg-reverse-refused"
+        },
+        "negatives": [
+          {
+            "scenario": "ledger-reversal-asked-twice",
+            "faults": [
+              "ledger-reversal-refusal-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-ag-mark-stays-with-reader",
+      "kind": "invariant",
+      "models": "agg-3115",
+      "statement": "A served row mark was computed for the reader who asked.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ag-mark-two-readers"
+        ],
+        "expr": "ag-copy-flow.asks == 0 || ag-copy-flow.servedClass == ag-copy-flow.askedClass",
+        "negatives": [
+          {
+            "scenario": "ag-mark-two-readers",
+            "faults": [
+              "defect-ag-serve-other-class"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-ds-reaction-toggle-reverts",
+      "kind": "invariant",
+      "models": "ds-222",
+      "statement": "A refused reaction toggle is drawn again as the server holds it.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ds-reaction-toggle-refused"
+        ],
+        "expr": "ds-pending-write-flow.pending == 1 || ds-pending-write-flow.drawn == ds-pending-write-flow.server",
+        "negatives": [
+          {
+            "scenario": "ds-reaction-toggle-refused",
+            "faults": [
+              "defect-ds-refusal-keeps-projection"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ds-computed-fresh-after-write",
+      "kind": "invariant",
+      "models": "qry-3021",
+      "statement": "After every write the stored computed value is that of its inputs.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ds-computed-time-turns"
+        ],
+        "expr": "ds-computed-refresh-flow.stored == ds-computed-refresh-flow.input",
+        "negatives": [
+          {
+            "scenario": "ds-computed-time-turns",
+            "faults": [
+              "defect-ds-computed-write-skips"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-ds-computed-clock-bounded",
+      "kind": "invariant",
+      "models": "qry-3022",
+      "statement": "The clock recomputes a computed field only when its value would change, at most once a minute, even when a minute is seen twice.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ds-computed-time-turns"
+        ],
+        "expr": "ds-computed-refresh-flow.wasted == 0",
+        "negatives": [
+          {
+            "scenario": "ds-computed-time-turns",
+            "faults": [
+              "defect-ds-computed-clock-unbounded"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-tick"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ds-computed-job-covers-all",
+      "kind": "temporal",
+      "models": "qry-3168",
+      "statement": "A refresh pass reaches the end of its cursor, whatever the delays and repeats of its replies.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "ds-computed-job-three-batches"
+        ],
+        "occurs": {
+          "event": "ds-crj-complete"
+        },
+        "negatives": [
+          {
+            "scenario": "ds-computed-job-three-batches",
+            "faults": [
+              "defect-ds-computed-job-stops-early"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ds-computed-unchanged-writes-nothing",
+      "kind": "temporal",
+      "models": "qry-3169",
+      "statement": "A refresh writes no record whose computed value is unchanged.",
+      "evaluate": {
+        "method": "never",
+        "scenarios": [
+          "ds-computed-job-three-batches"
+        ],
+        "occurs": {
+          "event": "ds-crj-record-written-unchanged"
+        },
+        "negatives": [
+          {
+            "scenario": "ds-computed-job-three-batches",
+            "faults": [
+              "defect-ds-computed-writes-unchanged"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-mig-no-value-lost",
+      "kind": "invariant",
+      "models": "mig-661",
+      "statement": "A contracted restructure holds the last value any writer wrote, including a write after the copy report.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "mig-rename-with-live-writer",
+          "mig-job-killed-between-batches-run"
+        ],
+        "expr": "mig-restructure-flow.phase < 2 || mig-restructure-flow.newVal == mig-restructure-flow.lastWritten",
+        "negatives": [
+          {
+            "scenario": "mig-rename-with-live-writer",
+            "faults": [
+              "defect-mig-last-pass-skipped"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-mig-rebind-needs-report",
+      "kind": "temporal",
+      "models": "mig-661",
+      "statement": "The rebind never commits before a complete report and a finished segment rewrite.",
+      "evaluate": {
+        "method": "never",
+        "scenarios": [
+          "mig-rebind-requested-early"
+        ],
+        "occurs": {
+          "event": "mig-rebound-early"
+        },
+        "negatives": [
+          {
+            "scenario": "mig-rebind-requested-early",
+            "faults": [
+              "defect-mig-rebind-unchecked"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-mig-trigger-silent",
+      "kind": "temporal",
+      "models": "mig-660",
+      "statement": "No tenant trigger fires on a migration write, even when a batch is run again after a crash.",
+      "evaluate": {
+        "method": "never",
+        "scenarios": [
+          "mig-job-killed-between-batches-run",
+          "mig-rename-with-live-writer"
+        ],
+        "occurs": {
+          "event": "mig-trigger-fired-on-migration"
+        },
+        "negatives": [
+          {
+            "scenario": "mig-job-killed-between-batches-run",
+            "faults": [
+              "defect-mig-trigger-matches-migration"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-mig-frozen-refuses-change",
+      "kind": "temporal",
+      "models": "mig-662",
+      "statement": "A frozen field never takes a changed value.",
+      "evaluate": {
+        "method": "never",
+        "scenarios": [
+          "mig-frozen-write"
+        ],
+        "occurs": {
+          "event": "mig-frozen-change-accepted"
+        },
+        "negatives": [
+          {
+            "scenario": "mig-frozen-write",
+            "faults": [
+              "defect-mig-frozen-check-off"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
     }
   ],
   "uiScenarios": [
@@ -16769,6 +18009,661 @@
       "id": "qh-release",
       "name": "Quiet-hours release",
       "description": "The timer that releases held pushes."
+    },
+    {
+      "id": "ds-theme-step",
+      "name": "Theme step",
+      "description": "The owner defines or changes the theme; passes is 1 when the new derived set meets every deployed contrast pair.",
+      "payload": [
+        {
+          "name": "passes",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "ds-theme-pair-deployed",
+      "name": "Contrast pair deployed",
+      "description": "A catalogue release adds a contrast pair; storedPasses is 1 when the stored set already meets it.",
+      "payload": [
+        {
+          "name": "storedPasses",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "ds-theme-derivation-upgraded",
+      "name": "Derivation upgraded",
+      "description": "The owner moves the theme to a new derivation version, which derives a new set from the stored seeds."
+    },
+    {
+      "id": "ds-theme-step-accepted",
+      "name": "Theme step accepted",
+      "description": "A new derived set is stored with its hash."
+    },
+    {
+      "id": "ds-theme-refused",
+      "name": "Theme step refused",
+      "description": "The step is refused with theme.contrast."
+    },
+    {
+      "id": "ds-theme-warned",
+      "name": "Owner warned",
+      "description": "The owner is told the stored theme fails a newly deployed pair; nothing is blocked."
+    },
+    {
+      "id": "ds-theme-set-rewritten",
+      "name": "Stored set rewritten by a deployment",
+      "description": "A deployment changed a stored theme: the defect D-DS-15 forbids."
+    },
+    {
+      "id": "ds-draft-write",
+      "name": "Draft write",
+      "description": "An agent writes a draft step, naming the revision it read.",
+      "payload": [
+        {
+          "name": "expected",
+          "type": "u64"
+        },
+        {
+          "name": "agent",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "ds-draft-written",
+      "name": "Draft written",
+      "description": "The write applied and the revision moved on."
+    },
+    {
+      "id": "ds-draft-revision-moved",
+      "name": "Draft write refused",
+      "description": "Refused with draft.revision-moved."
+    },
+    {
+      "id": "ds-draft-discard",
+      "name": "Draft discarded",
+      "description": "The builder discards a draft step."
+    },
+    {
+      "id": "ds-draft-publish",
+      "name": "Draft published",
+      "description": "The owner publishes the draft, naming the installed version it was planned against.",
+      "payload": [
+        {
+          "name": "base",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "ds-draft-published",
+      "name": "Draft installed",
+      "description": "The draft is installed as the next product version."
+    },
+    {
+      "id": "ds-draft-base-stale",
+      "name": "Publish refused",
+      "description": "Refused with draft.base-stale."
+    },
+    {
+      "id": "ds-draft-published-on-moved-base",
+      "name": "Draft installed over a moved base",
+      "description": "The defect DS-132 forbids."
+    },
+    {
+      "id": "ds-draft-upgrade-installed",
+      "name": "Product upgrade installed",
+      "description": "Another upgrade of the product is installed while the draft is open."
+    },
+    {
+      "id": "ds-cc-request",
+      "name": "Class part asked",
+      "description": "A reader of an audience class asks for an interface part.",
+      "payload": [
+        {
+          "name": "cls",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "ds-cc-class-part-served",
+      "name": "Class part left the gateway",
+      "description": "The unnarrowed class part was sent to a browser: the defect DS-140 forbids."
+    },
+    {
+      "id": "ds-cc-team-changed",
+      "name": "Team changed",
+      "description": "A team membership or definition changes."
+    },
+    {
+      "id": "ds-cc-generation-notice",
+      "name": "Generation notice",
+      "description": "The raised access generation reaches the open browser.",
+      "payload": [
+        {
+          "name": "gen",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "ds-cc-browser-refetched",
+      "name": "Browser read the manifest again",
+      "description": "The browser purged its parts and read the manifest of the new generation."
+    },
+    {
+      "id": "ds-ov-upgrade-requested",
+      "name": "Upgrade requested",
+      "description": "The owner applies an upgrade; failing is the number of overlay entries it breaks.",
+      "payload": [
+        {
+          "name": "failing",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "ds-ov-upgrade-applied",
+      "name": "Upgrade applied",
+      "description": "The upgrade is installed."
+    },
+    {
+      "id": "ds-ov-upgrade-held",
+      "name": "Upgrade held for an overlay",
+      "description": "The defect DS-153 forbids."
+    },
+    {
+      "id": "ds-ov-owner-notify",
+      "name": "Orphan notice sent",
+      "description": "The notice of orphaned overlay entries is sent to the owner and the author."
+    },
+    {
+      "id": "ds-ov-owner-notified",
+      "name": "Owner notified",
+      "description": "The owner has the list of orphans."
+    },
+    {
+      "id": "ds-si-start",
+      "name": "Staged install started",
+      "description": "The owner approves a staged install of three stages."
+    },
+    {
+      "id": "ds-si-stage",
+      "name": "Stage due",
+      "description": "The job commits stage n.",
+      "payload": [
+        {
+          "name": "n",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "ds-si-resume",
+      "name": "Owner resumes",
+      "description": "The owner resumes a stopped job with step-up."
+    },
+    {
+      "id": "ds-si-complete",
+      "name": "Staged install complete",
+      "description": "The last stage committed."
+    },
+    {
+      "id": "ds-si-other-upgrade",
+      "name": "Another upgrade requested",
+      "description": "Another upgrade of the same product is requested."
+    },
+    {
+      "id": "ds-si-other-refused",
+      "name": "Other upgrade refused",
+      "description": "Refused with upgrade.in-progress."
+    },
+    {
+      "id": "ds-si-other-applied",
+      "name": "Other upgrade applied while staging",
+      "description": "The defect DS-163 forbids."
+    },
+    {
+      "id": "ds-si-abandon",
+      "name": "Owner abandons",
+      "description": "The owner abandons the staged install."
+    },
+    {
+      "id": "ds-si-abandoned",
+      "name": "Staged install abandoned",
+      "description": "Everything the stages created is removed."
+    },
+    {
+      "id": "ds-drv-refused",
+      "name": "Draft write refused",
+      "description": "The driver's write or upgrade is refused; inSeq is 1 inside a declared restructure sequence.",
+      "payload": [
+        {
+          "name": "inSeq",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "ds-drv-check",
+      "name": "Budget check",
+      "description": "The driver compares its count of refusals with its budget."
+    },
+    {
+      "id": "ds-drv-stopped",
+      "name": "Driver stopped",
+      "description": "The driver stops and reports."
+    },
+    {
+      "id": "ds-drv-seq-step",
+      "name": "Sequence step",
+      "description": "The driver applies the next step of a restructure sequence; last is 1 for the contract step.",
+      "payload": [
+        {
+          "name": "last",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "ds-drv-sequence-complete",
+      "name": "Sequence complete",
+      "description": "The restructure sequence reached its contract step."
+    },
+    {
+      "id": "ds-pub-request",
+      "name": "Publish requested",
+      "description": "The owner publishes a revision with an idempotency key.",
+      "payload": [
+        {
+          "name": "key",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "ds-pub-commit",
+      "name": "Publish commits",
+      "description": "The planned diff is committed against the current schema version."
+    },
+    {
+      "id": "ds-pub-schema-changed",
+      "name": "Schema changed",
+      "description": "A concurrent schema change commits; alters is 1 when it changes the planned diff.",
+      "payload": [
+        {
+          "name": "alters",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "ds-pub-applied",
+      "name": "Revision applied",
+      "description": "The revision is installed."
+    },
+    {
+      "id": "ds-pub-replayed",
+      "name": "Publish replayed",
+      "description": "A repeated request with the same key returns the first result."
+    },
+    {
+      "id": "ds-pub-base-moved",
+      "name": "Publish refused",
+      "description": "Refused with product.base-moved."
+    },
+    {
+      "id": "ds-pub-applied-changed-diff",
+      "name": "Changed diff applied",
+      "description": "The defect DS-169 forbids: a diff that changed after the owner approved it was installed."
+    },
+    {
+      "id": "ds-dset-next",
+      "name": "Next draft-set step",
+      "description": "The draft set applies its next step."
+    },
+    {
+      "id": "ds-sk-floor-notice",
+      "name": "Floor notice",
+      "description": "The page hears that its audience floor moved (a role change, counted as narrowing)."
+    },
+    {
+      "id": "ds-sk-manifest-fetch",
+      "name": "Manifest read",
+      "description": "The page reads the new manifest."
+    },
+    {
+      "id": "ds-sk-draw",
+      "name": "Page drawn",
+      "description": "The page draws from the parts it holds."
+    },
+    {
+      "id": "ds-sk-part",
+      "name": "Part arrives",
+      "description": "A part arrives that needs catalogue minor m.",
+      "payload": [
+        {
+          "name": "m",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "ds-sk-reload-notice",
+      "name": "Reload notice",
+      "description": "The part needs a newer shell; the reload notice is shown."
+    },
+    {
+      "id": "ds-sk-drawn-mismatch",
+      "name": "Part drawn by a shell that does not know it",
+      "description": "The defect DS-173 forbids."
+    },
+    {
+      "id": "ds-sk-rollback",
+      "name": "Shell rollback",
+      "description": "The shell is rolled back and finds an older stored part."
+    },
+    {
+      "id": "ds-mj-warning-opened",
+      "name": "Warning opened",
+      "description": "A builder opens the warning of the coming rendering major."
+    },
+    {
+      "id": "ds-mj-owner-mailed",
+      "name": "Owner mailed",
+      "description": "The owner is mailed the warning."
+    },
+    {
+      "id": "ds-mj-move-requested",
+      "name": "Move requested",
+      "description": "The move to the new major is requested, by the owner or at the end-of-support date."
+    },
+    {
+      "id": "ds-mj-moved",
+      "name": "Tenant moved",
+      "description": "The tenant moved to the new rendering major."
+    },
+    {
+      "id": "ds-mj-migration-run",
+      "name": "Major migration run",
+      "description": "One major's migration runs."
+    },
+    {
+      "id": "ds-pw-gesture",
+      "name": "Gesture",
+      "description": "The person drops a row at a rank; ok is 1 when the server will accept the write.",
+      "payload": [
+        {
+          "name": "rank",
+          "type": "u64"
+        },
+        {
+          "name": "ok",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "ds-pw-write-sent",
+      "name": "Write sent",
+      "description": "The kernel sends the operation the gesture names.",
+      "payload": [
+        {
+          "name": "rank",
+          "type": "u64"
+        },
+        {
+          "name": "ok",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "ds-pw-receipt",
+      "name": "Write receipt",
+      "description": "The server accepted the write.",
+      "payload": [
+        {
+          "name": "rank",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "ds-pw-refused",
+      "name": "Write refused",
+      "description": "The server refused the write."
+    },
+    {
+      "id": "ds-wz-step",
+      "name": "Wizard step",
+      "description": "The person completes a wizard step."
+    },
+    {
+      "id": "ds-wz-back",
+      "name": "Wizard back",
+      "description": "The person goes back a step; step outputs are kept."
+    },
+    {
+      "id": "ds-wz-submit",
+      "name": "Wizard submitted",
+      "description": "The wizard is submitted."
+    },
+    {
+      "id": "ds-wz-idle",
+      "name": "Session idle",
+      "description": "The idle session lifetime passes."
+    },
+    {
+      "id": "tg-toggle",
+      "name": "Toggle invoked",
+      "description": "A person toggles a reaction, deciding on a snapshot of version snap.",
+      "payload": [
+        {
+          "name": "snap",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "tg-conflict",
+      "name": "Toggle conflict",
+      "description": "The commit found the version moved and refused with a conflict."
+    },
+    {
+      "id": "tg-retried",
+      "name": "Toggle retried",
+      "description": "The loser decides again on the current snapshot."
+    },
+    {
+      "id": "ldg-post-add",
+      "name": "Addition posted",
+      "description": "A posting adds one under a daily cap that counts additions; ref names the posting.",
+      "payload": [
+        {
+          "name": "ref",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "ldg-cap-refused",
+      "name": "Addition refused by the cap",
+      "description": "The cap of additions for the period is reached."
+    },
+    {
+      "id": "ldg-reverse",
+      "name": "Reversal",
+      "description": "A reversal of the posting ref.",
+      "payload": [
+        {
+          "name": "ref",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "ldg-reverse-refused",
+      "name": "Reversal refused",
+      "description": "Refused with already-reversed or transaction-not-found."
+    },
+    {
+      "id": "ds-cf-write",
+      "name": "Input written",
+      "description": "A write changes an input of the computed field, on the record or a referenced record.",
+      "payload": [
+        {
+          "name": "value",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "ds-cf-tick",
+      "name": "Clock tick",
+      "description": "A minute passes; changes is 1 when the time-dependent value would change at this minute.",
+      "payload": [
+        {
+          "name": "minute",
+          "type": "u64"
+        },
+        {
+          "name": "changes",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "ds-crj-interval",
+      "name": "Refresh interval",
+      "description": "The job's interval comes round."
+    },
+    {
+      "id": "ds-crj-batch",
+      "name": "Refresh batch",
+      "description": "The job submits refresh-computed from cursor n.",
+      "payload": [
+        {
+          "name": "n",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "ds-crj-batch-done",
+      "name": "Refresh batch done",
+      "description": "A batch from cursor n finished.",
+      "payload": [
+        {
+          "name": "n",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "ds-crj-complete",
+      "name": "Refresh pass complete",
+      "description": "The cursor reached the end: more is false."
+    },
+    {
+      "id": "ds-crj-record-written-unchanged",
+      "name": "Unchanged value written",
+      "description": "The defect QRY-3169 forbids."
+    },
+    {
+      "id": "mig-write",
+      "name": "Live write",
+      "description": "The product writes value v to the field being restructured.",
+      "payload": [
+        {
+          "name": "v",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "mig-copy-batch",
+      "name": "Copy batch",
+      "description": "The migration job copies a batch from the old field to the new."
+    },
+    {
+      "id": "mig-migration-write",
+      "name": "Migration write event",
+      "description": "The event a migration write emits, of kind migration."
+    },
+    {
+      "id": "mig-record-changed",
+      "name": "Record changed",
+      "description": "The event an ordinary write emits."
+    },
+    {
+      "id": "mig-report",
+      "name": "Copy report",
+      "description": "The job reports the copy complete at the current sequence."
+    },
+    {
+      "id": "mig-segment-rewritten",
+      "name": "Segments rewritten",
+      "description": "Segment predicates naming the old field are rewritten."
+    },
+    {
+      "id": "mig-rebind",
+      "name": "Rebind requested",
+      "description": "The owner asks for the rebind commit."
+    },
+    {
+      "id": "mig-rebound",
+      "name": "Rebound",
+      "description": "Readers and writers now use the new field."
+    },
+    {
+      "id": "mig-rebind-refused",
+      "name": "Rebind refused",
+      "description": "Refused with migration.not-ready."
+    },
+    {
+      "id": "mig-rebound-early",
+      "name": "Rebound before the report",
+      "description": "The defect MIG-661 forbids."
+    },
+    {
+      "id": "mig-contract",
+      "name": "Contract",
+      "description": "The old field is removed."
+    },
+    {
+      "id": "mig-contracted",
+      "name": "Contracted",
+      "description": "The old field is gone."
+    },
+    {
+      "id": "mig-freeze",
+      "name": "Field frozen",
+      "description": "The rebind is too large; the old field is frozen instead."
+    },
+    {
+      "id": "mig-frozen-refused",
+      "name": "Frozen write refused",
+      "description": "A changed value for a frozen field is refused with field.frozen."
+    },
+    {
+      "id": "mig-frozen-change-accepted",
+      "name": "Frozen field changed",
+      "description": "The defect MIG-662 forbids."
+    },
+    {
+      "id": "mig-trigger-fired",
+      "name": "Trigger fired",
+      "description": "A tenant trigger ran on a record change."
+    },
+    {
+      "id": "mig-trigger-fired-on-migration",
+      "name": "Trigger fired on a migration write",
+      "description": "The defect MIG-660 forbids."
     }
   ],
   "behaviors": [
@@ -47743,6 +49638,3009 @@
         }
       ],
       "realisation": "target"
+    },
+    {
+      "id": "ds-theme-flow",
+      "name": "Tenant theme",
+      "subject": "kernel",
+      "initial": "ds-theme-flow-open",
+      "description": "One tenant theme. Contrast is abstracted to a pass or fail per deployed pair (DS-005 and DS-006 prove the arithmetic). setInForce is the number of the set served, storedHash the number its stored hash was computed from.",
+      "variables": [
+        {
+          "name": "setInForce",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "storedHash",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "failsDeployed",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "warned",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "acceptedFailing",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "deployed",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "ds-theme-flow-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ds-theme-flow-open",
+          "to": "ds-theme-flow-open",
+          "id": "ds-theme-pair-patches",
+          "on": "ds-theme-pair-deployed",
+          "faultOnly": true,
+          "description": "Defect: the deployment re-derives and rewrites the stored theme.",
+          "effects": [
+            {
+              "set": "deployed",
+              "to": "deployed + 1"
+            },
+            {
+              "set": "setInForce",
+              "to": "setInForce + 1"
+            },
+            {
+              "set": "storedHash",
+              "to": "setInForce"
+            },
+            {
+              "emit": "ds-theme-set-rewritten"
+            }
+          ]
+        },
+        {
+          "from": "ds-theme-flow-open",
+          "to": "ds-theme-flow-open",
+          "id": "ds-theme-pair-stored-fails",
+          "on": "ds-theme-pair-deployed",
+          "guard": "event.storedPasses == 0",
+          "effects": [
+            {
+              "set": "deployed",
+              "to": "deployed + 1"
+            },
+            {
+              "set": "failsDeployed",
+              "to": "1"
+            },
+            {
+              "set": "warned",
+              "to": "1"
+            },
+            {
+              "emit": "ds-theme-warned"
+            }
+          ]
+        },
+        {
+          "from": "ds-theme-flow-open",
+          "to": "ds-theme-flow-open",
+          "id": "ds-theme-pair-stored-passes",
+          "on": "ds-theme-pair-deployed",
+          "guard": "event.storedPasses == 1",
+          "effects": [
+            {
+              "set": "deployed",
+              "to": "deployed + 1"
+            }
+          ]
+        },
+        {
+          "from": "ds-theme-flow-open",
+          "to": "ds-theme-flow-open",
+          "id": "ds-theme-step-unchecked",
+          "on": "ds-theme-step",
+          "guard": "event.passes == 0",
+          "faultOnly": true,
+          "description": "Defect: a step is stored without checking the deployed pairs.",
+          "effects": [
+            {
+              "set": "setInForce",
+              "to": "setInForce + 1"
+            },
+            {
+              "set": "storedHash",
+              "to": "setInForce"
+            },
+            {
+              "set": "acceptedFailing",
+              "to": "acceptedFailing + 1"
+            }
+          ]
+        },
+        {
+          "from": "ds-theme-flow-open",
+          "to": "ds-theme-flow-open",
+          "id": "ds-theme-step-ok",
+          "on": "ds-theme-step",
+          "guard": "event.passes == 1",
+          "effects": [
+            {
+              "set": "setInForce",
+              "to": "setInForce + 1"
+            },
+            {
+              "set": "storedHash",
+              "to": "setInForce"
+            },
+            {
+              "set": "failsDeployed",
+              "to": "0"
+            },
+            {
+              "set": "warned",
+              "to": "0"
+            },
+            {
+              "emit": "ds-theme-step-accepted"
+            }
+          ]
+        },
+        {
+          "from": "ds-theme-flow-open",
+          "to": "ds-theme-flow-open",
+          "id": "ds-theme-step-refused",
+          "on": "ds-theme-step",
+          "guard": "event.passes == 0",
+          "effects": [
+            {
+              "emit": "ds-theme-refused"
+            }
+          ]
+        },
+        {
+          "from": "ds-theme-flow-open",
+          "to": "ds-theme-flow-open",
+          "id": "ds-theme-upgrade-keeps-hash",
+          "on": "ds-theme-derivation-upgraded",
+          "faultOnly": true,
+          "description": "Defect: the new derivation is served but the stored hash is the old one.",
+          "effects": [
+            {
+              "set": "setInForce",
+              "to": "setInForce + 1"
+            }
+          ]
+        },
+        {
+          "from": "ds-theme-flow-open",
+          "to": "ds-theme-flow-open",
+          "id": "ds-theme-upgrade",
+          "on": "ds-theme-derivation-upgraded",
+          "effects": [
+            {
+              "set": "setInForce",
+              "to": "setInForce + 1"
+            },
+            {
+              "set": "storedHash",
+              "to": "setInForce"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ds-draft-store",
+      "name": "Draft store",
+      "subject": "kernel",
+      "initial": "ds-draft-store-open",
+      "description": "One draft of one product in the per-tenant draft store: a revision counter guarding writes, and the installed version a publish is checked against. tenantWrites counts writes a draft step makes to tenant state.",
+      "variables": [
+        {
+          "name": "revision",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "installed",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "staleApplied",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "writes",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "tenantWrites",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "published",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "ds-draft-store-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ds-draft-store-open",
+          "to": "ds-draft-store-open",
+          "id": "ds-draft-write-unchecked",
+          "on": "ds-draft-write",
+          "guard": "event.expected != revision",
+          "faultOnly": true,
+          "description": "Defect: a write is applied without comparing the revision.",
+          "effects": [
+            {
+              "set": "revision",
+              "to": "revision + 1"
+            },
+            {
+              "set": "writes",
+              "to": "writes + 1"
+            },
+            {
+              "set": "staleApplied",
+              "to": "staleApplied + 1"
+            }
+          ]
+        },
+        {
+          "from": "ds-draft-store-open",
+          "to": "ds-draft-store-open",
+          "id": "ds-draft-write-ok",
+          "on": "ds-draft-write",
+          "guard": "event.expected == revision",
+          "effects": [
+            {
+              "set": "revision",
+              "to": "revision + 1"
+            },
+            {
+              "set": "writes",
+              "to": "writes + 1"
+            },
+            {
+              "emit": "ds-draft-written"
+            }
+          ]
+        },
+        {
+          "from": "ds-draft-store-open",
+          "to": "ds-draft-store-open",
+          "id": "ds-draft-write-refused",
+          "on": "ds-draft-write",
+          "guard": "event.expected != revision",
+          "effects": [
+            {
+              "emit": "ds-draft-revision-moved"
+            }
+          ]
+        },
+        {
+          "from": "ds-draft-store-open",
+          "to": "ds-draft-store-open",
+          "id": "ds-draft-discard-touches-tenant",
+          "on": "ds-draft-discard",
+          "faultOnly": true,
+          "description": "Defect: discarding a draft step writes to tenant state.",
+          "effects": [
+            {
+              "set": "revision",
+              "to": "revision + 1"
+            },
+            {
+              "set": "tenantWrites",
+              "to": "tenantWrites + 1"
+            }
+          ]
+        },
+        {
+          "from": "ds-draft-store-open",
+          "to": "ds-draft-store-open",
+          "id": "ds-draft-discard-ok",
+          "on": "ds-draft-discard",
+          "effects": [
+            {
+              "set": "revision",
+              "to": "revision + 1"
+            }
+          ]
+        },
+        {
+          "from": "ds-draft-store-open",
+          "to": "ds-draft-store-open",
+          "id": "ds-draft-publish-unchecked",
+          "on": "ds-draft-publish",
+          "guard": "event.base != installed",
+          "faultOnly": true,
+          "description": "Defect: publish does not compare the base with the installed version.",
+          "effects": [
+            {
+              "set": "published",
+              "to": "published + 1"
+            },
+            {
+              "emit": "ds-draft-published-on-moved-base"
+            }
+          ]
+        },
+        {
+          "from": "ds-draft-store-open",
+          "to": "ds-draft-store-open",
+          "id": "ds-draft-publish-ok",
+          "on": "ds-draft-publish",
+          "guard": "event.base == installed",
+          "effects": [
+            {
+              "set": "published",
+              "to": "published + 1"
+            },
+            {
+              "set": "installed",
+              "to": "installed + 1"
+            },
+            {
+              "emit": "ds-draft-published"
+            }
+          ]
+        },
+        {
+          "from": "ds-draft-store-open",
+          "to": "ds-draft-store-open",
+          "id": "ds-draft-publish-refused",
+          "on": "ds-draft-publish",
+          "guard": "event.base != installed",
+          "effects": [
+            {
+              "emit": "ds-draft-base-stale"
+            }
+          ]
+        },
+        {
+          "from": "ds-draft-store-open",
+          "to": "ds-draft-store-open",
+          "id": "ds-draft-upgrade",
+          "on": "ds-draft-upgrade-installed",
+          "effects": [
+            {
+              "set": "installed",
+              "to": "installed + 1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ds-class-cache",
+      "name": "Gateway class-part cache",
+      "subject": "gateway",
+      "initial": "ds-class-cache-open",
+      "description": "The gateway holds class parts keyed by audience class and narrows per request; the access generation of a principal tells open browsers to purge.",
+      "variables": [
+        {
+          "name": "asks",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "askedClass",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "servedClass",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "principalGen",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "browserGen",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "ds-class-cache-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ds-class-cache-open",
+          "to": "ds-class-cache-open",
+          "id": "ds-cc-serve-other-class",
+          "on": "ds-cc-request",
+          "faultOnly": true,
+          "description": "Defect: the part of another class is served.",
+          "effects": [
+            {
+              "set": "asks",
+              "to": "asks + 1"
+            },
+            {
+              "set": "askedClass",
+              "to": "event.cls"
+            },
+            {
+              "set": "servedClass",
+              "to": "event.cls + 1"
+            }
+          ]
+        },
+        {
+          "from": "ds-class-cache-open",
+          "to": "ds-class-cache-open",
+          "id": "ds-cc-serve-class-part",
+          "on": "ds-cc-request",
+          "faultOnly": true,
+          "description": "Defect: the class part itself is sent, not the narrowed result.",
+          "effects": [
+            {
+              "set": "asks",
+              "to": "asks + 1"
+            },
+            {
+              "set": "askedClass",
+              "to": "event.cls"
+            },
+            {
+              "set": "servedClass",
+              "to": "event.cls"
+            },
+            {
+              "emit": "ds-cc-class-part-served"
+            }
+          ]
+        },
+        {
+          "from": "ds-class-cache-open",
+          "to": "ds-class-cache-open",
+          "id": "ds-cc-serve",
+          "on": "ds-cc-request",
+          "effects": [
+            {
+              "set": "asks",
+              "to": "asks + 1"
+            },
+            {
+              "set": "askedClass",
+              "to": "event.cls"
+            },
+            {
+              "set": "servedClass",
+              "to": "event.cls"
+            }
+          ]
+        },
+        {
+          "from": "ds-class-cache-open",
+          "to": "ds-class-cache-open",
+          "id": "ds-cc-generation-not-raised",
+          "on": "ds-cc-team-changed",
+          "faultOnly": true,
+          "description": "Defect: the generation is raised but no notice is sent.",
+          "effects": [
+            {
+              "set": "principalGen",
+              "to": "principalGen + 1"
+            }
+          ]
+        },
+        {
+          "from": "ds-class-cache-open",
+          "to": "ds-class-cache-open",
+          "id": "ds-cc-team-change",
+          "on": "ds-cc-team-changed",
+          "effects": [
+            {
+              "set": "principalGen",
+              "to": "principalGen + 1"
+            },
+            {
+              "emit": "ds-cc-generation-notice",
+              "payload": {
+                "gen": "principalGen"
+              },
+              "after": 1
+            }
+          ]
+        },
+        {
+          "from": "ds-class-cache-open",
+          "to": "ds-class-cache-open",
+          "id": "ds-cc-notice",
+          "on": "ds-cc-generation-notice",
+          "effects": [
+            {
+              "set": "browserGen",
+              "to": "event.gen"
+            },
+            {
+              "emit": "ds-cc-browser-refetched"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ds-overlay-upgrade",
+      "name": "Upgrade planner over overlays",
+      "subject": "control-plane",
+      "initial": "ds-overlay-upgrade-open",
+      "description": "Plans an upgrade against the tenant overlay: failing overlay entries are orphaned and kept, the upgrade goes ahead.",
+      "variables": [
+        {
+          "name": "applied",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "orphansMade",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "orphansKept",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "notified",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "ds-overlay-upgrade-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ds-overlay-upgrade-open",
+          "to": "ds-overlay-upgrade-open",
+          "id": "ds-ov-blocks",
+          "on": "ds-ov-upgrade-requested",
+          "guard": "event.failing > 0",
+          "faultOnly": true,
+          "description": "Defect: an overlay entry blocks the upgrade.",
+          "effects": [
+            {
+              "emit": "ds-ov-upgrade-held"
+            }
+          ]
+        },
+        {
+          "from": "ds-overlay-upgrade-open",
+          "to": "ds-overlay-upgrade-open",
+          "id": "ds-ov-orphan-lost",
+          "on": "ds-ov-upgrade-requested",
+          "faultOnly": true,
+          "description": "Defect: orphaned entries are dropped and no notice is sent.",
+          "effects": [
+            {
+              "set": "applied",
+              "to": "applied + 1"
+            },
+            {
+              "set": "orphansMade",
+              "to": "orphansMade + event.failing"
+            },
+            {
+              "emit": "ds-ov-upgrade-applied"
+            }
+          ]
+        },
+        {
+          "from": "ds-overlay-upgrade-open",
+          "to": "ds-overlay-upgrade-open",
+          "id": "ds-ov-apply",
+          "on": "ds-ov-upgrade-requested",
+          "effects": [
+            {
+              "set": "applied",
+              "to": "applied + 1"
+            },
+            {
+              "set": "orphansMade",
+              "to": "orphansMade + event.failing"
+            },
+            {
+              "set": "orphansKept",
+              "to": "orphansKept + event.failing"
+            },
+            {
+              "emit": "ds-ov-upgrade-applied"
+            },
+            {
+              "emit": "ds-ov-owner-notify",
+              "after": 1
+            }
+          ]
+        },
+        {
+          "from": "ds-overlay-upgrade-open",
+          "to": "ds-overlay-upgrade-open",
+          "id": "ds-ov-notify",
+          "on": "ds-ov-owner-notify",
+          "effects": [
+            {
+              "set": "notified",
+              "to": "notified + 1"
+            },
+            {
+              "emit": "ds-ov-owner-notified"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ds-staged-install-flow",
+      "name": "Staged install job",
+      "subject": "control-plane",
+      "initial": "ds-staged-install-flow-open",
+      "description": "One staged install of three stages. Each stage commits once and schedules the next; memberVisible is 1 when a member could reach anything the job created.",
+      "variables": [
+        {
+          "name": "staging",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "committed",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "stageCommits",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "memberVisible",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "created",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "abandoned",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "last",
+          "type": "number",
+          "initial": 3
+        }
+      ],
+      "states": [
+        {
+          "id": "ds-staged-install-flow-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ds-staged-install-flow-open",
+          "to": "ds-staged-install-flow-open",
+          "id": "ds-si-start-job",
+          "on": "ds-si-start",
+          "guard": "staging == 0 && abandoned == 0",
+          "effects": [
+            {
+              "set": "staging",
+              "to": "1"
+            },
+            {
+              "emit": "ds-si-stage",
+              "payload": {
+                "n": "1"
+              },
+              "after": 1
+            }
+          ]
+        },
+        {
+          "from": "ds-staged-install-flow-open",
+          "to": "ds-staged-install-flow-open",
+          "id": "ds-si-grant-early",
+          "on": "ds-si-stage",
+          "guard": "staging == 1 && event.n == committed + 1 && event.n < last",
+          "faultOnly": true,
+          "description": "Defect: a grant is put in an early stage.",
+          "effects": [
+            {
+              "set": "committed",
+              "to": "event.n"
+            },
+            {
+              "set": "stageCommits",
+              "to": "stageCommits + 1"
+            },
+            {
+              "set": "created",
+              "to": "created + 1"
+            },
+            {
+              "set": "memberVisible",
+              "to": "1"
+            },
+            {
+              "emit": "ds-si-stage",
+              "payload": {
+                "n": "event.n + 1"
+              },
+              "after": 1
+            }
+          ]
+        },
+        {
+          "from": "ds-staged-install-flow-open",
+          "to": "ds-staged-install-flow-open",
+          "id": "ds-si-commit-stage",
+          "on": "ds-si-stage",
+          "guard": "staging == 1 && event.n == committed + 1 && event.n < last",
+          "effects": [
+            {
+              "set": "committed",
+              "to": "event.n"
+            },
+            {
+              "set": "stageCommits",
+              "to": "stageCommits + 1"
+            },
+            {
+              "set": "created",
+              "to": "created + 1"
+            },
+            {
+              "emit": "ds-si-stage",
+              "payload": {
+                "n": "event.n + 1"
+              },
+              "after": 1
+            }
+          ]
+        },
+        {
+          "from": "ds-staged-install-flow-open",
+          "to": "ds-staged-install-flow-open",
+          "id": "ds-si-commit-last",
+          "on": "ds-si-stage",
+          "guard": "staging == 1 && event.n == committed + 1 && event.n == last",
+          "effects": [
+            {
+              "set": "committed",
+              "to": "event.n"
+            },
+            {
+              "set": "stageCommits",
+              "to": "stageCommits + 1"
+            },
+            {
+              "set": "created",
+              "to": "created + 1"
+            },
+            {
+              "set": "memberVisible",
+              "to": "1"
+            },
+            {
+              "set": "staging",
+              "to": "0"
+            },
+            {
+              "emit": "ds-si-complete"
+            }
+          ]
+        },
+        {
+          "from": "ds-staged-install-flow-open",
+          "to": "ds-staged-install-flow-open",
+          "id": "ds-si-resume-restarts",
+          "on": "ds-si-resume",
+          "guard": "staging == 1",
+          "faultOnly": true,
+          "description": "Defect: a resumed job starts again at stage 1.",
+          "effects": [
+            {
+              "set": "committed",
+              "to": "0"
+            },
+            {
+              "emit": "ds-si-stage",
+              "payload": {
+                "n": "1"
+              }
+            }
+          ]
+        },
+        {
+          "from": "ds-staged-install-flow-open",
+          "to": "ds-staged-install-flow-open",
+          "id": "ds-si-resume-job",
+          "on": "ds-si-resume",
+          "guard": "staging == 1",
+          "effects": [
+            {
+              "emit": "ds-si-stage",
+              "payload": {
+                "n": "committed + 1"
+              }
+            }
+          ]
+        },
+        {
+          "from": "ds-staged-install-flow-open",
+          "to": "ds-staged-install-flow-open",
+          "id": "ds-si-other-unchecked",
+          "on": "ds-si-other-upgrade",
+          "guard": "staging == 1",
+          "faultOnly": true,
+          "description": "Defect: the in-progress check is skipped.",
+          "effects": [
+            {
+              "emit": "ds-si-other-applied"
+            }
+          ]
+        },
+        {
+          "from": "ds-staged-install-flow-open",
+          "to": "ds-staged-install-flow-open",
+          "id": "ds-si-other-refuse",
+          "on": "ds-si-other-upgrade",
+          "guard": "staging == 1",
+          "effects": [
+            {
+              "emit": "ds-si-other-refused"
+            }
+          ]
+        },
+        {
+          "from": "ds-staged-install-flow-open",
+          "to": "ds-staged-install-flow-open",
+          "id": "ds-si-abandon-keeps",
+          "on": "ds-si-abandon",
+          "guard": "staging == 1",
+          "faultOnly": true,
+          "description": "Defect: abandoning leaves what the stages created.",
+          "effects": [
+            {
+              "set": "staging",
+              "to": "0"
+            },
+            {
+              "set": "abandoned",
+              "to": "1"
+            },
+            {
+              "emit": "ds-si-abandoned"
+            }
+          ]
+        },
+        {
+          "from": "ds-staged-install-flow-open",
+          "to": "ds-staged-install-flow-open",
+          "id": "ds-si-abandon-job",
+          "on": "ds-si-abandon",
+          "guard": "staging == 1",
+          "effects": [
+            {
+              "set": "staging",
+              "to": "0"
+            },
+            {
+              "set": "abandoned",
+              "to": "1"
+            },
+            {
+              "set": "created",
+              "to": "0"
+            },
+            {
+              "set": "memberVisible",
+              "to": "0"
+            },
+            {
+              "emit": "ds-si-abandoned"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ds-agent-driver-flow",
+      "name": "Reference agent driver",
+      "subject": "agent",
+      "initial": "ds-agent-driver-flow-open",
+      "description": "The reference driver counts refusals outside a declared restructure sequence and stops at its budget (3 here, scaled down from the stated number).",
+      "variables": [
+        {
+          "name": "refused",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "budget",
+          "type": "number",
+          "initial": 3
+        },
+        {
+          "name": "stopped",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "ds-agent-driver-flow-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ds-agent-driver-flow-open",
+          "to": "ds-agent-driver-flow-open",
+          "id": "ds-drv-count-sequence",
+          "on": "ds-drv-refused",
+          "guard": "event.inSeq == 1 && stopped == 0",
+          "faultOnly": true,
+          "description": "Defect: refusals inside a sequence are counted.",
+          "effects": [
+            {
+              "set": "refused",
+              "to": "refused + 1"
+            },
+            {
+              "emit": "ds-drv-check"
+            }
+          ]
+        },
+        {
+          "from": "ds-agent-driver-flow-open",
+          "to": "ds-agent-driver-flow-open",
+          "id": "ds-drv-in-sequence",
+          "on": "ds-drv-refused",
+          "guard": "event.inSeq == 1",
+          "effects": []
+        },
+        {
+          "from": "ds-agent-driver-flow-open",
+          "to": "ds-agent-driver-flow-open",
+          "id": "ds-drv-count",
+          "on": "ds-drv-refused",
+          "guard": "event.inSeq == 0 && stopped == 0",
+          "effects": [
+            {
+              "set": "refused",
+              "to": "refused + 1"
+            },
+            {
+              "emit": "ds-drv-check"
+            }
+          ]
+        },
+        {
+          "from": "ds-agent-driver-flow-open",
+          "to": "ds-agent-driver-flow-open",
+          "id": "ds-drv-after-stop",
+          "on": "ds-drv-refused",
+          "guard": "event.inSeq == 0 && stopped == 1",
+          "effects": []
+        },
+        {
+          "from": "ds-agent-driver-flow-open",
+          "to": "ds-agent-driver-flow-open",
+          "id": "ds-drv-stop",
+          "on": "ds-drv-check",
+          "guard": "stopped == 0 && refused >= budget",
+          "effects": [
+            {
+              "set": "stopped",
+              "to": "1"
+            },
+            {
+              "emit": "ds-drv-stopped"
+            }
+          ]
+        },
+        {
+          "from": "ds-agent-driver-flow-open",
+          "to": "ds-agent-driver-flow-open",
+          "id": "ds-drv-go-on",
+          "on": "ds-drv-check",
+          "guard": "refused < budget",
+          "effects": []
+        },
+        {
+          "from": "ds-agent-driver-flow-open",
+          "to": "ds-agent-driver-flow-open",
+          "id": "ds-drv-seq-next",
+          "on": "ds-drv-seq-step",
+          "guard": "stopped == 0 && event.last == 0",
+          "effects": []
+        },
+        {
+          "from": "ds-agent-driver-flow-open",
+          "to": "ds-agent-driver-flow-open",
+          "id": "ds-drv-seq-done",
+          "on": "ds-drv-seq-step",
+          "guard": "stopped == 0 && event.last == 1",
+          "effects": [
+            {
+              "emit": "ds-drv-sequence-complete"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ds-publish-flow",
+      "name": "Owner publish",
+      "subject": "control-plane",
+      "initial": "ds-publish-flow-open",
+      "description": "The owner upgrade by revision: plan against a schema version, commit only an unchanged diff, plan again at most once on a conflict, keyed by idempotency key.",
+      "variables": [
+        {
+          "name": "schemaVersion",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "planned",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "pending",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "replans",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "diffChanged",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "lastKey",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "keys",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "applied",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "ds-publish-flow-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ds-publish-flow-open",
+          "to": "ds-publish-flow-open",
+          "id": "ds-pub-no-key",
+          "on": "ds-pub-request",
+          "guard": "event.key == lastKey",
+          "faultOnly": true,
+          "description": "Defect: the version is checked before the key, so a repeat is planned again.",
+          "effects": [
+            {
+              "set": "planned",
+              "to": "schemaVersion"
+            },
+            {
+              "set": "pending",
+              "to": "pending + 1"
+            },
+            {
+              "set": "lastKey",
+              "to": "event.key"
+            },
+            {
+              "emit": "ds-pub-commit",
+              "after": 2
+            }
+          ]
+        },
+        {
+          "from": "ds-publish-flow-open",
+          "to": "ds-publish-flow-open",
+          "id": "ds-pub-repeat",
+          "on": "ds-pub-request",
+          "guard": "event.key == lastKey",
+          "effects": [
+            {
+              "emit": "ds-pub-replayed"
+            }
+          ]
+        },
+        {
+          "from": "ds-publish-flow-open",
+          "to": "ds-publish-flow-open",
+          "id": "ds-pub-plan",
+          "on": "ds-pub-request",
+          "guard": "event.key != lastKey",
+          "effects": [
+            {
+              "set": "planned",
+              "to": "schemaVersion"
+            },
+            {
+              "set": "pending",
+              "to": "pending + 1"
+            },
+            {
+              "set": "lastKey",
+              "to": "event.key"
+            },
+            {
+              "set": "keys",
+              "to": "keys + 1"
+            },
+            {
+              "emit": "ds-pub-commit",
+              "after": 2
+            }
+          ]
+        },
+        {
+          "from": "ds-publish-flow-open",
+          "to": "ds-publish-flow-open",
+          "id": "ds-pub-change",
+          "on": "ds-pub-schema-changed",
+          "effects": [
+            {
+              "set": "schemaVersion",
+              "to": "schemaVersion + 1"
+            },
+            {
+              "set": "diffChanged",
+              "to": "event.alters"
+            }
+          ]
+        },
+        {
+          "from": "ds-publish-flow-open",
+          "to": "ds-publish-flow-open",
+          "id": "ds-pub-commit-ok",
+          "on": "ds-pub-commit",
+          "guard": "pending > 0 && schemaVersion == planned",
+          "effects": [
+            {
+              "set": "pending",
+              "to": "pending - 1"
+            },
+            {
+              "set": "applied",
+              "to": "applied + 1"
+            },
+            {
+              "emit": "ds-pub-applied"
+            }
+          ]
+        },
+        {
+          "from": "ds-publish-flow-open",
+          "to": "ds-publish-flow-open",
+          "id": "ds-pub-skip-diff",
+          "on": "ds-pub-commit",
+          "guard": "pending > 0 && schemaVersion != planned && diffChanged == 1",
+          "faultOnly": true,
+          "description": "Defect: the diff is not compared again after a conflict.",
+          "effects": [
+            {
+              "set": "pending",
+              "to": "pending - 1"
+            },
+            {
+              "set": "applied",
+              "to": "applied + 1"
+            },
+            {
+              "emit": "ds-pub-applied-changed-diff"
+            }
+          ]
+        },
+        {
+          "from": "ds-publish-flow-open",
+          "to": "ds-publish-flow-open",
+          "id": "ds-pub-replan-loop",
+          "on": "ds-pub-commit",
+          "guard": "pending > 0 && schemaVersion != planned && diffChanged == 0",
+          "faultOnly": true,
+          "description": "Defect: re-plans without a bound.",
+          "effects": [
+            {
+              "set": "replans",
+              "to": "replans + 1"
+            },
+            {
+              "set": "planned",
+              "to": "schemaVersion"
+            },
+            {
+              "emit": "ds-pub-commit",
+              "after": 2
+            }
+          ]
+        },
+        {
+          "from": "ds-publish-flow-open",
+          "to": "ds-publish-flow-open",
+          "id": "ds-pub-replan",
+          "on": "ds-pub-commit",
+          "guard": "pending > 0 && schemaVersion != planned && diffChanged == 0 && replans == 0",
+          "effects": [
+            {
+              "set": "replans",
+              "to": "replans + 1"
+            },
+            {
+              "set": "planned",
+              "to": "schemaVersion"
+            },
+            {
+              "emit": "ds-pub-commit",
+              "after": 2
+            }
+          ]
+        },
+        {
+          "from": "ds-publish-flow-open",
+          "to": "ds-publish-flow-open",
+          "id": "ds-pub-refuse",
+          "on": "ds-pub-commit",
+          "guard": "pending > 0 && schemaVersion != planned",
+          "effects": [
+            {
+              "set": "pending",
+              "to": "pending - 1"
+            },
+            {
+              "emit": "ds-pub-base-moved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ds-draft-set-apply-flow",
+      "name": "Draft set application",
+      "subject": "control-plane",
+      "initial": "ds-draft-set-apply-flow-open",
+      "description": "A draft set of a narrowing group change, a product draft, a widening group change and an overlay. outside is 1 while an element is served to an audience wider than the final one.",
+      "variables": [
+        {
+          "name": "step",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "narrowed",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "served",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "widened",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "outside",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "ds-draft-set-apply-flow-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ds-draft-set-apply-flow-open",
+          "to": "ds-draft-set-apply-flow-open",
+          "id": "ds-dset-widen-first",
+          "on": "ds-dset-next",
+          "guard": "step == 0",
+          "faultOnly": true,
+          "description": "Defect: the widening is applied before the narrowing and the product draft.",
+          "effects": [
+            {
+              "set": "step",
+              "to": "1"
+            },
+            {
+              "set": "widened",
+              "to": "1"
+            },
+            {
+              "set": "outside",
+              "to": "1"
+            }
+          ]
+        },
+        {
+          "from": "ds-draft-set-apply-flow-open",
+          "to": "ds-draft-set-apply-flow-open",
+          "id": "ds-dset-narrow",
+          "on": "ds-dset-next",
+          "guard": "step == 0",
+          "effects": [
+            {
+              "set": "step",
+              "to": "1"
+            },
+            {
+              "set": "narrowed",
+              "to": "1"
+            }
+          ]
+        },
+        {
+          "from": "ds-draft-set-apply-flow-open",
+          "to": "ds-draft-set-apply-flow-open",
+          "id": "ds-dset-product",
+          "on": "ds-dset-next",
+          "guard": "step == 1",
+          "effects": [
+            {
+              "set": "step",
+              "to": "2"
+            },
+            {
+              "set": "served",
+              "to": "1"
+            }
+          ]
+        },
+        {
+          "from": "ds-draft-set-apply-flow-open",
+          "to": "ds-draft-set-apply-flow-open",
+          "id": "ds-dset-widen",
+          "on": "ds-dset-next",
+          "guard": "step == 2",
+          "effects": [
+            {
+              "set": "step",
+              "to": "3"
+            },
+            {
+              "set": "widened",
+              "to": "1"
+            }
+          ]
+        },
+        {
+          "from": "ds-draft-set-apply-flow-open",
+          "to": "ds-draft-set-apply-flow-open",
+          "id": "ds-dset-overlay",
+          "on": "ds-dset-next",
+          "guard": "step == 3",
+          "effects": [
+            {
+              "set": "step",
+              "to": "4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ds-shell-skew-flow",
+      "name": "Client version skew",
+      "subject": "web-application",
+      "initial": "ds-shell-skew-flow-open",
+      "description": "The page's parts against its shell: old-class parts are purged on a floor notice, a part needing a newer minor is not drawn, and a rollback purges at most once per manifest.",
+      "variables": [
+        {
+          "name": "shellMinor",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "floorHeard",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "oldParts",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "drawnOld",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "purgesThisManifest",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "ds-shell-skew-flow-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ds-shell-skew-flow-open",
+          "to": "ds-shell-skew-flow-open",
+          "id": "ds-sk-floor-late-purge",
+          "on": "ds-sk-floor-notice",
+          "faultOnly": true,
+          "description": "Defect: purges only after the new manifest arrives.",
+          "effects": [
+            {
+              "set": "floorHeard",
+              "to": "1"
+            },
+            {
+              "emit": "ds-sk-manifest-fetch",
+              "after": 1
+            }
+          ]
+        },
+        {
+          "from": "ds-shell-skew-flow-open",
+          "to": "ds-shell-skew-flow-open",
+          "id": "ds-sk-floor",
+          "on": "ds-sk-floor-notice",
+          "effects": [
+            {
+              "set": "floorHeard",
+              "to": "1"
+            },
+            {
+              "set": "oldParts",
+              "to": "0"
+            },
+            {
+              "emit": "ds-sk-manifest-fetch",
+              "after": 1
+            }
+          ]
+        },
+        {
+          "from": "ds-shell-skew-flow-open",
+          "to": "ds-shell-skew-flow-open",
+          "id": "ds-sk-manifest",
+          "on": "ds-sk-manifest-fetch",
+          "effects": [
+            {
+              "set": "oldParts",
+              "to": "0"
+            },
+            {
+              "set": "purgesThisManifest",
+              "to": "0"
+            }
+          ]
+        },
+        {
+          "from": "ds-shell-skew-flow-open",
+          "to": "ds-shell-skew-flow-open",
+          "id": "ds-sk-draw-old",
+          "on": "ds-sk-draw",
+          "guard": "floorHeard == 1 && oldParts > 0",
+          "effects": [
+            {
+              "set": "drawnOld",
+              "to": "drawnOld + 1"
+            }
+          ]
+        },
+        {
+          "from": "ds-shell-skew-flow-open",
+          "to": "ds-shell-skew-flow-open",
+          "id": "ds-sk-draw-ok",
+          "on": "ds-sk-draw",
+          "guard": "floorHeard == 0 || oldParts == 0",
+          "effects": []
+        },
+        {
+          "from": "ds-shell-skew-flow-open",
+          "to": "ds-shell-skew-flow-open",
+          "id": "ds-sk-part-unchecked",
+          "on": "ds-sk-part",
+          "guard": "event.m > shellMinor",
+          "faultOnly": true,
+          "description": "Defect: the contract version is ignored.",
+          "effects": [
+            {
+              "emit": "ds-sk-drawn-mismatch"
+            }
+          ]
+        },
+        {
+          "from": "ds-shell-skew-flow-open",
+          "to": "ds-shell-skew-flow-open",
+          "id": "ds-sk-part-held",
+          "on": "ds-sk-part",
+          "guard": "event.m <= shellMinor",
+          "effects": []
+        },
+        {
+          "from": "ds-shell-skew-flow-open",
+          "to": "ds-shell-skew-flow-open",
+          "id": "ds-sk-part-newer",
+          "on": "ds-sk-part",
+          "guard": "event.m > shellMinor",
+          "effects": [
+            {
+              "emit": "ds-sk-reload-notice"
+            }
+          ]
+        },
+        {
+          "from": "ds-shell-skew-flow-open",
+          "to": "ds-shell-skew-flow-open",
+          "id": "ds-sk-rollback-repurge",
+          "on": "ds-sk-rollback",
+          "faultOnly": true,
+          "description": "Defect: every rollback purges again.",
+          "effects": [
+            {
+              "set": "purgesThisManifest",
+              "to": "purgesThisManifest + 1"
+            }
+          ]
+        },
+        {
+          "from": "ds-shell-skew-flow-open",
+          "to": "ds-shell-skew-flow-open",
+          "id": "ds-sk-rollback-purge",
+          "on": "ds-sk-rollback",
+          "guard": "purgesThisManifest == 0",
+          "effects": [
+            {
+              "set": "purgesThisManifest",
+              "to": "1"
+            }
+          ]
+        },
+        {
+          "from": "ds-shell-skew-flow-open",
+          "to": "ds-shell-skew-flow-open",
+          "id": "ds-sk-rollback-held",
+          "on": "ds-sk-rollback",
+          "guard": "purgesThisManifest > 0",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "ds-major-lifecycle-flow",
+      "name": "Tenant rendering major",
+      "subject": "control-plane",
+      "initial": "ds-major-lifecycle-flow-open",
+      "description": "A tenant two majors behind. A move needs two warnings; when the end-of-support date comes first, the owner is mailed until there are two.",
+      "variables": [
+        {
+          "name": "warnings",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "moved",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "behind",
+          "type": "number",
+          "initial": 2
+        },
+        {
+          "name": "migrationsRun",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "ds-major-lifecycle-flow-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ds-major-lifecycle-flow-open",
+          "to": "ds-major-lifecycle-flow-open",
+          "id": "ds-mj-warn",
+          "on": "ds-mj-warning-opened",
+          "effects": [
+            {
+              "set": "warnings",
+              "to": "warnings + 1"
+            }
+          ]
+        },
+        {
+          "from": "ds-major-lifecycle-flow-open",
+          "to": "ds-major-lifecycle-flow-open",
+          "id": "ds-mj-mail",
+          "on": "ds-mj-owner-mailed",
+          "effects": [
+            {
+              "set": "warnings",
+              "to": "warnings + 1"
+            }
+          ]
+        },
+        {
+          "from": "ds-major-lifecycle-flow-open",
+          "to": "ds-major-lifecycle-flow-open",
+          "id": "ds-mj-move-unwarned",
+          "on": "ds-mj-move-requested",
+          "guard": "moved == 0 && warnings < 2",
+          "faultOnly": true,
+          "description": "Defect: the move does not wait for two warnings.",
+          "effects": [
+            {
+              "set": "moved",
+              "to": "1"
+            },
+            {
+              "emit": "ds-mj-moved"
+            },
+            {
+              "emit": "ds-mj-migration-run",
+              "after": 1
+            },
+            {
+              "emit": "ds-mj-migration-run",
+              "after": 2
+            }
+          ]
+        },
+        {
+          "from": "ds-major-lifecycle-flow-open",
+          "to": "ds-major-lifecycle-flow-open",
+          "id": "ds-mj-mail-first",
+          "on": "ds-mj-move-requested",
+          "guard": "moved == 0 && warnings < 2",
+          "effects": [
+            {
+              "emit": "ds-mj-owner-mailed",
+              "after": 1
+            },
+            {
+              "emit": "ds-mj-move-requested",
+              "after": 2
+            }
+          ]
+        },
+        {
+          "from": "ds-major-lifecycle-flow-open",
+          "to": "ds-major-lifecycle-flow-open",
+          "id": "ds-mj-move",
+          "on": "ds-mj-move-requested",
+          "guard": "moved == 0 && warnings >= 2",
+          "effects": [
+            {
+              "set": "moved",
+              "to": "1"
+            },
+            {
+              "emit": "ds-mj-moved"
+            },
+            {
+              "emit": "ds-mj-migration-run",
+              "after": 1
+            },
+            {
+              "emit": "ds-mj-migration-run",
+              "after": 2
+            }
+          ]
+        },
+        {
+          "from": "ds-major-lifecycle-flow-open",
+          "to": "ds-major-lifecycle-flow-open",
+          "id": "ds-mj-migrate",
+          "on": "ds-mj-migration-run",
+          "guard": "migrationsRun < behind",
+          "effects": [
+            {
+              "set": "migrationsRun",
+              "to": "migrationsRun + 1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ds-pending-write-flow",
+      "name": "Pending write of a row",
+      "subject": "web-application",
+      "initial": "ds-pending-write-flow-open",
+      "description": "The kernel's pending state for one row: drawn is the rank shown, server the rank the server holds.",
+      "variables": [
+        {
+          "name": "pending",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "drawn",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "server",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "writesSent",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "accepted",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "ds-pending-write-flow-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ds-pending-write-flow-open",
+          "to": "ds-pending-write-flow-open",
+          "id": "ds-pw-gesture-while-pending",
+          "on": "ds-pw-gesture",
+          "guard": "pending == 1",
+          "faultOnly": true,
+          "description": "Defect: a gesture while a write is pending sends a second write.",
+          "effects": [
+            {
+              "set": "drawn",
+              "to": "event.rank"
+            },
+            {
+              "set": "writesSent",
+              "to": "writesSent + 1"
+            },
+            {
+              "emit": "ds-pw-write-sent",
+              "payload": {
+                "rank": "event.rank",
+                "ok": "event.ok"
+              }
+            }
+          ]
+        },
+        {
+          "from": "ds-pending-write-flow-open",
+          "to": "ds-pending-write-flow-open",
+          "id": "ds-pw-gesture-ok",
+          "on": "ds-pw-gesture",
+          "guard": "pending == 0",
+          "effects": [
+            {
+              "set": "pending",
+              "to": "1"
+            },
+            {
+              "set": "drawn",
+              "to": "event.rank"
+            },
+            {
+              "set": "writesSent",
+              "to": "writesSent + 1"
+            },
+            {
+              "set": "accepted",
+              "to": "accepted + 1"
+            },
+            {
+              "emit": "ds-pw-write-sent",
+              "payload": {
+                "rank": "event.rank",
+                "ok": "event.ok"
+              }
+            }
+          ]
+        },
+        {
+          "from": "ds-pending-write-flow-open",
+          "to": "ds-pending-write-flow-open",
+          "id": "ds-pw-gesture-held",
+          "on": "ds-pw-gesture",
+          "guard": "pending == 1",
+          "effects": []
+        },
+        {
+          "from": "ds-pending-write-flow-open",
+          "to": "ds-pending-write-flow-open",
+          "id": "ds-pw-settle",
+          "on": "ds-pw-receipt",
+          "effects": [
+            {
+              "set": "pending",
+              "to": "0"
+            },
+            {
+              "set": "server",
+              "to": "event.rank"
+            },
+            {
+              "set": "drawn",
+              "to": "event.rank"
+            }
+          ]
+        },
+        {
+          "from": "ds-pending-write-flow-open",
+          "to": "ds-pending-write-flow-open",
+          "id": "ds-pw-refusal-keeps",
+          "on": "ds-pw-refused",
+          "faultOnly": true,
+          "description": "Defect: a refusal leaves the projection drawn.",
+          "effects": [
+            {
+              "set": "pending",
+              "to": "0"
+            }
+          ]
+        },
+        {
+          "from": "ds-pending-write-flow-open",
+          "to": "ds-pending-write-flow-open",
+          "id": "ds-pw-revert",
+          "on": "ds-pw-refused",
+          "effects": [
+            {
+              "set": "pending",
+              "to": "0"
+            },
+            {
+              "set": "drawn",
+              "to": "server"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ds-pending-write-server",
+      "name": "Server deciding a row write",
+      "subject": "runtime",
+      "initial": "ds-pending-write-server-open",
+      "description": "Answers a write with a receipt or a refusal.",
+      "variables": [],
+      "states": [
+        {
+          "id": "ds-pending-write-server-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ds-pending-write-server-open",
+          "to": "ds-pending-write-server-open",
+          "id": "ds-pw-accept",
+          "on": "ds-pw-write-sent",
+          "guard": "event.ok == 1",
+          "effects": [
+            {
+              "emit": "ds-pw-receipt",
+              "payload": {
+                "rank": "event.rank"
+              },
+              "after": 1
+            }
+          ]
+        },
+        {
+          "from": "ds-pending-write-server-open",
+          "to": "ds-pending-write-server-open",
+          "id": "ds-pw-refuse",
+          "on": "ds-pw-write-sent",
+          "guard": "event.ok == 0",
+          "effects": [
+            {
+              "emit": "ds-pw-refused",
+              "after": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ds-wizard-flow",
+      "name": "Wizard state",
+      "subject": "web-application",
+      "initial": "ds-wizard-flow-open",
+      "description": "Wizard state held in the kernel and the drafts store until submission, discard or idle expiry.",
+      "variables": [
+        {
+          "name": "step",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "stored",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "ended",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "ds-wizard-flow-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ds-wizard-flow-open",
+          "to": "ds-wizard-flow-open",
+          "id": "ds-wz-next",
+          "on": "ds-wz-step",
+          "guard": "ended == 0",
+          "effects": [
+            {
+              "set": "step",
+              "to": "step + 1"
+            },
+            {
+              "set": "stored",
+              "to": "1"
+            }
+          ]
+        },
+        {
+          "from": "ds-wizard-flow-open",
+          "to": "ds-wizard-flow-open",
+          "id": "ds-wz-prev",
+          "on": "ds-wz-back",
+          "guard": "ended == 0 && step > 0",
+          "effects": [
+            {
+              "set": "step",
+              "to": "step - 1"
+            }
+          ]
+        },
+        {
+          "from": "ds-wizard-flow-open",
+          "to": "ds-wizard-flow-open",
+          "id": "ds-wz-submit-keeps",
+          "on": "ds-wz-submit",
+          "guard": "ended == 0",
+          "faultOnly": true,
+          "description": "Defect: the stored state is kept after submission.",
+          "effects": [
+            {
+              "set": "ended",
+              "to": "1"
+            }
+          ]
+        },
+        {
+          "from": "ds-wizard-flow-open",
+          "to": "ds-wizard-flow-open",
+          "id": "ds-wz-submitted",
+          "on": "ds-wz-submit",
+          "guard": "ended == 0",
+          "effects": [
+            {
+              "set": "ended",
+              "to": "1"
+            },
+            {
+              "set": "stored",
+              "to": "0"
+            }
+          ]
+        },
+        {
+          "from": "ds-wizard-flow-open",
+          "to": "ds-wizard-flow-open",
+          "id": "ds-wz-expire",
+          "on": "ds-wz-idle",
+          "guard": "ended == 0",
+          "effects": [
+            {
+              "set": "ended",
+              "to": "1"
+            },
+            {
+              "set": "stored",
+              "to": "0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reaction-toggle-flow",
+      "name": "Reaction toggle",
+      "subject": "kernel",
+      "initial": "reaction-toggle-flow-open",
+      "description": "One (person, message, kind): find the reaction, branch to create or delete it, commit guarded by the snapshot version.",
+      "variables": [
+        {
+          "name": "present",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "conflicts",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "reaction-toggle-flow-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "reaction-toggle-flow-open",
+          "to": "reaction-toggle-flow-open",
+          "id": "tg-commit-unguarded",
+          "on": "tg-toggle",
+          "guard": "event.snap != version",
+          "faultOnly": true,
+          "description": "Defect: the commit ignores the version check and the unique constraint.",
+          "effects": [
+            {
+              "set": "present",
+              "to": "present + 1"
+            },
+            {
+              "set": "version",
+              "to": "version + 1"
+            }
+          ]
+        },
+        {
+          "from": "reaction-toggle-flow-open",
+          "to": "reaction-toggle-flow-open",
+          "id": "tg-create",
+          "on": "tg-toggle",
+          "guard": "event.snap == version && present == 0",
+          "effects": [
+            {
+              "set": "present",
+              "to": "1"
+            },
+            {
+              "set": "version",
+              "to": "version + 1"
+            }
+          ]
+        },
+        {
+          "from": "reaction-toggle-flow-open",
+          "to": "reaction-toggle-flow-open",
+          "id": "tg-delete",
+          "on": "tg-toggle",
+          "guard": "event.snap == version && present == 1",
+          "effects": [
+            {
+              "set": "present",
+              "to": "0"
+            },
+            {
+              "set": "version",
+              "to": "version + 1"
+            }
+          ]
+        },
+        {
+          "from": "reaction-toggle-flow-open",
+          "to": "reaction-toggle-flow-open",
+          "id": "tg-refuse",
+          "on": "tg-toggle",
+          "guard": "event.snap != version",
+          "effects": [
+            {
+              "set": "conflicts",
+              "to": "conflicts + 1"
+            },
+            {
+              "emit": "tg-conflict"
+            }
+          ]
+        },
+        {
+          "from": "reaction-toggle-flow-open",
+          "to": "reaction-toggle-flow-open",
+          "id": "tg-retry",
+          "on": "tg-conflict",
+          "effects": [
+            {
+              "emit": "tg-retried"
+            },
+            {
+              "emit": "tg-toggle",
+              "payload": {
+                "snap": "version"
+              },
+              "after": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ledger-reversal-flow",
+      "name": "Ledger reversal under an additions cap",
+      "subject": "kernel",
+      "initial": "ledger-reversal-flow-open",
+      "description": "Postings and reversals of one account under a period cap of 2 that counts additions only. lastRev is the ref of the last reversed posting; refs are posted in increasing order.",
+      "variables": [
+        {
+          "name": "balance",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "posted",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "reversed",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "capUsed",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "cap",
+          "type": "number",
+          "initial": 2
+        },
+        {
+          "name": "lastRev",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "lastPosted",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "doubleReversed",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "ledger-reversal-flow-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ledger-reversal-flow-open",
+          "to": "ledger-reversal-flow-open",
+          "id": "ldg-add",
+          "on": "ldg-post-add",
+          "guard": "capUsed < cap",
+          "effects": [
+            {
+              "set": "posted",
+              "to": "posted + 1"
+            },
+            {
+              "set": "balance",
+              "to": "balance + 1"
+            },
+            {
+              "set": "capUsed",
+              "to": "capUsed + 1"
+            },
+            {
+              "set": "lastPosted",
+              "to": "event.ref"
+            }
+          ]
+        },
+        {
+          "from": "ledger-reversal-flow-open",
+          "to": "ledger-reversal-flow-open",
+          "id": "ldg-add-refused",
+          "on": "ldg-post-add",
+          "guard": "capUsed >= cap",
+          "effects": [
+            {
+              "emit": "ldg-cap-refused"
+            }
+          ]
+        },
+        {
+          "from": "ledger-reversal-flow-open",
+          "to": "ledger-reversal-flow-open",
+          "id": "ldg-reverse-twice",
+          "on": "ldg-reverse",
+          "guard": "event.ref == lastRev",
+          "faultOnly": true,
+          "description": "Defect: a second reversal of one posting is applied.",
+          "effects": [
+            {
+              "set": "reversed",
+              "to": "reversed + 1"
+            },
+            {
+              "set": "balance",
+              "to": "balance - 1"
+            },
+            {
+              "set": "doubleReversed",
+              "to": "doubleReversed + 1"
+            }
+          ]
+        },
+        {
+          "from": "ledger-reversal-flow-open",
+          "to": "ledger-reversal-flow-open",
+          "id": "ldg-reverse-frees-cap",
+          "on": "ldg-reverse",
+          "guard": "event.ref > lastRev && event.ref <= lastPosted",
+          "faultOnly": true,
+          "description": "Defect: a reversal frees capacity under the cap.",
+          "effects": [
+            {
+              "set": "reversed",
+              "to": "reversed + 1"
+            },
+            {
+              "set": "balance",
+              "to": "balance - 1"
+            },
+            {
+              "set": "lastRev",
+              "to": "event.ref"
+            },
+            {
+              "set": "capUsed",
+              "to": "capUsed - 1"
+            }
+          ]
+        },
+        {
+          "from": "ledger-reversal-flow-open",
+          "to": "ledger-reversal-flow-open",
+          "id": "ldg-reverse-ok",
+          "on": "ldg-reverse",
+          "guard": "event.ref > lastRev && event.ref <= lastPosted",
+          "effects": [
+            {
+              "set": "reversed",
+              "to": "reversed + 1"
+            },
+            {
+              "set": "balance",
+              "to": "balance - 1"
+            },
+            {
+              "set": "lastRev",
+              "to": "event.ref"
+            }
+          ]
+        },
+        {
+          "from": "ledger-reversal-flow-open",
+          "to": "ledger-reversal-flow-open",
+          "id": "ldg-reverse-refuse",
+          "on": "ldg-reverse",
+          "guard": "event.ref <= lastRev || event.ref > lastPosted",
+          "effects": [
+            {
+              "emit": "ldg-reverse-refused"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ds-computed-refresh-flow",
+      "name": "Computed field",
+      "subject": "kernel",
+      "initial": "ds-computed-refresh-flow-open",
+      "description": "One computed field: its input, its stored value, and the minute of its last clock recompute. wasted counts clock recomputes that changed nothing or repeated within a minute.",
+      "variables": [
+        {
+          "name": "input",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "stored",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "lastMinute",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "recomputes",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "wasted",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "ds-computed-refresh-flow-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ds-computed-refresh-flow-open",
+          "to": "ds-computed-refresh-flow-open",
+          "id": "ds-cf-write-skips",
+          "on": "ds-cf-write",
+          "faultOnly": true,
+          "description": "Defect: the write does not recompute in its transaction.",
+          "effects": [
+            {
+              "set": "input",
+              "to": "event.value"
+            }
+          ]
+        },
+        {
+          "from": "ds-computed-refresh-flow-open",
+          "to": "ds-computed-refresh-flow-open",
+          "id": "ds-cf-write-ok",
+          "on": "ds-cf-write",
+          "effects": [
+            {
+              "set": "input",
+              "to": "event.value"
+            },
+            {
+              "set": "stored",
+              "to": "event.value"
+            }
+          ]
+        },
+        {
+          "from": "ds-computed-refresh-flow-open",
+          "to": "ds-computed-refresh-flow-open",
+          "id": "ds-cf-clock-unbounded",
+          "on": "ds-cf-tick",
+          "guard": "event.changes == 0 || event.minute <= lastMinute",
+          "faultOnly": true,
+          "description": "Defect: the clock recomputes on every tick.",
+          "effects": [
+            {
+              "set": "recomputes",
+              "to": "recomputes + 1"
+            },
+            {
+              "set": "wasted",
+              "to": "wasted + 1"
+            }
+          ]
+        },
+        {
+          "from": "ds-computed-refresh-flow-open",
+          "to": "ds-computed-refresh-flow-open",
+          "id": "ds-cf-clock",
+          "on": "ds-cf-tick",
+          "guard": "event.changes == 1 && event.minute > lastMinute",
+          "effects": [
+            {
+              "set": "recomputes",
+              "to": "recomputes + 1"
+            },
+            {
+              "set": "lastMinute",
+              "to": "event.minute"
+            }
+          ]
+        },
+        {
+          "from": "ds-computed-refresh-flow-open",
+          "to": "ds-computed-refresh-flow-open",
+          "id": "ds-cf-clock-idle",
+          "on": "ds-cf-tick",
+          "guard": "event.changes == 0 || event.minute <= lastMinute",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "ds-computed-refresh-job",
+      "name": "refresh-computed job",
+      "subject": "automation-worker",
+      "initial": "ds-computed-refresh-job-open",
+      "description": "One tenant and time-dependent object type, three batches of records. A batch reply names its cursor; a stale or repeated reply is ignored.",
+      "variables": [
+        {
+          "name": "running",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "cursor",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "initial": 3
+        },
+        {
+          "name": "refreshed",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "ds-computed-refresh-job-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ds-computed-refresh-job-open",
+          "to": "ds-computed-refresh-job-open",
+          "id": "ds-crj-start",
+          "on": "ds-crj-interval",
+          "guard": "running == 0",
+          "effects": [
+            {
+              "set": "running",
+              "to": "1"
+            },
+            {
+              "set": "cursor",
+              "to": "0"
+            },
+            {
+              "emit": "ds-crj-batch",
+              "payload": {
+                "n": "0"
+              }
+            }
+          ]
+        },
+        {
+          "from": "ds-computed-refresh-job-open",
+          "to": "ds-computed-refresh-job-open",
+          "id": "ds-crj-busy",
+          "on": "ds-crj-interval",
+          "guard": "running == 1",
+          "effects": []
+        },
+        {
+          "from": "ds-computed-refresh-job-open",
+          "to": "ds-computed-refresh-job-open",
+          "id": "ds-crj-run",
+          "on": "ds-crj-batch",
+          "effects": [
+            {
+              "emit": "ds-crj-batch-done",
+              "payload": {
+                "n": "event.n"
+              },
+              "after": 1
+            }
+          ]
+        },
+        {
+          "from": "ds-computed-refresh-job-open",
+          "to": "ds-computed-refresh-job-open",
+          "id": "ds-crj-writes-unchanged",
+          "on": "ds-crj-batch-done",
+          "guard": "running == 1 && event.n == cursor",
+          "faultOnly": true,
+          "description": "Defect: a refresh writes records whose value did not change.",
+          "effects": [
+            {
+              "set": "refreshed",
+              "to": "refreshed + 1"
+            },
+            {
+              "set": "cursor",
+              "to": "cursor + 1"
+            },
+            {
+              "emit": "ds-crj-record-written-unchanged"
+            },
+            {
+              "emit": "ds-crj-batch",
+              "payload": {
+                "n": "cursor"
+              }
+            }
+          ]
+        },
+        {
+          "from": "ds-computed-refresh-job-open",
+          "to": "ds-computed-refresh-job-open",
+          "id": "ds-crj-stops-early",
+          "on": "ds-crj-batch-done",
+          "guard": "running == 1 && event.n == cursor && event.n + 1 < total",
+          "faultOnly": true,
+          "description": "Defect: the job stops before more is false.",
+          "effects": [
+            {
+              "set": "refreshed",
+              "to": "refreshed + 1"
+            },
+            {
+              "set": "cursor",
+              "to": "cursor + 1"
+            },
+            {
+              "set": "running",
+              "to": "0"
+            }
+          ]
+        },
+        {
+          "from": "ds-computed-refresh-job-open",
+          "to": "ds-computed-refresh-job-open",
+          "id": "ds-crj-next",
+          "on": "ds-crj-batch-done",
+          "guard": "running == 1 && event.n == cursor && event.n + 1 < total",
+          "effects": [
+            {
+              "set": "refreshed",
+              "to": "refreshed + 1"
+            },
+            {
+              "set": "cursor",
+              "to": "cursor + 1"
+            },
+            {
+              "emit": "ds-crj-batch",
+              "payload": {
+                "n": "cursor"
+              }
+            }
+          ]
+        },
+        {
+          "from": "ds-computed-refresh-job-open",
+          "to": "ds-computed-refresh-job-open",
+          "id": "ds-crj-last",
+          "on": "ds-crj-batch-done",
+          "guard": "running == 1 && event.n == cursor && event.n + 1 == total",
+          "effects": [
+            {
+              "set": "refreshed",
+              "to": "refreshed + 1"
+            },
+            {
+              "set": "cursor",
+              "to": "cursor + 1"
+            },
+            {
+              "set": "running",
+              "to": "0"
+            },
+            {
+              "emit": "ds-crj-complete"
+            }
+          ]
+        },
+        {
+          "from": "ds-computed-refresh-job-open",
+          "to": "ds-computed-refresh-job-open",
+          "id": "ds-crj-stale",
+          "on": "ds-crj-batch-done",
+          "guard": "running == 0 || event.n != cursor",
+          "effects": []
+        }
+      ]
+    },
+    {
+      "id": "mig-restructure-flow",
+      "name": "Field restructure",
+      "subject": "migration-job",
+      "initial": "mig-restructure-flow-open",
+      "description": "Rename of a required field through expand, copy, report, segment rewrite, rebind and contract. phase is 0 before the rebind, 2 after it, 3 contracted; lastWritten is the last value any writer wrote.",
+      "variables": [
+        {
+          "name": "phase",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "oldVal",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "newVal",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "lastWritten",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "reported",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "segmentPending",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "frozen",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "mig-restructure-flow-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "mig-restructure-flow-open",
+          "to": "mig-restructure-flow-open",
+          "id": "mig-write-frozen-unchecked",
+          "on": "mig-write",
+          "guard": "frozen == 1 && event.v != oldVal",
+          "faultOnly": true,
+          "description": "Defect: the freeze check is off.",
+          "effects": [
+            {
+              "set": "oldVal",
+              "to": "event.v"
+            },
+            {
+              "set": "lastWritten",
+              "to": "event.v"
+            },
+            {
+              "emit": "mig-frozen-change-accepted"
+            }
+          ]
+        },
+        {
+          "from": "mig-restructure-flow-open",
+          "to": "mig-restructure-flow-open",
+          "id": "mig-write-frozen",
+          "on": "mig-write",
+          "guard": "frozen == 1 && event.v != oldVal",
+          "effects": [
+            {
+              "emit": "mig-frozen-refused"
+            }
+          ]
+        },
+        {
+          "from": "mig-restructure-flow-open",
+          "to": "mig-restructure-flow-open",
+          "id": "mig-write-old",
+          "on": "mig-write",
+          "guard": "phase < 2 && (frozen == 0 || event.v == oldVal)",
+          "effects": [
+            {
+              "set": "oldVal",
+              "to": "event.v"
+            },
+            {
+              "set": "lastWritten",
+              "to": "event.v"
+            },
+            {
+              "emit": "mig-record-changed"
+            }
+          ]
+        },
+        {
+          "from": "mig-restructure-flow-open",
+          "to": "mig-restructure-flow-open",
+          "id": "mig-write-new",
+          "on": "mig-write",
+          "guard": "phase >= 2",
+          "effects": [
+            {
+              "set": "newVal",
+              "to": "event.v"
+            },
+            {
+              "set": "lastWritten",
+              "to": "event.v"
+            },
+            {
+              "emit": "mig-record-changed"
+            }
+          ]
+        },
+        {
+          "from": "mig-restructure-flow-open",
+          "to": "mig-restructure-flow-open",
+          "id": "mig-copy",
+          "on": "mig-copy-batch",
+          "guard": "phase < 2",
+          "effects": [
+            {
+              "set": "newVal",
+              "to": "oldVal"
+            },
+            {
+              "emit": "mig-migration-write"
+            }
+          ]
+        },
+        {
+          "from": "mig-restructure-flow-open",
+          "to": "mig-restructure-flow-open",
+          "id": "mig-do-report",
+          "on": "mig-report",
+          "guard": "phase < 2",
+          "effects": [
+            {
+              "set": "reported",
+              "to": "1"
+            }
+          ]
+        },
+        {
+          "from": "mig-restructure-flow-open",
+          "to": "mig-restructure-flow-open",
+          "id": "mig-segments",
+          "on": "mig-segment-rewritten",
+          "effects": [
+            {
+              "set": "segmentPending",
+              "to": "0"
+            }
+          ]
+        },
+        {
+          "from": "mig-restructure-flow-open",
+          "to": "mig-restructure-flow-open",
+          "id": "mig-rebind-unchecked",
+          "on": "mig-rebind",
+          "guard": "phase < 2 && (reported == 0 || segmentPending == 1)",
+          "faultOnly": true,
+          "description": "Defect: the rebind does not check the report and the segment rewrite.",
+          "effects": [
+            {
+              "set": "phase",
+              "to": "2"
+            },
+            {
+              "set": "newVal",
+              "to": "oldVal"
+            },
+            {
+              "emit": "mig-rebound-early"
+            }
+          ]
+        },
+        {
+          "from": "mig-restructure-flow-open",
+          "to": "mig-restructure-flow-open",
+          "id": "mig-rebind-skip-last-pass",
+          "on": "mig-rebind",
+          "guard": "phase < 2 && reported == 1 && segmentPending == 0",
+          "faultOnly": true,
+          "description": "Defect: the last pass over records changed after the report is skipped.",
+          "effects": [
+            {
+              "set": "phase",
+              "to": "2"
+            },
+            {
+              "emit": "mig-rebound"
+            }
+          ]
+        },
+        {
+          "from": "mig-restructure-flow-open",
+          "to": "mig-restructure-flow-open",
+          "id": "mig-do-rebind",
+          "on": "mig-rebind",
+          "guard": "phase < 2 && reported == 1 && segmentPending == 0",
+          "effects": [
+            {
+              "set": "phase",
+              "to": "2"
+            },
+            {
+              "set": "newVal",
+              "to": "oldVal"
+            },
+            {
+              "emit": "mig-rebound"
+            }
+          ]
+        },
+        {
+          "from": "mig-restructure-flow-open",
+          "to": "mig-restructure-flow-open",
+          "id": "mig-rebind-not-ready",
+          "on": "mig-rebind",
+          "guard": "phase < 2 && (reported == 0 || segmentPending == 1)",
+          "effects": [
+            {
+              "emit": "mig-rebind-refused"
+            }
+          ]
+        },
+        {
+          "from": "mig-restructure-flow-open",
+          "to": "mig-restructure-flow-open",
+          "id": "mig-do-contract",
+          "on": "mig-contract",
+          "guard": "phase == 2",
+          "effects": [
+            {
+              "set": "phase",
+              "to": "3"
+            },
+            {
+              "emit": "mig-contracted"
+            }
+          ]
+        },
+        {
+          "from": "mig-restructure-flow-open",
+          "to": "mig-restructure-flow-open",
+          "id": "mig-do-freeze",
+          "on": "mig-freeze",
+          "guard": "phase < 2",
+          "effects": [
+            {
+              "set": "frozen",
+              "to": "1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mig-trigger-watch",
+      "name": "Tenant trigger",
+      "subject": "automation-worker",
+      "initial": "mig-trigger-watch-open",
+      "description": "A trigger on record changes of the restructured type.",
+      "variables": [
+        {
+          "name": "fired",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "mig-trigger-watch-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "mig-trigger-watch-open",
+          "to": "mig-trigger-watch-open",
+          "id": "mig-trigger-on-change",
+          "on": "mig-record-changed",
+          "effects": [
+            {
+              "set": "fired",
+              "to": "fired + 1"
+            },
+            {
+              "emit": "mig-trigger-fired"
+            }
+          ]
+        },
+        {
+          "from": "mig-trigger-watch-open",
+          "to": "mig-trigger-watch-open",
+          "id": "mig-trigger-on-migration",
+          "on": "mig-migration-write",
+          "faultOnly": true,
+          "description": "Defect: the trigger matches migration events.",
+          "effects": [
+            {
+              "emit": "mig-trigger-fired-on-migration"
+            }
+          ]
+        }
+      ]
     }
   ],
   "faults": [
@@ -50595,6 +55493,585 @@
       "kind": "disable-transition",
       "transition": "qh-release-held",
       "description": "The defect that NTF-4068 forbids."
+    },
+    {
+      "id": "ds-theme-pair-deployed-midway",
+      "name": "A catalogue release deploys a pair the stored theme fails",
+      "kind": "inject-event",
+      "event": "ds-theme-pair-deployed",
+      "at": 1,
+      "payload": {
+        "storedPasses": 0
+      },
+      "description": "A release lands between two theme steps of the owner and adds a pair the stored set fails."
+    },
+    {
+      "id": "defect-ds-theme-pair-patches",
+      "name": "A deployment rewrites the stored theme",
+      "kind": "enable-transition",
+      "transition": "ds-theme-pair-patches",
+      "description": "The defect DS-111 forbids."
+    },
+    {
+      "id": "defect-ds-theme-step-unchecked",
+      "name": "A theme step failing a deployed pair is stored",
+      "kind": "enable-transition",
+      "transition": "ds-theme-step-unchecked",
+      "description": "The defect DS-111 forbids."
+    },
+    {
+      "id": "defect-ds-theme-upgrade-keeps-hash",
+      "name": "A derivation upgrade leaves the old hash",
+      "kind": "enable-transition",
+      "transition": "ds-theme-upgrade-keeps-hash",
+      "description": "The defect DS-109 forbids."
+    },
+    {
+      "id": "ds-draft-first-write-delayed",
+      "name": "The first agent's write arrives late",
+      "kind": "delay-event",
+      "event": "ds-draft-write",
+      "occurrence": 1,
+      "by": 2,
+      "description": "Both agents read revision 0; the first agent's write is delayed in transit, so the second lands first."
+    },
+    {
+      "id": "ds-draft-upgrade-midway",
+      "name": "An upgrade is installed between plan and publish",
+      "kind": "inject-event",
+      "event": "ds-draft-upgrade-installed",
+      "at": 1,
+      "description": "A concurrent upgrade of the product is installed after the draft was planned and before it is published."
+    },
+    {
+      "id": "defect-ds-draft-write-unchecked",
+      "name": "A stale draft write is applied",
+      "kind": "enable-transition",
+      "transition": "ds-draft-write-unchecked",
+      "description": "The defect DS-131 forbids."
+    },
+    {
+      "id": "defect-ds-draft-publish-unchecked",
+      "name": "A draft is installed over a moved base",
+      "kind": "enable-transition",
+      "transition": "ds-draft-publish-unchecked",
+      "description": "The defect DS-132 forbids."
+    },
+    {
+      "id": "defect-ds-draft-touches-tenant",
+      "name": "A draft step writes tenant state",
+      "kind": "enable-transition",
+      "transition": "ds-draft-discard-touches-tenant",
+      "description": "The defect DS-133 forbids."
+    },
+    {
+      "id": "ds-cc-notice-delayed",
+      "name": "The generation notice arrives late",
+      "kind": "delay-event",
+      "event": "ds-cc-generation-notice",
+      "by": 4,
+      "description": "The notice is delayed while a request of the old generation is in flight."
+    },
+    {
+      "id": "defect-ds-serve-other-class",
+      "name": "A part of another class is served",
+      "kind": "enable-transition",
+      "transition": "ds-cc-serve-other-class",
+      "description": "The defect DS-140 forbids."
+    },
+    {
+      "id": "defect-ds-serve-class-part",
+      "name": "The class part leaves the gateway",
+      "kind": "enable-transition",
+      "transition": "ds-cc-serve-class-part",
+      "description": "The defect DS-140 forbids."
+    },
+    {
+      "id": "defect-ds-generation-not-raised",
+      "name": "A team change sends no notice",
+      "kind": "enable-transition",
+      "transition": "ds-cc-generation-not-raised",
+      "description": "The defect DS-143 forbids."
+    },
+    {
+      "id": "ds-ov-notice-delayed",
+      "name": "The orphan notice arrives late",
+      "kind": "delay-event",
+      "event": "ds-ov-owner-notify",
+      "by": 5,
+      "description": "The mail of the notice is delayed."
+    },
+    {
+      "id": "defect-ds-overlay-blocks-upgrade",
+      "name": "An overlay holds an upgrade",
+      "kind": "enable-transition",
+      "transition": "ds-ov-blocks",
+      "description": "The defect DS-153 forbids."
+    },
+    {
+      "id": "defect-ds-orphan-lost",
+      "name": "Orphans are dropped",
+      "kind": "enable-transition",
+      "transition": "ds-ov-orphan-lost",
+      "description": "The defect DS-152 forbids."
+    },
+    {
+      "id": "ds-ov-notify-disabled",
+      "name": "The orphan notice is never delivered",
+      "kind": "disable-transition",
+      "transition": "ds-ov-notify",
+      "description": "Shows that the claim that the owner is notified can fail."
+    },
+    {
+      "id": "ds-si-interrupted",
+      "name": "The job stops before stage 2",
+      "kind": "drop-event",
+      "event": "ds-si-stage",
+      "occurrence": 2,
+      "description": "The job is stopped after stage 1 commits; stage 2 never runs until the owner resumes."
+    },
+    {
+      "id": "ds-si-other-upgrade-midway",
+      "name": "Another upgrade arrives mid-staging",
+      "kind": "inject-event",
+      "event": "ds-si-other-upgrade",
+      "at": 2,
+      "description": "A concurrent owner action asks for another upgrade of the product during stage 2."
+    },
+    {
+      "id": "defect-ds-si-grant-early",
+      "name": "A grant is staged early",
+      "kind": "enable-transition",
+      "transition": "ds-si-grant-early",
+      "description": "The defect DS-160 and DS-021 forbid."
+    },
+    {
+      "id": "defect-ds-si-resume-restarts",
+      "name": "A resume restarts from stage 1",
+      "kind": "enable-transition",
+      "transition": "ds-si-resume-restarts",
+      "description": "The defect DS-162 forbids."
+    },
+    {
+      "id": "defect-ds-si-other-unchecked",
+      "name": "Another upgrade applies while staging",
+      "kind": "enable-transition",
+      "transition": "ds-si-other-unchecked",
+      "description": "The defect DS-163 forbids."
+    },
+    {
+      "id": "defect-ds-si-abandon-keeps",
+      "name": "Abandon leaves created entities",
+      "kind": "enable-transition",
+      "transition": "ds-si-abandon-keeps",
+      "description": "The defect DS-163 forbids."
+    },
+    {
+      "id": "ds-si-resume-disabled",
+      "name": "A stopped job cannot resume",
+      "kind": "disable-transition",
+      "transition": "ds-si-resume-job",
+      "description": "Shows that the claim that a resumed install finishes can fail."
+    },
+    {
+      "id": "ds-drv-budget-stop-disabled",
+      "name": "The driver has no budget stop",
+      "kind": "disable-transition",
+      "transition": "ds-drv-stop",
+      "description": "The defect DS-184 forbids."
+    },
+    {
+      "id": "defect-ds-drv-count-sequence",
+      "name": "Sequence refusals are counted",
+      "kind": "enable-transition",
+      "transition": "ds-drv-count-sequence",
+      "description": "The defect DS-184 forbids."
+    },
+    {
+      "id": "ds-drv-refusal-repeated",
+      "name": "A refusal is reported twice",
+      "kind": "duplicate-event",
+      "event": "ds-drv-refused",
+      "occurrence": 1,
+      "description": "The gateway's refusal reaches the driver twice."
+    },
+    {
+      "id": "ds-pub-team-change-1",
+      "name": "A team schema change commits between plan and commit",
+      "kind": "inject-event",
+      "event": "ds-pub-schema-changed",
+      "at": 1,
+      "payload": {
+        "alters": 0
+      },
+      "description": "A concurrent change by the team that does not touch the planned diff."
+    },
+    {
+      "id": "ds-pub-team-change-2",
+      "name": "A second team schema change during the re-plan",
+      "kind": "inject-event",
+      "event": "ds-pub-schema-changed",
+      "at": 3,
+      "payload": {
+        "alters": 0
+      },
+      "description": "Another concurrent change lands while the re-planned commit is pending."
+    },
+    {
+      "id": "ds-pub-diff-change",
+      "name": "A concurrent change alters the planned diff",
+      "kind": "inject-event",
+      "event": "ds-pub-schema-changed",
+      "at": 1,
+      "payload": {
+        "alters": 1
+      },
+      "description": "A concurrent change touches an entity the revision changes."
+    },
+    {
+      "id": "ds-pub-request-redelivered",
+      "name": "The publish request is delivered twice",
+      "kind": "duplicate-event",
+      "event": "ds-pub-request",
+      "by": 1,
+      "description": "The owner's request is retried with the same idempotency key."
+    },
+    {
+      "id": "defect-ds-pub-no-key",
+      "name": "The version is checked before the key",
+      "kind": "enable-transition",
+      "transition": "ds-pub-no-key",
+      "description": "The defect DS-169 forbids."
+    },
+    {
+      "id": "defect-ds-pub-skip-diff",
+      "name": "The diff is not compared again",
+      "kind": "enable-transition",
+      "transition": "ds-pub-skip-diff",
+      "description": "The defect DS-169 forbids."
+    },
+    {
+      "id": "defect-ds-pub-replan-loop",
+      "name": "Re-planning has no bound",
+      "kind": "enable-transition",
+      "transition": "ds-pub-replan-loop",
+      "description": "The defect DS-169 forbids."
+    },
+    {
+      "id": "ds-dset-stop-1",
+      "name": "The set stops after its first step",
+      "kind": "drop-event",
+      "event": "ds-dset-next",
+      "occurrence": 2,
+      "description": "The job stops before its second step."
+    },
+    {
+      "id": "ds-dset-stop-3",
+      "name": "The set stops after its third step",
+      "kind": "drop-event",
+      "event": "ds-dset-next",
+      "occurrence": 4,
+      "description": "The job stops before its last step."
+    },
+    {
+      "id": "defect-ds-dset-widen-first",
+      "name": "Widening is applied first",
+      "kind": "enable-transition",
+      "transition": "ds-dset-widen-first",
+      "description": "The defect DS-171 forbids."
+    },
+    {
+      "id": "ds-sk-manifest-fetch-fails",
+      "name": "The manifest fetch fails",
+      "kind": "drop-event",
+      "event": "ds-sk-manifest-fetch",
+      "description": "The page is offline when it reads the new manifest."
+    },
+    {
+      "id": "ds-sk-part-delayed",
+      "name": "A part arrives late",
+      "kind": "delay-event",
+      "event": "ds-sk-part",
+      "by": 3,
+      "description": "The part arrives after the page drew."
+    },
+    {
+      "id": "ds-sk-rollback-repeated",
+      "name": "The rollback is seen twice",
+      "kind": "duplicate-event",
+      "event": "ds-sk-rollback",
+      "by": 1,
+      "description": "Offline, the page sees the rolled-back shell again on its next start."
+    },
+    {
+      "id": "defect-ds-sk-floor-late-purge",
+      "name": "Old parts purged after the manifest",
+      "kind": "enable-transition",
+      "transition": "ds-sk-floor-late-purge",
+      "description": "The defect DS-174 forbids."
+    },
+    {
+      "id": "defect-ds-sk-part-unchecked",
+      "name": "The contract version is ignored",
+      "kind": "enable-transition",
+      "transition": "ds-sk-part-unchecked",
+      "description": "The defect DS-173 forbids."
+    },
+    {
+      "id": "defect-ds-sk-rollback-repurge",
+      "name": "Rollback purges in a loop",
+      "kind": "enable-transition",
+      "transition": "ds-sk-rollback-repurge",
+      "description": "The defect DS-174 forbids."
+    },
+    {
+      "id": "ds-mj-end-of-support",
+      "name": "The end-of-support date passes",
+      "kind": "inject-event",
+      "event": "ds-mj-move-requested",
+      "at": 1,
+      "description": "The date passes with one warning opened."
+    },
+    {
+      "id": "defect-ds-mj-move-unwarned",
+      "name": "A move without two warnings",
+      "kind": "enable-transition",
+      "transition": "ds-mj-move-unwarned",
+      "description": "The defect DS-175 forbids."
+    },
+    {
+      "id": "ds-mj-move-disabled",
+      "name": "The move cannot happen",
+      "kind": "disable-transition",
+      "transition": "ds-mj-move",
+      "description": "Shows that the claim that a warned tenant is moved can fail."
+    },
+    {
+      "id": "ds-pw-answer-delayed",
+      "name": "The answer to a write arrives late",
+      "kind": "delay-event",
+      "event": "ds-pw-receipt",
+      "by": 3,
+      "description": "The receipt is delayed, so a second gesture lands while the write is pending."
+    },
+    {
+      "id": "ds-pw-refusal-delayed",
+      "name": "The refusal arrives late",
+      "kind": "delay-event",
+      "event": "ds-pw-refused",
+      "by": 3,
+      "description": "The refusal is delayed in transit."
+    },
+    {
+      "id": "defect-ds-refusal-keeps-projection",
+      "name": "A refusal keeps the projection",
+      "kind": "enable-transition",
+      "transition": "ds-pw-refusal-keeps",
+      "description": "The defect DS-197 forbids."
+    },
+    {
+      "id": "defect-ds-gesture-while-pending",
+      "name": "A gesture while pending writes again",
+      "kind": "enable-transition",
+      "transition": "ds-pw-gesture-while-pending",
+      "description": "The defect DS-197 forbids."
+    },
+    {
+      "id": "ds-wz-submit-repeated",
+      "name": "The submit is delivered twice",
+      "kind": "duplicate-event",
+      "event": "ds-wz-submit",
+      "by": 1,
+      "description": "A double click submits twice."
+    },
+    {
+      "id": "defect-ds-wizard-kept-after-submit",
+      "name": "Wizard state kept after submission",
+      "kind": "enable-transition",
+      "transition": "ds-wz-submit-keeps",
+      "description": "The defect DS-198 forbids."
+    },
+    {
+      "id": "tg-second-toggle-concurrent",
+      "name": "A second toggle on the same snapshot",
+      "kind": "inject-event",
+      "event": "tg-toggle",
+      "at": 0,
+      "payload": {
+        "snap": 0
+      },
+      "description": "The same person toggles again from another tab, deciding on the same snapshot."
+    },
+    {
+      "id": "defect-toggle-unguarded",
+      "name": "The toggle commit is unguarded",
+      "kind": "enable-transition",
+      "transition": "tg-commit-unguarded",
+      "description": "The defect OPR-1817 forbids."
+    },
+    {
+      "id": "tg-retry-disabled",
+      "name": "The loser is not retried",
+      "kind": "disable-transition",
+      "transition": "tg-retry",
+      "description": "Shows that the claim that the loser decides again can fail."
+    },
+    {
+      "id": "ledger-reversal-delivered-twice",
+      "name": "A reversal is delivered twice",
+      "kind": "duplicate-event",
+      "event": "ldg-reverse",
+      "by": 1,
+      "description": "The reversal is retried after its commit."
+    },
+    {
+      "id": "defect-ledger-reversal-applies-twice",
+      "name": "A posting is reversed twice",
+      "kind": "enable-transition",
+      "transition": "ldg-reverse-twice",
+      "description": "The defect LDG-2901 forbids."
+    },
+    {
+      "id": "defect-ledger-cap-counts-reversal",
+      "name": "A reversal frees cap",
+      "kind": "enable-transition",
+      "transition": "ldg-reverse-frees-cap",
+      "description": "The defect LDG-2902 forbids."
+    },
+    {
+      "id": "ledger-reversal-refusal-disabled",
+      "name": "A second reversal is not refused",
+      "kind": "disable-transition",
+      "transition": "ldg-reverse-refuse",
+      "description": "Shows that the claim that a second reversal is refused can fail."
+    },
+    {
+      "id": "ds-cf-clock-repeats",
+      "name": "The clock tick is seen twice in one minute",
+      "kind": "duplicate-event",
+      "event": "ds-cf-tick",
+      "occurrence": 2,
+      "description": "Two schedulers fire for the same minute."
+    },
+    {
+      "id": "defect-ds-computed-write-skips",
+      "name": "A write skips the recompute",
+      "kind": "enable-transition",
+      "transition": "ds-cf-write-skips",
+      "description": "The defect QRY-3021 forbids."
+    },
+    {
+      "id": "defect-ds-computed-clock-unbounded",
+      "name": "The clock recomputes every tick",
+      "kind": "enable-transition",
+      "transition": "ds-cf-clock-unbounded",
+      "description": "The defect QRY-3022 forbids."
+    },
+    {
+      "id": "ds-crj-reply-delayed",
+      "name": "A batch reply arrives after the next interval",
+      "kind": "delay-event",
+      "event": "ds-crj-batch-done",
+      "occurrence": 1,
+      "by": 4,
+      "description": "The first batch reply is delayed past the next interval."
+    },
+    {
+      "id": "ds-crj-reply-repeated",
+      "name": "A batch reply is delivered twice",
+      "kind": "duplicate-event",
+      "event": "ds-crj-batch-done",
+      "occurrence": 2,
+      "by": 1,
+      "description": "The second batch reply is redelivered."
+    },
+    {
+      "id": "defect-ds-computed-job-stops-early",
+      "name": "The job stops early",
+      "kind": "enable-transition",
+      "transition": "ds-crj-stops-early",
+      "description": "The defect QRY-3168 forbids."
+    },
+    {
+      "id": "defect-ds-computed-writes-unchanged",
+      "name": "Unchanged values are written",
+      "kind": "enable-transition",
+      "transition": "ds-crj-writes-unchanged",
+      "description": "The defect QRY-3169 forbids."
+    },
+    {
+      "id": "mig-live-write-after-report",
+      "name": "A product writes after the report",
+      "kind": "inject-event",
+      "event": "mig-write",
+      "at": 3,
+      "payload": {
+        "v": 2
+      },
+      "description": "A concurrent writer changes the field after the copy report and before the rebind."
+    },
+    {
+      "id": "mig-job-killed-between-batches",
+      "name": "The job is killed between batches",
+      "kind": "drop-event",
+      "event": "mig-copy-batch",
+      "occurrence": 2,
+      "description": "The worker dies after the first batch; the job resumes with the next."
+    },
+    {
+      "id": "mig-rebind-requested-early-fault",
+      "name": "The rebind is asked for before the report",
+      "kind": "inject-event",
+      "event": "mig-rebind",
+      "at": 1,
+      "description": "The owner asks for the rebind while the copy is still running."
+    },
+    {
+      "id": "mig-segment-rewrite-crash",
+      "name": "The segment rewrite is lost",
+      "kind": "drop-event",
+      "event": "mig-segment-rewritten",
+      "occurrence": 1,
+      "description": "The worker crashes between the segment rewrite and its commit; the rewrite runs again later."
+    },
+    {
+      "id": "mig-frozen-write-concurrent",
+      "name": "A product writes a frozen field",
+      "kind": "inject-event",
+      "event": "mig-write",
+      "at": 2,
+      "payload": {
+        "v": 5
+      },
+      "description": "A concurrent writer changes a frozen field."
+    },
+    {
+      "id": "defect-mig-last-pass-skipped",
+      "name": "The rebind skips its last pass",
+      "kind": "enable-transition",
+      "transition": "mig-rebind-skip-last-pass",
+      "description": "The defect MIG-661 forbids."
+    },
+    {
+      "id": "defect-mig-rebind-unchecked",
+      "name": "The rebind does not wait for the report",
+      "kind": "enable-transition",
+      "transition": "mig-rebind-unchecked",
+      "description": "The defect MIG-661 forbids."
+    },
+    {
+      "id": "defect-mig-frozen-check-off",
+      "name": "The freeze check is off",
+      "kind": "enable-transition",
+      "transition": "mig-write-frozen-unchecked",
+      "description": "The defect MIG-662 forbids."
+    },
+    {
+      "id": "defect-mig-trigger-matches-migration",
+      "name": "Triggers match migration writes",
+      "kind": "enable-transition",
+      "transition": "mig-trigger-on-migration",
+      "description": "The defect MIG-660 forbids."
     }
   ],
   "scenarios": [
@@ -66509,6 +71986,1002 @@
           "at": 2,
           "event": "qh-notice"
         }
+      ]
+    },
+    {
+      "id": "ds-theme-pair-added",
+      "name": "A contrast pair is deployed while the owner edits the theme",
+      "description": "The owner stores a passing theme; a release adds a pair the stored set fails; the owner tries a step that still fails it, then one that passes, then upgrades the derivation.",
+      "behaviors": [
+        "ds-theme-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-theme-step",
+          "payload": {
+            "passes": 1
+          }
+        },
+        {
+          "at": 2,
+          "event": "ds-theme-step",
+          "payload": {
+            "passes": 0
+          }
+        },
+        {
+          "at": 3,
+          "event": "ds-theme-step",
+          "payload": {
+            "passes": 1
+          }
+        },
+        {
+          "at": 4,
+          "event": "ds-theme-derivation-upgraded"
+        }
+      ],
+      "faults": [
+        "ds-theme-pair-deployed-midway"
+      ]
+    },
+    {
+      "id": "ds-draft-stale-write",
+      "name": "Two agents write one draft from the same revision",
+      "description": "Two agents read revision 0 and both write; a discard follows.",
+      "behaviors": [
+        "ds-draft-store"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-draft-write",
+          "payload": {
+            "expected": 0,
+            "agent": 1
+          }
+        },
+        {
+          "at": 1,
+          "event": "ds-draft-write",
+          "payload": {
+            "expected": 0,
+            "agent": 2
+          }
+        },
+        {
+          "at": 4,
+          "event": "ds-draft-discard"
+        }
+      ],
+      "faults": [
+        "ds-draft-first-write-delayed"
+      ]
+    },
+    {
+      "id": "ds-draft-publish-base-moved",
+      "name": "An upgrade lands before the draft is published",
+      "description": "The draft was planned against version 1; an upgrade installs version 2; the owner publishes.",
+      "behaviors": [
+        "ds-draft-store"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-draft-write",
+          "payload": {
+            "expected": 0,
+            "agent": 1
+          }
+        },
+        {
+          "at": 3,
+          "event": "ds-draft-publish",
+          "payload": {
+            "base": 1
+          }
+        }
+      ],
+      "faults": [
+        "ds-draft-upgrade-midway"
+      ]
+    },
+    {
+      "id": "ds-two-viewers-one-class",
+      "name": "Readers of two classes ask for the same part",
+      "description": "A reader of class 1 asks, then a reader of class 2, then class 1 again.",
+      "behaviors": [
+        "ds-class-cache"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-cc-request",
+          "payload": {
+            "cls": 1
+          }
+        },
+        {
+          "at": 1,
+          "event": "ds-cc-request",
+          "payload": {
+            "cls": 2
+          }
+        },
+        {
+          "at": 2,
+          "event": "ds-cc-request",
+          "payload": {
+            "cls": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ds-team-change-refetch",
+      "name": "A team change while a request is in flight",
+      "description": "A team changes at tick 0 and the notice is delayed; a request lands meanwhile.",
+      "behaviors": [
+        "ds-class-cache"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-cc-team-changed"
+        },
+        {
+          "at": 1,
+          "event": "ds-cc-request",
+          "payload": {
+            "cls": 1
+          }
+        }
+      ],
+      "faults": [
+        "ds-cc-notice-delayed"
+      ]
+    },
+    {
+      "id": "ds-upgrade-orphans-overlay",
+      "name": "A security-fix upgrade removes a field an overlay binds",
+      "description": "The upgrade breaks two overlay entries; the owner's notice is delayed.",
+      "behaviors": [
+        "ds-overlay-upgrade"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-ov-upgrade-requested",
+          "payload": {
+            "failing": 2
+          }
+        }
+      ],
+      "faults": [
+        "ds-ov-notice-delayed"
+      ]
+    },
+    {
+      "id": "ds-staged-install-interrupted-resumed",
+      "name": "A three-stage install stops after stage 1 and is resumed",
+      "description": "Started at 0; stopped before stage 2; the owner resumes at 6.",
+      "behaviors": [
+        "ds-staged-install-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-si-start"
+        },
+        {
+          "at": 6,
+          "event": "ds-si-resume"
+        }
+      ],
+      "faults": [
+        "ds-si-interrupted"
+      ]
+    },
+    {
+      "id": "ds-staged-install-concurrent-upgrade",
+      "name": "Another upgrade arrives while staging",
+      "description": "Started at 0; another upgrade of the product is asked for during stage 2.",
+      "behaviors": [
+        "ds-staged-install-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-si-start"
+        }
+      ],
+      "faults": [
+        "ds-si-other-upgrade-midway"
+      ]
+    },
+    {
+      "id": "ds-staged-install-abandoned",
+      "name": "The owner abandons after stage 2",
+      "description": "Started at 0; stages 1 and 2 commit; the owner abandons before stage 3.",
+      "behaviors": [
+        "ds-staged-install-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-si-start"
+        },
+        {
+          "at": 3,
+          "event": "ds-si-abandon"
+        }
+      ]
+    },
+    {
+      "id": "ds-driver-same-code-returns",
+      "name": "The same code returns after its clears edit",
+      "description": "Four refusals outside any sequence, the same code at the same path.",
+      "behaviors": [
+        "ds-agent-driver-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-drv-refused",
+          "payload": {
+            "inSeq": 0
+          }
+        },
+        {
+          "at": 1,
+          "event": "ds-drv-refused",
+          "payload": {
+            "inSeq": 0
+          }
+        },
+        {
+          "at": 2,
+          "event": "ds-drv-refused",
+          "payload": {
+            "inSeq": 0
+          }
+        },
+        {
+          "at": 3,
+          "event": "ds-drv-refused",
+          "payload": {
+            "inSeq": 0
+          }
+        }
+      ],
+      "faults": [
+        "ds-drv-refusal-repeated"
+      ]
+    },
+    {
+      "id": "ds-driver-restructure-sequence",
+      "name": "Refusals inside a restructure sequence",
+      "description": "Four expected refusals inside an expand, migrate, rebind and contract sequence, then its contract step.",
+      "behaviors": [
+        "ds-agent-driver-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-drv-refused",
+          "payload": {
+            "inSeq": 1
+          }
+        },
+        {
+          "at": 1,
+          "event": "ds-drv-seq-step",
+          "payload": {
+            "last": 0
+          }
+        },
+        {
+          "at": 2,
+          "event": "ds-drv-refused",
+          "payload": {
+            "inSeq": 1
+          }
+        },
+        {
+          "at": 3,
+          "event": "ds-drv-refused",
+          "payload": {
+            "inSeq": 1
+          }
+        },
+        {
+          "at": 4,
+          "event": "ds-drv-refused",
+          "payload": {
+            "inSeq": 1
+          }
+        },
+        {
+          "at": 5,
+          "event": "ds-drv-seq-step",
+          "payload": {
+            "last": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ds-publish-races-team-change",
+      "name": "Team changes race the publish",
+      "description": "Two concurrent team changes land between plan and commit.",
+      "behaviors": [
+        "ds-publish-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-pub-request",
+          "payload": {
+            "key": 7
+          }
+        }
+      ],
+      "faults": [
+        "ds-pub-team-change-1",
+        "ds-pub-team-change-2"
+      ]
+    },
+    {
+      "id": "ds-publish-base-moved",
+      "name": "A concurrent change alters the diff",
+      "description": "A change to an entity the revision changes lands before the commit.",
+      "behaviors": [
+        "ds-publish-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-pub-request",
+          "payload": {
+            "key": 7
+          }
+        }
+      ],
+      "faults": [
+        "ds-pub-diff-change"
+      ]
+    },
+    {
+      "id": "ds-publish-delivered-twice",
+      "name": "The publish request is delivered twice",
+      "description": "One idempotency key, two deliveries.",
+      "behaviors": [
+        "ds-publish-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-pub-request",
+          "payload": {
+            "key": 7
+          }
+        }
+      ],
+      "faults": [
+        "ds-pub-request-redelivered"
+      ]
+    },
+    {
+      "id": "ds-draft-set-stopped-each-step",
+      "name": "A draft set stopped between steps",
+      "description": "Four steps; the job may stop after the first or the third (prove explores both and neither).",
+      "behaviors": [
+        "ds-draft-set-apply-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-dset-next"
+        },
+        {
+          "at": 1,
+          "event": "ds-dset-next"
+        },
+        {
+          "at": 2,
+          "event": "ds-dset-next"
+        },
+        {
+          "at": 3,
+          "event": "ds-dset-next"
+        }
+      ],
+      "faults": [
+        "ds-dset-stop-1",
+        "ds-dset-stop-3"
+      ]
+    },
+    {
+      "id": "ds-floor-notice-part-fetch-fails",
+      "name": "A floor notice while the manifest cannot be read",
+      "description": "The floor moves at 0, the manifest fetch fails, the page draws at 3.",
+      "behaviors": [
+        "ds-shell-skew-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-sk-floor-notice"
+        },
+        {
+          "at": 3,
+          "event": "ds-sk-draw"
+        }
+      ],
+      "faults": [
+        "ds-sk-manifest-fetch-fails"
+      ]
+    },
+    {
+      "id": "ds-swap-parts-delayed",
+      "name": "A part needing a newer minor arrives late",
+      "description": "A part of minor 2 reaches a shell of minor 1 after a delay.",
+      "behaviors": [
+        "ds-shell-skew-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-sk-part",
+          "payload": {
+            "m": 2
+          }
+        },
+        {
+          "at": 1,
+          "event": "ds-sk-draw"
+        }
+      ],
+      "faults": [
+        "ds-sk-part-delayed"
+      ]
+    },
+    {
+      "id": "ds-shell-rollback-older-part",
+      "name": "A shell rollback with an older stored part",
+      "description": "The shell is rolled back while offline and the rollback is seen again.",
+      "behaviors": [
+        "ds-shell-skew-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-sk-rollback"
+        }
+      ],
+      "faults": [
+        "ds-sk-rollback-repeated"
+      ]
+    },
+    {
+      "id": "ds-major-two-behind-move",
+      "name": "A tenant two majors behind reaches end of support",
+      "description": "One warning opened at 0; the end-of-support date passes at 1.",
+      "behaviors": [
+        "ds-major-lifecycle-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-mj-warning-opened"
+        }
+      ],
+      "faults": [
+        "ds-mj-end-of-support"
+      ]
+    },
+    {
+      "id": "ds-major-owner-moves",
+      "name": "The owner asks to move after one warning",
+      "description": "One warning opened at 0; the owner asks to move at 1.",
+      "behaviors": [
+        "ds-major-lifecycle-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-mj-warning-opened"
+        },
+        {
+          "at": 1,
+          "event": "ds-mj-move-requested"
+        }
+      ]
+    },
+    {
+      "id": "ds-gesture-refused",
+      "name": "A gesture the server refuses",
+      "description": "The person drops a row at rank 5; the server refuses, late.",
+      "behaviors": [
+        "ds-pending-write-flow",
+        "ds-pending-write-server"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-pw-gesture",
+          "payload": {
+            "rank": 5,
+            "ok": 0
+          }
+        }
+      ],
+      "faults": [
+        "ds-pw-refusal-delayed"
+      ]
+    },
+    {
+      "id": "ds-gesture-double-submit",
+      "name": "A second gesture while the first is pending",
+      "description": "The person drops a row twice; the receipt of the first is late.",
+      "behaviors": [
+        "ds-pending-write-flow",
+        "ds-pending-write-server"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-pw-gesture",
+          "payload": {
+            "rank": 5,
+            "ok": 1
+          }
+        },
+        {
+          "at": 2,
+          "event": "ds-pw-gesture",
+          "payload": {
+            "rank": 7,
+            "ok": 1
+          }
+        }
+      ],
+      "faults": [
+        "ds-pw-answer-delayed"
+      ]
+    },
+    {
+      "id": "ds-wizard-back-and-submit",
+      "name": "Steps, back, submit",
+      "description": "Two steps, back, a step, submit (delivered twice), then the session idles.",
+      "behaviors": [
+        "ds-wizard-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-wz-step"
+        },
+        {
+          "at": 1,
+          "event": "ds-wz-step"
+        },
+        {
+          "at": 2,
+          "event": "ds-wz-back"
+        },
+        {
+          "at": 3,
+          "event": "ds-wz-step"
+        },
+        {
+          "at": 4,
+          "event": "ds-wz-submit"
+        },
+        {
+          "at": 8,
+          "event": "ds-wz-idle"
+        }
+      ],
+      "faults": [
+        "ds-wz-submit-repeated"
+      ]
+    },
+    {
+      "id": "toggle-twice-concurrent",
+      "name": "Two toggles on one snapshot",
+      "description": "Two toggles by one person, both decided on snapshot 0.",
+      "behaviors": [
+        "reaction-toggle-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "tg-toggle",
+          "payload": {
+            "snap": 0
+          }
+        }
+      ],
+      "faults": [
+        "tg-second-toggle-concurrent"
+      ]
+    },
+    {
+      "id": "toggle-twice-scripted",
+      "name": "Two toggles on one snapshot, both sent",
+      "description": "Both toggles are sent by the person, decided on snapshot 0.",
+      "behaviors": [
+        "reaction-toggle-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "tg-toggle",
+          "payload": {
+            "snap": 0
+          }
+        },
+        {
+          "at": 0,
+          "event": "tg-toggle",
+          "payload": {
+            "snap": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "ledger-toggle-on-off-on",
+      "name": "A reaction toggled on, off, on, on under a cap of 2",
+      "description": "Add (ref 1), reverse it, add (ref 2), add (ref 3), the last over the cap; the reversal is delivered twice.",
+      "behaviors": [
+        "ledger-reversal-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ldg-post-add",
+          "payload": {
+            "ref": 1
+          }
+        },
+        {
+          "at": 1,
+          "event": "ldg-reverse",
+          "payload": {
+            "ref": 1
+          }
+        },
+        {
+          "at": 3,
+          "event": "ldg-post-add",
+          "payload": {
+            "ref": 2
+          }
+        },
+        {
+          "at": 4,
+          "event": "ldg-post-add",
+          "payload": {
+            "ref": 3
+          }
+        }
+      ],
+      "faults": [
+        "ledger-reversal-delivered-twice"
+      ]
+    },
+    {
+      "id": "ledger-reversal-asked-twice",
+      "name": "A posting reversed twice",
+      "description": "Add (ref 1), reverse it at 1 and again at 2.",
+      "behaviors": [
+        "ledger-reversal-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ldg-post-add",
+          "payload": {
+            "ref": 1
+          }
+        },
+        {
+          "at": 1,
+          "event": "ldg-reverse",
+          "payload": {
+            "ref": 1
+          }
+        },
+        {
+          "at": 2,
+          "event": "ldg-reverse",
+          "payload": {
+            "ref": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ag-mark-two-readers",
+      "name": "Two readers ask a section with a row mark",
+      "description": "A section with a row mark is individual: its audience class is the reader. Reader 1 asks, then reader 2, then reader 1 again.",
+      "behaviors": [
+        "ag-copy-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ag-asked",
+          "payload": {
+            "class": 1,
+            "scan": 40
+          }
+        },
+        {
+          "at": 1,
+          "event": "ag-asked",
+          "payload": {
+            "class": 2,
+            "scan": 40
+          }
+        },
+        {
+          "at": 2,
+          "event": "ag-asked",
+          "payload": {
+            "class": 1,
+            "scan": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "ds-reaction-toggle-refused",
+      "name": "A reaction toggle the server refuses",
+      "description": "The reader taps a reaction (count 1 to 2); the server refuses, late.",
+      "behaviors": [
+        "ds-pending-write-flow",
+        "ds-pending-write-server"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-pw-gesture",
+          "payload": {
+            "rank": 2,
+            "ok": 0
+          }
+        }
+      ],
+      "faults": [
+        "ds-pw-refusal-delayed"
+      ]
+    },
+    {
+      "id": "ds-computed-time-turns",
+      "name": "The clock passes a due date",
+      "description": "A write at 0; minutes 1 and 2 pass, the value changing at 2 (seen twice); a referenced record is written at 5.",
+      "behaviors": [
+        "ds-computed-refresh-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-cf-write",
+          "payload": {
+            "value": 1
+          }
+        },
+        {
+          "at": 1,
+          "event": "ds-cf-tick",
+          "payload": {
+            "minute": 1,
+            "changes": 0
+          }
+        },
+        {
+          "at": 2,
+          "event": "ds-cf-tick",
+          "payload": {
+            "minute": 2,
+            "changes": 1
+          }
+        },
+        {
+          "at": 5,
+          "event": "ds-cf-write",
+          "payload": {
+            "value": 2
+          }
+        }
+      ],
+      "faults": [
+        "ds-cf-clock-repeats"
+      ]
+    },
+    {
+      "id": "ds-computed-job-three-batches",
+      "name": "A refresh pass of three batches",
+      "description": "Intervals at 0 and 3; the first reply is delayed past the second interval, the second is delivered twice.",
+      "behaviors": [
+        "ds-computed-refresh-job"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ds-crj-interval"
+        },
+        {
+          "at": 3,
+          "event": "ds-crj-interval"
+        }
+      ],
+      "faults": [
+        "ds-crj-reply-delayed",
+        "ds-crj-reply-repeated"
+      ]
+    },
+    {
+      "id": "mig-rename-with-live-writer",
+      "name": "Rename a required field with a live writer",
+      "description": "Write 1, copy, report at 2, a live write of 2 after the report, segments at 4, rebind at 5, contract at 6.",
+      "behaviors": [
+        "mig-restructure-flow",
+        "mig-trigger-watch"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "mig-write",
+          "payload": {
+            "v": 1
+          }
+        },
+        {
+          "at": 1,
+          "event": "mig-copy-batch"
+        },
+        {
+          "at": 2,
+          "event": "mig-report"
+        },
+        {
+          "at": 4,
+          "event": "mig-segment-rewritten"
+        },
+        {
+          "at": 5,
+          "event": "mig-rebind"
+        },
+        {
+          "at": 6,
+          "event": "mig-contract"
+        }
+      ],
+      "faults": [
+        "mig-live-write-after-report"
+      ]
+    },
+    {
+      "id": "mig-job-killed-between-batches-run",
+      "name": "The copy job is killed between batches",
+      "description": "Two copy batches, the second lost and run again on resume; then report, segments, rebind.",
+      "behaviors": [
+        "mig-restructure-flow",
+        "mig-trigger-watch"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "mig-write",
+          "payload": {
+            "v": 1
+          }
+        },
+        {
+          "at": 1,
+          "event": "mig-copy-batch"
+        },
+        {
+          "at": 2,
+          "event": "mig-copy-batch"
+        },
+        {
+          "at": 4,
+          "event": "mig-copy-batch"
+        },
+        {
+          "at": 5,
+          "event": "mig-report"
+        },
+        {
+          "at": 6,
+          "event": "mig-segment-rewritten"
+        },
+        {
+          "at": 7,
+          "event": "mig-rebind"
+        }
+      ],
+      "faults": [
+        "mig-job-killed-between-batches"
+      ]
+    },
+    {
+      "id": "mig-rebind-requested-early",
+      "name": "The rebind is asked for early, and the segment rewrite is lost once",
+      "description": "An early rebind request at 1; the first segment rewrite is lost; it runs again at 5; rebind at 6.",
+      "behaviors": [
+        "mig-restructure-flow",
+        "mig-trigger-watch"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "mig-write",
+          "payload": {
+            "v": 1
+          }
+        },
+        {
+          "at": 2,
+          "event": "mig-copy-batch"
+        },
+        {
+          "at": 3,
+          "event": "mig-report"
+        },
+        {
+          "at": 4,
+          "event": "mig-segment-rewritten"
+        },
+        {
+          "at": 5,
+          "event": "mig-segment-rewritten"
+        },
+        {
+          "at": 6,
+          "event": "mig-rebind"
+        }
+      ],
+      "faults": [
+        "mig-rebind-requested-early-fault",
+        "mig-segment-rewrite-crash"
+      ]
+    },
+    {
+      "id": "mig-frozen-write",
+      "name": "A write to a frozen field",
+      "description": "Write 1 at 0; the field is frozen at 1; a writer sends 5 at 2 and 1 at 3.",
+      "behaviors": [
+        "mig-restructure-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "mig-write",
+          "payload": {
+            "v": 1
+          }
+        },
+        {
+          "at": 1,
+          "event": "mig-freeze"
+        },
+        {
+          "at": 3,
+          "event": "mig-write",
+          "payload": {
+            "v": 1
+          }
+        }
+      ],
+      "faults": [
+        "mig-frozen-write-concurrent"
       ]
     }
   ],

@@ -34,31 +34,273 @@
     {"id":"d-ds-29","ref":"D-DS-29","title":"Draft sets apply related drafts together, ordered by the direction of each change (proposed)","group":"Design system","source":"Proposed in docs/design-system.md (WG-5457); not yet decided by the owner.","statement":"**Draft sets apply related drafts together, ordered by the direction of each change.** A draft set is a named, stored set of drafts (product drafts and the tenant's interface draft, each keyed by draft id), hashed over its members' snapshot hashes; publishing binds to the set hash. It is previewed and approved as one and applied so that no step serves anyone outside the final audience: newly created unreferenced groups and narrowing changes to existing groups first, then product drafts, then widening changes to groups, changes to the shell list, deletions and renames of groups and overlays; a mixed change to one group is split into its narrowing part first and its widening part last. The permission delta shows each group change with its direction; an audience naming an undefined group is refused with ui.audience.unknown-group. A soft launch is a set."},
     {"id":"d-ds-30","ref":"D-DS-30","title":"Restructures raise the old field, rebind in one commit after a complete report, and undo by a reverse migration (proposed)","group":"Design system","source":"Proposed in docs/design-system.md (WG-5457); not yet decided by the owner.","statement":"**Restructures raise the old field, rebind in one commit after a complete report, and undo by a reverse migration.** A rename or retype is expand (an optional new field at least as protected as the old one, the old field raised to the new field's protection until contract, dual-writing product operations and a migration job), bulk copy with catch-up passes until a complete report, then the segment predicates naming the old field rewritten to the new one, then one rebind commit, refused without a complete report or while a segment rewrite is unfinished, that replaces the product's writers and rewrites every other reader of the old field (the dependency graph's dependents, including two new dependent kinds for operations and templates that also change impact analysis and schema rewriting for every schema change), relaxes and freezes the old field, runs a last pass over the distinct records changed after the report through a new record-events-after Need, and rebinds screens and overlay entries; a rebind commit over the change cap is refused with migration.rebind-too-large and falls back to a separate freeze sequence. A frozen field refuses a change of value; erasure and retention are unaffected. Undo after the rebind commit is a reverse migration under the same rules."},
     {"id":"d-ds-32","ref":"D-DS-32","title":"A row action is an operation the screen already offers, on the row's record, and preflight answers its affordance (proposed)","group":"Design system","source":"Proposed in docs/design-system.md (WG-5466); not yet decided by the owner.","statement":"**A row action is an operation the screen already offers, on the row's record, and preflight answers its affordance.** A ui-action with a row names the list section whose rows it sits in. Its operation is one the screen or a form on it already offers, its subject is that section's object, and its arguments are row.id and row.<field> of the row, each checked by the kernel against the section's object and the operation's input type. It introduces no operation of its own and no new kind of invocation: the invocation decides, as for any action. For each row the view reply carries the answer of preflight (allowed, refused with the condition's code, or unknown); unknown is drawn enabled, refused is drawn by when-refused (hide or disable, with the condition's wording), and a refusal at the click refreshes that row. An affordance that reads the principal or the clock is individual and is never stored as a shared copy. A form a row action names may be prefilled from row.<field>, and the typed text wins over a prefill that arrives later."},
-    {"id":"d-ds-31","ref":"D-DS-31","title":"No pills: a state is said in words where it departs from normal","group":"Design system","decided":"2026-11-24","owner":"owner","source":"Owner decision of 2026-11-24, recorded in WG-5592.","statement":"**No pills: a state is said in words where it departs from normal.** The design system has no rounded or tinted capsule label: no status pill, no badge, no chip, no count bubble, no boxed record number. A status value has a meaning the product declares in its presentation (`state.<value>`: normal, note, attention or danger; `means.<value>`: a sentence about the consequence for the reader). A normal value is not drawn at all. Any other is a state line under the record's title, a bold lead word and its sentence in the colour of its mark with no fill, and a rule on the record's leading edge so exceptions can be found by scanning. Unread is bold text and the same rule, with the count in words in the heading (\"8 unread\"). Counts are muted figures in the heading line; short lists are prose (\"English and Tamil\", by Intl.ListFormat); record numbers and kinds are plain muted text. The catalogue has no pill radius token, and the stylesheet check refuses a pill radius and capsule class names, so pills cannot come back."}
+    {"id":"d-ds-31","ref":"D-DS-31","title":"No pills: a state is said in words where it departs from normal","group":"Design system","decided":"2026-11-24","owner":"owner","source":"Owner decision of 2026-11-24, recorded in WG-5592.","statement":"**No pills: a state is said in words where it departs from normal.** The design system has no rounded or tinted capsule label: no status pill, no badge, no chip, no count bubble, no boxed record number. A status value has a meaning the product declares in its presentation (`state.<value>`: normal, note, attention or danger; `means.<value>`: a sentence about the consequence for the reader). A normal value is not drawn at all. Any other is a state line under the record's title, a bold lead word and its sentence in the colour of its mark with no fill, and a rule on the record's leading edge so exceptions can be found by scanning. Unread is bold text and the same rule, with the count in words in the heading (\"8 unread\"). Counts are muted figures in the heading line; short lists are prose (\"English and Tamil\", by Intl.ListFormat); record numbers and kinds are plain muted text. The catalogue has no pill radius token, and the stylesheet check refuses a pill radius and capsule class names, so pills cannot come back."},
+    {
+      "id": "d-ds-49",
+      "ref": "D-DS-49",
+      "title": "Screenshot baselines are baseline-class, listed per stack, capped and approved by a recorded task (proposed)",
+      "group": "Design system",
+      "source": "Proposed in docs/design-system.md (ST-103); not yet decided by the owner.",
+      "statement": "**Screenshot baselines are baseline-class, listed per stack, capped and approved by a recorded task.** Screenshots are taken in one pinned image and compared exactly. A change that moves baselines names each moved example in a Baselines: trailer; a change moving more than ten examples or one percent of them needs Baselines-Approved: naming an accepted task, and the check fails closed when the tracker cannot be reached. A tool version bump is classified by a calibration set within its bound."
+    },
+    {
+      "id": "d-ds-54",
+      "ref": "D-DS-54",
+      "title": "Composite templates are saved layouts with region constraints, and platform blocks are composites (proposed)",
+      "group": "Design system",
+      "source": "Proposed in docs/design-system.md (ST-107); not yet decided by the owner.",
+      "statement": "**Composite templates are saved layouts with region constraints, and platform blocks are composites.** The depth and node limits count the expanded tree. Blocks such as a pricing table, a hero, a media gallery and a FAQ are platform composites, not new primitives."
+    },
+    {
+      "id": "d-ds-47",
+      "ref": "D-DS-47",
+      "title": "Diagnostics name a code, a pointer, related entities and what clears them (proposed)",
+      "group": "Design system",
+      "source": "Proposed in docs/design-system.md (ST-100); not yet decided by the owner.",
+      "statement": "**Diagnostics name a code, a JSON Pointer path, related entities and a closed clears set.** Overlays never block an upgrade. Every code has a negative fixture on which applying one clears entry makes it pass (the convergence contract), and the reference agent driver stops within a stated budget of refusals."
+    },
+    {
+      "id": "d-ds-48",
+      "ref": "D-DS-48",
+      "title": "Version skew between shell, manifest and parts (proposed)",
+      "group": "Design system",
+      "source": "Proposed in docs/design-system.md (ST-102); not yet decided by the owner.",
+      "statement": "**Version skew rules.** The manifest, the shell and every part name the rendering contract version and the highest catalogue minor they need. On a floor notice the page purges the old class's parts before it reads the new manifest; a swap without a floor change is drawn only when every part and view reply is held; a part is purged at most once per manifest."
+    },
+    {
+      "id": "d-ds-62",
+      "ref": "D-DS-62",
+      "title": "One generated Settings screen by area, and a setting binding kind",
+      "group": "Design system",
+      "source": "Decided by the owner on 2026-11-24 (ST-149, ST-155).",
+      "statement": "**One generated Settings screen by area, and a setting binding kind.** Every tenant gets one Settings screen, generated from the setting definitions and grouped by area; a product places a single setting on its own screens through a setting binding that writes through the same contract."
+    },
+    {
+      "id": "d-ds-61",
+      "ref": "D-DS-61",
+      "title": "The reader's own reaction is marked by weight and a square outline (proposed)",
+      "group": "Design system",
+      "source": "Proposed in docs/design-system.md (ST-156); not yet decided by the owner.",
+      "statement": "**The reader's own reaction is marked by weight and a square outline.** A reaction bar shows each kind as the emoji and its count; the reader's own is drawn heavier with a square outline, never as a capsule."
+    },
+    {
+      "id": "d-ds-50",
+      "ref": "D-DS-50",
+      "title": "Migration writes are their own event kind (proposed)",
+      "group": "Data migrations",
+      "source": "Proposed in docs/design-system.md (ST-141); not yet decided by the owner.",
+      "statement": "**Migration writes are their own event kind, which triggers and automations never match.** A data migration copies values as a platform job; its writes reach segments, notices, the search index, aggregate copies and erasure like any write, but they do not fire tenant triggers or automations, which would otherwise run once per migrated record."
+    }
   ],
   "claims": [
-    {"id":"ds-001","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the composition model, a composition that passes the composition check SHALL bind every widget only to bindings the tenant schema defines and its pattern accepts.","rationale":"An agent's step is applied only after the check, so no state the tenant can see points at missing data or binds a pattern to the wrong kind of binding.","checkedBy":["lean/Strata/UI/Composition.lean::check_iff","lean/Strata/UI/Composition.lean::checked_bindings_resolve"],"ref":"DS-001","section":"Compositions and wireframes","boundaryDetail":"`Strata.UI.Composition.check`","traces":["d-ds-10","d-ds-4","d-8250"]},
-    {"id":"ds-002","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the composition model, a publishable composition SHALL contain no placeholder.","rationale":"Publishing requires no placeholder at all, whatever the pattern, so no wireframe shape reaches a member or the public, and every data widget is bound to something that exists.","checkedBy":["lean/Strata/UI/Composition.lean::publishable_no_placeholder","lean/Strata/UI/Composition.lean::publishable_bound"],"ref":"DS-002","section":"Compositions and wireframes","boundaryDetail":"`Strata.UI.Composition.Publishable`","traces":["d-ds-10","d-ds-4"]},
-    {"id":"ds-003","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the composition model, binding the placeholders of a valid composition one at a time to bindings their patterns accept and the schema defines SHALL give a valid composition at every step that ends publishable.","rationale":"Refinement from wireframe to full fidelity is a sequence of valid states the tenant watches.","checkedBy":["lean/Strata/UI/Composition.lean::bindAt_valid","lean/Strata/UI/Composition.lean::bindAt_placeholders","lean/Strata/UI/Composition.lean::refine_valid","lean/Strata/UI/Composition.lean::refine_publishable"],"ref":"DS-003","section":"Compositions and wireframes","boundaryDetail":"`Strata.UI.Composition.refine`","traces":["d-ds-4","d-ds-3"]},
-    {"id":"ds-004","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the composition model, a change of schema and catalogue that removes no binding an unchanged screen names and alters no catalogue answer it relies on, with every changed screen passing the check against the new schema and catalogue, SHALL leave every screen valid.","rationale":"The kernel may check only the screens a change touches plus the removal guard; a binding carries its shape fingerprint, so a type change of a field it reads counts as a removal; a catalogue narrowing counts as a change.","checkedBy":["lean/Strata/UI/Composition.lean::incremental_valid"],"ref":"DS-004","section":"Compositions and wireframes","boundaryDetail":"`Strata.UI.Composition.incremental_valid`","traces":["d-ds-10","d-ds-14","d-ds-19"]},
-    {"id":"ds-005","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the theme model, the on-colour derived for a surface of any luminance SHALL meet the WCAG 2.2 AA contrast ratio for normal text against that surface.","rationale":"A theme derived from any accent a tenant picks has readable text on it, and the derivation's ramp search always ends.","checkedBy":["lean/Strata/UI/Contrast.lean::onColour_meets_aa","lean/Strata/UI/Contrast.lean::search_finds"],"ref":"DS-005","section":"Tokens and themes","boundaryDetail":"`Strata.UI.Contrast.onColour`","traces":["d-ds-15","d-ds-1"]},
-    {"id":"ds-006","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the theme model, a theme that passes the theme check SHALL meet the WCAG 2.2 AA contrast ratio on every pair of tokens the catalogue declares.","rationale":"Contrast is a rule the tooling enforces when a theme is defined, not a review comment.","checkedBy":["lean/Strata/UI/Contrast.lean::checkTheme_iff"],"ref":"DS-006","section":"Tokens and themes","boundaryDetail":"`Strata.UI.Contrast.checkTheme`","traces":["d-ds-15","d-ds-1"]},
-    {"id":"ds-007","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the visibility model, every element served to a viewer SHALL be in the viewer's declared and data audiences, inside containers that are all in the viewer's declared audiences.","rationale":"The server decides what the browser is sent, so nothing the viewer may not see reaches the browser to be hidden there.","checkedBy":["lean/Strata/UI/Visibility.lean::render_sound"],"ref":"DS-007","section":"Visibility and roles","boundaryDetail":"`Strata.UI.Visibility.render`","traces":["d-ds-5","d-ds-11"]},
-    {"id":"ds-008","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the visibility model, a node the viewer is not served SHALL leave what the viewer is served unchanged wherever it sits among its siblings.","rationale":"The existence of a hidden widget, the label of the region around it and the number of hidden elements are not disclosed, because the container is served or pruned exactly as if the node were absent.","checkedBy":["lean/Strata/UI/Visibility.lean::hidden_leaves_no_trace","lean/Strata/UI/Visibility.lean::hidden_leaves_no_trace_in"],"ref":"DS-008","section":"Visibility and roles","boundaryDetail":"`Strata.UI.Visibility.renderAll`","traces":["d-ds-5","d-ds-11"]},
-    {"id":"ds-009","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the visibility model, the audience derived from an operation's invokers SHALL admit a viewer exactly when the kernel's invoke check does not refuse that viewer at its invoker stage.","rationale":"An action is shown from the server's own evaluation, so the interface and the invocation cannot disagree on who may act.","checkedBy":["lean/Strata/UI/Visibility.lean::audOf_sees"],"ref":"DS-009","section":"Visibility and roles","boundaryDetail":"`Strata.UI.Visibility.audOf`","traces":["d-ds-6","d-ds-12"]},
-    {"id":"ds-010","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the visibility model, a viewer SHALL be in the data audience of an object type exactly when one of the viewer's roles, the public role included, has a Read grant on it.","rationale":"Role variation of data widgets is derived from the policies, not written beside them, and a grant to the public role makes data public to anonymous visitors.","checkedBy":["lean/Strata/UI/Visibility.lean::dataAud_sees","lean/Strata/UI/Visibility.lean::public_grant_anon_sees","lean/Strata/UI/Visibility.lean::contentAud_sub"],"ref":"DS-010","section":"Visibility and roles","boundaryDetail":"`Strata.UI.Visibility.dataAud`","traces":["d-ds-6","d-ds-11"]},
-    {"id":"ds-011","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the visibility model, an admin element of a composition that passes the admin check SHALL be served only to a viewer holding a role, other than public and the default roles, that a strict declared audience on or above it names.","rationale":"An admin panel cannot reach members, the public, or everyone holding a default role, by construction.","checkedBy":["lean/Strata/UI/Visibility.lean::admin_needs_role","lean/Strata/UI/Visibility.lean::admin_never_to_default_member"],"ref":"DS-011","section":"Visibility and roles","boundaryDetail":"`Strata.UI.Visibility.adminOk`","traces":["d-ds-23","d-ds-6","d-ds-11"]},
-    {"id":"ds-012","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the visibility model, every container served to a viewer SHALL hold a served element, one that counts as content when the container needs content.","rationale":"No region, heading or box is drawn around nothing, and a static introduction does not keep alive a region whose widgets are all hidden.","checkedBy":["lean/Strata/UI/Visibility.lean::served_has_element","lean/Strata/UI/Visibility.lean::served_needs_content"],"ref":"DS-012","section":"Visibility and roles","boundaryDetail":"`Strata.UI.Visibility.boxOut`","traces":["d-ds-5","d-ds-11"]},
-    {"id":"ds-013","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the composition model, removing from a valid screen exactly the widgets that fail under a new catalogue and schema SHALL give a screen valid under them with distinct widget ids.","rationale":"An upgrade orphans the overlay entries that no longer pass instead of being refused, whether the schema or the catalogue changed. Overlay operations other than dropping a widget are not modelled.","checkedBy":["lean/Strata/UI/Composition.lean::orphan_valid","lean/Strata/UI/Composition.lean::orphan_removes_only_failing","lean/Strata/UI/Composition.lean::orphan_keeps_valid"],"ref":"DS-013","section":"Compositions and wireframes","boundaryDetail":"`Strata.UI.Composition.orphan`","traces":["d-ds-13","d-ds-2"]},
-    {"id":"ds-014","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the visibility model, the screen variant served to a viewer SHALL be the first in declared order whose audience holds the viewer and that serves the viewer an element.","rationale":"The owner's decision D-DS-20 keeps declared order, and a viewer who may read none of an earlier variant's content gets the next variant instead of a page that is not there; shells are chosen by the first audience that holds the viewer.","checkedBy":["lean/Strata/UI/Visibility.lean::selectServed_sound","lean/Strata/UI/Visibility.lean::selectServed_first","lean/Strata/UI/Visibility.lean::select_sees","lean/Strata/UI/Visibility.lean::select_first"],"ref":"DS-014","section":"Visibility and roles","boundaryDetail":"`Strata.UI.Visibility.selectServed`","traces":["d-ds-20","d-ds-6"]},
-    {"id":"ds-015","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the draft-store model, a draft write SHALL apply only at the draft's current revision.","rationale":"Two agents, or an agent and the owner, cannot overwrite each other's draft writes; revisions strictly increase.","checkedBy":["lean/Strata/UI/Loop.lean::no_stale_draft_write","lean/Strata/UI/Loop.lean::revisions_increase"],"ref":"DS-015","section":"The agent build loop","boundaryDetail":"`Strata.UI.Loop.writeAt`","traces":["d-ds-14","d-ds-3"]},
-    {"id":"ds-016","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the approval model, the owner's upgrade SHALL apply exactly the approved diff of the revision snapshot whose content hash was approved, re-planned equal on the live tenant.","rationale":"The upgrade takes the revision id and hash, not a bundle, so what is applied is what was approved; a moved tenant or a different snapshot refuses it.","checkedBy":["lean/Strata/UI/Loop.lean::approve_applies_held","lean/Strata/UI/Loop.lean::approve_class_matches","lean/Strata/UI/Loop.lean::approve_refused_when_moved","lean/Strata/UI/Loop.lean::approve_refused_on_hash_mismatch"],"ref":"DS-016","section":"The agent build loop","boundaryDetail":"`Strata.UI.Loop.approve`","traces":["d-ds-14","d-ds-3"]},
-    {"id":"ds-017","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the draft-store model, draft writes and discards SHALL leave the tenant's state and every member's served view unchanged.","rationale":"Drafts live outside the tenant's state, so no consumer of that state needs to know about them.","checkedBy":["lean/Strata/UI/Loop.lean::draft_steps_frame"],"ref":"DS-017","section":"The agent build loop","boundaryDetail":"`Strata.UI.Loop.draftRun`","traces":["d-ds-10","d-ds-5"]},
-    {"id":"ds-018","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the preview model, every record and field value a preview computation can observe, through any chain of references, SHALL be one the viewer may read under the live schema.","rationale":"The preview is built from a viewer-scoped, redacted snapshot, so draft filters, policies and conversions cannot leak unreadable values by repeated preview.","checkedBy":["lean/Strata/UI/Loop.lean::snapshot_readable","lean/Strata/UI/Loop.lean::snapshot_ignores_unreadable","lean/Strata/UI/Loop.lean::preview_reads_within_viewer","lean/Strata/UI/Loop.lean::followed_within_viewer"],"ref":"DS-018","section":"The agent build loop","boundaryDetail":"`Strata.UI.Loop.snapshot`","traces":["d-ds-10","d-ds-11"]},
-    {"id":"ds-019","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the visibility model, narrowing the class part by a viewer's data audiences SHALL give exactly what rendering the composition for that viewer gives.","rationale":"The gateway caches one part per class and narrows it per request; the manifest, hashes, notices and part guard computed on the narrowed result are therefore those of a per-viewer render.","checkedBy":["lean/Strata/UI/Visibility.lean::narrow_class_eq_render"],"ref":"DS-019","section":"Visibility and roles","boundaryDetail":"`Strata.UI.Visibility.narrow`","traces":["d-ds-24","d-ds-11"]},
-    {"id":"ds-020","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the visibility model, two viewers who agree on every declared audience of a composition SHALL get the same class part.","rationale":"The class key needs no more than what decides the declared audiences: signed-in status, the deciding groups and builder status.","checkedBy":["lean/Strata/UI/Visibility.lean::renderClass_shared"],"ref":"DS-020","section":"Visibility and roles","boundaryDetail":"`Strata.UI.Visibility.renderClass`","traces":["d-ds-24","d-ds-26"]},
-    {"id":"ds-021","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the staging model, a stage that changes only entities members cannot reach SHALL leave the view served to members unchanged.","rationale":"Members are served what their grants, invokers and interface reach; the planner keeps every grant, interface element and change to a live entity in the last stage, which its test holds, so earlier stages show members nothing new.","checkedBy":["lean/Strata/UI/Loop.lean::staged_invisible_until_last"],"ref":"DS-021","section":"The agent build loop","boundaryDetail":"`Strata.UI.Loop.applyEarly`","traces":["d-ds-16","d-ds-29"]},
-    {"id":"ds-022","kind":"requirement","evaluate":{"method":"property"},"area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"A stylesheet of the web application outside the generated token stylesheets SHALL NOT give any element a pill radius (9999px, 999px, 100vmax, or 50% on an element that is not an avatar or a dot), nor name the classes ds-badge, ds-chip or ds-pill.","rationale":"Held by scripts/check-style-literals.mjs, which npm run check:styles runs, with a committed failing fixture (scripts/fixtures/style-literals/pills.css) and its tests in scripts/ui-tokens.test.mjs; scripts/ui-tokens.mjs refuses a pill token or a capsule primitive in specifications/ui-catalogue.jsonc. A state is said in words, so a capsule label has nothing left to say.","ref":"DS-022","section":"Primitives","boundaryDetail":"`scripts/check-style-literals.mjs` (`findPills`)","traces":["d-ds-31","d-ds-8"]},
+    {"id":"ds-001","kind":"requirement","evaluate":{
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Composition.check_iff",
+        "about": [
+          "Strata.UI.Composition.check"
+        ]
+      },"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the composition model, a composition that passes the composition check SHALL bind every widget only to bindings the tenant schema defines and its pattern accepts.","rationale":"An agent's step is applied only after the check, so no state the tenant can see points at missing data or binds a pattern to the wrong kind of binding.","checkedBy":["lean/Strata/UI/Composition.lean::check_iff","lean/Strata/UI/Composition.lean::checked_bindings_resolve"],"ref":"DS-001","section":"Compositions and wireframes","boundaryDetail":"`Strata.UI.Composition.check`","traces":["d-ds-10","d-ds-4","d-8250"]},
+    {"id":"ds-002","kind":"requirement","evaluate":{
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Composition.publishable_no_placeholder",
+        "about": [
+          "Strata.UI.Composition.Publishable"
+        ]
+      },"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the composition model, a publishable composition SHALL contain no placeholder.","rationale":"Publishing requires no placeholder at all, whatever the pattern, so no wireframe shape reaches a member or the public, and every data widget is bound to something that exists.","checkedBy":["lean/Strata/UI/Composition.lean::publishable_no_placeholder","lean/Strata/UI/Composition.lean::publishable_bound"],"ref":"DS-002","section":"Compositions and wireframes","boundaryDetail":"`Strata.UI.Composition.Publishable`","traces":["d-ds-10","d-ds-4"]},
+    {"id":"ds-003","kind":"requirement","evaluate":{
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Composition.bindAt_valid",
+        "about": [
+          "Strata.UI.Composition.bindAt",
+          "Strata.UI.Composition.Valid"
+        ]
+      },"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the composition model, binding the placeholders of a valid composition one at a time to bindings their patterns accept and the schema defines SHALL give a valid composition at every step that ends publishable.","rationale":"Refinement from wireframe to full fidelity is a sequence of valid states the tenant watches.","checkedBy":["lean/Strata/UI/Composition.lean::bindAt_valid","lean/Strata/UI/Composition.lean::bindAt_placeholders","lean/Strata/UI/Composition.lean::refine_valid","lean/Strata/UI/Composition.lean::refine_publishable"],"ref":"DS-003","section":"Compositions and wireframes","boundaryDetail":"`Strata.UI.Composition.refine`","traces":["d-ds-4","d-ds-3"]},
+    {"id":"ds-004","kind":"requirement","evaluate":{
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Composition.incremental_valid",
+        "about": [
+          "Strata.UI.Composition.Valid",
+          "Strata.UI.Composition.Names"
+        ]
+      },"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the composition model, a change of schema and catalogue that removes no binding an unchanged screen names and alters no catalogue answer it relies on, with every changed screen passing the check against the new schema and catalogue, SHALL leave every screen valid.","rationale":"The kernel may check only the screens a change touches plus the removal guard; a binding carries its shape fingerprint, so a type change of a field it reads counts as a removal; a catalogue narrowing counts as a change.","checkedBy":["lean/Strata/UI/Composition.lean::incremental_valid"],"ref":"DS-004","section":"Compositions and wireframes","boundaryDetail":"`Strata.UI.Composition.incremental_valid`","traces":["d-ds-10","d-ds-14","d-ds-19"]},
+    {"id":"ds-005","kind":"requirement","evaluate":{
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Contrast.onColour_meets_aa",
+        "about": [
+          "Strata.UI.Contrast.onColour",
+          "Strata.UI.Contrast.contrastAA"
+        ]
+      },"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the theme model, the on-colour derived for a surface of any luminance SHALL meet the WCAG 2.2 AA contrast ratio for normal text against that surface.","rationale":"A theme derived from any accent a tenant picks has readable text on it, and the derivation's ramp search always ends.","checkedBy":["lean/Strata/UI/Contrast.lean::onColour_meets_aa","lean/Strata/UI/Contrast.lean::search_finds"],"ref":"DS-005","section":"Tokens and themes","boundaryDetail":"`Strata.UI.Contrast.onColour`","traces":["d-ds-15","d-ds-1"]},
+    {"id":"ds-006","kind":"requirement","evaluate":{
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Contrast.checkTheme_iff",
+        "about": [
+          "Strata.UI.Contrast.checkTheme",
+          "Strata.UI.Contrast.contrastAA"
+        ]
+      },"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the theme model, a theme that passes the theme check SHALL meet the WCAG 2.2 AA contrast ratio on every pair of tokens the catalogue declares.","rationale":"Contrast is a rule the tooling enforces when a theme is defined, not a review comment.","checkedBy":["lean/Strata/UI/Contrast.lean::checkTheme_iff"],"ref":"DS-006","section":"Tokens and themes","boundaryDetail":"`Strata.UI.Contrast.checkTheme`","traces":["d-ds-15","d-ds-1"]},
+    {"id":"ds-007","kind":"requirement","evaluate":{
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Visibility.render_sound",
+        "about": [
+          "Strata.UI.Visibility.render"
+        ]
+      },"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the visibility model, every element served to a viewer SHALL be in the viewer's declared and data audiences, inside containers that are all in the viewer's declared audiences.","rationale":"The server decides what the browser is sent, so nothing the viewer may not see reaches the browser to be hidden there.","checkedBy":["lean/Strata/UI/Visibility.lean::render_sound"],"ref":"DS-007","section":"Visibility and roles","boundaryDetail":"`Strata.UI.Visibility.render`","traces":["d-ds-5","d-ds-11"]},
+    {"id":"ds-008","kind":"requirement","evaluate":{
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Visibility.hidden_leaves_no_trace",
+        "about": [
+          "Strata.UI.Visibility.renderAll",
+          "Strata.UI.Visibility.render"
+        ]
+      },"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the visibility model, a node the viewer is not served SHALL leave what the viewer is served unchanged wherever it sits among its siblings.","rationale":"The existence of a hidden widget, the label of the region around it and the number of hidden elements are not disclosed, because the container is served or pruned exactly as if the node were absent.","checkedBy":["lean/Strata/UI/Visibility.lean::hidden_leaves_no_trace","lean/Strata/UI/Visibility.lean::hidden_leaves_no_trace_in"],"ref":"DS-008","section":"Visibility and roles","boundaryDetail":"`Strata.UI.Visibility.renderAll`","traces":["d-ds-5","d-ds-11"]},
+    {"id":"ds-009","kind":"requirement","evaluate":{
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Visibility.audOf_sees",
+        "about": [
+          "Strata.UI.Visibility.audOf",
+          "Strata.UI.Visibility.invokeRefused"
+        ]
+      },"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the visibility model, the audience derived from an operation's invokers SHALL admit a viewer exactly when the kernel's invoke check does not refuse that viewer at its invoker stage.","rationale":"An action is shown from the server's own evaluation, so the interface and the invocation cannot disagree on who may act.","checkedBy":["lean/Strata/UI/Visibility.lean::audOf_sees"],"ref":"DS-009","section":"Visibility and roles","boundaryDetail":"`Strata.UI.Visibility.audOf`","traces":["d-ds-6","d-ds-12"]},
+    {"id":"ds-010","kind":"requirement","evaluate":{
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Visibility.dataAud_sees",
+        "about": [
+          "Strata.UI.Visibility.dataAud",
+          "Strata.UI.Visibility.sees"
+        ]
+      },"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the visibility model, a viewer SHALL be in the data audience of an object type exactly when one of the viewer's roles, the public role included, has a Read grant on it.","rationale":"Role variation of data widgets is derived from the policies, not written beside them, and a grant to the public role makes data public to anonymous visitors.","checkedBy":["lean/Strata/UI/Visibility.lean::dataAud_sees","lean/Strata/UI/Visibility.lean::public_grant_anon_sees","lean/Strata/UI/Visibility.lean::contentAud_sub"],"ref":"DS-010","section":"Visibility and roles","boundaryDetail":"`Strata.UI.Visibility.dataAud`","traces":["d-ds-6","d-ds-11"]},
+    {"id":"ds-011","kind":"requirement","evaluate":{
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Visibility.admin_needs_role",
+        "about": [
+          "Strata.UI.Visibility.adminOk",
+          "Strata.UI.Visibility.HoldsRole"
+        ]
+      },"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the visibility model, an admin element of a composition that passes the admin check SHALL be served only to a viewer holding a role, other than public and the default roles, that a strict declared audience on or above it names.","rationale":"An admin panel cannot reach members, the public, or everyone holding a default role, by construction.","checkedBy":["lean/Strata/UI/Visibility.lean::admin_needs_role","lean/Strata/UI/Visibility.lean::admin_never_to_default_member"],"ref":"DS-011","section":"Visibility and roles","boundaryDetail":"`Strata.UI.Visibility.adminOk`","traces":["d-ds-23","d-ds-6","d-ds-11"]},
+    {"id":"ds-012","kind":"requirement","evaluate":{
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Visibility.served_has_element",
+        "about": [
+          "Strata.UI.Visibility.render",
+          "Strata.UI.Visibility.elems"
+        ]
+      },"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the visibility model, every container served to a viewer SHALL hold a served element, one that counts as content when the container needs content.","rationale":"No region, heading or box is drawn around nothing, and a static introduction does not keep alive a region whose widgets are all hidden.","checkedBy":["lean/Strata/UI/Visibility.lean::served_has_element","lean/Strata/UI/Visibility.lean::served_needs_content"],"ref":"DS-012","section":"Visibility and roles","boundaryDetail":"`Strata.UI.Visibility.boxOut`","traces":["d-ds-5","d-ds-11"]},
+    {"id":"ds-013","kind":"requirement","evaluate":{
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Composition.orphan_valid",
+        "about": [
+          "Strata.UI.Composition.orphan",
+          "Strata.UI.Composition.Valid"
+        ]
+      },"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the composition model, removing from a valid screen exactly the widgets that fail under a new catalogue and schema SHALL give a screen valid under them with distinct widget ids.","rationale":"An upgrade orphans the overlay entries that no longer pass instead of being refused, whether the schema or the catalogue changed. Overlay operations other than dropping a widget are not modelled.","checkedBy":["lean/Strata/UI/Composition.lean::orphan_valid","lean/Strata/UI/Composition.lean::orphan_removes_only_failing","lean/Strata/UI/Composition.lean::orphan_keeps_valid"],"ref":"DS-013","section":"Compositions and wireframes","boundaryDetail":"`Strata.UI.Composition.orphan`","traces":["d-ds-13","d-ds-2"]},
+    {"id":"ds-014","kind":"requirement","evaluate":{
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Visibility.selectServed_sound",
+        "about": [
+          "Strata.UI.Visibility.selectServed"
+        ]
+      },"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the visibility model, the screen variant served to a viewer SHALL be the first in declared order whose audience holds the viewer and that serves the viewer an element.","rationale":"The owner's decision D-DS-20 keeps declared order, and a viewer who may read none of an earlier variant's content gets the next variant instead of a page that is not there; shells are chosen by the first audience that holds the viewer.","checkedBy":["lean/Strata/UI/Visibility.lean::selectServed_sound","lean/Strata/UI/Visibility.lean::selectServed_first","lean/Strata/UI/Visibility.lean::select_sees","lean/Strata/UI/Visibility.lean::select_first"],"ref":"DS-014","section":"Visibility and roles","boundaryDetail":"`Strata.UI.Visibility.selectServed`","traces":["d-ds-20","d-ds-6"]},
+    {"id":"ds-015","kind":"requirement","evaluate":{
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Loop.no_stale_draft_write",
+        "about": [
+          "Strata.UI.Loop.writeAt"
+        ]
+      },"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the draft-store model, a draft write SHALL apply only at the draft's current revision.","rationale":"Two agents, or an agent and the owner, cannot overwrite each other's draft writes; revisions strictly increase.","checkedBy":["lean/Strata/UI/Loop.lean::no_stale_draft_write","lean/Strata/UI/Loop.lean::revisions_increase"],"ref":"DS-015","section":"The agent build loop","boundaryDetail":"`Strata.UI.Loop.writeAt`","traces":["d-ds-14","d-ds-3"]},
+    {"id":"ds-016","kind":"requirement","evaluate":{
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Loop.approve_applies_held",
+        "about": [
+          "Strata.UI.Loop.approve"
+        ]
+      },"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the approval model, the owner's upgrade SHALL apply exactly the approved diff of the revision snapshot whose content hash was approved, re-planned equal on the live tenant.","rationale":"The upgrade takes the revision id and hash, not a bundle, so what is applied is what was approved; a moved tenant or a different snapshot refuses it.","checkedBy":["lean/Strata/UI/Loop.lean::approve_applies_held","lean/Strata/UI/Loop.lean::approve_class_matches","lean/Strata/UI/Loop.lean::approve_refused_when_moved","lean/Strata/UI/Loop.lean::approve_refused_on_hash_mismatch"],"ref":"DS-016","section":"The agent build loop","boundaryDetail":"`Strata.UI.Loop.approve`","traces":["d-ds-14","d-ds-3"]},
+    {"id":"ds-017","kind":"requirement","evaluate":{
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Loop.draft_steps_frame",
+        "about": [
+          "Strata.UI.Loop.draftRun"
+        ]
+      },"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the draft-store model, draft writes and discards SHALL leave the tenant's state and every member's served view unchanged.","rationale":"Drafts live outside the tenant's state, so no consumer of that state needs to know about them.","checkedBy":["lean/Strata/UI/Loop.lean::draft_steps_frame"],"ref":"DS-017","section":"The agent build loop","boundaryDetail":"`Strata.UI.Loop.draftRun`","traces":["d-ds-10","d-ds-5"]},
+    {"id":"ds-018","kind":"requirement","evaluate":{
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Loop.snapshot_readable",
+        "about": [
+          "Strata.UI.Loop.snapshot"
+        ]
+      },"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the preview model, every record and field value a preview computation can observe, through any chain of references, SHALL be one the viewer may read under the live schema.","rationale":"The preview is built from a viewer-scoped, redacted snapshot, so draft filters, policies and conversions cannot leak unreadable values by repeated preview.","checkedBy":["lean/Strata/UI/Loop.lean::snapshot_readable","lean/Strata/UI/Loop.lean::snapshot_ignores_unreadable","lean/Strata/UI/Loop.lean::preview_reads_within_viewer","lean/Strata/UI/Loop.lean::followed_within_viewer"],"ref":"DS-018","section":"The agent build loop","boundaryDetail":"`Strata.UI.Loop.snapshot`","traces":["d-ds-10","d-ds-11"]},
+    {"id":"ds-019","kind":"requirement","evaluate":{
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Visibility.narrow_class_eq_render",
+        "about": [
+          "Strata.UI.Visibility.renderClass",
+          "Strata.UI.Visibility.narrow",
+          "Strata.UI.Visibility.render"
+        ]
+      },"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the visibility model, narrowing the class part by a viewer's data audiences SHALL give exactly what rendering the composition for that viewer gives.","rationale":"The gateway caches one part per class and narrows it per request; the manifest, hashes, notices and part guard computed on the narrowed result are therefore those of a per-viewer render.","checkedBy":["lean/Strata/UI/Visibility.lean::narrow_class_eq_render"],"ref":"DS-019","section":"Visibility and roles","boundaryDetail":"`Strata.UI.Visibility.narrow`","traces":["d-ds-24","d-ds-11"]},
+    {"id":"ds-020","kind":"requirement","evaluate":{
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Visibility.renderClass_shared",
+        "about": [
+          "Strata.UI.Visibility.renderClass",
+          "Strata.UI.Visibility.declared"
+        ]
+      },"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the visibility model, two viewers who agree on every declared audience of a composition SHALL get the same class part.","rationale":"The class key needs no more than what decides the declared audiences: signed-in status, the deciding groups and builder status.","checkedBy":["lean/Strata/UI/Visibility.lean::renderClass_shared"],"ref":"DS-020","section":"Visibility and roles","boundaryDetail":"`Strata.UI.Visibility.renderClass`","traces":["d-ds-24","d-ds-26"]},
+    {"id":"ds-021","kind":"requirement","evaluate":{
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Loop.staged_invisible_until_last",
+        "about": [
+          "Strata.UI.Loop.applyEarly"
+        ]
+      },"check":"test","area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"In the staging model, a stage that changes only entities members cannot reach SHALL leave the view served to members unchanged.","rationale":"Members are served what their grants, invokers and interface reach; the planner keeps every grant, interface element and change to a live entity in the last stage, which its test holds, so earlier stages show members nothing new.","checkedBy":["lean/Strata/UI/Loop.lean::staged_invisible_until_last"],"ref":"DS-021","section":"The agent build loop","boundaryDetail":"`Strata.UI.Loop.applyEarly`","traces":["d-ds-16","d-ds-29"]},
+    {
+      "id": "ds-022",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "property"
+      },
+      "area": "design-system",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 7,
+      "realisation": "checked",
+      "statement": "A stylesheet of the web application outside the generated token stylesheets SHALL NOT give any element a pill radius (9999px, 999px, 100vmax, or 50% on an element that is not an avatar or a dot), nor name the classes ds-badge, ds-chip or ds-pill.",
+      "rationale": "Held by scripts/check-style-literals.mjs, which npm run check:styles runs, with a committed failing fixture (scripts/fixtures/style-literals/pills.css) and its tests in scripts/ui-tokens.test.mjs; scripts/ui-tokens.mjs refuses a pill token or a capsule primitive in specifications/ui-catalogue.jsonc. A state is said in words, so a capsule label has nothing left to say.",
+      "ref": "DS-022",
+      "section": "Primitives",
+      "boundaryDetail": "`scripts/check-style-literals.mjs` (`findPills`)",
+      "traces": [
+        "d-ds-31",
+        "d-ds-8"
+      ],
+      "check": "test",
+      "checkedBy": [
+        "scripts/ui-tokens.test.mjs::the no-pills check refuses pill radii and capsule class names, and passes avatars, dots and tokens",
+        "scripts/ui-tokens.test.mjs::findPills reads each declaration with the selector of its block",
+        "scripts/ui-tokens.test.mjs::the catalogue has no pill token, and a pill token or a capsule primitive is refused"
+      ]
+    },
     {"id":"ds-023","kind":"requirement","evaluate":{"method":"property"},"area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"The design system's own stylesheet (web/src/styles/ds.css, and any stylesheet whose name starts with ds) SHALL give a radius only as a radius token (radius-1 to radius-3), 0, inherit, or 50% on an avatar or a dot.","rationale":"A radius computed from an element's height would be a pill by another name. Held by the same check as DS-022 (scripts/check-style-literals.mjs, npm run check:styles), with its fixture and tests.","ref":"DS-023","section":"Primitives","boundaryDetail":"`scripts/check-style-literals.mjs` (`findPills`)","traces":["d-ds-31","d-ds-8"]},
     {"id":"ds-024","kind":"requirement","evaluate":{"method":"property"},"area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"When a screen, form, composite or presentation is defined, an interactive control with no accessible name SHALL be refused with the code ui.a11y.unnamed-control.","rationale":"A control announced without a name cannot be used by a screen reader user. The name comes from a literal text, a required slot (never empty) or a field label, and a composite's controls are named the same way.","ref":"DS-024","section":"Accessibility","traces":["d-ds-18"]},
     {"id":"ds-025","kind":"requirement","evaluate":{"method":"property"},"area":"design-system","lifecycle":"active","boundary":"b-13","milestone":7,"realisation":"checked","statement":"When a screen, form, composite or presentation is defined, an image or media element with neither alt text nor a decorative flag SHALL be refused with the code ui.a11y.image-alt.","rationale":"An image either says what it shows or is marked decorative and hidden from assistive technology. The rule covers tenant images, covers, avatars and the QR code of an enrolment.","ref":"DS-025","section":"Accessibility","traces":["d-ds-18"]},
@@ -107,6 +349,2713 @@
     {"id":"ds-074","kind":"requirement","evaluate":{"method":"property"},"area":"design-system","lifecycle":"active","boundary":"b-13","milestone":13,"realisation":"checked","statement":"The permission filter of the navigation SHALL be evaluated by the server when the navigation is served, so that the browser receives no entry it would then hide.","rationale":"A filter in the browser sends the hidden entries to every viewer, which discloses the admin screens to a member. This is security-relevant. Serves Plinth g4-governance M18.M18-I7.","ref":"DS-074","section":"Plinth widgets: app shell and navigation","traces":["d-8505","d-ds-20"]},
     {"id":"ds-075","kind":"requirement","evaluate":{"method":"example"},"area":"design-system","lifecycle":"active","boundary":"b-13","milestone":13,"realisation":"checked","statement":"The navigation SHALL mark its current entry aria-current=page, and below 64 rem it is a sheet that returns focus to the control that opened it when Escape closes it.","rationale":"The current entry is announced to a screen reader only when it is marked, and a drawer that loses focus strands a keyboard user. Serves Plinth g1-personal M0.shell.side-nav, whose drawer focus is not in the contract.","ref":"DS-075","section":"Plinth widgets: app shell and navigation","traces":["d-8505","d-ds-18"]},
     {"id":"ds-076","kind":"requirement","evaluate":{"method":"property"},"area":"design-system","lifecycle":"active","boundary":"b-13","milestone":13,"realisation":"checked","statement":"A page whose bundle names a contract major that the running shell does not serve SHALL not render that widget, and shows the widget's unavailable state with ui.contract.major-unserved.","rationale":"A widget drawn on a contract it was not written for renders wrongly without any error. The page says which major it needs, so the mismatch is named. Serves Plinth g4-governance M18.Widget and M18.widgets.catalog.","ref":"DS-076","section":"Plinth widgets: rendering contract versions","traces":["d-8506","d-ds-19","d-ds-22"]},
-    {"id":"ds-077","kind":"requirement","evaluate":{"method":"example"},"area":"design-system","lifecycle":"active","boundary":"b-13","milestone":13,"realisation":"checked","statement":"A change that removes or retypes a required prop of a widget SHALL be a major change, and the gate refuses it as a minor change with ui.contract.breaking-minor.","rationale":"A minor change that breaks a page written against the previous contract is the failure the versioned contract exists to stop. Serves Plinth g4-governance M18.Widget, whose runtime contract the manifest checks (UI-MAP section 4.1).","ref":"DS-077","section":"Plinth widgets: rendering contract versions","traces":["d-8506","d-ds-19"]}
+    {"id":"ds-077","kind":"requirement","evaluate":{"method":"example"},"area":"design-system","lifecycle":"active","boundary":"b-13","milestone":13,"realisation":"checked","statement":"A change that removes or retypes a required prop of a widget SHALL be a major change, and the gate refuses it as a minor change with ui.contract.breaking-minor.","rationale":"A minor change that breaks a page written against the previous contract is the failure the versioned contract exists to stop. Serves Plinth g4-governance M18.Widget, whose runtime contract the manifest checks (UI-MAP section 4.1).","ref":"DS-077","section":"Plinth widgets: rendering contract versions","traces":["d-8506","d-ds-19"]},
+    {
+      "id": "ds-001-lean-2",
+      "kind": "invariant",
+      "statement": "In the composition model, a composition that passes the composition check SHALL bind every widget only to bindings the tenant schema defines and its pattern accepts (Lean theorem checked_bindings_resolve, with check_iff under ds-001).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Composition.checked_bindings_resolve",
+        "about": [
+          "Strata.UI.Composition.check"
+        ]
+      },
+      "area": "design-system",
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "ds-002-lean-2",
+      "kind": "invariant",
+      "statement": "In the composition model, a publishable composition SHALL contain no placeholder (Lean theorem publishable_bound, with publishable_no_placeholder under ds-002).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Composition.publishable_bound",
+        "about": [
+          "Strata.UI.Composition.Publishable"
+        ]
+      },
+      "area": "design-system",
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "ds-003-lean-2",
+      "kind": "invariant",
+      "statement": "In the composition model, binding the placeholders of a valid composition one at a time to bindings their patterns accept and the schema defines SHALL give a valid composition at every step that ends publishable (Lean theorem bindAt_placeholders, with bindAt_valid under ds-003).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Composition.bindAt_placeholders",
+        "about": [
+          "Strata.UI.Composition.bindWidget",
+          "Strata.UI.Composition.placeholders"
+        ]
+      },
+      "area": "design-system",
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "ds-003-lean-3",
+      "kind": "invariant",
+      "statement": "In the composition model, binding the placeholders of a valid composition one at a time to bindings their patterns accept and the schema defines SHALL give a valid composition at every step that ends publishable (Lean theorem refine_valid, with bindAt_valid under ds-003).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Composition.refine_valid",
+        "about": [
+          "Strata.UI.Composition.refine",
+          "Strata.UI.Composition.Valid"
+        ]
+      },
+      "area": "design-system",
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "ds-003-lean-4",
+      "kind": "invariant",
+      "statement": "In the composition model, binding the placeholders of a valid composition one at a time to bindings their patterns accept and the schema defines SHALL give a valid composition at every step that ends publishable (Lean theorem refine_publishable, with bindAt_valid under ds-003).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Composition.refine_publishable",
+        "about": [
+          "Strata.UI.Composition.refine",
+          "Strata.UI.Composition.Publishable"
+        ]
+      },
+      "area": "design-system",
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "ds-005-lean-2",
+      "kind": "invariant",
+      "statement": "In the theme model, the on-colour derived for a surface of any luminance SHALL meet the WCAG 2.2 AA contrast ratio for normal text against that surface (Lean theorem search_finds, with onColour_meets_aa under ds-005).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Contrast.search_finds",
+        "about": [
+          "Strata.UI.Contrast.search",
+          "Strata.UI.Contrast.onColour"
+        ]
+      },
+      "area": "design-system",
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "ds-008-lean-2",
+      "kind": "invariant",
+      "statement": "In the visibility model, a node the viewer is not served SHALL leave what the viewer is served unchanged wherever it sits among its siblings (Lean theorem hidden_leaves_no_trace_in, with hidden_leaves_no_trace under ds-008).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Visibility.hidden_leaves_no_trace_in",
+        "about": [
+          "Strata.UI.Visibility.render"
+        ]
+      },
+      "area": "design-system",
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "ds-010-lean-2",
+      "kind": "invariant",
+      "statement": "In the visibility model, a viewer SHALL be in the data audience of an object type exactly when one of the viewer's roles, the public role included, has a Read grant on it (Lean theorem public_grant_anon_sees, with dataAud_sees under ds-010).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Visibility.public_grant_anon_sees",
+        "about": [
+          "Strata.UI.Visibility.dataAud"
+        ]
+      },
+      "area": "design-system",
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "ds-010-lean-3",
+      "kind": "invariant",
+      "statement": "In the visibility model, a viewer SHALL be in the data audience of an object type exactly when one of the viewer's roles, the public role included, has a Read grant on it (Lean theorem contentAud_sub, with dataAud_sees under ds-010).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Visibility.contentAud_sub",
+        "about": [
+          "Strata.UI.Visibility.contentAud",
+          "Strata.UI.Visibility.dataAud"
+        ]
+      },
+      "area": "design-system",
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "ds-011-lean-2",
+      "kind": "invariant",
+      "statement": "In the visibility model, an admin element of a composition that passes the admin check SHALL be served only to a viewer holding a role, other than public and the default roles, that a strict declared audience on or above it names (Lean theorem admin_never_to_default_member, with admin_needs_role under ds-011).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Visibility.admin_never_to_default_member",
+        "about": [
+          "Strata.UI.Visibility.adminOk",
+          "Strata.UI.Visibility.adminLabels"
+        ]
+      },
+      "area": "design-system",
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "ds-012-lean-2",
+      "kind": "invariant",
+      "statement": "In the visibility model, every container served to a viewer SHALL hold a served element, one that counts as content when the container needs content (Lean theorem served_needs_content, with served_has_element under ds-012).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Visibility.served_needs_content",
+        "about": [
+          "Strata.UI.Visibility.render",
+          "Strata.UI.Visibility.counted"
+        ]
+      },
+      "area": "design-system",
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "ds-013-lean-2",
+      "kind": "invariant",
+      "statement": "In the composition model, removing from a valid screen exactly the widgets that fail under a new catalogue and schema SHALL give a screen valid under them with distinct widget ids (Lean theorem orphan_removes_only_failing, with orphan_valid under ds-013).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Composition.orphan_removes_only_failing",
+        "about": [
+          "Strata.UI.Composition.orphan",
+          "Strata.UI.Composition.widgetCheck"
+        ]
+      },
+      "area": "design-system",
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "ds-013-lean-3",
+      "kind": "invariant",
+      "statement": "In the composition model, removing from a valid screen exactly the widgets that fail under a new catalogue and schema SHALL give a screen valid under them with distinct widget ids (Lean theorem orphan_keeps_valid, with orphan_valid under ds-013).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Composition.orphan_keeps_valid",
+        "about": [
+          "Strata.UI.Composition.orphan"
+        ]
+      },
+      "area": "design-system",
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "ds-014-lean-2",
+      "kind": "invariant",
+      "statement": "In the visibility model, the screen variant served to a viewer SHALL be the first in declared order whose audience holds the viewer and that serves the viewer an element (Lean theorem selectServed_first, with selectServed_sound under ds-014).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Visibility.selectServed_first",
+        "about": [
+          "Strata.UI.Visibility.selectServed"
+        ]
+      },
+      "area": "design-system",
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "ds-014-lean-3",
+      "kind": "invariant",
+      "statement": "In the visibility model, the screen variant served to a viewer SHALL be the first in declared order whose audience holds the viewer and that serves the viewer an element (Lean theorem select_sees, with selectServed_sound under ds-014).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Visibility.select_sees",
+        "about": [
+          "Strata.UI.Visibility.select"
+        ]
+      },
+      "area": "design-system",
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "ds-014-lean-4",
+      "kind": "invariant",
+      "statement": "In the visibility model, the screen variant served to a viewer SHALL be the first in declared order whose audience holds the viewer and that serves the viewer an element (Lean theorem select_first, with selectServed_sound under ds-014).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Visibility.select_first",
+        "about": [
+          "Strata.UI.Visibility.select"
+        ]
+      },
+      "area": "design-system",
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "ds-015-lean-2",
+      "kind": "invariant",
+      "statement": "In the draft-store model, a draft write SHALL apply only at the draft's current revision (Lean theorem revisions_increase, with no_stale_draft_write under ds-015).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Loop.revisions_increase",
+        "about": [
+          "Strata.UI.Loop.writes"
+        ]
+      },
+      "area": "design-system",
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "ds-016-lean-2",
+      "kind": "invariant",
+      "statement": "In the approval model, the owner's upgrade SHALL apply exactly the approved diff of the revision snapshot whose content hash was approved, re-planned equal on the live tenant (Lean theorem approve_class_matches, with approve_applies_held under ds-016).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Loop.approve_class_matches",
+        "about": [
+          "Strata.UI.Loop.approve"
+        ]
+      },
+      "area": "design-system",
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "ds-016-lean-3",
+      "kind": "invariant",
+      "statement": "In the approval model, the owner's upgrade SHALL apply exactly the approved diff of the revision snapshot whose content hash was approved, re-planned equal on the live tenant (Lean theorem approve_refused_when_moved, with approve_applies_held under ds-016).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Loop.approve_refused_when_moved",
+        "about": [
+          "Strata.UI.Loop.approve"
+        ]
+      },
+      "area": "design-system",
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "ds-016-lean-4",
+      "kind": "invariant",
+      "statement": "In the approval model, the owner's upgrade SHALL apply exactly the approved diff of the revision snapshot whose content hash was approved, re-planned equal on the live tenant (Lean theorem approve_refused_on_hash_mismatch, with approve_applies_held under ds-016).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Loop.approve_refused_on_hash_mismatch",
+        "about": [
+          "Strata.UI.Loop.approve"
+        ]
+      },
+      "area": "design-system",
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "ds-018-lean-2",
+      "kind": "invariant",
+      "statement": "In the preview model, every record and field value a preview computation can observe, through any chain of references, SHALL be one the viewer may read under the live schema (Lean theorem snapshot_ignores_unreadable, with snapshot_readable under ds-018).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Loop.snapshot_ignores_unreadable",
+        "about": [
+          "Strata.UI.Loop.snapshot"
+        ]
+      },
+      "area": "design-system",
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "ds-018-lean-3",
+      "kind": "invariant",
+      "statement": "In the preview model, every record and field value a preview computation can observe, through any chain of references, SHALL be one the viewer may read under the live schema (Lean theorem preview_reads_within_viewer, with snapshot_readable under ds-018).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Loop.preview_reads_within_viewer",
+        "about": [
+          "List.filter"
+        ]
+      },
+      "area": "design-system",
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "ds-018-lean-4",
+      "kind": "invariant",
+      "statement": "In the preview model, every record and field value a preview computation can observe, through any chain of references, SHALL be one the viewer may read under the live schema (Lean theorem followed_within_viewer, with snapshot_readable under ds-018).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.UI.Loop.followed_within_viewer",
+        "about": [
+          "Strata.UI.Loop.hops"
+        ]
+      },
+      "area": "design-system",
+      "faultModel": "fault-model-launch"
+    },
+    {
+      "id": "ds-101",
+      "kind": "requirement",
+      "statement": "Generating the token stylesheets SHALL refuse a preset that has a catalogue contrast pair below its minimum, 4.5 to 1 for text and 3 to 1 for a non-text pair (border-strong, control-border, focus, accent), in either scheme and any variant, naming the pair, the scheme and the ratio.",
+      "rationale": "A preset is catalogue data; refusing it at generation keeps a failing pair from ever reaching a stylesheet. ST-86.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-101",
+      "area": "design-system",
+      "section": "Tokens and preset themes",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-1",
+        "d-ds-18"
+      ],
+      "milestone": 7,
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "scripts/ui-tokens.test.mjs::a preset below the minimum is refused, naming the pair, the scheme and the ratio",
+        "scripts/ui-tokens.test.mjs::both real presets pass every contrast pair in both schemes, every variant",
+        "scripts/ui-tokens.test.mjs::the catalogue lists the non-text pairs on every surface"
+      ]
+    },
+    {
+      "id": "ds-102",
+      "kind": "requirement",
+      "statement": "Stylesheets of the web application outside the generated token stylesheets SHALL name no literal colour or font family, and the neutral preset loads no font file.",
+      "rationale": "Every colour and font comes from a token, so a preset changes the whole site and nothing else. ST-86.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "DS-102",
+      "area": "design-system",
+      "section": "Tokens and preset themes",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-1"
+      ],
+      "milestone": 7,
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "scripts/ui-tokens.test.mjs::no stylesheet in web/src/styles names a literal colour or font outside the generated tokens, or draws a pill",
+        "scripts/ui-tokens.test.mjs::the style literal check finds colours and font families and passes tokens",
+        "scripts/ui-tokens.test.mjs::the neutral preset uses the system font stack and names no font file or web font"
+      ]
+    },
+    {
+      "id": "ds-103",
+      "kind": "requirement",
+      "statement": "The site drawn with the fieldnotes preset SHALL match the screenshots taken before the token layer, at desk and phone width, in light and dark, within a stated pixel threshold.",
+      "rationale": "Moving the styles onto tokens is a refactor; the screenshots show it changed nothing a reader sees. ST-86.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-103",
+      "area": "design-system",
+      "section": "Tokens and preset themes",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-1"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-104",
+      "kind": "requirement",
+      "statement": "specc SHALL refuse a catalogue entry that has no example, a refused example that names no code, or an example that fails its own entry schema.",
+      "rationale": "Every entry is shown and tested from its examples, so an entry without a checked example cannot be drawn in the gallery. ST-87.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-104",
+      "area": "design-system",
+      "section": "Catalogue",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-7"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-105",
+      "kind": "requirement",
+      "statement": "Generating from the catalogue SHALL be idempotent for the web catalogue module and the Rust tables, with GET /api/ui/catalogue serving the catalogue named by its hash, public and immutable.",
+      "rationale": "One catalogue feeds both sides; a second generation that changes a file means the two can drift. ST-87.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-105",
+      "area": "design-system",
+      "section": "Catalogue",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-7"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-106",
+      "kind": "requirement",
+      "statement": "The catalogue compatibility check SHALL refuse, as a minor change, a removal, a rename, a narrowing, or a change to a pattern string, a numeric bound or a oneOf, while a reserved entry is exempt and un-reserving an entry or accepting a further field type is minor.",
+      "rationale": "A composition written against a minor version must validate against every later minor version. ST-87.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "DS-106",
+      "area": "design-system",
+      "section": "Catalogue",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-7",
+        "d-ds-25"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-107",
+      "kind": "requirement",
+      "statement": "The kernel SHALL refuse a published composition that uses a reserved catalogue entry, with ui.catalogue.reserved naming the backend task the entry waits for.",
+      "rationale": "A reserved entry has no backend yet; it can be drafted against but not served. ST-87, ST-139.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-107",
+      "area": "design-system",
+      "section": "Catalogue",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-25"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-108",
+      "kind": "requirement",
+      "statement": "Every ui-action that decoded before actions became a tagged union SHALL decode unchanged, as an operation action, after it.",
+      "rationale": "The decide action (ST-138) joins the union; existing compositions must keep their meaning. ST-87.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-108",
+      "area": "design-system",
+      "section": "Catalogue",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-28"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-115",
+      "kind": "requirement",
+      "statement": "A primitive SHALL attach no shadow root and hold no state that changes the data shown, such state being reported by an event and returned in the view model.",
+      "rationale": "Custom elements draw and the kernel decides (D-FE-4); state kept in an element would decide outside the kernel. ST-89.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "DS-115",
+      "area": "design-system",
+      "section": "Primitives",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-8"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-116",
+      "kind": "requirement",
+      "statement": "The record picker SHALL be a form-associated element: submitted with its form, labelled by a label element and reporting its validity to the form.",
+      "rationale": "A picker that is not form-associated drops out of native form submission and validation. ST-89.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-116",
+      "area": "design-system",
+      "section": "Primitives",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-8"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-117",
+      "kind": "requirement",
+      "statement": "Every primitive SHALL keep its boundaries as borders and show no state by colour alone under forced colours, and reflow at 320 CSS pixels with no scrolling in two directions.",
+      "rationale": "WCAG 1.4.1, 1.4.10 and 1.4.11 in the high-contrast modes the catalogue promises. ST-89.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-117",
+      "area": "design-system",
+      "section": "Accessible primitives",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-8",
+        "d-ds-18"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-118",
+      "kind": "requirement",
+      "statement": "Defining a presentation SHALL be refused with a ui.binding code unless its object type and each named field exist, each display type applies to its field type, and its title is a string field.",
+      "rationale": "The presentation is checked when defined, so a page never meets a field it cannot draw. ST-90.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-118",
+      "area": "design-system",
+      "section": "Display types and presentations",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-9"
+      ],
+      "milestone": 7,
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "crates/kernel/tests/ui_presentations.rs::a_presentation_of_an_unknown_object_type_is_refused",
+        "crates/kernel/tests/ui_presentations.rs::a_presentation_naming_an_unknown_field_is_refused",
+        "crates/kernel/tests/ui_presentations.rs::a_display_type_that_does_not_fit_the_field_type_is_refused",
+        "crates/kernel/tests/ui_presentations.rs::a_title_that_is_not_a_string_field_is_refused"
+      ]
+    },
+    {
+      "id": "ds-119",
+      "kind": "requirement",
+      "statement": "The fallback formatting of any value SHALL never draw a raw epoch, a record id, a principal string or a JSON object.",
+      "rationale": "A field with no declared display type still reaches a reader; its fallback must say something a person reads. ST-90.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "DS-119",
+      "area": "design-system",
+      "section": "Display types and presentations",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-9",
+        "d-ds-27"
+      ],
+      "milestone": 7,
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "web/test/display.test.js::property: no fallback draws an epoch, a record id, a principal or JSON"
+      ]
+    },
+    {
+      "id": "ds-120",
+      "kind": "requirement",
+      "statement": "A number or money value SHALL be formatted from its exact decimal string, beyond 2^53 and in fractional minor units, money rounding half-even unless its field type or props say otherwise, and a civil date as itself in any time zone.",
+      "rationale": "Converting through a float loses digits a ledger keeps; a civil date shifted by a zone is another day. ST-90.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-120",
+      "area": "design-system",
+      "section": "Display types and presentations",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-27"
+      ],
+      "milestone": 7,
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "web/test/display.test.js::display type: money is exact, rounds half-even by default, and takes currency and scale from props",
+        "web/test/display.test.js::display type: date formats a civil date as itself, in any zone"
+      ]
+    },
+    {
+      "id": "ds-121",
+      "kind": "requirement",
+      "statement": "A relative time on a page SHALL be relabelled on the kernel heartbeat without a read.",
+      "rationale": "\"5 minutes ago\" must age without asking the server again. ST-90.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-121",
+      "area": "design-system",
+      "section": "Display types and presentations",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-9"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-122",
+      "kind": "requirement",
+      "statement": "A screen part SHALL carry the shape of each binding it uses and that shape's fingerprint, so that a change of a field type moves the fingerprint and the hash of the part.",
+      "rationale": "Caches keyed by the part hash must miss when the data a widget reads changes shape. ST-91.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-122",
+      "area": "design-system",
+      "section": "Section shapes and people",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-9",
+        "d-8250"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-123",
+      "kind": "requirement",
+      "statement": "A row SHALL carry the withheld marker only for a required field that a read rule removed for this reader, while an optional field, a field hidden by a restriction and a field not selected are absent with no marker.",
+      "rationale": "A marker on a hidden field would tell the reader that the field exists for this record. ST-91.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-123",
+      "area": "design-system",
+      "section": "Section shapes and people",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-9"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-124",
+      "kind": "requirement",
+      "statement": "A view reply SHALL name people only through its people table, resolved only for principals in fields the reader may read and under the member-name setting, and send a reference to a record the reader may not read without its target or id.",
+      "rationale": "A principal string or an unreadable record id is a disclosure even when nothing draws it. ST-91.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "DS-124",
+      "area": "design-system",
+      "section": "Section shapes and people",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-9"
+      ],
+      "milestone": 7,
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "crates/backend/tests/service.rs::a_view_reply_names_people_by_handle_and_titles_its_references"
+      ]
+    },
+    {
+      "id": "ds-144",
+      "kind": "requirement",
+      "statement": "Preflight SHALL run stages 1, 3 and 4 of decide-tenant-operation with the same code and answer allowed only where the decision allows at those stages for the same state and inputs.",
+      "rationale": "An enabled button that the click then refuses is the failure preflight exists to avoid. ST-94.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "DS-144",
+      "area": "design-system",
+      "section": "Action affordances",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-32"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-145",
+      "kind": "requirement",
+      "statement": "Preflight SHALL answer unknown when the row does not supply an input the operation needs, when a condition reads what the viewer may not read, and past a per-session budget.",
+      "rationale": "Unknown is drawn enabled and decided at the click, so preflight never discloses what the viewer cannot read. ST-94.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-145",
+      "area": "design-system",
+      "section": "Action affordances",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-32"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-146",
+      "kind": "requirement",
+      "statement": "A view reply SHALL carry allowed, refused with its code, or unknown per row action, drawn under the action's when-refused rule, and be individual, never stored as a shared copy, when its affordances read the principal or the clock.",
+      "rationale": "A refusal at the click refreshes the row; a shared copy of a principal-dependent affordance would show one reader another's rights. ST-94.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "DS-146",
+      "area": "design-system",
+      "section": "Action affordances",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-32"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-147",
+      "kind": "requirement",
+      "statement": "The operations route SHALL accept a reference input sent as a record id, so that a row action's row.id and row.<field> arguments and a form prefilled from them work end to end.",
+      "rationale": "No field should ask a person for a record number. ST-94.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-147",
+      "area": "design-system",
+      "section": "Action affordances",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-32"
+      ],
+      "milestone": 7,
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "crates/kernel/tests/ui_presentations.rs::a_row_action_reads_its_rows_id_and_fields"
+      ]
+    },
+    {
+      "id": "ds-190",
+      "kind": "requirement",
+      "statement": "The kernel SHALL build the page model of every catalogue pattern and layout container from a part, its section shapes and a view reply as a pure function, with the states loading, empty, error, ready and placeholder, a placeholder drawn from its sample.",
+      "rationale": "A pure page model can be tested per pattern and state without a browser. ST-95.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "DS-190",
+      "area": "design-system",
+      "section": "Interpreter",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-10",
+        "d-fe-4"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-191",
+      "kind": "requirement",
+      "statement": "A loading skeleton SHALL have the fixed row count of its pattern whatever the data.",
+      "rationale": "A skeleton sized from the data would reveal the row count before the reader may see it, and jumps when the data lands. ST-95.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-191",
+      "area": "design-system",
+      "section": "Interpreter",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-10"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-192",
+      "kind": "requirement",
+      "statement": "An aggregate section SHALL be drawn by a stat tile, aggregate bars, a reaction bar or a chart, not as raw JSON.",
+      "rationale": "A reader never sees the wire form of a value. ST-95.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-192",
+      "area": "design-system",
+      "section": "Interpreter",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-9"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-193",
+      "kind": "requirement",
+      "statement": "Every served element SHALL be keyed by its id, so that a reorder keeps focus on the moved element and a redraw that removes the focused element announces the change through the polite live region.",
+      "rationale": "A redraw that drops focus to the page start loses a keyboard user's place. ST-95.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-193",
+      "area": "design-system",
+      "section": "Interpreter",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-8"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-148",
+      "kind": "requirement",
+      "statement": "The tenant SHALL configure an ordered shell list with audiences that no product can set, a list that does not cover everyone being refused with ui.shell.uncovered.",
+      "rationale": "Every person gets exactly one shell, chosen by the tenant. ST-96.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-148",
+      "area": "design-system",
+      "section": "App shell and navigation",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-14"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-149",
+      "kind": "requirement",
+      "statement": "Every shell variant SHALL reserve a header acting-as slot and a platform bar that only the platform fills and that no composition or overlay can target or cover.",
+      "rationale": "Acting as another person and platform notices must stay visible whatever a tenant builds. ST-96.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-149",
+      "area": "design-system",
+      "section": "App shell and navigation",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-14"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-150",
+      "kind": "requirement",
+      "statement": "The notification bell SHALL show the unread count from count-unread-notices and update it on a notice without a page load.",
+      "rationale": "ST-96.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-150",
+      "area": "design-system",
+      "section": "App shell and navigation",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-14"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-151",
+      "kind": "requirement",
+      "statement": "Every catalogue shell variant SHALL draw its regions responsively, the bottom-tab variant respecting safe-area insets and 44-pixel targets at phone width.",
+      "rationale": "ST-96.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-151",
+      "area": "design-system",
+      "section": "App shell and navigation",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-14",
+        "d-ds-18"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-156",
+      "kind": "requirement",
+      "statement": "A builder's request with preview roles (roles, groups or anonymous) SHALL be served exactly that audience class, variants and shell included, and refused while the builder acts as another person.",
+      "rationale": "A builder checks what each audience sees before publishing. ST-98.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-156",
+      "area": "design-system",
+      "section": "Preview",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-10"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-157",
+      "kind": "requirement",
+      "statement": "Preview data SHALL be intersected, per row and per field, with the builder's own reads from the redacted snapshot, a section the builder may not read being drawn as its skeleton with a notice.",
+      "rationale": "Previewing as an administrator must not let a builder read what they could not read themselves. ST-98.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "DS-157",
+      "area": "design-system",
+      "section": "Preview",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-10"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-158",
+      "kind": "requirement",
+      "statement": "Readability in a draft preview SHALL be decided on the live schema, so a draft policy can only narrow what is shown: a widening draft policy shows no extra row and is reported in the approval's permission delta.",
+      "rationale": "Draft policies run only on the viewer-scoped snapshot (DS-018); a draft that widens would otherwise read past the live rules before approval. Shared by ST-92 and ST-98.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "DS-158",
+      "area": "design-system",
+      "section": "Preview",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-10"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-159",
+      "kind": "requirement",
+      "statement": "Writes in preview SHALL be refused except draft operations on the ephemeral state, which are not committed, with the preview replies no-store.",
+      "rationale": "ST-98.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-159",
+      "area": "design-system",
+      "section": "Preview",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-10"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-176",
+      "kind": "requirement",
+      "statement": "The gallery at /design SHALL draw each catalogue example in each state and each composition of the UI corpus, a new example appearing without a code change, with its screenshots compared exactly in one pinned image over the pair-table matrix.",
+      "rationale": "ST-103.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-176",
+      "area": "design-system",
+      "section": "Gallery and screenshots",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-49"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-177",
+      "kind": "requirement",
+      "statement": "The baseline gate SHALL fail new code against old baselines in exactly the examples a Baselines: trailer lists, pass it against new baselines, and require Baselines-Approved: naming an accepted task when a change moves more than 10 examples or 1 percent, failing closed when the tracker cannot be reached.",
+      "rationale": "A large silent baseline move is how a visual regression gets approved by accident. ST-103.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-177",
+      "area": "design-system",
+      "section": "Gallery and screenshots",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-49"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-206",
+      "kind": "requirement",
+      "statement": "The kernel SHALL refuse a composite that references itself, directly or through another composite, that expands past 200 nodes, or whose body holds a gesture host or a landmark, with one refused fixture per code.",
+      "rationale": "A composite is data expanded at draw time; a cycle or an unbounded expansion must be refused before it is served. ST-107.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-206",
+      "area": "design-system",
+      "section": "Composite patterns",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-54"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-207",
+      "kind": "requirement",
+      "statement": "A composite in a composite-typed host prop SHALL be drawn once per item with its gesture handle as the first focusable element, Enter or F2 entering it, Tab cycling inside and Escape returning.",
+      "rationale": "ST-107.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-207",
+      "area": "design-system",
+      "section": "Composite patterns",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-54"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-208",
+      "kind": "requirement",
+      "statement": "A renderer registry entry SHALL be data, a module whose hash does not match its entry not being registered.",
+      "rationale": "ST-107.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-208",
+      "area": "design-system",
+      "section": "Composite patterns",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-54"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-209",
+      "kind": "requirement",
+      "statement": "A catalogue gap SHALL move only through open, triaged, accepted or declined, and resolved (naming what resolved it) or duplicate (naming its original), a declined gap refusing publishing while its placeholders remain.",
+      "rationale": "ST-107.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-209",
+      "area": "design-system",
+      "section": "Composite patterns",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-54"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-178",
+      "kind": "requirement",
+      "statement": "GET /api/ui/screens and GET /api/ui/bindings SHALL return, to builders only and refusing anyone else, the live and draft screens with their widget, container and region ids, and the view sections with their shape, fingerprint, forms, actions and accepting patterns.",
+      "rationale": "An agent composes against the ids and shapes it reads here. ST-108.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-178",
+      "area": "design-system",
+      "section": "Agent surface",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-10"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-179",
+      "kind": "requirement",
+      "statement": "A holder of ui-build SHALL be able to read the tenant schema's policies and operation invokers and to get from a headless tool, through the gateway with an agent credential, a screen's page model for a role set or anonymous and a screenshot in the pinned environment.",
+      "rationale": "ST-108.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-179",
+      "area": "design-system",
+      "section": "Agent surface",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-10"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-180",
+      "kind": "requirement",
+      "statement": "The showcase screens as admin, member and anonymous, in both themes, schemes and widths, SHALL match owner-accepted baselines with no accessibility violation and no raw epoch, principal, JSON or record id outside a code display, from a corpus that holds no JavaScript, CSS or HTML beyond its live script and the agent build script.",
+      "rationale": "The acceptance target of the design system: a product expressed only as data. ST-109.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-180",
+      "area": "design-system",
+      "section": "Showcase",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-10"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-181",
+      "kind": "requirement",
+      "statement": "A member SHALL get the same status and text at /admin as at an unknown address, with no administration navigation entry or byte naming an administration-only element, while the agent build script publishes only through the owner upgrade of an approved revision.",
+      "rationale": "ST-109.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-181",
+      "area": "design-system",
+      "section": "Showcase",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-10"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-125",
+      "kind": "requirement",
+      "statement": "specc SHALL refuse a human-readable string prop of a catalogue entry whose type is not text (a string, or a language map with a default).",
+      "rationale": "Every string a reader sees can be translated. ST-110, ST-87.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-125",
+      "area": "design-system",
+      "section": "Localisation",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-7"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-126",
+      "kind": "requirement",
+      "statement": "The interpreter SHALL pick the request language, then the tenant default, then the value's default, for a text value.",
+      "rationale": "ST-110.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-126",
+      "area": "design-system",
+      "section": "Localisation",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-7"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-127",
+      "kind": "requirement",
+      "statement": "A stylesheet lint SHALL fail on a physical property outside an allow-list that names a reason, over the web application's stylesheets and the generated token stylesheets.",
+      "rationale": "Logical properties make right-to-left layouts follow without a second stylesheet. ST-110, ST-86.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-127",
+      "area": "design-system",
+      "section": "Localisation",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-1"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-128",
+      "kind": "requirement",
+      "statement": "The gallery matrix SHALL include right-to-left (Arabic) and Japanese rows of each primitive, and right-to-left rows of each pattern at desk width.",
+      "rationale": "ST-110.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-128",
+      "area": "design-system",
+      "section": "Localisation",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-49"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-129",
+      "kind": "requirement",
+      "statement": "The status display type SHALL draw nothing for a normal value and a state line, a bold lead word and its sentence in the tone's text colour with no fill, for a note, attention or danger value, falling back to a word for an undeclared value.",
+      "rationale": "A state is said in words where it departs from normal (D-DS-31). ST-146.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-129",
+      "area": "design-system",
+      "section": "Primitives",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-31"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-164",
+      "kind": "requirement",
+      "statement": "specc SHALL emit with every bundle a provenance table mapping each entity id to the JSON Pointer that declares it, kept out of the installed schema.",
+      "rationale": "A refusal can then point at the line an agent wrote. ST-100.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-164",
+      "area": "design-system",
+      "section": "Diagnostics",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-47"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-165",
+      "kind": "requirement",
+      "statement": "A refusal of a product route SHALL reply with a code, severity, message, path, related entities, entity, catalogue and clears, kernel refusals mapped to pointers by the gateway and an orphaned overlay entry listed in orphans rather than refused.",
+      "rationale": "ST-100.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-165",
+      "area": "design-system",
+      "section": "Diagnostics",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-47"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-166",
+      "kind": "requirement",
+      "statement": "Every refusal code SHALL state what clears it and have a negative fixture on which applying one clears entry makes it pass, a three-type cycle, a removal blocked by another product and a last-stage cap overflow included.",
+      "rationale": "The convergence contract: an agent that applies what a refusal says converges. ST-100.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-166",
+      "area": "design-system",
+      "section": "Diagnostics",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-47"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-184",
+      "kind": "requirement",
+      "statement": "The reference agent driver SHALL stop after a stated number of refused writes or upgrades, and when the same code at the same path returns after its clears edit, except inside a declared expand, migrate, rebind and contract sequence.",
+      "rationale": "Agent convergence is only a bounded-budget property of the driver; general convergence is not a system property. ST-100.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "DS-184",
+      "area": "design-system",
+      "section": "Diagnostics",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-47"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-172",
+      "kind": "requirement",
+      "statement": "The gate SHALL keep page-model, DOM and pinned screenshot goldens per example for the current and previous rendering major and classify a diff as major when a class, structure or exact pixels outside the allow-list change, a Security-Fix: trailer alone moving goldens on both majors.",
+      "rationale": "ST-102.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-172",
+      "area": "design-system",
+      "section": "Rendering contract versions",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-19",
+        "d-ds-48"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-173",
+      "kind": "requirement",
+      "statement": "A manifest, a shell and each part SHALL name the rendering contract version and the highest catalogue minor they need, so that a mismatch, or a part needing a higher minor than the shell, is not drawn.",
+      "rationale": "Drawing a part the shell does not understand shows a broken page instead of the reload notice. ST-102.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "DS-173",
+      "area": "design-system",
+      "section": "Rendering contract versions",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-19",
+        "d-ds-48"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-174",
+      "kind": "requirement",
+      "statement": "On a floor notice the page SHALL purge the parts of the old audience class before reading the new manifest, and after a shell rollback purge each part at most once per manifest.",
+      "rationale": "A part of the old class drawn after a narrowing shows what the reader no longer may see; a purge loop never draws. ST-102.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "DS-174",
+      "area": "design-system",
+      "section": "Rendering contract versions",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-48"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-175",
+      "kind": "requirement",
+      "statement": "A tenant's move to a new rendering major SHALL follow two warnings opened at separate builder sessions or mailed, as one recorded definition step reversible within the grace period, a tenant two majors behind running each migration in turn, at most two.",
+      "rationale": "ST-102.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "DS-175",
+      "area": "design-system",
+      "section": "Rendering contract versions",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-19"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-200",
+      "kind": "requirement",
+      "statement": "A grouped binding SHALL accept a closed field of at most 20 values, or a reference field whose lanes section the product declares, read under the viewer's policies and paged, with cards in an unreadable lane in a catch-all lane and a reference group without a lanes section refused with ui.binding.open-group.",
+      "rationale": "ST-106.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-200",
+      "area": "design-system",
+      "section": "Structured bindings",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-17"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-201",
+      "kind": "requirement",
+      "statement": "A series binding SHALL be computed on the server by the kernel aggregate engine, with at most 500 points and 8 series, bucketed in the realm time zone with a declared bucket size and week start.",
+      "rationale": "ST-106.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-201",
+      "area": "design-system",
+      "section": "Structured bindings",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-17"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-202",
+      "kind": "requirement",
+      "statement": "A positioned binding SHALL require a window and return at most 2000 records with the count of the window, its plane images coming from a file field or a tenant file and not from a URL.",
+      "rationale": "ST-106.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-202",
+      "area": "design-system",
+      "section": "Structured bindings",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-17"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-203",
+      "kind": "requirement",
+      "statement": "A chart SHALL be SVG built with createElementNS, hidden from assistive technology, with a data table from the same buckets as its accessible representation.",
+      "rationale": "ST-106.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-203",
+      "area": "design-system",
+      "section": "Structured bindings",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-17",
+        "d-ds-18"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-204",
+      "kind": "requirement",
+      "statement": "Screen filters SHALL be kernel state held in the address and read again by every section that takes a parameter of that name.",
+      "rationale": "ST-106.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-204",
+      "area": "design-system",
+      "section": "Structured bindings",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-17"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-205",
+      "kind": "requirement",
+      "statement": "A record-defined form's answers SHALL be written by the platform write-answers step as records of the platform answer type of each input type, in personal and restricted variants, a reference answer set to null when the referenced record is deleted and a file answer checked against its question's limits.",
+      "rationale": "Answers are records under the ordinary data rules (erasure, protection), not a string list. ST-106.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "DS-205",
+      "area": "design-system",
+      "section": "Structured bindings",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-17",
+        "d-ds-28"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-215",
+      "kind": "requirement",
+      "statement": "The process-timeline pattern SHALL bind to a list section over the run and step object types and draw steps in order with state, actor, start and end, parallel branches as tracks and repeats as iterations.",
+      "rationale": "ST-139.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-215",
+      "area": "design-system",
+      "section": "Process timeline",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-25"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-216",
+      "kind": "requirement",
+      "statement": "Until runs and steps are tenant objects (QRY-3016), a published composition using the process-timeline entry SHALL be refused with ui.catalogue.reserved naming that task.",
+      "rationale": "ST-139; DS-107 states the rule for every reserved entry.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-216",
+      "area": "design-system",
+      "section": "Process timeline",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-25"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-217",
+      "kind": "requirement",
+      "statement": "The process-timeline pattern SHALL read run and step records under record policies only, so a step the viewer may not read is neither drawn nor counted in positions.",
+      "rationale": "A gap in the numbering would show that a hidden step exists (DS-008). ST-139.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "DS-217",
+      "area": "design-system",
+      "section": "Process timeline",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-218",
+      "kind": "requirement",
+      "statement": "Un-reserving the process-timeline entry SHALL be a catalogue minor change.",
+      "rationale": "ST-139.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-218",
+      "area": "design-system",
+      "section": "Process timeline",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-25"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-210",
+      "kind": "requirement",
+      "statement": "The kernel SHALL refuse a decide action whose outcome is outside the task's declared outcomes, or that is placed outside a decision form.",
+      "rationale": "ST-138.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-210",
+      "area": "design-system",
+      "section": "Tasks and decisions",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-25",
+        "d-ds-28"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-211",
+      "kind": "requirement",
+      "statement": "A decide action SHALL be derived administration exactly when the operation its outcome runs is, an outcome whose operation the interface does not know giving a lint warning on the decision form.",
+      "rationale": "ST-138.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-211",
+      "area": "design-system",
+      "section": "Tasks and decisions",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-25"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-212",
+      "kind": "requirement",
+      "statement": "The task-inbox pattern SHALL draw only the tasks the pending-for-me contract returns for the viewer, with claim, release and reassign, who sees a task being the server's assignee expression.",
+      "rationale": "ST-138.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-212",
+      "area": "design-system",
+      "section": "Tasks and decisions",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-25"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-213",
+      "kind": "requirement",
+      "statement": "Un-reserving the task entries SHALL be a catalogue minor change under which compositions written against the reserved schema validate unchanged.",
+      "rationale": "ST-138.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-213",
+      "area": "design-system",
+      "section": "Tasks and decisions",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-25"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-109",
+      "kind": "requirement",
+      "statement": "A theme definition SHALL store its seeds, its derivation version, the derived token set that reads use, and the hash of the set in force.",
+      "rationale": "Themes are derived once and stored (D-DS-15); caches key on the hash, so a hash that is not the set's serves a stale theme. ST-88.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "DS-109",
+      "area": "design-system",
+      "section": "Tokens and preset themes",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-15"
+      ],
+      "milestone": 7,
+      "realisation": "checked",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ds-theme-hash-in-force"
+      ]
+    },
+    {
+      "id": "ds-110",
+      "kind": "requirement",
+      "statement": "Defining a theme with a contrast pair below its minimum in either scheme SHALL be refused with theme.contrast naming the pair, the ratio, the minimum and a suggestion.",
+      "rationale": "ST-88; the ratio arithmetic is proved in DS-005 and DS-006.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-110",
+      "area": "design-system",
+      "section": "Tokens and preset themes",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-15",
+        "d-ds-18"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-111",
+      "kind": "requirement",
+      "statement": "A contrast pair added to the catalogue later SHALL leave every stored theme unchanged, the owner getting a warning that blocks nothing and no later theme step being accepted while it fails the new pair.",
+      "rationale": "New pairs never restyle a tenant silently (D-DS-15). ST-88.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "DS-111",
+      "area": "design-system",
+      "section": "Tokens and preset themes",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-15"
+      ],
+      "milestone": 7,
+      "realisation": "checked",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ds-theme-not-patched",
+        "m-ds-theme-step-passes-new-pairs"
+      ]
+    },
+    {
+      "id": "ds-112",
+      "kind": "requirement",
+      "statement": "Relative luminance SHALL be rounded into fixed point with the lighter colour rounded down and the darker up, so a pair accepted in fixed point meets its ratio exactly.",
+      "rationale": "Rounding the other way accepts 4.49 as 4.5. ST-88.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "DS-112",
+      "area": "design-system",
+      "section": "Tokens and preset themes",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-15"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-113",
+      "kind": "requirement",
+      "statement": "Theme tokens SHALL be applied only through style.setProperty after a type check, which refuses a value holding a semicolon, a brace or url(.",
+      "rationale": "Tokens are data, never stylesheet text: a value cannot open a rule or fetch a URL. ST-88.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-113",
+      "area": "design-system",
+      "section": "Tokens and preset themes",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-15"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-114",
+      "kind": "requirement",
+      "statement": "The hash of the effective token set SHALL be computed once per catalogue minor and rendering major as the key of the caches that hold the set.",
+      "rationale": "ST-88.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-114",
+      "area": "design-system",
+      "section": "Tokens and preset themes",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-15",
+        "d-ds-19"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-130",
+      "kind": "requirement",
+      "statement": "The kernel SHALL refuse a composition with an unknown template, region, pattern, prop, section, field, form or action, a binding kind its pattern does not accept, a duplicate id, a pattern outside its allowed region or a mistyped row argument, with a code and a pointer.",
+      "rationale": "The executable form of the composition check DS-001 proves in the model. ST-92.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-130",
+      "area": "design-system",
+      "section": "Compositions and wireframes",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-4",
+        "d-ds-10"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-131",
+      "kind": "requirement",
+      "statement": "A draft write SHALL apply only at the draft's current revision, recording the person and the agent that made it, and else be refused with draft.revision-moved.",
+      "rationale": "The implementation of DS-015: two agents editing one draft cannot overwrite each other unseen. ST-92.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "DS-131",
+      "area": "design-system",
+      "section": "Compositions and wireframes",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-14"
+      ],
+      "milestone": 7,
+      "realisation": "checked",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ds-no-stale-draft-write"
+      ]
+    },
+    {
+      "id": "ds-132",
+      "kind": "requirement",
+      "statement": "Publishing a draft whose base is not the installed version SHALL be refused with draft.base-stale naming the entities both changed.",
+      "rationale": "A draft planned against an older version would undo the upgrade it never saw. ST-92.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "DS-132",
+      "area": "design-system",
+      "section": "Compositions and wireframes",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-10",
+        "d-ds-14"
+      ],
+      "milestone": 7,
+      "realisation": "checked",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ds-publish-base-stale-refused"
+      ]
+    },
+    {
+      "id": "ds-133",
+      "kind": "requirement",
+      "statement": "Draft writes and discards SHALL leave the tenant's schema, records and schema version unchanged.",
+      "rationale": "The implementation of DS-017: drafts live outside tenant state. ST-92.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "DS-133",
+      "area": "design-system",
+      "section": "Compositions and wireframes",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-10"
+      ],
+      "milestone": 7,
+      "realisation": "checked",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ds-draft-steps-frame"
+      ]
+    },
+    {
+      "id": "ds-134",
+      "kind": "requirement",
+      "statement": "The draft store SHALL have a size quota per tenant, list what it retains to the owner, be deleted at offboarding, and be reached by a subject erasure over draft sources and samples.",
+      "rationale": "Drafts hold sample data and authorship, so they are personal data under the usual rules. ST-92.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-134",
+      "area": "design-system",
+      "section": "Compositions and wireframes",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-10"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-135",
+      "kind": "requirement",
+      "statement": "A preview SHALL be built from a viewer-scoped redacted snapshot on which alone draft filters, policies and conversions run, with at most 20 samples per draft type and no draft operation committed.",
+      "rationale": "The implementation of DS-018; the narrowing rule for draft policies is DS-158. ST-92.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "DS-135",
+      "area": "design-system",
+      "section": "Compositions and wireframes",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-10"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-136",
+      "kind": "requirement",
+      "statement": "A placeholder SHALL be refused at upgrade planning, and discarding a draft deletes it.",
+      "rationale": "A wireframe can be drafted, never installed (DS-002). ST-92.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-136",
+      "area": "design-system",
+      "section": "Compositions and wireframes",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-4"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-137",
+      "kind": "requirement",
+      "statement": "The kernel SHALL refuse a child wider than its parent, more than 32 groups, deciding groups beyond the tenant setting, an undeclared variant or administration widget, and an administration element for the public, members or the default role, with a ui.audience code.",
+      "rationale": "The executable form of the adminOk and audience rules proved in the model (DS-011). ST-93.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-137",
+      "area": "design-system",
+      "section": "Visibility and caching",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-11"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-138",
+      "kind": "requirement",
+      "statement": "An element SHALL be administration when it is marked so or derived so (an invoker naming a role, a role test, or an operation that changes roles, permissions or policies), and a derived administration element cannot be unmarked.",
+      "rationale": "ST-93.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-138",
+      "area": "design-system",
+      "section": "Visibility and caching",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-11"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-139",
+      "kind": "requirement",
+      "statement": "A group edit SHALL run the administration check again on the screens, variants and shells naming the group, with an approval that lists who gains and who loses access.",
+      "rationale": "ST-93.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-139",
+      "area": "design-system",
+      "section": "Visibility and caching",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-11"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-140",
+      "kind": "requirement",
+      "statement": "The gateway SHALL serve a reader only the class result narrowed for that reader's audience class, keeping the class part and its hash inside the gateway and answering a part outside the caller's class manifest as an unknown hash.",
+      "rationale": "The executable side of DS-019 and DS-020. ST-93.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "DS-140",
+      "area": "design-system",
+      "section": "Visibility and caching",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-11",
+        "d-8250"
+      ],
+      "milestone": 7,
+      "realisation": "checked",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ds-served-part-in-viewer-class",
+        "m-ds-class-part-never-served"
+      ]
+    },
+    {
+      "id": "ds-141",
+      "kind": "requirement",
+      "statement": "Anonymous parts SHALL be public and immutable, with a revalidating anonymous manifest and the parts of other classes no-store in the principal's partition.",
+      "rationale": "ST-93.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-141",
+      "area": "design-system",
+      "section": "Visibility and caching",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-11",
+        "d-8250"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-142",
+      "kind": "requirement",
+      "statement": "Interface caches SHALL be keyed by a hash of exactly the closed list of interface-relevant schema parts, so a team change does not invalidate them.",
+      "rationale": "ST-93.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-142",
+      "area": "design-system",
+      "section": "Visibility and caching",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-8250"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-143",
+      "kind": "requirement",
+      "statement": "A team membership or definition change SHALL raise the access generation, so that open browsers purge and read the manifest again.",
+      "rationale": "The time-bound grant half waits on acting-as (WG-5499). ST-93.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "DS-143",
+      "area": "design-system",
+      "section": "Visibility and caching",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-11"
+      ],
+      "milestone": 7,
+      "realisation": "checked",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ds-team-change-refetches"
+      ]
+    },
+    {
+      "id": "ds-152",
+      "kind": "requirement",
+      "statement": "The effective screen SHALL be the product base plus the tenant overlay checked as one screen, in which only overlay entries are orphaned and an orphan is kept, listed in the upgrade result and its dry run, notified to the owner and the author, and restorable.",
+      "rationale": "ST-97; DS-013 proves orphaning removes only failing widgets.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "DS-152",
+      "area": "design-system",
+      "section": "Layout overlays",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-12"
+      ],
+      "milestone": 7,
+      "realisation": "checked",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ds-orphan-kept",
+        "m-ds-orphan-owner-notified"
+      ]
+    },
+    {
+      "id": "ds-153",
+      "kind": "requirement",
+      "statement": "An upgrade SHALL go ahead whatever the tenant overlay, its orphans listed and blocking nothing, and an audience left with nothing at a route being served the product base screen.",
+      "rationale": "A security fix must not wait on a tenant's layout. ST-97.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "DS-153",
+      "area": "design-system",
+      "section": "Layout overlays",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-12"
+      ],
+      "milestone": 7,
+      "realisation": "checked",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ds-overlay-never-blocks-upgrade"
+      ]
+    },
+    {
+      "id": "ds-154",
+      "kind": "requirement",
+      "statement": "At a move to a new rendering major, failing base widgets SHALL be orphaned, an audience left with nothing getting the not-found page, shown first in preview.",
+      "rationale": "ST-97.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-154",
+      "area": "design-system",
+      "section": "Layout overlays",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-12",
+        "d-ds-19"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-155",
+      "kind": "requirement",
+      "statement": "Overlay rebind steps for a renamed or retyped field SHALL be offered at the migration's rebind commit and applied, owner-approved, in it, from a layout editor available to builders only.",
+      "rationale": "Shares the rebind commit of MIG-661. ST-97.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-155",
+      "area": "design-system",
+      "section": "Layout overlays",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-12"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-160",
+      "kind": "requirement",
+      "statement": "The upgrade planner SHALL put every grant, real invoker, member-reachable element, trigger, automation, segment, setting, ledger declaration, capability, removal and change to a live entity in the last stage.",
+      "rationale": "Earlier stages then add only what nobody can reach (DS-021). ST-99.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "DS-160",
+      "area": "design-system",
+      "section": "Staged installs",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-16"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-161",
+      "kind": "requirement",
+      "statement": "Staging SHALL be refused with upgrade.final-stage-too-large naming the counts when the last stage alone exceeds the change cap.",
+      "rationale": "ST-99.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-161",
+      "area": "design-system",
+      "section": "Staged installs",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-16"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-162",
+      "kind": "requirement",
+      "statement": "A staged install SHALL commit each stage once, resume only by the owner with step-up, check the remaining plan again (else product.base-moved), and record <target>-stage.<n> versions ordered by the product-version comparator.",
+      "rationale": "ST-99.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "DS-162",
+      "area": "design-system",
+      "section": "Staged installs",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-16"
+      ],
+      "milestone": 7,
+      "realisation": "checked",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ds-stage-commits-once",
+        "m-ds-staged-install-finishes",
+        "m-ds-staged-invisible-until-last"
+      ]
+    },
+    {
+      "id": "ds-163",
+      "kind": "requirement",
+      "statement": "While a product is staging, every other upgrade, removal or draft set of the product SHALL be refused with upgrade.in-progress, except the owner's abandon, which removes everything the stages created.",
+      "rationale": "ST-99.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "DS-163",
+      "area": "design-system",
+      "section": "Staged installs",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-16"
+      ],
+      "milestone": 7,
+      "realisation": "checked",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ds-staging-blocks-other-upgrades",
+        "m-ds-abandon-restores"
+      ]
+    },
+    {
+      "id": "ds-167",
+      "kind": "requirement",
+      "statement": "POST /api/products/compile SHALL return a bundle, a provenance table and diagnostics to a builder, or to an agent under a delegation scoped to one draft that writes, discards and previews that draft as its person with no step-up and without bundle-install.",
+      "rationale": "ST-101.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-167",
+      "area": "design-system",
+      "section": "Agent loop",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-10",
+        "d-ds-47"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-168",
+      "kind": "requirement",
+      "statement": "Publishing a submitted draft SHALL take a revision id and hash, read from the draft store the immutable snapshot that submission appended, recompute its hash over source and bundle, refuse a mismatch and need the owner's step-up.",
+      "rationale": "The owner approves exactly what they read (DS-016). ST-101.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-168",
+      "area": "design-system",
+      "section": "Agent loop",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-10"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-169",
+      "kind": "requirement",
+      "statement": "The owner's upgrade SHALL pass the schema version it was planned against, apply only an unchanged diff (else product.base-moved), plan again at most once on a schema conflict without a new step-up, and match the idempotency key before any version check.",
+      "rationale": "ST-101.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "DS-169",
+      "area": "design-system",
+      "section": "Agent loop",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-10"
+      ],
+      "milestone": 7,
+      "realisation": "checked",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ds-publish-replans-once",
+        "m-ds-publish-applies-unchanged-diff",
+        "m-ds-publish-once-per-key"
+      ]
+    },
+    {
+      "id": "ds-170",
+      "kind": "requirement",
+      "statement": "The approval SHALL show a kernel-computed permission delta per source, a line opening anything to the public or to all members needing the owner's explicit confirmation, and builders and agents getting no live record counts.",
+      "rationale": "ST-101.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-170",
+      "area": "design-system",
+      "section": "Agent loop",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-10",
+        "d-ds-11"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-171",
+      "kind": "requirement",
+      "statement": "A draft set SHALL apply new unreferenced groups and narrowing first, product drafts staged within the cap next, then widening, the shell list, group deletes and renames and overlays, so that stopped between two steps it serves no element outside the final audience.",
+      "rationale": "ST-101.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "DS-171",
+      "area": "design-system",
+      "section": "Agent loop",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-29"
+      ],
+      "milestone": 7,
+      "realisation": "checked",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ds-draft-set-never-wider-than-final"
+      ]
+    },
+    {
+      "id": "ds-194",
+      "kind": "requirement",
+      "statement": "Each gesture SHALL state a pure pending-write projection that reproduces the catalogue examples of the gesture.",
+      "rationale": "ST-105.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-194",
+      "area": "design-system",
+      "section": "Gestures and wizards",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-17"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-195",
+      "kind": "requirement",
+      "statement": "A move SHALL take row.id, target.group and target.rank in one operation, ranks being fractional strings of at most 32 characters ordered by rank then id, with the lane page rebalanced in one operation before the gesture when no rank fits.",
+      "rationale": "ST-105.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-195",
+      "area": "design-system",
+      "section": "Gestures and wizards",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-17"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-196",
+      "kind": "requirement",
+      "statement": "An inline edit SHALL use the input named for its field type and refuse list, file and rich-text fields with ui.gesture.inline-unsupported.",
+      "rationale": "ST-105.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-196",
+      "area": "design-system",
+      "section": "Gestures and wizards",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-17"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-197",
+      "kind": "requirement",
+      "statement": "A pending write SHALL be drawn by its projection until its receipt or refusal, a refusal restoring the server's view result and saying why, and a repeated gesture while one is pending sending no second write.",
+      "rationale": "ST-105.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "DS-197",
+      "area": "design-system",
+      "section": "Gestures and wizards",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-17"
+      ],
+      "milestone": 7,
+      "realisation": "checked",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ds-refusal-restores-view",
+        "m-ds-gesture-one-write"
+      ]
+    },
+    {
+      "id": "ds-198",
+      "kind": "requirement",
+      "statement": "Wizard state SHALL live in the kernel, and in the encrypted drafts store when drafts are kept, until submission, discard or the idle session lifetime, at most 64 KB, with only the wizard and step in the address.",
+      "rationale": "ST-105.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "DS-198",
+      "area": "design-system",
+      "section": "Gestures and wizards",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-17",
+        "d-fe-13"
+      ],
+      "milestone": 7,
+      "realisation": "checked",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ds-wizard-cleared-on-end"
+      ]
+    },
+    {
+      "id": "ds-199",
+      "kind": "requirement",
+      "statement": "A reschedule gesture for the time grid SHALL be reserved in the catalogue as a minor extension with its keyboard path.",
+      "rationale": "ST-105.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-199",
+      "area": "design-system",
+      "section": "Gestures and wizards",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-17"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-224",
+      "kind": "requirement",
+      "statement": "Every tenant SHALL have a Settings screen at /settings for a signed-in person, with one section per area (settings with no area under General, last), each setting with its effective value and its source in fixed words.",
+      "rationale": "ST-155.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-224",
+      "area": "design-system",
+      "section": "Settings screen",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-62"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-225",
+      "kind": "requirement",
+      "statement": "A locked setting, or a level the viewer may not write, SHALL be drawn read-only with the reason in words.",
+      "rationale": "ST-155.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-225",
+      "area": "design-system",
+      "section": "Settings screen",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-62"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-226",
+      "kind": "requirement",
+      "statement": "A setting binding SHALL write through the same contract as the Settings screen, both showing the new value after a setting notice.",
+      "rationale": "ST-155.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-226",
+      "area": "design-system",
+      "section": "Settings screen",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-62"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-220",
+      "kind": "requirement",
+      "statement": "A comment thread SHALL draw each reply under its parent to its depth cap, with a reply disclosure expanding one level at a time, reachable by keyboard.",
+      "rationale": "ST-156.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-220",
+      "area": "design-system",
+      "section": "Threads and reactions",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-61"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-221",
+      "kind": "requirement",
+      "statement": "A reaction bar SHALL show each kind as the emoji and its count and mark the reader's own reaction without a capsule.",
+      "rationale": "ST-156.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-221",
+      "area": "design-system",
+      "section": "Threads and reactions",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-61",
+        "d-ds-31"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    },
+    {
+      "id": "ds-222",
+      "kind": "requirement",
+      "statement": "A reaction toggle SHALL update the count and the mark at once as a pending write and then settle, or revert with the refusal said in words.",
+      "rationale": "ST-156; the pending-write rule is DS-197.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "DS-222",
+      "area": "design-system",
+      "section": "Threads and reactions",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-61",
+        "d-ds-17"
+      ],
+      "milestone": 7,
+      "realisation": "checked",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ds-reaction-toggle-reverts"
+      ]
+    },
+    {
+      "id": "ds-223",
+      "kind": "requirement",
+      "statement": "An emoji picker SHALL accept free entry only when it is one emoji, as is_emoji decides.",
+      "rationale": "ST-156; CMS-3243.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "DS-223",
+      "area": "design-system",
+      "section": "Threads and reactions",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "traces": [
+        "d-ds-61"
+      ],
+      "milestone": 7,
+      "realisation": "checked"
+    }
   ]
 }
