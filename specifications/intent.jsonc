@@ -2019,6 +2019,142 @@
       "group": "Verification",
       "decided": "2026-11-25",
       "statement": "**Where each property of data at scale is held.** (Proposed, not yet accepted.) The Lean model holds plan soundness on the store contract, what a reader observes, summaries against an unbounded recount, the in-commit projection, serializability, and the bounds on cost and on refusals that read nothing. Exegra behaviour claims under faults hold the feed, the readiness switch, the lag of fed projections, the liveness of builds and a consumer catching up. Property tests and benches hold hot rows, skew, backfill and collation across stores."
+    },
+    {
+      "id": "d-8950",
+      "ref": "D-8950",
+      "title": "A restore holds restored outbound work instead of running it",
+      "group": "Tenancy",
+      "decided": "2026-11-30",
+      "statement": "**A restore holds restored outbound work instead of running it.** Proposed, not yet accepted. A restore of a tenant fences outbound work as a fork does (TEN-1263), but keeps each restored job that sends mail, calls a webhook or delivers outside the platform as an automation exception the owner releases or drops. The outbox publisher resumes above a high-water mark kept outside the tenant database, so no sequence published before the restore is published again. Rejected: dropping restored jobs silently (work the owner wanted is lost unseen) and running them (the outside world receives a second send)."
+    },
+    {
+      "id": "d-8957",
+      "ref": "D-8957",
+      "title": "Whether a person with every role revoked keeps public and may sign in",
+      "group": "Security",
+      "decided": "2026-11-30",
+      "statement": "**Whether a person with every role revoked keeps public and may sign in.** Proposed, not yet accepted. Finding of ST-117 (WG-5490): today a person whose roles are all revoked still holds public and can sign in. The owner decides between stating this as intended (public is held by every person of the tenant) and treating the loss of the last role as a suspension. No requirement or model claim is written until then."
+    },
+    {
+      "id": "d-8900",
+      "ref": "D-8900",
+      "title": "Automations read and act on case data",
+      "group": "Automation",
+      "decided": "2026-11-30",
+      "statement": "**Automations read and act on case data.** Proposed, not yet accepted. A trigger on a record event binds param.record to the record's id. An automation declares typed run variables that a step sets and a later step reads. A step expression reads a field of a record by id only through a need of its plan, decided under the Read policies of the automation principal. An operation step may declare a guard and may find a record by a unique field. Rejected: reading the record unconditionally under the definer's rights, which would let an automation disclose what its principal may not read."
+    },
+    {
+      "id": "d-5494",
+      "ref": "D-5494",
+      "title": "Exact decimals in the rule language",
+      "group": "Platform",
+      "decided": "2026-11-30",
+      "statement": "**Exact decimals in the rule language.** Proposed, not yet accepted. Amends D-6540. A decimal value has a fixed scale from 0 to 18 that its field type declares, and a coefficient bounded so that every evaluator holds it exactly. Addition, subtraction and multiplication are exact; a result outside the scale or the bound is an evaluation error, never a rounded value. Division is written div(a, b, scale, mode) and rounds by its stated mode: half-even (the default), half-up, half-down, floor or ceiling; a division by zero is an evaluation error. A ledger unit may declare a decimal scale; its amounts stay whole numbers of the smallest step internally (D-5004), so 0.01 times 10,000 is exactly 100.00."
+    },
+    {
+      "id": "d-5495",
+      "ref": "D-5495",
+      "title": "Money is an amount and a currency",
+      "group": "Platform",
+      "decided": "2026-11-30",
+      "statement": "**Money is an amount and a currency.** Proposed, not yet accepted. A money value is a decimal amount with an ISO 4217 currency code, its scale taken from the currency's minor unit unless the field declares one. Addition and subtraction are defined only within one currency and refuse two currencies with currency-mismatch; nothing converts implicitly."
+    },
+    {
+      "id": "d-5496",
+      "ref": "D-5496",
+      "title": "Dates, durations and civil time",
+      "group": "Platform",
+      "decided": "2026-11-30",
+      "statement": "**Dates, durations and civil time.** Proposed, not yet accepted. Amends D-6541. A date and a calendar period (days, months, years) are values beside the millisecond timestamp and the fixed duration. add_months clamps to the last day of a shorter month (31 January plus one month is 28 or 29 February). to_local and from_local convert through an IANA zone with the gap and overlap rule of SCH-3204. The no-zone rationale of D-6541 lapsed when SCH-1573 and SCH-3204 gave schedules zones."
+    },
+    {
+      "id": "d-8901",
+      "ref": "D-8901",
+      "title": "A run holds a set of branches",
+      "group": "Automation",
+      "decided": "2026-11-30",
+      "statement": "**A run holds a set of branches.** Proposed, not yet accepted. A run holds a set of branch cursors instead of one. A split step starts one branch per path; a join continues the run when all, any or n of m of its branches have ended and cancels the others; a multi-instance step runs one branch per item of a list field or bounded query; a wait-for-signal step resumes on a correlated record event or inbound delivery; a call step starts a child run and waits for it. Each branch has a key derived from the run, the step, the path or item and the visit, so step keys stay unique (SCH-2700). Rejected: one cursor plus a fan-out leaf, which cannot express a join or a wait inside a branch."
+    },
+    {
+      "id": "d-8902",
+      "ref": "D-8902",
+      "title": "A live run can be suspended, resumed and repaired",
+      "group": "Automation",
+      "decided": "2026-11-30",
+      "statement": "**A live run can be suspended, resumed and repaired.** Proposed, not yet accepted. A running or waiting run can be suspended and resumed. While it is suspended its due jobs, timers, waits and approval deadlines run nothing; resume re-arms each pending timer and deadline at its due time plus the time the run was suspended, from a stored paused-at and due-at. An owner can skip a failed step, jump to a named step of the pinned definition, revoke a decision within the window its step declares (compensating the steps completed since, newest first), extend a deadline to a later instant only, and roll a run back. Each is audited with the requester and a reason. Left open: whether suspending an automation suspends or cancels its in-flight runs (steps.rs cancels them today)."
+    },
+    {
+      "id": "d-8903",
+      "ref": "D-8903",
+      "title": "Business calendars and pausable SLA clocks",
+      "group": "Automation",
+      "decided": "2026-11-30",
+      "statement": "**Business calendars and pausable SLA clocks.** Proposed, not yet accepted. A business calendar is a versioned tenant record: a zone, the working days of the week, holidays and working hours. A wait or deadline of N working days stores its calendar, the calendar version, its start and N beside its due instant; a change of the calendar recomputes the live deadlines whose span it changes, and a deadline job re-reads the version when it falls due and reschedules instead of firing when the version changed (the D-8478 pattern). An SLA clock accrues working time only while it runs; pausing it stops accrual and resuming moves its due instant by the working time it was paused. Instants are computed in the calendar's zone with the value algebra of D-5496."
+    },
+    {
+      "id": "d-8958",
+      "ref": "D-8958",
+      "title": "Time-bound access is revoked by a scheduled intent",
+      "group": "Security",
+      "decided": "2026-11-30",
+      "statement": "**Time-bound access is revoked by a scheduled intent.** Proposed, not yet accepted. A role assignment or grant with an end instant is ended by a revocation transition scheduled for that instant (as ledger expiry is), which records the revocation in the change audit; the decision of who holds what does not read a clock. Rejected: threading the current time through roles_of, which makes every authority decision time-dependent and the revocation invisible in the audit."
+    },
+    {
+      "id": "d-8951",
+      "ref": "D-8951",
+      "title": "Connectors reach private networks through a relay and map responses declaratively",
+      "group": "Automation",
+      "decided": "2026-11-30",
+      "statement": "**Connectors reach private networks through a relay and map responses declaratively.** Proposed, not yet accepted. A connector target on a private network is reached through a relay that the tenant runs and that dials out, so no inbound firewall opening is needed; the outbound gate judges relay targets as their own address class. A connector step maps response fields to typed step outputs by a declarative transform (field paths to typed outputs), outside the rule expression language. Rejected: allowing private addresses directly, and JSON handling inside expressions."
+    },
+    {
+      "id": "d-8952",
+      "ref": "D-8952",
+      "title": "Personal fields leave the tenant only through the egress policy",
+      "group": "Privacy",
+      "decided": "2026-11-30",
+      "statement": "**Personal fields leave the tenant only through the egress policy.** Proposed, not yet accepted. A connector step may send a personal field only when the tenant's egress policy lists that field, or its kind of personal data, for that connector; the decision is taken before any record content leaves the tenant."
+    },
+    {
+      "id": "d-8953",
+      "ref": "D-8953",
+      "title": "Automation replay re-triggers from the journal",
+      "group": "Automation",
+      "decided": "2026-11-30",
+      "statement": "**Automation replay re-triggers from the journal.** Proposed, not yet accepted. A replay runs an automation again over the journal entries of a range, under the system replay principal, with fresh step keys; it never re-sends the outbound work of the original run unless asked. It skips each record whose version changed after the replayed entry or whose last change was made by a person, and a dry run reports what it would change and writes nothing. Rejected: replaying the journal itself, which would rewrite history."
+    },
+    {
+      "id": "d-5503",
+      "ref": "D-5503",
+      "title": "Record history is bitemporal",
+      "group": "Platform",
+      "decided": "2026-11-30",
+      "statement": "**Record history is bitemporal.** Proposed, not yet accepted. Every revision of a record carries its transaction time (the commit, immutable) and its valid time (effective from and to, which a backdated correction may set). A correction appends a revision and never rewrites one, so what was known at an instant stays readable. An erasure redacts the personal fields in every revision of the subject and records an erasure revision. As-of reads are decided under the reader's current policies."
+    },
+    {
+      "id": "d-5504",
+      "ref": "D-5504",
+      "title": "The ledger is double-entry per unit, and a currency is a unit",
+      "group": "Platform",
+      "decided": "2026-11-30",
+      "statement": "**The ledger is double-entry per unit, and a currency is a unit.** Proposed, not yet accepted. Supersedes D-5013 in part: the ledger keeps balanced journals (LDG-2903, LDG-2904), so 'no double entry' no longer holds. A currency is a unit with a decimal scale (D-5494). An exchange between units is one journal with balanced legs in each unit through an exchange clearing account, never an implicit conversion. A parent may be declared for any account, not only a pool, under the cycle refusal and the sum rule of LDG-2909 and LDG-2910. Settlement with an outside party stays out of scope."
+    },
+    {
+      "id": "d-8954",
+      "ref": "D-8954",
+      "title": "A retention rule may state a minimum and a regulated period",
+      "group": "Privacy",
+      "decided": "2026-11-30",
+      "statement": "**A retention rule may state a minimum and a regulated period.** Proposed, not yet accepted. A retention rule may state a minimum period, and for a record type declared regulated a period beyond ten years or permanent; this supersedes the maximum-only bound of D-708 for those types. A legal hold may name one record or a named query beside a subject or an object type, and the sweep and erasure check holds when they act, not only when they select."
+    },
+    {
+      "id": "d-8955",
+      "ref": "D-8955",
+      "title": "Documents are rendered in the platform; e-signature is a connector",
+      "group": "Content",
+      "decided": "2026-11-30",
+      "statement": "**Documents are rendered in the platform; e-signature is a connector.** Proposed, not yet accepted. A document is rendered in the platform from a versioned template bound to a record type, by the rendition sandbox with fixed fonts, no clock and deterministic object identifiers, so one template version, one record version and one principal give the same bytes. The document holds only what the requesting principal may read. E-signature is integrated through a connector (D-8951), not built. Rejected: building signature workflows in the platform."
     }
   ],
   "constraints": [
