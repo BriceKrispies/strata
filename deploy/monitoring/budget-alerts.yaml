@@ -721,3 +721,28 @@ groups:
           summary: "A report over 1,000,000 records SHALL complete in pages within the budget row, without the unindexed scan refusal."
           metric_placeholder: "true"
           threshold: "unparsed"
+      # PLACEHOLDER metric strata_b_1_strata_kernel_apply_delta: derived from the boundary detail, not yet an instrument that exists.
+      # The statement's target was not read: this expression has no threshold and never fires.
+      - alert: Budget_TWR_008
+        expr: "strata_b_1_strata_kernel_apply_delta"
+        for: 5m
+        labels:
+          requirement: "TWR-008"
+          boundary: "b-1"
+          severity: warning
+        annotations:
+          summary: "Applying a delta to a tenant of 1,000,000 records SHALL complete within 50 microseconds at the 99th percentile."
+          metric_placeholder: "true"
+          threshold: "unparsed"
+      # PLACEHOLDER metric strata_b_2_the_writer_of_a_tenant: derived from the boundary detail, not yet an instrument that exists.
+      - alert: Budget_TWR_009
+        expr: "histogram_quantile(0.99, sum by (le) (rate(strata_b_2_the_writer_of_a_tenant_duration_seconds_bucket[5m]))) > 0.05"
+        for: 5m
+        labels:
+          requirement: "TWR-009"
+          boundary: "b-2"
+          severity: warning
+        annotations:
+          summary: "One tenant SHALL sustain 5,000 writes per second with the commit confirmed within 50 milliseconds at the 99th percentile."
+          metric_placeholder: "true"
+          threshold: "p99 latency above 0.05 s"
