@@ -3347,7 +3347,1558 @@
     {"id":"twr-009","kind":"requirement","statement":"One tenant SHALL sustain 5,000 writes per second with the commit confirmed within 50 milliseconds at the 99th percentile.","rationale":"Placeholder bound for the owner to set, from an estimate for 50,000 active users per tenant.","evaluate":{"method":"budget"},"ref":"TWR-009","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the writer of a tenant","traces":["d-perf-1"],"milestone":16,"realisation":"operational"},
     {"id":"twr-010","kind":"requirement","statement":"A read that names a revision SHALL be answered from a state at or after that revision.","rationale":"Read-your-writes through a follower (D-PERF-2). No test names this requirement yet: milestone 15 is not started, and its realisation label states the intended check.","evaluate":{"method":"example"},"ref":"TWR-010","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the tenant reader","traces":["d-perf-2"],"milestone":16,"realisation":"checked"},
     {"id":"twr-011","kind":"requirement","statement":"At most one writer SHALL hold the write lease of a tenant at a time.","rationale":"Two writers deciding on the same state would give the tenant two orders (D-PERF-1, D-11). No test names this requirement yet: milestone 15 is not started, and its realisation label states the intended check.","evaluate":{"method":"scenario"},"ref":"TWR-011","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the tenant's log","traces":["d-perf-1","d-11"],"milestone":16,"realisation":"checked"},
-    {"id":"twr-012","kind":"requirement","statement":"An intent SHALL NOT be refused or decided again because another intent of the same tenant was decided first.","rationale":"The measured cost of the optimistic design is the conflicts themselves (crates/contention-lab). No test names this requirement yet: milestone 15 is not started, and its realisation label states the intended check.","evaluate":{"method":"property"},"ref":"TWR-012","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the writer of a tenant","traces":["d-perf-1"],"milestone":16,"realisation":"checked"}
+    {"id":"twr-012","kind":"requirement","statement":"An intent SHALL NOT be refused or decided again because another intent of the same tenant was decided first.","rationale":"The measured cost of the optimistic design is the conflicts themselves (crates/contention-lab). No test names this requirement yet: milestone 15 is not started, and its realisation label states the intended check.","evaluate":{"method":"property"},"ref":"TWR-012","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the writer of a tenant","traces":["d-perf-1"],"milestone":16,"realisation":"checked"},
+    {
+      "id": "krn-4050",
+      "kind": "requirement",
+      "statement": "An accepted step of the abstract model that is not a lax schema change SHALL leave every reference of every tenant resolving to a record that exists.",
+      "rationale": "A property of the reference model that was proved but cited by no requirement (ST-36, D-8609).",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "KRN-4050",
+      "area": "01-core",
+      "section": "Purity and proof",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`Strata.step` (lean model)",
+      "traces": [
+        "g-43",
+        "d-8609"
+      ],
+      "milestone": 1,
+      "inSection": "sec-kernel-4",
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-krn-step-preserves-refs-proved"
+      ]
+    },
+    {
+      "id": "krn-4051",
+      "kind": "requirement",
+      "statement": "An accepted strict step of a tenant in the abstract model SHALL leave no two records of a type equal on a field or field set the type declares unique.",
+      "rationale": "A property of the reference model that was proved but cited by no requirement (ST-36, D-8609).",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "KRN-4051",
+      "area": "01-core",
+      "section": "Purity and proof",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`Strata.stepTenant` (lean model)",
+      "traces": [
+        "g-43",
+        "d-8609"
+      ],
+      "milestone": 1,
+      "inSection": "sec-kernel-4",
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-krn-strict-step-preserves-unique-proved"
+      ]
+    },
+    {
+      "id": "krn-4052",
+      "kind": "requirement",
+      "statement": "An accepted step of the abstract model SHALL leave every workflow field of every record in a state its workflow declares.",
+      "rationale": "A property of the reference model that was proved but cited by no requirement (ST-36, D-8609).",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "KRN-4052",
+      "area": "01-core",
+      "section": "Purity and proof",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`Strata.step` (lean model)",
+      "traces": [
+        "g-43",
+        "d-8609"
+      ],
+      "milestone": 1,
+      "inSection": "sec-kernel-4",
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-krn-step-preserves-workflow-states-proved"
+      ]
+    },
+    {
+      "id": "krn-4053",
+      "kind": "requirement",
+      "statement": "A permitted delete of a record that another record still refers to by a blocking reference SHALL be refused with still-referenced in the abstract model.",
+      "rationale": "A property of the reference model that was proved but cited by no requirement (ST-36, D-8609).",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "KRN-4053",
+      "area": "01-core",
+      "section": "Purity and proof",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`Strata.stepTenant` (lean model)",
+      "traces": [
+        "g-43",
+        "d-8609"
+      ],
+      "milestone": 1,
+      "inSection": "sec-kernel-4",
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-krn-delete-refused-while-referenced-proved"
+      ]
+    },
+    {
+      "id": "krn-3679",
+      "kind": "requirement",
+      "statement": "A read of records by the system principal SHALL be decided by the read policies as for any other principal, so that, holding no role, the system reads no record of a known type.",
+      "rationale": "What the kernel (rules::roles_of gives System no role; read::visible_in asks the policies) and the Lean model do today (ST-40). Q-4 asks whether that is intended: redact() returns a record unredacted for the system, a branch that only a record that passed visible_in reaches.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "KRN-3679",
+      "area": "01-core",
+      "section": "Reads",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`strata_kernel::read` / `Strata.readRecords`",
+      "traces": [
+        "g-43",
+        "q-4"
+      ],
+      "milestone": 1,
+      "inSection": "sec-kernel-2",
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-krn-system-holds-no-role-proved",
+        "m-krn-system-never-permitted-proved"
+      ]
+    },
+    {
+      "id": "ldg-3723",
+      "kind": "requirement",
+      "statement": "After every accepted PostLedger, PostLedgerTransaction and ExpireLedger of the kernel model, the ledger SHALL be sound: each account's balance equals the sum of its journal entries, no two accounts share owner, unit and scope, and every entry belongs to an account.",
+      "rationale": "The kernel slice (LedgerModel, Claims) rather than the standalone Ledger model LDG-2929..2932 is about (ST-188). Proved by postLedgerT_sound, postLedgerTxT_sound, expireLedgerT_sound in lean/Strata/Claims.lean; Exegra does not reach that module while the package strata names the module Strata (Strata.Claims imports Strata), so no lean-theorem claim holds it yet.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "LDG-3723",
+      "area": "10-product",
+      "section": "Proofs",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`Strata.postLedgerT`, `Strata.postLedgerTxT`, `Strata.expireLedgerT` (lean model)",
+      "traces": [
+        "g-601",
+        "d-8432",
+        "d-8609"
+      ],
+      "milestone": 13,
+      "inSection": "sec-ledger-11",
+      "realisation": "checked"
+    },
+    {
+      "id": "ldg-3725",
+      "kind": "requirement",
+      "statement": "A posting that the kernel model has applied SHALL, when applied again to the state it produced, leave that state unchanged and emit no event.",
+      "rationale": "Replay of a posting in the kernel slice, beside LDG-2931's standalone model (ST-188). Proved by ledger_replay_unchanged in lean/Strata/Claims.lean; Exegra does not reach that module while the package strata names the module Strata (Strata.Claims imports Strata), so no lean-theorem claim holds it yet.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "LDG-3725",
+      "area": "10-product",
+      "section": "Proofs",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`Strata.postOne` (lean model)",
+      "traces": [
+        "g-601",
+        "d-8609"
+      ],
+      "milestone": 13,
+      "inSection": "sec-ledger-11",
+      "realisation": "checked"
+    },
+    {
+      "id": "ldg-4057",
+      "kind": "requirement",
+      "statement": "A list of postings in which one posting is refused SHALL be refused as a whole with that posting's error, in the kernel model.",
+      "rationale": "All or nothing at the kernel slice (ST-188); LDG-2904 states it for a transaction's commit. Proved by ledger_post_atomic in lean/Strata/Claims.lean; Exegra does not reach that module while the package strata names the module Strata (Strata.Claims imports Strata), so no lean-theorem claim holds it yet.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "LDG-4057",
+      "area": "10-product",
+      "section": "Proofs",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`Strata.postLedgerCore` (lean model)",
+      "traces": [
+        "g-601",
+        "d-8609"
+      ],
+      "milestone": 13,
+      "inSection": "sec-ledger-11",
+      "realisation": "checked"
+    },
+    {
+      "id": "ldg-3722",
+      "kind": "requirement",
+      "statement": "No accepted PostLedger, PostLedgerTransaction or ExpireLedger of the kernel model SHALL take an account below its floor, above its cap or past its period cap.",
+      "rationale": "LDG-2932 proves it of the standalone Ledger model only (ST-188). Planned: the kernel slice has the per-posting lemmas floorErr_none and capErr_none but no theorem over the step.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "LDG-3722",
+      "area": "10-product",
+      "section": "Proofs",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`Strata.postLedgerT` (lean model)",
+      "traces": [
+        "g-601",
+        "d-8432",
+        "d-8609"
+      ],
+      "milestone": 13,
+      "inSection": "sec-ledger-11",
+      "realisation": "checked"
+    },
+    {
+      "id": "ldg-3724",
+      "kind": "requirement",
+      "statement": "ExpireLedger SHALL visit the due accounts of one owner in one stated order, the same in the kernel and in the model.",
+      "rationale": "Slice 13's review note: the model visits accounts by position and the kernel by account id hash (ST-188). Planned: the order is not yet chosen, and no theorem or differential case holds it.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "LDG-3724",
+      "area": "10-product",
+      "section": "Proofs",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`ExpireLedger`",
+      "traces": [
+        "g-601",
+        "d-8609"
+      ],
+      "milestone": 13,
+      "inSection": "sec-ledger-11",
+      "realisation": "checked"
+    },
+    {
+      "id": "opr-3730",
+      "kind": "requirement",
+      "statement": "An accepted InvokeOperation SHALL keep every property of the tenant that each step of an operation preserves, the tenant's members and teams among them.",
+      "rationale": "Slice 14 (ST-190): the invariants (references, uniqueness, constraints) are carried through an operation by preservation per step.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "OPR-3730",
+      "area": "10-product",
+      "section": "Operations",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "`Strata.invokeOperationT` (lean model)",
+      "traces": [
+        "d-8609"
+      ],
+      "milestone": 11,
+      "inSection": "sec-composition-4",
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-opr-invoke-preserves-step-invariants-proved",
+        "m-opr-invoke-keeps-members-proved"
+      ]
+    },
+    {
+      "id": "opr-3731",
+      "kind": "requirement",
+      "statement": "A step refused inside an operation SHALL refuse the rest of the operation with that step's error.",
+      "rationale": "Slice 14 (ST-190); with OPR-1541 it makes the operation all or nothing.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "OPR-3731",
+      "area": "10-product",
+      "section": "Operations",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "`Strata.runSteps` (lean model)",
+      "traces": [
+        "d-8609"
+      ],
+      "milestone": 11,
+      "inSection": "sec-composition-4",
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-opr-refused-step-refuses-run-proved"
+      ]
+    },
+    {
+      "id": "opr-4054",
+      "kind": "requirement",
+      "statement": "An InvokeOperation SHALL be accepted only for a principal that is a user.",
+      "rationale": "Slice 14 (ST-190): the system, anonymous callers and automations do not invoke operations in the model.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "OPR-4054",
+      "area": "10-product",
+      "section": "Operations",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "`Strata.invokeOperationT` (lean model)",
+      "traces": [
+        "d-8609"
+      ],
+      "milestone": 11,
+      "inSection": "sec-composition-4",
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-opr-invoker-is-user-proved"
+      ]
+    },
+    {
+      "id": "opr-3732",
+      "kind": "requirement",
+      "statement": "The model and the indexed kernel SHALL reach every outcome of InvokeOperation with no disagreement, including find, branch and ledger steps once they are modelled.",
+      "rationale": "Slice 14's gaps (ST-190): ADM-1613 self-action, find and branch steps, ledger reversal and transaction steps are not modelled. Planned: no differential run with --require-coverage holds it yet.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "OPR-3732",
+      "area": "10-product",
+      "section": "Operations",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "`InvokeOperation` differential",
+      "traces": [
+        "d-8609",
+        "g-43"
+      ],
+      "milestone": 11,
+      "inSection": "sec-composition-4",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3733",
+      "kind": "requirement",
+      "statement": "A decision the kernel refuses SHALL be refused by the transition with the same error, starting no trigger.",
+      "rationale": "Slice 15 (ST-191). Proved by refused_no_trigger_effect in lean/Strata/Claims.lean; Exegra does not reach that module while the package strata names the module Strata (Strata.Claims imports Strata), so no lean-theorem claim holds it yet.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "WFL-3733",
+      "area": "04-automation",
+      "section": "Authority",
+      "lifecycle": "active",
+      "boundary": "b-8",
+      "boundaryDetail": "`Strata.transition` (lean model)",
+      "traces": [
+        "g-25",
+        "d-8609"
+      ],
+      "milestone": 5,
+      "inSection": "sec-automation-5",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3734",
+      "kind": "requirement",
+      "statement": "A trigger that is not paused SHALL be declined, naming the automation as removed, when its automation does not exist, and declined, naming the hop limit, when its event's chain has passed the hop limit of 8.",
+      "rationale": "Slice 15 (ST-191); SCH-300 states the hop limit for jobs. Proved by missing_automation_declined, hop_limit_declined in lean/Strata/Claims.lean; Exegra does not reach that module while the package strata names the module Strata (Strata.Claims imports Strata), so no lean-theorem claim holds it yet.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "WFL-3734",
+      "area": "04-automation",
+      "section": "Authority",
+      "lifecycle": "active",
+      "boundary": "b-8",
+      "boundaryDetail": "`Strata.decideTrigger` (lean model)",
+      "traces": [
+        "g-25",
+        "d-8609"
+      ],
+      "milestone": 5,
+      "inSection": "sec-automation-5",
+      "realisation": "checked"
+    },
+    {
+      "id": "seg-3735",
+      "kind": "requirement",
+      "statement": "A definition of a segment beyond the tenant's 100 SHALL be refused with limit-exceeded and change nothing.",
+      "rationale": "Slice 16 (ST-192): maxSegments of lean/Strata/Segments.lean. Proved by define_segment_limit_refused in lean/Strata/Claims.lean; Exegra does not reach that module while the package strata names the module Strata (Strata.Claims imports Strata), so no lean-theorem claim holds it yet.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "SEG-3735",
+      "area": "04-automation",
+      "section": "Definition",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`Strata.segDefine` (lean model)",
+      "traces": [
+        "d-8609"
+      ],
+      "milestone": 5,
+      "inSection": "sec-segments-2",
+      "realisation": "checked"
+    },
+    {
+      "id": "seg-4055",
+      "kind": "requirement",
+      "statement": "A record pass SHALL write an entry event for a person and segment exactly when the predicate holds for the person and the person was not a member, and an exit event exactly when it does not hold and the person was a member.",
+      "rationale": "Slice 16 (ST-192): the membership decision behind SEG-011. Proved by segPair_entered_iff, segPair_exited_iff in lean/Strata/Claims.lean; Exegra does not reach that module while the package strata names the module Strata (Strata.Claims imports Strata), so no lean-theorem claim holds it yet.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "SEG-4055",
+      "area": "04-automation",
+      "section": "Membership",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`Strata.segPair` (lean model)",
+      "traces": [
+        "d-8609"
+      ],
+      "milestone": 5,
+      "inSection": "sec-segments-3",
+      "realisation": "checked"
+    },
+    {
+      "id": "seg-4056",
+      "kind": "requirement",
+      "statement": "Removing a segment SHALL leave no membership of it.",
+      "rationale": "Slice 16 (ST-192). Proved by segRemove_memberships in lean/Strata/Claims.lean; Exegra does not reach that module while the package strata names the module Strata (Strata.Claims imports Strata), so no lean-theorem claim holds it yet.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "SEG-4056",
+      "area": "04-automation",
+      "section": "Definition",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`Strata.segRemove` (lean model)",
+      "traces": [
+        "d-8609"
+      ],
+      "milestone": 5,
+      "inSection": "sec-segments-2",
+      "realisation": "checked"
+    },
+    {
+      "id": "seg-3736",
+      "kind": "requirement",
+      "statement": "The model and the indexed kernel SHALL reach every segment outcome with no disagreement.",
+      "rationale": "Slice 16's gaps (ST-192): batches and continuations, erasure, SEG-006 schema refusals and member visibility are not modelled. Planned: no differential run with --require-coverage holds it yet.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "SEG-3736",
+      "area": "04-automation",
+      "section": "Membership",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "segment differential",
+      "traces": [
+        "d-8609",
+        "g-43"
+      ],
+      "milestone": 5,
+      "inSection": "sec-segments-3",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3706",
+      "kind": "requirement",
+      "statement": "The decision write of an approval step SHALL commit only if the step is still pending at the revision the decision read, so that of two concurrent decisions on one step one is applied and the other is refused as a conflict, and one next-step job is queued.",
+      "rationale": "ST-60 and ST-115 (WG-5213): approve_step_at writes with a replacing write, so two deciders who both read the step pending both commit. Tightens WFL-2683 to name the revision read; ADM-1614 states the same for held operations.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3706",
+      "area": "04-automation",
+      "section": "Definition and activation",
+      "lifecycle": "active",
+      "boundary": "b-8",
+      "boundaryDetail": "`approval step`",
+      "traces": [
+        "g-26",
+        "d-7680"
+      ],
+      "milestone": 5,
+      "inSection": "sec-workflows-2",
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-approval-single-decision"
+      ]
+    },
+    {
+      "id": "wfl-3708",
+      "kind": "requirement",
+      "statement": "A define-schedule of a schedule whose open job has failed for good SHALL create the schedule's next job.",
+      "rationale": "ST-60 (WG-5252): with no schedule-advance path a schedule whose job failed for good never runs again.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3708",
+      "area": "04-automation",
+      "section": "Scheduling",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`define-schedule`",
+      "traces": [
+        "g-13"
+      ],
+      "milestone": 5,
+      "inSection": "sec-scheduling-2",
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-failed-schedule-recovers"
+      ]
+    },
+    {
+      "id": "prv-3737",
+      "kind": "requirement",
+      "statement": "An accepted EraseSubject, asked by an owner who is a person and leaving the tenant an owner, SHALL clear or hold the subject's personal fields, strip the subject's memberships, teams and invitations, and revoke the subject's sessions.",
+      "rationale": "Kernel slice 17 (ST-194). Planned: the Lean model has no EraseSubject yet, so neither a theorem nor a differential case holds it.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "PRV-3737",
+      "area": "09-privacy",
+      "section": "Retention and legal hold",
+      "lifecycle": "active",
+      "boundary": "b-350",
+      "boundaryDetail": "`EraseSubject`",
+      "traces": [
+        "g-350",
+        "d-8609"
+      ],
+      "milestone": 6,
+      "inSection": "sec-privacy-3",
+      "realisation": "checked"
+    },
+    {
+      "id": "prv-3738",
+      "kind": "requirement",
+      "statement": "ExpireRecords SHALL delete, for the system principal alone and for at most 100 ids, only the named records whose retention has ended and that no record refers to, listing the others as kept.",
+      "rationale": "Kernel slice 17 (ST-194); crates/kernel/src/retention.rs decides it. Planned: the Lean model has no ExpireRecords yet. The candidates are found without a read (retention::due_page), so the system's reads (Q-4) do not affect it.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "PRV-3738",
+      "area": "09-privacy",
+      "section": "Retention and legal hold",
+      "lifecycle": "active",
+      "boundary": "b-350",
+      "boundaryDetail": "`ExpireRecords`",
+      "traces": [
+        "g-350",
+        "d-8609"
+      ],
+      "milestone": 6,
+      "inSection": "sec-privacy-3",
+      "realisation": "checked"
+    },
+    {
+      "id": "sto-4058",
+      "kind": "requirement",
+      "statement": "A read served through the resident store SHALL return every key it reads at one generation of the tenant, rereading when another handle commits between its rounds.",
+      "rationale": "ST-44, docs/working-set.md: the generation obligation of ResidentStore; Lean's WorkingSet.request_snapshot states it of the model.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "STO-4058",
+      "area": "01-core",
+      "section": "Cells and backends",
+      "lifecycle": "active",
+      "boundary": "b-19",
+      "boundaryDetail": "`ResidentStore`",
+      "traces": [
+        "g-43"
+      ],
+      "milestone": 15,
+      "realisation": "construction",
+      "inSection": "sec-storage-3",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ws-snapshot-one-generation"
+      ]
+    },
+    {
+      "id": "sto-4059",
+      "kind": "requirement",
+      "statement": "A resident entry whose commit receipt is lost SHALL not be served again until it is reloaded from the store.",
+      "rationale": "ST-44: a commit whose receipt is lost may or may not have applied, so the entry it wrote is uncertain.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "STO-4059",
+      "area": "01-core",
+      "section": "Cells and backends",
+      "lifecycle": "active",
+      "boundary": "b-19",
+      "boundaryDetail": "`ResidentStore`",
+      "traces": [
+        "g-43"
+      ],
+      "milestone": 15,
+      "realisation": "construction",
+      "inSection": "sec-storage-3",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ws-lost-receipt-drops-entry"
+      ]
+    },
+    {
+      "id": "sto-4062",
+      "kind": "requirement",
+      "statement": "The accounted resident bytes of a tenant SHALL NOT exceed its budget, whatever victim the eviction policy names.",
+      "rationale": "ST-45; Lean's WorkingSet.runWS_within states it of the model.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "STO-4062",
+      "area": "01-core",
+      "section": "Cells and backends",
+      "lifecycle": "active",
+      "boundary": "b-19",
+      "boundaryDetail": "`ResidentStore` budget",
+      "traces": [
+        "g-43"
+      ],
+      "milestone": 15,
+      "realisation": "construction",
+      "inSection": "sec-storage-3",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ws-budget-never-exceeded"
+      ]
+    },
+    {
+      "id": "sto-4063",
+      "kind": "requirement",
+      "statement": "A pinned resident entry SHALL never be evicted.",
+      "rationale": "ST-45; Lean's WorkingSet.evict_keeps_pinned states it of the model.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "STO-4063",
+      "area": "01-core",
+      "section": "Cells and backends",
+      "lifecycle": "active",
+      "boundary": "b-19",
+      "boundaryDetail": "`ResidentStore` eviction",
+      "traces": [
+        "g-43"
+      ],
+      "milestone": 15,
+      "realisation": "construction",
+      "inSection": "sec-storage-3",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ws-pinned-never-evicted"
+      ]
+    },
+    {
+      "id": "ten-4060",
+      "kind": "requirement",
+      "statement": "A counter-raising write to a tenant's file SHALL be refused unless it presents the current fence token, even when it names the current generation.",
+      "rationale": "ST-47 (WG-5401): the fence of tbl-generation, written on every lease grant; TWR-001 states it for log appends.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "TEN-4060",
+      "area": "01-core",
+      "section": "Runtime",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "the tenant's file",
+      "traces": [
+        "d-11"
+      ],
+      "milestone": 16,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-tl-stale-holder-never-commits"
+      ]
+    },
+    {
+      "id": "ten-4061",
+      "kind": "requirement",
+      "statement": "A lease holder whose renewal fails SHALL stop serving resident entries at the end of its term less a margin, by its own clock.",
+      "rationale": "ST-47: the term and margin are counted in ticks (a-tick); the model uses a term of 10 and a margin of 2.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "TEN-4061",
+      "area": "01-core",
+      "section": "Runtime",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "the lease holder",
+      "traces": [
+        "d-11"
+      ],
+      "milestone": 16,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-tl-no-resident-after-term"
+      ]
+    },
+    {
+      "id": "gwy-4064",
+      "kind": "requirement",
+      "statement": "Two processes admitting calls against one quota window SHALL together accept no more calls than its limit.",
+      "rationale": "ST-54: an admission that reads the counter, decides and writes it without a compare-and-set lets concurrent calls through.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "GWY-4064",
+      "area": "01-core",
+      "section": "Production configuration of the gateway",
+      "lifecycle": "active",
+      "boundary": "b-9",
+      "boundaryDetail": "`quota`",
+      "traces": [
+        "g-250"
+      ],
+      "milestone": 2,
+      "realisation": "construction",
+      "inSection": "sec-runtime-1420",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-quota-never-exceeded"
+      ]
+    },
+    {
+      "id": "ldg-3682",
+      "kind": "requirement",
+      "statement": "An expire or a declare-unit of a unit with an expiry SHALL create the tenant's expiry job when the tenant has no waiting job of that kind.",
+      "rationale": "ST-50: after the chained job (LDG-2884) fails for good or is cancelled, nothing restarts the chain.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "LDG-3682",
+      "area": "10-product",
+      "section": "Ledger reach",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`expire-ledger-credits`",
+      "traces": [
+        "g-601",
+        "d-7883"
+      ],
+      "milestone": 11,
+      "realisation": "construction",
+      "inSection": "sec-composition-5",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ledger-expiry-chain-restarts"
+      ]
+    },
+    {
+      "id": "run-4065",
+      "kind": "requirement",
+      "statement": "A consumer of an event the Host emits at least once SHALL apply a redelivered emit once.",
+      "rationale": "ST-63: host.rs retries an emit with backoff, so a consumer can receive it twice.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "RUN-4065",
+      "area": "01-core",
+      "section": "Runtime",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "Host emit",
+      "traces": [
+        "k-9"
+      ],
+      "milestone": 2,
+      "realisation": "construction",
+      "inSection": "sec-runtime-2",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-host-emit-consumer-idempotent"
+      ]
+    },
+    {
+      "id": "gwy-4066",
+      "kind": "requirement",
+      "statement": "An anonymous aggregate-run SHALL be refused throttled once one source address has made 120 of them in a minute.",
+      "rationale": "ST-58 (WG-5122): q-aggregate-run counts aggregate-run per source address; the model scales the limit to 3.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "GWY-4066",
+      "area": "01-core",
+      "section": "Production configuration of the gateway",
+      "lifecycle": "active",
+      "boundary": "b-9",
+      "boundaryDetail": "`aggregate-run`",
+      "traces": [
+        "g-250"
+      ],
+      "milestone": 2,
+      "realisation": "construction",
+      "inSection": "sec-runtime-1420",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-aggregate-run-throttled-per-source"
+      ]
+    },
+    {
+      "id": "idn-3710",
+      "kind": "requirement",
+      "statement": "An invitation SHALL be redeemed only with an address that an emailed link, a provider's email_verified or a trusted SAML attribute has verified and that the account has recorded.",
+      "rationale": "ST-61 (WG-4970): the verified address was not recorded, so an invitation could not be redeemed after a federated sign-in.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "IDN-3710",
+      "area": "03-identity",
+      "section": "The invitation of a new tenant's owner",
+      "lifecycle": "active",
+      "boundary": "b-4",
+      "boundaryDetail": "`POST /sign-in/invite/accept`",
+      "traces": [
+        "g-46"
+      ],
+      "milestone": 2,
+      "realisation": "construction",
+      "inSection": "sec-identity-1680",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-invitation-needs-verified-address",
+        "m-invitation-redeemed-after-verified-address"
+      ]
+    },
+    {
+      "id": "ntf-4067",
+      "kind": "requirement",
+      "statement": "An inbox notice SHALL be pushed only to the open pages whose subscriptions match its topic.",
+      "rationale": "ST-51: the Inbox socket filters by the subscription's topic (NTF-3203).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "NTF-4067",
+      "area": "04-automation",
+      "section": "Product notices, preferences and digests",
+      "lifecycle": "active",
+      "boundary": "b-154",
+      "boundaryDetail": "`inbox socket`",
+      "traces": [
+        "g-155"
+      ],
+      "milestone": 5,
+      "realisation": "construction",
+      "inSection": "sec-notifications-1560",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-notice-pushed-only-to-matching-subscriptions"
+      ]
+    },
+    {
+      "id": "ntf-4068",
+      "kind": "requirement",
+      "statement": "A push held by a person's quiet hours SHALL be delivered after they end, and not inside them.",
+      "rationale": "ST-51 (NTF-3211): the release is a timer; a late timer delays the push but never moves it inside the quiet hours.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "NTF-4068",
+      "area": "04-automation",
+      "section": "Product notices, preferences and digests",
+      "lifecycle": "active",
+      "boundary": "b-154",
+      "boundaryDetail": "`quiet hours`",
+      "traces": [
+        "g-155"
+      ],
+      "milestone": 5,
+      "realisation": "construction",
+      "inSection": "sec-notifications-1560",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-quiet-hours-push-released-after"
+      ]
+    },
+    {
+      "id": "cms-3680",
+      "kind": "requirement",
+      "statement": "A rule that uses balance, in_segment or setting in a place D-6545 forbids, a constraint among them, SHALL be refused when it is defined, naming the read and the place.",
+      "rationale": "ST-50. Planned; the read primitives also wait on Exegra EX-9 (language entries for balance, in_segment and setting).",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "CMS-3680",
+      "area": "07-content",
+      "section": "Arithmetic and time in rules",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "cms",
+      "traces": [
+        "g-20",
+        "d-6545"
+      ],
+      "milestone": 2,
+      "realisation": "checked",
+      "inSection": "sec-composition-2"
+    },
+    {
+      "id": "ldg-3681",
+      "kind": "requirement",
+      "statement": "A balance read by a reader whose policies read the fields of entries SHALL be the sum of the entries that reader may read.",
+      "rationale": "ST-50 (D-7880). Planned.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "LDG-3681",
+      "area": "10-product",
+      "section": "Ledger reach",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "ldg",
+      "traces": [
+        "g-601",
+        "d-7880"
+      ],
+      "milestone": 11,
+      "realisation": "checked",
+      "inSection": "sec-composition-5"
+    },
+    {
+      "id": "set-3683",
+      "kind": "requirement",
+      "statement": "A setting of type f64, or of a declared enum, id or scalar type, SHALL be definable and writable.",
+      "rationale": "ST-50 (D-5046): SET-001 does not name float. Planned.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "SET-3683",
+      "area": "09-administration",
+      "section": "Setting definitions",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "boundaryDetail": "set",
+      "traces": [
+        "g-610",
+        "d-5046"
+      ],
+      "milestone": 6,
+      "realisation": "checked",
+      "inSection": "sec-administration-7"
+    },
+    {
+      "id": "set-3684",
+      "kind": "requirement",
+      "statement": "A view section whose argument is a person-level setting SHALL be kept in a copy keyed by platform, tenant revision and person, unshared across persons.",
+      "rationale": "ST-50 (SET-052). Planned; the structural check waits on Exegra EX-7 (structured copy keys).",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "SET-3684",
+      "area": "09-administration",
+      "section": "Setting definitions",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "boundaryDetail": "set",
+      "traces": [
+        "g-610",
+        "d-5046"
+      ],
+      "milestone": 6,
+      "realisation": "checked",
+      "inSection": "sec-administration-7"
+    },
+    {
+      "id": "cms-3689",
+      "kind": "requirement",
+      "statement": "The upload scanner SHALL be chosen by configuration, with a production adapter among the choices.",
+      "rationale": "ST-52. Planned.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "CMS-3689",
+      "area": "07-content",
+      "section": "Uploads",
+      "lifecycle": "active",
+      "boundary": "b-251",
+      "boundaryDetail": "cms",
+      "traces": [
+        "g-260"
+      ],
+      "milestone": 11,
+      "realisation": "checked",
+      "inSection": "sec-content-252"
+    },
+    {
+      "id": "cms-3690",
+      "kind": "requirement",
+      "statement": "The file route SHALL be served only on the configured file host, with signed file addresses that name their tenant.",
+      "rationale": "ST-52; refines CMS-258 and CMS-259. Planned.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "CMS-3690",
+      "area": "07-content",
+      "section": "Uploads",
+      "lifecycle": "active",
+      "boundary": "b-251",
+      "boundaryDetail": "cms",
+      "traces": [
+        "g-260"
+      ],
+      "milestone": 11,
+      "realisation": "checked",
+      "inSection": "sec-content-252"
+    },
+    {
+      "id": "cms-3691",
+      "kind": "requirement",
+      "statement": "A tenant's stored file limits SHALL tighten the platform limits at upload.",
+      "rationale": "ST-52 (CMS-1593). Planned.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "CMS-3691",
+      "area": "07-content",
+      "section": "Uploads",
+      "lifecycle": "active",
+      "boundary": "b-251",
+      "boundaryDetail": "cms",
+      "traces": [
+        "g-260"
+      ],
+      "milestone": 11,
+      "realisation": "checked",
+      "inSection": "sec-content-252"
+    },
+    {
+      "id": "prv-3688",
+      "kind": "requirement",
+      "statement": "A subject export SHALL list the subject's federated identities, assembled within a stated bound of records per job.",
+      "rationale": "ST-53. Planned.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "PRV-3688",
+      "area": "09-privacy",
+      "section": "Retention and legal hold",
+      "lifecycle": "active",
+      "boundary": "b-350",
+      "boundaryDetail": "prv",
+      "traces": [
+        "g-350"
+      ],
+      "milestone": 6,
+      "realisation": "checked",
+      "inSection": "sec-privacy-3"
+    },
+    {
+      "id": "prv-3689",
+      "kind": "requirement",
+      "statement": "An erasure of a person SHALL remove the rows of the operation runs that person invoked, or seal their personal fields.",
+      "rationale": "ST-53. Planned.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "PRV-3689",
+      "area": "09-privacy",
+      "section": "Retention and legal hold",
+      "lifecycle": "active",
+      "boundary": "b-350",
+      "boundaryDetail": "prv",
+      "traces": [
+        "g-350"
+      ],
+      "milestone": 6,
+      "realisation": "checked",
+      "inSection": "sec-privacy-3"
+    },
+    {
+      "id": "sec-3690",
+      "kind": "requirement",
+      "statement": "A rotation of the process key SHALL re-wrap every tenant data key it wraps, leaving none wrapped by the old key.",
+      "rationale": "ST-53 (SEC-251). Planned.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "SEC-3690",
+      "area": "09-privacy",
+      "section": "Retention and legal hold",
+      "lifecycle": "active",
+      "boundary": "b-350",
+      "boundaryDetail": "sec",
+      "traces": [
+        "g-350"
+      ],
+      "milestone": 6,
+      "realisation": "checked",
+      "inSection": "sec-privacy-3"
+    },
+    {
+      "id": "prv-3691",
+      "kind": "requirement",
+      "statement": "A subject field whose type is a reference to a person record SHALL be resolved to its subject through a stated mapping, or refused at declaration.",
+      "rationale": "ST-53. Planned.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "PRV-3691",
+      "area": "09-privacy",
+      "section": "Retention and legal hold",
+      "lifecycle": "active",
+      "boundary": "b-350",
+      "boundaryDetail": "prv",
+      "traces": [
+        "g-350"
+      ],
+      "milestone": 6,
+      "realisation": "checked",
+      "inSection": "sec-privacy-3"
+    },
+    {
+      "id": "mig-3694",
+      "kind": "requirement",
+      "statement": "The pin book SHALL be stored with the tenant schema in the commit of each schema change, for the backend to decide every change against.",
+      "rationale": "ST-57. Planned; where the pin book lives (d-8613 in the triage) is still to be decided.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "MIG-3694",
+      "area": "02-tenancy",
+      "section": "Change classes, pins and projections",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "mig",
+      "traces": [
+        "g-556",
+        "d-8216"
+      ],
+      "milestone": 2,
+      "realisation": "checked",
+      "inSection": "sec-migration-11"
+    },
+    {
+      "id": "mig-3695",
+      "kind": "requirement",
+      "statement": "A SplitField change SHALL be classified adaptable only when joining the split of every stored value gives the value back, with its dependents rewritten through the join and the Lean model and the kernel agreeing on its class.",
+      "rationale": "ST-57 (Strata.Evolution.Lens). Planned.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "MIG-3695",
+      "area": "02-tenancy",
+      "section": "Change classes, pins and projections",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "mig",
+      "traces": [
+        "g-556",
+        "d-8216"
+      ],
+      "milestone": 2,
+      "realisation": "checked",
+      "inSection": "sec-migration-11"
+    },
+    {
+      "id": "mig-3696",
+      "kind": "requirement",
+      "statement": "Seeded generated histories of schema changes (chains, diamonds, concurrent authors, pinned consumers) SHALL keep the evolution invariants after every step, with equal Lean and Rust outputs.",
+      "rationale": "ST-57. Planned.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "MIG-3696",
+      "area": "02-tenancy",
+      "section": "Change classes, pins and projections",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "mig",
+      "traces": [
+        "g-556",
+        "d-8216"
+      ],
+      "milestone": 2,
+      "realisation": "checked",
+      "inSection": "sec-migration-11"
+    },
+    {
+      "id": "mig-3697",
+      "kind": "requirement",
+      "statement": "Install and release SHALL refuse every change that the compiled Lean change checker refuses.",
+      "rationale": "ST-57. Planned.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "MIG-3697",
+      "area": "02-tenancy",
+      "section": "Change classes, pins and projections",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "mig",
+      "traces": [
+        "g-556",
+        "d-8216"
+      ],
+      "milestone": 2,
+      "realisation": "checked",
+      "inSection": "sec-migration-11"
+    },
+    {
+      "id": "gwy-3698",
+      "kind": "requirement",
+      "statement": "Every shipped contract's route SHALL be authorised by the generated authoriser, so that removing a hand-written check still refuses the call.",
+      "rationale": "ST-58. Planned.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "GWY-3698",
+      "area": "01-core",
+      "section": "Production configuration of the gateway",
+      "lifecycle": "active",
+      "boundary": "b-9",
+      "boundaryDetail": "gwy",
+      "traces": [
+        "g-250"
+      ],
+      "milestone": 2,
+      "realisation": "checked",
+      "inSection": "sec-runtime-1420"
+    },
+    {
+      "id": "gwy-3699",
+      "kind": "requirement",
+      "statement": "The request and reply types at the edge SHALL be the generated ones.",
+      "rationale": "ST-58. Planned.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "GWY-3699",
+      "area": "01-core",
+      "section": "Production configuration of the gateway",
+      "lifecycle": "active",
+      "boundary": "b-9",
+      "boundaryDetail": "gwy",
+      "traces": [
+        "g-250"
+      ],
+      "milestone": 2,
+      "realisation": "checked",
+      "inSection": "sec-runtime-1420"
+    },
+    {
+      "id": "gwy-3700",
+      "kind": "requirement",
+      "statement": "No target machine SHALL be compiled into the backend crate unless it is listed as exempt.",
+      "rationale": "ST-58. Planned.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "GWY-3700",
+      "area": "01-core",
+      "section": "Production configuration of the gateway",
+      "lifecycle": "active",
+      "boundary": "b-9",
+      "boundaryDetail": "gwy",
+      "traces": [
+        "g-250"
+      ],
+      "milestone": 2,
+      "realisation": "checked",
+      "inSection": "sec-runtime-1420"
+    },
+    {
+      "id": "sto-3701",
+      "kind": "requirement",
+      "statement": "Each SQLite table SHALL equal the generated record it ships.",
+      "rationale": "ST-58. Planned.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "STO-3701",
+      "area": "01-core",
+      "section": "Cells and backends",
+      "lifecycle": "active",
+      "boundary": "b-19",
+      "boundaryDetail": "sto",
+      "traces": [
+        "g-38"
+      ],
+      "milestone": 2,
+      "realisation": "checked",
+      "inSection": "sec-storage-3"
+    },
+    {
+      "id": "gwy-3702",
+      "kind": "requirement",
+      "statement": "Routes SHALL be generated per contract, with the failure body and status of each error kind equal to the application's.",
+      "rationale": "ST-58. Planned.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "GWY-3702",
+      "area": "01-core",
+      "section": "Production configuration of the gateway",
+      "lifecycle": "active",
+      "boundary": "b-9",
+      "boundaryDetail": "gwy",
+      "traces": [
+        "g-250"
+      ],
+      "milestone": 2,
+      "realisation": "checked",
+      "inSection": "sec-runtime-1420"
+    },
+    {
+      "id": "gwy-3703",
+      "kind": "requirement",
+      "statement": "The route parser SHALL accept GET, POST, PUT, PATCH and DELETE with :name and *name segments, fill :name from the input of that name, and refuse any other method.",
+      "rationale": "ST-58. Planned.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "GWY-3703",
+      "area": "01-core",
+      "section": "Production configuration of the gateway",
+      "lifecycle": "active",
+      "boundary": "b-9",
+      "boundaryDetail": "gwy",
+      "traces": [
+        "g-250"
+      ],
+      "milestone": 2,
+      "realisation": "checked",
+      "inSection": "sec-runtime-1420"
+    },
+    {
+      "id": "fed-3709",
+      "kind": "requirement",
+      "statement": "Each provider kind SHALL be one implementation of one provider interface, with a fake provider of each kind passing the identity conformance table.",
+      "rationale": "ST-61 (FED-2645). Planned.",
+      "evaluate": {
+        "method": "conformance"
+      },
+      "ref": "FED-3709",
+      "area": "03-identity",
+      "section": "Provider kinds and configuration",
+      "lifecycle": "active",
+      "boundary": "b-5",
+      "boundaryDetail": "fed",
+      "traces": [
+        "g-6",
+        "d-8218"
+      ],
+      "milestone": 4,
+      "realisation": "checked",
+      "inSection": "sec-federation-253"
+    },
+    {
+      "id": "fed-3711",
+      "kind": "requirement",
+      "statement": "SAML verification SHALL refuse every case of the SAML attack corpus: signature wrapping, canonicalisation and comment tricks, an unsigned assertion in a signed response, replay and a wrong audience.",
+      "rationale": "ST-61. Planned; whether to keep custom code or delegate to a maintained library (d-8616 in the triage) is the owner's decision.",
+      "evaluate": {
+        "method": "conformance"
+      },
+      "ref": "FED-3711",
+      "area": "03-identity",
+      "section": "SAML",
+      "lifecycle": "active",
+      "boundary": "b-5",
+      "boundaryDetail": "fed",
+      "traces": [
+        "g-6",
+        "d-8"
+      ],
+      "milestone": 4,
+      "realisation": "checked",
+      "inSection": "sec-federation-3"
+    },
+    {
+      "id": "dep-3712",
+      "kind": "requirement",
+      "statement": "Files and notice state SHALL be held behind shared seam adapters, not a local directory, so that two replicas see the same state.",
+      "rationale": "ST-62. Planned.",
+      "evaluate": {
+        "method": "conformance"
+      },
+      "ref": "DEP-3712",
+      "area": "08-platform",
+      "section": "Local stack and seams",
+      "lifecycle": "active",
+      "boundary": "b-19",
+      "boundaryDetail": "dep",
+      "traces": [
+        "g-38"
+      ],
+      "milestone": 12,
+      "realisation": "checked",
+      "inSection": "sec-platform-2"
+    },
+    {
+      "id": "eml-3714",
+      "kind": "requirement",
+      "statement": "Each tenant SHALL send from its own verified domain, with its own bounce and complaint accounting.",
+      "rationale": "ST-62 (EML-2918). Planned.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "EML-3714",
+      "area": "04-automation",
+      "section": "Product sends, categories and measurement",
+      "lifecycle": "active",
+      "boundary": "b-451",
+      "boundaryDetail": "eml",
+      "traces": [
+        "g-453"
+      ],
+      "milestone": 12,
+      "realisation": "checked",
+      "inSection": "sec-email-1560"
+    },
+    {
+      "id": "ten-3715",
+      "kind": "requirement",
+      "statement": "The control plane SHALL run as generated code linked into a shipped binary covering the directory, provisioning, suspend and resume, export and restore, delete and domain binding.",
+      "rationale": "ST-62. Planned.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "TEN-3715",
+      "area": "02-tenancy",
+      "section": "Provisioning",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "ten",
+      "traces": [
+        "g-2"
+      ],
+      "milestone": 12,
+      "realisation": "checked",
+      "inSection": "sec-tenancy-2"
+    },
+    {
+      "id": "ten-3716",
+      "kind": "requirement",
+      "statement": "Control-plane contracts SHALL be internal and operator-authenticated, and unreachable through the gateway.",
+      "rationale": "ST-62. Planned.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "TEN-3716",
+      "area": "02-tenancy",
+      "section": "Provisioning",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "ten",
+      "traces": [
+        "g-2"
+      ],
+      "milestone": 12,
+      "realisation": "checked",
+      "inSection": "sec-tenancy-2"
+    },
+    {
+      "id": "ten-3717",
+      "kind": "requirement",
+      "statement": "The control-plane machines SHALL agree with Exegra's traces in the Host-level differential.",
+      "rationale": "ST-62 (WG-4901). Planned.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "TEN-3717",
+      "area": "02-tenancy",
+      "section": "Provisioning",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "ten",
+      "traces": [
+        "g-2"
+      ],
+      "milestone": 12,
+      "realisation": "checked",
+      "inSection": "sec-tenancy-2"
+    },
+    {
+      "id": "adm-3719",
+      "kind": "requirement",
+      "statement": "A field that holds a principal id SHALL NOT be readable by an anonymous principal unless its read expression permits anonymous readers explicitly.",
+      "rationale": "ST-66: anonymous author pages returned principal fields. Planned; the structural rule over fields and roles waits on Exegra EX-7 (field read visibility), and the choice of opaque ids (d-8618 in the triage) is the owner's.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "ADM-3719",
+      "area": "01-core",
+      "section": "Field-level read",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "adm",
+      "traces": [
+        "g-20"
+      ],
+      "milestone": 13,
+      "realisation": "checked",
+      "inSection": "sec-field-read"
+    },
+    {
+      "id": "adm-3720",
+      "kind": "requirement",
+      "statement": "A write policy condition SHALL be able to follow a reference, so that an author cannot attach another author's record to their own.",
+      "rationale": "ST-66 (KRN-2922). Planned.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "ADM-3720",
+      "area": "01-core",
+      "section": "Field-level read",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "adm",
+      "traces": [
+        "g-20"
+      ],
+      "milestone": 13,
+      "realisation": "checked",
+      "inSection": "sec-field-read"
+    },
+    {
+      "id": "krn-3721",
+      "kind": "requirement",
+      "statement": "The Lean model and the differential SHALL cover field read rules and conditions that follow a reference.",
+      "rationale": "ST-66 (KRN-1589). Planned.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "KRN-3721",
+      "area": "01-core",
+      "section": "Field-level read",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "krn",
+      "traces": [
+        "g-20"
+      ],
+      "milestone": 13,
+      "realisation": "checked",
+      "inSection": "sec-field-read"
+    }
   ],
   "caseTables": [
     {"id":"cases-storage-conformance","path":"specifications/spec.jsonc","title":"Storage conformance","document":"doc-cases-storage-conformance","body":"# Storage conformance\n\nEvery check an adapter of the store contract passes. The checks are run by `strata_storage_api::conformance::run` against a fresh, empty store.\n\n## Cases\n\n| Case | Establishes |\n|---|---|\n| absent-tenant | A tenant that does not exist loads as absent, with no events |\n| state-equals-kernel | After a sequence of intents the stored state has the canonical hash of the state the kernel computed |\n| stale-commit | A commit based on an old revision conflicts and changes nothing |\n| malformed-commit | A commit whose events do not continue the sequence is refused whole |\n| partial-load | A load returns the records its needs name, and the tenant header |\n| list-containment | A lookup by value finds records whose list field contains the value |\n| tenant-isolation | Equal record identifiers in two tenants resolve to different records |\n| outbox-order | Unpublished events are returned in commit order within each tenant, with per-tenant positions, until marked published for their tenant |\n| publish-after-commit | An event is in the outbox only once its commit is: a refused or conflicting commit leaves nothing there, and marking one tenant published leaves the others waiting |\n| journal-replay | The journal replays through the kernel to the stored state |\n| sessions | Sessions are stored, found by token hash, revoked with a commit and purged |\n| accounts | A login is scoped to its tenant |\n| snapshots | A snapshot restores to a state with the same canonical hash |\n| idempotency | A repeated idempotency key returns the first result and commits nothing; the key is scoped to its tenant and principal, refused for another intent and forgotten after its retention, and a request past its deadline commits nothing |\n| reset | A reset removes everything |\n| ledger | Ledger postings are stored by the commit that decided them and read back whole and through each ledger need; erasure clears the principal and keeps every amount and balance; a snapshot older than an entry is not restored |\n","columns":["Case","Establishes"],"rowCount":16},
