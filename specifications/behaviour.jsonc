@@ -13922,6 +13922,119 @@
           "tbl-records"
         ]
       }
+    },
+    {
+      "id": "m-principal-fields-hidden-from-anonymous",
+      "kind": "structural",
+      "models": "adm-3719",
+      "statement": "No field that holds a principal id, personal data or a reference to a data subject is readable by a role anonymous callers hold unless its read states a condition: the publication template's author is public, its principal field is not.",
+      "rationale": "ST-66. Checks every record that declares a read; today rec-template-author. The system principal is not a role, so this rule cannot speak for it: KRN-3679 (ST-40) states it holds no role and reads nothing, while kernel redact() and Lean shownField still treat it as reading every field (Q-4).",
+      "evaluate": {
+        "method": "data-model",
+        "rules": [
+          "principal-not-anonymous-readable"
+        ]
+      }
+    },
+    {
+      "id": "m-erasure-compatible-schemas",
+      "kind": "structural",
+      "models": "prv-3156",
+      "statement": "Every personal, credential, principal-id or data-subject field that its record uses as key, in a unique rule, under a constraint or guard, or as a required field declares an erased form that each use admits (D-8763).",
+      "rationale": "ST-193. A record opts in by stating an erasedForm or guards; today rec-template-author, whose principal is unique and erased to null, which a unique rule admits because erased values stay distinct (PRV-3158).",
+      "evaluate": {
+        "method": "data-model",
+        "rules": [
+          "erased-form-admissible"
+        ]
+      }
+    },
+    {
+      "id": "m-list-jobs-reply-conforms",
+      "kind": "invariant",
+      "models": "agt-4100",
+      "statement": "Each row of a list-jobs reply the worker serves carries exactly the fields of job-summary, checked closed on the observed reply.",
+      "rationale": "ST-166. Decided by a passing conformance test that records the reply it observed (Exegra checks the nested job-summary rows closed, each misfit named by its path). No evidence yet: strata's list-jobs conformance test records no observed reply and runs on a private stack with no jobs, so it cannot see the extra fields; the job-summary type waits on D-8970.",
+      "evaluate": {
+        "method": "conformance-interface",
+        "contract": "list-jobs"
+      }
+    },
+    {
+      "id": "m-client-live-impl-trace-parity",
+      "kind": "temporal",
+      "models": "fe-4170",
+      "statement": "The live-connection trace recorded from the browser kernel (start, first welcome with a 15 s heartbeat, two frames, a resync, a heartbeat and its pong, a close, a failed reconnect, a resuming welcome with a 20 s heartbeat and a frame) replays through client-live-flow-impl without a divergence.",
+      "subjects": [
+        "client-live-flow-impl"
+      ],
+      "rationale": "ST-63. Open: the recording stops with the heartbeat timer running. Replay checks order, states and outputs, not the timer delays. Negatives: the first subscribe lost, the close and its reconnect swapped, the resume subscribing from 0, a frame that skips a number (the kernel would close), and an ack the kernel never sent.",
+      "evaluate": {
+        "method": "replays",
+        "behaviors": [
+          "client-live-flow-impl"
+        ],
+        "trace": {
+          "file": "../web/test/traces/client-live-impl.jsonl",
+          "digest": "sha256:8a6e44cfd203a31e24428e49c744cd561c843ba6fbd58cf6314c91b215832651"
+        },
+        "open": true,
+        "bound": 10,
+        "negatives": [
+          {
+            "mutate": {
+              "drop": 2
+            },
+            "note": "the first subscribe never sent"
+          },
+          {
+            "mutate": {
+              "swap": [
+                11,
+                12
+              ]
+            },
+            "note": "reconnect fires before the socket closed"
+          },
+          {
+            "mutate": {
+              "replace": {
+                "index": 16,
+                "payload": {
+                  "after": 0
+                }
+              }
+            },
+            "note": "the resume subscribes from 0"
+          },
+          {
+            "mutate": {
+              "replace": {
+                "index": 5,
+                "payload": {
+                  "n": 3,
+                  "seq": 42
+                }
+              }
+            },
+            "note": "a frame that skips a number"
+          },
+          {
+            "mutate": {
+              "insert": {
+                "index": 8,
+                "event": "ui-live-ack",
+                "payload": {
+                  "n": 3
+                },
+                "time": 300
+              }
+            },
+            "note": "an ack the kernel never sent"
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch"
     }
   ],
   "uiScenarios": [
