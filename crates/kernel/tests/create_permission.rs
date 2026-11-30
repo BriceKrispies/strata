@@ -56,6 +56,7 @@ fn attempt(world: &World, who: &str, object_name: &str, now: i64) -> Result<(), 
         .map(|_| ())
 }
 
+/// Verifies: KRN-1080
 #[test]
 fn an_unauthorised_create_is_refused_before_a_failing_default_is_evaluated() {
     let world = world_with_failing_default();

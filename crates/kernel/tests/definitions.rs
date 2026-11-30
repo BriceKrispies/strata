@@ -629,6 +629,7 @@ fn body_flow(set: Vec<(FieldId, Expr)>) -> WorkflowDef {
     }
 }
 
+/// Verifies: KRN-2932
 #[test]
 fn a_transition_that_assigns_another_workflows_field_is_refused() {
     // The notes world's status workflow is over `status`; this transition assigns it.
@@ -648,6 +649,7 @@ fn a_transition_that_assigns_another_workflows_field_is_refused() {
     );
 }
 
+/// Verifies: KRN-2932
 #[test]
 fn a_transition_that_assigns_null_to_a_workflow_field_is_refused() {
     // `body` is the field of this workflow; only a string literal may be assigned to it.
