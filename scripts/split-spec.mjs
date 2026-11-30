@@ -40,6 +40,7 @@ const boundary = 'boundary.jsonc';
 const behaviour = 'behaviour.jsonc';
 const requirements = 'requirements.jsonc';
 const functions = 'functions.jsonc';
+const performance = 'performance.jsonc';
 
 /** The part each top-level section is in. `claims` is split by the rule in `partOfItem`. */
 export const SECTION_PART = {
@@ -59,6 +60,8 @@ export const SECTION_PART = {
   caseTables: requirements,
 
   functions, exampleFixtures: functions,
+
+  resources: performance, workloads: performance, requestClasses: performance,
 };
 
 /**
@@ -70,6 +73,7 @@ export const SECTION_PART = {
 export const AREA_PARTS = [
   ['frontend.jsonc', /^(fe-|d-fe-|copy-browser-)/],
   ['design-system.jsonc', /^(ds-\d|d-ds-)/],
+  ['performance.jsonc', /^(perf-|d-perf-)/],
 ];
 
 /** The area part an item belongs to, or null. */

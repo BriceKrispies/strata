@@ -2093,7 +2093,8 @@
       "stageRef": "r4",
       "proves": "that one tenant with millions of records answers lookups, counts and reports from indexes, maintained summaries and typed copies, each held equal to a full recount and none revealing what its reader may not read.",
       "detail": "**Proves:** that one tenant with millions of records answers lookups, counts and reports from indexes, maintained summaries and typed copies, each held equal to a full recount and none revealing what its reader may not read.\n\nThe verification prerequisites come first (d-8700): the Lean gate guards, the read differential and the extended kernel model. Then concurrency scope, the planner, composite indexes, maintained summaries, typed projections, reports, the warehouse feed, bulk operations and the archive tier, in that order."
-    }
+    },
+    {"id":"rm-16","ref":"RM-16","number":16,"name":"One writer per tenant","proves":"that a tenant's writes are applied in order by one writer, with no conflict and no retry, at the throughput the platform needs.","stage":"R4","stageRef":"r4","detail":"**Proves:** that a tenant's writes are applied in order by one writer, with no conflict and no retry, at the throughput the platform needs.\n\nThe design of D-PERF-1 to D-PERF-3. Not started: the requirements of this milestone describe the target and are not held to the code until it is started in gate.json."}
   ],
   "terms": [
     {"id":"term-tenant","term":"Tenant","definition":"an organisation's isolated installation: one database, one file namespace, one identity realm, one key."},

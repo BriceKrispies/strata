@@ -4003,6 +4003,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "strata-contention-lab"
+version = "0.1.0"
+dependencies = [
+ "rusqlite",
+ "rustix",
+ "serde_json",
+ "strata-backend",
+ "strata-kernel",
+ "strata-storage-api",
+ "strata-storage-sqlite",
+]
+
+[[package]]
 name = "strata-corpus"
 version = "0.1.0"
 dependencies = [
