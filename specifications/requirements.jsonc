@@ -155,7 +155,10 @@
     {"id":"cpy-010","kind":"requirement","statement":"At least 95 percent of delivery requests for published content SHALL be answered without a query to the tenant database.","rationale":"The point of the design, measured.","evaluate":{"method":"budget"},"ref":"CPY-010","area":"05-delivery","section":"Freshness and failure","lifecycle":"active","boundary":"b-9","boundaryDetail":"`delivery interface`","traces":["g-18"],"milestone":6,"inSection":"sec-copies-4","realisation":"operational"},
     {"id":"cpy-011","kind":"requirement","statement":"An outage of the copy store SHALL be answered by reads from the tenant database without an error to the reader.","rationale":"A copy store is an optimisation and its loss is a slowdown.","evaluate":{"method":"scenario"},"ref":"CPY-011","area":"05-delivery","section":"Freshness and failure","lifecycle":"active","boundary":"b-15","boundaryDetail":"`copy store`","traces":["g-18"],"milestone":6,"inSection":"sec-copies-4","realisation":"checked"},
     {"id":"cpy-012","kind":"requirement","statement":"Simultaneous requests for one missing copy SHALL cause one computation of it.","rationale":"A popular page expiring does not become a stampede on one tenant database.","evaluate":{"method":"scenario"},"ref":"CPY-012","area":"05-delivery","section":"Freshness and failure","lifecycle":"active","boundary":"b-15","boundaryDetail":"`copy store`","traces":["g-4"],"milestone":6,"inSection":"sec-copies-4","realisation":"checked"},
-    {"id":"cpy-013","kind":"requirement","statement":"Deleting a record SHALL remove every stored copy that holds a field of it within the erasure bound of its class.","rationale":"Erasure reaches copies by design.","evaluate":{"method":"scenario"},"ref":"CPY-013","area":"05-delivery","section":"Freshness and failure","lifecycle":"active","boundary":"b-15","boundaryDetail":"`remove by tag`","traces":["g-22"],"milestone":6,"inSection":"sec-copies-4","realisation":"checked"},
+    {"id":"cpy-013","kind":"requirement","statement":"Deleting a record SHALL remove every stored copy that holds a field of it within the erasure bound of its class.","rationale":"Erasure reaches copies by design. The bound of a browser copy's class is the realm's idle session lifetime, and the class of a device that opted in to offline data states none (D-FE-11, D-8800).","evaluate":{"method":"scenario"},"ref":"CPY-013","area":"05-delivery","section":"Freshness and failure","lifecycle":"active","boundary":"b-15","boundaryDetail":"`remove by tag`","traces":[
+        "g-22",
+        "d-fe-11"
+      ],"milestone":6,"inSection":"sec-copies-4","realisation":"checked"},
     {"id":"cpy-014","kind":"requirement","statement":"A compiled schema SHALL be reused across requests while the schema version of the tenant is unchanged.","rationale":"The cheapest copy is the one keyed by a version that rarely moves.","evaluate":{"method":"scenario"},"ref":"CPY-014","area":"05-delivery","section":"Freshness and failure","lifecycle":"active","boundary":"b-1","boundaryDetail":"`schema version`","traces":["g-18","d-17"],"milestone":6,"inSection":"sec-copies-4","realisation":"checked"},
     {"id":"edg-001","kind":"requirement","statement":"The edge key of a response SHALL include the host name of its request.","rationale":"Two tenants with the same path are two entries.","evaluate":{"method":"property"},"ref":"EDG-001","area":"05-delivery","section":"Storability","lifecycle":"active","boundary":"b-10","boundaryDetail":"`Host`","traces":["g-20","d-16"],"milestone":6,"inSection":"sec-edge-2","realisation":"checked"},
     {"id":"edg-002","kind":"requirement","statement":"A response that depends on the requesting principal SHALL be marked as not storable by shared intermediaries.","rationale":"Only what is the same for everyone is kept at the edge.","evaluate":{"method":"property"},"ref":"EDG-002","area":"05-delivery","section":"Storability","lifecycle":"active","boundary":"b-10","boundaryDetail":"`Cache-Control`","traces":["k-7"],"milestone":6,"inSection":"sec-edge-2","realisation":"checked"},
@@ -535,9 +538,23 @@
     {"id":"thr-262","kind":"requirement","statement":"A tenant domain named in a takedown SHALL stop serving content and have its edge copies purged, within the bound of ARC-1228, through the operator contract take-down-host (THR-1227).","rationale":"A takedown that leaves the edge serving the content is not a takedown.","evaluate":{"method":"scenario"},"ref":"THR-262","area":"09-threat","section":"Abuse and takedown","lifecycle":"active","boundary":"b-10","boundaryDetail":"`purge`","traces":["g-262"],"milestone":6,"inSection":"sec-threat-255","realisation":"checked"},
     {"id":"thr-263","kind":"requirement","statement":"The published content of a tenant SHALL occupy none of the paths that the platform reserves for sign-in and federation.","rationale":"A tenant page at the sign-in path is a phishing page on the platform's own domain.","evaluate":{"method":"property"},"ref":"THR-263","area":"09-threat","section":"Abuse and takedown","lifecycle":"active","boundary":"b-9","boundaryDetail":"`reserved paths`","traces":["g-6","g-262"],"milestone":6,"inSection":"sec-threat-255","realisation":"checked"},
     {"id":"prv-350","kind":"requirement","statement":"The tenant SHALL obtain, for one principal, every field of every record and copy of the tenant that names that principal, as one machine-readable export.","rationale":"The access right and the portability right for one person, across the tenant.","evaluate":{"method":"scenario"},"ref":"PRV-350","area":"09-privacy","section":"Data subject rights","lifecycle":"active","boundary":"b-350","boundaryDetail":"`GET /tenants/{id}/subjects/{principal-id}/export`","traces":["g-350","k-2"],"milestone":6,"inSection":"sec-privacy-2","realisation":"checked"},
-    {"id":"prv-351","kind":"requirement","statement":"A rectification of one personal field SHALL replace that field in its record and in every copy that holds it.","rationale":"A corrected value must not survive in a copy that was made before the correction.","evaluate":{"method":"scenario"},"ref":"PRV-351","area":"09-privacy","section":"Data subject rights","lifecycle":"active","boundary":"b-350","boundaryDetail":"`PATCH /tenants/{id}/subjects/{principal-id}/fields`","traces":["g-350","k-8"],"milestone":6,"inSection":"sec-privacy-2","realisation":"checked"},
-    {"id":"prv-352","kind":"requirement","statement":"A restriction placed on one principal SHALL refuse every read that names the personal fields of that principal until the restriction is lifted.","rationale":"Restriction stops the use of data without deleting it.","evaluate":{"method":"scenario"},"ref":"PRV-352","area":"09-privacy","section":"Data subject rights","lifecycle":"active","boundary":"b-350","boundaryDetail":"`POST /tenants/{id}/subjects/{principal-id}/restriction`","traces":["g-350"],"milestone":2,"inSection":"sec-privacy-2","realisation":"checked"},
-    {"id":"prv-353","kind":"requirement","statement":"An erasure request for one principal SHALL end in a receipt that names each record and copy reached and the erasure point each one reached.","rationale":"The person and the controller can see what was erased and when it stopped being held.","evaluate":{"method":"scenario"},"ref":"PRV-353","area":"09-privacy","section":"Data subject rights","lifecycle":"active","boundary":"b-350","boundaryDetail":"`DELETE /tenants/{id}/subjects/{principal-id}`","traces":["g-350","k-352"],"milestone":6,"inSection":"sec-privacy-2","realisation":"checked"},
+    {"id":"prv-351","kind":"requirement","statement":"A rectification of one personal field SHALL replace that field in its record and in every copy that holds it, a browser copy at the browser's next connection and no later than the realm's idle session lifetime, and the copy of a device that opted in to offline data at the device's next connection.","rationale":"A corrected value must not survive in a copy that was made before the correction.","evaluate":{"method":"scenario"},"ref":"PRV-351","area":"09-privacy","section":"Data subject rights","lifecycle":"active","boundary":"b-350","boundaryDetail":"`PATCH /tenants/{id}/subjects/{principal-id}/fields`","traces":[
+        "g-350",
+        "k-8",
+        "d-fe-11",
+        "d-8800"
+      ],"milestone":6,"inSection":"sec-privacy-2","realisation":"checked"},
+    {"id":"prv-352","kind":"requirement","statement":"A restriction placed on one principal SHALL refuse every read that names the personal fields of that principal until the restriction is lifted, a browser withholding its copies of them from its next connection and no later than the realm's idle session lifetime, and a device that opted in to offline data from its next connection.","rationale":"Restriction stops the use of data without deleting it.","evaluate":{"method":"scenario"},"ref":"PRV-352","area":"09-privacy","section":"Data subject rights","lifecycle":"active","boundary":"b-350","boundaryDetail":"`POST /tenants/{id}/subjects/{principal-id}/restriction`","traces":[
+        "g-350",
+        "d-fe-11",
+        "d-8800"
+      ],"milestone":2,"inSection":"sec-privacy-2","realisation":"checked"},
+    {"id":"prv-353","kind":"requirement","statement":"An erasure request for one principal SHALL end in a receipt that names each record and copy reached and the erasure point each one reached, naming copy-browser-view and copy-browser-queue as reached at the browser's next connection and within the realm's idle session lifetime, and copy-browser-view-offline as reached at the device's next connection with no bound.","rationale":"The person and the controller can see what was erased and when it stopped being held.","evaluate":{"method":"scenario"},"ref":"PRV-353","area":"09-privacy","section":"Data subject rights","lifecycle":"active","boundary":"b-350","boundaryDetail":"`DELETE /tenants/{id}/subjects/{principal-id}`","traces":[
+        "g-350",
+        "k-352",
+        "d-fe-11",
+        "d-8800"
+      ],"milestone":6,"inSection":"sec-privacy-2","realisation":"checked"},
     {"id":"prv-354","kind":"requirement","statement":"The deletion of a tenant SHALL produce a certificate that states when the tenant key was destroyed and when each backup image and export of the tenant expires.","rationale":"Deleting a tenant is only shown to be complete when the copies that outlive the database are named.","evaluate":{"method":"scenario"},"ref":"PRV-354","area":"09-privacy","section":"Data subject rights","lifecycle":"active","boundary":"b-3","boundaryDetail":"`DELETE /tenants/{id}`","traces":["g-22","g-350","d-706"],"milestone":6,"inSection":"sec-privacy-2","realisation":"checked"},
     {"id":"prv-355","kind":"requirement","statement":"A legal hold SHALL suspend the erasure and the expiry of each record that it names until the hold is released.","rationale":"A hold is the tenant's instruction to keep data, and it overrides the schedule.","evaluate":{"method":"scenario"},"ref":"PRV-355","area":"09-privacy","section":"Retention and legal hold","lifecycle":"active","boundary":"b-350","boundaryDetail":"`legal hold`","traces":["g-355","d-521"],"milestone":5,"inSection":"sec-privacy-3","realisation":"checked"},
     {"id":"prv-356","kind":"requirement","statement":"Each record type SHALL carry a retention rule whose period the tenant policy sets within the bounds that the platform defines, from thirty days to ten years, except the audit entries, whose floor is one year (OBS-1215).","rationale":"Retention is the tenant's choice, and the platform sets the limits a choice may reach: from thirty days to ten years (D-708).","evaluate":{"method":"scenario"},"ref":"PRV-356","area":"09-privacy","section":"Retention and legal hold","lifecycle":"active","boundary":"b-3","boundaryDetail":"`retention rule`","traces":["g-355","d-708"],"milestone":5,"inSection":"sec-privacy-3","realisation":"checked"},
@@ -3347,7 +3364,236 @@
     {"id":"twr-009","kind":"requirement","statement":"One tenant SHALL sustain 5,000 writes per second with the commit confirmed within 50 milliseconds at the 99th percentile.","rationale":"Placeholder bound for the owner to set, from an estimate for 50,000 active users per tenant.","evaluate":{"method":"budget"},"ref":"TWR-009","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the writer of a tenant","traces":["d-perf-1"],"milestone":16,"realisation":"operational"},
     {"id":"twr-010","kind":"requirement","statement":"A read that names a revision SHALL be answered from a state at or after that revision.","rationale":"Read-your-writes through a follower (D-PERF-2). No test names this requirement yet: milestone 15 is not started, and its realisation label states the intended check.","evaluate":{"method":"example"},"ref":"TWR-010","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the tenant reader","traces":["d-perf-2"],"milestone":16,"realisation":"checked"},
     {"id":"twr-011","kind":"requirement","statement":"At most one writer SHALL hold the write lease of a tenant at a time.","rationale":"Two writers deciding on the same state would give the tenant two orders (D-PERF-1, D-11). No test names this requirement yet: milestone 15 is not started, and its realisation label states the intended check.","evaluate":{"method":"scenario"},"ref":"TWR-011","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the tenant's log","traces":["d-perf-1","d-11"],"milestone":16,"realisation":"checked"},
-    {"id":"twr-012","kind":"requirement","statement":"An intent SHALL NOT be refused or decided again because another intent of the same tenant was decided first.","rationale":"The measured cost of the optimistic design is the conflicts themselves (crates/contention-lab). No test names this requirement yet: milestone 15 is not started, and its realisation label states the intended check.","evaluate":{"method":"property"},"ref":"TWR-012","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the writer of a tenant","traces":["d-perf-1"],"milestone":16,"realisation":"checked"}
+    {"id":"twr-012","kind":"requirement","statement":"An intent SHALL NOT be refused or decided again because another intent of the same tenant was decided first.","rationale":"The measured cost of the optimistic design is the conflicts themselves (crates/contention-lab). No test names this requirement yet: milestone 15 is not started, and its realisation label states the intended check.","evaluate":{"method":"property"},"ref":"TWR-012","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the writer of a tenant","traces":["d-perf-1"],"milestone":16,"realisation":"checked"},
+    {
+      "id": "idn-4110",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-realm-slowed-not-stopped"
+      ],
+      "area": "03-identity",
+      "lifecycle": "active",
+      "boundary": "b-4",
+      "milestone": 3,
+      "realisation": "checked",
+      "statement": "While a realm's password failures stay above the rate D-700 states, the realm SHALL let one attempt through per interval of one second, an attempt it refuses not extending the interval.",
+      "rationale": "D-700 slows a sprayed realm to one attempt a second; it does not stop it. A refused attempt that re-armed the lock would lock every account of the realm for as long as the spray goes on.",
+      "ref": "IDN-4110",
+      "section": "Guessing and enumeration",
+      "boundaryDetail": "`POST /sign-in/password`",
+      "traces": [
+        "d-700",
+        "g-251"
+      ]
+    },
+    {
+      "id": "cms-4101",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "05-delivery",
+      "lifecycle": "active",
+      "boundary": "b-251",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "Naming a file SHALL be refused unless the file is public.",
+      "rationale": "A name's URL is public and stable; naming a private file would publish it.",
+      "ref": "CMS-4101",
+      "section": "Named assets",
+      "boundaryDetail": "naming a file",
+      "traces": [
+        "d-8801"
+      ]
+    },
+    {
+      "id": "cms-4102",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "05-delivery",
+      "lifecycle": "active",
+      "boundary": "b-251",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A named asset's URL SHALL resolve only on the file domain of the tenant that owns the name.",
+      "rationale": "Names are chosen by tenants and collide across them; resolving one in another tenant would serve that tenant's file.",
+      "ref": "CMS-4102",
+      "section": "Named assets",
+      "boundaryDetail": "resolving a name",
+      "traces": [
+        "d-8801"
+      ]
+    },
+    {
+      "id": "cms-4103",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-named-asset-replace-bounded"
+      ],
+      "area": "05-delivery",
+      "lifecycle": "active",
+      "boundary": "b-251",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "After a named asset is replaced, its URL SHALL serve the new content no later than the redirect's max-age, whether or not the purge of the cached redirect arrives.",
+      "rationale": "The redirect is cached briefly so that a replace takes effect; the content behind it is cached for ever because its address is its hash.",
+      "ref": "CMS-4103",
+      "section": "Named assets",
+      "boundaryDetail": "the redirect of a named asset at the delivery network",
+      "traces": [
+        "d-8801"
+      ]
+    },
+    {
+      "id": "cms-4104",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "area": "05-delivery",
+      "lifecycle": "active",
+      "boundary": "b-251",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "Replacing the file behind a name SHALL be an audited change that can be rolled back to the previous version.",
+      "rationale": "A name is used from outside the platform, so a wrong replace must be undone exactly.",
+      "ref": "CMS-4104",
+      "section": "Named assets",
+      "boundaryDetail": "replacing and rolling back a named asset",
+      "traces": [
+        "d-8801"
+      ]
+    },
+    {
+      "id": "cms-4105",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "05-delivery",
+      "lifecycle": "active",
+      "boundary": "b-251",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "After a replace, the old content-hash address SHALL keep serving the old bytes until the file's retention removes them.",
+      "rationale": "Links made to the content address before the replace keep working; only the name moves.",
+      "ref": "CMS-4105",
+      "section": "Named assets",
+      "boundaryDetail": "the content-hash address of a replaced file",
+      "traces": [
+        "d-8801"
+      ]
+    },
+    {
+      "id": "cms-4106",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "area": "05-delivery",
+      "lifecycle": "active",
+      "boundary": "b-251",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "An erasure or a legal hold that reaches a file SHALL reach every name that points at it.",
+      "rationale": "A name is a way to the file; an erased file must not stay reachable through it, and a held one must not be replaced away.",
+      "ref": "CMS-4106",
+      "section": "Named assets",
+      "boundaryDetail": "erasure and legal hold of a named file",
+      "traces": [
+        "d-8801"
+      ]
+    },
+    {
+      "id": "cms-4107",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "05-delivery",
+      "lifecycle": "active",
+      "boundary": "b-251",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A tenant's own file domain SHALL be refused when it equals, or is a subdomain of, an application host of the platform.",
+      "rationale": "Uploaded content served from an application origin could run as the application (CMS-258, CMS-259).",
+      "ref": "CMS-4107",
+      "section": "Named assets",
+      "boundaryDetail": "a tenant's own file domain",
+      "traces": [
+        "d-8801"
+      ]
+    },
+    {
+      "id": "cms-4108",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "05-delivery",
+      "lifecycle": "active",
+      "boundary": "b-252",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A URL value SHALL accept only an https address, rendered only as a link.",
+      "rationale": "Screens never embed external-origin media; a fetched file is a tenant upload like any other.",
+      "ref": "CMS-4108",
+      "section": "Named assets",
+      "boundaryDetail": "URL values and import from a URL",
+      "traces": [
+        "d-8801"
+      ]
+    },
+    {
+      "id": "agt-4100",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "06-agents",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "milestone": 7,
+      "realisation": "checked",
+      "statement": "Each row of a list-jobs reply SHALL carry exactly the fields of job-summary, no more and no fewer.",
+      "rationale": "A reply that carries undeclared fields leaks what its contract does not promise; the conformance test missed it because it saw only an empty list.",
+      "ref": "AGT-4100",
+      "section": "Operations over the platform",
+      "boundaryDetail": "`list-jobs` (CT-086)",
+      "traces": [
+        "d-8970"
+      ]
+    },
+    {
+      "id": "cms-4109",
+      "ref": "CMS-4109",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "05-delivery",
+      "lifecycle": "active",
+      "boundary": "b-252",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "An import from a URL SHALL fetch the file through the outbound gate, refusing a private address, checking the size and media type, and scanning the file before it is delivered.",
+      "rationale": "A fetched file is a tenant upload like any other, and the fetch must not reach the platform's own network.",
+      "section": "Named assets",
+      "boundaryDetail": "import from a URL",
+      "traces": [
+        "d-8801"
+      ]
+    }
   ],
   "caseTables": [
     {"id":"cases-storage-conformance","path":"specifications/spec.jsonc","title":"Storage conformance","document":"doc-cases-storage-conformance","body":"# Storage conformance\n\nEvery check an adapter of the store contract passes. The checks are run by `strata_storage_api::conformance::run` against a fresh, empty store.\n\n## Cases\n\n| Case | Establishes |\n|---|---|\n| absent-tenant | A tenant that does not exist loads as absent, with no events |\n| state-equals-kernel | After a sequence of intents the stored state has the canonical hash of the state the kernel computed |\n| stale-commit | A commit based on an old revision conflicts and changes nothing |\n| malformed-commit | A commit whose events do not continue the sequence is refused whole |\n| partial-load | A load returns the records its needs name, and the tenant header |\n| list-containment | A lookup by value finds records whose list field contains the value |\n| tenant-isolation | Equal record identifiers in two tenants resolve to different records |\n| outbox-order | Unpublished events are returned in commit order within each tenant, with per-tenant positions, until marked published for their tenant |\n| publish-after-commit | An event is in the outbox only once its commit is: a refused or conflicting commit leaves nothing there, and marking one tenant published leaves the others waiting |\n| journal-replay | The journal replays through the kernel to the stored state |\n| sessions | Sessions are stored, found by token hash, revoked with a commit and purged |\n| accounts | A login is scoped to its tenant |\n| snapshots | A snapshot restores to a state with the same canonical hash |\n| idempotency | A repeated idempotency key returns the first result and commits nothing; the key is scoped to its tenant and principal, refused for another intent and forgotten after its retention, and a request past its deadline commits nothing |\n| reset | A reset removes everything |\n| ledger | Ledger postings are stored by the commit that decided them and read back whole and through each ledger need; erasure clears the principal and keeps every amount and balance; a snapshot older than an entry is not restored |\n","columns":["Case","Establishes"],"rowCount":16},

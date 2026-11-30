@@ -8658,6 +8658,508 @@
       "assumptions": [
         "a-model-abstraction"
       ]
+    },
+    {
+      "id": "m-browser-copy-reached",
+      "kind": "invariant",
+      "models": "fe-052",
+      "statement": "A browser draws no value changed at the server (erased, corrected, restricted or no longer permitted) after a connection that followed the change, nor after the idle session lifetime on a device that did not opt in, whether or not the notice arrives; an opted-in device may draw it until it next connects. The same rule answers PRV-351 and PRV-352 for browser copies.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "fe-browser-copy-notice-lost",
+          "fe-browser-copy-offline-past-lifetime",
+          "fe-browser-copy-opted-in-offline"
+        ],
+        "expr": "!fe-browser-copy-flow.leak",
+        "negatives": [
+          {
+            "scenario": "fe-browser-copy-notice-lost",
+            "faults": [
+              "defect-fbc-draws-before-stamp"
+            ]
+          },
+          {
+            "scenario": "fe-browser-copy-offline-past-lifetime",
+            "faults": [
+              "defect-fbc-ignores-idle-lifetime"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-browser",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-fe-frames-name-deferred",
+      "kind": "invariant",
+      "models": "fe-035",
+      "statement": "No frame on a connection covers a deferred commit without naming it, whatever the order of the heartbeat and the deferral.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "fe-frames-heartbeat-in-window",
+          "fe-frames-heartbeat-with-commit"
+        ],
+        "expr": "!fe-notice-publisher.skipped",
+        "negatives": [
+          {
+            "scenario": "fe-frames-heartbeat-in-window",
+            "faults": [
+              "defect-fnp-heartbeat-skips-deferred"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-browser",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-fe-fence-with-retention",
+      "kind": "invariant",
+      "models": "fe-037",
+      "statement": "A queued write is applied at most once across its original key and the new key it is resent under after a not-found lookup, when the original arrives late.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "fe-fence-original-late",
+          "fe-fence-original-on-time"
+        ],
+        "expr": "fe-fence-store.applied + fe-fence-store.appliedNew <= 1",
+        "negatives": [
+          {
+            "scenario": "fe-fence-original-late",
+            "faults": [
+              "defect-ffs-tombstone-expires-early"
+            ]
+          },
+          {
+            "scenario": "fe-fence-original-late",
+            "faults": [
+              "defect-ffs-lookup-unfenced"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-browser",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-fe-ordinal-exceeds-served",
+      "kind": "invariant",
+      "models": "fe-028",
+      "statement": "Every rotation of a tenant's epoch nonce, a restore included, gives an ordinal above every ordinal already served, in any order of the answers and rotations of one tick.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "fe-ordinal-restore-after-rotations"
+        ],
+        "expr": "!fe-tenant-ordinal.stale",
+        "negatives": [
+          {
+            "scenario": "fe-ordinal-restore-after-rotations",
+            "faults": [
+              "defect-fto-ordinal-from-snapshot"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-browser",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-fe-epoch-read-before-open",
+      "kind": "invariant",
+      "models": "fe-031",
+      "statement": "No reply carries plaintext opened before a key destruction while stamped with the erasure epoch the destruction raised.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "fe-epoch-destroy-mid-read",
+          "fe-epoch-destroy-races-open"
+        ],
+        "expr": "!fe-epoch-reader.erasedCurrent",
+        "negatives": [
+          {
+            "scenario": "fe-epoch-destroy-mid-read",
+            "faults": [
+              "defect-feo-epoch-read-after-open"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-browser",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-queued-write-applied-once",
+      "kind": "invariant",
+      "models": "fe-071",
+      "statement": "A queued create is applied at most once across every key it is sent under, when its reply is lost, its original arrives after the lookup, the tab reloads at the send or the tab crashes in flight.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "fe-queue-reply-lost",
+          "fe-queue-original-late",
+          "fe-queue-reload-mid-send",
+          "fe-queue-leader-crashes"
+        ],
+        "expr": "fe-queue-server.applied <= 1",
+        "negatives": [
+          {
+            "scenario": "fe-queue-reply-lost",
+            "faults": [
+              "defect-fq-new-key-on-retry"
+            ]
+          },
+          {
+            "scenario": "fe-queue-original-late",
+            "faults": [
+              "defect-fq-lookup-unfenced"
+            ]
+          },
+          {
+            "scenario": "fe-queue-reload-mid-send",
+            "faults": [
+              "defect-fq-reload-redraws-key"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-browser",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-dependent-waits-for-create",
+      "kind": "temporal",
+      "models": "fe-070",
+      "statement": "A queued update that depends on a queued create is sent only after the create is confirmed, when the create's receipt is late.",
+      "evaluate": {
+        "method": "precedes",
+        "scenarios": [
+          "fe-queue-create-then-update"
+        ],
+        "first": {
+          "event": "fq-confirmed"
+        },
+        "then": {
+          "event": "fq-dep-send"
+        },
+        "negatives": [
+          {
+            "scenario": "fe-queue-create-then-update",
+            "faults": [
+              "defect-fq-dep-with-local-id"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-browser",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-queue-drains-on-reconnect",
+      "kind": "temporal",
+      "models": "fe-111",
+      "statement": "A create queued while offline is sent and confirmed once the browser connects again.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "fe-queue-offline-then-online"
+        ],
+        "occurs": {
+          "event": "fq-confirmed"
+        },
+        "negatives": [
+          {
+            "scenario": "fe-queue-offline-then-online",
+            "faults": [
+              "fq-drain-on-online-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-browser",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-tab-one-active-leader",
+      "kind": "invariant",
+      "models": "fe-061",
+      "statement": "No tab does leader work while another tab holds the lock, once it has had the chance to learn it lost it: when the leader is frozen and replaced, and when it is closed. (A tab whose lock was stolen may still finish one step in flight; queued writes make that harmless by their keys, m-queued-write-applied-once.)",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "fe-tabs-leader-frozen",
+          "fe-tabs-leader-closed"
+        ],
+        "expr": "fe-tab-lock.foreignActs == 0",
+        "negatives": [
+          {
+            "scenario": "fe-tabs-leader-frozen",
+            "faults": [
+              "defect-ftl-thaw-keeps-leading"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-browser",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-frozen-leader-steps-down",
+      "kind": "temporal",
+      "models": "fe-062",
+      "statement": "A leader that is frozen, or whose process pauses, is replaced once its heartbeat is stale and steps down when it resumes.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "fe-tabs-leader-frozen",
+          "fe-tabs-leader-paused"
+        ],
+        "occurs": {
+          "event": "ftl-stepped-down"
+        },
+        "negatives": [
+          {
+            "scenario": "fe-tabs-leader-frozen",
+            "faults": [
+              "defect-ftl-thaw-keeps-leading"
+            ]
+          },
+          {
+            "scenario": "fe-tabs-leader-paused",
+            "faults": [
+              "ftl-steal-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-browser",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-leadership-moves-on-close",
+      "kind": "temporal",
+      "models": "fe-061",
+      "statement": "When the leader tab is closed, the lock moves to the tab that waited for it, and only the holder works.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "fe-tabs-leader-closed"
+        ],
+        "expr": "fe-tab-lock.holder != -1 && fe-tab-lock.foreignActs == 0",
+        "negatives": [
+          {
+            "scenario": "fe-tabs-leader-closed",
+            "faults": [
+              "ftl-release-to-waiter-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-browser",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-guarded-route-signed-out-prompts",
+      "kind": "temporal",
+      "models": "fe-082",
+      "statement": "A guarded route visited signed out, or after the session ended at the server, prompts for sign-in.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "fe-guarded-route-signed-out",
+          "fe-guarded-route-session-ended"
+        ],
+        "expr": "!fe-client-route-flow.promptOwed || fe-client-route-flow.prompted",
+        "negatives": [
+          {
+            "scenario": "fe-guarded-route-signed-out",
+            "faults": [
+              "defect-fcr-error-before-guard"
+            ]
+          },
+          {
+            "scenario": "fe-guarded-route-session-ended",
+            "faults": [
+              "defect-fcr-error-before-guard"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-browser",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-guarded-route-never-error-signed-out",
+      "kind": "temporal",
+      "models": "fe-082",
+      "statement": "A guarded route visited signed out never draws that the page could not be loaded.",
+      "evaluate": {
+        "method": "never",
+        "scenarios": [
+          "fe-guarded-route-signed-out",
+          "fe-guarded-route-session-ended"
+        ],
+        "occurs": {
+          "event": "fcr-drew-error"
+        },
+        "negatives": [
+          {
+            "scenario": "fe-guarded-route-signed-out",
+            "faults": [
+              "defect-fcr-error-before-guard"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-browser",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-realm-slowed-not-stopped",
+      "kind": "temporal",
+      "models": "idn-4110",
+      "statement": "A realm under a spray, retried every tick, lets more than one attempt through: it is slowed, not stopped (limit 3 for 1000, interval 2 ticks for one second, as the behavior states).",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "realm-spray-retried-until-let-through"
+        ],
+        "expr": "realm-spray-interval-flow.letThrough >= 3",
+        "negatives": [
+          {
+            "scenario": "realm-spray-retried-until-let-through",
+            "faults": [
+              "defect-rsi-refused-extends-lock"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-named-asset-replace-bounded",
+      "kind": "invariant",
+      "models": "cms-4103",
+      "statement": "No read of a named asset returns the redirect to the old file once the redirect's max-age has passed after a replace, whether or not the purge arrives.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "named-asset-replaced-purge-lost"
+        ],
+        "expr": "!named-asset-redirect-flow.stale",
+        "negatives": [
+          {
+            "scenario": "named-asset-replaced-purge-lost",
+            "faults": [
+              "defect-nar-serve-past-max-age"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-tick"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-sw-not-activated-mid-drain",
+      "kind": "invariant",
+      "models": "fe-069",
+      "statement": "A new build's service worker never activates while the leader is draining the queue.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "fe-sw-new-build-mid-drain"
+        ],
+        "expr": "!fe-sw-lifecycle-flow.midDrain",
+        "negatives": [
+          {
+            "scenario": "fe-sw-new-build-mid-drain",
+            "faults": [
+              "defect-fsw-skip-waiting"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-browser",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-nav-falls-back-to-shell",
+      "kind": "temporal",
+      "models": "fe-065",
+      "statement": "A navigation ends with something shown, the shell when the network never answers.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "fe-nav-lie-fi"
+        ],
+        "expr": "fe-nav-fallback-flow.state == \"fnv-shown\"",
+        "negatives": [
+          {
+            "scenario": "fe-nav-lie-fi",
+            "faults": [
+              "fnv-timeout-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-browser",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
     }
   ],
   "uiScenarios": [
@@ -9378,7 +9880,89 @@
     {"id":"ui-step-up-refusal","name":"A sensitive operation is refused when the sign-in is old, and the page asks the person to confirm it is them","verifies":["idn-019"],"description":"Journey of tests/e2e/site.spec.js, the test named \"a person without an authenticator steps up with the password before a sensitive operation\". Hand-written test keeps: typing the password into the confirmation and the operation that then goes through (a password field has no WAI-ARIA role to fill it by, and the journey has no step that fills a control by its label inside a dialog).","steps":[{"goto":{"screen":"screen-sign-in"}},{"fill":{"form":"form-sign-in","field":"login","value":"tomasz"}},{"fill":{"form":"form-sign-in","field":"password","value":"strata-dev-tomasz"}},{"submit":{"form":"form-sign-in"}},{"expectRole":{"role":"heading","level":1,"name":"Writing desk"}},{"apiCall":{"method":"GET","path":"/api/session","expectStatus":200,"capture":{"tomaszCsrf":"session.csrf_token"}}},{"apiCall":{"method":"POST","path":"/api/dev/age-authentication","headers":{"origin":"http://127.0.0.1:4200","x-csrf-token":"${tomaszCsrf}"},"expectJson":{"aged":true}}},{"apiCall":{"method":"POST","path":"/api/sessions/revoke-others","headers":{"origin":"http://127.0.0.1:4200","x-csrf-token":"${tomaszCsrf}"},"body":{},"expectStatus":403,"expectJson":{"kind":"step_up_required"}}},{"expectRole":{"role":"region","name":"Where you are signed in"}},{"click":{"role":"button","name":"Set up an authenticator","within":{"role":"region","name":"Second factor"}}},{"expectRole":{"role":"alertdialog","name":"Confirm that it is you"}}]},
     {"id":"ui-author-cannot-forge-byline","name":"An author cannot write under another byline, feature a post or choose when it was published","verifies":["krn-003"],"description":"Journey of tests/e2e/site.spec.js, the test named \"an author cannot write under another byline, feature a post or choose when it was published\". Hand-written test keeps: the numeric ids are those of the fixture tenant (authors 2 and 3, the draft 15), as in ui-author-cannot-edit-others, where the hand-written test reads them from the desk view.","steps":[{"goto":{"screen":"screen-sign-in"}},{"fill":{"form":"form-sign-in","field":"login","value":"tomasz"}},{"fill":{"form":"form-sign-in","field":"password","value":"strata-dev-tomasz"}},{"submit":{"form":"form-sign-in"}},{"expectRole":{"role":"heading","level":1,"name":"Writing desk"}},{"apiCall":{"method":"GET","path":"/api/session","expectStatus":200,"capture":{"authorCsrf":"session.csrf_token"}}},{"apiCall":{"method":"POST","path":"/api/records","headers":{"origin":"http://127.0.0.1:4200","x-csrf-token":"${authorCsrf}"},"body":{"op":"create","object":"post","fields":{"title":"Forged","slug":"forged-byline","body":"Text.","author":2}},"expectBodyIncludes":["policy:authors_write_posts"]}},{"apiCall":{"method":"POST","path":"/api/records","headers":{"origin":"http://127.0.0.1:4200","x-csrf-token":"${authorCsrf}"},"body":{"op":"create","object":"post","fields":{"title":"Forged","slug":"forged-byline","body":"Text.","author":3,"featured":true}},"expectBodyIncludes":["constraint:post.featured_by_editors"]}},{"apiCall":{"method":"POST","path":"/api/records","headers":{"origin":"http://127.0.0.1:4200","x-csrf-token":"${authorCsrf}"},"body":{"op":"create","object":"post","fields":{"title":"Forged","slug":"forged-byline","body":"Text.","author":3,"published_at":4070908800000}},"expectBodyIncludes":["constraint:post.published_at_by_editors"]}},{"apiCall":{"method":"POST","path":"/api/records","headers":{"origin":"http://127.0.0.1:4200","x-csrf-token":"${authorCsrf}"},"body":{"op":"update","object":"post","id":15,"fields":{"author":2}},"expectBodyIncludes":["constraint:post.author_fixed"]}},{"apiCall":{"method":"POST","path":"/api/records","headers":{"origin":"http://127.0.0.1:4200","x-csrf-token":"${authorCsrf}"},"body":{"op":"update","object":"post","id":15,"fields":{"featured":true}},"expectBodyIncludes":["constraint:post.featured_by_editors"]}},{"apiCall":{"method":"POST","path":"/api/records","headers":{"origin":"http://127.0.0.1:4200","x-csrf-token":"${authorCsrf}"},"body":{"op":"update","object":"post","id":15,"fields":{"published_at":4070908800000}},"expectBodyIncludes":["constraint:post.published_at_by_editors"]}},{"goto":{"screen":"screen-front-page"}},{"expectRole":{"role":"heading","level":2,"name":"The Jig Is the Work"}},{"goto":{"screen":"screen-desk"}},{"expectText":{"text":"Draft","within":{"role":"row","namePattern":"Notes Toward a Workbench"}}}]},
     {"id":"ui-delete-needs-confirmation","name":"A delete names what it removes, asks again before it removes it, and the question does not survive leaving the desk","verifies":["uxa-212"],"description":"Journey of tests/e2e/site.spec.js, the test named \"a delete confirmation does not survive leaving the desk and coming back\". Hand-written test keeps: the browser's forward button (there is no forward step), so the journey leaves by a link and returns by back.","steps":[{"goto":{"screen":"screen-sign-in"}},{"fill":{"form":"form-sign-in","field":"login","value":"tomasz"}},{"fill":{"form":"form-sign-in","field":"password","value":"strata-dev-tomasz"}},{"submit":{"form":"form-sign-in"}},{"expectRole":{"role":"heading","level":1,"name":"Writing desk"}},{"click":{"role":"link","name":"Write a new article"}},{"expectRole":{"role":"heading","level":1,"name":"New article"}},{"fill":{"form":"form-new-article-save","field":"title","value":"Left Armed"}},{"fill":{"form":"form-new-article-save","field":"body","value":"A first paragraph written by a test."}},{"submit":{"form":"form-new-article-save"}},{"expectText":{"text":"Draft saved.","within":{"role":"region","name":"Messages"}}},{"expectRole":{"role":"heading","level":1,"name":"Edit article"}},{"click":{"role":"link","name":"Back to the desk"}},{"clickAction":{"action":"act-desk-delete","item":{"title":"Left Armed"}}},{"expectRole":{"role":"button","name":"Confirm deleting Left Armed"}},{"expectCount":{"role":"row","namePattern":"Left Armed","count":1}},{"click":{"role":"link","name":"Write a new article"}},{"expectRole":{"role":"heading","level":1,"name":"New article"}},{"back":{}},{"expectCount":{"role":"button","name":"Confirm deleting Left Armed","count":0}},{"clickAction":{"action":"act-desk-delete","item":{"title":"Left Armed"}}},{"click":{"role":"button","name":"Confirm deleting Left Armed"}},{"expectText":{"text":"Deleted.","within":{"role":"region","name":"Messages"}}},{"expectCount":{"role":"row","namePattern":"Left Armed","count":0}}]},
-    {"id":"ui-search-excludes-drafts","name":"A search finds no draft: a word only a draft holds matches nothing","verifies":["srh-150"],"description":"The draft \"Notes Toward a Workbench\" is the only record of the fixture tenant that holds the word \"workbench\"; a reader searching for it is told that nothing mentions it, and the draft is not listed.","steps":[{"goto":{"screen":"screen-search","params":{"q":"workbench"}}},{"expectText":{"text":"Nothing mentions “workbench”."}},{"expectNoText":{"text":"Notes Toward a Workbench"}},{"expectCount":{"role":"article","count":0}}]}
+    {"id":"ui-search-excludes-drafts","name":"A search finds no draft: a word only a draft holds matches nothing","verifies":["srh-150"],"description":"The draft \"Notes Toward a Workbench\" is the only record of the fixture tenant that holds the word \"workbench\"; a reader searching for it is told that nothing mentions it, and the draft is not listed.","steps":[{"goto":{"screen":"screen-search","params":{"q":"workbench"}}},{"expectText":{"text":"Nothing mentions “workbench”."}},{"expectNoText":{"text":"Notes Toward a Workbench"}},{"expectCount":{"role":"article","count":0}}]},
+    {
+      "id": "ui-guarded-screens-signed-out",
+      "name": "Every screen that needs a session asks a visitor with none to sign in",
+      "verifies": [
+        "fe-082"
+      ],
+      "description": "A visitor with no session opens each screen whose auth is session and is shown the sign-in prompt, never an error.",
+      "steps": [
+        {
+          "goto": {
+            "screen": "screen-desk"
+          }
+        },
+        {
+          "expectRole": {
+            "role": "heading",
+            "level": 1,
+            "name": "Sign in to continue"
+          }
+        },
+        {
+          "goto": {
+            "screen": "screen-desk-new"
+          }
+        },
+        {
+          "expectRole": {
+            "role": "heading",
+            "level": 1,
+            "name": "Sign in to continue"
+          }
+        },
+        {
+          "goto": {
+            "screen": "screen-desk-settings"
+          }
+        },
+        {
+          "expectRole": {
+            "role": "heading",
+            "level": 1,
+            "name": "Sign in to continue"
+          }
+        },
+        {
+          "goto": {
+            "screen": "screen-settings"
+          }
+        },
+        {
+          "expectRole": {
+            "role": "heading",
+            "level": 1,
+            "name": "Sign in to continue"
+          }
+        },
+        {
+          "goto": {
+            "screen": "screen-lab"
+          }
+        },
+        {
+          "expectRole": {
+            "role": "heading",
+            "level": 1,
+            "name": "Sign in to continue"
+          }
+        },
+        {
+          "goto": {
+            "screen": "screen-reports"
+          }
+        },
+        {
+          "expectRole": {
+            "role": "heading",
+            "level": 1,
+            "name": "Sign in to continue"
+          }
+        }
+      ]
+    }
   ],
   "events": [
     {"id":"ml-requested","name":"Link requested","description":"A person asks for a sign-in link."},
@@ -14473,6 +15057,476 @@
           "type": "u32"
         }
       ]
+    },
+    {
+      "id": "fbc-opted-in",
+      "name": "Device opted in to offline data",
+      "description": "The realm allows keeping data usable offline beyond a session and this device opted in."
+    },
+    {
+      "id": "fbc-changed",
+      "name": "Server change affecting a browser copy",
+      "description": "An erasure, correction or restriction of a value the browser holds, or the reader's loss of permission to read it, commits at the server."
+    },
+    {
+      "id": "fbc-notice",
+      "name": "Notice to the browser",
+      "description": "The gateway tells a connected browser that keys it holds changed (a frame, a floor or a new erasure epoch).",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "fbc-offline",
+      "name": "Browser goes offline",
+      "description": "The browser loses its connection."
+    },
+    {
+      "id": "fbc-online",
+      "name": "Browser connects",
+      "description": "The browser connects again; the first answer carries the current stamp, floor and erasure epochs."
+    },
+    {
+      "id": "fbc-idle-lifetime-passed",
+      "name": "Idle session lifetime passes",
+      "description": "The realm's idle session lifetime passes with no contact: the worker ends the session locally and drops its key unless the device opted in."
+    },
+    {
+      "id": "fbc-draw",
+      "name": "Browser draws the copy",
+      "description": "The page draws the cached value."
+    },
+    {
+      "id": "fbc-drawn",
+      "name": "Copy drawn",
+      "description": "The cached value was drawn."
+    },
+    {
+      "id": "fnp-commit-deferred",
+      "name": "Commit to a followed type deferred",
+      "description": "A commit to an object type that a view's policies follow is held for the connection's coalescing window."
+    },
+    {
+      "id": "fnp-heartbeat-due",
+      "name": "Heartbeat due",
+      "description": "The connection's heartbeat interval passes."
+    },
+    {
+      "id": "fnp-window-end",
+      "name": "Coalescing window ends",
+      "description": "The connection's coalescing window ends and the deferred types are sent."
+    },
+    {
+      "id": "fnp-frame",
+      "name": "Frame sent",
+      "description": "A frame on the live connection."
+    },
+    {
+      "id": "ffs-original",
+      "name": "Original submission arrives",
+      "description": "The first submission of a queued write under its idempotency key reaches the gateway."
+    },
+    {
+      "id": "ffs-lookup",
+      "name": "Lookup of the key",
+      "description": "The client, which had no answer, asks whether the key committed."
+    },
+    {
+      "id": "ffs-lookup-not-found",
+      "name": "Key not committed",
+      "description": "The lookup answers that the key did not commit; the client resends the write under a new key."
+    },
+    {
+      "id": "ffs-refused",
+      "name": "Original refused",
+      "description": "The original submission is refused because a lookup fenced its key."
+    },
+    {
+      "id": "fto-served",
+      "name": "Answer served",
+      "description": "The gateway answers a client with the tenant's current epoch tag and ordinal."
+    },
+    {
+      "id": "fto-snapshot",
+      "name": "Snapshot taken",
+      "description": "A snapshot of the tenant is taken."
+    },
+    {
+      "id": "fto-rotated",
+      "name": "Epoch nonce rotated",
+      "description": "A lease acquisition, re-creation or import rotates the tenant's epoch nonce."
+    },
+    {
+      "id": "fto-restored",
+      "name": "Tenant restored",
+      "description": "The tenant is restored from its snapshot, which rotates the epoch nonce."
+    },
+    {
+      "id": "feo-read-start",
+      "name": "Read starts",
+      "description": "A read that opens a sealed field begins."
+    },
+    {
+      "id": "feo-read-open",
+      "name": "Read opens the field",
+      "description": "The read's second step: it opens the field (or, under the defect, reads the epochs)."
+    },
+    {
+      "id": "feo-reply",
+      "name": "Reply sent",
+      "description": "The read answers with the value it opened and its stamp."
+    },
+    {
+      "id": "feo-key-destroyed",
+      "name": "Key destroyed",
+      "description": "The subject's key is destroyed and the erasure epoch of its types raised (FE-029)."
+    },
+    {
+      "id": "fq-net-down",
+      "name": "Network down",
+      "description": "The browser loses its connection."
+    },
+    {
+      "id": "fq-net-up",
+      "name": "Network up",
+      "description": "The browser connects again."
+    },
+    {
+      "id": "fq-drain",
+      "name": "Leader drains the queue",
+      "description": "The leader tab looks at the queue and sends what may be sent."
+    },
+    {
+      "id": "fq-send",
+      "name": "Queued write sent",
+      "description": "A queued create sent under an idempotency key.",
+      "payload": [
+        {
+          "name": "key",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "fq-reply",
+      "name": "Reply to a queued write",
+      "description": "The gateway's answer to a queued write, with the receipt of the committed write.",
+      "payload": [
+        {
+          "name": "key",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "fq-refused",
+      "name": "Queued write refused",
+      "description": "The gateway refuses a submission under a fenced key."
+    },
+    {
+      "id": "fq-timeout",
+      "name": "No answer in time",
+      "description": "The queued write's deadline passes with no answer."
+    },
+    {
+      "id": "fq-lookup",
+      "name": "Lookup by key",
+      "description": "The client asks whether the write's key committed.",
+      "payload": [
+        {
+          "name": "key",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "fq-lookup-found",
+      "name": "Key committed",
+      "description": "The lookup finds the key committed and returns the receipt."
+    },
+    {
+      "id": "fq-lookup-not-found",
+      "name": "Key not committed",
+      "description": "The lookup finds the key not committed and fences it."
+    },
+    {
+      "id": "fq-reloaded",
+      "name": "Tab reloaded mid-send",
+      "description": "The leader tab reloads after sending; what it held in memory is lost, what it wrote to IndexedDB is kept."
+    },
+    {
+      "id": "fq-confirmed",
+      "name": "Create confirmed",
+      "description": "The queued create has its receipt and the real id."
+    },
+    {
+      "id": "fq-dep-send",
+      "name": "Dependent write sent",
+      "description": "The queued update that depends on the create is sent."
+    },
+    {
+      "id": "ftl-tab-opened",
+      "name": "Tab opened",
+      "description": "A tab of the principal opens and asks for the partition's Web Lock.",
+      "payload": [
+        {
+          "name": "tab",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "ftl-lock-request",
+      "name": "Web Lock requested",
+      "description": "A tab requests the exclusive lock, or steals it.",
+      "payload": [
+        {
+          "name": "tab",
+          "type": "u32"
+        },
+        {
+          "name": "steal",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "ftl-granted",
+      "name": "Web Lock granted",
+      "description": "The browser grants the lock to a tab.",
+      "payload": [
+        {
+          "name": "tab",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "ftl-lost",
+      "name": "Web Lock lost",
+      "description": "The lock was stolen from a tab.",
+      "payload": [
+        {
+          "name": "tab",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "ftl-freeze",
+      "name": "Tab frozen",
+      "description": "The browser freezes a tab.",
+      "payload": [
+        {
+          "name": "tab",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "ftl-thaw",
+      "name": "Tab thawed",
+      "description": "A frozen tab resumes.",
+      "payload": [
+        {
+          "name": "tab",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "ftl-close",
+      "name": "Tab closed",
+      "description": "A tab closes; the browser releases a lock it held.",
+      "payload": [
+        {
+          "name": "tab",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "ftl-heartbeat-stale",
+      "name": "Leader heartbeat stale",
+      "description": "A follower's check finds the leader's heartbeat in IndexedDB older than the bound.",
+      "payload": [
+        {
+          "name": "tab",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "ftl-stepped-down",
+      "name": "Tab stepped down",
+      "description": "A tab that led stops leading and closes its socket.",
+      "payload": [
+        {
+          "name": "tab",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "ftl-leading",
+      "name": "Tab starts leading",
+      "description": "A tab takes the lead and opens the live connection."
+    },
+    {
+      "id": "ftl-not-leading",
+      "name": "Tab stops leading",
+      "description": "A leading tab stops acting as leader: it lost the lock, was frozen or closed."
+    },
+    {
+      "id": "ftl-drain-due",
+      "name": "Leader work due",
+      "description": "The point at which the leader drains the queue and writes its heartbeat; a tab that believes it leads acts."
+    },
+    {
+      "id": "ftl-leader-acts",
+      "name": "Tab acts as leader",
+      "description": "A tab sends from the queue and writes the heartbeat as the leader.",
+      "payload": [
+        {
+          "name": "tab",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "fcr-session-read",
+      "name": "Session read",
+      "description": "The page reads /api/session.",
+      "payload": [
+        {
+          "name": "authenticated",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "fcr-route-entered",
+      "name": "Route entered",
+      "description": "The person opens a route.",
+      "payload": [
+        {
+          "name": "guarded",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "fcr-view-replied",
+      "name": "View replied",
+      "description": "The view request of the route is answered.",
+      "payload": [
+        {
+          "name": "failed",
+          "type": "u32"
+        },
+        {
+          "name": "unauthenticated",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "fcr-drew-signin",
+      "name": "Sign-in prompt drawn",
+      "description": "The page draws 'Sign in to continue' with a link carrying the route as next."
+    },
+    {
+      "id": "fcr-drew-error",
+      "name": "Error drawn",
+      "description": "The page draws that the view could not be loaded."
+    },
+    {
+      "id": "fcr-drew-view",
+      "name": "View drawn",
+      "description": "The page draws the view."
+    },
+    {
+      "id": "rsi-failed",
+      "name": "Password attempt failed",
+      "description": "A password attempt in the realm fails."
+    },
+    {
+      "id": "rsi-attempt",
+      "name": "Password attempt",
+      "description": "A password attempt reaches the realm's throttle."
+    },
+    {
+      "id": "rsi-let-through",
+      "name": "Attempt let through",
+      "description": "The attempt is decided at once."
+    },
+    {
+      "id": "rsi-slowed",
+      "name": "Attempt slowed",
+      "description": "The attempt is refused for now; the caller may retry."
+    },
+    {
+      "id": "nar-replaced",
+      "name": "Named asset replaced",
+      "description": "The name is pointed at a new file."
+    },
+    {
+      "id": "nar-purge",
+      "name": "Redirect purge",
+      "description": "The purge of the cached redirect sent to the delivery network."
+    },
+    {
+      "id": "nar-read",
+      "name": "Name read",
+      "description": "A request for the name's URL at the delivery network."
+    },
+    {
+      "id": "fsw-new-build-waiting",
+      "name": "New service worker waiting",
+      "description": "A new build's service worker is installed and waits to activate."
+    },
+    {
+      "id": "fsw-activate-check",
+      "name": "Activation check",
+      "description": "The page checks whether the waiting service worker may activate."
+    },
+    {
+      "id": "fsw-drain-started",
+      "name": "Drain started",
+      "description": "The leader starts sending the queue."
+    },
+    {
+      "id": "fsw-drain-done",
+      "name": "Drain done",
+      "description": "The leader has an answer for everything it sent."
+    },
+    {
+      "id": "fsw-activated",
+      "name": "Service worker activated",
+      "description": "The new build's service worker activates."
+    },
+    {
+      "id": "fnv-requested",
+      "name": "Navigation requested",
+      "description": "The service worker forwards a navigation to the network."
+    },
+    {
+      "id": "fnv-response",
+      "name": "Navigation answered",
+      "description": "The network answers the navigation."
+    },
+    {
+      "id": "fnv-timeout",
+      "name": "Navigation timeout",
+      "description": "The service worker's navigation timeout fires."
+    },
+    {
+      "id": "fnv-page-served",
+      "name": "Page served",
+      "description": "The page from the network is shown."
+    },
+    {
+      "id": "fnv-shell-served",
+      "name": "Shell served",
+      "description": "The cached shell is shown, which starts the kernel offline."
     }
   ],
   "behaviors": [
@@ -42767,6 +43821,232 @@
           "effects": []
         }
       ]
+    },
+    {
+      "id": "realm-spray-interval-flow",
+      "name": "Realm throttle interval",
+      "subject": "identity-service",
+      "initial": "rsi-live",
+      "description": "The interval of D-700's realm throttle (IDN-4110): once the realm's failures reach the limit, one attempt is let through per interval and the ones between are slowed. Scaled: a limit of 3 for D-700's 1000, and an interval of 2 ticks for its one second (here a tick is half a second, not the minute of a-tick). letThrough counts the attempts decided at once.",
+      "variables": [
+        {
+          "name": "failures",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "lockedUntil",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "letThrough",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "rsi-live",
+          "name": "Counting"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "rsi-count",
+          "from": "rsi-live",
+          "to": "rsi-live",
+          "on": "rsi-failed",
+          "effects": [
+            {
+              "set": "failures",
+              "to": "failures + 1"
+            }
+          ]
+        },
+        {
+          "id": "rsi-refused-extends-lock",
+          "from": "rsi-live",
+          "to": "rsi-live",
+          "on": "rsi-attempt",
+          "guard": "failures >= 3 && time < lockedUntil",
+          "faultOnly": true,
+          "description": "Defect: a refused attempt re-arms the lock.",
+          "effects": [
+            {
+              "set": "lockedUntil",
+              "to": "time + 2"
+            },
+            {
+              "emit": "rsi-slowed"
+            }
+          ]
+        },
+        {
+          "id": "rsi-slow",
+          "from": "rsi-live",
+          "to": "rsi-live",
+          "on": "rsi-attempt",
+          "guard": "failures >= 3 && time < lockedUntil",
+          "effects": [
+            {
+              "emit": "rsi-slowed"
+            }
+          ]
+        },
+        {
+          "id": "rsi-let-through-and-lock",
+          "from": "rsi-live",
+          "to": "rsi-live",
+          "on": "rsi-attempt",
+          "guard": "failures >= 3",
+          "effects": [
+            {
+              "set": "lockedUntil",
+              "to": "time + 2"
+            },
+            {
+              "set": "letThrough",
+              "to": "letThrough + 1"
+            },
+            {
+              "emit": "rsi-let-through"
+            }
+          ]
+        },
+        {
+          "id": "rsi-free",
+          "from": "rsi-live",
+          "to": "rsi-live",
+          "on": "rsi-attempt",
+          "effects": [
+            {
+              "set": "letThrough",
+              "to": "letThrough + 1"
+            },
+            {
+              "emit": "rsi-let-through"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "named-asset-redirect-flow",
+      "name": "Cached redirect of a named asset",
+      "subject": "delivery-network",
+      "initial": "nar-live",
+      "description": "The redirect of one named asset at the delivery network (CMS-4103), cached for a max-age of 5 ticks. current is the version the name points at, cached the version of the cached redirect (0 when none). stale records an answer with an old version 5 ticks or more after the replace.",
+      "variables": [
+        {
+          "name": "current",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "cached",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "cachedAt",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "replacedAt",
+          "type": "number",
+          "initial": -1
+        },
+        {
+          "name": "stale",
+          "type": "boolean",
+          "initial": false
+        }
+      ],
+      "states": [
+        {
+          "id": "nar-live",
+          "name": "Serving"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "nar-replace",
+          "from": "nar-live",
+          "to": "nar-live",
+          "on": "nar-replaced",
+          "effects": [
+            {
+              "emit": "nar-purge"
+            },
+            {
+              "set": "current",
+              "to": "current + 1"
+            },
+            {
+              "set": "replacedAt",
+              "to": "time"
+            }
+          ]
+        },
+        {
+          "id": "nar-purge-cache",
+          "from": "nar-live",
+          "to": "nar-live",
+          "on": "nar-purge",
+          "effects": [
+            {
+              "set": "cached",
+              "to": 0
+            }
+          ]
+        },
+        {
+          "id": "nar-serve-past-max-age",
+          "from": "nar-live",
+          "to": "nar-live",
+          "on": "nar-read",
+          "guard": "cached != 0",
+          "faultOnly": true,
+          "description": "Defect: the cached redirect is served past its max-age.",
+          "effects": [
+            {
+              "set": "stale",
+              "to": "stale || (cached != current && replacedAt >= 0 && time - replacedAt >= 5)"
+            }
+          ]
+        },
+        {
+          "id": "nar-serve-cached",
+          "from": "nar-live",
+          "to": "nar-live",
+          "on": "nar-read",
+          "guard": "cached != 0 && time - cachedAt < 5",
+          "effects": [
+            {
+              "set": "stale",
+              "to": "stale || (cached != current && replacedAt >= 0 && time - replacedAt >= 5)"
+            }
+          ]
+        },
+        {
+          "id": "nar-refetch",
+          "from": "nar-live",
+          "to": "nar-live",
+          "on": "nar-read",
+          "effects": [
+            {
+              "set": "cached",
+              "to": "current"
+            },
+            {
+              "set": "cachedAt",
+              "to": "time"
+            }
+          ]
+        }
+      ]
     }
   ],
   "faults": [
@@ -45103,6 +46383,350 @@
       "at": 3,
       "realises": "fm-runtime-crash",
       "description": "Writer A's process dies after deciding an intent and before appending it; it does not come back."
+    },
+    {
+      "id": "fbc-notice-lost",
+      "name": "The notice to the browser is lost",
+      "kind": "drop-event",
+      "event": "fbc-notice",
+      "realises": "fm-browser-notice-lost",
+      "description": "The browser never hears of the change while connected; the next connection must still purge the copy."
+    },
+    {
+      "id": "fbc-network-cut",
+      "name": "The browser goes offline",
+      "kind": "inject-event",
+      "event": "fbc-offline",
+      "at": 0,
+      "realises": "fm-browser-network-cut",
+      "description": "The device loses its connection before the change and stays offline past the idle session lifetime."
+    },
+    {
+      "id": "defect-fbc-draws-before-stamp",
+      "name": "The page draws before the first answer is applied",
+      "kind": "enable-transition",
+      "transition": "fbc-connect-draws-before-stamp",
+      "description": "The defect FE-052 and PRV-351 forbid: a copy changed while the browser was away is drawn after it connects."
+    },
+    {
+      "id": "defect-fbc-ignores-idle-lifetime",
+      "name": "The key outlives the idle session lifetime",
+      "kind": "enable-transition",
+      "transition": "fbc-idle-ignored",
+      "description": "The defect D-FE-11 forbids: a device that did not opt in can still open its copy after the idle lifetime."
+    },
+    {
+      "id": "fnp-heartbeat-in-window",
+      "name": "A heartbeat inside the coalescing window",
+      "kind": "inject-event",
+      "event": "fnp-heartbeat-due",
+      "at": 1,
+      "realises": "fm-heartbeat-races-deferral",
+      "description": "The heartbeat timer fires while the commit is deferred."
+    },
+    {
+      "id": "fnp-heartbeat-with-commit",
+      "name": "A heartbeat at the tick of the deferred commit",
+      "kind": "inject-event",
+      "event": "fnp-heartbeat-due",
+      "at": 0,
+      "realises": "fm-heartbeat-races-deferral",
+      "description": "The heartbeat and the deferral happen at the same tick, in either order."
+    },
+    {
+      "id": "defect-fnp-heartbeat-skips-deferred",
+      "name": "A heartbeat skips a deferred commit",
+      "kind": "enable-transition",
+      "transition": "fnp-heartbeat-skips-deferred",
+      "description": "The defect FE-035 forbids."
+    },
+    {
+      "id": "ffs-original-late",
+      "name": "The original submission arrives after the lookup",
+      "kind": "delay-event",
+      "event": "ffs-original",
+      "by": 4,
+      "realises": "fm-browser-original-late",
+      "description": "The original is held in the network past the gateway's deadline."
+    },
+    {
+      "id": "defect-ffs-lookup-unfenced",
+      "name": "A lookup records no tombstone",
+      "kind": "enable-transition",
+      "transition": "ffs-lookup-unfenced",
+      "description": "The defect FE-016 and FE-037 forbid."
+    },
+    {
+      "id": "defect-ffs-tombstone-expires-early",
+      "name": "The tombstone expires before the key's retention",
+      "kind": "enable-transition",
+      "transition": "ffs-tombstone-expired-early",
+      "description": "The defect FE-037 forbids: the fence model with no expiry hid it."
+    },
+    {
+      "id": "fto-tenant-restored",
+      "name": "The tenant is restored from a snapshot",
+      "kind": "inject-event",
+      "event": "fto-restored",
+      "at": 2,
+      "realises": "fm-tenant-epoch-rotated",
+      "description": "A restore to a snapshot taken before two rotations, at a clock time below the ordinals served since."
+    },
+    {
+      "id": "defect-fto-ordinal-from-snapshot",
+      "name": "The ordinal is taken from the snapshot",
+      "kind": "enable-transition",
+      "transition": "fto-restore-from-snapshot",
+      "description": "The defect FE-028 forbids."
+    },
+    {
+      "id": "feo-destroy-during-read",
+      "name": "The key is destroyed between the read's steps",
+      "kind": "inject-event",
+      "event": "feo-key-destroyed",
+      "at": 1,
+      "realises": "fm-key-destroyed-mid-read",
+      "description": "An erasure destroys the key after the read began and before it opened the field."
+    },
+    {
+      "id": "feo-destroy-with-open",
+      "name": "The key is destroyed at the tick the field is opened",
+      "kind": "inject-event",
+      "event": "feo-key-destroyed",
+      "at": 1,
+      "realises": "fm-key-destroyed-mid-read",
+      "description": "The destruction and the read's second step are simultaneous, in either order."
+    },
+    {
+      "id": "defect-feo-epoch-read-after-open",
+      "name": "The epochs are read after the field is opened",
+      "kind": "enable-transition",
+      "transition": "feo-open-before-epoch",
+      "description": "The defect FE-031 forbids."
+    },
+    {
+      "id": "fq-reply-lost",
+      "name": "The reply to the queued create is lost",
+      "kind": "drop-event",
+      "event": "fq-reply",
+      "occurrence": 1,
+      "realises": "fm-browser-reply-lost",
+      "description": "The create committed and its reply never arrives."
+    },
+    {
+      "id": "fq-original-late",
+      "name": "The original send arrives late",
+      "kind": "delay-event",
+      "event": "fq-send",
+      "occurrence": 1,
+      "by": 5,
+      "realises": "fm-browser-original-late",
+      "description": "The first send is held in the network until after the lookup."
+    },
+    {
+      "id": "fq-reply-late",
+      "name": "The reply to the queued create is late",
+      "kind": "delay-event",
+      "event": "fq-reply",
+      "occurrence": 1,
+      "by": 3,
+      "realises": "fm-browser-reply-late",
+      "description": "The receipt of the create arrives after the leader's next drain."
+    },
+    {
+      "id": "fq-tab-reloaded",
+      "name": "The leader tab reloads at the send",
+      "kind": "inject-event",
+      "event": "fq-reloaded",
+      "at": 0,
+      "realises": "fm-browser-tab-crashed",
+      "description": "The tab reloads at the tick of the send, before or after it; exegra prove places it at every position."
+    },
+    {
+      "id": "fq-network-cut",
+      "name": "The browser goes offline",
+      "kind": "inject-event",
+      "event": "fq-net-down",
+      "at": 0,
+      "realises": "fm-browser-network-cut",
+      "description": "The browser is offline when the person saves."
+    },
+    {
+      "id": "fq-leader-tab-crashes",
+      "name": "The leader tab crashes while sending",
+      "kind": "crash-instance",
+      "behavior": "fe-queue-client",
+      "instance": 0,
+      "at": 1,
+      "restartAfter": 1,
+      "realises": "fm-browser-tab-crashed",
+      "description": "The tab dies after sending and before the answer; it restarts with nothing in memory and the queue in IndexedDB, whose key is the same."
+    },
+    {
+      "id": "defect-fq-new-key-on-retry",
+      "name": "A retry draws a new key without a lookup",
+      "kind": "enable-transition",
+      "transition": "fq-timeout-new-key",
+      "description": "The defect FE-071 forbids (the unfenced resend of the Lean counterexample)."
+    },
+    {
+      "id": "defect-fq-lookup-unfenced",
+      "name": "The lookup does not fence the key",
+      "kind": "enable-transition",
+      "transition": "fqs-lookup-unfenced",
+      "description": "The defect FE-016 forbids."
+    },
+    {
+      "id": "defect-fq-reload-redraws-key",
+      "name": "The first sending is not durable before the send",
+      "kind": "enable-transition",
+      "transition": "fq-reload-redraws-key",
+      "description": "The defect FE-071 forbids."
+    },
+    {
+      "id": "defect-fq-dep-with-local-id",
+      "name": "The dependent write goes out with the local id",
+      "kind": "enable-transition",
+      "transition": "fq-dep-with-local-id",
+      "description": "The defect FE-070 forbids."
+    },
+    {
+      "id": "fq-drain-on-online-disabled",
+      "name": "The queue is not drained on reconnecting",
+      "kind": "disable-transition",
+      "transition": "fq-drain-on-online",
+      "description": "Takes away the drain that FE-111 requires."
+    },
+    {
+      "id": "ftl-leader-frozen",
+      "name": "The leader tab is frozen",
+      "kind": "inject-event",
+      "event": "ftl-freeze",
+      "at": 2,
+      "payload": {
+        "tab": 0
+      },
+      "realises": "fm-browser-tab-frozen",
+      "description": "The browser freezes tab 0 while it leads."
+    },
+    {
+      "id": "ftl-leader-closed",
+      "name": "The leader tab is closed",
+      "kind": "inject-event",
+      "event": "ftl-close",
+      "at": 2,
+      "payload": {
+        "tab": 0
+      },
+      "realises": "fm-browser-tab-crashed",
+      "description": "Tab 0 is closed while it leads; the browser releases its lock."
+    },
+    {
+      "id": "ftl-leader-paused",
+      "name": "The leader tab's process pauses",
+      "kind": "pause-instance",
+      "behavior": "fe-tab-flow",
+      "instance": 0,
+      "window": {
+        "at": 2,
+        "until": 6
+      },
+      "realises": "fm-browser-tab-frozen",
+      "description": "Tab 0 handles nothing from 2 to 6 and keeps its state, as a frozen page does; what reaches it meanwhile is handled when it resumes."
+    },
+    {
+      "id": "defect-ftl-thaw-keeps-leading",
+      "name": "A thawed tab keeps leading",
+      "kind": "enable-transition",
+      "transition": "ftl-thaw-keeps-leading",
+      "description": "The defect FE-061 and FE-062 forbid."
+    },
+    {
+      "id": "ftl-steal-disabled",
+      "name": "A follower cannot steal the lock",
+      "kind": "disable-transition",
+      "transition": "ftl-steal",
+      "description": "Takes away the steal that replaces a frozen leader."
+    },
+    {
+      "id": "ftl-release-to-waiter-disabled",
+      "name": "A closed tab's lock is not passed on",
+      "kind": "disable-transition",
+      "transition": "ftl-release-to-waiter",
+      "description": "Takes away the browser's release of a closed tab's lock to the tab waiting for it."
+    },
+    {
+      "id": "fcr-session-ended-at-server",
+      "name": "The session ended at the server",
+      "kind": "inject-event",
+      "event": "fcr-view-replied",
+      "at": 3,
+      "payload": {
+        "failed": 1,
+        "unauthenticated": 1
+      },
+      "realises": "fm-browser-session-ended-elsewhere",
+      "description": "The page read a live session, but by the time it asks for the view the session has ended, and the view is refused unauthenticated."
+    },
+    {
+      "id": "defect-fcr-error-before-guard",
+      "name": "The view's error is checked before the session guard",
+      "kind": "enable-transition",
+      "transition": "fcr-error-before-guard",
+      "description": "The defect FE-082 forbids."
+    },
+    {
+      "id": "defect-rsi-refused-extends-lock",
+      "name": "A refused attempt extends the realm's lock",
+      "kind": "enable-transition",
+      "transition": "rsi-refused-extends-lock",
+      "description": "The defect IDN-4110 forbids, suspected in the timing-sensitive realm-spray test."
+    },
+    {
+      "id": "nar-purge-lost",
+      "name": "The redirect purge is lost",
+      "kind": "drop-event",
+      "event": "nar-purge",
+      "realises": "fm-purge-lost",
+      "description": "The delivery network never hears of the replace; the max-age must still bound the old redirect."
+    },
+    {
+      "id": "defect-nar-serve-past-max-age",
+      "name": "The redirect is served past its max-age",
+      "kind": "enable-transition",
+      "transition": "nar-serve-past-max-age",
+      "description": "The defect CMS-4103 forbids."
+    },
+    {
+      "id": "fsw-build-during-drain",
+      "name": "A new build arrives while the leader drains",
+      "kind": "inject-event",
+      "event": "fsw-new-build-waiting",
+      "at": 1,
+      "realises": "fm-browser-new-build",
+      "description": "A deploy lands while the queue is being sent; activating now would reload the leader mid-send."
+    },
+    {
+      "id": "defect-fsw-skip-waiting",
+      "name": "The new worker skips waiting",
+      "kind": "enable-transition",
+      "transition": "fsw-skip-waiting",
+      "description": "The defect FE-069 forbids."
+    },
+    {
+      "id": "fnv-network-lies",
+      "name": "The network accepts and never answers",
+      "kind": "drop-event",
+      "event": "fnv-response",
+      "realises": "fm-browser-network-cut",
+      "description": "A captive portal or a dead link with a live socket."
+    },
+    {
+      "id": "fnv-timeout-disabled",
+      "name": "No navigation timeout",
+      "kind": "disable-transition",
+      "transition": "fnv-fallback",
+      "description": "Takes away the fallback FE-065 requires."
     }
   ],
   "scenarios": [
@@ -60073,6 +61697,82 @@
           "event": "twr-intent"
         }
       ]
+    },
+    {
+      "id": "realm-spray-retried-until-let-through",
+      "name": "A sprayed realm retried every tick",
+      "description": "Three failures pass the scaled limit; an attempt every tick from 1 to 6. One is let through at 1, those at 2 are slowed, and the next is let through once the interval has passed. The logical-time form of the realm-spray test in crates/backend/tests/service.rs.",
+      "behaviors": [
+        "realm-spray-interval-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rsi-failed"
+        },
+        {
+          "at": 0,
+          "event": "rsi-failed"
+        },
+        {
+          "at": 0,
+          "event": "rsi-failed"
+        },
+        {
+          "at": 1,
+          "event": "rsi-attempt"
+        },
+        {
+          "at": 2,
+          "event": "rsi-attempt"
+        },
+        {
+          "at": 3,
+          "event": "rsi-attempt"
+        },
+        {
+          "at": 4,
+          "event": "rsi-attempt"
+        },
+        {
+          "at": 5,
+          "event": "rsi-attempt"
+        },
+        {
+          "at": 6,
+          "event": "rsi-attempt"
+        }
+      ]
+    },
+    {
+      "id": "named-asset-replaced-purge-lost",
+      "name": "A named asset replaced while its purge is lost",
+      "description": "The name is read at 0 (cached), replaced at 1 with the purge lost, read at 2 (the old redirect, within its max-age) and at 7 (past it).",
+      "behaviors": [
+        "named-asset-redirect-flow"
+      ],
+      "faultModel": "fault-model-launch",
+      "faults": [
+        "nar-purge-lost"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "nar-read"
+        },
+        {
+          "at": 1,
+          "event": "nar-replaced"
+        },
+        {
+          "at": 2,
+          "event": "nar-read"
+        },
+        {
+          "at": 7,
+          "event": "nar-read"
+        }
+      ]
     }
   ],
   "failureModes": [
@@ -60101,15 +61801,41 @@
     {"id":"fm-migration-interrupted","name":"A migration run stops between batches","kind":"crash","target":"automation-worker","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A worker running a migration run stops after it commits a batch and before it records the next cursor.","modelling":"exercised","modellingNote":"Exercised by a negative, not by a scenario: the fault migration-crash-before-cursor is the stop that violates m-migration-converts-once in the design where a batch and its cursor are not committed together. The scenario migration-interrupted-resumed models the stop as the event mg-interrupted."},
     {"id":"fm-move-copy-fails","name":"A tenant move fails while copying","kind":"partial-apply","target":"tenant-database","scope":"instance","rate":{"value":2,"per":"year","source":"a-planning-rates"},"description":"The copy of a tenant database to its target stops before it is complete.","modelling":"exercised"},
     {"id":"fm-copy-store-outage","name":"The copy store is unreachable","kind":"dependency-outage","target":"copy-store","scope":"zone","rate":{"value":2,"per":"year","source":"a-planning-rates"},"description":"Stored view copies cannot be read or written.","modelling":"not-modelled","modellingNote":"No behaviour model has the copy store; the edge copy flow does not model a read that fails."},
-    {"id":"fm-move-concurrent-write","name":"A write reaches a tenant while it is moved","kind":"concurrent-change","target":"tenant-database","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A writer writes to the source of a move while its copy runs, or just as it is frozen.","modelling":"exercised"}
+    {"id":"fm-move-concurrent-write","name":"A write reaches a tenant while it is moved","kind":"concurrent-change","target":"tenant-database","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A writer writes to the source of a move while its copy runs, or just as it is frozen.","modelling":"exercised"},
     {"id":"fm-build-interrupted","name":"A projection build stops between pages","kind":"crash","target":"runtime","scope":"process","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"The process running a build stops after it writes a page and before it records the next position, or the other way round.","modelling":"exercised","modellingNote":"Exercised by a negative, not by a fault of the scenario: the fault defect-build-position-before-rows is the design in which a page and its position are not committed together. The scenario build-interrupted models the stop as the event pb-crash."},
     {"id":"fm-build-concurrent-write","name":"Writes land on a type while it is built","kind":"concurrent-change","target":"tenant-database","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"Commits write records of the type a build covers while the build copies it.","modelling":"exercised","modellingNote":"The scenario build-under-writes models the writes as the event pb-write between pages; the negative defect-build-restarts-on-write is the design that does not survive them."},
     {"id":"fm-feed-consumer-delayed","name":"A fed projection's consumer falls behind","kind":"delay","target":"runtime","scope":"process","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"The consumer that applies events to a fed projection is late to reach the head.","modelling":"exercised"},
     {"id":"fm-feed-row-redelivered","name":"A feed row is delivered again","kind":"duplicate","target":"external-endpoint","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A sink delivers a batch again because the publisher stopped between the write and recording it, possibly after later rows.","modelling":"exercised"},
+    {"id":"fm-browser-notice-lost","name":"A notice to a browser is lost","kind":"loss","target":"browser-calls-gateway","scope":"instance","rate":{"value":1,"per":"day","source":"a-planning-rates"},"description":"A frame or notice the gateway sends a browser never arrives: the socket dropped, or the tab was asleep.","modelling":"exercised"},
+    {"id":"fm-browser-network-cut","name":"A browser loses its connection","kind":"partition","target":"browser-calls-gateway","scope":"instance","rate":{"value":1,"per":"day","source":"a-planning-rates"},"description":"The device goes offline, or onto a network that accepts and never answers; it may stay so for longer than a session lasts.","modelling":"exercised"},
+    {"id":"fm-heartbeat-races-deferral","name":"A heartbeat falls inside a coalescing window","kind":"concurrent-change","target":"gateway","scope":"instance","rate":{"value":1,"per":"minute","source":"a-planning-rates"},"description":"The gateway's heartbeat timer fires while a commit to a followed type is deferred for coalescing.","modelling":"exercised"},
+    {"id":"fm-browser-original-late","name":"A browser's original submission arrives late","kind":"delay","target":"browser-calls-gateway","scope":"instance","rate":{"value":1,"per":"day","source":"a-planning-rates"},"description":"A submission is held in the network past the gateway's deadline and arrives after the client has looked its key up.","modelling":"exercised"},
+    {"id":"fm-tenant-epoch-rotated","name":"A tenant's epoch nonce rotates","kind":"other","target":"tenant-database","scope":"instance","rate":{"value":1,"per":"week","source":"a-planning-rates"},"description":"A restore, re-creation, lease acquisition or import gives the tenant a new epoch nonce, possibly from a snapshot taken before ordinals were served.","modelling":"exercised"},
+    {"id":"fm-key-destroyed-mid-read","name":"A key is destroyed during a read","kind":"concurrent-change","target":"key-service","scope":"instance","rate":{"value":1,"per":"week","source":"a-planning-rates"},"description":"An erasure destroys a subject's key while a read that opens a field sealed under it is in progress.","modelling":"exercised"},
+    {"id":"fm-browser-reply-lost","name":"A reply to a browser is lost","kind":"loss","target":"browser-calls-gateway","scope":"instance","rate":{"value":1,"per":"day","source":"a-planning-rates"},"description":"The gateway committed a write and its reply never reaches the browser.","modelling":"exercised"},
+    {"id":"fm-browser-reply-late","name":"A reply to a browser is late","kind":"delay","target":"browser-calls-gateway","scope":"instance","rate":{"value":1,"per":"hour","source":"a-planning-rates"},"description":"A reply arrives after the browser has gone on to its next step.","modelling":"exercised"},
+    {"id":"fm-browser-tab-crashed","name":"A tab is reloaded, closed or crashes","kind":"crash","target":"web-application","scope":"process","rate":{"value":1,"per":"day","source":"a-planning-rates"},"description":"A tab stops between two steps and loses everything it held in memory; what it wrote to IndexedDB survives.","modelling":"exercised"},
+    {"id":"fm-browser-tab-frozen","name":"A tab is frozen","kind":"stop","target":"web-application","scope":"process","rate":{"value":1,"per":"hour","source":"a-planning-rates"},"description":"The browser freezes a background tab, or keeps it in the back/forward cache: it runs nothing, its timers stop, and it resumes later with its memory intact.","modelling":"exercised"},
+    {"id":"fm-browser-session-ended-elsewhere","name":"A browser's session ends at the server","kind":"other","target":"identity-service","scope":"instance","rate":{"value":1,"per":"day","source":"a-planning-rates"},"description":"The session a page believes it holds has expired or was revoked; the page learns it only from an unauthenticated answer.","modelling":"exercised"},
+    {"id":"fm-browser-new-build","name":"A new build reaches an open browser","kind":"other","target":"web-application","scope":"process","rate":{"value":1,"per":"day","source":"a-planning-rates"},"description":"A deploy installs a new service worker while tabs of the old build are open and working.","modelling":"exercised"}
   ],
   "faultModels": [
     {"id":"fault-model-operations","name":"Operations fault model","environment":"env-cloud","description":"The failures of dependencies, data, load and change that the operations requirements answer. Their rates are planning estimates.","modes":["fm-identity-outage","fm-control-database-outage","fm-database-failover","fm-clock-step-back","fm-cdn-outage","fm-mail-outage","fm-key-service-outage","fm-poison-event","fm-trigger-loop","fm-automation-worker-partition","fm-bad-deploy","fm-bad-layout-change","fm-disk-full","fm-certificate-expiry","fm-zone-loss","fm-migration-interrupted","fm-move-copy-fails","fm-failed-switch","fm-move-concurrent-write"],"bounds":[{"scope":"zone","maxConcurrent":1,"source":"d-23"}]},
     {"id":"fault-model-data-at-scale","name":"Data at scale fault model","environment":"env-cloud","description":"The failures that builds, fed projections and the warehouse feed are meant to survive. Their rates are planning estimates.","modes":["fm-build-interrupted","fm-build-concurrent-write","fm-feed-consumer-delayed","fm-feed-row-redelivered"],"bounds":[{"scope":"zone","maxConcurrent":1,"source":"d-23"}]},
-    {"id":"fault-model-launch","name":"Launch fault model","environment":"env-cloud","description":"The failures the design is meant to survive in the first cloud profile. Failures outside it, such as the loss of a region, are answered by a restore (NG-4).","modes":["fm-worker-stalls","fm-revocation-notice-lost","fm-purge-lost","fm-provisioning-step-fails","fm-provider-outage","fm-runtime-crash","fm-copy-store-outage","fm-mail-outage","fm-automation-worker-partition"],"bounds":[{"scope":"zone","maxConcurrent":1,"source":"d-23"}]}
+    {"id":"fault-model-launch","name":"Launch fault model","environment":"env-cloud","description":"The failures the design is meant to survive in the first cloud profile. Failures outside it, such as the loss of a region, are answered by a restore (NG-4).","modes":["fm-worker-stalls","fm-revocation-notice-lost","fm-purge-lost","fm-provisioning-step-fails","fm-provider-outage","fm-runtime-crash","fm-copy-store-outage","fm-mail-outage","fm-automation-worker-partition"],"bounds":[{"scope":"zone","maxConcurrent":1,"source":"d-23"}]},
+    {"id":"fault-model-browser","name":"Browser fault model","environment":"env-cloud","description":"The failures the browser client is meant to survive (docs/frontend.md): lost notices and replies, a network cut for any length of time, messages redelivered or late, tabs frozen, closed or crashed, and the server changes that race a browser's reads.","modes":[
+        "fm-browser-notice-lost",
+        "fm-browser-network-cut",
+        "fm-heartbeat-races-deferral",
+        "fm-browser-original-late",
+        "fm-tenant-epoch-rotated",
+        "fm-key-destroyed-mid-read",
+        "fm-browser-reply-lost",
+        "fm-browser-reply-late",
+        "fm-browser-tab-crashed",
+        "fm-browser-tab-frozen",
+        "fm-browser-session-ended-elsewhere",
+        "fm-browser-new-build"
+      ]}
   ]
 }

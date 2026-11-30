@@ -60,7 +60,7 @@ section, the items of its area:
 
 | Part | Sections | Read by |
 |---|---|---|
-| `intent.jsonc` | `system`, `exegra`, `vocabulary`, `goals`, `nonGoals`, `boundaries`, `decisions`, `constraints`, `openQuestions`, `assumptions`, `releaseStages`, `milestones`, `terms`, `documents`, `sections`, `views`, `environments` | people, and Concordance rendering the documents |
+| `intent.jsonc` | `system`, `exegra`, `vocabulary`, `goals`, `nonGoals`, `boundaries`, `decisions`, `constraints`, `openQuestions`, `assumptions`, `releaseStages`, `milestones`, `terms`, `documents`, `sections`, `views`, `environments`, `integrityRules` | people, and Concordance rendering the documents |
 | `boundary.jsonc` | `types`, `records`, `copies`, `contracts`, `capabilities`, `roles`, `quotas`, `retentions`, `plans`, `grants`, `delegations`, `tokenScopes`, `featureFlags`, `validations`, `languages`, `components`, `relationships`, `screens`, `forms`, `actions`, `liveBindings`, `errorMessages` | specc, which generates from them |
 | `behaviour.jsonc` | `events`, `behaviors`, `faults`, `scenarios`, `uiScenarios`, `failureModes`, `faultModels`, and the `claims` that are not requirements (`m-...`) | Exegra, which runs them |
 | `requirements.jsonc` | the `claims` with `"kind": "requirement"`, `caseTables` | the gate's evidence check |

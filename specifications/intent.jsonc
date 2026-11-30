@@ -1151,6 +1151,24 @@
         "type": "string",
         "label": "Conformance setup",
         "doc": "A JSON list, written as text, of the steps the generated conformance suite takes as the caller before its success call, in order. A step is {\"read\": \"/api/path\", \"set\": {\"<input>\": \"<member.path>\"}}: a GET of the path whose reply's member (a dotted path) is copied into the named input of the call (the revision the tenant is at); or {\"step\": \"<name>\"}, a step the harness implements by name (enrol-authenticator: the caller sets up a time-based authenticator)."
+      },
+      {
+        "entity": "contract",
+        "name": "offline",
+        "type": "enum",
+        "values": [
+          "queue",
+          "never"
+        ],
+        "label": "Offline",
+        "doc": "Whether the web application may queue a call of this contract while offline (D-FE-6): queue, or never. Absent means never."
+      },
+      {
+        "entity": "boundary",
+        "name": "neverQueued",
+        "type": "boolean",
+        "label": "Never queued offline",
+        "doc": "No contract of this boundary may be queued offline (D-FE-6)."
       }
     ],
     "relationshipKinds": {
@@ -1380,15 +1398,125 @@
   "boundaries": [
     {"id":"b-1","name":"Kernel interface: decide an intent, answer a read, plan the state a decision needs","interfaceKind":"Rust library","usedBy":"runtime, identity service, automation worker, simulator, verification","ref":"B-1","contracts":["decide-intent","plan-intent-needs","answer-read","plan-read-needs","check-record-visibility","apply-state-delta","plan-schema-migration","evaluate-segment-predicate","plan-segment-needs","decide-segment-membership"]},
     {"id":"b-2","name":"Store contract: tenant-scoped snapshots, atomic commits guarded by a revision, ordered events, journal","interfaceKind":"Rust trait with a conformance suite","usedBy":"runtime, identity service, automation worker, control plane","ref":"B-2","contracts":["store-capabilities","store-health","list-storage-migrations","list-store-tenants","load-tenant","load-complete-tenant","commit-transition","list-events-after","list-outbox","mark-outbox-published","list-journal-after","put-session","find-session-by-token","find-session-by-id","list-live-sessions","purge-ended-sessions","put-account","find-account","create-snapshot","list-snapshots","load-snapshot","restore-snapshot","reset-store","execute-intent","execute-read"]},
-    {"id":"b-3","name":"Tenant directory: tenants, placements, domain bindings, lifecycle operations","interfaceKind":"HTTP with JSON","usedBy":"gateway, runtime, automation worker, operators, agents","ref":"B-3","contracts":["provision-tenant","get-tenant","resolve-host","suspend-tenant","resume-tenant","export-tenant","delete-tenant","cancel-tenant-deletion","restore-tenant","start-sandbox","keep-sandbox","bind-domain","remove-domain-binding","change-plan","find-due-tenants","record-next-due","apply-layout-change","health-check"]},
-    {"id":"b-4","name":"Identity interface: sign-in methods, sessions, factors, recovery, realm configuration","interfaceKind":"HTTP with JSON","usedBy":"gateway, authoring application, agents","ref":"B-4","contracts":["sign-in-with-password","request-sign-in-link","sign-in-with-link","sign-in-with-passkey","register-passkey","verify-second-factor","sign-up","sign-out","look-up-session","list-sessions","revoke-session","change-password","recover-account","accept-invitation","configure-realm","end-principal-sessions"]},
-    {"id":"b-5","name":"Federation endpoints: OpenID Connect redirect and callback, SAML metadata and assertion consumer, SCIM provisioning","interfaceKind":"HTTP (OpenID Connect, SAML 2.0, SCIM 2.0)","usedBy":"external identity providers, browsers","ref":"B-5","contracts":["start-oidc-sign-in","complete-oidc-sign-in","serve-saml-metadata","consume-saml-assertion","provision-user","deprovision-user","map-group"]},
-    {"id":"b-6","name":"Token endpoint: client credentials, token exchange, introspection, signing keys","interfaceKind":"HTTP (OAuth 2.1)","usedBy":"service accounts, agents, platform components","ref":"B-6","contracts":["issue-access-token","exchange-token","introspect-token","list-signing-keys","revoke-grant","create-grant","rotate-client-secret"]},
+    {
+      "id": "b-3",
+      "name": "Tenant directory: tenants, placements, domain bindings, lifecycle operations",
+      "interfaceKind": "HTTP with JSON",
+      "usedBy": "gateway, runtime, automation worker, operators, agents",
+      "ref": "B-3",
+      "contracts": [
+        "provision-tenant",
+        "get-tenant",
+        "resolve-host",
+        "suspend-tenant",
+        "resume-tenant",
+        "export-tenant",
+        "delete-tenant",
+        "cancel-tenant-deletion",
+        "restore-tenant",
+        "start-sandbox",
+        "keep-sandbox",
+        "bind-domain",
+        "remove-domain-binding",
+        "change-plan",
+        "find-due-tenants",
+        "record-next-due",
+        "apply-layout-change",
+        "health-check"
+      ],
+      "neverQueued": true
+    },
+    {
+      "id": "b-4",
+      "name": "Identity interface: sign-in methods, sessions, factors, recovery, realm configuration",
+      "interfaceKind": "HTTP with JSON",
+      "usedBy": "gateway, authoring application, agents",
+      "ref": "B-4",
+      "contracts": [
+        "sign-in-with-password",
+        "request-sign-in-link",
+        "sign-in-with-link",
+        "sign-in-with-passkey",
+        "register-passkey",
+        "verify-second-factor",
+        "sign-up",
+        "sign-out",
+        "look-up-session",
+        "list-sessions",
+        "revoke-session",
+        "change-password",
+        "recover-account",
+        "accept-invitation",
+        "configure-realm",
+        "end-principal-sessions"
+      ],
+      "neverQueued": true
+    },
+    {
+      "id": "b-5",
+      "name": "Federation endpoints: OpenID Connect redirect and callback, SAML metadata and assertion consumer, SCIM provisioning",
+      "interfaceKind": "HTTP (OpenID Connect, SAML 2.0, SCIM 2.0)",
+      "usedBy": "external identity providers, browsers",
+      "ref": "B-5",
+      "contracts": [
+        "start-oidc-sign-in",
+        "complete-oidc-sign-in",
+        "serve-saml-metadata",
+        "consume-saml-assertion",
+        "provision-user",
+        "deprovision-user",
+        "map-group"
+      ],
+      "neverQueued": true
+    },
+    {
+      "id": "b-6",
+      "name": "Token endpoint: client credentials, token exchange, introspection, signing keys",
+      "interfaceKind": "HTTP (OAuth 2.1)",
+      "usedBy": "service accounts, agents, platform components",
+      "ref": "B-6",
+      "contracts": [
+        "issue-access-token",
+        "exchange-token",
+        "introspect-token",
+        "list-signing-keys",
+        "revoke-grant",
+        "create-grant",
+        "rotate-client-secret"
+      ],
+      "neverQueued": true
+    },
     {"id":"b-7","name":"Scheduling interface: jobs, schedules, triggers, leases","interfaceKind":"HTTP with JSON, kernel intents","usedBy":"runtime, workflow engine, workers, agents","ref":"B-7","contracts":["schedule-job","lease-job","report-job-result","cancel-job","retry-job","list-jobs","define-schedule","fire-trigger","define-segment","remove-segment","list-segment-members","test-segment-predicate","run-segment-batch","declare-event-kind","emit-event"]},
     {"id":"b-8","name":"Workflow definitions: steps, waits, compensations, approvals","interfaceKind":"tenant metadata","usedBy":"tenant owners, agents","ref":"B-8","contracts":["activate-workflow","start-workflow-run","advance-workflow-run","approve-workflow-step"]},
     {"id":"b-9","name":"Delivery interface: views and named queries over published content","interfaceKind":"HTTP with JSON","usedBy":"browsers, content delivery network, tenant applications","ref":"B-9","contracts":["deliver-view","run-named-query","list-record-versions","restore-record-version","show-preview","subscribe-events","serve-sitemap","serve-feed","record-consent","describe-delivery","read-front-page","read-article-page","read-topics-page","read-topic-page","read-authors-page","read-author-page","read-search-page","read-about-page","read-missing-page","read-sign-in-view","aggregate-run"]},
     {"id":"b-10","name":"Edge contract: storability directives, surrogate keys, purge, signed addresses, domain routing","interfaceKind":"HTTP headers and a purge call","usedBy":"content delivery network, gateway","ref":"B-10","contracts":["purge-by-surrogate-key","purge-host","register-edge-domain","sign-media-address","set-storability-directives"]},
-    {"id":"b-11","name":"Operation catalogue and change proposals","interfaceKind":"HTTP with JSON, Model Context Protocol","usedBy":"agents, operators, authoring application","ref":"B-11","contracts":["list-operations","describe-operation","invoke-operation","get-operation-handle","propose-change","approve-proposal","subscribe-agent-events","get-platform-description","list-records","set-agent-state","undo-change","list-agents","report-agent-spend","get-requirement-status","set-feature-flag","run-diagnostic","list-releases"]},
+    {
+      "id": "b-11",
+      "name": "Operation catalogue and change proposals",
+      "interfaceKind": "HTTP with JSON, Model Context Protocol",
+      "usedBy": "agents, operators, authoring application",
+      "ref": "B-11",
+      "contracts": [
+        "list-operations",
+        "describe-operation",
+        "invoke-operation",
+        "get-operation-handle",
+        "propose-change",
+        "approve-proposal",
+        "subscribe-agent-events",
+        "get-platform-description",
+        "list-records",
+        "set-agent-state",
+        "undo-change",
+        "list-agents",
+        "report-agent-spend",
+        "get-requirement-status",
+        "set-feature-flag",
+        "run-diagnostic",
+        "list-releases"
+      ],
+      "neverQueued": true
+    },
     {"id":"b-12","name":"Telemetry export and audit log","interfaceKind":"OpenTelemetry protocol, HTTP with JSON","usedBy":"operators, agents, tenant owners","ref":"B-12","contracts":["append-audit-entry","query-audit-log","export-audit-log","verify-audit-chain","export-telemetry","query-telemetry","raise-alert","get-access-report","get-run-trace","report-fleet","notify-breach"]},
     {"id":"b-13","name":"Authoring application and sign-in pages","interfaceKind":"UI (semantic HTML, layered CSS, vanilla JavaScript)","usedBy":"authors, editors, tenant owners","ref":"B-13","contracts":["read-tenant-ui-manifest","read-tenant-ui-part","show-sign-in-page","show-authoring-view","save-draft","show-review-diff","preview-tokens","read-desk-view","read-new-article-view","read-edit-article-view","read-settings-view","read-lab-view","sign-in-at-site","sign-out-of-site","read-session-view","create-article","update-article","delete-article","save-site-settings","preview-markdown","setting-save-definition","setting-resolve","setting-resolve-all","setting-set-platform","setting-set-tenant","setting-set-team","setting-set-person"]},
     {"id":"b-14","name":"File store contract: tenant-scoped objects addressed by content hash","interfaceKind":"Rust trait with a conformance suite","usedBy":"runtime, connector runner","ref":"B-14","contracts":["put-file","get-file","delete-file","sign-file-address"]},
@@ -1397,7 +1525,20 @@
     {"id":"b-17","name":"Key service contract: per-tenant data keys, wrapping, destruction","interfaceKind":"Rust trait with a conformance suite","usedBy":"identity service, runtime, control plane","ref":"B-17","contracts":["create-data-key","wrap-key","unwrap-key","rotate-data-key","destroy-key"]},
     {"id":"b-18","name":"Mail contract: submission of one rendered message with an idempotency key, and delivery reports","interfaceKind":"Rust trait with a conformance suite","usedBy":"mail dispatcher","ref":"B-18","contracts":["submit-message","receive-delivery-report"]},
     {"id":"b-19","name":"Deployment descriptors: the local container stack and the cloud profile","interfaceKind":"compose file, infrastructure modules, command line","usedBy":"developers, operators, agents","ref":"B-19","contracts":["start-local-stack","build-component-image","apply-deployment-descriptor","declare-change-freeze","inject-fault"]},
-    {"id":"b-20","name":"Projection interface: fork a tenant, apply a proposed change, replay, compare","interfaceKind":"HTTP with JSON","usedBy":"tenant owners, agents","ref":"B-20","contracts":["run-scenario","project-change","replay-journal","fork-tenant"]},
+    {
+      "id": "b-20",
+      "name": "Projection interface: fork a tenant, apply a proposed change, replay, compare",
+      "interfaceKind": "HTTP with JSON",
+      "usedBy": "tenant owners, agents",
+      "ref": "B-20",
+      "contracts": [
+        "run-scenario",
+        "project-change",
+        "replay-journal",
+        "fork-tenant"
+      ],
+      "neverQueued": true
+    },
     {"id":"b-100","name":"Limit contract: shared counters for request rates and agent operation budgets","interfaceKind":"Rust trait with a conformance suite","usedBy":"gateway, agent gateway","ref":"B-100","contracts":["count-request","count-agent-operation"]},
     {"id":"b-101","name":"Backup archive contract: point-in-time copies of one tenant's storage, encrypted under its key where the backend keeps per-tenant keys","interfaceKind":"Rust trait with a conformance suite","usedBy":"control plane, runtime","ref":"B-101","contracts":["write-backup","read-backup","remove-expired-backups"]},
     {"id":"b-150","name":"Webhook endpoints: signed inbound deliveries that start runs, and the log of outbound deliveries","interfaceKind":"HTTP with JSON, signed bodies","usedBy":"external systems, tenant owners","ref":"B-150","contracts":["receive-inbound-webhook","list-webhook-deliveries","create-webhook-endpoint","rotate-webhook-secret"]},
@@ -1413,7 +1554,29 @@
     {"id":"b-250","name":"Operator console and support grants","interfaceKind":"HTTP with JSON","usedBy":"operators, support staff","ref":"B-250","contracts":["open-operator-console"]},
     {"id":"b-251","name":"Tenant file upload: intake, scanning and file-domain delivery","interfaceKind":"HTTP multipart and HTTP","usedBy":"authors, tenant applications, the upload scanner","ref":"B-251","contracts":["upload-file","scan-upload","deliver-file"]},
     {"id":"b-252","name":"Outbound gate: the one path from connectors to external addresses","interfaceKind":"HTTP and HTTPS client under the outbound rule","usedBy":"connector runner","ref":"B-252","contracts":["call-external-address","fetch-provider-metadata"]},
-    {"id":"b-350","name":"Subject rights and access grants: export, rectification, restriction and erasure of one principal's records, and grants of platform access to a tenant","interfaceKind":"HTTP with JSON","usedBy":"tenant owners, platform operators, the operator console","ref":"B-350","contracts":["issue-access-grant","withdraw-access-grant","export-subject-data","rectify-subject-field","restrict-subject","erase-subject","get-processing-record","place-legal-hold","list-erasure-receipts","fetch-subject-export","lift-subject-restriction","release-legal-hold","list-legal-holds"]},
+    {
+      "id": "b-350",
+      "name": "Subject rights and access grants: export, rectification, restriction and erasure of one principal's records, and grants of platform access to a tenant",
+      "interfaceKind": "HTTP with JSON",
+      "usedBy": "tenant owners, platform operators, the operator console",
+      "ref": "B-350",
+      "contracts": [
+        "issue-access-grant",
+        "withdraw-access-grant",
+        "export-subject-data",
+        "rectify-subject-field",
+        "restrict-subject",
+        "erase-subject",
+        "get-processing-record",
+        "place-legal-hold",
+        "list-erasure-receipts",
+        "fetch-subject-export",
+        "lift-subject-restriction",
+        "release-legal-hold",
+        "list-legal-holds"
+      ],
+      "neverQueued": true
+    },
     {"id":"b-450","name":"Content token definitions and the token reference in content","interfaceKind":"Tenant metadata (JSON) and a node of the structured blocks","usedBy":"authors, tenant owners, agents","ref":"B-450","contracts":["define-token","remove-token","evaluate-token"]},
     {"id":"b-451","name":"Mail interface: templates, sender domains, the suppression list and the mail log","interfaceKind":"HTTP and catalogue operations","usedBy":"tenant owners, authors, agents","ref":"B-451","contracts":["define-mail-template","render-message","prove-sender-domain","list-mail-messages","manage-suppression-list","send-message","define-message-category","change-subscription-by-link","count-mail-messages"]},
     {"id":"b-550","name":"Release controller interface: release records, promotions, colour switches, switches back and freezes","interfaceKind":"HTTP with JSON and catalogue operations","usedBy":"release engineers, operators, agents of the platform, the release pipeline","ref":"B-550","contracts":["create-release","promote-release","switch-colour","switch-back","report-drift"]},
@@ -2019,6 +2182,30 @@
       "group": "Verification",
       "decided": "2026-11-25",
       "statement": "**Where each property of data at scale is held.** (Proposed, not yet accepted.) The Lean model holds plan soundness on the store contract, what a reader observes, summaries against an unbounded recount, the in-commit projection, serializability, and the bounds on cost and on refusals that read nothing. Exegra behaviour claims under faults hold the feed, the readiness switch, the lag of fed projections, the liveness of builds and a consumer catching up. Property tests and benches hold hot rows, skew, backfill and collation across stores."
+    },
+    {
+      "id": "d-8800",
+      "ref": "D-8800",
+      "title": "A device that opted in to offline data is a copy class of its own, with no erasure bound",
+      "group": "Frontend",
+      "source": "Follows from D-FE-11 (ST-82): copy-browser-view stated a twelve hour erasure bound that its own opted-in clause contradicted.",
+      "statement": "**A device that opted in to offline data is a copy class of its own, with no erasure bound.** D-FE-11 reaches a browser copy at the next connection and no later than the realm's idle session lifetime, except on a device whose realm opted in to keeping data usable offline beyond a session, which is reached only when it next connects. A copy class states one bound, so the opted-in case is its own class, copy-browser-view-offline, whose erasure point is the device's next connection and which states no bound: a device that never connects again is never reached. copy-browser-view keeps the bound of the idle session lifetime (twelve hours by default). An erasure receipt (PRV-353) names the opted-in class with its point and says that it has no bound."
+    },
+    {
+      "id": "d-8801",
+      "ref": "D-8801",
+      "title": "Named assets redirect to files, and records keep file ids (proposed)",
+      "group": "Files",
+      "source": "Proposed for ST-143 (owner request of 2026-11-22: stable links to tenant assets without storing links in records); not yet decided by the owner.",
+      "statement": "**Named assets redirect to files, and records keep file ids.** A tenant may give a public file a name of its own (brand/logo), served at a URL on the platform file domain that never changes and redirects to the content-hash address of the file the name currently points at. The name is a record of its own with a version history, never a link stored in another record: records keep referring to files by id, and addresses stay derived. Replacing the file behind a name is an audited change that can be rolled back. The redirect is cached for a short max-age and the content for ever, since its address is its hash. A URL value is a typed value rendered as a link; importing from a URL fetches the file once into the tenant's file store through the outbound gate. A tenant's own file domain is a host of the file domain and never an application host."
+    },
+    {
+      "id": "d-8970",
+      "ref": "D-8970",
+      "title": "The list-jobs row declares the fields the worker serves (proposed)",
+      "group": "Automation",
+      "source": "Proposed for ST-166: the worker's list-jobs row (crates/backend/src/worker/routes.rs job_summary) serves key, reason, created_at and ended_at, which job-summary does not declare; not yet decided by the owner.",
+      "statement": "**The list-jobs row declares the fields the worker serves.** job-summary gains created-at (timestamp), ended-at (timestamp, optional), key (string, optional) and reason (string, optional), visible to every holder of jobs-read, since the owner of a job needs them to find it again and they hold no personal data beyond what the job's own record shows. The alternative, the worker no longer serving them, loses that. Until the owner decides, the type is unchanged and AGT-4100 is not met."
     }
   ],
   "constraints": [
@@ -2714,5 +2901,28 @@
     {"id":"env-stage","name":"Stage environment","description":"The platform's pre-production environment, made from the same definitions as production with its own accounts and synthetic tenants only (REL-554, REL-556).","guarantees":[{"aspect":"zone-count","value":3,"source":"d-553"},{"aspect":"region-count","value":1,"source":"d-553"},{"aspect":"clock-skew","value":500,"unit":"millisecond","source":"a-clock-skew"}]},
     {"id":"env-production","name":"Production environment","description":"The platform's live environment, made from the same definitions as the stage environment and changed only through release records and audited operations (D-23, D-501, REL-561).","guarantees":[{"aspect":"zone-count","value":3,"source":"d-553"},{"aspect":"region-count","value":1,"source":"d-553"},{"aspect":"clock-skew","value":500,"unit":"millisecond","source":"a-clock-skew"}]},
     {"id":"env-cloud","name":"Cloud profile, one region","description":"The first cloud profile (D-23): cells on EC2 instances with EBS volumes across three zones, with the control directory on managed PostgreSQL (or DynamoDB, Q-1), managed containers for the stateless components and a content delivery network.","guarantees":[{"aspect":"zone-count","value":3,"source":"d-23"},{"aspect":"region-count","value":1,"source":"d-23"},{"aspect":"clock-skew","value":500,"unit":"millisecond","source":"a-clock-skew"},{"aspect":"message-duplication","value":"wake notices and purge calls may be delivered more than once","source":"d-12"},{"aspect":"storage-durability","value":"a confirmed commit survives the loss of one database node on a PostgreSQL cell, and the loss of an instance on a SQLite cell, whose volume is reattached in its zone","source":"a-database-commit"}]}
+  ],
+  "integrityRules": [
+    {
+      "id": "never-queued-boundaries-queue-nothing",
+      "severity": "error",
+      "statement": "No contract of a boundary marked neverQueued may be queued offline.",
+      "rule": "forall b : boundary where b.neverQueued == true, forall c in b.contracts, c.offline != \"queue\"",
+      "rationale": "Sign-in, step-up, sessions, passkeys, federation, tokens, tenant lifecycle and plans, the operation catalogue's change proposals, Impact Lab and subject rights must be decided by the server at the moment the person acts (D-FE-6).",
+      "basis": [
+        "d-fe-6"
+      ]
+    },
+    {
+      "id": "offline-queue-contracts-idempotent",
+      "severity": "error",
+      "statement": "Every contract that may be queued offline is idempotent.",
+      "rule": "forall c : contract, c.offline == \"queue\" => c.idempotent == true",
+      "rationale": "A queued write is resent with its idempotency key after a lost reply or a reload (D-FE-5, OPS-1261); a contract that is not idempotent would apply it twice.",
+      "basis": [
+        "d-fe-5",
+        "d-fe-6"
+      ]
+    }
   ]
 }
