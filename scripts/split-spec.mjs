@@ -33,6 +33,7 @@ export const PARTS = [
   ['functions.jsonc', 'the transcribed function layer and its example fixtures'],
   ['frontend.jsonc', 'the browser client: its decisions, the copies it keeps, and the requirements its model is held to (an area part: items whose id starts fe-, d-fe- or copy-browser-)'],
   ['design-system.jsonc', 'the design system and agentic composition: its decisions and the requirements its models are held to (an area part: items whose id is ds- and a number, or starts d-ds-; docs/design-system.md)'],
+  ['performance.jsonc', 'the performance model of a tenant\'s write path that Exegra simulates (an area part: items whose id starts perf- or d-perf-, and the sections resources, workloads and requestClasses)'],
 ];
 
 const intent = 'intent.jsonc';

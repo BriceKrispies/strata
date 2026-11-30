@@ -24,6 +24,352 @@
     {"id":"copy-browser-interface","name":"Browser interface definition","of":["tbl-schema-history"],"heldBy":"web-application","scope":"shared","freshness":{"bound":"zero","mechanism":"each part is named by the hash of its content, so a changed part is a new entry; the manifest is read again on every schema notice","source":"d-8250"},"erasure":{"point":"dropped when the manifest no longer lists it, or when the browser evicts the site's storage"},"description":"The parts of the tenant's interface definition, kept by the service worker in the Cache API. They hold no personal field and no record data (D-8250)."}
   ],
   "claims": [
+    {
+      "id": "fe-083",
+      "kind": "requirement",
+      "statement": "After any sequence of messages, the browser kernel SHALL hold a view model only if it was read for the person of the current session.",
+      "rationale": "ST-183, findings F1 to F3: a held view read for a former person survived a session change. Proved over the B1 specification (Strata.Browser.Allowed) and modelled in client-session-flow.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "FE-083",
+      "area": "frontend",
+      "section": "Browser kernel specification",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "boundaryDetail": "the view model the browser kernel holds",
+      "traces": [
+        "d-8762",
+        "g-20"
+      ],
+      "milestone": 17,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-fe-held-is-own-lean",
+        "m-held-view-is-own"
+      ]
+    },
+    {
+      "id": "fe-084",
+      "kind": "requirement",
+      "statement": "A message that changes the session SHALL leave the browser kernel holding no view model.",
+      "rationale": "F1, F3: the drop is what keeps a former person's view from surviving a session change.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "FE-084",
+      "area": "frontend",
+      "section": "Browser kernel specification",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "boundaryDetail": "the browser kernel's update on a session change",
+      "traces": [
+        "d-8762",
+        "g-20"
+      ],
+      "milestone": 17,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-fe-session-change-drops-model-lean"
+      ]
+    },
+    {
+      "id": "fe-085",
+      "kind": "requirement",
+      "statement": "A page the browser kernel shows SHALL show only a model read for the current session.",
+      "rationale": "What is drawn is what is held (FE-083), so no page shows another person's view.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "FE-085",
+      "area": "frontend",
+      "section": "Browser kernel specification",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "boundaryDetail": "the page the browser kernel shows",
+      "traces": [
+        "d-8762",
+        "g-20"
+      ],
+      "milestone": 17,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-fe-page-shows-only-own-lean"
+      ]
+    },
+    {
+      "id": "fe-086",
+      "kind": "requirement",
+      "statement": "A visitor with no session SHALL be shown no page that needs a session.",
+      "rationale": "A guarded screen is never drawn for a visitor, whatever arrives.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "FE-086",
+      "area": "frontend",
+      "section": "Browser kernel specification",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "boundaryDetail": "the page the browser kernel shows a visitor",
+      "traces": [
+        "d-8762",
+        "g-20"
+      ],
+      "milestone": 17,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-fe-visitor-sees-no-guarded-page-lean"
+      ]
+    },
+    {
+      "id": "fe-087",
+      "kind": "requirement",
+      "statement": "Every request the browser kernel sends SHALL be recorded as pending with its id, kind and the current generation.",
+      "rationale": "A reply is matched to a pending request of the current generation; a request that is not recorded could not be dropped after a session change (F2).",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "FE-087",
+      "area": "frontend",
+      "section": "Browser kernel specification",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "boundaryDetail": "the requests the browser kernel emits",
+      "traces": [
+        "d-8762"
+      ],
+      "milestone": 17,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-fe-requests-are-pending-lean"
+      ]
+    },
+    {
+      "id": "fe-088",
+      "kind": "requirement",
+      "statement": "At a cold start the browser kernel SHALL treat the session as unknown and ask for it.",
+      "rationale": "F4: a view answered before the session is known is not held; the session read comes first.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "FE-088",
+      "area": "frontend",
+      "section": "Browser kernel specification",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "boundaryDetail": "the browser kernel's cold start",
+      "traces": [
+        "d-8762"
+      ],
+      "milestone": 17,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-fe-cold-start-awaits-session-lean"
+      ]
+    },
+    {
+      "id": "fe-089",
+      "kind": "requirement",
+      "statement": "The browser kernel the worker runs SHALL be the compiled Lean update and view, proved to refine the browser kernel specification for every state and message.",
+      "rationale": "Layer B of docs/formal-verification.md. Not started: no Lean update implementation or refinement theorem exists yet.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "FE-089",
+      "area": "frontend",
+      "section": "Browser kernel specification",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "boundaryDetail": "the browser kernel in the worker",
+      "traces": [
+        "d-8716",
+        "d-8762"
+      ],
+      "milestone": 17,
+      "realisation": "checked"
+    },
+    {
+      "id": "fe-090",
+      "kind": "requirement",
+      "statement": "Until the JavaScript browser kernel is removed, the Lean WebAssembly kernel and the JavaScript kernel SHALL produce the same states and effects on every generated message stream.",
+      "rationale": "The differential check of layer B, as KRN-016 is for the kernel. Not started.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "FE-090",
+      "area": "frontend",
+      "section": "Browser kernel specification",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "boundaryDetail": "the browser kernel in the worker",
+      "traces": [
+        "d-8762"
+      ],
+      "milestone": 17,
+      "realisation": "checked"
+    },
+    {
+      "id": "fe-094",
+      "kind": "requirement",
+      "statement": "The browser application's source SHALL contain no HTML or script sink: innerHTML, outerHTML, insertAdjacentHTML, document.write, eval, new Function, timers given a string, javascript: literals or srcdoc.",
+      "rationale": "ST-198. The DOM vocabulary is closed (FE-024 to FE-026) only if nothing writes past it; web/test/no-sinks.test.js scans for the sinks (a JavaScript test, which the gate's evidence check does not read).",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "FE-094",
+      "area": "frontend",
+      "section": "No script injection",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "boundaryDetail": "the browser application's source",
+      "traces": [
+        "k-12",
+        "d-204",
+        "d-fe-14"
+      ],
+      "milestone": 6,
+      "realisation": "checked"
+    },
+    {
+      "id": "fe-095",
+      "kind": "requirement",
+      "statement": "Pages SHALL be sent with a content security policy that requires Trusted Types for script and allows script only from the page's own origin.",
+      "rationale": "ST-198: a second line behind the closed vocabulary; tests/e2e/xss-fuzz.spec.js asserts the headers.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "FE-095",
+      "area": "frontend",
+      "section": "No script injection",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "boundaryDetail": "the response headers of the pages",
+      "traces": [
+        "k-12",
+        "d-204"
+      ],
+      "milestone": 6,
+      "realisation": "checked"
+    },
+    {
+      "id": "fe-096",
+      "kind": "requirement",
+      "statement": "Hostile values and UI trees rendered through the real page SHALL produce no executable content and fire no handler.",
+      "rationale": "ST-198: the proof is over the renderer model; tests/e2e/xss-fuzz.spec.js renders at least 1,000 hostile values through the real page.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "FE-096",
+      "area": "frontend",
+      "section": "No script injection",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "boundaryDetail": "the rendered page",
+      "traces": [
+        "k-12",
+        "d-204",
+        "d-fe-14"
+      ],
+      "milestone": 6,
+      "realisation": "checked"
+    },
+    {
+      "id": "fe-092",
+      "kind": "requirement",
+      "statement": "A UI tree that a tenant script returns SHALL be rendered only after it validates against the design-system components, and otherwise be rejected with the script's tile in an error state.",
+      "rationale": "ST-197: the script is an untrusted oracle. The model holds it over a finite alphabet of outputs; the statement for every script output needs a Lean theorem (Strata.Browser has no script messages yet).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "FE-092",
+      "area": "frontend",
+      "section": "Tenant scripts in the browser sandbox",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "boundaryDetail": "the UI tree a tenant script returns",
+      "traces": [
+        "d-fe-14",
+        "k-12"
+      ],
+      "milestone": 6,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-script-tree-validated-or-rejected"
+      ]
+    },
+    {
+      "id": "fe-093",
+      "kind": "requirement",
+      "statement": "A tenant script that fails, or returns output the browser kernel rejects, SHALL leave every other part of the page working.",
+      "rationale": "ST-197, D-FE-14: the script costs its own tile and nothing else.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "FE-093",
+      "area": "frontend",
+      "section": "Tenant scripts in the browser sandbox",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "boundaryDetail": "the page around a tenant script's tile",
+      "traces": [
+        "d-fe-14",
+        "g-4"
+      ],
+      "milestone": 6,
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-script-garbage-isolated"
+      ]
+    },
+    {
+      "id": "fe-097",
+      "kind": "requirement",
+      "statement": "The JavaScript engine compiled to WebAssembly that runs tenant scripts SHALL be built from its official source and match its published digest.",
+      "rationale": "ST-199: the engine is in the sandbox's trusted base; a substituted engine would void the import isolation of FE-020.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "FE-097",
+      "area": "frontend",
+      "section": "Tenant scripts in the browser sandbox",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "boundaryDetail": "the sandbox worker's script engine",
+      "traces": [
+        "d-fe-14"
+      ],
+      "milestone": 6,
+      "realisation": "checked"
+    },
+    {
+      "id": "fe-091",
+      "kind": "requirement",
+      "statement": "The tenant-script iframe SHALL be served from its own origin with a content security policy of default-src 'none'.",
+      "rationale": "ST-196, ST-199, D-FE-14: the origin and the policy are what keep a script from the page's cookies, storage and network. Not built yet, so no test holds it.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "FE-091",
+      "area": "frontend",
+      "section": "Tenant scripts in the browser sandbox",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "boundaryDetail": "the sandbox iframe's origin and headers",
+      "traces": [
+        "d-fe-14",
+        "k-12"
+      ],
+      "milestone": 6,
+      "realisation": "checked"
+    },
     {"id":"fe-001","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"frontend","lifecycle":"active","boundary":"b-13","milestone":6,"realisation":"checked","statement":"In the client cache model, in every schedule whose frames name every key touched in their interval, an answer returned as current SHALL be the server's opened value at the generation and erasure epoch the client last heard.","rationale":"Completeness of notices is the server's obligation; given it, a current answer is exactly what the server held at the stamp the client knows.","checkedBy":["lean/Strata/Client/Cache.lean::current_value","lean/Strata/Client/Cache.lean::run_coh"],"ref":"FE-001","section":"The cache and its coherence","boundaryDetail":"`Strata.Client.Cache.read`","traces":["d-fe-1","d-fe-12","g-19","g-20"]},
     {"id":"fe-009","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"frontend","lifecycle":"active","boundary":"b-13","milestone":6,"realisation":"checked","statement":"In the client cache model, a cached value that is not returned as current SHALL be returned labelled with the generation it was read at.","rationale":"Offline and while catching up, an older copy is still useful to read, as long as it says how old it is.","checkedBy":["lean/Strata/Client/Cache.lean::read_stale_older"],"ref":"FE-009","section":"The cache and its coherence","boundaryDetail":"`Strata.Client.Cache.read`","traces":["d-fe-1","g-206"]},
     {"id":"fe-002","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"frontend","lifecycle":"active","boundary":"b-13","milestone":6,"realisation":"checked","statement":"In the client cache model, a commit receipt read and sent at the server's current stamp, answering a request sent within the contact bound, SHALL make the next read of the written key return the committed value as current.","rationale":"A person who saves sees what they saved, not an older copy.","checkedBy":["lean/Strata/Client/Cache.lean::read_after_commit","lean/Strata/Client/Cache.lean::receipt_read"],"ref":"FE-002","section":"The cache and its coherence","boundaryDetail":"`Strata.Client.Cache.put`","traces":["d-fe-1","g-206"]},
