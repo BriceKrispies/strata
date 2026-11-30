@@ -19,11 +19,1312 @@
     {"id":"d-fe-14","ref":"D-FE-14","title":"Tenant scripts run in the browser, in a sandbox the browser kernel owns, and never on the server","group":"Frontend","decided":"2026-11-26","owner":"owner","source":"Owner decision of 2026-11-26, recorded in WG-5675.","statement":"**Tenant scripts run in the browser, in a sandbox the browser kernel owns, and never on the server.** A tenant script is a WebAssembly module; a JavaScript engine compiled to WebAssembly covers JavaScript. It runs in a dedicated worker inside a sandboxed iframe on a separate origin whose content security policy is default-src 'none'. It has no network, no timers, no DOM, no storage and no browser API. Its only imports are functions of the browser kernel: read the view data already shown to the person, redacted as the read rules require; return a UI tree of design-system components, which the kernel validates and renders; propose an intent, which the server decides with the person's own permissions; and keep a small state of its own. Each script has a memory cap, an instruction fuel budget enforced by instrumenting the module when it loads together with a hard timeout that terminates the worker, and an output size cap. The backend kernel never sees a script. Script output cannot inject markup, because the kernel draws the page from a closed vocabulary of DOM operations (WG-5677), and the platform's own interfaces still render from definitions (D-204)."}
   ],
   "copies": [
-    {"id":"copy-browser-view","name":"Browser view result","of":["tbl-records"],"fields":["object","id","version","data"],"heldBy":"web-application","scope":"per-principal","freshness":{"bound":12,"unit":"hour","mechanism":"stamped with the tenant epoch, generation and erasure epoch of its reply; drawn as current only at the newest stamp heard and within the contact bound of the last pong; otherwise drawn labelled with its age; while offline, at most until the session would end unused, which a realm may shorten (IDN-259)","source":"d-fe-1"},"erasure":{"point":"the browser's next connection, and no later than the realm's idle session lifetime; a device whose realm opted in to keeping data usable offline beyond a session is reached only when it next connects","bound":12,"unit":"hour","source":"d-fe-11"},"dependsOnAuthority":true,"description":"View results kept in IndexedDB by the web application, per site and principal, encrypted under the key of the enrolled device (D-FE-7). Correctness never depends on it (D-FE-1)."},
+    {
+      "id": "copy-browser-view-offline",
+      "name": "Browser view result kept offline on an opted-in device",
+      "of": [
+        "tbl-records"
+      ],
+      "fields": [
+        "object",
+        "id",
+        "version",
+        "data"
+      ],
+      "heldBy": "web-application",
+      "scope": "per-principal",
+      "freshness": {
+        "bound": "until the device next connects",
+        "mechanism": "stamped as copy-browser-view is; while offline it is drawn labelled with its age for as long as the device stays offline, since the realm opted in to keeping data usable beyond a session; the first answer after the device connects applies its stamp, floor and erasure epochs before anything is drawn",
+        "source": "d-fe-11"
+      },
+      "erasure": {
+        "point": "the device's next connection, with no bound: a device that never connects again is never reached",
+        "source": "d-8800"
+      },
+      "dependsOnAuthority": true,
+      "description": "The view results an enrolled device keeps beyond a session because its realm opted in (D-FE-11), in IndexedDB under the device's key (D-FE-7). Split from copy-browser-view because its erasure has no bound (D-8800)."
+    },
+    {"id":"copy-browser-view","name":"Browser view result","of":["tbl-records"],"fields":["object","id","version","data"],"heldBy":"web-application","scope":"per-principal","freshness":{"bound":12,"unit":"hour","mechanism":"stamped with the tenant epoch, generation and erasure epoch of its reply; drawn as current only at the newest stamp heard and within the contact bound of the last pong; otherwise drawn labelled with its age; while offline, at most until the session would end unused, which a realm may shorten (IDN-259)","source":"d-fe-1"},"erasure":{"point":"the browser's next connection, and no later than the realm's idle session lifetime; a device whose realm opted in to keeping data usable offline beyond a session keeps that data as copy-browser-view-offline instead (D-8800)","bound":12,"unit":"hour","source":"d-fe-11"},"dependsOnAuthority":true,"description":"View results kept in IndexedDB by the web application, per site and principal, encrypted under the key of the enrolled device (D-FE-7). Correctness never depends on it (D-FE-1)."},
     {"id":"copy-browser-queue","name":"Browser write queue","of":["tbl-records"],"fields":["object","id","version","data"],"heldBy":"web-application","scope":"per-principal","freshness":{"bound":7,"unit":"day","mechanism":"a queued intent with its key and decided stamp, removed when the gateway answers it; never resent past its key's retention less a margin (D-FE-5); values of other records are deleted on a new erasure epoch or a membership change (D-FE-8), and the person's own typed text is kept as D-FE-13 says","source":"d-fe-5"},"erasure":{"point":"the gateway's answer, sign-out on the device, or deletion of the device's share; erasure and correction reach it at the next connection and within the realm's idle session lifetime (D-FE-11)","bound":12,"unit":"hour","source":"d-fe-11"},"dependsOnAuthority":true,"description":"Writes the person made while offline, kept in IndexedDB encrypted under the key of the enrolled device until the leader tab has sent them and the gateway has answered, bounded in entries and bytes per principal."},
     {"id":"copy-browser-interface","name":"Browser interface definition","of":["tbl-schema-history"],"heldBy":"web-application","scope":"shared","freshness":{"bound":"zero","mechanism":"each part is named by the hash of its content, so a changed part is a new entry; the manifest is read again on every schema notice","source":"d-8250"},"erasure":{"point":"dropped when the manifest no longer lists it, or when the browser evicts the site's storage"},"description":"The parts of the tenant's interface definition, kept by the service worker in the Cache API. They hold no personal field and no record data (D-8250)."}
   ],
   "claims": [
+    {
+      "kind": "requirement",
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "id": "fe-112",
+      "ref": "FE-112",
+      "evaluate": {
+        "method": "example"
+      },
+      "statement": "The write queue SHALL hold at most its bound of entries per principal, refusing a further write with a message.",
+      "rationale": "An unbounded queue would fill the device; the person must be told when a change cannot be kept.",
+      "section": "Offline writes",
+      "boundaryDetail": "the write queue in IndexedDB",
+      "traces": [
+        "d-fe-5",
+        "g-206"
+      ]
+    },
+    {
+      "kind": "requirement",
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "id": "fe-113",
+      "ref": "FE-113",
+      "evaluate": {
+        "method": "example"
+      },
+      "statement": "Every write to the partition SHALL be checked against the current key id and, when it depends on a read, against the record's version.",
+      "rationale": "The compare-and-swap that FE-013 proves of the rotation model.",
+      "section": "Privacy at rest",
+      "boundaryDetail": "the partition in IndexedDB",
+      "traces": [
+        "d-fe-7"
+      ]
+    },
+    {
+      "id": "fe-052",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-browser-copy-reached"
+      ],
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A reader's loss of permission (a role revoked, a removal from a team, a permission change) SHALL reach the browser copies of what it no longer permits at the browser's next connection, and no later than the realm's idle session lifetime.",
+      "rationale": "D-FE-11 applies to a loss of permission as it does to an erasure; without this nothing bounds how long a browser keeps drawing what its reader may no longer read.",
+      "ref": "FE-052",
+      "section": "The cache and its coherence",
+      "boundaryDetail": "the first answer after the browser connects, and the idle session lifetime",
+      "traces": [
+        "d-fe-11",
+        "d-8800",
+        "g-19"
+      ]
+    },
+    {
+      "id": "fe-027",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "Every answer the gateway gives the web application (a pong or a reply) SHALL carry the tenant epoch tag and ordinal, the principal's access generation, the floor generation, the erasure epochs of the object types concerned and the request's echoed nonce, a reply also its read stamp, and a view reply the header Cache-Control: no-store.",
+      "rationale": "The client cache theorems (FE-001 to FE-019) are proved on the assumption that answers carry these fields; this is the server half that makes the assumption true.",
+      "ref": "FE-027",
+      "section": "Stamps and notices at the gateway",
+      "boundaryDetail": "every pong and every reply of the gateway to the web application",
+      "traces": [
+        "d-fe-1",
+        "d-fe-8",
+        "g-19"
+      ]
+    },
+    {
+      "id": "fe-028",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-fe-ordinal-exceeds-served"
+      ],
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A rotation of a tenant's epoch nonce (a restore, a control-directory restore, a re-creation, a lease acquisition or an import) SHALL set the ordinal to the greater of the previous ordinal plus one and the rotation time in milliseconds, persisted with the nonce, so that it exceeds every ordinal the host name has served.",
+      "rationale": "A client switches epoch on a higher ordinal (FE-044); an ordinal taken from a restored snapshot could fall to or below one already served and leave a client on the old epoch.",
+      "ref": "FE-028",
+      "section": "Stamps and notices at the gateway",
+      "boundaryDetail": "the tenant epoch nonce and ordinal kept beside the tenant's host name",
+      "traces": [
+        "d-fe-1",
+        "g-19"
+      ]
+    },
+    {
+      "id": "fe-029",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-17",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A key destruction SHALL raise, in its own transaction, the erasure epoch of exactly the object types that have a field sealed under the destroyed key, and of no other type.",
+      "rationale": "A destruction raises no generation (D-350), so the per-type erasure epoch is the only signal that tells a browser to drop opened values; raising it for other types would purge caches for nothing.",
+      "ref": "FE-029",
+      "section": "Stamps and notices at the gateway",
+      "boundaryDetail": "the transaction of a key destruction",
+      "traces": [
+        "d-fe-8",
+        "g-19"
+      ]
+    },
+    {
+      "id": "fe-030",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "property"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "For a view that joins records or follows references, a key destruction SHALL change the reply's vector of erasure epochs exactly when a sealed field the view opens, directly, through a Read policy or through a derivation, is under the destroyed key.",
+      "rationale": "A view that opens a sealed field through a policy or a derivation would otherwise keep its plaintext current in the browser after the field's key is gone (CPY-004).",
+      "ref": "FE-030",
+      "section": "Stamps and notices at the gateway",
+      "boundaryDetail": "the epoch vector of a reply to a view that joins or follows references",
+      "traces": [
+        "d-fe-8",
+        "d-fe-12",
+        "g-19"
+      ]
+    },
+    {
+      "id": "fe-031",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-fe-epoch-read-before-open"
+      ],
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A read that opens a sealed field SHALL take the erasure epochs it stamps its reply with before, or atomically with, opening the field.",
+      "rationale": "Taken after the open, a destruction between the two would stamp erased plaintext with the new epoch, and the browser would keep it as current.",
+      "ref": "FE-031",
+      "section": "Stamps and notices at the gateway",
+      "boundaryDetail": "a read that opens a sealed field",
+      "traces": [
+        "d-fe-8",
+        "g-19"
+      ]
+    },
+    {
+      "id": "fe-032",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "Only a change to a Read policy, or to a team or role definition that a policy reads, SHALL raise the tenant's policy generation, a change of membership, grant, restriction or permission raising only the access generation of the principals it concerns.",
+      "rationale": "The floor a client purges below is the greater of the two generations; raising the tenant's generation for one principal's change would purge every principal's cache in the tenant.",
+      "ref": "FE-032",
+      "section": "Stamps and notices at the gateway",
+      "boundaryDetail": "the tenant's policy generation and each principal's access generation",
+      "traces": [
+        "d-fe-1",
+        "g-19"
+      ]
+    },
+    {
+      "id": "fe-033",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "The frames of one live connection SHALL be chained, each naming the stamp it starts from, its own stamp and every key touched in between, with a heartbeat frame every interval, a reconnection with after=seq either replaying from the recorded generation or answering resync.",
+      "rationale": "FE-001 holds only in schedules whose frames name every key touched in their interval; a gap in the chain must be visible to the client.",
+      "ref": "FE-033",
+      "section": "Stamps and notices at the gateway",
+      "boundaryDetail": "the frames of one live connection",
+      "traces": [
+        "d-fe-12",
+        "g-19"
+      ]
+    },
+    {
+      "id": "fe-034",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A role or membership change SHALL notify every subscriber whose visible set it may alter, not only its subject, a restriction sending a restriction notice.",
+      "rationale": "A role revoked from a team changes what each of its members may read; notifying only the person whose record changed leaves the others drawing what they may no longer read.",
+      "ref": "FE-034",
+      "section": "Stamps and notices at the gateway",
+      "boundaryDetail": "notices of role, membership and restriction changes",
+      "traces": [
+        "d-fe-11",
+        "d-fe-12",
+        "g-19"
+      ]
+    },
+    {
+      "id": "fe-035",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-fe-frames-name-deferred"
+      ],
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A commit to an object type that a view's policies follow SHALL send a type-level frame, coalesced per connection per window, every other frame on the connection naming the deferred types or keeping its end stamp below the commit while it is deferred.",
+      "rationale": "A heartbeat sent during the coalescing window would otherwise advance the client past a commit it was never told of.",
+      "ref": "FE-035",
+      "section": "Stamps and notices at the gateway",
+      "boundaryDetail": "type-level frames and coalescing per connection",
+      "traces": [
+        "d-fe-12",
+        "g-19"
+      ]
+    },
+    {
+      "id": "fe-036",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A view SHALL be classified volatile exactly when its policies read the clock or its query cannot be resolved to the keys it reads.",
+      "rationale": "A volatile view is never drawn as current from the cache, since no frame can say when it changed.",
+      "ref": "FE-036",
+      "section": "Stamps and notices at the gateway",
+      "boundaryDetail": "the volatile flag of a view",
+      "traces": [
+        "d-fe-12",
+        "g-19"
+      ]
+    },
+    {
+      "id": "fe-037",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-fe-fence-with-retention"
+      ],
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A lookup of an idempotency key that is not committed SHALL record a tombstone for the tenant, principal and contract, kept for the key's retention and checked in the commit transaction, so that the original submission arriving after the lookup is refused.",
+      "rationale": "After a not-found lookup the client resends under a new key (FE-016); without a tombstone that lasts the key's retention, a delayed original would also commit and the write would apply twice.",
+      "ref": "FE-037",
+      "section": "Offline writes",
+      "boundaryDetail": "the lookup of an idempotency key",
+      "traces": [
+        "d-fe-5",
+        "g-206"
+      ]
+    },
+    {
+      "id": "fe-038",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "property"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "Publication SHALL decide who may see an event with the schema and memberships recorded with the event, sending resync for every write made outside a commit.",
+      "rationale": "Deciding visibility with the schema at publication time instead would notify readers of a change made under rules that no longer apply, and an out-of-commit write has no frame that could name it.",
+      "ref": "FE-038",
+      "section": "Stamps and notices at the gateway",
+      "boundaryDetail": "publication of notices",
+      "traces": [
+        "d-fe-12",
+        "g-19"
+      ]
+    },
+    {
+      "id": "fe-070",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-dependent-waits-for-create"
+      ],
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A queued write that depends on an earlier queued create SHALL wait unsent and without an idempotency key until the create's receipt has given it the real id, the rewrite of its local id being a compare-and-swap.",
+      "rationale": "Sent with the local id it would name a record the server does not have; keyed before its input is final, its key would stand for two different inputs (FE-014).",
+      "ref": "FE-070",
+      "section": "Offline writes",
+      "boundaryDetail": "the write queue in IndexedDB",
+      "traces": [
+        "d-fe-5",
+        "g-206"
+      ]
+    },
+    {
+      "id": "fe-071",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-queued-write-applied-once"
+      ],
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "The first-sending time of a queued write SHALL be durable before its first byte is sent, a write sent without an answer being resent under a new key only after a lookup by its key has answered.",
+      "rationale": "A reload between sending and recording would otherwise make the write look unsent, and a resend under a new key without a fenced lookup applies it twice.",
+      "ref": "FE-071",
+      "section": "Offline writes",
+      "boundaryDetail": "the write queue in IndexedDB and the lookup by key",
+      "traces": [
+        "d-fe-5",
+        "g-206"
+      ]
+    },
+    {
+      "id": "fe-072",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A queued write refused because its record moved on SHALL be resent only after the person has chosen the value of each conflicting field.",
+      "rationale": "A write decided offline on an old copy is the person's intent at that copy; merging it silently would apply a change nobody decided.",
+      "ref": "FE-072",
+      "section": "Offline writes",
+      "boundaryDetail": "the moved screen of a queued write",
+      "traces": [
+        "d-fe-5",
+        "g-206"
+      ]
+    },
+    {
+      "id": "fe-073",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A client below the server's minimum client version SHALL keep its queued writes, asking the person to reload.",
+      "rationale": "An old kernel must not send writes the server would misread, nor drop them; an unbounded queue would fill the device.",
+      "ref": "FE-073",
+      "section": "Offline writes",
+      "boundaryDetail": "the write queue in IndexedDB",
+      "traces": [
+        "d-fe-5",
+        "g-206"
+      ]
+    },
+    {
+      "id": "fe-111",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-queue-drains-on-reconnect"
+      ],
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "Writes queued while offline SHALL be sent by the leader tab when the browser connects again, without the person acting.",
+      "rationale": "The person was told the change was saved on the device; it must reach the server when it can.",
+      "ref": "FE-111",
+      "section": "Offline writes",
+      "boundaryDetail": "the leader tab's drain of the write queue",
+      "traces": [
+        "d-fe-5",
+        "d-fe-3",
+        "g-206"
+      ]
+    },
+    {
+      "id": "fe-061",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-tab-one-active-leader"
+      ],
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "Of the tabs a principal has open in one browser, at most one SHALL be the active leader holding the live connection, including after a frozen leader thaws.",
+      "rationale": "Two leaders would each drain the queue and each hold a socket; the lock and the thaw check keep it to one.",
+      "ref": "FE-061",
+      "section": "Tabs and the leader",
+      "boundaryDetail": "the Web Lock of a principal's partition and the leader's heartbeat",
+      "traces": [
+        "d-fe-3"
+      ]
+    },
+    {
+      "id": "fe-062",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-frozen-leader-steps-down"
+      ],
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A leader tab that is frozen SHALL be replaced by another tab once its heartbeat is stale, stepping down on thawing when it no longer holds the lock.",
+      "rationale": "A frozen tab holds its Web Lock but does nothing; without the steal the queue would wait for it, and without the thaw check it would lead alongside its replacement.",
+      "ref": "FE-062",
+      "section": "Tabs and the leader",
+      "boundaryDetail": "the leader's heartbeat in IndexedDB and the steal of the Web Lock",
+      "traces": [
+        "d-fe-3"
+      ]
+    },
+    {
+      "id": "fe-063",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "The behaviour of a leader tab that enters the back/forward cache while holding its Web Lock SHALL be exercised in Chromium and in Firefox and recorded.",
+      "rationale": "Whether a page in the back/forward cache keeps its lock is a fact of each browser, not of the design, so it is recorded evidence rather than a model property.",
+      "ref": "FE-063",
+      "section": "Tabs and the leader",
+      "boundaryDetail": "the back/forward cache with a held Web Lock",
+      "traces": [
+        "d-fe-3"
+      ]
+    },
+    {
+      "id": "fe-053",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "property"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "The specification SHALL mark as queueable only idempotent contracts outside the boundaries that D-FE-6 never allows offline.",
+      "rationale": "Held by the integrity rules never-queued-boundaries-queue-nothing and offline-queue-contracts-idempotent, which refuse an edit that breaks them.",
+      "ref": "FE-053",
+      "section": "Offline contracts",
+      "boundaryDetail": "the contract property offline and the boundary property neverQueued",
+      "traces": [
+        "d-fe-6"
+      ]
+    },
+    {
+      "id": "fe-054",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "While offline, the web application SHALL NOT queue a call of a contract that is not marked offline: queue, its control saying instead that it needs a connection.",
+      "rationale": "By default nothing may be queued (D-FE-6); the person must not be told a change was saved when it cannot be.",
+      "ref": "FE-054",
+      "section": "Offline contracts",
+      "boundaryDetail": "the controls of a contract not marked offline: queue",
+      "traces": [
+        "d-fe-6"
+      ]
+    },
+    {
+      "id": "fe-055",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "The generated contracts module of the web application SHALL list as queueable exactly the contracts the specification marks offline: queue.",
+      "rationale": "The kernel decides what to queue from the generated module, so it must agree with the specification.",
+      "ref": "FE-055",
+      "section": "Offline contracts",
+      "boundaryDetail": "web/src/generated/contracts.js",
+      "traces": [
+        "d-fe-6"
+      ]
+    },
+    {
+      "id": "fe-082",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-guarded-route-signed-out-prompts",
+        "m-guarded-route-never-error-signed-out"
+      ],
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A screen whose auth is session, opened without a session, SHALL draw the sign-in prompt with a link that carries the route as next, including when its view request is answered unauthenticated.",
+      "rationale": "An unauthenticated refusal on a guarded route means the person must sign in, not that the page failed; drawing 'could not be loaded' left them with no way on (WG-5604).",
+      "ref": "FE-082",
+      "section": "Routing and sign-in",
+      "boundaryDetail": "the drawing of a screen whose auth is session",
+      "traces": [
+        "d-fe-4"
+      ]
+    },
+    {
+      "id": "fe-039",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A record write carrying an expected-epoch that is not the tenant's current epoch SHALL be refused with conflict and change nothing, even when its expected-version matches.",
+      "rationale": "A restore can bring a record's version back to a number the client saw; only the epoch tells the two apart (FE-007 proves it of the model).",
+      "ref": "FE-039",
+      "section": "Offline writes",
+      "boundaryDetail": "record write contracts: the expected-epoch input",
+      "traces": [
+        "d-fe-5",
+        "g-206"
+      ]
+    },
+    {
+      "id": "fe-040",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A write to a contract that declares the tenant-generation guard, carrying an expected tenant generation, SHALL be refused with conflict when any commit has happened in the tenant since that generation, and committed otherwise.",
+      "rationale": "Some writes are decided on the whole tenant (a settings page), not on one record; the guard makes them fail rather than overwrite a change they never saw.",
+      "ref": "FE-040",
+      "section": "Offline writes",
+      "boundaryDetail": "a write contract that declares the tenant-generation guard",
+      "traces": [
+        "d-fe-5",
+        "g-206"
+      ]
+    },
+    {
+      "id": "fe-041",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "property"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "The specification compiler SHALL refuse the tenant-generation guard on a contract that is not a write.",
+      "rationale": "A guard on a read has nothing to protect and would only make reads fail.",
+      "ref": "FE-041",
+      "section": "Offline writes",
+      "boundaryDetail": "the specification compiler's check of contract guards",
+      "traces": [
+        "d-fe-5"
+      ]
+    },
+    {
+      "id": "fe-042",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "The kernel SHALL draw a cached view as current only at the known stamp and within the contact bound, as checked but not refetched at the known stamp past the bound, and labelled with its age otherwise.",
+      "rationale": "The JavaScript of Strata.Client.Cache.read (FE-001, FE-009).",
+      "ref": "FE-042",
+      "section": "The cache and its coherence",
+      "boundaryDetail": "the kernel's cache module",
+      "traces": [
+        "d-fe-1",
+        "g-19"
+      ]
+    },
+    {
+      "id": "fe-043",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A new erasure epoch for a type, or a new floor, SHALL delete the cache entries it affects, a late put below the floor or of an older epoch being dropped.",
+      "rationale": "The JavaScript of FE-012 and FE-015.",
+      "ref": "FE-043",
+      "section": "The cache and its coherence",
+      "boundaryDetail": "the kernel's cache module",
+      "traces": [
+        "d-fe-1",
+        "d-fe-8",
+        "g-19"
+      ]
+    },
+    {
+      "id": "fe-044",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "The kernel SHALL switch tenant epoch only on a higher ordinal or on an answer, matched by its echoed nonce, to a request sent after the last switch, purging the cache and resetting the generation, floor and epochs in the same transaction.",
+      "rationale": "The JavaScript of FE-018 and FE-019.",
+      "ref": "FE-044",
+      "section": "The cache and its coherence",
+      "boundaryDetail": "the kernel's cache module",
+      "traces": [
+        "d-fe-1",
+        "g-19"
+      ]
+    },
+    {
+      "id": "fe-045",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "Only an answer that echoes its request's nonce SHALL count as contact, dated by the request's send time, a pending nonce being dropped when answered, abandoned or older than the contact bound.",
+      "rationale": "A frame, or an answer replayed or with a stale nonce, says nothing about how current the client is (C6).",
+      "ref": "FE-045",
+      "section": "The cache and its coherence",
+      "boundaryDetail": "the kernel's cache module",
+      "traces": [
+        "d-fe-1",
+        "g-19"
+      ]
+    },
+    {
+      "id": "fe-046",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A frame from stamp a to stamp b SHALL carry forward the entries read in [a, b] that it does not name and drop those it names.",
+      "rationale": "The JavaScript of the frame step of Strata.Client.Cache.",
+      "ref": "FE-046",
+      "section": "The cache and its coherence",
+      "boundaryDetail": "the kernel's cache module",
+      "traces": [
+        "d-fe-12",
+        "g-19"
+      ]
+    },
+    {
+      "id": "fe-047",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "The leader tab SHALL ping on welcome and relay its contact times to the other tabs as epoch times.",
+      "rationale": "Followers have no socket; they judge currency from the leader's contact.",
+      "ref": "FE-047",
+      "section": "The cache and its coherence",
+      "boundaryDetail": "the leader tab",
+      "traces": [
+        "d-fe-3",
+        "g-19"
+      ]
+    },
+    {
+      "id": "fe-048",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A visibility change, or the first message after a gap in the timers, SHALL make the kernel read the time again and decide what is current again before the next render is posted.",
+      "rationale": "A tab that slept would otherwise draw as current what was current when it fell asleep (C4).",
+      "ref": "FE-048",
+      "section": "The cache and its coherence",
+      "boundaryDetail": "the kernel's cache module",
+      "traces": [
+        "d-fe-1",
+        "g-19"
+      ]
+    },
+    {
+      "id": "fe-049",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "After signing in again, nothing from the partition SHALL be decrypted or drawn before the first answer's stamp, floor and epochs are applied.",
+      "rationale": "The partition may hold values changed or erased while the session was away (D-FE-11).",
+      "ref": "FE-049",
+      "section": "The cache and its coherence",
+      "boundaryDetail": "the kernel's cache module",
+      "traces": [
+        "d-fe-1",
+        "d-fe-11",
+        "g-19"
+      ]
+    },
+    {
+      "id": "fe-050",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "The kernel's cache module SHALL import no storage, crypto or network API.",
+      "rationale": "Keeping it pure is what lets it be checked against the Lean model differentially (FE-051).",
+      "ref": "FE-050",
+      "section": "The cache and its coherence",
+      "boundaryDetail": "the kernel's cache module",
+      "traces": [
+        "d-fe-1"
+      ]
+    },
+    {
+      "id": "fe-051",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "property"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "The kernel's cache, queue, rotation, fence and draft code SHALL produce the same outcomes as the Lean executable of Strata.Client.Cache, Queue, Privacy and Drafts on every seeded schedule the differential generator produces, each listed mutant of the code making the check fail.",
+      "rationale": "The Lean theorems are about the model; the differential check ties the JavaScript to it, as KRN-016 does for the Rust kernel.",
+      "ref": "FE-051",
+      "section": "The cache and its coherence",
+      "boundaryDetail": "the client models of the kernel and the Lean executable",
+      "traces": [
+        "d-fe-1",
+        "d-fe-5",
+        "d-fe-7"
+      ]
+    },
+    {
+      "id": "fe-056",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-4",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "The identity service SHALL return a device's key share only to a session of the device's enrolled principal that presents the device's secret.",
+      "rationale": "The share opens the device's data at rest; anyone else, or the right person on another device, must not get it.",
+      "ref": "FE-056",
+      "section": "Privacy at rest",
+      "boundaryDetail": "the identity service's device share",
+      "traces": [
+        "d-fe-7"
+      ]
+    },
+    {
+      "id": "fe-057",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "No WebCrypto call SHALL run inside an IndexedDB transaction.",
+      "rationale": "A transaction closes at the first await of something that is not IndexedDB; the checks are the compare-and-swap that FE-013 proves of the rotation model.",
+      "ref": "FE-057",
+      "section": "Privacy at rest",
+      "boundaryDetail": "the partition in IndexedDB",
+      "traces": [
+        "d-fe-7"
+      ]
+    },
+    {
+      "id": "fe-058",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A heartbeat SHALL write no record ciphertext.",
+      "rationale": "A heartbeat every few seconds that rewrote ciphertext would wear the disk and widen the window for a torn write.",
+      "ref": "FE-058",
+      "section": "Privacy at rest",
+      "boundaryDetail": "the leader's heartbeat",
+      "traces": [
+        "d-fe-3",
+        "d-fe-7"
+      ]
+    },
+    {
+      "id": "fe-059",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "Keeping a derived key in IndexedDB SHALL be refused unless the realm has opted in to keeping data usable offline beyond a session.",
+      "rationale": "A kept key is what makes an opted-in device's data readable offline; without the opt-in the key lives only in memory.",
+      "ref": "FE-059",
+      "section": "Privacy at rest",
+      "boundaryDetail": "the realm setting that keeps derived keys",
+      "traces": [
+        "d-fe-7",
+        "d-fe-11"
+      ]
+    },
+    {
+      "id": "fe-060",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-4",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A restore of the identity database SHALL apply again the deletions of device shares and secrets recorded after its point.",
+      "rationale": "Otherwise a restore would bring back the share of a device that signed out, and its data would open again.",
+      "ref": "FE-060",
+      "section": "Privacy at rest",
+      "boundaryDetail": "a restore of the identity database",
+      "traces": [
+        "d-fe-7"
+      ]
+    },
+    {
+      "id": "fe-064",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A reload while offline SHALL reach the shell, which starts the kernel in offline mode.",
+      "rationale": "Without it an offline reload shows the browser's own error page and the queued work is out of reach.",
+      "ref": "FE-064",
+      "section": "The service worker and the shell",
+      "boundaryDetail": "the service worker",
+      "traces": [
+        "d-fe-2"
+      ]
+    },
+    {
+      "id": "fe-065",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-nav-falls-back-to-shell"
+      ],
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A navigation with no answer by the navigation timeout SHALL fall back to the shell.",
+      "rationale": "A network that lies (captive portals, a dead link with a live socket) would otherwise leave the page blank for as long as the browser waits.",
+      "ref": "FE-065",
+      "section": "The service worker and the shell",
+      "boundaryDetail": "the service worker's navigation handling",
+      "traces": [
+        "d-fe-2"
+      ]
+    },
+    {
+      "id": "fe-066",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "The service worker's caches SHALL hold no page with its bootstrap block and no reply of /api/view or /api/session.",
+      "rationale": "The Cache API is not encrypted and outlives a session; personal data belongs only in the encrypted partition (D-FE-7).",
+      "ref": "FE-066",
+      "section": "The service worker and the shell",
+      "boundaryDetail": "the service worker's caches",
+      "traces": [
+        "d-fe-2"
+      ]
+    },
+    {
+      "id": "fe-067",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "The shell served at /app-shell SHALL carry the same Content-Security-Policy as the page.",
+      "rationale": "The shell runs the same kernel; a weaker policy on it would be a way round the page's.",
+      "ref": "FE-067",
+      "section": "The service worker and the shell",
+      "boundaryDetail": "GET /app-shell",
+      "traces": [
+        "d-fe-2",
+        "d-fe-9"
+      ]
+    },
+    {
+      "id": "fe-068",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "The web application SHALL register no service worker from an address other than /sw.js.",
+      "rationale": "A service worker controls every request of its scope; registering one from another address is the classic way to take a site over.",
+      "ref": "FE-068",
+      "section": "The service worker and the shell",
+      "boundaryDetail": "acceptWorkerUrl",
+      "traces": [
+        "d-fe-2"
+      ]
+    },
+    {
+      "id": "fe-069",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-sw-not-activated-mid-drain"
+      ],
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A new build's service worker SHALL NOT activate while the leader tab is draining the write queue.",
+      "rationale": "Activation can reload the page under the leader mid-send, between its durable first-sending record and the answer.",
+      "ref": "FE-069",
+      "section": "The service worker and the shell",
+      "boundaryDetail": "the activation of a new build's service worker",
+      "traces": [
+        "d-fe-2",
+        "d-fe-3"
+      ]
+    },
+    {
+      "id": "fe-074",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "The web application's QR encoder SHALL produce, for the worked example of ISO/IEC 18004 (byte mode, error correction M), the module matrix the standard gives.",
+      "rationale": "The encoder replaces a third-party package (D-FE-9); the standard's own example is the independent check.",
+      "ref": "FE-074",
+      "section": "No third-party runtime code",
+      "boundaryDetail": "the web application's QR encoder",
+      "traces": [
+        "d-fe-9"
+      ]
+    },
+    {
+      "id": "fe-075",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "property"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "For every version from 1 to 10, the QR encoder's matrix SHALL equal the fixture frozen from an independent encoder.",
+      "rationale": "One worked example does not cover masking and version selection; frozen fixtures do.",
+      "ref": "FE-075",
+      "section": "No third-party runtime code",
+      "boundaryDetail": "the web application's QR encoder",
+      "traces": [
+        "d-fe-9"
+      ]
+    },
+    {
+      "id": "fe-076",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "The built web bundle SHALL contain no module whose source path lies under node_modules.",
+      "rationale": "This is the check that holds D-FE-9 for the QR encoder, the fonts and anything added later.",
+      "ref": "FE-076",
+      "section": "No third-party runtime code",
+      "boundaryDetail": "the built web bundle",
+      "traces": [
+        "d-fe-9"
+      ]
+    },
+    {
+      "id": "fe-077",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "The built pages SHALL load their fonts only from the site's own /assets, built from the fonts vendored in the repository.",
+      "rationale": "A font from a third-party host tells that host who reads the site.",
+      "ref": "FE-077",
+      "section": "No third-party runtime code",
+      "boundaryDetail": "the built pages and /assets",
+      "traces": [
+        "d-fe-9"
+      ]
+    },
+    {
+      "id": "fe-078",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "Every uiScenario SHALL pass in the headless kernel runner, each step that needs a browser being reported as skipped with its reason.",
+      "rationale": "Running the journeys without a browser makes them fast enough to run on every change (D-FE-10).",
+      "ref": "FE-078",
+      "section": "Testing",
+      "boundaryDetail": "the headless runner of the uiScenarios",
+      "traces": [
+        "d-fe-10"
+      ]
+    },
+    {
+      "id": "fe-079",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "property"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "Under any seeded fault schedule at the driver boundary (lost, delayed and repeated replies, a dropped socket, a network cut, a reload, a second tab), ui-reconnect-catches-up SHALL pass, reproducibly from its seed, while a reconnect mutant makes it fail.",
+      "rationale": "The reconnect logic is where the cache theorems meet the network; seeded faults make a failure reproducible.",
+      "ref": "FE-079",
+      "section": "Testing",
+      "boundaryDetail": "the driver boundary of the headless runner",
+      "traces": [
+        "d-fe-10"
+      ]
+    },
+    {
+      "id": "fe-080",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "The record picker of a reference field SHALL be form-associated, submitting its value through the native form and matching :invalid when it is required and empty.",
+      "rationale": "A custom element that is not form-associated breaks native validation and submission.",
+      "ref": "FE-080",
+      "section": "Web Components",
+      "boundaryDetail": "the record picker of a reference field",
+      "traces": [
+        "d-fe-4"
+      ]
+    },
+    {
+      "id": "fe-081",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "example"
+      },
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "statement": "A custom element SHALL hold no application state, so that drawing the same view model twice changes no element.",
+      "rationale": "The kernel decides and the elements draw (D-FE-4); state in an element would be a second source of truth.",
+      "ref": "FE-081",
+      "section": "Web Components",
+      "boundaryDetail": "the custom elements of web/src/components",
+      "traces": [
+        "d-fe-4"
+      ]
+    },
     {"id":"fe-001","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"frontend","lifecycle":"active","boundary":"b-13","milestone":6,"realisation":"checked","statement":"In the client cache model, in every schedule whose frames name every key touched in their interval, an answer returned as current SHALL be the server's opened value at the generation and erasure epoch the client last heard.","rationale":"Completeness of notices is the server's obligation; given it, a current answer is exactly what the server held at the stamp the client knows.","checkedBy":["lean/Strata/Client/Cache.lean::current_value","lean/Strata/Client/Cache.lean::run_coh"],"ref":"FE-001","section":"The cache and its coherence","boundaryDetail":"`Strata.Client.Cache.read`","traces":["d-fe-1","d-fe-12","g-19","g-20"]},
     {"id":"fe-009","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"frontend","lifecycle":"active","boundary":"b-13","milestone":6,"realisation":"checked","statement":"In the client cache model, a cached value that is not returned as current SHALL be returned labelled with the generation it was read at.","rationale":"Offline and while catching up, an older copy is still useful to read, as long as it says how old it is.","checkedBy":["lean/Strata/Client/Cache.lean::read_stale_older"],"ref":"FE-009","section":"The cache and its coherence","boundaryDetail":"`Strata.Client.Cache.read`","traces":["d-fe-1","g-206"]},
     {"id":"fe-002","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"frontend","lifecycle":"active","boundary":"b-13","milestone":6,"realisation":"checked","statement":"In the client cache model, a commit receipt read and sent at the server's current stamp, answering a request sent within the contact bound, SHALL make the next read of the written key return the committed value as current.","rationale":"A person who saves sees what they saved, not an older copy.","checkedBy":["lean/Strata/Client/Cache.lean::read_after_commit","lean/Strata/Client/Cache.lean::receipt_read"],"ref":"FE-002","section":"The cache and its coherence","boundaryDetail":"`Strata.Client.Cache.put`","traces":["d-fe-1","g-206"]},
@@ -50,5 +1351,2500 @@
     {"id":"fe-024","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"frontend","lifecycle":"active","boundary":"b-13","milestone":6,"realisation":"checked","statement":"The DOM operations that the browser kernel emits for any tenant script output SHALL create no script-capable element (script, iframe, object, embed, base, link or meta).","rationale":"Script output becomes page content only through the closed DOM vocabulary of WG-5677, so no output can carry script into the page.","checkedBy":["lean/Strata/Client/Dom.lean::script_output_emits_no_script_element"],"ref":"FE-024","section":"Tenant scripts in the browser sandbox","boundaryDetail":"the DOM operations the browser kernel emits for a tenant script's UI tree","traces":["d-fe-14","k-12","d-204"]},
     {"id":"fe-025","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"frontend","lifecycle":"active","boundary":"b-13","milestone":6,"realisation":"checked","statement":"The DOM operations that the browser kernel emits for any tenant script output SHALL set no event-handler, style, srcdoc or formaction attribute.","rationale":"Script output becomes page content only through the closed DOM vocabulary of WG-5677, so no output can carry script into the page.","checkedBy":["lean/Strata/Client/Dom.lean::script_output_sets_no_handler_style_or_url"],"ref":"FE-025","section":"Tenant scripts in the browser sandbox","boundaryDetail":"the DOM operations the browser kernel emits for a tenant script's UI tree","traces":["d-fe-14","k-12","d-204"]},
     {"id":"fe-026","kind":"requirement","evaluate":{"method":"proof"},"check":"test","area":"frontend","lifecycle":"active","boundary":"b-13","milestone":6,"realisation":"checked","statement":"The DOM operations that the browser kernel emits for any tenant script output SHALL set href or src only to a URL that the trusted-URL policy accepts.","rationale":"Script output becomes page content only through the closed DOM vocabulary of WG-5677, so no output can carry script into the page.","checkedBy":["lean/Strata/Client/Dom.lean::script_output_sets_no_handler_style_or_url"],"ref":"FE-026","section":"Tenant scripts in the browser sandbox","boundaryDetail":"the DOM operations the browser kernel emits for a tenant script's UI tree","traces":["d-fe-14","k-12","d-204"]}
+  ],
+  "behaviors": [
+    {
+      "id": "fe-browser-copy-flow",
+      "name": "Browser copy of a changed value",
+      "subject": "web-application",
+      "initial": "fbc-live",
+      "description": "One value a browser holds (copy-browser-view, or copy-browser-view-offline on an opted-in device) and one server change that affects it. A notice purges it while connected; otherwise the first answer after connecting purges it before anything is drawn, and the idle session lifetime drops the key unless the device opted in (D-FE-11). The flag leak records a draw of the changed value after a connection that followed the change, or after the idle lifetime on a device that did not opt in. The idle lifetime is a step of its own, so no tick count is assumed.",
+      "variables": [
+        {
+          "name": "changed",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "held",
+          "type": "boolean",
+          "initial": true
+        },
+        {
+          "name": "keyHeld",
+          "type": "boolean",
+          "initial": true
+        },
+        {
+          "name": "optedIn",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "connected",
+          "type": "boolean",
+          "initial": true
+        },
+        {
+          "name": "reconnected",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "lifetimePassed",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "leak",
+          "type": "boolean",
+          "initial": false
+        }
+      ],
+      "states": [
+        {
+          "id": "fbc-live",
+          "name": "Holding the copy"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "fbc-opt-in",
+          "from": "fbc-live",
+          "to": "fbc-live",
+          "on": "fbc-opted-in",
+          "effects": [
+            {
+              "set": "optedIn",
+              "to": true
+            }
+          ]
+        },
+        {
+          "id": "fbc-change-online",
+          "from": "fbc-live",
+          "to": "fbc-live",
+          "on": "fbc-changed",
+          "guard": "connected",
+          "effects": [
+            {
+              "set": "changed",
+              "to": true
+            },
+            {
+              "emit": "fbc-notice"
+            }
+          ]
+        },
+        {
+          "id": "fbc-change-offline",
+          "from": "fbc-live",
+          "to": "fbc-live",
+          "on": "fbc-changed",
+          "effects": [
+            {
+              "set": "changed",
+              "to": true
+            }
+          ]
+        },
+        {
+          "id": "fbc-notice-purge",
+          "from": "fbc-live",
+          "to": "fbc-live",
+          "on": "fbc-notice",
+          "effects": [
+            {
+              "set": "held",
+              "to": false
+            }
+          ]
+        },
+        {
+          "id": "fbc-go-offline",
+          "from": "fbc-live",
+          "to": "fbc-live",
+          "on": "fbc-offline",
+          "effects": [
+            {
+              "set": "connected",
+              "to": false
+            }
+          ]
+        },
+        {
+          "id": "fbc-connect-draws-before-stamp",
+          "from": "fbc-live",
+          "to": "fbc-live",
+          "on": "fbc-online",
+          "faultOnly": true,
+          "description": "Defect: the page draws before the first answer's stamp and floor are applied.",
+          "effects": [
+            {
+              "set": "connected",
+              "to": true
+            },
+            {
+              "set": "reconnected",
+              "to": "reconnected || changed"
+            }
+          ]
+        },
+        {
+          "id": "fbc-connect",
+          "from": "fbc-live",
+          "to": "fbc-live",
+          "on": "fbc-online",
+          "effects": [
+            {
+              "set": "connected",
+              "to": true
+            },
+            {
+              "set": "reconnected",
+              "to": "reconnected || changed"
+            },
+            {
+              "set": "held",
+              "to": "held && !changed"
+            }
+          ]
+        },
+        {
+          "id": "fbc-idle-ignored",
+          "from": "fbc-live",
+          "to": "fbc-live",
+          "on": "fbc-idle-lifetime-passed",
+          "guard": "!optedIn",
+          "faultOnly": true,
+          "description": "Defect: the session's key is kept past the idle lifetime on a device that did not opt in.",
+          "effects": [
+            {
+              "set": "lifetimePassed",
+              "to": true
+            }
+          ]
+        },
+        {
+          "id": "fbc-idle-expire",
+          "from": "fbc-live",
+          "to": "fbc-live",
+          "on": "fbc-idle-lifetime-passed",
+          "effects": [
+            {
+              "set": "lifetimePassed",
+              "to": true
+            },
+            {
+              "set": "keyHeld",
+              "to": "keyHeld && optedIn"
+            }
+          ]
+        },
+        {
+          "id": "fbc-draw-copy",
+          "from": "fbc-live",
+          "to": "fbc-live",
+          "on": "fbc-draw",
+          "effects": [
+            {
+              "set": "leak",
+              "to": "leak || (held && keyHeld && changed && (reconnected || (lifetimePassed && !optedIn)))"
+            },
+            {
+              "emit": "fbc-drawn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fe-notice-publisher",
+      "name": "Frames of one connection around a deferred commit",
+      "subject": "gateway",
+      "initial": "fnp-live",
+      "description": "The frames the gateway sends one connection while a commit to a followed type is deferred for coalescing (FE-035). The flag skipped records a frame whose interval covers the deferred commit without naming it.",
+      "variables": [
+        {
+          "name": "deferred",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "skipped",
+          "type": "boolean",
+          "initial": false
+        }
+      ],
+      "states": [
+        {
+          "id": "fnp-live",
+          "name": "Connection open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "fnp-defer",
+          "from": "fnp-live",
+          "to": "fnp-live",
+          "on": "fnp-commit-deferred",
+          "effects": [
+            {
+              "set": "deferred",
+              "to": true
+            }
+          ]
+        },
+        {
+          "id": "fnp-heartbeat-skips-deferred",
+          "from": "fnp-live",
+          "to": "fnp-live",
+          "on": "fnp-heartbeat-due",
+          "guard": "deferred",
+          "faultOnly": true,
+          "description": "Defect: the heartbeat advances the frame's end stamp past the deferred commit without naming it.",
+          "effects": [
+            {
+              "set": "skipped",
+              "to": true
+            },
+            {
+              "emit": "fnp-frame"
+            }
+          ]
+        },
+        {
+          "id": "fnp-heartbeat",
+          "from": "fnp-live",
+          "to": "fnp-live",
+          "on": "fnp-heartbeat-due",
+          "effects": [
+            {
+              "emit": "fnp-frame"
+            }
+          ]
+        },
+        {
+          "id": "fnp-window-flush",
+          "from": "fnp-live",
+          "to": "fnp-live",
+          "on": "fnp-window-end",
+          "effects": [
+            {
+              "set": "deferred",
+              "to": false
+            },
+            {
+              "emit": "fnp-frame"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fe-fence-store",
+      "name": "Idempotency key with a lookup fence",
+      "subject": "gateway",
+      "initial": "ffs-unseen",
+      "description": "One queued write's idempotency key at the gateway (FE-037). A lookup that finds the key not committed fences it with a tombstone kept for the key's retention, and the client resends under a new key. applied counts commits under the original key, appliedNew under the new one.",
+      "variables": [
+        {
+          "name": "applied",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "appliedNew",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "ffs-unseen",
+          "name": "Key not seen"
+        },
+        {
+          "id": "ffs-committed",
+          "name": "Key committed"
+        },
+        {
+          "id": "ffs-fenced",
+          "name": "Key fenced by a lookup"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "ffs-commit",
+          "from": "ffs-unseen",
+          "to": "ffs-committed",
+          "on": "ffs-original",
+          "effects": [
+            {
+              "set": "applied",
+              "to": "applied + 1"
+            }
+          ]
+        },
+        {
+          "id": "ffs-lookup-unfenced",
+          "from": "ffs-unseen",
+          "to": "ffs-unseen",
+          "on": "ffs-lookup",
+          "faultOnly": true,
+          "description": "Defect: the lookup answers not found without recording a tombstone.",
+          "effects": [
+            {
+              "emit": "ffs-lookup-not-found"
+            }
+          ]
+        },
+        {
+          "id": "ffs-lookup-fence",
+          "from": "ffs-unseen",
+          "to": "ffs-fenced",
+          "on": "ffs-lookup",
+          "effects": [
+            {
+              "emit": "ffs-lookup-not-found"
+            }
+          ]
+        },
+        {
+          "id": "ffs-lookup-found",
+          "from": "ffs-committed",
+          "to": "ffs-committed",
+          "on": "ffs-lookup"
+        },
+        {
+          "id": "ffs-tombstone-expired-early",
+          "from": "ffs-fenced",
+          "to": "ffs-committed",
+          "on": "ffs-original",
+          "faultOnly": true,
+          "description": "Defect: the tombstone is dropped before the key's retention, and the late original commits.",
+          "effects": [
+            {
+              "set": "applied",
+              "to": "applied + 1"
+            }
+          ]
+        },
+        {
+          "id": "ffs-refuse-original",
+          "from": "ffs-fenced",
+          "to": "ffs-fenced",
+          "on": "ffs-original",
+          "effects": [
+            {
+              "emit": "ffs-refused"
+            }
+          ]
+        },
+        {
+          "id": "ffs-resend-unseen",
+          "from": "ffs-unseen",
+          "to": "ffs-unseen",
+          "on": "ffs-lookup-not-found",
+          "effects": [
+            {
+              "set": "appliedNew",
+              "to": "appliedNew + 1"
+            }
+          ]
+        },
+        {
+          "id": "ffs-resend-fenced",
+          "from": "ffs-fenced",
+          "to": "ffs-fenced",
+          "on": "ffs-lookup-not-found",
+          "effects": [
+            {
+              "set": "appliedNew",
+              "to": "appliedNew + 1"
+            }
+          ]
+        },
+        {
+          "id": "ffs-resend-committed",
+          "from": "ffs-committed",
+          "to": "ffs-committed",
+          "on": "ffs-lookup-not-found",
+          "effects": [
+            {
+              "set": "appliedNew",
+              "to": "appliedNew + 1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fe-tenant-ordinal",
+      "name": "Tenant epoch ordinal",
+      "subject": "gateway",
+      "initial": "fto-live",
+      "description": "The ordinal of a tenant's epoch nonce (FE-028). It is set at each rotation to the greater of the previous ordinal plus one and the rotation time (a tick here stands for the millisecond clock), and persisted with the nonce beside the host name. maxServed is the highest ordinal served; the flag stale records a rotation whose ordinal does not exceed it.",
+      "variables": [
+        {
+          "name": "ordinal",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "maxServed",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "snap",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "stale",
+          "type": "boolean",
+          "initial": false
+        }
+      ],
+      "states": [
+        {
+          "id": "fto-live",
+          "name": "Serving"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "fto-serve-higher",
+          "from": "fto-live",
+          "to": "fto-live",
+          "on": "fto-served",
+          "guard": "ordinal > maxServed",
+          "effects": [
+            {
+              "set": "maxServed",
+              "to": "ordinal"
+            }
+          ]
+        },
+        {
+          "id": "fto-serve",
+          "from": "fto-live",
+          "to": "fto-live",
+          "on": "fto-served"
+        },
+        {
+          "id": "fto-take-snapshot",
+          "from": "fto-live",
+          "to": "fto-live",
+          "on": "fto-snapshot",
+          "effects": [
+            {
+              "set": "snap",
+              "to": "ordinal"
+            }
+          ]
+        },
+        {
+          "id": "fto-rotate-clock",
+          "from": "fto-live",
+          "to": "fto-live",
+          "on": "fto-rotated",
+          "guard": "time > ordinal",
+          "effects": [
+            {
+              "set": "stale",
+              "to": "stale || time <= maxServed"
+            },
+            {
+              "set": "ordinal",
+              "to": "time"
+            }
+          ]
+        },
+        {
+          "id": "fto-rotate-step",
+          "from": "fto-live",
+          "to": "fto-live",
+          "on": "fto-rotated",
+          "effects": [
+            {
+              "set": "stale",
+              "to": "stale || ordinal + 1 <= maxServed"
+            },
+            {
+              "set": "ordinal",
+              "to": "ordinal + 1"
+            }
+          ]
+        },
+        {
+          "id": "fto-restore-from-snapshot",
+          "from": "fto-live",
+          "to": "fto-live",
+          "on": "fto-restored",
+          "guard": "time <= snap + 1",
+          "faultOnly": true,
+          "description": "Defect: the restore takes the ordinal from the snapshot it restores.",
+          "effects": [
+            {
+              "set": "stale",
+              "to": "stale || snap + 1 <= maxServed"
+            },
+            {
+              "set": "ordinal",
+              "to": "snap + 1"
+            }
+          ]
+        },
+        {
+          "id": "fto-restore-clock",
+          "from": "fto-live",
+          "to": "fto-live",
+          "on": "fto-restored",
+          "guard": "time > ordinal",
+          "effects": [
+            {
+              "set": "stale",
+              "to": "stale || time <= maxServed"
+            },
+            {
+              "set": "ordinal",
+              "to": "time"
+            }
+          ]
+        },
+        {
+          "id": "fto-restore-step",
+          "from": "fto-live",
+          "to": "fto-live",
+          "on": "fto-restored",
+          "effects": [
+            {
+              "set": "stale",
+              "to": "stale || ordinal + 1 <= maxServed"
+            },
+            {
+              "set": "ordinal",
+              "to": "ordinal + 1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fe-epoch-key",
+      "name": "Subject key and erasure epoch",
+      "subject": "key-service",
+      "initial": "fek-live",
+      "description": "The key a field is sealed under and the erasure epoch of its type.",
+      "variables": [
+        {
+          "name": "epoch",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "keyAlive",
+          "type": "boolean",
+          "initial": true
+        }
+      ],
+      "states": [
+        {
+          "id": "fek-live",
+          "name": "Key state"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "fek-destroy",
+          "from": "fek-live",
+          "to": "fek-live",
+          "on": "feo-key-destroyed",
+          "effects": [
+            {
+              "set": "keyAlive",
+              "to": false
+            },
+            {
+              "set": "epoch",
+              "to": "epoch + 1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fe-epoch-reader",
+      "name": "Read of a sealed field",
+      "subject": "gateway",
+      "initial": "feo-idle",
+      "description": "A read that opens a sealed field and stamps its reply with the erasure epoch (FE-031). The flag erasedCurrent records a reply carrying plaintext opened before a destruction but stamped with the epoch after it, which a browser would keep as current.",
+      "variables": [
+        {
+          "name": "readEpoch",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "openedPlain",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "erasedCurrent",
+          "type": "boolean",
+          "initial": false
+        }
+      ],
+      "states": [
+        {
+          "id": "feo-idle",
+          "name": "Not started"
+        },
+        {
+          "id": "feo-stamped",
+          "name": "Epochs read"
+        },
+        {
+          "id": "feo-opened-first",
+          "name": "Opened before the epochs"
+        },
+        {
+          "id": "feo-opened",
+          "name": "Opened and stamped"
+        },
+        {
+          "id": "feo-replied",
+          "name": "Replied"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "feo-open-before-epoch",
+          "from": "feo-idle",
+          "to": "feo-opened-first",
+          "on": "feo-read-start",
+          "faultOnly": true,
+          "description": "Defect: the field is opened first and the epochs read after.",
+          "effects": [
+            {
+              "set": "openedPlain",
+              "to": "fe-epoch-key.keyAlive"
+            }
+          ]
+        },
+        {
+          "id": "feo-read-epoch",
+          "from": "feo-idle",
+          "to": "feo-stamped",
+          "on": "feo-read-start",
+          "effects": [
+            {
+              "set": "readEpoch",
+              "to": "fe-epoch-key.epoch"
+            }
+          ]
+        },
+        {
+          "id": "feo-open",
+          "from": "feo-stamped",
+          "to": "feo-opened",
+          "on": "feo-read-open",
+          "effects": [
+            {
+              "set": "openedPlain",
+              "to": "fe-epoch-key.keyAlive"
+            }
+          ]
+        },
+        {
+          "id": "feo-epoch-after-open",
+          "from": "feo-opened-first",
+          "to": "feo-opened",
+          "on": "feo-read-open",
+          "effects": [
+            {
+              "set": "readEpoch",
+              "to": "fe-epoch-key.epoch"
+            }
+          ]
+        },
+        {
+          "id": "feo-send-reply",
+          "from": "feo-opened",
+          "to": "feo-replied",
+          "on": "feo-reply",
+          "effects": [
+            {
+              "set": "erasedCurrent",
+              "to": "openedPlain && readEpoch > 0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fe-queue-network",
+      "name": "Browser network link",
+      "subject": "web-application",
+      "initial": "fqn-link",
+      "description": "Whether the browser is online.",
+      "variables": [
+        {
+          "name": "online",
+          "type": "boolean",
+          "initial": true
+        }
+      ],
+      "states": [
+        {
+          "id": "fqn-link",
+          "name": "Link"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "fqn-down",
+          "from": "fqn-link",
+          "to": "fqn-link",
+          "on": "fq-net-down",
+          "effects": [
+            {
+              "set": "online",
+              "to": false
+            }
+          ]
+        },
+        {
+          "id": "fqn-up",
+          "from": "fqn-link",
+          "to": "fqn-link",
+          "on": "fq-net-up",
+          "effects": [
+            {
+              "set": "online",
+              "to": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fe-queue-client",
+      "name": "Offline write queue",
+      "subject": "web-application",
+      "initial": "fq-ready",
+      "description": "A queued create and an update that depends on it, drained by the leader tab (D-FE-5). The create's key (1, kept in IndexedDB) and its durable first-sending time survive a reload; a not-found lookup moves it to a new key (2). The update waits for the create's receipt.",
+      "variables": [
+        {
+          "name": "key",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "firstSentDurable",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "dependentSent",
+          "type": "boolean",
+          "initial": false
+        }
+      ],
+      "states": [
+        {
+          "id": "fq-ready",
+          "name": "Queued"
+        },
+        {
+          "id": "fq-sending",
+          "name": "Sent, no answer yet"
+        },
+        {
+          "id": "fq-unknown",
+          "name": "Outcome unknown"
+        },
+        {
+          "id": "fq-done",
+          "name": "Confirmed"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "fq-drain-send",
+          "from": "fq-ready",
+          "to": "fq-sending",
+          "on": "fq-drain",
+          "guard": "fe-queue-network.online",
+          "effects": [
+            {
+              "set": "firstSentDurable",
+              "to": true
+            },
+            {
+              "emit": "fq-send",
+              "payload": {
+                "key": "key"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fq-drain-on-online",
+          "from": "fq-ready",
+          "to": "fq-sending",
+          "on": "fq-net-up",
+          "effects": [
+            {
+              "set": "firstSentDurable",
+              "to": true
+            },
+            {
+              "emit": "fq-send",
+              "payload": {
+                "key": "key"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fq-dep-with-local-id",
+          "from": "fq-sending",
+          "to": "fq-sending",
+          "on": "fq-drain",
+          "faultOnly": true,
+          "description": "Defect: the dependent update is sent with the create's local id before the receipt.",
+          "effects": [
+            {
+              "set": "dependentSent",
+              "to": true
+            },
+            {
+              "emit": "fq-dep-send"
+            }
+          ]
+        },
+        {
+          "id": "fq-receipt",
+          "from": "fq-sending",
+          "to": "fq-done",
+          "on": "fq-reply",
+          "effects": [
+            {
+              "emit": "fq-confirmed"
+            }
+          ]
+        },
+        {
+          "id": "fq-timeout-new-key",
+          "from": "fq-sending",
+          "to": "fq-sending",
+          "on": "fq-timeout",
+          "faultOnly": true,
+          "description": "Defect: a write with no answer is resent under a new key without a lookup.",
+          "effects": [
+            {
+              "set": "key",
+              "to": 2
+            },
+            {
+              "emit": "fq-send",
+              "payload": {
+                "key": "2"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fq-timeout-lookup",
+          "from": "fq-sending",
+          "to": "fq-unknown",
+          "on": "fq-timeout",
+          "effects": [
+            {
+              "emit": "fq-lookup",
+              "payload": {
+                "key": "key"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fq-reload-redraws-key",
+          "from": "fq-sending",
+          "to": "fq-ready",
+          "on": "fq-reloaded",
+          "faultOnly": true,
+          "description": "Defect: the first-sending record was not durable, so the reloaded tab treats the write as unsent and draws a new key.",
+          "effects": [
+            {
+              "set": "key",
+              "to": 2
+            },
+            {
+              "set": "firstSentDurable",
+              "to": false
+            }
+          ]
+        },
+        {
+          "id": "fq-reload-durable",
+          "from": "fq-sending",
+          "to": "fq-unknown",
+          "on": "fq-reloaded",
+          "guard": "firstSentDurable",
+          "effects": [
+            {
+              "emit": "fq-lookup",
+              "payload": {
+                "key": "key"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fq-found",
+          "from": "fq-unknown",
+          "to": "fq-done",
+          "on": "fq-lookup-found",
+          "effects": [
+            {
+              "emit": "fq-confirmed"
+            }
+          ]
+        },
+        {
+          "id": "fq-not-found",
+          "from": "fq-unknown",
+          "to": "fq-sending",
+          "on": "fq-lookup-not-found",
+          "effects": [
+            {
+              "set": "key",
+              "to": 2
+            },
+            {
+              "emit": "fq-send",
+              "payload": {
+                "key": "2"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fq-late-reply",
+          "from": "fq-unknown",
+          "to": "fq-done",
+          "on": "fq-reply",
+          "effects": [
+            {
+              "emit": "fq-confirmed"
+            }
+          ]
+        },
+        {
+          "id": "fq-dep-after-receipt",
+          "from": "fq-done",
+          "to": "fq-done",
+          "on": "fq-drain",
+          "guard": "!dependentSent",
+          "effects": [
+            {
+              "set": "dependentSent",
+              "to": true
+            },
+            {
+              "emit": "fq-dep-send"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fe-queue-server",
+      "name": "Gateway idempotency keys of a queued write",
+      "subject": "gateway",
+      "initial": "fqs-live",
+      "description": "The two keys a queued create may be sent under (0 not seen, 1 committed, 2 fenced by a lookup). applied counts the commits of the one logical write across both keys.",
+      "variables": [
+        {
+          "name": "k1",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "k2",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "applied",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "fqs-live",
+          "name": "Keys"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "fqs-commit-1",
+          "from": "fqs-live",
+          "to": "fqs-live",
+          "on": "fq-send",
+          "guard": "event.key == 1 && k1 == 0",
+          "effects": [
+            {
+              "set": "k1",
+              "to": 1
+            },
+            {
+              "set": "applied",
+              "to": "applied + 1"
+            },
+            {
+              "emit": "fq-reply",
+              "payload": {
+                "key": "1"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fqs-repeat-1",
+          "from": "fqs-live",
+          "to": "fqs-live",
+          "on": "fq-send",
+          "guard": "event.key == 1 && k1 == 1",
+          "effects": [
+            {
+              "emit": "fq-reply",
+              "payload": {
+                "key": "1"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fqs-refuse-1",
+          "from": "fqs-live",
+          "to": "fqs-live",
+          "on": "fq-send",
+          "guard": "event.key == 1",
+          "effects": [
+            {
+              "emit": "fq-refused"
+            }
+          ]
+        },
+        {
+          "id": "fqs-commit-2",
+          "from": "fqs-live",
+          "to": "fqs-live",
+          "on": "fq-send",
+          "guard": "k2 == 0",
+          "effects": [
+            {
+              "set": "k2",
+              "to": 1
+            },
+            {
+              "set": "applied",
+              "to": "applied + 1"
+            },
+            {
+              "emit": "fq-reply",
+              "payload": {
+                "key": "2"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fqs-repeat-2",
+          "from": "fqs-live",
+          "to": "fqs-live",
+          "on": "fq-send",
+          "effects": [
+            {
+              "emit": "fq-reply",
+              "payload": {
+                "key": "2"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fqs-lookup-unfenced",
+          "from": "fqs-live",
+          "to": "fqs-live",
+          "on": "fq-lookup",
+          "guard": "k1 == 0",
+          "faultOnly": true,
+          "description": "Defect: the lookup answers not found without fencing the key.",
+          "effects": [
+            {
+              "emit": "fq-lookup-not-found"
+            }
+          ]
+        },
+        {
+          "id": "fqs-lookup-fence",
+          "from": "fqs-live",
+          "to": "fqs-live",
+          "on": "fq-lookup",
+          "guard": "k1 == 0",
+          "effects": [
+            {
+              "set": "k1",
+              "to": 2
+            },
+            {
+              "emit": "fq-lookup-not-found"
+            }
+          ]
+        },
+        {
+          "id": "fqs-lookup-found",
+          "from": "fqs-live",
+          "to": "fqs-live",
+          "on": "fq-lookup",
+          "guard": "k1 == 1",
+          "effects": [
+            {
+              "emit": "fq-lookup-found"
+            }
+          ]
+        },
+        {
+          "id": "fqs-lookup-fenced",
+          "from": "fqs-live",
+          "to": "fqs-live",
+          "on": "fq-lookup",
+          "effects": [
+            {
+              "emit": "fq-lookup-not-found"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fe-tab-lock",
+      "name": "Web Lock of a partition",
+      "subject": "web-application",
+      "initial": "ftl-lock",
+      "description": "The browser's exclusive Web Lock that makes one tab the leader (D-FE-3); holder and waiter are tab numbers, -1 for none. A steal moves it at once and tells the old holder. foreignActs counts leader work done by a tab that does not hold the lock, once that tab has had the chance to learn it lost it.",
+      "variables": [
+        {
+          "name": "holder",
+          "type": "number",
+          "initial": -1
+        },
+        {
+          "name": "waiter",
+          "type": "number",
+          "initial": -1
+        },
+        {
+          "name": "foreignActs",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "ftl-lock",
+          "name": "Lock"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "ftl-grant-free",
+          "from": "ftl-lock",
+          "to": "ftl-lock",
+          "on": "ftl-lock-request",
+          "guard": "holder == -1",
+          "effects": [
+            {
+              "set": "holder",
+              "to": "event.tab"
+            },
+            {
+              "emit": "ftl-granted",
+              "payload": {
+                "tab": "event.tab"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ftl-steal",
+          "from": "ftl-lock",
+          "to": "ftl-lock",
+          "on": "ftl-lock-request",
+          "guard": "event.steal == 1",
+          "effects": [
+            {
+              "emit": "ftl-lost",
+              "payload": {
+                "tab": "holder"
+              }
+            },
+            {
+              "set": "holder",
+              "to": "event.tab"
+            },
+            {
+              "emit": "ftl-granted",
+              "payload": {
+                "tab": "event.tab"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ftl-wait",
+          "from": "ftl-lock",
+          "to": "ftl-lock",
+          "on": "ftl-lock-request",
+          "effects": [
+            {
+              "set": "waiter",
+              "to": "event.tab"
+            }
+          ]
+        },
+        {
+          "id": "ftl-release-to-waiter",
+          "from": "ftl-lock",
+          "to": "ftl-lock",
+          "on": "ftl-close",
+          "guard": "holder == event.tab && waiter != -1",
+          "effects": [
+            {
+              "emit": "ftl-granted",
+              "payload": {
+                "tab": "waiter"
+              }
+            },
+            {
+              "set": "holder",
+              "to": "waiter"
+            },
+            {
+              "set": "waiter",
+              "to": -1
+            }
+          ]
+        },
+        {
+          "id": "ftl-release",
+          "from": "ftl-lock",
+          "to": "ftl-lock",
+          "on": "ftl-close",
+          "guard": "holder == event.tab",
+          "effects": [
+            {
+              "set": "holder",
+              "to": -1
+            }
+          ]
+        },
+        {
+          "id": "ftl-foreign-act",
+          "from": "ftl-lock",
+          "to": "ftl-lock",
+          "on": "ftl-leader-acts",
+          "guard": "event.tab != holder",
+          "effects": [
+            {
+              "set": "foreignActs",
+              "to": "foreignActs + 1"
+            }
+          ]
+        },
+        {
+          "id": "ftl-own-act",
+          "from": "ftl-lock",
+          "to": "ftl-lock",
+          "on": "ftl-leader-acts"
+        }
+      ]
+    },
+    {
+      "id": "fe-tab-flow",
+      "name": "Tab of a principal",
+      "subject": "web-application",
+      "initial": "ftl-follower",
+      "instances": {
+        "count": 2
+      },
+      "description": "Each tab's role (D-FE-3). Every tab event names its tab and is broadcast; an instance takes only its own. A frozen tab remembers whether it led and, on thawing, leads again only if it still holds the lock.",
+      "variables": [
+        {
+          "name": "wasLeader",
+          "type": "boolean",
+          "initial": false
+        }
+      ],
+      "states": [
+        {
+          "id": "ftl-follower",
+          "name": "Follower"
+        },
+        {
+          "id": "ftl-leader",
+          "name": "Leader"
+        },
+        {
+          "id": "ftl-frozen",
+          "name": "Frozen"
+        },
+        {
+          "id": "ftl-closed",
+          "name": "Closed"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "ftl-request-on-open",
+          "from": "ftl-follower",
+          "to": "ftl-follower",
+          "on": "ftl-tab-opened",
+          "guard": "event.tab == instance",
+          "effects": [
+            {
+              "emit": "ftl-lock-request",
+              "payload": {
+                "tab": "instance",
+                "steal": "0"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ftl-become-leader",
+          "from": "ftl-follower",
+          "to": "ftl-leader",
+          "on": "ftl-granted",
+          "guard": "event.tab == instance",
+          "effects": [
+            {
+              "emit": "ftl-leading"
+            }
+          ]
+        },
+        {
+          "id": "ftl-lose-lock",
+          "from": "ftl-leader",
+          "to": "ftl-follower",
+          "on": "ftl-lost",
+          "guard": "event.tab == instance",
+          "effects": [
+            {
+              "emit": "ftl-not-leading"
+            },
+            {
+              "emit": "ftl-stepped-down",
+              "payload": {
+                "tab": "instance"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ftl-freeze-leader",
+          "from": "ftl-leader",
+          "to": "ftl-frozen",
+          "on": "ftl-freeze",
+          "guard": "event.tab == instance",
+          "effects": [
+            {
+              "set": "wasLeader",
+              "to": true
+            },
+            {
+              "emit": "ftl-not-leading"
+            }
+          ]
+        },
+        {
+          "id": "ftl-freeze-follower",
+          "from": "ftl-follower",
+          "to": "ftl-frozen",
+          "on": "ftl-freeze",
+          "guard": "event.tab == instance",
+          "effects": [
+            {
+              "set": "wasLeader",
+              "to": false
+            }
+          ]
+        },
+        {
+          "id": "ftl-thaw-keeps-leading",
+          "from": "ftl-frozen",
+          "to": "ftl-leader",
+          "on": "ftl-thaw",
+          "guard": "event.tab == instance && wasLeader",
+          "faultOnly": true,
+          "description": "Defect: the thawed tab resumes leading without checking that it still holds the lock.",
+          "effects": [
+            {
+              "emit": "ftl-leading"
+            }
+          ]
+        },
+        {
+          "id": "ftl-thaw-resume",
+          "from": "ftl-frozen",
+          "to": "ftl-leader",
+          "on": "ftl-thaw",
+          "guard": "event.tab == instance && fe-tab-lock.holder == instance",
+          "effects": [
+            {
+              "emit": "ftl-leading"
+            }
+          ]
+        },
+        {
+          "id": "ftl-thaw-step-down",
+          "from": "ftl-frozen",
+          "to": "ftl-follower",
+          "on": "ftl-thaw",
+          "guard": "event.tab == instance && wasLeader",
+          "effects": [
+            {
+              "emit": "ftl-stepped-down",
+              "payload": {
+                "tab": "instance"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ftl-thaw-follower",
+          "from": "ftl-frozen",
+          "to": "ftl-follower",
+          "on": "ftl-thaw",
+          "guard": "event.tab == instance"
+        },
+        {
+          "id": "ftl-steal-on-stale",
+          "from": "ftl-follower",
+          "to": "ftl-follower",
+          "on": "ftl-heartbeat-stale",
+          "guard": "event.tab == instance",
+          "effects": [
+            {
+              "emit": "ftl-lock-request",
+              "payload": {
+                "tab": "instance",
+                "steal": "1"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ftl-close-leader",
+          "from": "ftl-leader",
+          "to": "ftl-closed",
+          "on": "ftl-close",
+          "guard": "event.tab == instance",
+          "effects": [
+            {
+              "emit": "ftl-not-leading"
+            }
+          ]
+        },
+        {
+          "id": "ftl-close-follower",
+          "from": "ftl-follower",
+          "to": "ftl-closed",
+          "on": "ftl-close",
+          "guard": "event.tab == instance"
+        },
+        {
+          "id": "ftl-act",
+          "from": "ftl-leader",
+          "to": "ftl-leader",
+          "on": "ftl-drain-due",
+          "effects": [
+            {
+              "emit": "ftl-leader-acts",
+              "payload": {
+                "tab": "instance"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fe-client-route-flow",
+      "name": "Drawing a routed screen",
+      "subject": "web-application",
+      "initial": "fcr-idle",
+      "description": "The drawing decision of view.js for one route (FE-082): the session guard is checked before the view's error. promptOwed records a view reply on a guarded route while signed out or refused unauthenticated; prompted records that the sign-in prompt was drawn.",
+      "variables": [
+        {
+          "name": "signedIn",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "guarded",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "promptOwed",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "prompted",
+          "type": "boolean",
+          "initial": false
+        }
+      ],
+      "states": [
+        {
+          "id": "fcr-idle",
+          "name": "Routing"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "fcr-session",
+          "from": "fcr-idle",
+          "to": "fcr-idle",
+          "on": "fcr-session-read",
+          "effects": [
+            {
+              "set": "signedIn",
+              "to": "event.authenticated == 1"
+            }
+          ]
+        },
+        {
+          "id": "fcr-enter",
+          "from": "fcr-idle",
+          "to": "fcr-idle",
+          "on": "fcr-route-entered",
+          "effects": [
+            {
+              "set": "guarded",
+              "to": "event.guarded == 1"
+            }
+          ]
+        },
+        {
+          "id": "fcr-error-before-guard",
+          "from": "fcr-idle",
+          "to": "fcr-idle",
+          "on": "fcr-view-replied",
+          "guard": "event.failed == 1",
+          "faultOnly": true,
+          "description": "Defect: the view's error is checked before the session guard (the WG-5604 regression).",
+          "effects": [
+            {
+              "set": "promptOwed",
+              "to": "promptOwed || (guarded && (!signedIn || event.unauthenticated == 1))"
+            },
+            {
+              "emit": "fcr-drew-error"
+            }
+          ]
+        },
+        {
+          "id": "fcr-guard-signin",
+          "from": "fcr-idle",
+          "to": "fcr-idle",
+          "on": "fcr-view-replied",
+          "guard": "guarded && (!signedIn || event.unauthenticated == 1)",
+          "effects": [
+            {
+              "set": "promptOwed",
+              "to": true
+            },
+            {
+              "set": "prompted",
+              "to": true
+            },
+            {
+              "emit": "fcr-drew-signin"
+            }
+          ]
+        },
+        {
+          "id": "fcr-error",
+          "from": "fcr-idle",
+          "to": "fcr-idle",
+          "on": "fcr-view-replied",
+          "guard": "event.failed == 1",
+          "effects": [
+            {
+              "emit": "fcr-drew-error"
+            }
+          ]
+        },
+        {
+          "id": "fcr-view",
+          "from": "fcr-idle",
+          "to": "fcr-idle",
+          "on": "fcr-view-replied",
+          "effects": [
+            {
+              "emit": "fcr-drew-view"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fe-sw-lifecycle-flow",
+      "name": "Service worker activation",
+      "subject": "web-application",
+      "initial": "fsw-active-old",
+      "description": "The activation of a new build's service worker against the leader's drain (FE-069). midDrain records an activation while the leader was draining.",
+      "variables": [
+        {
+          "name": "draining",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "midDrain",
+          "type": "boolean",
+          "initial": false
+        }
+      ],
+      "states": [
+        {
+          "id": "fsw-active-old",
+          "name": "Old worker active"
+        },
+        {
+          "id": "fsw-waiting-new",
+          "name": "New worker waiting"
+        },
+        {
+          "id": "fsw-active-new",
+          "name": "New worker active"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "fsw-drain-start-old",
+          "from": "fsw-active-old",
+          "to": "fsw-active-old",
+          "on": "fsw-drain-started",
+          "effects": [
+            {
+              "set": "draining",
+              "to": true
+            }
+          ]
+        },
+        {
+          "id": "fsw-drain-start-waiting",
+          "from": "fsw-waiting-new",
+          "to": "fsw-waiting-new",
+          "on": "fsw-drain-started",
+          "effects": [
+            {
+              "set": "draining",
+              "to": true
+            }
+          ]
+        },
+        {
+          "id": "fsw-drain-end-old",
+          "from": "fsw-active-old",
+          "to": "fsw-active-old",
+          "on": "fsw-drain-done",
+          "effects": [
+            {
+              "set": "draining",
+              "to": false
+            }
+          ]
+        },
+        {
+          "id": "fsw-drain-end-waiting",
+          "from": "fsw-waiting-new",
+          "to": "fsw-waiting-new",
+          "on": "fsw-drain-done",
+          "effects": [
+            {
+              "set": "draining",
+              "to": false
+            }
+          ]
+        },
+        {
+          "id": "fsw-install",
+          "from": "fsw-active-old",
+          "to": "fsw-waiting-new",
+          "on": "fsw-new-build-waiting"
+        },
+        {
+          "id": "fsw-skip-waiting",
+          "from": "fsw-waiting-new",
+          "to": "fsw-active-new",
+          "on": "fsw-activate-check",
+          "faultOnly": true,
+          "description": "Defect: the new worker skips waiting whatever the leader is doing.",
+          "effects": [
+            {
+              "set": "midDrain",
+              "to": "draining"
+            },
+            {
+              "emit": "fsw-activated"
+            }
+          ]
+        },
+        {
+          "id": "fsw-activate",
+          "from": "fsw-waiting-new",
+          "to": "fsw-active-new",
+          "on": "fsw-activate-check",
+          "guard": "!draining",
+          "effects": [
+            {
+              "emit": "fsw-activated"
+            }
+          ]
+        },
+        {
+          "id": "fsw-hold",
+          "from": "fsw-waiting-new",
+          "to": "fsw-waiting-new",
+          "on": "fsw-activate-check"
+        }
+      ]
+    },
+    {
+      "id": "fe-nav-fallback-flow",
+      "name": "Navigation with a timeout",
+      "subject": "web-application",
+      "initial": "fnv-idle",
+      "description": "A navigation through the service worker (FE-065): the network's answer shows the page; the timeout shows the shell.",
+      "states": [
+        {
+          "id": "fnv-idle",
+          "name": "Idle"
+        },
+        {
+          "id": "fnv-waiting",
+          "name": "Waiting for the network"
+        },
+        {
+          "id": "fnv-shown",
+          "name": "Shown"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "fnv-request",
+          "from": "fnv-idle",
+          "to": "fnv-waiting",
+          "on": "fnv-requested",
+          "effects": [
+            {
+              "emit": "fnv-response",
+              "after": 1
+            },
+            {
+              "emit": "fnv-timeout",
+              "after": 4
+            }
+          ]
+        },
+        {
+          "id": "fnv-answer",
+          "from": "fnv-waiting",
+          "to": "fnv-shown",
+          "on": "fnv-response",
+          "effects": [
+            {
+              "emit": "fnv-page-served"
+            }
+          ]
+        },
+        {
+          "id": "fnv-fallback",
+          "from": "fnv-waiting",
+          "to": "fnv-shown",
+          "on": "fnv-timeout",
+          "effects": [
+            {
+              "emit": "fnv-shell-served"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "fe-browser-copy-notice-lost",
+      "name": "A change whose notice to the browser is lost",
+      "description": "The value changes while the browser is connected and the notice is lost; the browser goes offline, connects again and draws. The first answer after connecting purges the copy before the draw.",
+      "behaviors": [
+        "fe-browser-copy-flow"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "fbc-notice-lost"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "fbc-changed"
+        },
+        {
+          "at": 1,
+          "event": "fbc-offline"
+        },
+        {
+          "at": 2,
+          "event": "fbc-online"
+        },
+        {
+          "at": 3,
+          "event": "fbc-draw"
+        }
+      ]
+    },
+    {
+      "id": "fe-browser-copy-offline-past-lifetime",
+      "name": "A browser offline past the idle session lifetime",
+      "description": "The browser is cut off before the change, and the idle session lifetime passes before it draws: the key is gone, so the copy cannot be drawn.",
+      "behaviors": [
+        "fe-browser-copy-flow"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "fbc-network-cut"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "fbc-changed"
+        },
+        {
+          "at": 2,
+          "event": "fbc-idle-lifetime-passed"
+        },
+        {
+          "at": 3,
+          "event": "fbc-draw"
+        }
+      ]
+    },
+    {
+      "id": "fe-browser-copy-opted-in-offline",
+      "name": "An opted-in device offline past the idle session lifetime",
+      "description": "The device opted in to offline data. It is cut off, the value changes and the idle lifetime passes: the copy is still drawn, which copy-browser-view-offline allows, since it has no bound (D-8800). When the device connects the copy is purged before the next draw.",
+      "behaviors": [
+        "fe-browser-copy-flow"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "fbc-network-cut"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "fbc-opted-in"
+        },
+        {
+          "at": 1,
+          "event": "fbc-changed"
+        },
+        {
+          "at": 2,
+          "event": "fbc-idle-lifetime-passed"
+        },
+        {
+          "at": 3,
+          "event": "fbc-draw"
+        },
+        {
+          "at": 4,
+          "event": "fbc-online"
+        },
+        {
+          "at": 5,
+          "event": "fbc-draw"
+        }
+      ]
+    },
+    {
+      "id": "fe-frames-heartbeat-in-window",
+      "name": "A heartbeat while a commit is deferred",
+      "description": "A commit to a followed type is deferred, a heartbeat falls in the window, and the window ends.",
+      "behaviors": [
+        "fe-notice-publisher"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "fnp-heartbeat-in-window"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "fnp-commit-deferred"
+        },
+        {
+          "at": 2,
+          "event": "fnp-window-end"
+        }
+      ]
+    },
+    {
+      "id": "fe-frames-heartbeat-with-commit",
+      "name": "A heartbeat at the tick of a deferred commit",
+      "description": "The heartbeat and the deferral are simultaneous; exegra prove delivers them in both orders.",
+      "behaviors": [
+        "fe-notice-publisher"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "fnp-heartbeat-with-commit"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "fnp-commit-deferred"
+        },
+        {
+          "at": 1,
+          "event": "fnp-window-end"
+        }
+      ]
+    },
+    {
+      "id": "fe-fence-original-late",
+      "name": "An original submission that arrives after a not-found lookup",
+      "description": "The original is sent at 0 and held for 4 ticks; the client looks the key up at 2, is told not found and resends under a new key; the original then arrives.",
+      "behaviors": [
+        "fe-fence-store"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "ffs-original-late"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ffs-original"
+        },
+        {
+          "at": 2,
+          "event": "ffs-lookup"
+        }
+      ]
+    },
+    {
+      "id": "fe-fence-original-on-time",
+      "name": "An original submission found by the lookup",
+      "description": "The original commits at 0; the lookup at 2 finds it and nothing is resent.",
+      "behaviors": [
+        "fe-fence-store"
+      ],
+      "faultModel": "fault-model-browser",
+      "steps": [
+        {
+          "at": 0,
+          "event": "ffs-original"
+        },
+        {
+          "at": 2,
+          "event": "ffs-lookup"
+        }
+      ]
+    },
+    {
+      "id": "fe-ordinal-restore-after-rotations",
+      "name": "A restore after rotations within one clock tick",
+      "description": "A snapshot at ordinal 1, two rotations within the same tick each followed by an answer, then a restore to the snapshot at tick 2.",
+      "behaviors": [
+        "fe-tenant-ordinal"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "fto-tenant-restored"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "fto-snapshot"
+        },
+        {
+          "at": 1,
+          "event": "fto-rotated"
+        },
+        {
+          "at": 1,
+          "event": "fto-served"
+        },
+        {
+          "at": 1,
+          "event": "fto-rotated"
+        },
+        {
+          "at": 1,
+          "event": "fto-served"
+        },
+        {
+          "at": 3,
+          "event": "fto-served"
+        }
+      ]
+    },
+    {
+      "id": "fe-epoch-destroy-mid-read",
+      "name": "A key destroyed between the steps of a read",
+      "description": "The read starts at 0, the key is destroyed at 1, the read opens at 2 and replies at 3.",
+      "behaviors": [
+        "fe-epoch-key",
+        "fe-epoch-reader"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "feo-destroy-during-read"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "feo-read-start"
+        },
+        {
+          "at": 2,
+          "event": "feo-read-open"
+        },
+        {
+          "at": 3,
+          "event": "feo-reply"
+        }
+      ]
+    },
+    {
+      "id": "fe-epoch-destroy-races-open",
+      "name": "A key destroyed at the tick a read opens",
+      "description": "The destruction and the read's second step share tick 1; exegra prove delivers them in both orders.",
+      "behaviors": [
+        "fe-epoch-key",
+        "fe-epoch-reader"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "feo-destroy-with-open"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "feo-read-start"
+        },
+        {
+          "at": 1,
+          "event": "feo-read-open"
+        },
+        {
+          "at": 2,
+          "event": "feo-reply"
+        }
+      ]
+    },
+    {
+      "id": "fe-queue-reply-lost",
+      "name": "A queued create whose reply is lost",
+      "description": "The leader sends the create at 0; it commits and the reply is lost; at 3 the deadline passes and the lookup finds the key.",
+      "behaviors": [
+        "fe-queue-network",
+        "fe-queue-client",
+        "fe-queue-server"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "fq-reply-lost"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "fq-drain"
+        },
+        {
+          "at": 3,
+          "event": "fq-timeout"
+        }
+      ]
+    },
+    {
+      "id": "fe-queue-original-late",
+      "name": "A queued create whose original arrives after the lookup",
+      "description": "The send at 0 is held until 5; the deadline passes at 2, the lookup fences the key and the create is resent under a new key; the original then arrives and is refused.",
+      "behaviors": [
+        "fe-queue-network",
+        "fe-queue-client",
+        "fe-queue-server"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "fq-original-late"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "fq-drain"
+        },
+        {
+          "at": 2,
+          "event": "fq-timeout"
+        }
+      ]
+    },
+    {
+      "id": "fe-queue-reload-mid-send",
+      "name": "The leader tab reloads at the send",
+      "description": "The tab reloads at the tick of the send, the original is held until 5, and the leader drains again at 1.",
+      "behaviors": [
+        "fe-queue-network",
+        "fe-queue-client",
+        "fe-queue-server"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "fq-tab-reloaded",
+        "fq-original-late"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "fq-drain"
+        },
+        {
+          "at": 1,
+          "event": "fq-drain"
+        }
+      ]
+    },
+    {
+      "id": "fe-queue-offline-then-online",
+      "name": "A write saved offline and sent on reconnecting",
+      "description": "The browser is offline when the leader drains at 1; it connects at 3 and the create is sent and confirmed.",
+      "behaviors": [
+        "fe-queue-network",
+        "fe-queue-client",
+        "fe-queue-server"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "fq-network-cut"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "fq-drain"
+        },
+        {
+          "at": 3,
+          "event": "fq-net-up"
+        }
+      ]
+    },
+    {
+      "id": "fe-queue-create-then-update",
+      "name": "An update queued behind its create",
+      "description": "The create is sent at 0 and its receipt is late; the leader drains at 1, while the create is unanswered, and again at 5, after the receipt.",
+      "behaviors": [
+        "fe-queue-network",
+        "fe-queue-client",
+        "fe-queue-server"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "fq-reply-late"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "fq-drain"
+        },
+        {
+          "at": 1,
+          "event": "fq-drain"
+        },
+        {
+          "at": 5,
+          "event": "fq-drain"
+        }
+      ]
+    },
+    {
+      "id": "fe-queue-leader-crashes",
+      "name": "The leader tab crashes while a create is in flight",
+      "description": "The create is sent at 0 with a late receipt; the tab crashes at 1 and restarts at 2 with the queue from IndexedDB, and drains again at 4 under the same key. Simulation only: crash-instance is outside the behaviour calculus, so exegra prove does not explore it yet (EX-3).",
+      "behaviors": [
+        "fe-queue-network",
+        "fe-queue-client",
+        "fe-queue-server"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "fq-reply-late",
+        "fq-leader-tab-crashes"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "fq-drain"
+        },
+        {
+          "at": 4,
+          "event": "fq-drain"
+        }
+      ]
+    },
+    {
+      "id": "fe-tabs-leader-frozen",
+      "name": "A frozen leader replaced and thawed",
+      "description": "Tabs 0 and 1 open; tab 0 leads and is frozen at 2; tab 1 finds its heartbeat stale at 4, steals the lock and works at 5; tab 0 thaws at 6 and steps down, so only tab 1 works at 7.",
+      "behaviors": [
+        "fe-tab-lock",
+        "fe-tab-flow"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "ftl-leader-frozen"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ftl-tab-opened",
+          "payload": {
+            "tab": 0
+          }
+        },
+        {
+          "at": 1,
+          "event": "ftl-tab-opened",
+          "payload": {
+            "tab": 1
+          }
+        },
+        {
+          "at": 4,
+          "event": "ftl-heartbeat-stale",
+          "payload": {
+            "tab": 1
+          }
+        },
+        {
+          "at": 5,
+          "event": "ftl-drain-due"
+        },
+        {
+          "at": 6,
+          "event": "ftl-thaw",
+          "payload": {
+            "tab": 0
+          }
+        },
+        {
+          "at": 7,
+          "event": "ftl-drain-due"
+        }
+      ]
+    },
+    {
+      "id": "fe-tabs-leader-closed",
+      "name": "The leader tab closed",
+      "description": "Tabs 0 and 1 open; tab 0 leads and tab 1 waits for the lock; tab 0 is closed at 2, the browser grants the lock to tab 1, and tab 1 works at 4.",
+      "behaviors": [
+        "fe-tab-lock",
+        "fe-tab-flow"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "ftl-leader-closed"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ftl-tab-opened",
+          "payload": {
+            "tab": 0
+          }
+        },
+        {
+          "at": 1,
+          "event": "ftl-tab-opened",
+          "payload": {
+            "tab": 1
+          }
+        },
+        {
+          "at": 4,
+          "event": "ftl-drain-due"
+        }
+      ]
+    },
+    {
+      "id": "fe-tabs-leader-paused",
+      "name": "A leader whose process pauses",
+      "description": "As fe-tabs-leader-frozen, with the freeze as a pause of tab 0's process from 2 to 6: the steal's notice reaches tab 0 when it resumes. Simulation only: pause-instance is outside the behaviour calculus, so exegra prove does not explore it yet (EX-3). While paused, tab 0 is still in its leader state although it acts on nothing; the claim is that it steps down when it resumes.",
+      "behaviors": [
+        "fe-tab-lock",
+        "fe-tab-flow"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "ftl-leader-paused"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ftl-tab-opened",
+          "payload": {
+            "tab": 0
+          }
+        },
+        {
+          "at": 1,
+          "event": "ftl-tab-opened",
+          "payload": {
+            "tab": 1
+          }
+        },
+        {
+          "at": 4,
+          "event": "ftl-heartbeat-stale",
+          "payload": {
+            "tab": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "fe-guarded-route-signed-out",
+      "name": "A guarded route opened signed out",
+      "description": "The page has no session, the person opens a guarded route and its view is refused unauthenticated.",
+      "behaviors": [
+        "fe-client-route-flow"
+      ],
+      "faultModel": "fault-model-browser",
+      "steps": [
+        {
+          "at": 0,
+          "event": "fcr-session-read",
+          "payload": {
+            "authenticated": 0
+          }
+        },
+        {
+          "at": 1,
+          "event": "fcr-route-entered",
+          "payload": {
+            "guarded": 1
+          }
+        },
+        {
+          "at": 2,
+          "event": "fcr-view-replied",
+          "payload": {
+            "failed": 1,
+            "unauthenticated": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "fe-guarded-route-session-ended",
+      "name": "A guarded route opened after the session ended at the server",
+      "description": "The page read a live session, the person opens a guarded route, and the session has ended at the server, so the view is refused unauthenticated.",
+      "behaviors": [
+        "fe-client-route-flow"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "fcr-session-ended-at-server"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "fcr-session-read",
+          "payload": {
+            "authenticated": 1
+          }
+        },
+        {
+          "at": 1,
+          "event": "fcr-route-entered",
+          "payload": {
+            "guarded": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "fe-sw-new-build-mid-drain",
+      "name": "A new build while the leader drains",
+      "description": "The leader starts draining at 0, a new worker is waiting from 1, activation is checked at 2 (held) and at 4, after the drain ends at 3.",
+      "behaviors": [
+        "fe-sw-lifecycle-flow"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "fsw-build-during-drain"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "fsw-drain-started"
+        },
+        {
+          "at": 2,
+          "event": "fsw-activate-check"
+        },
+        {
+          "at": 3,
+          "event": "fsw-drain-done"
+        },
+        {
+          "at": 4,
+          "event": "fsw-activate-check"
+        }
+      ]
+    },
+    {
+      "id": "fe-nav-lie-fi",
+      "name": "A navigation on a network that never answers",
+      "description": "The navigation is sent at 0 and the network never answers.",
+      "behaviors": [
+        "fe-nav-fallback-flow"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "fnv-network-lies"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "fnv-requested"
+        }
+      ]
+    }
   ]
 }
