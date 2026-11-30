@@ -4281,7 +4281,7 @@
       "id": "prv-3156",
       "kind": "requirement",
       "statement": "Schema publication SHALL refuse a definition (a constraint, a unique rule, a workflow guard or a required personal field) that could refuse the erased form of a personal field.",
-      "rationale": "D-8763. Exegra's data-model rule for erased forms is not built yet (EX-7), so no model claim holds it.",
+      "rationale": "D-8763. m-erasure-compatible-schemas holds it over the records that state erased forms (Exegra rule erased-form-admissible); the kernel's publication check is not built.",
       "evaluate": {
         "method": "property"
       },
@@ -5874,7 +5874,7 @@
       "id": "adm-3719",
       "kind": "requirement",
       "statement": "A field that holds a principal id SHALL NOT be readable by an anonymous principal unless its read expression permits anonymous readers explicitly.",
-      "rationale": "ST-66: anonymous author pages returned principal fields. Planned; the structural rule over fields and roles waits on Exegra EX-7 (field read visibility), and the choice of opaque ids (d-8618 in the triage) is the owner's.",
+      "rationale": "ST-66: anonymous author pages returned principal fields. The publication template now gives the field principal its own read expression (rec-template-author); m-principal-fields-hidden-from-anonymous holds the rule over every record that declares a read. Opaque principal ids remain the owner's choice.",
       "evaluate": {
         "method": "property"
       },
