@@ -170,6 +170,8 @@ pub enum QuotaScope {
     Principal,
     /// Per source address.
     SourceAddress,
+    /// Per session of a principal.
+    Session,
 }
 
 /// What happens to an excess call or event.
@@ -204,6 +206,8 @@ pub struct Quota {
     pub error: Option<String>,
     /// The component that keeps the counters.
     pub held_by: Option<String>,
+    /// The rate meter whose plan allowance is the limit and window, instead of `limit` and `window`.
+    pub meter: Option<String>,
 }
 
 /// How the wait between attempts grows.
@@ -398,6 +402,7 @@ impl Loader {
                     ("tenant", QuotaScope::Tenant),
                     ("principal", QuotaScope::Principal),
                     ("source-address", QuotaScope::SourceAddress),
+                    ("session", QuotaScope::Session),
                 ],
             );
             let on_exceed = self.required_keyword(
@@ -420,6 +425,7 @@ impl Loader {
                 window: self.opt_str(o, "window", &id),
                 error: self.opt_str(o, "error", &id),
                 held_by: self.opt_str(o, "heldBy", &id),
+                meter: self.opt_str(o, "meter", &id),
                 id,
                 scope,
                 on_exceed,

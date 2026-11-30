@@ -289,7 +289,7 @@ pub fn scope_key(
     match quota.scope {
         Scope::SourceAddress => source_key(source.unwrap_or("unknown")),
         Scope::Tenant => tenant.map_or_else(|| "platform".to_string(), |t| t.as_str().to_string()),
-        Scope::Principal => match session {
+        Scope::Principal | Scope::Session => match session {
             Some(token) => format!("session:{}", auth::token_hash(token)),
             None => source_key(source.unwrap_or("unknown")),
         },
@@ -340,7 +340,7 @@ pub async fn admit(app: &Shared, path: &str, headers: &HeaderMap) -> Result<(), 
     // shut its owner out). A quota of a source address counts every call.
     let personal = limits
         .iter()
-        .any(|quota| matches!(quota.scope, Scope::Tenant | Scope::Principal));
+        .any(|quota| matches!(quota.scope, Scope::Tenant | Scope::Principal | Scope::Session));
     let signed_in = personal && {
         let resolving = caller.clone();
         app.blocking_for(caller.site.as_str(), move |app| {
@@ -350,7 +350,7 @@ pub async fn admit(app: &Shared, path: &str, headers: &HeaderMap) -> Result<(), 
         .unwrap_or(false)
     };
     for quota in limits {
-        if matches!(quota.scope, Scope::Tenant | Scope::Principal) && !signed_in {
+        if matches!(quota.scope, Scope::Tenant | Scope::Principal | Scope::Session) && !signed_in {
             continue;
         }
         let key = scope_key(
