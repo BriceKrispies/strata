@@ -49,6 +49,7 @@ test('the checkout links its own specification into a specs directory Exegra rea
   assert.equal(specs, join(dir, 'var', 'exegra-specs'));
   const link = JSON.parse(readFileSync(join(specs, 'strata', 'project.jsonc'), 'utf8'));
   assert.equal(link.spec, '../../../specifications/spec.jsonc');
+  assert.deepEqual(link.leanPackages, { strata: { root: '../../../lean', module: 'Strata' } });
   assert.equal(resolve(specs, 'strata', link.spec), checkoutSpecPath(dir));
 });
 

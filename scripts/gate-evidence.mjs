@@ -761,7 +761,8 @@ export function evaluateEvidence({ requirements: allRequirements, knownRefs = nu
     for (const ref of site.refs) add(ref, { kind: 'lean', where, outcome: site.trivial ? 'trivial' : outcome ?? 'no result' });
   }
 
-  const verdictOf = new Map((verdicts ?? []).map((v) => [v.claimId, v.status]));
+  // A Lean theorem's strongest verdict is proved; it counts as verified here.
+  const verdictOf = new Map((verdicts ?? []).map((v) => [v.claimId, v.method === 'lean-theorem' && v.status === 'proved' ? 'verified' : v.status]));
   const modellers = (r) => modelClaims.filter((c) => c.models === r.id || (r.ref && String(c.models).toUpperCase() === String(r.ref).toUpperCase()));
 
   // a declared check must exist and name the requirement back
