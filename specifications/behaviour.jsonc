@@ -8555,6 +8555,7 @@
         "scenarios": [
           "twr-stale-writer",
           "twr-stale-writer-log-late",
+          "twr-writer-pauses",
           "twr-writes-in-order"
         ],
         "expr": "!twr-writer-b-flow.recovered || twr-log-flow.length == twr-writer-b-flow.base || twr-log-flow.lastEntryEpoch == twr-writer-b-flow.epoch",
@@ -8569,6 +8570,12 @@
             "scenario": "twr-stale-writer-log-late",
             "faults": [
               "defect-twr-grant-before-fence"
+            ]
+          },
+          {
+            "scenario": "twr-writer-pauses",
+            "faults": [
+              "defect-twr-accept-stale"
             ]
           }
         ]
@@ -8590,7 +8597,9 @@
           "twr-writes-in-order",
           "twr-durability-slow",
           "twr-takeover-after-writes",
-          "twr-stale-writer-log-late"
+          "twr-stale-writer-log-late",
+          "twr-writer-pauses",
+          "twr-writer-crashes"
         ],
         "expr": "twr-writer-a-flow.replied <= twr-log-flow.durableA && twr-writer-b-flow.replied <= twr-log-flow.durableB",
         "negatives": [
@@ -8618,7 +8627,9 @@
         "scenarios": [
           "twr-takeover-after-writes",
           "twr-stale-writer",
-          "twr-stale-writer-log-late"
+          "twr-stale-writer-log-late",
+          "twr-writer-pauses",
+          "twr-writer-crashes"
         ],
         "expr": "!twr-writer-b-flow.recovered || twr-writer-b-flow.base >= twr-writer-a-flow.replied",
         "negatives": [
@@ -8632,6 +8643,12 @@
             "scenario": "twr-takeover-after-writes",
             "faults": [
               "defect-twr-skip-recovery"
+            ]
+          },
+          {
+            "scenario": "twr-writer-crashes",
+            "faults": [
+              "defect-twr-forget-log"
             ]
           }
         ]
@@ -45063,6 +45080,29 @@
       "occurrence": 2,
       "realises": "fm-worker-stalls",
       "description": "The message that tells the log of the second lease is slow (a stalled or partitioned log process)."
+    },
+    {
+      "id": "twr-writer-a-pauses",
+      "name": "Writer A pauses while holding the lease",
+      "kind": "pause-instance",
+      "behavior": "twr-writer-a-flow",
+      "instance": 0,
+      "window": {
+        "at": 3,
+        "until": 15
+      },
+      "realises": "fm-worker-stalls",
+      "description": "A stop-the-world pause of writer A's process just after it decided an intent: it handles nothing until it resumes, and then carries on with what it decided."
+    },
+    {
+      "id": "twr-writer-a-crashes",
+      "name": "Writer A crashes mid-write",
+      "kind": "crash-instance",
+      "behavior": "twr-writer-a-flow",
+      "instance": 0,
+      "at": 3,
+      "realises": "fm-runtime-crash",
+      "description": "Writer A's process dies after deciding an intent and before appending it; it does not come back."
     }
   ],
   "scenarios": [
@@ -59950,6 +59990,86 @@
         },
         {
           "at": 7,
+          "event": "twr-intent"
+        }
+      ]
+    },
+    {
+      "id": "twr-writer-pauses",
+      "name": "A paused writer resumes after a takeover",
+      "description": "Writer A decides an intent and pauses before appending it; writer B takes over and writes; A resumes and appends under the superseded lease.",
+      "behaviors": [
+        "twr-lease-flow",
+        "twr-log-flow",
+        "twr-writer-a-flow",
+        "twr-writer-b-flow"
+      ],
+      "faults": [
+        "twr-writer-a-pauses"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "twr-takeover",
+          "payload": {
+            "writer": "a"
+          }
+        },
+        {
+          "at": 2,
+          "event": "twr-intent"
+        },
+        {
+          "at": 5,
+          "event": "twr-takeover",
+          "payload": {
+            "writer": "b"
+          }
+        },
+        {
+          "at": 8,
+          "event": "twr-intent"
+        }
+      ]
+    },
+    {
+      "id": "twr-writer-crashes",
+      "name": "A writer crashes after acknowledged writes",
+      "description": "Writer A acknowledges a write, decides a second and crashes before appending it; writer B takes over and writes.",
+      "behaviors": [
+        "twr-lease-flow",
+        "twr-log-flow",
+        "twr-writer-a-flow",
+        "twr-writer-b-flow"
+      ],
+      "faults": [
+        "twr-writer-a-crashes"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "twr-takeover",
+          "payload": {
+            "writer": "a"
+          }
+        },
+        {
+          "at": 0,
+          "event": "twr-intent"
+        },
+        {
+          "at": 2,
+          "event": "twr-intent"
+        },
+        {
+          "at": 6,
+          "event": "twr-takeover",
+          "payload": {
+            "writer": "b"
+          }
+        },
+        {
+          "at": 9,
           "event": "twr-intent"
         }
       ]
