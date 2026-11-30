@@ -96,7 +96,9 @@ export function checkoutSpecs(root, project) {
   const specs = resolve(root, 'var', 'exegra-specs');
   const projectDir = join(specs, project);
   const spec = relative(projectDir, checkoutSpecPath(root)).split(sep).join('/');
-  const body = `${JSON.stringify({ spec }, null, 2)}\n`;
+  // The checkout's Lean package, so lean-theorem claims with package strata are checked here too.
+  const lean = relative(projectDir, resolve(root, 'lean')).split(sep).join('/');
+  const body = `${JSON.stringify({ spec, leanPackages: { strata: { root: lean, module: 'Strata' } } }, null, 2)}\n`;
   let current = null;
   try {
     current = readFileSync(join(projectDir, 'project.jsonc'), 'utf8');

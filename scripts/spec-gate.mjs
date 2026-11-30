@@ -724,11 +724,13 @@ if (!exegraFound) {
   } else {
     const byId = new Map(list.map((claim) => [claim.claimId, claim]));
     const modelResults = modelClaims.map((claim) => byId.get(claim.id));
-    const modelVerified = modelResults.filter((result) => result?.status === 'verified').length;
+    // A Lean theorem's strongest verdict is proved.
+    const holds = (result) => result?.status === 'verified' || (result?.method === 'lean-theorem' && result?.status === 'proved');
+    const modelVerified = modelResults.filter(holds).length;
     const violated = list.filter((claim) => claim.status === 'violated');
     const modelOk = modelVerified === modelClaims.length && violated.length === 0 && evaluation.r.ok;
     check('exegra model claims', modelOk, `${modelVerified} of ${modelClaims.length} verified, ${violated.length} violated`);
-    const notVerified = modelClaims.filter((claim, i) => modelResults[i]?.status !== 'verified');
+    const notVerified = modelClaims.filter((claim, i) => !holds(modelResults[i]));
     detail(notVerified.map((claim) => `${claim.id}: ${byId.get(claim.id)?.status ?? 'missing from Exegra output'}`));
     detail(violated.map((claim) => `${claim.claimId}: violated`));
   }
