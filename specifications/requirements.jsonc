@@ -6974,6 +6974,2182 @@
       "traces": [
         "d-8801"
       ]
+    },
+    {
+      "id": "ten-1702",
+      "kind": "requirement",
+      "statement": "A restore of a tenant SHALL hold every restored job that was queued or running and that sends mail, calls a webhook or delivers outside the platform as an automation exception, and the worker SHALL run none of them until the owner releases it.",
+      "rationale": "A restored job was usually already sent once; running it again sends it twice (ST-112).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "TEN-1702",
+      "area": "02-tenancy",
+      "section": "Life cycle",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`restore`",
+      "traces": [
+        "g-39",
+        "d-8950"
+      ],
+      "milestone": 12,
+      "inSection": "sec-tenancy-4",
+      "realisation": "checked"
+    },
+    {
+      "id": "ten-1703",
+      "kind": "requirement",
+      "statement": "Each job held by a restore SHALL be listed by list-automation-exceptions, and the owner SHALL be able to release or drop it, each audited.",
+      "rationale": "A held job is the owner's decision, so it must be visible and decidable.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "TEN-1703",
+      "area": "02-tenancy",
+      "section": "Life cycle",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`list-automation-exceptions`",
+      "traces": [
+        "d-8950"
+      ],
+      "milestone": 12,
+      "inSection": "sec-tenancy-4",
+      "realisation": "checked"
+    },
+    {
+      "id": "ten-1704",
+      "kind": "requirement",
+      "statement": "After a restore the outbox publisher SHALL publish no event under a sequence that was published before the restore.",
+      "rationale": "Subscribers deduplicate by sequence; a reused sequence is either a duplicate or a lost event to them.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "TEN-1704",
+      "area": "02-tenancy",
+      "section": "Life cycle",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`outbox publisher`",
+      "traces": [
+        "d-8950"
+      ],
+      "milestone": 12,
+      "inSection": "sec-tenancy-4",
+      "realisation": "checked"
+    },
+    {
+      "id": "fed-2679",
+      "kind": "requirement",
+      "statement": "A provisioning deactivation or deletion of a person that the last-owner rule refuses SHALL change nothing of that person: sessions, the disabled flag and group memberships are as before, and the refusal is audited.",
+      "rationale": "A refusal that half-applies (sessions ended, groups edited, then refused) strands the owner anyway (ADM-1624, ST-113).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "FED-2679",
+      "area": "03-identity",
+      "section": "Provisioning",
+      "lifecycle": "active",
+      "boundary": "b-5",
+      "boundaryDetail": "`/scim/v2/Users`",
+      "traces": [
+        "d-8427"
+      ],
+      "milestone": 13,
+      "inSection": "sec-federation-5",
+      "realisation": "checked"
+    },
+    {
+      "id": "adm-3206",
+      "kind": "requirement",
+      "statement": "Reactivating a suspended person SHALL restore their sign-in without restoring the sessions or tokens the suspension ended, and the reactivation SHALL be audited with the administrator who made it.",
+      "rationale": "Reactivation gives access back from the next sign-in; a revived session would carry pre-suspension state.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "ADM-3206",
+      "area": "09-administration",
+      "section": "Separation, delegation and sessions",
+      "lifecycle": "active",
+      "boundary": "b-4",
+      "boundaryDetail": "`local suspension`",
+      "traces": [
+        "d-8409"
+      ],
+      "milestone": 13,
+      "inSection": "sec-administration-13",
+      "realisation": "checked"
+    },
+    {
+      "id": "adm-3207",
+      "kind": "requirement",
+      "statement": "When an administrator ends another person's sessions, that person's open live connections SHALL be closed in the same step, and a request on a closed connection SHALL be refused.",
+      "rationale": "A live socket outlives the session that opened it unless it is closed with it.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "ADM-3207",
+      "area": "09-administration",
+      "section": "Separation, delegation and sessions",
+      "lifecycle": "active",
+      "boundary": "b-4",
+      "boundaryDetail": "`end sessions`",
+      "traces": [
+        "d-8409"
+      ],
+      "milestone": 13,
+      "inSection": "sec-administration-13",
+      "realisation": "checked"
+    },
+    {
+      "id": "int-3299",
+      "kind": "requirement",
+      "statement": "A delivery to an inbound webhook endpoint whose event identifier was seen in the last seven days with a different body SHALL be refused with idempotency-mismatch and start no run, and a repeat with the same body SHALL be answered as a repeat.",
+      "rationale": "A repeated event id with another body is a sender bug or a replay with altered content; absorbing it as a repeat loses the change silently (the inbound counterpart of OPR-1558).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "INT-3299",
+      "area": "04-automation",
+      "section": "Inbound webhooks",
+      "lifecycle": "active",
+      "boundary": "b-150",
+      "boundaryDetail": "`inbound webhook`",
+      "traces": [
+        "g-156"
+      ],
+      "milestone": 13,
+      "inSection": "sec-integrations-2",
+      "realisation": "checked"
+    },
+    {
+      "id": "sch-3226",
+      "kind": "requirement",
+      "statement": "A trigger on record-created, record-updated or record-deleted SHALL bind param.record to the id of the record whose event started the run.",
+      "rationale": "F-case-data-in-automations (ST-119): automations must read and act on the record that started them, under their own rights.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "SCH-3226",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`automation trigger`",
+      "traces": [
+        "d-8900"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3400",
+      "kind": "requirement",
+      "statement": "An automation SHALL declare each run variable with a type, and a definition whose step sets or reads an undeclared variable, or sets one with a value of another type, SHALL be refused with invalid-definition.",
+      "rationale": "F-case-data-in-automations (ST-119): automations must read and act on the record that started them, under their own rights.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "WFL-3400",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-8",
+      "boundaryDetail": "`automation definition`",
+      "traces": [
+        "d-8900"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3401",
+      "kind": "requirement",
+      "statement": "A run variable set by a step SHALL hold its value for every later step of the run, across worker restarts.",
+      "rationale": "F-case-data-in-automations (ST-119): automations must read and act on the record that started them, under their own rights.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3401",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`automation run`",
+      "traces": [
+        "d-8900"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3402",
+      "kind": "requirement",
+      "statement": "A step expression SHALL read a field of a record by id only through a need of its plan, decided under the Read policies of the automation principal.",
+      "rationale": "F-case-data-in-automations (ST-119): automations must read and act on the record that started them, under their own rights.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "WFL-3402",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`step expression`",
+      "traces": [
+        "d-8900",
+        "k-100"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3403",
+      "kind": "requirement",
+      "statement": "A step expression that reads a field the automation principal may not read SHALL fail the step with forbidden-read and yield no value.",
+      "rationale": "F-case-data-in-automations (ST-119): automations must read and act on the record that started them, under their own rights.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3403",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`step expression`",
+      "traces": [
+        "d-8900"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3404",
+      "kind": "requirement",
+      "statement": "An operation step MAY declare a guard, and an invocation of an operation in which the guard of any step is false SHALL be refused with guard-failed and write nothing.",
+      "rationale": "F-case-data-in-automations (ST-119): automations must read and act on the record that started them, under their own rights.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3404",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`tenant operation`",
+      "traces": [
+        "d-8900"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3405",
+      "kind": "requirement",
+      "statement": "An operation step SHALL be able to look a record up by a unique field, binding the record or none, under the rights the operation runs as.",
+      "rationale": "F-case-data-in-automations (ST-119): automations must read and act on the record that started them, under their own rights. The find step is shared with ST-150.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3405",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`tenant operation`",
+      "traces": [
+        "d-8900"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "cms-3000",
+      "kind": "requirement",
+      "statement": "The Lean model of the rule expression language and the shared case table of the kernel and the generated JavaScript module SHALL cover param.record, run-variable reads and record-field reads, each with a mutant that a case of the table catches.",
+      "rationale": "F-case-data-in-automations (ST-119): automations must read and act on the record that started them, under their own rights.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "CMS-3000",
+      "area": "07-content",
+      "section": "Reads in rules",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`strata_kernel::expr`",
+      "traces": [
+        "d-8900",
+        "d-6544"
+      ],
+      "milestone": 13,
+      "inSection": "sec-composition-3",
+      "realisation": "checked"
+    },
+    {
+      "id": "cms-5494",
+      "kind": "requirement",
+      "statement": "Decimal addition, subtraction and multiplication within the declared scale and bound SHALL give the exact result, and a result outside them SHALL be an evaluation error.",
+      "rationale": "F-value-algebra (ST-121): enterprise records hold money, rates and dates that integers and milliseconds cannot state.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "CMS-5494",
+      "area": "07-content",
+      "section": "Arithmetic and time in rules",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`rule language values`",
+      "traces": [
+        "d-5494"
+      ],
+      "milestone": 13,
+      "inSection": "sec-composition-2",
+      "realisation": "checked"
+    },
+    {
+      "id": "cms-5495",
+      "kind": "requirement",
+      "statement": "div(a, b, scale, mode) SHALL give the quotient rounded to the scale by the stated mode, and a division by zero SHALL be an evaluation error.",
+      "rationale": "F-value-algebra (ST-121): enterprise records hold money, rates and dates that integers and milliseconds cannot state.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "CMS-5495",
+      "area": "07-content",
+      "section": "Arithmetic and time in rules",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`rule language values`",
+      "traces": [
+        "d-5494"
+      ],
+      "milestone": 13,
+      "inSection": "sec-composition-2",
+      "realisation": "checked"
+    },
+    {
+      "id": "cms-5496",
+      "kind": "requirement",
+      "statement": "Rounding half-even SHALL take a tie to the even neighbour, for negative values as for positive ones.",
+      "rationale": "F-value-algebra (ST-121): enterprise records hold money, rates and dates that integers and milliseconds cannot state.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "CMS-5496",
+      "area": "07-content",
+      "section": "Arithmetic and time in rules",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`rule language values`",
+      "traces": [
+        "d-5494"
+      ],
+      "milestone": 13,
+      "inSection": "sec-composition-2",
+      "realisation": "checked"
+    },
+    {
+      "id": "cms-5497",
+      "kind": "requirement",
+      "statement": "Adding or subtracting two money values of different currencies SHALL be an evaluation error with currency-mismatch.",
+      "rationale": "F-value-algebra (ST-121): enterprise records hold money, rates and dates that integers and milliseconds cannot state.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "CMS-5497",
+      "area": "07-content",
+      "section": "Arithmetic and time in rules",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`rule language values`",
+      "traces": [
+        "d-5495"
+      ],
+      "milestone": 13,
+      "inSection": "sec-composition-2",
+      "realisation": "checked"
+    },
+    {
+      "id": "cms-5498",
+      "kind": "requirement",
+      "statement": "add_months SHALL clamp a day that the target month lacks to the last day of that month.",
+      "rationale": "F-value-algebra (ST-121): enterprise records hold money, rates and dates that integers and milliseconds cannot state.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "CMS-5498",
+      "area": "07-content",
+      "section": "Arithmetic and time in rules",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`rule language values`",
+      "traces": [
+        "d-5496"
+      ],
+      "milestone": 13,
+      "inSection": "sec-composition-2",
+      "realisation": "checked"
+    },
+    {
+      "id": "cms-5499",
+      "kind": "requirement",
+      "statement": "from_local SHALL map a local time in a daylight-saving gap or overlap of its zone by the rule of SCH-3204.",
+      "rationale": "F-value-algebra (ST-121): enterprise records hold money, rates and dates that integers and milliseconds cannot state.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "CMS-5499",
+      "area": "07-content",
+      "section": "Arithmetic and time in rules",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`rule language values`",
+      "traces": [
+        "d-5496"
+      ],
+      "milestone": 13,
+      "inSection": "sec-composition-2",
+      "realisation": "checked"
+    },
+    {
+      "id": "cms-5500",
+      "kind": "requirement",
+      "statement": "A posting in a ledger unit with a decimal scale SHALL record the amount exactly, so that ten thousand postings of 0.01 sum to exactly 100.00.",
+      "rationale": "F-value-algebra (ST-121): enterprise records hold money, rates and dates that integers and milliseconds cannot state.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "CMS-5500",
+      "area": "07-content",
+      "section": "Arithmetic and time in rules",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`rule language values`",
+      "traces": [
+        "d-5494",
+        "d-5004"
+      ],
+      "milestone": 13,
+      "inSection": "sec-composition-2",
+      "realisation": "checked"
+    },
+    {
+      "id": "krn-5494",
+      "kind": "requirement",
+      "statement": "The kernel, the generated JavaScript module and the Lean model SHALL give the same value or the same error for every decimal, money, date and duration case of the shared case table.",
+      "rationale": "F-value-algebra (ST-121): enterprise records hold money, rates and dates that integers and milliseconds cannot state. Three evaluators agree or the value algebra is not one algebra.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "KRN-5494",
+      "area": "07-content",
+      "section": "Arithmetic and time in rules",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`rule language values`",
+      "traces": [
+        "d-5494",
+        "d-5495",
+        "d-5496",
+        "d-7360"
+      ],
+      "milestone": 13,
+      "inSection": "sec-composition-2",
+      "realisation": "checked"
+    },
+    {
+      "id": "cms-5506",
+      "kind": "requirement",
+      "statement": "Decimal addition and multiplication SHALL be associative and commutative wherever their results are in range (Lean theorem).",
+      "rationale": "F-value-algebra (ST-121): enterprise records hold money, rates and dates that integers and milliseconds cannot state. The law holds for every input, which only a proof shows.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "CMS-5506",
+      "area": "07-content",
+      "section": "Arithmetic and time in rules",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`rule language values`",
+      "traces": [
+        "d-5494",
+        "d-5495",
+        "d-5496"
+      ],
+      "milestone": 13,
+      "inSection": "sec-composition-2",
+      "realisation": "checked"
+    },
+    {
+      "id": "cms-5507",
+      "kind": "requirement",
+      "statement": "Rounding half-even SHALL be idempotent and order-preserving (Lean theorem).",
+      "rationale": "F-value-algebra (ST-121): enterprise records hold money, rates and dates that integers and milliseconds cannot state. The law holds for every input, which only a proof shows.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "CMS-5507",
+      "area": "07-content",
+      "section": "Arithmetic and time in rules",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`rule language values`",
+      "traces": [
+        "d-5494",
+        "d-5495",
+        "d-5496"
+      ],
+      "milestone": 13,
+      "inSection": "sec-composition-2",
+      "realisation": "checked"
+    },
+    {
+      "id": "cms-5508",
+      "kind": "requirement",
+      "statement": "Money addition SHALL be defined exactly when both operands have the same currency (Lean theorem).",
+      "rationale": "F-value-algebra (ST-121): enterprise records hold money, rates and dates that integers and milliseconds cannot state. The law holds for every input, which only a proof shows.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "CMS-5508",
+      "area": "07-content",
+      "section": "Arithmetic and time in rules",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`rule language values`",
+      "traces": [
+        "d-5494",
+        "d-5495",
+        "d-5496"
+      ],
+      "milestone": 13,
+      "inSection": "sec-composition-2",
+      "realisation": "checked"
+    },
+    {
+      "id": "cms-5509",
+      "kind": "requirement",
+      "statement": "add_months SHALL never yield an invalid date (Lean theorem).",
+      "rationale": "F-value-algebra (ST-121): enterprise records hold money, rates and dates that integers and milliseconds cannot state. The law holds for every input, which only a proof shows.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "CMS-5509",
+      "area": "07-content",
+      "section": "Arithmetic and time in rules",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`rule language values`",
+      "traces": [
+        "d-5494",
+        "d-5495",
+        "d-5496"
+      ],
+      "milestone": 13,
+      "inSection": "sec-composition-2",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3420",
+      "kind": "requirement",
+      "statement": "A split step SHALL start one branch per declared path, each with a key derived from the run, the step, the path and the visit.",
+      "rationale": "F-process-structure (ST-122): enterprise processes branch, join, wait for outside events and call sub-processes.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3420",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`automation run`",
+      "traces": [
+        "d-8901"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3421",
+      "kind": "requirement",
+      "statement": "A join SHALL continue its run exactly once: for all when every branch has ended, for any or n of m when the nth branch ends, whatever the order in which the branches end.",
+      "rationale": "F-process-structure (ST-122): enterprise processes branch, join, wait for outside events and call sub-processes.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3421",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`automation run`",
+      "traces": [
+        "d-8901"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3422",
+      "kind": "requirement",
+      "statement": "When an any or n-of-m join continues, its other branches SHALL be cancelled and their waits and approvals ended.",
+      "rationale": "F-process-structure (ST-122): enterprise processes branch, join, wait for outside events and call sub-processes.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3422",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`automation run`",
+      "traces": [
+        "d-8901"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3423",
+      "kind": "requirement",
+      "statement": "A multi-instance step SHALL take its item count when it starts, from a list field or a record query bounded as WFL-3207 bounds a fan-out, and run one branch per item.",
+      "rationale": "F-process-structure (ST-122): enterprise processes branch, join, wait for outside events and call sub-processes.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3423",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`automation run`",
+      "traces": [
+        "d-8901"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3424",
+      "kind": "requirement",
+      "statement": "A wait-for-signal step SHALL resume when a record event or an inbound delivery carrying its correlation key arrives.",
+      "rationale": "F-process-structure (ST-122): enterprise processes branch, join, wait for outside events and call sub-processes.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3424",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`automation run`",
+      "traces": [
+        "d-8901"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3425",
+      "kind": "requirement",
+      "statement": "A signal whose correlation names a closed run or no waiting step SHALL be recorded as unmatched with the hash of its payload and SHALL change no run.",
+      "rationale": "F-process-structure (ST-122): enterprise processes branch, join, wait for outside events and call sub-processes.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3425",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`automation run`",
+      "traces": [
+        "d-8901"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3426",
+      "kind": "requirement",
+      "statement": "A call step SHALL start a child run linked to its parent, wait for it, and bind the child's declared outputs to run variables of the parent.",
+      "rationale": "F-process-structure (ST-122): enterprise processes branch, join, wait for outside events and call sub-processes.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3426",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`automation run`",
+      "traces": [
+        "d-8901"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3427",
+      "kind": "requirement",
+      "statement": "A cancel of a run SHALL cancel each of its live child runs.",
+      "rationale": "F-process-structure (ST-122): enterprise processes branch, join, wait for outside events and call sub-processes.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3427",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`automation run`",
+      "traces": [
+        "d-8901"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3428",
+      "kind": "requirement",
+      "statement": "approve-workflow-step SHALL decide the branch it names; without a branch it decides the single waiting branch, and it SHALL be refused with ambiguous-branch when several branches wait.",
+      "rationale": "F-process-structure (ST-122): enterprise processes branch, join, wait for outside events and call sub-processes.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3428",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`automation run`",
+      "traces": [
+        "d-8901"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3429",
+      "kind": "requirement",
+      "statement": "A run started with a single cursor before branches exist SHALL continue as a run with one branch.",
+      "rationale": "F-process-structure (ST-122): enterprise processes branch, join, wait for outside events and call sub-processes.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3429",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`automation run`",
+      "traces": [
+        "d-8901"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3440",
+      "kind": "requirement",
+      "statement": "A task step SHALL resolve its assignee expression (a person, a role, or a person field of the case record read through a need) when it starts, and SHALL fail with no-assignee when it resolves to nobody.",
+      "rationale": "F-human-task (ST-123): a task that people claim, hand on and decide is the core of a case process.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3440",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-8",
+      "boundaryDetail": "`human task`",
+      "traces": [
+        "d-8470"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3441",
+      "kind": "requirement",
+      "statement": "A decision of a task SHALL bind its outcome and comment to the run variables the step declares.",
+      "rationale": "F-human-task (ST-123): a task that people claim, hand on and decide is the core of a case process.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3441",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-8",
+      "boundaryDetail": "`human task`",
+      "traces": [
+        "d-8470"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3442",
+      "kind": "requirement",
+      "statement": "A holder of a task's pool SHALL be able to claim the task while it is unclaimed, and a claim of a claimed task SHALL be refused with already-claimed, the write conditional on the state it read.",
+      "rationale": "F-human-task (ST-123): a task that people claim, hand on and decide is the core of a case process.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3442",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-8",
+      "boundaryDetail": "`human task`",
+      "traces": [
+        "d-8470"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3443",
+      "kind": "requirement",
+      "statement": "The claimant, or a holder of tasks-reassign, SHALL be able to release a claimed task back to its pool.",
+      "rationale": "F-human-task (ST-123): a task that people claim, hand on and decide is the core of a case process.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3443",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-8",
+      "boundaryDetail": "`human task`",
+      "traces": [
+        "d-8470"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3444",
+      "kind": "requirement",
+      "statement": "A holder of tasks-reassign SHALL be able to reassign a task to a principal who may decide it, with an audit entry naming from, to and by, and a reassignment to a principal who may not decide it SHALL be refused.",
+      "rationale": "F-human-task (ST-123): a task that people claim, hand on and decide is the core of a case process.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3444",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-8",
+      "boundaryDetail": "`human task`",
+      "traces": [
+        "d-8470"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3445",
+      "kind": "requirement",
+      "statement": "list-my-pending-tasks SHALL need no automations-read and SHALL return only the tasks the caller may decide.",
+      "rationale": "F-human-task (ST-123): a task that people claim, hand on and decide is the core of a case process.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3445",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-8",
+      "boundaryDetail": "`human task`",
+      "traces": [
+        "d-8470"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3446",
+      "kind": "requirement",
+      "statement": "A tenant screen SHALL decide a task through a declared interface action of kind decide bound to decide-task.",
+      "rationale": "F-human-task (ST-123): a task that people claim, hand on and decide is the core of a case process.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3446",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-8",
+      "boundaryDetail": "`human task`",
+      "traces": [
+        "d-8470"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3447",
+      "kind": "requirement",
+      "statement": "A task step SHALL be able to name an earlier step of its run whose decider may not decide it, and a decision by that principal SHALL be refused with separation-of-duties.",
+      "rationale": "F-human-task (ST-123): a task that people claim, hand on and decide is the core of a case process.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3447",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-8",
+      "boundaryDetail": "`human task`",
+      "traces": [
+        "d-8470"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3460",
+      "kind": "requirement",
+      "statement": "A suspend of a running or waiting run SHALL put it in the state suspended and record the requester and the time.",
+      "rationale": "F-run-lifecycle-control (ST-124): long processes are paused, repaired and corrected while they run.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3460",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`automation run`",
+      "traces": [
+        "d-8902"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3461",
+      "kind": "requirement",
+      "statement": "No timer, wait or approval deadline of a suspended run SHALL fire, and a job of the run that falls due while it is suspended SHALL change nothing.",
+      "rationale": "F-run-lifecycle-control (ST-124): long processes are paused, repaired and corrected while they run.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3461",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`automation run`",
+      "traces": [
+        "d-8902"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3462",
+      "kind": "requirement",
+      "statement": "A resume SHALL reschedule each pending timer and deadline of the run to its due time plus the time the run was suspended.",
+      "rationale": "F-run-lifecycle-control (ST-124): long processes are paused, repaired and corrected while they run.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3462",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`automation run`",
+      "traces": [
+        "d-8902"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3463",
+      "kind": "requirement",
+      "statement": "An owner SHALL be able to skip a failed step or jump to a named step of the run's pinned definition, with an audit entry, and a jumped-to step SHALL take a new visit position.",
+      "rationale": "F-run-lifecycle-control (ST-124): long processes are paused, repaired and corrected while they run.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3463",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`automation run`",
+      "traces": [
+        "d-8902"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3464",
+      "kind": "requirement",
+      "statement": "A decision SHALL be revocable within the window its step declares, running in reverse order the compensations of the steps completed since and returning the run to the decision step, and a revoke after the window SHALL be refused with revoke-window-closed.",
+      "rationale": "F-run-lifecycle-control (ST-124): long processes are paused, repaired and corrected while they run.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3464",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`automation run`",
+      "traces": [
+        "d-8902"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3465",
+      "kind": "requirement",
+      "statement": "An owner SHALL be able to extend a pending deadline to a later instant, audited, and an extension to an earlier instant SHALL be refused.",
+      "rationale": "F-run-lifecycle-control (ST-124): long processes are paused, repaired and corrected while they run.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3465",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`automation run`",
+      "traces": [
+        "d-8902"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3466",
+      "kind": "requirement",
+      "statement": "A rollback step SHALL run the compensations of the completed steps in reverse order and end the run rolled-back.",
+      "rationale": "F-run-lifecycle-control (ST-124): long processes are paused, repaired and corrected while they run.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3466",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`automation run`",
+      "traces": [
+        "d-8902"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3480",
+      "kind": "requirement",
+      "statement": "A tenant calendar SHALL hold a zone, its working days and its holidays, and each change of it SHALL make a new version.",
+      "rationale": "F-business-calendars (ST-125): service levels count working time, not wall time.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "WFL-3480",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`business calendar`",
+      "traces": [
+        "d-8903"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3481",
+      "kind": "requirement",
+      "statement": "A wait or deadline of N working days on a calendar SHALL fall due at the instant add-working-days gives, skipping the non-working days and holidays of the calendar in its zone.",
+      "rationale": "F-business-calendars (ST-125): service levels count working time, not wall time.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "WFL-3481",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`business calendar`",
+      "traces": [
+        "d-8903"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3482",
+      "kind": "requirement",
+      "statement": "Adding or removing a holiday SHALL recompute every live deadline on that calendar whose span it changes, before the old instant can fire.",
+      "rationale": "F-business-calendars (ST-125): service levels count working time, not wall time.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3482",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`business calendar`",
+      "traces": [
+        "d-8903"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3483",
+      "kind": "requirement",
+      "statement": "A deadline job SHALL re-read its calendar version when it falls due, and SHALL reschedule and fire nothing when the version changed.",
+      "rationale": "F-business-calendars (ST-125): service levels count working time, not wall time.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3483",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`business calendar`",
+      "traces": [
+        "d-8903"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3484",
+      "kind": "requirement",
+      "statement": "A paused SLA clock SHALL accrue no working time, and its resume SHALL move its due instant by the working time it was paused.",
+      "rationale": "F-business-calendars (ST-125): service levels count working time, not wall time.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3484",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`business calendar`",
+      "traces": [
+        "d-8903"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3485",
+      "kind": "requirement",
+      "statement": "A calendar SHALL hold at most a bounded number of holidays, and a working-day span SHALL stay within the 366-day bound of a wait.",
+      "rationale": "F-business-calendars (ST-125): service levels count working time, not wall time.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "WFL-3485",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`business calendar`",
+      "traces": [
+        "d-8903"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "adm-3209",
+      "kind": "requirement",
+      "statement": "A role assignment with an end instant SHALL stop conferring at that instant through a scheduled revocation that records the revocation in the change audit, and one with a start instant SHALL confer nothing before it.",
+      "rationale": "F-access-lifecycle (ST-126): access is granted for a time, requested and approved, scoped, and in an emergency broken open.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "ADM-3209",
+      "area": "09-administration",
+      "section": "Visibility, scope and views",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`role assignment`",
+      "traces": [
+        "d-8411",
+        "d-8958"
+      ],
+      "milestone": 13,
+      "inSection": "sec-administration-12",
+      "realisation": "checked"
+    },
+    {
+      "id": "adm-3210",
+      "kind": "requirement",
+      "statement": "An administrator scope SHALL list the roles its holder may assign, and an assignment of any other role SHALL be refused with RoleNotAssignable and audited.",
+      "rationale": "F-access-lifecycle (ST-126): access is granted for a time, requested and approved, scoped, and in an emergency broken open.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "ADM-3210",
+      "area": "09-administration",
+      "section": "Visibility, scope and views",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`members-manage`",
+      "traces": [
+        "d-8411"
+      ],
+      "milestone": 13,
+      "inSection": "sec-administration-12",
+      "realisation": "checked"
+    },
+    {
+      "id": "adm-3211",
+      "kind": "requirement",
+      "statement": "A human break-glass grant SHALL name the person, the purpose and the expiry, SHALL be audited before its first read, and SHALL notify every owner.",
+      "rationale": "F-access-lifecycle (ST-126): access is granted for a time, requested and approved, scoped, and in an emergency broken open.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "ADM-3211",
+      "area": "09-administration",
+      "section": "Visibility, scope and views",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`break-glass grant`",
+      "traces": [
+        "d-8411"
+      ],
+      "milestone": 13,
+      "inSection": "sec-administration-12",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3500",
+      "kind": "requirement",
+      "statement": "assign-role and revoke-role SHALL exist as automation and operation steps, each refused unless the principal the run or invocation acts as may confer the role, and each refusal SHALL be audited.",
+      "rationale": "F-access-lifecycle (ST-126): access is granted for a time, requested and approved, scoped, and in an emergency broken open.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3500",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`assign-role step`",
+      "traces": [
+        "d-8958",
+        "k-13"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "adm-3212",
+      "kind": "requirement",
+      "statement": "Defining a team, deleting a team, assigning a role to a team and a bulk membership change SHALL be contracts, and a membership change of up to 5,000 people SHALL commit as one change.",
+      "rationale": "F-organisation-structure (ST-127): enterprises administer teams at runtime and compose roles.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "ADM-3212",
+      "area": "09-administration",
+      "section": "Roles, grants and owners",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`team contracts`",
+      "traces": [
+        "d-8451"
+      ],
+      "milestone": 13,
+      "inSection": "sec-administration-14",
+      "realisation": "checked"
+    },
+    {
+      "id": "adm-3213",
+      "kind": "requirement",
+      "statement": "A membership or team change SHALL leave the schema hash and the schema version of the tenant unchanged.",
+      "rationale": "F-organisation-structure (ST-127): enterprises administer teams at runtime and compose roles. Members, teams and invitations are tenant data, not schema.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "ADM-3213",
+      "area": "09-administration",
+      "section": "Roles, grants and owners",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`team membership`",
+      "traces": [
+        "d-8451"
+      ],
+      "milestone": 13,
+      "inSection": "sec-administration-14",
+      "realisation": "checked"
+    },
+    {
+      "id": "adm-3214",
+      "kind": "requirement",
+      "statement": "A role implication graph SHALL be acyclic: a role definition that closes a cycle SHALL be refused with RoleCycle, and a conflicting-role declaration SHALL be refused when one of its roles implies the other.",
+      "rationale": "F-organisation-structure (ST-127): enterprises administer teams at runtime and compose roles.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "ADM-3214",
+      "area": "09-administration",
+      "section": "Roles, grants and owners",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`role implication and conflict`",
+      "traces": [
+        "d-8417"
+      ],
+      "milestone": 13,
+      "inSection": "sec-administration-14",
+      "realisation": "checked"
+    },
+    {
+      "id": "adm-3215",
+      "kind": "requirement",
+      "statement": "A grant through an identity-provider group mapping SHALL be refused with ConflictingRoles when it would give one person both roles of a conflicting pair.",
+      "rationale": "F-organisation-structure (ST-127): enterprises administer teams at runtime and compose roles. The group-mapping path of ADM-1626.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "ADM-3215",
+      "area": "09-administration",
+      "section": "Roles, grants and owners",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`group mapping`",
+      "traces": [
+        "d-8417"
+      ],
+      "milestone": 13,
+      "inSection": "sec-administration-14",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3270",
+      "kind": "requirement",
+      "statement": "A connector step SHALL send the method, headers and body its definition states, authenticated by a bearer token or by OAuth client credentials whose access token the connector runner fetches and refreshes, never the step.",
+      "rationale": "F-connectors (ST-128): enterprise integrations call APIs with responses, accept foreign webhooks and poll sources.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3270",
+      "area": "04-automation",
+      "section": "Outbound deliveries and the catalogue",
+      "lifecycle": "active",
+      "boundary": "b-150",
+      "boundaryDetail": "`connector step`",
+      "traces": [
+        "d-8951"
+      ],
+      "milestone": 13,
+      "inSection": "sec-integrations-3",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3271",
+      "kind": "requirement",
+      "statement": "A connector step SHALL bind the response fields its response mapping declares as typed step outputs, and SHALL fail with response-invalid when a declared field is absent or of another type.",
+      "rationale": "F-connectors (ST-128): enterprise integrations call APIs with responses, accept foreign webhooks and poll sources.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3271",
+      "area": "04-automation",
+      "section": "Outbound deliveries and the catalogue",
+      "lifecycle": "active",
+      "boundary": "b-150",
+      "boundaryDetail": "`connector step`",
+      "traces": [
+        "d-8951"
+      ],
+      "milestone": 13,
+      "inSection": "sec-integrations-3",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3272",
+      "kind": "requirement",
+      "statement": "A connector call answered 401 SHALL end at once, after one token refresh for OAuth client credentials, and SHALL NOT be retried on its schedule.",
+      "rationale": "F-connectors (ST-128): enterprise integrations call APIs with responses, accept foreign webhooks and poll sources.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3272",
+      "area": "04-automation",
+      "section": "Outbound deliveries and the catalogue",
+      "lifecycle": "active",
+      "boundary": "b-150",
+      "boundaryDetail": "`connector step`",
+      "traces": [
+        "d-8951"
+      ],
+      "milestone": 13,
+      "inSection": "sec-integrations-3",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3273",
+      "kind": "requirement",
+      "statement": "A connector call answered 429 or 503 with a Retry-After value SHALL NOT be attempted again before that time, nor after the maximum delay of its retry schedule, at which it fails.",
+      "rationale": "F-connectors (ST-128): enterprise integrations call APIs with responses, accept foreign webhooks and poll sources.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3273",
+      "area": "04-automation",
+      "section": "Outbound deliveries and the catalogue",
+      "lifecycle": "active",
+      "boundary": "b-150",
+      "boundaryDetail": "`connector step`",
+      "traces": [
+        "d-8951"
+      ],
+      "milestone": 13,
+      "inSection": "sec-integrations-3",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3274",
+      "kind": "requirement",
+      "statement": "A connector call answered 5xx without Retry-After SHALL be retried on the retry schedule its connector declares (attempts, first delay, factor, maximum).",
+      "rationale": "F-connectors (ST-128): enterprise integrations call APIs with responses, accept foreign webhooks and poll sources.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3274",
+      "area": "04-automation",
+      "section": "Outbound deliveries and the catalogue",
+      "lifecycle": "active",
+      "boundary": "b-150",
+      "boundaryDetail": "`connector step`",
+      "traces": [
+        "d-8951"
+      ],
+      "milestone": 13,
+      "inSection": "sec-integrations-3",
+      "realisation": "checked"
+    },
+    {
+      "id": "int-3310",
+      "kind": "requirement",
+      "statement": "An inbound endpoint SHALL verify the scheme its configuration names (Strata-Signature, an HMAC header variant with its header name, algorithm and signed parts, or a bearer token) and refuse every other delivery with unauthenticated.",
+      "rationale": "F-connectors (ST-128): enterprise integrations call APIs with responses, accept foreign webhooks and poll sources.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "INT-3310",
+      "area": "04-automation",
+      "section": "Inbound webhooks",
+      "lifecycle": "active",
+      "boundary": "b-150",
+      "boundaryDetail": "`inbound endpoint`",
+      "traces": [
+        "g-156"
+      ],
+      "milestone": 13,
+      "inSection": "sec-integrations-2",
+      "realisation": "checked"
+    },
+    {
+      "id": "int-3311",
+      "kind": "requirement",
+      "statement": "An inbound endpoint with a field mapping SHALL upsert one record of its target type keyed by the mapped external key, so that a repeated delivery creates no second record.",
+      "rationale": "F-connectors (ST-128): enterprise integrations call APIs with responses, accept foreign webhooks and poll sources.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "INT-3311",
+      "area": "04-automation",
+      "section": "Inbound webhooks",
+      "lifecycle": "active",
+      "boundary": "b-150",
+      "boundaryDetail": "`inbound endpoint`",
+      "traces": [
+        "g-156"
+      ],
+      "milestone": 13,
+      "inSection": "sec-integrations-2",
+      "realisation": "checked"
+    },
+    {
+      "id": "int-3312",
+      "kind": "requirement",
+      "statement": "A scheduled poller SHALL commit the cursor of each page in the transaction that writes the page's records, and after a restart SHALL resume from the committed cursor, creating no record twice and skipping none.",
+      "rationale": "F-connectors (ST-128): enterprise integrations call APIs with responses, accept foreign webhooks and poll sources.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "INT-3312",
+      "area": "04-automation",
+      "section": "Inbound webhooks",
+      "lifecycle": "active",
+      "boundary": "b-150",
+      "boundaryDetail": "`inbound endpoint`",
+      "traces": [
+        "g-156"
+      ],
+      "milestone": 13,
+      "inSection": "sec-integrations-2",
+      "realisation": "checked"
+    },
+    {
+      "id": "prv-3170",
+      "kind": "requirement",
+      "statement": "A connector step SHALL send no personal field that the tenant egress policy does not list for its connector, and SHALL be refused with egress-refused.",
+      "rationale": "F-connectors (ST-128): enterprise integrations call APIs with responses, accept foreign webhooks and poll sources.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "PRV-3170",
+      "area": "09-privacy",
+      "section": "Residency and subprocessors",
+      "lifecycle": "active",
+      "boundary": "b-150",
+      "boundaryDetail": "`connector step`",
+      "traces": [
+        "d-8952"
+      ],
+      "milestone": 13,
+      "inSection": "sec-privacy-7",
+      "realisation": "checked"
+    },
+    {
+      "id": "mig-620",
+      "kind": "requirement",
+      "statement": "The mapping report of an import SHALL name, for each source record, its source key and the identifier of the record it created or updated.",
+      "rationale": "F-bulk-data (ST-129): enterprises import, export, follow and replay their data in bulk.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "MIG-620",
+      "area": "02-tenancy",
+      "section": "Import and export",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`tenant import`",
+      "traces": [
+        "g-556"
+      ],
+      "milestone": 13,
+      "inSection": "sec-migration-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "mig-621",
+      "kind": "requirement",
+      "statement": "An import SHALL run as a job in batches that commits its source cursor with each batch, so that an import stopped at any point and run again creates no record twice and leaves none out.",
+      "rationale": "F-bulk-data (ST-129): enterprises import, export, follow and replay their data in bulk.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "MIG-621",
+      "area": "02-tenancy",
+      "section": "Import and export",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`tenant import`",
+      "traces": [
+        "g-556"
+      ],
+      "milestone": 13,
+      "inSection": "sec-migration-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "mig-622",
+      "kind": "requirement",
+      "statement": "An import of 100,000 records SHALL complete within the budget that the reference load states.",
+      "rationale": "F-bulk-data (ST-129): enterprises import, export, follow and replay their data in bulk. The scale half of the import criterion; a measurement, not a model.",
+      "evaluate": {
+        "method": "budget"
+      },
+      "ref": "MIG-622",
+      "area": "02-tenancy",
+      "section": "Import and export",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`tenant import`",
+      "traces": [
+        "g-556"
+      ],
+      "milestone": 13,
+      "inSection": "sec-migration-9",
+      "realisation": "operational"
+    },
+    {
+      "id": "int-3313",
+      "kind": "requirement",
+      "statement": "A durable event subscription SHALL keep the last offset its consumer acknowledged, and a consumer that reconnects without a position SHALL receive every event after that offset and none at or before it.",
+      "rationale": "F-bulk-data (ST-129): enterprises import, export, follow and replay their data in bulk.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "INT-3313",
+      "area": "04-automation",
+      "section": "Inbound webhooks",
+      "lifecycle": "active",
+      "boundary": "b-150",
+      "boundaryDetail": "`event subscription`",
+      "traces": [
+        "g-156"
+      ],
+      "milestone": 13,
+      "inSection": "sec-integrations-2",
+      "realisation": "checked"
+    },
+    {
+      "id": "int-3314",
+      "kind": "requirement",
+      "statement": "The offset of a durable subscription SHALL advance only on an acknowledgement that names it, never on delivery.",
+      "rationale": "F-bulk-data (ST-129): enterprises import, export, follow and replay their data in bulk.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "INT-3314",
+      "area": "04-automation",
+      "section": "Inbound webhooks",
+      "lifecycle": "active",
+      "boundary": "b-150",
+      "boundaryDetail": "`event subscription`",
+      "traces": [
+        "g-156"
+      ],
+      "milestone": 13,
+      "inSection": "sec-integrations-2",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3275",
+      "kind": "requirement",
+      "statement": "A replay SHALL run an automation over the journal entries of a range, and a dry run of it SHALL report the changes it would make and write none.",
+      "rationale": "F-bulk-data (ST-129): enterprises import, export, follow and replay their data in bulk.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3275",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`automation replay`",
+      "traces": [
+        "d-8953"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "wfl-3276",
+      "kind": "requirement",
+      "statement": "A replay SHALL skip each record whose version changed after the replayed entry or whose last change was made by a person, and SHALL report it as skipped.",
+      "rationale": "F-bulk-data (ST-129): enterprises import, export, follow and replay their data in bulk.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "WFL-3276",
+      "area": "04-automation",
+      "section": "Process fundamentals",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`automation replay`",
+      "traces": [
+        "d-8953"
+      ],
+      "milestone": 13,
+      "inSection": "sec-automation-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "obs-5503",
+      "kind": "requirement",
+      "statement": "A read as of an instant SHALL return the record as it was valid at that instant, or as it was known at that instant when the read names transaction time.",
+      "rationale": "F-record-history (ST-130): enterprises read a record as it was, and as it was known, at an instant.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "OBS-5503",
+      "area": "09-operations",
+      "section": "Record history and audit integrity",
+      "lifecycle": "active",
+      "boundary": "b-12",
+      "boundaryDetail": "`record history`",
+      "traces": [
+        "d-5503"
+      ],
+      "milestone": 13,
+      "inSection": "sec-observability-410",
+      "realisation": "checked"
+    },
+    {
+      "id": "obs-5504",
+      "kind": "requirement",
+      "statement": "A backdated correction SHALL record both its valid time and its transaction time and SHALL leave a read as known at any earlier instant unchanged.",
+      "rationale": "F-record-history (ST-130): enterprises read a record as it was, and as it was known, at an instant.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "OBS-5504",
+      "area": "09-operations",
+      "section": "Record history and audit integrity",
+      "lifecycle": "active",
+      "boundary": "b-12",
+      "boundaryDetail": "`record history`",
+      "traces": [
+        "d-5503"
+      ],
+      "milestone": 13,
+      "inSection": "sec-observability-410",
+      "realisation": "checked"
+    },
+    {
+      "id": "obs-5505",
+      "kind": "requirement",
+      "statement": "An erasure of a subject SHALL redact the subject's personal fields in every revision of every record, not only the current one.",
+      "rationale": "F-record-history (ST-130): enterprises read a record as it was, and as it was known, at an instant.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "OBS-5505",
+      "area": "09-operations",
+      "section": "Record history and audit integrity",
+      "lifecycle": "active",
+      "boundary": "b-12",
+      "boundaryDetail": "`record history`",
+      "traces": [
+        "d-5503"
+      ],
+      "milestone": 13,
+      "inSection": "sec-observability-410",
+      "realisation": "checked"
+    },
+    {
+      "id": "obs-5506",
+      "kind": "requirement",
+      "statement": "An as-of read SHALL be decided under the reader's current policies, not those in force at the instant read.",
+      "rationale": "F-record-history (ST-130): enterprises read a record as it was, and as it was known, at an instant.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "OBS-5506",
+      "area": "09-operations",
+      "section": "Record history and audit integrity",
+      "lifecycle": "active",
+      "boundary": "b-12",
+      "boundaryDetail": "`record history`",
+      "traces": [
+        "d-5503"
+      ],
+      "milestone": 13,
+      "inSection": "sec-observability-410",
+      "realisation": "checked"
+    },
+    {
+      "id": "ldg-5504",
+      "kind": "requirement",
+      "statement": "A parent SHALL be declarable for any account, not only a pool, under the cycle refusal of LDG-2909 and the sum rule of LDG-2910.",
+      "rationale": "F-double-entry-journal (ST-131): a chart of accounts needs parents for every account and journals of many legs.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "LDG-5504",
+      "area": "10-product",
+      "section": "Double-entry journal",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`ledger`",
+      "traces": [
+        "d-5504",
+        "d-8430"
+      ],
+      "milestone": 13,
+      "inSection": "sec-ledger-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "ldg-5505",
+      "kind": "requirement",
+      "statement": "The platform SHALL set a maximum of 64 for ledger_max_transaction_legs, and one posting step of an operation SHALL be able to post one transaction of up to that many legs.",
+      "rationale": "F-double-entry-journal (ST-131): a chart of accounts needs parents for every account and journals of many legs. The eight posting steps of OPR-1549 then no longer cap the legs of a transaction.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "LDG-5505",
+      "area": "10-product",
+      "section": "Double-entry journal",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`ledger`",
+      "traces": [
+        "d-5504",
+        "d-8430"
+      ],
+      "milestone": 13,
+      "inSection": "sec-ledger-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "ldg-5506",
+      "kind": "requirement",
+      "statement": "After every accepted step, the balance of a parent account SHALL equal the sum over its subtree, and the parent declarations SHALL stay acyclic (Lean theorem).",
+      "rationale": "F-double-entry-journal (ST-131): a chart of accounts needs parents for every account and journals of many legs. A law over every ledger state, which only a proof shows.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "LDG-5506",
+      "area": "10-product",
+      "section": "Double-entry journal",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`ledger`",
+      "traces": [
+        "d-5504",
+        "d-8430"
+      ],
+      "milestone": 13,
+      "inSection": "sec-ledger-9",
+      "realisation": "checked"
+    },
+    {
+      "id": "prv-3171",
+      "kind": "requirement",
+      "statement": "A retention rule MAY state a minimum period, and the retention sweep SHALL delete no record before its minimum has passed, whatever its maximum.",
+      "rationale": "F-compliance-surface (ST-133): regulated tenants keep records for a minimum time, keep some for ever, and hold what litigation names.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "PRV-3171",
+      "area": "09-privacy",
+      "section": "Retention and legal hold",
+      "lifecycle": "active",
+      "boundary": "b-350",
+      "boundaryDetail": "`retention sweep`",
+      "traces": [
+        "d-8954"
+      ],
+      "milestone": 13,
+      "inSection": "sec-privacy-3",
+      "realisation": "checked"
+    },
+    {
+      "id": "prv-3172",
+      "kind": "requirement",
+      "statement": "A record type declared regulated SHALL accept a retention period beyond ten years, or permanent.",
+      "rationale": "F-compliance-surface (ST-133): regulated tenants keep records for a minimum time, keep some for ever, and hold what litigation names.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "PRV-3172",
+      "area": "09-privacy",
+      "section": "Retention and legal hold",
+      "lifecycle": "active",
+      "boundary": "b-350",
+      "boundaryDetail": "`retention sweep`",
+      "traces": [
+        "d-8954"
+      ],
+      "milestone": 13,
+      "inSection": "sec-privacy-3",
+      "realisation": "checked"
+    },
+    {
+      "id": "prv-3173",
+      "kind": "requirement",
+      "statement": "A legal hold SHALL be able to name one record or a named query, and the retention sweep and erasure SHALL keep every record the hold names or the query matches at the moment they act.",
+      "rationale": "F-compliance-surface (ST-133): regulated tenants keep records for a minimum time, keep some for ever, and hold what litigation names.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "PRV-3173",
+      "area": "09-privacy",
+      "section": "Retention and legal hold",
+      "lifecycle": "active",
+      "boundary": "b-350",
+      "boundaryDetail": "`retention sweep`",
+      "traces": [
+        "d-8954"
+      ],
+      "milestone": 13,
+      "inSection": "sec-privacy-3",
+      "realisation": "checked"
+    },
+    {
+      "id": "obs-3140",
+      "kind": "requirement",
+      "statement": "An object type that declares read auditing SHALL write a read event naming the principal, the record and the time for each record of it that read-view, list-records, search or an export returns.",
+      "rationale": "F-compliance-surface (ST-133): regulated tenants keep records for a minimum time, keep some for ever, and hold what litigation names.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "OBS-3140",
+      "area": "09-operations",
+      "section": "Record history and audit integrity",
+      "lifecycle": "active",
+      "boundary": "b-12",
+      "boundaryDetail": "`read audit`",
+      "traces": [
+        "d-8423"
+      ],
+      "milestone": 13,
+      "inSection": "sec-observability-410",
+      "realisation": "checked"
+    },
+    {
+      "id": "obs-3141",
+      "kind": "requirement",
+      "statement": "The access report of a record SHALL list its read events over a period the owner chooses.",
+      "rationale": "F-compliance-surface (ST-133): regulated tenants keep records for a minimum time, keep some for ever, and hold what litigation names.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "OBS-3141",
+      "area": "09-operations",
+      "section": "Record history and audit integrity",
+      "lifecycle": "active",
+      "boundary": "b-12",
+      "boundaryDetail": "`access report`",
+      "traces": [
+        "d-8423"
+      ],
+      "milestone": 13,
+      "inSection": "sec-observability-410",
+      "realisation": "checked"
+    },
+    {
+      "id": "cms-3010",
+      "kind": "requirement",
+      "statement": "A document template bound to a record type SHALL render a PDF of one record and store it as a file field of that record.",
+      "rationale": "F-document-generation (ST-135): enterprises issue letters, invoices and certificates from their records.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "CMS-3010",
+      "area": "07-content",
+      "section": "File fields and uploads",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`generate-document`",
+      "traces": [
+        "d-8955"
+      ],
+      "milestone": 13,
+      "inSection": "sec-file-fields",
+      "realisation": "checked"
+    },
+    {
+      "id": "cms-3011",
+      "kind": "requirement",
+      "statement": "Rendering one template version for one record version as one principal SHALL produce byte-identical PDFs.",
+      "rationale": "F-document-generation (ST-135): enterprises issue letters, invoices and certificates from their records. Determinism makes a document reproducible as evidence.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "CMS-3011",
+      "area": "07-content",
+      "section": "File fields and uploads",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`generate-document`",
+      "traces": [
+        "d-8955"
+      ],
+      "milestone": 13,
+      "inSection": "sec-file-fields",
+      "realisation": "checked"
+    },
+    {
+      "id": "cms-3012",
+      "kind": "requirement",
+      "statement": "A generated document SHALL hold only the fields that the field read rules let the requesting principal read, each other field rendered as withheld.",
+      "rationale": "F-document-generation (ST-135): enterprises issue letters, invoices and certificates from their records.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "CMS-3012",
+      "area": "07-content",
+      "section": "File fields and uploads",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`generate-document`",
+      "traces": [
+        "d-8955"
+      ],
+      "milestone": 13,
+      "inSection": "sec-file-fields",
+      "realisation": "checked"
+    },
+    {
+      "id": "cms-3013",
+      "kind": "requirement",
+      "statement": "A generated document that holds a personal field SHALL be erased with that field's data subject and listed in the erasure receipt.",
+      "rationale": "F-document-generation (ST-135): enterprises issue letters, invoices and certificates from their records.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "CMS-3013",
+      "area": "07-content",
+      "section": "File fields and uploads",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`generate-document`",
+      "traces": [
+        "d-8955"
+      ],
+      "milestone": 13,
+      "inSection": "sec-file-fields",
+      "realisation": "checked"
+    },
+    {
+      "id": "cms-5510",
+      "kind": "requirement",
+      "statement": "ancestor_of(x, y, object, field) SHALL be true when x is y or an ancestor of y through the named single reference, and SHALL be an evaluation error, not false, on a walk longer than 32 hops or on a cycle.",
+      "rationale": "F-hierarchies (ST-137): organisation trees, threads and bills of materials are read through one self-reference. A walk that stops short and answers false would hide a record from a subtree policy, or show one.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "CMS-5510",
+      "area": "01-core",
+      "section": "Limits and paging",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`ancestor_of`",
+      "traces": [
+        "g-4"
+      ],
+      "milestone": 1,
+      "inSection": "sec-kernel-1280",
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "crates/kernel/tests/ancestry.rs::a_record_is_its_own_ancestor_and_the_ancestors_of_its_chain_are_found",
+        "crates/kernel/tests/ancestry.rs::a_walk_of_exactly_the_limit_answers_and_a_longer_one_is_refused",
+        "crates/kernel/tests/ancestry.rs::a_cycle_through_the_reference_is_refused_and_not_answered_as_false"
+      ]
+    },
+    {
+      "id": "krn-5511",
+      "kind": "requirement",
+      "statement": "A policy that grants read through ancestor_of over a self-reference SHALL admit exactly the records of the subtree of its root.",
+      "rationale": "F-hierarchies (ST-137): organisation trees, threads and bills of materials are read through one self-reference.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "KRN-5511",
+      "area": "01-core",
+      "section": "Limits and paging",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`strata_kernel::read`",
+      "traces": [
+        "g-4"
+      ],
+      "milestone": 1,
+      "inSection": "sec-kernel-1280",
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "crates/kernel/tests/ancestry.rs::a_manager_reads_the_subtree_of_a_four_level_tree_and_nothing_above_it"
+      ]
+    },
+    {
+      "id": "krn-5512",
+      "kind": "requirement",
+      "statement": "The plan of a descendants query SHALL declare the pair index through which it reads each level.",
+      "rationale": "F-hierarchies (ST-137): organisation trees, threads and bills of materials are read through one self-reference.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "KRN-5512",
+      "area": "01-core",
+      "section": "Limits and paging",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`strata_kernel::query_plan`",
+      "traces": [
+        "g-4"
+      ],
+      "milestone": 1,
+      "inSection": "sec-kernel-1280",
+      "realisation": "checked",
+      "check": "test",
+      "checkedBy": [
+        "crates/kernel/tests/ancestry.rs::a_descendants_query_declares_the_pair_index_it_reads_each_level_through"
+      ]
+    },
+    {
+      "id": "krn-5513",
+      "kind": "requirement",
+      "statement": "The ancestor walk SHALL terminate within 32 hops and SHALL equal membership in the reflexive-transitive closure of the parent relation on every acyclic snapshot (Lean theorem).",
+      "rationale": "F-hierarchies (ST-137): organisation trees, threads and bills of materials are read through one self-reference. A law over every snapshot, which only a proof shows.",
+      "evaluate": {
+        "method": "proof"
+      },
+      "ref": "KRN-5513",
+      "area": "01-core",
+      "section": "Limits and paging",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`ancestor_of`",
+      "traces": [
+        "g-4"
+      ],
+      "milestone": 13,
+      "inSection": "sec-kernel-1280",
+      "realisation": "checked"
     }
   ],
   "caseTables": [
