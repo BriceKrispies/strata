@@ -3,9 +3,12 @@
 //! Each quota is a `Quota` constant, and `Quota::check(counter, now)` is the pure decision a
 //! runtime counter store applies: a fixed window that starts with the first counted call or
 //! event, allows `limit` of them, and starts again when the window has passed. The caller keeps
-//! the counter per scope (`tenant`, `principal` or `source-address`) and stores the counter the
-//! outcome returns. A refused call is not counted. The error a refusal answers with is named in
-//! `Quota::error`, the contract error the specification chose.
+//! the counter per scope (`tenant`, `principal`, `session` or `source-address`) and stores the
+//! counter the outcome returns. A refused call is not counted. The error a refusal answers with is
+//! named in `Quota::error`, the contract error the specification chose.
+//!
+//! A quota that names a `meter` takes its limit and window from the tenant's plan, so it has no
+//! fixed limit: it is a `MeteredQuota` in `METERED`, not in `QUOTAS`.
 
 use proc_macro2::{Literal, TokenStream};
 use quote::quote;
@@ -50,6 +53,8 @@ impl Backend for QuotasBackend {
             "QUOTAS",
             "for_contract",
             "for_event",
+            "MeteredQuota",
+            "METERED",
         ] {
             names.claim(&mut out, "", "an item of the module", n);
         }
@@ -69,13 +74,13 @@ impl Backend for QuotasBackend {
     }
 
     fn emit(&self, spec: &Spec) -> TokenStream {
-        let consts: Vec<TokenStream> = spec.constructs.quotas.iter().map(quota_const).collect();
-        let names: Vec<_> = spec
-            .constructs
-            .quotas
-            .iter()
-            .map(|q| view::upper_ident(&q.id))
-            .collect();
+        let (metered, fixed): (Vec<&Quota>, Vec<&Quota>) =
+            spec.constructs.quotas.iter().partition(|q| q.meter.is_some());
+        let consts: Vec<TokenStream> = fixed.iter().copied().map(quota_const).collect();
+        let names: Vec<_> = fixed.iter().map(|q| view::upper_ident(&q.id)).collect();
+        let metered_consts: Vec<TokenStream> =
+            metered.iter().copied().map(metered_const).collect();
+        let metered_names: Vec<_> = metered.iter().map(|q| view::upper_ident(&q.id)).collect();
         quote! {
             #![doc = " How often a scope may call a contract or cause an event, and the pure decision that applies it."]
             use std::time::Duration;
@@ -91,6 +96,8 @@ impl Backend for QuotasBackend {
                 Principal,
                 /// Each source address has its own count.
                 SourceAddress,
+                /// Each session of a principal has its own count.
+                Session,
             }
 
             /// What happens to a call or event beyond the limit.
@@ -194,8 +201,32 @@ impl Backend for QuotasBackend {
 
             #(#consts)*
 
-            /// Every quota, in declaration order.
+            /// Every quota with a fixed limit, in declaration order.
             pub const QUOTAS: &[Quota] = &[#(#names),*];
+
+            /// A quota whose limit and window are the allowance of `meter` in the tenant's plan.
+            #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+            pub struct MeteredQuota {
+                /// The quota's id in the specification.
+                pub id: &'static str,
+                /// Whom it counts.
+                pub scope: Scope,
+                /// What it limits.
+                pub target: Target,
+                /// The id of the rate meter whose plan allowance bounds it.
+                pub meter: &'static str,
+                /// What happens beyond the limit.
+                pub on_exceed: OnExceed,
+                /// The contract error a refusal answers with, when the quota refuses calls.
+                pub error: Option<&'static str>,
+                /// The id of the component that keeps the counters.
+                pub held_by: Option<&'static str>,
+            }
+
+            #(#metered_consts)*
+
+            /// Every quota that names a meter, in declaration order.
+            pub const METERED: &[MeteredQuota] = &[#(#metered_names),*];
 
             /// The quotas on a contract, by the contract's id.
             pub fn for_contract(contract: &str) -> impl Iterator<Item = &'static Quota> + '_ {
@@ -243,7 +274,20 @@ fn check_quota(spec: &Spec, q: &Quota, out: &mut Vec<Diagnostic>) {
             None
         }
     };
-    if q.limit
+    if q.meter.is_some() {
+        for (stated, key, code) in [(q.limit.is_some(), "limit", LIMIT), (q.window.is_some(), "window", WINDOW)] {
+            if stated {
+                out.push(Diagnostic::new(
+                    code,
+                    &q.id,
+                    format!(
+                        "Quota \"{}\" names a meter, whose plan allowance is its limit and window; remove \"{key}\".",
+                        q.id
+                    ),
+                ));
+            }
+        }
+    } else if q.limit
         .as_ref()
         .and_then(serde_json::Number::as_u64)
         .is_none_or(|n| n < 1)
@@ -258,6 +302,7 @@ fn check_quota(spec: &Spec, q: &Quota, out: &mut Vec<Diagnostic>) {
         ));
     }
     match q.window.as_deref().map(view::duration_ns) {
+        _ if q.meter.is_some() => {}
         Some(Ok(_)) => {}
         Some(Err(why)) => out.push(Diagnostic::new(
             WINDOW,
@@ -301,19 +346,64 @@ fn check_quota(spec: &Spec, q: &Quota, out: &mut Vec<Diagnostic>) {
     }
 }
 
-fn quota_const(q: &Quota) -> TokenStream {
-    let name = view::upper_ident(&q.id);
-    let id = &q.id;
-    let scope = match q.scope {
+fn scope_tokens(q: &Quota) -> TokenStream {
+    match q.scope {
         QuotaScope::Tenant => quote! { Scope::Tenant },
         QuotaScope::Principal => quote! { Scope::Principal },
         QuotaScope::SourceAddress => quote! { Scope::SourceAddress },
-    };
-    let target = match (&q.contract, &q.event) {
+        QuotaScope::Session => quote! { Scope::Session },
+    }
+}
+
+fn target_tokens(q: &Quota) -> TokenStream {
+    match (&q.contract, &q.event) {
         (Some(c), _) => quote! { Target::Contract(#c) },
         (None, Some(e)) => quote! { Target::Event(#e) },
         (None, None) => quote! { Target::Event("") },
-    };
+    }
+}
+
+fn on_exceed_tokens(q: &Quota) -> TokenStream {
+    match q.on_exceed {
+        OnExceed::Refuse => quote! { OnExceed::Refuse },
+        OnExceed::Queue => quote! { OnExceed::Queue },
+        OnExceed::Throttle => quote! { OnExceed::Throttle },
+    }
+}
+
+fn option_tokens(v: &Option<String>) -> TokenStream {
+    match v {
+        Some(s) => quote! { Some(#s) },
+        None => quote! { None },
+    }
+}
+
+fn metered_const(q: &Quota) -> TokenStream {
+    let name = view::upper_ident(&q.id);
+    let id = &q.id;
+    let (scope, target, on_exceed) = (scope_tokens(q), target_tokens(q), on_exceed_tokens(q));
+    let meter = q.meter.clone().unwrap_or_default();
+    let (error, held_by) = (option_tokens(&q.error), option_tokens(&q.held_by));
+    let doc = format!(" Quota `{}`, bounded by the plan allowance of `{meter}`.", q.id);
+    quote! {
+        #[doc = #doc]
+        pub const #name: MeteredQuota = MeteredQuota {
+            id: #id,
+            scope: #scope,
+            target: #target,
+            meter: #meter,
+            on_exceed: #on_exceed,
+            error: #error,
+            held_by: #held_by,
+        };
+    }
+}
+
+fn quota_const(q: &Quota) -> TokenStream {
+    let name = view::upper_ident(&q.id);
+    let id = &q.id;
+    let scope = scope_tokens(q);
+    let target = target_tokens(q);
     let limit = Literal::u64_unsuffixed(
         q.limit
             .as_ref()
@@ -326,17 +416,9 @@ fn quota_const(q: &Quota) -> TokenStream {
             .and_then(|w| view::duration_ns(w).ok())
             .unwrap_or(1_000_000),
     );
-    let on_exceed = match q.on_exceed {
-        OnExceed::Refuse => quote! { OnExceed::Refuse },
-        OnExceed::Queue => quote! { OnExceed::Queue },
-        OnExceed::Throttle => quote! { OnExceed::Throttle },
-    };
-    let option = |v: &Option<String>| match v {
-        Some(s) => quote! { Some(#s) },
-        None => quote! { None },
-    };
-    let error = option(&q.error);
-    let held_by = option(&q.held_by);
+    let on_exceed = on_exceed_tokens(q);
+    let error = option_tokens(&q.error);
+    let held_by = option_tokens(&q.held_by);
     let doc = format!(" Quota `{}`.", q.id);
     quote! {
         #[doc = #doc]
@@ -402,5 +484,27 @@ mod tests {
         for code in [LIMIT, WINDOW, ERROR, TARGET, CONTRACT_UNKNOWN] {
             assert!(got.iter().any(|c| c == code), "{code} in {got:?}");
         }
+    }
+
+    #[test]
+    fn a_metered_session_quota_is_listed_apart_from_the_fixed_ones() {
+        let s = spec(
+            r#""quotas": [ { "id": "per-session", "scope": "session", "contract": "do-it", "meter": "m", "onExceed": "refuse", "error": "too-many" } ]"#,
+        );
+        assert!(QuotasBackend.check(&s).is_empty());
+        let text = QuotasBackend.emit(&s).to_string();
+        assert!(text.contains("pub const PER_SESSION : MeteredQuota"));
+        assert!(text.contains("scope : Scope :: Session"));
+        assert!(text.contains("METERED : & [MeteredQuota] = & [PER_SESSION]"));
+        assert!(text.contains("QUOTAS : & [Quota] = & []"));
+    }
+
+    #[test]
+    fn a_metered_quota_that_states_a_limit_or_window_is_refused() {
+        let s = spec(
+            r#""quotas": [ { "id": "both", "scope": "session", "contract": "do-it", "meter": "m", "limit": 5, "window": "1 s", "onExceed": "refuse", "error": "too-many" } ]"#,
+        );
+        let got: Vec<String> = QuotasBackend.check(&s).into_iter().map(|d| d.code).collect();
+        assert!(got.iter().any(|c| c == LIMIT) && got.iter().any(|c| c == WINDOW), "{got:?}");
     }
 }

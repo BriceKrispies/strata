@@ -159921,6 +159921,184 @@
         "next-record": 1
       },
       "description": "Example value of type draft, shared by 2 example argument(s) (WG-4963)."
+    },
+    {
+      "id": "fx-org-example-paths",
+      "type": "org-example",
+      "description": "Every path to a role: ann through the desk team (owner, which implies editor and author), bob and cy directly, dan through the identity-provider group finance-approvers, eve directly. Conflicting pairs: owner/auditor, author/auditor, approver/payer. No conflict holds.",
+      "value": {
+        "roles": {
+          "owner": [
+            "editor"
+          ],
+          "editor": [
+            "author"
+          ],
+          "author": [],
+          "auditor": [],
+          "approver": [],
+          "payer": []
+        },
+        "teams": {
+          "desk": [
+            "owner"
+          ]
+        },
+        "memberships": [
+          {
+            "principal": "user:ann",
+            "team": "desk"
+          }
+        ],
+        "groupMappings": {
+          "finance-approvers": [
+            "approver"
+          ]
+        },
+        "groupGrants": [
+          {
+            "principal": "user:dan",
+            "group": "finance-approvers"
+          }
+        ],
+        "members": {
+          "user:ann": [],
+          "user:bob": [
+            "editor"
+          ],
+          "user:cy": [
+            "auditor"
+          ],
+          "user:dan": [],
+          "user:eve": [
+            "payer"
+          ]
+        },
+        "conflicts": [
+          {
+            "id": "owner-auditor",
+            "roles": [
+              "owner",
+              "auditor"
+            ]
+          },
+          {
+            "id": "author-auditor",
+            "roles": [
+              "author",
+              "auditor"
+            ]
+          },
+          {
+            "id": "approver-payer",
+            "roles": [
+              "approver",
+              "payer"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fx-org-example-cycle",
+      "type": "org-example",
+      "description": "A role implication cycle a -> b -> c -> a, with d implying a from outside it; zed holds d.",
+      "value": {
+        "roles": {
+          "a": [
+            "b"
+          ],
+          "b": [
+            "c"
+          ],
+          "c": [
+            "a"
+          ],
+          "d": [
+            "a"
+          ]
+        },
+        "teams": {},
+        "memberships": [],
+        "groupMappings": {},
+        "groupGrants": [],
+        "members": {
+          "user:zed": [
+            "d"
+          ]
+        },
+        "conflicts": []
+      }
+    },
+    {
+      "id": "fx-ancestry-four-level",
+      "type": "ancestry-example",
+      "description": "A four-level tree: 1 is the root; 2 and 5 are below 1; 3 and 6 below 2; 4 below 3. mia manages the subtree of 2.",
+      "value": {
+        "records": [
+          {
+            "id": 1,
+            "parent": null
+          },
+          {
+            "id": 2,
+            "parent": 1
+          },
+          {
+            "id": 3,
+            "parent": 2
+          },
+          {
+            "id": 4,
+            "parent": 3
+          },
+          {
+            "id": 5,
+            "parent": 1
+          },
+          {
+            "id": 6,
+            "parent": 2
+          }
+        ],
+        "managers": [
+          {
+            "id": "mia",
+            "root": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "fx-ancestry-cycle",
+      "type": "ancestry-example",
+      "description": "Records 7 and 8 are each other's parent, 9 is below 7, 10 is a root. noa manages the subtree of 7.",
+      "value": {
+        "records": [
+          {
+            "id": 7,
+            "parent": 8
+          },
+          {
+            "id": 8,
+            "parent": 7
+          },
+          {
+            "id": 9,
+            "parent": 7
+          },
+          {
+            "id": 10,
+            "parent": null
+          }
+        ],
+        "managers": [
+          {
+            "id": "noa",
+            "root": 7
+          }
+        ]
+      }
     }
   ]
 }
