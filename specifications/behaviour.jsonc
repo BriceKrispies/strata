@@ -10181,12 +10181,19 @@
       "evaluate": {
         "method": "state-invariant",
         "scenarios": [
-          "tl-takeover-while-stalled"
+          "tl-takeover-while-stalled",
+          "tl-holder-paused-mid-write"
         ],
         "expr": "tenant-file-fence-flow.staleCommits == 0",
         "negatives": [
           {
             "scenario": "tl-takeover-while-stalled",
+            "faults": [
+              "defect-tl-skip-fence-check"
+            ]
+          },
+          {
+            "scenario": "tl-holder-paused-mid-write",
             "faults": [
               "defect-tl-skip-fence-check"
             ]
@@ -10207,12 +10214,19 @@
       "evaluate": {
         "method": "state-invariant",
         "scenarios": [
-          "tl-missed-renewal"
+          "tl-missed-renewal",
+          "tl-holder-paused-past-term"
         ],
         "expr": "lease-term-flow.lateServes == 0",
         "negatives": [
           {
             "scenario": "tl-missed-renewal",
+            "faults": [
+              "defect-tl-serve-past-term"
+            ]
+          },
+          {
+            "scenario": "tl-holder-paused-past-term",
             "faults": [
               "defect-tl-serve-past-term"
             ]
@@ -12061,7 +12075,8 @@
         "method": "state-invariant",
         "scenarios": [
           "fe-tabs-leader-frozen",
-          "fe-tabs-leader-closed"
+          "fe-tabs-leader-closed",
+          "fe-tabs-leader-paused-drains"
         ],
         "expr": "fe-tab-lock.foreignActs == 0",
         "negatives": [
@@ -13151,14 +13166,14 @@
     {
       "id": "m-resumed-deadline-moves-by-pause",
       "kind": "invariant",
-      "statement": "A resumed deadline fires at its due time plus the time the run was suspended, to within one unit.",
+      "statement": "A resumed deadline fires exactly at its due time plus the time the run was suspended.",
       "evaluate": {
         "method": "state-invariant",
         "scenarios": [
           "suspend-then-resume-deadline",
           "deadline-suspended-past-due"
         ],
-        "expr": "run-suspend-flow.fired => (run-suspend-flow.firedAt >= run-suspend-flow.startAt + run-suspend-flow.due + run-suspend-flow.paused && run-suspend-flow.firedAt <= run-suspend-flow.startAt + run-suspend-flow.due + run-suspend-flow.paused + 1)",
+        "expr": "run-suspend-flow.fired => run-suspend-flow.firedAt == run-suspend-flow.startAt + run-suspend-flow.due + run-suspend-flow.paused",
         "negatives": [
           {
             "scenario": "suspend-then-resume-deadline",
@@ -13257,13 +13272,13 @@
     {
       "id": "m-sla-clock-accrues-only-working-running-time",
       "kind": "invariant",
-      "statement": "An SLA clock reaches its target only after its target of working time while running: closed and paused units do not count.",
+      "statement": "An SLA clock reaches its target exactly its target of working, running time after it starts: the time it is paused or its calendar is closed does not count.",
       "evaluate": {
         "method": "state-invariant",
         "scenarios": [
           "clock-paused-waiting-on-customer"
         ],
-        "expr": "sla-clock-flow.met => sla-clock-flow.metAt == 1 + 2 * (sla-clock-flow.target + sla-observer-flow.idle)",
+        "expr": "sla-clock-flow.met => sla-clock-flow.metAt == sla-clock-flow.startedAt + sla-clock-flow.target + sla-observer-flow.idle",
         "negatives": [
           {
             "scenario": "clock-paused-waiting-on-customer",
@@ -15070,6 +15085,114 @@
           }
         ]
       }
+    },
+    {
+      "id": "m-pvc-active-only-when-recorded",
+      "kind": "invariant",
+      "models": "ten-4250",
+      "statement": "A tenant whose provisioning was cut by a crash is reported active only once its directory record holds the file, the layout and the template.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "pvc-provisioning-worker-crashes"
+        ],
+        "expr": "!pvc-directory.active || (pvc-directory.database && pvc-directory.layout && pvc-directory.template)",
+        "negatives": [
+          {
+            "scenario": "pvc-provisioning-worker-crashes",
+            "faults": [
+              "defect-pvc-resume-trusts-request"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-pvc-completes-after-crash",
+      "kind": "temporal",
+      "models": "ten-4250",
+      "statement": "A provisioning cut by a crash still ends with the tenant active and complete.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "pvc-provisioning-worker-crashes"
+        ],
+        "occurs": {
+          "event": "pvc-activated"
+        },
+        "negatives": [
+          {
+            "scenario": "pvc-provisioning-worker-crashes",
+            "faults": [
+              "defect-pvc-restart-forgets"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-hec-applied-once-across-crash",
+      "kind": "invariant",
+      "models": "run-4251",
+      "statement": "A Host emit redelivered after the consumer crashed before acknowledging it is applied once.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "hec-consumer-crashes-before-ack"
+        ],
+        "expr": "hec-ledger.applied <= 1",
+        "negatives": [
+          {
+            "scenario": "hec-consumer-crashes-before-ack",
+            "faults": [
+              "defect-hec-memory-dedupe"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-sla-clock-reaches-target",
+      "kind": "temporal",
+      "models": "wfl-3484",
+      "statement": "A paused and resumed SLA clock still reaches its target.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "clock-paused-waiting-on-customer"
+        ],
+        "occurs": {
+          "event": "slc-met"
+        },
+        "negatives": [
+          {
+            "scenario": "clock-paused-waiting-on-customer",
+            "faults": [
+              "defect-sla-resume-not-rearmed"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
     }
   ],
   "uiScenarios": [
@@ -22904,17 +23027,6 @@
       "description": "A run starts a step whose deadline is five working units away."
     },
     {
-      "id": "rs-tick",
-      "name": "Deadline unit elapses",
-      "description": "One unit of the deadline's countdown elapses; gen names the arming it belongs to.",
-      "payload": [
-        {
-          "name": "gen",
-          "type": "u64"
-        }
-      ]
-    },
-    {
       "id": "rs-suspend-requested",
       "name": "Suspend requested",
       "description": "An owner suspends the run."
@@ -22987,8 +23099,8 @@
     },
     {
       "id": "slc-tick",
-      "name": "Clock unit",
-      "description": "One unit of wall time elapses for the clock."
+      "name": "SLA target reached",
+      "description": "The clock's breach timer: armed with the working time left to the target whenever the clock runs on an open calendar."
     },
     {
       "id": "slc-pause",
@@ -23235,6 +23347,107 @@
       "id": "aa-verify",
       "name": "Audit chain verified",
       "description": "The audit chain is verified."
+    },
+    {
+      "id": "rs-deadline-due",
+      "name": "Deadline due",
+      "description": "The run's deadline timer falls due."
+    },
+    {
+      "id": "tl-holder-write",
+      "name": "Holder decides a write",
+      "description": "The lease holder decides a counter-raising write under the fence token it holds."
+    },
+    {
+      "id": "pvc-requested",
+      "name": "Tenant requested (crash model)"
+    },
+    {
+      "id": "pvc-db-created",
+      "name": "Tenant file created and recorded"
+    },
+    {
+      "id": "pvc-layout-done",
+      "name": "Layout applied and recorded"
+    },
+    {
+      "id": "pvc-template-done",
+      "name": "Template installed and recorded"
+    },
+    {
+      "id": "pvc-activate",
+      "name": "Tenant reported active"
+    },
+    {
+      "id": "pvc-activated",
+      "name": "Tenant active in the directory"
+    },
+    {
+      "id": "pvc-step-due",
+      "name": "Next provisioning step due"
+    },
+    {
+      "id": "pvc-worker-crashed",
+      "name": "Provisioning worker crashed",
+      "payload": [
+        {
+          "name": "behavior",
+          "type": "string"
+        },
+        {
+          "name": "instance",
+          "type": "u32"
+        }
+      ],
+      "description": "The crash notice the Host broadcasts when the control-plane process dies."
+    },
+    {
+      "id": "hec-send",
+      "name": "Host has an emit to deliver"
+    },
+    {
+      "id": "hec-emit",
+      "name": "Host emit delivered (crash model)",
+      "payload": [
+        {
+          "name": "id",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "hec-apply",
+      "name": "Consumer applies an emit",
+      "description": "The consumer's write: the emit's effect and its id in one durable transaction.",
+      "payload": [
+        {
+          "name": "id",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "hec-ack",
+      "name": "Consumer acknowledges an emit"
+    },
+    {
+      "id": "hec-redeliver-due",
+      "name": "Host redelivery due"
+    },
+    {
+      "id": "pvc-startup-scan",
+      "name": "Restarted control plane scans the directory",
+      "description": "On start the Host resumes every control-plane machine whose directory record shows it unfinished."
+    },
+    {
+      "id": "pvc-scan-due",
+      "name": "Control plane back up",
+      "description": "The Host's timer: the restarted control-plane process is up."
+    },
+    {
+      "id": "hec-ack-due",
+      "name": "Consumer's acknowledgement due",
+      "description": "The consumer's own timer: its write is durable and it sends the acknowledgement."
     }
   ],
   "behaviors": [
@@ -59647,7 +59860,7 @@
       "name": "Deadline of a suspendable run",
       "subject": "automation-worker",
       "initial": "run-suspend-flow-live",
-      "description": "The deadline as a countdown of fixed one-tick units, re-armed only while the run runs (the fixed-tick abstraction of an expression-computed delay, which prove does not explore yet, EX-4). Suspend stops the countdown; resume re-arms it under a new arming number so a unit armed before the suspension is ignored. The deadline thus fires at its due time plus the time suspended, to within one unit (WFL-3461, WFL-3462).",
+      "description": "The deadline as one timer armed with the running time left (an expression-computed delay). Suspend cancels it and records the time left; resume re-arms it with that time, so the deadline fires at its due time plus the time suspended (WFL-3461, WFL-3462). An extension while running re-arms it with the new time left; while suspended it only adds to the time left (WFL-3465).",
       "variables": [
         {
           "name": "remaining",
@@ -59690,7 +59903,7 @@
           "initial": 0
         },
         {
-          "name": "gen",
+          "name": "runningSince",
           "type": "number",
           "initial": 0
         }
@@ -59713,11 +59926,16 @@
               "to": "time"
             },
             {
-              "emit": "rs-tick",
-              "after": 1,
-              "payload": {
-                "gen": "gen"
-              }
+              "set": "runningSince",
+              "to": "time"
+            },
+            {
+              "timer": "deadline",
+              "after": {
+                "expr": "remaining",
+                "unit": "ms"
+              },
+              "emit": "rs-deadline-due"
             }
           ]
         },
@@ -59725,31 +59943,60 @@
           "id": "rs-count-while-suspended",
           "from": "run-suspend-flow-live",
           "to": "run-suspend-flow-live",
-          "on": "rs-tick",
+          "on": "rs-suspend-requested",
           "faultOnly": true,
-          "guard": "event.gen == gen && suspended && remaining > 1",
-          "description": "Defect: the deadline job keeps counting while the run is suspended.",
+          "guard": "!suspended && !fired",
+          "description": "Defect: suspend neither cancels the deadline timer nor records the running time left, so the deadline keeps counting while the run is suspended and resume re-arms the whole deadline.",
           "effects": [
             {
-              "set": "remaining",
-              "to": "remaining - 1"
+              "set": "suspended",
+              "to": "true"
             },
             {
-              "emit": "rs-tick",
-              "after": 1,
-              "payload": {
-                "gen": "gen"
-              }
+              "set": "suspendedAt",
+              "to": "time"
             }
           ]
+        },
+        {
+          "id": "rs-suspend",
+          "from": "run-suspend-flow-live",
+          "to": "run-suspend-flow-live",
+          "on": "rs-suspend-requested",
+          "guard": "!suspended && !fired",
+          "effects": [
+            {
+              "cancel": "deadline"
+            },
+            {
+              "set": "suspended",
+              "to": "true"
+            },
+            {
+              "set": "suspendedAt",
+              "to": "time"
+            },
+            {
+              "set": "remaining",
+              "to": "remaining - (time - runningSince)"
+            }
+          ]
+        },
+        {
+          "id": "rs-suspend-ignored",
+          "from": "run-suspend-flow-live",
+          "to": "run-suspend-flow-live",
+          "on": "rs-suspend-requested",
+          "otherwise": true,
+          "effects": []
         },
         {
           "id": "rs-fire-while-suspended",
           "from": "run-suspend-flow-live",
           "to": "run-suspend-flow-live",
-          "on": "rs-tick",
+          "on": "rs-deadline-due",
           "faultOnly": true,
-          "guard": "event.gen == gen && suspended && remaining == 1",
+          "guard": "suspended && !fired",
           "description": "Defect: the deadline fires although the run is suspended.",
           "effects": [
             {
@@ -59770,31 +60017,11 @@
           ]
         },
         {
-          "id": "rs-count",
-          "from": "run-suspend-flow-live",
-          "to": "run-suspend-flow-live",
-          "on": "rs-tick",
-          "guard": "event.gen == gen && !suspended && !fired && remaining > 1",
-          "effects": [
-            {
-              "set": "remaining",
-              "to": "remaining - 1"
-            },
-            {
-              "emit": "rs-tick",
-              "after": 1,
-              "payload": {
-                "gen": "gen"
-              }
-            }
-          ]
-        },
-        {
           "id": "rs-fire",
           "from": "run-suspend-flow-live",
           "to": "run-suspend-flow-live",
-          "on": "rs-tick",
-          "guard": "event.gen == gen && !suspended && !fired && remaining == 1",
+          "on": "rs-deadline-due",
+          "guard": "!suspended && !fired",
           "effects": [
             {
               "set": "remaining",
@@ -59814,29 +60041,12 @@
           ]
         },
         {
-          "id": "rs-tick-stale",
+          "id": "rs-due-ignored",
           "from": "run-suspend-flow-live",
           "to": "run-suspend-flow-live",
-          "on": "rs-tick",
+          "on": "rs-deadline-due",
           "otherwise": true,
           "effects": []
-        },
-        {
-          "id": "rs-suspend",
-          "from": "run-suspend-flow-live",
-          "to": "run-suspend-flow-live",
-          "on": "rs-suspend-requested",
-          "guard": "!suspended && !fired",
-          "effects": [
-            {
-              "set": "suspended",
-              "to": "true"
-            },
-            {
-              "set": "suspendedAt",
-              "to": "time"
-            }
-          ]
         },
         {
           "id": "rs-resume",
@@ -59854,17 +60064,26 @@
               "to": "paused + time - suspendedAt"
             },
             {
-              "set": "gen",
-              "to": "gen + 1"
+              "set": "runningSince",
+              "to": "time"
             },
             {
-              "emit": "rs-tick",
-              "after": 1,
-              "payload": {
-                "gen": "gen"
-              }
+              "timer": "deadline",
+              "after": {
+                "expr": "remaining",
+                "unit": "ms"
+              },
+              "emit": "rs-deadline-due"
             }
           ]
+        },
+        {
+          "id": "rs-resume-ignored",
+          "from": "run-suspend-flow-live",
+          "to": "run-suspend-flow-live",
+          "on": "rs-resume-requested",
+          "otherwise": true,
+          "effects": []
         },
         {
           "id": "rs-extend-earlier",
@@ -59872,16 +60091,28 @@
           "to": "run-suspend-flow-live",
           "on": "rs-extend-requested",
           "faultOnly": true,
-          "guard": "!fired && event.by <= 0 && remaining + event.by > 0",
+          "guard": "!fired && !suspended && event.by <= 0 && remaining - (time - runningSince) + event.by > 0",
           "description": "Defect: an extension to an earlier instant is accepted.",
           "effects": [
             {
               "set": "remaining",
-              "to": "remaining + event.by"
+              "to": "remaining - (time - runningSince) + event.by"
+            },
+            {
+              "set": "runningSince",
+              "to": "time"
             },
             {
               "set": "due",
               "to": "due + event.by"
+            },
+            {
+              "timer": "deadline",
+              "after": {
+                "expr": "remaining",
+                "unit": "ms"
+              },
+              "emit": "rs-deadline-due"
             }
           ]
         },
@@ -59890,7 +60121,36 @@
           "from": "run-suspend-flow-live",
           "to": "run-suspend-flow-live",
           "on": "rs-extend-requested",
-          "guard": "!fired && event.by > 0",
+          "guard": "!fired && !suspended && event.by > 0",
+          "effects": [
+            {
+              "set": "remaining",
+              "to": "remaining - (time - runningSince) + event.by"
+            },
+            {
+              "set": "runningSince",
+              "to": "time"
+            },
+            {
+              "set": "due",
+              "to": "due + event.by"
+            },
+            {
+              "timer": "deadline",
+              "after": {
+                "expr": "remaining",
+                "unit": "ms"
+              },
+              "emit": "rs-deadline-due"
+            }
+          ]
+        },
+        {
+          "id": "rs-extend-suspended",
+          "from": "run-suspend-flow-live",
+          "to": "run-suspend-flow-live",
+          "on": "rs-extend-requested",
+          "guard": "!fired && suspended && event.by > 0",
           "effects": [
             {
               "set": "remaining",
@@ -60113,7 +60373,7 @@
       "name": "An SLA clock",
       "subject": "automation-worker",
       "initial": "sla-clock-flow-live",
-      "description": "Accrues one unit per tick only while it runs and the calendar is open; reaches its target of five units (WFL-3484). The tick re-arms itself until the target is met.",
+      "description": "Accrues working time only while it runs and its calendar is open, and reaches its target (10) when the accrued time does (WFL-3484). Pause and close record the time accrued and cancel the breach timer; resume and open re-arm it with the time left to the target, an expression-computed delay.",
       "variables": [
         {
           "name": "running",
@@ -60121,14 +60381,24 @@
           "initial": false
         },
         {
+          "name": "open",
+          "type": "boolean",
+          "initial": true
+        },
+        {
           "name": "accrued",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "since",
           "type": "number",
           "initial": 0
         },
         {
           "name": "target",
           "type": "number",
-          "initial": 5
+          "initial": 10
         },
         {
           "name": "met",
@@ -60137,6 +60407,11 @@
         },
         {
           "name": "metAt",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "startedAt",
           "type": "number",
           "initial": 0
         }
@@ -60153,22 +60428,90 @@
           "from": "sla-clock-flow-live",
           "to": "sla-clock-flow-live",
           "on": "slc-start",
+          "guard": "!running && open",
           "effects": [
             {
               "set": "running",
               "to": "true"
             },
             {
-              "emit": "slc-tick",
-              "after": 2
+              "set": "startedAt",
+              "to": "time"
+            },
+            {
+              "set": "since",
+              "to": "time"
+            },
+            {
+              "timer": "breach",
+              "after": {
+                "expr": "target - accrued",
+                "unit": "ms"
+              },
+              "emit": "slc-tick"
             }
           ]
+        },
+        {
+          "id": "slc-begin-closed",
+          "from": "sla-clock-flow-live",
+          "to": "sla-clock-flow-live",
+          "on": "slc-start",
+          "guard": "!running",
+          "effects": [
+            {
+              "set": "running",
+              "to": "true"
+            },
+            {
+              "set": "startedAt",
+              "to": "time"
+            }
+          ]
+        },
+        {
+          "id": "slc-start-ignored",
+          "from": "sla-clock-flow-live",
+          "to": "sla-clock-flow-live",
+          "on": "slc-start",
+          "otherwise": true,
+          "effects": []
+        },
+        {
+          "id": "slc-accrue-while-paused",
+          "from": "sla-clock-flow-live",
+          "to": "sla-clock-flow-live",
+          "on": "slc-pause",
+          "faultOnly": true,
+          "description": "Defect: the clock ignores the pause and keeps accruing.",
+          "effects": []
         },
         {
           "id": "slc-pause-it",
           "from": "sla-clock-flow-live",
           "to": "sla-clock-flow-live",
           "on": "slc-pause",
+          "guard": "running && open",
+          "effects": [
+            {
+              "set": "running",
+              "to": "false"
+            },
+            {
+              "set": "accrued",
+              "to": "accrued + (time - since)"
+            },
+            {
+              "cancel": "breach"
+            }
+          ]
+        },
+        {
+          "id": "slc-pause-closed",
+          "from": "sla-clock-flow-live",
+          "to": "sla-clock-flow-live",
+          "on": "slc-pause",
+          "guard": "running",
           "effects": [
             {
               "set": "running",
@@ -60177,10 +60520,44 @@
           ]
         },
         {
+          "id": "slc-pause-ignored",
+          "from": "sla-clock-flow-live",
+          "to": "sla-clock-flow-live",
+          "on": "slc-pause",
+          "otherwise": true,
+          "effects": []
+        },
+        {
           "id": "slc-resume-it",
           "from": "sla-clock-flow-live",
           "to": "sla-clock-flow-live",
           "on": "slc-resume",
+          "guard": "!running && open && !met",
+          "effects": [
+            {
+              "set": "running",
+              "to": "true"
+            },
+            {
+              "set": "since",
+              "to": "time"
+            },
+            {
+              "timer": "breach",
+              "after": {
+                "expr": "target - accrued",
+                "unit": "ms"
+              },
+              "emit": "slc-tick"
+            }
+          ]
+        },
+        {
+          "id": "slc-resume-closed",
+          "from": "sla-clock-flow-live",
+          "to": "sla-clock-flow-live",
+          "on": "slc-resume",
+          "guard": "!running",
           "effects": [
             {
               "set": "running",
@@ -60189,53 +60566,119 @@
           ]
         },
         {
-          "id": "slc-accrue-while-paused",
+          "id": "slc-resume-ignored",
           "from": "sla-clock-flow-live",
           "to": "sla-clock-flow-live",
-          "on": "slc-tick",
-          "faultOnly": true,
-          "guard": "!met && accrued + 1 < target && !running",
-          "description": "Defect: a paused clock keeps accruing.",
-          "effects": [
-            {
-              "set": "accrued",
-              "to": "accrued + 1"
-            },
-            {
-              "emit": "slc-tick",
-              "after": 2
-            }
-          ]
+          "on": "slc-resume",
+          "otherwise": true,
+          "effects": []
         },
         {
           "id": "slc-accrue-when-closed",
           "from": "sla-clock-flow-live",
           "to": "sla-clock-flow-live",
-          "on": "slc-tick",
+          "on": "cal-close",
           "faultOnly": true,
-          "guard": "!met && accrued + 1 < target && running && !calendar-flow.open",
-          "description": "Defect: the clock counts wall time, closed periods included.",
+          "description": "Defect: the clock counts wall time and ignores the calendar closing.",
+          "effects": []
+        },
+        {
+          "id": "slc-close",
+          "from": "sla-clock-flow-live",
+          "to": "sla-clock-flow-live",
+          "on": "cal-close",
+          "guard": "open && running",
           "effects": [
             {
-              "set": "accrued",
-              "to": "accrued + 1"
+              "set": "open",
+              "to": "false"
             },
             {
-              "emit": "slc-tick",
-              "after": 2
+              "set": "accrued",
+              "to": "accrued + (time - since)"
+            },
+            {
+              "cancel": "breach"
             }
           ]
+        },
+        {
+          "id": "slc-close-idle",
+          "from": "sla-clock-flow-live",
+          "to": "sla-clock-flow-live",
+          "on": "cal-close",
+          "guard": "open",
+          "effects": [
+            {
+              "set": "open",
+              "to": "false"
+            }
+          ]
+        },
+        {
+          "id": "slc-close-ignored",
+          "from": "sla-clock-flow-live",
+          "to": "sla-clock-flow-live",
+          "on": "cal-close",
+          "otherwise": true,
+          "effects": []
+        },
+        {
+          "id": "slc-open",
+          "from": "sla-clock-flow-live",
+          "to": "sla-clock-flow-live",
+          "on": "cal-open",
+          "guard": "!open && running && !met",
+          "effects": [
+            {
+              "set": "open",
+              "to": "true"
+            },
+            {
+              "set": "since",
+              "to": "time"
+            },
+            {
+              "timer": "breach",
+              "after": {
+                "expr": "target - accrued",
+                "unit": "ms"
+              },
+              "emit": "slc-tick"
+            }
+          ]
+        },
+        {
+          "id": "slc-open-idle",
+          "from": "sla-clock-flow-live",
+          "to": "sla-clock-flow-live",
+          "on": "cal-open",
+          "guard": "!open",
+          "effects": [
+            {
+              "set": "open",
+              "to": "true"
+            }
+          ]
+        },
+        {
+          "id": "slc-open-ignored",
+          "from": "sla-clock-flow-live",
+          "to": "sla-clock-flow-live",
+          "on": "cal-open",
+          "otherwise": true,
+          "effects": []
         },
         {
           "id": "slc-reach",
           "from": "sla-clock-flow-live",
           "to": "sla-clock-flow-live",
           "on": "slc-tick",
-          "guard": "!met && accrued + 1 == target && running && calendar-flow.open",
+          "guard": "!met && running && open",
           "effects": [
             {
               "set": "accrued",
-              "to": "accrued + 1"
+              "to": "target"
             },
             {
               "set": "met",
@@ -60251,34 +60694,12 @@
           ]
         },
         {
-          "id": "slc-accrue",
-          "from": "sla-clock-flow-live",
-          "to": "sla-clock-flow-live",
-          "on": "slc-tick",
-          "guard": "!met && running && calendar-flow.open",
-          "effects": [
-            {
-              "set": "accrued",
-              "to": "accrued + 1"
-            },
-            {
-              "emit": "slc-tick",
-              "after": 2
-            }
-          ]
-        },
-        {
           "id": "slc-idle",
           "from": "sla-clock-flow-live",
           "to": "sla-clock-flow-live",
           "on": "slc-tick",
-          "guard": "!met",
-          "effects": [
-            {
-              "emit": "slc-tick",
-              "after": 2
-            }
-          ]
+          "otherwise": true,
+          "effects": []
         }
       ],
       "realisation": "target"
@@ -60389,10 +60810,25 @@
       "name": "Idle units of the clock",
       "subject": "automation-worker",
       "initial": "sla-observer-flow-live",
-      "description": "Counts, independently of the clock, the units in which the clock is paused or the calendar is closed.",
+      "description": "Measures, independently of the clock, the time during which the clock is paused or the calendar is closed (idle).",
       "variables": [
         {
           "name": "idle",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "closed",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "idleSince",
           "type": "number",
           "initial": 0
         }
@@ -60408,12 +60844,119 @@
           "id": "slc-observer-idle",
           "from": "sla-observer-flow-live",
           "to": "sla-observer-flow-live",
-          "on": "slc-tick",
-          "guard": "!sla-clock-flow.met && (!sla-clock-flow.running || !calendar-flow.open)",
+          "on": "slc-pause",
+          "guard": "!paused && !closed",
           "effects": [
             {
+              "set": "paused",
+              "to": "true"
+            },
+            {
+              "set": "idleSince",
+              "to": "time"
+            }
+          ]
+        },
+        {
+          "id": "slo-pause-while-closed",
+          "from": "sla-observer-flow-live",
+          "to": "sla-observer-flow-live",
+          "on": "slc-pause",
+          "otherwise": true,
+          "effects": [
+            {
+              "set": "paused",
+              "to": "true"
+            }
+          ]
+        },
+        {
+          "id": "slo-resume",
+          "from": "sla-observer-flow-live",
+          "to": "sla-observer-flow-live",
+          "on": "slc-resume",
+          "guard": "paused && !closed",
+          "effects": [
+            {
+              "set": "paused",
+              "to": "false"
+            },
+            {
               "set": "idle",
-              "to": "idle + 1"
+              "to": "idle + (time - idleSince)"
+            }
+          ]
+        },
+        {
+          "id": "slo-resume-while-closed",
+          "from": "sla-observer-flow-live",
+          "to": "sla-observer-flow-live",
+          "on": "slc-resume",
+          "otherwise": true,
+          "effects": [
+            {
+              "set": "paused",
+              "to": "false"
+            }
+          ]
+        },
+        {
+          "id": "slo-close",
+          "from": "sla-observer-flow-live",
+          "to": "sla-observer-flow-live",
+          "on": "cal-close",
+          "guard": "!closed && !paused",
+          "effects": [
+            {
+              "set": "closed",
+              "to": "true"
+            },
+            {
+              "set": "idleSince",
+              "to": "time"
+            }
+          ]
+        },
+        {
+          "id": "slo-close-while-paused",
+          "from": "sla-observer-flow-live",
+          "to": "sla-observer-flow-live",
+          "on": "cal-close",
+          "otherwise": true,
+          "effects": [
+            {
+              "set": "closed",
+              "to": "true"
+            }
+          ]
+        },
+        {
+          "id": "slo-open",
+          "from": "sla-observer-flow-live",
+          "to": "sla-observer-flow-live",
+          "on": "cal-open",
+          "guard": "closed && !paused",
+          "effects": [
+            {
+              "set": "closed",
+              "to": "false"
+            },
+            {
+              "set": "idle",
+              "to": "idle + (time - idleSince)"
+            }
+          ]
+        },
+        {
+          "id": "slo-open-while-paused",
+          "from": "sla-observer-flow-live",
+          "to": "sla-observer-flow-live",
+          "on": "cal-open",
+          "otherwise": true,
+          "effects": [
+            {
+              "set": "closed",
+              "to": "false"
             }
           ]
         }
@@ -60808,7 +61351,7 @@
       "name": "Retry of a connector call",
       "subject": "connector-runner",
       "initial": "connector-retry-flow-live",
-      "description": "A connector call and its retries. 401 is final; 429 or 503 with Retry-After sets a not-before time; the retry schedule polls on a fixed step of 5 ticks and attempts only once the not-before time has passed (the Retry-After delay itself would be an expression-computed timer, EX-4/EX-12).",
+      "description": "A connector call and its retries. 401 is final; 429 or 503 with a Retry-After within the policy's maximum (maxRetryAfter, 120 in the model's units as rty-connector-call's 120 s) arms the retry timer with the Retry-After value itself, an expression-computed delay; other 5xx retry on the schedule's step of 5. A Retry-After beyond the maximum is left open: WFL-3273 says the call fails there, rty-connector-call waits the maximum and retries; the model records it and does nothing until that is decided.",
       "variables": [
         {
           "name": "attempts",
@@ -60839,6 +61382,16 @@
           "name": "pendingStatus",
           "type": "number",
           "initial": 0
+        },
+        {
+          "name": "maxRetryAfter",
+          "type": "number",
+          "initial": 120
+        },
+        {
+          "name": "beyondMax",
+          "type": "boolean",
+          "initial": false
         }
       ],
       "states": [
@@ -60877,8 +61430,9 @@
               "to": "true"
             },
             {
-              "emit": "cn-retry-due",
-              "after": 5
+              "timer": "retry",
+              "after": 5,
+              "emit": "cn-retry-due"
             }
           ]
         },
@@ -60896,11 +61450,13 @@
           ]
         },
         {
-          "id": "cn-throttled",
+          "id": "cn-throttled-on-schedule",
           "from": "connector-retry-flow-live",
           "to": "connector-retry-flow-live",
           "on": "cn-response",
-          "guard": "!final && (event.status == 429 || event.status == 503) && event.retryAfter > 0",
+          "faultOnly": true,
+          "guard": "!final && (event.status == 429 || event.status == 503) && event.retryAfter > 0 && event.retryAfter <= maxRetryAfter",
+          "description": "Defect: the retry is armed on the schedule's fixed step, not with the Retry-After value.",
           "effects": [
             {
               "set": "notBefore",
@@ -60911,8 +61467,48 @@
               "to": "event.status"
             },
             {
-              "emit": "cn-retry-due",
-              "after": 5
+              "timer": "retry",
+              "after": 5,
+              "emit": "cn-retry-due"
+            }
+          ]
+        },
+        {
+          "id": "cn-throttled",
+          "from": "connector-retry-flow-live",
+          "to": "connector-retry-flow-live",
+          "on": "cn-response",
+          "guard": "!final && (event.status == 429 || event.status == 503) && event.retryAfter > 0 && event.retryAfter <= maxRetryAfter",
+          "effects": [
+            {
+              "set": "notBefore",
+              "to": "time + event.retryAfter"
+            },
+            {
+              "set": "pendingStatus",
+              "to": "event.status"
+            },
+            {
+              "timer": "retry",
+              "after": {
+                "expr": "event.retryAfter",
+                "unit": "ms"
+              },
+              "emit": "cn-retry-due"
+            }
+          ]
+        },
+        {
+          "id": "cn-throttled-beyond-max",
+          "from": "connector-retry-flow-live",
+          "to": "connector-retry-flow-live",
+          "on": "cn-response",
+          "guard": "!final && (event.status == 429 || event.status == 503) && event.retryAfter > maxRetryAfter",
+          "description": "Left open: fail at once (WFL-3273) or wait the maximum and retry (rty-connector-call). Recorded only.",
+          "effects": [
+            {
+              "set": "beyondMax",
+              "to": "true"
             }
           ]
         },
@@ -60924,8 +61520,9 @@
           "guard": "!final && event.status >= 500",
           "effects": [
             {
-              "emit": "cn-retry-due",
-              "after": 5
+              "timer": "retry",
+              "after": 5,
+              "emit": "cn-retry-due"
             }
           ]
         },
@@ -60975,7 +61572,8 @@
           "from": "connector-retry-flow-live",
           "to": "connector-retry-flow-live",
           "on": "cn-retry-due",
-          "guard": "time < notBefore && pendingStatus > 0",
+          "guard": "time < notBefore",
+          "description": "An attempt before the Retry-After time, counted so that the claim sees it.",
           "effects": [
             {
               "set": "attempts",
@@ -60987,21 +61585,6 @@
             },
             {
               "emit": "cn-attempt"
-            }
-          ],
-          "faultOnly": true,
-          "description": "Defect: the retry fires on the fixed schedule before the Retry-After time."
-        },
-        {
-          "id": "cn-retry-wait",
-          "from": "connector-retry-flow-live",
-          "to": "connector-retry-flow-live",
-          "on": "cn-retry-due",
-          "guard": "time < notBefore",
-          "effects": [
-            {
-              "emit": "cn-retry-due",
-              "after": 5
             }
           ]
         },
@@ -62198,6 +62781,534 @@
             {
               "set": "refusals",
               "to": "refusals + 1"
+            }
+          ]
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "tl-holder-a-flow",
+      "name": "Lease holder A",
+      "subject": "runtime",
+      "initial": "tl-holder-a-live",
+      "description": "Holder A writes under the fence token of its lease (1). A takeover does not reach it while its process is paused, so it writes under that token when it resumes.",
+      "variables": [
+        {
+          "name": "fence",
+          "type": "number",
+          "initial": 1
+        }
+      ],
+      "states": [
+        {
+          "id": "tl-holder-a-live",
+          "name": "Holding"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "tl-holder-a-write",
+          "from": "tl-holder-a-live",
+          "to": "tl-holder-a-live",
+          "on": "tl-holder-write",
+          "effects": [
+            {
+              "emit": "tl-commit",
+              "payload": {
+                "fence": "fence"
+              }
+            }
+          ]
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "pvc-directory",
+      "name": "Tenant directory record",
+      "subject": "control-plane",
+      "initial": "pvc-dir-live",
+      "description": "The tenant's record in the control database: which provisioning steps are done, and whether it is reported active. Durable, so a crash of the provisioning worker does not touch it.",
+      "variables": [
+        {
+          "name": "database",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "layout",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "template",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "initial": false
+        }
+      ],
+      "states": [
+        {
+          "id": "pvc-dir-live",
+          "name": "Recorded"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "pvc-dir-db",
+          "from": "pvc-dir-live",
+          "to": "pvc-dir-live",
+          "on": "pvc-db-created",
+          "effects": [
+            {
+              "set": "database",
+              "to": "true"
+            }
+          ]
+        },
+        {
+          "id": "pvc-dir-layout",
+          "from": "pvc-dir-live",
+          "to": "pvc-dir-live",
+          "on": "pvc-layout-done",
+          "effects": [
+            {
+              "set": "layout",
+              "to": "true"
+            }
+          ]
+        },
+        {
+          "id": "pvc-dir-template",
+          "from": "pvc-dir-live",
+          "to": "pvc-dir-live",
+          "on": "pvc-template-done",
+          "effects": [
+            {
+              "set": "template",
+              "to": "true"
+            }
+          ]
+        },
+        {
+          "id": "pvc-dir-activate",
+          "from": "pvc-dir-live",
+          "to": "pvc-dir-live",
+          "on": "pvc-activate",
+          "guard": "!active",
+          "effects": [
+            {
+              "set": "active",
+              "to": "true"
+            },
+            {
+              "emit": "pvc-activated"
+            }
+          ]
+        },
+        {
+          "id": "pvc-dir-activate-again",
+          "from": "pvc-dir-live",
+          "to": "pvc-dir-live",
+          "on": "pvc-activate",
+          "otherwise": true,
+          "effects": []
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "pvc-worker",
+      "name": "Provisioning worker",
+      "subject": "control-plane",
+      "initial": "pvc-w-idle",
+      "description": "Runs the provisioning steps one at a time, each recorded in the directory before the next, and reports the tenant active only after all are recorded. Its progress in memory is lost in a crash; on restart it resumes from what the directory records.",
+      "states": [
+        {
+          "id": "pvc-w-idle",
+          "name": "Idle"
+        },
+        {
+          "id": "pvc-w-working",
+          "name": "Provisioning"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "pvc-w-begin",
+          "from": "pvc-w-idle",
+          "to": "pvc-w-working",
+          "on": "pvc-requested",
+          "effects": [
+            {
+              "emit": "pvc-db-created"
+            },
+            {
+              "timer": "step",
+              "after": 2,
+              "emit": "pvc-step-due"
+            }
+          ]
+        },
+        {
+          "id": "pvc-w-resume-trusts-request",
+          "from": "pvc-w-idle",
+          "to": "pvc-w-idle",
+          "on": "pvc-startup-scan",
+          "faultOnly": true,
+          "guard": "pvc-directory.database && !pvc-directory.active",
+          "description": "Defect: the restarted worker reports the tenant active because it was requested, without reading which steps the directory records.",
+          "effects": [
+            {
+              "emit": "pvc-activate"
+            }
+          ]
+        },
+        {
+          "id": "pvc-w-resume",
+          "from": "pvc-w-idle",
+          "to": "pvc-w-working",
+          "on": "pvc-startup-scan",
+          "guard": "pvc-directory.database && !pvc-directory.active",
+          "effects": [
+            {
+              "timer": "step",
+              "after": 2,
+              "emit": "pvc-step-due"
+            }
+          ]
+        },
+        {
+          "id": "pvc-w-restart-nothing",
+          "from": "pvc-w-idle",
+          "to": "pvc-w-idle",
+          "on": "pvc-startup-scan",
+          "otherwise": true,
+          "effects": []
+        },
+        {
+          "id": "pvc-w-layout",
+          "from": "pvc-w-working",
+          "to": "pvc-w-working",
+          "on": "pvc-step-due",
+          "guard": "!pvc-directory.layout",
+          "effects": [
+            {
+              "emit": "pvc-layout-done"
+            },
+            {
+              "timer": "step",
+              "after": 2,
+              "emit": "pvc-step-due"
+            }
+          ]
+        },
+        {
+          "id": "pvc-w-template",
+          "from": "pvc-w-working",
+          "to": "pvc-w-working",
+          "on": "pvc-step-due",
+          "guard": "!pvc-directory.template",
+          "effects": [
+            {
+              "emit": "pvc-template-done"
+            },
+            {
+              "timer": "step",
+              "after": 2,
+              "emit": "pvc-step-due"
+            }
+          ]
+        },
+        {
+          "id": "pvc-w-finish",
+          "from": "pvc-w-working",
+          "to": "pvc-w-idle",
+          "on": "pvc-step-due",
+          "otherwise": true,
+          "effects": [
+            {
+              "emit": "pvc-activate"
+            }
+          ]
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "hec-host",
+      "name": "Host delivering an emit at least once",
+      "subject": "runtime",
+      "initial": "hec-host-sending",
+      "description": "Delivers emit 7 and redelivers it every 3 ticks until it is acknowledged, at most twice more.",
+      "variables": [
+        {
+          "name": "deliveries",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "hec-host-sending",
+          "name": "Delivering"
+        },
+        {
+          "id": "hec-host-done",
+          "name": "Acknowledged"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "hec-host-send",
+          "from": "hec-host-sending",
+          "to": "hec-host-sending",
+          "on": "hec-send",
+          "effects": [
+            {
+              "set": "deliveries",
+              "to": "1"
+            },
+            {
+              "emit": "hec-emit",
+              "payload": {
+                "id": "7"
+              }
+            },
+            {
+              "timer": "redeliver",
+              "after": 3,
+              "emit": "hec-redeliver-due"
+            }
+          ]
+        },
+        {
+          "id": "hec-host-redeliver",
+          "from": "hec-host-sending",
+          "to": "hec-host-sending",
+          "on": "hec-redeliver-due",
+          "guard": "deliveries < 3",
+          "effects": [
+            {
+              "set": "deliveries",
+              "to": "deliveries + 1"
+            },
+            {
+              "emit": "hec-emit",
+              "payload": {
+                "id": "7"
+              }
+            },
+            {
+              "timer": "redeliver",
+              "after": 3,
+              "emit": "hec-redeliver-due"
+            }
+          ]
+        },
+        {
+          "id": "hec-host-give-up",
+          "from": "hec-host-sending",
+          "to": "hec-host-sending",
+          "on": "hec-redeliver-due",
+          "otherwise": true,
+          "effects": []
+        },
+        {
+          "id": "hec-host-acked",
+          "from": "hec-host-sending",
+          "to": "hec-host-done",
+          "on": "hec-ack",
+          "effects": [
+            {
+              "cancel": "redeliver"
+            }
+          ]
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "hec-ledger",
+      "name": "Consumer's durable state",
+      "subject": "runtime",
+      "initial": "hec-ledger-live",
+      "description": "The consumer's tenant data: the effect of each applied emit and the id of the last one, written together. A crash of the consumer process does not touch it.",
+      "variables": [
+        {
+          "name": "applied",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "lastId",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "hec-ledger-live",
+          "name": "Stored"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "hec-ledger-apply",
+          "from": "hec-ledger-live",
+          "to": "hec-ledger-live",
+          "on": "hec-apply",
+          "effects": [
+            {
+              "set": "applied",
+              "to": "applied + 1"
+            },
+            {
+              "set": "lastId",
+              "to": "event.id"
+            }
+          ]
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "hec-consumer",
+      "name": "Consumer process of a Host emit",
+      "subject": "runtime",
+      "initial": "hec-consumer-live",
+      "description": "Applies an emit unless its durable state already holds its id, then acknowledges it one tick later. A crash between the two loses the acknowledgement, so the Host redelivers.",
+      "variables": [
+        {
+          "name": "seen",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "hec-consumer-live",
+          "name": "Consuming"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "hec-consume-memory-dedupe",
+          "from": "hec-consumer-live",
+          "to": "hec-consumer-live",
+          "on": "hec-emit",
+          "faultOnly": true,
+          "guard": "event.id != seen",
+          "description": "Defect: the consumer remembers applied ids in memory only, so a crash forgets them.",
+          "effects": [
+            {
+              "set": "seen",
+              "to": "event.id"
+            },
+            {
+              "emit": "hec-apply",
+              "payload": {
+                "id": "event.id"
+              }
+            },
+            {
+              "timer": "ack",
+              "after": 1,
+              "emit": "hec-ack-due"
+            }
+          ]
+        },
+        {
+          "id": "hec-consume-apply",
+          "from": "hec-consumer-live",
+          "to": "hec-consumer-live",
+          "on": "hec-emit",
+          "guard": "event.id != hec-ledger.lastId",
+          "effects": [
+            {
+              "set": "seen",
+              "to": "event.id"
+            },
+            {
+              "emit": "hec-apply",
+              "payload": {
+                "id": "event.id"
+              }
+            },
+            {
+              "timer": "ack",
+              "after": 1,
+              "emit": "hec-ack-due"
+            }
+          ]
+        },
+        {
+          "id": "hec-consume-repeat",
+          "from": "hec-consumer-live",
+          "to": "hec-consumer-live",
+          "on": "hec-emit",
+          "otherwise": true,
+          "effects": [
+            {
+              "timer": "ack",
+              "after": 1,
+              "emit": "hec-ack-due"
+            }
+          ]
+        },
+        {
+          "id": "hec-consume-ack",
+          "from": "hec-consumer-live",
+          "to": "hec-consumer-live",
+          "on": "hec-ack-due",
+          "effects": [
+            {
+              "emit": "hec-ack"
+            }
+          ]
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "pvc-host",
+      "name": "Host restarting the control plane",
+      "subject": "control-plane",
+      "initial": "pvc-host-live",
+      "description": "After a crash of the control-plane process, starts it again and has it scan the directory for unfinished provisionings.",
+      "states": [
+        {
+          "id": "pvc-host-live",
+          "name": "Supervising"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "pvc-host-schedule-scan",
+          "from": "pvc-host-live",
+          "to": "pvc-host-live",
+          "on": "pvc-worker-crashed",
+          "effects": [
+            {
+              "timer": "scan",
+              "after": 2,
+              "emit": "pvc-scan-due"
+            }
+          ]
+        },
+        {
+          "id": "pvc-host-scan",
+          "from": "pvc-host-live",
+          "to": "pvc-host-live",
+          "on": "pvc-scan-due",
+          "effects": [
+            {
+              "emit": "pvc-startup-scan"
             }
           ]
         }
@@ -66297,7 +67408,7 @@
       "name": "Deadline counts while suspended",
       "kind": "enable-transition",
       "transition": "rs-count-while-suspended",
-      "description": "WFL-3461 forbids it."
+      "description": "Suspend leaves the deadline timer armed and records no time left, so resume re-arms the whole deadline; WFL-3461 and WFL-3462 forbid it."
     },
     {
       "id": "defect-suspend-keeps-timer",
@@ -66326,7 +67437,7 @@
       "kind": "inject-event",
       "event": "rs-suspend-requested",
       "at": 2,
-      "description": "An owner suspends the run while its deadline counts down, at the instant a unit elapses."
+      "description": "An owner suspends the run while its deadline timer runs."
     },
     {
       "id": "late-revoke",
@@ -66449,7 +67560,7 @@
       "id": "defect-connector-ignores-retry-after",
       "name": "Retry-After ignored",
       "kind": "enable-transition",
-      "transition": "cn-retry-early",
+      "transition": "cn-throttled-on-schedule",
       "description": "Today's delivery retries on its fixed schedule, before the Retry-After time; WFL-3273 forbids it."
     },
     {
@@ -66672,6 +67783,82 @@
       "kind": "drop-event",
       "event": "ds-pw-receipt",
       "description": "The server accepted the write but its receipt never reaches the page."
+    },
+    {
+      "id": "tl-holder-a-paused",
+      "name": "Holder A's process pauses",
+      "kind": "pause-instance",
+      "behavior": "tl-holder-a-flow",
+      "instance": 0,
+      "window": {
+        "at": 1,
+        "until": 5
+      },
+      "realises": "fm-worker-stalls",
+      "description": "A stop-the-world pause of holder A from 1 to 5, as it decides a write: the write is made when it resumes, after B took over."
+    },
+    {
+      "id": "tl-lease-holder-paused",
+      "name": "The lease holder's process pauses past its term",
+      "kind": "pause-instance",
+      "behavior": "lease-term-flow",
+      "instance": 0,
+      "window": {
+        "at": 6,
+        "until": 12
+      },
+      "realises": "fm-worker-stalls",
+      "description": "The holder handles nothing from 6 to 12; a read that arrived at 7, inside its term, is handled at 12, past it."
+    },
+    {
+      "id": "pvc-worker-crashes",
+      "name": "The provisioning worker crashes mid-provisioning",
+      "kind": "crash-instance",
+      "behavior": "pvc-worker",
+      "instance": 0,
+      "at": 2,
+      "restartAfter": 1,
+      "notify": "pvc-worker-crashed",
+      "description": "The control-plane process dies at 2, as the layout step falls due, and is back at 3 with nothing in memory."
+    },
+    {
+      "id": "defect-pvc-resume-trusts-request",
+      "name": "A restarted provisioning reports active without reading the directory",
+      "kind": "enable-transition",
+      "transition": "pvc-w-resume-trusts-request",
+      "description": "The defect that TEN-4250 forbids."
+    },
+    {
+      "id": "defect-pvc-restart-forgets",
+      "name": "A restarted worker does not resume provisioning",
+      "kind": "disable-transition",
+      "transition": "pvc-w-resume",
+      "description": "Takes away the resume, so a provisioning cut by a crash stays half done."
+    },
+    {
+      "id": "hec-consumer-crashes",
+      "name": "The consumer crashes before it acknowledges",
+      "kind": "crash-instance",
+      "behavior": "hec-consumer",
+      "instance": 0,
+      "at": 1,
+      "restartAfter": 1,
+      "realises": "fm-runtime-crash",
+      "description": "The consumer process dies at 1, the tick its acknowledgement is due, after the apply was written; it is back at 2."
+    },
+    {
+      "id": "defect-hec-memory-dedupe",
+      "name": "The consumer deduplicates in memory",
+      "kind": "enable-transition",
+      "transition": "hec-consume-memory-dedupe",
+      "description": "The defect that RUN-4251 forbids."
+    },
+    {
+      "id": "defect-sla-resume-not-rearmed",
+      "name": "Resume does not re-arm the clock",
+      "kind": "disable-transition",
+      "transition": "slc-resume-it",
+      "description": "Takes away the re-arming at resume, so a paused clock never reaches its target."
     }
   ],
   "scenarios": [
@@ -84439,7 +85626,8 @@
       ],
       "faults": [
         "suspend-mid-countdown"
-      ]
+      ],
+      "timeUnit": "ms"
     },
     {
       "id": "deadline-suspended-past-due",
@@ -84461,7 +85649,8 @@
           "at": 9,
           "event": "rs-resume-requested"
         }
-      ]
+      ],
+      "timeUnit": "ms"
     },
     {
       "id": "deadline-extended",
@@ -84489,7 +85678,8 @@
             "by": -1
           }
         }
-      ]
+      ],
+      "timeUnit": "ms"
     },
     {
       "id": "revoke-inside-and-after-window",
@@ -84529,7 +85719,7 @@
     {
       "id": "clock-paused-waiting-on-customer",
       "name": "SLA clock across a closed period and a pause",
-      "description": "Target 5 units of two ticks. The clock starts at 1 and its units fall at odd ticks; the calendar is closed from 4 to 8; the clock is paused from 10 to 14.",
+      "description": "Target 10 of working time. The clock starts at 1; the calendar is closed from 4 to 8; the clock is paused from 10 to 14. It reaches its target at 19: 3 + 2 + 5 of working time.",
       "behaviors": [
         "calendar-flow",
         "sla-clock-flow",
@@ -84555,7 +85745,8 @@
       ],
       "faults": [
         "customer-wait-pause"
-      ]
+      ],
+      "timeUnit": "ms"
     },
     {
       "id": "holiday-added-after-deadline-set",
@@ -84696,7 +85887,8 @@
       ],
       "faults": [
         "target-throttles"
-      ]
+      ],
+      "timeUnit": "ms"
     },
     {
       "id": "connector-unauthorised",
@@ -84713,7 +85905,8 @@
       ],
       "faults": [
         "target-unauthorised"
-      ]
+      ],
+      "timeUnit": "ms"
     },
     {
       "id": "poller-restart-mid-page",
@@ -85018,6 +86211,98 @@
             "rank": 2,
             "ok": 1
           }
+        }
+      ]
+    },
+    {
+      "id": "tl-holder-paused-mid-write",
+      "name": "The holder pauses as it writes and resumes after a takeover",
+      "description": "A decides a write at 1, as its process pauses until 5; B takes over at 2 and commits with fence 2 at 4; A's write reaches the file at 5 with fence 1.",
+      "behaviors": [
+        "tenant-file-fence-flow",
+        "tl-holder-a-flow"
+      ],
+      "faults": [
+        "tl-holder-a-paused"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "tl-holder-write"
+        },
+        {
+          "at": 2,
+          "event": "tl-takeover"
+        },
+        {
+          "at": 4,
+          "event": "tl-commit",
+          "payload": {
+            "fence": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "tl-holder-paused-past-term",
+      "name": "A holder pauses past the end of its term",
+      "description": "A renewal at 0 sets the term to end at 10 (serving until 8); reads at 5 and 7; the holder is paused from 6 to 12, so the read of 7 is handled at 12.",
+      "behaviors": [
+        "lease-term-flow"
+      ],
+      "faults": [
+        "tl-lease-holder-paused"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "tl-renewed"
+        },
+        {
+          "at": 5,
+          "event": "tl-read"
+        },
+        {
+          "at": 7,
+          "event": "tl-read"
+        }
+      ]
+    },
+    {
+      "id": "pvc-provisioning-worker-crashes",
+      "name": "The control plane crashes while provisioning a tenant",
+      "description": "A tenant is requested at 0; its file is recorded at 0 and the layout falls due at 2, the tick at which the worker crashes; the process is back at 3 and scans the directory at 4, resuming from what it records.",
+      "behaviors": [
+        "pvc-directory",
+        "pvc-worker",
+        "pvc-host"
+      ],
+      "faults": [
+        "pvc-worker-crashes"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "pvc-requested"
+        }
+      ]
+    },
+    {
+      "id": "hec-consumer-crashes-before-ack",
+      "name": "A consumer crashes between applying an emit and acknowledging it",
+      "description": "The Host delivers emit 7 at 0; the consumer applies it at 0 and would acknowledge at 1, when it crashes; it restarts at 2 and the Host redelivers at 3.",
+      "behaviors": [
+        "hec-host",
+        "hec-ledger",
+        "hec-consumer"
+      ],
+      "faults": [
+        "hec-consumer-crashes"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "hec-send"
         }
       ]
     }
