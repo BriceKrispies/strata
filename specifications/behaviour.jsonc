@@ -15193,6 +15193,235 @@
         "a-model-abstraction"
       ],
       "faultBasis": "fault"
+    },
+    {
+      "id": "m-ldg-post-keeps-ledger-sound-proved",
+      "kind": "invariant",
+      "models": "ldg-3723",
+      "statement": "An accepted PostLedger keeps the ledger sound (balances, unique accounts, covered entries).",
+      "rationale": "Slice 13 (ST-188).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.postLedgerT_sound",
+        "about": [
+          "Strata.postLedgerT"
+        ]
+      }
+    },
+    {
+      "id": "m-ldg-tx-keeps-ledger-sound-proved",
+      "kind": "invariant",
+      "models": "ldg-3723",
+      "statement": "An accepted PostLedgerTransaction keeps the ledger sound.",
+      "rationale": "Slice 13 (ST-188).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.postLedgerTxT_sound",
+        "about": [
+          "Strata.postLedgerTxT"
+        ]
+      }
+    },
+    {
+      "id": "m-ldg-expiry-keeps-ledger-sound-proved",
+      "kind": "invariant",
+      "models": "ldg-3723",
+      "statement": "An accepted ExpireLedger keeps the ledger sound.",
+      "rationale": "Slice 13 (ST-188).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.expireLedgerT_sound",
+        "about": [
+          "Strata.expireLedgerT"
+        ]
+      }
+    },
+    {
+      "id": "m-ldg-posting-replay-unchanged-proved",
+      "kind": "invariant",
+      "models": "ldg-3725",
+      "statement": "Applying a posting again to the state it produced changes nothing and emits nothing.",
+      "rationale": "Slice 13 (ST-188).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.ledger_replay_unchanged",
+        "about": [
+          "Strata.postOne"
+        ]
+      }
+    },
+    {
+      "id": "m-ldg-post-list-atomic-proved",
+      "kind": "invariant",
+      "models": "ldg-4057",
+      "statement": "If one posting of a list is refused, the whole list is refused with its error.",
+      "rationale": "Slice 13 (ST-188).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.ledger_post_atomic",
+        "about": [
+          "Strata.postLedgerCore",
+          "Strata.postOne"
+        ]
+      }
+    },
+    {
+      "id": "m-ldg-tx-balanced-proved",
+      "kind": "invariant",
+      "models": "ldg-2903",
+      "statement": "An accepted transaction has between two and the maximum number of legs, and its amounts sum to zero for each unit.",
+      "rationale": "The accept direction of LDG-2903 in the kernel slice (ST-188).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.postTx_balanced",
+        "about": [
+          "Strata.postTxCore"
+        ]
+      }
+    },
+    {
+      "id": "m-wfl-automation-holds-exactly-run-as-proved",
+      "kind": "invariant",
+      "models": "wfl-1527",
+      "statement": "An automation principal holds a role exactly when its automation exists, is not suspended and names the role in its run-as.",
+      "rationale": "Slice 15 (ST-191).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.automation_holds_exactly_runAs",
+        "about": [
+          "Strata.Tenant.rolesOf"
+        ]
+      }
+    },
+    {
+      "id": "m-wfl-refused-decision-no-trigger-proved",
+      "kind": "invariant",
+      "models": "wfl-3733",
+      "statement": "A step refused with an error makes the transition refused with that error, so no trigger runs.",
+      "rationale": "Slice 15 (ST-191).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.refused_no_trigger_effect",
+        "about": [
+          "Strata.transition",
+          "Strata.step"
+        ]
+      }
+    },
+    {
+      "id": "m-wfl-missing-automation-declined-proved",
+      "kind": "invariant",
+      "models": "wfl-3734",
+      "statement": "A trigger whose automation is missing is declined as automation-removed.",
+      "rationale": "Slice 15 (ST-191).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.missing_automation_declined",
+        "about": [
+          "Strata.decideTrigger"
+        ]
+      }
+    },
+    {
+      "id": "m-wfl-hop-limit-declined-proved",
+      "kind": "invariant",
+      "models": "wfl-3734",
+      "statement": "A trigger past the hop limit is declined as hop-limit.",
+      "rationale": "Slice 15 (ST-191).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.hop_limit_declined",
+        "about": [
+          "Strata.decideTrigger"
+        ]
+      }
+    },
+    {
+      "id": "m-seg-define-needs-capability-proved",
+      "kind": "invariant",
+      "models": "seg-007",
+      "statement": "Defining a segment without the segment-define capability is refused unauthorized.",
+      "rationale": "Slice 16 (ST-192).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.define_unauthorized_without_capability",
+        "about": [
+          "Strata.segDefine"
+        ]
+      }
+    },
+    {
+      "id": "m-seg-define-limit-refused-proved",
+      "kind": "invariant",
+      "models": "seg-3735",
+      "statement": "A well-formed definition of a segment past the limit is refused limit-exceeded.",
+      "rationale": "Slice 16 (ST-192).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.define_segment_limit_refused",
+        "about": [
+          "Strata.segDefine"
+        ]
+      }
+    },
+    {
+      "id": "m-seg-entered-iff-proved",
+      "kind": "invariant",
+      "models": "seg-4055",
+      "statement": "An entry event is written iff the predicate holds and the person was not a member.",
+      "rationale": "Slice 16 (ST-192).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.segPair_entered_iff",
+        "about": [
+          "Strata.segPair",
+          "Strata.segDecide"
+        ]
+      }
+    },
+    {
+      "id": "m-seg-exited-iff-proved",
+      "kind": "invariant",
+      "models": "seg-4055",
+      "statement": "An exit event is written iff the predicate does not hold and the person was a member.",
+      "rationale": "Slice 16 (ST-192).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.segPair_exited_iff",
+        "about": [
+          "Strata.segPair",
+          "Strata.segDecide"
+        ]
+      }
+    },
+    {
+      "id": "m-seg-remove-ends-memberships-proved",
+      "kind": "invariant",
+      "models": "seg-4056",
+      "statement": "After an accepted removal of a segment no membership names it.",
+      "rationale": "Slice 16 (ST-192).",
+      "evaluate": {
+        "method": "lean-theorem",
+        "package": "strata",
+        "theorem": "Strata.segRemove_memberships",
+        "about": [
+          "Strata.segRemove"
+        ]
+      }
     }
   ],
   "uiScenarios": [
