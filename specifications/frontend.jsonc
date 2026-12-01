@@ -3745,7 +3745,69 @@
       ]
     }
   ],
+  "faults": [
+    {
+      "id": "fe-journey-welcome-delayed",
+      "name": "Every welcome frame is late",
+      "kind": "delay-event",
+      "event": "ui-live-welcome",
+      "by": 30,
+      "description": "A delayed reply at the driver boundary: each welcome arrives 30 ticks after it was sent."
+    },
+    {
+      "id": "fe-journey-second-welcome-lost",
+      "name": "The welcome after the reconnect is lost",
+      "kind": "drop-event",
+      "event": "ui-live-welcome",
+      "occurrence": 2,
+      "description": "A lost reply at the driver boundary: the reconnect is never welcomed."
+    }
+  ],
   "scenarios": [
+    {
+      "id": "fe-tabs-leader-paused-drains",
+      "name": "A paused leader with drains due",
+      "description": "As fe-tabs-leader-paused, with drains due at 5 (tab 0 still paused, so it handles that drain when it resumes at 6, together with the notice that its lock was stolen) and at 7.",
+      "behaviors": [
+        "fe-tab-lock",
+        "fe-tab-flow"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "ftl-leader-paused"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ftl-tab-opened",
+          "payload": {
+            "tab": 0
+          }
+        },
+        {
+          "at": 1,
+          "event": "ftl-tab-opened",
+          "payload": {
+            "tab": 1
+          }
+        },
+        {
+          "at": 4,
+          "event": "ftl-heartbeat-stale",
+          "payload": {
+            "tab": 1
+          }
+        },
+        {
+          "at": 5,
+          "event": "ftl-drain-due"
+        },
+        {
+          "at": 7,
+          "event": "ftl-drain-due"
+        }
+      ]
+    },
     {
       "id": "fe-browser-copy-notice-lost",
       "name": "A change whose notice to the browser is lost",
@@ -4145,7 +4207,7 @@
     {
       "id": "fe-queue-leader-crashes",
       "name": "The leader tab crashes while a create is in flight",
-      "description": "The create is sent at 0 with a late receipt; the tab crashes at 1 and restarts at 2 with the queue from IndexedDB, and drains again at 4 under the same key. Simulation only: crash-instance is outside the behaviour calculus, so exegra prove does not explore it yet (EX-3).",
+      "description": "The create is sent at 0 with a late receipt; the tab crashes at 1 and restarts at 2 with the queue from IndexedDB, and drains again at 4 under the same key. exegra prove explores crash-instance (EX-3) but refuses it while the specification declares any resource (perf-writer, perf-cpu), so this scenario is checked by simulation.",
       "behaviors": [
         "fe-queue-network",
         "fe-queue-client",
@@ -4254,7 +4316,7 @@
     {
       "id": "fe-tabs-leader-paused",
       "name": "A leader whose process pauses",
-      "description": "As fe-tabs-leader-frozen, with the freeze as a pause of tab 0's process from 2 to 6: the steal's notice reaches tab 0 when it resumes. Simulation only: pause-instance is outside the behaviour calculus, so exegra prove does not explore it yet (EX-3). While paused, tab 0 is still in its leader state although it acts on nothing; the claim is that it steps down when it resumes.",
+      "description": "As fe-tabs-leader-frozen, with the freeze as a pause of tab 0's process from 2 to 6: the steal's notice reaches tab 0 when it resumes. While paused, tab 0 is still in its leader state although it acts on nothing; the claim is that it steps down when it resumes. exegra prove refuses pause-instance while the specification declares any resource, so this is checked by simulation.",
       "behaviors": [
         "fe-tab-lock",
         "fe-tab-flow"
@@ -4395,24 +4457,6 @@
           "event": "fnv-requested"
         }
       ]
-    }
-  ],
-  "faults": [
-    {
-      "id": "fe-journey-welcome-delayed",
-      "name": "Every welcome frame is late",
-      "kind": "delay-event",
-      "event": "ui-live-welcome",
-      "by": 30,
-      "description": "A delayed reply at the driver boundary: each welcome arrives 30 ticks after it was sent."
-    },
-    {
-      "id": "fe-journey-second-welcome-lost",
-      "name": "The welcome after the reconnect is lost",
-      "kind": "drop-event",
-      "event": "ui-live-welcome",
-      "occurrence": 2,
-      "description": "A lost reply at the driver boundary: the reconnect is never welcomed."
     }
   ]
 }

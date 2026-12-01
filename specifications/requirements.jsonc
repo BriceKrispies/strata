@@ -9890,6 +9890,57 @@
       "milestone": 2,
       "inSection": "sec-runtime-1420",
       "realisation": "checked"
+    },
+    {
+      "id": "ten-4250",
+      "kind": "requirement",
+      "statement": "A provisioning cut short by a control-plane crash SHALL resume after the restart from the steps the tenant's directory record holds, and SHALL report the tenant active only once that record holds its file, layout and template.",
+      "rationale": "ST-62: provisioning runs as control-plane machines on the Host; their progress in memory is lost in a crash, the directory record is not.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "TEN-4250",
+      "area": "02-tenancy",
+      "section": "Provisioning",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "ten",
+      "traces": [
+        "g-2"
+      ],
+      "milestone": 12,
+      "realisation": "construction",
+      "inSection": "sec-tenancy-2",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-pvc-active-only-when-recorded",
+        "m-pvc-completes-after-crash"
+      ]
+    },
+    {
+      "id": "run-4251",
+      "kind": "requirement",
+      "statement": "A consumer of a Host emit SHALL record the emit's id in the same durable write as its effect, so that a redelivery after the consumer crashed between applying and acknowledging it is not applied again.",
+      "rationale": "ST-63: host.rs redelivers an emit until it is acknowledged; a crash before the acknowledgement is the usual cause of a redelivery, and it clears whatever the consumer held in memory.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "RUN-4251",
+      "area": "01-core",
+      "section": "Runtime",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "Host emit",
+      "traces": [
+        "k-9"
+      ],
+      "milestone": 2,
+      "realisation": "construction",
+      "inSection": "sec-runtime-2",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-hec-applied-once-across-crash"
+      ]
     }
   ],
   "caseTables": [
