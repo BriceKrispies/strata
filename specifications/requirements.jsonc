@@ -9851,10 +9851,10 @@
     {
       "id": "bil-4190",
       "kind": "requirement",
-      "statement": "Every plan SHALL state an allowance, a limit or unlimited, for every metered quantity, and the allowances the backend enforces SHALL be read from a table generated from those plan allowances.",
+      "statement": "Every plan SHALL state an allowance, either a limit or unlimited, for each metered quantity.",
       "rationale": "ST-54 (WG-5196): plan_allowance holds the D-508, D-700 and SEG-029 numbers as code, so the plan in the specification and the plan the backend enforces can differ unseen. Exegra refuses a plan that leaves a meter out (plan.meter-missing); the generated table is not built.",
       "evaluate": {
-        "method": "example"
+        "method": "property"
       },
       "ref": "BIL-4190",
       "area": "02-tenancy",
@@ -9873,12 +9873,55 @@
     {
       "id": "gwy-4191",
       "kind": "requirement",
-      "statement": "Calls of a signed-in session SHALL be counted per session against the request allowance of the tenant's plan, so that sessions behind one source address are not limited together; the source-address limit SHALL apply to anonymous calls.",
+      "statement": "Calls of a signed-in session SHALL be counted per session against the request allowance of the tenant's plan, so that sessions behind one source address are not limited together.",
       "rationale": "ST-54 (WG-5303): admission keyed by source address limits a whole enterprise behind one NAT address together. The quota q-deliver-view-session states it for deliver-view.",
       "evaluate": {
         "method": "scenario"
       },
       "ref": "GWY-4191",
+      "area": "01-core",
+      "section": "Production configuration of the gateway",
+      "lifecycle": "active",
+      "boundary": "b-9",
+      "boundaryDetail": "`quota`",
+      "traces": [
+        "g-250"
+      ],
+      "milestone": 2,
+      "inSection": "sec-runtime-1420",
+      "realisation": "checked"
+    },
+    {
+      "id": "bil-4270",
+      "kind": "requirement",
+      "statement": "The allowances the backend enforces SHALL be read from a table generated from the plan allowances of the specification.",
+      "rationale": "ST-54 (WG-5196): plan_allowance holds the D-508, D-700 and SEG-029 numbers as code, so the specified plan and the enforced plan can differ unseen. Split from BIL-4190 so each requirement holds one obligation; the generated table is not built.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "BIL-4270",
+      "area": "02-tenancy",
+      "section": "Plans and quotas",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`tenant plan`",
+      "traces": [
+        "g-157",
+        "d-508"
+      ],
+      "milestone": 2,
+      "inSection": "sec-billing-2",
+      "realisation": "checked"
+    },
+    {
+      "id": "gwy-4271",
+      "kind": "requirement",
+      "statement": "Anonymous calls SHALL be limited by their source address.",
+      "rationale": "ST-54 (WG-5303): split from GWY-4191 so each requirement holds one obligation; a call with no session has no other key to count against.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "GWY-4271",
       "area": "01-core",
       "section": "Production configuration of the gateway",
       "lifecycle": "active",
