@@ -9937,7 +9937,7 @@
     {
       "id": "ten-4250",
       "kind": "requirement",
-      "statement": "A provisioning cut short by a control-plane crash SHALL resume after the restart from the steps the tenant's directory record holds, and SHALL report the tenant active only once that record holds its file, layout and template.",
+      "statement": "A provisioning cut short by a control-plane crash SHALL resume after the restart from the steps the tenant's directory record holds.",
       "rationale": "ST-62: provisioning runs as control-plane machines on the Host; their progress in memory is lost in a crash, the directory record is not.",
       "evaluate": {
         "method": "scenario"
@@ -9956,7 +9956,6 @@
       "inSection": "sec-tenancy-2",
       "check": "model-claim",
       "checkedBy": [
-        "m-pvc-active-only-when-recorded",
         "m-pvc-completes-after-crash"
       ]
     },
@@ -9983,6 +9982,31 @@
       "check": "model-claim",
       "checkedBy": [
         "m-hec-applied-once-across-crash"
+      ]
+    },
+    {
+      "id": "ten-4252",
+      "kind": "requirement",
+      "statement": "A tenant whose provisioning was cut short by a control-plane crash SHALL be reported active only once its directory record holds its file, layout and template.",
+      "rationale": "ST-62: provisioning progress in memory is lost in a crash, the directory record is not. Split from TEN-4250 so each requirement holds one obligation.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "TEN-4252",
+      "area": "02-tenancy",
+      "section": "Provisioning",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "ten",
+      "traces": [
+        "g-2"
+      ],
+      "milestone": 12,
+      "realisation": "construction",
+      "inSection": "sec-tenancy-2",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-pvc-active-only-when-recorded"
       ]
     }
   ],
