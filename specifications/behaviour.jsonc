@@ -15089,7 +15089,7 @@
     {
       "id": "m-pvc-active-only-when-recorded",
       "kind": "invariant",
-      "models": "ten-4250",
+      "models": "ten-4252",
       "statement": "A tenant whose provisioning was cut by a crash is reported active only once its directory record holds the file, the layout and the template.",
       "evaluate": {
         "method": "state-invariant",
