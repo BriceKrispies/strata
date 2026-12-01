@@ -4517,7 +4517,7 @@
       "id": "ldg-3723",
       "kind": "requirement",
       "statement": "After every accepted PostLedger, PostLedgerTransaction and ExpireLedger of the kernel model, the ledger SHALL be sound: each account's balance equals the sum of its journal entries, no two accounts share owner, unit and scope, and every entry belongs to an account.",
-      "rationale": "The kernel slice (LedgerModel, Claims) rather than the standalone Ledger model LDG-2929..2932 is about (ST-188). Proved by postLedgerT_sound, postLedgerTxT_sound, expireLedgerT_sound in lean/Strata/Claims.lean; Exegra does not reach that module while the package strata names the module Strata (Strata.Claims imports Strata), so no lean-theorem claim holds it yet.",
+      "rationale": "The kernel slice (LedgerModel, Claims) rather than the standalone Ledger model LDG-2929..2932 is about (ST-188).",
       "evaluate": {
         "method": "proof"
       },
@@ -4534,13 +4534,19 @@
       ],
       "milestone": 13,
       "inSection": "sec-ledger-11",
-      "realisation": "checked"
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ldg-post-keeps-ledger-sound-proved",
+        "m-ldg-tx-keeps-ledger-sound-proved",
+        "m-ldg-expiry-keeps-ledger-sound-proved"
+      ]
     },
     {
       "id": "ldg-3725",
       "kind": "requirement",
       "statement": "A posting that the kernel model has applied SHALL, when applied again to the state it produced, leave that state unchanged and emit no event.",
-      "rationale": "Replay of a posting in the kernel slice, beside LDG-2931's standalone model (ST-188). Proved by ledger_replay_unchanged in lean/Strata/Claims.lean; Exegra does not reach that module while the package strata names the module Strata (Strata.Claims imports Strata), so no lean-theorem claim holds it yet.",
+      "rationale": "Replay of a posting in the kernel slice, beside LDG-2931's standalone model (ST-188).",
       "evaluate": {
         "method": "proof"
       },
@@ -4556,13 +4562,17 @@
       ],
       "milestone": 13,
       "inSection": "sec-ledger-11",
-      "realisation": "checked"
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ldg-posting-replay-unchanged-proved"
+      ]
     },
     {
       "id": "ldg-4057",
       "kind": "requirement",
       "statement": "A list of postings in which one posting is refused SHALL be refused as a whole with that posting's error, in the kernel model.",
-      "rationale": "All or nothing at the kernel slice (ST-188); LDG-2904 states it for a transaction's commit. Proved by ledger_post_atomic in lean/Strata/Claims.lean; Exegra does not reach that module while the package strata names the module Strata (Strata.Claims imports Strata), so no lean-theorem claim holds it yet.",
+      "rationale": "All or nothing at the kernel slice (ST-188); LDG-2904 states it for a transaction's commit.",
       "evaluate": {
         "method": "proof"
       },
@@ -4578,7 +4588,11 @@
       ],
       "milestone": 13,
       "inSection": "sec-ledger-11",
-      "realisation": "checked"
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ldg-post-list-atomic-proved"
+      ]
     },
     {
       "id": "ldg-3722",
@@ -4727,7 +4741,7 @@
       "id": "wfl-3733",
       "kind": "requirement",
       "statement": "A decision the kernel refuses SHALL be refused by the transition with the same error, starting no trigger.",
-      "rationale": "Slice 15 (ST-191). Proved by refused_no_trigger_effect in lean/Strata/Claims.lean; Exegra does not reach that module while the package strata names the module Strata (Strata.Claims imports Strata), so no lean-theorem claim holds it yet.",
+      "rationale": "Slice 15 (ST-191).",
       "evaluate": {
         "method": "proof"
       },
@@ -4743,13 +4757,17 @@
       ],
       "milestone": 5,
       "inSection": "sec-automation-5",
-      "realisation": "checked"
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-wfl-refused-decision-no-trigger-proved"
+      ]
     },
     {
       "id": "wfl-3734",
       "kind": "requirement",
       "statement": "A trigger that is not paused SHALL be declined, naming the automation as removed, when its automation does not exist, and declined, naming the hop limit, when its event's chain has passed the hop limit of 8.",
-      "rationale": "Slice 15 (ST-191); SCH-300 states the hop limit for jobs. Proved by missing_automation_declined, hop_limit_declined in lean/Strata/Claims.lean; Exegra does not reach that module while the package strata names the module Strata (Strata.Claims imports Strata), so no lean-theorem claim holds it yet.",
+      "rationale": "Slice 15 (ST-191); SCH-300 states the hop limit for jobs.",
       "evaluate": {
         "method": "proof"
       },
@@ -4765,13 +4783,18 @@
       ],
       "milestone": 5,
       "inSection": "sec-automation-5",
-      "realisation": "checked"
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-wfl-missing-automation-declined-proved",
+        "m-wfl-hop-limit-declined-proved"
+      ]
     },
     {
       "id": "seg-3735",
       "kind": "requirement",
       "statement": "A definition of a segment beyond the tenant's 100 SHALL be refused with limit-exceeded and change nothing.",
-      "rationale": "Slice 16 (ST-192): maxSegments of lean/Strata/Segments.lean. Proved by define_segment_limit_refused in lean/Strata/Claims.lean; Exegra does not reach that module while the package strata names the module Strata (Strata.Claims imports Strata), so no lean-theorem claim holds it yet.",
+      "rationale": "Slice 16 (ST-192): maxSegments of lean/Strata/Segments.lean.",
       "evaluate": {
         "method": "proof"
       },
@@ -4786,13 +4809,17 @@
       ],
       "milestone": 5,
       "inSection": "sec-segments-2",
-      "realisation": "checked"
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-seg-define-limit-refused-proved"
+      ]
     },
     {
       "id": "seg-4055",
       "kind": "requirement",
       "statement": "A record pass SHALL write an entry event for a person and segment exactly when the predicate holds for the person and the person was not a member, and an exit event exactly when it does not hold and the person was a member.",
-      "rationale": "Slice 16 (ST-192): the membership decision behind SEG-011. Proved by segPair_entered_iff, segPair_exited_iff in lean/Strata/Claims.lean; Exegra does not reach that module while the package strata names the module Strata (Strata.Claims imports Strata), so no lean-theorem claim holds it yet.",
+      "rationale": "Slice 16 (ST-192): the membership decision behind SEG-011.",
       "evaluate": {
         "method": "proof"
       },
@@ -4807,13 +4834,18 @@
       ],
       "milestone": 5,
       "inSection": "sec-segments-3",
-      "realisation": "checked"
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-seg-entered-iff-proved",
+        "m-seg-exited-iff-proved"
+      ]
     },
     {
       "id": "seg-4056",
       "kind": "requirement",
       "statement": "Removing a segment SHALL leave no membership of it.",
-      "rationale": "Slice 16 (ST-192). Proved by segRemove_memberships in lean/Strata/Claims.lean; Exegra does not reach that module while the package strata names the module Strata (Strata.Claims imports Strata), so no lean-theorem claim holds it yet.",
+      "rationale": "Slice 16 (ST-192).",
       "evaluate": {
         "method": "proof"
       },
@@ -4828,7 +4860,11 @@
       ],
       "milestone": 5,
       "inSection": "sec-segments-2",
-      "realisation": "checked"
+      "realisation": "construction",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-seg-remove-ends-memberships-proved"
+      ]
     },
     {
       "id": "seg-3736",

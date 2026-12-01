@@ -3745,6 +3745,24 @@
       ]
     }
   ],
+  "faults": [
+    {
+      "id": "fe-journey-welcome-delayed",
+      "name": "Every welcome frame is late",
+      "kind": "delay-event",
+      "event": "ui-live-welcome",
+      "by": 30,
+      "description": "A delayed reply at the driver boundary: each welcome arrives 30 ticks after it was sent."
+    },
+    {
+      "id": "fe-journey-second-welcome-lost",
+      "name": "The welcome after the reconnect is lost",
+      "kind": "drop-event",
+      "event": "ui-live-welcome",
+      "occurrence": 2,
+      "description": "A lost reply at the driver boundary: the reconnect is never welcomed."
+    }
+  ],
   "scenarios": [
     {
       "id": "fe-browser-copy-notice-lost",
@@ -4439,24 +4457,6 @@
           "event": "ftl-drain-due"
         }
       ]
-    }
-  ],
-  "faults": [
-    {
-      "id": "fe-journey-welcome-delayed",
-      "name": "Every welcome frame is late",
-      "kind": "delay-event",
-      "event": "ui-live-welcome",
-      "by": 30,
-      "description": "A delayed reply at the driver boundary: each welcome arrives 30 ticks after it was sent."
-    },
-    {
-      "id": "fe-journey-second-welcome-lost",
-      "name": "The welcome after the reconnect is lost",
-      "kind": "drop-event",
-      "event": "ui-live-welcome",
-      "occurrence": 2,
-      "description": "A lost reply at the driver boundary: the reconnect is never welcomed."
     }
   ]
 }
