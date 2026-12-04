@@ -22,9 +22,9 @@ use std::sync::Arc;
 use strata_kernel::ext::{RecordExt, TenantStateExt};
 use strata_kernel::testkit;
 use strata_kernel::{
-    Context, DataSubject, ExistingData, FieldDef, FieldId, FieldType, Intent, Need, ObjectTypeId,
+    Context, DataSubject, ExistingData, FieldDef, FieldId, FieldType, Intent, ObjectTypeId,
     PersonalDeclaration, PersonalKind, Principal, PrincipalId, ReadRequest, RecordId,
-    RetentionRule, RetentionStart, SchemaChange, TenantId, Timestamp, Value,
+    RetentionRule, RetentionStart, SchemaChange, StateNeed, TenantId, Timestamp, Value,
 };
 use strata_storage_api::{execute, Store};
 
@@ -161,7 +161,7 @@ pub trait CorpusTenant: Send + Sync {
     /// segment, a dashboard.
     fn named_query(&self, query: &str, n: u64) -> Option<ReadRequest>;
     /// A ledger read (a stock or balance need).
-    fn ledger_need(&self, n: u64) -> Option<Need>;
+    fn ledger_need(&self, n: u64) -> Option<StateNeed>;
     /// A ledger posting.
     fn ledger_intent(&self, n: u64) -> Option<Intent>;
     /// A data subject whose erasure the tenant can show.
@@ -402,7 +402,7 @@ impl CorpusTenant for NotesTenant {
         None
     }
 
-    fn ledger_need(&self, _n: u64) -> Option<Need> {
+    fn ledger_need(&self, _n: u64) -> Option<StateNeed> {
         None
     }
 
@@ -422,7 +422,7 @@ impl CorpusTenant for NotesTenant {
             .store
             .load(
                 &self.id,
-                &[Need::Record {
+                &[StateNeed::Record {
                     object: person.clone(),
                     id,
                 }],

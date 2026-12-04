@@ -8,7 +8,7 @@ use crate::rules::{
     authorize, authorize_needing, insufficient, missing_error, roles_of, Lookup, Subject,
 };
 use crate::schema::{Action, Resource, TenantSchema};
-use crate::state::{Need, Principal, Record, RecordExt, State, TenantState};
+use crate::state::{Principal, Record, RecordExt, State, StateNeed, TenantState};
 use crate::types::{FieldId, FieldTypeExt, RoleId, Timestamp, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
@@ -120,7 +120,7 @@ pub fn visible_in(
 
 /// The state a read is expected to need. A named query needs a bounded window of its object
 /// type, never the whole of it (KRN-1286); a request the kernel will refuse needs nothing.
-pub fn read_needs(schema: &TenantSchema, request: &ReadRequest) -> Vec<Need> {
+pub fn read_needs(schema: &TenantSchema, request: &ReadRequest) -> Vec<StateNeed> {
     read_needs_with_stats(schema, request, None)
 }
 
@@ -129,7 +129,7 @@ pub fn read_needs_with_stats(
     schema: &TenantSchema,
     request: &ReadRequest,
     stats: Option<&crate::query_plan::TypeStats>,
-) -> Vec<Need> {
+) -> Vec<StateNeed> {
     match request {
         ReadRequest::Named {
             query,
@@ -144,7 +144,7 @@ pub fn read_needs_with_stats(
         }
         ReadRequest::Records { object, ids } if ids.len() <= limits::MAX_READ_IDS => ids
             .iter()
-            .map(|id| Need::Record {
+            .map(|id| StateNeed::Record {
                 object: object.clone(),
                 id: *id,
             })
@@ -253,7 +253,7 @@ pub fn read_with_stats(
 /// refers to. A live delivery path loads these before it asks [`visible_in`] for every subscriber
 /// (D-8402), so that an audience stated through a reference, such as "the author of the content
 /// this engagement is about", is decided on the record it reaches and never for lack of it.
-pub fn audience_needs(schema: &TenantSchema, record: &Record) -> Vec<Need> {
+pub fn audience_needs(schema: &TenantSchema, record: &Record) -> Vec<StateNeed> {
     let Some(def) = schema.objects.get(&record.object) else {
         return Vec::new();
     };
@@ -293,7 +293,7 @@ pub fn audience_needs(schema: &TenantSchema, record: &Record) -> Vec<Need> {
             continue;
         };
         if let Some((object, _, _)) = field.ty.ref_target() {
-            needs.push(Need::Record {
+            needs.push(StateNeed::Record {
                 object: object.clone(),
                 id: *target,
             });

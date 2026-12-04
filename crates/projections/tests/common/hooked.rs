@@ -7,8 +7,8 @@
 use std::sync::{Arc, Mutex};
 use strata_kernel::segments as seg;
 use strata_kernel::{
-    DomainEvent, Need, PrincipalId, Record, SessionId, SettingId, TenantId, TenantState, Timestamp,
-    Value, WorkflowId,
+    DomainEvent, PrincipalId, Record, SessionId, SettingId, StateNeed, TenantId, TenantState,
+    Timestamp, Value, WorkflowId,
 };
 use strata_storage_api::jobs::{
     ExceptionKind, ExceptionRecord, Job, JobChange, JobReport, Lease, NewJob, Reported, RunRecord,
@@ -92,7 +92,7 @@ impl Store for Hooked {
         self.inner.stored_bytes(tenant)
     }
 
-    fn load_at(&self, tenant: &TenantId, needs: &[Need]) -> StoreResult<Loaded> {
+    fn load_at(&self, tenant: &TenantId, needs: &[StateNeed]) -> StoreResult<Loaded> {
         let done = self.inner.load_at(tenant, needs);
         self.after("load_at");
         done
@@ -105,7 +105,7 @@ impl Store for Hooked {
     fn load_at_held(
         &self,
         tenant: &TenantId,
-        needs: &[Need],
+        needs: &[StateNeed],
         held: Option<&resident::HeldHeader>,
     ) -> StoreResult<resident::HeldLoad> {
         self.inner.load_at_held(tenant, needs, held)

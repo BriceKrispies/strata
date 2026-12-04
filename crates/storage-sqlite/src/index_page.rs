@@ -1,4 +1,4 @@
-//! The record index's keys and the statements of `Need::IndexPage` (WG-5104, KRN-2525).
+//! The record index's keys and the statements of `StateNeed::IndexPage` (WG-5104, KRN-2525).
 //!
 //! `record_index` holds one row per field value of a record (one per item of a list), keyed by
 //! the value's canonical JSON when that is at most [`INDEX_KEY_BYTES`] long. Two columns added by

@@ -3286,7 +3286,7 @@
       "params": [
         {
           "name": "wanted",
-          "type": "need"
+          "type": "state-need"
         }
       ],
       "returns": "string",
@@ -3349,11 +3349,11 @@
         },
         {
           "name": "wanted",
-          "type": "need"
+          "type": "state-need"
         }
       ],
       "returns": "bool",
-      "body": "match coverage { complete => true, partial(loaded) => any(n in loaded, n == wanted) || match wanted { record{object} => any(n in loaded, n == need.all-of(object)), by-field{object} => any(n in loaded, n == need.all-of(object)), page-of{object} => any(n in loaded, n == need.all-of(object)), by-fields{object} => any(n in loaded, n == need.all-of(object)), index-page{object} => any(n in loaded, n == need.all-of(object)), pair-page{object} => any(n in loaded, n == need.all-of(object)), _ => false } }",
+      "body": "match coverage { complete => true, partial(loaded) => any(n in loaded, n == wanted) || match wanted { record{object} => any(n in loaded, n == state-need.all-of(object)), by-field{object} => any(n in loaded, n == state-need.all-of(object)), page-of{object} => any(n in loaded, n == state-need.all-of(object)), by-fields{object} => any(n in loaded, n == state-need.all-of(object)), index-page{object} => any(n in loaded, n == state-need.all-of(object)), pair-page{object} => any(n in loaded, n == state-need.all-of(object)), _ => false } }",
       "examples": [
         {
           "args": {
@@ -3606,7 +3606,7 @@
       "params": [
         {
           "name": "wanted",
-          "type": "need"
+          "type": "state-need"
         }
       ],
       "returns": "domain-error",
@@ -3679,7 +3679,7 @@
       "let": [
         {
           "name": "wanted",
-          "expr": "need.record{object, id}"
+          "expr": "state-need.record{object, id}"
         }
       ],
       "body": "if call covers(coverage, wanted) then match get(tenant.records, object) { Some(rs) => get(rs, id), None => null } else fail(rejection.rejected(call insufficient(wanted)))",
@@ -3781,7 +3781,7 @@
       "let": [
         {
           "name": "wanted",
-          "expr": "need.by-field{object, field, value: wanted-value}"
+          "expr": "state-need.by-field{object, field, value: wanted-value}"
         }
       ],
       "body": "if call covers(coverage, wanted) then match get(tenant.records, object) { Some(rs) => filter(r in values(rs), match get(r.fields, field) { Some(x) => match x { list(items) => any(i in items, i == wanted-value), _ => x == wanted-value }, None => call value-is-null(wanted-value) }), None => [] } else fail(rejection.rejected(call insufficient(wanted)))",
@@ -37820,7 +37820,7 @@
       "let": [
         {
           "name": "wanted",
-          "expr": "need.all-of(object)"
+          "expr": "state-need.all-of(object)"
         }
       ],
       "body": "if call covers(coverage, wanted) then match get(tenant.records, object) { Some(rs) => values(rs), None => [] } else fail(rejection.rejected(call insufficient(wanted)))",
@@ -45912,10 +45912,10 @@
       "params": [
         {
           "name": "xs",
-          "type": "list<need>"
+          "type": "list<state-need>"
         }
       ],
-      "returns": "list<need>",
+      "returns": "list<state-need>",
       "let": [
         {
           "name": "sorted",
@@ -46123,8 +46123,8 @@
           "type": "map<field-id, value>"
         }
       ],
-      "returns": "list<need>",
-      "body": "match get(schema.objects, object) { None => [], Some(def) => concat(fold(k in keys(fields), acc = [], match get(def.fields, k) { None => acc, Some(f) => match get(fields, k) { None => acc, Some(x) => concat(concat(acc, if f.unique && !call value-is-null(x) then [need.by-field{object, field: k, value: x}] else []), match call ref-target(f.ty) { Some(t) => map(i in call refs-in(x), need.record{object: t, id: i}), None => [] }) } }), fold(u in values(call uniques-of(def)), acc = [], let w = fold(f in u.fields, m = {}, match get(fields, f) { Some(x) => if call value-is-null(x) then m else insert(m, f, x), None => m }) in if length(keys(w)) == length(u.fields) then concat(acc, [need.by-fields{object, fields: w}]) else acc)) }",
+      "returns": "list<state-need>",
+      "body": "match get(schema.objects, object) { None => [], Some(def) => concat(fold(k in keys(fields), acc = [], match get(def.fields, k) { None => acc, Some(f) => match get(fields, k) { None => acc, Some(x) => concat(concat(acc, if f.unique && !call value-is-null(x) then [state-need.by-field{object, field: k, value: x}] else []), match call ref-target(f.ty) { Some(t) => map(i in call refs-in(x), state-need.record{object: t, id: i}), None => [] }) } }), fold(u in values(call uniques-of(def)), acc = [], let w = fold(f in u.fields, m = {}, match get(fields, f) { Some(x) => if call value-is-null(x) then m else insert(m, f, x), None => m }) in if length(keys(w)) == length(u.fields) then concat(acc, [state-need.by-fields{object, fields: w}]) else acc)) }",
       "examples": [
         {
           "args": {
@@ -46206,8 +46206,8 @@
           "type": "intent"
         }
       ],
-      "returns": "list<need>",
-      "body": "match schema { None => [], Some(s) => call need-order(match intent { create-tenant => [], assign-role => [], assign-scoped-role => [], revoke-scoped-role => [], revoke-role => [], define-team => [], assign-team-role => [], revoke-team-role => [], add-team-member => [], remove-team-member => [], create-invitation => [], redeem-invitation => [], revoke-invitation => [], post-ledger => [], post-ledger-transaction => [], expire-ledger => [], expire-records => [], refresh-computed => [], file-hold => [], decide-hold => [], erase-subject => [], write-setting => [], invoke-operation => [], create-record{object, fields} => call field-needs(s, object, fields), update-record{object, id, fields} => concat([need.record{object, id}], call field-needs(s, object, fields)), delete-record{object, id} => concat([need.record{object, id}], map(rf in call referrers(s, object), need.by-field{object: rf.object.id, field: rf.field.id, value: value.ref(id)})), change-schema{changes} => let changed = fold(c in changes, acc = s, match call apply-change(acc, c) { Ok(st) => st.schema, Err(_) => acc }) in concat(fold(o in call touched-objects(changes), acc = [], concat(concat(concat(acc, call ref-needs(s, o)), call ref-needs(changed, o)), [need.all-of(o)])), call ledger-change-needs(changes)) }) }",      "examples": [        {
+      "returns": "list<state-need>",
+      "body": "match schema { None => [], Some(s) => call need-order(match intent { create-tenant => [], assign-role => [], assign-scoped-role => [], revoke-scoped-role => [], revoke-role => [], define-team => [], assign-team-role => [], revoke-team-role => [], add-team-member => [], remove-team-member => [], create-invitation => [], redeem-invitation => [], revoke-invitation => [], post-ledger => [], post-ledger-transaction => [], expire-ledger => [], expire-records => [], refresh-computed => [], file-hold => [], decide-hold => [], erase-subject => [], write-setting => [], invoke-operation => [], create-record{object, fields} => call field-needs(s, object, fields), update-record{object, id, fields} => concat([state-need.record{object, id}], call field-needs(s, object, fields)), delete-record{object, id} => concat([state-need.record{object, id}], map(rf in call referrers(s, object), state-need.by-field{object: rf.object.id, field: rf.field.id, value: value.ref(id)})), change-schema{changes} => let changed = fold(c in changes, acc = s, match call apply-change(acc, c) { Ok(st) => st.schema, Err(_) => acc }) in concat(fold(o in call touched-objects(changes), acc = [], concat(concat(concat(acc, call ref-needs(s, o)), call ref-needs(changed, o)), [state-need.all-of(o)])), call ledger-change-needs(changes)) }) }",      "examples": [        {
           "description": "behaviour.rs a_thin_snapshot_is_refused_with_the_missing_need: the uniqueness lookup.",
           "args": {
             "schema": {
@@ -49593,8 +49593,8 @@
           "type": "read-request"
         }
       ],
-      "returns": "list<need>",
-      "body": "match request { named{query, page-size, cursor} => match get(schema.queries, query) { Some(def) => if length(call query-page-errors(def, page-size, cursor)) == 0 then [need.page-of{object: def.object, after: call cursor-after(cursor), limit: if call query-windowed(def) then 200 else 10001}] else [], None => [] }, records{object, ids} => if length(ids) > 200 then [] else map(id in ids, need.record{object, id}) }",
+      "returns": "list<state-need>",
+      "body": "match request { named{query, page-size, cursor} => match get(schema.queries, query) { Some(def) => if length(call query-page-errors(def, page-size, cursor)) == 0 then [state-need.page-of{object: def.object, after: call cursor-after(cursor), limit: if call query-windowed(def) then 200 else 10001}] else [], None => [] }, records{object, ids} => if length(ids) > 200 then [] else map(id in ids, state-need.record{object, id}) }",
       "examples": [
         {
           "args": {
@@ -51239,7 +51239,7 @@
       "id": "header-needs",
       "description": "What storage-api execute and query load before they decide: nothing beyond what every load holds (the schema, members and counters, load-tenant CT-012). The decision asks for the rest (the insufficient-state loop of execute-intent, execute-read, mutate-record and read-view), because the needs of an intent or a read follow from the schema, which only a load gives.",
       "params": [],
-      "returns": "list<need>",
+      "returns": "list<state-need>",
       "body": "[]",
       "examples": [
         {
@@ -51258,10 +51258,10 @@
         },
         {
           "name": "wanted",
-          "type": "list<need>"
+          "type": "list<state-need>"
         }
       ],
-      "returns": "option<need>",
+      "returns": "option<state-need>",
       "body": "find(n in wanted, !call covers(coverage, n))",
       "examples": [
         {
@@ -53788,7 +53788,7 @@
         },
         {
           "name": "progress",
-          "expr": "match call first-missing(state.coverage, map(o in depends, need.all-of(o))) { Some(n) => fail(api-failure.insufficient-state(n)), None => fold(name in call section-order(found.view), acc = view-progress{done: {}, sections: {}, revision: site.revision}, match get(found.view.sections, name) { None => acc, Some(s) => try call view-section-step(site, state, context, found.params, request, name, s, acc) }) }"
+          "expr": "match call first-missing(state.coverage, map(o in depends, state-need.all-of(o))) { Some(n) => fail(api-failure.insufficient-state(n)), None => fold(name in call section-order(found.view), acc = view-progress{done: {}, sections: {}, revision: site.revision}, match get(found.view.sections, name) { None => acc, Some(s) => try call view-section-step(site, state, context, found.params, request, name, s, acc) }) }"
         }
       ],
       "body": "view-data{view: found.view.id, title: found.view.title, params: found.params, sections: progress.sections, depends-on: depends, revision: progress.revision, schema-version: site.schema.version}",
@@ -62212,7 +62212,7 @@
       "let": [
         {
           "name": "wanted",
-          "expr": "need.page-of{object, after, limit}"
+          "expr": "state-need.page-of{object, after, limit}"
         }
       ],
       "body": "if call covers(coverage, wanted) then match get(tenant.records, object) { Some(rs) => take(filter(r in values(rs), match after { Some(a) => r.id > a, None => true }), limit), None => [] } else fail(rejection.rejected(call insufficient(wanted)))",
@@ -63706,8 +63706,8 @@
           "type": "object-type-id"
         }
       ],
-      "returns": "list<need>",
-      "body": "match get(schema.objects, object) { None => [], Some(def) => fold(f in values(def.fields), acc = [], match call ref-target(f.ty) { Some(t) => concat(acc, [need.all-of(t)]), None => acc }) }",
+      "returns": "list<state-need>",
+      "body": "match get(schema.objects, object) { None => [], Some(def) => fold(f in values(def.fields), acc = [], match call ref-target(f.ty) { Some(t) => concat(acc, [state-need.all-of(t)]), None => acc }) }",
       "examples": [
         {
           "description": "note refers to person.",
@@ -64245,7 +64245,7 @@
       "let": [
         {
           "name": "wanted",
-          "expr": "need.by-fields{object, fields: wanted-fields}"
+          "expr": "state-need.by-fields{object, fields: wanted-fields}"
         }
       ],
       "body": "if call covers(coverage, wanted) then match get(tenant.records, object) { Some(rs) => filter(r in values(rs), all(k in keys(wanted-fields), get(r.fields, k) == get(wanted-fields, k))), None => [] } else fail(rejection.rejected(call insufficient(wanted)))",
@@ -95952,7 +95952,7 @@
           "expr": "if reach.subject.old == null then reach.subject.new else reach.subject.old"
         }
       ],
-      "body": "match scoped { None => {}, Some(r) => match get(reach.tenant.schema.objects, r.object) { None => {}, Some(o) => fold(f in values(o.fields), acc = {}, match f.ty { ref{target} => let ids = concat(call reference-held(reach.subject.old, f.id), call reference-held(reach.subject.new, f.id)) in if all(i in ids, call covers(reach.coverage, need.record{object: target, id: i})) then insert(acc, format('{}', f.id), fold(i in ids, held = {}, match get(reach.tenant.records, target) { Some(rs) => match get(rs, i) { Some(t) => insert(held, format('{}', i), call record-scope(t)), None => held }, None => held })) else acc, _ => acc }) } }",
+      "body": "match scoped { None => {}, Some(r) => match get(reach.tenant.schema.objects, r.object) { None => {}, Some(o) => fold(f in values(o.fields), acc = {}, match f.ty { ref{target} => let ids = concat(call reference-held(reach.subject.old, f.id), call reference-held(reach.subject.new, f.id)) in if all(i in ids, call covers(reach.coverage, state-need.record{object: target, id: i})) then insert(acc, format('{}', f.id), fold(i in ids, held = {}, match get(reach.tenant.records, target) { Some(rs) => match get(rs, i) { Some(t) => insert(held, format('{}', i), call record-scope(t)), None => held }, None => held })) else acc, _ => acc }) } }",
       "examples": [
         {
           "description": "A complete snapshot: the author of the post, as a record scope, under the reference field.",
@@ -96578,8 +96578,8 @@
           "type": "rule-reach"
         }
       ],
-      "returns": "option<need>",
-      "body": "match e { through{scope: s, reference: f} => match call scope-record(reach.subject, s) { None => null, Some(r) => match get(r.fields, f) { None => null, Some(v) => match v { ref(target) => match call single-reference(reach.tenant.schema, r.object, f) { Some(object) => if call covers(reach.coverage, need.record{object, id: target}) then null else need.record{object, id: target}, None => null }, _ => null } } }, not(a) => call rule-missing(a, reach), is-null(a) => call rule-missing(a, reach), len(a) => call rule-missing(a, reach), lower(a) => call rule-missing(a, reach), is-slug(a) => call rule-missing(a, reach), text(a) => call rule-missing(a, reach), duration{amount} => call rule-missing(amount, reach), and(items) => fold(i in items, found = null, if found != null then found else call rule-missing(i, reach)), or(items) => fold(i in items, found = null, if found != null then found else call rule-missing(i, reach)), cmp{left, right} => let x = call rule-missing(left, reach) in if x != null then x else call rule-missing(right, reach), in{item, list: l} => let x = call rule-missing(item, reach) in if x != null then x else call rule-missing(l, reach), contains{haystack, needle} => let x = call rule-missing(haystack, reach) in if x != null then x else call rule-missing(needle, reach), starts-with{text: t, prefix} => let x = call rule-missing(t, reach) in if x != null then x else call rule-missing(prefix, reach), arith{left, right} => let x = call rule-missing(left, reach) in if x != null then x else call rule-missing(right, reach), ms-between{from: a, to: b} => let x = call rule-missing(a, reach) in if x != null then x else call rule-missing(b, reach), concat{left, right} => let x = call rule-missing(left, reach) in if x != null then x else call rule-missing(right, reach), if{condition: c, then: a, else: b} => let y = call rule-missing(c, reach) in if y != null then y else let x = call rule-missing(a, reach) in if x != null then x else call rule-missing(b, reach), _ => null }",
+      "returns": "option<state-need>",
+      "body": "match e { through{scope: s, reference: f} => match call scope-record(reach.subject, s) { None => null, Some(r) => match get(r.fields, f) { None => null, Some(v) => match v { ref(target) => match call single-reference(reach.tenant.schema, r.object, f) { Some(object) => if call covers(reach.coverage, state-need.record{object, id: target}) then null else state-need.record{object, id: target}, None => null }, _ => null } } }, not(a) => call rule-missing(a, reach), is-null(a) => call rule-missing(a, reach), len(a) => call rule-missing(a, reach), lower(a) => call rule-missing(a, reach), is-slug(a) => call rule-missing(a, reach), text(a) => call rule-missing(a, reach), duration{amount} => call rule-missing(amount, reach), and(items) => fold(i in items, found = null, if found != null then found else call rule-missing(i, reach)), or(items) => fold(i in items, found = null, if found != null then found else call rule-missing(i, reach)), cmp{left, right} => let x = call rule-missing(left, reach) in if x != null then x else call rule-missing(right, reach), in{item, list: l} => let x = call rule-missing(item, reach) in if x != null then x else call rule-missing(l, reach), contains{haystack, needle} => let x = call rule-missing(haystack, reach) in if x != null then x else call rule-missing(needle, reach), starts-with{text: t, prefix} => let x = call rule-missing(t, reach) in if x != null then x else call rule-missing(prefix, reach), arith{left, right} => let x = call rule-missing(left, reach) in if x != null then x else call rule-missing(right, reach), ms-between{from: a, to: b} => let x = call rule-missing(a, reach) in if x != null then x else call rule-missing(b, reach), concat{left, right} => let x = call rule-missing(left, reach) in if x != null then x else call rule-missing(right, reach), if{condition: c, then: a, else: b} => let y = call rule-missing(c, reach) in if y != null then y else let x = call rule-missing(a, reach) in if x != null then x else call rule-missing(b, reach), _ => null }",
       "examples": [
         {
           "description": "The author of the new post is not covered: it is the need.",
@@ -124074,8 +124074,8 @@
           "type": "list<schema-change>"
         }
       ],
-      "returns": "list<need>",
-      "body": "fold(c in changes, acc = [], match c { remove-ledger-definition(r) => match r { unit{unit} => concat(acc, [need.ledger(ledger-need.unit-used{unit})]), pool{pool} => concat(acc, [need.ledger(ledger-need.pool-used{pool})]), limit{unit, owner, scope} => match owner { Some(o) => concat(acc, [need.ledger(ledger-need.limit{owner: o, unit, scope: match scope { Some(s) => s, None => '' }})]), None => acc } }, set-ledger-limit(l) => match l.owner { Some(o) => concat(acc, [need.ledger(ledger-need.limits)]), None => acc }, _ => acc })",
+      "returns": "list<state-need>",
+      "body": "fold(c in changes, acc = [], match c { remove-ledger-definition(r) => match r { unit{unit} => concat(acc, [state-need.ledger(ledger-need.unit-used{unit})]), pool{pool} => concat(acc, [state-need.ledger(ledger-need.pool-used{pool})]), limit{unit, owner, scope} => match owner { Some(o) => concat(acc, [state-need.ledger(ledger-need.limit{owner: o, unit, scope: match scope { Some(s) => s, None => '' }})]), None => acc } }, set-ledger-limit(l) => match l.owner { Some(o) => concat(acc, [state-need.ledger(ledger-need.limits)]), None => acc }, _ => acc })",
       "examples": [
         {
           "args": {
@@ -124252,7 +124252,7 @@
           "expr": "match d.tenant.ledger { Some(s) => match s.limits { Some(ls) => ls, None => [] }, None => [] }"
         }
       ],
-      "body": "match c { set-ledger-limit(l) => match l.owner { Some(_) => let wanted = need.ledger(ledger-need.limits) in if w.held == null && !call covers(d.coverage, wanted) then fail(rejection.rejected(call insufficient(wanted))) else let text = call ledger-scope-text(l.scope) in let all = match w.held { Some(h) => h, None => filter(x in stored-limits, x.owner != null) } in if !any(x in all, call ledger-same-limit(x, l.unit, l.owner, text)) && length(all) >= max then fail(rejection.rejected(domain-error{kind: error-kind.limit-exceeded, message: format('too-many: a tenant holds at most {} account limits', max), evidence: concat(w.evidence, [check{rule: 'ledger:too-many-limits', passed: false, detail: format('too-many: a tenant holds at most {} account limits', max)}])})) else let after = concat(filter(x in all, !call ledger-same-limit(x, l.unit, l.owner, text)), [l]) in ledger-limit-walk{evidence: concat(w.evidence, [check{rule: 'ledger:account-limits', passed: true, detail: format('{} account limit(s) after the change', length(after))}]), held: after}, None => w }, remove-ledger-definition(r) => match r { limit{unit, owner, scope} => match owner { Some(o) => let text = call ledger-scope-text(scope) in match w.held { Some(h) => let kept = filter(x in h, !call ledger-same-limit(x, unit, owner, text)) in if length(kept) == length(h) then fail(rejection.rejected(domain-error{kind: error-kind.invalid-schema, message: format('no such limit of ledger unit {}', unit), evidence: concat(w.evidence, [check{rule: 'ledger:limit-exists', passed: false, detail: format('no such limit of ledger unit {}', unit)}])})) else ledger-limit-walk{evidence: w.evidence, held: kept}, None => let wanted = need.ledger(ledger-need.limit{owner: o, unit, scope: match scope { Some(q) => q, None => '' }}) in if !call covers(d.coverage, wanted) then fail(rejection.rejected(call insufficient(wanted))) else if !any(x in stored-limits, call ledger-same-limit(x, unit, owner, text)) then fail(rejection.rejected(domain-error{kind: error-kind.invalid-schema, message: format('no such limit of ledger unit {}', unit), evidence: concat(w.evidence, [check{rule: 'ledger:limit-exists', passed: false, detail: format('no such limit of ledger unit {}', unit)}])})) else w }, None => w }, _ => w }, _ => w }",
+      "body": "match c { set-ledger-limit(l) => match l.owner { Some(_) => let wanted = state-need.ledger(ledger-need.limits) in if w.held == null && !call covers(d.coverage, wanted) then fail(rejection.rejected(call insufficient(wanted))) else let text = call ledger-scope-text(l.scope) in let all = match w.held { Some(h) => h, None => filter(x in stored-limits, x.owner != null) } in if !any(x in all, call ledger-same-limit(x, l.unit, l.owner, text)) && length(all) >= max then fail(rejection.rejected(domain-error{kind: error-kind.limit-exceeded, message: format('too-many: a tenant holds at most {} account limits', max), evidence: concat(w.evidence, [check{rule: 'ledger:too-many-limits', passed: false, detail: format('too-many: a tenant holds at most {} account limits', max)}])})) else let after = concat(filter(x in all, !call ledger-same-limit(x, l.unit, l.owner, text)), [l]) in ledger-limit-walk{evidence: concat(w.evidence, [check{rule: 'ledger:account-limits', passed: true, detail: format('{} account limit(s) after the change', length(after))}]), held: after}, None => w }, remove-ledger-definition(r) => match r { limit{unit, owner, scope} => match owner { Some(o) => let text = call ledger-scope-text(scope) in match w.held { Some(h) => let kept = filter(x in h, !call ledger-same-limit(x, unit, owner, text)) in if length(kept) == length(h) then fail(rejection.rejected(domain-error{kind: error-kind.invalid-schema, message: format('no such limit of ledger unit {}', unit), evidence: concat(w.evidence, [check{rule: 'ledger:limit-exists', passed: false, detail: format('no such limit of ledger unit {}', unit)}])})) else ledger-limit-walk{evidence: w.evidence, held: kept}, None => let wanted = state-need.ledger(ledger-need.limit{owner: o, unit, scope: match scope { Some(q) => q, None => '' }}) in if !call covers(d.coverage, wanted) then fail(rejection.rejected(call insufficient(wanted))) else if !any(x in stored-limits, call ledger-same-limit(x, unit, owner, text)) then fail(rejection.rejected(domain-error{kind: error-kind.invalid-schema, message: format('no such limit of ledger unit {}', unit), evidence: concat(w.evidence, [check{rule: 'ledger:limit-exists', passed: false, detail: format('no such limit of ledger unit {}', unit)}])})) else w }, None => w }, _ => w }, _ => w }",
       "examples": [
         {
           "description": "A change that is not a limit of an account leaves the walk as it is.",
@@ -125217,7 +125217,7 @@
           "expr": "match d.tenant.ledger { Some(l) => values(l.accounts), None => [] }"
         }
       ],
-      "body": "let evidence = try call ledger-limit-checks(d, changes) in let d1 = draft{tenant: d.tenant, ctx: d.ctx, coverage: d.coverage, ops: d.ops, events: d.events, effects: d.effects, evidence: evidence, next-record: d.next-record} in fold(c in changes, acc = d1, match c { remove-ledger-definition(r) => match r { unit{unit} => try call ledger-removal-step(acc, need.ledger(ledger-need.unit-used{unit}), format('ledger unit {}', unit), any(a in accounts, a.unit == unit)), pool{pool} => try call ledger-removal-step(acc, need.ledger(ledger-need.pool-used{pool}), format('ledger pool {}', pool), any(a in accounts, match a.owner { Some(o) => match o { pool{pool: p} => p == pool, _ => false }, None => false })), limit => acc }, _ => acc })",
+      "body": "let evidence = try call ledger-limit-checks(d, changes) in let d1 = draft{tenant: d.tenant, ctx: d.ctx, coverage: d.coverage, ops: d.ops, events: d.events, effects: d.effects, evidence: evidence, next-record: d.next-record} in fold(c in changes, acc = d1, match c { remove-ledger-definition(r) => match r { unit{unit} => try call ledger-removal-step(acc, state-need.ledger(ledger-need.unit-used{unit}), format('ledger unit {}', unit), any(a in accounts, a.unit == unit)), pool{pool} => try call ledger-removal-step(acc, state-need.ledger(ledger-need.pool-used{pool}), format('ledger pool {}', pool), any(a in accounts, match a.owner { Some(o) => match o { pool{pool: p} => p == pool, _ => false }, None => false })), limit => acc }, _ => acc })",
       "examples": [
         {
           "description": "No removal of a unit or a pool: nothing to check.",
@@ -126837,7 +126837,7 @@
         },
         {
           "name": "wanted",
-          "type": "need"
+          "type": "state-need"
         },
         {
           "name": "what",

@@ -1,5 +1,5 @@
 //! Maintained summaries in a tenant file (D-8707): one row per summary and one per group, changed in
-//! the transaction of the commit that carries the change, and loaded by `Need::Summary`.
+//! the transaction of the commit that carries the change, and loaded by `StateNeed::Summary`.
 //!
 //! A change of groups is added to the stored rows one group at a time, so a commit rewrites only
 //! the groups its records fall in. The arithmetic is the kernel's ([`summary::merge_group`]).
@@ -157,7 +157,7 @@ fn read(tx: &Connection, key: &str) -> StoreResult<Option<SummaryState>> {
     }))
 }
 
-/// Answer `Need::Summary`: the summary, when the file holds it.
+/// Answer `StateNeed::Summary`: the summary, when the file holds it.
 pub(crate) fn load(tx: &Connection, state: &mut TenantState, key: &str) -> StoreResult<()> {
     if let Some(held) = read(tx, key)? {
         state

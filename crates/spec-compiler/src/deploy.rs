@@ -94,8 +94,10 @@ pub const DUPLICATE: &str = "deploy.duplicate-id";
 /// The category of components that are deployed.
 pub const UNIT_CATEGORIES: [&str; 4] = ["computational", "storage", "infrastructure", "transport"];
 /// The relationship kinds that open a network path from `from` to `to`.
-pub const CONNECTING_KINDS: [&str; 6] = [
+pub const CONNECTING_KINDS: [&str; 8] = [
     "calls",
+    "invokes",
+    "notifies",
     "reads",
     "writes",
     "publishes",

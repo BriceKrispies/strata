@@ -92,7 +92,11 @@ impl Loader {
             .filter_map(|(entity, obj)| self.component(&entity, obj))
             .collect();
         for (entity, obj) in self.section(top, "relationships") {
-            if self.opt_str(obj, "kind", &entity).as_deref() != Some("calls") {
+            // A call between components: the legacy kind `calls`, or the classified kinds Exegra reads it as.
+            if !matches!(
+                self.opt_str(obj, "kind", &entity).as_deref(),
+                Some("calls" | "invokes" | "notifies")
+            ) {
                 continue;
             }
             let from = self.opt_str(obj, "from", &entity);

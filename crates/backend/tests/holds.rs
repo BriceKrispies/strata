@@ -226,7 +226,7 @@ fn slug_input(slug: &str) -> serde_json::Map<String, Json> {
 fn notes(app: &App, site: &TenantId) -> usize {
     let object = ObjectTypeId::new("note").expect("object");
     app.store
-        .load(site, &[Need::AllOf(object.clone())])
+        .load(site, &[StateNeed::AllOf(object.clone())])
         .expect("the tenant loads")
         .tenant
         .expect("the tenant exists")

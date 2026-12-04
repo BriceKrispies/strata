@@ -150,7 +150,7 @@ fn a_personal_field_that_is_not_searchable_has_no_index_row() {
     let state = store
         .load(
             &tenant_id("alpha"),
-            &[Need::ByField {
+            &[StateNeed::ByField {
                 object: object("profile"),
                 field: field("email"),
                 value: blind_value("b10c"),

@@ -499,12 +499,12 @@ fn crowded(world: &World, n: u64) -> State {
 }
 
 /// What a store hands the kernel for `needs`: only the records they name.
-fn thin(full: &State, needs: &[Need]) -> State {
+fn thin(full: &State, needs: &[StateNeed]) -> State {
     let tenant = full.tenant.as_ref().unwrap();
     let mut records: BTreeMap<ObjectTypeId, BTreeMap<RecordId, Arc<Record>>> = BTreeMap::new();
     for need in needs {
         // The records an index answers for one value: the matches and nothing else.
-        if let Need::ByField {
+        if let StateNeed::ByField {
             object: kind,
             field: name,
             value,
@@ -524,7 +524,7 @@ fn thin(full: &State, needs: &[Need]) -> State {
             }
             continue;
         }
-        let Need::PageOf {
+        let StateNeed::PageOf {
             object: kind,
             after,
             limit,
@@ -564,7 +564,7 @@ fn an_object_type_past_the_platform_window_is_refused_and_no_more_than_10001_rec
         let needs = aggregates::needs(&schema_of(&full), &ask);
         assert_eq!(
             needs,
-            vec![Need::PageOf {
+            vec![StateNeed::PageOf {
                 object: object("note"),
                 after: None,
                 limit: limits::MAX_SCAN_RECORDS + 1
@@ -773,7 +773,7 @@ fn an_index_answerable_aggregate_reads_only_its_matches_past_the_window_and_a_sc
     let needs = aggregates::needs(&schema, &red);
     assert_eq!(
         needs,
-        vec![Need::ByField {
+        vec![StateNeed::ByField {
             object: object("note"),
             field: field("team"),
             value: text("red"),
@@ -820,7 +820,7 @@ fn an_index_answerable_aggregate_reads_only_its_matches_past_the_window_and_a_sc
     let scored = ask("scored", "count_rows", &[("score", int(1))]);
     assert_eq!(
         aggregates::needs(&schema, &scored),
-        vec![Need::PageOf {
+        vec![StateNeed::PageOf {
             object: object("note"),
             after: None,
             limit: limits::MAX_SCAN_RECORDS + 1,

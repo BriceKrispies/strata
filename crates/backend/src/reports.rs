@@ -14,7 +14,7 @@ use serde::Deserialize;
 use serde_json::{json, Value as Json};
 use std::time::Instant;
 use strata_kernel::summary;
-use strata_kernel::{AggregateId, AggregateRequest, Need, QueryId};
+use strata_kernel::{AggregateId, AggregateRequest, QueryId, StateNeed};
 use strata_protocol::api::{AggregateRunRequest, ErrorCode};
 
 /// The records one recount page reads.
@@ -44,7 +44,7 @@ fn twin_of(def: &strata_kernel::QueryDef, aggregate: &str) -> Option<String> {
 pub fn overview(app: &App, identity: &Identity) -> Result<Json, ApiError> {
     let tenant = header(app, identity)?;
     let declared = summary::declared(&tenant.schema);
-    let needs: Vec<Need> = declared.keys().cloned().map(Need::Summary).collect();
+    let needs: Vec<StateNeed> = declared.keys().cloned().map(StateNeed::Summary).collect();
     let loaded = app.store.load(&identity.tenant, &needs)?;
     let held = loaded.tenant.and_then(|t| t.summaries.clone());
     let principal = &identity.principal;
@@ -131,7 +131,7 @@ fn plan(app: &App, identity: &Identity, named: &Named) -> Result<Vec<String>, Ap
     let key = summary::key(query.as_str(), aggregate.as_str());
     let state = app
         .store
-        .load(&identity.tenant, &[Need::Summary(key.clone())])?;
+        .load(&identity.tenant, &[StateNeed::Summary(key.clone())])?;
     let request = AggregateRequest {
         query: query.clone(),
         aggregate,

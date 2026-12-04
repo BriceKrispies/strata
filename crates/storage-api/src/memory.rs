@@ -23,8 +23,8 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use strata_kernel::ext::*;
 use strata_kernel::segments as seg;
 use strata_kernel::{
-    apply_delta, canon, DomainEvent, FieldId, Need, ObjectTypeId, PrincipalId, Record, RecordId,
-    SessionId, SettingId, State, TenantId, TenantState, Timestamp, Value, WorkflowId,
+    apply_delta, canon, DomainEvent, FieldId, ObjectTypeId, PrincipalId, Record, RecordId,
+    SessionId, SettingId, State, StateNeed, TenantId, TenantState, Timestamp, Value, WorkflowId,
 };
 
 #[derive(Default)]
@@ -404,7 +404,7 @@ impl Store for MemoryStore {
         Ok(state + docs as u64)
     }
 
-    fn load_at(&self, tenant: &TenantId, needs: &[Need]) -> StoreResult<Loaded> {
+    fn load_at(&self, tenant: &TenantId, needs: &[StateNeed]) -> StoreResult<Loaded> {
         self.loads.fetch_add(1, Ordering::Relaxed);
         let inner = self.lock()?;
         Ok(Loaded {
@@ -430,7 +430,7 @@ impl Store for MemoryStore {
     fn load_at_held(
         &self,
         tenant: &TenantId,
-        needs: &[Need],
+        needs: &[StateNeed],
         _held: Option<&crate::resident::HeldHeader>,
     ) -> StoreResult<crate::resident::HeldLoad> {
         // The header is kept decoded and shared: there is nothing to skip.

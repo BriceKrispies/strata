@@ -8,10 +8,10 @@
 //! - **Which records are past their period.** [`ended`] answers for one record. [`due_need`] and
 //!   [`due_page`] find a batch of candidates the way the store can answer cheaply: a rule that
 //!   counts from a timestamp field walks that field's index in the order of the timestamp
-//!   (`Need::IndexPage`, the oldest first, up to the cutoff), so the candidates are exactly the
+//!   (`StateNeed::IndexPage`, the oldest first, up to the cutoff), so the candidates are exactly the
 //!   records past the period, and nothing else is read. A rule that counts from the creation or
 //!   the last change has no index of its own: its candidates are pages of the type in record id
-//!   order (`Need::PageOf`), examined [`BATCH`] at a time through a cursor, and [`ended`] picks
+//!   order (`StateNeed::PageOf`), examined [`BATCH`] at a time through a cursor, and [`ended`] picks
 //!   the ones past the period.
 //! - **Deleting them.** `Intent::ExpireRecords` is decided by [`decide`] for the system retention
 //!   principal alone. It re-checks every record it is given, so a caller that names a record whose
@@ -31,7 +31,7 @@ use crate::intent::{
 use crate::query_plan::{index_page, IndexBound, IndexPosition};
 use crate::rules::{insufficient, Lookup};
 use crate::schema::TenantSchemaExt;
-use crate::state::{CoverageExt, Need, Principal, Record, RecordExt, TenantStateExt};
+use crate::state::{CoverageExt, Principal, Record, RecordExt, StateNeed, TenantStateExt};
 use crate::types::{
     ObjectTypeDef, ObjectTypeId, RecordId, RetentionRule, RetentionStart, TenantSchema, Timestamp,
     Value,
@@ -85,10 +85,10 @@ pub fn due_need(
     object: &ObjectTypeDef,
     now: Timestamp,
     after: Option<&IndexPosition>,
-) -> Option<Need> {
+) -> Option<StateNeed> {
     let rule = object.retention.as_ref()?;
     Some(match &rule.from {
-        RetentionStart::Field { field } => Need::IndexPage {
+        RetentionStart::Field { field } => StateNeed::IndexPage {
             object: object.id.clone(),
             field: field.clone(),
             lower: IndexBound {
@@ -103,7 +103,7 @@ pub fn due_need(
             after: after.cloned(),
             limit: BATCH as u32,
         },
-        RetentionStart::Created | RetentionStart::LastChanged => Need::PageOf {
+        RetentionStart::Created | RetentionStart::LastChanged => StateNeed::PageOf {
             object: object.id.clone(),
             after: after.map(|position| position.id),
             limit: BATCH as u32,
@@ -139,7 +139,7 @@ pub fn due_page(
         return Err(insufficient(need));
     }
     let examined: Vec<&Arc<Record>> = match &need {
-        Need::IndexPage {
+        StateNeed::IndexPage {
             field,
             lower,
             upper,
@@ -156,7 +156,7 @@ pub fn due_page(
             after.as_ref(),
             *limit,
         ),
-        Need::PageOf { after, limit, .. } => lookup
+        StateNeed::PageOf { after, limit, .. } => lookup
             .tenant
             .records_of(&object.id)
             .filter(|record| after.is_none_or(|a| record.id > a))
@@ -186,18 +186,18 @@ pub fn due_page(
 }
 
 /// The state one decision of `intent` needs: each record named, and each record that refers to it.
-pub fn needs(schema: &TenantSchema, intent: &Intent) -> Vec<Need> {
+pub fn needs(schema: &TenantSchema, intent: &Intent) -> Vec<StateNeed> {
     let Intent::ExpireRecords { object, ids } = intent else {
         return Vec::new();
     };
     let mut out = BTreeSet::new();
     for id in ids {
-        out.insert(Need::Record {
+        out.insert(StateNeed::Record {
             object: object.clone(),
             id: *id,
         });
         for (from, field, _) in schema.referrers(object) {
-            out.insert(Need::ByField {
+            out.insert(StateNeed::ByField {
                 object: from.id.clone(),
                 field: field.id.clone(),
                 value: Value::Ref(*id),

@@ -44,7 +44,8 @@ use strata_kernel::{
     Context, DomainError, ErrorKind, ExistingData, Intent, LedgerAccountId, LedgerDefinitionRef,
     LedgerExpiry, LedgerLimit, LedgerNeed, LedgerOrder, LedgerOwner, LedgerPoolDecl,
     LedgerPoolName, LedgerPostingRequest, LedgerScope, LedgerTransferLimits, LedgerUnit,
-    LedgerUnitDecl, Need, Output, Principal, SchemaChange, State as Snapshot, TenantId, Timestamp,
+    LedgerUnitDecl, Output, Principal, SchemaChange, State as Snapshot, StateNeed, TenantId,
+    Timestamp,
 };
 use strata_protocol::api::ErrorCode;
 use strata_storage_api::jobs::{JobReport, JobWork, Lease, NewJob, RetryPolicy, WorkerWrites};
@@ -247,7 +248,7 @@ fn cursor_number<T: std::str::FromStr>(cursor: &Option<String>) -> Result<Option
 fn read<T>(
     app: &App,
     identity: &Identity,
-    needs: Vec<Need>,
+    needs: Vec<StateNeed>,
     answer: impl Fn(&Snapshot, &Context) -> Result<T, DomainError>,
 ) -> Result<T, ApiError> {
     let ctx = identity.context(app);
@@ -529,8 +530,8 @@ fn verify(
     account: Option<&LedgerAccountId>,
 ) -> Result<Json_, ApiError> {
     let ctx = identity.context(app);
-    let wanted: Vec<Need> = account
-        .map(|account| Need::Ledger(LedgerNeed::Account { account: *account }))
+    let wanted: Vec<StateNeed> = account
+        .map(|account| StateNeed::Ledger(LedgerNeed::Account { account: *account }))
         .into_iter()
         .collect();
     let state = app.store.load(&ctx.tenant, &wanted)?;
@@ -552,7 +553,7 @@ fn verify(
             loop {
                 let page = app.store.load(
                     &ctx.tenant,
-                    &[Need::Ledger(LedgerNeed::Entries {
+                    &[StateNeed::Ledger(LedgerNeed::Entries {
                         account: *account,
                         after,
                         limit: VERIFY_PAGE,
@@ -680,7 +681,7 @@ fn first_due(
 ) -> Result<Option<LedgerAccountId>, ApiError> {
     let state = app.store.load(
         tenant,
-        &[Need::Ledger(LedgerNeed::Expiring {
+        &[StateNeed::Ledger(LedgerNeed::Expiring {
             unit: unit.clone(),
             cutoff: cutoff.0,
             limit: 1,

@@ -19,7 +19,7 @@ use crate::schema::{
     normalise_address, Action, FieldDef, Grant, InvitationDef, ObjectTypeDef, Resource, TeamDef,
     TenantSchema, TenantSchemaExt,
 };
-use crate::state::{Need, Principal, Record, RecordExt, State, TenantState, TenantStateExt};
+use crate::state::{Principal, Record, RecordExt, State, StateNeed, TenantState, TenantStateExt};
 use crate::types::{
     owner_role, public_role, refs_in, ConstraintId, FieldId, FieldType, FieldTypeExt, InvitationId,
     ObjectTypeId, OnDelete, PrincipalId, RecordId, RoleId, SchemaVersion, ScopedRole,
@@ -423,7 +423,7 @@ fn refuse(kind: ErrorKind, rule: &str, message: impl Into<String>) -> DomainErro
 ///
 /// This is a plan, not a proof: `transition` guards every lookup itself and answers
 /// `InsufficientState` with the missing need if the plan fell short.
-pub fn needs(schema: Option<&TenantSchema>, intent: &Intent) -> Vec<Need> {
+pub fn needs(schema: Option<&TenantSchema>, intent: &Intent) -> Vec<StateNeed> {
     let Some(schema) = schema else {
         return Vec::new();
     };
@@ -453,13 +453,13 @@ pub fn needs(schema: Option<&TenantSchema>, intent: &Intent) -> Vec<Need> {
         Intent::UpdateRecord {
             object, id, fields, ..
         } => {
-            out.insert(Need::Record {
+            out.insert(StateNeed::Record {
                 object: object.clone(),
                 id: *id,
             });
             field_needs(schema, &mut out, object, fields);
             for dependent in crate::computed::dependents(schema, object) {
-                out.insert(Need::ByField {
+                out.insert(StateNeed::ByField {
                     object: dependent.object,
                     field: dependent.reference,
                     value: Value::Ref(*id),
@@ -467,12 +467,12 @@ pub fn needs(schema: Option<&TenantSchema>, intent: &Intent) -> Vec<Need> {
             }
         }
         Intent::DeleteRecord { object, id, .. } => {
-            out.insert(Need::Record {
+            out.insert(StateNeed::Record {
                 object: object.clone(),
                 id: *id,
             });
             for (from, field, _) in schema.referrers(object) {
-                out.insert(Need::ByField {
+                out.insert(StateNeed::ByField {
                     object: from.id.clone(),
                     field: field.id.clone(),
                     value: Value::Ref(*id),
@@ -482,7 +482,7 @@ pub fn needs(schema: Option<&TenantSchema>, intent: &Intent) -> Vec<Need> {
         Intent::EraseSubject { .. } => out.extend(crate::erasure::needs(schema, intent)),
         Intent::ExpireRecords { .. } => out.extend(crate::retention::needs(schema, intent)),
         Intent::RefreshComputed { object, after } => {
-            out.insert(Need::PageOf {
+            out.insert(StateNeed::PageOf {
                 object: object.clone(),
                 after: *after,
                 limit: BATCH as u32,
@@ -503,11 +503,11 @@ pub fn needs(schema: Option<&TenantSchema>, intent: &Intent) -> Vec<Need> {
                 {
                     for field in def.fields.values() {
                         if let Some((target, _, _)) = field.ty.ref_target() {
-                            out.insert(Need::AllOf(target.clone()));
+                            out.insert(StateNeed::AllOf(target.clone()));
                         }
                     }
                 }
-                out.insert(Need::AllOf(object));
+                out.insert(StateNeed::AllOf(object));
             }
             out.extend(crate::ledger::schema_change_needs(changes));
             crate::summary::schema_change_needs(schema, &changed, &mut out);
@@ -533,7 +533,7 @@ pub fn needs(schema: Option<&TenantSchema>, intent: &Intent) -> Vec<Need> {
 /// The unique-value and reference lookups validating `fields` of an `object` record makes.
 pub(crate) fn field_needs(
     schema: &TenantSchema,
-    out: &mut BTreeSet<Need>,
+    out: &mut BTreeSet<StateNeed>,
     object: &ObjectTypeId,
     fields: &BTreeMap<FieldId, Value>,
 ) {
@@ -545,7 +545,7 @@ pub(crate) fn field_needs(
             continue;
         };
         if field.unique && !value.is_null() {
-            out.insert(Need::ByField {
+            out.insert(StateNeed::ByField {
                 object: object.clone(),
                 field: id.clone(),
                 value: value.clone(),
@@ -553,7 +553,7 @@ pub(crate) fn field_needs(
         }
         if let Some((target, _, _)) = field.ty.ref_target() {
             for id in refs_in(value) {
-                out.insert(Need::Record {
+                out.insert(StateNeed::Record {
                     object: target.clone(),
                     id,
                 });
@@ -574,7 +574,7 @@ pub(crate) fn field_needs(
             })
             .collect();
         if let Some(wanted) = wanted {
-            out.insert(Need::ByFields {
+            out.insert(StateNeed::ByFields {
                 object: object.clone(),
                 fields: wanted,
             });
@@ -587,7 +587,7 @@ pub(crate) fn field_needs(
 /// the supplied ones, and the stored record is not known until it is loaded. Given a snapshot that
 /// holds it, this names all of those lookups at once, so the shell reloads once instead of once
 /// per missing reference. Empty when the snapshot holds nothing more to say.
-pub fn refine_needs(state: &State, intent: &Intent) -> Vec<Need> {
+pub fn refine_needs(state: &State, intent: &Intent) -> Vec<StateNeed> {
     let Some(tenant) = state.tenant.as_deref() else {
         return Vec::new();
     };

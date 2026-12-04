@@ -336,7 +336,7 @@ fn a_malformed_commit_is_refused_whole(store: &dyn Store) {
     );
     assert!(
         store
-            .load(&alpha, &[Need::AllOf(object("note"))])
+            .load(&alpha, &[StateNeed::AllOf(object("note"))])
             .unwrap()
             .tenant
             .unwrap()
@@ -355,7 +355,7 @@ fn partial_loads_hold_what_the_needs_name(store: &dyn Store) {
     let second = pair.note("alpha", "Second", "second");
     pair.note("beta", "Beta note", "first");
     let alpha = tenant_id("alpha");
-    let ids = |needs: &[Need]| -> Vec<RecordId> {
+    let ids = |needs: &[StateNeed]| -> Vec<RecordId> {
         let state = store.load(&alpha, needs).unwrap();
         assert_eq!(
             state.coverage,
@@ -370,23 +370,26 @@ fn partial_loads_hold_what_the_needs_name(store: &dyn Store) {
     };
     assert_eq!(ids(&[]), vec![]);
     assert_eq!(
-        ids(&[Need::Record {
+        ids(&[StateNeed::Record {
             object: object("note"),
             id: second
         }]),
         vec![second]
     );
     assert_eq!(
-        ids(&[Need::Record {
+        ids(&[StateNeed::Record {
             object: object("note"),
             id: RecordId(999)
         }]),
         vec![]
     );
-    assert_eq!(ids(&[Need::AllOf(object("note"))]), vec![first, second]);
+    assert_eq!(
+        ids(&[StateNeed::AllOf(object("note"))]),
+        vec![first, second]
+    );
     // A page is the records after the cursor in id order, at most `limit` of them.
     assert_eq!(
-        ids(&[Need::PageOf {
+        ids(&[StateNeed::PageOf {
             object: object("note"),
             after: None,
             limit: 1
@@ -394,7 +397,7 @@ fn partial_loads_hold_what_the_needs_name(store: &dyn Store) {
         vec![first]
     );
     assert_eq!(
-        ids(&[Need::PageOf {
+        ids(&[StateNeed::PageOf {
             object: object("note"),
             after: Some(first),
             limit: 5
@@ -402,7 +405,7 @@ fn partial_loads_hold_what_the_needs_name(store: &dyn Store) {
         vec![second]
     );
     assert_eq!(
-        ids(&[Need::PageOf {
+        ids(&[StateNeed::PageOf {
             object: object("note"),
             after: Some(second),
             limit: 5
@@ -410,7 +413,7 @@ fn partial_loads_hold_what_the_needs_name(store: &dyn Store) {
         vec![]
     );
     assert_eq!(
-        ids(&[Need::ByField {
+        ids(&[StateNeed::ByField {
             object: object("note"),
             field: field("slug"),
             value: text("first")
@@ -419,7 +422,7 @@ fn partial_loads_hold_what_the_needs_name(store: &dyn Store) {
         "a field lookup returns this tenant's match only"
     );
     assert_eq!(
-        ids(&[Need::ByField {
+        ids(&[StateNeed::ByField {
             object: object("note"),
             field: field("slug"),
             value: text("nope")
@@ -428,7 +431,7 @@ fn partial_loads_hold_what_the_needs_name(store: &dyn Store) {
     );
     // CMS-1557: the lookup of a composite unique constraint holds the records whose every named
     // field holds its value, and no other.
-    let both = |title: &str, slug: &str| Need::ByFields {
+    let both = |title: &str, slug: &str| StateNeed::ByFields {
         object: object("note"),
         fields: BTreeMap::from([(field("title"), text(title)), (field("slug"), text(slug))]),
     };
@@ -457,7 +460,7 @@ fn list_fields_answer_field_lookups_by_containment(store: &dyn Store) {
     };
     pair.ok("alpha", user("alpha:writer1"), tagged);
     pair.note("alpha", "Plain", "plain");
-    let need = Need::ByField {
+    let need = StateNeed::ByField {
         object: object("note"),
         field: field("tags"),
         value: text("glue"),
@@ -1485,8 +1488,8 @@ fn the_ledger_is_kept_with_its_commit_and_never_rewritten(store: &dyn Store) {
         .load(
             &alpha,
             &[
-                Need::Ledger(LedgerNeed::Account { account }),
-                Need::Ledger(LedgerNeed::EntryByKey {
+                StateNeed::Ledger(LedgerNeed::Account { account }),
+                StateNeed::Ledger(LedgerNeed::EntryByKey {
                     account,
                     key: "b".into(),
                 }),
@@ -1504,7 +1507,7 @@ fn the_ledger_is_kept_with_its_commit_and_never_rewritten(store: &dyn Store) {
     let page = store
         .load(
             &alpha,
-            &[Need::Ledger(LedgerNeed::Entries {
+            &[StateNeed::Ledger(LedgerNeed::Entries {
                 account,
                 after: Some(1),
                 limit: 5,
@@ -1527,7 +1530,7 @@ fn the_ledger_is_kept_with_its_commit_and_never_rewritten(store: &dyn Store) {
         store
             .load(
                 &tenant_id("beta"),
-                &[Need::Ledger(LedgerNeed::Account { account })]
+                &[StateNeed::Ledger(LedgerNeed::Account { account })]
             )
             .unwrap()
             .tenant
@@ -1766,7 +1769,7 @@ pub fn pair_pages_follow_writes_and_definitions(store: &dyn Store) {
                             .map(|r| r.id)
                             .collect();
                             expected.sort();
-                            let need = Need::PairPage {
+                            let need = StateNeed::PairPage {
                                 object: object("note"),
                                 field: field("title"),
                                 value: text(title),
@@ -1865,7 +1868,7 @@ pub fn pair_pages_follow_writes_and_definitions(store: &dyn Store) {
     );
     agree("removed");
     // The other tenant's note of the same title is never in alpha's pages.
-    let need = Need::PairPage {
+    let need = StateNeed::PairPage {
         object: object("note"),
         field: field("title"),
         value: text("A"),
@@ -3181,7 +3184,7 @@ pub fn a_ledger_transaction_is_audited_in_its_commit_and_a_restore_cannot_drop_i
 
 /// Maintained summaries (D-8707, SCL-022, SCL-024, SCL-025): a summary declared over notes is kept
 /// by the commits; the complete state agrees with the kernel's after every intent (summaries
-/// included); a load of `Need::Summary` gives the same state as a complete load; the recount of
+/// included); a load of `StateNeed::Summary` gives the same state as a complete load; the recount of
 /// every record equals it; and a change of groups computed under another schema version leaves it
 /// not ready. Not a row of the conformance table: the adapters' tests call it by name.
 // Verifies: SCL-022, SCL-024
@@ -3269,7 +3272,7 @@ pub fn summaries_conform(store: &dyn Store) {
         let held = complete.summaries.as_ref().unwrap()[&key].clone();
         assert!(held.ready, "{key} is ready");
         let partial = store
-            .load(&alpha, &[Need::Summary(key.clone())])
+            .load(&alpha, &[StateNeed::Summary(key.clone())])
             .unwrap()
             .tenant
             .unwrap();
@@ -3374,7 +3377,7 @@ pub fn summaries_conform(store: &dyn Store) {
     };
     leave_stale(99_999);
     let after = store
-        .load(&alpha, &[Need::Summary(key.clone())])
+        .load(&alpha, &[StateNeed::Summary(key.clone())])
         .unwrap()
         .tenant
         .unwrap();
@@ -3414,7 +3417,10 @@ pub fn summaries_conform(store: &dyn Store) {
     let loaded = store
         .load_at(
             &alpha,
-            &[Need::Summary(key.clone()), Need::AllOf(note.clone())],
+            &[
+                StateNeed::Summary(key.clone()),
+                StateNeed::AllOf(note.clone()),
+            ],
         )
         .unwrap();
     let intent = Intent::UpdateRecord {

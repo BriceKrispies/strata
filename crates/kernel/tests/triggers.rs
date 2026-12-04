@@ -265,7 +265,7 @@ fn a_condition_that_needs_a_record_the_snapshot_lacks_asks_for_it() {
     // A snapshot that holds what the update itself needs and not the author it had before.
     let complete = world.state(&tenant_id("alpha"));
     let tenant = complete.tenant.clone().unwrap();
-    let mut loaded: BTreeSet<Need> = needs(Some(&*tenant.schema), &reassign)
+    let mut loaded: BTreeSet<StateNeed> = needs(Some(&*tenant.schema), &reassign)
         .into_iter()
         .collect();
     loaded.extend(refine_needs(&complete, &reassign));
@@ -278,7 +278,7 @@ fn a_condition_that_needs_a_record_the_snapshot_lacks_asks_for_it() {
     assert_eq!(error.kind, ErrorKind::InsufficientState);
     assert_eq!(
         error.missing,
-        Some(Need::Record {
+        Some(StateNeed::Record {
             object: object("person"),
             id: RecordId(1),
         })

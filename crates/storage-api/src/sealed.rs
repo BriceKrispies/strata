@@ -57,9 +57,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 use strata_kernel::segments as seg;
 use strata_kernel::{
-    canon, DataSubject, DeltaOp, DomainEvent, EventBody, FieldId, Intent, Need, ObjectTypeId,
+    canon, DataSubject, DeltaOp, DomainEvent, EventBody, FieldId, Intent, ObjectTypeId,
     PersonalDeclaration, Principal, PrincipalId, Record, RecordId, SessionId, SettingId, State,
-    StateDelta, StateRevision, TenantId, TenantSchema, TenantState, Timestamp, Value, WorkflowId,
+    StateDelta, StateNeed, StateRevision, TenantId, TenantSchema, TenantState, Timestamp, Value,
+    WorkflowId,
 };
 
 /// The start of every sealed value.
@@ -800,10 +801,10 @@ impl SealedStore {
     fn translate(
         plan: &Plan,
         session: &mut (dyn CipherSession + '_),
-        need: &Need,
-    ) -> StoreResult<Option<Vec<Need>>> {
+        need: &StateNeed,
+    ) -> StoreResult<Option<Vec<StateNeed>>> {
         match need {
-            Need::ByField {
+            StateNeed::ByField {
                 object,
                 field,
                 value,
@@ -812,13 +813,13 @@ impl SealedStore {
                     return Ok(None);
                 };
                 if !declaration.searchable || !single(value) {
-                    return Ok(Some(vec![Need::AllOf(object.clone())]));
+                    return Ok(Some(vec![StateNeed::AllOf(object.clone())]));
                 }
                 // The plain value finds the rows written before sealing.
                 let mut out = vec![need.clone()];
                 let plain = canon::canonical_json(value);
                 if let Some(hash) = session.blind(object.as_str(), field.as_str(), &plain, false)? {
-                    out.push(Need::ByField {
+                    out.push(StateNeed::ByField {
                         object: object.clone(),
                         field: field.clone(),
                         value: blind_value(&hash),
@@ -826,7 +827,7 @@ impl SealedStore {
                 }
                 Ok(Some(out))
             }
-            Need::ByFields { object, fields } => {
+            StateNeed::ByFields { object, fields } => {
                 if !fields
                     .keys()
                     .any(|field| plan.declaration(object, field).is_some())
@@ -837,7 +838,7 @@ impl SealedStore {
                     plan.declaration(object, field)
                         .is_some_and(|declaration| !declaration.searchable || !single(value))
                 }) {
-                    return Ok(Some(vec![Need::AllOf(object.clone())]));
+                    return Ok(Some(vec![StateNeed::AllOf(object.clone())]));
                 }
                 let mut blinded = fields.clone();
                 for (field, value) in blinded.iter_mut() {
@@ -853,18 +854,18 @@ impl SealedStore {
                 }
                 Ok(Some(vec![
                     need.clone(),
-                    Need::ByFields {
+                    StateNeed::ByFields {
                         object: object.clone(),
                         fields: blinded,
                     },
                 ]))
             }
-            Need::IndexPage { object, field, .. } => Ok(plan
+            StateNeed::IndexPage { object, field, .. } => Ok(plan
                 .declaration(object, field)
-                .map(|_| vec![Need::AllOf(object.clone())])),
+                .map(|_| vec![StateNeed::AllOf(object.clone())])),
             // A pair page over a personal field, or ordered by one, is answered from the opened
             // records of the type: a token is neither the value that is looked up nor in its order.
-            Need::PairPage {
+            StateNeed::PairPage {
                 object,
                 field,
                 order,
@@ -875,19 +876,23 @@ impl SealedStore {
                         .keys()
                         .any(|personal| personal.as_str() == order.as_str())
                 }))
-            .then(|| vec![Need::AllOf(object.clone())])),
-            Need::Record { .. }
-            | Need::AllOf(_)
-            | Need::PageOf { .. }
-            | Need::Ledger(_)
-            | Need::Summary(_) => Ok(None),
+            .then(|| vec![StateNeed::AllOf(object.clone())])),
+            StateNeed::Record { .. }
+            | StateNeed::AllOf(_)
+            | StateNeed::PageOf { .. }
+            | StateNeed::Ledger(_)
+            | StateNeed::Summary(_) => Ok(None),
         }
     }
 
     /// One attempt at a load with lookups: `None` when the tenant moved between the header and
     /// the rows (another schema, or another generation), and the translation may be wrong. The
     /// generation returned is the one of the rows the state was cut from.
-    fn load_translated(&self, tenant: &TenantId, needs: &[Need]) -> StoreResult<Option<Loaded>> {
+    fn load_translated(
+        &self,
+        tenant: &TenantId,
+        needs: &[StateNeed],
+    ) -> StoreResult<Option<Loaded>> {
         let header_loaded = self.inner.load_at(tenant, &[])?;
         let header = header_loaded.state;
         let Some(head) = header.tenant.as_deref() else {
@@ -902,7 +907,7 @@ impl SealedStore {
                 .open_loaded(self.inner.load_at(tenant, needs)?)
                 .map(Some);
         }
-        let mut wanted: BTreeSet<Need> = BTreeSet::new();
+        let mut wanted: BTreeSet<StateNeed> = BTreeSet::new();
         let mut translated = false;
         {
             let mut session = self.session(tenant);
@@ -923,7 +928,7 @@ impl SealedStore {
                 .open_loaded(self.inner.load_at(tenant, needs)?)
                 .map(Some);
         }
-        let list: Vec<Need> = wanted.into_iter().collect();
+        let list: Vec<StateNeed> = wanted.into_iter().collect();
         let loaded = self.open_loaded(self.inner.load_at(tenant, &list)?)?;
         let Some(found) = loaded.state.tenant.as_deref() else {
             return Ok(Some(loaded));
@@ -1025,14 +1030,14 @@ impl SealedStore {
 }
 
 impl Store for SealedStore {
-    fn load_at(&self, tenant: &TenantId, needs: &[Need]) -> StoreResult<Loaded> {
+    fn load_at(&self, tenant: &TenantId, needs: &[StateNeed]) -> StoreResult<Loaded> {
         let lookups = needs.iter().any(|need| {
             matches!(
                 need,
-                Need::ByField { .. }
-                    | Need::ByFields { .. }
-                    | Need::IndexPage { .. }
-                    | Need::PairPage { .. }
+                StateNeed::ByField { .. }
+                    | StateNeed::ByFields { .. }
+                    | StateNeed::IndexPage { .. }
+                    | StateNeed::PairPage { .. }
             )
         });
         if !lookups {
@@ -2077,7 +2082,7 @@ impl Store for SealedStore {
         if !sealed {
             return self.inner.search_candidates(tenant, probe);
         }
-        let state = self.load(tenant, &[Need::AllOf(probe.object.clone())])?;
+        let state = self.load(tenant, &[StateNeed::AllOf(probe.object.clone())])?;
         let Some(opened) = state.tenant.as_deref() else {
             return Ok(Vec::new());
         };

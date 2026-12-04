@@ -13,6 +13,8 @@ pub enum Scope {
     Principal,
     /// Each source address has its own count.
     SourceAddress,
+    /// Each session of a principal has its own count.
+    Session,
 }
 
 /// What happens to a call or event beyond the limit.
@@ -123,8 +125,30 @@ pub const QUOTA_SUBMIT: Quota = Quota {
     held_by: Some("scheduler"),
 };
 
-/// Every quota, in declaration order.
+/// Every quota with a fixed limit, in declaration order.
 pub const QUOTAS: &[Quota] = &[QUOTA_SUBMIT];
+
+/// A quota whose limit and window are the allowance of `meter` in the tenant's plan.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct MeteredQuota {
+    /// The quota's id in the specification.
+    pub id: &'static str,
+    /// Whom it counts.
+    pub scope: Scope,
+    /// What it limits.
+    pub target: Target,
+    /// The id of the rate meter whose plan allowance bounds it.
+    pub meter: &'static str,
+    /// What happens beyond the limit.
+    pub on_exceed: OnExceed,
+    /// The contract error a refusal answers with, when the quota refuses calls.
+    pub error: Option<&'static str>,
+    /// The id of the component that keeps the counters.
+    pub held_by: Option<&'static str>,
+}
+
+/// Every quota that names a meter, in declaration order.
+pub const METERED: &[MeteredQuota] = &[];
 
 /// The quotas on a contract, by the contract's id.
 pub fn for_contract(contract: &str) -> impl Iterator<Item = &'static Quota> + '_ {

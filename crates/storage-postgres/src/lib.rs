@@ -57,9 +57,9 @@ use strata_kernel::ext::*;
 use strata_kernel::segments as seg;
 use strata_kernel::WorkflowId;
 use strata_kernel::{
-    canon, Coverage, DeltaOp, DomainEvent, Need, ObjectTypeId, PrincipalId, Record, RecordId,
-    RoleId, SessionId, SettingId, SettingOverride, SettingValues, State, StateRevision, TenantId,
-    TenantSchema, TenantState, Timestamp, Value,
+    canon, Coverage, DeltaOp, DomainEvent, ObjectTypeId, PrincipalId, Record, RecordId, RoleId,
+    SessionId, SettingId, SettingOverride, SettingValues, State, StateNeed, StateRevision,
+    TenantId, TenantSchema, TenantState, Timestamp, Value,
 };
 use strata_storage_api::jobs::{
     self, ExceptionKind, ExceptionRecord, Job, JobChange, JobReport, Lease, NewJob, Reported,
@@ -2500,14 +2500,14 @@ impl Store for PostgresStore {
             .collect())
     }
 
-    fn load_at(&self, tenant: &TenantId, needs: &[Need]) -> StoreResult<Loaded> {
+    fn load_at(&self, tenant: &TenantId, needs: &[StateNeed]) -> StoreResult<Loaded> {
         Ok(self.load_at_held(tenant, needs, None)?.loaded)
     }
 
     fn load_at_held(
         &self,
         tenant: &TenantId,
-        needs: &[Need],
+        needs: &[StateNeed],
         held: Option<&HeldHeader>,
     ) -> StoreResult<HeldLoad> {
         let Some(scope) = self.tenant_db(tenant)? else {
@@ -2547,7 +2547,7 @@ impl Store for PostgresStore {
                     continue;
                 }
                 let rows = match need {
-                    Need::Record { object, id } => {
+                    StateNeed::Record { object, id } => {
                         let id: i64 = id.0 as i64;
                         select_strings(
                             t,
@@ -2555,8 +2555,8 @@ impl Store for PostgresStore {
                             &[&object.as_str(), &id],
                         )?
                     }
-                    Need::AllOf(object) => all_of(t, object)?,
-                    Need::PageOf {
+                    StateNeed::AllOf(object) => all_of(t, object)?,
+                    StateNeed::PageOf {
                         object,
                         after,
                         limit,
@@ -2569,7 +2569,7 @@ impl Store for PostgresStore {
                             &[&object.as_str(), &after, &limit],
                         )?
                     }
-                    Need::ByField {
+                    StateNeed::ByField {
                         object,
                         field,
                         value,
@@ -2595,16 +2595,16 @@ impl Store for PostgresStore {
                             matching
                         }
                     }
-                    Need::ByFields { object, fields } => by_fields(t, object, fields)?,
-                    Need::Ledger(want) => {
+                    StateNeed::ByFields { object, fields } => by_fields(t, object, fields)?,
+                    StateNeed::Ledger(want) => {
                         ledger::load(t, &mut state, want)?;
                         Vec::new()
                     }
-                    Need::Summary(key) => {
+                    StateNeed::Summary(key) => {
                         summaries::load(t, &mut state, key)?;
                         Vec::new()
                     }
-                    Need::IndexPage {
+                    StateNeed::IndexPage {
                         object,
                         field,
                         lower,
@@ -2622,7 +2622,7 @@ impl Store for PostgresStore {
                         after.as_ref(),
                         *limit,
                     )?,
-                    Need::PairPage {
+                    StateNeed::PairPage {
                         object,
                         field,
                         value,
@@ -3180,7 +3180,7 @@ impl Store for PostgresStore {
             .peek(tenant, |t| {
                 if tiers::is_withdrawn(t, object.as_str())? {
                     // The index is withdrawn: the records of the type, in id order.
-                    let need = Need::ByField {
+                    let need = StateNeed::ByField {
                         object: object.clone(),
                         field: field.clone(),
                         value: Value::Ref(record),

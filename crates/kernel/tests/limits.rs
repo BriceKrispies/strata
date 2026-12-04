@@ -102,11 +102,11 @@ fn crowded(world: &World, n: u64) -> State {
 }
 
 /// What a store hands the kernel for `needs`: only the records they name.
-fn thin(full: &State, needs: &[Need]) -> State {
+fn thin(full: &State, needs: &[StateNeed]) -> State {
     let tenant = full.tenant.as_ref().unwrap();
     let mut records: BTreeMap<ObjectTypeId, BTreeMap<RecordId, Arc<Record>>> = BTreeMap::new();
     for need in needs {
-        let Need::PageOf {
+        let StateNeed::PageOf {
             object: kind,
             after,
             limit,
@@ -159,7 +159,7 @@ fn a_query_with_a_limit_over_a_table_of_a_thousand_records_loads_a_bounded_windo
     let needs = read_needs(schema, &request);
     assert_eq!(
         needs,
-        vec![Need::PageOf {
+        vec![StateNeed::PageOf {
             object: object("note"),
             after: None,
             limit: 200
@@ -257,7 +257,7 @@ fn only_a_query_without_a_filter_ordered_by_nothing_or_the_id_is_a_window() {
         .schema
         .clone();
     let limit_of = |name: &str| match read_needs(&schema, &named(name, None, None)).as_slice() {
-        [Need::PageOf { limit, .. }] => *limit,
+        [StateNeed::PageOf { limit, .. }] => *limit,
         other => panic!("{other:?}"),
     };
     assert_eq!(limit_of("plain"), 200);
@@ -267,7 +267,7 @@ fn only_a_query_without_a_filter_ordered_by_nothing_or_the_id_is_a_window() {
     }
     // KRN-2520: an equality on a field is served by that field's index, a page at a time.
     match read_needs(&schema, &named("filtered", None, None)).as_slice() {
-        [Need::IndexPage {
+        [StateNeed::IndexPage {
             field: f, limit, ..
         }] => {
             assert_eq!(f, &field("status"));

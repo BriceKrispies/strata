@@ -96,7 +96,7 @@ pub fn bulk_load_resumes_after_a_stop_at_every_point(make: &dyn Fn() -> Box<dyn 
         }
         // While withdrawn, a lookup by slug is answered from the records.
         if created > 0 {
-            let need = Need::ByField {
+            let need = StateNeed::ByField {
                 object: object("note"),
                 field: field("slug"),
                 value: text("bulk-0"),
@@ -119,7 +119,7 @@ pub fn bulk_load_resumes_after_a_stop_at_every_point(make: &dyn Fn() -> Box<dyn 
             .is_empty());
         // Ready again: the index answers a lookup of every slug.
         for i in 0..25 {
-            let need = Need::ByField {
+            let need = StateNeed::ByField {
                 object: object("note"),
                 field: field("slug"),
                 value: text(&format!("bulk-{i}")),
@@ -288,7 +288,7 @@ pub fn a_stopped_job_restores_what_it_withdrew(make: &dyn Fn() -> Box<dyn Store>
     clash[11] = new_note("again", "clash-0");
     job(store, "clash", None).run(&clash).expect_err("refused");
     ready(store, "refused batch");
-    let need = Need::ByField {
+    let need = StateNeed::ByField {
         object: object("note"),
         field: field("slug"),
         value: text("clash-3"),
@@ -347,7 +347,7 @@ pub fn a_stopped_job_restores_what_it_withdrew(make: &dyn Fn() -> Box<dyn Store>
     .is_err());
 }
 
-fn bulk_needs(store: &dyn Store, items: &[Intent]) -> Vec<Need> {
+fn bulk_needs(store: &dyn Store, items: &[Intent]) -> Vec<StateNeed> {
     let header = store.load(&tenant_id("alpha"), &[]).unwrap();
     strata_kernel::bulk::batch_needs(header.tenant.as_deref().map(|t| t.schema.as_ref()), items)
 }
@@ -365,16 +365,16 @@ pub fn a_withdrawn_index_answers_from_the_records(store: &dyn Store) {
         );
     }
     let needs = vec![
-        Need::ByField {
+        StateNeed::ByField {
             object: object("note"),
             field: field("title"),
             value: text("A"),
         },
-        Need::ByFields {
+        StateNeed::ByFields {
             object: object("note"),
             fields: BTreeMap::from([(field("title"), text("B")), (field("slug"), text("w3"))]),
         },
-        Need::IndexPage {
+        StateNeed::IndexPage {
             object: object("note"),
             field: field("title"),
             lower: IndexBound {
@@ -389,7 +389,7 @@ pub fn a_withdrawn_index_answers_from_the_records(store: &dyn Store) {
             after: None,
             limit: 2,
         },
-        Need::PairPage {
+        StateNeed::PairPage {
             object: object("note"),
             field: field("title"),
             value: text("B"),
@@ -657,30 +657,30 @@ pub fn archived_records_leave_every_synchronous_read(store: &dyn Store) {
     let complete = store.load_complete(&alpha).unwrap();
     assert_eq!(event_ids(&complete).len(), 5);
     assert!(event_ids(&complete).is_disjoint(&old));
-    let mut needs: Vec<Need> = old
+    let mut needs: Vec<StateNeed> = old
         .iter()
-        .map(|id| Need::Record {
+        .map(|id| StateNeed::Record {
             object: object("event"),
             id: *id,
         })
         .collect();
     needs.extend([
-        Need::AllOf(object("event")),
-        Need::PageOf {
+        StateNeed::AllOf(object("event")),
+        StateNeed::PageOf {
             object: object("event"),
             after: None,
             limit: 200,
         },
-        Need::ByField {
+        StateNeed::ByField {
             object: object("event"),
             field: field("kind"),
             value: text("k"),
         },
-        Need::ByFields {
+        StateNeed::ByFields {
             object: object("event"),
             fields: BTreeMap::from([(field("kind"), text("k")), (field("who"), text("x"))]),
         },
-        Need::IndexPage {
+        StateNeed::IndexPage {
             object: object("event"),
             field: field("at"),
             lower: IndexBound {
@@ -695,7 +695,7 @@ pub fn archived_records_leave_every_synchronous_read(store: &dyn Store) {
             after: None::<IndexPosition>,
             limit: 200,
         },
-        Need::PairPage {
+        StateNeed::PairPage {
             object: object("event"),
             field: field("kind"),
             value: text("k"),

@@ -29,7 +29,9 @@ impl Args {
         let mut map = BTreeMap::new();
         let mut it = raw.iter();
         while let Some(flag) = it.next() {
-            let key = flag.strip_prefix("--").unwrap_or_else(|| panic!("unexpected {flag}"));
+            let key = flag
+                .strip_prefix("--")
+                .unwrap_or_else(|| panic!("unexpected {flag}"));
             if key == "live" {
                 map.insert(key.to_string(), "true".to_string());
             } else {
@@ -109,7 +111,10 @@ fn real(n: usize, m: usize, trial: usize, recorder: Option<&'static Recorder>) -
                 .unwrap()
         })
         .collect();
-    let all: Vec<(Outcome, u64)> = threads.into_iter().flat_map(|t| t.join().unwrap()).collect();
+    let all: Vec<(Outcome, u64)> = threads
+        .into_iter()
+        .flat_map(|t| t.join().unwrap())
+        .collect();
     let elapsed = started.elapsed();
     let (outcomes, latencies): (Vec<_>, Vec<_>) = all.into_iter().unzip();
     let mut summary = summarise(&outcomes, &latencies);
@@ -124,7 +129,9 @@ fn simulated(n: usize, m: usize, trial: usize, config: SimConfig) -> Value {
     let note = install(&app);
     let before = revision(&app);
     let worker_app = app.clone();
-    let report = sim::run(&config, n, move |w| worker(&worker_app, note, w, m, virtual_ns));
+    let report = sim::run(&config, n, move |w| {
+        worker(&worker_app, note, w, m, virtual_ns)
+    });
     let all: Vec<(Outcome, u64)> = report.tasks.iter().flat_map(|t| t.output.clone()).collect();
     let (outcomes, latencies): (Vec<_>, Vec<_>) = all.into_iter().unzip();
     let mut summary = summarise(&outcomes, &latencies);
@@ -164,7 +171,13 @@ fn main() {
             for trial in 0..trials {
                 let summary = real(n, m, trial, None);
                 let line = json!({"mode": "real", "workers": n, "loop": m, "trial": trial, "summary": summary});
-                emit(line, &format!("real n={n} loop={m}"), trial, trials, started);
+                emit(
+                    line,
+                    &format!("real n={n} loop={m}"),
+                    trial,
+                    trials,
+                    started,
+                );
             }
         }
         "profile" => {

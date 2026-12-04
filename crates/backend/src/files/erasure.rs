@@ -21,7 +21,8 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 use strata_kernel::ext::{RecordExt, TenantStateExt};
 use strata_kernel::{
-    Context, DataSubject, FieldDef, Need, ObjectTypeId, PrincipalId, Record, TenantSchema, Value,
+    Context, DataSubject, FieldDef, ObjectTypeId, PrincipalId, Record, StateNeed, TenantSchema,
+    Value,
 };
 
 /// How many records one page of a scan of an object type reads.
@@ -70,7 +71,7 @@ fn candidate_records(
         })
         .collect();
     for link in links {
-        let need = Need::ByField {
+        let need = StateNeed::ByField {
             object: object.clone(),
             field: link,
             value: Value::Str(subject.as_str().to_string()),
@@ -90,7 +91,7 @@ fn candidate_records(
     if by_creator {
         let mut after = None;
         loop {
-            let need = Need::PageOf {
+            let need = StateNeed::PageOf {
                 object: object.clone(),
                 after,
                 limit: PAGE,

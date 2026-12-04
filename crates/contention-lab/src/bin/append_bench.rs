@@ -31,7 +31,9 @@ fn main() {
         let _ = std::fs::remove_file(format!("{path}-wal"));
         let _ = std::fs::remove_file(format!("{path}-shm"));
         let conn = Connection::open(&path).unwrap();
-        let mode: String = conn.query_row("PRAGMA journal_mode=WAL", [], |r| r.get(0)).unwrap();
+        let mode: String = conn
+            .query_row("PRAGMA journal_mode=WAL", [], |r| r.get(0))
+            .unwrap();
         assert!(mode.eq_ignore_ascii_case("wal"));
         conn.pragma_update(None, "synchronous", "FULL").unwrap();
         conn.execute_batch("CREATE TABLE log (tenant TEXT NOT NULL, seq INTEGER NOT NULL, entry BLOB NOT NULL, PRIMARY KEY (tenant, seq)) WITHOUT ROWID").unwrap();
@@ -43,7 +45,9 @@ fn main() {
         {
             let tx = conn.unchecked_transaction().unwrap();
             {
-                let mut st = tx.prepare_cached("INSERT INTO log (tenant, seq, entry) VALUES ('t', ?1, ?2)").unwrap();
+                let mut st = tx
+                    .prepare_cached("INSERT INTO log (tenant, seq, entry) VALUES ('t', ?1, ?2)")
+                    .unwrap();
                 for _ in 0..20_000 {
                     seq += 1;
                     st.execute(params![seq, entry]).unwrap();
@@ -57,7 +61,9 @@ fn main() {
         for round in 0..reps + 10 {
             let mut order: Vec<usize> = (0..ks.len()).collect();
             for i in (1..order.len()).rev() {
-                rng = rng.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                rng = rng
+                    .wrapping_mul(6364136223846793005)
+                    .wrapping_add(1442695040888963407);
                 order.swap(i, (rng >> 33) as usize % (i + 1));
             }
             for &ix in &order {
@@ -66,7 +72,9 @@ fn main() {
                 let c0 = cpu_ns();
                 let tx = conn.unchecked_transaction().unwrap();
                 {
-                    let mut st = tx.prepare_cached("INSERT INTO log (tenant, seq, entry) VALUES ('t', ?1, ?2)").unwrap();
+                    let mut st = tx
+                        .prepare_cached("INSERT INTO log (tenant, seq, entry) VALUES ('t', ?1, ?2)")
+                        .unwrap();
                     for _ in 0..k {
                         seq += 1;
                         st.execute(params![seq, entry]).unwrap();

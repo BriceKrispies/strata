@@ -1,6 +1,6 @@
 //! Maintained summaries in a tenant schema (D-8707), as the SQLite adapter keeps them: one row per
 //! summary and one per group, changed in the transaction of the commit that carries the change, and
-//! loaded by `Need::Summary`. The arithmetic is the kernel's ([`summary::merge_group`]).
+//! loaded by `StateNeed::Summary`. The arithmetic is the kernel's ([`summary::merge_group`]).
 
 use crate::migrations::Migration;
 use crate::{db, decode, encode, get};
@@ -129,7 +129,7 @@ pub(crate) fn apply(
     Ok(())
 }
 
-/// Answer `Need::Summary`: the summary, when the schema holds it.
+/// Answer `StateNeed::Summary`: the summary, when the schema holds it.
 pub(crate) fn load(t: &mut Transaction<'_>, state: &mut TenantState, key: &str) -> StoreResult<()> {
     let Some((version, ready)) = header(t, key)? else {
         return Ok(());

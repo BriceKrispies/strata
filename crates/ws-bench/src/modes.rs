@@ -22,7 +22,7 @@ use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
-use strata_kernel::{Need, State, TenantId};
+use strata_kernel::{State, StateNeed, TenantId};
 use strata_storage_api::resident::{HeldHeader, HeldLoad, ResidentStore};
 use strata_storage_api::{Commit, Loaded, Receipt, Store, StoreError, StoreResult};
 
@@ -58,17 +58,17 @@ impl Mode {
 }
 
 /// The name of a need's kind, for the counters.
-pub fn need_kind(need: &Need) -> &'static str {
+pub fn need_kind(need: &StateNeed) -> &'static str {
     match need {
-        Need::Record { .. } => "record",
-        Need::ByField { .. } => "by-field",
-        Need::AllOf(_) => "all-of",
-        Need::PageOf { .. } => "page-of",
-        Need::ByFields { .. } => "by-fields",
-        Need::Ledger(_) => "ledger",
-        Need::IndexPage { .. } => "index-page",
-        Need::PairPage { .. } => "pair-page",
-        Need::Summary(_) => "summary",
+        StateNeed::Record { .. } => "record",
+        StateNeed::ByField { .. } => "by-field",
+        StateNeed::AllOf(_) => "all-of",
+        StateNeed::PageOf { .. } => "page-of",
+        StateNeed::ByFields { .. } => "by-fields",
+        StateNeed::Ledger(_) => "ledger",
+        StateNeed::IndexPage { .. } => "index-page",
+        StateNeed::PairPage { .. } => "pair-page",
+        StateNeed::Summary(_) => "summary",
     }
 }
 
@@ -148,7 +148,7 @@ impl CountingHook {
 }
 
 impl CountingHook {
-    fn note_load(&self, needs: &[Need]) {
+    fn note_load(&self, needs: &[StateNeed]) {
         self.loads.fetch_add(1, Ordering::Relaxed);
         if let Ok(mut map) = self.by_need.lock() {
             if needs.is_empty() {
@@ -168,7 +168,12 @@ impl CountingHook {
 }
 
 impl Hook for CountingHook {
-    fn load_at(&self, inner: &dyn Store, tenant: &TenantId, needs: &[Need]) -> StoreResult<Loaded> {
+    fn load_at(
+        &self,
+        inner: &dyn Store,
+        tenant: &TenantId,
+        needs: &[StateNeed],
+    ) -> StoreResult<Loaded> {
         self.note_load(needs);
         let loaded = inner.load_at(tenant, needs)?;
         self.note_bytes(&loaded.state);
@@ -186,7 +191,7 @@ impl Hook for CountingHook {
         &self,
         inner: &dyn Store,
         tenant: &TenantId,
-        needs: &[Need],
+        needs: &[StateNeed],
         held: Option<&HeldHeader>,
     ) -> StoreResult<HeldLoad> {
         self.note_load(needs);
@@ -261,7 +266,7 @@ struct Entry<T> {
 
 #[derive(Default)]
 struct StaleCache {
-    reads: BTreeMap<(String, Vec<Need>), Entry<Loaded>>,
+    reads: BTreeMap<(String, Vec<StateNeed>), Entry<Loaded>>,
     completes: BTreeMap<String, Entry<Loaded>>,
 }
 
@@ -285,7 +290,12 @@ impl StaleHook {
 }
 
 impl Hook for StaleHook {
-    fn load_at(&self, inner: &dyn Store, tenant: &TenantId, needs: &[Need]) -> StoreResult<Loaded> {
+    fn load_at(
+        &self,
+        inner: &dyn Store,
+        tenant: &TenantId,
+        needs: &[StateNeed],
+    ) -> StoreResult<Loaded> {
         let key = (tenant.to_string(), needs.to_vec());
         if let Ok(cache) = self.cache.lock() {
             if let Some(entry) = cache.reads.get(&key) {

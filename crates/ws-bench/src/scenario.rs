@@ -57,19 +57,19 @@ pub struct SmallTenants {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum OpKind {
-    /// One record by id (`Need::Record`).
+    /// One record by id (`StateNeed::Record`).
     Get,
-    /// Records by a field value (`Need::ByField`).
+    /// Records by a field value (`StateNeed::ByField`).
     ByField,
-    /// A page of an object type (`Need::PageOf`).
+    /// A page of an object type (`StateNeed::PageOf`).
     Page,
-    /// A whole object type (`Need::AllOf`).
+    /// A whole object type (`StateNeed::AllOf`).
     Scan,
     /// The tenant header (no needs).
     Header,
     /// A named query through `strata_storage_api::query`.
     Query,
-    /// A ledger read (`Need::Ledger`).
+    /// A ledger read (`StateNeed::Ledger`).
     LedgerRead,
     Create,
     Update,

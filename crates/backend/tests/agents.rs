@@ -261,7 +261,7 @@ fn entries(app: &App, site: &TenantId, event: &str) -> Vec<Json> {
 
 fn notes(app: &App, site: &TenantId) -> usize {
     app.store
-        .load(site, &[Need::AllOf(object())])
+        .load(site, &[StateNeed::AllOf(object())])
         .expect("the tenant loads")
         .tenant
         .expect("the tenant exists")

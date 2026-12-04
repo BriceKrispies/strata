@@ -11,7 +11,7 @@
 
 use crate::intent::Transition;
 use crate::intent::{Check, CheckExt, Context, DomainError, DomainErrorExt, ErrorKind, Intent};
-use crate::state::{Need, State, TenantState};
+use crate::state::{State, StateNeed, TenantState};
 use crate::transition::{apply_delta, needs, transition};
 use crate::types::{DeltaOp, ObjectTypeId, TenantSchema};
 use serde::{Deserialize, Serialize};
@@ -107,7 +107,7 @@ pub fn check_batch(spec: &BatchSpec, items: &[Intent]) -> Result<(), DomainError
 }
 
 /// The state the batch is expected to need: what each of its intents needs.
-pub fn batch_needs(schema: Option<&TenantSchema>, items: &[Intent]) -> Vec<Need> {
+pub fn batch_needs(schema: Option<&TenantSchema>, items: &[Intent]) -> Vec<StateNeed> {
     let mut out = BTreeSet::new();
     for item in items {
         out.extend(needs(schema, item));

@@ -16,7 +16,7 @@
 use crate::{Commit, Generation, StoreError, StoreResult};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
-use strata_kernel::{DeltaOp, Need, StateDelta, StateRevision};
+use strata_kernel::{DeltaOp, StateDelta, StateNeed, StateRevision};
 
 /// The key of the tenant's header: schema, members, settings, ledger. Every decision reads it.
 /// Not a valid object type id, so it never names a type.
@@ -74,19 +74,19 @@ impl CommitScope {
 
 /// The keys a decision that loaded `needs` read: the object type of every need (a record need
 /// too, so the granularity is the type), and the header for the ledger.
-pub fn read_keys<'a>(needs: impl IntoIterator<Item = &'a Need>) -> BTreeSet<String> {
+pub fn read_keys<'a>(needs: impl IntoIterator<Item = &'a StateNeed>) -> BTreeSet<String> {
     needs
         .into_iter()
         .map(|need| match need {
-            Need::Record { object, .. }
-            | Need::ByField { object, .. }
-            | Need::AllOf(object)
-            | Need::PageOf { object, .. }
-            | Need::ByFields { object, .. }
-            | Need::IndexPage { object, .. }
-            | Need::PairPage { object, .. } => type_key(object),
-            Need::Ledger(_) => HEADER.to_string(),
-            Need::Summary(key) => summary_key(key),
+            StateNeed::Record { object, .. }
+            | StateNeed::ByField { object, .. }
+            | StateNeed::AllOf(object)
+            | StateNeed::PageOf { object, .. }
+            | StateNeed::ByFields { object, .. }
+            | StateNeed::IndexPage { object, .. }
+            | StateNeed::PairPage { object, .. } => type_key(object),
+            StateNeed::Ledger(_) => HEADER.to_string(),
+            StateNeed::Summary(key) => summary_key(key),
         })
         .collect()
 }
@@ -347,7 +347,7 @@ mod tests {
         assert!(!conflicts(&written, &keys(&["task"])));
         assert!(!conflicts(&written, &written_keys(&delta_of("q.other"))));
         // A decision that loaded the summary read its key, so a concurrent delta conflicts.
-        let read = read_keys(&[Need::Summary("q.open".into())]);
+        let read = read_keys(&[StateNeed::Summary("q.open".into())]);
         assert_eq!(read, keys(&[&summary_key("q.open")]));
         assert!(conflicts(&written, &read));
     }

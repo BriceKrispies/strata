@@ -11,7 +11,7 @@
 
 use crate::app::{ApiError, App};
 use std::collections::BTreeSet;
-use strata_kernel::{Context, Need, ObjectTypeId, ReadRequest, State, ViewDef, ViewSection};
+use strata_kernel::{Context, ObjectTypeId, ReadRequest, State, StateNeed, ViewDef, ViewSection};
 use strata_storage_api::covering::load_covering;
 use strata_storage_api::{ExecuteError, Store};
 use strata_substrate::view_needs::{initial_needs, view_reads, Done};
@@ -37,7 +37,7 @@ pub fn view_state(
     if covered.settled {
         return Ok(covered.state);
     }
-    let whole: Vec<Need> = depends_on.iter().cloned().map(Need::AllOf).collect();
+    let whole: Vec<StateNeed> = depends_on.iter().cloned().map(StateNeed::AllOf).collect();
     Ok(store.load(&ctx.tenant, &whole)?)
 }
 

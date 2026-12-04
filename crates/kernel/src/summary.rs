@@ -28,7 +28,7 @@ use crate::rules::{insufficient, roles_of, Lookup};
 use crate::schema::{
     Action, FieldType, Grant, ObjectAction, Resource, TenantSchema, TenantSchemaExt,
 };
-use crate::state::{Need, Principal, Record, RecordExt, State, TenantState};
+use crate::state::{Principal, Record, RecordExt, State, StateNeed, TenantState};
 use crate::types::{
     owner_role, AggregateDef, AggregateGroup, AggregateKind, AggregateRequest, AggregateResult,
     DeltaOp, FieldId, FieldTypeExt, ObjectTypeId, QueryDef, RecordId, SchemaVersion, SummaryChange,
@@ -586,15 +586,15 @@ fn fingerprint(schema: &TenantSchema, d: &Declared<'_>) -> String {
 /// or changed summary, and of each that becomes eligible again, so the commit builds it (as a pair
 /// index is built in the change that defines it, D-7920); and the state of every summary, so the
 /// commit rebuilds one left not ready (SCL-024), asking for its type when it finds one.
-pub fn schema_change_needs(old: &TenantSchema, new: &TenantSchema, out: &mut BTreeSet<Need>) {
+pub fn schema_change_needs(old: &TenantSchema, new: &TenantSchema, out: &mut BTreeSet<StateNeed>) {
     let before = declared(old);
     for (key, d) in declared(new) {
-        out.insert(Need::Summary(key.clone()));
+        out.insert(StateNeed::Summary(key.clone()));
         let same = before.get(&key).is_some_and(|o| {
             fingerprint(old, o) == fingerprint(new, &d) && eligibility(old, o).is_ok()
         });
         if !same {
-            out.insert(Need::AllOf(d.query.object.clone()));
+            out.insert(StateNeed::AllOf(d.query.object.clone()));
         }
     }
 }
@@ -691,7 +691,7 @@ pub fn maintain(state: &State, transition: &mut Transition) -> Result<(), Domain
                     let was_eligible = old.is_some_and(|o| eligibility(old_schema, o).is_ok());
                     let touched = written_objects.contains(&d.query.object);
                     let stale = unready(state, tenant, key);
-                    let whole = Need::AllOf(d.query.object.clone());
+                    let whole = StateNeed::AllOf(d.query.object.clone());
                     if stale && !crate::state::CoverageExt::covers(&state.coverage, &whole) {
                         return Err(insufficient(whole));
                     }
@@ -773,7 +773,7 @@ pub fn maintain(state: &State, transition: &mut Transition) -> Result<(), Domain
 
 /// Whether the commit's snapshot holds the summary `key` and it is not ready.
 fn unready(state: &State, tenant: &TenantState, key: &str) -> bool {
-    crate::state::CoverageExt::covers(&state.coverage, &Need::Summary(key.to_string()))
+    crate::state::CoverageExt::covers(&state.coverage, &StateNeed::Summary(key.to_string()))
         && tenant
             .summaries
             .as_ref()
@@ -887,7 +887,7 @@ pub fn answer(
     if !in_audience(tenant, d.decl, &ctx.principal) || eligibility(schema, &d).is_err() {
         return None;
     }
-    let need = Need::Summary(key.clone());
+    let need = StateNeed::Summary(key.clone());
     if !crate::state::CoverageExt::covers(&state.coverage, &need) {
         return Some(Err(insufficient(need)));
     }

@@ -49,8 +49,8 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 use strata_kernel::ext::*;
 use strata_kernel::{
-    canon, Context, DeltaOp, DomainEvent, EventBody, FieldId, Intent, Need, ObjectTypeId,
-    Principal, PrincipalId, Record, RecordId, StateDelta, StateRevision, TenantId, TenantSchema,
+    canon, Context, DeltaOp, DomainEvent, EventBody, FieldId, Intent, ObjectTypeId, Principal,
+    PrincipalId, Record, RecordId, StateDelta, StateNeed, StateRevision, TenantId, TenantSchema,
     Timestamp, Value, KERNEL_VERSION,
 };
 use strata_runtime::store::{
@@ -356,7 +356,7 @@ impl<'a> ApiTx<'a> {
     }
 
     /// The records answering `need`, read at the revision this transaction began at.
-    fn read(&mut self, need: Need) -> Result<Vec<Arc<Record>>, StorageError> {
+    fn read(&mut self, need: StateNeed) -> Result<Vec<Arc<Record>>, StorageError> {
         let state = self.store.load(self.tenant, &[need]).map_err(storage)?;
         let Some(found) = state.tenant else {
             return Err(StorageError::Conflict("the tenant disappeared".into()));
@@ -402,7 +402,7 @@ impl<'a> ApiTx<'a> {
             return Ok(None);
         }
         Ok(self
-            .read(Need::ByField {
+            .read(StateNeed::ByField {
                 object: object.clone(),
                 field: key,
                 value: wanted,
@@ -414,7 +414,7 @@ impl<'a> ApiTx<'a> {
     /// Every current record of `object` as this transaction sees it, by id.
     fn all(&mut self, object: &ObjectTypeId) -> Result<Vec<Arc<Record>>, StorageError> {
         let mut by_id: BTreeMap<RecordId, Arc<Record>> = self
-            .read(Need::AllOf(object.clone()))?
+            .read(StateNeed::AllOf(object.clone()))?
             .into_iter()
             .map(|r| (r.id, r))
             .collect();
@@ -443,7 +443,7 @@ impl<'a> ApiTx<'a> {
             return Ok(slot.after.clone());
         }
         Ok(self
-            .read(Need::Record {
+            .read(StateNeed::Record {
                 object: object.clone(),
                 id,
             })?
@@ -938,7 +938,7 @@ impl StorageApiMachineStore {
         Ok(result)
     }
 
-    fn records(&self, need: Need) -> Result<Vec<Arc<Record>>, StorageError> {
+    fn records(&self, need: StateNeed) -> Result<Vec<Arc<Record>>, StorageError> {
         let state = self.store.load(&self.tenant, &[need]).map_err(storage)?;
         Ok(state
             .tenant
@@ -992,7 +992,7 @@ impl OutboxStore for StorageApiMachineStore {
         limit: usize,
     ) -> Result<Vec<OutboxEntry>, StorageError> {
         let mut due = Vec::new();
-        for record in self.records(Need::ByField {
+        for record in self.records(StateNeed::ByField {
             object: object_type(OUTBOX)?,
             field: field("source"),
             value: Value::Str(source.to_string()),
@@ -1022,7 +1022,7 @@ impl OutboxStore for StorageApiMachineStore {
     }
 
     fn pending(&self) -> Result<u64, StorageError> {
-        Ok(self.records(Need::AllOf(object_type(OUTBOX)?))?.len() as u64)
+        Ok(self.records(StateNeed::AllOf(object_type(OUTBOX)?))?.len() as u64)
     }
 }
 
@@ -1033,7 +1033,7 @@ impl QueueStore for StorageApiMachineStore {
 
     fn queued(&self, limit: usize) -> Result<Vec<QueueEntry>, StorageError> {
         let mut entries = self
-            .records(Need::AllOf(object_type(QUEUE)?))?
+            .records(StateNeed::AllOf(object_type(QUEUE)?))?
             .iter()
             .map(|r| queue_entry(r))
             .collect::<Result<Vec<_>, _>>()?;
@@ -1043,7 +1043,7 @@ impl QueueStore for StorageApiMachineStore {
     }
 
     fn dead_letters(&self) -> Result<Vec<DeadLetter>, StorageError> {
-        let mut records = self.records(Need::AllOf(object_type(DEAD_LETTERS)?))?;
+        let mut records = self.records(StateNeed::AllOf(object_type(DEAD_LETTERS)?))?;
         records.sort_by_key(|r| r.id);
         records
             .iter()
@@ -1069,7 +1069,7 @@ impl TimerStore for StorageApiMachineStore {
         limit: usize,
     ) -> Result<Vec<TimerEntry>, StorageError> {
         let mut due = Vec::new();
-        for record in self.records(Need::ByField {
+        for record in self.records(StateNeed::ByField {
             object: object_type(TIMERS)?,
             field: field("machine"),
             value: Value::Str(machine.to_string()),

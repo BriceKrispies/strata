@@ -6,7 +6,7 @@
 //! (and not the whole tenant) keeps the check affordable at the larger scales.
 
 use std::collections::BTreeSet;
-use strata_kernel::{Context, DomainError, ErrorKind, Intent, Need, Transition};
+use strata_kernel::{Context, DomainError, ErrorKind, Intent, StateNeed, Transition};
 use strata_storage_api::Store;
 
 /// The most rounds of loading what the kernel found missing, as `execute` allows.
@@ -17,15 +17,15 @@ pub type Decided = Result<Result<Transition, DomainError>, String>;
 
 pub fn dry_run(store: &dyn Store, intent: &Intent, ctx: &Context) -> Decided {
     let header = store.load(&ctx.tenant, &[]).map_err(|e| e.to_string())?;
-    let mut wanted: BTreeSet<Need> =
+    let mut wanted: BTreeSet<StateNeed> =
         strata_kernel::needs(header.tenant.as_deref().map(|t| t.schema.as_ref()), intent)
             .into_iter()
             .collect();
     let mut rounds = 0;
     loop {
-        let list: Vec<Need> = wanted.iter().cloned().collect();
+        let list: Vec<StateNeed> = wanted.iter().cloned().collect();
         let state = store.load(&ctx.tenant, &list).map_err(|e| e.to_string())?;
-        let more: Vec<Need> = strata_kernel::refine_needs(&state, intent)
+        let more: Vec<StateNeed> = strata_kernel::refine_needs(&state, intent)
             .into_iter()
             .filter(|need| !wanted.contains(need))
             .collect();

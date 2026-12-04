@@ -209,12 +209,12 @@ fn owner_policy_world() -> World {
 }
 
 /// The snapshot a store builds from `needs`: no records, and of the ledger only what the needs name.
-fn thin(world: &World, needs: &[Need]) -> State {
+fn thin(world: &World, needs: &[StateNeed]) -> State {
     let alpha = tenant_id("alpha");
     let full = &world.tenants[&alpha];
     let mut part = ledger::empty_state();
     for need in needs {
-        if let (Need::Ledger(want), Some(from)) = (need, full.ledger.as_ref()) {
+        if let (StateNeed::Ledger(want), Some(from)) = (need, full.ledger.as_ref()) {
             ledger::partial(from, want, &mut part);
         }
     }
@@ -231,8 +231,8 @@ fn thin(world: &World, needs: &[Need]) -> State {
     }
 }
 
-fn window(limit: u32) -> Need {
-    Need::Ledger(LedgerNeed::Ranked {
+fn window(limit: u32) -> StateNeed {
+    StateNeed::Ledger(LedgerNeed::Ranked {
         unit: points(),
         scope: scope(""),
         order: LedgerOrder::GreatestFirst,

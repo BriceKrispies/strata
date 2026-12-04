@@ -12,10 +12,10 @@ use strata_backend::erasure::erase_subject;
 use strata_backend::mail::DevSink;
 use strata_kernel::{
     Action, Context, DataSubject, ErrorKind, ExistingData, Expr, FieldDef, FieldId, FieldType,
-    Intent, Need, ObjectTypeId, PersonalDeclaration, PersonalKind, PolicyDef, PolicyId, Principal,
+    Intent, ObjectTypeId, PersonalDeclaration, PersonalKind, PolicyDef, PolicyId, Principal,
     PrincipalId, QueryDef, QueryId, Record, RecordId, Resource, RetentionRule, RetentionStart,
-    RoleDef, RoleId, SchemaChange, SessionId, TenantId, Timestamp, Value, ViewDef, ViewId,
-    ViewSection,
+    RoleDef, RoleId, SchemaChange, SessionId, StateNeed, TenantId, Timestamp, Value, ViewDef,
+    ViewId, ViewSection,
 };
 use strata_protocol::api::ViewRequest;
 use strata_protocol::ws::SessionState;
@@ -209,7 +209,7 @@ fn record(store: &dyn Store, site: &TenantId, id: u64) -> Option<Arc<Record>> {
     let state = store
         .load(
             site,
-            &[Need::Record {
+            &[StateNeed::Record {
                 object: object(),
                 id: RecordId(id),
             }],

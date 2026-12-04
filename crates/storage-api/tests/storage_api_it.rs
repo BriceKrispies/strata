@@ -3,3 +3,6 @@
 
 #[path = "memory.rs"]
 mod memory;
+
+#[path = "writer.rs"]
+mod writer;

@@ -15,7 +15,7 @@ use crate::{ExecuteError, Store};
 use std::collections::BTreeSet;
 use strata_kernel::ext::*;
 use strata_kernel::{
-    Context, DomainError, ErrorKind, Need, ReadRequest, ReadResult, State, TenantId,
+    Context, DomainError, ErrorKind, ReadRequest, ReadResult, State, StateNeed, TenantId,
 };
 
 /// The most rounds of loading one attempt may take after the first, as in [`crate::query`].
@@ -35,7 +35,7 @@ pub struct Covered<T> {
     /// How many records the loads returned, summed over the loads.
     pub records: usize,
     /// Every need of the last load.
-    pub wanted: BTreeSet<Need>,
+    pub wanted: BTreeSet<StateNeed>,
 }
 
 /// Load `initial`, run `attempt` on the snapshot, and load again with what it asks for until it
@@ -47,19 +47,19 @@ pub struct Covered<T> {
 pub fn load_covering<T>(
     store: &dyn Store,
     tenant: &TenantId,
-    initial: impl IntoIterator<Item = Need>,
-    mut attempt: impl FnMut(&State, &mut Vec<Need>) -> Result<T, DomainError>,
+    initial: impl IntoIterator<Item = StateNeed>,
+    mut attempt: impl FnMut(&State, &mut Vec<StateNeed>) -> Result<T, DomainError>,
 ) -> Result<Covered<T>, ExecuteError> {
-    let mut wanted: BTreeSet<Need> = initial.into_iter().collect();
+    let mut wanted: BTreeSet<StateNeed> = initial.into_iter().collect();
     let (mut loads, mut records, mut rounds) = (0, 0, 0);
     loop {
-        let list: Vec<Need> = wanted.iter().cloned().collect();
+        let list: Vec<StateNeed> = wanted.iter().cloned().collect();
         let state = store.load(tenant, &list)?;
         loads += 1;
         records += state.tenant.as_deref().map_or(0, |t| t.record_count());
         let mut asked = Vec::new();
         let outcome = attempt(&state, &mut asked);
-        let fresh: Vec<Need> = asked
+        let fresh: Vec<StateNeed> = asked
             .into_iter()
             .filter(|need| !wanted.contains(need))
             .collect();
@@ -113,7 +113,7 @@ pub fn read_asking(
     state: &State,
     request: &ReadRequest,
     ctx: &Context,
-    asked: &mut Vec<Need>,
+    asked: &mut Vec<StateNeed>,
 ) -> Result<ReadResult, DomainError> {
     read_asking_with_stats(state, request, ctx, None, asked)
 }
@@ -124,7 +124,7 @@ pub fn read_asking_with_stats(
     request: &ReadRequest,
     ctx: &Context,
     stats: Option<&strata_kernel::query_plan::TypeStats>,
-    asked: &mut Vec<Need>,
+    asked: &mut Vec<StateNeed>,
 ) -> Result<ReadResult, DomainError> {
     let outcome = strata_kernel::read_with_stats(state, request, ctx, stats);
     if let Err(DomainError {

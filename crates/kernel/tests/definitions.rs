@@ -554,16 +554,18 @@ fn a_composite_unique_constraint_over_existing_duplicates_is_refused_naming_a_pa
 fn the_check_plans_one_lookup_of_the_written_values_and_no_more() {
     let world = uniquely_ranked();
     let schema = schema(&world);
-    let wanted = Need::ByFields {
+    let wanted = StateNeed::ByFields {
         object: object("note"),
         fields: BTreeMap::from([(field("title"), text("A")), (field("rank"), Value::Int(1))]),
     };
     let planned = needs(Some(&schema), &note_with("A", "a", Some(1)));
     assert!(planned.contains(&wanted), "{planned:?}");
-    assert!(!planned.iter().any(|n| matches!(n, Need::AllOf(_))));
+    assert!(!planned.iter().any(|n| matches!(n, StateNeed::AllOf(_))));
     // Without a rank the constraint does not apply, so nothing is planned for it.
     let planned = needs(Some(&schema), &note_with("A", "a", None));
-    assert!(!planned.iter().any(|n| matches!(n, Need::ByFields { .. })));
+    assert!(!planned
+        .iter()
+        .any(|n| matches!(n, StateNeed::ByFields { .. })));
     // An update planned from the stored record and the change together.
     let world = must(&world, "writer1", 6_100, note_with("A", "a", None));
     let update = Intent::UpdateRecord {

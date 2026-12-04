@@ -199,7 +199,7 @@ fn resident_store_over_memory_serves_records_at_one_generation() {
 #[test]
 fn simultaneous_misses_on_one_record_are_one_load() {
     use std::sync::{Arc, Barrier};
-    use strata_kernel::{Intent, Need, Principal, RecordId};
+    use strata_kernel::{Intent, Principal, RecordId, StateNeed};
     use strata_storage_api::{execute, ResidentStore};
     let inner: Arc<dyn Store> = Arc::new(MemoryStore::new());
     let resident = Arc::new(ResidentStore::new(inner, 1 << 22));
@@ -221,7 +221,7 @@ fn simultaneous_misses_on_one_record_are_one_load() {
             let (resident, barrier, alpha) = (resident.clone(), barrier.clone(), alpha.clone());
             std::thread::spawn(move || {
                 barrier.wait();
-                let needs = [Need::Record {
+                let needs = [StateNeed::Record {
                     object: object("note"),
                     id: RecordId(900),
                 }];

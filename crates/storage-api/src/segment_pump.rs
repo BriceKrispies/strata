@@ -30,7 +30,7 @@ use strata_kernel::rules::Lookup;
 use strata_kernel::segment_flow;
 use strata_kernel::segments::{Segment, SegmentEvent, SegmentWrite};
 use strata_kernel::{
-    Context, DomainError, Effect, ErrorKind, Need, Principal, State, TenantId, Timestamp,
+    Context, DomainError, Effect, ErrorKind, Principal, State, StateNeed, TenantId, Timestamp,
     TriggerDef,
 };
 
@@ -104,7 +104,7 @@ pub fn pump(
         };
         // What every decision reads: the subject record of the person of each event a trigger
         // matches, or of every event when a subscriber's decision follows.
-        let mut needs: BTreeSet<Need> = BTreeSet::new();
+        let mut needs: BTreeSet<StateNeed> = BTreeSet::new();
         for (_, logged) in &events {
             let Some(segment) = catalog.iter().find(|s| s.id == logged.event.segment) else {
                 continue;
@@ -118,7 +118,7 @@ pub fn pump(
         }
         let mut rounds = 0;
         let (state, work) = loop {
-            let list: Vec<Need> = needs.iter().cloned().collect();
+            let list: Vec<StateNeed> = needs.iter().cloned().collect();
             let state = store.load(tenant, &list)?;
             match decide_all(&state, &ctx, &catalog, &triggers, &events) {
                 Ok(work) => break (state, work),

@@ -74,12 +74,14 @@ impl Backend for QuotasBackend {
     }
 
     fn emit(&self, spec: &Spec) -> TokenStream {
-        let (metered, fixed): (Vec<&Quota>, Vec<&Quota>) =
-            spec.constructs.quotas.iter().partition(|q| q.meter.is_some());
+        let (metered, fixed): (Vec<&Quota>, Vec<&Quota>) = spec
+            .constructs
+            .quotas
+            .iter()
+            .partition(|q| q.meter.is_some());
         let consts: Vec<TokenStream> = fixed.iter().copied().map(quota_const).collect();
         let names: Vec<_> = fixed.iter().map(|q| view::upper_ident(&q.id)).collect();
-        let metered_consts: Vec<TokenStream> =
-            metered.iter().copied().map(metered_const).collect();
+        let metered_consts: Vec<TokenStream> = metered.iter().copied().map(metered_const).collect();
         let metered_names: Vec<_> = metered.iter().map(|q| view::upper_ident(&q.id)).collect();
         quote! {
             #![doc = " How often a scope may call a contract or cause an event, and the pure decision that applies it."]
@@ -275,7 +277,10 @@ fn check_quota(spec: &Spec, q: &Quota, out: &mut Vec<Diagnostic>) {
         }
     };
     if q.meter.is_some() {
-        for (stated, key, code) in [(q.limit.is_some(), "limit", LIMIT), (q.window.is_some(), "window", WINDOW)] {
+        for (stated, key, code) in [
+            (q.limit.is_some(), "limit", LIMIT),
+            (q.window.is_some(), "window", WINDOW),
+        ] {
             if stated {
                 out.push(Diagnostic::new(
                     code,
@@ -287,7 +292,8 @@ fn check_quota(spec: &Spec, q: &Quota, out: &mut Vec<Diagnostic>) {
                 ));
             }
         }
-    } else if q.limit
+    } else if q
+        .limit
         .as_ref()
         .and_then(serde_json::Number::as_u64)
         .is_none_or(|n| n < 1)
@@ -384,7 +390,10 @@ fn metered_const(q: &Quota) -> TokenStream {
     let (scope, target, on_exceed) = (scope_tokens(q), target_tokens(q), on_exceed_tokens(q));
     let meter = q.meter.clone().unwrap_or_default();
     let (error, held_by) = (option_tokens(&q.error), option_tokens(&q.held_by));
-    let doc = format!(" Quota `{}`, bounded by the plan allowance of `{meter}`.", q.id);
+    let doc = format!(
+        " Quota `{}`, bounded by the plan allowance of `{meter}`.",
+        q.id
+    );
     quote! {
         #[doc = #doc]
         pub const #name: MeteredQuota = MeteredQuota {
@@ -504,7 +513,14 @@ mod tests {
         let s = spec(
             r#""quotas": [ { "id": "both", "scope": "session", "contract": "do-it", "meter": "m", "limit": 5, "window": "1 s", "onExceed": "refuse", "error": "too-many" } ]"#,
         );
-        let got: Vec<String> = QuotasBackend.check(&s).into_iter().map(|d| d.code).collect();
-        assert!(got.iter().any(|c| c == LIMIT) && got.iter().any(|c| c == WINDOW), "{got:?}");
+        let got: Vec<String> = QuotasBackend
+            .check(&s)
+            .into_iter()
+            .map(|d| d.code)
+            .collect();
+        assert!(
+            got.iter().any(|c| c == LIMIT) && got.iter().any(|c| c == WINDOW),
+            "{got:?}"
+        );
     }
 }

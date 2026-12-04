@@ -5,7 +5,7 @@
 
 use crate::{ExecuteError, Store, StoreResult};
 use strata_kernel::search::{self, Candidate, Probe, SearchRequest, SearchResult, Source};
-use strata_kernel::{Context, DomainError, Need, State};
+use strata_kernel::{Context, DomainError, State, StateNeed};
 
 /// A store as the kernel's search loop sees it, for one tenant.
 struct StoreSource<'a> {
@@ -26,7 +26,7 @@ impl Source for StoreSource<'_> {
         Ok(found?)
     }
 
-    fn load(&mut self, needs: &[Need]) -> Result<State, ExecuteError> {
+    fn load(&mut self, needs: &[StateNeed]) -> Result<State, ExecuteError> {
         Ok(self.store.load(&self.ctx.tenant, needs)?)
     }
 }

@@ -521,7 +521,7 @@ fn every_store_answers_an_index_page_alike() {
                 id: RecordId(rng.below(320)),
             }),
         };
-        let need = Need::IndexPage {
+        let need = StateNeed::IndexPage {
             object: object("item"),
             field: field(field_name),
             lower,
@@ -530,7 +530,7 @@ fn every_store_answers_an_index_page_alike() {
             after,
             limit: 1 + rng.below(40) as u32,
         };
-        let Need::IndexPage {
+        let StateNeed::IndexPage {
             field: f,
             lower,
             upper,

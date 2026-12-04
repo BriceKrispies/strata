@@ -1,7 +1,7 @@
 //! Who may read a file (D-6587, CMS-1591): whoever the kernel lets read a field of a record that
 //! refers to it, and, while no record refers to it, its uploaders only.
 //!
-//! The references of a file are found through the record index: one `Need::ByField` for each
+//! The references of a file are found through the record index: one `StateNeed::ByField` for each
 //! field of the `file` type (or a list of them) of each object type, with the file id as the
 //! value. Nothing is counted beside the records, so no count can drift from them; the index the
 //! store keeps for `ByField` is what makes the lookup cheap.
@@ -17,8 +17,8 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 use strata_kernel::ext::TenantStateExt;
 use strata_kernel::{
-    read, read_needs, Context, ErrorKind, FieldId, FieldType, Need, ObjectTypeId, Principal,
-    ReadRequest, Record, RecordId, TenantId, TenantSchema, Value,
+    read, read_needs, Context, ErrorKind, FieldId, FieldType, ObjectTypeId, Principal, ReadRequest,
+    Record, RecordId, StateNeed, TenantId, TenantSchema, Value,
 };
 use strata_protocol::api::ErrorCode;
 use strata_storage_api::field_matches;
@@ -75,9 +75,9 @@ pub fn references(
         return Ok(Vec::new());
     }
     let value = Value::Str(file.to_string());
-    let needs: Vec<Need> = fields
+    let needs: Vec<StateNeed> = fields
         .iter()
-        .map(|(object, field)| Need::ByField {
+        .map(|(object, field)| StateNeed::ByField {
             object: object.clone(),
             field: field.clone(),
             value: value.clone(),
@@ -116,9 +116,9 @@ pub fn read_record(
         object: object.clone(),
         ids: vec![id],
     };
-    let mut needs: BTreeSet<Need> = read_needs(schema, &request).into_iter().collect();
+    let mut needs: BTreeSet<StateNeed> = read_needs(schema, &request).into_iter().collect();
     for _ in 0..32 {
-        let wanted: Vec<Need> = needs.iter().cloned().collect();
+        let wanted: Vec<StateNeed> = needs.iter().cloned().collect();
         let state = app.store.load(&ctx.tenant, &wanted)?;
         match read(&state, &request, ctx) {
             Ok(result) => return Ok(result.rows.into_iter().next()),

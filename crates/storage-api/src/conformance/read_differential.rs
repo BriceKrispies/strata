@@ -144,7 +144,7 @@ pub fn agree_with(name: &str, mut engine: StoreEngine<'_>, text: &str) -> usize 
     engine.followed
 }
 
-/// The store answers `Need::IndexPage`, `Need::PairPage` and `Need::ByField` exactly as the Need states
+/// The store answers `StateNeed::IndexPage`, `StateNeed::PairPage` and `StateNeed::ByField` exactly as the StateNeed states
 /// it (KRN-2525, KRN-2921): the records of the fixture's items whose field lies between the bounds, or
 /// whose name is the value, after the position, at most the limit, compared with the kernel's
 /// [`strata_kernel::query_plan::index_page`] and [`strata_kernel::query_plan::pair_page`] over the
@@ -228,7 +228,7 @@ fn pages_follow_the_need(store: &dyn Store, all: &TenantState, when: &str) {
         ids.sort();
         ids
     };
-    let loaded = |need: &Need| -> Vec<RecordId> {
+    let loaded = |need: &StateNeed| -> Vec<RecordId> {
         store
             .load(&tenant, std::slice::from_ref(need))
             .unwrap()
@@ -310,7 +310,7 @@ fn pages_follow_the_need(store: &dyn Store, all: &TenantState, when: &str) {
                         after.as_ref(),
                         limit,
                     ));
-                    let need = Need::IndexPage {
+                    let need = StateNeed::IndexPage {
                         object: item.clone(),
                         field: f.clone(),
                         lower: lower.clone(),
@@ -328,7 +328,7 @@ fn pages_follow_the_need(store: &dyn Store, all: &TenantState, when: &str) {
     let (by_name, rank) = (field("f01"), "f02");
     let key = |r: &Record| order_value(r, rank);
     for value in &names {
-        let need = Need::ByField {
+        let need = StateNeed::ByField {
             object: item.clone(),
             field: by_name.clone(),
             value: value.clone(),
@@ -360,7 +360,7 @@ fn pages_follow_the_need(store: &dyn Store, all: &TenantState, when: &str) {
                         after.as_ref(),
                         limit,
                     ));
-                    let need = Need::PairPage {
+                    let need = StateNeed::PairPage {
                         object: item.clone(),
                         field: by_name.clone(),
                         value: value.clone(),

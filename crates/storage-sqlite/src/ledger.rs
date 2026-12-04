@@ -1,6 +1,6 @@
 //! The tenant ledger in a tenant file (D-5000 to D-5013): account headers and entries, written in
 //! the transaction of the commit that decided them (LDG-009), and the answers to the ledger's
-//! needs (`Need::Ledger`).
+//! needs (`StateNeed::Ledger`).
 //!
 //! Tables (tenant migration step [`MIGRATION`]):
 //!

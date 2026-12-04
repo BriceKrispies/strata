@@ -30,7 +30,8 @@
     "cover-client-live-flow-impl-4": "Behaviour client-live-flow-impl is a client machine, generated as JavaScript for the browser (web/src/generated), not as a Rust machine, so the system host cannot run it.",
     "cover-client-live-flow-impl-5": "Behaviour client-live-flow-impl is a client machine, generated as JavaScript for the browser (web/src/generated), not as a Rust machine, so the system host cannot run it.",
     "cover-client-submit-flow-impl-1": "Behaviour client-submit-flow-impl is a client machine, generated as JavaScript for the browser (web/src/generated), not as a Rust machine, so the system host cannot run it.",
-    "cover-client-submit-flow-impl-2": "Behaviour client-submit-flow-impl is a client machine, generated as JavaScript for the browser (web/src/generated), not as a Rust machine, so the system host cannot run it."
+    "cover-client-submit-flow-impl-2": "Behaviour client-submit-flow-impl is a client machine, generated as JavaScript for the browser (web/src/generated), not as a Rust machine, so the system host cannot run it.",
+    "commit-then-outbox-delivers-impl": "It runs the model behaviour commit-flow beside the outbox publisher of the implementation, to reconcile the two machines of the runtime (gap.alternative-machines). commit-flow is a model behaviour with no generated Rust machine, so the host cannot run it; the implementation side of the publisher is run by arc-publisher-crashed-after-commit-impl."
   },
   "unrepresentable": {}
 }

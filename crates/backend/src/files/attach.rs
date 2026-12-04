@@ -37,7 +37,7 @@ use crate::app::{ApiError, App};
 use std::collections::BTreeSet;
 use strata_kernel::ext::*;
 use strata_kernel::{
-    Context, EventBody, FieldId, Intent, Need, ObjectTypeId, Principal, Record, TenantSchema,
+    Context, EventBody, FieldId, Intent, ObjectTypeId, Principal, Record, StateNeed, TenantSchema,
     Transition, Value,
 };
 use strata_storage_api::idempotency_scope;
@@ -66,7 +66,7 @@ pub fn check_intent(app: &App, ctx: &Context, intent: &Intent) -> Result<(), Api
                 .store
                 .load(
                     &ctx.tenant,
-                    &[Need::Record {
+                    &[StateNeed::Record {
                         object: object.clone(),
                         id: *id,
                     }],

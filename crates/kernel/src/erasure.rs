@@ -47,7 +47,7 @@ use crate::intent::{
 };
 use crate::rules::{assigned_roles, roles_of, Lookup};
 use crate::schema::TenantSchemaExt;
-use crate::state::{Need, Principal, Record, RecordExt};
+use crate::state::{Principal, Record, RecordExt, StateNeed};
 use crate::types::ValueExt;
 use crate::types::{
     owner_role, DataSubject, FieldDef, FieldId, FieldType, FieldTypeExt, InvitationId,
@@ -133,8 +133,8 @@ pub(crate) fn scan_from<'a>(
         .find(|d| d.creator && resume_object.is_none_or(|from| d.object.id >= *from))
 }
 
-pub(crate) fn page_need(object: &ObjectTypeId, after: Option<RecordId>) -> Need {
-    Need::PageOf {
+pub(crate) fn page_need(object: &ObjectTypeId, after: Option<RecordId>) -> StateNeed {
+    StateNeed::PageOf {
         object: object.clone(),
         after,
         limit: BATCH as u32,
@@ -142,7 +142,7 @@ pub(crate) fn page_need(object: &ObjectTypeId, after: Option<RecordId>) -> Need 
 }
 
 /// The state one decision of `intent` is expected to need.
-pub fn needs(schema: &TenantSchema, intent: &Intent) -> Vec<Need> {
+pub fn needs(schema: &TenantSchema, intent: &Intent) -> Vec<StateNeed> {
     let Intent::EraseSubject {
         subject,
         resume_object,
@@ -156,7 +156,7 @@ pub fn needs(schema: &TenantSchema, intent: &Intent) -> Vec<Need> {
     let mut out = BTreeSet::new();
     for d in &declared {
         for link in &d.links {
-            out.insert(Need::ByField {
+            out.insert(StateNeed::ByField {
                 object: d.object.id.clone(),
                 field: link.clone(),
                 value: Value::Str(subject.as_str().to_string()),

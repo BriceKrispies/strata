@@ -47,7 +47,7 @@ use crate::rules::{constraint_breaks, missing_error, roles_of, validate_record, 
 use crate::schema::{Action, Resource, TenantSchema, TenantSchemaExt};
 use crate::settings;
 use crate::state::{
-    Coverage, Need, Principal, Record, RecordExt, State, TenantState, TenantStateExt,
+    Coverage, Principal, Record, RecordExt, State, StateNeed, TenantState, TenantStateExt,
 };
 use crate::transition::field_needs;
 use crate::types::{
@@ -881,7 +881,7 @@ impl Run<'_> {
     /// Put a record into the working copy, where the steps after this one see it.
     fn put(&mut self, record: Arc<Record>) {
         if let Coverage::Partial(loaded) = &mut self.coverage {
-            loaded.insert(Need::Record {
+            loaded.insert(StateNeed::Record {
                 object: record.object.clone(),
                 id: record.id,
             });
@@ -1911,7 +1911,7 @@ pub fn needs(
     schema: &TenantSchema,
     operation: &TenantOperationId,
     inputs: &BTreeMap<String, Value>,
-    out: &mut BTreeSet<Need>,
+    out: &mut BTreeSet<StateNeed>,
 ) {
     plan(schema, None, operation, inputs, out);
 }
@@ -1925,7 +1925,7 @@ pub fn refine_needs(
     tenant: &TenantState,
     operation: &TenantOperationId,
     inputs: &BTreeMap<String, Value>,
-) -> Vec<Need> {
+) -> Vec<StateNeed> {
     let mut out = BTreeSet::new();
     plan(&tenant.schema, Some(tenant), operation, inputs, &mut out);
     out.into_iter().collect()
@@ -1962,7 +1962,7 @@ fn posting_needs_of(
     scope: Option<&Expr>,
     subject: Option<&Record>,
     inputs: &BTreeMap<String, Value>,
-    out: &mut BTreeSet<Need>,
+    out: &mut BTreeSet<StateNeed>,
 ) {
     // The account's header, when its owner and scope are known before the run; the
     // entry of the posting's key (which names the invoker and the invocation's key)
@@ -1993,11 +1993,11 @@ fn posting_needs_of(
         },
     };
     if let (Some(owner), Some(scope)) = (owner, scope) {
-        out.insert(Need::Ledger(crate::types::LedgerNeed::Account {
+        out.insert(StateNeed::Ledger(crate::types::LedgerNeed::Account {
             account: crate::ledger::account_id(&tenant.id, &owner, unit, &scope),
         }));
         // The limit of this account, and no other (D-6554).
-        out.insert(Need::Ledger(crate::types::LedgerNeed::Limit {
+        out.insert(StateNeed::Ledger(crate::types::LedgerNeed::Limit {
             owner,
             unit: unit.clone(),
             scope: crate::types::LedgerScope(scope),
@@ -2010,7 +2010,7 @@ fn plan(
     loaded: Option<&TenantState>,
     operation: &TenantOperationId,
     inputs: &BTreeMap<String, Value>,
-    out: &mut BTreeSet<Need>,
+    out: &mut BTreeSet<StateNeed>,
 ) {
     let Some(op) = operation_of(schema, operation) else {
         return;
@@ -2019,7 +2019,7 @@ fn plan(
         let Some(Value::Ref(id)) = inputs.get(&def.input) else {
             return None;
         };
-        out.insert(Need::Record {
+        out.insert(StateNeed::Record {
             object: def.object.clone(),
             id: *id,
         });
@@ -2032,7 +2032,7 @@ fn plan(
                 field_needs(schema, out, object, &known_fields(fields, subject, inputs));
             }
             TenantOperationStep::FindRecord { object, .. } => {
-                out.insert(Need::AllOf(object.clone()));
+                out.insert(StateNeed::AllOf(object.clone()));
             }
             TenantOperationStep::Branch { .. } | TenantOperationStep::WriteSetting { .. } => {}
             TenantOperationStep::UpdateRecord {
@@ -2043,7 +2043,7 @@ fn plan(
             } => {
                 let mut written = known_fields(fields, subject, inputs);
                 if let Some(Value::Ref(id)) = known(record, subject, inputs) {
-                    out.insert(Need::Record {
+                    out.insert(StateNeed::Record {
                         object: object.clone(),
                         id,
                     });
@@ -2063,12 +2063,12 @@ fn plan(
             }
             TenantOperationStep::DeleteRecord { object, record, .. } => {
                 if let Some(Value::Ref(id)) = known(record, subject, inputs) {
-                    out.insert(Need::Record {
+                    out.insert(StateNeed::Record {
                         object: object.clone(),
                         id,
                     });
                     for (from, field, _) in schema.referrers(object) {
-                        out.insert(Need::ByField {
+                        out.insert(StateNeed::ByField {
                             object: from.id.clone(),
                             field: field.id.clone(),
                             value: Value::Ref(id),

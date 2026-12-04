@@ -34,10 +34,13 @@ members = [
     "crates/model-core",
     "crates/system-differential",
     "crates/ws-bench",
-    "crates/lean-kernel-ffi",
     "crates/projections",
     "crates/contention-lab",
 ]
+# The Lean FFI spike (docs/formal-verification.md, S1) builds a Windows DLL with Lean's toolchain, so it
+# is its own workspace: build it with --manifest-path crates/lean-kernel-ffi/Cargo.toml where Lean is
+# installed. Every other build, the release images included, needs no Lean.
+exclude = ["crates/lean-kernel-ffi"]
 
 [workspace.package]
 version = "0.1.0"

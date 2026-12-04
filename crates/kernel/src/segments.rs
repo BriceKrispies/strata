@@ -17,7 +17,7 @@
 //!   scan.
 //! - [`plan_change`] names, from the events of an accepted transition, the people whose subject
 //!   record changed and the referenced records whose referrers must be found through the record
-//!   index (`Need::ByField`); [`targets`] bounds them to [`BATCH`] persons a segment and leaves
+//!   index (`StateNeed::ByField`); [`targets`] bounds them to [`BATCH`] persons a segment and leaves
 //!   the rest to a [`Batch`] continuation (SEG-028).
 //! - [`needs_for`] plans the records the decision loads: the subject record of each person and the
 //!   records its predicate reaches, nothing else (SEG-027, CT-295). The shell loads them and asks
@@ -41,7 +41,9 @@ use crate::intent::{Check, CheckExt, Context, DomainError, DomainErrorExt, Error
 use crate::read::visible_in;
 use crate::rules::{holds_any, holds_power, insufficient, roles_of, Lookup};
 use crate::schema::{Action, FieldType, Grant, Resource, TenantSchema};
-use crate::state::{Coverage, CoverageExt, Need, Principal, Record, RecordExt, State, TenantState};
+use crate::state::{
+    Coverage, CoverageExt, Principal, Record, RecordExt, State, StateNeed, TenantState,
+};
 use crate::types::{
     ArithOp, DomainEvent, EventBody, Expr, FieldId, FieldTypeExt, ObjectTypeId, PrincipalId,
     RecordId, RoleId, SchemaVersion, Scope, StateRevision, TenantId, Timestamp, Value,
@@ -1600,7 +1602,7 @@ pub struct Target {
 
 /// The referrers of a changed record that a segment must evaluate: the subject records whose
 /// reference field holds it. They are found through the record index, at most [`BATCH`] + 1 at a
-/// time in record id order (`Need::ByField` of `object`, `field`, `Value::Ref(record)`).
+/// time in record id order (`StateNeed::ByField` of `object`, `field`, `Value::Ref(record)`).
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Referencing {
     pub segment: SegmentId,
@@ -1612,8 +1614,8 @@ pub struct Referencing {
 impl Referencing {
     /// The need that names every referrer; a store answers it in record id order and may bound
     /// it to the first [`BATCH`] + 1.
-    pub fn need(&self) -> Need {
-        Need::ByField {
+    pub fn need(&self) -> StateNeed {
+        StateNeed::ByField {
             object: self.object.clone(),
             field: self.field.clone(),
             value: Value::Ref(self.record),
@@ -1860,7 +1862,7 @@ pub fn pairs(targets: &[Target]) -> Vec<(SegmentId, PrincipalId)> {
 /// SEG-027): the subject record of each person, then the records its predicate reaches from it.
 /// Empty when the decision can be made. A predicate follows one reference, so a shell that loads
 /// what this names and asks again is done after two rounds.
-pub fn needs_for(catalog: &[Segment], state: &State, targets: &[Target]) -> Vec<Need> {
+pub fn needs_for(catalog: &[Segment], state: &State, targets: &[Target]) -> Vec<StateNeed> {
     let Some(tenant) = state.tenant.as_deref() else {
         return Vec::new();
     };
@@ -1868,18 +1870,18 @@ pub fn needs_for(catalog: &[Segment], state: &State, targets: &[Target]) -> Vec<
         tenant,
         coverage: &state.coverage,
     };
-    let mut wanted: BTreeSet<Need> = BTreeSet::new();
+    let mut wanted: BTreeSet<StateNeed> = BTreeSet::new();
     let mut hops_of: BTreeMap<SegmentId, Reads> = BTreeMap::new();
     for target in targets {
         let Some(segment) = catalog.iter().find(|s| s.id == target.segment) else {
             continue;
         };
         let need = match &target.locate {
-            Locate::Id(id) => Need::Record {
+            Locate::Id(id) => StateNeed::Record {
                 object: segment.subject.clone(),
                 id: *id,
             },
-            Locate::Principal => Need::ByField {
+            Locate::Principal => StateNeed::ByField {
                 object: segment.subject.clone(),
                 field: segment.principal_field.clone(),
                 value: Value::Str(target.person.as_str().to_string()),
@@ -1898,7 +1900,7 @@ pub fn needs_for(catalog: &[Segment], state: &State, targets: &[Target]) -> Vec<
             .or_insert_with(|| reads_of(&tenant.schema, segment));
         for (reference, (object, _)) in &reads.hops {
             if let Value::Ref(id) = record.get(reference) {
-                let need = Need::Record {
+                let need = StateNeed::Record {
                     object: object.clone(),
                     id: *id,
                 };
@@ -1939,7 +1941,7 @@ pub fn overlay(state: &State, changed: &[(Option<Arc<Record>>, Option<Arc<Record
         return state.clone();
     };
     let mut next = tenant.clone();
-    let mut covered: BTreeSet<Need> = match &state.coverage {
+    let mut covered: BTreeSet<StateNeed> = match &state.coverage {
         Coverage::Partial(needs) => needs.clone(),
         Coverage::Complete => BTreeSet::new(),
     };
@@ -1947,7 +1949,7 @@ pub fn overlay(state: &State, changed: &[(Option<Arc<Record>>, Option<Arc<Record
         let Some(any) = after.as_ref().or(before.as_ref()) else {
             continue;
         };
-        covered.insert(Need::Record {
+        covered.insert(StateNeed::Record {
             object: any.object.clone(),
             id: any.id,
         });
@@ -2192,14 +2194,14 @@ pub fn decide_write(
 /// What one batch needs loaded before [`batch_targets`] can name its persons.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum BatchLoad {
-    /// At most `limit` subject records after `after`, in id order (`Need::PageOf`).
+    /// At most `limit` subject records after `after`, in id order (`StateNeed::PageOf`).
     Page {
         object: ObjectTypeId,
         after: Option<RecordId>,
         limit: u32,
     },
     /// At most `limit` subject records after `after` whose `field` holds `record`, in id order:
-    /// the record index (`Need::ByField`), bounded.
+    /// the record index (`StateNeed::ByField`), bounded.
     Referencing {
         object: ObjectTypeId,
         field: FieldId,
@@ -2482,7 +2484,7 @@ pub fn member_visible(
 
 /// One page of the members of a segment as a reader is shown it (CT-292): of `rows` (a page of
 /// memberships in principal order from the store), those whose subject records the reader may
-/// read; `state` covers the subject record of each (`Need::ByField` of the principal field).
+/// read; `state` covers the subject record of each (`StateNeed::ByField` of the principal field).
 /// The next cursor is the last person examined when the page was full.
 pub fn members_page(
     state: &State,
@@ -2743,7 +2745,7 @@ pub fn test_predicate(
 
 /// Preview a draft predicate over at most [`MAX_PREVIEW`] persons after a cursor (CT-815,
 /// SEG-1542): no state changes; only subject records the caller may read are evaluated and
-/// counted; `records` is the page the store loaded (`Need::PageOf` of `limit` + 1) and `state`
+/// counted; `records` is the page the store loaded (`StateNeed::PageOf` of `limit` + 1) and `state`
 /// covers the records its references reach. The next cursor is the last record examined when
 /// more follow.
 pub fn preview(
@@ -2788,7 +2790,7 @@ pub fn preview(
 
 /// The hop targets every record of `records` needs for a draft or a batch: what [`needs_for`]
 /// names for targets located by id.
-pub fn record_needs(segment: &Segment, state: &State, records: &[Arc<Record>]) -> Vec<Need> {
+pub fn record_needs(segment: &Segment, state: &State, records: &[Arc<Record>]) -> Vec<StateNeed> {
     let targets: Vec<Target> = records
         .iter()
         .filter_map(|r| {

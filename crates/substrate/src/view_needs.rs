@@ -15,8 +15,8 @@ use std::sync::Arc;
 use strata_kernel::ext::*;
 use strata_kernel::query_plan::read_missing;
 use strata_kernel::{
-    read, read_needs, Context, DomainError, ErrorKind, Need, ReadRequest, ReadResult, Record,
-    State, TenantSchema, ViewDef, ViewSection,
+    read, read_needs, Context, DomainError, ErrorKind, ReadRequest, ReadResult, Record, State,
+    StateNeed, TenantSchema, ViewDef, ViewSection,
 };
 
 /// The rows of the single sections read so far, by section name.
@@ -28,7 +28,7 @@ pub fn initial_needs(
     schema: &TenantSchema,
     def: &ViewDef,
     request_of: &impl Fn(&ViewSection, &Done) -> ReadRequest,
-) -> Vec<Need> {
+) -> Vec<StateNeed> {
     let none = Done::new();
     def.sections
         .values()
@@ -44,14 +44,14 @@ pub fn view_reads(
     ctx: &Context,
     def: &ViewDef,
     request_of: &impl Fn(&ViewSection, &Done) -> ReadRequest,
-    asked: &mut Vec<Need>,
+    asked: &mut Vec<StateNeed>,
 ) -> Result<(), DomainError> {
     let Some(tenant) = state.tenant.as_deref() else {
         return Ok(());
     };
     let schema = &tenant.schema;
-    let wanted = |request: &ReadRequest, asked: &mut Vec<Need>| {
-        let missing: Vec<Need> = read_needs(schema, request)
+    let wanted = |request: &ReadRequest, asked: &mut Vec<StateNeed>| {
+        let missing: Vec<StateNeed> = read_needs(schema, request)
             .into_iter()
             .filter(|need| !state.coverage.covers(need))
             .collect();
@@ -93,7 +93,7 @@ fn read_asking(
     state: &State,
     request: &ReadRequest,
     ctx: &Context,
-    asked: &mut Vec<Need>,
+    asked: &mut Vec<StateNeed>,
 ) -> Result<ReadResult, DomainError> {
     let outcome = read(state, request, ctx);
     if let Err(error) = &outcome {
