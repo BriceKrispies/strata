@@ -3,7 +3,7 @@
 //! A query is analysed when it is defined into one of three plans:
 //!
 //! - **Window**: no filter, ordered by nothing or by the record id ascending. A window of at most
-//!   200 records of the type in id order after a cursor (`Need::PageOf`, KRN-1286).
+//!   200 records of the type in id order after a cursor (`StateNeed::PageOf`, KRN-1286).
 //! - **Index**: the filter has, at its top level (alone or as one conjunct of an `and`), a
 //!   condition one field's index answers, and the order is one the index walks in:
 //!   - `field == operand` or `field in list`, ordered by nothing, by the record id ascending or
@@ -13,7 +13,7 @@
 //!
 //!   An operand is a literal, a parameter or `principal`. The field is a declared field of the
 //!   object type that is not a list and has no read condition. The candidates come from
-//!   `Need::IndexPage`: the records whose value of the field lies between two bounds, in the order
+//!   `StateNeed::IndexPage`: the records whose value of the field lies between two bounds, in the order
 //!   of the value (descending when the query orders so) and then the record id, after a position,
 //!   at most 200 at a time. The kernel then applies the whole filter, the read authorization and
 //!   the field redaction to each candidate, exactly as a scan does, so the rows are those a scan
@@ -21,7 +21,7 @@
 //! - **Pair index** (KRN-2920, D-7920): `field == operand` or `field in list` on one field,
 //!   ordered by another attribute (an integer or time field, `$created_at` or `$updated_at`),
 //!   ascending or descending: "posts by this author, newest first". The candidates come from
-//!   `Need::PairPage`: the records whose value of the field is one value, in the order of the
+//!   `StateNeed::PairPage`: the records whose value of the field is one value, in the order of the
 //!   other attribute (a missing or `null` value included, first when ascending) and then the
 //!   record id, after a position, at most 200 at a time; a list of values is one stream per value,
 //!   merged in that order (at most [`MAX_IN_VALUES`] streams). The store keeps an index for
@@ -70,7 +70,7 @@ use crate::limits;
 use crate::read::{redact, visible_in};
 use crate::rules::{insufficient, missing_error, roles_of, Lookup};
 use crate::schema::{Action, FieldDef, FieldType, ObjectTypeDef, QueryDef, Resource, TenantSchema};
-use crate::state::{CoverageExt, Need, Principal, Record, RecordExt, State, TenantStateExt};
+use crate::state::{CoverageExt, Principal, Record, RecordExt, State, StateNeed, TenantStateExt};
 use crate::types::{
     CmpOp, Expr, FieldId, FieldTypeExt, ObjectTypeId, OrderKey, PageCursor, QueryId, RecordId,
     RoleId, Value,
@@ -86,7 +86,7 @@ pub use strata_model_core::types::{IndexBound, IndexPosition};
 /// value longer than this has no index entry. The SQLite adapter's cut-off is this constant.
 pub const INDEX_KEY_BYTES: usize = 240;
 
-/// The candidates one `Need::IndexPage` asks for.
+/// The candidates one `StateNeed::IndexPage` asks for.
 pub const INDEX_PAGE: u32 = limits::MAX_PAGE_SIZE;
 
 /// The most candidates one planned read examines (KRN-2521): eight pages of candidates.
@@ -751,7 +751,7 @@ pub fn scan_warnings(
 }
 
 // ---------------------------------------------------------------------------------------------
-// The candidates of an index page: the reference meaning of Need::IndexPage
+// The candidates of an index page: the reference meaning of StateNeed::IndexPage
 // ---------------------------------------------------------------------------------------------
 
 /// Whether `value` lies between the bounds, in `Value`'s order.
@@ -792,7 +792,7 @@ pub fn is_after(value: &Value, id: RecordId, after: &IndexPosition, descending: 
     index_cmp(value, id, &after.value, after.id, descending) == Ordering::Greater
 }
 
-/// The answer to `Need::IndexPage` from a set of records: those whose value of `field` is a
+/// The answer to `StateNeed::IndexPage` from a set of records: those whose value of `field` is a
 /// single value (not `null`, not a list) between the bounds and after `after`, in the page's
 /// order, at most `limit`. Every store answers exactly this (KRN-2525); the memory store and the
 /// kernel's own lookup compute it here.
@@ -824,7 +824,7 @@ pub fn order_value(record: &Record, attribute: &str) -> Value {
     expr::attribute(Some(record), attribute).unwrap_or(Value::Null)
 }
 
-/// The answer to `Need::PairPage` from a set of records (KRN-2920, KRN-2921): those whose value
+/// The answer to `StateNeed::PairPage` from a set of records (KRN-2920, KRN-2921): those whose value
 /// of `field` is the single value `value`, in the order of their value of the attribute `order`
 /// (reversed when descending; a missing or `null` value is the least) and then the record id
 /// ascending, after the position `after` (a value of `order` and a record id), at most `limit`.
@@ -854,12 +854,12 @@ pub fn pair_page<'a>(
 }
 
 /// A page of candidates through the snapshot, which must cover it.
-fn fetch<'a>(lookup: Lookup<'a>, need: Need) -> Result<Vec<&'a Arc<Record>>, DomainError> {
+fn fetch<'a>(lookup: Lookup<'a>, need: StateNeed) -> Result<Vec<&'a Arc<Record>>, DomainError> {
     if !lookup.coverage.covers(&need) {
         return Err(insufficient(need));
     }
     Ok(match &need {
-        Need::IndexPage {
+        StateNeed::IndexPage {
             object,
             field,
             lower,
@@ -876,7 +876,7 @@ fn fetch<'a>(lookup: Lookup<'a>, need: Need) -> Result<Vec<&'a Arc<Record>>, Dom
             after.as_ref(),
             *limit,
         ),
-        Need::PairPage {
+        StateNeed::PairPage {
             object,
             field,
             value,
@@ -1128,12 +1128,12 @@ fn index_need(
     lower: IndexBound,
     upper: IndexBound,
     after: Option<IndexPosition>,
-) -> Need {
+) -> StateNeed {
     match &plan.order {
         PlanOrder::By {
             attribute,
             descending,
-        } => Need::PairPage {
+        } => StateNeed::PairPage {
             object: def.object.clone(),
             field: plan.field.clone(),
             value: lower.value,
@@ -1142,7 +1142,7 @@ fn index_need(
             after,
             limit: INDEX_PAGE,
         },
-        order => Need::IndexPage {
+        order => StateNeed::IndexPage {
             object: def.object.clone(),
             field: plan.field.clone(),
             lower,
@@ -1197,19 +1197,19 @@ pub(crate) fn named_needs(
     asked: Option<u32>,
     cursor: Option<&PageCursor>,
     stats: Option<&TypeStats>,
-) -> Vec<Need> {
+) -> Vec<StateNeed> {
     if page_size(def, asked).is_err() {
         return Vec::new();
     }
     let window = |after: Option<RecordId>| {
-        vec![Need::PageOf {
+        vec![StateNeed::PageOf {
             object: def.object.clone(),
             after,
             limit: limits::MAX_PAGE_SIZE,
         }]
     };
     let scan = || {
-        vec![Need::PageOf {
+        vec![StateNeed::PageOf {
             object: def.object.clone(),
             after: None,
             limit: limits::MAX_SCAN_RECORDS + 1,
@@ -1318,7 +1318,7 @@ fn followed(expr: &Expr, out: &mut BTreeSet<String>) {
 struct Collector {
     /// The reference fields of the object type those expressions follow.
     fields: BTreeSet<String>,
-    found: BTreeSet<Need>,
+    found: BTreeSet<StateNeed>,
 }
 
 impl Collector {
@@ -1396,7 +1396,7 @@ impl Collector {
             else {
                 continue;
             };
-            let need = Need::Record {
+            let need = StateNeed::Record {
                 object: object.clone(),
                 id: *target,
             };
@@ -1433,7 +1433,7 @@ impl<'a> Reader<'a> {
         match outcome {
             Err(error)
                 if matches!(error.kind, ErrorKind::InsufficientState)
-                    && matches!(error.missing, Some(Need::Record { .. })) =>
+                    && matches!(error.missing, Some(StateNeed::Record { .. })) =>
             {
                 collector.note(self.lookup, record);
                 Ok(instead())
@@ -1606,7 +1606,7 @@ impl<'a> Reader<'a> {
         node: RecordId,
         name: &str,
     ) -> Result<Vec<Arc<Record>>, DomainError> {
-        let need = Need::PairPage {
+        let need = StateNeed::PairPage {
             object: object.clone(),
             field: via.clone(),
             value: Value::Ref(node),
@@ -2009,8 +2009,8 @@ fn read_named_with(
 /// A row passed over takes no part in the page, so the run examines at least the candidates the
 /// read itself examines once they are loaded: loading what it names answers every one of them in
 /// the same round, and a read takes at most one round per page of candidates it examines, whatever
-/// its page size. The records are named one by one (`Need::Record`), never as their object type.
-pub fn read_missing(state: &State, request: &ReadRequest, ctx: &Context) -> Vec<Need> {
+/// its page size. The records are named one by one (`StateNeed::Record`), never as their object type.
+pub fn read_missing(state: &State, request: &ReadRequest, ctx: &Context) -> Vec<StateNeed> {
     read_missing_with_stats(state, request, ctx, None)
 }
 
@@ -2020,7 +2020,7 @@ pub fn read_missing_with_stats(
     request: &ReadRequest,
     ctx: &Context,
     stats: Option<&TypeStats>,
-) -> Vec<Need> {
+) -> Vec<StateNeed> {
     let Some(tenant) = state
         .tenant
         .as_deref()
@@ -2033,7 +2033,7 @@ pub fn read_missing_with_stats(
         coverage: &state.coverage,
     };
     let roles = roles_of(tenant, &ctx.principal);
-    let mut found: BTreeSet<Need> = BTreeSet::new();
+    let mut found: BTreeSet<StateNeed> = BTreeSet::new();
     match request {
         ReadRequest::Named {
             query,

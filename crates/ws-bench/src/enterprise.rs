@@ -39,8 +39,9 @@ use strata_corpus::{
 use strata_kernel::ext::{DomainErrorExt, RecordExt, TenantStateExt};
 use strata_kernel::{
     Context, FieldDef, FieldId, FieldType, Intent, LedgerAmount, LedgerOrder, LedgerPoolName,
-    LedgerPostingRequest, LedgerScope, LedgerUnit, Need, ObjectTypeDef, ObjectTypeId, Principal,
-    PrincipalId, ReadRequest, RecordId, SchemaChange, TenantId, TenantState, Timestamp, Value,
+    LedgerPostingRequest, LedgerScope, LedgerUnit, ObjectTypeDef, ObjectTypeId, Principal,
+    PrincipalId, ReadRequest, RecordId, SchemaChange, StateNeed, TenantId, TenantState, Timestamp,
+    Value,
 };
 use strata_storage_api::{query, Store};
 
@@ -684,9 +685,9 @@ impl CorpusTenant for EnterpriseTenant {
         variants.get(n as usize % variants.len()).cloned()
     }
 
-    fn ledger_need(&self, n: u64) -> Option<Need> {
+    fn ledger_need(&self, n: u64) -> Option<StateNeed> {
         let (unit, _) = self.ledger.get(n as usize % self.ledger.len().max(1))?;
-        Some(Need::Ledger(strata_kernel::LedgerNeed::Ranked {
+        Some(StateNeed::Ledger(strata_kernel::LedgerNeed::Ranked {
             unit: unit.clone(),
             scope: LedgerScope::new("").ok()?,
             order: LedgerOrder::GreatestFirst,
@@ -721,7 +722,7 @@ impl CorpusTenant for EnterpriseTenant {
                     .store
                     .load(
                         &self.tenant,
-                        &[Need::ByField {
+                        &[StateNeed::ByField {
                             object: object.clone(),
                             field: field.clone(),
                             value: Value::Str(first.clone()),

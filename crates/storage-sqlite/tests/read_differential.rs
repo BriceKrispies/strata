@@ -235,7 +235,7 @@ fn reads_run_the_same_on_the_kernel_the_memory_store_and_sqlite() {
     agree_everywhere(&fixture(&lean_dir()), "fixture");
 }
 
-/// Every store's index pages hold exactly what the Need names, which the read differential
+/// Every store's index pages hold exactly what the StateNeed names, which the read differential
 /// cannot see.
 #[test]
 fn index_pages_hold_exactly_what_the_need_names() {

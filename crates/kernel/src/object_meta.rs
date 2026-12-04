@@ -20,8 +20,8 @@
 use crate::rules::Lookup;
 use crate::schema::{TenantSchema, TenantSchemaExt, WorkflowDefExt};
 use crate::types::{
-    owner_role, public_role, DataSubject, DomainError, FieldType, FieldTypeExt, Need,
-    ObjectTypeDef, ObjectTypeId, PublicationDef, Record, RetentionStart, SchemaChange, TenantState,
+    owner_role, public_role, DataSubject, DomainError, FieldType, FieldTypeExt, ObjectTypeDef,
+    ObjectTypeId, PublicationDef, Record, RetentionStart, SchemaChange, StateNeed, TenantState,
 };
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -311,9 +311,9 @@ pub fn removals(changes: &[SchemaChange]) -> Vec<(&ObjectTypeId, bool)> {
 
 /// The state the decision of `changes` needs beyond the records of the types they touch: every
 /// record of each object type they remove.
-pub fn removal_needs(changes: &[SchemaChange], out: &mut BTreeSet<Need>) {
+pub fn removal_needs(changes: &[SchemaChange], out: &mut BTreeSet<StateNeed>) {
     for (object, _) in removals(changes) {
-        out.insert(Need::AllOf(object.clone()));
+        out.insert(StateNeed::AllOf(object.clone()));
     }
 }
 

@@ -23,7 +23,7 @@ use crate::{parse_nonce, Error, Result, Stamp};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
-use strata_kernel::{Intent, Need, ObjectTypeId, Principal, RecordId, RoleId, StateRevision};
+use strata_kernel::{Intent, ObjectTypeId, Principal, RecordId, RoleId, StateNeed, StateRevision};
 use strata_storage_api::{archive, Store};
 
 /// The longest window a report may declare: 366 days of 24 hours (SCL-035).
@@ -843,7 +843,7 @@ impl ProjectionDb {
             loop {
                 let page = store.load_at(
                     &self.tenant,
-                    &[Need::PageOf {
+                    &[StateNeed::PageOf {
                         object: object.clone(),
                         after: after.map(RecordId),
                         limit: BUILD_PAGE,

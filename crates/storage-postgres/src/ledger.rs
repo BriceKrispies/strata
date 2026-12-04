@@ -1,6 +1,6 @@
 //! The tenant ledger in a tenant schema (D-5000 to D-5013), as the SQLite adapter keeps it in a
 //! tenant file: account headers and entries written in the transaction of the commit that decided
-//! them (LDG-009), and the answers to the ledger's needs (`Need::Ledger`).
+//! them (LDG-009), and the answers to the ledger's needs (`StateNeed::Ledger`).
 //!
 //! `ledger_entries` is append-only (LDG-022): a trigger refuses every `DELETE`, and every `UPDATE`
 //! except the one erasure makes, which clears `caused_by` and nothing else (LDG-027, LDG-028). The

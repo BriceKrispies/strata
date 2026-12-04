@@ -58,7 +58,7 @@ use crate::limits;
 use crate::read::{redact, visible_in};
 use crate::rules::{roles_of, Lookup};
 use crate::schema::{FieldType, ObjectTypeDef, TenantSchema};
-use crate::state::{Need, Principal, Record, RecordExt, State, TenantState};
+use crate::state::{Principal, Record, RecordExt, State, StateNeed, TenantState};
 use crate::types::{
     FieldId, FieldTypeExt, ObjectTypeId, RecordId, SchemaChange, SchemaVersion, StateRevision,
     Value,
@@ -594,7 +594,7 @@ pub trait Source {
     fn candidates(&mut self, probe: &Probe) -> Result<Vec<Candidate>, Self::Error>;
     /// A snapshot that holds at least the state `needs` names; with no needs, the header of the
     /// tenant.
-    fn load(&mut self, needs: &[Need]) -> Result<State, Self::Error>;
+    fn load(&mut self, needs: &[StateNeed]) -> Result<State, Self::Error>;
 }
 
 /// The cursor of a candidate.
@@ -615,9 +615,9 @@ fn decide_loaded<S: Source>(
     room: usize,
     ctx: &Context,
 ) -> Result<Decided, S::Error> {
-    let mut needs: Vec<Need> = candidates
+    let mut needs: Vec<StateNeed> = candidates
         .iter()
-        .map(|candidate| Need::Record {
+        .map(|candidate| StateNeed::Record {
             object: object.clone(),
             id: candidate.id,
         })
@@ -633,7 +633,7 @@ fn decide_loaded<S: Source>(
                 // A rule that follows a reference reaches a record per row: load the whole type
                 // it points into, so one more round answers every row.
                 let more = match need {
-                    Need::Record { object, .. } => Need::AllOf(object),
+                    StateNeed::Record { object, .. } => StateNeed::AllOf(object),
                     other => other,
                 };
                 if needs.contains(&more) {

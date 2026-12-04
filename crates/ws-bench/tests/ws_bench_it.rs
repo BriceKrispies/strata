@@ -308,7 +308,7 @@ mod lock_scope {
     use std::sync::{Arc, Barrier, Mutex};
     use std::time::Duration;
     use strata_kernel::testkit::*;
-    use strata_kernel::{Intent, Need, Principal, RecordId, TenantId};
+    use strata_kernel::{Intent, Principal, RecordId, StateNeed, TenantId};
     use strata_storage_api::memory::MemoryStore;
     use strata_storage_api::resident::{HeldHeader, HeldLoad, ResidentStore};
     use strata_storage_api::{execute, Commit, Receipt, Store, StoreResult};
@@ -349,7 +349,7 @@ mod lock_scope {
             &self,
             inner: &dyn Store,
             tenant: &TenantId,
-            needs: &[Need],
+            needs: &[StateNeed],
             held: Option<&HeldHeader>,
         ) -> StoreResult<HeldLoad> {
             self.inside(tenant, || inner.load_at_held(tenant, needs, held))
@@ -404,7 +404,7 @@ mod lock_scope {
         for n in 0..5u64 {
             let resident = resident.clone();
             jobs.push(Box::new(move || {
-                let needs = [Need::Record {
+                let needs = [StateNeed::Record {
                     object: object("note"),
                     id: RecordId(900 + n),
                 }];
@@ -436,7 +436,7 @@ mod lock_scope {
             .map(|name| {
                 let resident = resident.clone();
                 Box::new(move || {
-                    let needs = [Need::Record {
+                    let needs = [StateNeed::Record {
                         object: object("note"),
                         id: RecordId(950),
                     }];

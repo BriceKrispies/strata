@@ -9,9 +9,9 @@ use std::sync::Arc;
 use strata_backend::app::SealKey;
 use strata_backend::subject_keys::{InProcessKeyService, SubjectKeys};
 use strata_kernel::{
-    DataSubject, ExistingData, FieldDef, FieldId, FieldType, Intent, Need, ObjectTypeId,
+    DataSubject, ExistingData, FieldDef, FieldId, FieldType, Intent, ObjectTypeId,
     PersonalDeclaration, PersonalKind, Principal, PrincipalId, Record, RecordId, RetentionRule,
-    RetentionStart, SchemaChange, TenantId, Timestamp, Value,
+    RetentionStart, SchemaChange, StateNeed, TenantId, Timestamp, Value,
 };
 use strata_storage_api::memory::MemoryStore;
 use strata_storage_api::resident::ResidentStore;
@@ -179,7 +179,7 @@ fn record(store: &dyn Store, site: &TenantId, id: u64) -> Option<Arc<Record>> {
     let state = store
         .load(
             site,
-            &[Need::Record {
+            &[StateNeed::Record {
                 object: object(),
                 id: RecordId(id),
             }],
@@ -320,13 +320,13 @@ fn no_plaintext_personal_value_appears_in_a_resident_key_with_legacy_plain_rows(
     // Rows written before sealing: through the storage, not the sealed store. They hold the plain
     // values, and the schema declares the fields personal.
     let alpha = populated(h.raw.as_ref(), "alpha");
-    let looked_up = |need: Need| {
+    let looked_up = |need: StateNeed| {
         h.first
             .load(&alpha, &[need])
             .expect("a load through the working set under sealing")
     };
     // The lookups of a personal field, in every form the sealing plan translates.
-    let by_field = looked_up(Need::ByField {
+    let by_field = looked_up(StateNeed::ByField {
         object: object(),
         field: field("email"),
         value: Value::Str(ADA_EMAIL.into()),
@@ -336,11 +336,11 @@ fn no_plaintext_personal_value_appears_in_a_resident_key_with_legacy_plain_rows(
         .cloned()
         .expect("the plain row is found by its plain value");
     assert_eq!(email_of(&found), Value::Str(ADA_EMAIL.into()));
-    looked_up(Need::ByFields {
+    looked_up(StateNeed::ByFields {
         object: object(),
         fields: [(field("email"), Value::Str(ADA_EMAIL.into()))].into(),
     });
-    looked_up(Need::AllOf(object()));
+    looked_up(StateNeed::AllOf(object()));
     record(h.first.as_ref(), &alpha, 1).expect("Ada's profile");
     record(h.first.as_ref(), &alpha, 2).expect("Grace's profile");
 

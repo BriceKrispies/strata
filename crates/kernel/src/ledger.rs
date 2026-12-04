@@ -14,7 +14,7 @@
 //!   ([`LedgerNeed::Limit`]). A unit may declare an expiry of its credits
 //!   ([`crate::ledger_expiry`]); reads may be bounded by policies ([`crate::ledger_policy`]).
 //! - The accounts and entries are state, `TenantState::ledger` ([`LedgerState`]), loaded through
-//!   [`Need::Ledger`] and changed only by [`DeltaOp::Ledger`]. An account's header (balance, last
+//!   [`StateNeed::Ledger`] and changed only by [`DeltaOp::Ledger`]. An account's header (balance, last
 //!   entry number, the credits of the current periods) loads without its entries (K-100).
 //! - A posting is the pure decision [`post`] (contract `decide-ledger-posting`, CT-280). It
 //!   checks no capability: the direct intent `PostLedger` checks `ledger-post` before calling it
@@ -39,7 +39,7 @@ use crate::ledger_policy;
 use crate::limits;
 use crate::rules::{holds_any, insufficient, Lookup};
 use crate::schema::{Grant, TenantSchema};
-use crate::state::{CoverageExt, Need, Principal, State, TenantState};
+use crate::state::{CoverageExt, Principal, State, StateNeed, TenantState};
 use crate::types::{
     LedgerAccount, LedgerAccountId, LedgerAccountRank, LedgerAmount, LedgerBalance,
     LedgerDeclarations, LedgerDefinitionRef, LedgerDefinitions, LedgerDelta, LedgerEntry,
@@ -138,7 +138,7 @@ fn loaded_entries<'a>(tenant: &'a TenantState, account: &LedgerAccountId) -> &'a
 
 /// Whether the snapshot answers a ledger need; when it does not, the refusal that asks for it.
 fn require(state: &State, need: LedgerNeed) -> Result<(), DomainError> {
-    let need = Need::Ledger(need);
+    let need = StateNeed::Ledger(need);
     if state.coverage.covers(&need) {
         Ok(())
     } else {
@@ -323,7 +323,7 @@ pub struct Posted {
 }
 
 /// The needs of one posting: the account's header and the entry of its idempotency key.
-pub fn posting_needs(tenant: &TenantId, request: &LedgerPostingRequest) -> Vec<Need> {
+pub fn posting_needs(tenant: &TenantId, request: &LedgerPostingRequest) -> Vec<StateNeed> {
     let account = account_id(
         tenant,
         &request.owner,
@@ -331,13 +331,13 @@ pub fn posting_needs(tenant: &TenantId, request: &LedgerPostingRequest) -> Vec<N
         scope_text(&request.scope),
     );
     vec![
-        Need::Ledger(LedgerNeed::Account { account }),
-        Need::Ledger(LedgerNeed::EntryByKey {
+        StateNeed::Ledger(LedgerNeed::Account { account }),
+        StateNeed::Ledger(LedgerNeed::EntryByKey {
             account,
             key: request.idempotency_key.clone(),
         }),
         // The limit of this account and no other (D-6554, WG-5172).
-        Need::Ledger(LedgerNeed::Limit {
+        StateNeed::Ledger(LedgerNeed::Limit {
             owner: request.owner.clone(),
             unit: request.unit.clone(),
             scope: scope_value(scope_text(&request.scope)),
@@ -346,7 +346,7 @@ pub fn posting_needs(tenant: &TenantId, request: &LedgerPostingRequest) -> Vec<N
 }
 
 /// The needs of the postings of a `PostLedger` intent, each once.
-pub fn intent_needs(tenant: &TenantId, postings: &[LedgerPostingRequest]) -> Vec<Need> {
+pub fn intent_needs(tenant: &TenantId, postings: &[LedgerPostingRequest]) -> Vec<StateNeed> {
     let mut out = BTreeSet::new();
     for request in postings {
         out.extend(posting_needs(tenant, request));
@@ -1533,11 +1533,11 @@ pub fn tree_needs(
     pool: &crate::types::LedgerPoolName,
     unit: &LedgerUnit,
     scope: &str,
-) -> Vec<Need> {
+) -> Vec<StateNeed> {
     pool_tree(&tenant.schema, pool)
         .into_iter()
         .map(|pool| {
-            Need::Ledger(LedgerNeed::Account {
+            StateNeed::Ledger(LedgerNeed::Account {
                 account: account_id(&tenant.id, &LedgerOwner::Pool { pool }, unit, scope),
             })
         })
@@ -1699,25 +1699,29 @@ pub fn limit_ops(changes: &[SchemaChange]) -> Vec<DeltaOp> {
 
 /// The needs of the ledger changes of a schema change: whether an account names a unit or a
 /// pool being removed (LDG-1549).
-pub fn schema_change_needs(changes: &[SchemaChange]) -> Vec<Need> {
+pub fn schema_change_needs(changes: &[SchemaChange]) -> Vec<StateNeed> {
     changes
         .iter()
         .filter_map(|change| match change {
             SchemaChange::RemoveLedgerDefinition(LedgerDefinitionRef::Unit { unit }) => {
-                Some(Need::Ledger(LedgerNeed::UnitUsed { unit: unit.clone() }))
+                Some(StateNeed::Ledger(LedgerNeed::UnitUsed {
+                    unit: unit.clone(),
+                }))
             }
             SchemaChange::RemoveLedgerDefinition(LedgerDefinitionRef::Pool { pool }) => {
-                Some(Need::Ledger(LedgerNeed::PoolUsed { pool: pool.clone() }))
+                Some(StateNeed::Ledger(LedgerNeed::PoolUsed {
+                    pool: pool.clone(),
+                }))
             }
             // The account limits, to count them against the ceiling (LDG-1550).
             SchemaChange::SetLedgerLimit(limit) if limit.owner.is_some() => {
-                Some(Need::Ledger(LedgerNeed::Limits))
+                Some(StateNeed::Ledger(LedgerNeed::Limits))
             }
             SchemaChange::RemoveLedgerDefinition(LedgerDefinitionRef::Limit {
                 unit,
                 owner: Some(owner),
                 scope,
-            }) => Some(Need::Ledger(LedgerNeed::Limit {
+            }) => Some(StateNeed::Ledger(LedgerNeed::Limit {
                 owner: owner.clone(),
                 unit: unit.clone(),
                 scope: scope_value(scope_text(scope)),
@@ -1751,7 +1755,7 @@ pub fn check_removals(
             ),
             _ => continue,
         };
-        let need = Need::Ledger(need);
+        let need = StateNeed::Ledger(need);
         if !lookup.coverage.covers(&need) {
             return Err(insufficient(need));
         }
@@ -1785,7 +1789,7 @@ fn check_limits(
         match change {
             SchemaChange::SetLedgerLimit(limit) if limit.owner.is_some() => {
                 if held.is_none() {
-                    let need = Need::Ledger(LedgerNeed::Limits);
+                    let need = StateNeed::Ledger(LedgerNeed::Limits);
                     if !lookup.coverage.covers(&need) {
                         return Err(insufficient(need));
                     }
@@ -1836,7 +1840,7 @@ fn check_limits(
                     }
                     continue;
                 }
-                let need = Need::Ledger(LedgerNeed::Limit {
+                let need = StateNeed::Ledger(LedgerNeed::Limit {
                     owner: owner.clone(),
                     unit: unit.clone(),
                     scope: scope_value(&scope),
@@ -1957,8 +1961,8 @@ pub fn balance_needs(
     owner: &LedgerOwner,
     unit: &LedgerUnit,
     scope: &str,
-) -> Vec<Need> {
-    vec![Need::Ledger(LedgerNeed::Account {
+) -> Vec<StateNeed> {
+    vec![StateNeed::Ledger(LedgerNeed::Account {
         account: account_id(tenant, owner, unit, scope),
     })]
 }
@@ -2040,12 +2044,12 @@ pub fn entries_needs(
     scope: &str,
     after: Option<u64>,
     limit: Option<u32>,
-) -> Result<Vec<Need>, DomainError> {
+) -> Result<Vec<StateNeed>, DomainError> {
     let limit = page(limit, DEFAULT_ENTRY_PAGE, MAX_ENTRY_PAGE)?;
     let account = account_id(tenant, owner, unit, scope);
     Ok(vec![
-        Need::Ledger(LedgerNeed::Account { account }),
-        Need::Ledger(LedgerNeed::Entries {
+        StateNeed::Ledger(LedgerNeed::Account { account }),
+        StateNeed::Ledger(LedgerNeed::Entries {
             account,
             after,
             limit: limit + 1,
@@ -2132,7 +2136,7 @@ pub fn ranked_needs(
     order: LedgerOrder,
     offset: u32,
     limit: Option<u32>,
-) -> Result<Vec<Need>, DomainError> {
+) -> Result<Vec<StateNeed>, DomainError> {
     let limit = page(limit, DEFAULT_RANK_PAGE, MAX_RANK_PAGE)?;
     let examined = u64::from(offset) + u64::from(limit);
     if examined > u64::from(limits::MAX_LEDGER_RANK_SCAN) {
@@ -2145,7 +2149,7 @@ pub fn ranked_needs(
             ),
         ));
     }
-    Ok(vec![Need::Ledger(LedgerNeed::Ranked {
+    Ok(vec![StateNeed::Ledger(LedgerNeed::Ranked {
         unit: unit.clone(),
         scope: scope_value(scope),
         order,
@@ -2182,7 +2186,7 @@ pub fn read_ranked(
         return Err(unknown_unit(unit));
     }
     let need = ranked_needs(unit, scope, order, offset, limit)?;
-    let Some(Need::Ledger(need)) = need.into_iter().next() else {
+    let Some(StateNeed::Ledger(need)) = need.into_iter().next() else {
         unreachable!("ranked_needs names one ledger need");
     };
     let limit = page(limit, DEFAULT_RANK_PAGE, MAX_RANK_PAGE)?;

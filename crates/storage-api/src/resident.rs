@@ -18,7 +18,7 @@
 //!   and skips decoding the header's documents only when they are equal. A generation changes with
 //!   every change to what a load returns, so equal generations mean an equal header, and a
 //!   foreign write, a restore, a nonce rotation or a removal makes the next load decode again.
-//! - **Records, present or absent.** A [`Need::Record`] is answered from an entry when the entry's
+//! - **Records, present or absent.** A [`StateNeed::Record`] is answered from an entry when the entry's
 //!   stamp is the generation the load reads in its own transaction. The seam is the same
 //!   `load_at_held`: the wrapper asks the adapter only for the needs it holds no entry for (with no
 //!   needs at all, a load reads the header and the counters), and compares the generation that
@@ -318,7 +318,7 @@ pub fn invalidated_by(delta: &StateDelta) -> Invalidated {
 /// What a read asks for.
 #[derive(Clone, Copy)]
 enum Read<'a> {
-    Needs(&'a [Need]),
+    Needs(&'a [StateNeed]),
     Complete,
 }
 
@@ -604,22 +604,22 @@ impl ResidentStore {
         let mut guard = unpoisoned(&slot);
         let held = &mut *guard;
         let header = held.header.as_ref().map(|r| r.held.clone());
-        let run = |needs: &[Need]| match what {
+        let run = |needs: &[StateNeed]| match what {
             Read::Needs(_) => self.inner.load_at_held(tenant, needs, header.as_ref()),
             Read::Complete => self.inner.load_complete_at_held(tenant, header.as_ref()),
         };
-        let wanted: &[Need] = match what {
+        let wanted: &[StateNeed] = match what {
             Read::Needs(needs) => needs,
             Read::Complete => &[],
         };
 
         // What the entries answer, and what is left for the store.
         let mut hits: Vec<(RecordKey, Option<Arc<Record>>, u64)> = Vec::new();
-        let mut rest: Vec<Need> = Vec::new();
+        let mut rest: Vec<StateNeed> = Vec::new();
         let mut probes: Vec<RecordKey> = Vec::new();
         for need in wanted {
             match need {
-                Need::Record { object, id } if self.records => {
+                StateNeed::Record { object, id } if self.records => {
                     let key = (object.clone(), *id);
                     if let Some(entry) = held.records.get_mut(&key) {
                         entry.referenced = true;
@@ -633,7 +633,7 @@ impl ResidentStore {
             }
         }
 
-        let first: &[Need] = if hits.is_empty() { wanted } else { &rest };
+        let first: &[StateNeed] = if hits.is_empty() { wanted } else { &rest };
         let mut answered = match run(first) {
             Ok(answered) => answered,
             Err(error) => {
@@ -809,7 +809,7 @@ impl ResidentStore {
 }
 
 impl Store for ResidentStore {
-    fn load_at(&self, tenant: &TenantId, needs: &[Need]) -> StoreResult<Loaded> {
+    fn load_at(&self, tenant: &TenantId, needs: &[StateNeed]) -> StoreResult<Loaded> {
         self.read(tenant, Read::Needs(needs))
     }
 

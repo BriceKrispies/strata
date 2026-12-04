@@ -131,9 +131,9 @@
 //!      declaration, template, token or product record.
 //!  13. Not exercised, and not mirrored: planned named queries (`strata_kernel::query_plan`,
 //!      KRN-2520 to KRN-2524, KRN-2920 to KRN-2923). The hand-written kernel serves a query whose
-//!      filter has an indexable condition from `Need::IndexPage` candidates, and an equality or a
+//!      filter has an indexable condition from `StateNeed::IndexPage` candidates, and an equality or a
 //!      list of values on one field ordered by another attribute (a pair plan,
-//!      `PlanOrder::By`) from `Need::PairPage` candidates, pages them with a `PageCursor::At` or
+//!      `PlanOrder::By`) from `StateNeed::PairPage` candidates, pages them with a `PageCursor::At` or
 //!      `After` cursor, plans `read_needs` as index and pair pages, evaluates every query filter
 //!      and order on the record as the reader receives it, and adds a `query-plan:<query>`
 //!      warning, with the one change that would plan the query (`plan_hint`), to the evidence of
@@ -1866,7 +1866,7 @@ fn compare_attributed(state: &State, intent: &Intent, context: &Context, tally: 
     }
     let mut attributed = TenantState::clone(tenant);
     attributed.schema = std::sync::Arc::new(schema);
-    let planned: BTreeSet<Need> = needs(Some(attributed.schema.as_ref()), intent)
+    let planned: BTreeSet<StateNeed> = needs(Some(attributed.schema.as_ref()), intent)
         .into_iter()
         .collect();
     let complete = State {
@@ -2167,7 +2167,7 @@ fn compare_following_reads(world: &World, now: i64, tally: &mut Tally) {
                 let context = ctx(tenant, principal_of(actor_tenant, actor), now);
                 for request in &requests {
                     compare_read(&complete, request, &context, tally);
-                    let planned: BTreeSet<Need> = complete
+                    let planned: BTreeSet<StateNeed> = complete
                         .tenant
                         .as_deref()
                         .map(|t| read_needs(&t.schema, request))

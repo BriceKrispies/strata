@@ -1276,7 +1276,7 @@ fn a_scope_that_follows_a_reference_names_the_record_it_needs() {
     let mut thin = TenantState::clone(full.tenant.as_deref().unwrap());
     thin.records.remove(&object("person"));
     let request = named_read("notes_by_rank");
-    let wanted: BTreeSet<Need> = read_needs(&thin.schema, &request).into_iter().collect();
+    let wanted: BTreeSet<StateNeed> = read_needs(&thin.schema, &request).into_iter().collect();
     let state = State {
         tenant_id: tenant_id("alpha"),
         tenant: Some(Arc::new(thin)),
@@ -1285,7 +1285,7 @@ fn a_scope_that_follows_a_reference_names_the_record_it_needs() {
     let context = ctx("alpha", user("alpha:stranger"), NOW + 60);
     let missing = strata_kernel::query_plan::read_missing(&state, &request, &context);
     assert!(
-        missing.contains(&Need::Record {
+        missing.contains(&StateNeed::Record {
             object: object("person"),
             id: RecordId(3)
         }),

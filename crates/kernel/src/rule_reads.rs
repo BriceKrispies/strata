@@ -16,14 +16,14 @@
 //! - `setting(name)` is the value [`settings::resolve`] gives the acting principal (SET-010). The
 //!   overrides of the settings are loaded with the tenant, so the read asks for no need of its own.
 //!
-//! `in_segment(name)` is not here: a decision's snapshot holds no segment membership and `Need`
+//! `in_segment(name)` is not here: a decision's snapshot holds no segment membership and `StateNeed`
 //! has no variant that asks for one, so a membership read waits for that need (D-6544).
 
 use crate::intent::{DomainError, DomainErrorExt, ErrorKind};
 use crate::ledger;
 use crate::rules::{insufficient, Lookup};
 use crate::settings;
-use crate::state::{CoverageExt, Need, Principal};
+use crate::state::{CoverageExt, Principal, StateNeed};
 use crate::types::{
     LedgerAccountId, LedgerNeed, LedgerOwner, LedgerUnit, SettingId, TenantId, Value,
 };
@@ -54,9 +54,9 @@ pub fn balance_need(
     principal: &Principal,
     unit: &str,
     scope: &str,
-) -> Option<Need> {
+) -> Option<StateNeed> {
     balance_account(tenant, principal, unit, scope)
-        .map(|account| Need::Ledger(LedgerNeed::Account { account }))
+        .map(|account| StateNeed::Ledger(LedgerNeed::Account { account }))
 }
 
 /// The value of `balance(unit, scope)` for `principal` over the snapshot `lookup` reads (CMS-1547):
@@ -86,7 +86,7 @@ pub fn balance(
     let Some(account) = balance_account(&lookup.tenant.id, principal, unit, scope) else {
         return Ok(Value::Null);
     };
-    let need = Need::Ledger(LedgerNeed::Account { account });
+    let need = StateNeed::Ledger(LedgerNeed::Account { account });
     if !lookup.coverage.covers(&need) {
         return Err(insufficient(need));
     }

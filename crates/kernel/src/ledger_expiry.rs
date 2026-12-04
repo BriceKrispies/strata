@@ -32,7 +32,7 @@ use crate::ledger::{self, Decided, LEDGER_CONFIGURE};
 use crate::ledger_chain;
 use crate::rules::holds_any;
 use crate::schema::{Grant, TenantSchema};
-use crate::state::{CoverageExt, Need, Principal, State, TenantState};
+use crate::state::{CoverageExt, Principal, State, StateNeed, TenantState};
 use crate::types::{
     LedgerAccount, LedgerAmount, LedgerBucket, LedgerDelta, LedgerEntry, LedgerExpiry, LedgerNeed,
     LedgerPeriod, LedgerPostingResult, LedgerUnit, Timestamp,
@@ -181,8 +181,8 @@ pub fn due_accounts<'a>(
 }
 
 /// The needs of an `ExpireLedger` intent: the due accounts, at most one batch.
-pub fn needs(unit: &LedgerUnit, cutoff: Timestamp) -> Vec<Need> {
-    vec![Need::Ledger(LedgerNeed::Expiring {
+pub fn needs(unit: &LedgerUnit, cutoff: Timestamp) -> Vec<StateNeed> {
+    vec![StateNeed::Ledger(LedgerNeed::Expiring {
         unit: unit.clone(),
         cutoff: cutoff.0,
         limit: EXPIRY_BATCH,
@@ -260,8 +260,8 @@ pub fn decide(
         cutoff: cutoff_at.0,
         limit: EXPIRY_BATCH,
     };
-    if !state.coverage.covers(&Need::Ledger(need.clone())) {
-        return Err(crate::rules::insufficient(Need::Ledger(need)));
+    if !state.coverage.covers(&StateNeed::Ledger(need.clone())) {
+        return Err(crate::rules::insufficient(StateNeed::Ledger(need)));
     }
     let due = due_accounts(
         tenant.ledger.iter().flat_map(|l| l.accounts.values()),

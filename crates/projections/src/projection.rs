@@ -29,7 +29,8 @@ use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 use strata_kernel::{
-    DeltaOp, DomainEvent, EventBody, Need, ObjectTypeId, Principal, Record, StateRevision, TenantId,
+    DeltaOp, DomainEvent, EventBody, ObjectTypeId, Principal, Record, StateNeed, StateRevision,
+    TenantId,
 };
 use strata_storage_api::{Commit, Receipt, Store};
 
@@ -451,7 +452,7 @@ impl ProjectionDb {
             for _ in 0..max_pages.max(1) {
                 let loaded = store.load_at(
                     &self.tenant,
-                    &[Need::PageOf {
+                    &[StateNeed::PageOf {
                         object: def.object.clone(),
                         after: position.map(strata_kernel::RecordId),
                         limit: BUILD_PAGE,

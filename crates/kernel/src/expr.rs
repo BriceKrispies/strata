@@ -23,7 +23,7 @@ use crate::intent::{DomainError, DomainErrorExt, ErrorKind};
 use crate::limits;
 use crate::rules::Lookup;
 use crate::schema::{FieldDef, ObjectTypeDef};
-use crate::state::{Need, Principal, Record, RecordExt};
+use crate::state::{Principal, Record, RecordExt, StateNeed};
 pub use crate::types::{ArithOp, CmpOp, DurationUnit, Expr, Scope};
 use crate::types::{
     FieldId, FieldType, FieldTypeExt, ObjectTypeId, RecordId, RoleId, Timestamp, Value,
@@ -44,12 +44,12 @@ pub use language::{check, parse, EvalError, Shape};
 /// environment's [`Lookup`]. Where [`eval`] could not follow it (no lookup, no record in the
 /// scope, a null or non-reference value, a field that is not a single reference) there is no
 /// need to name.
-pub fn missing(expr: &Expr, env: &Env<'_>) -> Option<Need> {
+pub fn missing(expr: &Expr, env: &Env<'_>) -> Option<StateNeed> {
     let lookup = env.lookup?;
     first_missing(expr, env, lookup)
 }
 
-fn first_missing(expr: &Expr, env: &Env<'_>, lookup: Lookup<'_>) -> Option<Need> {
+fn first_missing(expr: &Expr, env: &Env<'_>, lookup: Lookup<'_>) -> Option<StateNeed> {
     match expr {
         Expr::Through(scope, field, _) => {
             let record = match scope {
@@ -171,7 +171,7 @@ fn ancestor_missing(
     via: &Expr,
     env: &Env<'_>,
     lookup: Lookup<'_>,
-) -> Option<Need> {
+) -> Option<StateNeed> {
     let (Ok(Value::Ref(target)), Ok(Value::Ref(from))) = (eval(x, env), eval(y, env)) else {
         return None;
     };

@@ -25,7 +25,7 @@ use std::sync::Arc;
 use std::time::Instant;
 use strata_kernel::ext::*;
 use strata_kernel::{
-    Context, DeltaOp, Intent, Need, ObjectTypeId, ReadRequest, RecordId, State, StateRevision,
+    Context, DeltaOp, Intent, ObjectTypeId, ReadRequest, RecordId, State, StateNeed, StateRevision,
     TenantId, TenantSchema, Timestamp,
 };
 use strata_storage_api::{
@@ -93,7 +93,7 @@ struct Client {
 }
 
 enum Body {
-    Read(Vec<Need>),
+    Read(Vec<StateNeed>),
     Query(ReadRequest),
     Write {
         intent: Intent,
@@ -430,7 +430,7 @@ impl Runner<'_> {
                 Some(Plan {
                     kind,
                     label: label_of(&object, Some(id)),
-                    body: Body::Read(vec![Need::Record {
+                    body: Body::Read(vec![StateNeed::Record {
                         object: object_id,
                         id,
                     }]),
@@ -452,7 +452,7 @@ impl Runner<'_> {
                 Some(Plan {
                     kind,
                     label: label_of(&object, Some(found.ids[rank])),
-                    body: Body::Read(vec![Need::ByField {
+                    body: Body::Read(vec![StateNeed::ByField {
                         object: object_id,
                         field: lookup.field.clone(),
                         value: lookup.values[rank].clone(),
@@ -466,7 +466,7 @@ impl Runner<'_> {
                 Some(Plan {
                     kind,
                     label: label_of(&object, after),
-                    body: Body::Read(vec![Need::PageOf {
+                    body: Body::Read(vec![StateNeed::PageOf {
                         object: object_id,
                         after,
                         limit: entry.page_size.unwrap_or(20),
@@ -476,7 +476,7 @@ impl Runner<'_> {
             OpKind::Scan => Some(Plan {
                 kind,
                 label: label_of(&object, None),
-                body: Body::Read(vec![Need::AllOf(object.clone()?)]),
+                body: Body::Read(vec![StateNeed::AllOf(object.clone()?)]),
             }),
             OpKind::Header => Some(Plan {
                 kind,
@@ -702,7 +702,7 @@ impl Runner<'_> {
     fn state_answer(
         &mut self,
         result: &Result<State, StoreError>,
-        needs: &[Need],
+        needs: &[StateNeed],
     ) -> (String, String) {
         let state = match result {
             Ok(state) => state,
@@ -801,7 +801,7 @@ impl Runner<'_> {
         tenant: usize,
         kind: OpKind,
         label: &str,
-        needs: &[Need],
+        needs: &[StateNeed],
         timed: bool,
         after_fault: Option<&str>,
     ) {
@@ -856,7 +856,7 @@ impl Runner<'_> {
         kind: OpKind,
         label: &str,
         _actor: Actor,
-        needs: Vec<Need>,
+        needs: Vec<StateNeed>,
     ) {
         self.read_pair(op, client, tenant, kind, label, &needs, true, None);
     }
@@ -1322,7 +1322,7 @@ impl Runner<'_> {
         // under test, as the workload would have, so that whatever it keeps resident holds them.
         let subject_tenant = self.tenants[0].tenant().clone();
         for probe in &erasure.probes {
-            let need = [Need::Record {
+            let need = [StateNeed::Record {
                 object: probe.object.clone(),
                 id: probe.id,
             }];
@@ -1373,7 +1373,7 @@ impl Runner<'_> {
         let tid = self.tenants[0].tenant().clone();
         let mut remaining = 0usize;
         for probe in &erasure.probes {
-            let need = vec![Need::Record {
+            let need = vec![StateNeed::Record {
                 object: probe.object.clone(),
                 id: probe.id,
             }];
@@ -1449,7 +1449,7 @@ impl Runner<'_> {
         if self.cfg.coherence == CoherenceLevel::Off {
             return;
         }
-        let mut probes: Vec<Vec<Need>> = vec![Vec::new()];
+        let mut probes: Vec<Vec<StateNeed>> = vec![Vec::new()];
         let names: Vec<String> = self
             .scenario
             .mix
@@ -1465,7 +1465,7 @@ impl Runner<'_> {
                 continue;
             }
             for id in self.live[t].get(&object).into_iter().flatten().take(4) {
-                probes.push(vec![Need::Record {
+                probes.push(vec![StateNeed::Record {
                     object: object.clone(),
                     id: *id,
                 }]);
@@ -1474,7 +1474,7 @@ impl Runner<'_> {
         // After an erasure: every record of the erased subject, through the store under test.
         if fault == "Erasure" {
             for probe in &self.erased {
-                probes.push(vec![Need::Record {
+                probes.push(vec![StateNeed::Record {
                     object: probe.object.clone(),
                     id: probe.id,
                 }]);
@@ -1491,7 +1491,7 @@ impl Runner<'_> {
     fn sweep_erased(&mut self, op: u64) {
         let tid = self.tenants[0].tenant().clone();
         for probe in self.erased.clone() {
-            let need = vec![Need::Record {
+            let need = vec![StateNeed::Record {
                 object: probe.object.clone(),
                 id: probe.id,
             }];

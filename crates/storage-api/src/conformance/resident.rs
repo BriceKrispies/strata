@@ -96,7 +96,7 @@ fn assert_serves_what_the_store_returns(resident: &ResidentStore, tenant: &Tenan
     let plain = resident.inner().load_complete_at(tenant).expect("plain");
     let served = resident.load_complete_at(tenant).expect("served");
     assert_eq!(served, plain, "{why}: a complete load");
-    let needs = [Need::AllOf(object("note"))];
+    let needs = [StateNeed::AllOf(object("note"))];
     let plain = resident.inner().load_at(tenant, &needs).expect("plain");
     let served = resident.load_at(tenant, &needs).expect("served");
     assert_eq!(served, plain, "{why}: a partial load");
@@ -119,7 +119,7 @@ pub fn resident_header_is_decoded_once_per_generation(make: &dyn Fn() -> Arc<dyn
                 let id = tenant_id(name);
                 let complete = resident.load_complete_at(&id).expect("load_complete_at");
                 let partial = resident
-                    .load_at(&id, &[Need::AllOf(object("note"))])
+                    .load_at(&id, &[StateNeed::AllOf(object("note"))])
                     .expect("load_at");
                 assert_eq!(complete.generation, partial.generation);
                 let plain = inner.load_complete_at(&id).expect("plain");
@@ -258,8 +258,8 @@ pub fn a_foreign_commit_refreshes_the_resident_header(inner: Arc<dyn Store>, for
 
 // Record residency.
 
-fn rec(id: RecordId) -> Need {
-    Need::Record {
+fn rec(id: RecordId) -> StateNeed {
+    StateNeed::Record {
         object: object("note"),
         id,
     }
@@ -267,7 +267,7 @@ fn rec(id: RecordId) -> Need {
 
 fn note_ids(store: &dyn Store, tenant: &TenantId) -> Vec<RecordId> {
     store
-        .load_at(tenant, &[Need::AllOf(object("note"))])
+        .load_at(tenant, &[StateNeed::AllOf(object("note"))])
         .expect("the notes")
         .state
         .tenant
@@ -307,7 +307,12 @@ fn delete_record(store: &dyn Store, tenant: &str, object_id: &str, id: RecordId,
     .expect("the record is deleted");
 }
 
-fn assert_same_as_store(resident: &ResidentStore, tenant: &TenantId, needs: &[Need], why: &str) {
+fn assert_same_as_store(
+    resident: &ResidentStore,
+    tenant: &TenantId,
+    needs: &[StateNeed],
+    why: &str,
+) {
     let plain = resident.inner().load_at(tenant, needs).expect("plain");
     let served = resident.load_at(tenant, needs).expect("served");
     assert_eq!(served, plain, "{why}");
@@ -327,7 +332,7 @@ pub fn resident_records_are_served_at_the_current_generation(make: &dyn Fn() -> 
     let ids = note_ids(inner.as_ref(), &alpha);
     assert_eq!(ids.len(), 3);
     let missing = RecordId(ids.iter().map(|id| id.0).max().unwrap() + 100);
-    let needs: Vec<Need> = ids.iter().copied().chain([missing]).map(rec).collect();
+    let needs: Vec<StateNeed> = ids.iter().copied().chain([missing]).map(rec).collect();
 
     let before = resident.stats();
     assert_same_as_store(&resident, &alpha, &needs, "the first load");
@@ -360,10 +365,10 @@ pub fn resident_records_are_served_at_the_current_generation(make: &dyn Fn() -> 
 
     // A mix of held records, a record not held, and an answer that always goes to the store.
     let extra = RecordId(missing.0 + 1);
-    let mixed: Vec<Need> = needs
+    let mixed: Vec<StateNeed> = needs
         .iter()
         .cloned()
-        .chain([rec(extra), Need::AllOf(object("note"))])
+        .chain([rec(extra), StateNeed::AllOf(object("note"))])
         .collect();
     assert_same_as_store(&resident, &alpha, &mixed, "held, missed and answered");
     let third = resident.stats();
@@ -400,7 +405,7 @@ pub fn a_commit_carries_the_resident_records_and_invalidates_what_it_writes(
     let ids = note_ids(inner.as_ref(), &alpha);
     let top = ids.iter().map(|id| id.0).max().unwrap();
     let future: Vec<RecordId> = (1..=3).map(|n| RecordId(top + n)).collect();
-    let needs: Vec<Need> = ids.iter().chain(future.iter()).copied().map(rec).collect();
+    let needs: Vec<StateNeed> = ids.iter().chain(future.iter()).copied().map(rec).collect();
     assert_same_as_store(&resident, &alpha, &needs, "warm");
     let held = |id: RecordId| resident.held_record(&alpha, &note, id);
 
@@ -500,7 +505,7 @@ pub fn a_delete_that_clears_references_invalidates_the_referrers(
     )
     .expect("a person");
     let person = inner
-        .load_at(&alpha, &[Need::AllOf(object("person"))])
+        .load_at(&alpha, &[StateNeed::AllOf(object("person"))])
         .unwrap()
         .state
         .tenant
@@ -531,8 +536,8 @@ pub fn a_delete_that_clears_references_invalidates_the_referrers(
     }
     let ids = note_ids(inner.as_ref(), &alpha);
     assert_eq!(ids.len(), 3);
-    let mut needs: Vec<Need> = ids.iter().copied().map(rec).collect();
-    needs.push(Need::Record {
+    let mut needs: Vec<StateNeed> = ids.iter().copied().map(rec).collect();
+    needs.push(StateNeed::Record {
         object: object("person"),
         id: person,
     });
@@ -583,7 +588,7 @@ pub fn a_foreign_commit_refreshes_the_resident_records(inner: Arc<dyn Store>, fo
     add_note(&resident, "alpha", "one", 20);
     add_note(&resident, "alpha", "two", 21);
     let ids = note_ids(inner.as_ref(), &alpha);
-    let needs: Vec<Need> = ids.iter().copied().map(rec).collect();
+    let needs: Vec<StateNeed> = ids.iter().copied().map(rec).collect();
     assert_same_as_store(&resident, &alpha, &needs, "warm");
     assert_same_as_store(&resident, &alpha, &needs, "held");
     let warm = resident.stats();
@@ -657,10 +662,10 @@ fn run_schedule(inner: Arc<dyn Store>, foreign: &dyn Store, seed: u64, steps: us
         };
         match rng.below(10) {
             0..=4 => {
-                let mut needs: Vec<Need> =
+                let mut needs: Vec<StateNeed> =
                     (0..1 + rng.below(4)).map(|_| rec(pick(&mut rng))).collect();
                 if rng.below(5) == 0 {
-                    needs.push(Need::AllOf(object("note")));
+                    needs.push(StateNeed::AllOf(object("note")));
                 }
                 let served = resident.load_at(&tenant, &needs).expect("served");
                 let plain = inner.load_at(&tenant, &needs).expect("plain");
@@ -733,7 +738,7 @@ pub fn resident_bytes_never_exceed_the_budget(make: &dyn Fn() -> Arc<dyn Store>,
     let before = probe.stats().resident_bytes;
     for name in ["alpha", "beta"] {
         let ids = note_ids(probe_store.as_ref(), &tenant_id(name));
-        let needs: Vec<Need> = ids.into_iter().map(rec).collect();
+        let needs: Vec<StateNeed> = ids.into_iter().map(rec).collect();
         probe.load_at(&tenant_id(name), &needs).unwrap();
     }
     let record = (probe.stats().resident_bytes - before).max(1) / 2;
@@ -752,7 +757,7 @@ pub fn resident_bytes_never_exceed_the_budget(make: &dyn Fn() -> Arc<dyn Store>,
         add_note(&resident, "alpha", &format!("n{n}"), 20 + n);
     }
     let alpha = tenant_id("alpha");
-    let needs: Vec<Need> = note_ids(inner.as_ref(), &alpha)
+    let needs: Vec<StateNeed> = note_ids(inner.as_ref(), &alpha)
         .into_iter()
         .map(rec)
         .collect();

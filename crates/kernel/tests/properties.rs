@@ -234,16 +234,16 @@ fn start(index: usize) -> World {
 }
 
 /// The partial snapshot a store would build from a list of needs.
-fn partial(tenant: &Arc<TenantState>, wanted: &BTreeSet<Need>) -> State {
+fn partial(tenant: &Arc<TenantState>, wanted: &BTreeSet<StateNeed>) -> State {
     let mut thin = TenantState::clone(tenant);
     thin.records.clear();
     for need in wanted {
         let matching: Vec<Arc<Record>> = match need {
-            Need::Record { object, id } => {
+            StateNeed::Record { object, id } => {
                 tenant.record(object, *id).into_iter().cloned().collect()
             }
-            Need::AllOf(object) => tenant.records_of(object).cloned().collect(),
-            Need::PageOf {
+            StateNeed::AllOf(object) => tenant.records_of(object).cloned().collect(),
+            StateNeed::PageOf {
                 object,
                 after,
                 limit,
@@ -253,7 +253,7 @@ fn partial(tenant: &Arc<TenantState>, wanted: &BTreeSet<Need>) -> State {
                 .take(*limit as usize)
                 .cloned()
                 .collect(),
-            Need::ByField {
+            StateNeed::ByField {
                 object,
                 field,
                 value,
@@ -265,14 +265,14 @@ fn partial(tenant: &Arc<TenantState>, wanted: &BTreeSet<Need>) -> State {
                 })
                 .cloned()
                 .collect(),
-            Need::ByFields { object, fields } => tenant
+            StateNeed::ByFields { object, fields } => tenant
                 .records_of(object)
                 .filter(|r| fields.iter().all(|(field, value)| r.get(field) == value))
                 .cloned()
                 .collect(),
             // The clone keeps the whole ledger; the generator draws no posting.
-            Need::Ledger(_) | Need::Summary(_) => Vec::new(),
-            Need::IndexPage {
+            StateNeed::Ledger(_) | StateNeed::Summary(_) => Vec::new(),
+            StateNeed::IndexPage {
                 object,
                 field,
                 lower,
@@ -292,7 +292,7 @@ fn partial(tenant: &Arc<TenantState>, wanted: &BTreeSet<Need>) -> State {
             .into_iter()
             .cloned()
             .collect(),
-            Need::PairPage {
+            StateNeed::PairPage {
                 object,
                 field,
                 value,
@@ -442,7 +442,7 @@ proptest! {
             prop_assert_eq!(&transition(&rebuilt_snapshot, &intent, &context), &first);
             // So does a partial snapshot, each time it is asked.
             if let Some(tenant) = &snapshot.tenant {
-                let wanted: BTreeSet<Need> =
+                let wanted: BTreeSet<StateNeed> =
                     needs(Some(&tenant.schema), &intent).into_iter().collect();
                 let thin = partial(tenant, &wanted);
                 prop_assert_eq!(
@@ -657,7 +657,7 @@ proptest! {
             let (intent, context) = (intent_of(op), context_of(op, 10_000 + i as i64));
             if let Some(tenant) = world.tenants.get(&context.tenant).cloned() {
                 let full = transition(&world.state(&context.tenant), &intent, &context);
-                let planned: BTreeSet<Need> = needs(Some(&tenant.schema), &intent).into_iter().collect();
+                let planned: BTreeSet<StateNeed> = needs(Some(&tenant.schema), &intent).into_iter().collect();
                 let mut selected = planned.clone();
                 for (n, (object, id)) in tenant
                     .records
@@ -666,14 +666,14 @@ proptest! {
                     .enumerate()
                 {
                     if (mask >> (n % 60)) & 1 == 1 {
-                        selected.insert(Need::Record { object, id });
+                        selected.insert(StateNeed::Record { object, id });
                     }
                 }
                 if (mask >> 62) & 1 == 1 {
-                    selected.insert(Need::AllOf(object("note")));
+                    selected.insert(StateNeed::AllOf(object("note")));
                 }
                 if (mask >> 63) & 1 == 1 {
-                    selected.insert(Need::AllOf(object("person")));
+                    selected.insert(StateNeed::AllOf(object("person")));
                 }
                 for mut wanted in [BTreeSet::new(), planned, selected] {
                     let mut rounds = 0;

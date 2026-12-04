@@ -9,7 +9,7 @@ use crate::schema::{
     TenantSchema, TenantSchemaExt, WorkflowDefExt,
 };
 use crate::state::{
-    Coverage, CoverageExt, Need, Principal, Record, RecordExt, TenantState, TenantStateExt,
+    Coverage, CoverageExt, Principal, Record, RecordExt, StateNeed, TenantState, TenantStateExt,
 };
 use crate::types::{
     owner_role, public_role, refs_in, FieldId, FieldTypeExt, ObjectTypeId, PolicyId, PrincipalId,
@@ -28,7 +28,7 @@ pub struct Lookup<'a> {
     pub coverage: &'a Coverage,
 }
 
-pub(crate) fn insufficient(need: Need) -> DomainError {
+pub(crate) fn insufficient(need: StateNeed) -> DomainError {
     let mut error = DomainError::new(
         ErrorKind::InsufficientState,
         format!("the snapshot does not cover {need:?}"),
@@ -53,7 +53,7 @@ impl<'a> Lookup<'a> {
         object: &ObjectTypeId,
         id: RecordId,
     ) -> Result<Option<&'a Arc<Record>>, DomainError> {
-        let need = Need::Record {
+        let need = StateNeed::Record {
             object: object.clone(),
             id,
         };
@@ -70,7 +70,7 @@ impl<'a> Lookup<'a> {
         field: &FieldId,
         value: &Value,
     ) -> Result<Vec<&'a Arc<Record>>, DomainError> {
-        let need = Need::ByField {
+        let need = StateNeed::ByField {
             object: object.clone(),
             field: field.clone(),
             value: value.clone(),
@@ -95,7 +95,7 @@ impl<'a> Lookup<'a> {
         object: &ObjectTypeId,
         fields: &BTreeMap<FieldId, Value>,
     ) -> Result<Vec<&'a Arc<Record>>, DomainError> {
-        let need = Need::ByFields {
+        let need = StateNeed::ByFields {
             object: object.clone(),
             fields: fields.clone(),
         };
@@ -120,7 +120,7 @@ impl<'a> Lookup<'a> {
         after: Option<RecordId>,
         limit: u32,
     ) -> Result<Vec<&'a Arc<Record>>, DomainError> {
-        let need = Need::PageOf {
+        let need = StateNeed::PageOf {
             object: object.clone(),
             after,
             limit,
@@ -137,7 +137,7 @@ impl<'a> Lookup<'a> {
     }
 
     pub fn all_of(&self, object: &ObjectTypeId) -> Result<Vec<&'a Arc<Record>>, DomainError> {
-        let need = Need::AllOf(object.clone());
+        let need = StateNeed::AllOf(object.clone());
         if !self.coverage.covers(&need) {
             return Err(insufficient(need));
         }
@@ -536,7 +536,7 @@ pub(crate) fn authorize_needing(
     resource: &Resource,
     subject: Subject<'_>,
     lookup: Option<Lookup<'_>>,
-) -> (bool, Vec<Check>, Option<Need>) {
+) -> (bool, Vec<Check>, Option<StateNeed>) {
     let roles = roles_of(tenant, principal);
     let what = format!("{action:?} on {resource:?}");
     if roles.contains(&owner_role()) {

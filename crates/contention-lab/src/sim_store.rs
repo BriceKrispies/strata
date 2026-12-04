@@ -2,24 +2,33 @@
 #![allow(clippy::all, unused_variables)]
 use crate::sim::{gate, probe};
 use std::sync::Arc;
-use strata_storage_api::*;
-use strata_storage_api::jobs::*;
-use strata_kernel::*;
 use strata_kernel::segments as seg;
+use strata_kernel::*;
+use strata_storage_api::jobs::*;
 use strata_storage_api::segments;
+use strata_storage_api::*;
 
 /// The store the simulated process sees: every call passes the simulator's gate (which charges
 /// it virtual time and holds the resources it needs), then reaches `inner`.
-pub struct SimStore { pub inner: Arc<dyn Store> }
+pub struct SimStore {
+    pub inner: Arc<dyn Store>,
+}
 
 /// Placed directly around the adapter, below the working set's per-tenant lock: while a thread
 /// records a profile, it adds the I/O time (wall minus CPU) of each adapter call to the store
 /// call being recorded, so a recorded call holds no time spent waiting for a lock.
-pub struct IoProbe { pub inner: Arc<dyn Store> }
+pub struct IoProbe {
+    pub inner: Arc<dyn Store>,
+}
 
 impl Store for SimStore {
     fn capabilities(&self) -> Capabilities {
-        gate("capabilities", None, || self.inner.capabilities(), |_| false)
+        gate(
+            "capabilities",
+            None,
+            || self.inner.capabilities(),
+            |_| false,
+        )
     }
     fn health(&self) -> StoreResult<Health> {
         gate("health", None, || self.inner.health(), |r| r.is_err())
@@ -28,409 +37,1406 @@ impl Store for SimStore {
         gate("liveness", None, || self.inner.liveness(), |r| r.is_err())
     }
     fn migrations(&self) -> StoreResult<Vec<StorageMigration>> {
-        gate("migrations", None, || self.inner.migrations(), |r| r.is_err())
+        gate(
+            "migrations",
+            None,
+            || self.inner.migrations(),
+            |r| r.is_err(),
+        )
     }
     fn tenants(&self) -> StoreResult<Vec<TenantSummary>> {
         gate("tenants", None, || self.inner.tenants(), |r| r.is_err())
     }
     fn tenant_summary(&self, tenant: &TenantId) -> StoreResult<Option<TenantSummary>> {
-        gate("tenant_summary", Some(tenant.clone()), || self.inner.tenant_summary(tenant), |r| r.is_err())
+        gate(
+            "tenant_summary",
+            Some(tenant.clone()),
+            || self.inner.tenant_summary(tenant),
+            |r| r.is_err(),
+        )
     }
-    fn object_revisions( &self, tenant: &TenantId, objects: &[strata_kernel::ObjectTypeId], ) -> StoreResult<std::collections::BTreeMap<strata_kernel::ObjectTypeId, u64>> {
-        gate("object_revisions", Some(tenant.clone()), || self.inner.object_revisions(tenant, objects), |r| r.is_err())
+    fn object_revisions(
+        &self,
+        tenant: &TenantId,
+        objects: &[strata_kernel::ObjectTypeId],
+    ) -> StoreResult<std::collections::BTreeMap<strata_kernel::ObjectTypeId, u64>> {
+        gate(
+            "object_revisions",
+            Some(tenant.clone()),
+            || self.inner.object_revisions(tenant, objects),
+            |r| r.is_err(),
+        )
     }
     fn tenant_plan(&self, _tenant: &TenantId) -> StoreResult<Option<String>> {
-        gate("tenant_plan", None, || self.inner.tenant_plan(_tenant), |r| r.is_err())
+        gate(
+            "tenant_plan",
+            None,
+            || self.inner.tenant_plan(_tenant),
+            |r| r.is_err(),
+        )
     }
     fn set_tenant_plan(&self, _tenant: &TenantId, _plan: &str) -> StoreResult<()> {
-        gate("set_tenant_plan", None, || self.inner.set_tenant_plan(_tenant, _plan), |r| r.is_err())
+        gate(
+            "set_tenant_plan",
+            None,
+            || self.inner.set_tenant_plan(_tenant, _plan),
+            |r| r.is_err(),
+        )
     }
     fn stored_bytes(&self, _tenant: &TenantId) -> StoreResult<u64> {
-        gate("stored_bytes", Some(_tenant.clone()), || self.inner.stored_bytes(_tenant), |r| r.is_err())
+        gate(
+            "stored_bytes",
+            Some(_tenant.clone()),
+            || self.inner.stored_bytes(_tenant),
+            |r| r.is_err(),
+        )
     }
-    fn load_at(&self, tenant: &TenantId, needs: &[Need]) -> StoreResult<Loaded> {
-        gate("load_at", Some(tenant.clone()), || self.inner.load_at(tenant, needs), |r| r.is_err())
+    fn load_at(&self, tenant: &TenantId, needs: &[StateNeed]) -> StoreResult<Loaded> {
+        gate(
+            "load_at",
+            Some(tenant.clone()),
+            || self.inner.load_at(tenant, needs),
+            |r| r.is_err(),
+        )
     }
     fn load_complete_at(&self, tenant: &TenantId) -> StoreResult<Loaded> {
-        gate("load_complete_at", Some(tenant.clone()), || self.inner.load_complete_at(tenant), |r| r.is_err())
+        gate(
+            "load_complete_at",
+            Some(tenant.clone()),
+            || self.inner.load_complete_at(tenant),
+            |r| r.is_err(),
+        )
     }
-    fn load_at_held( &self, tenant: &TenantId, needs: &[Need], held: Option<&resident::HeldHeader>, ) -> StoreResult<resident::HeldLoad> {
-        gate("load_at_held", Some(tenant.clone()), || self.inner.load_at_held(tenant, needs, held), |r| r.is_err())
+    fn load_at_held(
+        &self,
+        tenant: &TenantId,
+        needs: &[StateNeed],
+        held: Option<&resident::HeldHeader>,
+    ) -> StoreResult<resident::HeldLoad> {
+        gate(
+            "load_at_held",
+            Some(tenant.clone()),
+            || self.inner.load_at_held(tenant, needs, held),
+            |r| r.is_err(),
+        )
     }
-    fn load_complete_at_held( &self, tenant: &TenantId, held: Option<&resident::HeldHeader>, ) -> StoreResult<resident::HeldLoad> {
-        gate("load_complete_at_held", Some(tenant.clone()), || self.inner.load_complete_at_held(tenant, held), |r| r.is_err())
+    fn load_complete_at_held(
+        &self,
+        tenant: &TenantId,
+        held: Option<&resident::HeldHeader>,
+    ) -> StoreResult<resident::HeldLoad> {
+        gate(
+            "load_complete_at_held",
+            Some(tenant.clone()),
+            || self.inner.load_complete_at_held(tenant, held),
+            |r| r.is_err(),
+        )
     }
-    fn load(&self, tenant: &TenantId, needs: &[Need]) -> StoreResult<State> {
-        gate("load", Some(tenant.clone()), || self.inner.load(tenant, needs), |r| r.is_err())
+    fn load(&self, tenant: &TenantId, needs: &[StateNeed]) -> StoreResult<State> {
+        gate(
+            "load",
+            Some(tenant.clone()),
+            || self.inner.load(tenant, needs),
+            |r| r.is_err(),
+        )
     }
     fn load_complete(&self, tenant: &TenantId) -> StoreResult<State> {
-        gate("load_complete", Some(tenant.clone()), || self.inner.load_complete(tenant), |r| r.is_err())
+        gate(
+            "load_complete",
+            Some(tenant.clone()),
+            || self.inner.load_complete(tenant),
+            |r| r.is_err(),
+        )
     }
     fn generation(&self, tenant: &TenantId) -> StoreResult<Option<Generation>> {
-        gate("generation", Some(tenant.clone()), || self.inner.generation(tenant), |r| r.is_err())
+        gate(
+            "generation",
+            Some(tenant.clone()),
+            || self.inner.generation(tenant),
+            |r| r.is_err(),
+        )
     }
     fn rotate_nonce(&self, tenant: &TenantId) -> StoreResult<Generation> {
-        gate("rotate_nonce", Some(tenant.clone()), || self.inner.rotate_nonce(tenant), |r| r.is_err())
+        gate(
+            "rotate_nonce",
+            Some(tenant.clone()),
+            || self.inner.rotate_nonce(tenant),
+            |r| r.is_err(),
+        )
     }
     fn commit(&self, commit: &Commit) -> StoreResult<Receipt> {
-        gate("commit", Some(commit.delta.tenant.clone()), || self.inner.commit(commit), |r| r.is_err())
+        gate(
+            "commit",
+            Some(commit.delta.tenant.clone()),
+            || self.inner.commit(commit),
+            |r| r.is_err(),
+        )
     }
-    fn idempotent_result( &self, tenant: &TenantId, principal: &str, key: &str, now: Timestamp, ) -> StoreResult<Option<IdempotentResult>> {
-        gate("idempotent_result", Some(tenant.clone()), || self.inner.idempotent_result(tenant, principal, key, now), |r| r.is_err())
+    fn idempotent_result(
+        &self,
+        tenant: &TenantId,
+        principal: &str,
+        key: &str,
+        now: Timestamp,
+    ) -> StoreResult<Option<IdempotentResult>> {
+        gate(
+            "idempotent_result",
+            Some(tenant.clone()),
+            || self.inner.idempotent_result(tenant, principal, key, now),
+            |r| r.is_err(),
+        )
     }
-    fn events_after( &self, tenant: &TenantId, after: u64, limit: usize, ) -> StoreResult<Vec<DomainEvent>> {
-        gate("events_after", Some(tenant.clone()), || self.inner.events_after(tenant, after, limit), |r| r.is_err())
+    fn events_after(
+        &self,
+        tenant: &TenantId,
+        after: u64,
+        limit: usize,
+    ) -> StoreResult<Vec<DomainEvent>> {
+        gate(
+            "events_after",
+            Some(tenant.clone()),
+            || self.inner.events_after(tenant, after, limit),
+            |r| r.is_err(),
+        )
     }
     fn outbox(&self, limit: usize) -> StoreResult<Vec<OutboxEntry>> {
         gate("outbox", None, || self.inner.outbox(limit), |r| r.is_err())
     }
     fn outbox_faults(&self) -> Vec<OutboxFault> {
-        gate("outbox_faults", None, || self.inner.outbox_faults(), |_| false)
+        gate(
+            "outbox_faults",
+            None,
+            || self.inner.outbox_faults(),
+            |_| false,
+        )
     }
     fn outbox_pending_of(&self, tenant: &TenantId) -> StoreResult<u64> {
-        gate("outbox_pending_of", Some(tenant.clone()), || self.inner.outbox_pending_of(tenant), |r| r.is_err())
+        gate(
+            "outbox_pending_of",
+            Some(tenant.clone()),
+            || self.inner.outbox_pending_of(tenant),
+            |r| r.is_err(),
+        )
     }
     fn mark_published(&self, tenant: &TenantId, position: u64) -> StoreResult<()> {
-        gate("mark_published", Some(tenant.clone()), || self.inner.mark_published(tenant, position), |r| r.is_err())
+        gate(
+            "mark_published",
+            Some(tenant.clone()),
+            || self.inner.mark_published(tenant, position),
+            |r| r.is_err(),
+        )
     }
-    fn journal_after( &self, tenant: &TenantId, after: u64, limit: usize, ) -> StoreResult<Vec<JournalEntry>> {
-        gate("journal_after", Some(tenant.clone()), || self.inner.journal_after(tenant, after, limit), |r| r.is_err())
+    fn journal_after(
+        &self,
+        tenant: &TenantId,
+        after: u64,
+        limit: usize,
+    ) -> StoreResult<Vec<JournalEntry>> {
+        gate(
+            "journal_after",
+            Some(tenant.clone()),
+            || self.inner.journal_after(tenant, after, limit),
+            |r| r.is_err(),
+        )
     }
     fn journal_count(&self, tenant: &TenantId) -> StoreResult<u64> {
-        gate("journal_count", Some(tenant.clone()), || self.inner.journal_count(tenant), |r| r.is_err())
+        gate(
+            "journal_count",
+            Some(tenant.clone()),
+            || self.inner.journal_count(tenant),
+            |r| r.is_err(),
+        )
     }
     fn put_session(&self, session: &SessionRecord) -> StoreResult<()> {
-        gate("put_session", None, || self.inner.put_session(session), |r| r.is_err())
+        gate(
+            "put_session",
+            None,
+            || self.inner.put_session(session),
+            |r| r.is_err(),
+        )
     }
     fn session_seen(&self, id: &SessionId, at: Timestamp) -> StoreResult<()> {
-        gate("session_seen", None, || self.inner.session_seen(id, at), |r| r.is_err())
+        gate(
+            "session_seen",
+            None,
+            || self.inner.session_seen(id, at),
+            |r| r.is_err(),
+        )
     }
-    fn session_authenticated( &self, id: &SessionId, at: Timestamp, network: Option<&str>, ) -> StoreResult<()> {
-        gate("session_authenticated", None, || self.inner.session_authenticated(id, at, network), |r| r.is_err())
+    fn session_authenticated(
+        &self,
+        id: &SessionId,
+        at: Timestamp,
+        network: Option<&str>,
+    ) -> StoreResult<()> {
+        gate(
+            "session_authenticated",
+            None,
+            || self.inner.session_authenticated(id, at, network),
+            |r| r.is_err(),
+        )
     }
     fn session_by_token(&self, token_hash: &str) -> StoreResult<Option<SessionRecord>> {
-        gate("session_by_token", None, || self.inner.session_by_token(token_hash), |r| r.is_err())
+        gate(
+            "session_by_token",
+            None,
+            || self.inner.session_by_token(token_hash),
+            |r| r.is_err(),
+        )
     }
     fn session(&self, id: &SessionId) -> StoreResult<Option<SessionRecord>> {
         gate("session", None, || self.inner.session(id), |r| r.is_err())
     }
     fn live_sessions(&self, now: Timestamp) -> StoreResult<Vec<SessionRecord>> {
-        gate("live_sessions", None, || self.inner.live_sessions(now), |r| r.is_err())
+        gate(
+            "live_sessions",
+            None,
+            || self.inner.live_sessions(now),
+            |r| r.is_err(),
+        )
     }
-    fn live_sessions_of( &self, tenant: &TenantId, principal: Option<&PrincipalId>, now: Timestamp, ) -> StoreResult<Vec<SessionRecord>> {
-        gate("live_sessions_of", Some(tenant.clone()), || self.inner.live_sessions_of(tenant, principal, now), |r| r.is_err())
+    fn live_sessions_of(
+        &self,
+        tenant: &TenantId,
+        principal: Option<&PrincipalId>,
+        now: Timestamp,
+    ) -> StoreResult<Vec<SessionRecord>> {
+        gate(
+            "live_sessions_of",
+            Some(tenant.clone()),
+            || self.inner.live_sessions_of(tenant, principal, now),
+            |r| r.is_err(),
+        )
     }
     fn purge_sessions(&self, before: Timestamp) -> StoreResult<u64> {
-        gate("purge_sessions", None, || self.inner.purge_sessions(before), |r| r.is_err())
+        gate(
+            "purge_sessions",
+            None,
+            || self.inner.purge_sessions(before),
+            |r| r.is_err(),
+        )
     }
-    fn throttle_reserve( &self, tenant: &TenantId, rules: &[ThrottleRule], now: Timestamp, ) -> StoreResult<ThrottleVerdict> {
-        gate("throttle_reserve", Some(tenant.clone()), || self.inner.throttle_reserve(tenant, rules, now), |r| r.is_err())
+    fn throttle_reserve(
+        &self,
+        tenant: &TenantId,
+        rules: &[ThrottleRule],
+        now: Timestamp,
+    ) -> StoreResult<ThrottleVerdict> {
+        gate(
+            "throttle_reserve",
+            Some(tenant.clone()),
+            || self.inner.throttle_reserve(tenant, rules, now),
+            |r| r.is_err(),
+        )
     }
-    fn throttle_settle( &self, tenant: &TenantId, key: &str, max: u32, how: ThrottleSettle, ) -> StoreResult<()> {
-        gate("throttle_settle", Some(tenant.clone()), || self.inner.throttle_settle(tenant, key, max, how), |r| r.is_err())
+    fn throttle_settle(
+        &self,
+        tenant: &TenantId,
+        key: &str,
+        max: u32,
+        how: ThrottleSettle,
+    ) -> StoreResult<()> {
+        gate(
+            "throttle_settle",
+            Some(tenant.clone()),
+            || self.inner.throttle_settle(tenant, key, max, how),
+            |r| r.is_err(),
+        )
     }
     fn purge_throttle(&self, now: Timestamp) -> StoreResult<u64> {
-        gate("purge_throttle", None, || self.inner.purge_throttle(now), |r| r.is_err())
+        gate(
+            "purge_throttle",
+            None,
+            || self.inner.purge_throttle(now),
+            |r| r.is_err(),
+        )
     }
     fn put_account(&self, account: &Account) -> StoreResult<()> {
-        gate("put_account", None, || self.inner.put_account(account), |r| r.is_err())
+        gate(
+            "put_account",
+            None,
+            || self.inner.put_account(account),
+            |r| r.is_err(),
+        )
     }
     fn create_account(&self, account: &Account) -> StoreResult<bool> {
-        gate("create_account", None, || self.inner.create_account(account), |r| r.is_err())
+        gate(
+            "create_account",
+            None,
+            || self.inner.create_account(account),
+            |r| r.is_err(),
+        )
     }
     fn update_account(&self, expected: &Account, replacement: &Account) -> StoreResult<bool> {
-        gate("update_account", None, || self.inner.update_account(expected, replacement), |r| r.is_err())
+        gate(
+            "update_account",
+            None,
+            || self.inner.update_account(expected, replacement),
+            |r| r.is_err(),
+        )
     }
     fn account(&self, tenant: &TenantId, login: &str) -> StoreResult<Option<Account>> {
-        gate("account", Some(tenant.clone()), || self.inner.account(tenant, login), |r| r.is_err())
+        gate(
+            "account",
+            Some(tenant.clone()),
+            || self.inner.account(tenant, login),
+            |r| r.is_err(),
+        )
     }
     fn remove_account(&self, tenant: &TenantId, login: &str) -> StoreResult<bool> {
-        gate("remove_account", Some(tenant.clone()), || self.inner.remove_account(tenant, login), |r| r.is_err())
+        gate(
+            "remove_account",
+            Some(tenant.clone()),
+            || self.inner.remove_account(tenant, login),
+            |r| r.is_err(),
+        )
     }
-    fn remove_principal( &self, tenant: &TenantId, principal: &PrincipalId, ) -> StoreResult<PrincipalRemoval> {
-        gate("remove_principal", Some(tenant.clone()), || self.inner.remove_principal(tenant, principal), |r| r.is_err())
+    fn remove_principal(
+        &self,
+        tenant: &TenantId,
+        principal: &PrincipalId,
+    ) -> StoreResult<PrincipalRemoval> {
+        gate(
+            "remove_principal",
+            Some(tenant.clone()),
+            || self.inner.remove_principal(tenant, principal),
+            |r| r.is_err(),
+        )
     }
-    fn anonymise_ledger_principal( &self, tenant: &TenantId, principal: &PrincipalId, expected: Option<&Generation>, ) -> StoreResult<strata_kernel::ledger::Anonymised> {
-        gate("anonymise_ledger_principal", Some(tenant.clone()), || self.inner.anonymise_ledger_principal(tenant, principal, expected), |r| r.is_err())
+    fn anonymise_ledger_principal(
+        &self,
+        tenant: &TenantId,
+        principal: &PrincipalId,
+        expected: Option<&Generation>,
+    ) -> StoreResult<strata_kernel::ledger::Anonymised> {
+        gate(
+            "anonymise_ledger_principal",
+            Some(tenant.clone()),
+            || {
+                self.inner
+                    .anonymise_ledger_principal(tenant, principal, expected)
+            },
+            |r| r.is_err(),
+        )
     }
-    fn account_of( &self, tenant: &TenantId, principal: &PrincipalId, ) -> StoreResult<Option<Account>> {
-        gate("account_of", Some(tenant.clone()), || self.inner.account_of(tenant, principal), |r| r.is_err())
+    fn account_of(
+        &self,
+        tenant: &TenantId,
+        principal: &PrincipalId,
+    ) -> StoreResult<Option<Account>> {
+        gate(
+            "account_of",
+            Some(tenant.clone()),
+            || self.inner.account_of(tenant, principal),
+            |r| r.is_err(),
+        )
     }
     fn put_passkey(&self, passkey: &PasskeyRecord) -> StoreResult<bool> {
-        gate("put_passkey", None, || self.inner.put_passkey(passkey), |r| r.is_err())
+        gate(
+            "put_passkey",
+            None,
+            || self.inner.put_passkey(passkey),
+            |r| r.is_err(),
+        )
     }
     fn passkey(&self, tenant: &TenantId, id: &str) -> StoreResult<Option<PasskeyRecord>> {
-        gate("passkey", Some(tenant.clone()), || self.inner.passkey(tenant, id), |r| r.is_err())
+        gate(
+            "passkey",
+            Some(tenant.clone()),
+            || self.inner.passkey(tenant, id),
+            |r| r.is_err(),
+        )
     }
-    fn passkeys( &self, tenant: &TenantId, principal: &PrincipalId, ) -> StoreResult<Vec<PasskeyRecord>> {
-        gate("passkeys", Some(tenant.clone()), || self.inner.passkeys(tenant, principal), |r| r.is_err())
+    fn passkeys(
+        &self,
+        tenant: &TenantId,
+        principal: &PrincipalId,
+    ) -> StoreResult<Vec<PasskeyRecord>> {
+        gate(
+            "passkeys",
+            Some(tenant.clone()),
+            || self.inner.passkeys(tenant, principal),
+            |r| r.is_err(),
+        )
     }
-    fn update_passkey( &self, tenant: &TenantId, id: &str, credential: &str, used_at: Timestamp, ) -> StoreResult<bool> {
-        gate("update_passkey", Some(tenant.clone()), || self.inner.update_passkey(tenant, id, credential, used_at), |r| r.is_err())
+    fn update_passkey(
+        &self,
+        tenant: &TenantId,
+        id: &str,
+        credential: &str,
+        used_at: Timestamp,
+    ) -> StoreResult<bool> {
+        gate(
+            "update_passkey",
+            Some(tenant.clone()),
+            || self.inner.update_passkey(tenant, id, credential, used_at),
+            |r| r.is_err(),
+        )
     }
-    fn remove_passkey( &self, tenant: &TenantId, principal: &PrincipalId, id: &str, ) -> StoreResult<bool> {
-        gate("remove_passkey", Some(tenant.clone()), || self.inner.remove_passkey(tenant, principal, id), |r| r.is_err())
+    fn remove_passkey(
+        &self,
+        tenant: &TenantId,
+        principal: &PrincipalId,
+        id: &str,
+    ) -> StoreResult<bool> {
+        gate(
+            "remove_passkey",
+            Some(tenant.clone()),
+            || self.inner.remove_passkey(tenant, principal, id),
+            |r| r.is_err(),
+        )
     }
     fn put_passkey_challenge(&self, challenge: &PasskeyChallenge) -> StoreResult<()> {
-        gate("put_passkey_challenge", None, || self.inner.put_passkey_challenge(challenge), |r| r.is_err())
+        gate(
+            "put_passkey_challenge",
+            None,
+            || self.inner.put_passkey_challenge(challenge),
+            |r| r.is_err(),
+        )
     }
-    fn take_passkey_challenge( &self, tenant: &TenantId, id_hash: &str, now: Timestamp, ) -> StoreResult<Option<PasskeyChallenge>> {
-        gate("take_passkey_challenge", Some(tenant.clone()), || self.inner.take_passkey_challenge(tenant, id_hash, now), |r| r.is_err())
+    fn take_passkey_challenge(
+        &self,
+        tenant: &TenantId,
+        id_hash: &str,
+        now: Timestamp,
+    ) -> StoreResult<Option<PasskeyChallenge>> {
+        gate(
+            "take_passkey_challenge",
+            Some(tenant.clone()),
+            || self.inner.take_passkey_challenge(tenant, id_hash, now),
+            |r| r.is_err(),
+        )
     }
     fn purge_passkey_challenges(&self, now: Timestamp) -> StoreResult<u64> {
-        gate("purge_passkey_challenges", None, || self.inner.purge_passkey_challenges(now), |r| r.is_err())
+        gate(
+            "purge_passkey_challenges",
+            None,
+            || self.inner.purge_passkey_challenges(now),
+            |r| r.is_err(),
+        )
     }
     fn put_sign_in_link(&self, link: &SignInLink) -> StoreResult<()> {
-        gate("put_sign_in_link", None, || self.inner.put_sign_in_link(link), |r| r.is_err())
+        gate(
+            "put_sign_in_link",
+            None,
+            || self.inner.put_sign_in_link(link),
+            |r| r.is_err(),
+        )
     }
-    fn take_sign_in_link( &self, tenant: &TenantId, id_hash: &str, ) -> StoreResult<Option<SignInLink>> {
-        gate("take_sign_in_link", Some(tenant.clone()), || self.inner.take_sign_in_link(tenant, id_hash), |r| r.is_err())
+    fn take_sign_in_link(
+        &self,
+        tenant: &TenantId,
+        id_hash: &str,
+    ) -> StoreResult<Option<SignInLink>> {
+        gate(
+            "take_sign_in_link",
+            Some(tenant.clone()),
+            || self.inner.take_sign_in_link(tenant, id_hash),
+            |r| r.is_err(),
+        )
     }
     fn purge_sign_in_links(&self, now: Timestamp) -> StoreResult<u64> {
-        gate("purge_sign_in_links", None, || self.inner.purge_sign_in_links(now), |r| r.is_err())
+        gate(
+            "purge_sign_in_links",
+            None,
+            || self.inner.purge_sign_in_links(now),
+            |r| r.is_err(),
+        )
     }
     fn put_oidc_flow(&self, flow: &OidcFlow) -> StoreResult<()> {
-        gate("put_oidc_flow", None, || self.inner.put_oidc_flow(flow), |r| r.is_err())
+        gate(
+            "put_oidc_flow",
+            None,
+            || self.inner.put_oidc_flow(flow),
+            |r| r.is_err(),
+        )
     }
     fn take_oidc_flow(&self, tenant: &TenantId, id_hash: &str) -> StoreResult<Option<OidcFlow>> {
-        gate("take_oidc_flow", Some(tenant.clone()), || self.inner.take_oidc_flow(tenant, id_hash), |r| r.is_err())
+        gate(
+            "take_oidc_flow",
+            Some(tenant.clone()),
+            || self.inner.take_oidc_flow(tenant, id_hash),
+            |r| r.is_err(),
+        )
     }
     fn purge_oidc_flows(&self, now: Timestamp) -> StoreResult<u64> {
-        gate("purge_oidc_flows", None, || self.inner.purge_oidc_flows(now), |r| r.is_err())
+        gate(
+            "purge_oidc_flows",
+            None,
+            || self.inner.purge_oidc_flows(now),
+            |r| r.is_err(),
+        )
     }
     fn put_saml_request(&self, request: &SamlRequest) -> StoreResult<()> {
-        gate("put_saml_request", None, || self.inner.put_saml_request(request), |r| r.is_err())
+        gate(
+            "put_saml_request",
+            None,
+            || self.inner.put_saml_request(request),
+            |r| r.is_err(),
+        )
     }
-    fn take_saml_request( &self, tenant: &TenantId, id_hash: &str, ) -> StoreResult<Option<SamlRequest>> {
-        gate("take_saml_request", Some(tenant.clone()), || self.inner.take_saml_request(tenant, id_hash), |r| r.is_err())
+    fn take_saml_request(
+        &self,
+        tenant: &TenantId,
+        id_hash: &str,
+    ) -> StoreResult<Option<SamlRequest>> {
+        gate(
+            "take_saml_request",
+            Some(tenant.clone()),
+            || self.inner.take_saml_request(tenant, id_hash),
+            |r| r.is_err(),
+        )
     }
     fn purge_saml_requests(&self, now: Timestamp) -> StoreResult<u64> {
-        gate("purge_saml_requests", None, || self.inner.purge_saml_requests(now), |r| r.is_err())
+        gate(
+            "purge_saml_requests",
+            None,
+            || self.inner.purge_saml_requests(now),
+            |r| r.is_err(),
+        )
     }
-    fn put_saml_assertion( &self, tenant: &TenantId, provider: &str, id_hash: &str, expires_at: Timestamp, ) -> StoreResult<bool> {
-        gate("put_saml_assertion", Some(tenant.clone()), || self.inner.put_saml_assertion(tenant, provider, id_hash, expires_at), |r| r.is_err())
+    fn put_saml_assertion(
+        &self,
+        tenant: &TenantId,
+        provider: &str,
+        id_hash: &str,
+        expires_at: Timestamp,
+    ) -> StoreResult<bool> {
+        gate(
+            "put_saml_assertion",
+            Some(tenant.clone()),
+            || {
+                self.inner
+                    .put_saml_assertion(tenant, provider, id_hash, expires_at)
+            },
+            |r| r.is_err(),
+        )
     }
     fn purge_saml_assertions(&self, now: Timestamp) -> StoreResult<u64> {
-        gate("purge_saml_assertions", None, || self.inner.purge_saml_assertions(now), |r| r.is_err())
+        gate(
+            "purge_saml_assertions",
+            None,
+            || self.inner.purge_saml_assertions(now),
+            |r| r.is_err(),
+        )
     }
     fn put_identity(&self, identity: &FederatedIdentity) -> StoreResult<bool> {
-        gate("put_identity", None, || self.inner.put_identity(identity), |r| r.is_err())
+        gate(
+            "put_identity",
+            None,
+            || self.inner.put_identity(identity),
+            |r| r.is_err(),
+        )
     }
-    fn identity( &self, tenant: &TenantId, provider: &str, subject: &str, ) -> StoreResult<Option<FederatedIdentity>> {
-        gate("identity", Some(tenant.clone()), || self.inner.identity(tenant, provider, subject), |r| r.is_err())
+    fn identity(
+        &self,
+        tenant: &TenantId,
+        provider: &str,
+        subject: &str,
+    ) -> StoreResult<Option<FederatedIdentity>> {
+        gate(
+            "identity",
+            Some(tenant.clone()),
+            || self.inner.identity(tenant, provider, subject),
+            |r| r.is_err(),
+        )
     }
     fn put_totp(&self, totp: &TotpRecord) -> StoreResult<bool> {
-        gate("put_totp", None, || self.inner.put_totp(totp), |r| r.is_err())
+        gate(
+            "put_totp",
+            None,
+            || self.inner.put_totp(totp),
+            |r| r.is_err(),
+        )
     }
     fn totp(&self, tenant: &TenantId, principal: &PrincipalId) -> StoreResult<Option<TotpRecord>> {
-        gate("totp", Some(tenant.clone()), || self.inner.totp(tenant, principal), |r| r.is_err())
+        gate(
+            "totp",
+            Some(tenant.clone()),
+            || self.inner.totp(tenant, principal),
+            |r| r.is_err(),
+        )
     }
-    fn confirm_totp( &self, tenant: &TenantId, principal: &PrincipalId, step: i64, ) -> StoreResult<bool> {
-        gate("confirm_totp", Some(tenant.clone()), || self.inner.confirm_totp(tenant, principal, step), |r| r.is_err())
+    fn confirm_totp(
+        &self,
+        tenant: &TenantId,
+        principal: &PrincipalId,
+        step: i64,
+    ) -> StoreResult<bool> {
+        gate(
+            "confirm_totp",
+            Some(tenant.clone()),
+            || self.inner.confirm_totp(tenant, principal, step),
+            |r| r.is_err(),
+        )
     }
-    fn use_totp_step( &self, tenant: &TenantId, principal: &PrincipalId, step: i64, ) -> StoreResult<bool> {
-        gate("use_totp_step", Some(tenant.clone()), || self.inner.use_totp_step(tenant, principal, step), |r| r.is_err())
+    fn use_totp_step(
+        &self,
+        tenant: &TenantId,
+        principal: &PrincipalId,
+        step: i64,
+    ) -> StoreResult<bool> {
+        gate(
+            "use_totp_step",
+            Some(tenant.clone()),
+            || self.inner.use_totp_step(tenant, principal, step),
+            |r| r.is_err(),
+        )
     }
     fn remove_totp(&self, tenant: &TenantId, principal: &PrincipalId) -> StoreResult<bool> {
-        gate("remove_totp", Some(tenant.clone()), || self.inner.remove_totp(tenant, principal), |r| r.is_err())
+        gate(
+            "remove_totp",
+            Some(tenant.clone()),
+            || self.inner.remove_totp(tenant, principal),
+            |r| r.is_err(),
+        )
     }
-    fn replace_recovery_codes( &self, tenant: &TenantId, principal: &PrincipalId, hashes: &[String], at: Timestamp, ) -> StoreResult<()> {
-        gate("replace_recovery_codes", Some(tenant.clone()), || self.inner.replace_recovery_codes(tenant, principal, hashes, at), |r| r.is_err())
+    fn replace_recovery_codes(
+        &self,
+        tenant: &TenantId,
+        principal: &PrincipalId,
+        hashes: &[String],
+        at: Timestamp,
+    ) -> StoreResult<()> {
+        gate(
+            "replace_recovery_codes",
+            Some(tenant.clone()),
+            || {
+                self.inner
+                    .replace_recovery_codes(tenant, principal, hashes, at)
+            },
+            |r| r.is_err(),
+        )
     }
-    fn spend_recovery_code( &self, tenant: &TenantId, principal: &PrincipalId, hash: &str, ) -> StoreResult<bool> {
-        gate("spend_recovery_code", Some(tenant.clone()), || self.inner.spend_recovery_code(tenant, principal, hash), |r| r.is_err())
+    fn spend_recovery_code(
+        &self,
+        tenant: &TenantId,
+        principal: &PrincipalId,
+        hash: &str,
+    ) -> StoreResult<bool> {
+        gate(
+            "spend_recovery_code",
+            Some(tenant.clone()),
+            || self.inner.spend_recovery_code(tenant, principal, hash),
+            |r| r.is_err(),
+        )
     }
     fn recovery_codes_left(&self, tenant: &TenantId, principal: &PrincipalId) -> StoreResult<u32> {
-        gate("recovery_codes_left", Some(tenant.clone()), || self.inner.recovery_codes_left(tenant, principal), |r| r.is_err())
+        gate(
+            "recovery_codes_left",
+            Some(tenant.clone()),
+            || self.inner.recovery_codes_left(tenant, principal),
+            |r| r.is_err(),
+        )
     }
     fn put_pending(&self, pending: &PendingSignIn) -> StoreResult<()> {
-        gate("put_pending", None, || self.inner.put_pending(pending), |r| r.is_err())
+        gate(
+            "put_pending",
+            None,
+            || self.inner.put_pending(pending),
+            |r| r.is_err(),
+        )
     }
-    fn attempt_pending( &self, tenant: &TenantId, id_hash: &str, now: Timestamp, max: u32, ) -> StoreResult<Option<PendingSignIn>> {
-        gate("attempt_pending", Some(tenant.clone()), || self.inner.attempt_pending(tenant, id_hash, now, max), |r| r.is_err())
+    fn attempt_pending(
+        &self,
+        tenant: &TenantId,
+        id_hash: &str,
+        now: Timestamp,
+        max: u32,
+    ) -> StoreResult<Option<PendingSignIn>> {
+        gate(
+            "attempt_pending",
+            Some(tenant.clone()),
+            || self.inner.attempt_pending(tenant, id_hash, now, max),
+            |r| r.is_err(),
+        )
     }
-    fn take_pending( &self, tenant: &TenantId, id_hash: &str, now: Timestamp, ) -> StoreResult<Option<PendingSignIn>> {
-        gate("take_pending", Some(tenant.clone()), || self.inner.take_pending(tenant, id_hash, now), |r| r.is_err())
+    fn take_pending(
+        &self,
+        tenant: &TenantId,
+        id_hash: &str,
+        now: Timestamp,
+    ) -> StoreResult<Option<PendingSignIn>> {
+        gate(
+            "take_pending",
+            Some(tenant.clone()),
+            || self.inner.take_pending(tenant, id_hash, now),
+            |r| r.is_err(),
+        )
     }
     fn put_recovery(&self, request: &RecoveryRequest) -> StoreResult<()> {
-        gate("put_recovery", None, || self.inner.put_recovery(request), |r| r.is_err())
+        gate(
+            "put_recovery",
+            None,
+            || self.inner.put_recovery(request),
+            |r| r.is_err(),
+        )
     }
     fn recovery(&self, tenant: &TenantId, id_hash: &str) -> StoreResult<Option<RecoveryRequest>> {
-        gate("recovery", Some(tenant.clone()), || self.inner.recovery(tenant, id_hash), |r| r.is_err())
+        gate(
+            "recovery",
+            Some(tenant.clone()),
+            || self.inner.recovery(tenant, id_hash),
+            |r| r.is_err(),
+        )
     }
-    fn take_recovery( &self, tenant: &TenantId, id_hash: &str, ) -> StoreResult<Option<RecoveryRequest>> {
-        gate("take_recovery", Some(tenant.clone()), || self.inner.take_recovery(tenant, id_hash), |r| r.is_err())
+    fn take_recovery(
+        &self,
+        tenant: &TenantId,
+        id_hash: &str,
+    ) -> StoreResult<Option<RecoveryRequest>> {
+        gate(
+            "take_recovery",
+            Some(tenant.clone()),
+            || self.inner.take_recovery(tenant, id_hash),
+            |r| r.is_err(),
+        )
     }
-    fn cancel_recovery( &self, tenant: &TenantId, id_hash: &str, cancel_hash: &str, ) -> StoreResult<bool> {
-        gate("cancel_recovery", Some(tenant.clone()), || self.inner.cancel_recovery(tenant, id_hash, cancel_hash), |r| r.is_err())
+    fn cancel_recovery(
+        &self,
+        tenant: &TenantId,
+        id_hash: &str,
+        cancel_hash: &str,
+    ) -> StoreResult<bool> {
+        gate(
+            "cancel_recovery",
+            Some(tenant.clone()),
+            || self.inner.cancel_recovery(tenant, id_hash, cancel_hash),
+            |r| r.is_err(),
+        )
     }
     fn purge_factor_challenges(&self, now: Timestamp) -> StoreResult<u64> {
-        gate("purge_factor_challenges", None, || self.inner.purge_factor_challenges(now), |r| r.is_err())
+        gate(
+            "purge_factor_challenges",
+            None,
+            || self.inner.purge_factor_challenges(now),
+            |r| r.is_err(),
+        )
     }
-    fn doc_put( &self, tenant: &TenantId, kind: &str, key: &str, value: &str, create_only: bool, ) -> StoreResult<bool> {
-        gate("doc_put", Some(tenant.clone()), || self.inner.doc_put(tenant, kind, key, value, create_only), |r| r.is_err())
+    fn doc_put(
+        &self,
+        tenant: &TenantId,
+        kind: &str,
+        key: &str,
+        value: &str,
+        create_only: bool,
+    ) -> StoreResult<bool> {
+        gate(
+            "doc_put",
+            Some(tenant.clone()),
+            || self.inner.doc_put(tenant, kind, key, value, create_only),
+            |r| r.is_err(),
+        )
     }
     fn doc_get(&self, tenant: &TenantId, kind: &str, key: &str) -> StoreResult<Option<String>> {
-        gate("doc_get", Some(tenant.clone()), || self.inner.doc_get(tenant, kind, key), |r| r.is_err())
+        gate(
+            "doc_get",
+            Some(tenant.clone()),
+            || self.inner.doc_get(tenant, kind, key),
+            |r| r.is_err(),
+        )
     }
     fn doc_list(&self, tenant: &TenantId, kind: &str) -> StoreResult<Vec<(String, String)>> {
-        gate("doc_list", Some(tenant.clone()), || self.inner.doc_list(tenant, kind), |r| r.is_err())
+        gate(
+            "doc_list",
+            Some(tenant.clone()),
+            || self.inner.doc_list(tenant, kind),
+            |r| r.is_err(),
+        )
     }
     fn doc_remove(&self, tenant: &TenantId, kind: &str, key: &str) -> StoreResult<bool> {
-        gate("doc_remove", Some(tenant.clone()), || self.inner.doc_remove(tenant, kind, key), |r| r.is_err())
+        gate(
+            "doc_remove",
+            Some(tenant.clone()),
+            || self.inner.doc_remove(tenant, kind, key),
+            |r| r.is_err(),
+        )
     }
     fn audit_append(&self, tenant: &TenantId, entry: &AuditEntry) -> StoreResult<()> {
-        gate("audit_append", Some(tenant.clone()), || self.inner.audit_append(tenant, entry), |r| r.is_err())
+        gate(
+            "audit_append",
+            Some(tenant.clone()),
+            || self.inner.audit_append(tenant, entry),
+            |r| r.is_err(),
+        )
     }
-    fn audit_list( &self, tenant: &TenantId, kind: Option<&str>, limit: usize, ) -> StoreResult<Vec<AuditEntry>> {
-        gate("audit_list", Some(tenant.clone()), || self.inner.audit_list(tenant, kind, limit), |r| r.is_err())
+    fn audit_list(
+        &self,
+        tenant: &TenantId,
+        kind: Option<&str>,
+        limit: usize,
+    ) -> StoreResult<Vec<AuditEntry>> {
+        gate(
+            "audit_list",
+            Some(tenant.clone()),
+            || self.inner.audit_list(tenant, kind, limit),
+            |r| r.is_err(),
+        )
     }
-    fn audit_chain( &self, _tenant: &TenantId, _after: u64, _limit: usize, ) -> StoreResult<Vec<audit_chain::ChainedAuditEntry>> {
-        gate("audit_chain", Some(_tenant.clone()), || self.inner.audit_chain(_tenant, _after, _limit), |r| r.is_err())
+    fn audit_chain(
+        &self,
+        _tenant: &TenantId,
+        _after: u64,
+        _limit: usize,
+    ) -> StoreResult<Vec<audit_chain::ChainedAuditEntry>> {
+        gate(
+            "audit_chain",
+            Some(_tenant.clone()),
+            || self.inner.audit_chain(_tenant, _after, _limit),
+            |r| r.is_err(),
+        )
     }
     fn audit_anchor(&self, _tenant: &TenantId) -> StoreResult<Option<audit_chain::AuditAnchor>> {
-        gate("audit_anchor", Some(_tenant.clone()), || self.inner.audit_anchor(_tenant), |r| r.is_err())
+        gate(
+            "audit_anchor",
+            Some(_tenant.clone()),
+            || self.inner.audit_anchor(_tenant),
+            |r| r.is_err(),
+        )
     }
-    fn audit_anchor_advance( &self, _tenant: &TenantId, _at: i64, ) -> StoreResult<Option<audit_chain::AuditAnchor>> {
-        gate("audit_anchor_advance", Some(_tenant.clone()), || self.inner.audit_anchor_advance(_tenant, _at), |r| r.is_err())
+    fn audit_anchor_advance(
+        &self,
+        _tenant: &TenantId,
+        _at: i64,
+    ) -> StoreResult<Option<audit_chain::AuditAnchor>> {
+        gate(
+            "audit_anchor_advance",
+            Some(_tenant.clone()),
+            || self.inner.audit_anchor_advance(_tenant, _at),
+            |r| r.is_err(),
+        )
     }
-    fn verified_address( &self, tenant: &TenantId, principal: &PrincipalId, ) -> StoreResult<Option<String>> {
-        gate("verified_address", Some(tenant.clone()), || self.inner.verified_address(tenant, principal), |r| r.is_err())
+    fn verified_address(
+        &self,
+        tenant: &TenantId,
+        principal: &PrincipalId,
+    ) -> StoreResult<Option<String>> {
+        gate(
+            "verified_address",
+            Some(tenant.clone()),
+            || self.inner.verified_address(tenant, principal),
+            |r| r.is_err(),
+        )
     }
-    fn create_snapshot( &self, tenant: &TenantId, label: &str, at: Timestamp, ) -> StoreResult<SnapshotInfo> {
-        gate("create_snapshot", Some(tenant.clone()), || self.inner.create_snapshot(tenant, label, at), |r| r.is_err())
+    fn create_snapshot(
+        &self,
+        tenant: &TenantId,
+        label: &str,
+        at: Timestamp,
+    ) -> StoreResult<SnapshotInfo> {
+        gate(
+            "create_snapshot",
+            Some(tenant.clone()),
+            || self.inner.create_snapshot(tenant, label, at),
+            |r| r.is_err(),
+        )
     }
     fn snapshots(&self, tenant: &TenantId) -> StoreResult<Vec<SnapshotInfo>> {
-        gate("snapshots", Some(tenant.clone()), || self.inner.snapshots(tenant), |r| r.is_err())
+        gate(
+            "snapshots",
+            Some(tenant.clone()),
+            || self.inner.snapshots(tenant),
+            |r| r.is_err(),
+        )
     }
     fn load_snapshot(&self, tenant: &TenantId, id: u64) -> StoreResult<TenantState> {
-        gate("load_snapshot", Some(tenant.clone()), || self.inner.load_snapshot(tenant, id), |r| r.is_err())
+        gate(
+            "load_snapshot",
+            Some(tenant.clone()),
+            || self.inner.load_snapshot(tenant, id),
+            |r| r.is_err(),
+        )
     }
-    fn restore_snapshot( &self, tenant: &TenantId, id: u64, expected: Option<&Generation>, ) -> StoreResult<()> {
-        gate("restore_snapshot", Some(tenant.clone()), || self.inner.restore_snapshot(tenant, id, expected), |r| r.is_err())
+    fn restore_snapshot(
+        &self,
+        tenant: &TenantId,
+        id: u64,
+        expected: Option<&Generation>,
+    ) -> StoreResult<()> {
+        gate(
+            "restore_snapshot",
+            Some(tenant.clone()),
+            || self.inner.restore_snapshot(tenant, id, expected),
+            |r| r.is_err(),
+        )
     }
     fn reset(&self) -> StoreResult<()> {
         gate("reset", None, || self.inner.reset(), |r| r.is_err())
     }
     fn reset_tenant(&self, tenant: &TenantId) -> StoreResult<()> {
-        gate("reset_tenant", Some(tenant.clone()), || self.inner.reset_tenant(tenant), |r| r.is_err())
+        gate(
+            "reset_tenant",
+            Some(tenant.clone()),
+            || self.inner.reset_tenant(tenant),
+            |r| r.is_err(),
+        )
     }
-    fn jobs_create( &self, tenant: &TenantId, jobs: &[NewJob], now: Timestamp, ) -> StoreResult<Vec<String>> {
-        gate("jobs_create", Some(tenant.clone()), || self.inner.jobs_create(tenant, jobs, now), |r| r.is_err())
+    fn jobs_create(
+        &self,
+        tenant: &TenantId,
+        jobs: &[NewJob],
+        now: Timestamp,
+    ) -> StoreResult<Vec<String>> {
+        gate(
+            "jobs_create",
+            Some(tenant.clone()),
+            || self.inner.jobs_create(tenant, jobs, now),
+            |r| r.is_err(),
+        )
     }
     fn job(&self, tenant: &TenantId, id: &str) -> StoreResult<Option<Job>> {
-        gate("job", Some(tenant.clone()), || self.inner.job(tenant, id), |r| r.is_err())
+        gate(
+            "job",
+            Some(tenant.clone()),
+            || self.inner.job(tenant, id),
+            |r| r.is_err(),
+        )
     }
-    fn jobs_list( &self, tenant: &TenantId, before: Option<u64>, limit: usize, ) -> StoreResult<Vec<Job>> {
-        gate("jobs_list", Some(tenant.clone()), || self.inner.jobs_list(tenant, before, limit), |r| r.is_err())
+    fn jobs_list(
+        &self,
+        tenant: &TenantId,
+        before: Option<u64>,
+        limit: usize,
+    ) -> StoreResult<Vec<Job>> {
+        gate(
+            "jobs_list",
+            Some(tenant.clone()),
+            || self.inner.jobs_list(tenant, before, limit),
+            |r| r.is_err(),
+        )
     }
-    fn job_lease( &self, tenant: &TenantId, worker: &str, now: Timestamp, ) -> StoreResult<Option<Lease>> {
-        gate("job_lease", Some(tenant.clone()), || self.inner.job_lease(tenant, worker, now), |r| r.is_err())
+    fn job_lease(
+        &self,
+        tenant: &TenantId,
+        worker: &str,
+        now: Timestamp,
+    ) -> StoreResult<Option<Lease>> {
+        gate(
+            "job_lease",
+            Some(tenant.clone()),
+            || self.inner.job_lease(tenant, worker, now),
+            |r| r.is_err(),
+        )
     }
-    fn job_report( &self, tenant: &TenantId, id: &str, token: u64, report: &JobReport, writes: &WorkerWrites, now: Timestamp, ) -> StoreResult<Reported> {
-        gate("job_report", Some(tenant.clone()), || self.inner.job_report(tenant, id, token, report, writes, now), |r| r.is_err())
+    fn job_report(
+        &self,
+        tenant: &TenantId,
+        id: &str,
+        token: u64,
+        report: &JobReport,
+        writes: &WorkerWrites,
+        now: Timestamp,
+    ) -> StoreResult<Reported> {
+        gate(
+            "job_report",
+            Some(tenant.clone()),
+            || {
+                self.inner
+                    .job_report(tenant, id, token, report, writes, now)
+            },
+            |r| r.is_err(),
+        )
     }
-    fn job_cancel( &self, tenant: &TenantId, id: &str, reason: &str, now: Timestamp, ) -> StoreResult<JobChange> {
-        gate("job_cancel", Some(tenant.clone()), || self.inner.job_cancel(tenant, id, reason, now), |r| r.is_err())
+    fn job_cancel(
+        &self,
+        tenant: &TenantId,
+        id: &str,
+        reason: &str,
+        now: Timestamp,
+    ) -> StoreResult<JobChange> {
+        gate(
+            "job_cancel",
+            Some(tenant.clone()),
+            || self.inner.job_cancel(tenant, id, reason, now),
+            |r| r.is_err(),
+        )
     }
     fn job_retry(&self, tenant: &TenantId, id: &str, now: Timestamp) -> StoreResult<JobChange> {
-        gate("job_retry", Some(tenant.clone()), || self.inner.job_retry(tenant, id, now), |r| r.is_err())
+        gate(
+            "job_retry",
+            Some(tenant.clone()),
+            || self.inner.job_retry(tenant, id, now),
+            |r| r.is_err(),
+        )
     }
     fn jobs_due(&self, now: Timestamp, limit: usize) -> StoreResult<Vec<TenantId>> {
-        gate("jobs_due", None, || self.inner.jobs_due(now, limit), |r| r.is_err())
+        gate(
+            "jobs_due",
+            None,
+            || self.inner.jobs_due(now, limit),
+            |r| r.is_err(),
+        )
     }
-    fn automation_write( &self, tenant: &TenantId, writes: &WorkerWrites, now: Timestamp, ) -> StoreResult<()> {
-        gate("automation_write", Some(tenant.clone()), || self.inner.automation_write(tenant, writes, now), |r| r.is_err())
+    fn automation_write(
+        &self,
+        tenant: &TenantId,
+        writes: &WorkerWrites,
+        now: Timestamp,
+    ) -> StoreResult<()> {
+        gate(
+            "automation_write",
+            Some(tenant.clone()),
+            || self.inner.automation_write(tenant, writes, now),
+            |r| r.is_err(),
+        )
     }
     fn automation_run(&self, tenant: &TenantId, run: &str) -> StoreResult<Option<RunRecord>> {
-        gate("automation_run", Some(tenant.clone()), || self.inner.automation_run(tenant, run), |r| r.is_err())
+        gate(
+            "automation_run",
+            Some(tenant.clone()),
+            || self.inner.automation_run(tenant, run),
+            |r| r.is_err(),
+        )
     }
-    fn automation_runs( &self, tenant: &TenantId, automation: Option<&WorkflowId>, state: Option<RunState>, before: Option<u64>, limit: usize, ) -> StoreResult<Vec<RunRecord>> {
-        gate("automation_runs", Some(tenant.clone()), || self.inner.automation_runs(tenant, automation, state, before, limit), |r| r.is_err())
+    fn automation_runs(
+        &self,
+        tenant: &TenantId,
+        automation: Option<&WorkflowId>,
+        state: Option<RunState>,
+        before: Option<u64>,
+        limit: usize,
+    ) -> StoreResult<Vec<RunRecord>> {
+        gate(
+            "automation_runs",
+            Some(tenant.clone()),
+            || {
+                self.inner
+                    .automation_runs(tenant, automation, state, before, limit)
+            },
+            |r| r.is_err(),
+        )
     }
-    fn automation_steps( &self, tenant: &TenantId, run: &str, after: Option<u64>, limit: usize, ) -> StoreResult<Vec<StepRecord>> {
-        gate("automation_steps", Some(tenant.clone()), || self.inner.automation_steps(tenant, run, after, limit), |r| r.is_err())
+    fn automation_steps(
+        &self,
+        tenant: &TenantId,
+        run: &str,
+        after: Option<u64>,
+        limit: usize,
+    ) -> StoreResult<Vec<StepRecord>> {
+        gate(
+            "automation_steps",
+            Some(tenant.clone()),
+            || self.inner.automation_steps(tenant, run, after, limit),
+            |r| r.is_err(),
+        )
     }
-    fn automation_exceptions( &self, tenant: &TenantId, kind: Option<ExceptionKind>, unsettled: bool, before: Option<u64>, limit: usize, ) -> StoreResult<Vec<ExceptionRecord>> {
-        gate("automation_exceptions", Some(tenant.clone()), || self.inner.automation_exceptions(tenant, kind, unsettled, before, limit), |r| r.is_err())
+    fn automation_exceptions(
+        &self,
+        tenant: &TenantId,
+        kind: Option<ExceptionKind>,
+        unsettled: bool,
+        before: Option<u64>,
+        limit: usize,
+    ) -> StoreResult<Vec<ExceptionRecord>> {
+        gate(
+            "automation_exceptions",
+            Some(tenant.clone()),
+            || {
+                self.inner
+                    .automation_exceptions(tenant, kind, unsettled, before, limit)
+            },
+            |r| r.is_err(),
+        )
     }
-    fn automation_exception_settle( &self, tenant: &TenantId, id: &str, release: bool, now: Timestamp, ) -> StoreResult<Settled> {
-        gate("automation_exception_settle", Some(tenant.clone()), || self.inner.automation_exception_settle(tenant, id, release, now), |r| r.is_err())
+    fn automation_exception_settle(
+        &self,
+        tenant: &TenantId,
+        id: &str,
+        release: bool,
+        now: Timestamp,
+    ) -> StoreResult<Settled> {
+        gate(
+            "automation_exception_settle",
+            Some(tenant.clone()),
+            || {
+                self.inner
+                    .automation_exception_settle(tenant, id, release, now)
+            },
+            |r| r.is_err(),
+        )
     }
-    fn schedule_set( &self, tenant: &TenantId, set: &schedules::ScheduleSet, now: Timestamp, ) -> StoreResult<schedules::Schedule> {
-        gate("schedule_set", Some(tenant.clone()), || self.inner.schedule_set(tenant, set, now), |r| r.is_err())
+    fn schedule_set(
+        &self,
+        tenant: &TenantId,
+        set: &schedules::ScheduleSet,
+        now: Timestamp,
+    ) -> StoreResult<schedules::Schedule> {
+        gate(
+            "schedule_set",
+            Some(tenant.clone()),
+            || self.inner.schedule_set(tenant, set, now),
+            |r| r.is_err(),
+        )
     }
     fn schedule(&self, tenant: &TenantId, id: &str) -> StoreResult<Option<schedules::Schedule>> {
-        gate("schedule", Some(tenant.clone()), || self.inner.schedule(tenant, id), |r| r.is_err())
+        gate(
+            "schedule",
+            Some(tenant.clone()),
+            || self.inner.schedule(tenant, id),
+            |r| r.is_err(),
+        )
     }
     fn schedules(&self, tenant: &TenantId) -> StoreResult<Vec<schedules::Schedule>> {
-        gate("schedules", Some(tenant.clone()), || self.inner.schedules(tenant), |r| r.is_err())
+        gate(
+            "schedules",
+            Some(tenant.clone()),
+            || self.inner.schedules(tenant),
+            |r| r.is_err(),
+        )
     }
-    fn run_key_holder( &self, tenant: &TenantId, automation: &WorkflowId, key: &str, ) -> StoreResult<Option<String>> {
-        gate("run_key_holder", Some(tenant.clone()), || self.inner.run_key_holder(tenant, automation, key), |r| r.is_err())
+    fn run_key_holder(
+        &self,
+        tenant: &TenantId,
+        automation: &WorkflowId,
+        key: &str,
+    ) -> StoreResult<Option<String>> {
+        gate(
+            "run_key_holder",
+            Some(tenant.clone()),
+            || self.inner.run_key_holder(tenant, automation, key),
+            |r| r.is_err(),
+        )
     }
-    fn open_run_key_starts( &self, tenant: &TenantId, automation: &WorkflowId, key: &str, ) -> StoreResult<Vec<Job>> {
-        gate("open_run_key_starts", Some(tenant.clone()), || self.inner.open_run_key_starts(tenant, automation, key), |r| r.is_err())
+    fn open_run_key_starts(
+        &self,
+        tenant: &TenantId,
+        automation: &WorkflowId,
+        key: &str,
+    ) -> StoreResult<Vec<Job>> {
+        gate(
+            "open_run_key_starts",
+            Some(tenant.clone()),
+            || self.inner.open_run_key_starts(tenant, automation, key),
+            |r| r.is_err(),
+        )
     }
-    fn purge_automation( &self, now: Timestamp, retention: &schedules::AutomationRetention, ) -> StoreResult<schedules::AutomationPurged> {
-        gate("purge_automation", None, || self.inner.purge_automation(now, retention), |r| r.is_err())
+    fn purge_automation(
+        &self,
+        now: Timestamp,
+        retention: &schedules::AutomationRetention,
+    ) -> StoreResult<schedules::AutomationPurged> {
+        gate(
+            "purge_automation",
+            None,
+            || self.inner.purge_automation(now, retention),
+            |r| r.is_err(),
+        )
     }
     fn platform_settings(&self) -> StoreResult<Vec<PlatformSetting>> {
-        gate("platform_settings", None, || self.inner.platform_settings(), |r| r.is_err())
+        gate(
+            "platform_settings",
+            None,
+            || self.inner.platform_settings(),
+            |r| r.is_err(),
+        )
     }
-    fn platform_setting_write( &self, setting: &SettingId, value: Option<&Value>, expected_revision: u64, at: Timestamp, ) -> StoreResult<PlatformWrite> {
-        gate("platform_setting_write", None, || self.inner.platform_setting_write(setting, value, expected_revision, at), |r| r.is_err())
+    fn platform_setting_write(
+        &self,
+        setting: &SettingId,
+        value: Option<&Value>,
+        expected_revision: u64,
+        at: Timestamp,
+    ) -> StoreResult<PlatformWrite> {
+        gate(
+            "platform_setting_write",
+            None,
+            || {
+                self.inner
+                    .platform_setting_write(setting, value, expected_revision, at)
+            },
+            |r| r.is_err(),
+        )
     }
     fn begin_provisioning(&self, _tenant: &TenantId) -> StoreResult<()> {
-        gate("begin_provisioning", Some(_tenant.clone()), || self.inner.begin_provisioning(_tenant), |r| r.is_err())
+        gate(
+            "begin_provisioning",
+            Some(_tenant.clone()),
+            || self.inner.begin_provisioning(_tenant),
+            |r| r.is_err(),
+        )
     }
     fn finish_provisioning(&self, _tenant: &TenantId) -> StoreResult<()> {
-        gate("finish_provisioning", Some(_tenant.clone()), || self.inner.finish_provisioning(_tenant), |r| r.is_err())
+        gate(
+            "finish_provisioning",
+            Some(_tenant.clone()),
+            || self.inner.finish_provisioning(_tenant),
+            |r| r.is_err(),
+        )
     }
     fn rollback_provisioning(&self) -> StoreResult<Vec<TenantId>> {
-        gate("rollback_provisioning", None, || self.inner.rollback_provisioning(), |r| r.is_err())
+        gate(
+            "rollback_provisioning",
+            None,
+            || self.inner.rollback_provisioning(),
+            |r| r.is_err(),
+        )
     }
     fn segment_catalog(&self, _tenant: &TenantId) -> StoreResult<Vec<seg::Segment>> {
-        gate("segment_catalog", Some(_tenant.clone()), || self.inner.segment_catalog(_tenant), |r| r.is_err())
+        gate(
+            "segment_catalog",
+            Some(_tenant.clone()),
+            || self.inner.segment_catalog(_tenant),
+            |r| r.is_err(),
+        )
     }
-    fn segment_rows( &self, _tenant: &TenantId, pairs: &[(seg::SegmentId, PrincipalId)], ) -> StoreResult<seg::Rows> {
-        gate("segment_rows", Some(_tenant.clone()), || self.inner.segment_rows(_tenant, pairs), |r| r.is_err())
+    fn segment_rows(
+        &self,
+        _tenant: &TenantId,
+        pairs: &[(seg::SegmentId, PrincipalId)],
+    ) -> StoreResult<seg::Rows> {
+        gate(
+            "segment_rows",
+            Some(_tenant.clone()),
+            || self.inner.segment_rows(_tenant, pairs),
+            |r| r.is_err(),
+        )
     }
-    fn segment_members( &self, _tenant: &TenantId, _segment: seg::SegmentId, _after: Option<&PrincipalId>, _limit: usize, ) -> StoreResult<Vec<seg::Membership>> {
-        gate("segment_members", Some(_tenant.clone()), || self.inner.segment_members(_tenant, _segment, _after, _limit), |r| r.is_err())
+    fn segment_members(
+        &self,
+        _tenant: &TenantId,
+        _segment: seg::SegmentId,
+        _after: Option<&PrincipalId>,
+        _limit: usize,
+    ) -> StoreResult<Vec<seg::Membership>> {
+        gate(
+            "segment_members",
+            Some(_tenant.clone()),
+            || {
+                self.inner
+                    .segment_members(_tenant, _segment, _after, _limit)
+            },
+            |r| r.is_err(),
+        )
     }
-    fn segment_memberships_of( &self, _tenant: &TenantId, _person: &PrincipalId, ) -> StoreResult<Vec<seg::Membership>> {
-        gate("segment_memberships_of", Some(_tenant.clone()), || self.inner.segment_memberships_of(_tenant, _person), |r| r.is_err())
+    fn segment_memberships_of(
+        &self,
+        _tenant: &TenantId,
+        _person: &PrincipalId,
+    ) -> StoreResult<Vec<seg::Membership>> {
+        gate(
+            "segment_memberships_of",
+            Some(_tenant.clone()),
+            || self.inner.segment_memberships_of(_tenant, _person),
+            |r| r.is_err(),
+        )
     }
-    fn segment_wakes_of( &self, _tenant: &TenantId, _person: &PrincipalId, ) -> StoreResult<Vec<seg::Wake>> {
-        gate("segment_wakes_of", Some(_tenant.clone()), || self.inner.segment_wakes_of(_tenant, _person), |r| r.is_err())
+    fn segment_wakes_of(
+        &self,
+        _tenant: &TenantId,
+        _person: &PrincipalId,
+    ) -> StoreResult<Vec<seg::Wake>> {
+        gate(
+            "segment_wakes_of",
+            Some(_tenant.clone()),
+            || self.inner.segment_wakes_of(_tenant, _person),
+            |r| r.is_err(),
+        )
     }
-    fn segment_due( &self, _tenant: &TenantId, _segment: seg::SegmentId, _at: Timestamp, _limit: usize, ) -> StoreResult<Vec<seg::Wake>> {
-        gate("segment_due", Some(_tenant.clone()), || self.inner.segment_due(_tenant, _segment, _at, _limit), |r| r.is_err())
+    fn segment_due(
+        &self,
+        _tenant: &TenantId,
+        _segment: seg::SegmentId,
+        _at: Timestamp,
+        _limit: usize,
+    ) -> StoreResult<Vec<seg::Wake>> {
+        gate(
+            "segment_due",
+            Some(_tenant.clone()),
+            || self.inner.segment_due(_tenant, _segment, _at, _limit),
+            |r| r.is_err(),
+        )
     }
     fn segment_batches(&self, _tenant: &TenantId) -> StoreResult<Vec<seg::Batch>> {
-        gate("segment_batches", Some(_tenant.clone()), || self.inner.segment_batches(_tenant), |r| r.is_err())
+        gate(
+            "segment_batches",
+            Some(_tenant.clone()),
+            || self.inner.segment_batches(_tenant),
+            |r| r.is_err(),
+        )
     }
-    fn segment_referencing( &self, tenant: &TenantId, object: &strata_kernel::ObjectTypeId, field: &strata_kernel::FieldId, record: strata_kernel::RecordId, after: Option<strata_kernel::RecordId>, limit: usize, ) -> StoreResult<Vec<Arc<Record>>> {
-        gate("segment_referencing", Some(tenant.clone()), || self.inner.segment_referencing(tenant, object, field, record, after, limit), |r| r.is_err())
+    fn segment_referencing(
+        &self,
+        tenant: &TenantId,
+        object: &strata_kernel::ObjectTypeId,
+        field: &strata_kernel::FieldId,
+        record: strata_kernel::RecordId,
+        after: Option<strata_kernel::RecordId>,
+        limit: usize,
+    ) -> StoreResult<Vec<Arc<Record>>> {
+        gate(
+            "segment_referencing",
+            Some(tenant.clone()),
+            || {
+                self.inner
+                    .segment_referencing(tenant, object, field, record, after, limit)
+            },
+            |r| r.is_err(),
+        )
     }
-    fn segment_subject_count( &self, tenant: &TenantId, object: &strata_kernel::ObjectTypeId, ) -> StoreResult<u64> {
-        gate("segment_subject_count", Some(tenant.clone()), || self.inner.segment_subject_count(tenant, object), |r| r.is_err())
+    fn segment_subject_count(
+        &self,
+        tenant: &TenantId,
+        object: &strata_kernel::ObjectTypeId,
+    ) -> StoreResult<u64> {
+        gate(
+            "segment_subject_count",
+            Some(tenant.clone()),
+            || self.inner.segment_subject_count(tenant, object),
+            |r| r.is_err(),
+        )
     }
-    fn segment_events_after( &self, _tenant: &TenantId, _after: u64, _limit: usize, ) -> StoreResult<Vec<(u64, seg::SegmentEvent)>> {
-        gate("segment_events_after", Some(_tenant.clone()), || self.inner.segment_events_after(_tenant, _after, _limit), |r| r.is_err())
+    fn segment_events_after(
+        &self,
+        _tenant: &TenantId,
+        _after: u64,
+        _limit: usize,
+    ) -> StoreResult<Vec<(u64, seg::SegmentEvent)>> {
+        gate(
+            "segment_events_after",
+            Some(_tenant.clone()),
+            || self.inner.segment_events_after(_tenant, _after, _limit),
+            |r| r.is_err(),
+        )
     }
     fn segment_cursor(&self, _tenant: &TenantId) -> StoreResult<u64> {
-        gate("segment_cursor", Some(_tenant.clone()), || self.inner.segment_cursor(_tenant), |r| r.is_err())
+        gate(
+            "segment_cursor",
+            Some(_tenant.clone()),
+            || self.inner.segment_cursor(_tenant),
+            |r| r.is_err(),
+        )
     }
-    fn commit_with_segments( &self, commit: &Commit, write: &seg::SegmentWrite, ) -> StoreResult<Receipt> {
-        gate("commit_with_segments", Some(commit.delta.tenant.clone()), || self.inner.commit_with_segments(commit, write), |r| r.is_err())
+    fn commit_with_segments(
+        &self,
+        commit: &Commit,
+        write: &seg::SegmentWrite,
+    ) -> StoreResult<Receipt> {
+        gate(
+            "commit_with_segments",
+            Some(commit.delta.tenant.clone()),
+            || self.inner.commit_with_segments(commit, write),
+            |r| r.is_err(),
+        )
     }
     fn commit_segments(&self, _commit: &segments::SegmentCommit) -> StoreResult<Receipt> {
-        gate("commit_segments", None, || self.inner.commit_segments(_commit), |r| r.is_err())
+        gate(
+            "commit_segments",
+            None,
+            || self.inner.commit_segments(_commit),
+            |r| r.is_err(),
+        )
     }
-    fn search_candidates( &self, _tenant: &TenantId, _probe: &strata_kernel::search::Probe, ) -> StoreResult<Vec<strata_kernel::search::Candidate>> {
-        gate("search_candidates", Some(_tenant.clone()), || self.inner.search_candidates(_tenant, _probe), |r| r.is_err())
+    fn search_candidates(
+        &self,
+        _tenant: &TenantId,
+        _probe: &strata_kernel::search::Probe,
+    ) -> StoreResult<Vec<strata_kernel::search::Candidate>> {
+        gate(
+            "search_candidates",
+            Some(_tenant.clone()),
+            || self.inner.search_candidates(_tenant, _probe),
+            |r| r.is_err(),
+        )
     }
 }
 
@@ -453,7 +1459,11 @@ impl Store for IoProbe {
     fn tenant_summary(&self, tenant: &TenantId) -> StoreResult<Option<TenantSummary>> {
         probe(|| self.inner.tenant_summary(tenant))
     }
-    fn object_revisions( &self, tenant: &TenantId, objects: &[strata_kernel::ObjectTypeId], ) -> StoreResult<std::collections::BTreeMap<strata_kernel::ObjectTypeId, u64>> {
+    fn object_revisions(
+        &self,
+        tenant: &TenantId,
+        objects: &[strata_kernel::ObjectTypeId],
+    ) -> StoreResult<std::collections::BTreeMap<strata_kernel::ObjectTypeId, u64>> {
         probe(|| self.inner.object_revisions(tenant, objects))
     }
     fn tenant_plan(&self, _tenant: &TenantId) -> StoreResult<Option<String>> {
@@ -465,19 +1475,28 @@ impl Store for IoProbe {
     fn stored_bytes(&self, _tenant: &TenantId) -> StoreResult<u64> {
         probe(|| self.inner.stored_bytes(_tenant))
     }
-    fn load_at(&self, tenant: &TenantId, needs: &[Need]) -> StoreResult<Loaded> {
+    fn load_at(&self, tenant: &TenantId, needs: &[StateNeed]) -> StoreResult<Loaded> {
         probe(|| self.inner.load_at(tenant, needs))
     }
     fn load_complete_at(&self, tenant: &TenantId) -> StoreResult<Loaded> {
         probe(|| self.inner.load_complete_at(tenant))
     }
-    fn load_at_held( &self, tenant: &TenantId, needs: &[Need], held: Option<&resident::HeldHeader>, ) -> StoreResult<resident::HeldLoad> {
+    fn load_at_held(
+        &self,
+        tenant: &TenantId,
+        needs: &[StateNeed],
+        held: Option<&resident::HeldHeader>,
+    ) -> StoreResult<resident::HeldLoad> {
         probe(|| self.inner.load_at_held(tenant, needs, held))
     }
-    fn load_complete_at_held( &self, tenant: &TenantId, held: Option<&resident::HeldHeader>, ) -> StoreResult<resident::HeldLoad> {
+    fn load_complete_at_held(
+        &self,
+        tenant: &TenantId,
+        held: Option<&resident::HeldHeader>,
+    ) -> StoreResult<resident::HeldLoad> {
         probe(|| self.inner.load_complete_at_held(tenant, held))
     }
-    fn load(&self, tenant: &TenantId, needs: &[Need]) -> StoreResult<State> {
+    fn load(&self, tenant: &TenantId, needs: &[StateNeed]) -> StoreResult<State> {
         probe(|| self.inner.load(tenant, needs))
     }
     fn load_complete(&self, tenant: &TenantId) -> StoreResult<State> {
@@ -492,10 +1511,21 @@ impl Store for IoProbe {
     fn commit(&self, commit: &Commit) -> StoreResult<Receipt> {
         probe(|| self.inner.commit(commit))
     }
-    fn idempotent_result( &self, tenant: &TenantId, principal: &str, key: &str, now: Timestamp, ) -> StoreResult<Option<IdempotentResult>> {
+    fn idempotent_result(
+        &self,
+        tenant: &TenantId,
+        principal: &str,
+        key: &str,
+        now: Timestamp,
+    ) -> StoreResult<Option<IdempotentResult>> {
         probe(|| self.inner.idempotent_result(tenant, principal, key, now))
     }
-    fn events_after( &self, tenant: &TenantId, after: u64, limit: usize, ) -> StoreResult<Vec<DomainEvent>> {
+    fn events_after(
+        &self,
+        tenant: &TenantId,
+        after: u64,
+        limit: usize,
+    ) -> StoreResult<Vec<DomainEvent>> {
         probe(|| self.inner.events_after(tenant, after, limit))
     }
     fn outbox(&self, limit: usize) -> StoreResult<Vec<OutboxEntry>> {
@@ -510,7 +1540,12 @@ impl Store for IoProbe {
     fn mark_published(&self, tenant: &TenantId, position: u64) -> StoreResult<()> {
         probe(|| self.inner.mark_published(tenant, position))
     }
-    fn journal_after( &self, tenant: &TenantId, after: u64, limit: usize, ) -> StoreResult<Vec<JournalEntry>> {
+    fn journal_after(
+        &self,
+        tenant: &TenantId,
+        after: u64,
+        limit: usize,
+    ) -> StoreResult<Vec<JournalEntry>> {
         probe(|| self.inner.journal_after(tenant, after, limit))
     }
     fn journal_count(&self, tenant: &TenantId) -> StoreResult<u64> {
@@ -522,7 +1557,12 @@ impl Store for IoProbe {
     fn session_seen(&self, id: &SessionId, at: Timestamp) -> StoreResult<()> {
         probe(|| self.inner.session_seen(id, at))
     }
-    fn session_authenticated( &self, id: &SessionId, at: Timestamp, network: Option<&str>, ) -> StoreResult<()> {
+    fn session_authenticated(
+        &self,
+        id: &SessionId,
+        at: Timestamp,
+        network: Option<&str>,
+    ) -> StoreResult<()> {
         probe(|| self.inner.session_authenticated(id, at, network))
     }
     fn session_by_token(&self, token_hash: &str) -> StoreResult<Option<SessionRecord>> {
@@ -534,16 +1574,32 @@ impl Store for IoProbe {
     fn live_sessions(&self, now: Timestamp) -> StoreResult<Vec<SessionRecord>> {
         probe(|| self.inner.live_sessions(now))
     }
-    fn live_sessions_of( &self, tenant: &TenantId, principal: Option<&PrincipalId>, now: Timestamp, ) -> StoreResult<Vec<SessionRecord>> {
+    fn live_sessions_of(
+        &self,
+        tenant: &TenantId,
+        principal: Option<&PrincipalId>,
+        now: Timestamp,
+    ) -> StoreResult<Vec<SessionRecord>> {
         probe(|| self.inner.live_sessions_of(tenant, principal, now))
     }
     fn purge_sessions(&self, before: Timestamp) -> StoreResult<u64> {
         probe(|| self.inner.purge_sessions(before))
     }
-    fn throttle_reserve( &self, tenant: &TenantId, rules: &[ThrottleRule], now: Timestamp, ) -> StoreResult<ThrottleVerdict> {
+    fn throttle_reserve(
+        &self,
+        tenant: &TenantId,
+        rules: &[ThrottleRule],
+        now: Timestamp,
+    ) -> StoreResult<ThrottleVerdict> {
         probe(|| self.inner.throttle_reserve(tenant, rules, now))
     }
-    fn throttle_settle( &self, tenant: &TenantId, key: &str, max: u32, how: ThrottleSettle, ) -> StoreResult<()> {
+    fn throttle_settle(
+        &self,
+        tenant: &TenantId,
+        key: &str,
+        max: u32,
+        how: ThrottleSettle,
+    ) -> StoreResult<()> {
         probe(|| self.inner.throttle_settle(tenant, key, max, how))
     }
     fn purge_throttle(&self, now: Timestamp) -> StoreResult<u64> {
@@ -564,13 +1620,29 @@ impl Store for IoProbe {
     fn remove_account(&self, tenant: &TenantId, login: &str) -> StoreResult<bool> {
         probe(|| self.inner.remove_account(tenant, login))
     }
-    fn remove_principal( &self, tenant: &TenantId, principal: &PrincipalId, ) -> StoreResult<PrincipalRemoval> {
+    fn remove_principal(
+        &self,
+        tenant: &TenantId,
+        principal: &PrincipalId,
+    ) -> StoreResult<PrincipalRemoval> {
         probe(|| self.inner.remove_principal(tenant, principal))
     }
-    fn anonymise_ledger_principal( &self, tenant: &TenantId, principal: &PrincipalId, expected: Option<&Generation>, ) -> StoreResult<strata_kernel::ledger::Anonymised> {
-        probe(|| self.inner.anonymise_ledger_principal(tenant, principal, expected))
+    fn anonymise_ledger_principal(
+        &self,
+        tenant: &TenantId,
+        principal: &PrincipalId,
+        expected: Option<&Generation>,
+    ) -> StoreResult<strata_kernel::ledger::Anonymised> {
+        probe(|| {
+            self.inner
+                .anonymise_ledger_principal(tenant, principal, expected)
+        })
     }
-    fn account_of( &self, tenant: &TenantId, principal: &PrincipalId, ) -> StoreResult<Option<Account>> {
+    fn account_of(
+        &self,
+        tenant: &TenantId,
+        principal: &PrincipalId,
+    ) -> StoreResult<Option<Account>> {
         probe(|| self.inner.account_of(tenant, principal))
     }
     fn put_passkey(&self, passkey: &PasskeyRecord) -> StoreResult<bool> {
@@ -579,19 +1651,39 @@ impl Store for IoProbe {
     fn passkey(&self, tenant: &TenantId, id: &str) -> StoreResult<Option<PasskeyRecord>> {
         probe(|| self.inner.passkey(tenant, id))
     }
-    fn passkeys( &self, tenant: &TenantId, principal: &PrincipalId, ) -> StoreResult<Vec<PasskeyRecord>> {
+    fn passkeys(
+        &self,
+        tenant: &TenantId,
+        principal: &PrincipalId,
+    ) -> StoreResult<Vec<PasskeyRecord>> {
         probe(|| self.inner.passkeys(tenant, principal))
     }
-    fn update_passkey( &self, tenant: &TenantId, id: &str, credential: &str, used_at: Timestamp, ) -> StoreResult<bool> {
+    fn update_passkey(
+        &self,
+        tenant: &TenantId,
+        id: &str,
+        credential: &str,
+        used_at: Timestamp,
+    ) -> StoreResult<bool> {
         probe(|| self.inner.update_passkey(tenant, id, credential, used_at))
     }
-    fn remove_passkey( &self, tenant: &TenantId, principal: &PrincipalId, id: &str, ) -> StoreResult<bool> {
+    fn remove_passkey(
+        &self,
+        tenant: &TenantId,
+        principal: &PrincipalId,
+        id: &str,
+    ) -> StoreResult<bool> {
         probe(|| self.inner.remove_passkey(tenant, principal, id))
     }
     fn put_passkey_challenge(&self, challenge: &PasskeyChallenge) -> StoreResult<()> {
         probe(|| self.inner.put_passkey_challenge(challenge))
     }
-    fn take_passkey_challenge( &self, tenant: &TenantId, id_hash: &str, now: Timestamp, ) -> StoreResult<Option<PasskeyChallenge>> {
+    fn take_passkey_challenge(
+        &self,
+        tenant: &TenantId,
+        id_hash: &str,
+        now: Timestamp,
+    ) -> StoreResult<Option<PasskeyChallenge>> {
         probe(|| self.inner.take_passkey_challenge(tenant, id_hash, now))
     }
     fn purge_passkey_challenges(&self, now: Timestamp) -> StoreResult<u64> {
@@ -600,7 +1692,11 @@ impl Store for IoProbe {
     fn put_sign_in_link(&self, link: &SignInLink) -> StoreResult<()> {
         probe(|| self.inner.put_sign_in_link(link))
     }
-    fn take_sign_in_link( &self, tenant: &TenantId, id_hash: &str, ) -> StoreResult<Option<SignInLink>> {
+    fn take_sign_in_link(
+        &self,
+        tenant: &TenantId,
+        id_hash: &str,
+    ) -> StoreResult<Option<SignInLink>> {
         probe(|| self.inner.take_sign_in_link(tenant, id_hash))
     }
     fn purge_sign_in_links(&self, now: Timestamp) -> StoreResult<u64> {
@@ -618,14 +1714,27 @@ impl Store for IoProbe {
     fn put_saml_request(&self, request: &SamlRequest) -> StoreResult<()> {
         probe(|| self.inner.put_saml_request(request))
     }
-    fn take_saml_request( &self, tenant: &TenantId, id_hash: &str, ) -> StoreResult<Option<SamlRequest>> {
+    fn take_saml_request(
+        &self,
+        tenant: &TenantId,
+        id_hash: &str,
+    ) -> StoreResult<Option<SamlRequest>> {
         probe(|| self.inner.take_saml_request(tenant, id_hash))
     }
     fn purge_saml_requests(&self, now: Timestamp) -> StoreResult<u64> {
         probe(|| self.inner.purge_saml_requests(now))
     }
-    fn put_saml_assertion( &self, tenant: &TenantId, provider: &str, id_hash: &str, expires_at: Timestamp, ) -> StoreResult<bool> {
-        probe(|| self.inner.put_saml_assertion(tenant, provider, id_hash, expires_at))
+    fn put_saml_assertion(
+        &self,
+        tenant: &TenantId,
+        provider: &str,
+        id_hash: &str,
+        expires_at: Timestamp,
+    ) -> StoreResult<bool> {
+        probe(|| {
+            self.inner
+                .put_saml_assertion(tenant, provider, id_hash, expires_at)
+        })
     }
     fn purge_saml_assertions(&self, now: Timestamp) -> StoreResult<u64> {
         probe(|| self.inner.purge_saml_assertions(now))
@@ -633,7 +1742,12 @@ impl Store for IoProbe {
     fn put_identity(&self, identity: &FederatedIdentity) -> StoreResult<bool> {
         probe(|| self.inner.put_identity(identity))
     }
-    fn identity( &self, tenant: &TenantId, provider: &str, subject: &str, ) -> StoreResult<Option<FederatedIdentity>> {
+    fn identity(
+        &self,
+        tenant: &TenantId,
+        provider: &str,
+        subject: &str,
+    ) -> StoreResult<Option<FederatedIdentity>> {
         probe(|| self.inner.identity(tenant, provider, subject))
     }
     fn put_totp(&self, totp: &TotpRecord) -> StoreResult<bool> {
@@ -642,19 +1756,43 @@ impl Store for IoProbe {
     fn totp(&self, tenant: &TenantId, principal: &PrincipalId) -> StoreResult<Option<TotpRecord>> {
         probe(|| self.inner.totp(tenant, principal))
     }
-    fn confirm_totp( &self, tenant: &TenantId, principal: &PrincipalId, step: i64, ) -> StoreResult<bool> {
+    fn confirm_totp(
+        &self,
+        tenant: &TenantId,
+        principal: &PrincipalId,
+        step: i64,
+    ) -> StoreResult<bool> {
         probe(|| self.inner.confirm_totp(tenant, principal, step))
     }
-    fn use_totp_step( &self, tenant: &TenantId, principal: &PrincipalId, step: i64, ) -> StoreResult<bool> {
+    fn use_totp_step(
+        &self,
+        tenant: &TenantId,
+        principal: &PrincipalId,
+        step: i64,
+    ) -> StoreResult<bool> {
         probe(|| self.inner.use_totp_step(tenant, principal, step))
     }
     fn remove_totp(&self, tenant: &TenantId, principal: &PrincipalId) -> StoreResult<bool> {
         probe(|| self.inner.remove_totp(tenant, principal))
     }
-    fn replace_recovery_codes( &self, tenant: &TenantId, principal: &PrincipalId, hashes: &[String], at: Timestamp, ) -> StoreResult<()> {
-        probe(|| self.inner.replace_recovery_codes(tenant, principal, hashes, at))
+    fn replace_recovery_codes(
+        &self,
+        tenant: &TenantId,
+        principal: &PrincipalId,
+        hashes: &[String],
+        at: Timestamp,
+    ) -> StoreResult<()> {
+        probe(|| {
+            self.inner
+                .replace_recovery_codes(tenant, principal, hashes, at)
+        })
     }
-    fn spend_recovery_code( &self, tenant: &TenantId, principal: &PrincipalId, hash: &str, ) -> StoreResult<bool> {
+    fn spend_recovery_code(
+        &self,
+        tenant: &TenantId,
+        principal: &PrincipalId,
+        hash: &str,
+    ) -> StoreResult<bool> {
         probe(|| self.inner.spend_recovery_code(tenant, principal, hash))
     }
     fn recovery_codes_left(&self, tenant: &TenantId, principal: &PrincipalId) -> StoreResult<u32> {
@@ -663,10 +1801,21 @@ impl Store for IoProbe {
     fn put_pending(&self, pending: &PendingSignIn) -> StoreResult<()> {
         probe(|| self.inner.put_pending(pending))
     }
-    fn attempt_pending( &self, tenant: &TenantId, id_hash: &str, now: Timestamp, max: u32, ) -> StoreResult<Option<PendingSignIn>> {
+    fn attempt_pending(
+        &self,
+        tenant: &TenantId,
+        id_hash: &str,
+        now: Timestamp,
+        max: u32,
+    ) -> StoreResult<Option<PendingSignIn>> {
         probe(|| self.inner.attempt_pending(tenant, id_hash, now, max))
     }
-    fn take_pending( &self, tenant: &TenantId, id_hash: &str, now: Timestamp, ) -> StoreResult<Option<PendingSignIn>> {
+    fn take_pending(
+        &self,
+        tenant: &TenantId,
+        id_hash: &str,
+        now: Timestamp,
+    ) -> StoreResult<Option<PendingSignIn>> {
         probe(|| self.inner.take_pending(tenant, id_hash, now))
     }
     fn put_recovery(&self, request: &RecoveryRequest) -> StoreResult<()> {
@@ -675,16 +1824,32 @@ impl Store for IoProbe {
     fn recovery(&self, tenant: &TenantId, id_hash: &str) -> StoreResult<Option<RecoveryRequest>> {
         probe(|| self.inner.recovery(tenant, id_hash))
     }
-    fn take_recovery( &self, tenant: &TenantId, id_hash: &str, ) -> StoreResult<Option<RecoveryRequest>> {
+    fn take_recovery(
+        &self,
+        tenant: &TenantId,
+        id_hash: &str,
+    ) -> StoreResult<Option<RecoveryRequest>> {
         probe(|| self.inner.take_recovery(tenant, id_hash))
     }
-    fn cancel_recovery( &self, tenant: &TenantId, id_hash: &str, cancel_hash: &str, ) -> StoreResult<bool> {
+    fn cancel_recovery(
+        &self,
+        tenant: &TenantId,
+        id_hash: &str,
+        cancel_hash: &str,
+    ) -> StoreResult<bool> {
         probe(|| self.inner.cancel_recovery(tenant, id_hash, cancel_hash))
     }
     fn purge_factor_challenges(&self, now: Timestamp) -> StoreResult<u64> {
         probe(|| self.inner.purge_factor_challenges(now))
     }
-    fn doc_put( &self, tenant: &TenantId, kind: &str, key: &str, value: &str, create_only: bool, ) -> StoreResult<bool> {
+    fn doc_put(
+        &self,
+        tenant: &TenantId,
+        kind: &str,
+        key: &str,
+        value: &str,
+        create_only: bool,
+    ) -> StoreResult<bool> {
         probe(|| self.inner.doc_put(tenant, kind, key, value, create_only))
     }
     fn doc_get(&self, tenant: &TenantId, kind: &str, key: &str) -> StoreResult<Option<String>> {
@@ -699,22 +1864,45 @@ impl Store for IoProbe {
     fn audit_append(&self, tenant: &TenantId, entry: &AuditEntry) -> StoreResult<()> {
         probe(|| self.inner.audit_append(tenant, entry))
     }
-    fn audit_list( &self, tenant: &TenantId, kind: Option<&str>, limit: usize, ) -> StoreResult<Vec<AuditEntry>> {
+    fn audit_list(
+        &self,
+        tenant: &TenantId,
+        kind: Option<&str>,
+        limit: usize,
+    ) -> StoreResult<Vec<AuditEntry>> {
         probe(|| self.inner.audit_list(tenant, kind, limit))
     }
-    fn audit_chain( &self, _tenant: &TenantId, _after: u64, _limit: usize, ) -> StoreResult<Vec<audit_chain::ChainedAuditEntry>> {
+    fn audit_chain(
+        &self,
+        _tenant: &TenantId,
+        _after: u64,
+        _limit: usize,
+    ) -> StoreResult<Vec<audit_chain::ChainedAuditEntry>> {
         probe(|| self.inner.audit_chain(_tenant, _after, _limit))
     }
     fn audit_anchor(&self, _tenant: &TenantId) -> StoreResult<Option<audit_chain::AuditAnchor>> {
         probe(|| self.inner.audit_anchor(_tenant))
     }
-    fn audit_anchor_advance( &self, _tenant: &TenantId, _at: i64, ) -> StoreResult<Option<audit_chain::AuditAnchor>> {
+    fn audit_anchor_advance(
+        &self,
+        _tenant: &TenantId,
+        _at: i64,
+    ) -> StoreResult<Option<audit_chain::AuditAnchor>> {
         probe(|| self.inner.audit_anchor_advance(_tenant, _at))
     }
-    fn verified_address( &self, tenant: &TenantId, principal: &PrincipalId, ) -> StoreResult<Option<String>> {
+    fn verified_address(
+        &self,
+        tenant: &TenantId,
+        principal: &PrincipalId,
+    ) -> StoreResult<Option<String>> {
         probe(|| self.inner.verified_address(tenant, principal))
     }
-    fn create_snapshot( &self, tenant: &TenantId, label: &str, at: Timestamp, ) -> StoreResult<SnapshotInfo> {
+    fn create_snapshot(
+        &self,
+        tenant: &TenantId,
+        label: &str,
+        at: Timestamp,
+    ) -> StoreResult<SnapshotInfo> {
         probe(|| self.inner.create_snapshot(tenant, label, at))
     }
     fn snapshots(&self, tenant: &TenantId) -> StoreResult<Vec<SnapshotInfo>> {
@@ -723,7 +1911,12 @@ impl Store for IoProbe {
     fn load_snapshot(&self, tenant: &TenantId, id: u64) -> StoreResult<TenantState> {
         probe(|| self.inner.load_snapshot(tenant, id))
     }
-    fn restore_snapshot( &self, tenant: &TenantId, id: u64, expected: Option<&Generation>, ) -> StoreResult<()> {
+    fn restore_snapshot(
+        &self,
+        tenant: &TenantId,
+        id: u64,
+        expected: Option<&Generation>,
+    ) -> StoreResult<()> {
         probe(|| self.inner.restore_snapshot(tenant, id, expected))
     }
     fn reset(&self) -> StoreResult<()> {
@@ -732,22 +1925,54 @@ impl Store for IoProbe {
     fn reset_tenant(&self, tenant: &TenantId) -> StoreResult<()> {
         probe(|| self.inner.reset_tenant(tenant))
     }
-    fn jobs_create( &self, tenant: &TenantId, jobs: &[NewJob], now: Timestamp, ) -> StoreResult<Vec<String>> {
+    fn jobs_create(
+        &self,
+        tenant: &TenantId,
+        jobs: &[NewJob],
+        now: Timestamp,
+    ) -> StoreResult<Vec<String>> {
         probe(|| self.inner.jobs_create(tenant, jobs, now))
     }
     fn job(&self, tenant: &TenantId, id: &str) -> StoreResult<Option<Job>> {
         probe(|| self.inner.job(tenant, id))
     }
-    fn jobs_list( &self, tenant: &TenantId, before: Option<u64>, limit: usize, ) -> StoreResult<Vec<Job>> {
+    fn jobs_list(
+        &self,
+        tenant: &TenantId,
+        before: Option<u64>,
+        limit: usize,
+    ) -> StoreResult<Vec<Job>> {
         probe(|| self.inner.jobs_list(tenant, before, limit))
     }
-    fn job_lease( &self, tenant: &TenantId, worker: &str, now: Timestamp, ) -> StoreResult<Option<Lease>> {
+    fn job_lease(
+        &self,
+        tenant: &TenantId,
+        worker: &str,
+        now: Timestamp,
+    ) -> StoreResult<Option<Lease>> {
         probe(|| self.inner.job_lease(tenant, worker, now))
     }
-    fn job_report( &self, tenant: &TenantId, id: &str, token: u64, report: &JobReport, writes: &WorkerWrites, now: Timestamp, ) -> StoreResult<Reported> {
-        probe(|| self.inner.job_report(tenant, id, token, report, writes, now))
+    fn job_report(
+        &self,
+        tenant: &TenantId,
+        id: &str,
+        token: u64,
+        report: &JobReport,
+        writes: &WorkerWrites,
+        now: Timestamp,
+    ) -> StoreResult<Reported> {
+        probe(|| {
+            self.inner
+                .job_report(tenant, id, token, report, writes, now)
+        })
     }
-    fn job_cancel( &self, tenant: &TenantId, id: &str, reason: &str, now: Timestamp, ) -> StoreResult<JobChange> {
+    fn job_cancel(
+        &self,
+        tenant: &TenantId,
+        id: &str,
+        reason: &str,
+        now: Timestamp,
+    ) -> StoreResult<JobChange> {
         probe(|| self.inner.job_cancel(tenant, id, reason, now))
     }
     fn job_retry(&self, tenant: &TenantId, id: &str, now: Timestamp) -> StoreResult<JobChange> {
@@ -756,25 +1981,70 @@ impl Store for IoProbe {
     fn jobs_due(&self, now: Timestamp, limit: usize) -> StoreResult<Vec<TenantId>> {
         probe(|| self.inner.jobs_due(now, limit))
     }
-    fn automation_write( &self, tenant: &TenantId, writes: &WorkerWrites, now: Timestamp, ) -> StoreResult<()> {
+    fn automation_write(
+        &self,
+        tenant: &TenantId,
+        writes: &WorkerWrites,
+        now: Timestamp,
+    ) -> StoreResult<()> {
         probe(|| self.inner.automation_write(tenant, writes, now))
     }
     fn automation_run(&self, tenant: &TenantId, run: &str) -> StoreResult<Option<RunRecord>> {
         probe(|| self.inner.automation_run(tenant, run))
     }
-    fn automation_runs( &self, tenant: &TenantId, automation: Option<&WorkflowId>, state: Option<RunState>, before: Option<u64>, limit: usize, ) -> StoreResult<Vec<RunRecord>> {
-        probe(|| self.inner.automation_runs(tenant, automation, state, before, limit))
+    fn automation_runs(
+        &self,
+        tenant: &TenantId,
+        automation: Option<&WorkflowId>,
+        state: Option<RunState>,
+        before: Option<u64>,
+        limit: usize,
+    ) -> StoreResult<Vec<RunRecord>> {
+        probe(|| {
+            self.inner
+                .automation_runs(tenant, automation, state, before, limit)
+        })
     }
-    fn automation_steps( &self, tenant: &TenantId, run: &str, after: Option<u64>, limit: usize, ) -> StoreResult<Vec<StepRecord>> {
+    fn automation_steps(
+        &self,
+        tenant: &TenantId,
+        run: &str,
+        after: Option<u64>,
+        limit: usize,
+    ) -> StoreResult<Vec<StepRecord>> {
         probe(|| self.inner.automation_steps(tenant, run, after, limit))
     }
-    fn automation_exceptions( &self, tenant: &TenantId, kind: Option<ExceptionKind>, unsettled: bool, before: Option<u64>, limit: usize, ) -> StoreResult<Vec<ExceptionRecord>> {
-        probe(|| self.inner.automation_exceptions(tenant, kind, unsettled, before, limit))
+    fn automation_exceptions(
+        &self,
+        tenant: &TenantId,
+        kind: Option<ExceptionKind>,
+        unsettled: bool,
+        before: Option<u64>,
+        limit: usize,
+    ) -> StoreResult<Vec<ExceptionRecord>> {
+        probe(|| {
+            self.inner
+                .automation_exceptions(tenant, kind, unsettled, before, limit)
+        })
     }
-    fn automation_exception_settle( &self, tenant: &TenantId, id: &str, release: bool, now: Timestamp, ) -> StoreResult<Settled> {
-        probe(|| self.inner.automation_exception_settle(tenant, id, release, now))
+    fn automation_exception_settle(
+        &self,
+        tenant: &TenantId,
+        id: &str,
+        release: bool,
+        now: Timestamp,
+    ) -> StoreResult<Settled> {
+        probe(|| {
+            self.inner
+                .automation_exception_settle(tenant, id, release, now)
+        })
     }
-    fn schedule_set( &self, tenant: &TenantId, set: &schedules::ScheduleSet, now: Timestamp, ) -> StoreResult<schedules::Schedule> {
+    fn schedule_set(
+        &self,
+        tenant: &TenantId,
+        set: &schedules::ScheduleSet,
+        now: Timestamp,
+    ) -> StoreResult<schedules::Schedule> {
         probe(|| self.inner.schedule_set(tenant, set, now))
     }
     fn schedule(&self, tenant: &TenantId, id: &str) -> StoreResult<Option<schedules::Schedule>> {
@@ -783,20 +2053,43 @@ impl Store for IoProbe {
     fn schedules(&self, tenant: &TenantId) -> StoreResult<Vec<schedules::Schedule>> {
         probe(|| self.inner.schedules(tenant))
     }
-    fn run_key_holder( &self, tenant: &TenantId, automation: &WorkflowId, key: &str, ) -> StoreResult<Option<String>> {
+    fn run_key_holder(
+        &self,
+        tenant: &TenantId,
+        automation: &WorkflowId,
+        key: &str,
+    ) -> StoreResult<Option<String>> {
         probe(|| self.inner.run_key_holder(tenant, automation, key))
     }
-    fn open_run_key_starts( &self, tenant: &TenantId, automation: &WorkflowId, key: &str, ) -> StoreResult<Vec<Job>> {
+    fn open_run_key_starts(
+        &self,
+        tenant: &TenantId,
+        automation: &WorkflowId,
+        key: &str,
+    ) -> StoreResult<Vec<Job>> {
         probe(|| self.inner.open_run_key_starts(tenant, automation, key))
     }
-    fn purge_automation( &self, now: Timestamp, retention: &schedules::AutomationRetention, ) -> StoreResult<schedules::AutomationPurged> {
+    fn purge_automation(
+        &self,
+        now: Timestamp,
+        retention: &schedules::AutomationRetention,
+    ) -> StoreResult<schedules::AutomationPurged> {
         probe(|| self.inner.purge_automation(now, retention))
     }
     fn platform_settings(&self) -> StoreResult<Vec<PlatformSetting>> {
         probe(|| self.inner.platform_settings())
     }
-    fn platform_setting_write( &self, setting: &SettingId, value: Option<&Value>, expected_revision: u64, at: Timestamp, ) -> StoreResult<PlatformWrite> {
-        probe(|| self.inner.platform_setting_write(setting, value, expected_revision, at))
+    fn platform_setting_write(
+        &self,
+        setting: &SettingId,
+        value: Option<&Value>,
+        expected_revision: u64,
+        at: Timestamp,
+    ) -> StoreResult<PlatformWrite> {
+        probe(|| {
+            self.inner
+                .platform_setting_write(setting, value, expected_revision, at)
+        })
     }
     fn begin_provisioning(&self, _tenant: &TenantId) -> StoreResult<()> {
         probe(|| self.inner.begin_provisioning(_tenant))
@@ -810,44 +2103,98 @@ impl Store for IoProbe {
     fn segment_catalog(&self, _tenant: &TenantId) -> StoreResult<Vec<seg::Segment>> {
         probe(|| self.inner.segment_catalog(_tenant))
     }
-    fn segment_rows( &self, _tenant: &TenantId, pairs: &[(seg::SegmentId, PrincipalId)], ) -> StoreResult<seg::Rows> {
+    fn segment_rows(
+        &self,
+        _tenant: &TenantId,
+        pairs: &[(seg::SegmentId, PrincipalId)],
+    ) -> StoreResult<seg::Rows> {
         probe(|| self.inner.segment_rows(_tenant, pairs))
     }
-    fn segment_members( &self, _tenant: &TenantId, _segment: seg::SegmentId, _after: Option<&PrincipalId>, _limit: usize, ) -> StoreResult<Vec<seg::Membership>> {
-        probe(|| self.inner.segment_members(_tenant, _segment, _after, _limit))
+    fn segment_members(
+        &self,
+        _tenant: &TenantId,
+        _segment: seg::SegmentId,
+        _after: Option<&PrincipalId>,
+        _limit: usize,
+    ) -> StoreResult<Vec<seg::Membership>> {
+        probe(|| {
+            self.inner
+                .segment_members(_tenant, _segment, _after, _limit)
+        })
     }
-    fn segment_memberships_of( &self, _tenant: &TenantId, _person: &PrincipalId, ) -> StoreResult<Vec<seg::Membership>> {
+    fn segment_memberships_of(
+        &self,
+        _tenant: &TenantId,
+        _person: &PrincipalId,
+    ) -> StoreResult<Vec<seg::Membership>> {
         probe(|| self.inner.segment_memberships_of(_tenant, _person))
     }
-    fn segment_wakes_of( &self, _tenant: &TenantId, _person: &PrincipalId, ) -> StoreResult<Vec<seg::Wake>> {
+    fn segment_wakes_of(
+        &self,
+        _tenant: &TenantId,
+        _person: &PrincipalId,
+    ) -> StoreResult<Vec<seg::Wake>> {
         probe(|| self.inner.segment_wakes_of(_tenant, _person))
     }
-    fn segment_due( &self, _tenant: &TenantId, _segment: seg::SegmentId, _at: Timestamp, _limit: usize, ) -> StoreResult<Vec<seg::Wake>> {
+    fn segment_due(
+        &self,
+        _tenant: &TenantId,
+        _segment: seg::SegmentId,
+        _at: Timestamp,
+        _limit: usize,
+    ) -> StoreResult<Vec<seg::Wake>> {
         probe(|| self.inner.segment_due(_tenant, _segment, _at, _limit))
     }
     fn segment_batches(&self, _tenant: &TenantId) -> StoreResult<Vec<seg::Batch>> {
         probe(|| self.inner.segment_batches(_tenant))
     }
-    fn segment_referencing( &self, tenant: &TenantId, object: &strata_kernel::ObjectTypeId, field: &strata_kernel::FieldId, record: strata_kernel::RecordId, after: Option<strata_kernel::RecordId>, limit: usize, ) -> StoreResult<Vec<Arc<Record>>> {
-        probe(|| self.inner.segment_referencing(tenant, object, field, record, after, limit))
+    fn segment_referencing(
+        &self,
+        tenant: &TenantId,
+        object: &strata_kernel::ObjectTypeId,
+        field: &strata_kernel::FieldId,
+        record: strata_kernel::RecordId,
+        after: Option<strata_kernel::RecordId>,
+        limit: usize,
+    ) -> StoreResult<Vec<Arc<Record>>> {
+        probe(|| {
+            self.inner
+                .segment_referencing(tenant, object, field, record, after, limit)
+        })
     }
-    fn segment_subject_count( &self, tenant: &TenantId, object: &strata_kernel::ObjectTypeId, ) -> StoreResult<u64> {
+    fn segment_subject_count(
+        &self,
+        tenant: &TenantId,
+        object: &strata_kernel::ObjectTypeId,
+    ) -> StoreResult<u64> {
         probe(|| self.inner.segment_subject_count(tenant, object))
     }
-    fn segment_events_after( &self, _tenant: &TenantId, _after: u64, _limit: usize, ) -> StoreResult<Vec<(u64, seg::SegmentEvent)>> {
+    fn segment_events_after(
+        &self,
+        _tenant: &TenantId,
+        _after: u64,
+        _limit: usize,
+    ) -> StoreResult<Vec<(u64, seg::SegmentEvent)>> {
         probe(|| self.inner.segment_events_after(_tenant, _after, _limit))
     }
     fn segment_cursor(&self, _tenant: &TenantId) -> StoreResult<u64> {
         probe(|| self.inner.segment_cursor(_tenant))
     }
-    fn commit_with_segments( &self, commit: &Commit, write: &seg::SegmentWrite, ) -> StoreResult<Receipt> {
+    fn commit_with_segments(
+        &self,
+        commit: &Commit,
+        write: &seg::SegmentWrite,
+    ) -> StoreResult<Receipt> {
         probe(|| self.inner.commit_with_segments(commit, write))
     }
     fn commit_segments(&self, _commit: &segments::SegmentCommit) -> StoreResult<Receipt> {
         probe(|| self.inner.commit_segments(_commit))
     }
-    fn search_candidates( &self, _tenant: &TenantId, _probe: &strata_kernel::search::Probe, ) -> StoreResult<Vec<strata_kernel::search::Candidate>> {
+    fn search_candidates(
+        &self,
+        _tenant: &TenantId,
+        _probe: &strata_kernel::search::Probe,
+    ) -> StoreResult<Vec<strata_kernel::search::Candidate>> {
         probe(|| self.inner.search_candidates(_tenant, _probe))
     }
 }
-

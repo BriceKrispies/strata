@@ -7,7 +7,7 @@ use crate::{Store, StoreError, StoreResult};
 use std::time::Instant;
 use strata_kernel::summary::{self, Recount};
 use strata_kernel::summary_check::{Mismatch, Verify};
-use strata_kernel::{Need, StateRevision, SummaryState, TenantId};
+use strata_kernel::{StateNeed, StateRevision, SummaryState, TenantId};
 
 /// What a recount found.
 #[derive(Clone, Debug)]
@@ -56,7 +56,7 @@ pub fn recount(
     page: u32,
 ) -> StoreResult<Option<Recounted>> {
     let started = Instant::now();
-    let first = store.load(tenant, &[Need::Summary(key.to_string())])?;
+    let first = store.load(tenant, &[StateNeed::Summary(key.to_string())])?;
     let Some(held_tenant) = first.tenant else {
         return Err(StoreError::NotFound(format!("tenant {tenant}")));
     };
@@ -71,7 +71,7 @@ pub fn recount(
     loop {
         let loaded = store.load(
             tenant,
-            &[Need::PageOf {
+            &[StateNeed::PageOf {
                 object: object.clone(),
                 after,
                 limit: page,

@@ -17,11 +17,11 @@ use strata_backend::subject_rights::{handle, Rights};
 use strata_backend::worker::{self, WorkerConfig};
 use strata_kernel::ext::TenantSchemaExt;
 use strata_kernel::{
-    Context, DataSubject, DeltaOp, ExistingData, FieldDef, FieldId, FieldType, Intent, Need,
+    Context, DataSubject, DeltaOp, ExistingData, FieldDef, FieldId, FieldType, Intent,
     ObjectTypeDef, ObjectTypeId, Output, PersonalDeclaration, PersonalKind, Principal, PrincipalId,
     QueryDef, QueryId, RecordId, RetentionRule, RetentionStart, RoleId, SessionId, StateDelta,
-    StateRevision, TenantId, TenantSchema, Timestamp, Transition, Value, ViewDef, ViewId,
-    ViewSection,
+    StateNeed, StateRevision, TenantId, TenantSchema, Timestamp, Transition, Value, ViewDef,
+    ViewId, ViewSection,
 };
 use strata_protocol::api::ErrorCode;
 use strata_protocol::ws::SessionState;
@@ -475,7 +475,7 @@ fn record_exists(store: &dyn Store, site: &TenantId, object: &str, id: u64) -> b
     store
         .load(
             site,
-            &[Need::Record {
+            &[StateNeed::Record {
                 object: object.clone(),
                 id: RecordId(id),
             }],

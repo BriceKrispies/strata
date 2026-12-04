@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 use strata_kernel::segments as seg;
-use strata_kernel::{Need, TenantId};
+use strata_kernel::{StateNeed, TenantId};
 use strata_storage_api::resident::{HeldHeader, HeldLoad};
 use strata_storage_api::{Commit, Loaded, Receipt, Store, StoreError, StoreResult};
 
@@ -41,7 +41,12 @@ pub struct WrapperStats {
 
 /// The behaviour of a layer. Every method defaults to forwarding.
 pub trait Hook: Send + Sync + 'static {
-    fn load_at(&self, inner: &dyn Store, tenant: &TenantId, needs: &[Need]) -> StoreResult<Loaded> {
+    fn load_at(
+        &self,
+        inner: &dyn Store,
+        tenant: &TenantId,
+        needs: &[StateNeed],
+    ) -> StoreResult<Loaded> {
         inner.load_at(tenant, needs)
     }
     fn load_complete_at(&self, inner: &dyn Store, tenant: &TenantId) -> StoreResult<Loaded> {
@@ -51,7 +56,7 @@ pub trait Hook: Send + Sync + 'static {
         &self,
         inner: &dyn Store,
         tenant: &TenantId,
-        needs: &[Need],
+        needs: &[StateNeed],
         held: Option<&HeldHeader>,
     ) -> StoreResult<HeldLoad> {
         inner.load_at_held(tenant, needs, held)
@@ -92,7 +97,12 @@ pub trait Hook: Send + Sync + 'static {
 }
 
 impl<T: Hook + ?Sized> Hook for Arc<T> {
-    fn load_at(&self, inner: &dyn Store, tenant: &TenantId, needs: &[Need]) -> StoreResult<Loaded> {
+    fn load_at(
+        &self,
+        inner: &dyn Store,
+        tenant: &TenantId,
+        needs: &[StateNeed],
+    ) -> StoreResult<Loaded> {
         (**self).load_at(inner, tenant, needs)
     }
     fn load_complete_at(&self, inner: &dyn Store, tenant: &TenantId) -> StoreResult<Loaded> {
@@ -102,7 +112,7 @@ impl<T: Hook + ?Sized> Hook for Arc<T> {
         &self,
         inner: &dyn Store,
         tenant: &TenantId,
-        needs: &[Need],
+        needs: &[StateNeed],
         held: Option<&HeldHeader>,
     ) -> StoreResult<HeldLoad> {
         (**self).load_at_held(inner, tenant, needs, held)

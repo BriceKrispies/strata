@@ -284,7 +284,7 @@ fn cases<'a>() -> Vec<Case<'a>> {
     // The loads and the generation.
     case!("load_at", Expect::Same, |f| {
         f.store
-            .load_at(&f.alpha, &[Need::AllOf(object("note"))])
+            .load_at(&f.alpha, &[StateNeed::AllOf(object("note"))])
             .unwrap();
     });
     case!("load_complete_at", Expect::Same, |f| {
@@ -292,7 +292,7 @@ fn cases<'a>() -> Vec<Case<'a>> {
     });
     case!("load_at_held", Expect::Same, |f| {
         f.store
-            .load_at_held(&f.alpha, &[Need::AllOf(object("note"))], None)
+            .load_at_held(&f.alpha, &[StateNeed::AllOf(object("note"))], None)
             .unwrap();
     });
     case!("load_complete_at_held", Expect::Same, |f| {

@@ -31,8 +31,8 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use strata_kernel::segments as seg;
 use strata_kernel::{
-    DeltaOp, DomainEvent, Need, PrincipalId, Record, SessionId, SettingId, TenantId, TenantState,
-    Timestamp, Value, WorkflowId,
+    DeltaOp, DomainEvent, PrincipalId, Record, SessionId, SettingId, StateNeed, TenantId,
+    TenantState, Timestamp, Value, WorkflowId,
 };
 use strata_storage_api::jobs::{
     ExceptionKind, ExceptionRecord, Job, JobChange, JobReport, Lease, NewJob, Reported, RunRecord,
@@ -404,7 +404,7 @@ impl Store for FaultyStore {
     fn load_at(
         &self,
         tenant: &TenantId,
-        needs: &[Need],
+        needs: &[StateNeed],
     ) -> StoreResult<strata_storage_api::Loaded> {
         self.inner.load_at(tenant, needs)
     }

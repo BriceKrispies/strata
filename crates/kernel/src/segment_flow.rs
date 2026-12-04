@@ -26,7 +26,7 @@ use crate::segments::{
     locate, Batch, BatchChange, BatchScope, Locate, Segment, SegmentDirection, SegmentEvent,
     SegmentMembershipEvent, SegmentReason, SegmentWrite, Target,
 };
-use crate::state::{Need, Principal, Record};
+use crate::state::{Principal, Record, StateNeed};
 use crate::triggers::HOP_LIMIT;
 use crate::types::{PrincipalId, Timestamp, TriggerDef, TriggerEvent, Value};
 use std::collections::BTreeMap;
@@ -82,8 +82,8 @@ pub fn event_params(position: u64, logged: &SegmentEvent) -> BTreeMap<String, Va
 }
 
 /// What a decision needs loaded to read the subject record of the person of an event.
-pub fn subject_need(segment: &Segment, person: &PrincipalId) -> Need {
-    Need::ByField {
+pub fn subject_need(segment: &Segment, person: &PrincipalId) -> StateNeed {
+    StateNeed::ByField {
         object: segment.subject.clone(),
         field: segment.principal_field.clone(),
         value: Value::Str(person.as_str().to_string()),

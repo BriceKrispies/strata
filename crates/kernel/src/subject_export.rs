@@ -16,7 +16,7 @@
 use crate::erasure::{declared, is_subject_of, page_need, scan_from, BATCH};
 use crate::intent::DomainError;
 use crate::rules::Lookup;
-use crate::state::{Need, Record, RecordExt};
+use crate::state::{Record, RecordExt, StateNeed};
 use crate::types::{
     DataSubject, FieldId, ObjectTypeDef, ObjectTypeId, PrincipalId, RecordId, TenantSchema,
     Timestamp, Value, ValueExt,
@@ -67,13 +67,13 @@ pub fn export_needs(
     schema: &TenantSchema,
     subject: &PrincipalId,
     cursor: &ExportCursor,
-) -> Vec<Need> {
+) -> Vec<StateNeed> {
     let declared = declared(schema);
     let mut out = BTreeSet::new();
     if cursor.phase <= 1 {
         for d in &declared {
             for link in &d.links {
-                out.insert(Need::ByField {
+                out.insert(StateNeed::ByField {
                     object: d.object.id.clone(),
                     field: link.clone(),
                     value: Value::Str(subject.as_str().to_string()),

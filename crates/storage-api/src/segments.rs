@@ -26,8 +26,8 @@ use strata_kernel::segments::{
     SegmentTestResult, SegmentWrite, Target,
 };
 use strata_kernel::{
-    apply_delta, Check, Context, DeltaOp, DomainError, ErrorKind, Expr, FieldId, Need,
-    ObjectTypeId, Principal, PrincipalId, Record, RecordId, State, StateRevision, TenantId,
+    apply_delta, Check, Context, DeltaOp, DomainError, ErrorKind, Expr, FieldId, ObjectTypeId,
+    Principal, PrincipalId, Record, RecordId, State, StateNeed, StateRevision, TenantId,
     TenantSchema, TenantState, Transition,
 };
 
@@ -96,15 +96,15 @@ fn load_for(
     tenant: &TenantId,
     catalog: &[Segment],
     targets: &[Target],
-    first: Vec<Need>,
+    first: Vec<StateNeed>,
     shape: &dyn Fn(State) -> Result<State, ExecuteError>,
 ) -> Result<State, ExecuteError> {
-    let mut wanted: BTreeSet<Need> = first.into_iter().collect();
+    let mut wanted: BTreeSet<StateNeed> = first.into_iter().collect();
     let mut rounds = 0;
     loop {
-        let list: Vec<Need> = wanted.iter().cloned().collect();
+        let list: Vec<StateNeed> = wanted.iter().cloned().collect();
         let state = shape(store.load(tenant, &list)?)?;
-        let more: Vec<Need> = seg::needs_for(catalog, &state, targets)
+        let more: Vec<StateNeed> = seg::needs_for(catalog, &state, targets)
             .into_iter()
             .filter(|need| !wanted.contains(need))
             .collect();
@@ -338,7 +338,7 @@ pub fn run_batch(
                 } => {
                     let state = store.load(
                         tenant,
-                        &[Need::PageOf {
+                        &[StateNeed::PageOf {
                             object: object.clone(),
                             after,
                             limit,
@@ -374,9 +374,9 @@ pub fn run_batch(
                 ),
             };
             let (targets, follow) = seg::batch_targets(&catalog, batch, &records, &due, ctx.now);
-            let first: Vec<Need> = records
+            let first: Vec<StateNeed> = records
                 .iter()
-                .map(|r| Need::Record {
+                .map(|r| StateNeed::Record {
                     object: r.object.clone(),
                     id: r.id,
                 })
@@ -514,13 +514,13 @@ pub fn erase(
 fn read_with<T>(
     store: &dyn Store,
     tenant: &TenantId,
-    first: Vec<Need>,
+    first: Vec<StateNeed>,
     answer: &dyn Fn(&State) -> Result<T, DomainError>,
 ) -> Result<T, ExecuteError> {
-    let mut wanted: BTreeSet<Need> = first.into_iter().collect();
+    let mut wanted: BTreeSet<StateNeed> = first.into_iter().collect();
     let mut rounds = 0;
     loop {
-        let list: Vec<Need> = wanted.iter().cloned().collect();
+        let list: Vec<StateNeed> = wanted.iter().cloned().collect();
         let state = store.load(tenant, &list)?;
         match answer(&state) {
             Err(DomainError {
@@ -545,10 +545,10 @@ fn find(catalog: &[Segment], id: SegmentId) -> Result<Segment, ExecuteError> {
     })
 }
 
-fn by_principal(segment: &Segment, people: &[Membership]) -> Vec<Need> {
+fn by_principal(segment: &Segment, people: &[Membership]) -> Vec<StateNeed> {
     people
         .iter()
-        .map(|m| Need::ByField {
+        .map(|m| StateNeed::ByField {
             object: segment.subject.clone(),
             field: segment.principal_field.clone(),
             value: strata_kernel::Value::Str(m.person.as_str().to_string()),
@@ -682,7 +682,7 @@ pub fn preview(
     let (draft, _) =
         seg::draft(tenant, &ctx.principal, subject, principal_field, predicate).map_err(domain)?;
     let limit = limit.unwrap_or(seg::MAX_PREVIEW).clamp(1, seg::MAX_PREVIEW);
-    let page = Need::PageOf {
+    let page = StateNeed::PageOf {
         object: subject.clone(),
         after,
         limit: limit + 1,

@@ -13,9 +13,9 @@ use std::sync::Arc;
 use std::time::Duration;
 use strata_backend::app::Config;
 use strata_kernel::{
-    read, AggregateDef, AggregateId, AggregateKind, Context, ExistingData, FieldId, Intent, Need,
-    ObjectTypeId, Principal, PrincipalId, QueryDef, QueryId, ReadRequest, SchemaChange, TenantId,
-    Timestamp, ViewDef, ViewId, ViewSection,
+    read, AggregateDef, AggregateId, AggregateKind, Context, ExistingData, FieldId, Intent,
+    ObjectTypeId, Principal, PrincipalId, QueryDef, QueryId, ReadRequest, SchemaChange, StateNeed,
+    TenantId, Timestamp, ViewDef, ViewId, ViewSection,
 };
 use strata_protocol::api::{
     HEADER_CORRELATION, HEADER_SERVICE, HEADER_SESSION, HEADER_SITE, HEADER_SOURCE,
@@ -242,7 +242,7 @@ fn rows_seen_by(store: &MemoryStore, principal: Principal) -> usize {
     let state = store
         .load(
             &tenant(),
-            &[Need::AllOf(ObjectTypeId::new("post").unwrap())],
+            &[StateNeed::AllOf(ObjectTypeId::new("post").unwrap())],
         )
         .unwrap();
     let request = ReadRequest::Named {

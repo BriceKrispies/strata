@@ -338,9 +338,12 @@ pub async fn admit(app: &Shared, path: &str, headers: &HeaderMap) -> Result<(), 
     // only: a call without a session of this tenant is refused by the operation itself, and
     // counting it would let anyone spend a tenant's allowance (a visitor flooding the route would
     // shut its owner out). A quota of a source address counts every call.
-    let personal = limits
-        .iter()
-        .any(|quota| matches!(quota.scope, Scope::Tenant | Scope::Principal | Scope::Session));
+    let personal = limits.iter().any(|quota| {
+        matches!(
+            quota.scope,
+            Scope::Tenant | Scope::Principal | Scope::Session
+        )
+    });
     let signed_in = personal && {
         let resolving = caller.clone();
         app.blocking_for(caller.site.as_str(), move |app| {
@@ -350,7 +353,11 @@ pub async fn admit(app: &Shared, path: &str, headers: &HeaderMap) -> Result<(), 
         .unwrap_or(false)
     };
     for quota in limits {
-        if matches!(quota.scope, Scope::Tenant | Scope::Principal | Scope::Session) && !signed_in {
+        if matches!(
+            quota.scope,
+            Scope::Tenant | Scope::Principal | Scope::Session
+        ) && !signed_in
+        {
             continue;
         }
         let key = scope_key(

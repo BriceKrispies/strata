@@ -23,7 +23,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use strata_kernel::ext::*;
 use strata_kernel::operations::{operation_of, result_of, valid_key, MAX_KEY_BYTES};
 use strata_kernel::{
-    Check, Context, DomainError, ErrorKind, Intent, Need, TenantOperationId, Transition, Value,
+    Check, Context, DomainError, ErrorKind, Intent, StateNeed, TenantOperationId, Transition, Value,
 };
 use strata_protocol::api::{ErrorCode, OperationReply, OperationRequest, HEADER_IDEMPOTENCY};
 use strata_substrate::plain::coerce;
@@ -207,16 +207,16 @@ fn explain(mut error: ApiError) -> ApiError {
 pub(crate) fn decide(app: &App, ctx: &Context, intent: &Intent) -> Result<Transition, ApiError> {
     let store = app.store.as_ref();
     let head = store.load(&ctx.tenant, &[])?;
-    let mut wanted: BTreeSet<Need> = strata_kernel::needs(
+    let mut wanted: BTreeSet<StateNeed> = strata_kernel::needs(
         head.tenant.as_deref().map(|tenant| tenant.schema.as_ref()),
         intent,
     )
     .into_iter()
     .collect();
     for _ in 0..MAX_NEED_ROUNDS {
-        let list: Vec<Need> = wanted.iter().cloned().collect();
+        let list: Vec<StateNeed> = wanted.iter().cloned().collect();
         let state = store.load(&ctx.tenant, &list)?;
-        let more: Vec<Need> = strata_kernel::refine_needs(&state, intent)
+        let more: Vec<StateNeed> = strata_kernel::refine_needs(&state, intent)
             .into_iter()
             .filter(|need| !wanted.contains(need))
             .collect();

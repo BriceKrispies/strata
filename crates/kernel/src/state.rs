@@ -2,7 +2,7 @@
 //!
 //! The types are generated ([`crate::types`]); this module holds what the kernel does with them.
 
-pub use crate::types::{Coverage, Need, Principal, Record, State, TenantState};
+pub use crate::types::{Coverage, Principal, Record, State, StateNeed, TenantState};
 use crate::types::{FieldId, ObjectTypeId, RecordId, TenantId, Value};
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -62,25 +62,25 @@ impl TenantStateExt for TenantState {
 /// What the kernel asks of a [`Coverage`].
 pub trait CoverageExt {
     /// Whether a snapshot with this coverage holds the answer to `need`.
-    fn covers(&self, need: &Need) -> bool;
+    fn covers(&self, need: &StateNeed) -> bool;
 }
 
 impl CoverageExt for Coverage {
-    fn covers(&self, need: &Need) -> bool {
+    fn covers(&self, need: &StateNeed) -> bool {
         match self {
             Coverage::Complete => true,
             Coverage::Partial(loaded) => {
                 loaded.contains(need)
                     || match need {
-                        Need::Record { object, .. }
-                        | Need::ByField { object, .. }
-                        | Need::ByFields { object, .. }
-                        | Need::PageOf { object, .. }
-                        | Need::IndexPage { object, .. }
-                        | Need::PairPage { object, .. } => {
-                            loaded.contains(&Need::AllOf(object.clone()))
+                        StateNeed::Record { object, .. }
+                        | StateNeed::ByField { object, .. }
+                        | StateNeed::ByFields { object, .. }
+                        | StateNeed::PageOf { object, .. }
+                        | StateNeed::IndexPage { object, .. }
+                        | StateNeed::PairPage { object, .. } => {
+                            loaded.contains(&StateNeed::AllOf(object.clone()))
                         }
-                        Need::AllOf(_) | Need::Ledger(_) | Need::Summary(_) => false,
+                        StateNeed::AllOf(_) | StateNeed::Ledger(_) | StateNeed::Summary(_) => false,
                     }
             }
         }

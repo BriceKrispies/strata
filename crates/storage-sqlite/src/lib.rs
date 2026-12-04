@@ -51,9 +51,9 @@ use strata_kernel::ext::*;
 use strata_kernel::segments as seg;
 use strata_kernel::WorkflowId;
 use strata_kernel::{
-    canon, Coverage, DeltaOp, DomainEvent, Need, ObjectTypeId, PrincipalId, Record, RecordId,
-    RoleId, SessionId, SettingId, SettingOverride, SettingValues, State, StateRevision, TenantId,
-    TenantSchema, TenantState, Timestamp, Value,
+    canon, Coverage, DeltaOp, DomainEvent, ObjectTypeId, PrincipalId, Record, RecordId, RoleId,
+    SessionId, SettingId, SettingOverride, SettingValues, State, StateNeed, StateRevision,
+    TenantId, TenantSchema, TenantState, Timestamp, Value,
 };
 use strata_runtime::sqlite::{Database, DbError, Migration};
 use strata_storage_api::jobs::{
@@ -3237,14 +3237,14 @@ impl Store for SqliteStore {
             .collect())
     }
 
-    fn load_at(&self, tenant: &TenantId, needs: &[Need]) -> StoreResult<Loaded> {
+    fn load_at(&self, tenant: &TenantId, needs: &[StateNeed]) -> StoreResult<Loaded> {
         Ok(self.load_at_held(tenant, needs, None)?.loaded)
     }
 
     fn load_at_held(
         &self,
         tenant: &TenantId,
-        needs: &[Need],
+        needs: &[StateNeed],
         held: Option<&HeldHeader>,
     ) -> StoreResult<HeldLoad> {
         let Some(file) = self.tenant_db(tenant)? else {
@@ -3283,13 +3283,13 @@ impl Store for SqliteStore {
                     continue;
                 }
                 let rows = match need {
-                    Need::Record { object, id } => select_strings(
+                    StateNeed::Record { object, id } => select_strings(
                         tx,
                         "SELECT data FROM records WHERE object = ?1 AND id = ?2",
                         &[&object.as_str(), &(id.0 as i64)],
                     )?,
-                    Need::AllOf(object) => all_of(tx, object)?,
-                    Need::PageOf {
+                    StateNeed::AllOf(object) => all_of(tx, object)?,
+                    StateNeed::PageOf {
                         object,
                         after,
                         limit,
@@ -3302,7 +3302,7 @@ impl Store for SqliteStore {
                             &(*limit as i64),
                         ],
                     )?,
-                    Need::ByField {
+                    StateNeed::ByField {
                         object,
                         field,
                         value,
@@ -3327,16 +3327,16 @@ impl Store for SqliteStore {
                             matching
                         }
                     }
-                    Need::ByFields { object, fields } => by_fields(tx, object, fields)?,
-                    Need::Ledger(want) => {
+                    StateNeed::ByFields { object, fields } => by_fields(tx, object, fields)?,
+                    StateNeed::Ledger(want) => {
                         ledger::load(tx, &mut state, want)?;
                         Vec::new()
                     }
-                    Need::Summary(key) => {
+                    StateNeed::Summary(key) => {
                         summaries::load(tx, &mut state, key)?;
                         Vec::new()
                     }
-                    Need::IndexPage {
+                    StateNeed::IndexPage {
                         object,
                         field,
                         lower,
@@ -3354,7 +3354,7 @@ impl Store for SqliteStore {
                         after.as_ref(),
                         *limit,
                     )?,
-                    Need::PairPage {
+                    StateNeed::PairPage {
                         object,
                         field,
                         value,
@@ -3897,7 +3897,7 @@ impl Store for SqliteStore {
             .on_tenant(tenant, |conn| {
                 if tiers::is_withdrawn(conn, object.as_str())? {
                     // The index is withdrawn: the records of the type, in id order.
-                    let need = Need::ByField {
+                    let need = StateNeed::ByField {
                         object: object.clone(),
                         field: field.clone(),
                         value: Value::Ref(record),

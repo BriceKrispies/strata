@@ -65,7 +65,7 @@ fn exact_for(ty: &str, value: &Json) -> Option<Result<(), String>> {
         "check" => exact::<g::Check>(value),
         "error-kind" => exact::<g::ErrorKind>(value),
         "domain-error" => exact::<g::DomainError>(value),
-        "need" => exact::<g::Need>(value),
+        "need" => exact::<g::StateNeed>(value),
         "page-cursor" => exact::<g::PageCursor>(value),
         "coverage" => exact::<g::Coverage>(value),
         "principal" => exact::<g::Principal>(value),
@@ -586,24 +586,24 @@ fn error_kinds() -> Vec<ErrorKind> {
     ]
 }
 
-fn needs() -> Vec<Need> {
+fn needs() -> Vec<StateNeed> {
     vec![
-        Need::Record {
+        StateNeed::Record {
             object: object("note"),
             id: RecordId(1),
         },
-        Need::ByField {
+        StateNeed::ByField {
             object: object("note"),
             field: field("slug"),
             value: Value::Str("a".into()),
         },
-        Need::AllOf(object("note")),
-        Need::PageOf {
+        StateNeed::AllOf(object("note")),
+        StateNeed::PageOf {
             object: object("note"),
             after: Some(RecordId(1)),
             limit: 50,
         },
-        Need::ByFields {
+        StateNeed::ByFields {
             object: object("note"),
             fields: [
                 (field("title"), Value::Str("a".into())),
@@ -612,10 +612,10 @@ fn needs() -> Vec<Need> {
             .into_iter()
             .collect(),
         },
-        Need::Ledger(LedgerNeed::Account {
+        StateNeed::Ledger(LedgerNeed::Account {
             account: sample_account(),
         }),
-        Need::Ledger(LedgerNeed::Ranked {
+        StateNeed::Ledger(LedgerNeed::Ranked {
             unit: points(),
             scope: LedgerScope::new("").unwrap(),
             order: LedgerOrder::GreatestFirst,

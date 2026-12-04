@@ -12,7 +12,7 @@ use super::{db, decode, encode, index_page, pair_index, select_strings};
 use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use std::collections::BTreeSet;
 use std::sync::Arc;
-use strata_kernel::{Need, ObjectTypeId, Record, RecordId};
+use strata_kernel::{ObjectTypeId, Record, RecordId, StateNeed};
 use strata_storage_api::StoreResult;
 
 /// The tenant migration that adds both tables.
@@ -54,12 +54,12 @@ pub(crate) fn is_withdrawn(conn: &Connection, object: &str) -> StoreResult<bool>
 }
 
 /// The object type a need reads the index of, if it reads one.
-pub(crate) fn indexed_object(need: &Need) -> Option<&ObjectTypeId> {
+pub(crate) fn indexed_object(need: &StateNeed) -> Option<&ObjectTypeId> {
     match need {
-        Need::ByField { object, .. }
-        | Need::ByFields { object, .. }
-        | Need::IndexPage { object, .. }
-        | Need::PairPage { object, .. } => Some(object),
+        StateNeed::ByField { object, .. }
+        | StateNeed::ByFields { object, .. }
+        | StateNeed::IndexPage { object, .. }
+        | StateNeed::PairPage { object, .. } => Some(object),
         _ => None,
     }
 }
@@ -69,7 +69,7 @@ pub(crate) fn indexed_object(need: &Need) -> Option<&ObjectTypeId> {
 pub(crate) fn scan_rows(
     conn: &Connection,
     object: &ObjectTypeId,
-    need: &Need,
+    need: &StateNeed,
 ) -> StoreResult<Vec<String>> {
     let rows = super::all_of(conn, object)?;
     let mut records = Vec::with_capacity(rows.len());

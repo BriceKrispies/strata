@@ -29,7 +29,8 @@ use strata_kernel::bulk::{batch_needs, decide_batch};
 pub use strata_kernel::bulk::{BatchSpec, BulkKind, MAX_BATCH_CHANGES};
 use strata_kernel::ext::*;
 use strata_kernel::{
-    Context, DomainError, ErrorKind, Intent, Need, ObjectTypeId, StateDelta, TenantId, Transition,
+    Context, DomainError, ErrorKind, Intent, ObjectTypeId, StateDelta, StateNeed, TenantId,
+    Transition,
 };
 
 /// The document kind of a job's progress record.
@@ -449,7 +450,7 @@ impl BulkJob<'_> {
         let scope = job_scope(&self.id);
         let items = source.items(start, count);
         let request_hash = canon::hash_of(&items);
-        let mut extra: BTreeSet<Need> = BTreeSet::new();
+        let mut extra: BTreeSet<StateNeed> = BTreeSet::new();
         for _ in 0..MAX_ATTEMPTS {
             if let Some(first) = self
                 .store
@@ -470,15 +471,15 @@ impl BulkJob<'_> {
                 )));
             };
             let schema = header.state.tenant.as_deref().map(|t| t.schema.clone());
-            let mut wanted: BTreeSet<Need> =
+            let mut wanted: BTreeSet<StateNeed> =
                 batch_needs(schema.as_deref(), &items).into_iter().collect();
             wanted.extend(extra.iter().cloned());
-            let list: Vec<Need> = wanted.iter().cloned().collect();
+            let list: Vec<StateNeed> = wanted.iter().cloned().collect();
             let loaded = self.store.load_at(tenant, &list)?;
             if loaded.generation != Some(generation) {
                 continue;
             }
-            let more: BTreeSet<Need> = items
+            let more: BTreeSet<StateNeed> = items
                 .iter()
                 .flat_map(|item| strata_kernel::refine_needs(&loaded.state, item))
                 .filter(|need| !wanted.contains(need))

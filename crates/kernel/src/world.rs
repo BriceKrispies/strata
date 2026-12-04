@@ -7,7 +7,7 @@ use crate::intent::{Context, DomainError, Intent, ReadRequest, ReadResult, Trans
 use crate::search::{self, Candidate, Probe, SearchRequest, SearchResult};
 use crate::state::{State, StateExt, TenantState, TenantStateExt};
 use crate::transition::{apply_delta, transition};
-use crate::types::{AggregateRequest, AggregateResult, Need, TenantId};
+use crate::types::{AggregateRequest, AggregateResult, StateNeed, TenantId};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -102,7 +102,7 @@ impl search::Source for SnapshotSource {
         ))
     }
 
-    fn load(&mut self, _needs: &[Need]) -> Result<State, DomainError> {
+    fn load(&mut self, _needs: &[StateNeed]) -> Result<State, DomainError> {
         Ok(self.state.clone())
     }
 }

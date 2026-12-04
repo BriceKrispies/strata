@@ -3533,11 +3533,19 @@
           "effects": [
             {
               "emit": "fnv-response",
-              "after": 1
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
             },
             {
               "emit": "fnv-timeout",
-              "after": 4
+              "after": 4,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
             }
           ]
         },
@@ -3591,6 +3599,10 @@
               "payload": {
                 "failed": "1",
                 "unauthenticated": "1"
+              },
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
               }
             }
           ]
@@ -3608,6 +3620,10 @@
               "payload": {
                 "failed": "0",
                 "unauthenticated": "0"
+              },
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
               }
             }
           ]
@@ -3718,6 +3734,10 @@
               "payload": {
                 "head": "40",
                 "heartbeat-ms": "10000"
+              },
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
               }
             }
           ]
@@ -3738,6 +3758,10 @@
               "payload": {
                 "head": "45",
                 "heartbeat-ms": "10000"
+              },
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
               }
             }
           ]

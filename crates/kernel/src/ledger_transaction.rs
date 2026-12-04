@@ -26,7 +26,7 @@ use crate::intent::{
 use crate::ledger::{self, Decided, LEDGER_POST};
 use crate::limits;
 use crate::settings;
-use crate::state::{Need, Principal, State, TenantState};
+use crate::state::{Principal, State, StateNeed, TenantState};
 use crate::types::{
     LedgerAmount, LedgerDelta, LedgerLeg, LedgerOwner, LedgerPostingRequest, LedgerPostingResult,
     LedgerTransaction, LedgerUnit, SettingId, TenantId, Value,
@@ -76,7 +76,7 @@ pub fn leg_key(key: &str, n: usize) -> String {
 }
 
 /// The needs of a transaction: those of each of its legs.
-pub fn needs(tenant: &TenantId, tx: &LedgerTransaction) -> Vec<Need> {
+pub fn needs(tenant: &TenantId, tx: &LedgerTransaction) -> Vec<StateNeed> {
     let mut out = std::collections::BTreeSet::new();
     for n in 0..tx.legs.len() {
         out.extend(ledger::posting_needs(tenant, &leg_request(tx, n)));

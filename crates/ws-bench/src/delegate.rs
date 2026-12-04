@@ -12,8 +12,8 @@ use crate::layer::{Hook, Layer};
 use std::sync::Arc;
 use strata_kernel::segments as seg;
 use strata_kernel::{
-    DomainEvent, Need, PrincipalId, Record, SessionId, SettingId, TenantId, TenantState, Timestamp,
-    Value, WorkflowId,
+    DomainEvent, PrincipalId, Record, SessionId, SettingId, StateNeed, TenantId, TenantState,
+    Timestamp, Value, WorkflowId,
 };
 use strata_storage_api::jobs::{
     ExceptionKind, ExceptionRecord, Job, JobChange, JobReport, Lease, NewJob, Reported, RunRecord,
@@ -77,7 +77,7 @@ impl<H: Hook> Store for Layer<H> {
     // `load` and `load_complete` are the trait's defaults over the two methods below, so every
     // read reaches the hook. Each of the four loads is forwarded explicitly: a layer never falls
     // back to a default that would decode a header it was handed already.
-    fn load_at(&self, tenant: &TenantId, needs: &[Need]) -> StoreResult<Loaded> {
+    fn load_at(&self, tenant: &TenantId, needs: &[StateNeed]) -> StoreResult<Loaded> {
         self.hook.load_at(self.inner.get().as_ref(), tenant, needs)
     }
 
@@ -89,7 +89,7 @@ impl<H: Hook> Store for Layer<H> {
     fn load_at_held(
         &self,
         tenant: &TenantId,
-        needs: &[Need],
+        needs: &[StateNeed],
         held: Option<&resident::HeldHeader>,
     ) -> StoreResult<resident::HeldLoad> {
         self.hook

@@ -231,7 +231,7 @@ fn seqs(store: &dyn Store) -> Vec<i64> {
         let state = store
             .load(
                 &tenant,
-                &[Need::PageOf {
+                &[StateNeed::PageOf {
                     object: object("reading"),
                     after,
                     limit: 5_000,
@@ -344,7 +344,7 @@ fn bulk_loads_resume_after_the_process_dies() {
         let by_sensor = store
             .load(
                 &tenant,
-                &[Need::ByField {
+                &[StateNeed::ByField {
                     object: object("reading"),
                     field: field("sensor"),
                     value: text("s3"),
@@ -363,7 +363,7 @@ fn bulk_loads_resume_after_the_process_dies() {
         let newest = store
             .load(
                 &tenant,
-                &[Need::PairPage {
+                &[StateNeed::PairPage {
                     object: object("reading"),
                     field: field("sensor"),
                     value: text("s3"),

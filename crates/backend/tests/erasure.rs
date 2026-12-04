@@ -336,7 +336,7 @@ fn plan_of(store: &dyn Store, site: &TenantId, id: u64) -> Option<String> {
     let state = store
         .load(
             site,
-            &[strata_kernel::Need::Record {
+            &[strata_kernel::StateNeed::Record {
                 object: ObjectTypeId::new("profile").expect("object id"),
                 id: RecordId(id),
             }],
@@ -364,7 +364,7 @@ fn record_json(store: &dyn Store, site: &TenantId, object: &str, id: u64) -> Str
     let state = store
         .load(
             site,
-            &[strata_kernel::Need::Record {
+            &[strata_kernel::StateNeed::Record {
                 object: object.clone(),
                 id: RecordId(id),
             }],

@@ -12,9 +12,9 @@
 //!
 //! The records the kernel examines are those the query filter may select. When the filter is
 //! index-answerable (AGG-2326, [`filter_access`]) they are the records the record index holds for
-//! its values, loaded through `Need::ByField`, and a type of any size is read only as far as those
+//! its values, loaded through `StateNeed::ByField`, and a type of any size is read only as far as those
 //! go. Otherwise the work is a scan: the records of the object type, in id order, up to a window
-//! of [`limits::MAX_SCAN_RECORDS`] + 1 loaded through one `Need::PageOf` ([`needs`]); a smaller
+//! of [`limits::MAX_SCAN_RECORDS`] + 1 loaded through one `StateNeed::PageOf` ([`needs`]); a smaller
 //! window cannot serve a count, because a count has to see every record the reader may read. Of
 //! the records examined, the ones the reader may read and the filter selects are counted against
 //! the scan bound the aggregate declares (D-5062): more than the bound is refused with the rule
@@ -39,7 +39,7 @@ use crate::query_plan::{filter_access, FilterAccess};
 use crate::read::visible_in;
 use crate::rules::{missing_error, roles_of, Lookup};
 use crate::schema::{Action, FieldType, ObjectTypeDef, Resource, TenantSchema};
-use crate::state::{Need, Principal, Record, RecordExt, State};
+use crate::state::{Principal, Record, RecordExt, State, StateNeed};
 use crate::types::{
     AggregateDef, AggregateGroup, AggregateId, AggregateKind, AggregateRequest, AggregateResult,
     ArgSource, FieldId, FieldTypeExt, ObjectTypeId, QueryDef, RecordId, Value, ValueExt, ValueMap,
@@ -67,7 +67,7 @@ pub(crate) fn declared_of(def: &QueryDef) -> &[FieldId] {
 /// The state an aggregate is expected to need: the records the record index holds for the values
 /// its filter names (AGG-2326), or else one window of the object type of the query, the same window
 /// a scan of a named query loads. A request the kernel will refuse needs nothing.
-pub fn needs(schema: &TenantSchema, request: &AggregateRequest) -> Vec<Need> {
+pub fn needs(schema: &TenantSchema, request: &AggregateRequest) -> Vec<StateNeed> {
     let Some(def) = schema.queries.get(&request.query) else {
         return Vec::new();
     };
@@ -77,19 +77,19 @@ pub fn needs(schema: &TenantSchema, request: &AggregateRequest) -> Vec<Need> {
     // A maintained aggregate is answered from its summary when it can be; `run` asks for the
     // records when it cannot.
     if let Some(key) = crate::summary::served_key(schema, request) {
-        return vec![Need::Summary(key)];
+        return vec![StateNeed::Summary(key)];
     }
     match filter_access(schema, def, &request.params, None) {
         // The principal is named by the filter and not known yet: `run` asks for those records.
         FilterAccess::Unknown => Vec::new(),
-        FilterAccess::Scan => vec![Need::PageOf {
+        FilterAccess::Scan => vec![StateNeed::PageOf {
             object: def.object.clone(),
             after: None,
             limit: limits::MAX_SCAN_RECORDS + 1,
         }],
         FilterAccess::Values { field, values } => values
             .into_iter()
-            .map(|value| Need::ByField {
+            .map(|value| StateNeed::ByField {
                 object: def.object.clone(),
                 field: field.clone(),
                 value,

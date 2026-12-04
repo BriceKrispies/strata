@@ -1,4 +1,4 @@
-//! The pair index of named queries and the statements of `Need::PairPage` (KRN-2920, KRN-2921,
+//! The pair index of named queries and the statements of `StateNeed::PairPage` (KRN-2920, KRN-2921,
 //! D-7920), as the SQLite adapter's `pair_index.rs` keeps them: one row per record and pair (a
 //! field and an order attribute some defined query's plan reads) whose field holds a single value
 //! with a key of at most [`INDEX_KEY_BYTES`] bytes, ordered by `(kind, ord, id)`. A value of the

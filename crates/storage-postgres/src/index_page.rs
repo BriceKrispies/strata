@@ -1,4 +1,4 @@
-//! The record index's keys and the statements of `Need::IndexPage` (WG-5104, KRN-2525), as the
+//! The record index's keys and the statements of `StateNeed::IndexPage` (WG-5104, KRN-2525), as the
 //! SQLite adapter's `index_page.rs` keeps them.
 //!
 //! `record_index` holds one row per field value of a record (one per item of a list), keyed by

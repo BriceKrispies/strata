@@ -12,10 +12,10 @@ use strata_kernel::ext::*;
 use strata_kernel::refs_in;
 use strata_kernel::rules::Lookup;
 use strata_kernel::{
-    visible, Check, Context, DomainError, ErrorKind, Expr, FieldId, Intent, InvitationId, Need,
+    visible, Check, Context, DomainError, ErrorKind, Expr, FieldId, Intent, InvitationId,
     ObjectTypeId, Output, PageCursor, Principal, PrincipalId, QueryId, ReadRequest, ReadResult,
-    Record, RecordId, RoleId, SettingId, State, StateRevision, TeamId, TenantId, TenantState,
-    Value, ViewSection,
+    Record, RecordId, RoleId, SettingId, State, StateNeed, StateRevision, TeamId, TenantId,
+    TenantState, Value, ViewSection,
 };
 use strata_protocol::api::{
     ErrorCode, MembersReply, MembersRequest, Mutation, MutationReply, ViewRequest, MAX_VIEW_LIMIT,
@@ -416,7 +416,7 @@ fn hide_unreadable(app: &App, identity: &Identity, intent: &Intent) -> Option<Ap
     else {
         return None;
     };
-    let need = Need::Record {
+    let need = StateNeed::Record {
         object: object.clone(),
         id: *id,
     };
@@ -674,13 +674,13 @@ fn read_loaded(
     tenant: &TenantId,
     schema: &strata_kernel::TenantSchema,
     state: &mut State,
-    needs: &mut BTreeSet<Need>,
+    needs: &mut BTreeSet<StateNeed>,
     request: &ReadRequest,
     ctx: &Context,
     anonymous: bool,
 ) -> Result<ReadResult, ApiError> {
-    let reload = |state: &mut State, needs: &BTreeSet<Need>| -> Result<(), ApiError> {
-        let wanted: Vec<Need> = needs.iter().cloned().collect();
+    let reload = |state: &mut State, needs: &BTreeSet<StateNeed>| -> Result<(), ApiError> {
+        let wanted: Vec<StateNeed> = needs.iter().cloned().collect();
         *state = app.store.load(tenant, &wanted)?;
         Ok(())
     };
@@ -796,13 +796,13 @@ fn aggregate_loaded(
     tenant: &TenantId,
     schema: &strata_kernel::TenantSchema,
     state: &mut State,
-    needs: &mut BTreeSet<Need>,
+    needs: &mut BTreeSet<StateNeed>,
     request: &strata_kernel::AggregateRequest,
     ctx: &Context,
     anonymous: bool,
 ) -> Result<strata_kernel::AggregateResult, ApiError> {
-    let reload = |state: &mut State, needs: &BTreeSet<Need>| -> Result<(), ApiError> {
-        let wanted: Vec<Need> = needs.iter().cloned().collect();
+    let reload = |state: &mut State, needs: &BTreeSet<StateNeed>| -> Result<(), ApiError> {
+        let wanted: Vec<StateNeed> = needs.iter().cloned().collect();
         *state = app.store.load(tenant, &wanted)?;
         Ok(())
     };

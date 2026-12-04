@@ -68,6 +68,7 @@ pub mod segment_pump;
 pub mod segments;
 pub mod stats;
 pub mod summaries;
+pub mod writer;
 
 #[cfg(feature = "conformance")]
 pub mod conformance;
@@ -90,9 +91,9 @@ use strata_kernel::ext::*;
 use strata_kernel::segments as seg;
 use strata_kernel::{
     canon, AggregateRequest, AggregateResult, Context, Coverage, DomainError, DomainEvent, Effect,
-    ErrorKind, EventBody, Intent, Need, Principal, PrincipalId, ReadRequest, ReadResult, Record,
-    SessionId, SettingId, State, StateDelta, StateRevision, TenantId, TenantSchema, TenantState,
-    Timestamp, Transition, Value, WorkflowId,
+    ErrorKind, EventBody, Intent, Principal, PrincipalId, ReadRequest, ReadResult, Record,
+    SessionId, SettingId, State, StateDelta, StateNeed, StateRevision, TenantId, TenantSchema,
+    TenantState, Timestamp, Transition, Value, WorkflowId,
 };
 
 /// What an adapter actually provides. Reported in diagnostics and checked by the conformance
@@ -916,7 +917,7 @@ pub trait Store: Send + Sync {
     /// included. `tenant` is `None` in the result when the tenant does not exist, and so is the
     /// generation. The generation is read in the same read transaction as the rows: a returned
     /// revision is never paired with an earlier or a later generation.
-    fn load_at(&self, tenant: &TenantId, needs: &[Need]) -> StoreResult<Loaded>;
+    fn load_at(&self, tenant: &TenantId, needs: &[StateNeed]) -> StoreResult<Loaded>;
 
     /// A complete snapshot of one tenant, with the generation read in the same read transaction.
     /// Implements: CT-013
@@ -930,7 +931,7 @@ pub trait Store: Send + Sync {
     fn load_at_held(
         &self,
         tenant: &TenantId,
-        needs: &[Need],
+        needs: &[StateNeed],
         held: Option<&resident::HeldHeader>,
     ) -> StoreResult<resident::HeldLoad> {
         let _ = held;
@@ -954,7 +955,7 @@ pub trait Store: Send + Sync {
     }
 
     /// The state of [`Store::load_at`].
-    fn load(&self, tenant: &TenantId, needs: &[Need]) -> StoreResult<State> {
+    fn load(&self, tenant: &TenantId, needs: &[StateNeed]) -> StoreResult<State> {
         Ok(self.load_at(tenant, needs)?.state)
     }
 
@@ -1735,7 +1736,7 @@ pub trait Store: Send + Sync {
         after: Option<strata_kernel::RecordId>,
         limit: usize,
     ) -> StoreResult<Vec<Arc<Record>>> {
-        let need = Need::ByField {
+        let need = StateNeed::ByField {
             object: object.clone(),
             field: field.clone(),
             value: Value::Ref(record),
@@ -1762,7 +1763,7 @@ pub trait Store: Send + Sync {
         tenant: &TenantId,
         object: &strata_kernel::ObjectTypeId,
     ) -> StoreResult<u64> {
-        let state = self.load(tenant, &[Need::AllOf(object.clone())])?;
+        let state = self.load(tenant, &[StateNeed::AllOf(object.clone())])?;
         Ok(state
             .tenant
             .as_deref()
@@ -1969,13 +1970,13 @@ pub fn field_matches(record: &Record, field: &strata_kernel::FieldId, value: &Va
 
 /// The records of `records` (all of one object type) that answer `need`, by the kernel's own
 /// definitions: how an adapter answers a need whose index a bulk job withdrew (D-8712).
-pub fn need_by_scan<'a>(records: &'a [Arc<Record>], need: &Need) -> Vec<&'a Arc<Record>> {
+pub fn need_by_scan<'a>(records: &'a [Arc<Record>], need: &StateNeed) -> Vec<&'a Arc<Record>> {
     match need {
-        Need::ByField { field, value, .. } => records
+        StateNeed::ByField { field, value, .. } => records
             .iter()
             .filter(|record| field_matches(record, field, value))
             .collect(),
-        Need::ByFields { fields, .. } => records
+        StateNeed::ByFields { fields, .. } => records
             .iter()
             .filter(|record| {
                 fields
@@ -1983,7 +1984,7 @@ pub fn need_by_scan<'a>(records: &'a [Arc<Record>], need: &Need) -> Vec<&'a Arc<
                     .all(|(field, value)| field_matches(record, field, value))
             })
             .collect(),
-        Need::IndexPage {
+        StateNeed::IndexPage {
             field,
             lower,
             upper,
@@ -2000,7 +2001,7 @@ pub fn need_by_scan<'a>(records: &'a [Arc<Record>], need: &Need) -> Vec<&'a Arc<
             after.as_ref(),
             *limit,
         ),
-        Need::PairPage {
+        StateNeed::PairPage {
             field,
             value,
             order,
@@ -2022,7 +2023,7 @@ pub fn need_by_scan<'a>(records: &'a [Arc<Record>], need: &Need) -> Vec<&'a Arc<
 }
 
 /// Cut a complete tenant state down to the records that answer `needs`.
-pub fn partial_state(tenant: &TenantState, needs: &[Need]) -> State {
+pub fn partial_state(tenant: &TenantState, needs: &[StateNeed]) -> State {
     let mut thin = TenantState {
         records: Default::default(),
         ledger: None,
@@ -2031,9 +2032,9 @@ pub fn partial_state(tenant: &TenantState, needs: &[Need]) -> State {
     };
     for need in needs {
         let found: Vec<&Arc<Record>> = match need {
-            Need::Record { object, id } => tenant.record(object, *id).into_iter().collect(),
-            Need::AllOf(object) => tenant.records_of(object).collect(),
-            Need::PageOf {
+            StateNeed::Record { object, id } => tenant.record(object, *id).into_iter().collect(),
+            StateNeed::AllOf(object) => tenant.records_of(object).collect(),
+            StateNeed::PageOf {
                 object,
                 after,
                 limit,
@@ -2042,7 +2043,7 @@ pub fn partial_state(tenant: &TenantState, needs: &[Need]) -> State {
                 .filter(|record| after.is_none_or(|a| record.id > a))
                 .take(*limit as usize)
                 .collect(),
-            Need::ByField {
+            StateNeed::ByField {
                 object,
                 field,
                 value,
@@ -2050,7 +2051,7 @@ pub fn partial_state(tenant: &TenantState, needs: &[Need]) -> State {
                 .records_of(object)
                 .filter(|record| field_matches(record, field, value))
                 .collect(),
-            Need::ByFields { object, fields } => tenant
+            StateNeed::ByFields { object, fields } => tenant
                 .records_of(object)
                 .filter(|record| {
                     fields
@@ -2058,7 +2059,7 @@ pub fn partial_state(tenant: &TenantState, needs: &[Need]) -> State {
                         .all(|(field, value)| field_matches(record, field, value))
                 })
                 .collect(),
-            Need::Ledger(want) => {
+            StateNeed::Ledger(want) => {
                 if let Some(full) = tenant.ledger.as_ref() {
                     let into = thin
                         .ledger
@@ -2067,7 +2068,7 @@ pub fn partial_state(tenant: &TenantState, needs: &[Need]) -> State {
                 }
                 Vec::new()
             }
-            Need::Summary(key) => {
+            StateNeed::Summary(key) => {
                 if let Some(held) = tenant.summaries.as_ref().and_then(|s| s.get(key)) {
                     thin.summaries
                         .get_or_insert_with(Default::default)
@@ -2075,7 +2076,7 @@ pub fn partial_state(tenant: &TenantState, needs: &[Need]) -> State {
                 }
                 Vec::new()
             }
-            Need::IndexPage {
+            StateNeed::IndexPage {
                 object,
                 field,
                 lower,
@@ -2092,7 +2093,7 @@ pub fn partial_state(tenant: &TenantState, needs: &[Need]) -> State {
                 after.as_ref(),
                 *limit,
             ),
-            Need::PairPage {
+            StateNeed::PairPage {
                 object,
                 field,
                 value,
@@ -2347,13 +2348,13 @@ fn execute_guarded(
                 ));
             }
         }
-        let mut wanted: BTreeSet<Need> =
+        let mut wanted: BTreeSet<StateNeed> =
             strata_kernel::needs(header.tenant.as_deref().map(|t| t.schema.as_ref()), intent)
                 .into_iter()
                 .collect();
         let mut rounds = 0;
         let (mut transition, decided_on) = loop {
-            let list: Vec<Need> = wanted.iter().cloned().collect();
+            let list: Vec<StateNeed> = wanted.iter().cloned().collect();
             let loaded = store.load_at(&ctx.tenant, &list)?;
             // A commit that may be scoped is validated against the first load's generation: a
             // write in between to anything it read is a conflict then, and any other costs no
@@ -2381,7 +2382,7 @@ fn execute_guarded(
             let state = loaded.state;
             // What the loaded state itself says is still needed (the references and unique
             // values of a stored record), asked for in one reload.
-            let more: Vec<Need> = strata_kernel::refine_needs(&state, intent)
+            let more: Vec<StateNeed> = strata_kernel::refine_needs(&state, intent)
                 .into_iter()
                 .filter(|need| !wanted.contains(need))
                 .collect();

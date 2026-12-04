@@ -28,13 +28,13 @@
 //! [`Grant::Futex`], the wake-up delays it draws from (measured by [`measure_wake_ns`], under a
 //! stated number of busy cores; results are reported as a band over those conditions).
 
+use serde_json::{json, Value};
 use std::cell::Cell;
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BinaryHeap, VecDeque};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
-use serde_json::{json, Value};
 use strata_kernel::TenantId;
 
 /// Which waiter a released tenant goes to, and when.
@@ -99,14 +99,22 @@ impl Profile {
                 .map(|s| (s[0].as_u64().unwrap(), s[1].as_u64().unwrap()))
                 .collect();
             profile.calls.insert(
-                (entry["call"].as_str().unwrap().to_string(), entry["failed"].as_bool().unwrap()),
+                (
+                    entry["call"].as_str().unwrap().to_string(),
+                    entry["failed"].as_bool().unwrap(),
+                ),
                 samples,
             );
         }
         for (point, samples) in value["gaps"].as_object().expect("gaps") {
             profile.gaps.insert(
                 point.clone(),
-                samples.as_array().unwrap().iter().map(|s| s.as_u64().unwrap()).collect(),
+                samples
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|s| s.as_u64().unwrap())
+                    .collect(),
             );
         }
         profile
@@ -252,7 +260,10 @@ impl State {
         match samples {
             Some(s) if !s.is_empty() => self.draw(&s),
             _ => {
-                *self.unprofiled.entry(format!("gap before {point}")).or_default() += 1;
+                *self
+                    .unprofiled
+                    .entry(format!("gap before {point}"))
+                    .or_default() += 1;
                 live
             }
         }
@@ -425,7 +436,10 @@ fn mark_resumed() {
 /// CPU and wall time this thread used since it was last marked.
 fn cpu_since_resumed() -> (u64, u64) {
     let (wall, cpu) = RESUMED.with(Cell::get);
-    (cpu_ns().saturating_sub(cpu), wall.elapsed().as_nanos() as u64)
+    (
+        cpu_ns().saturating_sub(cpu),
+        wall.elapsed().as_nanos() as u64,
+    )
 }
 
 impl Sim {
@@ -461,7 +475,11 @@ pub fn gate<T>(
     if let Some(recorder) = RECORDING.with(Cell::get) {
         recorder.gap(name);
         if std::env::var_os("CONTENTION_CALLS").is_some() {
-            eprintln!("CALL {:?} {name} {}", std::thread::current().id(), tenant.is_some());
+            eprintln!(
+                "CALL {:?} {name} {}",
+                std::thread::current().id(),
+                tenant.is_some()
+            );
         }
         INNER_IO.with(|io| io.set(0));
         let cpu0 = cpu_ns();
@@ -489,7 +507,12 @@ pub fn gate<T>(
     // The code before the call runs on a core; the thread keeps it to take the tenant.
     sim.yield_with(
         task,
-        vec![Step::TakeCore, Step::Wait(gap), Step::Take(tenant.clone()), Step::Resume],
+        vec![
+            Step::TakeCore,
+            Step::Wait(gap),
+            Step::Take(tenant.clone()),
+            Step::Resume,
+        ],
     );
     let (wall0, cpu0) = (Instant::now(), cpu_ns());
     let out = call();
@@ -520,7 +543,11 @@ fn pause(duration: Duration) {
     if let Some(recorder) = RECORDING.with(Cell::get) {
         recorder.gap("pause");
         if std::env::var_os("CONTENTION_CALLS").is_some() {
-            eprintln!("CALL {:?} pause {}", std::thread::current().id(), duration.as_millis());
+            eprintln!(
+                "CALL {:?} pause {}",
+                std::thread::current().id(),
+                duration.as_millis()
+            );
         }
         std::thread::sleep(duration);
         mark_resumed();
@@ -539,7 +566,13 @@ fn pause(duration: Duration) {
     };
     sim.yield_with(
         task,
-        vec![Step::TakeCore, Step::Wait(gap), Step::ReleaseCore, Step::Wait(ns), Step::Resume],
+        vec![
+            Step::TakeCore,
+            Step::Wait(gap),
+            Step::ReleaseCore,
+            Step::Wait(ns),
+            Step::Resume,
+        ],
     );
 }
 
@@ -559,7 +592,12 @@ pub fn end_of_request() -> Option<u64> {
     let gap = sim.lock().gap_cost("end", live_gap);
     sim.yield_with(
         task,
-        vec![Step::TakeCore, Step::Wait(gap), Step::ReleaseCore, Step::Resume],
+        vec![
+            Step::TakeCore,
+            Step::Wait(gap),
+            Step::ReleaseCore,
+            Step::Resume,
+        ],
     );
     Some(sim.lock().now)
 }
@@ -709,7 +747,10 @@ pub fn run<T: Send + 'static>(
     let stuck: Vec<Task> = (0..n)
         .filter(|&t| state.tasks[t].finished_at.is_none())
         .collect();
-    assert!(stuck.is_empty(), "the simulation ran out of events with tasks {stuck:?} unfinished");
+    assert!(
+        stuck.is_empty(),
+        "the simulation ran out of events with tasks {stuck:?} unfinished"
+    );
     let virtual_ns = state.now;
     let lost_wakeups = state.lost_wakeups;
     let unprofiled = state.unprofiled.clone();

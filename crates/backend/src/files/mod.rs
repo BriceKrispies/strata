@@ -20,7 +20,7 @@
 //! **Who may read a file** ([`access`]): whoever the kernel lets read a field of a record that
 //! refers to it (record policies and the field's `read` rule both apply, D-6586, D-6587); a file
 //! no record refers to is readable by its uploaders only. References are found through the
-//! record index (`Need::ByField` on every field of the `file` type), so no count can drift from
+//! record index (`StateNeed::ByField` on every field of the `file` type), so no count can drift from
 //! the records. A file no record refers to is removed 24 hours after it was uploaded or last seen
 //! referred to ([`purge`]).
 //!

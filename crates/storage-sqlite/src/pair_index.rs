@@ -1,4 +1,4 @@
-//! The pair index of named queries and the statements of `Need::PairPage` (KRN-2920, KRN-2921,
+//! The pair index of named queries and the statements of `StateNeed::PairPage` (KRN-2920, KRN-2921,
 //! D-7920).
 //!
 //! A query such as "posts by this author, newest first" (`author == p` ordered by `$created_at`

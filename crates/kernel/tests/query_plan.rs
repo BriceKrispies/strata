@@ -419,16 +419,16 @@ fn random_item(rng: &mut Lcg, id: u64) -> Arc<Record> {
 }
 
 /// What a store hands the kernel for `wanted`.
-fn partial(tenant: &TenantState, wanted: &BTreeSet<Need>) -> State {
+fn partial(tenant: &TenantState, wanted: &BTreeSet<StateNeed>) -> State {
     let mut thin = TenantState::clone(tenant);
     thin.records.clear();
     for need in wanted {
         let found: Vec<Arc<Record>> = match need {
-            Need::Record { object, id } => {
+            StateNeed::Record { object, id } => {
                 tenant.record(object, *id).into_iter().cloned().collect()
             }
-            Need::AllOf(object) => tenant.records_of(object).cloned().collect(),
-            Need::PageOf {
+            StateNeed::AllOf(object) => tenant.records_of(object).cloned().collect(),
+            StateNeed::PageOf {
                 object,
                 after,
                 limit,
@@ -438,7 +438,7 @@ fn partial(tenant: &TenantState, wanted: &BTreeSet<Need>) -> State {
                 .take(*limit as usize)
                 .cloned()
                 .collect(),
-            Need::IndexPage {
+            StateNeed::IndexPage {
                 object,
                 field,
                 lower,
@@ -458,7 +458,7 @@ fn partial(tenant: &TenantState, wanted: &BTreeSet<Need>) -> State {
             .into_iter()
             .cloned()
             .collect(),
-            Need::PairPage {
+            StateNeed::PairPage {
                 object,
                 field,
                 value,
@@ -501,7 +501,7 @@ struct Loaded {
     /// How many snapshots it took.
     rounds: usize,
     /// Every need of its last snapshot.
-    wanted: BTreeSet<Need>,
+    wanted: BTreeSet<StateNeed>,
     /// Its last snapshot.
     last: State,
 }
@@ -509,7 +509,7 @@ struct Loaded {
 /// A read through the store loop: a need found missing is loaded with everything
 /// `read_missing` names, as `strata_storage_api::query` does.
 fn traced(tenant: &TenantState, request: &ReadRequest, context: &Context) -> (ReadResult, Loaded) {
-    let mut wanted: BTreeSet<Need> = read_needs(&tenant.schema, request).into_iter().collect();
+    let mut wanted: BTreeSet<StateNeed> = read_needs(&tenant.schema, request).into_iter().collect();
     let mut most = 0;
     for rounds in 1..=64 {
         let state = partial(tenant, &wanted);
@@ -1123,10 +1123,10 @@ fn a_read_whose_rows_follow_references_loads_exactly_the_records_they_name() {
             "pages of {size}: the read of the complete state"
         );
         assert_eq!(page.rows.len(), size as usize);
-        let wide: Vec<&Need> = loaded
+        let wide: Vec<&StateNeed> = loaded
             .wanted
             .iter()
-            .filter(|need| matches!(need, Need::AllOf(_) | Need::PageOf { .. }))
+            .filter(|need| matches!(need, StateNeed::AllOf(_) | StateNeed::PageOf { .. }))
             .collect();
         assert!(
             wide.is_empty(),
@@ -1142,7 +1142,9 @@ fn a_read_whose_rows_follow_references_loads_exactly_the_records_they_name() {
         let named_teams = loaded
             .wanted
             .iter()
-            .filter(|need| matches!(need, Need::Record { object: o, .. } if *o == object("team")))
+            .filter(
+                |need| matches!(need, StateNeed::Record { object: o, .. } if *o == object("team")),
+            )
             .count();
         assert_eq!(teams, named_teams, "each team loaded was named alone");
         assert!(
@@ -1323,9 +1325,10 @@ fn run_with_stats(
     context: &Context,
     stats: &query_plan::TypeStats,
 ) -> ReadResult {
-    let mut wanted: BTreeSet<Need> = read_needs_with_stats(&tenant.schema, request, Some(stats))
-        .into_iter()
-        .collect();
+    let mut wanted: BTreeSet<StateNeed> =
+        read_needs_with_stats(&tenant.schema, request, Some(stats))
+            .into_iter()
+            .collect();
     for _ in 1..=64 {
         let state = partial(tenant, &wanted);
         match read_with_stats(&state, request, context, Some(stats)) {

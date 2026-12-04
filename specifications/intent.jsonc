@@ -1177,6 +1177,9 @@
         "line": "dashed",
         "color": "violet",
         "dependency": false,
+        "class": "none",
+        "direction": { "control": "with", "data": "none" },
+        "parent": "interacts-with",
         "description": "The source tells the target how to route or run, and exchanges no request, record or tenant data with it. A colour switch is an instruction to the traffic switch of this kind."
       }
     },
@@ -3129,7 +3132,8 @@
     {"id":"a-lean-trusted-base","statement":"The Lean kernel, the Lean compiler and its C output, the C compiler, the Rust FFI glue, the I/O shells, the trusted specifications of SQLite, the network and the browser APIs, the OS and the hardware behave as specified.","rationale":"docs/formal-verification.md section 4: what a reader of the proofs must still trust. A lean-theorem claim shows a property of the Lean definitions; that the code which runs is those definitions rests on this list."},
     {"id":"a-lean-wasm-runtime","statement":"The Emscripten build of the Lean runtime, the browser's WebAssembly engine, the JavaScript effect driver and the main-thread DOM adapter behave as specified.","rationale":"docs/formal-verification.md layer B and section 4: the trusted base of a browser kernel compiled from Lean to WebAssembly."},
     {"id":"a-sqlite-spec","statement":"SQLite keeps the decision record per request id and refuses a commit whose base revision is not current, as the trusted SQLite specification of the backend states.","rationale":"D-8761: the store behaviour the backend refinement proofs assume and do not prove."},
-    {"id":"a-backend-fairness","statement":"Every backend host step that stays enabled is eventually taken (weak fairness), and the requests competing for one tenant are bounded in number.","rationale":"The hypotheses of Strata.System.reply_leadsTo and publish_leadsTo (protoSpec and the bound N on request ids). Without them no reply or frame is promised."}
+    {"id":"a-backend-fairness","statement":"Every backend host step that stays enabled is eventually taken (weak fairness), and the requests competing for one tenant are bounded in number.","rationale":"The hypotheses of Strata.System.reply_leadsTo and publish_leadsTo (protoSpec and the bound N on request ids). Without them no reply or frame is promised."},
+    {"id":"a-contract-timeouts","statement":"The timeout of each contract is a design value for a deployment in one region, chosen from the work the contract does; none is measured.","rationale":"No deployment exists to measure. Each timeout is to be confirmed or replaced by a measured latency budget (the requirements of milestone 12) before the cloud profile is released."}
   ],
   "environments": [
     {"id":"env-local","name":"Local container stack","description":"Every component and its dependencies in containers on one machine (D-22).","guarantees":[{"aspect":"zone-count","value":1,"source":"d-22"},{"aspect":"clock-skew","value":0,"unit":"millisecond","source":"d-22"}]},
@@ -3158,6 +3162,24 @@
         "d-fe-5",
         "d-fe-6"
       ]
+    }
+  ],
+  "identities": [
+    {
+      "id": "u-db137af81cb5",
+      "element": "change-set-text"
+    },
+    {
+      "id": "u-2a16c8bd6228",
+      "element": "state-need"
+    },
+    {
+      "id": "u-8f10fec17cb8",
+      "element": "cover-gateway-session-flow-impl-outage-1"
+    },
+    {
+      "id": "u-bb082f7a5140",
+      "element": "cover-gateway-session-flow-impl-outage-2"
     }
   ]
 }
