@@ -129,6 +129,10 @@ send({
 
 darkQuery.addEventListener('change', (event) => send({ type: 'system_theme', dark: event.matches }));
 window.addEventListener('popstate', () => send({ type: 'popstate', path: window.location.pathname, search: window.location.search }));
+// A tab the person comes back to tries live updates once more if they had stopped.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') send({ type: 'visible' });
+});
 
 document.addEventListener('click', (event) => {
   const target = /** @type {Element} */ (event.target);

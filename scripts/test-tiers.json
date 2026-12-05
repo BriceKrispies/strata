@@ -250,6 +250,13 @@
       "tier": "routine",
       "seconds": null,
       "unmeasured": true
+    },
+    {
+      "package": "strata-ws-bench",
+      "target": "writer_faults",
+      "tier": "routine",
+      "seconds": null,
+      "unmeasured": true
     }
   ]
 }

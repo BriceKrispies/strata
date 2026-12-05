@@ -220,7 +220,11 @@ export function checkRecord(rules, draft, context = {}) {
     }
     values.set(field.id, value);
     if (value === 'Null') {
-      if (field.required) failed.push({ rule: `required:${at}`, detail: MESSAGES.required() });
+      // A create that leaves a field out entirely gets the field's default, which the server
+      // applies and the rules do not carry (a workflow's status starts as its default state):
+      // whether it is then present is the server's to decide. A field sent empty is refused here.
+      if (field.required && !old && !Object.hasOwn(draft, field.id)) undecided.push({ rule: `required:${at}`, reason: 'a default the server applies' });
+      else if (field.required) failed.push({ rule: `required:${at}`, detail: MESSAGES.required() });
       continue;
     }
     const problem = valueProblem(value, rules.limits);

@@ -36,6 +36,8 @@ export default defineConfig({
     { name: 'site', testMatch: 'site.spec.js' },
     // Hostile values through the real page, and the CSP headers it is served with (WG-5677).
     { name: 'xss', testMatch: 'xss-fuzz.spec.js' },
+    // Several tabs of one browser, sharing its session.
+    { name: 'tabs', testMatch: 'tabs.spec.js' },
     // Keycloak as a real identity provider: only against the container stack started with
     // STRATA_IDP=1 (npm run idp:containers), which has no mock servers.
     ...(external ? [{ name: 'idp', testMatch: 'idp.spec.js', timeout: 90_000 }] : []),

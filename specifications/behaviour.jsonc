@@ -16279,6 +16279,62 @@
       "assumptions": [
         "a-model-abstraction"
       ]
+    },
+    {
+      "id": "m-fst-write-for-cookie-owner",
+      "kind": "invariant",
+      "models": "fe-114",
+      "faultModel": "fault-model-browser",
+      "faultBasis": "fault",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "statement": "Every write the gateway lets through from any tab is made for the person whose session the cookie names: also when a tab slept through a sign-out and another person's sign-in and then saves from the page it still shows.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "fst-tabs-sign-out-elsewhere",
+          "fst-tabs-other-person-stale"
+        ],
+        "expr": "fst-cookie-flow.accepted == fst-cookie-flow.asOwner",
+        "negatives": [
+          {
+            "scenario": "fst-tabs-other-person-stale",
+            "faults": [
+              "defect-fst-cookie-only"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "m-fst-every-tab-hears-end",
+      "kind": "temporal",
+      "models": "fe-115",
+      "faultModel": "fault-model-browser",
+      "faultBasis": "fault",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "statement": "When one tab signs out, the other tab of the browser falls back to signed out without a reload: from the session frame, or from its socket closing when the frame is lost.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "fst-tabs-sign-out-elsewhere",
+          "fst-tabs-frame-lost"
+        ],
+        "occurs": {
+          "event": "fst-tab-signed-out"
+        },
+        "negatives": [
+          {
+            "scenario": "fst-tabs-frame-lost",
+            "faults": [
+              "fst-close-lost"
+            ]
+          }
+        ]
+      }
     }
   ],
   "uiScenarios": [
@@ -24664,6 +24720,174 @@
         {
           "name": "writer",
           "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "fst-sign-in",
+      "name": "The person signs in in a tab",
+      "description": "A tab of the browser posts a sign-in; the person is a number standing for a principal.",
+      "payload": [
+        {
+          "name": "tab",
+          "type": "u32"
+        },
+        {
+          "name": "person",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "fst-signed-in",
+      "name": "The sign-in reply reaches the tab",
+      "description": "The gateway set the browser's cookie to the new session and answers the tab that asked with it and its request token (here, the session's number).",
+      "payload": [
+        {
+          "name": "tab",
+          "type": "u32"
+        },
+        {
+          "name": "session",
+          "type": "u32"
+        },
+        {
+          "name": "person",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "fst-sign-out",
+      "name": "The person signs out in a tab",
+      "payload": [
+        {
+          "name": "tab",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "fst-signed-out",
+      "name": "The sign-out reply reaches the tab",
+      "payload": [
+        {
+          "name": "tab",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "fst-session-ended",
+      "name": "A session's sockets hear that it ended",
+      "description": "The session frame the backend sends on every socket of a session that ended (crates/backend/src/ws.rs), to every tab of the browser.",
+      "payload": [
+        {
+          "name": "session",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "fst-socket-closed",
+      "name": "A session's sockets are closed",
+      "description": "After the frame the backend closes each socket of the ended session; a tab whose socket closes reconnects, is refused, and reads the session (web/src/kernel/update.js ws_closed).",
+      "payload": [
+        {
+          "name": "session",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "fst-save",
+      "name": "The person saves in a tab",
+      "payload": [
+        {
+          "name": "tab",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "fst-write",
+      "name": "A tab sends a write",
+      "description": "With the browser's cookie (whatever session it holds now) and the request token the tab holds, for the person the tab shows.",
+      "payload": [
+        {
+          "name": "tab",
+          "type": "u32"
+        },
+        {
+          "name": "token",
+          "type": "u32"
+        },
+        {
+          "name": "person",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "fst-write-refused",
+      "name": "A write is refused for its request token",
+      "payload": [
+        {
+          "name": "tab",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "fst-session-read",
+      "name": "A tab reads the session",
+      "payload": [
+        {
+          "name": "tab",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "fst-session-is",
+      "name": "The session reply reaches the tab",
+      "description": "The session the browser's cookie names now, its token and person (0 for none).",
+      "payload": [
+        {
+          "name": "tab",
+          "type": "u32"
+        },
+        {
+          "name": "session",
+          "type": "u32"
+        },
+        {
+          "name": "person",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "fst-tab-signed-out",
+      "name": "A tab falls back to signed out",
+      "payload": [
+        {
+          "name": "tab",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "fst-tab-shows",
+      "name": "A tab shows the person the cookie names",
+      "payload": [
+        {
+          "name": "tab",
+          "type": "u32"
+        },
+        {
+          "name": "person",
+          "type": "u32"
         }
       ]
     }
@@ -69783,6 +70007,456 @@
           ]
         }
       ]
+    },
+    {
+      "id": "fst-cookie-flow",
+      "name": "The browser's session cookie at the gateway",
+      "subject": "web-application",
+      "initial": "fsc-jar",
+      "description": "The one session cookie every tab of a browser sends, and the gateway's check of a write against it (crates/bff/src/routes.rs): a write is let through only when the request token it carries is the token of the session the cookie names now. session is the cookie's session (0 for none), owner its person. Signing in replaces the cookie without ending the session it named (the worst case for a tab that still holds that session's token). accepted counts the writes let through, asOwner those made for the person the cookie's session belongs to.",
+      "variables": [
+        {
+          "name": "session",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "owner",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "next",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "accepted",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "asOwner",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "fsc-jar",
+          "name": "Cookie jar"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "fsc-sign-in",
+          "from": "fsc-jar",
+          "to": "fsc-jar",
+          "on": "fst-sign-in",
+          "effects": [
+            {
+              "emit": "fst-signed-in",
+              "payload": {
+                "tab": "event.tab",
+                "session": "next",
+                "person": "event.person"
+              }
+            },
+            {
+              "set": "session",
+              "to": "next"
+            },
+            {
+              "set": "owner",
+              "to": "event.person"
+            },
+            {
+              "set": "next",
+              "to": "next + 1"
+            }
+          ]
+        },
+        {
+          "id": "fsc-sign-out",
+          "from": "fsc-jar",
+          "to": "fsc-jar",
+          "on": "fst-sign-out",
+          "guard": "session != 0",
+          "effects": [
+            {
+              "emit": "fst-session-ended",
+              "payload": {
+                "session": "session"
+              }
+            },
+            {
+              "emit": "fst-socket-closed",
+              "payload": {
+                "session": "session"
+              }
+            },
+            {
+              "emit": "fst-signed-out",
+              "payload": {
+                "tab": "event.tab"
+              }
+            },
+            {
+              "set": "session",
+              "to": "0"
+            },
+            {
+              "set": "owner",
+              "to": "0"
+            }
+          ]
+        },
+        {
+          "id": "fsc-cookie-only",
+          "from": "fsc-jar",
+          "to": "fsc-jar",
+          "on": "fst-write",
+          "faultOnly": true,
+          "guard": "session != 0 && event.person != owner",
+          "description": "Defect: the gateway lets a write through on the cookie alone, without comparing its request token with the cookie's session, so a tab that still shows another person writes under this cookie.",
+          "effects": [
+            {
+              "set": "accepted",
+              "to": "accepted + 1"
+            }
+          ]
+        },
+        {
+          "id": "fsc-accept-own",
+          "from": "fsc-jar",
+          "to": "fsc-jar",
+          "on": "fst-write",
+          "guard": "event.token != 0 && event.token == session && event.person == owner",
+          "effects": [
+            {
+              "set": "accepted",
+              "to": "accepted + 1"
+            },
+            {
+              "set": "asOwner",
+              "to": "asOwner + 1"
+            }
+          ]
+        },
+        {
+          "id": "fsc-accept-other",
+          "from": "fsc-jar",
+          "to": "fsc-jar",
+          "on": "fst-write",
+          "guard": "event.token != 0 && event.token == session",
+          "effects": [
+            {
+              "set": "accepted",
+              "to": "accepted + 1"
+            }
+          ]
+        },
+        {
+          "id": "fsc-refuse",
+          "from": "fsc-jar",
+          "to": "fsc-jar",
+          "on": "fst-write",
+          "effects": [
+            {
+              "emit": "fst-write-refused",
+              "payload": {
+                "tab": "event.tab"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fsc-read",
+          "from": "fsc-jar",
+          "to": "fsc-jar",
+          "on": "fst-session-read",
+          "effects": [
+            {
+              "emit": "fst-session-is",
+              "payload": {
+                "tab": "event.tab",
+                "session": "session",
+                "person": "owner"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fst-tab-flow",
+      "name": "A tab of the browser",
+      "subject": "web-application",
+      "initial": "fst-out",
+      "instances": {
+        "count": 2
+      },
+      "description": "Each tab runs its own kernel worker and socket (web/src/worker/main.js); tabs share nothing but the cookie. A tab holds the request token and person of the session it last learned. It falls back to signed out when its own session's frame or socket close reaches it, and it reads the session again when a write is refused or its socket is closed, adopting whatever the cookie names then. Every tab event names its tab; an instance takes only its own.",
+      "variables": [
+        {
+          "name": "token",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "person",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "fst-out",
+          "name": "Signed out"
+        },
+        {
+          "id": "fst-in",
+          "name": "Signed in"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "fst-take-sign-in-out",
+          "from": "fst-out",
+          "to": "fst-in",
+          "on": "fst-signed-in",
+          "guard": "event.tab == instance",
+          "effects": [
+            {
+              "set": "token",
+              "to": "event.session"
+            },
+            {
+              "set": "person",
+              "to": "event.person"
+            }
+          ]
+        },
+        {
+          "id": "fst-take-sign-in-in",
+          "from": "fst-in",
+          "to": "fst-in",
+          "on": "fst-signed-in",
+          "guard": "event.tab == instance",
+          "effects": [
+            {
+              "set": "token",
+              "to": "event.session"
+            },
+            {
+              "set": "person",
+              "to": "event.person"
+            }
+          ]
+        },
+        {
+          "id": "fst-take-sign-out",
+          "from": "fst-in",
+          "to": "fst-out",
+          "on": "fst-signed-out",
+          "guard": "event.tab == instance",
+          "effects": [
+            {
+              "set": "token",
+              "to": "0"
+            },
+            {
+              "set": "person",
+              "to": "0"
+            }
+          ]
+        },
+        {
+          "id": "fst-hear-end",
+          "from": "fst-in",
+          "to": "fst-out",
+          "on": "fst-session-ended",
+          "guard": "event.session == token",
+          "effects": [
+            {
+              "set": "token",
+              "to": "0"
+            },
+            {
+              "set": "person",
+              "to": "0"
+            },
+            {
+              "emit": "fst-tab-signed-out",
+              "payload": {
+                "tab": "instance"
+              }
+            },
+            {
+              "emit": "fst-session-read",
+              "payload": {
+                "tab": "instance"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fst-socket-lost",
+          "from": "fst-in",
+          "to": "fst-in",
+          "on": "fst-socket-closed",
+          "guard": "event.session == token",
+          "effects": [
+            {
+              "emit": "fst-session-read",
+              "payload": {
+                "tab": "instance"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fst-send",
+          "from": "fst-in",
+          "to": "fst-in",
+          "on": "fst-save",
+          "guard": "event.tab == instance",
+          "effects": [
+            {
+              "emit": "fst-write",
+              "payload": {
+                "tab": "instance",
+                "token": "token",
+                "person": "person"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fst-refused-out",
+          "from": "fst-out",
+          "to": "fst-out",
+          "on": "fst-write-refused",
+          "guard": "event.tab == instance",
+          "effects": [
+            {
+              "emit": "fst-session-read",
+              "payload": {
+                "tab": "instance"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fst-refused-in",
+          "from": "fst-in",
+          "to": "fst-in",
+          "on": "fst-write-refused",
+          "guard": "event.tab == instance",
+          "effects": [
+            {
+              "emit": "fst-session-read",
+              "payload": {
+                "tab": "instance"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fst-learn-out-out",
+          "from": "fst-out",
+          "to": "fst-out",
+          "on": "fst-session-is",
+          "guard": "event.tab == instance && event.session == 0",
+          "effects": [
+            {
+              "set": "token",
+              "to": "0"
+            },
+            {
+              "set": "person",
+              "to": "0"
+            },
+            {
+              "emit": "fst-tab-signed-out",
+              "payload": {
+                "tab": "instance"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fst-learn-out-in",
+          "from": "fst-in",
+          "to": "fst-out",
+          "on": "fst-session-is",
+          "guard": "event.tab == instance && event.session == 0",
+          "effects": [
+            {
+              "set": "token",
+              "to": "0"
+            },
+            {
+              "set": "person",
+              "to": "0"
+            },
+            {
+              "emit": "fst-tab-signed-out",
+              "payload": {
+                "tab": "instance"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fst-learn-in-out",
+          "from": "fst-out",
+          "to": "fst-in",
+          "on": "fst-session-is",
+          "guard": "event.tab == instance",
+          "effects": [
+            {
+              "set": "token",
+              "to": "event.session"
+            },
+            {
+              "set": "person",
+              "to": "event.person"
+            },
+            {
+              "emit": "fst-tab-shows",
+              "payload": {
+                "tab": "instance",
+                "person": "event.person"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fst-learn-in-in",
+          "from": "fst-in",
+          "to": "fst-in",
+          "on": "fst-session-is",
+          "guard": "event.tab == instance",
+          "effects": [
+            {
+              "set": "token",
+              "to": "event.session"
+            },
+            {
+              "set": "person",
+              "to": "event.person"
+            },
+            {
+              "emit": "fst-tab-shows",
+              "payload": {
+                "tab": "instance",
+                "person": "event.person"
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "faults": [
@@ -74411,6 +75085,29 @@
       "kind": "enable-transition",
       "transition": "tl-accept-any-position",
       "description": "The defect the generation counter in the store's guard forbids: a commit decided before another commit of the same nonce is accepted, so its decision did not see that commit (TWR-002, D-PERF-1)."
+    },
+    {
+      "id": "fst-frame-lost",
+      "name": "The session frame does not reach the tabs",
+      "kind": "drop-event",
+      "event": "fst-session-ended",
+      "realises": "fm-browser-notice-lost",
+      "description": "The frame naming the ended session is lost on every socket; the socket close still arrives."
+    },
+    {
+      "id": "fst-close-lost",
+      "name": "The socket close does not reach the tabs",
+      "kind": "drop-event",
+      "event": "fst-socket-closed",
+      "realises": "fm-browser-notice-lost",
+      "description": "No tab hears its socket close: a tab that was asleep, frozen or offline when the session ended."
+    },
+    {
+      "id": "defect-fst-cookie-only",
+      "name": "The gateway lets a write through on the cookie alone",
+      "kind": "enable-transition",
+      "transition": "fsc-cookie-only",
+      "description": "The defect the request token bound to the session prevents (FE-114)."
     }
   ],
   "scenarios": [
@@ -93197,6 +93894,159 @@
           "event": "twr-route",
           "payload": {
             "writer": "b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fst-tabs-sign-out-elsewhere",
+      "name": "Two tabs; one signs out",
+      "description": "Tab 0 signs in as person 1; tab 1 opens and reads the session; tab 1 saves; tab 0 signs out; tab 1 saves again from what it shows.",
+      "behaviors": [
+        "fst-cookie-flow",
+        "fst-tab-flow"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [],
+      "steps": [
+        {
+          "at": 0,
+          "event": "fst-sign-in",
+          "payload": {
+            "tab": 0,
+            "person": 1
+          }
+        },
+        {
+          "at": 1,
+          "event": "fst-session-read",
+          "payload": {
+            "tab": 1
+          }
+        },
+        {
+          "at": 2,
+          "event": "fst-save",
+          "payload": {
+            "tab": 1
+          }
+        },
+        {
+          "at": 3,
+          "event": "fst-sign-out",
+          "payload": {
+            "tab": 0
+          }
+        },
+        {
+          "at": 5,
+          "event": "fst-save",
+          "payload": {
+            "tab": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "fst-tabs-other-person-stale",
+      "name": "Two tabs; another person signs in while one tab sleeps",
+      "description": "Tab 0 signs in as person 1, tab 1 reads the session and saves. Tab 1 hears nothing more (asleep: frame and close lost). Tab 0 signs out and signs in as person 2. Tab 1 wakes and saves as person 1 with person 1's token under person 2's cookie; it is refused, reads the session, shows person 2, and saves again.",
+      "behaviors": [
+        "fst-cookie-flow",
+        "fst-tab-flow"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "fst-frame-lost",
+        "fst-close-lost"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "fst-sign-in",
+          "payload": {
+            "tab": 0,
+            "person": 1
+          }
+        },
+        {
+          "at": 1,
+          "event": "fst-session-read",
+          "payload": {
+            "tab": 1
+          }
+        },
+        {
+          "at": 2,
+          "event": "fst-save",
+          "payload": {
+            "tab": 1
+          }
+        },
+        {
+          "at": 3,
+          "event": "fst-sign-out",
+          "payload": {
+            "tab": 0
+          }
+        },
+        {
+          "at": 4,
+          "event": "fst-sign-in",
+          "payload": {
+            "tab": 0,
+            "person": 2
+          }
+        },
+        {
+          "at": 6,
+          "event": "fst-save",
+          "payload": {
+            "tab": 1
+          }
+        },
+        {
+          "at": 8,
+          "event": "fst-save",
+          "payload": {
+            "tab": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "fst-tabs-frame-lost",
+      "name": "Two tabs; one signs out and the frame is lost",
+      "description": "As fst-tabs-sign-out-elsewhere up to the sign-out, with the session frame lost: tab 1 learns from its socket closing.",
+      "behaviors": [
+        "fst-cookie-flow",
+        "fst-tab-flow"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "fst-frame-lost"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "fst-sign-in",
+          "payload": {
+            "tab": 0,
+            "person": 1
+          }
+        },
+        {
+          "at": 1,
+          "event": "fst-session-read",
+          "payload": {
+            "tab": 1
+          }
+        },
+        {
+          "at": 3,
+          "event": "fst-sign-out",
+          "payload": {
+            "tab": 0
           }
         }
       ]

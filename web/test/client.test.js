@@ -260,7 +260,9 @@ test('a refused socket upgrade reads the session again, backs off and stops visi
   assert.equal(view(state).shell.connection, 'stopped', 'the footer says so');
   const closed = update(state, { type: 'ws_closed', refused: true, ...stamp });
   const timer = closed.effects.find((e) => e.type === 'timer' && e.name === 'reconnect');
-  assert.deepEqual(update(closed.state, { type: 'timer', name: 'reconnect', token: timer.token, ...stamp }).effects, [], 'no further attempt');
+  const held = update(closed.state, { type: 'timer', name: 'reconnect', token: timer.token, ...stamp }).effects;
+  assert.ok(!held.some((e) => e.type === 'ws_connect'), 'no further attempt now');
+  assert.deepEqual(held.map((e) => [e.type, e.name, e.ms]), [['timer', 'ws-retry', 30_000]], 'only a slow retry, half a minute on');
 });
 
 test('a close that was not a refusal (the network is down) does not read the session or count', () => {
