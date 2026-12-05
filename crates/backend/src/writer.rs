@@ -25,10 +25,10 @@
 
 use crate::app::App;
 use std::collections::{HashMap, VecDeque};
-use std::sync::{Arc, Condvar, Mutex};
+use std::sync::{Arc, Condvar, Mutex, TryLockError};
 use std::time::{Duration, Instant};
 use strata_kernel::{Context, Intent, TenantId};
-use strata_storage_api::writer::{execute_batch, is_fenced, Job, MAX_BATCH};
+use strata_storage_api::writer::{execute_batch, expired, is_fenced, outcome_unknown, Job, MAX_BATCH};
 use strata_storage_api::{ExecuteError, Executed, StoreError};
 
 /// How many times an intent fenced off by another writer is decided again before it is answered
@@ -39,8 +39,12 @@ const RETAKES: u8 = 2;
 /// it back.
 pub const YIELD: Duration = Duration::from_millis(500);
 
-/// How long a waiting caller sleeps before it looks whether it should lead.
-const POLL: Duration = Duration::from_millis(2);
+/// How many tenant writers the process keeps before it forgets the idle ones.
+const KEPT: usize = 4096;
+
+/// How long a waiting caller sleeps at most before it looks again whether it should lead. A
+/// leader that lets go wakes the caller at the front of the queue itself; this is the backstop.
+const POLL: Duration = Duration::from_millis(20);
 
 /// One intent waiting for its writer.
 struct Slot {
@@ -151,21 +155,95 @@ impl Writers {
             .lock()
             .unwrap_or_else(|p| p.into_inner())
             .push_back(slot.clone());
-        loop {
+        let answer = loop {
             if let Some(answer) = slot.take() {
-                return answer;
+                break answer;
             }
             match writer.lead.try_lock() {
                 Ok(mut lead) => {
                     self.lead(app, &ctx.tenant, &writer, &mut lead, &slot);
+                    drop(lead);
+                    Self::hand_over(&writer);
                 }
-                Err(_) => {
+                // A leader panicked (its batch was answered as of unknown outcome): the epoch it
+                // kept is only a hint, since the store checks the generation of every commit, so
+                // the tenant is led again from a fresh start.
+                Err(TryLockError::Poisoned(poisoned)) => {
+                    let mut lead = poisoned.into_inner();
+                    writer.lead.clear_poison();
+                    *lead = Lead::default();
+                    self.lead(app, &ctx.tenant, &writer, &mut lead, &slot);
+                    drop(lead);
+                    Self::hand_over(&writer);
+                }
+                Err(TryLockError::WouldBlock) => {
+                    // A caller whose deadline passed while it waited leaves the queue, unless a
+                    // leader has taken its intent already (then it waits for that answer).
+                    if deadline.is_some_and(|at| Instant::now() >= at) && Self::withdraw(&writer, &slot) {
+                        break Err(expired());
+                    }
                     let answer = slot.answer.lock().unwrap_or_else(|p| p.into_inner());
-                    if answer.is_none() {
+                    // Looked at again under the answer lock: a leader lets go of `lead` before it
+                    // wakes the front caller under that caller's answer lock, so a caller that
+                    // still sees the lead held here is waiting when the wake comes.
+                    let held = matches!(writer.lead.try_lock(), Err(TryLockError::WouldBlock));
+                    if answer.is_none() && held {
                         let _ = slot.ready.wait_timeout(answer, POLL);
                     }
                 }
             }
+        };
+        self.release(&ctx.tenant, &writer);
+        answer
+    }
+
+    /// Take `slot` out of the queue, if no leader has taken it yet.
+    fn withdraw(writer: &TenantWriter, slot: &Arc<Slot>) -> bool {
+        let mut queue = writer.queue.lock().unwrap_or_else(|p| p.into_inner());
+        match queue.iter().position(|queued| Arc::ptr_eq(queued, slot)) {
+            Some(at) => {
+                queue.remove(at);
+                true
+            }
+            None => false,
+        }
+    }
+
+    /// Wake the caller at the front of the queue, which leads the rest. Called once `lead` is let
+    /// go, under that caller's answer lock.
+    fn hand_over(writer: &TenantWriter) {
+        let next = writer
+            .queue
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .front()
+            .cloned();
+        if let Some(next) = next {
+            let _answer = next.answer.lock().unwrap_or_else(|p| p.into_inner());
+            next.ready.notify_all();
+        }
+    }
+
+    /// Forget the writer of a tenant nobody is writing to, once the map is large, so it holds
+    /// the tenants in use and not every tenant ever written. A writer still leaving the tenant to another one
+    /// ([`YIELD`]) is kept, or the back-off would be lost. Every clone of a writer is made under
+    /// the map's lock, so the count read under it is exact: the map's and this caller's.
+    fn release(&self, tenant: &TenantId, writer: &Arc<TenantWriter>) {
+        let mut tenants = self.tenants.lock().unwrap_or_else(|p| p.into_inner());
+        // A writer forgotten loses its epoch, and the tenant's next batch takes it over again
+        // (one more nonce rotation): only a map past `KEPT` writers forgets idle ones.
+        if tenants.len() <= KEPT || Arc::strong_count(writer) != 2 {
+            return;
+        }
+        if !writer.queue.lock().unwrap_or_else(|p| p.into_inner()).is_empty() {
+            return;
+        }
+        let idle = match writer.lead.try_lock() {
+            Ok(lead) => !lead.yielded_until.is_some_and(|until| Instant::now() < until),
+            Err(_) => false,
+        };
+        if idle {
+            tenants.remove(tenant);
         }
     }
 
@@ -199,14 +277,12 @@ impl Writers {
                     // A tenant that does not exist yet is created without an epoch, and taken
                     // over by the next batch.
                     Err(StoreError::NotFound(_)) => {}
-                    Err(error) => {
-                        for slot in &batch {
-                            slot.answer(Err(ExecuteError::Store(error.clone())));
-                        }
-                        continue;
-                    }
+                    // The nonce could not be drawn now: the batch is decided without an epoch
+                    // (the optimistic guard), and the next batch tries again.
+                    Err(_) => {}
                 }
             }
+            let unwinding = Unanswered(&batch);
             let jobs: Vec<Job<'_>> = batch
                 .iter()
                 .map(|slot| Job {
@@ -239,6 +315,7 @@ impl Writers {
                     slot.answer(result);
                 }
             }
+            std::mem::forget(unwinding);
             if !again.is_empty() {
                 let mut queue = writer.queue.lock().unwrap_or_else(|p| p.into_inner());
                 for slot in again.into_iter().rev() {
@@ -246,15 +323,7 @@ impl Writers {
                 }
             }
             if mine.answer.lock().unwrap_or_else(|p| p.into_inner()).is_some() {
-                // Hand over: wake the next waiting caller, which leads the rest.
-                if let Some(next) = writer
-                    .queue
-                    .lock()
-                    .unwrap_or_else(|p| p.into_inner())
-                    .front()
-                {
-                    next.ready.notify_all();
-                }
+                // The caller hands over once it has let go of `lead` (`hand_over`).
                 return;
             }
         }
@@ -262,5 +331,22 @@ impl Writers {
 
     fn count(&self, f: impl FnOnce(&mut WriterStats)) {
         f(&mut self.stats.lock().unwrap_or_else(|p| p.into_inner()));
+    }
+}
+
+/// The intents of a batch while it is decided. If the leader panics they are answered as of
+/// unknown outcome: an earlier transaction of the batch may have committed some of them, so they
+/// are neither decided again nor answered as not committed.
+struct Unanswered<'a>(&'a [Arc<Slot>]);
+
+impl Drop for Unanswered<'_> {
+    fn drop(&mut self) {
+        for slot in self.0 {
+            let mut answer = slot.answer.lock().unwrap_or_else(|p| p.into_inner());
+            if answer.is_none() {
+                *answer = Some(Err(outcome_unknown()));
+                slot.ready.notify_all();
+            }
+        }
     }
 }

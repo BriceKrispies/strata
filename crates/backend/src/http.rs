@@ -732,8 +732,36 @@ async fn platform_explain_query(
 async fn platform_create_tenant(
     State(app): State<Shared>,
     headers: HeaderMap,
-    Json(request): Json<provision::CreateTenant>,
+    body: axum::body::Bytes,
 ) -> Result<Json<Json_>, ApiError> {
+    let correlation = require_operator(
+        &app,
+        &headers,
+        "platform.create_tenant_refused",
+        "creating a tenant is for the platform operator",
+    )?;
+    // The body is read only once the caller is known to be the operator.
+    let request: provision::CreateTenant = serde_json::from_slice(&body)
+        .map_err(|error| ApiError::new(ErrorCode::Invalid, format!("the request is not a tenant to create: {error}")))?;
+    let reply = app
+        .blocking(move |app| provision::create_tenant(app, request, &correlation))
+        .await??;
+    app.hub.committed();
+    Ok(Json(reply))
+}
+
+/// The check of every platform write route: the caller presents the operator credential
+/// (`STRATA_OPERATOR_TOKEN`, in `x-strata-operator`) besides the service one, which the gateway
+/// also holds and so is not an operator identity. A tenant session is never the operator. With no
+/// operator credential configured the route is "not found", except in development, where the
+/// service credential stands for the operator. A refusal is an audit entry named `refused`.
+/// Answers the request's correlation id.
+pub(crate) fn require_operator(
+    app: &App,
+    headers: &HeaderMap,
+    refused: &str,
+    forbidden: &str,
+) -> Result<String, ApiError> {
     let correlation = headers
         .get(HEADER_CORRELATION)
         .and_then(|value| value.to_str().ok())
@@ -745,28 +773,17 @@ async fn platform_create_tenant(
     let session = headers.contains_key(HEADER_SESSION);
     match (&app.operator_token, presented) {
         _ if session => {
-            app.audit("platform.create_tenant_refused", &correlation, json!({}));
-            return Err(ApiError::new(
-                ErrorCode::Forbidden,
-                "creating a tenant is for the platform operator",
-            ));
+            app.audit(refused, &correlation, json!({}));
+            Err(ApiError::new(ErrorCode::Forbidden, forbidden))
         }
-        (Some(expected), Some(given)) if auth::same_secret(given, expected) => {}
+        (Some(expected), Some(given)) if auth::same_secret(given, expected) => Ok(correlation),
         (Some(_), _) => {
-            app.audit("platform.create_tenant_refused", &correlation, json!({}));
-            return Err(ApiError::new(
-                ErrorCode::Unauthenticated,
-                "operator credential required",
-            ));
+            app.audit(refused, &correlation, json!({}));
+            Err(ApiError::new(ErrorCode::Unauthenticated, "operator credential required"))
         }
-        (None, _) if app.cfg.dev => {}
-        (None, _) => return Err(ApiError::new(ErrorCode::NotFound, "not available")),
+        (None, _) if app.cfg.dev => Ok(correlation),
+        (None, _) => Err(ApiError::new(ErrorCode::NotFound, "not available")),
     }
-    let reply = app
-        .blocking(move |app| provision::create_tenant(app, request))
-        .await??;
-    app.hub.committed();
-    Ok(Json(reply))
 }
 
 async fn lab_overview(

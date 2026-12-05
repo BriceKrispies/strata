@@ -175,7 +175,8 @@ fn a_unique_value_taken_earlier_in_the_batch_is_refused() {
 
 /// Verifies: TWR-001
 ///
-/// A writer whose tenant was taken over (the nonce rotated after it drew its own) commits
+/// A writer whose tenant was taken over before its load (the nonce rotated after it drew its own;
+/// a takeover between its load and its commit is in crates/ws-bench/tests/writer_faults.rs) commits
 /// nothing and answers every intent as not committed.
 #[test]
 fn a_writer_that_was_taken_over_commits_nothing() {
@@ -197,7 +198,7 @@ fn a_writer_that_was_taken_over_commits_nothing() {
     assert_eq!(final_state(&store), before, "a fenced writer changed the tenant");
 }
 
-/// Verifies: TWR-003, TWR-004
+/// Verifies: TWR-002
 ///
 /// The writer that holds the current nonce commits a batch of independent creates in one
 /// transaction, and every intent is answered with its own revision.
@@ -226,7 +227,7 @@ fn the_current_writer_commits_a_batch_in_one_transaction() {
     assert!(revisions.windows(2).all(|w| w[1] == w[0] + 1), "{revisions:?}");
 }
 
-/// Verifies: TWR-014
+/// Verifies: TWR-014 (in part: for requests that carry an idempotency key)
 ///
 /// Two intents of one batch with one idempotency key commit once: the second is answered with
 /// the first's result.

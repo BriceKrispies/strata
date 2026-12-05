@@ -27,7 +27,7 @@ use strata_kernel::{
     ExistingData, Intent, Output, PrincipalId, SchemaChange, SchemaVersion, SettingAllowed,
     SettingDef, SettingId, SettingLevel, SettingResolution, TeamId, TenantId, TenantState, Value,
 };
-use strata_protocol::api::{ErrorCode, HEADER_CORRELATION, HEADER_SESSION};
+use strata_protocol::api::{ErrorCode, HEADER_SESSION};
 use strata_storage_api::{PlatformWrite, Store, StoreResult};
 
 /// How old the platform level a resolution reads may be. Every tenant's every read of a setting
@@ -493,17 +493,12 @@ pub async fn set_platform(
     headers: HeaderMap,
     Json(body): Json<Json_>,
 ) -> Result<Json<Json_>, ApiError> {
-    if headers.contains_key(HEADER_SESSION) {
-        return Err(ApiError::new(
-            ErrorCode::Forbidden,
-            "The platform level is written by a platform operator, not for a session.",
-        ));
-    }
-    let correlation = headers
-        .get(HEADER_CORRELATION)
-        .and_then(|value| value.to_str().ok())
-        .unwrap_or("")
-        .to_string();
+    let correlation = crate::http::require_operator(
+        &app,
+        &headers,
+        "platform.setting_refused",
+        "The platform level is written by a platform operator, not for a session.",
+    )?;
     let setting = setting_of(&body)?;
     let value = match body.get("value") {
         None | Some(Json_::Null) => None,

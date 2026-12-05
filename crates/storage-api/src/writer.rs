@@ -154,7 +154,7 @@ fn invalid_key() -> ExecuteError {
     ))
 }
 
-fn expired() -> ExecuteError {
+pub fn expired() -> ExecuteError {
     ExecuteError::Store(StoreError::Unavailable(
         "the request's deadline passed before the change was committed; nothing was committed"
             .into(),
@@ -201,6 +201,32 @@ fn alone(
     )
 }
 
+/// [`alone`] for a writer that holds `epoch`: a writer whose tenant was taken over (the nonce is
+/// no longer its own) commits nothing and learns it is fenced, as a batch does. The commit itself
+/// is guarded by the generation the single path loaded, so one decided before a later takeover is
+/// refused by the store as a conflict.
+fn fenced_alone(
+    store: &dyn Store,
+    job: &Job<'_>,
+    admission: Option<&dyn JobAdmission>,
+    epoch: Option<u128>,
+) -> Round {
+    if let Some(epoch) = epoch {
+        match store.load_at(&job.ctx.tenant, &[]) {
+            Ok(head) if head.generation.is_some_and(|g| g.nonce != epoch) => {
+                return Round {
+                    results: vec![Err(fenced_error())],
+                    fenced: true,
+                    transactions: 0,
+                };
+            }
+            Ok(_) => {}
+            Err(error) => return Round::one(Err(error.into()), 0),
+        }
+    }
+    alone(store, job, admission)
+}
+
 /// One round: decide a prefix of `jobs` as a batch and commit it, or decide the first alone.
 fn round(
     store: &dyn Store,
@@ -212,13 +238,13 @@ fn round(
     if first.deadline.is_some_and(|at| Instant::now() >= at) {
         return Round::one(Err(expired()), 0);
     }
-    if matches!(first.intent, Intent::ChangeSchema { .. }) {
-        return alone(store, first, admission);
-    }
     let tenant: &TenantId = &first.ctx.tenant;
+    if matches!(first.intent, Intent::ChangeSchema { .. }) {
+        return fenced_alone(store, first, admission, epoch);
+    }
     // A tenant with segments decides every intent alone (see the module comment).
     match store.segment_catalog(tenant) {
-        Ok(catalog) if !catalog.is_empty() => return alone(store, first, admission),
+        Ok(catalog) if !catalog.is_empty() => return fenced_alone(store, first, admission, epoch),
         Ok(_) => {}
         Err(error) => return Round::one(Err(error.into()), 0),
     }
@@ -430,15 +456,8 @@ fn round(
             }) => {
                 if found_generation.is_some_and(|g| g.nonce != generation.nonce) {
                     // Another writer rotated the nonce between the load and the commit.
-                    let mut results: Vec<Result<Executed, ExecuteError>> = Vec::new();
-                    for d in decided {
-                        results.push(match d {
-                            Decided::Member(..) => Err(fenced_error()),
-                            Decided::Answered(answer) => answer,
-                        });
-                    }
                     return Round {
-                        results,
+                        results: up_to_first_member(decided, fenced_error()),
                         fenced: true,
                         transactions,
                     };
@@ -454,25 +473,52 @@ fn round(
                         transactions,
                     );
                 }
+                // Pause before reloading, longer on each retry, as the single path does, so that
+                // the commit which won can finish.
+                crate::pause::pause(std::time::Duration::from_millis(5 * conflicts as u64));
                 continue 'attempt;
             }
-            Err(error) => match written_anyway(store, tenant, &commits, generation) {
-                Some(receipts) => receipts,
-                None => {
-                    let mut results: Vec<Result<Executed, ExecuteError>> = Vec::new();
-                    for d in decided {
-                        results.push(match d {
-                            Decided::Member(..) => Err(ExecuteError::Store(error.clone())),
-                            Decided::Answered(answer) => answer,
-                        });
+            Err(error) => {
+                // Only a store that could not finish (`Unavailable`) may have written the batch;
+                // a refused commit (malformed, missing, unreadable) changed nothing.
+                let outcome = match &error {
+                    StoreError::Unavailable(_) => written_anyway(store, tenant, &commits, generation),
+                    _ => Written::No,
+                };
+                match outcome {
+                    Written::Yes(receipts) => receipts,
+                    // Not written: the first member fails, and what follows it is decided again,
+                    // on the state as it is, by the next round.
+                    Written::No => {
+                        return Round {
+                            results: up_to_first_member(decided, ExecuteError::Store(error.clone())),
+                            fenced: false,
+                            transactions,
+                        };
                     }
-                    return Round {
-                        results,
-                        fenced: false,
-                        transactions,
-                    };
+                    // Perhaps written: no member is decided again (it could apply twice), and an
+                    // answer decided on the members' uncommitted state is not given as final.
+                    Written::Unknown => {
+                        let mut results: Vec<Result<Executed, ExecuteError>> = Vec::new();
+                        let mut after_member = false;
+                        for d in decided {
+                            results.push(match d {
+                                Decided::Member(..) => {
+                                    after_member = true;
+                                    Err(outcome_unknown())
+                                }
+                                Decided::Answered(_) if after_member => Err(outcome_unknown()),
+                                Decided::Answered(answer) => answer,
+                            });
+                        }
+                        return Round {
+                            results,
+                            fenced: false,
+                            transactions,
+                        };
+                    }
                 }
-            },
+            }
         };
         let mut receipts = receipts.into_iter();
         let mut results = Vec::with_capacity(decided.len());
@@ -502,26 +548,67 @@ fn round(
     }
 }
 
-/// After a failed write transaction whose outcome is unknown: the receipts of `commits` when the
-/// tenant's head is the one the batch leaves (it was written), else `None` (it was not).
+/// The answers of a round whose commit was not made: those decided before the first member (on
+/// committed state, so they stand), and `failed` for the first member. What came after it was
+/// decided on that member's uncommitted change, so it is left to the next round.
+fn up_to_first_member(decided: Vec<Decided>, failed: ExecuteError) -> Vec<Result<Executed, ExecuteError>> {
+    let mut results = Vec::new();
+    for d in decided {
+        match d {
+            Decided::Answered(answer) => results.push(answer),
+            Decided::Member(..) => {
+                results.push(Err(failed));
+                break;
+            }
+        }
+    }
+    results
+}
+
+/// What a failed write transaction did, as the tenant's journal tells it.
+enum Written {
+    /// The batch was written: its receipts.
+    Yes(Vec<Receipt>),
+    /// Something else holds the revisions the batch would have taken, or nothing does yet.
+    No,
+    /// The journal could not be read.
+    Unknown,
+}
+
+/// The answer to an intent whose commit may or may not have been made: the store failed while
+/// writing it and could not then be read. A retry with the same idempotency key is answered with
+/// the first result if there was one.
+pub fn outcome_unknown() -> ExecuteError {
+    ExecuteError::Store(StoreError::Corrupt(
+        "the store failed while writing this change and could not be read back; it may or may not have been committed (send it again with the same idempotency key)".into(),
+    ))
+}
+
+/// After a failed write transaction: whether `commits` were written, by their content. The
+/// journal entries at the revisions the batch would have taken are read and compared with the
+/// batch's own (intent, context and delta hash), so a batch is never confirmed by another
+/// writer's commits that happen to leave the same revision and generation counter.
 fn written_anyway(
     store: &dyn Store,
     tenant: &TenantId,
     commits: &[Commit],
     generation: Generation,
-) -> Option<Vec<Receipt>> {
-    let last = commits.last()?;
-    let head = store.load_at(tenant, &[]).ok()?;
-    let revision = head.state.tenant.as_deref().map(|t| t.revision)?;
-    let mut expected = generation;
-    for _ in commits {
-        expected = expected.raised();
-    }
-    if revision != last.delta.new_revision || head.generation != Some(expected) {
-        return None;
+) -> Written {
+    let Some(first) = commits.first() else {
+        return Written::No;
+    };
+    let after = first.delta.base_revision.map_or(0, |r| r.0);
+    let found = match store.journal_after(tenant, after, commits.len()) {
+        Ok(found) => found,
+        Err(_) => return Written::Unknown,
+    };
+    let ours = found.len() == commits.len()
+        && found.iter().zip(commits).all(|(entry, commit)| *entry == commit.journal);
+    if !ours {
+        return Written::No;
     }
     let mut at = generation;
-    Some(
+    Written::Yes(
         commits
             .iter()
             .map(|commit| {

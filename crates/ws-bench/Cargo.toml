@@ -26,5 +26,10 @@ sha2.workspace = true
 name = "ws_bench_it"
 path = "tests/ws_bench_it.rs"
 
+# The tenant writer's batches under store faults (D-PERF-1), through the store layer of this crate.
+[[test]]
+name = "writer_faults"
+path = "tests/writer_faults.rs"
+
 [lints]
 workspace = true

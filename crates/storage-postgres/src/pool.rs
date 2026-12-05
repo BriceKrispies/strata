@@ -11,12 +11,13 @@
 //! unqualified, exactly as the SQLite adapter names the tables of a tenant file. A schema name is
 //! the only text ever formatted into SQL, and only once [`valid_schema`] has accepted it.
 //!
-//! **TLS.** A connection is encrypted unless its URL says `sslmode=disable`: with `sslmode=require`
-//! a server that does not offer TLS is refused, and with `prefer` (the default of a URL that names
-//! none) TLS is used whenever the server offers it. The server's certificate is always verified,
+//! **TLS.** A connection is encrypted unless its URL says `sslmode=disable` (for a local test
+//! server only): any other mode, `prefer` and a URL that names none included, is held to
+//! `require`, so a server that does not offer TLS (or a party between that says so) is refused
+//! rather than spoken to in plain text. The server's certificate is always verified,
 //! against the Web PKI roots and the PEM certificates of the file `STRATA_PG_CA_FILE` names (the
 //! certificate bundle of a managed database, such as Amazon RDS's), and its name must match the
-//! host of the URL. A deployment sets `sslmode=require`.
+//! host of the URL.
 
 use crate::db;
 use postgres::config::SslMode;
@@ -60,10 +61,16 @@ impl Pool {
                 None => break,
             }
         }
-        let config = Config::from_str(&self.url).map_err(db)?;
+        let mut config = Config::from_str(&self.url).map_err(db)?;
         match config.get_ssl_mode() {
             SslMode::Disable => config.connect(NoTls).map_err(db),
-            _ => config.connect(tls()?).map_err(db),
+            // `prefer` (also what a URL that names no mode gets) would fall back to plain text
+            // when the server, or anyone between, answers that it has no TLS: it is held to
+            // `require`, so a connection is either encrypted and verified or not made.
+            _ => {
+                config.ssl_mode(SslMode::Require);
+                config.connect(tls()?).map_err(db)
+            }
         }
     }
 

@@ -60,7 +60,9 @@ COPY tenants /opt/strata/tenants
 # An empty bundle directory, for a deployment that installs no tenant at start (deploy/aws).
 RUN mkdir -p /opt/strata/no-tenants
 # The certificate bundle of Amazon RDS, which STRATA_PG_CA_FILE names on AWS.
-ADD --chmod=644 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /opt/strata/rds-ca.pem
+# Pinned: the database trust anchor is this exact bundle (fetched 2026-12-05). When Amazon adds a
+# certificate authority, update the digest from `curl -sL <url> | sha256sum`.
+ADD --chmod=644 --checksum=sha256:90a6f1a7978a1b1b096dca6c57511ca48d3b8cf052f8e704baf358f34ea2f21b https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /opt/strata/rds-ca.pem
 ENV STRATA_BACKEND_ADDR=127.0.0.1:4101 \
     STRATA_STORE=sqlite \
     STRATA_DB=/var/lib/strata/strata.db \

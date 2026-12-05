@@ -2005,8 +2005,9 @@ impl PostgresStore {
 
     /// Up to `room` (at least one) waiting events of one tenant after outbox position `after`.
     /// An event that cannot be decoded is parked and reported; a tenant that cannot be read is
-    /// skipped and reported. Returns the events and whether the tenant may have more.
-    fn outbox_of(&self, tenant: &TenantId, after: u64, room: usize) -> (Vec<OutboxEntry>, bool) {
+    /// skipped and reported. Returns the events, whether the tenant may have more, and whether the
+    /// tenant was read at all (a tenant that could not be read is not known to be empty).
+    fn outbox_of(&self, tenant: &TenantId, after: u64, room: usize) -> (Vec<OutboxEntry>, bool, bool) {
         let read = || -> StoreResult<(Vec<OutboxEntry>, bool)> {
             let Some(scope) = self.tenant_db(tenant)? else {
                 return Ok((Vec::new(), false));
@@ -2056,10 +2057,10 @@ impl PostgresStore {
             Ok(found)
         };
         match read() {
-            Ok(found) => found,
+            Ok((found, more)) => (found, more, true),
             Err(error) => {
                 self.fault(tenant, None, error.to_string());
-                (Vec::new(), false)
+                (Vec::new(), false, false)
             }
         }
     }
@@ -3376,8 +3377,8 @@ impl Store for PostgresStore {
                 break;
             }
             let tenant = &tenants[(start + i) % n];
-            let (entries, capped) = self.outbox_of(tenant, 0, share.min(limit - out.len()));
-            if entries.is_empty() {
+            let (entries, capped, read) = self.outbox_of(tenant, 0, share.min(limit - out.len()));
+            if read && entries.is_empty() {
                 self.clean(tenant, &marks);
             }
             if capped {
@@ -3391,7 +3392,7 @@ impl Store for PostgresStore {
             if out.len() >= limit {
                 break;
             }
-            let (entries, _) = self.outbox_of(tenant, after, limit - out.len());
+            let (entries, _, _) = self.outbox_of(tenant, after, limit - out.len());
             out.extend(entries);
         }
         Ok(out)

@@ -1269,18 +1269,22 @@ pub fn platform_set(
 }
 
 /// `/internal/platform/quota`: the platform operator's change of a plan, a quota or the release
-/// decision of a flag. Like the other platform routes it asks for the service credential only: the
-/// BFF has no route to it.
+/// decision of a flag. The BFF has no route to it, and it asks for the operator credential besides
+/// the service one ([`crate::http::require_operator`]).
 pub async fn platform_set_route(
     State(app): State<Shared>,
     headers: HeaderMap,
-    Json(request): Json<PlatformSet>,
+    body: axum::body::Bytes,
 ) -> Result<Json<Json_>, ApiError> {
-    let correlation = headers
-        .get(strata_protocol::api::HEADER_CORRELATION)
-        .and_then(|value| value.to_str().ok())
-        .unwrap_or("")
-        .to_string();
+    let correlation = crate::http::require_operator(
+        &app,
+        &headers,
+        "platform.quota_refused",
+        "plans and quotas are set by the platform operator",
+    )?;
+    let request: PlatformSet = serde_json::from_slice(&body).map_err(|error| {
+        ApiError::new(ErrorCode::Invalid, format!("the request is not a platform change: {error}"))
+    })?;
     app.blocking(move |app| platform_set(app, &request, &correlation))
         .await?
         .map(Json)

@@ -1934,7 +1934,7 @@
       "name": "Frames of one connection around a deferred commit",
       "subject": "gateway",
       "initial": "fnp-live",
-      "description": "The frames the gateway sends one connection while a commit to a followed type is deferred for coalescing (FE-035). The flag skipped records a frame whose interval covers the deferred commit without naming it.",
+      "description": "The frames the gateway sends one connection while a commit to a followed type is deferred for coalescing (FE-035). The flag skipped records a frame whose interval covers the deferred commit without naming it. frames counts the frames sent, framesSound those that name every deferred commit their interval covers.",
       "variables": [
         {
           "name": "deferred",
@@ -1945,6 +1945,16 @@
           "name": "skipped",
           "type": "boolean",
           "initial": false
+        },
+        {
+          "name": "frames",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "framesSound",
+          "type": "number",
+          "initial": 0
         }
       ],
       "states": [
@@ -1981,6 +1991,10 @@
             },
             {
               "emit": "fnp-frame"
+            },
+            {
+              "set": "frames",
+              "to": "frames + 1"
             }
           ]
         },
@@ -1992,6 +2006,14 @@
           "effects": [
             {
               "emit": "fnp-frame"
+            },
+            {
+              "set": "frames",
+              "to": "frames + 1"
+            },
+            {
+              "set": "framesSound",
+              "to": "framesSound + 1"
             }
           ]
         },
@@ -2007,6 +2029,14 @@
             },
             {
               "emit": "fnp-frame"
+            },
+            {
+              "set": "frames",
+              "to": "frames + 1"
+            },
+            {
+              "set": "framesSound",
+              "to": "framesSound + 1"
             }
           ]
         }
@@ -2351,7 +2381,7 @@
       "name": "Read of a sealed field",
       "subject": "gateway",
       "initial": "feo-idle",
-      "description": "A read that opens a sealed field and stamps its reply with the erasure epoch (FE-031). The flag erasedCurrent records a reply carrying plaintext opened before a destruction but stamped with the epoch after it, which a browser would keep as current.",
+      "description": "A read that opens a sealed field and stamps its reply with the erasure epoch (FE-031). The flag erasedCurrent records a reply carrying plaintext opened before a destruction but stamped with the epoch after it, which a browser would keep as current. openEpoch is the erasure epoch when the field was opened; a reply carrying plaintext must not be stamped with a later one.",
       "variables": [
         {
           "name": "readEpoch",
@@ -2367,6 +2397,11 @@
           "name": "erasedCurrent",
           "type": "boolean",
           "initial": false
+        },
+        {
+          "name": "openEpoch",
+          "type": "number",
+          "initial": 0
         }
       ],
       "states": [
@@ -2403,6 +2438,10 @@
             {
               "set": "openedPlain",
               "to": "fe-epoch-key.keyAlive"
+            },
+            {
+              "set": "openEpoch",
+              "to": "fe-epoch-key.epoch"
             }
           ]
         },
@@ -2427,6 +2466,10 @@
             {
               "set": "openedPlain",
               "to": "fe-epoch-key.keyAlive"
+            },
+            {
+              "set": "openEpoch",
+              "to": "fe-epoch-key.epoch"
             }
           ]
         },

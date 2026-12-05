@@ -215,7 +215,7 @@ resource "aws_ecs_service" "this" {
   task_definition        = aws_ecs_task_definition.this.arn
   desired_count          = 1
   launch_type            = "FARGATE"
-  enable_execute_command = true
+  enable_execute_command = var.enable_execute_command
   # One task at a time (see main.tf): the old task stops before the new one starts.
   deployment_minimum_healthy_percent = 0
   deployment_maximum_percent         = 100

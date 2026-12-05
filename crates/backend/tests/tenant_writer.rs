@@ -87,7 +87,7 @@ fn burst(apps: &[Shared], threads: usize, each: usize) -> Vec<String> {
     handles.into_iter().flat_map(|h| h.join().unwrap()).collect()
 }
 
-/// Verifies: TWR-002, TWR-004, TWR-012
+/// Verifies: TWR-002, TWR-012
 #[test]
 fn concurrent_requests_of_a_tenant_share_write_transactions() {
     let store = notes_store();
@@ -104,7 +104,11 @@ fn concurrent_requests_of_a_tenant_share_write_transactions() {
     eprintln!("tenant writer: {stats:?}");
 }
 
-/// Verifies: TWR-001
+/// Verifies: TWR-012
+///
+/// Two processes serving one tenant (a routing fault): every intent is answered once, committed
+/// or refused as a conflict, and neither is lost nor doubled. The fence at commit time itself is
+/// checked in crates/ws-bench/tests/writer_faults.rs.
 #[test]
 fn two_apps_over_one_store_take_the_tenant_from_each_other_safely() {
     let store = notes_store();
