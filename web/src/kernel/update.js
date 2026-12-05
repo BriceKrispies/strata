@@ -16,6 +16,7 @@ import { enterSections, rowAction as rowButton, rowActionAsked as rowButtonAsked
 import { factorsEnter, factorsInit, factorsInput, factorsRequireStepUp, factorsUpdate, factorsWaiting, isStepUp } from './factors.js';
 import { invitesInit, invitesInput, invitesOpened, invitesUpdate } from './invites.js';
 import { labEnter, labInit, labUpdate } from './lab.js';
+import { allowedEffects, connectionOf, leadKey, leadershipInit } from './leadership.js';
 import { reportsEnter, reportsInit, reportsUpdate } from './reports.js';
 import { linksInit, linksInput, linksLand, linksOpened, linksUpdate } from './links.js';
 import { oidcEnter, oidcInit, oidcLand, oidcOpened, oidcUpdate } from './oidc.js';
@@ -83,8 +84,6 @@ const USER_KINDS = [
 ];
 /** Refusals of the socket upgrade (the server reachable, the connection refused) after which live updates stop. */
 const WS_REFUSAL_LIMIT = 5;
-/** How often a page whose live updates stopped tries once more (also whenever it becomes visible). */
-const WS_RETRY_MS = 30_000;
 
 /** @param {string} kind */
 function isUserKind(kind) {
@@ -107,6 +106,8 @@ export function initialState() {
     // id of the request that loads one (0 when none is).
     view: { status: 'loading', model: null, error: null, request: 0, next: {}, more: 0 },
     ws: liveInit(),
+    /** Which tab of the browser holds the live socket, and what this tab heard from it (D-FE-3). */
+    live: leadershipInit(),
     forms: {
       login: { values: forms.initialValues(SIGN_IN, {}), busy: false, error: '', flow: submitInit() },
       editor: null,
@@ -140,8 +141,6 @@ export function initialState() {
     /** Refusals of the socket upgrade counted since the socket last opened, and whether live updates gave up. */
     wsRefusals: 0,
     wsStopped: false,
-    /** The reconnect a stopped page holds back, retried later or when the page becomes visible. */
-    wsParked: /** @type {number | null} */ (null),
     focus: { target: '', token: 0 },
   };
 }
@@ -625,37 +624,11 @@ function onSocket(state, frame, msg) {
       // What it missed is not replayed, so the view is read again now and once more when the
       // connection comes back from scratch.
       if (stepped.effects.some((e) => e.type === 'ws_close')) return refreshAfter(stepped, msg);
-      const notice = frame.notice;
-      // Whether the view is read again is the generated live binding's decision, for every kind
-      // of notice; a change of membership also changes what the session may do, so it is read too.
-      const shown = tenantOnShow(state);
-      const relevant = state.view.status === 'ready'
-        && (notice.kind === 'setting'
-          ? settingRefreshes(state, shown, notice)
-          : shown.entry
-            ? liveRefreshes(shown.part, 'notice', { kind: notice.kind, object: notice.object }, state.view.model)
-            : live.refreshes(screenOf(state)?.screen ?? '', 'ui-notice-received', { kind: notice.kind, object: notice.object }, state.view.model));
-      let current = { state: stepped.state, effects: stepped.effects };
-      // A change of the schema may change the tenant's interface: its manifest is read again (INT-3258).
-      if (notice.kind === 'schema' && (current.state.ui.manifest || wantsManifest(current.state))) {
-        const read = fetchManifest(current.state, msg);
-        current = { state: read.state, effects: [...current.effects, ...read.effects] };
-      }
-      if (notice.kind === 'membership') {
-        const [withRequest, effect] = readSession(stepped.state, msg);
-        current = { state: withRequest, effects: [...stepped.effects, effect] };
-      }
-      return relevant ? refreshAfter(current, msg) : current;
+      return afterNotice(state, stepped, frame.notice, msg);
     }
     case 'resync':
       // Too far behind to replay: carry on from the server's head, with the view read again.
-    {
-      // A schema notice may have been missed, so the manifest is read again as well.
-      const refreshed = refreshAfter(liveStep(state, 'ui-live-resync', { head: frame.head }, msg) ?? { state, effects: [] }, msg);
-      if (!(refreshed.state.ui.manifest || wantsManifest(refreshed.state))) return refreshed;
-      const read = fetchManifest(refreshed.state, msg);
-      return { state: read.state, effects: [...refreshed.effects, ...read.effects] };
-    }
+      return rereadAll(liveStep(state, 'ui-live-resync', { head: frame.head }, msg) ?? { state, effects: [] }, msg);
     case 'pong': {
       // A head beyond what this connection delivered means changes arrived that no frame told of.
       const behind = frame.head > (state.ws.lastSeq ?? 0);
@@ -663,6 +636,60 @@ function onSocket(state, frame, msg) {
       if (!stepped) return { state, effects: [] };
       return behind ? refreshAfter(stepped, msg) : stepped;
     }
+    default:
+      return onSessionFrame(state, frame, msg);
+  }
+}
+
+/**
+ * The view read again, and the manifest too where the page has one: what a connection that may
+ * have missed any notice, a schema's among them, does to catch up.
+ * @param {Result} current @param {any} msg @returns {Result}
+ */
+function rereadAll(current, msg) {
+  // A schema notice may have been missed, so the manifest is read again as well.
+  const refreshed = refreshAfter(current, msg);
+  if (!(refreshed.state.ui.manifest || wantsManifest(refreshed.state))) return refreshed;
+  const read = fetchManifest(refreshed.state, msg);
+  return { state: read.state, effects: [...refreshed.effects, ...read.effects] };
+}
+
+/**
+ * What a notice does to the page, after the connection that brought it has taken it: the same for
+ * a frame of this tab's own socket and one the leader tab relayed (D-FE-3).
+ * @param {any} state The state before the frame, which decides what the page shows.
+ * @param {Result} stepped @param {any} notice @param {any} msg @returns {Result}
+ */
+function afterNotice(state, stepped, notice, msg) {
+  // Whether the view is read again is the generated live binding's decision, for every kind
+  // of notice; a change of membership also changes what the session may do, so it is read too.
+  const shown = tenantOnShow(state);
+  const relevant = state.view.status === 'ready'
+    && (notice.kind === 'setting'
+      ? settingRefreshes(state, shown, notice)
+      : shown.entry
+        ? liveRefreshes(shown.part, 'notice', { kind: notice.kind, object: notice.object }, state.view.model)
+        : live.refreshes(screenOf(state)?.screen ?? '', 'ui-notice-received', { kind: notice.kind, object: notice.object }, state.view.model));
+  let current = { state: stepped.state, effects: stepped.effects };
+  // A change of the schema may change the tenant's interface: its manifest is read again (INT-3258).
+  if (notice.kind === 'schema' && (current.state.ui.manifest || wantsManifest(current.state))) {
+    const read = fetchManifest(current.state, msg);
+    current = { state: read.state, effects: [...current.effects, ...read.effects] };
+  }
+  if (notice.kind === 'membership') {
+    const [withRequest, effect] = readSession(stepped.state, msg);
+    current = { state: withRequest, effects: [...stepped.effects, effect] };
+  }
+  return relevant ? refreshAfter(current, msg) : current;
+}
+
+/**
+ * The frames that are about the session or the page rather than the connection: a session's end
+ * and a run of the Impact Lab. The same for this tab's own socket and the leader's relay.
+ * @param {any} state @param {any} frame @param {any} msg @returns {Result}
+ */
+function onSessionFrame(state, frame, msg) {
+  switch (frame.type) {
     case 'session': {
       if (frame.state === 'active') return { state, effects: [] };
       // Our own sign-out ends the session too; its reply will say so, once.
@@ -1348,7 +1375,7 @@ export function update(state, msg) {
   }
   // An announcement is made once: the next message clears it, so the same words said again
   // (the same failed sign-in twice) change the live region and are read out again.
-  const result = step(state.announce ? { ...state, announce: '' } : state, msg);
+  const result = led(state, msg, step(state.announce ? { ...state, announce: '' } : state, msg));
   // Every message that appears is given a time to go away again by itself.
   const known = new Set(state.toasts.map((t) => t.id));
   const fresh = result.state.toasts.filter((t) => !known.has(t.id));
@@ -1367,15 +1394,121 @@ export function update(state, msg) {
  * @returns {{ state: any, effects: Effect[] }}
  */
 /**
- * Try the parked reconnect of a page whose live updates stopped: one attempt, and a refusal of it
- * stops them again at once (the refusals start one short of the limit). Nothing when none is parked.
- * @param {any} state @param {Message} msg
- * @returns {Result}
+ * The shell says which role this tab has (D-FE-3). A grant for a principal the tab no longer
+ * names is stale and ignored. A tab that becomes the leader starts its connection afresh, as a
+ * page does when it starts; one that stops leading closes its socket and forgets its connection.
+ * @param {any} state @param {any} msg @returns {Result}
  */
-function retryParked(state, msg) {
-  if (!state.wsStopped || state.wsParked == null || (msg.type === 'timer' && msg.token !== state.wsParked)) return { state, effects: [] };
-  const resumed = { ...state, wsStopped: false, wsRefusals: WS_REFUSAL_LIMIT - 1, wsParked: null };
-  return liveTimer(resumed, { ...msg, name: 'reconnect', token: state.wsParked }) ?? { state: resumed, effects: [] };
+function onLiveRole(state, msg) {
+  const was = state.live;
+  if (msg.key != null && msg.key !== was.key) return { state, effects: [] };
+  const heard = { leader: null, n: 0, frameN: null, seq: null, status: null };
+  if (msg.role === 'leader') {
+    if (was.role === 'leader' && was.managed) return { state, effects: [] };
+    let next = { ...state, live: { ...was, ...heard, managed: true, role: 'leader' }, ws: liveInit(), wsRefusals: 0, wsStopped: false };
+    next = liveStep(next, 'ui-live-start', {}, msg)?.state ?? next;
+    /** @type {Effect[]} */
+    const connect = next.session ? [{ type: 'ws_connect', csrf: next.session.csrf_token }] : [];
+    return { state: next, effects: connect };
+  }
+  const next = { ...state, live: { ...was, ...heard, managed: true, role: 'follower' }, ws: liveInit(), wsRefusals: 0, wsStopped: false };
+  return { state: next, effects: was.role === 'leader' ? [{ type: 'ws_close' }] : [] };
+}
+
+/**
+ * Something the leader tab relayed, taken by a tab that follows it (D-FE-3, FE-116). A frame goes
+ * through the same decisions as a frame of the tab's own socket would. The view is read again on
+ * the first contact with a leader (what changed since the page was read is never replayed), and
+ * read again with the manifest when a relay or a frame of the leader's connection was skipped.
+ * @param {any} state @param {any} msg @returns {Result}
+ */
+function onRelay(state, msg) {
+  const was = state.live;
+  if (was.role === 'leader' || msg.key !== was.key) return { state, effects: [] };
+  const first = was.leader !== msg.leader;
+  let missed = !first && msg.n !== was.n + 1;
+  const payload = msg.payload ?? {};
+  let heard = { ...was, leader: msg.leader, n: msg.n };
+  if (first) heard = { ...heard, frameN: null, seq: typeof payload.seq === 'number' ? payload.seq : null };
+  if (typeof payload.status === 'string') heard = { ...heard, status: payload.status };
+  /** @type {Result} */
+  let current = { state: { ...state, live: heard }, effects: [] };
+  let behind = false;
+  const frame = payload.frame;
+  if (frame) {
+    const at = current.state.live;
+    switch (frame.type) {
+      case 'welcome':
+        current = { ...current, state: { ...current.state, live: { ...at, frameN: 0 } } };
+        break;
+      case 'event':
+        if (at.frameN !== null && frame.n !== at.frameN + 1) missed = true;
+        current = { ...current, state: { ...current.state, live: { ...at, frameN: frame.n, seq: Math.max(at.seq ?? 0, frame.seq ?? 0) } } };
+        current = afterNotice(state, current, frame.notice, msg);
+        break;
+      case 'pong':
+        // A head beyond what the relay told of means changes arrived that no frame did.
+        behind = at.seq !== null && frame.head > at.seq;
+        current = { ...current, state: { ...current.state, live: { ...at, seq: Math.max(at.seq ?? frame.head, frame.head) } } };
+        break;
+      case 'resync':
+        missed = true;
+        current = { ...current, state: { ...current.state, live: { ...at, frameN: null, seq: frame.head } } };
+        break;
+      default: {
+        const done = onSessionFrame(current.state, frame, msg);
+        current = { state: done.state, effects: [...current.effects, ...done.effects] };
+      }
+    }
+  }
+  // The leader's socket was refused: as with a tab's own refused socket, the session is read again.
+  if (payload.refused && !Object.values(current.state.pending).some((p) => p.kind === 'session')) {
+    const [withRequest, effect] = readSession(current.state, msg);
+    current = { state: withRequest, effects: [...current.effects, effect] };
+  }
+  if (missed) return rereadAll(current, msg);
+  if (first || behind) return refreshAfter(current, msg);
+  return current;
+}
+
+/**
+ * What every step does about the browser's one socket (D-FE-3): the lock of the tab's principal
+ * is asked for when the principal changes, a tab that does not lead never touches the socket,
+ * and the leader relays every frame it hears and every change of its connection's state. A lone
+ * kernel, which no shell manages, asks for no lock and relays nothing.
+ * @param {any} before @param {Message} msg @param {Result} result @returns {Result}
+ */
+function led(before, msg, result) {
+  let state = result.state;
+  /** @type {Effect[]} */
+  const extra = [];
+  const key = leadKey(state);
+  const managedNow = state.live.managed && !before.live.managed;
+  if (key !== state.live.key) {
+    const leading = state.live.role === 'leader' && state.live.managed;
+    state = { ...state, live: { ...state.live, key, leader: null, n: 0, frameN: null, seq: null, status: null } };
+    if (state.live.managed) {
+      // Another principal: the former one's lock is let go and the new one's is asked for; until it
+      // is granted the tab follows whoever leads for the new one.
+      if (leading) {
+        state = { ...state, live: { ...state.live, role: 'follower' }, ws: liveInit(), wsRefusals: 0, wsStopped: false };
+        extra.push({ type: 'ws_close' });
+      }
+      if (key !== null) extra.push({ type: 'live_lead', key });
+    }
+  } else if (managedNow && key !== null) {
+    extra.push({ type: 'live_lead', key });
+  }
+  const effects = allowedEffects(state, result.effects);
+  if (state.live.managed && state.live.role === 'leader') {
+    if (msg.type === 'ws_message') extra.push({ type: 'live_broadcast', payload: { frame: msg.message } });
+    if (msg.type === 'ws_closed' && msg.refused) extra.push({ type: 'live_broadcast', payload: { refused: true } });
+    const status = connectionOf(state);
+    if (status !== connectionOf(before) || msg.type === 'live_joined' || before.live.role !== 'leader') {
+      extra.push({ type: 'live_broadcast', payload: { status, seq: state.ws.lastSeq ?? null } });
+    }
+  }
+  return { state, effects: [...effects, ...extra] };
 }
 
 function step(state, msg) {
@@ -1455,13 +1588,23 @@ function step(state, msg) {
     case 'passkey_result':
       if (state.factors.ceremony?.id === msg.id) return factorsUpdate(state, msg, { request, toast, signedIn: passkeySignedIn, redispatch }) ?? { state, effects: [] };
       return passkeysUpdate(state, msg, { request, toast, signedIn: passkeySignedIn }) ?? { state, effects: [] };
+    case 'live_role':
+      return onLiveRole(state, msg);
+    case 'live_relay':
+      return onRelay(state, msg);
+    case 'live_joined':
+      // A tab that follows asked where the connection stands; the leader's answer is the status it
+      // relays after this step (led).
+      return { state, effects: [] };
     case 'ws_open':
-      return { state: { ...state, wsRefusals: 0, wsStopped: false, wsParked: null }, effects: [] };
-    case 'visible':
-      return retryParked(state, msg);
+      // A tab that does not lead has no socket of its own: what its former socket says is not its.
+      if (state.live.role !== 'leader') return { state, effects: [] };
+      return { state: { ...state, wsRefusals: 0, wsStopped: false }, effects: [] };
     case 'ws_message':
+      if (state.live.role !== 'leader') return { state, effects: [] };
       return onSocket(state, msg.message, msg);
     case 'ws_closed': {
+      if (state.live.role !== 'leader') return { state, effects: [] };
       // The socket never opened although the network is up: the upgrade was refused, most likely
       // for an expired request token. The refusal is counted now, at the close, and the refusals
       // that reach the limit stop live updates, visibly (the specification's wsRefusedKeep and
@@ -1488,12 +1631,8 @@ function step(state, msg) {
       // A request nobody answered ends as a status-0 outcome, as a lost connection does.
       if (msg.name === 'request') return state.pending[msg.token] ? onHttp(state, { ...msg, type: 'http_result', id: msg.token, ok: false, status: 0, body: null }) : { state, effects: [] };
       if (msg.name.startsWith('lab.')) return labUpdate(state, msg, { request, toast }) ?? { state, effects: [] };
-      // Live updates gave up after repeated refusals: the attempt that was waiting is parked, and
-      // tried once more later (a place under the per-session cap may have freed: another tab closed).
-      if (msg.name === 'reconnect' && state.wsStopped) {
-        return { state: { ...state, wsParked: msg.token }, effects: [{ type: 'timer', name: 'ws-retry', token: msg.token, ms: WS_RETRY_MS }] };
-      }
-      if (msg.name === 'ws-retry') return retryParked(state, msg);
+      // Live updates gave up after repeated refusals: the attempt that was waiting does not run.
+      if (msg.name === 'reconnect' && state.wsStopped) return { state, effects: [] };
       return liveTimer(state, msg) ?? { state, effects: [] };
     }
     default:

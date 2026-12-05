@@ -11,7 +11,7 @@ const CONNECTION = {
   open: 'Live: changes appear as they are published.',
   connecting: 'Connecting for live updates…',
   waiting: 'Offline. Reconnecting; the page will catch up.',
-  stopped: 'Live updates have stopped; they are tried again every half minute. Reload the page to reconnect now.',
+  stopped: 'Live updates have stopped. Reload the page to reconnect.',
   idle: '',
 };
 
@@ -82,7 +82,7 @@ export function shell(model) {
       { class: 'colophon' },
       h('p', { class: 'colophon__name' }, s.siteName),
       s.tagline ? h('p', null, s.tagline) : null,
-      h('p', { class: 'colophon__live colophon__live-dot', role: 'status', 'aria-label': 'Live connection', 'data-connection': s.connection }, CONNECTION[s.connection] ?? ''),
+      h('p', { class: 'colophon__live colophon__live-dot', role: 'status', 'aria-label': 'Live connection', 'data-connection': s.connection, 'data-live-role': s.liveRole }, CONNECTION[s.connection] ?? ''),
     ),
     h('div', { class: 'visually-hidden', role: 'status', 'aria-live': 'polite', id: 'announcer' }, model.announce),
     h(

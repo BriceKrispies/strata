@@ -2,6 +2,7 @@
 // Pure and serialisable. The main thread never sees kernel state, only this.
 // @ts-check
 
+import { connectionOf } from './leadership.js';
 import { hrefFor } from '../generated/routes.js';
 import { SIGN_IN_PATH, SIGN_IN_SCREEN, guardedView, navigation, pageTitle as statedTitle, screenOfView } from '../generated/screens.js';
 import { pageBuilderOf } from './page-builders.js';
@@ -127,7 +128,8 @@ export function view(state) {
       signedIn,
       userName: signedIn ? session.display_name : '',
       loginHref: SIGN_IN_SCREEN === null ? null : hrefFor(SIGN_IN_SCREEN, path === SIGN_IN_PATH ? {} : { next: hrefOf(state.route) }),
-      connection: state.wsStopped ? 'stopped' : state.ws.status,
+      connection: connectionOf(state),
+      liveRole: state.live.role,
       refreshing: state.view.status === 'loading' && !!state.view.model,
     },
     page: p,
