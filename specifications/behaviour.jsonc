@@ -9183,16 +9183,17 @@
       "id": "m-twr-stale-writer-cannot-append",
       "kind": "invariant",
       "models": "twr-001",
-      "statement": "In the write-protocol scenarios, once the writer that takes over has folded the log, every entry the log accepts carries that writer's epoch: no append of the superseded writer lands after the fold.",
+      "statement": "In the write-protocol scenarios, once the writer that takes over has loaded the tenant, every entry the log accepts was decided under that writer's nonce or a later one: no commit decided on a generation from before the rotation lands after it, also when the superseded writer goes on deciding without an epoch during its yield.",
       "evaluate": {
         "method": "state-invariant",
         "scenarios": [
           "twr-stale-writer",
           "twr-stale-writer-log-late",
           "twr-writer-pauses",
-          "twr-writes-in-order"
+          "twr-writes-in-order",
+          "twr-two-processes"
         ],
-        "expr": "!twr-writer-b-flow.recovered || twr-log-flow.length == twr-writer-b-flow.base || twr-log-flow.lastEntryEpoch == twr-writer-b-flow.epoch",
+        "expr": "!twr-writer-b-flow.recovered || twr-log-flow.length == twr-writer-b-flow.base || twr-log-flow.lastEntryEpoch >= twr-writer-b-flow.granted",
         "negatives": [
           {
             "scenario": "twr-stale-writer",
@@ -9224,7 +9225,7 @@
       "id": "m-twr-no-reply-before-durable",
       "kind": "invariant",
       "models": "twr-003",
-      "statement": "In the write-protocol scenarios, no writer has replied to more intents than the log holds durably for it, whether its appends succeed, are fenced, are lost or are written with their acknowledgement lost.",
+      "statement": "In the write-protocol scenarios, no writer has replied to more intents than the log holds durably for it, whether its appends succeed, are fenced, conflict, are lost or are written with their acknowledgement lost, and also while it decides without an epoch after a fence.",
       "evaluate": {
         "method": "state-invariant",
         "scenarios": [
@@ -9237,7 +9238,8 @@
           "twr-writer-crashes",
           "twr-burst-group-commit",
           "twr-append-fails",
-          "twr-append-fails-ambiguous"
+          "twr-append-fails-ambiguous",
+          "twr-two-processes"
         ],
         "expr": "twr-writer-a-flow.replied <= twr-log-flow.durableA && twr-writer-b-flow.replied <= twr-log-flow.durableB",
         "negatives": [
@@ -9265,7 +9267,7 @@
       "id": "m-twr-acknowledged-writes-survive",
       "kind": "invariant",
       "models": "twr-006",
-      "statement": "In the takeover scenarios, once the writer that takes over has folded the log, the state it decides on holds every write the previous writer acknowledged.",
+      "statement": "In the takeover scenarios, once the writer that takes over has loaded the tenant, the state it decides on holds every write the previous writer acknowledged while it held the tenant. Writes the previous writer commits afterwards, without an epoch during its yield, are not in that state; the generation check refuses the new writer's next append decided without them (m-twr-append-at-log-position), and it decides again on a state that holds them.",
       "evaluate": {
         "method": "state-invariant",
         "scenarios": [
@@ -9275,7 +9277,7 @@
           "twr-writer-pauses",
           "twr-writer-crashes"
         ],
-        "expr": "!twr-writer-b-flow.recovered || twr-writer-b-flow.base >= twr-writer-a-flow.replied",
+        "expr": "!twr-writer-b-flow.recovered || twr-writer-b-flow.base >= twr-writer-a-flow.repliedHeld",
         "negatives": [
           {
             "scenario": "twr-takeover-after-writes",
@@ -16088,7 +16090,7 @@
       "kind": "invariant",
       "models": "twr-004",
       "faultModel": "fault-model-operations",
-      "statement": "An intent answered as not written is never in the log: for each writer, the intents answered as failed and the intents durable in the log together never exceed the intents routed to it, also when an append is written but reported failed.",
+      "statement": "An intent answered as not written is never in the log: for each writer, the intents answered as failed and the intents durable in the log together never exceed the intents routed to it, also when an append is written but reported failed. The writer tells its own entries from others by content (the journal entries at the batch's revisions), not by the log's length.",
       "evaluate": {
         "method": "state-invariant",
         "scenarios": [
@@ -16143,7 +16145,7 @@
       "kind": "temporal",
       "models": "twr-012",
       "faultModel": "fault-model-launch",
-      "statement": "Every intent routed to a writer that does not crash is answered exactly once, as written, as not written, or with a redirect to the new lease holder; none is refused or decided again because another intent of the tenant was decided first.",
+      "statement": "Every intent routed to a writer that does not crash is answered exactly once: as written, as not written (a failed append), or as not committed after it was fenced off three times. A fenced intent is decided again, at most twice, and never answered with a redirect. None is refused or decided again because another intent decided by the same writer was decided first.",
       "evaluate": {
         "method": "eventually",
         "scenarios": [
@@ -16155,9 +16157,10 @@
           "twr-writer-pauses",
           "twr-burst-group-commit",
           "twr-append-fails",
-          "twr-append-fails-ambiguous"
+          "twr-append-fails-ambiguous",
+          "twr-two-processes"
         ],
-        "expr": "twr-writer-a-flow.routed == twr-writer-a-flow.replied + twr-writer-a-flow.failed + twr-writer-a-flow.redirected && twr-writer-b-flow.routed == twr-writer-b-flow.replied + twr-writer-b-flow.failed + twr-writer-b-flow.redirected",
+        "expr": "twr-writer-a-flow.routed == twr-writer-a-flow.replied + twr-writer-a-flow.failed + twr-writer-a-flow.notCommitted && twr-writer-b-flow.routed == twr-writer-b-flow.replied + twr-writer-b-flow.failed + twr-writer-b-flow.notCommitted",
         "negatives": [
           {
             "scenario": "twr-burst-group-commit",
@@ -16246,6 +16249,36 @@
           }
         ]
       }
+    },
+    {
+      "id": "m-twr-append-at-log-position",
+      "kind": "invariant",
+      "models": "twr-002",
+      "statement": "Every entry the log accepts was decided at the log's length: on the state every earlier entry left, also when two writers append under one nonce during a yield (the generation counter in the store's guard, the append guard of D-PERF-1).",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "twr-two-processes",
+          "twr-writer-pauses",
+          "twr-stale-writer",
+          "twr-writes-in-order",
+          "twr-burst-group-commit"
+        ],
+        "expr": "twr-log-flow.lastEntryBase == twr-log-flow.lastEntryAt",
+        "negatives": [
+          {
+            "scenario": "twr-two-processes",
+            "faults": [
+              "defect-twr-ignore-position"
+            ]
+          }
+        ]
+      },
+      "faultBasis": "fault",
+      "faultModel": "fault-model-launch",
+      "assumptions": [
+        "a-model-abstraction"
+      ]
     }
   ],
   "uiScenarios": [
@@ -22045,8 +22078,13 @@
         {
           "name": "count",
           "type": "u32"
+        },
+        {
+          "name": "base",
+          "type": "u32"
         }
-      ]
+      ],
+      "description": "One write transaction of a batch: the epoch is the nonce of the generation the batch was decided on, and base the log position (revision) it was decided at."
     },
     {
       "id": "twr-appended",
@@ -22069,8 +22107,17 @@
         {
           "name": "writer",
           "type": "string"
+        },
+        {
+          "name": "length",
+          "type": "u32"
+        },
+        {
+          "name": "epoch",
+          "type": "u32"
         }
-      ]
+      ],
+      "description": "The append names a nonce that is no longer the tenant's: another writer rotated it (took the tenant over), and nothing of the batch was written. The refusal names the generation the store found (its length and nonce), as the store's Conflict does."
     },
     {
       "id": "twr-replied",
@@ -22107,7 +22154,7 @@
     {
       "id": "twr-log-state",
       "name": "The log's entries, folded",
-      "description": "The state a fold over the log gives, abstracted to the number of entries it holds.",
+      "description": "What a load of the tenant gives, abstracted to the number of entries the log holds (length), the nonce of its generation (epoch), and how many of the entries are the asking writer's own (mine): the journal entries of a batch are compared with the batch's own by content, so a writer can tell its entries from another writer's.",
       "payload": [
         {
           "name": "writer",
@@ -22115,6 +22162,14 @@
         },
         {
           "name": "length",
+          "type": "u32"
+        },
+        {
+          "name": "epoch",
+          "type": "u32"
+        },
+        {
+          "name": "mine",
           "type": "u32"
         }
       ]
@@ -24528,17 +24583,6 @@
       ]
     },
     {
-      "id": "twr-redirected",
-      "name": "The writer sends intents to the new lease holder",
-      "description": "A writer whose lease was superseded answers every intent it holds with a redirect to the tenant's current writer, and decides none of them.",
-      "payload": [
-        {
-          "name": "writer",
-          "type": "string"
-        }
-      ]
-    },
-    {
       "id": "twr-kick",
       "name": "The writer looks at its queue",
       "description": "Sent by a writer to itself when it becomes ready, so that intents that arrived while it was busy are decided as one batch.",
@@ -24579,6 +24623,47 @@
         {
           "name": "rev",
           "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "twr-conflict",
+      "name": "The log refused an append at a stale position",
+      "description": "The append was decided at a position (revision and generation counter) that is no longer the log's length: another commit landed since, under the same nonce. Nothing of it was written (the store's generation check). The refusal names what the store found: its length and nonce.",
+      "payload": [
+        {
+          "name": "writer",
+          "type": "string"
+        },
+        {
+          "name": "length",
+          "type": "u32"
+        },
+        {
+          "name": "epoch",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "twr-yield-over",
+      "name": "A fenced writer stops leaving the tenant to the other writer",
+      "description": "YIELD (500 ms) after a writer was fenced: from then on its next batch takes the tenant back by rotating the nonce. (A later fence does not restart it in the model.)",
+      "payload": [
+        {
+          "name": "writer",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "twr-not-committed",
+      "name": "The writer answers intents as not committed",
+      "description": "A batch fenced off for the third time is answered as not committed, for the caller to send again; nothing of it is in the log. There is no redirect.",
+      "payload": [
+        {
+          "name": "writer",
+          "type": "string"
         }
       ]
     }
@@ -54710,7 +54795,7 @@
       "name": "Write leases of one tenant",
       "subject": "runtime",
       "initial": "tq-open",
-      "description": "Grants the tenant's write lease with an epoch that rises on every grant (D-11).",
+      "description": "The nonce rotations of the tenant, which stand for its write lease (D-11, D-PERF-1). There is no lease authority in the implementation. A writer's first batch rotates the nonce (twr-takeover). The store's generation holds the new nonce before the writer uses it (twr-log-lease, then twr-lease-granted), and the epoch rises with every rotation. A writer that has finished its yield takes the tenant back the same way. The router stands for the gateway's cell directory; a scenario sends twr-route to a writer that no longer holds the tenant to model a routing fault.",
       "variables": [
         {
           "name": "epoch",
@@ -54820,7 +54905,7 @@
       "name": "The log of one tenant",
       "subject": "tenant-database",
       "initial": "tl-open",
-      "description": "The tenant's log. It accepts an append only under the current lease, as one write of a whole batch; an accepted batch is durable one tick later and is then shipped to the followers. An append can fail with nothing written, or be written while the writer is told it failed (D-PERF-2).",
+      "description": "The tenant's log, standing for the store's journal and its generation (nonce and counter). It accepts an append only when the append names the current nonce (epoch) and was decided at the log's length (base): the generation check of the store, one compare of nonce and counter. An append under another nonce is fenced; one under the current nonce at a stale position is a conflict. An accepted batch is one write, durable one tick later, then shipped to the followers. An append can fail with nothing written, or be written while the writer is told it failed (D-PERF-1, D-PERF-2). Commits outside the writer (job workers, execute_at, bulk jobs) are not modelled as a behaviour: they are what a conflict stands for.",
       "variables": [
         {
           "name": "epoch",
@@ -54834,6 +54919,16 @@
         },
         {
           "name": "lastEntryEpoch",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "lastEntryBase",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "lastEntryAt",
           "type": "number",
           "initial": 0
         },
@@ -54909,8 +55004,16 @@
           "on": "twr-append",
           "faultOnly": true,
           "guard": "event.epoch != epoch",
-          "description": "Defect: accepts an append under a superseded lease.",
+          "description": "Defect: accepts an append under a superseded nonce.",
           "effects": [
+            {
+              "set": "lastEntryAt",
+              "to": "length"
+            },
+            {
+              "set": "lastEntryBase",
+              "to": "event.base"
+            },
             {
               "set": "length",
               "to": "length + event.count"
@@ -54943,7 +55046,7 @@
           "to": "tl-open",
           "on": "twr-append",
           "faultOnly": true,
-          "guard": "event.epoch == epoch",
+          "guard": "event.epoch == epoch && event.base == length",
           "description": "The database loses the append: nothing is written and the writer is told it failed (fm-database-failover).",
           "effects": [
             {
@@ -54965,9 +55068,17 @@
           "to": "tl-open",
           "on": "twr-append",
           "faultOnly": true,
-          "guard": "event.epoch == epoch && event.writer == 'a'",
+          "guard": "event.epoch == epoch && event.base == length && event.writer == 'a'",
           "description": "The append of writer A is written and durable, but its acknowledgement is lost and the writer is told it failed (fm-database-failover).",
           "effects": [
+            {
+              "set": "lastEntryAt",
+              "to": "length"
+            },
+            {
+              "set": "lastEntryBase",
+              "to": "event.base"
+            },
             {
               "set": "length",
               "to": "length + event.count"
@@ -55009,12 +55120,22 @@
           ]
         },
         {
-          "id": "tl-accept",
+          "id": "tl-accept-any-position",
           "from": "tl-open",
           "to": "tl-open",
           "on": "twr-append",
+          "faultOnly": true,
           "guard": "event.epoch == epoch",
+          "description": "Defect: accepts an append under the current nonce whatever position it was decided at (no generation counter in the guard).",
           "effects": [
+            {
+              "set": "lastEntryAt",
+              "to": "length"
+            },
+            {
+              "set": "lastEntryBase",
+              "to": "event.base"
+            },
             {
               "set": "length",
               "to": "length + event.count"
@@ -55042,6 +55163,66 @@
           ]
         },
         {
+          "id": "tl-accept",
+          "from": "tl-open",
+          "to": "tl-open",
+          "on": "twr-append",
+          "guard": "event.epoch == epoch && event.base == length",
+          "description": "The store's generation check passes: the append names the current nonce and was decided at the log's length.",
+          "effects": [
+            {
+              "set": "lastEntryAt",
+              "to": "length"
+            },
+            {
+              "set": "lastEntryBase",
+              "to": "event.base"
+            },
+            {
+              "set": "length",
+              "to": "length + event.count"
+            },
+            {
+              "set": "lastEntryEpoch",
+              "to": "event.epoch"
+            },
+            {
+              "set": "appends",
+              "to": "appends + 1"
+            },
+            {
+              "emit": "twr-durable",
+              "after": 1,
+              "payload": {
+                "writer": "event.writer",
+                "count": "event.count"
+              },
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tl-conflict",
+          "from": "tl-open",
+          "to": "tl-open",
+          "on": "twr-append",
+          "guard": "event.epoch == epoch && event.base != length",
+          "description": "The append names the current nonce but a stale position: another commit landed since. Refused, nothing written.",
+          "effects": [
+            {
+              "emit": "twr-conflict",
+              "payload": {
+                "writer": "event.writer",
+                "length": "length",
+                "epoch": "epoch"
+              }
+            }
+          ]
+        },
+        {
           "id": "tl-fence",
           "from": "tl-open",
           "to": "tl-open",
@@ -55051,7 +55232,9 @@
             {
               "emit": "twr-fenced",
               "payload": {
-                "writer": "event.writer"
+                "writer": "event.writer",
+                "length": "length",
+                "epoch": "epoch"
               }
             }
           ]
@@ -55109,16 +55292,37 @@
           ]
         },
         {
-          "id": "tl-recover",
+          "id": "tl-recover-a",
           "from": "tl-open",
           "to": "tl-open",
           "on": "twr-recover",
+          "guard": "event.writer == 'a'",
           "effects": [
             {
               "emit": "twr-log-state",
               "payload": {
                 "writer": "event.writer",
-                "length": "length"
+                "length": "length",
+                "epoch": "epoch",
+                "mine": "durableA"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tl-recover-b",
+          "from": "tl-open",
+          "to": "tl-open",
+          "on": "twr-recover",
+          "guard": "event.writer == 'b'",
+          "effects": [
+            {
+              "emit": "twr-log-state",
+              "payload": {
+                "writer": "event.writer",
+                "length": "length",
+                "epoch": "epoch",
+                "mine": "durableB"
               }
             }
           ]
@@ -55130,7 +55334,7 @@
       "name": "Writer A of one tenant",
       "subject": "runtime",
       "initial": "twa-standby",
-      "description": "Writer A of the tenant. Once it holds the lease it folds the log, then decides the intents routed to it in order, as batches: an intent that arrives while a batch is being decided or appended waits, and the next batch is everything that waited. It appends each batch with one write under its lease and replies to every intent of the batch only once the batch is durable. When an append fails it folds the log again and answers the batch as written if the log holds it, else as not written. A writer whose append is fenced redirects everything it holds to the new lease holder (D-PERF-1).",
+      "description": "Writer A of the tenant (a process's writer, crates/backend/src/writer.rs). Once it holds the tenant (its first batch rotated the nonce) it loads the tenant, then decides the intents routed to it in order, as batches: an intent that arrives while a batch is being decided or appended waits, and the next batch is everything that waited. It appends each batch with one write, guarded by the generation it was decided on, and replies to every intent of the batch only once the batch is durable. A conflict (another commit landed) decides the batch again on the state the refusal names (the bound of 8 is not modelled). When an append fails it reads the journal at the batch's revisions and answers the batch as written if the entries are the batch's own, else as not written. A writer whose append is fenced (another writer rotated the nonce) has committed nothing: it decides the batch again, without an epoch, on the state it loads, at most twice (RETAKES), then answers it as not committed; for YIELD (500 ms, 10 ticks here as an order, not a duration) it does not take the tenant back, and after that its next batch rotates the nonce again. There is no redirect (D-PERF-1).",
       "variables": [
         {
           "name": "epoch",
@@ -55148,12 +55352,17 @@
           "initial": 0
         },
         {
+          "name": "repliedHeld",
+          "type": "number",
+          "initial": 0
+        },
+        {
           "name": "failed",
           "type": "number",
           "initial": 0
         },
         {
-          "name": "redirected",
+          "name": "notCommitted",
           "type": "number",
           "initial": 0
         },
@@ -55181,6 +55390,26 @@
           "name": "checking",
           "type": "boolean",
           "initial": false
+        },
+        {
+          "name": "held",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "yielding",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "retakes",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "granted",
+          "type": "number",
+          "initial": 0
         }
       ],
       "states": [
@@ -55190,7 +55419,7 @@
         },
         {
           "id": "twa-recovering",
-          "name": "Folding the log"
+          "name": "Loading the tenant"
         },
         {
           "id": "twa-ready",
@@ -55203,10 +55432,6 @@
         {
           "id": "twa-appending",
           "name": "Appending a batch"
-        },
-        {
-          "id": "twa-fenced",
-          "name": "Fenced"
         }
       ],
       "transitions": [
@@ -55222,6 +55447,14 @@
             {
               "set": "epoch",
               "to": "event.epoch"
+            },
+            {
+              "set": "granted",
+              "to": "event.epoch"
+            },
+            {
+              "set": "held",
+              "to": "true"
             },
             {
               "set": "recovered",
@@ -55241,13 +55474,54 @@
           "to": "twa-recovering",
           "on": "twr-lease-granted",
           "guard": "event.writer == 'a'",
+          "description": "The nonce rotation of the writer's first batch for the tenant (or the first after its yield) succeeded: the new nonce is its epoch. It loads the tenant before it decides anything.",
           "effects": [
             {
               "set": "epoch",
               "to": "event.epoch"
             },
             {
+              "set": "granted",
+              "to": "event.epoch"
+            },
+            {
+              "set": "held",
+              "to": "true"
+            },
+            {
+              "set": "yielding",
+              "to": "false"
+            },
+            {
               "emit": "twr-recover",
+              "payload": {
+                "writer": "'a'"
+              }
+            }
+          ]
+        },
+        {
+          "id": "twa-recovered-unheld",
+          "from": "twa-recovering",
+          "to": "twa-ready",
+          "on": "twr-log-state",
+          "guard": "event.writer == 'a' && !checking && !held",
+          "description": "A writer that does not hold the tenant (fenced, yielding) decides on the state it loads, under the nonce it finds: its commit is guarded by the generation it loaded, without an epoch of its own.",
+          "effects": [
+            {
+              "set": "base",
+              "to": "event.length"
+            },
+            {
+              "set": "epoch",
+              "to": "event.epoch"
+            },
+            {
+              "set": "recovered",
+              "to": "true"
+            },
+            {
+              "emit": "twr-kick",
               "payload": {
                 "writer": "'a'"
               }
@@ -55299,6 +55573,10 @@
               "to": "false"
             },
             {
+              "set": "retakes",
+              "to": "0"
+            },
+            {
               "set": "base",
               "to": "event.length"
             },
@@ -55317,12 +55595,58 @@
           ]
         },
         {
+          "id": "twa-found-durable-held",
+          "from": "twa-recovering",
+          "to": "twa-ready",
+          "on": "twr-log-state",
+          "guard": "event.writer == 'a' && checking && held && event.mine == replied + inflight",
+          "description": "The append was reported failed, and the journal holds the batch's own entries (compared by content): it was written, so it is answered as written.",
+          "effects": [
+            {
+              "set": "replied",
+              "to": "replied + inflight"
+            },
+            {
+              "set": "repliedHeld",
+              "to": "repliedHeld + inflight"
+            },
+            {
+              "set": "inflight",
+              "to": "0"
+            },
+            {
+              "set": "checking",
+              "to": "false"
+            },
+            {
+              "set": "retakes",
+              "to": "0"
+            },
+            {
+              "set": "base",
+              "to": "event.length"
+            },
+            {
+              "emit": "twr-replied",
+              "payload": {
+                "writer": "'a'"
+              }
+            },
+            {
+              "emit": "twr-kick",
+              "payload": {
+                "writer": "'a'"
+              }
+            }
+          ]
+        },
+        {
           "id": "twa-found-durable",
           "from": "twa-recovering",
           "to": "twa-ready",
           "on": "twr-log-state",
-          "guard": "event.writer == 'a' && checking && event.length >= base + inflight",
-          "description": "The append was reported failed but the log holds the batch: it was written, so it is answered as written.",
+          "guard": "event.writer == 'a' && checking && event.mine == replied + inflight",
+          "description": "As found-durable-held, for a writer that does not hold the tenant.",
           "effects": [
             {
               "set": "replied",
@@ -55335,6 +55659,10 @@
             {
               "set": "checking",
               "to": "false"
+            },
+            {
+              "set": "retakes",
+              "to": "0"
             },
             {
               "set": "base",
@@ -55380,6 +55708,10 @@
               "to": "false"
             },
             {
+              "set": "retakes",
+              "to": "0"
+            },
+            {
               "emit": "twr-failed",
               "payload": {
                 "writer": "'a'"
@@ -55398,8 +55730,8 @@
           "from": "twa-recovering",
           "to": "twa-ready",
           "on": "twr-log-state",
-          "guard": "event.writer == 'a' && checking",
-          "description": "The log does not hold the batch: it is answered as not written, and the state is the fold of the log.",
+          "guard": "event.writer == 'a' && checking && event.mine != replied + inflight",
+          "description": "The journal does not hold the batch's entries (other entries, or none, at its revisions): it is answered as not written, with the store's error, and the state is the fold of the log.",
           "effects": [
             {
               "set": "failed",
@@ -55414,6 +55746,10 @@
               "to": "false"
             },
             {
+              "set": "retakes",
+              "to": "0"
+            },
+            {
               "set": "base",
               "to": "event.length"
             },
@@ -55425,6 +55761,46 @@
             },
             {
               "emit": "twr-kick",
+              "payload": {
+                "writer": "'a'"
+              }
+            }
+          ]
+        },
+        {
+          "id": "twa-retake-route",
+          "from": "twa-ready",
+          "to": "twa-standby",
+          "on": "twr-route",
+          "guard": "event.writer == 'a' && !held && !yielding",
+          "description": "After its yield a writer that no longer holds the tenant takes it back with its next batch: it rotates the nonce (lazy acquisition, no lease authority).",
+          "effects": [
+            {
+              "set": "routed",
+              "to": "routed + 1"
+            },
+            {
+              "set": "queued",
+              "to": "queued + 1"
+            },
+            {
+              "emit": "twr-takeover",
+              "payload": {
+                "writer": "'a'"
+              }
+            }
+          ]
+        },
+        {
+          "id": "twa-retake-kick",
+          "from": "twa-ready",
+          "to": "twa-standby",
+          "on": "twr-kick",
+          "guard": "event.writer == 'a' && !held && !yielding && queued > 0",
+          "description": "As retake-route, for intents that waited.",
+          "effects": [
+            {
+              "emit": "twr-takeover",
               "payload": {
                 "writer": "'a'"
               }
@@ -55586,29 +55962,6 @@
           ]
         },
         {
-          "id": "twa-redirect",
-          "from": "twa-fenced",
-          "to": "twa-fenced",
-          "on": "twr-route",
-          "guard": "event.writer == 'a'",
-          "effects": [
-            {
-              "set": "routed",
-              "to": "routed + 1"
-            },
-            {
-              "set": "redirected",
-              "to": "redirected + 1"
-            },
-            {
-              "emit": "twr-redirected",
-              "payload": {
-                "writer": "'a'"
-              }
-            }
-          ]
-        },
-        {
           "id": "twa-reply-early",
           "from": "twa-deciding",
           "to": "twa-appending",
@@ -55632,7 +55985,8 @@
               "payload": {
                 "epoch": "epoch",
                 "writer": "'a'",
-                "count": "inflight"
+                "count": "inflight",
+                "base": "base"
               }
             }
           ]
@@ -55649,7 +56003,49 @@
               "payload": {
                 "epoch": "epoch",
                 "writer": "'a'",
-                "count": "inflight"
+                "count": "inflight",
+                "base": "base"
+              }
+            }
+          ]
+        },
+        {
+          "id": "twa-acked-held",
+          "from": "twa-appending",
+          "to": "twa-ready",
+          "on": "twr-appended",
+          "guard": "event.writer == 'a' && held",
+          "effects": [
+            {
+              "set": "replied",
+              "to": "replied + inflight"
+            },
+            {
+              "set": "repliedHeld",
+              "to": "repliedHeld + inflight"
+            },
+            {
+              "set": "base",
+              "to": "base + inflight"
+            },
+            {
+              "set": "inflight",
+              "to": "0"
+            },
+            {
+              "set": "retakes",
+              "to": "0"
+            },
+            {
+              "emit": "twr-replied",
+              "payload": {
+                "writer": "'a'"
+              }
+            },
+            {
+              "emit": "twr-kick",
+              "payload": {
+                "writer": "'a'"
               }
             }
           ]
@@ -55674,6 +56070,10 @@
               "to": "0"
             },
             {
+              "set": "retakes",
+              "to": "0"
+            },
+            {
               "emit": "twr-replied",
               "payload": {
                 "writer": "'a'"
@@ -55688,28 +56088,151 @@
           ]
         },
         {
-          "id": "twa-refused",
+          "id": "twa-fenced-retake",
           "from": "twa-appending",
-          "to": "twa-fenced",
+          "to": "twa-appending",
           "on": "twr-fenced",
-          "guard": "event.writer == 'a'",
+          "guard": "event.writer == 'a' && retakes < 2",
+          "description": "Fenced: nothing was committed. The batch is decided again in the next batch, ahead of what waited, on the state the refusal names (the generation the store found, which the next load returns); for YIELD it does not take the tenant back (RETAKES = 2).",
           "effects": [
             {
-              "set": "redirected",
-              "to": "redirected + inflight + queued"
-            },
-            {
               "set": "inflight",
-              "to": "0"
+              "to": "inflight + queued"
             },
             {
               "set": "queued",
               "to": "0"
             },
             {
-              "emit": "twr-redirected",
+              "set": "retakes",
+              "to": "retakes + 1"
+            },
+            {
+              "set": "held",
+              "to": "false"
+            },
+            {
+              "set": "yielding",
+              "to": "true"
+            },
+            {
+              "set": "base",
+              "to": "event.length"
+            },
+            {
+              "set": "epoch",
+              "to": "event.epoch"
+            },
+            {
+              "emit": "twr-yield-over",
+              "after": 10,
               "payload": {
                 "writer": "'a'"
+              },
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            },
+            {
+              "emit": "twr-append",
+              "payload": {
+                "epoch": "epoch",
+                "writer": "'a'",
+                "count": "inflight",
+                "base": "base"
+              }
+            }
+          ]
+        },
+        {
+          "id": "twa-fenced",
+          "from": "twa-appending",
+          "to": "twa-ready",
+          "on": "twr-fenced",
+          "guard": "event.writer == 'a'",
+          "description": "Fenced for the third time: the batch is answered as not committed, for the caller to send again.",
+          "effects": [
+            {
+              "set": "notCommitted",
+              "to": "notCommitted + inflight"
+            },
+            {
+              "set": "inflight",
+              "to": "0"
+            },
+            {
+              "set": "retakes",
+              "to": "0"
+            },
+            {
+              "emit": "twr-not-committed",
+              "payload": {
+                "writer": "'a'"
+              }
+            },
+            {
+              "set": "held",
+              "to": "false"
+            },
+            {
+              "set": "yielding",
+              "to": "true"
+            },
+            {
+              "set": "base",
+              "to": "event.length"
+            },
+            {
+              "set": "epoch",
+              "to": "event.epoch"
+            },
+            {
+              "emit": "twr-yield-over",
+              "after": 10,
+              "payload": {
+                "writer": "'a'"
+              },
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            },
+            {
+              "emit": "twr-kick",
+              "payload": {
+                "writer": "'a'"
+              }
+            }
+          ]
+        },
+        {
+          "id": "twa-conflict",
+          "from": "twa-appending",
+          "to": "twa-appending",
+          "on": "twr-conflict",
+          "guard": "event.writer == 'a'",
+          "description": "Another commit landed since the batch was decided (a writer outside this one, or the other process during a yield): nothing was written, and the batch is decided again on the state the refusal names (the store's Conflict carries the generation it found).",
+          "effects": [
+            {
+              "set": "inflight",
+              "to": "inflight + queued"
+            },
+            {
+              "set": "queued",
+              "to": "0"
+            },
+            {
+              "set": "base",
+              "to": "event.length"
+            },
+            {
+              "emit": "twr-append",
+              "payload": {
+                "epoch": "epoch",
+                "writer": "'a'",
+                "count": "inflight",
+                "base": "base"
               }
             }
           ]
@@ -55732,6 +56255,71 @@
               }
             }
           ]
+        },
+        {
+          "id": "twa-yield-over-ready",
+          "from": "twa-ready",
+          "to": "twa-ready",
+          "on": "twr-yield-over",
+          "guard": "event.writer == 'a'",
+          "effects": [
+            {
+              "set": "yielding",
+              "to": "false"
+            }
+          ]
+        },
+        {
+          "id": "twa-yield-over-deciding",
+          "from": "twa-deciding",
+          "to": "twa-deciding",
+          "on": "twr-yield-over",
+          "guard": "event.writer == 'a'",
+          "effects": [
+            {
+              "set": "yielding",
+              "to": "false"
+            }
+          ]
+        },
+        {
+          "id": "twa-yield-over-appending",
+          "from": "twa-appending",
+          "to": "twa-appending",
+          "on": "twr-yield-over",
+          "guard": "event.writer == 'a'",
+          "effects": [
+            {
+              "set": "yielding",
+              "to": "false"
+            }
+          ]
+        },
+        {
+          "id": "twa-yield-over-recovering",
+          "from": "twa-recovering",
+          "to": "twa-recovering",
+          "on": "twr-yield-over",
+          "guard": "event.writer == 'a'",
+          "effects": [
+            {
+              "set": "yielding",
+              "to": "false"
+            }
+          ]
+        },
+        {
+          "id": "twa-yield-over-standby",
+          "from": "twa-standby",
+          "to": "twa-standby",
+          "on": "twr-yield-over",
+          "guard": "event.writer == 'a'",
+          "effects": [
+            {
+              "set": "yielding",
+              "to": "false"
+            }
+          ]
         }
       ]
     },
@@ -55740,7 +56328,7 @@
       "name": "Writer B of one tenant",
       "subject": "runtime",
       "initial": "twb-standby",
-      "description": "Writer B of the tenant. Once it holds the lease it folds the log, then decides the intents routed to it in order, as batches: an intent that arrives while a batch is being decided or appended waits, and the next batch is everything that waited. It appends each batch with one write under its lease and replies to every intent of the batch only once the batch is durable. When an append fails it folds the log again and answers the batch as written if the log holds it, else as not written. A writer whose append is fenced redirects everything it holds to the new lease holder (D-PERF-1).",
+      "description": "Writer B of the tenant (a process's writer, crates/backend/src/writer.rs). Once it holds the tenant (its first batch rotated the nonce) it loads the tenant, then decides the intents routed to it in order, as batches: an intent that arrives while a batch is being decided or appended waits, and the next batch is everything that waited. It appends each batch with one write, guarded by the generation it was decided on, and replies to every intent of the batch only once the batch is durable. A conflict (another commit landed) decides the batch again on the state the refusal names (the bound of 8 is not modelled). When an append fails it reads the journal at the batch's revisions and answers the batch as written if the entries are the batch's own, else as not written. A writer whose append is fenced (another writer rotated the nonce) has committed nothing: it decides the batch again, without an epoch, on the state it loads, at most twice (RETAKES), then answers it as not committed; for YIELD (500 ms, 10 ticks here as an order, not a duration) it does not take the tenant back, and after that its next batch rotates the nonce again. There is no redirect (D-PERF-1).",
       "variables": [
         {
           "name": "epoch",
@@ -55758,12 +56346,17 @@
           "initial": 0
         },
         {
+          "name": "repliedHeld",
+          "type": "number",
+          "initial": 0
+        },
+        {
           "name": "failed",
           "type": "number",
           "initial": 0
         },
         {
-          "name": "redirected",
+          "name": "notCommitted",
           "type": "number",
           "initial": 0
         },
@@ -55791,6 +56384,26 @@
           "name": "checking",
           "type": "boolean",
           "initial": false
+        },
+        {
+          "name": "held",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "yielding",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "retakes",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "granted",
+          "type": "number",
+          "initial": 0
         }
       ],
       "states": [
@@ -55800,7 +56413,7 @@
         },
         {
           "id": "twb-recovering",
-          "name": "Folding the log"
+          "name": "Loading the tenant"
         },
         {
           "id": "twb-ready",
@@ -55813,10 +56426,6 @@
         {
           "id": "twb-appending",
           "name": "Appending a batch"
-        },
-        {
-          "id": "twb-fenced",
-          "name": "Fenced"
         }
       ],
       "transitions": [
@@ -55832,6 +56441,14 @@
             {
               "set": "epoch",
               "to": "event.epoch"
+            },
+            {
+              "set": "granted",
+              "to": "event.epoch"
+            },
+            {
+              "set": "held",
+              "to": "true"
             },
             {
               "set": "recovered",
@@ -55851,13 +56468,54 @@
           "to": "twb-recovering",
           "on": "twr-lease-granted",
           "guard": "event.writer == 'b'",
+          "description": "The nonce rotation of the writer's first batch for the tenant (or the first after its yield) succeeded: the new nonce is its epoch. It loads the tenant before it decides anything.",
           "effects": [
             {
               "set": "epoch",
               "to": "event.epoch"
             },
             {
+              "set": "granted",
+              "to": "event.epoch"
+            },
+            {
+              "set": "held",
+              "to": "true"
+            },
+            {
+              "set": "yielding",
+              "to": "false"
+            },
+            {
               "emit": "twr-recover",
+              "payload": {
+                "writer": "'b'"
+              }
+            }
+          ]
+        },
+        {
+          "id": "twb-recovered-unheld",
+          "from": "twb-recovering",
+          "to": "twb-ready",
+          "on": "twr-log-state",
+          "guard": "event.writer == 'b' && !checking && !held",
+          "description": "A writer that does not hold the tenant (fenced, yielding) decides on the state it loads, under the nonce it finds: its commit is guarded by the generation it loaded, without an epoch of its own.",
+          "effects": [
+            {
+              "set": "base",
+              "to": "event.length"
+            },
+            {
+              "set": "epoch",
+              "to": "event.epoch"
+            },
+            {
+              "set": "recovered",
+              "to": "true"
+            },
+            {
+              "emit": "twr-kick",
               "payload": {
                 "writer": "'b'"
               }
@@ -55909,6 +56567,10 @@
               "to": "false"
             },
             {
+              "set": "retakes",
+              "to": "0"
+            },
+            {
               "set": "base",
               "to": "event.length"
             },
@@ -55927,12 +56589,58 @@
           ]
         },
         {
+          "id": "twb-found-durable-held",
+          "from": "twb-recovering",
+          "to": "twb-ready",
+          "on": "twr-log-state",
+          "guard": "event.writer == 'b' && checking && held && event.mine == replied + inflight",
+          "description": "The append was reported failed, and the journal holds the batch's own entries (compared by content): it was written, so it is answered as written.",
+          "effects": [
+            {
+              "set": "replied",
+              "to": "replied + inflight"
+            },
+            {
+              "set": "repliedHeld",
+              "to": "repliedHeld + inflight"
+            },
+            {
+              "set": "inflight",
+              "to": "0"
+            },
+            {
+              "set": "checking",
+              "to": "false"
+            },
+            {
+              "set": "retakes",
+              "to": "0"
+            },
+            {
+              "set": "base",
+              "to": "event.length"
+            },
+            {
+              "emit": "twr-replied",
+              "payload": {
+                "writer": "'b'"
+              }
+            },
+            {
+              "emit": "twr-kick",
+              "payload": {
+                "writer": "'b'"
+              }
+            }
+          ]
+        },
+        {
           "id": "twb-found-durable",
           "from": "twb-recovering",
           "to": "twb-ready",
           "on": "twr-log-state",
-          "guard": "event.writer == 'b' && checking && event.length >= base + inflight",
-          "description": "The append was reported failed but the log holds the batch: it was written, so it is answered as written.",
+          "guard": "event.writer == 'b' && checking && event.mine == replied + inflight",
+          "description": "As found-durable-held, for a writer that does not hold the tenant.",
           "effects": [
             {
               "set": "replied",
@@ -55945,6 +56653,10 @@
             {
               "set": "checking",
               "to": "false"
+            },
+            {
+              "set": "retakes",
+              "to": "0"
             },
             {
               "set": "base",
@@ -55969,8 +56681,8 @@
           "from": "twb-recovering",
           "to": "twb-ready",
           "on": "twr-log-state",
-          "guard": "event.writer == 'b' && checking",
-          "description": "The log does not hold the batch: it is answered as not written, and the state is the fold of the log.",
+          "guard": "event.writer == 'b' && checking && event.mine != replied + inflight",
+          "description": "The journal does not hold the batch's entries (other entries, or none, at its revisions): it is answered as not written, with the store's error, and the state is the fold of the log.",
           "effects": [
             {
               "set": "failed",
@@ -55985,6 +56697,10 @@
               "to": "false"
             },
             {
+              "set": "retakes",
+              "to": "0"
+            },
+            {
               "set": "base",
               "to": "event.length"
             },
@@ -55996,6 +56712,46 @@
             },
             {
               "emit": "twr-kick",
+              "payload": {
+                "writer": "'b'"
+              }
+            }
+          ]
+        },
+        {
+          "id": "twb-retake-route",
+          "from": "twb-ready",
+          "to": "twb-standby",
+          "on": "twr-route",
+          "guard": "event.writer == 'b' && !held && !yielding",
+          "description": "After its yield a writer that no longer holds the tenant takes it back with its next batch: it rotates the nonce (lazy acquisition, no lease authority).",
+          "effects": [
+            {
+              "set": "routed",
+              "to": "routed + 1"
+            },
+            {
+              "set": "queued",
+              "to": "queued + 1"
+            },
+            {
+              "emit": "twr-takeover",
+              "payload": {
+                "writer": "'b'"
+              }
+            }
+          ]
+        },
+        {
+          "id": "twb-retake-kick",
+          "from": "twb-ready",
+          "to": "twb-standby",
+          "on": "twr-kick",
+          "guard": "event.writer == 'b' && !held && !yielding && queued > 0",
+          "description": "As retake-route, for intents that waited.",
+          "effects": [
+            {
+              "emit": "twr-takeover",
               "payload": {
                 "writer": "'b'"
               }
@@ -56157,29 +56913,6 @@
           ]
         },
         {
-          "id": "twb-redirect",
-          "from": "twb-fenced",
-          "to": "twb-fenced",
-          "on": "twr-route",
-          "guard": "event.writer == 'b'",
-          "effects": [
-            {
-              "set": "routed",
-              "to": "routed + 1"
-            },
-            {
-              "set": "redirected",
-              "to": "redirected + 1"
-            },
-            {
-              "emit": "twr-redirected",
-              "payload": {
-                "writer": "'b'"
-              }
-            }
-          ]
-        },
-        {
           "id": "twb-reply-early",
           "from": "twb-deciding",
           "to": "twb-appending",
@@ -56203,7 +56936,8 @@
               "payload": {
                 "epoch": "epoch",
                 "writer": "'b'",
-                "count": "inflight"
+                "count": "inflight",
+                "base": "base"
               }
             }
           ]
@@ -56220,7 +56954,49 @@
               "payload": {
                 "epoch": "epoch",
                 "writer": "'b'",
-                "count": "inflight"
+                "count": "inflight",
+                "base": "base"
+              }
+            }
+          ]
+        },
+        {
+          "id": "twb-acked-held",
+          "from": "twb-appending",
+          "to": "twb-ready",
+          "on": "twr-appended",
+          "guard": "event.writer == 'b' && held",
+          "effects": [
+            {
+              "set": "replied",
+              "to": "replied + inflight"
+            },
+            {
+              "set": "repliedHeld",
+              "to": "repliedHeld + inflight"
+            },
+            {
+              "set": "base",
+              "to": "base + inflight"
+            },
+            {
+              "set": "inflight",
+              "to": "0"
+            },
+            {
+              "set": "retakes",
+              "to": "0"
+            },
+            {
+              "emit": "twr-replied",
+              "payload": {
+                "writer": "'b'"
+              }
+            },
+            {
+              "emit": "twr-kick",
+              "payload": {
+                "writer": "'b'"
               }
             }
           ]
@@ -56245,6 +57021,10 @@
               "to": "0"
             },
             {
+              "set": "retakes",
+              "to": "0"
+            },
+            {
               "emit": "twr-replied",
               "payload": {
                 "writer": "'b'"
@@ -56259,28 +57039,151 @@
           ]
         },
         {
-          "id": "twb-refused",
+          "id": "twb-fenced-retake",
           "from": "twb-appending",
-          "to": "twb-fenced",
+          "to": "twb-appending",
           "on": "twr-fenced",
-          "guard": "event.writer == 'b'",
+          "guard": "event.writer == 'b' && retakes < 2",
+          "description": "Fenced: nothing was committed. The batch is decided again in the next batch, ahead of what waited, on the state the refusal names (the generation the store found, which the next load returns); for YIELD it does not take the tenant back (RETAKES = 2).",
           "effects": [
             {
-              "set": "redirected",
-              "to": "redirected + inflight + queued"
-            },
-            {
               "set": "inflight",
-              "to": "0"
+              "to": "inflight + queued"
             },
             {
               "set": "queued",
               "to": "0"
             },
             {
-              "emit": "twr-redirected",
+              "set": "retakes",
+              "to": "retakes + 1"
+            },
+            {
+              "set": "held",
+              "to": "false"
+            },
+            {
+              "set": "yielding",
+              "to": "true"
+            },
+            {
+              "set": "base",
+              "to": "event.length"
+            },
+            {
+              "set": "epoch",
+              "to": "event.epoch"
+            },
+            {
+              "emit": "twr-yield-over",
+              "after": 10,
               "payload": {
                 "writer": "'b'"
+              },
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            },
+            {
+              "emit": "twr-append",
+              "payload": {
+                "epoch": "epoch",
+                "writer": "'b'",
+                "count": "inflight",
+                "base": "base"
+              }
+            }
+          ]
+        },
+        {
+          "id": "twb-fenced",
+          "from": "twb-appending",
+          "to": "twb-ready",
+          "on": "twr-fenced",
+          "guard": "event.writer == 'b'",
+          "description": "Fenced for the third time: the batch is answered as not committed, for the caller to send again.",
+          "effects": [
+            {
+              "set": "notCommitted",
+              "to": "notCommitted + inflight"
+            },
+            {
+              "set": "inflight",
+              "to": "0"
+            },
+            {
+              "set": "retakes",
+              "to": "0"
+            },
+            {
+              "emit": "twr-not-committed",
+              "payload": {
+                "writer": "'b'"
+              }
+            },
+            {
+              "set": "held",
+              "to": "false"
+            },
+            {
+              "set": "yielding",
+              "to": "true"
+            },
+            {
+              "set": "base",
+              "to": "event.length"
+            },
+            {
+              "set": "epoch",
+              "to": "event.epoch"
+            },
+            {
+              "emit": "twr-yield-over",
+              "after": 10,
+              "payload": {
+                "writer": "'b'"
+              },
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            },
+            {
+              "emit": "twr-kick",
+              "payload": {
+                "writer": "'b'"
+              }
+            }
+          ]
+        },
+        {
+          "id": "twb-conflict",
+          "from": "twb-appending",
+          "to": "twb-appending",
+          "on": "twr-conflict",
+          "guard": "event.writer == 'b'",
+          "description": "Another commit landed since the batch was decided (a writer outside this one, or the other process during a yield): nothing was written, and the batch is decided again on the state the refusal names (the store's Conflict carries the generation it found).",
+          "effects": [
+            {
+              "set": "inflight",
+              "to": "inflight + queued"
+            },
+            {
+              "set": "queued",
+              "to": "0"
+            },
+            {
+              "set": "base",
+              "to": "event.length"
+            },
+            {
+              "emit": "twr-append",
+              "payload": {
+                "epoch": "epoch",
+                "writer": "'b'",
+                "count": "inflight",
+                "base": "base"
               }
             }
           ]
@@ -56301,6 +57204,71 @@
               "payload": {
                 "writer": "'b'"
               }
+            }
+          ]
+        },
+        {
+          "id": "twb-yield-over-ready",
+          "from": "twb-ready",
+          "to": "twb-ready",
+          "on": "twr-yield-over",
+          "guard": "event.writer == 'b'",
+          "effects": [
+            {
+              "set": "yielding",
+              "to": "false"
+            }
+          ]
+        },
+        {
+          "id": "twb-yield-over-deciding",
+          "from": "twb-deciding",
+          "to": "twb-deciding",
+          "on": "twr-yield-over",
+          "guard": "event.writer == 'b'",
+          "effects": [
+            {
+              "set": "yielding",
+              "to": "false"
+            }
+          ]
+        },
+        {
+          "id": "twb-yield-over-appending",
+          "from": "twb-appending",
+          "to": "twb-appending",
+          "on": "twr-yield-over",
+          "guard": "event.writer == 'b'",
+          "effects": [
+            {
+              "set": "yielding",
+              "to": "false"
+            }
+          ]
+        },
+        {
+          "id": "twb-yield-over-recovering",
+          "from": "twb-recovering",
+          "to": "twb-recovering",
+          "on": "twr-yield-over",
+          "guard": "event.writer == 'b'",
+          "effects": [
+            {
+              "set": "yielding",
+              "to": "false"
+            }
+          ]
+        },
+        {
+          "id": "twb-yield-over-standby",
+          "from": "twb-standby",
+          "to": "twb-standby",
+          "on": "twr-yield-over",
+          "guard": "event.writer == 'b'",
+          "effects": [
+            {
+              "set": "yielding",
+              "to": "false"
             }
           ]
         }
@@ -73436,6 +74404,13 @@
       "kind": "enable-transition",
       "transition": "ftl-act-unchecked",
       "description": "The defect FE-061 forbids: a tab paused while leading resumes and does the work it finds due before it learns its lock was stolen."
+    },
+    {
+      "id": "defect-twr-ignore-position",
+      "name": "The log accepts an append at a stale position",
+      "kind": "enable-transition",
+      "transition": "tl-accept-any-position",
+      "description": "The defect the generation counter in the store's guard forbids: a commit decided before another commit of the same nonce is accepted, so its decision did not see that commit (TWR-002, D-PERF-1)."
     }
   ],
   "scenarios": [
@@ -88413,7 +89388,7 @@
     {
       "id": "twr-writer-pauses",
       "name": "A paused writer resumes after a takeover",
-      "description": "Writer A decides an intent and pauses before appending it; writer B takes over and writes; A resumes and appends under the superseded lease.",
+      "description": "Writer A decides an intent and pauses before appending it; writer B takes over; A resumes and appends under the superseded nonce, is fenced, and decides the intent again on the state it loads; B then writes.",
       "behaviors": [
         "twr-lease-flow",
         "twr-log-flow",
@@ -88443,7 +89418,7 @@
           }
         },
         {
-          "at": 8,
+          "at": 10,
           "event": "twr-intent"
         }
       ]
@@ -92165,6 +93140,63 @@
           "event": "sr-request",
           "payload": {
             "session-id": "s_1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "twr-two-processes",
+      "name": "Two processes serve one tenant for a while",
+      "description": "A routing fault, as in a deployment that replaces one process by another: writer A holds the tenant; writer B takes it over while requests still reach A. A's next append is fenced; A decides it again without an epoch on the state it loads, racing B's appends under the store's generation check; once its yield is over, a request that reaches A takes the tenant back and fences B in turn.",
+      "behaviors": [
+        "twr-lease-flow",
+        "twr-log-flow",
+        "twr-writer-a-flow",
+        "twr-writer-b-flow"
+      ],
+      "faults": [],
+      "steps": [
+        {
+          "at": 0,
+          "event": "twr-takeover",
+          "payload": {
+            "writer": "a"
+          }
+        },
+        {
+          "at": 2,
+          "event": "twr-intent"
+        },
+        {
+          "at": 6,
+          "event": "twr-takeover",
+          "payload": {
+            "writer": "b"
+          }
+        },
+        {
+          "at": 8,
+          "event": "twr-route",
+          "payload": {
+            "writer": "a"
+          }
+        },
+        {
+          "at": 9,
+          "event": "twr-intent"
+        },
+        {
+          "at": 20,
+          "event": "twr-route",
+          "payload": {
+            "writer": "a"
+          }
+        },
+        {
+          "at": 21,
+          "event": "twr-route",
+          "payload": {
+            "writer": "b"
           }
         }
       ]
