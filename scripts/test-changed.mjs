@@ -15,6 +15,7 @@
 // A change to the root manifests or the lock file selects every package. Selection reads manifests
 // only (scripts/test-select.mjs). It does not run the browser suites, `lake build`, `cargo clippy`
 // or the audits; those stay with the gate (`npm run spec`).
+import { webTestFiles } from './web-tests.mjs';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -75,7 +76,7 @@ function main(argv) {
   const steps = [];
   if (scope.packages.length) steps.push(['cargo test', 'cargo', cargoArgs(scope, targets), env]);
   if (scope.web) {
-    steps.push(['web tests', process.execPath, ['--test', 'web/test/kernel.test.js', 'web/test/client.test.js', 'web/test/tenant-ui.test.js'], {}]);
+    steps.push(['web tests', process.execPath, ['--test', ...webTestFiles(root)], {}]);
     steps.push(['type check', process.execPath, [join(root, 'node_modules', 'typescript', 'bin', 'tsc'), '-p', 'web/jsconfig.json'], {}]);
   }
   if (scope.scripts) {

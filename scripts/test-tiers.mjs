@@ -24,6 +24,7 @@
 // test phase is held to it too) and `binaryCapSeconds`
 // for any one test binary's run. The gate measures both from the run it makes and fails over either;
 // `measured` in the tier list is the last recorded run (`times --write`), which `check` judges too.
+import { webTestFiles } from './web-tests.mjs';
 import { spawnSync } from 'node:child_process';
 import { arch, cpus, platform } from 'node:os';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -302,7 +303,7 @@ export function main(argv, tiersPath = TIERS_FILE) {
     process.stdout.write(done.stdout ?? '');
     process.stderr.write(done.stderr ?? '');
     const testSeconds = parseCargoLog(done.stdout ?? '').reduce((sum, r) => sum + r.seconds, 0);
-    const web = run(process.execPath, ['--test', 'web/test/kernel.test.js', 'web/test/client.test.js', 'web/test/tenant-ui.test.js']);
+    const web = run(process.execPath, ['--test', ...webTestFiles(root)]);
     const over = testSeconds > tiers.budgetSeconds;
     console.log(`routine tier: ${testSeconds.toFixed(1)} s of test time (budget ${tiers.budgetSeconds} s, compilation excluded), ${((Date.now() - started) / 1000).toFixed(0)} s wall with compilation`);
     if (over) console.log('FAIL  the routine tier is over its budget: record the new times (node scripts/test-tiers.mjs times <log> --write) and move the slowest binaries to the full tier');
