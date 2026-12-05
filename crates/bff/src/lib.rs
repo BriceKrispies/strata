@@ -29,7 +29,7 @@ pub mod webhooks;
 use serde_json::json;
 use std::collections::BTreeMap;
 use std::future::Future;
-use std::net::{IpAddr, SocketAddr};
+use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::atomic::AtomicI64;
 use std::sync::Arc;
@@ -64,7 +64,7 @@ pub struct Config {
     pub token_secret: Option<String>,
     /// Proxies in front of this process whose `X-Forwarded-For` is believed (exact addresses).
     /// Empty when browsers connect directly. See [`limits::client_address`].
-    pub trusted_proxies: Vec<IpAddr>,
+    pub trusted_proxies: Vec<crate::limits::ProxyNet>,
     /// Sockets one session and one source address may hold.
     pub limits: limits::Limits,
 }

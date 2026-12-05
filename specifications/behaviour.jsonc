@@ -5,10 +5,58 @@
   "claims": [
     {"id":"m-link-accepted-once","kind":"invariant","models":"idn-003","statement":"In the emailed link scenarios, one link yields at most one session.","evaluate":{"method":"state-invariant","scenarios":["link-used-twice","link-presented-late","link-presented-elsewhere","link-presentation-duplicated"],"expr":"emailed-link-flow.sessions <= 1","negatives":[{"scenario":"link-used-twice","faults":["defect-link-replay"]},{"scenario":"link-presentation-duplicated","faults":["defect-link-replay"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-link-accepted-in-time","kind":"temporal","models":"idn-003","statement":"A link presented in the requesting browser within its lifetime yields a session.","evaluate":{"method":"eventually","scenarios":["link-used-twice"],"occurs":{"event":"ml-session-issued"},"negatives":[{"scenario":"link-used-twice","faults":["link-acceptance-disabled"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction","a-tick"],"faultBasis":"restatement"},
-    {"id":"m-late-link-refused","kind":"temporal","models":"idn-004","statement":"A link presented after its lifetime yields no session.","evaluate":{"method":"never","scenarios":["link-presented-late","link-presented-after-delay"],"occurs":{"event":"ml-session-issued"},"negatives":[{"scenario":"link-presented-late","faults":["defect-link-lifetime-unchecked"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction","a-tick"],"faultBasis":"fault"},
+    {"id":"m-late-link-refused","kind":"temporal","models":"idn-004","statement":"A link yields no session after its lifetime: no session is issued from a link more than 15 ticks after the link was issued, however late its presentation is made or arrives.","evaluate":{
+        "method": "quiet-after",
+        "scenarios": [
+          "link-presented-late",
+          "link-presented-after-delay"
+        ],
+        "trigger": {
+          "transition": "ml-issue"
+        },
+        "forbidden": {
+          "event": "ml-session-issued"
+        },
+        "bound": 15,
+        "negatives": [
+          {
+            "scenario": "link-presented-late",
+            "faults": [
+              "defect-link-lifetime-unchecked"
+            ]
+          },
+          {
+            "scenario": "link-presented-after-delay",
+            "faults": [
+              "defect-link-lifetime-unchecked"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction","a-tick"],"faultBasis":"fault"},
     {"id":"m-foreign-browser-refused","kind":"temporal","models":"idn-005","statement":"A link presented in a browser that did not request it yields no session.","evaluate":{"method":"never","scenarios":["link-presented-elsewhere","link-intercepted"],"occurs":{"event":"ml-session-issued"},"negatives":[{"scenario":"link-presented-elsewhere","faults":["defect-link-browser-unchecked"]},{"scenario":"link-intercepted","faults":["defect-link-browser-unchecked"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-emailed-link-flow-refined","kind":"temporal","models":"idn-003","statement":"The implementation of the emailed link, with its stored challenge and expiry, refines the emailed link model.","evaluate":{"method":"refines","behavior":"emailed-link-flow-impl","scenarios":["link-used-twice-impl","link-presented-late-impl","link-presented-elsewhere-impl","link-presented-after-delay-impl","link-presentation-duplicated-impl","link-intercepted-impl"]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"]},
-    {"id":"m-forged-callback-refused","kind":"temporal","models":"fed-001","statement":"A callback whose state matches no pending request yields no session.","evaluate":{"method":"never","scenarios":["oidc-forged-callback","oidc-provider-silent-forged-callback"],"occurs":{"event":"oidc-session-issued"},"negatives":[{"scenario":"oidc-forged-callback","faults":["defect-oidc-state-unchecked"]},{"scenario":"oidc-provider-silent-forged-callback","faults":["defect-oidc-state-unchecked"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction","a-provider-signatures"],"faultBasis":"fault"},
+    {"id":"m-forged-callback-refused","kind":"invariant","models":"fed-001","statement":"Every federated session is issued on a callback whose state matched the pending request: no session is issued on a forged callback, whether the genuine callback arrives, is lost, or races a forged one.","evaluate":{
+        "method": "state-invariant",
+        "scenarios": [
+          "oidc-forged-callback",
+          "oidc-provider-silent-forged-callback"
+        ],
+        "expr": "oidc-callback-flow.federatedSessions == oidc-callback-flow.matchedSessions",
+        "negatives": [
+          {
+            "scenario": "oidc-forged-callback",
+            "faults": [
+              "defect-oidc-state-unchecked"
+            ]
+          },
+          {
+            "scenario": "oidc-provider-silent-forged-callback",
+            "faults": [
+              "defect-oidc-state-unchecked"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction","a-provider-signatures"],"faultBasis":"fault"},
     {"id":"m-matching-callback-accepted","kind":"temporal","models":"fed-001","statement":"A callback that carries the pending state yields a session.","evaluate":{"method":"eventually","scenarios":["oidc-sign-in"],"occurs":{"event":"oidc-session-issued"},"negatives":[{"scenario":"oidc-sign-in","faults":["oidc-acceptance-disabled"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction","a-provider-signatures"],"faultBasis":"restatement"},
     {"id":"m-oidc-callback-flow-refined","kind":"temporal","models":"fed-001","statement":"The implementation of the provider sign-in callback refines the callback model.","evaluate":{"method":"refines","behavior":"oidc-callback-flow-impl","scenarios":["oidc-sign-in-impl","oidc-forged-callback-impl","oidc-provider-silent-forged-callback-impl"]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"]},
     {"id":"m-revocation-bounded","kind":"invariant","models":"idn-013","statement":"The gateway never accepts a session 5 ticks or more after it was revoked, whether or not the revocation notice arrives.","evaluate":{"method":"state-invariant","scenarios":["revocation-heard","revocation-notice-lost"],"expr":"!gateway-session-flow.staleAccept","negatives":[{"scenario":"revocation-notice-lost","faults":["defect-gateway-no-recheck"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction","a-clock-skew","a-tick"],"faultBasis":"fault"},
@@ -21,7 +69,33 @@
     {"id":"m-edge-copy-flow-refined","kind":"temporal","models":"edg-006","statement":"The implementation of the edge copy of a page refines the edge copy model.","evaluate":{"method":"refines","behavior":"edge-copy-flow-impl","scenarios":["page-purged-impl","page-purge-lost-impl"]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"]},
     {"id":"m-origin-content-flow-refined","kind":"temporal","models":"edg-006","statement":"The implementation of the origin page version refines the origin content model.","evaluate":{"method":"refines","behavior":"origin-content-flow-impl","scenarios":["page-purged-impl","page-purge-lost-impl"]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"]},
     {"id":"m-active-means-ready","kind":"invariant","models":"ten-002","statement":"A tenant reported as active has its layout applied and its template installed.","evaluate":{"method":"state-invariant","scenarios":["tenant-provisioned","tenant-provisioning-fails","tenant-provisioning-fails-late"],"expr":"provisioning-flow.active => provisioning-flow.layout && provisioning-flow.template","negatives":[{"scenario":"tenant-provisioned","faults":["defect-early-activation"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
-    {"id":"m-failed-provisioning-not-active","kind":"temporal","models":"ten-003","statement":"A provisioning run that fails never reports the tenant as active.","evaluate":{"method":"never","scenarios":["tenant-provisioning-fails","tenant-provisioning-fails-late"],"occurs":{"event":"pv-activated"},"negatives":[{"scenario":"tenant-provisioning-fails","faults":["defect-early-activation"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
+    {"id":"m-failed-provisioning-not-active","kind":"temporal","models":"ten-003","statement":"A provisioning run that fails, whether while applying the layout or while installing the template, never reports the tenant as active.","evaluate":{
+        "method": "never",
+        "scenarios": [
+          "tenant-provisioning-fails",
+          "tenant-provisioning-fails-installing"
+        ],
+        "occurs": {
+          "event": "pv-activated"
+        },
+        "trigger": {
+          "event": "pv-step-failed"
+        },
+        "negatives": [
+          {
+            "scenario": "tenant-provisioning-fails",
+            "faults": [
+              "defect-early-activation"
+            ]
+          },
+          {
+            "scenario": "tenant-provisioning-fails-installing",
+            "faults": [
+              "defect-early-activation"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-provisioning-flow-refined","kind":"temporal","models":"ten-002","statement":"The implementation of tenant provisioning, with its tenant record and its steps, refines the provisioning model.","evaluate":{"method":"refines","behavior":"provisioning-flow-impl","scenarios":["tenant-provisioned-impl","tenant-provisioning-fails-impl","tenant-provisioning-fails-late-impl"]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"]},
     {"id":"m-applied-means-cleared","kind":"invariant","models":"agt-011","statement":"An applied change was projected, and was either classed as safe or approved.","evaluate":{"method":"state-invariant","scenarios":["safe-change-applied","risky-change-approved","risky-change-rejected","risky-change-approval-in-transit"],"expr":"proposal-flow.applied => proposal-flow.projected && proposal-flow.cleared","negatives":[{"scenario":"risky-change-approved","faults":["defect-apply-unapproved"]},{"scenario":"risky-change-approval-in-transit","faults":["defect-apply-unapproved"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-rejected-change-not-applied","kind":"temporal","models":"agt-011","statement":"A rejected change is never applied.","evaluate":{"method":"never","scenarios":["risky-change-rejected","rejected-change-apply-redelivered"],"occurs":{"event":"cp-applied"},"negatives":[{"scenario":"risky-change-rejected","faults":["defect-apply-rejected"]},{"scenario":"rejected-change-apply-redelivered","faults":["defect-apply-rejected"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
@@ -49,12 +123,99 @@
     {"id":"m-backup-archive-private","kind":"structural","models":"arc-111","statement":"No component other than the tenant database, the control plane, the PostgreSQL adapter, the tenant file replication and the file store has a data relationship to the backup archive (telemetry observation excepted, OBS-003).","evaluate":{"method":"no-relationship","from":["kernel","substrate","store-contract","sqlite-adapter","control-database","identity-service","runtime","gateway","automation-worker","connector-runner","copy-store","delivery-network","delivery-network-control","agent-gateway","telemetry-pipeline","audit-log","key-service","mail-service","external-identity-provider","web-application","simulator","verification","agent","limit-store","fleet-reporting","product-module","external-endpoint","notice-queue","search-index","notification-service","conversation-service","model-provider","local-model-adapter","operator-console","outbound-gate","upload-scanner","mail-dispatcher","release-controller","release-pipeline","image-registry","traffic-switch","subject-rights-service","agent-traffic-switch","migration-job","platform-audit-store","cell"],"to":"backup-archive","transitive":false,"kinds":["depends-on","calls","data-flow","publishes","subscribes","reads","writes"]},"assumptions":["a-model-abstraction"]},
     {"id":"m-inbound-repeat-single-run","kind":"invariant","models":"int-151","statement":"In the repeated inbound delivery scenario, a repeated delivery of one event starts no second run.","evaluate":{"method":"state-invariant","scenarios":["inbound-repeated-delivery","inbound-delivery-redelivered"],"expr":"inbound-run-flow.runs <= 1","negatives":[{"scenario":"inbound-repeated-delivery","faults":["defect-webhook-no-dedupe"]},{"scenario":"inbound-delivery-redelivered","faults":["defect-webhook-no-dedupe"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-inbound-run-flow-refined","kind":"temporal","models":"int-151","statement":"The implementation of the inbound event handling refines the inbound run model.","evaluate":{"method":"refines","behavior":"inbound-run-flow-impl","scenarios":["inbound-repeated-delivery-impl","inbound-delivery-redelivered-impl"]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"]},
-    {"id":"m-preview-expired-refused","kind":"temporal","models":"cms-159","statement":"A preview link presented after its expiry shows no draft.","evaluate":{"method":"never","scenarios":["preview-presented-late","preview-presentation-in-transit"],"occurs":{"event":"pl-shown"},"negatives":[{"scenario":"preview-presented-late","faults":["defect-preview-unchecked"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction","a-tick"],"faultBasis":"fault"},
+    {"id":"m-preview-expired-refused","kind":"temporal","models":"cms-159","statement":"A preview link shows no draft from its expiry on: no draft is shown 15 ticks or more after the link was issued, however late its presentation is made or arrives.","evaluate":{
+        "method": "quiet-after",
+        "scenarios": [
+          "preview-presented-late",
+          "preview-presentation-in-transit"
+        ],
+        "trigger": {
+          "transition": "pl-link-issued"
+        },
+        "forbidden": {
+          "event": "pl-shown"
+        },
+        "bound": 14,
+        "negatives": [
+          {
+            "scenario": "preview-presented-late",
+            "faults": [
+              "defect-preview-unchecked"
+            ]
+          },
+          {
+            "scenario": "preview-presentation-in-transit",
+            "faults": [
+              "defect-preview-unchecked"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction","a-tick"],"faultBasis":"fault"},
     {"id":"m-preview-link-flow-refined","kind":"temporal","models":"cms-159","statement":"The implementation of the preview link, with its stored expiry, refines the preview link model.","evaluate":{"method":"refines","behavior":"preview-link-flow-impl","scenarios":["preview-presented-late-impl","preview-presentation-in-transit-impl"]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"]},
     {"id":"m-cv-applied-after-confirmation","kind":"invariant","models":"cnv-206","statement":"A change the assistant applied was confirmed by the person first.","evaluate":{"method":"state-invariant","scenarios":["cv-confirmed-apply","cv-unconfirmed-apply","cv-cancelled-preview","cv-confirmation-in-transit"],"expr":"cv-change-flow.applied => cv-change-flow.confirmed","negatives":[{"scenario":"cv-unconfirmed-apply","faults":["defect-cv-apply-unconfirmed"]},{"scenario":"cv-confirmation-in-transit","faults":["defect-cv-apply-unconfirmed"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
-    {"id":"m-cv-unconfirmed-never-applied","kind":"temporal","models":"cnv-206","statement":"A change applied before the person confirmed it never commits.","evaluate":{"method":"never","scenarios":["cv-unconfirmed-apply","cv-apply-before-delayed-confirmation"],"occurs":{"event":"cv-applied"},"negatives":[{"scenario":"cv-unconfirmed-apply","faults":["defect-cv-apply-unconfirmed"]},{"scenario":"cv-apply-before-delayed-confirmation","faults":["defect-cv-apply-unconfirmed"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
+    {"id":"m-cv-unconfirmed-never-applied","kind":"temporal","models":"cnv-206","statement":"An apply request that comes before the confirmation commits nothing: every commit of a change comes after the person confirmed it, even when the confirmation is overtaken in transit.","evaluate":{
+        "method": "precedes",
+        "scenarios": [
+          "cv-unconfirmed-apply",
+          "cv-apply-before-delayed-confirmation",
+          "cv-confirmation-in-transit"
+        ],
+        "first": {
+          "transition": "cf-confirm"
+        },
+        "then": {
+          "event": "cv-applied"
+        },
+        "negatives": [
+          {
+            "scenario": "cv-unconfirmed-apply",
+            "faults": [
+              "defect-cv-apply-unconfirmed"
+            ]
+          },
+          {
+            "scenario": "cv-apply-before-delayed-confirmation",
+            "faults": [
+              "defect-cv-apply-unconfirmed"
+            ]
+          },
+          {
+            "scenario": "cv-confirmation-in-transit",
+            "faults": [
+              "defect-cv-apply-unconfirmed"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-cv-change-flow-refined","kind":"temporal","models":"cnv-206","statement":"The implementation of the conversation change, with its stored pending action, refines the change model.","evaluate":{"method":"refines","behavior":"cv-change-flow-impl","scenarios":["cv-confirmed-apply-impl","cv-unconfirmed-apply-impl","cv-cancelled-preview-impl","cv-confirmation-in-transit-impl","cv-apply-before-delayed-confirmation-impl"]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"]},
-    {"id":"m-cv-stale-authority-refused","kind":"temporal","models":"cnv-203","statement":"An operation whose permission was withdrawn before it runs never commits.","evaluate":{"method":"never","scenarios":["cv-withdrawn-before-run","cv-run-in-transit-past-withdrawal"],"occurs":{"event":"cv-operation-committed"},"negatives":[{"scenario":"cv-withdrawn-before-run","faults":["defect-cv-apply-stale"]},{"scenario":"cv-run-in-transit-past-withdrawal","faults":["defect-cv-apply-stale"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
+    {"id":"m-cv-stale-authority-refused","kind":"temporal","models":"cnv-203","statement":"An operation runs on the permission held when it runs: once the permission is withdrawn, no operation commits, even one requested before the withdrawal that arrives after it.","evaluate":{
+        "method": "quiet-after",
+        "scenarios": [
+          "cv-withdrawn-before-run",
+          "cv-run-in-transit-past-withdrawal"
+        ],
+        "trigger": {
+          "transition": "ca-withdraw"
+        },
+        "forbidden": {
+          "event": "cv-operation-committed"
+        },
+        "bound": 0,
+        "negatives": [
+          {
+            "scenario": "cv-withdrawn-before-run",
+            "faults": [
+              "defect-cv-apply-stale"
+            ]
+          },
+          {
+            "scenario": "cv-run-in-transit-past-withdrawal",
+            "faults": [
+              "defect-cv-apply-stale"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-cv-permitted-operation-commits","kind":"temporal","models":"cnv-203","statement":"An operation run while its permission holds commits.","evaluate":{"method":"eventually","scenarios":["cv-permitted-run"],"occurs":{"event":"cv-operation-committed"},"negatives":[{"scenario":"cv-permitted-run","faults":["cv-run-disabled"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-cv-authority-flow-refined","kind":"temporal","models":"cnv-203","statement":"The implementation of the conversation operation authority check refines the authority model.","evaluate":{"method":"refines","behavior":"cv-authority-flow-impl","scenarios":["cv-withdrawn-before-run-impl","cv-permitted-run-impl","cv-run-in-transit-past-withdrawal-impl"]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"]},
     {"id":"m-conversation-reaches-data-through-store","kind":"structural","models":"cnv-226","statement":"Every path from the conversation service to a tenant database passes through the store contract.","evaluate":{"method":"only-via","from":"conversation-service","to":"tenant-database","via":"store-contract"},"assumptions":["a-model-abstraction"]},
@@ -68,8 +229,45 @@
     {"id":"m-connector-runner-isolated","kind":"structural","models":"wfl-256","statement":"The connector runner has no path to a platform component other than the outbound gate and the key service; components outside the platform (category external) are reached only through the outbound gate.","evaluate":{"method":"no-relationship","from":"connector-runner","to":["kernel","substrate","store-contract","sqlite-adapter","postgres-adapter","tenant-database","control-plane","control-database","identity-service","runtime","gateway","automation-worker","copy-store","file-store","agent-gateway","telemetry-pipeline","audit-log","web-application","simulator","verification","agent","limit-store","backup-archive","fleet-reporting","product-module","notice-queue","search-index","notification-service","conversation-service","local-model-adapter","operator-console","upload-scanner","mail-dispatcher","release-controller","release-pipeline","image-registry","traffic-switch","subject-rights-service","agent-traffic-switch","migration-job","platform-audit-store","cell","tenant-replication"],"transitive":true},"assumptions":["a-model-abstraction"]},
     {"id":"m-trigger-chain-bounded","kind":"invariant","models":"sch-300","statement":"A chain of triggers creates no more jobs than the hop limit of eight (D-700) allows.","evaluate":{"method":"state-invariant","scenarios":["trigger-chain-runaway","trigger-chain-reentered"],"expr":"trigger-chain-flow.accepted <= 8","negatives":[{"scenario":"trigger-chain-runaway","faults":["defect-trigger-loop-unbounded"]},{"scenario":"trigger-chain-reentered","faults":["defect-trigger-loop-unbounded"]}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-trigger-chain-flow-refined","kind":"temporal","models":"sch-300","statement":"The implementation machine of Trigger chain refines its model: every step it takes is a step the model takes from the mapped state, or a step the model does not see.","evaluate":{"method":"refines","behavior":"trigger-chain-flow-impl"},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
-    {"id":"m-outage-no-acceptance","kind":"temporal","models":"idn-300","statement":"While a session lookup is unanswered, the gateway accepts no request that needs a session.","evaluate":{"method":"never","scenarios":["identity-unreachable"],"occurs":{"event":"sr-accepted"},"negatives":[{"scenario":"identity-unreachable","faults":["defect-gateway-accepts-unanswered"]}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-tick"],"faultBasis":"fault"},
-    {"id":"m-outage-refusal-given","kind":"temporal","models":"idn-300","statement":"A request that needs a session and meets an unanswered lookup is refused with the outage named.","evaluate":{"method":"eventually","scenarios":["identity-unreachable"],"occurs":{"event":"sr-unavailable"},"negatives":[{"scenario":"identity-unreachable","faults":["outage-refusal-disabled"]}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-tick"],"faultBasis":"fault"},
+    {"id":"m-outage-no-acceptance","kind":"invariant","models":"idn-300","statement":"While a session lookup is unanswered, the gateway accepts no request that needs a session: whenever the gateway is waiting for the identity service, no request has been accepted during a wait, whether the answer comes, is lost, or is never given.","evaluate":{
+        "method": "state-invariant",
+        "scenarios": [
+          "identity-unreachable",
+          "identity-silent"
+        ],
+        "expr": "gateway-session-flow.state == 'gs-checking' => !gateway-session-flow.acceptedUnanswered",
+        "negatives": [
+          {
+            "scenario": "identity-unreachable",
+            "faults": [
+              "defect-gateway-accepts-unanswered"
+            ]
+          },
+          {
+            "scenario": "identity-silent",
+            "faults": [
+              "defect-gateway-accepts-unanswered"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-tick"],"faultBasis":"fault"},
+    {"id":"m-outage-refusal-given","kind":"temporal","models":"idn-300","statement":"While the identity service answers no lookup, a request that needs a session and meets the unanswered lookup is refused with the outage named.","evaluate":{
+        "method": "eventually",
+        "scenarios": [
+          "identity-silent"
+        ],
+        "occurs": {
+          "event": "sr-unavailable"
+        },
+        "negatives": [
+          {
+            "scenario": "identity-silent",
+            "faults": [
+              "outage-refusal-disabled"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-tick"],"faultBasis":"fault"},
     {"id":"m-gateway-outage-flow-refined","kind":"temporal","models":"idn-300","statement":"The implementation of the gateway copy of a session refines the gateway session model during an identity outage: every step it takes is a step the model takes from the mapped state, or a step the model does not see.","evaluate":{
         "method": "refines",
         "behavior": "gateway-session-flow-impl",
@@ -106,7 +304,34 @@
     {"id":"m-audit-chain-survives-erasure","kind":"invariant","models":"prv-359","statement":"In the model, sealing the entries of an erased principal does not clear the audit chain's validity flag.","evaluate":{"method":"state-invariant","scenarios":["audit-erasure","audit-erasure-redelivered"],"expr":"audit-chain-flow.chainOk","negatives":[{"scenario":"audit-erasure","faults":["defect-audit-rewrites-entry"]},{"scenario":"audit-erasure-redelivered","faults":["defect-audit-rewrites-entry"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-audit-chain-flow-refined","kind":"temporal","models":"prv-359","statement":"The implementation machine of Audit chain under erasure refines its model: every step it takes is a step the model takes from the mapped state, or a step the model does not see.","evaluate":{"method":"refines","behavior":"audit-chain-flow-impl"},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-support-only-via-store","kind":"structural","models":"prv-367","statement":"Every path from the operator console to a tenant database passes through the store contract.","evaluate":{"method":"only-via","from":"operator-console","to":"tenant-database","via":"store-contract"},"assumptions":["a-model-abstraction"]},
-    {"id":"m-halted-agent-applies-nothing","kind":"temporal","models":"ags-419","statement":"After an anomaly halts an agent, no operation of that agent is applied.","evaluate":{"method":"never","scenarios":["anomaly-then-operation","operation-in-transit-at-halt"],"occurs":{"event":"ah-applied"},"negatives":[{"scenario":"anomaly-then-operation","faults":["defect-halt-ignored"]},{"scenario":"operation-in-transit-at-halt","faults":["defect-halt-ignored"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
+    {"id":"m-halted-agent-applies-nothing","kind":"temporal","models":"ags-419","statement":"Once an anomaly halts an agent, no operation of that agent is applied, including one sent before the halt that arrives after it; an operation applied before the halt is not affected.","evaluate":{
+        "method": "quiet-after",
+        "scenarios": [
+          "anomaly-then-operation",
+          "operation-in-transit-at-halt"
+        ],
+        "trigger": {
+          "transition": "ah-trip"
+        },
+        "forbidden": {
+          "event": "ah-applied"
+        },
+        "bound": 0,
+        "negatives": [
+          {
+            "scenario": "anomaly-then-operation",
+            "faults": [
+              "defect-halt-ignored"
+            ]
+          },
+          {
+            "scenario": "operation-in-transit-at-halt",
+            "faults": [
+              "defect-halt-ignored"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-anomaly-halts","kind":"temporal","models":"ags-418","statement":"A tripped anomaly rule halts the agent it concerns.","evaluate":{"method":"eventually","scenarios":["anomaly-then-operation"],"occurs":{"event":"ah-halted"},"negatives":[{"scenario":"anomaly-then-operation","faults":["ah-trip-disabled"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-running-agent-applies","kind":"temporal","models":"ags-418","statement":"An agent that has not been halted applies the operation it is asked to perform.","evaluate":{"method":"eventually","scenarios":["operation-when-running"],"occurs":{"event":"ah-applied"},"negatives":[{"scenario":"operation-when-running","faults":["ah-apply-disabled"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-agent-halt-flow-refined","kind":"temporal","models":"ags-419","statement":"The implementation machine of Agent halt refines its model: every step it takes is a step the model takes from the mapped state, or a step the model does not see.","evaluate":{"method":"refines","behavior":"agent-halt-flow-impl"},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
@@ -121,7 +346,30 @@
     {"id":"m-release-controller-no-tenant-data","kind":"structural","models":"rel-580","statement":"The release controller has no relationship of any kind, calls and instructions included, to a tenant database, a copy store or a file store.","evaluate":{"method":"no-relationship","from":"release-controller","to":["tenant-database","copy-store","file-store"],"transitive":false},"assumptions":["a-model-abstraction"]},
     {"id":"m-release-controller-tenant-data-only-via-lifecycle","kind":"structural","models":"rel-580","statement":"Every path from the release controller to a tenant database, a copy store or a file store passes through the control plane or the migration job. Instructions to the traffic switch are of the kind controls: they carry no request or tenant data, and the check follows the other kinds, calls included.","evaluate":{"method":"only-via","from":"release-controller","to":["tenant-database","copy-store","file-store"],"via":["control-plane","migration-job"],"kinds":["depends-on","calls","data-flow","publishes","subscribes","reads","writes"]},"assumptions":["a-model-abstraction"]},
     {"id":"m-platform-audit-store-apart","kind":"structural","models":"rel-580","statement":"The platform audit store has no path of any kind to a tenant database, a copy store, a file store or the store contract.","evaluate":{"method":"no-relationship","from":"platform-audit-store","to":["tenant-database","copy-store","file-store","store-contract"],"transitive":true},"assumptions":["a-model-abstraction"]},
-    {"id":"m-no-traffic-before-verification","kind":"temporal","models":"rel-566","statement":"A colour switch that is requested before the new colour is verified sends no public traffic to green.","evaluate":{"method":"never","scenarios":["switch-before-verification","switch-before-delayed-verification","switch-instruction-lost"],"occurs":{"event":"cs-traffic-green"},"negatives":[{"scenario":"switch-before-verification","faults":["defect-switch-unverified"]},{"scenario":"switch-before-delayed-verification","faults":["defect-switch-unverified"]}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-stage-parity"],"faultBasis":"fault"},
+    {"id":"m-no-traffic-before-verification","kind":"invariant","models":"rel-566","statement":"Green takes public traffic only once the release record names it verified: whenever traffic goes to green, green was verified first, even when a switch request overtakes a delayed verification result or the switch instruction is lost.","evaluate":{
+        "method": "state-invariant",
+        "scenarios": [
+          "switch-before-verification",
+          "switch-before-delayed-verification",
+          "switch-instruction-lost",
+          "verified-switch"
+        ],
+        "expr": "colour-switch-flow.state == 'cs-green' => colour-switch-flow.verified",
+        "negatives": [
+          {
+            "scenario": "switch-before-verification",
+            "faults": [
+              "defect-switch-unverified"
+            ]
+          },
+          {
+            "scenario": "switch-before-delayed-verification",
+            "faults": [
+              "defect-switch-unverified"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-stage-parity"],"faultBasis":"fault"},
     {"id":"m-green-takes-traffic-when-verified","kind":"temporal","models":"rel-566","statement":"A colour switch requested after the new colour is verified sends public traffic to green.","evaluate":{"method":"eventually","scenarios":["verified-switch"],"occurs":{"event":"cs-traffic-green"},"negatives":[{"scenario":"verified-switch","faults":["colour-switch-disabled"]}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-stage-parity"],"faultBasis":"restatement"},
     {"id":"m-rollback-restores-blue","kind":"temporal","models":"rel-568","statement":"In the model, a switch back sends public traffic to blue; that it deploys nothing is not checked.","evaluate":{"method":"eventually","scenarios":["rollback-then-request"],"occurs":{"event":"cs-traffic-blue"},"negatives":[{"scenario":"rollback-then-request","faults":["colour-rollback-disabled"]}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-switch-back-withdrawn-silent","kind":"temporal","models":"rel-577","statement":"A request after a switch back is served by no withdrawn colour.","evaluate":{"method":"never","scenarios":["rollback-then-request","request-in-flight-at-switch-back"],"occurs":{"event":"cs-served-withdrawn"},"negatives":[{"scenario":"rollback-then-request","faults":["defect-serve-withdrawn"]},{"scenario":"request-in-flight-at-switch-back","faults":["defect-serve-withdrawn"]}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
@@ -142,7 +390,34 @@
     {"id":"m-scl-feed-restore-new-sequence","kind":"invariant","models":"scl-039","statement":"A sequence issued after a restore orders after every sequence issued before it.","evaluate":{"method":"state-invariant","scenarios":["feed-restore"],"expr":"feed-publisher.reused == 0","negatives":[{"scenario":"feed-restore","faults":["defect-feed-restore-same-epoch"]}]},"faultModel":"fault-model-data-at-scale","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-migration-finishes","kind":"temporal","models":"mig-554","statement":"A migration run that stops and resumes reaches its end.","evaluate":{"method":"eventually","scenarios":["migration-interrupted-resumed"],"occurs":{"event":"mg-done"},"negatives":[{"scenario":"migration-interrupted-resumed","faults":["migration-batches-disabled"]}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-database-commit"],"faultBasis":"restatement"},
     {"id":"m-migration-batch-flow-refined","kind":"temporal","models":"mig-554","statement":"The implementation machine of Migration run in batches refines its model: every step it takes is a step the model takes from the mapped state, or a step the model does not see.","evaluate":{"method":"refines","behavior":"migration-batch-flow-impl"},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
-    {"id":"m-writes-refused-while-frozen","kind":"temporal","models":"mig-568","statement":"In the model, a write to a moving tenant during its read-only window is refused; the 60-second bound of MIG-568 is not modelled.","evaluate":{"method":"never","scenarios":["move-write-during-freeze","move-write-in-flight"],"occurs":{"event":"tm-write-accepted"},"negatives":[{"scenario":"move-write-during-freeze","faults":["defect-write-during-freeze"]},{"scenario":"move-write-in-flight","faults":["defect-write-during-freeze"]}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-database-commit"],"faultBasis":"fault"},
+    {"id":"m-writes-refused-while-frozen","kind":"temporal","models":"mig-568","statement":"In the model, once the source of a moving tenant is frozen for its read-only window, no write to it is accepted, including a write sent during the copy that arrives after the freeze; a write accepted before the freeze is carried over by the final synchronisation. The 60-second bound of MIG-568 is not modelled.","evaluate":{
+        "method": "quiet-after",
+        "scenarios": [
+          "move-write-during-freeze",
+          "move-write-in-flight"
+        ],
+        "trigger": {
+          "transition": "tm-freeze"
+        },
+        "forbidden": {
+          "event": "tm-write-accepted"
+        },
+        "bound": 0,
+        "negatives": [
+          {
+            "scenario": "move-write-during-freeze",
+            "faults": [
+              "defect-write-during-freeze"
+            ]
+          },
+          {
+            "scenario": "move-write-in-flight",
+            "faults": [
+              "defect-write-during-freeze"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-database-commit"],"faultBasis":"fault"},
     {"id":"m-directory-switch-after-hash","kind":"temporal","models":"mig-570","statement":"The directory switches a moving tenant only after the target hash has been checked.","evaluate":{"method":"precedes","scenarios":["move-completes","move-switch-requested-early","move-with-concurrent-write","move-switch-request-premature"],"first":{"event":"tm-hash-checked"},"then":{"event":"tm-directory-switched"},"negatives":[{"scenario":"move-switch-requested-early","faults":["defect-move-switch-unverified"]},{"scenario":"move-switch-request-premature","faults":["defect-move-switch-unverified"]}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-database-commit"],"faultBasis":"fault"},
     {"id":"m-move-completes","kind":"temporal","models":"mig-570","statement":"A move whose hash matches reaches its target placement.","evaluate":{"method":"eventually","scenarios":["move-completes"],"occurs":{"event":"tm-directory-switched"},"negatives":[{"scenario":"move-completes","faults":["move-switch-disabled"]}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-database-commit"],"faultBasis":"restatement"},
     {"id":"m-failed-move-keeps-source","kind":"temporal","models":"mig-571","statement":"A move whose copy fails leaves the directory on the source placement.","evaluate":{"method":"never","scenarios":["move-copy-fails"],"occurs":{"event":"tm-directory-switched"},"negatives":[{"scenario":"move-copy-fails","faults":["defect-switch-on-failure"]}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-database-commit"],"faultBasis":"fault"},
@@ -491,15 +766,19 @@
       "id": "m-no-lease-without-database",
       "kind": "temporal",
       "models": "sch-301",
-      "statement": "A worker that cannot reach the tenant database of a job takes no lease on it.",
+      "statement": "A worker that cannot reach the tenant database of a job takes no lease on it: once the worker is cut off from the tenant database, and while it stays cut off, no lease is granted, though the job keeps coming due.",
       "evaluate": {
-        "method": "never",
+        "method": "quiet-after",
         "scenarios": [
           "lease-reach-lease-while-cut-off"
         ],
-        "occurs": {
+        "trigger": {
+          "transition": "lr-lose-database"
+        },
+        "forbidden": {
           "event": "lr-lease-granted"
         },
+        "bound": 0,
         "negatives": [
           {
             "scenario": "lease-reach-lease-while-cut-off",
@@ -8363,7 +8642,21 @@
     {"id":"m-ag-never-partial","kind":"invariant","models":"agg-021","statement":"An aggregate that would examine more records than its bound is never answered in part.","evaluate":{"method":"state-invariant","scenarios":["ag-over-bound"],"expr":"ag-copy-flow.partial == 0","negatives":[{"scenario":"ag-over-bound","faults":["defect-ag-answer-partial"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-ag-bound-refused","kind":"temporal","models":"agg-020","statement":"An aggregate that would examine more records than its bound is refused by name.","evaluate":{"method":"eventually","scenarios":["ag-over-bound"],"occurs":{"event":"ag-refused-bound"},"negatives":[{"scenario":"ag-over-bound","faults":["ag-bound-refusal-disabled"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-ag-result-is-reused","kind":"temporal","models":"agg-030","statement":"A second request of the same audience class under the same key is answered from the stored result.","evaluate":{"method":"eventually","scenarios":["ag-repeat-ask"],"occurs":{"event":"ag-served-from-copy"},"negatives":[{"scenario":"ag-repeat-ask","faults":["ag-copy-serving-disabled"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
-    {"id":"m-ag-recomputed-after-commit","kind":"temporal","models":"agg-031","statement":"A request after a commit to an object type the aggregate reads is computed again from the records.","evaluate":{"method":"eventually","scenarios":["ag-commit-between"],"expr":"ag-copy-flow.computed == 2","negatives":[{"scenario":"ag-commit-between","faults":["ag-computing-disabled"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
+    {"id":"m-ag-recomputed-after-commit","kind":"temporal","models":"agg-031","statement":"A request after a commit to an object type the aggregate reads is computed again from the records: both requests are answered, and the last answer is of the revision after the last commit, whether or not a commit lands between them.","evaluate":{
+        "method": "eventually",
+        "scenarios": [
+          "ag-commit-between"
+        ],
+        "expr": "ag-copy-flow.asks == 2 && ag-copy-flow.servedRevision == ag-copy-flow.revision",
+        "negatives": [
+          {
+            "scenario": "ag-commit-between",
+            "faults": [
+              "ag-computing-disabled"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-operation-all-or-nothing","kind":"invariant","models":"opr-1541","statement":"Every redemption record has its debit of the pool and its count for the person, and a refused invocation leaves none of them.","evaluate":{"method":"state-invariant","scenarios":["promotion-pool-exhausted","promotion-redeemed-and-retried"],"expr":"promotion-redeem-flow.redemptions == promotion-redeem-flow.poolDebits && promotion-redeem-flow.redemptions == promotion-redeem-flow.counta + promotion-redeem-flow.countb + promotion-redeem-flow.countd","negatives":[{"scenario":"promotion-pool-exhausted","faults":["defect-opr-partial-commit"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-operation-pool-within-floor","kind":"invariant","models":"ldg-1542","statement":"The stock of the promotion never goes below zero, whoever redeems.","evaluate":{"method":"state-invariant","scenarios":["promotion-pool-exhausted"],"expr":"promotion-redeem-flow.stock >= 0","negatives":[{"scenario":"promotion-pool-exhausted","faults":["defect-opr-pool-floor-ignored"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-operation-segment-checked","kind":"invariant","models":"opr-1542","statement":"No person outside the eligible segment redeems.","evaluate":{"method":"state-invariant","scenarios":["promotion-redeemed-and-retried"],"expr":"promotion-redeem-flow.nonMember == 0","negatives":[{"scenario":"promotion-redeemed-and-retried","faults":["defect-opr-segment-ignored"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
@@ -12089,7 +12382,7 @@
       "id": "m-tab-one-active-leader",
       "kind": "invariant",
       "models": "fe-061",
-      "statement": "No tab does leader work while another tab holds the lock, once it has had the chance to learn it lost it: when the leader is frozen and replaced, and when it is closed. (A tab whose lock was stolen may still finish one step in flight; queued writes make that harmless by their keys, m-queued-write-applied-once.)",
+      "statement": "No tab does leader work while another tab holds the lock: when the leader is frozen and replaced, when it is closed, and when it is paused with work due and its lock stolen meanwhile (it asks for the lock state before acting). (A step already in flight when the lock is stolen may still finish; queued writes make that harmless by their keys, m-queued-write-applied-once.)",
       "evaluate": {
         "method": "state-invariant",
         "scenarios": [
@@ -12097,12 +12390,13 @@
           "fe-tabs-leader-closed",
           "fe-tabs-leader-paused-drains"
         ],
-        "expr": "fe-tab-lock.foreignActs == 0",
+        "expr": "fe-tab-lock.acts == fe-tab-lock.ownActs",
         "negatives": [
           {
             "scenario": "fe-tabs-leader-frozen",
             "faults": [
-              "defect-ftl-thaw-keeps-leading"
+              "defect-ftl-thaw-keeps-leading",
+              "defect-ftl-act-unchecked"
             ]
           }
         ]
@@ -23981,8 +24275,151 @@
   "behaviors": [
     {"id":"emailed-link-flow","name":"Emailed link","subject":"identity-service","initial":"ml-idle","description":"One sign-in link: issued, presented, accepted once in the requesting browser within its lifetime of 15 ticks.","variables":[{"name":"issuedAt","type":"number","initial":0},{"name":"sessions","type":"number","initial":0}],"states":[{"id":"ml-idle","name":"No link"},{"id":"ml-pending","name":"Link issued"},{"id":"ml-used","name":"Link used"}],"transitions":[{"id":"ml-issue","from":"ml-idle","to":"ml-pending","on":"ml-requested","effects":[{"set":"issuedAt","to":"time"},{"emit":"ml-mailed"}]},{"id":"ml-accept-unchecked","from":"ml-pending","to":"ml-used","on":"ml-presented","faultOnly":true,"guard":"event.token == 'good'","description":"Defect: accepts the right token without checking lifetime or browser.","effects":[{"set":"sessions","to":"sessions + 1"},{"emit":"ml-session-issued"}]},{"id":"ml-accept-untimed","from":"ml-pending","to":"ml-used","on":"ml-presented","faultOnly":true,"guard":"event.token == 'good' && event.browser == 'requester'","description":"Defect: accepts the right token without checking lifetime or browser.","effects":[{"set":"sessions","to":"sessions + 1"},{"emit":"ml-session-issued"}]},{"id":"ml-accept-unbrowsed","from":"ml-pending","to":"ml-used","on":"ml-presented","faultOnly":true,"guard":"event.token == 'good' && time - issuedAt <= 15","description":"Defect: accepts the right token without checking lifetime or browser.","effects":[{"set":"sessions","to":"sessions + 1"},{"emit":"ml-session-issued"}]},{"id":"ml-accept","from":"ml-pending","to":"ml-used","on":"ml-presented","guard":"event.token == 'good' && event.browser == 'requester' && time - issuedAt <= 15","effects":[{"set":"sessions","to":"sessions + 1"},{"emit":"ml-session-issued"}]},{"id":"ml-refuse-pending","from":"ml-pending","to":"ml-pending","on":"ml-presented","effects":[{"emit":"ml-refused"}]},{"id":"ml-accept-again","from":"ml-used","to":"ml-used","on":"ml-presented","faultOnly":true,"description":"Defect: accepts a link that was already used.","effects":[{"set":"sessions","to":"sessions + 1"},{"emit":"ml-session-issued"}]},{"id":"ml-refuse-used","from":"ml-used","to":"ml-used","on":"ml-presented","effects":[{"emit":"ml-refused"}]}],"realisation":"target"},
     {"id":"emailed-link-flow-impl","name":"Emailed link (implementation)","subject":"identity-service","level":"implementation","initial":"ml-idle-i","description":"One sign-in link as the identity service keeps it: a challenge row (rec-challenge, keyed by challenge-id) holding the hash of the token, the browser binding and the expiry. The expiry is the time of issue plus the lifetime of 15 minutes (900000 ms, D-9) and the link is accepted through that time, in milliseconds. It is accepted once, only with the right token, in the browser that asked. The refinement reads one model tick as one minute (timeScale 60000), so the model lifetime of 15 ticks is the 15 minutes here, and the mapping gives the model its issue tick.","transaction":{"scope":"transition","isolation":"serializable"},"variables":[{"name":"expiresAt","type":"number","initial":900000,"repr":"timestamp"},{"name":"sessions","type":"number","initial":0,"repr":"u32"}],"states":[{"id":"ml-idle-i","name":"No link","ignores":["ml-presented"]},{"id":"ml-pending-i","name":"Link issued","ignores":["ml-requested"]},{"id":"ml-used-i","name":"Link used","ignores":["ml-requested"]}],"transitions":[{"id":"ml-issue-i","from":"ml-idle-i","to":"ml-pending-i","on":"ml-requested","otherwise":true,"effects":[{"set":"expiresAt","to":"time + 900000"},{"emit":"ml-mailed","to":"mail-service"}]},{"id":"ml-accept-i","from":"ml-pending-i","to":"ml-used-i","on":"ml-presented","guard":"event.token == 'good' && event.browser == 'requester' && time <= expiresAt","effects":[{"set":"sessions","to":"sessions + 1"},{"emit":"ml-session-issued","to":"web-application"}]},{"id":"ml-refuse-pending-i","from":"ml-pending-i","to":"ml-pending-i","on":"ml-presented","otherwise":true,"effects":[{"emit":"ml-refused","to":"web-application"}]},{"id":"ml-refuse-used-i","from":"ml-used-i","to":"ml-used-i","on":"ml-presented","otherwise":true,"effects":[{"emit":"ml-refused","to":"web-application"}]}],"refines":"emailed-link-flow","refinement":{"states":{"ml-idle-i":"ml-idle","ml-pending-i":"ml-pending","ml-used-i":"ml-used"},"variables":{"issuedAt":"(expiresAt - 900000) / 60000","sessions":"sessions"},"transitions":{"ml-issue-i":"ml-issue","ml-accept-i":"ml-accept","ml-refuse-pending-i":"ml-refuse-pending","ml-refuse-used-i":"ml-refuse-used"},"timeScale":60000},"storage":{"record":"rec-challenge","key":"challenge-id","fields":{"expiresAt":"expires-at"},"createdBy":"request-sign-in-link"},"realisation":"target"},
-    {"id":"oidc-callback-flow","name":"OpenID Connect callback","subject":"identity-service","initial":"oidc-idle","description":"One sign-in through a provider. The pending request carries the state value s1.","variables":[{"name":"federatedSessions","type":"number","initial":0}],"states":[{"id":"oidc-idle","name":"No request"},{"id":"oidc-awaiting","name":"Awaiting callback"},{"id":"oidc-done","name":"Signed in","terminal":true}],"transitions":[{"id":"oidc-begin","from":"oidc-idle","to":"oidc-awaiting","on":"oidc-started","effects":[{"emit":"oidc-redirected"}]},{"id":"oidc-accept-any-state","from":"oidc-awaiting","to":"oidc-done","on":"oidc-callback","faultOnly":true,"description":"Defect: accepts a callback without comparing its state value.","effects":[{"set":"federatedSessions","to":"federatedSessions + 1"},{"emit":"oidc-session-issued"}]},{"id":"oidc-accept","from":"oidc-awaiting","to":"oidc-done","on":"oidc-callback","guard":"event.state == 's1'","effects":[{"set":"federatedSessions","to":"federatedSessions + 1"},{"emit":"oidc-session-issued"}]},{"id":"oidc-refuse","from":"oidc-awaiting","to":"oidc-awaiting","on":"oidc-callback","effects":[{"emit":"oidc-refused"}]}],"realisation":"target"},
-    {"id":"oidc-callback-flow-impl","name":"OpenID Connect callback (implementation)","subject":"identity-service","level":"implementation","initial":"oidc-idle-i","description":"One sign-in through a provider. The state value of the pending request is kept with its challenge (rec-challenge, keyed by challenge-id) and compared with the one the callback carries; a callback with another value is refused and the request stays open.","transaction":{"scope":"transition","isolation":"serializable"},"variables":[{"name":"expectedState","type":"string","initial":"s1","repr":"string"},{"name":"federatedSessions","type":"number","initial":0,"repr":"u32"}],"states":[{"id":"oidc-idle-i","name":"No request","ignores":["oidc-callback"]},{"id":"oidc-awaiting-i","name":"Awaiting the callback","ignores":["oidc-started"]},{"id":"oidc-done-i","name":"Signed in","terminal":true}],"transitions":[{"id":"oidc-begin-i","from":"oidc-idle-i","to":"oidc-awaiting-i","on":"oidc-started","otherwise":true,"effects":[{"emit":"oidc-redirected","to":"web-application"}]},{"id":"oidc-accept-i","from":"oidc-awaiting-i","to":"oidc-done-i","on":"oidc-callback","guard":"event.state == expectedState","effects":[{"set":"federatedSessions","to":"federatedSessions + 1"},{"emit":"oidc-session-issued","to":"web-application"}]},{"id":"oidc-refuse-i","from":"oidc-awaiting-i","to":"oidc-awaiting-i","on":"oidc-callback","otherwise":true,"effects":[{"emit":"oidc-refused","to":"web-application"}]}],"refines":"oidc-callback-flow","refinement":{"states":{"oidc-idle-i":"oidc-idle","oidc-awaiting-i":"oidc-awaiting","oidc-done-i":"oidc-done"},"variables":{"federatedSessions":"federatedSessions"},"transitions":{"oidc-begin-i":"oidc-begin","oidc-accept-i":"oidc-accept","oidc-refuse-i":"oidc-refuse"}},"storage":{"record":"rec-challenge","key":"challenge-id","fields":{"expectedState":"expected-state","federatedSessions":"federated-sessions"},"createdBy":"start-oidc-sign-in"},"realisation":"target"},
+    {"id":"oidc-callback-flow","name":"OpenID Connect callback","subject":"identity-service","initial":"oidc-idle","description":"One sign-in through a provider. The pending request carries the state value s1.","variables":[
+        {
+          "name": "federatedSessions",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "matchedSessions",
+          "type": "number",
+          "initial": 0
+        }
+      ],"states":[{"id":"oidc-idle","name":"No request"},{"id":"oidc-awaiting","name":"Awaiting callback"},{"id":"oidc-done","name":"Signed in","terminal":true}],"transitions":[
+        {
+          "id": "oidc-begin",
+          "from": "oidc-idle",
+          "to": "oidc-awaiting",
+          "on": "oidc-started",
+          "effects": [
+            {
+              "emit": "oidc-redirected"
+            }
+          ]
+        },
+        {
+          "id": "oidc-accept-any-state",
+          "from": "oidc-awaiting",
+          "to": "oidc-done",
+          "on": "oidc-callback",
+          "faultOnly": true,
+          "description": "Defect: accepts a callback without comparing its state value.",
+          "effects": [
+            {
+              "set": "federatedSessions",
+              "to": "federatedSessions + 1"
+            },
+            {
+              "emit": "oidc-session-issued"
+            }
+          ]
+        },
+        {
+          "id": "oidc-accept",
+          "from": "oidc-awaiting",
+          "to": "oidc-done",
+          "on": "oidc-callback",
+          "guard": "event.state == 's1'",
+          "effects": [
+            {
+              "set": "federatedSessions",
+              "to": "federatedSessions + 1"
+            },
+            {
+              "emit": "oidc-session-issued"
+            },
+            {
+              "set": "matchedSessions",
+              "to": "matchedSessions + 1"
+            }
+          ]
+        },
+        {
+          "id": "oidc-refuse",
+          "from": "oidc-awaiting",
+          "to": "oidc-awaiting",
+          "on": "oidc-callback",
+          "effects": [
+            {
+              "emit": "oidc-refused"
+            }
+          ]
+        }
+      ],"realisation":"target"},
+    {"id":"oidc-callback-flow-impl","name":"OpenID Connect callback (implementation)","subject":"identity-service","level":"implementation","initial":"oidc-idle-i","description":"One sign-in through a provider. The state value of the pending request is kept with its challenge (rec-challenge, keyed by challenge-id) and compared with the one the callback carries; a callback with another value is refused and the request stays open.","transaction":{"scope":"transition","isolation":"serializable"},"variables":[
+        {
+          "name": "expectedState",
+          "type": "string",
+          "initial": "s1",
+          "repr": "string"
+        },
+        {
+          "name": "federatedSessions",
+          "type": "number",
+          "initial": 0,
+          "repr": "u32"
+        }
+      ],"states":[{"id":"oidc-idle-i","name":"No request","ignores":["oidc-callback"]},{"id":"oidc-awaiting-i","name":"Awaiting the callback","ignores":["oidc-started"]},{"id":"oidc-done-i","name":"Signed in","terminal":true}],"transitions":[
+        {
+          "id": "oidc-begin-i",
+          "from": "oidc-idle-i",
+          "to": "oidc-awaiting-i",
+          "on": "oidc-started",
+          "otherwise": true,
+          "effects": [
+            {
+              "emit": "oidc-redirected",
+              "to": "web-application"
+            }
+          ]
+        },
+        {
+          "id": "oidc-accept-i",
+          "from": "oidc-awaiting-i",
+          "to": "oidc-done-i",
+          "on": "oidc-callback",
+          "guard": "event.state == expectedState",
+          "effects": [
+            {
+              "set": "federatedSessions",
+              "to": "federatedSessions + 1"
+            },
+            {
+              "emit": "oidc-session-issued",
+              "to": "web-application"
+            }
+          ]
+        },
+        {
+          "id": "oidc-refuse-i",
+          "from": "oidc-awaiting-i",
+          "to": "oidc-awaiting-i",
+          "on": "oidc-callback",
+          "otherwise": true,
+          "effects": [
+            {
+              "emit": "oidc-refused",
+              "to": "web-application"
+            }
+          ]
+        }
+      ],"refines":"oidc-callback-flow","refinement":{
+        "states": {
+          "oidc-idle-i": "oidc-idle",
+          "oidc-awaiting-i": "oidc-awaiting",
+          "oidc-done-i": "oidc-done"
+        },
+        "variables": {
+          "federatedSessions": "federatedSessions",
+          "matchedSessions": "federatedSessions"
+        },
+        "transitions": {
+          "oidc-begin-i": "oidc-begin",
+          "oidc-accept-i": "oidc-accept",
+          "oidc-refuse-i": "oidc-refuse"
+        }
+      },"storage":{"record":"rec-challenge","key":"challenge-id","fields":{"expectedState":"expected-state","federatedSessions":"federated-sessions"},"createdBy":"start-oidc-sign-in"},"realisation":"target"},
     {
       "id": "session-authority-flow",
       "name": "Session authority",
@@ -24595,6 +25032,11 @@
           "name": "checked",
           "type": "boolean",
           "initial": false
+        },
+        {
+          "name": "acceptedUnanswered",
+          "type": "boolean",
+          "initial": false
         }
       ],"states":[{"id":"gs-ready","name":"Ready"},{"id":"gs-checking","name":"Asking the identity service"}],"transitions":[
         {
@@ -24624,6 +25066,10 @@
             },
             {
               "emit": "sr-accepted"
+            },
+            {
+              "set": "acceptedUnanswered",
+              "to": "acceptedUnanswered || gateway-session-flow.state == 'gs-checking'"
             }
           ]
         },
@@ -24640,6 +25086,10 @@
             },
             {
               "emit": "sr-accepted"
+            },
+            {
+              "set": "acceptedUnanswered",
+              "to": "acceptedUnanswered || gateway-session-flow.state == 'gs-checking'"
             }
           ]
         },
@@ -24717,6 +25167,10 @@
           "effects": [
             {
               "emit": "sr-accepted"
+            },
+            {
+              "set": "acceptedUnanswered",
+              "to": "acceptedUnanswered || gateway-session-flow.state == 'gs-checking'"
             }
           ]
         },
@@ -24956,7 +25410,8 @@
           "valid": "valid",
           "checkedAt": "checkedAt / 1000",
           "staleAccept": "false",
-          "checked": "checked"
+          "checked": "checked",
+          "acceptedUnanswered": "false"
         },
         "transitions": {
           "gs-hear-revocation-i": "gs-hear-revocation",
@@ -68818,7 +69273,7 @@
       "instance": 0,
       "window": {
         "at": 3,
-        "until": 15
+        "until": 8
       },
       "realises": "fm-worker-stalls",
       "description": "A stop-the-world pause of writer A's process just after it decided an intent: it handles nothing until it resumes, and then carries on with what it decided."
@@ -71102,6 +71557,21 @@
       "kind": "enable-transition",
       "transition": "twa-not-durable-keeps-batch",
       "description": "The defect that TWR-004 forbids: a batch whose append failed changes the state the writer decides on."
+    },
+    {
+      "id": "identity-answers-withheld",
+      "name": "The identity service answers no lookup",
+      "kind": "disable-transition",
+      "transition": "sa-answer-live",
+      "realises": "fm-identity-outage",
+      "description": "The identity service is unreachable for the whole run: no lookup of a live session is answered. Used as a premise, so every explored run is an outage."
+    },
+    {
+      "id": "defect-ftl-act-unchecked",
+      "name": "A leader acts without checking its lock",
+      "kind": "enable-transition",
+      "transition": "ftl-act-unchecked",
+      "description": "The defect FE-061 forbids: a tab paused while leading resumes and does the work it finds due before it learns its lock was stolen."
     }
   ],
   "scenarios": [
@@ -84168,7 +84638,8 @@
         "generated-coverage"
       ],
       "behaviors": [
-        "gateway-session-flow-impl"
+        "gateway-session-flow-impl",
+        "session-authority-flow"
       ],
       "timeUnit": "ms",
       "routes": [
@@ -84211,7 +84682,8 @@
         "generated-coverage"
       ],
       "behaviors": [
-        "gateway-session-flow-impl"
+        "gateway-session-flow-impl",
+        "session-authority-flow"
       ],
       "timeUnit": "ms",
       "routes": [
@@ -89734,6 +90206,101 @@
           "event": "twr-read",
           "payload": {
             "rev": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "tenant-provisioning-fails-installing",
+      "name": "Provisioning fails while installing the template",
+      "description": "The run requests a tenant; the layout is applied at tick 2 and the template installation fails at tick 3, before it completes at tick 4. The late failure is scripted, so every run of the scenario fails; tenant-provisioning-fails-late injects the same failure as a fault.",
+      "behaviors": [
+        "provisioning-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "pv-requested"
+        },
+        {
+          "at": 3,
+          "event": "pv-step-failed",
+          "note": "The template installation fails after the layout is applied."
+        }
+      ]
+    },
+    {
+      "id": "identity-silent",
+      "name": "The identity service answers nothing",
+      "description": "As identity-unreachable, with the outage as a premise of the scenario rather than a dropped answer: the identity service answers no lookup in any run. A request arrives after the gateway's copy of the session is older than its bound, so the gateway asks; the next request meets the unanswered lookup and is refused with the outage named.",
+      "behaviors": [
+        "gateway-session-flow",
+        "session-authority-flow"
+      ],
+      "faults": [
+        "identity-answers-withheld"
+      ],
+      "premises": [
+        "identity-answers-withheld"
+      ],
+      "steps": [
+        {
+          "at": 6,
+          "event": "sr-request",
+          "note": "The copy is older than its bound, so the gateway asks.",
+          "payload": {
+            "session-id": "s_1"
+          }
+        },
+        {
+          "at": 8,
+          "event": "sr-request",
+          "note": "The lookup is still unanswered.",
+          "payload": {
+            "session-id": "s_1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cover-gateway-session-flow-impl-host",
+      "name": "Coverage of the gateway session machine alone, on the system host",
+      "description": "The gateway session machine without the session-authority model, as exegra cover-machines generated it: exercises gwi-accept-fresh, gwi-answer and their guards. Kept so the system host runs the gateway machine on its own (the outage scenarios pair it with the model for the refinement check, which the host cannot run).",
+      "tags": [
+        "generated-coverage"
+      ],
+      "behaviors": [
+        "gateway-session-flow-impl"
+      ],
+      "timeUnit": "ms",
+      "routes": [
+        {
+          "event": "sr-request",
+          "behavior": "gateway-outage-flow-impl",
+          "by": "key",
+          "field": "session-id"
+        }
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "sr-request",
+          "payload": {
+            "session-id": "s_1"
+          }
+        },
+        {
+          "at": 2,
+          "event": "sr-lookup-answer",
+          "payload": {
+            "valid": true
+          }
+        },
+        {
+          "at": 3,
+          "event": "sr-request",
+          "payload": {
+            "session-id": "s_1"
           }
         }
       ]

@@ -71,10 +71,16 @@ pub struct Outcome {
 
 /// The refusal of an intent that was not committed because another writer now holds the tenant.
 pub fn fenced_error() -> ExecuteError {
-    ExecuteError::Store(StoreError::Unavailable(
-        "the tenant is now written by another writer; nothing was committed, send the request again"
-            .into(),
-    ))
+    ExecuteError::Store(StoreError::Unavailable(FENCED.into()))
+}
+
+const FENCED: &str =
+    "the tenant is now written by another writer; nothing was committed, send the request again";
+
+/// Whether `error` is [`fenced_error`]: the intent was certainly not committed, so a writer that
+/// takes the tenant back may decide it again.
+pub fn is_fenced(error: &ExecuteError) -> bool {
+    matches!(error, ExecuteError::Store(StoreError::Unavailable(message)) if message == FENCED)
 }
 
 /// Decide and commit `jobs`, intents of one tenant in the order they were received, in as few

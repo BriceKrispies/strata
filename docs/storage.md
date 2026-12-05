@@ -68,6 +68,11 @@ database.
 - **Connecting.** `PostgresStore::connect(control_url, now)` takes a connection string such as
   `postgres://strata:secret@127.0.0.1:5432/strata`. `PostgresStore::connect_with(control_url,
   placement, now)` takes a placement rule as well.
+- **TLS.** A connection is encrypted unless its URL says `sslmode=disable`; `sslmode=require`
+  refuses a server that does not offer TLS, and `prefer` (the default) uses it whenever offered.
+  The server's certificate is always verified, against the Web PKI roots and the PEM file
+  `STRATA_PG_CA_FILE` names, and must name the URL's host. A deployment sets `sslmode=require`
+  and, on a managed database, `STRATA_PG_CA_FILE` to its provider's bundle.
 - **Placement.** The control connection's database holds, in the schema `strata_control`, what
   SQLite keeps in its control database: the tenant directory, the session directory, the job wake
   index, the platform level of settings, and the ledger `control_migrations`. Where a tenant's

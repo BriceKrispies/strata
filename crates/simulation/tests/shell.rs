@@ -311,18 +311,19 @@ fn a_process_stopped_before_its_write_commits_nothing_and_the_retry_commits_once
 
 #[test]
 fn a_commit_whose_answer_is_lost_is_answered_from_its_key() {
-    // fm: the process stops after the write and before it answers. The client's retry finds the
-    // first result under its key; nothing is committed twice.
+    // fm: the store's answer to a write is lost after the write. The tenant writer reads the head
+    // again and answers the commit it finds there (D-PERF-1, twr-append-fails-ambiguous); one it
+    // cannot confirm is answered unavailable and the client's retry finds the first result under
+    // its key. Either way nothing is committed twice and every request ends answered.
     let clean = baseline();
     let lost = faulted();
     assert_clean(&lost.trace);
     assert!(injected(&lost.trace, StoreFault::CommitReplyLost) > 0);
     assert!(lost
         .trace
-        .steps
-        .iter()
-        .any(|s| s.arrival == Arrival::Retried
-            && matches!(s.answer, Answer::Committed { replayed: true, .. })));
+        .last_answers()
+        .values()
+        .all(|answer| !answer.unavailable()));
     assert_eq!(outcomes(&lost.trace), outcomes(&clean.trace));
     assert_eq!(lost.trace.final_hashes, clean.trace.final_hashes);
 }

@@ -2911,7 +2911,7 @@
       "name": "Web Lock of a partition",
       "subject": "web-application",
       "initial": "ftl-lock",
-      "description": "The browser's exclusive Web Lock that makes one tab the leader (D-FE-3); holder and waiter are tab numbers, -1 for none. A steal moves it at once and tells the old holder. foreignActs counts leader work done by a tab that does not hold the lock, once that tab has had the chance to learn it lost it.",
+      "description": "The browser's exclusive Web Lock that makes one tab the leader (D-FE-3); holder and waiter are tab numbers, -1 for none. A steal moves it at once and tells the old holder. foreignActs counts leader work done by a tab that does not hold the lock, once that tab has had the chance to learn it lost it. acts counts every act of a leader, ownActs those of the tab that holds the lock.",
       "variables": [
         {
           "name": "holder",
@@ -2925,6 +2925,16 @@
         },
         {
           "name": "foreignActs",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "acts",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "ownActs",
           "type": "number",
           "initial": 0
         }
@@ -3038,6 +3048,10 @@
             {
               "set": "foreignActs",
               "to": "foreignActs + 1"
+            },
+            {
+              "set": "acts",
+              "to": "acts + 1"
             }
           ]
         },
@@ -3045,7 +3059,17 @@
           "id": "ftl-own-act",
           "from": "ftl-lock",
           "to": "ftl-lock",
-          "on": "ftl-leader-acts"
+          "on": "ftl-leader-acts",
+          "effects": [
+            {
+              "set": "acts",
+              "to": "acts + 1"
+            },
+            {
+              "set": "ownActs",
+              "to": "ownActs + 1"
+            }
+          ]
         }
       ]
     },
@@ -3243,6 +3267,22 @@
           "guard": "event.tab == instance"
         },
         {
+          "id": "ftl-act-unchecked",
+          "from": "ftl-leader",
+          "to": "ftl-leader",
+          "on": "ftl-drain-due",
+          "effects": [
+            {
+              "emit": "ftl-leader-acts",
+              "payload": {
+                "tab": "instance"
+              }
+            }
+          ],
+          "faultOnly": true,
+          "description": "Defect: the leader acts on a due drain without asking whether it still holds the lock."
+        },
+        {
           "id": "ftl-act",
           "from": "ftl-leader",
           "to": "ftl-leader",
@@ -3254,7 +3294,9 @@
                 "tab": "instance"
               }
             }
-          ]
+          ],
+          "guard": "fe-tab-lock.holder == instance",
+          "description": "The leader does its work only while it still holds the lock, as it finds when it asks for the lock state just before acting (FE-061): a tab paused while leading may resume and find its work due before the notice that its lock was stolen."
         }
       ]
     },

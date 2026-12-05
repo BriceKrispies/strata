@@ -55,6 +55,9 @@ mod segments;
 #[path = "spec_agreement.rs"]
 mod spec_agreement;
 
+#[path = "tenant_writer.rs"]
+mod tenant_writer;
+
 #[path = "tokens.rs"]
 mod tokens;
 

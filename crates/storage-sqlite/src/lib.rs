@@ -939,7 +939,12 @@ pub fn schema_decodes() -> u64 {
 #[derive(Default)]
 struct SchemaCache {
     entries: Mutex<BTreeMap<TenantId, (String, Arc<TenantSchema>)>>,
+    /// The members of each tenant, decoded from the stored text they are kept against: a load
+    /// whose members column is that text clones the map instead of decoding the JSON again.
+    members: Mutex<BTreeMap<TenantId, (String, Arc<Members>)>>,
 }
+
+type Members = BTreeMap<PrincipalId, BTreeSet<RoleId>>;
 
 impl SchemaCache {
     /// The schema decoded from `text`, the stored schema document of `tenant`. The decode runs
@@ -960,9 +965,28 @@ impl SchemaCache {
         Ok(schema)
     }
 
+    /// The members decoded from `text`, the stored members document of `tenant`.
+    fn members(&self, tenant: &TenantId, text: &str) -> StoreResult<Members> {
+        let poisoned = || StoreError::Unavailable("a writer panicked".into());
+        if let Some((held, members)) = self.members.lock().map_err(|_| poisoned())?.get(tenant) {
+            if held == text {
+                return Ok(Members::clone(members));
+            }
+        }
+        let members: Members = decode(text, "tenant members")?;
+        self.members
+            .lock()
+            .map_err(|_| poisoned())?
+            .insert(tenant.clone(), (text.to_string(), Arc::new(members.clone())));
+        Ok(members)
+    }
+
     fn forget(&self, tenant: &TenantId) {
         if let Ok(mut entries) = self.entries.lock() {
             entries.remove(tenant);
+        }
+        if let Ok(mut members) = self.members.lock() {
+            members.remove(tenant);
         }
     }
 }
@@ -1005,7 +1029,10 @@ fn header_with(
             Arc::new(decode::<TenantSchema>(&schema, "tenant schema")?)
         }
     };
-    let members: BTreeMap<PrincipalId, BTreeSet<RoleId>> = decode(&members, "tenant members")?;
+    let members: Members = match schemas {
+        Some(cache) => cache.members(tenant, &members)?,
+        None => decode(&members, "tenant members")?,
+    };
     Ok(Some(TenantState {
         id: tenant.clone(),
         name,

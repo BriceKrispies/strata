@@ -89,7 +89,7 @@ impl Admission {
 /// The address a request is attributed to.
 ///
 /// `peer` is the TCP peer. `forwarded` is every `X-Forwarded-For` value of the request, joined
-/// with commas. `trusted` is the configured list of proxy addresses (exact addresses; an
+/// with commas. `trusted` is the configured list of proxies (addresses or CIDR networks; an
 /// IPv4-mapped IPv6 peer is compared as its IPv4 address).
 ///
 /// - A peer that is not trusted is the source, and `forwarded` is ignored.
@@ -98,9 +98,9 @@ impl Admission {
 ///   skipped; the first hop that is not is the client.
 /// - A chain that cannot be used (a hop that is not an address, or only trusted hops) attributes
 ///   the request to the proxy itself: a shared bucket, never one the visitor chose.
-pub fn client_address(peer: IpAddr, forwarded: Option<&str>, trusted: &[IpAddr]) -> IpAddr {
+pub fn client_address(peer: IpAddr, forwarded: Option<&str>, trusted: &[ProxyNet]) -> IpAddr {
     let peer = peer.to_canonical();
-    let is_trusted = |address: &IpAddr| trusted.iter().any(|t| t.to_canonical() == *address);
+    let is_trusted = |address: &IpAddr| trusted.iter().any(|t| t.contains(*address));
     if !is_trusted(&peer) {
         return peer;
     }
@@ -119,6 +119,71 @@ pub fn client_address(peer: IpAddr, forwarded: Option<&str>, trusted: &[IpAddr])
     peer
 }
 
+/// A trusted proxy: one address, or a network in CIDR notation (`10.0.0.0/8`, `fd00::/8`), as a
+/// load balancer in a VPC has no fixed address.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ProxyNet {
+    network: IpAddr,
+    prefix: u8,
+}
+
+impl ProxyNet {
+    /// Whether `address` is in this network. An IPv4 address mapped into IPv6 is compared as
+    /// IPv4.
+    pub fn contains(&self, address: IpAddr) -> bool {
+        match (self.network, address.to_canonical()) {
+            (IpAddr::V4(net), IpAddr::V4(a)) => {
+                let mask = u32::MAX.checked_shl(32 - u32::from(self.prefix)).unwrap_or(0);
+                u32::from(net) & mask == u32::from(a) & mask
+            }
+            (IpAddr::V6(net), IpAddr::V6(a)) => {
+                let mask = u128::MAX.checked_shl(128 - u32::from(self.prefix)).unwrap_or(0);
+                u128::from(net) & mask == u128::from(a) & mask
+            }
+            _ => false,
+        }
+    }
+}
+
+impl From<IpAddr> for ProxyNet {
+    fn from(address: IpAddr) -> Self {
+        let address = address.to_canonical();
+        let prefix = if address.is_ipv4() { 32 } else { 128 };
+        ProxyNet { network: address, prefix }
+    }
+}
+
+impl std::str::FromStr for ProxyNet {
+    type Err = String;
+
+    fn from_str(text: &str) -> Result<Self, String> {
+        let bad = || format!("{text:?} is not an IP address or a network in CIDR notation");
+        let (address, prefix) = match text.split_once('/') {
+            Some((address, prefix)) => (address, Some(prefix)),
+            None => (text, None),
+        };
+        let address: IpAddr = address.parse().map_err(|_| bad())?;
+        let address = address.to_canonical();
+        let max = if address.is_ipv4() { 32 } else { 128 };
+        let prefix = match prefix {
+            Some(p) => p.parse::<u8>().ok().filter(|p| *p <= max).ok_or_else(bad)?,
+            None => max,
+        };
+        Ok(ProxyNet { network: address, prefix })
+    }
+}
+
+impl std::fmt::Display for ProxyNet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let max = if self.network.is_ipv4() { 32 } else { 128 };
+        if self.prefix == max {
+            write!(f, "{}", self.network)
+        } else {
+            write!(f, "{}/{}", self.network, self.prefix)
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -127,9 +192,32 @@ mod tests {
         text.parse().unwrap()
     }
 
+    fn net(text: &str) -> ProxyNet {
+        text.parse().unwrap()
+    }
+
+    #[test]
+    fn a_trusted_network_is_given_in_cidr_notation() {
+        let trusted = [net("10.0.0.0/8"), net("fd00::/8")];
+        assert_eq!(client_address(ip("10.20.30.40"), Some("203.0.113.9"), &trusted), ip("203.0.113.9"));
+        assert_eq!(client_address(ip("::ffff:10.1.2.3"), Some("203.0.113.9"), &trusted), ip("203.0.113.9"));
+        assert_eq!(client_address(ip("fd12::1"), Some("2001:db8::7"), &trusted), ip("2001:db8::7"));
+        assert_eq!(client_address(ip("11.0.0.1"), Some("203.0.113.9"), &trusted), ip("11.0.0.1"));
+        assert_eq!(
+            client_address(ip("10.0.0.5"), Some("203.0.113.9, 10.9.9.9"), &trusted),
+            ip("203.0.113.9"),
+            "hops inside the trusted network are skipped"
+        );
+        assert!(net("0.0.0.0/0").contains(ip("8.8.8.8")));
+        assert!("10.0.0.0/33".parse::<ProxyNet>().is_err());
+        assert!("10.0.0.0/x".parse::<ProxyNet>().is_err());
+        assert_eq!(net("10.0.0.0/8").to_string(), "10.0.0.0/8");
+        assert_eq!(net("10.0.0.1").to_string(), "10.0.0.1");
+    }
+
     #[test]
     fn the_header_is_never_honoured_from_a_peer_that_is_not_trusted() {
-        let trusted = [ip("10.0.0.1")];
+        let trusted = [net("10.0.0.1")];
         assert_eq!(
             client_address(ip("198.51.100.7"), Some("203.0.113.9"), &trusted),
             ip("198.51.100.7")
@@ -143,7 +231,7 @@ mod tests {
 
     #[test]
     fn a_trusted_proxy_reports_the_client_and_a_chain_is_read_from_the_right() {
-        let trusted = [ip("10.0.0.1"), ip("10.0.0.2")];
+        let trusted = [net("10.0.0.1"), net("10.0.0.2")];
         assert_eq!(
             client_address(ip("10.0.0.1"), Some("203.0.113.9"), &trusted),
             ip("203.0.113.9")
@@ -167,7 +255,7 @@ mod tests {
 
     #[test]
     fn a_chain_that_cannot_be_used_is_attributed_to_the_proxy() {
-        let trusted = [ip("10.0.0.1")];
+        let trusted = [net("10.0.0.1")];
         for chain in [None, Some(""), Some("not-an-address"), Some("10.0.0.1")] {
             assert_eq!(
                 client_address(ip("10.0.0.1"), chain, &trusted),

@@ -28,7 +28,10 @@ function stepOrIgnore(machine, state, vars, event, payload, at) {
   try {
     return machine.step(state, vars, { event, payload }, at);
   } catch (error) {
-    if (error instanceof StepError) return { ignored: true };
+    // An event the machine does not receive, a payload not of its declared types or a state it
+    // does not have is a mistake of the kernel, not a step to ignore: ignoring it once left the
+    // session machine unaware of a sign-in, so it then ignored the end of the session too.
+    if (error instanceof StepError && error.kind !== 'invalid-event' && error.kind !== 'unknown-state') return { ignored: true };
     throw error;
   }
 }
@@ -182,13 +185,32 @@ export function sessionStep(state, event, payload, at) {
 }
 
 /**
- * The session machine told that the session was read, whatever it decides.
+ * The session machine told that the session was read, whatever it decides. `person` is who the
+ * session is signed in as (its principal), or null for nobody; the machine sees a number for it,
+ * 0 for nobody and otherwise a stable non-zero 32-bit hash of the principal, so a change of person
+ * is a change of number.
  * @param {any} state
  * @param {boolean} authenticated
  * @param {number} at
+ * @param {string | null} [person]
  */
-export function sessionRead(state, authenticated, at) {
-  return sessionStep(state, 'ui-session-read', { authenticated: authenticated ? 1 : 0 }, at)?.state ?? state;
+export function sessionRead(state, authenticated, at, person = null) {
+  return sessionStep(state, 'ui-session-read', { authenticated: authenticated ? 1 : 0, person: personNumber(authenticated ? person : null) }, at)?.state ?? state;
+}
+
+/**
+ * The number the session machine knows a person by: 0 for nobody, else FNV-1a of the principal,
+ * never 0.
+ * @param {string | null} person
+ */
+export function personNumber(person) {
+  if (!person) return 0;
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < person.length; i += 1) {
+    hash ^= person.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash === 0 ? 1 : hash;
 }
 
 // ---------------------------------------------------------------------------------------------

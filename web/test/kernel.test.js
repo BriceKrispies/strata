@@ -423,3 +423,11 @@ test('a refused upgrade is counted when the socket closes, and the fifth stops l
   assert.deepEqual(counts, [1, 2, 3, 4, 5]);
   assert.equal(state.wsStopped, true, 'the fifth refusal stops live updates');
 });
+
+test('a page whose view carries no site record names the publication the session names', () => {
+  const base = initialState();
+  const state = { ...base, session: { authenticated: true, principal: 'user:ines', tenant_name: 'Fieldnotes', roles: ['owner'], may: {} } };
+  assert.equal(view(state).shell.siteName, 'Fieldnotes', 'the tenant name, not the product name');
+  const named = { ...state, site: { name: 'Fieldnotes Weekly', tagline: '' } };
+  assert.equal(view(named).shell.siteName, 'Fieldnotes Weekly', 'the site record wins where the view carries one');
+});

@@ -11,7 +11,7 @@
 //! | `STRATA_ORIGINS` | derived | Comma-separated origins browser requests may come from. Each is accepted only on the site its host name serves. |
 //! | `STRATA_WEB_DIST` | `web/dist` | The built frontend. |
 //! | `STRATA_DEV` | unset | `1` exposes the development endpoints. |
-//! | `STRATA_TRUSTED_PROXIES` | none | Comma-separated addresses of reverse proxies in front of this process. Only their `X-Forwarded-For` is believed (the rightmost hop that is not itself a trusted proxy is the visitor); from any other peer it is ignored. |
+//! | `STRATA_TRUSTED_PROXIES` | none | Comma-separated addresses or CIDR networks (`10.0.0.0/8`) of the reverse proxies in front of this process. Only their `X-Forwarded-For` is believed (the rightmost hop that is not itself a trusted proxy is the visitor); from any other peer it is ignored. |
 //! | `STRATA_BFF_SOCKETS_PER_SESSION` | 8 | Open sockets one session may hold. |
 //! | `STRATA_BFF_SOCKETS_PER_SOURCE` | 32 | Open sockets one source address may hold. |
 //! | `STRATA_HEADER_TIMEOUT_SECS` | 10 | Time a client has to send its request headers. |
@@ -31,7 +31,7 @@
 //! an unset `STRATA_SITES` refuses to start: no demo tenant is served by default.
 //! The default origins are every site host on the BFF's port and on the Vite port 5173.
 
-use std::net::{IpAddr, SocketAddr};
+use std::net::SocketAddr;
 use std::path::PathBuf;
 use strata_bff::hosts::Refresh;
 use strata_bff::limits::Limits;
@@ -39,15 +39,15 @@ use strata_bff::Config;
 
 use strata_runtime::server::{self, env_var as var};
 
-/// `STRATA_TRUSTED_PROXIES`: a comma-separated list of addresses.
-fn trusted_proxies(text: &str) -> Result<Vec<IpAddr>, String> {
+/// `STRATA_TRUSTED_PROXIES`: a comma-separated list of addresses and CIDR networks.
+fn trusted_proxies(text: &str) -> Result<Vec<strata_bff::limits::ProxyNet>, String> {
     text.split(',')
         .map(str::trim)
         .filter(|entry| !entry.is_empty())
         .map(|entry| {
             entry
                 .parse()
-                .map_err(|_| format!("STRATA_TRUSTED_PROXIES: {entry:?} is not an IP address"))
+                .map_err(|reason: String| format!("STRATA_TRUSTED_PROXIES: {reason}"))
         })
         .collect()
 }

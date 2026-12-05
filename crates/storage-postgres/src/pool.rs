@@ -10,9 +10,18 @@
 //! (`SET LOCAL`, so it ends with the transaction), and the statements name their tables
 //! unqualified, exactly as the SQLite adapter names the tables of a tenant file. A schema name is
 //! the only text ever formatted into SQL, and only once [`valid_schema`] has accepted it.
+//!
+//! **TLS.** A connection is encrypted unless its URL says `sslmode=disable`: with `sslmode=require`
+//! a server that does not offer TLS is refused, and with `prefer` (the default of a URL that names
+//! none) TLS is used whenever the server offers it. The server's certificate is always verified,
+//! against the Web PKI roots and the PEM certificates of the file `STRATA_PG_CA_FILE` names (the
+//! certificate bundle of a managed database, such as Amazon RDS's), and its name must match the
+//! host of the URL. A deployment sets `sslmode=require`.
 
 use crate::db;
-use postgres::{Client, IsolationLevel, NoTls, Transaction};
+use postgres::config::SslMode;
+use postgres::{Client, Config, IsolationLevel, NoTls, Transaction};
+use std::str::FromStr;
 use std::sync::{Arc, Mutex};
 use strata_storage_api::{StoreError, StoreResult};
 
@@ -51,7 +60,11 @@ impl Pool {
                 None => break,
             }
         }
-        Client::connect(&self.url, NoTls).map_err(db)
+        let config = Config::from_str(&self.url).map_err(db)?;
+        match config.get_ssl_mode() {
+            SslMode::Disable => config.connect(NoTls).map_err(db),
+            _ => config.connect(tls()?).map_err(db),
+        }
     }
 
     fn give(&self, client: Client) {
@@ -77,6 +90,44 @@ impl Pool {
         let result = work(&mut client);
         self.give(client);
         result
+    }
+}
+
+/// The TLS connector of every pool: the Web PKI roots and the certificates of
+/// `STRATA_PG_CA_FILE`, built once.
+fn tls() -> StoreResult<tokio_postgres_rustls::MakeRustlsConnect> {
+    static CONFIG: std::sync::OnceLock<Result<Arc<rustls::ClientConfig>, String>> =
+        std::sync::OnceLock::new();
+    let config = CONFIG.get_or_init(|| {
+        let mut roots = rustls::RootCertStore::empty();
+        roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+        if let Some(path) = std::env::var_os("STRATA_PG_CA_FILE").filter(|p| !p.is_empty()) {
+            use rustls::pki_types::{pem::PemObject, CertificateDer};
+            let certs = CertificateDer::pem_file_iter(&path)
+                .map_err(|e| format!("STRATA_PG_CA_FILE {path:?}: {e}"))?;
+            let mut added = 0;
+            for cert in certs {
+                let cert = cert.map_err(|e| format!("STRATA_PG_CA_FILE {path:?}: {e}"))?;
+                roots
+                    .add(cert)
+                    .map_err(|e| format!("STRATA_PG_CA_FILE {path:?}: {e}"))?;
+                added += 1;
+            }
+            if added == 0 {
+                return Err(format!("STRATA_PG_CA_FILE {path:?} holds no certificate"));
+            }
+        }
+        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let config = rustls::ClientConfig::builder_with_provider(provider)
+            .with_safe_default_protocol_versions()
+            .map_err(|e| e.to_string())?
+            .with_root_certificates(roots)
+            .with_no_client_auth();
+        Ok(Arc::new(config))
+    });
+    match config {
+        Ok(config) => Ok(tokio_postgres_rustls::MakeRustlsConnect::new((**config).clone())),
+        Err(reason) => Err(StoreError::Unavailable(format!("database TLS: {reason}"))),
     }
 }
 

@@ -848,7 +848,7 @@ function onHttp(state, msg) {
       const changed = !learned && personOf(state.session) !== personOf(outputs.session);
       // The same person granted or refused a role is served another definition: it is read again.
       const regranted = !learned && !changed && audienceOf(state.session) !== audienceOf(outputs.session);
-      let known = sessionRead({ ...state, session: outputs.session }, outputs.session.authenticated === true, msg.at);
+      let known = sessionRead({ ...state, session: outputs.session }, outputs.session.authenticated === true, msg.at, personOf(outputs.session));
       /** @type {Effect[]} */
       const reread = [];
       if (changed) known = clearUserState(known);
@@ -1372,7 +1372,7 @@ function step(state, msg) {
       const effects = [];
       const boot = msg.bootstrap;
       if (boot?.session?.session) {
-        next = { ...sessionRead({ ...next, session: boot.session.session }, boot.session.session.authenticated === true, msg.at), sessionKnown: true };
+        next = { ...sessionRead({ ...next, session: boot.session.session }, boot.session.session.authenticated === true, msg.at, personOf(boot.session.session)), sessionKnown: true };
       } else {
         const [withRequest, effect] = readSession(next, msg);
         next = withRequest;

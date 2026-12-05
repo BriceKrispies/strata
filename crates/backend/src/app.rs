@@ -314,6 +314,9 @@ pub struct App {
     pub files: crate::files::FileService,
     /// The platform level of the settings, as the control database holds it, for a bounded age.
     pub platform_settings: crate::settings::PlatformCache,
+    /// The tenant writers (D-PERF-1, [`crate::writer`]): every intent a request commits goes
+    /// through the writer of its tenant.
+    pub writers: crate::writer::Writers,
     /// The clock [`App::now`] reads instead of the system clock, when one is set
     /// ([`App::set_clock`]): only in a deterministic simulation.
     clock: std::sync::OnceLock<Clock>,
@@ -400,6 +403,7 @@ impl App {
             outbound: std::sync::OnceLock::new(),
             files: crate::files::FileService::new(),
             platform_settings: Default::default(),
+            writers: Default::default(),
             clock: std::sync::OnceLock::new(),
         })
     }
