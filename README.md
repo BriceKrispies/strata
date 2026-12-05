@@ -10,11 +10,12 @@ presents, proves or simulates that meaning.
 ## Status
 
 The platform's intended design is the specification, `specifications/spec.jsonc`
-(739 requirements, 129 model claims, milestones 1 to 12). It describes a larger system than this
+(its requirements, model claims and milestones are counted in `specifications/catalogue.md`,
+which `npm run generate` keeps current). It describes a larger system than this
 repository builds: one database per tenant on PostgreSQL, a separate identity service, a gateway,
 an agent plane and a cloud profile. The prototype here implements milestone 1. The gate holds the
-code to the milestones listed in `gate.json` (`startedMilestones`, currently 1),
-which is 37 of the 739 requirements. The rest are planned and are not checked against the code.
+code to the milestones and scopes listed in `gate.json` (`startedMilestones` and `startedScopes`);
+the requirements outside them are planned and are not checked against the code.
 
 The documents in `docs/` describe the prototype as it is. Where they and the specification
 differ, the specification states the target. See `specifications/README.md` for what a passing
@@ -58,7 +59,9 @@ Development logins (defined in `tenants/fieldnotes/accounts.dev.json`, installed
 ## Check it
 
 ```sh
-cargo test --workspace     # kernel, substrate, storage, simulation, verification, backend, BFF
+cargo test --workspace --features strata-backend/development   # kernel, substrate, storage, simulation, verification, backend, BFF
+                           # (the conformance suites drive the development backend; the Lean
+                           # verification tests need `lake` on PATH, the system differential EXEGRA_HOME)
 npm run test:web           # the frontend kernel, as plain functions
 npm run check              # type-check the JavaScript through its JSDoc
 npm run e2e                # real browser, on two stacks with their own ports; builds what it runs against

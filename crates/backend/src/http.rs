@@ -725,12 +725,43 @@ async fn platform_explain_query(
 }
 
 /// Create a tenant while the process runs: install its bundle and give its owner a first login.
-/// The service credential is the only requirement, as for the platform diagnostics, so this is for
-/// the operator's tools on the backend's own network; the BFF has no route to it.
+/// It is for the operator's tools on the backend's own network (the BFF has no route to it), and
+/// asks, as the platform diagnostics do, for the operator credential besides the service one: a
+/// tenant session is never the operator, and with no operator credential configured it is
+/// answered "not found" outside development.
 async fn platform_create_tenant(
     State(app): State<Shared>,
+    headers: HeaderMap,
     Json(request): Json<provision::CreateTenant>,
 ) -> Result<Json<Json_>, ApiError> {
+    let correlation = headers
+        .get(HEADER_CORRELATION)
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or("")
+        .to_string();
+    let presented = headers
+        .get(HEADER_OPERATOR)
+        .and_then(|value| value.to_str().ok());
+    let session = headers.contains_key(HEADER_SESSION);
+    match (&app.operator_token, presented) {
+        _ if session => {
+            app.audit("platform.create_tenant_refused", &correlation, json!({}));
+            return Err(ApiError::new(
+                ErrorCode::Forbidden,
+                "creating a tenant is for the platform operator",
+            ));
+        }
+        (Some(expected), Some(given)) if auth::same_secret(given, expected) => {}
+        (Some(_), _) => {
+            app.audit("platform.create_tenant_refused", &correlation, json!({}));
+            return Err(ApiError::new(
+                ErrorCode::Unauthenticated,
+                "operator credential required",
+            ));
+        }
+        (None, _) if app.cfg.dev => {}
+        (None, _) => return Err(ApiError::new(ErrorCode::NotFound, "not available")),
+    }
     let reply = app
         .blocking(move |app| provision::create_tenant(app, request))
         .await??;

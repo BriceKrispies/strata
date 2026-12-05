@@ -1,6 +1,6 @@
 {
   "floor": 145,
-  "floorNote": "Scenarios that drive implementation-level machines: 306. Not run on the host (listed in `skipped`): 29, 8 with a fault on an emitted event and 21 of client machines. The remaining 277 can run on the host; the test runs one of each kind (the machines a scenario runs, with the kinds of its faults), which is 145 kinds, and the floor counts those. Scenarios of a kind already run are not listed. Raise the floor when a new kind appears; lower it only with an entry in `skipped` that says why.",
+  "floorNote": "Scenarios that drive implementation-level machines: 306. Not run on the host (listed in `skipped`): 31, 8 with a fault on an emitted event, 21 of client machines and 2 that pair the gateway machine with the session-authority model. The remaining 277 can run on the host; the test runs one of each kind (the machines a scenario runs, with the kinds of its faults), which is 145 kinds, and the floor counts those. Scenarios of a kind already run are not listed. Raise the floor when a new kind appears; lower it only with an entry in `skipped` that says why.",
   "skipped": {
     "revocation-notice-lost-impl": "Fault revocation-notice-dropped (drop-event) acts on sr-notice, an event a scenario machine emits. One system host delivers every emitted entry exactly once through its transactional queue, so the fault only exists between two hosts, and the test has one.",
     "page-purge-lost-impl": "Fault purge-dropped (drop-event) acts on ec-purge, an event a scenario machine emits. One system host delivers every emitted entry exactly once through its transactional queue, so the fault only exists between two hosts, and the test has one.",
@@ -31,7 +31,9 @@
     "cover-client-live-flow-impl-5": "Behaviour client-live-flow-impl is a client machine, generated as JavaScript for the browser (web/src/generated), not as a Rust machine, so the system host cannot run it.",
     "cover-client-submit-flow-impl-1": "Behaviour client-submit-flow-impl is a client machine, generated as JavaScript for the browser (web/src/generated), not as a Rust machine, so the system host cannot run it.",
     "cover-client-submit-flow-impl-2": "Behaviour client-submit-flow-impl is a client machine, generated as JavaScript for the browser (web/src/generated), not as a Rust machine, so the system host cannot run it.",
-    "commit-then-outbox-delivers-impl": "It runs the model behaviour commit-flow beside the outbox publisher of the implementation, to reconcile the two machines of the runtime (gap.alternative-machines). commit-flow is a model behaviour with no generated Rust machine, so the host cannot run it; the implementation side of the publisher is run by arc-publisher-crashed-after-commit-impl."
+    "commit-then-outbox-delivers-impl": "It runs the model behaviour commit-flow beside the outbox publisher of the implementation, to reconcile the two machines of the runtime (gap.alternative-machines). commit-flow is a model behaviour with no generated Rust machine, so the host cannot run it; the implementation side of the publisher is run by arc-publisher-crashed-after-commit-impl.",
+    "cover-gateway-session-flow-impl-outage-1": "Scenario runs behaviour session-authority-flow, a model-level behaviour with no generated Rust machine (the implementation is gateway-session-flow-impl, which the other outage scenarios run), so the system host cannot run it.",
+    "cover-gateway-session-flow-impl-outage-2": "Scenario runs behaviour session-authority-flow, a model-level behaviour with no generated Rust machine (the implementation is gateway-session-flow-impl, which the other outage scenarios run), so the system host cannot run it."
   },
   "unrepresentable": {}
 }

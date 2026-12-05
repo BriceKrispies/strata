@@ -50,17 +50,26 @@ pub fn plan_budget(plan: &str) -> Budget {
             cost: None,
         },
         "business" => Budget {
-            scan: Some(5_000_000),
+            scan: Some(STANDARD_SCAN * 10),
             time_ms: Some(300_000),
-            cost: Some(5_000_000),
+            cost: Some(STANDARD_COST * 10),
         },
         _ => Budget {
-            scan: Some(500_000),
+            scan: Some(STANDARD_SCAN),
             time_ms: Some(60_000),
-            cost: Some(500_000),
+            cost: Some(STANDARD_COST),
         },
     }
 }
+
+/// The scan allowance of a minute on the standard plan. A read is charged the bound of its plans
+/// (a scan 10,000 records, whatever the tenant holds), so the allowance is set for the reads of a
+/// busy publication charged at their bounds, about 5,000 scan reads a minute; what a minute's
+/// reads really cost the process is held by the time allowance, which is charged as measured.
+pub const STANDARD_SCAN: u64 = 50_000_000;
+
+/// The cost allowance of a minute on the standard plan: a scan is charged twice its records.
+pub const STANDARD_COST: u64 = 2 * STANDARD_SCAN;
 
 /// What a read is charged before it runs.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

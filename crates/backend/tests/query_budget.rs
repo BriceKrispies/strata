@@ -35,8 +35,8 @@ fn config() -> Config {
 /// A minute starts at 120000 ms; the next at 180000 ms.
 const MINUTE: i64 = 120_000;
 
-/// The standard plan's plan-cost budget is 500000 a minute: reads charged 100000 each are admitted
-/// five times, the sixth is refused as spent plan cost with the start of the next minute, and is
+/// Five reads of a fifth of the standard plan's plan-cost budget each are admitted
+/// in a minute, the sixth is refused as spent plan cost with the start of the next minute, and is
 /// admitted then.
 // Verifies: SCL-042
 #[test]
@@ -46,7 +46,7 @@ fn a_read_past_the_plan_cost_budget_is_refused_until_the_next_minute() {
     let alpha = tenant_id("alpha");
     let charge = Charge {
         scan: 1,
-        cost: 100_000,
+        cost: budget.cost.unwrap() / 5,
     };
     for i in 0..5 {
         meter
@@ -77,8 +77,8 @@ fn a_read_past_the_plan_cost_budget_is_refused_until_the_next_minute() {
         .expect("a new minute, a new budget");
 }
 
-/// A refused read leaves the window as it was: four reads of 100000 and a refused one of 200000
-/// leave room for exactly one more of 100000.
+/// A refused read leaves the window as it was: four reads of a fifth of the budget and a refused
+/// one of two fifths leave room for exactly one more fifth.
 // Verifies: SCL-042
 #[test]
 fn a_refused_read_is_not_charged() {
@@ -86,25 +86,26 @@ fn a_refused_read_is_not_charged() {
     let budget = plan_budget("standard");
     let alpha = tenant_id("alpha");
     let cost = |cost| Charge { scan: 0, cost };
+    let fifth = budget.cost.unwrap() / 5;
     for i in 0..4 {
         meter
-            .admit(&alpha, &budget, cost(100_000), Timestamp(MINUTE + i))
+            .admit(&alpha, &budget, cost(fifth), Timestamp(MINUTE + i))
             .expect("within the budget");
     }
     let refused = meter
-        .admit(&alpha, &budget, cost(200_000), Timestamp(MINUTE + 10))
+        .admit(&alpha, &budget, cost(2 * fifth), Timestamp(MINUTE + 10))
         .expect_err("past the budget");
     assert_eq!(refused.spent, Spent::Cost);
     meter
-        .admit(&alpha, &budget, cost(100_000), Timestamp(MINUTE + 11))
+        .admit(&alpha, &budget, cost(fifth), Timestamp(MINUTE + 11))
         .expect("the refusal took nothing from the window");
     meter
         .admit(&alpha, &budget, cost(1), Timestamp(MINUTE + 12))
         .expect_err("the window is now exactly spent");
 }
 
-/// At the bound from both sides: a charge that brings the scan to exactly 500000 is admitted, and
-/// one more record is refused.
+/// At the bound from both sides: a charge that brings the scan to exactly its allowance is
+/// admitted, and one more record is refused.
 // Verifies: SCL-042
 #[test]
 fn the_scan_budget_admits_exactly_its_bound() {
@@ -116,7 +117,7 @@ fn the_scan_budget_admits_exactly_its_bound() {
             &alpha,
             &budget,
             Charge {
-                scan: 499_999,
+                scan: budget.scan.unwrap() - 1,
                 cost: 0,
             },
             Timestamp(MINUTE),
@@ -190,7 +191,7 @@ fn the_application_refuses_a_spent_budget_with_throttled_and_the_time() {
     let alpha = tenant_id("alpha");
     let half = Charge {
         scan: 0,
-        cost: 250_000,
+        cost: plan_budget("standard").cost.unwrap() / 2,
     };
     drop(query_budget::admit(&app, &alpha, half).unwrap());
     drop(query_budget::admit(&app, &alpha, half).unwrap());
@@ -263,8 +264,8 @@ fn a_charge_is_computed_from_the_schema_alone() {
 }
 
 /// A charge past the whole budget is refused in every minute, also an empty one, and never with a
-/// retry time: a view of 26 scan sections, charged 520000 against the standard 500000, is refused
-/// as invalid, while one of 25 is admitted.
+/// retry time: a view of one scan section more than the standard cost allowance holds is refused
+/// as invalid, while one of exactly the allowance is admitted.
 // Verifies: SCL-042
 #[test]
 fn a_read_costing_more_than_the_whole_budget_is_refused_without_a_retry_time() {
@@ -275,15 +276,17 @@ fn a_read_costing_more_than_the_whole_budget_is_refused_without_a_retry_time() {
         scan: 10_000 * sections,
         cost: 20_000 * sections,
     };
+    let whole = budget.cost.unwrap() / 20_000;
     for minute in [MINUTE, MINUTE + 60_000, MINUTE + 120_000] {
         let refused = meter
-            .admit(&alpha, &budget, charge_of(26), Timestamp(minute))
+            .admit(&alpha, &budget, charge_of(whole + 1), Timestamp(minute))
             .expect_err("past the whole budget");
-        assert_eq!(refused.spent, Spent::Cost);
+        // Its scan and its cost are both past their allowances (a scan costs twice its records).
+        assert!(matches!(refused.spent, Spent::Scan | Spent::Cost), "{:?}", refused.spent);
         assert_eq!(refused.retry_at, None, "no minute admits it");
     }
     meter
-        .admit(&alpha, &budget, charge_of(25), Timestamp(MINUTE + 120_001))
+        .admit(&alpha, &budget, charge_of(whole), Timestamp(MINUTE + 120_001))
         .expect("exactly the whole budget");
     let api = query_budget::Refusal {
         spent: Spent::Cost,
@@ -383,7 +386,7 @@ fn a_view_refused_for_its_budget_loads_no_state() {
             &alpha,
             Charge {
                 scan: 0,
-                cost: 500_000,
+                cost: plan_budget("standard").cost.unwrap(),
             },
         )
         .unwrap(),

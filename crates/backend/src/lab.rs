@@ -1622,9 +1622,12 @@ mod tests {
             .filter(|step| step.arrival == Arrival::Retried)
             .count();
         assert_eq!(report["sent"], scenario.schedule.len() + retried);
-        // A lost reply: unavailable, then answered from its key.
-        assert_eq!(report["unavailable_answers"], count("commit_reply_lost"));
-        assert_eq!(report["answered_from_key"], count("commit_reply_lost"));
+        // A lost reply: the tenant writer reads the head again and answers the commit it finds
+        // there (D-PERF-1); one it cannot confirm is answered unavailable, and then, on the retry,
+        // from its key.
+        let unavailable = report["unavailable_answers"].as_u64().unwrap();
+        assert_eq!(report["answered_from_key"].as_u64().unwrap(), unavailable);
+        assert!(unavailable <= count("commit_reply_lost"));
         assert!(report["conflicts_retried"].as_u64().unwrap() <= count("commit_conflict"));
         // Every committed event is published, in order, and what is offered beyond is offered again.
         // A commit whose reply was lost is answered unavailable first and then, on the retry, from
@@ -1638,12 +1641,12 @@ mod tests {
             })
             .sum();
         let published = &report["publications"];
-        // A commit whose reply was lost is answered from its key on the retry with its receipt and
-        // no events, so the answers show fewer events than the tenant committed: every lost reply
-        // hides at least one. Every committed event is heard.
+        // A commit whose reply was lost is answered by the tenant writer, which reads the head
+        // again and finds it (D-PERF-1), or else from its key on the retry with its receipt and no
+        // events: the answers show no more events than the tenant committed. Every committed
+        // event is heard.
         let committed = published["committed"].as_u64().unwrap();
         assert!(committed >= produced as u64);
-        assert!(count("commit_reply_lost") == 0 || committed > produced as u64);
         assert_eq!(published["heard"], published["committed"]);
         assert_eq!(
             published["offered"].as_u64().unwrap() - published["heard"].as_u64().unwrap(),

@@ -103,10 +103,16 @@ pub fn create_tenant(app: &App, request: CreateTenant) -> Result<Json, ApiError>
         "",
         json!({ "tenant": tenant.as_str(), "owner": bundle.owner.as_str(), "notified": notified }),
     );
-    Ok(json!({
+    let mut reply = json!({
         "tenant": tenant.as_str(),
         "intents": steps,
         "owner_login": login,
         "notified": notified,
-    }))
+    });
+    // A message that could not be sent leaves the owner no way in but the link: it is given to
+    // the operator who asked (the call needs the operator credential), to hand on.
+    if !notified {
+        reply["first_sign_in"] = json!(link);
+    }
+    Ok(reply)
 }

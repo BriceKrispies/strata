@@ -54,6 +54,7 @@ pub mod subject_rights;
 pub mod ui;
 pub mod view_load;
 pub mod worker;
+pub mod writer;
 pub mod ws;
 
 use app::{App, Config, Shared, LOG};
@@ -122,6 +123,18 @@ pub async fn run_app(
         .await
     });
 
+    // One `backend.metrics` line a minute: the counters a log-based metric pipeline (CloudWatch
+    // metric filters in deploy/aws) turns into series. Counts only, never tenant content.
+    let meter = app.clone();
+    tokio::spawn(async move {
+        let last = std::sync::Mutex::new(writer::WriterStats::default());
+        jobs::every(Duration::from_secs(60), || async {
+            let mut last = last.lock().unwrap_or_else(|p| p.into_inner());
+            LOG.info("backend.metrics", "", metrics_line(&meter, &mut last));
+        })
+        .await
+    });
+
     // The automation worker stops taking leases when the stop is asked for, and the process waits
     // (within the drain deadline) for the jobs it is running to finish and report.
     let (stop_worker, stopping) = tokio::sync::watch::channel(false);
@@ -133,6 +146,30 @@ pub async fn run_app(
     .await;
     let _ = tokio::time::timeout(server::drain_deadline(), automation).await;
     served
+}
+
+/// What the periodic metrics line holds: what the tenant writers did since the previous line
+/// (`last`, which this updates), the operations in flight and the live connections.
+pub fn metrics_line(app: &App, last: &mut writer::WriterStats) -> serde_json::Value {
+    let now = app.writers.stats();
+    let writers = writer::WriterStats {
+        batches: now.batches - last.batches,
+        intents: now.intents - last.intents,
+        transactions: now.transactions - last.transactions,
+        takeovers: now.takeovers - last.takeovers,
+        fenced: now.fenced - last.fenced,
+    };
+    *last = now;
+    json!({
+        "in_flight": app.stats.in_flight.load(std::sync::atomic::Ordering::Relaxed),
+        "connections": app.hub.connections.lock().map(|c| c.len()).unwrap_or_default(),
+        "writer_enabled": app.writers.enabled(),
+        "writer_batches": writers.batches,
+        "writer_intents": writers.intents,
+        "writer_transactions": writers.transactions,
+        "writer_takeovers": writers.takeovers,
+        "writer_fenced": writers.fenced,
+    })
 }
 
 /// One pass of the janitor: counters of failed sign-ins that have run out, challenges, links and

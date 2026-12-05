@@ -14,6 +14,9 @@ strata-storage-api.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 postgres.workspace = true
+tokio-postgres-rustls.workspace = true
+rustls.workspace = true
+webpki-roots.workspace = true
 
 [dev-dependencies]
 strata-spec-parts.workspace = true

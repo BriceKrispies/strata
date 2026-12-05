@@ -39,3 +39,7 @@ path = "tests/kernel_slow.rs"
 
 [lints]
 workspace = true
+
+[[bench]]
+name = "apply_delta"
+harness = false

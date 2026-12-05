@@ -4,9 +4,11 @@
 //! |---|---|---|
 //! | `STRATA_BACKEND_ADDR` | `127.0.0.1:4101` | Listen address. Must be loopback. |
 //! | `STRATA_SERVICE_TOKEN` | none, required | Shared secret the BFF presents. |
-//! | `STRATA_OPERATOR_TOKEN` | unset | Secret the platform operator presents in `x-strata-operator` to read the platform diagnostics; at least 24 characters and not the service token. Unset: those diagnostics answer "not found" outside development. |
+//! | `STRATA_OPERATOR_TOKEN` | unset | Secret the platform operator presents in `x-strata-operator` to read the platform diagnostics and create tenants (`strata-backend create-tenant`); at least 24 characters and not the service token. Unset: those diagnostics answer "not found" outside development. |
 //! | `STRATA_STORE` | `sqlite` | `sqlite`, `postgres` or `memory`. |
 //! | `STRATA_PG_URL` | none, required with `postgres` | The PostgreSQL control database (`postgres://user:password@host:5432/strata`); each tenant is a schema in it. |
+//! | `STRATA_PG_CA_FILE` | unset | PEM certificates the PostgreSQL server's certificate is verified against, besides the Web PKI roots (the RDS bundle on AWS). A connection is TLS unless its URL says `sslmode=disable`; deployments set `sslmode=require`. |
+//! | `STRATA_TENANT_WRITER` | `on` | `off` decides each intent on its own with optimistic retries instead of through its tenant's writer (D-PERF-1). |
 //! | `STRATA_DB` | `var/strata.db` | SQLite control database (the tenant directory). |
 //! | `STRATA_TENANT_FILES` | `<STRATA_DB stem>-tenants` beside it | Directory of the per-tenant SQLite files. |
 //! | `STRATA_FILES` | `var/strata-files` | Directory of the bytes of uploaded files, one directory per tenant. Never inside the served frontend. |
@@ -366,12 +368,71 @@ fn start() -> Result<(Config, Arc<dyn Store>), String> {
     Ok((cfg, store))
 }
 
+/// `strata-backend create-tenant --bundle <tenant.json> --owner <email> --origin <url> [--name
+/// <owner name>]`: create a tenant on the backend running on this host, as the platform operator
+/// (the first tenant of a deployment, for one). It posts to `/internal/platform/tenants` at
+/// `STRATA_BACKEND_ADDR` with `STRATA_SERVICE_TOKEN` and `STRATA_OPERATOR_TOKEN`, and prints the
+/// reply: the owner's login, and the first sign-in link when no message could be sent to them.
+async fn create_tenant(args: &[String]) -> Result<(), String> {
+    let mut bundle = None;
+    let mut owner = None;
+    let mut origin = None;
+    let mut name = None;
+    let mut rest = args.iter();
+    while let Some(flag) = rest.next() {
+        let value = || format!("{flag} needs a value");
+        match flag.as_str() {
+            "--bundle" => bundle = Some(rest.next().ok_or_else(value)?.clone()),
+            "--owner" => owner = Some(rest.next().ok_or_else(value)?.clone()),
+            "--origin" => origin = Some(rest.next().ok_or_else(value)?.clone()),
+            "--name" => name = Some(rest.next().ok_or_else(value)?.clone()),
+            other => return Err(format!("create-tenant: unknown argument {other:?}")),
+        }
+    }
+    let usage = "usage: strata-backend create-tenant --bundle <tenant.json> --owner <email> --origin <https://host> [--name <owner name>]";
+    let (Some(bundle), Some(owner), Some(origin)) = (bundle, owner, origin) else {
+        return Err(usage.into());
+    };
+    let text = std::fs::read_to_string(&bundle).map_err(|e| format!("{bundle}: {e}"))?;
+    let bundle: serde_json::Value =
+        serde_json::from_str(&text).map_err(|e| format!("{bundle}: {e}"))?;
+    let addr = var("STRATA_BACKEND_ADDR", "127.0.0.1:4101");
+    let service = var("STRATA_SERVICE_TOKEN", "");
+    let operator = var("STRATA_OPERATOR_TOKEN", "");
+    if service.is_empty() || operator.is_empty() {
+        return Err("create-tenant needs STRATA_SERVICE_TOKEN and STRATA_OPERATOR_TOKEN".into());
+    }
+    let mut body = serde_json::json!({ "bundle": bundle, "owner_email": owner, "origin": origin });
+    if let Some(name) = name {
+        body["owner_name"] = serde_json::json!(name);
+    }
+    let reply = reqwest::Client::new()
+        .post(format!("http://{addr}/internal/platform/tenants"))
+        .header(strata_protocol::api::HEADER_SERVICE, service)
+        .header(strata_protocol::api::HEADER_OPERATOR, operator)
+        .json(&body)
+        .send()
+        .await
+        .map_err(|e| format!("the backend at {addr} could not be reached: {e}"))?;
+    let status = reply.status();
+    let text = reply.text().await.map_err(|e| e.to_string())?;
+    if !status.is_success() {
+        return Err(format!("the backend refused ({status}): {text}"));
+    }
+    println!("{text}");
+    Ok(())
+}
+
 #[tokio::main]
 async fn main() {
     strata_protocol::log::use_stdout();
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.first().map(String::as_str) == Some("migrate-fleet") {
         server::exit_on_error("strata-backend", migrate_fleet(&args[1..]));
+        return;
+    }
+    if args.first().map(String::as_str) == Some("create-tenant") {
+        server::exit_on_error("strata-backend", create_tenant(&args[1..]).await);
         return;
     }
     let result = async {

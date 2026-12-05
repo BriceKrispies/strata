@@ -1379,6 +1379,12 @@ pub struct PostgresStore {
     creating: Mutex<()>,
     /// Where the next outbox sweep starts among the tenants.
     sweep: AtomicUsize,
+    /// The tenants this process committed to since their outbox was last read empty: an outbox
+    /// sweep reads only theirs, and every tenant's once per [`FULL_SWEEP`], for the commits
+    /// other processes made and the publications that failed to be marked.
+    dirty: Mutex<BTreeMap<TenantId, u64>>,
+    /// When the outbox of every tenant was last read.
+    last_full: Mutex<Option<std::time::Instant>>,
     /// Outbox problems skipped past, most recent last.
     faults: Mutex<Vec<OutboxFault>>,
     /// Whether the control server keeps acknowledged commits (`fsync` on, `synchronous_commit`
@@ -1392,6 +1398,51 @@ pub struct PostgresStore {
     /// Tenants an install announced ([`Store::begin_provisioning`]) whose creating commit has not
     /// happened yet: that commit writes their directory row as `provisioning`.
     announced: Mutex<BTreeSet<TenantId>>,
+}
+
+/// How often an outbox sweep reads the outbox of every tenant, not only of those this process
+/// committed to.
+const FULL_SWEEP: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// Marks a tenant's outbox as one to read when it is dropped: after the commit that holds it has
+/// ended, so a sweep that reads the outbox empty before the commit landed cannot forget it.
+struct DirtyOnExit<'a> {
+    store: &'a PostgresStore,
+    tenant: TenantId,
+}
+
+impl Drop for DirtyOnExit<'_> {
+    fn drop(&mut self) {
+        let mut dirty = self.store.dirty.lock().unwrap_or_else(|p| p.into_inner());
+        *dirty.entry(self.tenant.clone()).or_insert(0) += 1;
+    }
+}
+
+impl PostgresStore {
+    fn dirty_on_exit(&self, tenant: &TenantId) -> DirtyOnExit<'_> {
+        DirtyOnExit { store: self, tenant: tenant.clone() }
+    }
+
+    /// The tenants whose outbox a sweep reads, and the marks they had then: every tenant of the
+    /// directory once per [`FULL_SWEEP`], else those this process committed to.
+    fn outbox_tenants(&self) -> StoreResult<(Vec<TenantId>, BTreeMap<TenantId, u64>)> {
+        let marks = self.dirty.lock().unwrap_or_else(|p| p.into_inner()).clone();
+        let mut last = self.last_full.lock().unwrap_or_else(|p| p.into_inner());
+        if last.is_none_or(|at| at.elapsed() >= FULL_SWEEP) {
+            let tenants = self.directory()?;
+            *last = Some(std::time::Instant::now());
+            return Ok((tenants, marks));
+        }
+        Ok((marks.keys().cloned().collect(), marks))
+    }
+
+    /// A tenant whose outbox was read empty is forgotten, unless a commit marked it again since.
+    fn clean(&self, tenant: &TenantId, marks: &BTreeMap<TenantId, u64>) {
+        let mut dirty = self.dirty.lock().unwrap_or_else(|p| p.into_inner());
+        if dirty.get(tenant) == marks.get(tenant) {
+            dirty.remove(tenant);
+        }
+    }
 }
 
 impl PostgresStore {
@@ -1452,6 +1503,8 @@ impl PostgresStore {
             creating: Mutex::new(()),
             announced: Mutex::new(BTreeSet::new()),
             sweep: AtomicUsize::new(0),
+            dirty: Mutex::new(BTreeMap::new()),
+            last_full: Mutex::new(None),
             faults: Mutex::new(Vec::new()),
             durable,
             control_location: redact(control_url),
@@ -2713,6 +2766,7 @@ impl Store for PostgresStore {
     }
 
     fn commit(&self, commit: &Commit) -> StoreResult<Receipt> {
+        let _dirty = self.dirty_on_exit(&commit.delta.tenant);
         let delta = &commit.delta;
         let creating = delta.base_revision.is_none()
             && delta
@@ -2766,6 +2820,7 @@ impl Store for PostgresStore {
         rebase: &strata_storage_api::scope::Rebase<'_>,
     ) -> StoreResult<Receipt> {
         use strata_storage_api::scope::{self as sc, Verdict};
+        let _dirty = self.dirty_on_exit(&commit.delta.tenant);
         let delta = &commit.delta;
         let Some(db_scope) = self.tenant_db(&delta.tenant)? else {
             return Err(sc::conflict(commit, None, None));
@@ -2826,6 +2881,7 @@ impl Store for PostgresStore {
         let Some(first) = commits.first() else {
             return Ok(Vec::new());
         };
+        let _dirty = self.dirty_on_exit(&first.delta.tenant);
         let tenant = &first.delta.tenant;
         let Some(scope) = self.tenant_db(tenant)? else {
             return Err(StoreError::Conflict {
@@ -2944,6 +3000,7 @@ impl Store for PostgresStore {
         if write.is_empty() {
             return self.commit(commit);
         }
+        let _dirty = self.dirty_on_exit(&commit.delta.tenant);
         // A commit with a segment write is never the one that creates its tenant.
         let Some(scope) = self.tenant_db(&commit.delta.tenant)? else {
             return Err(StoreError::Conflict {
@@ -3304,7 +3361,7 @@ impl Store for PostgresStore {
 
     fn outbox(&self, limit: usize) -> StoreResult<Vec<OutboxEntry>> {
         let mut out = Vec::new();
-        let tenants = self.directory()?;
+        let (tenants, marks) = self.outbox_tenants()?;
         if limit == 0 || tenants.is_empty() {
             return Ok(out);
         }
@@ -3320,6 +3377,9 @@ impl Store for PostgresStore {
             }
             let tenant = &tenants[(start + i) % n];
             let (entries, capped) = self.outbox_of(tenant, 0, share.min(limit - out.len()));
+            if entries.is_empty() {
+                self.clean(tenant, &marks);
+            }
             if capped {
                 if let Some(last) = entries.last() {
                     more.push((tenant, last.position));
@@ -3327,7 +3387,7 @@ impl Store for PostgresStore {
             }
             out.extend(entries);
         }
-        for (tenant, after) in more {
+        for (tenant, after) in more.iter().copied() {
             if out.len() >= limit {
                 break;
             }

@@ -154,6 +154,7 @@ fn run_intent_unaudited_by(
     let deadline = strata_runtime::server::work_deadline();
     let result = match at {
         Some(at) => execute_at(app.store.as_ref(), intent, ctx, deadline, at),
+        None if app.writers.enabled() => app.writers.submit(app, intent, ctx, deadline),
         None => execute_admitting(
             app.store.as_ref(),
             intent,
@@ -1461,6 +1462,7 @@ pub fn platform_diagnostics(app: &App) -> Result<Json, ApiError> {
         "sessions": sessions,
         "connections": connections,
         "pending_operations": app.stats.in_flight.load(Ordering::Relaxed),
+        "writers": { "enabled": app.writers.enabled(), "stats": app.writers.stats() },
         "machine_store": app.hub.outbox.get().map(|outbox| outbox.held()),
         "counters": app.stats.counters.lock().map(|c| json!(*c)).unwrap_or(Json::Null),
         "recent_events": app.stats.recent_events.list(),

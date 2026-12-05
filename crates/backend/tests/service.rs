@@ -2462,3 +2462,45 @@ async fn a_platform_views_capability_holds_on_the_matched_view() {
         );
     }
 }
+
+/// Creating a tenant (the bootstrap of a deployment, `strata-backend create-tenant`) is for the
+/// operator only: refused without the operator credential, with a wrong one and with a tenant
+/// session beside the right one; with it the tenant is made and its owner has a login.
+// Verifies: SCL-011
+#[tokio::test]
+async fn creating_a_tenant_is_refused_to_everyone_but_the_operator() {
+    let store = Arc::new(MemoryStore::new());
+    let backend = start_operated(store.clone(), |_| {}, Some(OPERATOR)).await;
+    let path = "/internal/platform/tenants";
+    let ask = json!({
+        "bundle": {
+            "id": "bootstrapped",
+            "name": "Bootstrapped site",
+            "owner": "user:owner",
+            "created_at": "2026-12-05T09:00:00Z",
+            "objects": [{
+                "id": "note",
+                "label": "Note",
+                "fields": [{ "id": "title", "label": "Title", "type": "string", "required": true }]
+            }]
+        },
+        "owner_email": "owner@example.com",
+        "origin": "https://bootstrapped.example.com"
+    });
+    let (status, _) = operator_call(&backend, path, None, None, ask.clone()).await;
+    assert_eq!(status, 401);
+    let (status, _) =
+        operator_call(&backend, path, Some("not-the-operator-credential-at-all"), None, ask.clone()).await;
+    assert_eq!(status, 401);
+    let session = backend
+        .login("fieldnotes", "tomasz", "strata-dev-tomasz")
+        .await;
+    let (status, _) = operator_call(&backend, path, Some(OPERATOR), Some(&session), ask.clone()).await;
+    assert_eq!(status, 403, "a tenant session is never the operator");
+    let tenant = TenantId::new("bootstrapped").unwrap();
+    assert!(store.load(&tenant, &[]).unwrap().tenant.is_none(), "nothing was made by a refusal");
+    let (status, reply) = operator_call(&backend, path, Some(OPERATOR), None, ask).await;
+    assert_eq!(status, 200, "{reply}");
+    assert_eq!(reply["owner_login"], "owner@example.com");
+    assert!(store.load(&tenant, &[]).unwrap().tenant.is_some());
+}

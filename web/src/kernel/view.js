@@ -103,9 +103,12 @@ export function view(state) {
   // The generated navigation: the entries this visitor may see, in the generated order.
   const entries = navigation(path, signedIn).map(({ href, label, area, current }) => ({ href, label, area, current }));
   const nav = entries.filter((e) => e.area === 'menu');
+  // The publication's name: the one its site record gives, or, on a page whose view carries no
+  // site record (the desk), the tenant's name the session names.
+  const siteName = state.site.name || session?.tenant_name || '';
   const tools = entries.filter((e) => e.area === 'tools');
   return {
-    title: pageTitle ? `${pageTitle} — ${state.site.name}` : state.site.name || 'Strata',
+    title: pageTitle ? `${pageTitle} — ${siteName || 'Strata'}` : siteName || 'Strata',
     pageTitle,
     theme: {
       accent: state.theme.accent,
@@ -115,7 +118,7 @@ export function view(state) {
       mode: state.theme.mode,
     },
     shell: {
-      siteName: state.site.name,
+      siteName,
       tagline: state.site.tagline,
       nav,
       tools,
