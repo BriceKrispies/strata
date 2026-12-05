@@ -759,3 +759,16 @@ groups:
           summary: "An import of 100,000 records SHALL complete within the budget that the reference load states."
           metric_placeholder: "true"
           threshold: "unparsed"
+      # PLACEHOLDER metric strata_b_2_each_process_s_tick: derived from the boundary detail, not yet an instrument that exists.
+      # The statement's target was not read: this expression has no threshold and never fires.
+      - alert: Budget_LIV_004
+        expr: "strata_b_2_each_process_s_tick"
+        for: 5m
+        labels:
+          requirement: "LIV-004"
+          boundary: "b-2"
+          severity: warning
+        annotations:
+          summary: "A process SHALL read the log head of every tenant it has subscribers for at least every 5 seconds, so that a lost hint delays delivery by at most that long."
+          metric_placeholder: "true"
+          threshold: "unparsed"

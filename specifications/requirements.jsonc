@@ -10086,6 +10086,267 @@
       "statement": "When a session ends, every open tab of the browser holding it SHALL fall back to signed out without a reload, also when the session frame is lost.",
       "rationale": "Each tab has its own socket; the backend sends the session frame and closes the sockets of an ended session (crates/backend/src/ws.rs), and a tab whose socket closes reads the session again.",
       "boundaryDetail": "the session frame and the socket close on every socket of a session"
+    },
+    {
+      "id": "liv-001",
+      "kind": "requirement",
+      "ref": "LIV-001",
+      "statement": "Every subscriber of a tenant SHALL eventually hear every entry of the tenant's log, whichever process wrote the entry and whichever process the subscriber is attached to, also when every hint is lost and when its process stops.",
+      "rationale": "Delivery is a read of the log from each process's own cursor (D-LIVE-1); hints only make it prompt, ticks make a lost hint late, and a resume replays from the last entry the subscriber heard.",
+      "area": "01-core",
+      "section": "Live delivery",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "milestone": 16,
+      "traces": [
+        "d-live-1"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "boundaryDetail": "the tenant log, each process's cursor and a subscriber's last entry",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ld-subscriber-hears-all"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "liv-002",
+      "kind": "requirement",
+      "ref": "LIV-002",
+      "statement": "No subscriber SHALL be told of an entry that the tenant's log does not hold.",
+      "rationale": "A write told before it is durable may never be written (an append lost to a failover); delivery reads only the log.",
+      "area": "01-core",
+      "section": "Live delivery",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "milestone": 16,
+      "traces": [
+        "d-live-1"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "boundaryDetail": "the tenant log",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ld-told-only-logged"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "liv-003",
+      "kind": "requirement",
+      "ref": "LIV-003",
+      "statement": "Publication to subscribers SHALL NOT take entries out of a queue shared by processes; the outbox SHALL hold only work that one handler must do once (outbound webhooks, mail, jobs).",
+      "rationale": "A shared queue hands each entry to whichever process takes it, and the subscribers of every other process miss it. The log is already the ordered, durable record every process can read (D-PERF-2).",
+      "area": "01-core",
+      "section": "Live delivery",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "milestone": 16,
+      "traces": [
+        "d-live-1"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "boundaryDetail": "the outbox and the hub",
+      "check": "model-claim",
+      "checkedBy": [
+        "m-ld-no-shared-queue"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "liv-004",
+      "kind": "requirement",
+      "ref": "LIV-004",
+      "statement": "A process SHALL read the log head of every tenant it has subscribers for at least every 5 seconds, so that a lost hint delays delivery by at most that long.",
+      "rationale": "The hint is a wake-up only; the tick bounds the delay a lost hint causes. The bound is a placeholder for the owner to set.",
+      "area": "01-core",
+      "section": "Live delivery",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "milestone": 16,
+      "traces": [
+        "d-live-1"
+      ],
+      "evaluate": {
+        "method": "budget"
+      },
+      "boundaryDetail": "each process's tick",
+      "check": "test",
+      "realisation": "operational"
+    },
+    {
+      "id": "def-001",
+      "kind": "requirement",
+      "ref": "DEF-001",
+      "statement": "A change of a tenant's definition (schema, interface, automations, rules, policies, settings, themes, or a product install or upgrade) SHALL take effect only by the publish of a staged candidate.",
+      "rationale": "One pipeline for every author makes every change of the definition previewable, approvable and reversible (D-DEF-1).",
+      "area": "01-core",
+      "section": "Definition revisions",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "the tenant's definition revisions",
+      "milestone": 16,
+      "traces": [
+        "d-def-1"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-dfr-only-published-changes"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "def-002",
+      "kind": "requirement",
+      "ref": "DEF-002",
+      "statement": "A publish SHALL be accepted only when the revision its draft was made against is the live revision; otherwise it SHALL be refused, for the draft to be rebased and staged again.",
+      "rationale": "Two drafts of one revision would otherwise overwrite each other.",
+      "area": "01-core",
+      "section": "Definition revisions",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "the tenant's definition revisions",
+      "milestone": 16,
+      "traces": [
+        "d-def-1"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-dfr-publish-on-live-base"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "def-003",
+      "kind": "requirement",
+      "ref": "DEF-003",
+      "statement": "A candidate whose impact report says it widens anyone's access SHALL be published only with the approval of an owner of the tenant.",
+      "rationale": "An author, an agent or a product upgrade must not grant access the owner did not see (D-DS-14).",
+      "area": "01-core",
+      "section": "Definition revisions",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "the tenant's definition revisions",
+      "milestone": 16,
+      "traces": [
+        "d-def-1"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-dfr-widening-approved"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "def-004",
+      "kind": "requirement",
+      "ref": "DEF-004",
+      "statement": "Every client of a tenant SHALL eventually draw the interface of the live revision, also when the notice of the publish is lost.",
+      "rationale": "The notice is a log entry delivered live (D-LIVE-1); the heartbeat compares the log head, including the live revision, so a lost notice is late, not lost.",
+      "area": "01-core",
+      "section": "Definition revisions",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "the live revision a client draws",
+      "milestone": 16,
+      "traces": [
+        "d-def-1"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-dfr-client-reaches-live"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "def-005",
+      "kind": "requirement",
+      "ref": "DEF-005",
+      "statement": "Every write SHALL name the revision it was decided on, and a write decided on a revision other than the live one, including every write from a preview, SHALL be refused as the definition having moved, keeping the person's typed text.",
+      "rationale": "A form drawn from one revision must not be committed under the rules of another; the refusal is typed so the page reads the new revision and keeps what was typed (D-FE-13).",
+      "area": "01-core",
+      "section": "Definition revisions",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "the tenant's definition revisions",
+      "milestone": 16,
+      "traces": [
+        "d-def-1"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-dfr-writes-on-live-revision"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "def-006",
+      "kind": "requirement",
+      "ref": "DEF-006",
+      "statement": "A rollback SHALL publish the immutable candidate of the earlier revision as a new revision whose content is that candidate's, and SHALL be refused when staging said a change since cannot be undone.",
+      "rationale": "Candidates are immutable and named by their content, so a rollback restores exactly what was live; migrations that lose information are said so before they are published.",
+      "area": "01-core",
+      "section": "Definition revisions",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "the tenant's definition revisions",
+      "milestone": 16,
+      "traces": [
+        "d-def-1"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-dfr-rollback-restores"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "def-007",
+      "kind": "requirement",
+      "ref": "DEF-007",
+      "statement": "A candidate SHALL be published only after staging has compiled and checked it and produced its impact report: how existing records migrate, who gains or loses access, which automations newly fire, whether the rendering contract changes its major, and whether the change can be undone.",
+      "rationale": "What the owner approves and the reversibility a rollback relies on come from the impact report.",
+      "area": "01-core",
+      "section": "Definition revisions",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "the tenant's definition revisions",
+      "milestone": 16,
+      "traces": [
+        "d-def-1"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-dfr-only-staged-published"
+      ],
+      "realisation": "construction"
     }
   ],
   "caseTables": [
