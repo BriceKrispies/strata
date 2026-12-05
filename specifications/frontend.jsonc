@@ -2185,7 +2185,7 @@
       "name": "Tenant epoch ordinal",
       "subject": "gateway",
       "initial": "fto-live",
-      "description": "The ordinal of a tenant's epoch nonce (FE-028). It is set at each rotation to the greater of the previous ordinal plus one and the rotation time (a tick here stands for the millisecond clock), and persisted with the nonce beside the host name. maxServed is the highest ordinal served; the flag stale records a rotation whose ordinal does not exceed it.",
+      "description": "The ordinal of a tenant's epoch nonce (FE-028). It is set at each rotation to the greater of the previous ordinal plus one and the rotation time (a tick here stands for the millisecond clock), and persisted with the nonce beside the host name. maxServed is the highest ordinal served; servedAtRotation is the highest ordinal served when the last rotation or restore set the ordinal.",
       "variables": [
         {
           "name": "ordinal",
@@ -2203,9 +2203,9 @@
           "initial": 1
         },
         {
-          "name": "stale",
-          "type": "boolean",
-          "initial": false
+          "name": "servedAtRotation",
+          "type": "number",
+          "initial": 0
         }
       ],
       "states": [
@@ -2232,7 +2232,8 @@
           "id": "fto-serve",
           "from": "fto-live",
           "to": "fto-live",
-          "on": "fto-served"
+          "on": "fto-served",
+          "effects": []
         },
         {
           "id": "fto-take-snapshot",
@@ -2254,8 +2255,8 @@
           "guard": "time > ordinal",
           "effects": [
             {
-              "set": "stale",
-              "to": "stale || time <= maxServed"
+              "set": "servedAtRotation",
+              "to": "maxServed"
             },
             {
               "set": "ordinal",
@@ -2270,8 +2271,8 @@
           "on": "fto-rotated",
           "effects": [
             {
-              "set": "stale",
-              "to": "stale || ordinal + 1 <= maxServed"
+              "set": "servedAtRotation",
+              "to": "maxServed"
             },
             {
               "set": "ordinal",
@@ -2289,8 +2290,8 @@
           "description": "Defect: the restore takes the ordinal from the snapshot it restores.",
           "effects": [
             {
-              "set": "stale",
-              "to": "stale || snap + 1 <= maxServed"
+              "set": "servedAtRotation",
+              "to": "maxServed"
             },
             {
               "set": "ordinal",
@@ -2306,8 +2307,8 @@
           "guard": "time > ordinal",
           "effects": [
             {
-              "set": "stale",
-              "to": "stale || time <= maxServed"
+              "set": "servedAtRotation",
+              "to": "maxServed"
             },
             {
               "set": "ordinal",
@@ -2322,8 +2323,8 @@
           "on": "fto-restored",
           "effects": [
             {
-              "set": "stale",
-              "to": "stale || ordinal + 1 <= maxServed"
+              "set": "servedAtRotation",
+              "to": "maxServed"
             },
             {
               "set": "ordinal",
@@ -3470,7 +3471,7 @@
       "name": "Service worker activation",
       "subject": "web-application",
       "initial": "fsw-active-old",
-      "description": "The activation of a new build's service worker against the leader's drain (FE-069). midDrain records an activation while the leader was draining.",
+      "description": "The activation of a new build's service worker against the leader's drain (FE-069). activations counts the activations of the new worker and idleActivations those made while the leader was not draining.",
       "variables": [
         {
           "name": "draining",
@@ -3478,9 +3479,14 @@
           "initial": false
         },
         {
-          "name": "midDrain",
-          "type": "boolean",
-          "initial": false
+          "name": "activations",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "idleActivations",
+          "type": "number",
+          "initial": 0
         }
       ],
       "states": [
@@ -3550,7 +3556,8 @@
           "id": "fsw-install",
           "from": "fsw-active-old",
           "to": "fsw-waiting-new",
-          "on": "fsw-new-build-waiting"
+          "on": "fsw-new-build-waiting",
+          "effects": []
         },
         {
           "id": "fsw-skip-waiting",
@@ -3561,13 +3568,14 @@
           "description": "Defect: the new worker skips waiting whatever the leader is doing.",
           "effects": [
             {
-              "set": "midDrain",
-              "to": "draining"
+              "set": "activations",
+              "to": "activations + 1"
             },
             {
               "emit": "fsw-activated"
             }
-          ]
+          ],
+          "guard": "draining"
         },
         {
           "id": "fsw-activate",
@@ -3577,6 +3585,14 @@
           "guard": "!draining",
           "effects": [
             {
+              "set": "activations",
+              "to": "activations + 1"
+            },
+            {
+              "set": "idleActivations",
+              "to": "idleActivations + 1"
+            },
+            {
               "emit": "fsw-activated"
             }
           ]
@@ -3585,7 +3601,8 @@
           "id": "fsw-hold",
           "from": "fsw-waiting-new",
           "to": "fsw-waiting-new",
-          "on": "fsw-activate-check"
+          "on": "fsw-activate-check",
+          "effects": []
         }
       ]
     },
