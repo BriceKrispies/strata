@@ -10,3 +10,10 @@ node_modules
 *.db-wal
 *.db-shm
 /*.log
+
+# Terraform state and inputs hold generated secrets (deploy/aws).
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl.bak
+*.tfvars

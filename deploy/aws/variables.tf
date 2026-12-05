@@ -96,3 +96,9 @@ variable "install_demo_tenants" {
   type        = bool
   default     = false
 }
+
+variable "enable_execute_command" {
+  description = "Allow ECS Exec into the running task. Off by default: a shell in the task can read every secret the containers are given. Turn it on for an investigation, together with session logging (execute_command_configuration on the cluster)."
+  type        = bool
+  default     = false
+}

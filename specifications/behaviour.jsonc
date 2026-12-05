@@ -59,13 +59,43 @@
       },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction","a-provider-signatures"],"faultBasis":"fault"},
     {"id":"m-matching-callback-accepted","kind":"temporal","models":"fed-001","statement":"A callback that carries the pending state yields a session.","evaluate":{"method":"eventually","scenarios":["oidc-sign-in"],"occurs":{"event":"oidc-session-issued"},"negatives":[{"scenario":"oidc-sign-in","faults":["oidc-acceptance-disabled"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction","a-provider-signatures"],"faultBasis":"restatement"},
     {"id":"m-oidc-callback-flow-refined","kind":"temporal","models":"fed-001","statement":"The implementation of the provider sign-in callback refines the callback model.","evaluate":{"method":"refines","behavior":"oidc-callback-flow-impl","scenarios":["oidc-sign-in-impl","oidc-forged-callback-impl","oidc-provider-silent-forged-callback-impl"]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"]},
-    {"id":"m-revocation-bounded","kind":"invariant","models":"idn-013","statement":"The gateway never accepts a session 5 ticks or more after it was revoked, whether or not the revocation notice arrives.","evaluate":{"method":"state-invariant","scenarios":["revocation-heard","revocation-notice-lost"],"expr":"!gateway-session-flow.staleAccept","negatives":[{"scenario":"revocation-notice-lost","faults":["defect-gateway-no-recheck"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction","a-clock-skew","a-tick"],"faultBasis":"fault"},
+    {"id":"m-revocation-bounded","kind":"invariant","models":"idn-013","statement":"The gateway never accepts a session 5 ticks or more after it was revoked, whether or not the revocation notice arrives.","evaluate":{
+        "method": "state-invariant",
+        "scenarios": [
+          "revocation-heard",
+          "revocation-notice-lost"
+        ],
+        "expr": "session-authority-flow.revoked && time - session-authority-flow.revokedAt >= 5 => !gateway-session-flow.staleAccept",
+        "negatives": [
+          {
+            "scenario": "revocation-notice-lost",
+            "faults": [
+              "defect-gateway-no-recheck"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction","a-clock-skew","a-tick"],"faultBasis":"fault"},
     {"id":"m-revoked-session-refused","kind":"temporal","models":"idn-013","statement":"When the revocation notice is lost, a request after the bound is still refused.","evaluate":{"method":"eventually","scenarios":["revocation-notice-lost"],"occurs":{"event":"sr-refused"},"negatives":[{"scenario":"revocation-notice-lost","faults":["defect-gateway-no-recheck"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction","a-clock-skew","a-tick"],"faultBasis":"fault"},
     {"id":"m-gateway-session-flow-refined","kind":"temporal","models":"idn-013","statement":"The implementation of the gateway copy of a session refines the gateway session model.","evaluate":{"method":"refines","behavior":"gateway-session-flow-impl","scenarios":["revocation-heard-impl","revocation-notice-lost-impl"]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"]},
     {"id":"m-result-carries-current-token","kind":"invariant","models":"sch-011","statement":"A recorded result carries the token of the current lease.","evaluate":{"method":"state-invariant","scenarios":["lease-takeover","lease-report-in-transit"],"expr":"job-lease-flow.completions > 0 => job-lease-flow.acceptedToken == job-lease-flow.token","negatives":[{"scenario":"lease-takeover","faults":["defect-result-token-unchecked"]},{"scenario":"lease-report-in-transit","faults":["defect-result-token-unchecked"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction","a-database-commit"],"faultBasis":"fault"},
     {"id":"m-job-completes-after-takeover","kind":"temporal","models":"sch-010","statement":"A job whose first worker stalls is completed by its replacement.","evaluate":{"method":"eventually","scenarios":["lease-takeover","lease-report-in-transit","lease-report-lost-in-partition"],"occurs":{"event":"job-completed"},"negatives":[{"scenario":"lease-takeover","faults":["completion-disabled"]},{"scenario":"lease-report-lost-in-partition","faults":["completion-disabled"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction","a-database-commit"],"faultBasis":"fault"},
     {"id":"m-job-lease-flow-refined","kind":"temporal","models":"sch-011","statement":"The implementation of the job lease, with the lease token stored on the job, refines the job lease model.","evaluate":{"method":"refines","behavior":"job-lease-flow-impl","scenarios":["lease-takeover-impl","lease-report-in-transit-impl","lease-report-lost-in-partition-impl"]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"]},
-    {"id":"m-edge-staleness-bounded","kind":"invariant","models":"edg-006","statement":"The edge never serves a version 5 ticks or more after it was superseded, whether or not the purge arrives.","evaluate":{"method":"state-invariant","scenarios":["page-purged","page-purge-lost"],"expr":"!edge-copy-flow.staleServed","negatives":[{"scenario":"page-purge-lost","faults":["defect-edge-ignores-lifetime"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction","a-tick"],"faultBasis":"fault"},
+    {"id":"m-edge-staleness-bounded","kind":"invariant","models":"edg-006","statement":"The edge never serves, and never holds as servable within its lifetime, a version 5 ticks or more after it was superseded, whether or not the purge arrives.","evaluate":{
+        "method": "state-invariant",
+        "scenarios": [
+          "page-purged",
+          "page-purge-lost"
+        ],
+        "expr": "!edge-copy-flow.staleServed && !(edge-copy-flow.held > 0 && edge-copy-flow.stored && time - edge-copy-flow.storedAt < 5 && edge-copy-flow.held != origin-content-flow.version && time - origin-content-flow.changedAt >= 5)",
+        "negatives": [
+          {
+            "scenario": "page-purge-lost",
+            "faults": [
+              "defect-edge-ignores-lifetime"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction","a-tick"],"faultBasis":"fault"},
     {"id":"m-edge-copy-flow-refined","kind":"temporal","models":"edg-006","statement":"The implementation of the edge copy of a page refines the edge copy model.","evaluate":{"method":"refines","behavior":"edge-copy-flow-impl","scenarios":["page-purged-impl","page-purge-lost-impl"]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"]},
     {"id":"m-origin-content-flow-refined","kind":"temporal","models":"edg-006","statement":"The implementation of the origin page version refines the origin content model.","evaluate":{"method":"refines","behavior":"origin-content-flow-impl","scenarios":["page-purged-impl","page-purge-lost-impl"]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"]},
     {"id":"m-active-means-ready","kind":"invariant","models":"ten-002","statement":"A tenant reported as active has its layout applied and its template installed.","evaluate":{"method":"state-invariant","scenarios":["tenant-provisioned","tenant-provisioning-fails","tenant-provisioning-fails-late"],"expr":"provisioning-flow.active => provisioning-flow.layout && provisioning-flow.template","negatives":[{"scenario":"tenant-provisioned","faults":["defect-early-activation"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
@@ -297,9 +327,45 @@
           "owner-lists-sessions-impl"
         ]
       },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"]},
-    {"id":"m-erasure-reaches-copy","kind":"invariant","models":"cpy-013","statement":"A copy of an erased principal's personal data serves no reader after its erasure bound has passed, whether or not the purge arrives.","evaluate":{"method":"state-invariant","scenarios":["erasure-purged","erasure-purge-lost"],"expr":"!erasure-copy-flow.leak","negatives":[{"scenario":"erasure-purge-lost","faults":["defect-erasure-ignores-lifetime"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction","a-tick"],"faultBasis":"fault"},
+    {"id":"m-erasure-reaches-copy","kind":"invariant","models":"cpy-013","statement":"A copy of an erased principal's personal data serves no reader after its erasure bound has passed, whether or not the purge arrives.","evaluate":{
+        "method": "state-invariant",
+        "scenarios": [
+          "erasure-purged",
+          "erasure-purge-lost"
+        ],
+        "expr": "erasure-copy-flow.erased && time - erasure-copy-flow.erasedAt >= 5 => !erasure-copy-flow.leak",
+        "negatives": [
+          {
+            "scenario": "erasure-purge-lost",
+            "faults": [
+              "defect-erasure-ignores-lifetime"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction","a-tick"],"faultBasis":"fault"},
     {"id":"m-erasure-copy-flow-refined","kind":"temporal","models":"cpy-013","statement":"The implementation machine of Erased copy refines its model: every step it takes is a step the model takes from the mapped state, or a step the model does not see.","evaluate":{"method":"refines","behavior":"erasure-copy-flow-impl"},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction","a-tick"],"faultBasis":"restatement"},
-    {"id":"m-shred-leaves-no-plain-value","kind":"invariant","models":"sec-002","statement":"In the model, once the key of a subject is destroyed, no read returns a plain value of that subject's sealed field.","evaluate":{"method":"state-invariant","scenarios":["subject-shredded","read-in-transit-past-shred"],"expr":"!subject-key-flow.plainAfterShred","negatives":[{"scenario":"subject-shredded","faults":["defect-shred-ignored"]},{"scenario":"read-in-transit-past-shred","faults":["defect-shred-ignored"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction","a-database-commit"],"faultBasis":"fault"},
+    {"id":"m-shred-leaves-no-plain-value","kind":"invariant","models":"sec-002","statement":"In the model, a requested destruction of the key of a subject always leaves the key destroyed, and once it is destroyed no read returns a plain value of that subject's sealed field.","evaluate":{
+        "method": "state-invariant",
+        "scenarios": [
+          "subject-shredded",
+          "read-in-transit-past-shred"
+        ],
+        "expr": "!subject-key-flow.plainAfterShred && (!subject-key-flow.shredRequested || subject-key-flow.state == \"sk-shredded\")",
+        "negatives": [
+          {
+            "scenario": "subject-shredded",
+            "faults": [
+              "defect-shred-ignored"
+            ]
+          },
+          {
+            "scenario": "read-in-transit-past-shred",
+            "faults": [
+              "defect-shred-ignored"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction","a-database-commit"],"faultBasis":"fault"},
     {"id":"m-subject-key-flow-refined","kind":"temporal","models":"sec-002","statement":"The implementation machine of Subject key refines its model: every step it takes is a step the model takes from the mapped state, or a step the model does not see.","evaluate":{"method":"refines","behavior":"subject-key-flow-impl"},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-audit-chain-survives-erasure","kind":"invariant","models":"prv-359","statement":"In the model, sealing the entries of an erased principal does not clear the audit chain's validity flag.","evaluate":{"method":"state-invariant","scenarios":["audit-erasure","audit-erasure-redelivered"],"expr":"audit-chain-flow.chainOk","negatives":[{"scenario":"audit-erasure","faults":["defect-audit-rewrites-entry"]},{"scenario":"audit-erasure-redelivered","faults":["defect-audit-rewrites-entry"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-audit-chain-flow-refined","kind":"temporal","models":"prv-359","statement":"The implementation machine of Audit chain under erasure refines its model: every step it takes is a step the model takes from the mapped state, or a step the model does not see.","evaluate":{"method":"refines","behavior":"audit-chain-flow-impl"},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
@@ -338,7 +404,28 @@
     {"id":"m-self-approval-clears-nothing","kind":"temporal","models":"ags-409","statement":"An approval by the author of a proposal clears nothing.","evaluate":{"method":"never","scenarios":["self-approval-attempted","self-approval-redelivered"],"occurs":{"event":"sp-cleared"},"negatives":[{"scenario":"self-approval-attempted","faults":["defect-self-approval-accepted"]},{"scenario":"self-approval-redelivered","faults":["defect-self-approval-accepted"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-other-approval-clears","kind":"temporal","models":"ags-409","statement":"An approval by a principal other than the author clears the proposal.","evaluate":{"method":"eventually","scenarios":["other-approves"],"occurs":{"event":"sp-cleared"},"negatives":[{"scenario":"other-approves","faults":["sp-other-approval-disabled"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-approval-separation-flow-refined","kind":"temporal","models":"ags-409","statement":"The implementation machine of Approval separation refines its model: every step it takes is a step the model takes from the mapped state, or a step the model does not see.","evaluate":{"method":"refines","behavior":"approval-separation-flow-impl"},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
-    {"id":"m-token-value-not-shared","kind":"invariant","models":"ctk-017","statement":"In the model, no reader is served a stored page rendered for another reader, because the normal design stores no reader-dependent page.","evaluate":{"method":"state-invariant","scenarios":["token-two-readers","token-reader-joins-concurrently"],"expr":"!token-render-flow.leak","negatives":[{"scenario":"token-two-readers","faults":["defect-token-stored-shared"]},{"scenario":"token-reader-joins-concurrently","faults":["defect-token-stored-shared"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
+    {"id":"m-token-value-not-shared","kind":"invariant","models":"ctk-017","statement":"In the model, no reader is served a stored page rendered for another reader, because the normal design stores no reader-dependent page.","evaluate":{
+        "method": "state-invariant",
+        "scenarios": [
+          "token-two-readers",
+          "token-reader-joins-concurrently"
+        ],
+        "expr": "!token-render-flow.leak && token-render-flow.served == token-render-flow.servedOwn",
+        "negatives": [
+          {
+            "scenario": "token-two-readers",
+            "faults": [
+              "defect-token-stored-shared"
+            ]
+          },
+          {
+            "scenario": "token-reader-joins-concurrently",
+            "faults": [
+              "defect-token-stored-shared"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-mail-delivered-once","kind":"invariant","models":"eml-006","statement":"A message submitted twice with one idempotency key is delivered once, and a message with another key is not taken for it. Two keys are modelled: the table of the adapter has two slots.","evaluate":{"method":"state-invariant","scenarios":["mail-timeout-then-retry","mail-first-acknowledgement-lost","mail-first-submission-lost","mail-same-key-twice","mail-two-keys"],"expr":"mail-adapter-flow.deliveredK1 <= 1 && mail-adapter-flow.deliveredK2 <= 1","negatives":[{"scenario":"mail-timeout-then-retry","faults":["defect-mail-delivered-again"]},{"scenario":"mail-two-keys","faults":["defect-mail-delivered-again"]},{"scenario":"mail-two-keys","faults":["defect-mail-delivered-again-k2"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-mail-recorded-after-retry","kind":"temporal","models":"eml-006","statement":"A message whose first acknowledgement came late, or was lost, is still recorded as sent.","evaluate":{"method":"eventually","scenarios":["mail-timeout-then-retry","mail-first-acknowledgement-lost","mail-first-submission-lost"],"occurs":{"event":"em-recorded"},"negatives":[{"scenario":"mail-timeout-then-retry","faults":["mail-recording-disabled"]},{"scenario":"mail-first-submission-lost","faults":["mail-recording-disabled"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-mail-dispatch-flow-refined","kind":"temporal","models":"eml-006","statement":"The implementation machine of Mail dispatch refines its model: every step it takes is a step the model takes from the mapped state, or a step the model does not see.","evaluate":{"method":"refines","behavior":"mail-dispatch-flow-impl"},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
@@ -372,7 +459,34 @@
       },"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-stage-parity"],"faultBasis":"fault"},
     {"id":"m-green-takes-traffic-when-verified","kind":"temporal","models":"rel-566","statement":"A colour switch requested after the new colour is verified sends public traffic to green.","evaluate":{"method":"eventually","scenarios":["verified-switch"],"occurs":{"event":"cs-traffic-green"},"negatives":[{"scenario":"verified-switch","faults":["colour-switch-disabled"]}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-stage-parity"],"faultBasis":"restatement"},
     {"id":"m-rollback-restores-blue","kind":"temporal","models":"rel-568","statement":"In the model, a switch back sends public traffic to blue; that it deploys nothing is not checked.","evaluate":{"method":"eventually","scenarios":["rollback-then-request"],"occurs":{"event":"cs-traffic-blue"},"negatives":[{"scenario":"rollback-then-request","faults":["colour-rollback-disabled"]}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
-    {"id":"m-switch-back-withdrawn-silent","kind":"temporal","models":"rel-577","statement":"A request after a switch back is served by no withdrawn colour.","evaluate":{"method":"never","scenarios":["rollback-then-request","request-in-flight-at-switch-back"],"occurs":{"event":"cs-served-withdrawn"},"negatives":[{"scenario":"rollback-then-request","faults":["defect-serve-withdrawn"]},{"scenario":"request-in-flight-at-switch-back","faults":["defect-serve-withdrawn"]}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
+    {"id":"m-switch-back-withdrawn-silent","kind":"temporal","models":"rel-577","statement":"A request after a switch back is served by no withdrawn colour: once the switch back is made, green answers nothing.","evaluate":{
+        "method": "quiet-after",
+        "scenarios": [
+          "rollback-then-request",
+          "request-in-flight-at-switch-back"
+        ],
+        "negatives": [
+          {
+            "scenario": "rollback-then-request",
+            "faults": [
+              "defect-serve-withdrawn"
+            ]
+          },
+          {
+            "scenario": "request-in-flight-at-switch-back",
+            "faults": [
+              "defect-serve-withdrawn"
+            ]
+          }
+        ],
+        "trigger": {
+          "transition": "cs-rollback"
+        },
+        "forbidden": {
+          "event": "cs-served-green"
+        },
+        "bound": 0
+      },"faultModel":"fault-model-operations","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-colour-switch-flow-refined","kind":"temporal","models":"rel-566","statement":"The implementation machine of Colour switch refines its model: every step it takes is a step the model takes from the mapped state, or a step the model does not see.","evaluate":{"method":"refines","behavior":"colour-switch-flow-impl"},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-production-gated","kind":"invariant","models":"rel-557","statement":"A production environment that receives a release has a passed gate for it.","evaluate":{"method":"state-invariant","scenarios":["release-promoted","release-promote-without-gate","gate-result-arrives-late"],"expr":"release-promotion-flow.live => release-promotion-flow.gated","negatives":[{"scenario":"release-promote-without-gate","faults":["defect-promote-ungated"]}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-stage-parity"],"faultBasis":"fault"},
     {"id":"m-production-two-approvals","kind":"invariant","models":"rel-560","statement":"A production environment that receives a release holds at least two approvals for it.","evaluate":{"method":"state-invariant","scenarios":["release-promoted","release-promote-unapproved","release-approval-duplicated"],"expr":"release-promotion-flow.live => release-promotion-flow.approvals >= 2","negatives":[{"scenario":"release-promote-unapproved","faults":["defect-promote-unapproved"]},{"scenario":"release-approval-duplicated","faults":["defect-promote-unapproved"]}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
@@ -386,8 +500,36 @@
     {"id":"m-scl-fed-lag-bounded","kind":"invariant","models":"scl-032","statement":"A fed projection never answers with a stamp older than its lag bound, even when its consumer falls behind.","evaluate":{"method":"state-invariant","scenarios":["fed-consumer-falls-behind"],"expr":"fed-projection.age <= fed-projection.lag","negatives":[{"scenario":"fed-consumer-falls-behind","faults":["defect-fed-served-unchecked"]}]},"faultModel":"fault-model-data-at-scale","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-scl-feed-redelivery-idempotent","kind":"invariant","models":"scl-037","statement":"A consumer that receives every row twice holds one row per sequence.","evaluate":{"method":"state-invariant","scenarios":["feed-rows-redelivered"],"expr":"feed-consumer.rows == feed-consumer.cursor","negatives":[{"scenario":"feed-rows-redelivered","faults":["defect-feed-last-arrival-wins"]}]},"faultModel":"fault-model-data-at-scale","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-scl-feed-tombstone-ordered","kind":"invariant","models":"scl-038","statement":"No row of an erased subject below its tombstone survives, even when it is delivered again after the tombstone.","evaluate":{"method":"state-invariant","scenarios":["feed-erasure-race"],"expr":"feed-consumer.subjRow == 0 || feed-consumer.subjRow > feed-consumer.tomb","negatives":[{"scenario":"feed-erasure-race","faults":["defect-feed-last-arrival-wins"]}]},"faultModel":"fault-model-data-at-scale","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
-    {"id":"m-prv-feed-erased-stays-sealed","kind":"invariant","models":"prv-358","statement":"No value of a subject written before its erasure is readable from the feed, even after a restore brings the value back and the subject is given a new key.","evaluate":{"method":"state-invariant","scenarios":["feed-erasure-restore"],"expr":"feed-consumer.exposed == 0","negatives":[{"scenario":"feed-erasure-restore","faults":["defect-feed-reseal-erased"]}]},"faultModel":"fault-model-data-at-scale","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
-    {"id":"m-scl-feed-restore-new-sequence","kind":"invariant","models":"scl-039","statement":"A sequence issued after a restore orders after every sequence issued before it.","evaluate":{"method":"state-invariant","scenarios":["feed-restore"],"expr":"feed-publisher.reused == 0","negatives":[{"scenario":"feed-restore","faults":["defect-feed-restore-same-epoch"]}]},"faultModel":"fault-model-data-at-scale","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
+    {"id":"m-prv-feed-erased-stays-sealed","kind":"invariant","models":"prv-358","statement":"No value of a subject written before its erasure is readable from the feed, even after a restore brings the value back and the subject is given a new key.","evaluate":{
+        "method": "state-invariant",
+        "scenarios": [
+          "feed-erasure-restore"
+        ],
+        "expr": "feed-consumer.publishes == feed-consumer.safePublishes",
+        "negatives": [
+          {
+            "scenario": "feed-erasure-restore",
+            "faults": [
+              "defect-feed-reseal-erased"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-data-at-scale","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
+    {"id":"m-scl-feed-restore-new-sequence","kind":"invariant","models":"scl-039","statement":"The next sequence never orders before one already issued, so a sequence issued after a restore orders after every sequence issued before it.","evaluate":{
+        "method": "state-invariant",
+        "scenarios": [
+          "feed-restore"
+        ],
+        "expr": "feed-publisher.reused == 0 && feed-publisher.epoch * 1000 + feed-publisher.pos >= feed-publisher.maxKey",
+        "negatives": [
+          {
+            "scenario": "feed-restore",
+            "faults": [
+              "defect-feed-restore-same-epoch"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-data-at-scale","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-migration-finishes","kind":"temporal","models":"mig-554","statement":"A migration run that stops and resumes reaches its end.","evaluate":{"method":"eventually","scenarios":["migration-interrupted-resumed"],"occurs":{"event":"mg-done"},"negatives":[{"scenario":"migration-interrupted-resumed","faults":["migration-batches-disabled"]}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-database-commit"],"faultBasis":"restatement"},
     {"id":"m-migration-batch-flow-refined","kind":"temporal","models":"mig-554","statement":"The implementation machine of Migration run in batches refines its model: every step it takes is a step the model takes from the mapped state, or a step the model does not see.","evaluate":{"method":"refines","behavior":"migration-batch-flow-impl"},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-writes-refused-while-frozen","kind":"temporal","models":"mig-568","statement":"In the model, once the source of a moving tenant is frozen for its read-only window, no write to it is accepted, including a write sent during the copy that arrives after the freeze; a write accepted before the freeze is carried over by the final synchronisation. The 60-second bound of MIG-568 is not modelled.","evaluate":{
@@ -434,7 +576,21 @@
     {"id":"m-move-target-holds-every-write","kind":"invariant","models":"mig-570","faultBasis":"fault","statement":"The directory switches a moving tenant only when the target holds every write the source accepted, including the writes accepted while the copy ran. The comparison is computed from the writes each side holds.","evaluate":{"method":"state-invariant","scenarios":["move-completes","move-with-concurrent-write","move-write-in-flight","move-concurrent-write-early-switch"],"expr":"!tenant-move-flow.switched || tenant-move-flow.targetVersion == tenant-move-flow.sourceVersion","negatives":[{"scenario":"move-concurrent-write-early-switch","faults":["reconcile-disabled","defect-move-switch-unverified"]}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-database-commit"]},
     {"id":"m-move-with-writes-completes","kind":"temporal","models":"mig-570","faultBasis":"fault","statement":"A move during which a writer wrote reaches its target placement only because the source is frozen and the missed writes are applied: without the final synchronisation, or without the freeze, the hashes differ or are never compared, and the directory does not switch.","evaluate":{"method":"eventually","scenarios":["move-with-concurrent-write","move-write-in-flight"],"occurs":{"event":"tm-directory-switched"},"negatives":[{"scenario":"move-with-concurrent-write","faults":["reconcile-disabled"]},{"scenario":"move-with-concurrent-write","faults":["freeze-disabled"]}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-database-commit"]},
     {"id":"m-tenant-move-flow-refined","kind":"temporal","models":"mig-570","statement":"The implementation machine of Tenant move refines its model: every step it takes is a step the model takes from the mapped state, or a step the model does not see.","evaluate":{"method":"refines","behavior":"tenant-move-flow-impl"},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
-    {"id":"m-source-throttled-across-accounts","kind":"invariant","models":"idn-250","faultBasis":"fault","statement":"Once the failures from one source reach the threshold, no attempt from that source is evaluated, whichever account it names. The threshold of 3 stands for the 100 failures of D-700 and the window is not modelled.","evaluate":{"method":"state-invariant","scenarios":["password-spray-one-source"],"expr":"source-throttle-flow.evaluatedWhileThrottled == 0","negatives":[{"scenario":"password-spray-one-source","faults":["defect-source-throttle-ignored"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"]},
+    {"id":"m-source-throttled-across-accounts","kind":"invariant","models":"idn-250","faultBasis":"fault","statement":"Once the failures from one source reach the threshold, no attempt from that source is evaluated, whichever account it names. The threshold of 3 stands for the 100 failures of D-700 and the window is not modelled. So no source's counted failures pass the threshold.","evaluate":{
+        "method": "state-invariant",
+        "scenarios": [
+          "password-spray-one-source"
+        ],
+        "expr": "source-throttle-flow.evaluatedWhileThrottled == 0 && source-throttle-flow.failuresA <= 3 && source-throttle-flow.failuresB <= 3",
+        "negatives": [
+          {
+            "scenario": "password-spray-one-source",
+            "faults": [
+              "defect-source-throttle-ignored"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"]},
     {"id":"m-throttle-isolates-sources","kind":"temporal","models":"idn-250","faultBasis":"restatement","statement":"A source that has not reached the threshold is still answered while another source is throttled.","evaluate":{"method":"eventually","scenarios":["password-spray-one-source"],"occurs":{"event":"src-accepted"},"negatives":[{"scenario":"password-spray-one-source","faults":["source-acceptance-disabled"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"]},
     {"id":"m-source-throttle-flow-refined","kind":"temporal","models":"idn-250","statement":"The implementation machine of Per-source sign-in throttle refines its model: every step it takes is a step the model takes from the mapped state, or a step the model does not see.","evaluate":{"method":"refines","behavior":"source-throttle-flow-impl"},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-client-session-flow-refined","kind":"temporal","statement":"The session of the web application, with its request token dropped at the moment a session frame ends it, refines the client session model.","evaluate":{"method":"refines","behavior":"client-session-flow-impl","scenarios":["session-ends-and-person-signs-in-again-impl"]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"models":"uxa-211"},
@@ -1594,7 +1750,10 @@
               "defect-call-before-commit"
             ]
           }
-        ]
+        ],
+        "trigger": {
+          "event": "cs-runner-poll"
+        }
       },
       "faultModel": "fault-model-launch",
       "assumptions": [
@@ -3636,7 +3795,10 @@
               "defect-delete-early"
             ]
           }
-        ]
+        ],
+        "trigger": {
+          "event": "td-step-failed"
+        }
       },
       "faultModel": "fault-model-operations",
       "assumptions": [
@@ -4825,7 +4987,10 @@
               "defect-apply-before-approval"
             ]
           }
-        ]
+        ],
+        "trigger": {
+          "event": "tp-apply-requested"
+        }
       },
       "faultModel": "fault-model-operations",
       "assumptions": [
@@ -8606,7 +8771,21 @@
     {"id":"m-ledger-race-never-passes-cap","kind":"invariant","models":"ldg-017","statement":"The balance never passes the cap, however two posters race.","evaluate":{"method":"state-invariant","scenarios":["ledger-two-postings-race-a-cap","ledger-two-postings-race-and-fit"],"expr":"ledger-concurrent-flow.balance <= ledger-concurrent-flow.cap","negatives":[{"scenario":"ledger-two-postings-race-a-cap","faults":["defect-ledger-commit-unguarded"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-ledger-race-one-is-refused","kind":"temporal","models":"ldg-017","statement":"Of two postings that together pass the cap, one is refused.","evaluate":{"method":"eventually","scenarios":["ledger-two-postings-race-a-cap"],"occurs":{"event":"ldg-race-refused"},"negatives":[{"scenario":"ledger-two-postings-race-a-cap","faults":["ledger-race-refusal-disabled"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-ledger-race-exactly-one-posted","kind":"invariant","models":"ldg-017","statement":"Of two postings that together pass the cap, at most one is committed and at most one is refused.","evaluate":{"method":"state-invariant","scenarios":["ledger-two-postings-race-a-cap"],"expr":"ledger-concurrent-flow.posted <= 1 && ledger-concurrent-flow.refused <= 1","negatives":[{"scenario":"ledger-two-postings-race-a-cap","faults":["defect-ledger-commit-unguarded"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
-    {"id":"m-ledger-race-loser-that-fits-is-applied","kind":"invariant","models":"ldg-018","statement":"A posting that loses a race and still fits after the winner is not refused.","evaluate":{"method":"state-invariant","scenarios":["ledger-two-postings-race-and-fit"],"expr":"ledger-concurrent-flow.refused == 0","negatives":[{"scenario":"ledger-two-postings-race-and-fit","faults":["defect-ledger-conflict-refuses"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
+    {"id":"m-ledger-race-loser-that-fits-is-applied","kind":"invariant","models":"ldg-018","statement":"A posting that loses a race is decided again on the current revision, so one that still fits after the winner is not refused.","evaluate":{
+        "method": "state-invariant",
+        "scenarios": [
+          "ledger-two-postings-race-and-fit"
+        ],
+        "expr": "ledger-concurrent-flow.refused == 0 && ledger-concurrent-flow.decisions == ledger-concurrent-flow.currentDecisions",
+        "negatives": [
+          {
+            "scenario": "ledger-two-postings-race-and-fit",
+            "faults": [
+              "defect-ledger-conflict-refuses"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-ledger-posting-with-its-change","kind":"invariant","models":"ldg-009","statement":"The entries exist for the changes that committed: a commit records its entry in the same step.","evaluate":{"method":"state-invariant","scenarios":["ledger-change-commits"],"expr":"ledger-commit-flow.entries == ledger-commit-flow.changes","negatives":[{"scenario":"ledger-change-commits","faults":["defect-ledger-posting-after-commit"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-ledger-rolled-back-change-leaves-no-entry","kind":"invariant","models":"ldg-029","statement":"A change that rolls back leaves no entry: the entries are as many as the changes that committed.","evaluate":{"method":"state-invariant","scenarios":["ledger-change-rolls-back"],"expr":"ledger-commit-flow.entries == ledger-commit-flow.changes","negatives":[{"scenario":"ledger-change-rolls-back","faults":["defect-ledger-rollback-posts"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-ledger-committed-change-posts","kind":"temporal","models":"ldg-009","statement":"A committed change records its entry.","evaluate":{"method":"eventually","scenarios":["ledger-change-commits"],"occurs":{"event":"ledger-entry-posted"},"negatives":[{"scenario":"ledger-change-commits","faults":["ledger-commit-disabled"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
@@ -8617,7 +8796,26 @@
     {"id":"m-erased-person-in-no-segment","kind":"invariant","models":"seg-036","statement":"An erased person is never a member.","evaluate":{"method":"state-invariant","scenarios":["segment-member-erased"],"expr":"!segment-membership-flow.erased || !segment-membership-flow.member","negatives":[{"scenario":"segment-member-erased","faults":["defect-segment-erasure-keeps-member"]},{"scenario":"segment-member-erased","faults":["defect-segment-enters-erased"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-segment-entry-written","kind":"temporal","models":"seg-008","statement":"A change that makes a person satisfy the predicate writes an entry event.","evaluate":{"method":"eventually","scenarios":["segment-person-enters-and-leaves"],"occurs":{"event":"sg-entered"},"negatives":[{"scenario":"segment-person-enters-and-leaves","faults":["segment-entry-disabled"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-segment-exit-written","kind":"temporal","models":"seg-009","statement":"A change that makes a person stop satisfying the predicate writes an exit event.","evaluate":{"method":"eventually","scenarios":["segment-person-enters-and-leaves"],"occurs":{"event":"sg-exited"},"negatives":[{"scenario":"segment-person-enters-and-leaves","faults":["segment-exit-disabled"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
-    {"id":"m-segment-rolled-back-no-entry","kind":"temporal","models":"seg-012","statement":"A change that rolls back writes no entry event.","evaluate":{"method":"never","scenarios":["segment-rolled-back-only"],"occurs":{"event":"sg-entered"},"negatives":[{"scenario":"segment-rolled-back-only","faults":["defect-segment-event-before-commit"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
+    {"id":"m-segment-rolled-back-no-entry","kind":"temporal","models":"seg-012","statement":"A change that rolls back writes no entry event.","evaluate":{
+        "method": "never",
+        "scenarios": [
+          "segment-rolled-back-only"
+        ],
+        "occurs": {
+          "event": "sg-entered"
+        },
+        "negatives": [
+          {
+            "scenario": "segment-rolled-back-only",
+            "faults": [
+              "defect-segment-event-before-commit"
+            ]
+          }
+        ],
+        "trigger": {
+          "event": "sg-rolled-back"
+        }
+      },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-segment-refresh-leaves-nobody-stale","kind":"invariant","models":"seg-021","statement":"Every refresh evaluates the person: the refresh that follows a change of the value brings membership to it, so no person stays stale for a second interval.","evaluate":{"method":"state-invariant","scenarios":["segment-time-turns-predicate","segment-refresh-finds-nothing"],"expr":"segment-refresh-flow.staleIntervals == 0","negatives":[{"scenario":"segment-time-turns-predicate","faults":["defect-segment-refresh-skips"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-segment-refresh-enters","kind":"temporal","models":"seg-019","statement":"A person whose predicate turned true by time alone is entered by the refresh.","evaluate":{"method":"eventually","scenarios":["segment-time-turns-predicate"],"occurs":{"event":"sg-entered"},"negatives":[{"scenario":"segment-time-turns-predicate","faults":["segment-refresh-entry-disabled"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-segment-refresh-exits","kind":"temporal","models":"seg-019","statement":"A person whose predicate turned false by time alone is removed by the refresh.","evaluate":{"method":"eventually","scenarios":["segment-time-turns-predicate"],"occurs":{"event":"sg-exited"},"negatives":[{"scenario":"segment-time-turns-predicate","faults":["segment-refresh-exit-disabled"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
@@ -8631,15 +8829,71 @@
     {"id":"m-segment-chain-past-limit-updates","kind":"invariant","models":"seg-032","statement":"Every edit updates membership, including the edits past the hop limit.","evaluate":{"method":"state-invariant","scenarios":["segment-chain-runs-to-limit","segment-chain-edit-past-limit"],"expr":"segment-chain-flow.updates == segment-chain-flow.edits","negatives":[{"scenario":"segment-chain-edit-past-limit","faults":["defect-segment-chain-cut-drops-update"]}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-st-most-specific-wins","kind":"invariant","models":"set-010","statement":"A read never answers from a less specific level while a more specific permitted override exists.","evaluate":{"method":"state-invariant","scenarios":["st-person-over-team","st-teams-ordered","st-removal-falls-back","st-locked-level"],"expr":"st-resolution-flow.reads == 0 || ((st-resolution-flow.seenLocked == 1 || st-resolution-flow.seenPerson == 0 || st-resolution-flow.from == 3) && (st-resolution-flow.seenLocked == 1 || st-resolution-flow.seenTeamAllowed == 0 || (st-resolution-flow.seenTeamAlpha == 0 && st-resolution-flow.seenTeamBeta == 0) || st-resolution-flow.from >= 2) && (st-resolution-flow.seenTenant == 0 || st-resolution-flow.from >= 1))","negatives":[{"scenario":"st-person-over-team","faults":["defect-st-team-before-person"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-st-teams-ordered-by-identifier","kind":"invariant","models":"set-011","statement":"When two teams hold an override, a read that comes from the team level returns the value of the team whose identifier comes first, whichever team wrote first.","evaluate":{"method":"state-invariant","scenarios":["st-teams-ordered","st-person-over-team"],"expr":"st-resolution-flow.reads == 0 || st-resolution-flow.from != 2 || st-resolution-flow.seenTeamAlpha == 0 || st-resolution-flow.value == st-resolution-flow.seenTeamAlpha","negatives":[{"scenario":"st-teams-ordered","faults":["defect-st-latest-team"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
-    {"id":"m-st-concurrent-writers-lose-nothing","kind":"invariant","models":"set-025","statement":"A write that names a revision that is no longer current is not committed, so no change is overwritten by a writer who had not seen it.","evaluate":{"method":"state-invariant","scenarios":["st-concurrent-writers"],"expr":"st-resolution-flow.lost == 0","negatives":[{"scenario":"st-concurrent-writers","faults":["defect-st-accept-stale"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
-    {"id":"m-st-closed-level-refuses-write","kind":"invariant","models":"set-020","statement":"A write at a level that the definition closed is not committed.","evaluate":{"method":"state-invariant","scenarios":["st-closed-level"],"expr":"st-resolution-flow.badWrites == 0","negatives":[{"scenario":"st-closed-level","faults":["defect-st-accept-closed"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
-    {"id":"m-st-locked-level-refuses-write","kind":"invariant","models":"set-023","statement":"A write below a lock is not committed.","evaluate":{"method":"state-invariant","scenarios":["st-locked-level"],"expr":"st-resolution-flow.badWrites == 0","negatives":[{"scenario":"st-locked-level","faults":["defect-st-accept-locked"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
+    {"id":"m-st-concurrent-writers-lose-nothing","kind":"invariant","models":"set-025","statement":"Every committed write named the revision that was current, so a write that names a revision that is no longer current is not committed and no change is overwritten by a writer who had not seen it.","evaluate":{
+        "method": "state-invariant",
+        "scenarios": [
+          "st-concurrent-writers"
+        ],
+        "expr": "st-resolution-flow.revision == st-resolution-flow.currentCommits",
+        "negatives": [
+          {
+            "scenario": "st-concurrent-writers",
+            "faults": [
+              "defect-st-accept-stale"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
+    {"id":"m-st-closed-level-refuses-write","kind":"invariant","models":"set-020","statement":"Every committed write was made at a level the definition leaves open: a write at a level that the definition closed is not committed.","evaluate":{
+        "method": "state-invariant",
+        "scenarios": [
+          "st-closed-level"
+        ],
+        "expr": "st-resolution-flow.revision == st-resolution-flow.openCommits",
+        "negatives": [
+          {
+            "scenario": "st-closed-level",
+            "faults": [
+              "defect-st-accept-closed"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
+    {"id":"m-st-locked-level-refuses-write","kind":"invariant","models":"set-023","statement":"Every committed write was made at or above the lock: a write below a lock is not committed.","evaluate":{
+        "method": "state-invariant",
+        "scenarios": [
+          "st-locked-level"
+        ],
+        "expr": "st-resolution-flow.revision == st-resolution-flow.unlockedCommits",
+        "negatives": [
+          {
+            "scenario": "st-locked-level",
+            "faults": [
+              "defect-st-accept-locked"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-st-removal-falls-back","kind":"temporal","models":"set-022","statement":"After the person removes their own override, a read returns the team value.","evaluate":{"method":"eventually","scenarios":["st-removal-falls-back"],"expr":"st-resolution-flow.from == 2 && st-resolution-flow.value == 5","negatives":[{"scenario":"st-removal-falls-back","faults":["st-removal-lost"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-st-committed-override-is-read","kind":"temporal","models":"set-010","statement":"A committed person-level override is what the next read returns.","evaluate":{"method":"eventually","scenarios":["st-person-over-team"],"expr":"st-resolution-flow.from == 3 && st-resolution-flow.value == 7","negatives":[{"scenario":"st-person-over-team","faults":["st-person-write-disabled"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-st-lifted-lock-restores-levels","kind":"temporal","models":"set-024","statement":"When the lock is lifted, a read returns the person value that the lock had hidden and kept.","evaluate":{"method":"eventually","scenarios":["st-locked-level"],"expr":"st-resolution-flow.from == 3 && st-resolution-flow.value == 7","negatives":[{"scenario":"st-locked-level","faults":["st-unlock-disabled"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-ag-result-is-current","kind":"invariant","models":"agg-031","statement":"A result that is served is the result of the revision of the object types at the time of the request.","evaluate":{"method":"state-invariant","scenarios":["ag-commit-between","ag-repeat-ask"],"expr":"ag-copy-flow.asks == 0 || ag-copy-flow.servedRevision == ag-copy-flow.askedRevision","negatives":[{"scenario":"ag-commit-between","faults":["defect-ag-serve-stale"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-ag-result-stays-in-its-class","kind":"invariant","models":"agg-032","statement":"A result that is served was stored for the audience class of the reader who asked.","evaluate":{"method":"state-invariant","scenarios":["ag-two-classes","ag-repeat-ask"],"expr":"ag-copy-flow.asks == 0 || ag-copy-flow.servedClass == ag-copy-flow.askedClass","negatives":[{"scenario":"ag-two-classes","faults":["defect-ag-serve-other-class"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
-    {"id":"m-ag-never-partial","kind":"invariant","models":"agg-021","statement":"An aggregate that would examine more records than its bound is never answered in part.","evaluate":{"method":"state-invariant","scenarios":["ag-over-bound"],"expr":"ag-copy-flow.partial == 0","negatives":[{"scenario":"ag-over-bound","faults":["defect-ag-answer-partial"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
+    {"id":"m-ag-never-partial","kind":"invariant","models":"agg-021","statement":"An aggregate that would examine more records than its bound is refused, never answered in part.","evaluate":{
+        "method": "state-invariant",
+        "scenarios": [
+          "ag-over-bound"
+        ],
+        "expr": "ag-copy-flow.overBoundAsks == ag-copy-flow.refusedBound",
+        "negatives": [
+          {
+            "scenario": "ag-over-bound",
+            "faults": [
+              "defect-ag-answer-partial"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-ag-bound-refused","kind":"temporal","models":"agg-020","statement":"An aggregate that would examine more records than its bound is refused by name.","evaluate":{"method":"eventually","scenarios":["ag-over-bound"],"occurs":{"event":"ag-refused-bound"},"negatives":[{"scenario":"ag-over-bound","faults":["ag-bound-refusal-disabled"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-ag-result-is-reused","kind":"temporal","models":"agg-030","statement":"A second request of the same audience class under the same key is answered from the stored result.","evaluate":{"method":"eventually","scenarios":["ag-repeat-ask"],"occurs":{"event":"ag-served-from-copy"},"negatives":[{"scenario":"ag-repeat-ask","faults":["ag-copy-serving-disabled"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"restatement"},
     {"id":"m-ag-recomputed-after-commit","kind":"temporal","models":"agg-031","statement":"A request after a commit to an object type the aggregate reads is computed again from the records: both requests are answered, and the last answer is of the revision after the last commit, whether or not a commit lands between them.","evaluate":{
@@ -8659,7 +8913,21 @@
       },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-operation-all-or-nothing","kind":"invariant","models":"opr-1541","statement":"Every redemption record has its debit of the pool and its count for the person, and a refused invocation leaves none of them.","evaluate":{"method":"state-invariant","scenarios":["promotion-pool-exhausted","promotion-redeemed-and-retried"],"expr":"promotion-redeem-flow.redemptions == promotion-redeem-flow.poolDebits && promotion-redeem-flow.redemptions == promotion-redeem-flow.counta + promotion-redeem-flow.countb + promotion-redeem-flow.countd","negatives":[{"scenario":"promotion-pool-exhausted","faults":["defect-opr-partial-commit"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-operation-pool-within-floor","kind":"invariant","models":"ldg-1542","statement":"The stock of the promotion never goes below zero, whoever redeems.","evaluate":{"method":"state-invariant","scenarios":["promotion-pool-exhausted"],"expr":"promotion-redeem-flow.stock >= 0","negatives":[{"scenario":"promotion-pool-exhausted","faults":["defect-opr-pool-floor-ignored"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
-    {"id":"m-operation-segment-checked","kind":"invariant","models":"opr-1542","statement":"No person outside the eligible segment redeems.","evaluate":{"method":"state-invariant","scenarios":["promotion-redeemed-and-retried"],"expr":"promotion-redeem-flow.nonMember == 0","negatives":[{"scenario":"promotion-redeemed-and-retried","faults":["defect-opr-segment-ignored"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
+    {"id":"m-operation-segment-checked","kind":"invariant","models":"opr-1542","statement":"Every redemption is committed for a member of the eligible segment: no person outside it redeems.","evaluate":{
+        "method": "state-invariant",
+        "scenarios": [
+          "promotion-redeemed-and-retried"
+        ],
+        "expr": "promotion-redeem-flow.redemptions == promotion-redeem-flow.memberRedemptions",
+        "negatives": [
+          {
+            "scenario": "promotion-redeemed-and-retried",
+            "faults": [
+              "defect-opr-segment-ignored"
+            ]
+          }
+        ]
+      },"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-operation-once-per-key","kind":"invariant","models":"opr-1544","statement":"However often an invocation with one key arrives, the redemptions are as many as the keys that were applied.","evaluate":{"method":"state-invariant","scenarios":["promotion-redeemed-and-retried","promotion-redeem-delivered-twice"],"expr":"promotion-redeem-flow.redemptions == promotion-redeem-flow.keysApplied","negatives":[{"scenario":"promotion-redeemed-and-retried","faults":["defect-opr-replay-applies-again"]},{"scenario":"promotion-redeem-delivered-twice","faults":["defect-opr-replay-applies-again"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-operation-limit-per-person","kind":"invariant","models":"opr-1542","statement":"No person redeems more often than the promotion allows.","evaluate":{"method":"state-invariant","scenarios":["promotion-redeemed-and-retried","promotion-redeem-delivered-twice"],"expr":"promotion-redeem-flow.counta <= promotion-redeem-flow.limit && promotion-redeem-flow.countb <= promotion-redeem-flow.limit && promotion-redeem-flow.countd <= promotion-redeem-flow.limit","negatives":[{"scenario":"promotion-redeemed-and-retried","faults":["defect-opr-replay-applies-again"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
     {"id":"m-catalogue-refuses-without-capability","kind":"temporal","models":"agt-1209","statement":"An invocation through the catalogue by a caller that lacks a capability of the underlying contract is never applied.","evaluate":{"method":"never","scenarios":["author-invokes-delete-tenant","author-invokes-export-tenant","author-invokes-issue-access-grant"],"occurs":{"event":"ci-applied"},"negatives":[{"scenario":"author-invokes-delete-tenant","faults":["defect-catalogue-skips-contract-auth"]},{"scenario":"author-invokes-export-tenant","faults":["defect-catalogue-skips-contract-auth"]}]},"faultModel":"fault-model-launch","assumptions":["a-model-abstraction"],"faultBasis":"fault"},
@@ -9716,7 +9984,7 @@
           "agent-token-out-of-scope",
           "agent-token-revoked-in-flight"
         ],
-        "expr": "agent-token-flow.appliedOutside == 0",
+        "expr": "agent-token-flow.applied == agent-token-flow.appliedInside",
         "negatives": [
           {
             "scenario": "agent-token-expired",
@@ -10255,13 +10523,13 @@
       "id": "m-retention-hold-respected",
       "kind": "invariant",
       "models": "prv-3134",
-      "statement": "The retention sweep deletes no held record, though the hold is placed after the chain started.",
+      "statement": "Every record placed under hold is still there: the retention sweep deletes no held record, though the hold is placed after the chain started.",
       "evaluate": {
         "method": "state-invariant",
         "scenarios": [
           "retention-sweep-held"
         ],
-        "expr": "retention-sweep-flow.deletedHeld == 0",
+        "expr": "retention-sweep-flow.deletedHeld == 0 && retention-sweep-flow.dueHeld == retention-sweep-flow.held",
         "negatives": [
           {
             "scenario": "retention-sweep-held",
@@ -10391,7 +10659,7 @@
         "scenarios": [
           "ws-interleaved-commit"
         ],
-        "expr": "ws-request-flow.mixed == 0",
+        "expr": "ws-request-flow.served == ws-request-flow.servedOneGen",
         "negatives": [
           {
             "scenario": "ws-interleaved-commit",
@@ -10411,13 +10679,13 @@
       "id": "m-ws-lost-receipt-drops-entry",
       "kind": "invariant",
       "models": "sto-4059",
-      "statement": "A read through the resident store never serves a value older than the store's after a commit whose receipt was lost.",
+      "statement": "An entry the resident store treats as valid always holds the store's value, so a read through it never serves a value older than the store's after a commit whose receipt was lost.",
       "evaluate": {
         "method": "state-invariant",
         "scenarios": [
           "ws-lost-receipt"
         ],
-        "expr": "ws-receipt-flow.staleServed == 0",
+        "expr": "ws-receipt-flow.staleServed == 0 && (ws-receipt-flow.entryValid == 0 || ws-receipt-flow.entryVal == ws-receipt-flow.storeVal)",
         "negatives": [
           {
             "scenario": "ws-lost-receipt",
@@ -10496,7 +10764,7 @@
           "tl-takeover-while-stalled",
           "tl-holder-paused-mid-write"
         ],
-        "expr": "tenant-file-fence-flow.staleCommits == 0",
+        "expr": "tenant-file-fence-flow.commits == tenant-file-fence-flow.fencedCommits",
         "negatives": [
           {
             "scenario": "tl-takeover-while-stalled",
@@ -10522,14 +10790,14 @@
       "id": "m-tl-no-resident-after-term",
       "kind": "invariant",
       "models": "ten-4061",
-      "statement": "A holder never serves a resident entry past the end of its term less the margin.",
+      "statement": "Every serve of a resident entry happens no later than the end of the holder's term less the margin: a holder never serves a resident entry past it.",
       "evaluate": {
         "method": "state-invariant",
         "scenarios": [
           "tl-missed-renewal",
           "tl-holder-paused-past-term"
         ],
-        "expr": "lease-term-flow.lateServes == 0",
+        "expr": "lease-term-flow.lateServes == 0 && lease-term-flow.lastServeAt <= lease-term-flow.termEnd - 2",
         "negatives": [
           {
             "scenario": "tl-missed-renewal",
@@ -10719,7 +10987,7 @@
         "scenarios": [
           "schema-concurrent-authors"
         ],
-        "expr": "schema-rebase-flow.staleOverlapApplied == 0",
+        "expr": "schema-rebase-flow.staleOverlapping == schema-rebase-flow.reclassified",
         "negatives": [
           {
             "scenario": "schema-concurrent-authors",
@@ -10765,13 +11033,13 @@
       "id": "m-invitation-needs-verified-address",
       "kind": "invariant",
       "models": "idn-3710",
-      "statement": "An invitation is never redeemed with an unverified address.",
+      "statement": "An invitation is redeemed only once the address is verified: it is never redeemed with an unverified address.",
       "evaluate": {
         "method": "state-invariant",
         "scenarios": [
           "invitation-redeem-before-verify"
         ],
-        "expr": "invitation-verified-address-flow.redeemedUnverified == 0",
+        "expr": "invitation-verified-address-flow.redeemedUnverified == 0 && invitation-verified-address-flow.redeemed <= invitation-verified-address-flow.verified",
         "negatives": [
           {
             "scenario": "invitation-redeem-before-verify",
@@ -10849,7 +11117,7 @@
         "scenarios": [
           "quiet-hours-notice"
         ],
-        "expr": "quiet-hours-flow.pushedInQuiet == 0",
+        "expr": "quiet-hours-flow.pushed == quiet-hours-flow.pushedOutside",
         "negatives": [
           {
             "scenario": "quiet-hours-notice",
@@ -10893,17 +11161,13 @@
     },
     {
       "id": "m-ds-theme-not-patched",
-      "kind": "temporal",
+      "kind": "invariant",
       "models": "ds-111",
-      "statement": "A contrast pair deployed later never changes a stored theme.",
+      "statement": "The stored theme changes only by a step of its owner or a derivation upgrade: a contrast pair deployed later never changes it.",
       "evaluate": {
-        "method": "never",
         "scenarios": [
           "ds-theme-pair-added"
         ],
-        "occurs": {
-          "event": "ds-theme-set-rewritten"
-        },
         "negatives": [
           {
             "scenario": "ds-theme-pair-added",
@@ -10911,7 +11175,9 @@
               "defect-ds-theme-pair-patches"
             ]
           }
-        ]
+        ],
+        "method": "state-invariant",
+        "expr": "ds-theme-flow.setInForce == 1 + ds-theme-flow.ownerChanges"
       },
       "faultModel": "fault-model-launch",
       "assumptions": [
@@ -10981,7 +11247,7 @@
         "scenarios": [
           "ds-draft-stale-write"
         ],
-        "expr": "ds-draft-store.staleApplied == 0",
+        "expr": "ds-draft-store.writes == ds-draft-store.freshWrites",
         "negatives": [
           {
             "scenario": "ds-draft-stale-write",
@@ -10999,17 +11265,14 @@
     },
     {
       "id": "m-ds-publish-base-stale-refused",
-      "kind": "temporal",
+      "kind": "invariant",
       "models": "ds-132",
-      "statement": "A draft is never installed over a base that moved after it was planned.",
+      "statement": "A draft is never installed over a base that moved after it was planned: every publish over a moved base is refused.",
       "evaluate": {
-        "method": "never",
+        "method": "state-invariant",
         "scenarios": [
           "ds-draft-publish-base-moved"
         ],
-        "occurs": {
-          "event": "ds-draft-published-on-moved-base"
-        },
         "negatives": [
           {
             "scenario": "ds-draft-publish-base-moved",
@@ -11017,7 +11280,8 @@
               "defect-ds-draft-publish-unchecked"
             ]
           }
-        ]
+        ],
+        "expr": "ds-draft-store.movedBasePublishes == ds-draft-store.movedBaseRefusals"
       },
       "faultModel": "fault-model-launch",
       "assumptions": [
@@ -11035,7 +11299,7 @@
         "scenarios": [
           "ds-draft-stale-write"
         ],
-        "expr": "ds-draft-store.tenantWrites == 0",
+        "expr": "ds-draft-store.steps == ds-draft-store.draftSteps",
         "negatives": [
           {
             "scenario": "ds-draft-stale-write",
@@ -11080,17 +11344,13 @@
     },
     {
       "id": "m-ds-class-part-never-served",
-      "kind": "temporal",
+      "kind": "invariant",
       "models": "ds-140",
-      "statement": "The unnarrowed class part never leaves the gateway.",
+      "statement": "Every answer is narrowed for its request before it leaves the gateway: the unnarrowed class part never leaves it.",
       "evaluate": {
-        "method": "never",
         "scenarios": [
           "ds-two-viewers-one-class"
         ],
-        "occurs": {
-          "event": "ds-cc-class-part-served"
-        },
         "negatives": [
           {
             "scenario": "ds-two-viewers-one-class",
@@ -11098,7 +11358,9 @@
               "defect-ds-serve-class-part"
             ]
           }
-        ]
+        ],
+        "method": "state-invariant",
+        "expr": "ds-class-cache.asks == ds-class-cache.narrowedServes"
       },
       "faultModel": "fault-model-launch",
       "assumptions": [
@@ -11433,17 +11695,14 @@
     },
     {
       "id": "m-ds-publish-applies-unchanged-diff",
-      "kind": "temporal",
+      "kind": "invariant",
       "models": "ds-169",
-      "statement": "A diff that changed after the owner approved it is never installed.",
+      "statement": "A diff that changed after the owner approved it is never installed: a commit whose schema moved and that is not planned again is refused.",
       "evaluate": {
-        "method": "never",
+        "method": "state-invariant",
         "scenarios": [
           "ds-publish-base-moved"
         ],
-        "occurs": {
-          "event": "ds-pub-applied-changed-diff"
-        },
         "negatives": [
           {
             "scenario": "ds-publish-base-moved",
@@ -11451,7 +11710,8 @@
               "defect-ds-pub-skip-diff"
             ]
           }
-        ]
+        ],
+        "expr": "ds-publish-flow.movedCommits == ds-publish-flow.movedRefusals"
       },
       "faultModel": "fault-model-launch",
       "assumptions": [
@@ -11489,13 +11749,13 @@
       "id": "m-ds-draft-set-never-wider-than-final",
       "kind": "invariant",
       "models": "ds-171",
-      "statement": "A draft set stopped between any two steps serves no element outside the final audience.",
+      "statement": "A draft set widens only after it has narrowed, so stopped between any two steps it serves no element outside the final audience.",
       "evaluate": {
         "method": "state-invariant",
         "scenarios": [
           "ds-draft-set-stopped-each-step"
         ],
-        "expr": "ds-draft-set-apply-flow.outside == 0",
+        "expr": "ds-draft-set-apply-flow.outside == 0 && ds-draft-set-apply-flow.widened <= ds-draft-set-apply-flow.narrowed",
         "negatives": [
           {
             "scenario": "ds-draft-set-stopped-each-step",
@@ -11539,17 +11799,14 @@
     },
     {
       "id": "m-ds-mismatch-never-drawn",
-      "kind": "temporal",
+      "kind": "invariant",
       "models": "ds-173",
-      "statement": "A part needing a newer catalogue minor than the shell is never drawn.",
+      "statement": "A part needing a newer catalogue minor than the shell is never drawn: it is withheld and a reload offered.",
       "evaluate": {
-        "method": "never",
+        "method": "state-invariant",
         "scenarios": [
           "ds-swap-parts-delayed"
         ],
-        "occurs": {
-          "event": "ds-sk-drawn-mismatch"
-        },
         "negatives": [
           {
             "scenario": "ds-swap-parts-delayed",
@@ -11557,7 +11814,8 @@
               "defect-ds-sk-part-unchecked"
             ]
           }
-        ]
+        ],
+        "expr": "ds-shell-skew-flow.newerParts == ds-shell-skew-flow.newerWithheld"
       },
       "faultModel": "fault-model-launch",
       "assumptions": [
@@ -11940,13 +12198,13 @@
       "id": "m-ds-computed-clock-bounded",
       "kind": "invariant",
       "models": "qry-3022",
-      "statement": "The clock recomputes a computed field only when its value would change, at most once a minute, even when a minute is seen twice.",
+      "statement": "The clock recomputes a computed field only when its value would change, at most once a minute (no more recomputes than minutes passed), even when a minute is seen twice.",
       "evaluate": {
         "method": "state-invariant",
         "scenarios": [
           "ds-computed-time-turns"
         ],
-        "expr": "ds-computed-refresh-flow.wasted == 0",
+        "expr": "ds-computed-refresh-flow.wasted == 0 && ds-computed-refresh-flow.recomputes <= ds-computed-refresh-flow.lastMinute",
         "negatives": [
           {
             "scenario": "ds-computed-time-turns",
@@ -12048,17 +12306,14 @@
     },
     {
       "id": "m-mig-rebind-needs-report",
-      "kind": "temporal",
+      "kind": "invariant",
       "models": "mig-661",
-      "statement": "The rebind never commits before a complete report and a finished segment rewrite.",
+      "statement": "The rebind never commits before a complete report and a finished segment rewrite: a rebind asked for before both is refused.",
       "evaluate": {
-        "method": "never",
+        "method": "state-invariant",
         "scenarios": [
           "mig-rebind-requested-early"
         ],
-        "occurs": {
-          "event": "mig-rebound-early"
-        },
         "negatives": [
           {
             "scenario": "mig-rebind-requested-early",
@@ -12066,7 +12321,8 @@
               "defect-mig-rebind-unchecked"
             ]
           }
-        ]
+        ],
+        "expr": "mig-restructure-flow.earlyRebinds == mig-restructure-flow.earlyRebindsRefused"
       },
       "faultModel": "fault-model-launch",
       "assumptions": [
@@ -12076,18 +12332,14 @@
     },
     {
       "id": "m-mig-trigger-silent",
-      "kind": "temporal",
+      "kind": "invariant",
       "models": "mig-660",
-      "statement": "No tenant trigger fires on a migration write, even when a batch is run again after a crash.",
+      "statement": "The tenant trigger fires no more often than products change the record: it never fires on a migration write, even when a batch is run again after a crash.",
       "evaluate": {
-        "method": "never",
         "scenarios": [
           "mig-job-killed-between-batches-run",
           "mig-rename-with-live-writer"
         ],
-        "occurs": {
-          "event": "mig-trigger-fired-on-migration"
-        },
         "negatives": [
           {
             "scenario": "mig-job-killed-between-batches-run",
@@ -12095,7 +12347,9 @@
               "defect-mig-trigger-matches-migration"
             ]
           }
-        ]
+        ],
+        "method": "state-invariant",
+        "expr": "mig-trigger-watch.fired <= mig-restructure-flow.productWrites"
       },
       "faultModel": "fault-model-launch",
       "assumptions": [
@@ -12135,7 +12389,7 @@
       "id": "m-browser-copy-reached",
       "kind": "invariant",
       "models": "fe-052",
-      "statement": "A browser draws no value changed at the server (erased, corrected, restricted or no longer permitted) after a connection that followed the change, nor after the idle session lifetime on a device that did not opt in, whether or not the notice arrives; an opted-in device may draw it until it next connects. The same rule answers PRV-351 and PRV-352 for browser copies.",
+      "statement": "A browser draws no value changed at the server (erased, corrected, restricted or no longer permitted) after a connection that followed the change, nor after the idle session lifetime on a device that did not opt in, whether or not the notice arrives; an opted-in device may draw it until it next connects. The same rule answers PRV-351 and PRV-352 for browser copies. The model checks that such a value never stays drawable: the copy is purged, or its key dropped, first.",
       "evaluate": {
         "method": "state-invariant",
         "scenarios": [
@@ -12143,7 +12397,7 @@
           "fe-browser-copy-offline-past-lifetime",
           "fe-browser-copy-opted-in-offline"
         ],
-        "expr": "!fe-browser-copy-flow.leak",
+        "expr": "!fe-browser-copy-flow.leak && !(fe-browser-copy-flow.held && fe-browser-copy-flow.keyHeld && fe-browser-copy-flow.changed && (fe-browser-copy-flow.reconnected || (fe-browser-copy-flow.lifetimePassed && !fe-browser-copy-flow.optedIn)))",
         "negatives": [
           {
             "scenario": "fe-browser-copy-notice-lost",
@@ -12169,14 +12423,14 @@
       "id": "m-fe-frames-name-deferred",
       "kind": "invariant",
       "models": "fe-035",
-      "statement": "No frame on a connection covers a deferred commit without naming it, whatever the order of the heartbeat and the deferral.",
+      "statement": "Every frame on a connection names each deferred commit its interval covers, whatever the order of the heartbeat and the deferral.",
       "evaluate": {
         "method": "state-invariant",
         "scenarios": [
           "fe-frames-heartbeat-in-window",
           "fe-frames-heartbeat-with-commit"
         ],
-        "expr": "!fe-notice-publisher.skipped",
+        "expr": "!fe-notice-publisher.skipped && fe-notice-publisher.frames == fe-notice-publisher.framesSound",
         "negatives": [
           {
             "scenario": "fe-frames-heartbeat-in-window",
@@ -12262,7 +12516,7 @@
           "fe-epoch-destroy-mid-read",
           "fe-epoch-destroy-races-open"
         ],
-        "expr": "!fe-epoch-reader.erasedCurrent",
+        "expr": "!fe-epoch-reader.erasedCurrent && (!fe-epoch-reader.openedPlain || fe-epoch-reader.readEpoch <= fe-epoch-reader.openEpoch)",
         "negatives": [
           {
             "scenario": "fe-epoch-destroy-mid-read",
@@ -12560,13 +12814,13 @@
       "id": "m-named-asset-replace-bounded",
       "kind": "invariant",
       "models": "cms-4103",
-      "statement": "No read of a named asset returns the redirect to the old file once the redirect's max-age has passed after a replace, whether or not the purge arrives.",
+      "statement": "Every read of a named asset is answered with a redirect younger than its max-age, so no read returns the redirect to the old file once the max-age has passed after a replace, whether or not the purge arrives.",
       "evaluate": {
         "method": "state-invariant",
         "scenarios": [
           "named-asset-replaced-purge-lost"
         ],
-        "expr": "!named-asset-redirect-flow.stale",
+        "expr": "!named-asset-redirect-flow.stale && named-asset-redirect-flow.lastAnswerAge < 5",
         "negatives": [
           {
             "scenario": "named-asset-replaced-purge-lost",
@@ -12696,7 +12950,7 @@
         "scenarios": [
           "restore-rewinds-outbox"
         ],
-        "expr": "outbound-world-flow.republished == 0",
+        "expr": "outbound-world-flow.received == outbound-world-flow.receivedNew",
         "negatives": [
           {
             "scenario": "restore-rewinds-outbox",
@@ -13059,7 +13313,7 @@
         "scenarios": [
           "suspend-last-owner"
         ],
-        "expr": "account-suspension-flow.activeOwners >= 1",
+        "expr": "account-suspension-flow.activeOwners >= 1 && account-suspension-flow.lastOwnerRequests == account-suspension-flow.lastOwnerRefusals",
         "negatives": [
           {
             "scenario": "suspend-last-owner",
@@ -13675,7 +13929,7 @@
         "scenarios": [
           "time-bound-role-expires"
         ],
-        "expr": "access-grant-lifecycle-flow.lateUses == 0",
+        "expr": "access-grant-lifecycle-flow.uses == access-grant-lifecycle-flow.timelyUses",
         "negatives": [
           {
             "scenario": "time-bound-role-expires",
@@ -13701,13 +13955,13 @@
     {
       "id": "m-step-assign-needs-confer",
       "kind": "invariant",
-      "statement": "An assign-role step grants only a role its principal may confer.",
+      "statement": "Every grant of an assign-role step is of a role its principal may confer.",
       "evaluate": {
         "method": "state-invariant",
         "scenarios": [
           "assign-role-step-without-powers"
         ],
-        "expr": "role-step-flow.unconferred == 0",
+        "expr": "role-step-flow.unconferred == 0 && role-step-flow.granted == role-step-flow.conferred",
         "negatives": [
           {
             "scenario": "assign-role-step-without-powers",
@@ -13792,7 +14046,7 @@
         "scenarios": [
           "connector-throttled-then-ok"
         ],
-        "expr": "connector-retry-flow.earlyAttempts == 0",
+        "expr": "connector-retry-flow.attempts == connector-retry-flow.timelyAttempts + connector-retry-flow.attemptsAfterFinal",
         "negatives": [
           {
             "scenario": "connector-throttled-then-ok",
@@ -13818,7 +14072,7 @@
         "scenarios": [
           "connector-unauthorised"
         ],
-        "expr": "connector-retry-flow.attemptsAfterFinal == 0",
+        "expr": "connector-retry-flow.attempts == connector-retry-flow.attemptsBeforeFinal",
         "negatives": [
           {
             "scenario": "connector-unauthorised",
@@ -13844,7 +14098,7 @@
         "scenarios": [
           "poller-restart-mid-page"
         ],
-        "expr": "poller-cursor-store.duplicates == 0",
+        "expr": "poller-cursor-store.duplicates == 0 && poller-cursor-store.created == poller-cursor-store.cursor",
         "negatives": [
           {
             "scenario": "poller-restart-mid-page",
@@ -13916,13 +14170,13 @@
     {
       "id": "m-feed-resumes-without-duplicate",
       "kind": "invariant",
-      "statement": "A consumer that reconnects receives no event at or before its acknowledged offset.",
+      "statement": "Every event a consumer receives, also after it reconnects, comes after its acknowledged offset: it receives none at or before it.",
       "evaluate": {
         "method": "state-invariant",
         "scenarios": [
           "feed-consumer-restarts-mid-stream"
         ],
-        "expr": "subscription-consumer-flow.duplicates == 0",
+        "expr": "subscription-consumer-flow.duplicates == 0 && subscription-consumer-flow.received == subscription-consumer-flow.receivedNew",
         "negatives": [
           {
             "scenario": "feed-consumer-restarts-mid-stream",
@@ -13942,13 +14196,13 @@
     {
       "id": "m-replay-skips-changed-or-human-edited",
       "kind": "invariant",
-      "statement": "A replay does not overwrite a record a person changed after the entry.",
+      "statement": "A replay does not overwrite a record a person changed after the entry: every change a person made is still in place.",
       "evaluate": {
         "method": "state-invariant",
         "scenarios": [
           "replay-after-human-edit"
         ],
-        "expr": "automation-replay-flow.overwrittenHumanEdits == 0",
+        "expr": "automation-replay-flow.editsKept == automation-replay-flow.edits",
         "negatives": [
           {
             "scenario": "replay-after-human-edit",
@@ -13968,13 +14222,13 @@
     {
       "id": "m-replay-dry-run-writes-nothing",
       "kind": "invariant",
-      "statement": "A dry run of a replay writes nothing.",
+      "statement": "A dry run of a replay writes nothing: every dry run ends with nothing written.",
       "evaluate": {
         "method": "state-invariant",
         "scenarios": [
           "replay-dry-run"
         ],
-        "expr": "automation-replay-flow.writes == 0",
+        "expr": "automation-replay-flow.writes == 0 && automation-replay-flow.cleanDryRuns == automation-replay-flow.dryRuns",
         "negatives": [
           {
             "scenario": "replay-dry-run",
@@ -14217,7 +14471,7 @@
         "scenarios": [
           "audit-chain-truncated"
         ],
-        "expr": "audit-anchor-flow.truncatedAccepted == 0",
+        "expr": "audit-anchor-flow.behindVerifications == audit-anchor-flow.refusals",
         "negatives": [
           {
             "scenario": "audit-chain-truncated",
@@ -16891,7 +17145,6 @@
     {"id":"cs-request","name":"Public request","description":"A public request reaches the traffic switch.","payload":[{"name":"environment-id","type":"environment-id"}]},
     {"id":"cs-served-blue","name":"Request served by blue","description":"A public request is answered by the blue colour.","delivery":"at-most-once"},
     {"id":"cs-served-green","name":"Request served by green","description":"A public request is answered by the green colour.","delivery":"at-most-once"},
-    {"id":"cs-served-withdrawn","name":"Request served by withdrawn colour","description":"A public request is answered by a colour that a switch back withdrew.","delivery":"at-most-once"},
     {"id":"rp-stage-gated","name":"Gated in stage","description":"A release records a passing result for every gate of the stage environment.","payload":[{"name":"release-id","type":"release-id"}]},
     {"id":"rp-approved","name":"Approval given","description":"A principal approves a production release.","payload":[{"name":"by","type":"principal-id"},{"name":"release-id","type":"release-id"}]},
     {"id":"rp-promote-requested","name":"Promotion requested","description":"The release controller asks to promote a release to production.","payload":[{"name":"release-id","type":"release-id"}]},
@@ -26987,7 +27240,103 @@
     {"id":"agent-halt-flow-impl","name":"Agent halt (implementation)","level":"implementation","subject":"agent-gateway","refines":"agent-halt-flow","description":"One agent principal. The state of the principal record is active while the agent runs and suspended while it is halted; an operation of a suspended agent is refused before anything is applied.","initial":"ahi-running","instances":{"key":"principal-id","storedIn":"rec-principal","max":16},"transaction":{"scope":"transition","isolation":"serializable"},"variables":[],"states":[{"id":"ahi-running","name":"Running (principal active)","ignores":["ah-resume"]},{"id":"ahi-stopped","name":"Halted (principal suspended)","ignores":["ah-anomaly"]}],"transitions":[{"id":"ahi-trip","from":"ahi-running","to":"ahi-stopped","on":"ah-anomaly","otherwise":true,"effects":[{"emit":"ah-halted","to":"notification-service"}]},{"id":"ahi-apply","from":"ahi-running","to":"ahi-running","on":"ah-operation","otherwise":true,"effects":[{"emit":"ah-applied","to":"agent"}]},{"id":"ahi-refuse-halted","from":"ahi-stopped","to":"ahi-stopped","on":"ah-operation","otherwise":true,"effects":[{"emit":"ah-refused","to":"agent"}]},{"id":"ahi-resume","from":"ahi-stopped","to":"ahi-running","on":"ah-resume","otherwise":true}],"refinement":{"states":{"ahi-running":"ah-running","ahi-stopped":"ah-stopped"},"variables":{},"transitions":{"ahi-trip":"ah-trip","ahi-apply":"ah-apply","ahi-refuse-halted":"ah-refuse-halted","ahi-resume":"ah-resume-agent"}},"storage":{"record":"rec-principal","key":"principal-id","stateValues":{"ahi-running":"active","ahi-stopped":"suspended"}},"realisation":"target"},
     {"id":"approval-separation-flow","name":"Approval separation","subject":"agent-gateway","initial":"sp-idle","description":"A proposal is cleared only by an approval from a principal other than its author.","variables":[{"name":"author","type":"string","initial":"-"}],"states":[{"id":"sp-idle","name":"No proposal"},{"id":"sp-open","name":"Awaiting approval"},{"id":"sp-done","name":"Cleared","terminal":true}],"transitions":[{"id":"sp-open-proposal","from":"sp-idle","to":"sp-open","on":"sp-proposed","effects":[{"set":"author","to":"event.author"}]},{"id":"sp-accept-self","from":"sp-open","to":"sp-done","on":"sp-approve","guard":"event.by == author","faultOnly":true,"description":"Defect: lets the author of a proposal approve it.","effects":[{"emit":"sp-cleared"}]},{"id":"sp-approve-other","from":"sp-open","to":"sp-done","on":"sp-approve","guard":"event.by != author","effects":[{"emit":"sp-cleared"}]},{"id":"sp-refuse-self","from":"sp-open","to":"sp-open","on":"sp-approve","guard":"event.by == author","effects":[{"emit":"sp-refused"}]}]},
     {"id":"approval-separation-flow-impl","name":"Approval separation (implementation)","level":"implementation","subject":"agent-gateway","refines":"approval-separation-flow","description":"One proposal. Opening it records its author; an approval clears it only when the approving principal is not the author. The stored proposal is awaiting approval while it is open and cleared afterwards.","initial":"spi-idle","instances":{"key":"proposal-id","storedIn":"rec-proposal","max":16},"transaction":{"scope":"transition","isolation":"serializable"},"variables":[{"name":"author","type":"string","repr":"principal-id","initial":"-"}],"states":[{"id":"spi-idle","name":"No proposal","ignores":["sp-approve"]},{"id":"spi-open","name":"Awaiting approval","ignores":["sp-proposed"]},{"id":"spi-done","name":"Cleared","terminal":true}],"transitions":[{"id":"spi-open-proposal","from":"spi-idle","to":"spi-open","on":"sp-proposed","otherwise":true,"effects":[{"set":"author","to":"event.author"}]},{"id":"spi-approve-other","from":"spi-open","to":"spi-done","on":"sp-approve","guard":"event.by != author","effects":[{"emit":"sp-cleared","to":"runtime"}]},{"id":"spi-refuse-self","from":"spi-open","to":"spi-open","on":"sp-approve","guard":"event.by == author","effects":[{"emit":"sp-refused","to":"agent"}]}],"refinement":{"states":{"spi-idle":"sp-idle","spi-open":"sp-open","spi-done":"sp-done"},"variables":{"author":"author"},"transitions":{"spi-open-proposal":"sp-open-proposal","spi-approve-other":"sp-approve-other","spi-refuse-self":"sp-refuse-self"}},"storage":{"record":"rec-proposal","key":"proposal-id","state":"approval-state"},"realisation":"target"},
-    {"id":"token-render-flow","name":"Rendering a page with a reader-dependent token","subject":"runtime","initial":"tk-ready","description":"A page holds a token whose value depends on the reader. The design renders it for each reader and stores no shared copy.","variables":[{"name":"stored","type":"boolean","initial":false},{"name":"storedFor","type":"string","initial":""},{"name":"leak","type":"boolean","initial":false}],"states":[{"id":"tk-ready","name":"Ready"}],"transitions":[{"id":"tk-store-shared","from":"tk-ready","to":"tk-ready","on":"tk-request","faultOnly":true,"guard":"!stored","description":"Defect: stores the rendered page as a shared copy.","effects":[{"set":"stored","to":true},{"set":"storedFor","to":"event.reader"},{"emit":"tk-rendered"}]},{"id":"tk-serve-stored","from":"tk-ready","to":"tk-ready","on":"tk-request","guard":"stored","effects":[{"set":"leak","to":"leak || event.reader != storedFor"},{"emit":"tk-rendered"}]},{"id":"tk-render","from":"tk-ready","to":"tk-ready","on":"tk-request","effects":[{"emit":"tk-rendered"}]}]},
+    {"id":"token-render-flow","name":"Rendering a page with a reader-dependent token","subject":"runtime","initial":"tk-ready","description":"A page holds a token whose value depends on the reader. The design renders it for each reader and stores no shared copy. served counts pages served, servedOwn those rendered for their reader at the request.","variables":[
+        {
+          "name": "stored",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "storedFor",
+          "type": "string",
+          "initial": ""
+        },
+        {
+          "name": "leak",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "served",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "servedOwn",
+          "type": "number",
+          "initial": 0
+        }
+      ],"states":[{"id":"tk-ready","name":"Ready"}],"transitions":[
+        {
+          "id": "tk-store-shared",
+          "from": "tk-ready",
+          "to": "tk-ready",
+          "on": "tk-request",
+          "faultOnly": true,
+          "guard": "!stored",
+          "description": "Defect: stores the rendered page as a shared copy.",
+          "effects": [
+            {
+              "set": "stored",
+              "to": true
+            },
+            {
+              "set": "storedFor",
+              "to": "event.reader"
+            },
+            {
+              "emit": "tk-rendered"
+            },
+            {
+              "set": "served",
+              "to": "served + 1"
+            },
+            {
+              "set": "servedOwn",
+              "to": "servedOwn + 1"
+            }
+          ]
+        },
+        {
+          "id": "tk-serve-stored",
+          "from": "tk-ready",
+          "to": "tk-ready",
+          "on": "tk-request",
+          "guard": "stored",
+          "effects": [
+            {
+              "set": "leak",
+              "to": "leak || event.reader != storedFor"
+            },
+            {
+              "emit": "tk-rendered"
+            },
+            {
+              "set": "served",
+              "to": "served + 1"
+            }
+          ]
+        },
+        {
+          "id": "tk-render",
+          "from": "tk-ready",
+          "to": "tk-ready",
+          "on": "tk-request",
+          "effects": [
+            {
+              "emit": "tk-rendered"
+            },
+            {
+              "set": "served",
+              "to": "served + 1"
+            },
+            {
+              "set": "servedOwn",
+              "to": "servedOwn + 1"
+            }
+          ]
+        }
+      ]},
     {"id":"mail-dispatch-flow","name":"Mail dispatch","subject":"mail-dispatcher","initial":"md-idle","description":"One message with its idempotency key. The dispatcher submits it, and submits it again with the same key when no acknowledgement comes.","variables":[{"name":"submissions","type":"number","initial":0},{"name":"key","type":"string","initial":""}],"states":[{"id":"md-idle","name":"Idle"},{"id":"md-waiting","name":"Waiting for an acknowledgement"},{"id":"md-sent","name":"Recorded as sent"}],"transitions":[{"id":"md-submit","from":"md-idle","to":"md-waiting","on":"em-due","effects":[{"set":"submissions","to":"submissions + 1"},{"set":"key","to":"event.key"},{"emit":"em-submit","payload":{"key":"key"}}]},{"id":"md-resubmit","from":"md-waiting","to":"md-waiting","on":"em-timeout","effects":[{"set":"submissions","to":"submissions + 1"},{"emit":"em-submit","payload":{"key":"key"}}]},{"id":"md-record","from":"md-waiting","to":"md-sent","on":"em-ack","effects":[{"emit":"em-recorded"}]},{"id":"md-ignore-late-ack","from":"md-sent","to":"md-sent","on":"em-ack","effects":[]}]},
     {
       "id": "mail-dispatch-flow-impl",
@@ -27351,7 +27700,138 @@
         }
       ]
     },
-    {"id":"colour-switch-flow","name":"Colour switch","subject":"traffic-switch","initial":"cs-blue","description":"One component at the traffic switch. Blue is live. A release deploys green, green is verified, and a switch makes green live. A switch back returns to blue, which is still running. A withdrawn colour serves nothing.","variables":[{"name":"verified","type":"boolean","initial":false},{"name":"withdrawn","type":"boolean","initial":false}],"states":[{"id":"cs-blue","name":"Blue serves"},{"id":"cs-verifying","name":"Green deployed and verifying"},{"id":"cs-green","name":"Green serves"}],"transitions":[{"id":"cs-switch-unverified","from":"cs-verifying","to":"cs-green","on":"cs-switch-requested","guard":"!verified","faultOnly":true,"description":"Defect: moves public traffic to green before its verification has passed.","effects":[{"emit":"cs-traffic-green"}]},{"id":"cs-serve-withdrawn","from":"cs-blue","to":"cs-blue","on":"cs-request","guard":"withdrawn","faultOnly":true,"description":"Defect: serves a request from the withdrawn green colour after a switch back.","effects":[{"emit":"cs-served-withdrawn"}]},{"id":"cs-deploy","from":"cs-blue","to":"cs-verifying","on":"cs-green-deployed","effects":[]},{"id":"cs-verify","from":"cs-verifying","to":"cs-verifying","on":"cs-green-verified","effects":[{"set":"verified","to":true}]},{"id":"cs-refuse-unverified","from":"cs-verifying","to":"cs-verifying","on":"cs-switch-requested","guard":"!verified","effects":[{"emit":"cs-switch-refused"}]},{"id":"cs-switch","from":"cs-verifying","to":"cs-green","on":"cs-switch-requested","guard":"verified","effects":[{"emit":"cs-traffic-green"}]},{"id":"cs-serve-blue","from":"cs-blue","to":"cs-blue","on":"cs-request","effects":[{"emit":"cs-served-blue"}]},{"id":"cs-serve-verifying","from":"cs-verifying","to":"cs-verifying","on":"cs-request","effects":[{"emit":"cs-served-blue"}]},{"id":"cs-serve-green","from":"cs-green","to":"cs-green","on":"cs-request","effects":[{"emit":"cs-served-green"}]},{"id":"cs-rollback","from":"cs-green","to":"cs-blue","on":"cs-rollback-requested","effects":[{"set":"withdrawn","to":true},{"emit":"cs-traffic-blue"}]}]},
+    {"id":"colour-switch-flow","name":"Colour switch","subject":"traffic-switch","initial":"cs-blue","description":"One component at the traffic switch. Blue is live. A release deploys green, green is verified, and a switch makes green live. A switch back returns to blue, which is still running. A withdrawn colour serves nothing.","variables":[
+        {
+          "name": "verified",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "withdrawn",
+          "type": "boolean",
+          "initial": false
+        }
+      ],"states":[{"id":"cs-blue","name":"Blue serves"},{"id":"cs-verifying","name":"Green deployed and verifying"},{"id":"cs-green","name":"Green serves"}],"transitions":[
+        {
+          "id": "cs-switch-unverified",
+          "from": "cs-verifying",
+          "to": "cs-green",
+          "on": "cs-switch-requested",
+          "guard": "!verified",
+          "faultOnly": true,
+          "description": "Defect: moves public traffic to green before its verification has passed.",
+          "effects": [
+            {
+              "emit": "cs-traffic-green"
+            }
+          ]
+        },
+        {
+          "id": "cs-serve-withdrawn",
+          "from": "cs-blue",
+          "to": "cs-blue",
+          "on": "cs-request",
+          "guard": "withdrawn",
+          "faultOnly": true,
+          "description": "Defect: serves a request from the withdrawn green colour after a switch back.",
+          "effects": [
+            {
+              "emit": "cs-served-green"
+            }
+          ]
+        },
+        {
+          "id": "cs-deploy",
+          "from": "cs-blue",
+          "to": "cs-verifying",
+          "on": "cs-green-deployed",
+          "effects": []
+        },
+        {
+          "id": "cs-verify",
+          "from": "cs-verifying",
+          "to": "cs-verifying",
+          "on": "cs-green-verified",
+          "effects": [
+            {
+              "set": "verified",
+              "to": true
+            }
+          ]
+        },
+        {
+          "id": "cs-refuse-unverified",
+          "from": "cs-verifying",
+          "to": "cs-verifying",
+          "on": "cs-switch-requested",
+          "guard": "!verified",
+          "effects": [
+            {
+              "emit": "cs-switch-refused"
+            }
+          ]
+        },
+        {
+          "id": "cs-switch",
+          "from": "cs-verifying",
+          "to": "cs-green",
+          "on": "cs-switch-requested",
+          "guard": "verified",
+          "effects": [
+            {
+              "emit": "cs-traffic-green"
+            }
+          ]
+        },
+        {
+          "id": "cs-serve-blue",
+          "from": "cs-blue",
+          "to": "cs-blue",
+          "on": "cs-request",
+          "effects": [
+            {
+              "emit": "cs-served-blue"
+            }
+          ]
+        },
+        {
+          "id": "cs-serve-verifying",
+          "from": "cs-verifying",
+          "to": "cs-verifying",
+          "on": "cs-request",
+          "effects": [
+            {
+              "emit": "cs-served-blue"
+            }
+          ]
+        },
+        {
+          "id": "cs-serve-green",
+          "from": "cs-green",
+          "to": "cs-green",
+          "on": "cs-request",
+          "effects": [
+            {
+              "emit": "cs-served-green"
+            }
+          ]
+        },
+        {
+          "id": "cs-rollback",
+          "from": "cs-green",
+          "to": "cs-blue",
+          "on": "cs-rollback-requested",
+          "effects": [
+            {
+              "set": "withdrawn",
+              "to": true
+            },
+            {
+              "emit": "cs-traffic-blue"
+            }
+          ]
+        }
+      ]},
     {"id":"colour-switch-flow-impl","name":"Colour switch (implementation)","level":"implementation","subject":"traffic-switch","refines":"colour-switch-flow","description":"The routing of one environment at the traffic switch. The live colour is stored on the environment record, with whether green passed verification and whether a switch back withdrew it. Public traffic goes to the live colour only.","initial":"csi-blue","instances":{"key":"environment-id","storedIn":"rec-platform-environment","max":16},"transaction":{"scope":"transition","isolation":"serializable"},"variables":[{"name":"verified","type":"boolean","repr":"bool","initial":false},{"name":"withdrawn","type":"boolean","repr":"bool","initial":false},{"name":"liveColour","type":"string","repr":"colour-id","initial":"blue"}],"states":[{"id":"csi-blue","name":"Blue serves","ignores":["cs-green-verified","cs-switch-requested","cs-rollback-requested"]},{"id":"csi-verifying","name":"Green deployed and verifying","ignores":["cs-green-deployed","cs-rollback-requested"]},{"id":"csi-green","name":"Green serves","ignores":["cs-green-deployed","cs-green-verified","cs-switch-requested"]}],"transitions":[{"id":"csi-deploy","from":"csi-blue","to":"csi-verifying","on":"cs-green-deployed","otherwise":true,"effects":[]},{"id":"csi-verify","from":"csi-verifying","to":"csi-verifying","on":"cs-green-verified","otherwise":true,"effects":[{"set":"verified","to":true}]},{"id":"csi-refuse-unverified","from":"csi-verifying","to":"csi-verifying","on":"cs-switch-requested","guard":"!verified","effects":[{"emit":"cs-switch-refused","to":"release-controller"}]},{"id":"csi-switch","from":"csi-verifying","to":"csi-green","on":"cs-switch-requested","guard":"verified","effects":[{"set":"liveColour","to":"'green'"},{"emit":"cs-traffic-green","to":"release-controller"}]},{"id":"csi-serve-blue","from":"csi-blue","to":"csi-blue","on":"cs-request","otherwise":true,"effects":[{"emit":"cs-served-blue","to":"gateway"}]},{"id":"csi-serve-verifying","from":"csi-verifying","to":"csi-verifying","on":"cs-request","otherwise":true,"effects":[{"emit":"cs-served-blue","to":"gateway"}]},{"id":"csi-serve-green","from":"csi-green","to":"csi-green","on":"cs-request","otherwise":true,"effects":[{"emit":"cs-served-green","to":"gateway"}]},{"id":"csi-rollback","from":"csi-green","to":"csi-blue","on":"cs-rollback-requested","otherwise":true,"effects":[{"set":"withdrawn","to":true},{"set":"liveColour","to":"'blue'"},{"emit":"cs-traffic-blue","to":"release-controller"}]}],"refinement":{"states":{"csi-blue":"cs-blue","csi-verifying":"cs-verifying","csi-green":"cs-green"},"variables":{"verified":"verified","withdrawn":"withdrawn"},"transitions":{"csi-deploy":"cs-deploy","csi-verify":"cs-verify","csi-refuse-unverified":"cs-refuse-unverified","csi-switch":"cs-switch","csi-serve-blue":"cs-serve-blue","csi-serve-verifying":"cs-serve-verifying","csi-serve-green":"cs-serve-green","csi-rollback":"cs-rollback"}},"storage":{"record":"rec-platform-environment","key":"environment-id","fields":{"verified":"green-verified","withdrawn":"green-withdrawn","liveColour":"live-colour"}},"realisation":"target"},
     {"id":"release-promotion-flow","name":"Release promotion","subject":"release-controller","initial":"rp-idle","description":"One release on its way to production. It is gated in stage, approved by two principals, and promoted. Production receives it only when both conditions hold.","variables":[{"name":"gated","type":"boolean","initial":false},{"name":"approvals","type":"number","initial":0},{"name":"live","type":"boolean","initial":false},{"name":"approver","type":"string","initial":"-"}],"states":[{"id":"rp-idle","name":"Not gated"},{"id":"rp-staged","name":"Gated in stage"},{"id":"rp-live","name":"Production live"}],"transitions":[{"id":"rp-promote-ungated","from":"rp-idle","to":"rp-live","on":"rp-promote-requested","guard":"approvals >= 2","faultOnly":true,"description":"Defect: promotes a release that has not passed its gate.","effects":[{"set":"live","to":true},{"emit":"rp-production-received"}]},{"id":"rp-promote-unapproved","from":"rp-staged","to":"rp-live","on":"rp-promote-requested","guard":"approvals < 2","faultOnly":true,"description":"Defect: promotes a release with fewer than two approvals.","effects":[{"set":"live","to":true},{"emit":"rp-production-received"}]},{"id":"rp-stage","from":"rp-idle","to":"rp-staged","on":"rp-stage-gated","effects":[{"set":"gated","to":true}]},{"id":"rp-approve-idle-first","from":"rp-idle","to":"rp-idle","on":"rp-approved","effects":[{"set":"approvals","to":"approvals + 1"},{"set":"approver","to":"event.by"}],"guard":"approvals == 0"},{"id":"rp-approve-idle-second","from":"rp-idle","to":"rp-idle","on":"rp-approved","effects":[{"set":"approvals","to":"approvals + 1"}],"guard":"approvals == 1 && event.by != approver"},{"id":"rp-approve-staged-first","from":"rp-staged","to":"rp-staged","on":"rp-approved","effects":[{"set":"approvals","to":"approvals + 1"},{"set":"approver","to":"event.by"}],"guard":"approvals == 0"},{"id":"rp-approve-staged-second","from":"rp-staged","to":"rp-staged","on":"rp-approved","effects":[{"set":"approvals","to":"approvals + 1"}],"guard":"approvals == 1 && event.by != approver"},{"id":"rp-refuse-idle","from":"rp-idle","to":"rp-idle","on":"rp-promote-requested","effects":[{"emit":"rp-promotion-refused"}]},{"id":"rp-refuse-staged","from":"rp-staged","to":"rp-staged","on":"rp-promote-requested","guard":"approvals < 2","effects":[{"emit":"rp-promotion-refused"}]},{"id":"rp-promote","from":"rp-staged","to":"rp-live","on":"rp-promote-requested","guard":"gated && approvals >= 2","effects":[{"set":"live","to":true},{"emit":"rp-production-received"}]}]},
     {"id":"release-promotion-flow-impl","name":"Release promotion (implementation)","level":"implementation","subject":"release-controller","refines":"release-promotion-flow","description":"One release record on its way to production. Its gate result is recorded in stage, two approvals from different principals are recorded, and a promotion makes it live only when both are present.","initial":"rpi-idle","instances":{"key":"release-id","storedIn":"rec-release-record","max":16},"transaction":{"scope":"transition","isolation":"serializable"},"variables":[{"name":"gated","type":"boolean","repr":"bool","initial":false},{"name":"approvals","type":"number","repr":"u32","initial":0},{"name":"live","type":"boolean","repr":"bool","initial":false},{"name":"approver","type":"string","repr":"principal-id","initial":"-"}],"states":[{"id":"rpi-idle","name":"Not gated"},{"id":"rpi-staged","name":"Gated in stage","ignores":["rp-stage-gated"]},{"id":"rpi-live","name":"Production live","terminal":true}],"transitions":[{"id":"rpi-stage","from":"rpi-idle","to":"rpi-staged","on":"rp-stage-gated","otherwise":true,"effects":[{"set":"gated","to":true}]},{"id":"rpi-approve-idle-first","from":"rpi-idle","to":"rpi-idle","on":"rp-approved","guard":"approvals == 0","effects":[{"set":"approvals","to":"approvals + 1"},{"set":"approver","to":"event.by"}]},{"id":"rpi-approve-idle-second","from":"rpi-idle","to":"rpi-idle","on":"rp-approved","guard":"approvals == 1 && event.by != approver","effects":[{"set":"approvals","to":"approvals + 1"}]},{"id":"rpi-approve-staged-first","from":"rpi-staged","to":"rpi-staged","on":"rp-approved","guard":"approvals == 0","effects":[{"set":"approvals","to":"approvals + 1"},{"set":"approver","to":"event.by"}]},{"id":"rpi-approve-staged-second","from":"rpi-staged","to":"rpi-staged","on":"rp-approved","guard":"approvals == 1 && event.by != approver","effects":[{"set":"approvals","to":"approvals + 1"}]},{"id":"rpi-refuse-idle","from":"rpi-idle","to":"rpi-idle","on":"rp-promote-requested","otherwise":true,"effects":[{"emit":"rp-promotion-refused","to":"operator-console"}]},{"id":"rpi-refuse-staged","from":"rpi-staged","to":"rpi-staged","on":"rp-promote-requested","guard":"approvals < 2","effects":[{"emit":"rp-promotion-refused","to":"operator-console"}]},{"id":"rpi-promote","from":"rpi-staged","to":"rpi-live","on":"rp-promote-requested","guard":"gated && approvals >= 2","effects":[{"set":"live","to":true},{"emit":"rp-production-received","to":"traffic-switch"}]}],"refinement":{"states":{"rpi-idle":"rp-idle","rpi-staged":"rp-staged","rpi-live":"rp-live"},"variables":{"gated":"gated","approvals":"approvals","live":"live","approver":"approver"},"transitions":{"rpi-stage":"rp-stage","rpi-approve-idle-first":"rp-approve-idle-first","rpi-approve-idle-second":"rp-approve-idle-second","rpi-approve-staged-first":"rp-approve-staged-first","rpi-approve-staged-second":"rp-approve-staged-second","rpi-refuse-idle":"rp-refuse-idle","rpi-refuse-staged":"rp-refuse-staged","rpi-promote":"rp-promote"}},"storage":{"record":"rec-release-record","key":"release-id","fields":{"approvals":"approval-count"},"stateValues":{"rpi-idle":"candidate","rpi-staged":"staged","rpi-live":"live"}},"realisation":"target"},
@@ -27359,7 +27839,272 @@
     {"id":"projection-build","name":"Projection build beside the one in service","subject":"runtime","initial":"pb-building","description":"One build over n records in pages of two, each page committed with the position it reached. A write adds a record for the build to cover. The ready commit needs the position at the end and nothing in flight.","variables":[{"name":"n","type":"number","initial":4},{"name":"copied","type":"number","initial":0},{"name":"pos","type":"number","initial":0},{"name":"inflight","type":"number","initial":0},{"name":"ready","type":"number","initial":0}],"states":[{"id":"pb-building","name":"Building"},{"id":"pb-in-service","name":"In service"}],"transitions":[{"id":"pb-advance-unsaved","from":"pb-building","to":"pb-building","on":"pb-step","faultOnly":true,"guard":"pos < n && inflight == 0","description":"Defect: records the position before the page's rows are written.","effects":[{"set":"pos","to":"pos + 2"},{"set":"inflight","to":2}]},{"id":"pb-restart-on-write","from":"pb-building","to":"pb-building","on":"pb-write","faultOnly":true,"description":"Defect: a write restarts the build from the first record.","effects":[{"set":"n","to":"n + 1"},{"set":"pos","to":0},{"set":"copied","to":0}]},{"id":"pb-flush","from":"pb-building","to":"pb-building","on":"pb-step","guard":"inflight > 0","effects":[{"set":"copied","to":"copied + inflight"},{"set":"inflight","to":0}]},{"id":"pb-page","from":"pb-building","to":"pb-building","on":"pb-step","guard":"pos + 2 <= n","effects":[{"set":"copied","to":"copied + 2"},{"set":"pos","to":"pos + 2"}]},{"id":"pb-page-last","from":"pb-building","to":"pb-building","on":"pb-step","guard":"pos < n","effects":[{"set":"copied","to":"copied + 1"},{"set":"pos","to":"pos + 1"}]},{"id":"pb-ready-commit","from":"pb-building","to":"pb-in-service","on":"pb-step","guard":"pos >= n && inflight == 0","effects":[{"set":"ready","to":1},{"emit":"pb-ready"}]},{"id":"pb-write-covered","from":"pb-building","to":"pb-building","on":"pb-write","effects":[{"set":"n","to":"n + 1"}]},{"id":"pb-interrupted","from":"pb-building","to":"pb-building","on":"pb-crash","effects":[{"set":"inflight","to":0}]}]},
     {"id":"projection-readiness","name":"Reads across a ready commit","subject":"runtime","initial":"rd-serving","description":"Reads are served by build 1 while build 2 copies the same three rows beside it; the ready commit switches to build 2 only once it holds them all. A cursor names its build.","variables":[{"name":"active","type":"number","initial":1},{"name":"newRows","type":"number","initial":0},{"name":"total","type":"number","initial":3},{"name":"served","type":"number","initial":0}],"states":[{"id":"rd-serving","name":"Serving"}],"transitions":[{"id":"rd-switch-early","from":"rd-serving","to":"rd-serving","on":"rd-ready-commit","faultOnly":true,"guard":"active == 1","description":"Defect: switches before the new build holds every row.","effects":[{"set":"active","to":2}]},{"id":"rd-cursor-honour","from":"rd-serving","to":"rd-serving","on":"rd-old-cursor","faultOnly":true,"guard":"active == 2","description":"Defect: reads a cursor of the retired build against the new one.","effects":[{"emit":"rd-cursor-honoured"}]},{"id":"rd-copy","from":"rd-serving","to":"rd-serving","on":"rd-build-step","guard":"newRows < total","effects":[{"set":"newRows","to":"newRows + 1"}]},{"id":"rd-switch","from":"rd-serving","to":"rd-serving","on":"rd-ready-commit","guard":"active == 1 && newRows >= total","effects":[{"set":"active","to":2}]},{"id":"rd-read-old","from":"rd-serving","to":"rd-serving","on":"rd-read","guard":"active == 1","effects":[{"set":"served","to":"total"},{"emit":"rd-answer"}]},{"id":"rd-read-new","from":"rd-serving","to":"rd-serving","on":"rd-read","guard":"active == 2","effects":[{"set":"served","to":"newRows"},{"emit":"rd-answer"}]},{"id":"rd-cursor-same-build","from":"rd-serving","to":"rd-serving","on":"rd-old-cursor","guard":"active == 1","effects":[{"emit":"rd-answer"}]},{"id":"rd-cursor-reject","from":"rd-serving","to":"rd-serving","on":"rd-old-cursor","guard":"active == 2","effects":[{"emit":"rd-cursor-rejected"}]}]},
     {"id":"fed-projection","name":"Fed projection under a lag bound","subject":"runtime","initial":"fp-serving","description":"A projection fed from the event log with a lag bound of three ticks. A read is answered only while the consumer reached the head within the bound, and the answer's age is recorded.","variables":[{"name":"caughtAt","type":"number","initial":0},{"name":"lag","type":"number","initial":3},{"name":"age","type":"number","initial":0}],"states":[{"id":"fp-serving","name":"Serving"}],"transitions":[{"id":"fp-serve-unchecked","from":"fp-serving","to":"fp-serving","on":"fp-read","faultOnly":true,"description":"Defect: answers without comparing the stamp's age with the bound.","effects":[{"set":"age","to":"time - caughtAt"},{"emit":"fp-served"}]},{"id":"fp-catch-up","from":"fp-serving","to":"fp-serving","on":"fp-applied","effects":[{"set":"caughtAt","to":"time"}]},{"id":"fp-serve","from":"fp-serving","to":"fp-serving","on":"fp-read","guard":"time - caughtAt <= lag","effects":[{"set":"age","to":"time - caughtAt"},{"emit":"fp-served"}]},{"id":"fp-refuse","from":"fp-serving","to":"fp-serving","on":"fp-read","guard":"time - caughtAt > lag","effects":[{"emit":"fp-refused"}]}]},
-    {"id":"feed-consumer","name":"Warehouse feed consumer","subject":"external-endpoint","initial":"wf-consuming","description":"A consumer of one subject's feed rows. It applies rows in sequence order and ignores a row at or below its cursor; a tombstone removes the subject's rows below it. It also follows the subject's sealed value across erasure, restore and a new key: era counts erasures, storedEra is the era the store's value was written in (0 for none), snapEra the one a snapshot holds, and exposed counts values published readable after their subject's erasure.","variables":[{"name":"cursor","type":"number","initial":0},{"name":"rows","type":"number","initial":0},{"name":"subjRow","type":"number","initial":0},{"name":"tomb","type":"number","initial":0},{"name":"era","type":"number","initial":1},{"name":"keyLive","type":"number","initial":0},{"name":"storedEra","type":"number","initial":0},{"name":"snapEra","type":"number","initial":0},{"name":"exposed","type":"number","initial":0}],"states":[{"id":"wf-consuming","name":"Consuming"}],"transitions":[{"id":"wf-apply-unordered","from":"wf-consuming","to":"wf-consuming","on":"wf-row","faultOnly":true,"description":"Defect: applies every row delivered, so the last arrival wins.","effects":[{"set":"rows","to":"rows + 1"},{"set":"subjRow","to":"event.seq"},{"set":"cursor","to":"event.seq"}]},{"id":"wf-apply","from":"wf-consuming","to":"wf-consuming","on":"wf-row","guard":"event.seq > cursor","effects":[{"set":"rows","to":"rows + 1"},{"set":"subjRow","to":"event.seq"},{"set":"cursor","to":"event.seq"}]},{"id":"wf-repeat","from":"wf-consuming","to":"wf-consuming","on":"wf-row","guard":"event.seq <= cursor","effects":[{"emit":"wf-ignored"}]},{"id":"wf-tomb","from":"wf-consuming","to":"wf-consuming","on":"wf-tombstone","guard":"event.seq > cursor","effects":[{"set":"tomb","to":"event.seq"},{"set":"subjRow","to":0},{"set":"cursor","to":"event.seq"}]},{"id":"fs-write","from":"wf-consuming","to":"wf-consuming","on":"fs-value","effects":[{"set":"keyLive","to":1},{"set":"storedEra","to":"era"}]},{"id":"fs-erased","from":"wf-consuming","to":"wf-consuming","on":"fs-erase","effects":[{"set":"era","to":"era + 1"},{"set":"keyLive","to":0},{"set":"storedEra","to":0}]},{"id":"fs-snap","from":"wf-consuming","to":"wf-consuming","on":"fs-snapshot","effects":[{"set":"snapEra","to":"storedEra"}]},{"id":"fs-restored","from":"wf-consuming","to":"wf-consuming","on":"fs-restore","effects":[{"set":"storedEra","to":"snapEra"}]},{"id":"fs-rekeyed","from":"wf-consuming","to":"wf-consuming","on":"fs-again","effects":[{"set":"keyLive","to":1}]},{"id":"fs-publish-reseal","from":"wf-consuming","to":"wf-consuming","on":"fs-publish","faultOnly":true,"guard":"storedEra > 0 && storedEra < era && keyLive == 1","description":"Defect: seals the value again under the subject's live key, which after a new key opens a value written before the erasure.","effects":[{"set":"exposed","to":"exposed + 1"}]},{"id":"fs-publish-withheld","from":"wf-consuming","to":"wf-consuming","on":"fs-publish","guard":"storedEra > 0 && storedEra < era","description":"A value written before an erasure is published empty: the publisher withholds one whose erasure it saw, and a value the store holds sealed under the destroyed key does not open.","effects":[{"emit":"fs-withheld"}]},{"id":"fs-publish-sealed","from":"wf-consuming","to":"wf-consuming","on":"fs-publish","guard":"storedEra == 0 || storedEra >= era","effects":[{"emit":"fs-published"}]}]},
+    {"id":"feed-consumer","name":"Warehouse feed consumer","subject":"external-endpoint","initial":"wf-consuming","description":"A consumer of one subject's feed rows. It applies rows in sequence order and ignores a row at or below its cursor; a tombstone removes the subject's rows below it. It also follows the subject's sealed value across erasure, restore and a new key: era counts erasures, storedEra is the era the store's value was written in (0 for none), snapEra the one a snapshot holds, and exposed counts values published readable after their subject's erasure. publishes counts publications of the subject's value, safePublishes those that expose no value written before an erasure.","variables":[
+        {
+          "name": "cursor",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "rows",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "subjRow",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "tomb",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "era",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "keyLive",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "storedEra",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "snapEra",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "exposed",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "publishes",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "safePublishes",
+          "type": "number",
+          "initial": 0
+        }
+      ],"states":[{"id":"wf-consuming","name":"Consuming"}],"transitions":[
+        {
+          "id": "wf-apply-unordered",
+          "from": "wf-consuming",
+          "to": "wf-consuming",
+          "on": "wf-row",
+          "faultOnly": true,
+          "description": "Defect: applies every row delivered, so the last arrival wins.",
+          "effects": [
+            {
+              "set": "rows",
+              "to": "rows + 1"
+            },
+            {
+              "set": "subjRow",
+              "to": "event.seq"
+            },
+            {
+              "set": "cursor",
+              "to": "event.seq"
+            }
+          ]
+        },
+        {
+          "id": "wf-apply",
+          "from": "wf-consuming",
+          "to": "wf-consuming",
+          "on": "wf-row",
+          "guard": "event.seq > cursor",
+          "effects": [
+            {
+              "set": "rows",
+              "to": "rows + 1"
+            },
+            {
+              "set": "subjRow",
+              "to": "event.seq"
+            },
+            {
+              "set": "cursor",
+              "to": "event.seq"
+            }
+          ]
+        },
+        {
+          "id": "wf-repeat",
+          "from": "wf-consuming",
+          "to": "wf-consuming",
+          "on": "wf-row",
+          "guard": "event.seq <= cursor",
+          "effects": [
+            {
+              "emit": "wf-ignored"
+            }
+          ]
+        },
+        {
+          "id": "wf-tomb",
+          "from": "wf-consuming",
+          "to": "wf-consuming",
+          "on": "wf-tombstone",
+          "guard": "event.seq > cursor",
+          "effects": [
+            {
+              "set": "tomb",
+              "to": "event.seq"
+            },
+            {
+              "set": "subjRow",
+              "to": 0
+            },
+            {
+              "set": "cursor",
+              "to": "event.seq"
+            }
+          ]
+        },
+        {
+          "id": "fs-write",
+          "from": "wf-consuming",
+          "to": "wf-consuming",
+          "on": "fs-value",
+          "effects": [
+            {
+              "set": "keyLive",
+              "to": 1
+            },
+            {
+              "set": "storedEra",
+              "to": "era"
+            }
+          ]
+        },
+        {
+          "id": "fs-erased",
+          "from": "wf-consuming",
+          "to": "wf-consuming",
+          "on": "fs-erase",
+          "effects": [
+            {
+              "set": "era",
+              "to": "era + 1"
+            },
+            {
+              "set": "keyLive",
+              "to": 0
+            },
+            {
+              "set": "storedEra",
+              "to": 0
+            }
+          ]
+        },
+        {
+          "id": "fs-snap",
+          "from": "wf-consuming",
+          "to": "wf-consuming",
+          "on": "fs-snapshot",
+          "effects": [
+            {
+              "set": "snapEra",
+              "to": "storedEra"
+            }
+          ]
+        },
+        {
+          "id": "fs-restored",
+          "from": "wf-consuming",
+          "to": "wf-consuming",
+          "on": "fs-restore",
+          "effects": [
+            {
+              "set": "storedEra",
+              "to": "snapEra"
+            }
+          ]
+        },
+        {
+          "id": "fs-rekeyed",
+          "from": "wf-consuming",
+          "to": "wf-consuming",
+          "on": "fs-again",
+          "effects": [
+            {
+              "set": "keyLive",
+              "to": 1
+            }
+          ]
+        },
+        {
+          "id": "fs-publish-reseal",
+          "from": "wf-consuming",
+          "to": "wf-consuming",
+          "on": "fs-publish",
+          "faultOnly": true,
+          "guard": "storedEra > 0 && storedEra < era && keyLive == 1",
+          "description": "Defect: seals the value again under the subject's live key, which after a new key opens a value written before the erasure.",
+          "effects": [
+            {
+              "set": "exposed",
+              "to": "exposed + 1"
+            },
+            {
+              "set": "publishes",
+              "to": "publishes + 1"
+            }
+          ]
+        },
+        {
+          "id": "fs-publish-withheld",
+          "from": "wf-consuming",
+          "to": "wf-consuming",
+          "on": "fs-publish",
+          "guard": "storedEra > 0 && storedEra < era",
+          "description": "A value written before an erasure is published empty: the publisher withholds one whose erasure it saw, and a value the store holds sealed under the destroyed key does not open.",
+          "effects": [
+            {
+              "emit": "fs-withheld"
+            },
+            {
+              "set": "publishes",
+              "to": "publishes + 1"
+            },
+            {
+              "set": "safePublishes",
+              "to": "safePublishes + 1"
+            }
+          ]
+        },
+        {
+          "id": "fs-publish-sealed",
+          "from": "wf-consuming",
+          "to": "wf-consuming",
+          "on": "fs-publish",
+          "guard": "storedEra == 0 || storedEra >= era",
+          "effects": [
+            {
+              "emit": "fs-published"
+            },
+            {
+              "set": "publishes",
+              "to": "publishes + 1"
+            },
+            {
+              "set": "safePublishes",
+              "to": "safePublishes + 1"
+            }
+          ]
+        }
+      ]},
     {"id":"feed-publisher","name":"Warehouse feed sequence","subject":"runtime","initial":"wf-publishing","description":"The publisher's sequence: an epoch and a position, written as epoch times 1000 plus the position. A restore sets the position back to the restored one.","variables":[{"name":"epoch","type":"number","initial":1},{"name":"pos","type":"number","initial":0},{"name":"maxKey","type":"number","initial":0},{"name":"reused","type":"number","initial":0}],"states":[{"id":"wf-publishing","name":"Publishing"}],"transitions":[{"id":"wf-restore-same-epoch","from":"wf-publishing","to":"wf-publishing","on":"wf-restore","faultOnly":true,"description":"Defect: a restore rewinds the position and keeps the epoch.","effects":[{"set":"pos","to":"event.to"}]},{"id":"wf-restore-new-epoch","from":"wf-publishing","to":"wf-publishing","on":"wf-restore","effects":[{"set":"epoch","to":"epoch + 1"},{"set":"pos","to":"event.to"},{"emit":"wf-restore-marker"}]},{"id":"wf-issue-fresh","from":"wf-publishing","to":"wf-publishing","on":"wf-commit","guard":"epoch * 1000 + pos + 1 > maxKey","effects":[{"set":"maxKey","to":"epoch * 1000 + pos + 1"},{"set":"pos","to":"pos + 1"}]},{"id":"wf-issue-reused","from":"wf-publishing","to":"wf-publishing","on":"wf-commit","guard":"epoch * 1000 + pos + 1 <= maxKey","effects":[{"set":"reused","to":"reused + 1"},{"set":"pos","to":"pos + 1"}]}]},
     {"id":"migration-batch-flow-impl","name":"Migration run in batches (implementation)","level":"implementation","subject":"automation-worker","refines":"migration-batch-flow","description":"One migration run over three records. A batch converts one record and moves the cursor in the same transaction, so the stored cursor is always the number of records converted. A run that stops resumes from its stored cursor. Not realised by the worker (D-7705): the worker runs no migration batches.","initial":"mgi-idle","instances":{"key":"run-id","storedIn":"rec-migration-run","max":16},"transaction":{"scope":"transition","isolation":"serializable"},"variables":[{"name":"cursor","type":"number","repr":"u64","initial":0}],"states":[{"id":"mgi-idle","name":"Not started","ignores":["mg-batch-run","mg-interrupted","mg-resumed"]},{"id":"mgi-running","name":"Running","ignores":["mg-started","mg-resumed"]},{"id":"mgi-stopped","name":"Stopped","ignores":["mg-started","mg-batch-run","mg-interrupted"]},{"id":"mgi-complete","name":"Complete","terminal":true}],"transitions":[{"id":"mgi-start","from":"mgi-idle","to":"mgi-running","on":"mg-started","otherwise":true,"effects":[]},{"id":"mgi-batch","from":"mgi-running","to":"mgi-running","on":"mg-batch-run","guard":"cursor < 3","effects":[{"set":"cursor","to":"cursor + 1"}]},{"id":"mgi-finish","from":"mgi-running","to":"mgi-complete","on":"mg-batch-run","guard":"cursor >= 3","effects":[{"emit":"mg-done","to":"control-plane"}]},{"id":"mgi-interrupt","from":"mgi-running","to":"mgi-stopped","on":"mg-interrupted","otherwise":true,"effects":[]},{"id":"mgi-resume","from":"mgi-stopped","to":"mgi-running","on":"mg-resumed","otherwise":true,"effects":[]}],"refinement":{"states":{"mgi-idle":"mg-idle","mgi-running":"mg-running","mgi-stopped":"mg-stopped","mgi-complete":"mg-complete"},"variables":{"cursor":"cursor","converted":"cursor"},"transitions":{"mgi-start":"mg-start","mgi-batch":"mg-batch","mgi-finish":"mg-finish","mgi-interrupt":"mg-interrupt","mgi-resume":"mg-resume"}},"storage":{"record":"rec-migration-run","key":"run-id","stateValues":{"mgi-idle":"not-started","mgi-running":"running","mgi-stopped":"stopped","mgi-complete":"complete"},"createdBy":"start-migration-run"},"realisation":"target"},
     {"id":"tenant-move-flow","name":"Tenant move","subject":"control-plane","initial":"tm-source","description":"One tenant moving between placements. The source serves while the copy runs, and a writer may write while it does. The source is frozen, the writes the copy missed are applied to the target (the final synchronisation), and the two state hashes are compared. A hash is modelled as the number of writes a side holds. The directory switches only when the comparison finds them equal.","variables":[{"name":"frozen","type":"boolean","initial":false},{"name":"sourceVersion","type":"number","initial":0},{"name":"targetVersion","type":"number","initial":0},{"name":"matched","type":"boolean","initial":false},{"name":"switched","type":"boolean","initial":false}],"states":[{"id":"tm-source","name":"Source serves"},{"id":"tm-copying","name":"Copying"},{"id":"tm-frozen","name":"Source frozen"},{"id":"tm-verified","name":"Hashes equal"},{"id":"tm-target","name":"Target serves"}],"transitions":[{"id":"tm-write-while-frozen","from":"tm-frozen","to":"tm-frozen","on":"tm-write-requested","faultOnly":true,"effects":[{"set":"sourceVersion","to":"sourceVersion + 1"},{"emit":"tm-write-accepted"}]},{"id":"tm-switch-unverified","from":"tm-frozen","to":"tm-target","on":"tm-switch-requested","faultOnly":true,"effects":[{"set":"switched","to":true},{"emit":"tm-directory-switched"}]},{"id":"tm-switch-on-failure","from":"tm-copying","to":"tm-target","on":"tm-copy-failed","faultOnly":true,"effects":[{"set":"switched","to":true},{"emit":"tm-directory-switched"}]},{"id":"tm-begin","from":"tm-source","to":"tm-copying","on":"tm-move-requested","effects":[{"set":"targetVersion","to":"sourceVersion"}]},{"id":"tm-write-source","from":"tm-source","to":"tm-source","on":"tm-write-requested","effects":[{"set":"sourceVersion","to":"sourceVersion + 1"},{"emit":"tm-write-accepted"}]},{"id":"tm-write-copying","from":"tm-copying","to":"tm-copying","on":"tm-write-requested","effects":[{"set":"sourceVersion","to":"sourceVersion + 1"},{"emit":"tm-write-accepted"}]},{"id":"tm-write-frozen","from":"tm-frozen","to":"tm-frozen","on":"tm-write-requested","effects":[{"emit":"tm-write-refused"}]},{"id":"tm-write-verified","from":"tm-verified","to":"tm-verified","on":"tm-write-requested","effects":[{"emit":"tm-write-refused"}]},{"id":"tm-freeze","from":"tm-copying","to":"tm-frozen","on":"tm-freeze-requested","effects":[{"set":"frozen","to":true}]},{"id":"tm-reconcile","from":"tm-frozen","to":"tm-frozen","on":"tm-reconcile-requested","effects":[{"set":"targetVersion","to":"sourceVersion"}]},{"id":"tm-hash-match","from":"tm-frozen","to":"tm-verified","on":"tm-hash-checked","guard":"sourceVersion == targetVersion","effects":[{"set":"matched","to":true}]},{"id":"tm-hash-mismatch","from":"tm-frozen","to":"tm-source","on":"tm-hash-checked","guard":"sourceVersion != targetVersion","effects":[{"set":"frozen","to":false},{"emit":"tm-move-failed"}]},{"id":"tm-abandon-copy","from":"tm-copying","to":"tm-source","on":"tm-copy-failed","effects":[{"emit":"tm-move-failed"}]},{"id":"tm-switch","from":"tm-verified","to":"tm-target","on":"tm-switch-requested","guard":"matched","effects":[{"set":"switched","to":true},{"emit":"tm-directory-switched"}]}]},
@@ -49742,7 +50487,7 @@
       "subject": "runtime",
       "initial": "ldg-race-open",
       "realisation": "target",
-      "description": "One account with a cap of 10 and two posters that read the same snapshot and commit through the revision guard. A commit whose snapshot is not the current revision is not applied: the posting is decided again on the new state, one tick later, as the store contract retries a commit that lost its race (D-5009).",
+      "description": "One account with a cap of 10 and two posters that read the same snapshot and commit through the revision guard. A commit whose snapshot is not the current revision is not applied: the posting is decided again on the new state, one tick later, as the store contract retries a commit that lost its race (D-5009). decisions counts postings decided (applied or refused), currentDecisions those decided on the current revision.",
       "variables": [
         {
           "name": "balance",
@@ -49766,6 +50511,16 @@
         },
         {
           "name": "refused",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "decisions",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "currentDecisions",
           "type": "number",
           "initial": 0
         }
@@ -49800,6 +50555,10 @@
             },
             {
               "emit": "ldg-race-posted"
+            },
+            {
+              "set": "decisions",
+              "to": "decisions + 1"
             }
           ]
         },
@@ -49818,6 +50577,10 @@
             },
             {
               "emit": "ldg-race-refused"
+            },
+            {
+              "set": "decisions",
+              "to": "decisions + 1"
             }
           ]
         },
@@ -49868,6 +50631,14 @@
             },
             {
               "emit": "ldg-race-posted"
+            },
+            {
+              "set": "decisions",
+              "to": "decisions + 1"
+            },
+            {
+              "set": "currentDecisions",
+              "to": "currentDecisions + 1"
             }
           ]
         },
@@ -49884,6 +50655,14 @@
             },
             {
               "emit": "ldg-race-refused"
+            },
+            {
+              "set": "decisions",
+              "to": "decisions + 1"
+            },
+            {
+              "set": "currentDecisions",
+              "to": "currentDecisions + 1"
             }
           ]
         }
@@ -51031,7 +51810,7 @@
       "name": "Setting resolution under concurrent changes",
       "subject": "runtime",
       "initial": "st-res-open",
-      "description": "One setting with an override at the tenant level, at the team level of two teams, alpha and beta, and at the person level. A value of 0 means that no override exists. Writes name the revision they expect, a read takes the most specific permitted override and orders the teams by identifier, closing the team level and locking the tenant level close levels without deleting what they hold (D-5041, D-5042, D-5043, D-5045).",
+      "description": "One setting with an override at the tenant level, at the team level of two teams, alpha and beta, and at the person level. A value of 0 means that no override exists. Writes name the revision they expect, a read takes the most specific permitted override and orders the teams by identifier, closing the team level and locking the tenant level close levels without deleting what they hold (D-5041, D-5042, D-5043, D-5045). revision counts every commit; currentCommits counts the commits whose write named the current revision, openCommits those made at a level the definition leaves open, and unlockedCommits those not made below a lock.",
       "variables": [
         {
           "name": "tenantValue",
@@ -51127,6 +51906,21 @@
           "name": "badWrites",
           "type": "number",
           "initial": 0
+        },
+        {
+          "name": "currentCommits",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "openCommits",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "unlockedCommits",
+          "type": "number",
+          "initial": 0
         }
       ],
       "states": [
@@ -51191,6 +51985,14 @@
             },
             {
               "emit": "st-committed"
+            },
+            {
+              "set": "openCommits",
+              "to": "openCommits + 1"
+            },
+            {
+              "set": "unlockedCommits",
+              "to": "unlockedCommits + 1"
             }
           ]
         },
@@ -51213,6 +52015,14 @@
             },
             {
               "emit": "st-committed"
+            },
+            {
+              "set": "currentCommits",
+              "to": "currentCommits + 1"
+            },
+            {
+              "set": "unlockedCommits",
+              "to": "unlockedCommits + 1"
             }
           ]
         },
@@ -51235,6 +52045,14 @@
             },
             {
               "emit": "st-committed"
+            },
+            {
+              "set": "currentCommits",
+              "to": "currentCommits + 1"
+            },
+            {
+              "set": "openCommits",
+              "to": "openCommits + 1"
             }
           ]
         },
@@ -51295,6 +52113,18 @@
             },
             {
               "emit": "st-committed"
+            },
+            {
+              "set": "currentCommits",
+              "to": "currentCommits + 1"
+            },
+            {
+              "set": "openCommits",
+              "to": "openCommits + 1"
+            },
+            {
+              "set": "unlockedCommits",
+              "to": "unlockedCommits + 1"
             }
           ]
         },
@@ -51319,6 +52149,18 @@
             },
             {
               "emit": "st-committed"
+            },
+            {
+              "set": "currentCommits",
+              "to": "currentCommits + 1"
+            },
+            {
+              "set": "openCommits",
+              "to": "openCommits + 1"
+            },
+            {
+              "set": "unlockedCommits",
+              "to": "unlockedCommits + 1"
             }
           ]
         },
@@ -51343,6 +52185,18 @@
             },
             {
               "emit": "st-committed"
+            },
+            {
+              "set": "currentCommits",
+              "to": "currentCommits + 1"
+            },
+            {
+              "set": "openCommits",
+              "to": "openCommits + 1"
+            },
+            {
+              "set": "unlockedCommits",
+              "to": "unlockedCommits + 1"
             }
           ]
         },
@@ -51367,6 +52221,18 @@
             },
             {
               "emit": "st-committed"
+            },
+            {
+              "set": "currentCommits",
+              "to": "currentCommits + 1"
+            },
+            {
+              "set": "openCommits",
+              "to": "openCommits + 1"
+            },
+            {
+              "set": "unlockedCommits",
+              "to": "unlockedCommits + 1"
             }
           ]
         },
@@ -51716,7 +52582,7 @@
       "name": "Aggregate result copy",
       "subject": "copy-store",
       "initial": "ag-open",
-      "description": "One aggregate of one named query. A request names the audience class of the reader and the number of records the aggregate would examine. The stored result is keyed by the revision of the object types it reads and by the audience class: a commit makes a new key, a result of another class is not served, and an aggregate that would examine more than its bound is refused and never answered in part (D-5062, D-5064, D-5065).",
+      "description": "One aggregate of one named query. A request names the audience class of the reader and the number of records the aggregate would examine. The stored result is keyed by the revision of the object types it reads and by the audience class: a commit makes a new key, a result of another class is not served, and an aggregate that would examine more than its bound is refused and never answered in part (D-5062, D-5064, D-5065). overBoundAsks counts requests that would examine more than the bound, refusedBound those refused.",
       "variables": [
         {
           "name": "revision",
@@ -51785,6 +52651,11 @@
         },
         {
           "name": "refusedBound",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "overBoundAsks",
           "type": "number",
           "initial": 0
         }
@@ -51911,6 +52782,10 @@
             },
             {
               "emit": "ag-partial-answered"
+            },
+            {
+              "set": "overBoundAsks",
+              "to": "overBoundAsks + 1"
             }
           ]
         },
@@ -51927,6 +52802,10 @@
             },
             {
               "emit": "ag-refused-bound"
+            },
+            {
+              "set": "overBoundAsks",
+              "to": "overBoundAsks + 1"
             }
           ]
         },
@@ -52021,7 +52900,7 @@
       "subject": "runtime",
       "initial": "opr-open",
       "realisation": "target",
-      "description": "One promotion with a stock of 2 in a pool account with a floor of 0, a limit of one redemption per person counted in each person's account, an eligible segment and a window. Persons a, b and d invoke the redeem operation with keys a1, a2, b1 and d1; the event says whether the person is a member of the segment. An accepted invocation commits the redemption record, the debit of the pool and the credit of the person's count together (OPR-1541); a refused one changes nothing.",
+      "description": "One promotion with a stock of 2 in a pool account with a floor of 0, a limit of one redemption per person counted in each person's account, an eligible segment and a window. Persons a, b and d invoke the redeem operation with keys a1, a2, b1 and d1; the event says whether the person is a member of the segment. An accepted invocation commits the redemption record, the debit of the pool and the credit of the person's count together (OPR-1541); a refused one changes nothing. memberRedemptions counts the redemptions committed for a member of the segment.",
       "variables": [
         {
           "name": "stock",
@@ -52087,6 +52966,11 @@
           "name": "seenD1",
           "type": "boolean",
           "initial": false
+        },
+        {
+          "name": "memberRedemptions",
+          "type": "number",
+          "initial": 0
         }
       ],
       "states": [
@@ -52123,6 +53007,10 @@
             },
             {
               "emit": "opr-redeem-committed"
+            },
+            {
+              "set": "memberRedemptions",
+              "to": "memberRedemptions + 1"
             }
           ]
         },
@@ -52179,6 +53067,10 @@
             },
             {
               "emit": "opr-refused-pool"
+            },
+            {
+              "set": "memberRedemptions",
+              "to": "memberRedemptions + 1"
             }
           ]
         },
@@ -52209,6 +53101,10 @@
             },
             {
               "emit": "opr-redeem-committed"
+            },
+            {
+              "set": "memberRedemptions",
+              "to": "memberRedemptions + 1"
             }
           ]
         },
@@ -52353,6 +53249,10 @@
             },
             {
               "emit": "opr-redeem-committed"
+            },
+            {
+              "set": "memberRedemptions",
+              "to": "memberRedemptions + 1"
             }
           ]
         },
@@ -52389,6 +53289,10 @@
             },
             {
               "emit": "opr-redeem-committed"
+            },
+            {
+              "set": "memberRedemptions",
+              "to": "memberRedemptions + 1"
             }
           ]
         },
@@ -52425,6 +53329,10 @@
             },
             {
               "emit": "opr-redeem-committed"
+            },
+            {
+              "set": "memberRedemptions",
+              "to": "memberRedemptions + 1"
             }
           ]
         },
@@ -55356,7 +56264,7 @@
       "name": "Agent token on the request path",
       "subject": "agent-gateway",
       "initial": "at-open",
-      "description": "The request path of an agent token (ST-177): the gateway verifies the token (signature, expiry, revocation), builds an identity naming the agent and the person, and the kernel decides the operation against ADM-1605's intersection. Every refusal is audited.",
+      "description": "The request path of an agent token (ST-177): the gateway verifies the token (signature, expiry, revocation), builds an identity naming the agent and the person, and the kernel decides the operation against ADM-1605's intersection. Every refusal is audited. applied counts requests applied, appliedInside those applied with a verified, unrevoked token inside the intersection.",
       "variables": [
         {
           "name": "revoked",
@@ -55375,6 +56283,16 @@
         },
         {
           "name": "audits",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "applied",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "appliedInside",
           "type": "number",
           "initial": 0
         }
@@ -55401,6 +56319,10 @@
             },
             {
               "emit": "at-applied"
+            },
+            {
+              "set": "applied",
+              "to": "applied + 1"
             }
           ]
         },
@@ -55419,6 +56341,10 @@
             },
             {
               "emit": "at-applied"
+            },
+            {
+              "set": "applied",
+              "to": "applied + 1"
             }
           ]
         },
@@ -55437,6 +56363,10 @@
             },
             {
               "emit": "at-applied"
+            },
+            {
+              "set": "applied",
+              "to": "applied + 1"
             }
           ]
         },
@@ -55468,6 +56398,14 @@
           "effects": [
             {
               "emit": "at-applied"
+            },
+            {
+              "set": "applied",
+              "to": "applied + 1"
+            },
+            {
+              "set": "appliedInside",
+              "to": "appliedInside + 1"
             }
           ]
         },
@@ -55926,7 +56864,7 @@
       "name": "Retention sweep",
       "subject": "automation-worker",
       "initial": "rs-open",
-      "description": "A tenant's retention chain (D-7743, PRV-2744): each job deletes at most 100 of the records past their period, through ExpireRecords as the system principal, and creates the next job while records remain. Held records (PRV-3134, a hold placed while the chain runs) are taken out of the candidates before a job names them. 300 records are due.",
+      "description": "A tenant's retention chain (D-7743, PRV-2744): each job deletes at most 100 of the records past their period, through ExpireRecords as the system principal, and creates the next job while records remain. Held records (PRV-3134, a hold placed while the chain runs) are taken out of the candidates before a job names them. 300 records are due. held counts the records placed under hold.",
       "variables": [
         {
           "name": "dueFree",
@@ -55957,6 +56895,11 @@
           "name": "jobs",
           "type": "number",
           "initial": 0
+        },
+        {
+          "name": "held",
+          "type": "number",
+          "initial": 0
         }
       ],
       "states": [
@@ -55979,6 +56922,10 @@
             {
               "set": "dueHeld",
               "to": "dueHeld + event.count"
+            },
+            {
+              "set": "held",
+              "to": "held + event.count"
             }
           ]
         },
@@ -56246,7 +57193,7 @@
       "name": "A two-round read through the resident store",
       "subject": "runtime",
       "initial": "wsr-open",
-      "description": "A read that needs two rounds. The first round notes the generation; the second checks it and, if another handle has committed since, rereads at the new generation.",
+      "description": "A read that needs two rounds. The first round notes the generation; the second checks it and, if another handle has committed since, rereads at the new generation. served counts reads answered, servedOneGen those whose rounds all read one generation.",
       "variables": [
         {
           "name": "gen",
@@ -56270,6 +57217,11 @@
         },
         {
           "name": "served",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "servedOneGen",
           "type": "number",
           "initial": 0
         }
@@ -56355,6 +57307,10 @@
             {
               "set": "served",
               "to": "served + 1"
+            },
+            {
+              "set": "servedOneGen",
+              "to": "servedOneGen + 1"
             }
           ]
         },
@@ -56653,7 +57609,7 @@
       "name": "Fence token of a tenant's file",
       "subject": "tenant-database",
       "initial": "tfence-open",
-      "description": "The file keeps the fence token of the current lease and refuses a counter-raising write with another.",
+      "description": "The file keeps the fence token of the current lease and refuses a counter-raising write with another. commits counts writes committed, fencedCommits those carrying the current fence token.",
       "variables": [
         {
           "name": "fileFence",
@@ -56672,6 +57628,11 @@
         },
         {
           "name": "refused",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "fencedCommits",
           "type": "number",
           "initial": 0
         }
@@ -56724,6 +57685,10 @@
             {
               "set": "commits",
               "to": "commits + 1"
+            },
+            {
+              "set": "fencedCommits",
+              "to": "fencedCommits + 1"
             }
           ]
         },
@@ -56747,7 +57712,7 @@
       "name": "Lease term of a holder",
       "subject": "runtime",
       "initial": "tl-term",
-      "description": "A holder serves resident entries only up to the end of its term less a margin of 2 ticks; a renewal extends the term to 10 ticks after it.",
+      "description": "A holder serves resident entries only up to the end of its term less a margin of 2 ticks; a renewal extends the term to 10 ticks after it. lastServeAt is the time of the last serve.",
       "variables": [
         {
           "name": "termEnd",
@@ -56761,6 +57726,11 @@
         },
         {
           "name": "lateServes",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "lastServeAt",
           "type": "number",
           "initial": 0
         }
@@ -56796,6 +57766,10 @@
             {
               "set": "lateServes",
               "to": "lateServes + 1"
+            },
+            {
+              "set": "lastServeAt",
+              "to": "time"
             }
           ]
         },
@@ -56809,6 +57783,10 @@
             {
               "set": "serves",
               "to": "serves + 1"
+            },
+            {
+              "set": "lastServeAt",
+              "to": "time"
             }
           ]
         },
@@ -57206,7 +58184,7 @@
       "name": "Rebase of a stale schema change",
       "subject": "runtime",
       "initial": "sch-open",
-      "description": "A change made from the current revision applies. A stale one applies after rebase when its footprint is disjoint from what was committed since, and is classified again, not applied, when it overlaps (D-8216).",
+      "description": "A change made from the current revision applies. A stale one applies after rebase when its footprint is disjoint from what was committed since, and is classified again, not applied, when it overlaps (D-8216). staleOverlapping counts stale changes whose footprint overlaps a committed one, reclassified those classified again.",
       "variables": [
         {
           "name": "version",
@@ -57225,6 +58203,11 @@
         },
         {
           "name": "staleOverlapApplied",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "staleOverlapping",
           "type": "number",
           "initial": 0
         }
@@ -57256,6 +58239,10 @@
             {
               "set": "staleOverlapApplied",
               "to": "staleOverlapApplied + event.overlaps"
+            },
+            {
+              "set": "staleOverlapping",
+              "to": "staleOverlapping + event.overlaps"
             }
           ]
         },
@@ -57302,6 +58289,10 @@
             {
               "set": "reclassified",
               "to": "reclassified + 1"
+            },
+            {
+              "set": "staleOverlapping",
+              "to": "staleOverlapping + 1"
             }
           ]
         }
@@ -57544,7 +58535,7 @@
       "name": "Pushes held by quiet hours",
       "subject": "notification-service",
       "initial": "qh-open",
-      "description": "Quiet hours end at tick 5. A notice inside them is held and a release timer set; a release that fires before the end sets itself again.",
+      "description": "Quiet hours end at tick 5. A notice inside them is held and a release timer set; a release that fires before the end sets itself again. pushed counts pushes delivered, pushedOutside those delivered outside quiet hours.",
       "variables": [
         {
           "name": "held",
@@ -57558,6 +58549,11 @@
         },
         {
           "name": "pushedInQuiet",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "pushedOutside",
           "type": "number",
           "initial": 0
         }
@@ -57618,6 +58614,10 @@
             {
               "set": "pushed",
               "to": "pushed + 1"
+            },
+            {
+              "set": "pushedOutside",
+              "to": "pushedOutside + 1"
             }
           ]
         },
@@ -57645,6 +58645,10 @@
           "on": "qh-release",
           "effects": [
             {
+              "set": "pushedOutside",
+              "to": "pushedOutside + held"
+            },
+            {
               "set": "pushed",
               "to": "pushed + held"
             },
@@ -57662,7 +58666,7 @@
       "name": "Tenant theme",
       "subject": "kernel",
       "initial": "ds-theme-flow-open",
-      "description": "One tenant theme. Contrast is abstracted to a pass or fail per deployed pair (DS-005 and DS-006 prove the arithmetic). setInForce is the number of the set served, storedHash the number its stored hash was computed from.",
+      "description": "One tenant theme. Contrast is abstracted to a pass or fail per deployed pair (DS-005 and DS-006 prove the arithmetic). setInForce is the number of the set served, storedHash the number its stored hash was computed from. ownerChanges counts the changes of the set in force made by a theme step of the owner or a derivation upgrade.",
       "variables": [
         {
           "name": "setInForce",
@@ -57691,6 +58695,11 @@
         },
         {
           "name": "deployed",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "ownerChanges",
           "type": "number",
           "initial": 0
         }
@@ -57784,6 +58793,10 @@
             {
               "set": "acceptedFailing",
               "to": "acceptedFailing + 1"
+            },
+            {
+              "set": "ownerChanges",
+              "to": "ownerChanges + 1"
             }
           ]
         },
@@ -57812,6 +58825,10 @@
             },
             {
               "emit": "ds-theme-step-accepted"
+            },
+            {
+              "set": "ownerChanges",
+              "to": "ownerChanges + 1"
             }
           ]
         },
@@ -57838,6 +58855,10 @@
             {
               "set": "setInForce",
               "to": "setInForce + 1"
+            },
+            {
+              "set": "ownerChanges",
+              "to": "ownerChanges + 1"
             }
           ]
         },
@@ -57854,6 +58875,10 @@
             {
               "set": "storedHash",
               "to": "setInForce"
+            },
+            {
+              "set": "ownerChanges",
+              "to": "ownerChanges + 1"
             }
           ]
         }
@@ -57864,7 +58889,7 @@
       "name": "Draft store",
       "subject": "kernel",
       "initial": "ds-draft-store-open",
-      "description": "One draft of one product in the per-tenant draft store: a revision counter guarding writes, and the installed version a publish is checked against. tenantWrites counts writes a draft step makes to tenant state.",
+      "description": "One draft of one product in the per-tenant draft store: a revision counter guarding writes, and the installed version a publish is checked against. tenantWrites counts writes a draft step makes to tenant state. writes counts applied writes and freshWrites those applied at the revision they read; steps counts applied draft writes and discards and draftSteps those that wrote only the draft; movedBasePublishes counts publishes whose base is not the installed version and movedBaseRefusals those refused.",
       "variables": [
         {
           "name": "revision",
@@ -57893,6 +58918,31 @@
         },
         {
           "name": "published",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "freshWrites",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "steps",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "draftSteps",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "movedBasePublishes",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "movedBaseRefusals",
           "type": "number",
           "initial": 0
         }
@@ -57924,6 +58974,14 @@
             {
               "set": "staleApplied",
               "to": "staleApplied + 1"
+            },
+            {
+              "set": "steps",
+              "to": "steps + 1"
+            },
+            {
+              "set": "draftSteps",
+              "to": "draftSteps + 1"
             }
           ]
         },
@@ -57944,6 +59002,18 @@
             },
             {
               "emit": "ds-draft-written"
+            },
+            {
+              "set": "freshWrites",
+              "to": "freshWrites + 1"
+            },
+            {
+              "set": "steps",
+              "to": "steps + 1"
+            },
+            {
+              "set": "draftSteps",
+              "to": "draftSteps + 1"
             }
           ]
         },
@@ -57974,6 +59044,10 @@
             {
               "set": "tenantWrites",
               "to": "tenantWrites + 1"
+            },
+            {
+              "set": "steps",
+              "to": "steps + 1"
             }
           ]
         },
@@ -57986,6 +59060,14 @@
             {
               "set": "revision",
               "to": "revision + 1"
+            },
+            {
+              "set": "steps",
+              "to": "steps + 1"
+            },
+            {
+              "set": "draftSteps",
+              "to": "draftSteps + 1"
             }
           ]
         },
@@ -58004,6 +59086,10 @@
             },
             {
               "emit": "ds-draft-published-on-moved-base"
+            },
+            {
+              "set": "movedBasePublishes",
+              "to": "movedBasePublishes + 1"
             }
           ]
         },
@@ -58036,6 +59122,14 @@
           "effects": [
             {
               "emit": "ds-draft-base-stale"
+            },
+            {
+              "set": "movedBasePublishes",
+              "to": "movedBasePublishes + 1"
+            },
+            {
+              "set": "movedBaseRefusals",
+              "to": "movedBaseRefusals + 1"
             }
           ]
         },
@@ -58058,7 +59152,7 @@
       "name": "Gateway class-part cache",
       "subject": "gateway",
       "initial": "ds-class-cache-open",
-      "description": "The gateway holds class parts keyed by audience class and narrows per request; the access generation of a principal tells open browsers to purge.",
+      "description": "The gateway holds class parts keyed by audience class and narrows per request; the access generation of a principal tells open browsers to purge. narrowedServes counts the answers narrowed for the request before they leave the gateway.",
       "variables": [
         {
           "name": "asks",
@@ -58082,6 +59176,11 @@
         },
         {
           "name": "browserGen",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "narrowedServes",
           "type": "number",
           "initial": 0
         }
@@ -58112,6 +59211,10 @@
             {
               "set": "servedClass",
               "to": "event.cls + 1"
+            },
+            {
+              "set": "narrowedServes",
+              "to": "narrowedServes + 1"
             }
           ]
         },
@@ -58157,6 +59260,10 @@
             {
               "set": "servedClass",
               "to": "event.cls"
+            },
+            {
+              "set": "narrowedServes",
+              "to": "narrowedServes + 1"
             }
           ]
         },
@@ -58753,7 +59860,7 @@
       "name": "Owner publish",
       "subject": "control-plane",
       "initial": "ds-publish-flow-open",
-      "description": "The owner upgrade by revision: plan against a schema version, commit only an unchanged diff, plan again at most once on a conflict, keyed by idempotency key.",
+      "description": "The owner upgrade by revision: plan against a schema version, commit only an unchanged diff, plan again at most once on a conflict, keyed by idempotency key. movedCommits counts commits whose schema moved since the plan and that are not planned again, movedRefusals those refused.",
       "variables": [
         {
           "name": "schemaVersion",
@@ -58792,6 +59899,16 @@
         },
         {
           "name": "applied",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "movedCommits",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "movedRefusals",
           "type": "number",
           "initial": 0
         }
@@ -58934,6 +60051,10 @@
             },
             {
               "emit": "ds-pub-applied-changed-diff"
+            },
+            {
+              "set": "movedCommits",
+              "to": "movedCommits + 1"
             }
           ]
         },
@@ -59002,6 +60123,14 @@
             },
             {
               "emit": "ds-pub-base-moved"
+            },
+            {
+              "set": "movedCommits",
+              "to": "movedCommits + 1"
+            },
+            {
+              "set": "movedRefusals",
+              "to": "movedRefusals + 1"
             }
           ]
         }
@@ -59141,7 +60270,7 @@
       "name": "Client version skew",
       "subject": "web-application",
       "initial": "ds-shell-skew-flow-open",
-      "description": "The page's parts against its shell: old-class parts are purged on a floor notice, a part needing a newer minor is not drawn, and a rollback purges at most once per manifest.",
+      "description": "The page's parts against its shell: old-class parts are purged on a floor notice, a part needing a newer minor is not drawn, and a rollback purges at most once per manifest. newerParts counts parts needing a newer minor than the shell, newerWithheld those not drawn and answered with a reload notice.",
       "variables": [
         {
           "name": "shellMinor",
@@ -59165,6 +60294,16 @@
         },
         {
           "name": "purgesThisManifest",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "newerParts",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "newerWithheld",
           "type": "number",
           "initial": 0
         }
@@ -59270,6 +60409,10 @@
           "effects": [
             {
               "emit": "ds-sk-drawn-mismatch"
+            },
+            {
+              "set": "newerParts",
+              "to": "newerParts + 1"
             }
           ]
         },
@@ -59290,6 +60433,14 @@
           "effects": [
             {
               "emit": "ds-sk-reload-notice"
+            },
+            {
+              "set": "newerParts",
+              "to": "newerParts + 1"
+            },
+            {
+              "set": "newerWithheld",
+              "to": "newerWithheld + 1"
             }
           ]
         },
@@ -60431,7 +61582,7 @@
       "name": "Field restructure",
       "subject": "migration-job",
       "initial": "mig-restructure-flow-open",
-      "description": "Rename of a required field through expand, copy, report, segment rewrite, rebind and contract. phase is 0 before the rebind, 2 after it, 3 contracted; lastWritten is the last value any writer wrote.",
+      "description": "Rename of a required field through expand, copy, report, segment rewrite, rebind and contract. phase is 0 before the rebind, 2 after it, 3 contracted; lastWritten is the last value any writer wrote. earlyRebinds counts rebinds asked for before a complete report and a finished segment rewrite, earlyRebindsRefused those refused. productWrites counts the writes of products that change the record.",
       "variables": [
         {
           "name": "phase",
@@ -60467,6 +61618,21 @@
           "name": "frozen",
           "type": "number",
           "initial": 0
+        },
+        {
+          "name": "earlyRebinds",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "earlyRebindsRefused",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "productWrites",
+          "type": "number",
+          "initial": 0
         }
       ],
       "states": [
@@ -60495,6 +61661,10 @@
             },
             {
               "emit": "mig-frozen-change-accepted"
+            },
+            {
+              "set": "productWrites",
+              "to": "productWrites + 1"
             }
           ]
         },
@@ -60527,6 +61697,10 @@
             },
             {
               "emit": "mig-record-changed"
+            },
+            {
+              "set": "productWrites",
+              "to": "productWrites + 1"
             }
           ]
         },
@@ -60547,6 +61721,10 @@
             },
             {
               "emit": "mig-record-changed"
+            },
+            {
+              "set": "productWrites",
+              "to": "productWrites + 1"
             }
           ]
         },
@@ -60610,6 +61788,10 @@
             },
             {
               "emit": "mig-rebound-early"
+            },
+            {
+              "set": "earlyRebinds",
+              "to": "earlyRebinds + 1"
             }
           ]
         },
@@ -60660,6 +61842,14 @@
           "effects": [
             {
               "emit": "mig-rebind-refused"
+            },
+            {
+              "set": "earlyRebinds",
+              "to": "earlyRebinds + 1"
+            },
+            {
+              "set": "earlyRebindsRefused",
+              "to": "earlyRebindsRefused + 1"
             }
           ]
         },
@@ -60699,7 +61889,7 @@
       "name": "Tenant trigger",
       "subject": "automation-worker",
       "initial": "mig-trigger-watch-open",
-      "description": "A trigger on record changes of the restructured type.",
+      "description": "A trigger on record changes of the restructured type. fired counts the times the trigger fires.",
       "variables": [
         {
           "name": "fired",
@@ -60739,6 +61929,10 @@
           "effects": [
             {
               "emit": "mig-trigger-fired-on-migration"
+            },
+            {
+              "set": "fired",
+              "to": "fired + 1"
             }
           ]
         }
@@ -60858,7 +62052,7 @@
       "name": "Cached redirect of a named asset",
       "subject": "delivery-network",
       "initial": "nar-live",
-      "description": "The redirect of one named asset at the delivery network (CMS-4103), cached for a max-age of 5 ticks. current is the version the name points at, cached the version of the cached redirect (0 when none). stale records an answer with an old version 5 ticks or more after the replace.",
+      "description": "The redirect of one named asset at the delivery network (CMS-4103), cached for a max-age of 5 ticks. current is the version the name points at, cached the version of the cached redirect (0 when none). stale records an answer with an old version 5 ticks or more after the replace. lastAnswerAge is the age of the redirect in the last answer, 0 when it was fetched for that read.",
       "variables": [
         {
           "name": "current",
@@ -60884,6 +62078,11 @@
           "name": "stale",
           "type": "boolean",
           "initial": false
+        },
+        {
+          "name": "lastAnswerAge",
+          "type": "number",
+          "initial": 0
         }
       ],
       "states": [
@@ -60936,6 +62135,10 @@
             {
               "set": "stale",
               "to": "stale || (cached != current && replacedAt >= 0 && time - replacedAt >= 5)"
+            },
+            {
+              "set": "lastAnswerAge",
+              "to": "time - cachedAt"
             }
           ]
         },
@@ -60949,6 +62152,10 @@
             {
               "set": "stale",
               "to": "stale || (cached != current && replacedAt >= 0 && time - replacedAt >= 5)"
+            },
+            {
+              "set": "lastAnswerAge",
+              "to": "time - cachedAt"
             }
           ]
         },
@@ -60965,6 +62172,10 @@
             {
               "set": "cachedAt",
               "to": "time"
+            },
+            {
+              "set": "lastAnswerAge",
+              "to": "0"
             }
           ]
         }
@@ -61183,7 +62394,7 @@
       "name": "What the outside world received",
       "subject": "external-endpoint",
       "initial": "outbound-world-flow-live",
-      "description": "Mailboxes and subscribers outside the platform. A restore of the tenant does not reach them.",
+      "description": "Mailboxes and subscribers outside the platform. A restore of the tenant does not reach them. received counts published events the subscribers received, receivedNew those with a sequence they had not received.",
       "variables": [
         {
           "name": "mailSent",
@@ -61197,6 +62408,16 @@
         },
         {
           "name": "republished",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "received",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "receivedNew",
           "type": "number",
           "initial": 0
         }
@@ -61230,6 +62451,10 @@
             {
               "set": "republished",
               "to": "republished + 1"
+            },
+            {
+              "set": "received",
+              "to": "received + 1"
             }
           ]
         },
@@ -61243,6 +62468,14 @@
             {
               "set": "publishedMax",
               "to": "event.seq"
+            },
+            {
+              "set": "received",
+              "to": "received + 1"
+            },
+            {
+              "set": "receivedNew",
+              "to": "receivedNew + 1"
             }
           ]
         }
@@ -62075,7 +63308,7 @@
       "name": "Local suspension and administrator session end",
       "subject": "identity-service",
       "initial": "account-suspension-flow-live",
-      "description": "One person and the administrator acting on them. Suspension ends every session, token and live connection in one commit and refuses sign-in (ADM-1617); it is refused when it would leave no owner (ADM-1624). Ending another person's sessions needs a step-up within fifteen minutes, fifteen ticks (ADM-1618), and closes their sockets (ADM-3207). Reactivation restores sign-in only (ADM-3206).",
+      "description": "One person and the administrator acting on them. Suspension ends every session, token and live connection in one commit and refuses sign-in (ADM-1617); it is refused when it would leave no owner (ADM-1624). Ending another person's sessions needs a step-up within fifteen minutes, fifteen ticks (ADM-1618), and closes their sockets (ADM-3207). Reactivation restores sign-in only (ADM-3206). lastOwnerRequests counts the suspensions asked of the last owner, lastOwnerRefusals those refused.",
       "variables": [
         {
           "name": "acct",
@@ -62111,6 +63344,16 @@
           "name": "endedByAdmin",
           "type": "boolean",
           "initial": false
+        },
+        {
+          "name": "lastOwnerRequests",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "lastOwnerRefusals",
+          "type": "number",
+          "initial": 0
         }
       ],
       "states": [
@@ -62163,6 +63406,10 @@
             {
               "set": "activeOwners",
               "to": "activeOwners - 1"
+            },
+            {
+              "set": "lastOwnerRequests",
+              "to": "lastOwnerRequests + 1"
             }
           ]
         },
@@ -62229,6 +63476,14 @@
           "effects": [
             {
               "emit": "as-refused-last-owner"
+            },
+            {
+              "set": "lastOwnerRequests",
+              "to": "lastOwnerRequests + 1"
+            },
+            {
+              "set": "lastOwnerRefusals",
+              "to": "lastOwnerRefusals + 1"
             }
           ]
         },
@@ -64346,7 +65601,7 @@
       "name": "A time-bound role assignment",
       "subject": "kernel",
       "initial": "access-grant-lifecycle-flow-live",
-      "description": "An assignment ending five ticks after it starts. Its scheduled revocation stops it conferring at the end and audits the revocation (ADM-3209, D-8958).",
+      "description": "An assignment ending five ticks after it starts. Its scheduled revocation stops it conferring at the end and audits the revocation (ADM-3209, D-8958). uses counts uses that conferred access, timelyUses those before the end.",
       "variables": [
         {
           "name": "conferring",
@@ -64370,6 +65625,11 @@
         },
         {
           "name": "revocationsAudited",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "timelyUses",
           "type": "number",
           "initial": 0
         }
@@ -64467,6 +65727,10 @@
             {
               "set": "uses",
               "to": "uses + 1"
+            },
+            {
+              "set": "timelyUses",
+              "to": "timelyUses + 1"
             }
           ]
         },
@@ -64486,7 +65750,7 @@
       "name": "An assign-role step",
       "subject": "automation-worker",
       "initial": "role-step-flow-live",
-      "description": "The step assigns the role only when the principal it acts as may confer it (ADM-152, WFL-3500).",
+      "description": "The step assigns the role only when the principal it acts as may confer it (ADM-152, WFL-3500). conferred counts the grants of a role the principal may confer.",
       "variables": [
         {
           "name": "granted",
@@ -64500,6 +65764,11 @@
         },
         {
           "name": "refusalsAudited",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "conferred",
           "type": "number",
           "initial": 0
         }
@@ -64540,6 +65809,10 @@
             {
               "set": "granted",
               "to": "granted + 1"
+            },
+            {
+              "set": "conferred",
+              "to": "conferred + 1"
             }
           ]
         },
@@ -64741,7 +66014,7 @@
       "name": "Retry of a connector call",
       "subject": "connector-runner",
       "initial": "connector-retry-flow-live",
-      "description": "A connector call and its retries. 401 is final; 429 or 503 with a Retry-After within the policy's maximum (maxRetryAfter, 120 in the model's units as rty-connector-call's 120 s) arms the retry timer with the Retry-After value itself, an expression-computed delay; other 5xx retry on the schedule's step of 5. A Retry-After beyond the maximum is left open: WFL-3273 says the call fails there, rty-connector-call waits the maximum and retries; the model records it and does nothing until that is decided.",
+      "description": "A connector call and its retries. 401 is final; 429 or 503 with a Retry-After within the policy's maximum (maxRetryAfter, 120 in the model's units as rty-connector-call's 120 s) arms the retry timer with the Retry-After value itself, an expression-computed delay; other 5xx retry on the schedule's step of 5. A Retry-After beyond the maximum is left open: WFL-3273 says the call fails there, rty-connector-call waits the maximum and retries; the model records it and does nothing until that is decided. attempts counts every attempt; timelyAttempts counts the first attempt and the retries made at or after their Retry-After time while the call is open, attemptsAfterFinal the retries after a final answer, and attemptsBeforeFinal every attempt made before a final answer.",
       "variables": [
         {
           "name": "attempts",
@@ -64782,6 +66055,16 @@
           "name": "beyondMax",
           "type": "boolean",
           "initial": false
+        },
+        {
+          "name": "timelyAttempts",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "attemptsBeforeFinal",
+          "type": "number",
+          "initial": 0
         }
       ],
       "states": [
@@ -64803,6 +66086,14 @@
             },
             {
               "emit": "cn-attempt"
+            },
+            {
+              "set": "timelyAttempts",
+              "to": "timelyAttempts + 1"
+            },
+            {
+              "set": "attemptsBeforeFinal",
+              "to": "attemptsBeforeFinal + 1"
             }
           ]
         },
@@ -64991,6 +66282,10 @@
             },
             {
               "emit": "cn-attempt"
+            },
+            {
+              "set": "attemptsBeforeFinal",
+              "to": "attemptsBeforeFinal + 1"
             }
           ]
         },
@@ -65007,6 +66302,14 @@
             },
             {
               "emit": "cn-attempt"
+            },
+            {
+              "set": "timelyAttempts",
+              "to": "timelyAttempts + 1"
+            },
+            {
+              "set": "attemptsBeforeFinal",
+              "to": "attemptsBeforeFinal + 1"
             }
           ]
         }
@@ -65345,7 +66648,7 @@
       "name": "Subscription consumer",
       "subject": "external-endpoint",
       "initial": "subscription-consumer-flow-live",
-      "description": "Applies events in order and acknowledges each a tick later.",
+      "description": "Applies events in order and acknowledges each a tick later. received counts the events delivered to the consumer, receivedNew those after its last applied one.",
       "variables": [
         {
           "name": "appliedMax",
@@ -65359,6 +66662,16 @@
         },
         {
           "name": "lost",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "received",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "receivedNew",
           "type": "number",
           "initial": 0
         }
@@ -65391,6 +66704,14 @@
                 "kind": "assumed",
                 "ref": "a-tick"
               }
+            },
+            {
+              "set": "received",
+              "to": "received + 1"
+            },
+            {
+              "set": "receivedNew",
+              "to": "receivedNew + 1"
             }
           ]
         },
@@ -65404,6 +66725,10 @@
             {
               "set": "duplicates",
               "to": "duplicates + 1"
+            },
+            {
+              "set": "received",
+              "to": "received + 1"
             }
           ]
         },
@@ -65432,6 +66757,14 @@
                 "kind": "assumed",
                 "ref": "a-tick"
               }
+            },
+            {
+              "set": "received",
+              "to": "received + 1"
+            },
+            {
+              "set": "receivedNew",
+              "to": "receivedNew + 1"
             }
           ]
         }
@@ -65443,7 +66776,7 @@
       "name": "Replay over one record",
       "subject": "automation-worker",
       "initial": "automation-replay-flow-live",
-      "description": "The replay applies a journal entry only when the record is still at the entry's version and was last changed by the automation, and a dry run writes nothing (WFL-3275, WFL-3276).",
+      "description": "The replay applies a journal entry only when the record is still at the entry's version and was last changed by the automation, and a dry run writes nothing (WFL-3275, WFL-3276). edits counts the changes a person made, editsKept those a replay has not overwritten; dryRuns counts the dry runs, cleanDryRuns those that wrote nothing.",
       "variables": [
         {
           "name": "version",
@@ -65474,6 +66807,26 @@
           "name": "dryWrites",
           "type": "number",
           "initial": 0
+        },
+        {
+          "name": "edits",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "editsKept",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "dryRuns",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "cleanDryRuns",
+          "type": "number",
+          "initial": 0
         }
       ],
       "states": [
@@ -65496,6 +66849,14 @@
             {
               "set": "lastByPerson",
               "to": "true"
+            },
+            {
+              "set": "edits",
+              "to": "edits + 1"
+            },
+            {
+              "set": "editsKept",
+              "to": "editsKept + 1"
             }
           ]
         },
@@ -65519,6 +66880,10 @@
             {
               "set": "version",
               "to": "version + 1"
+            },
+            {
+              "set": "editsKept",
+              "to": "editsKept - 1"
             }
           ]
         },
@@ -65538,6 +66903,10 @@
             {
               "set": "dryWrites",
               "to": "dryWrites + 1"
+            },
+            {
+              "set": "dryRuns",
+              "to": "dryRuns + 1"
             }
           ]
         },
@@ -65547,7 +66916,16 @@
           "to": "automation-replay-flow-live",
           "on": "rpl-entry",
           "guard": "event.dry",
-          "effects": []
+          "effects": [
+            {
+              "set": "dryRuns",
+              "to": "dryRuns + 1"
+            },
+            {
+              "set": "cleanDryRuns",
+              "to": "cleanDryRuns + 1"
+            }
+          ]
         },
         {
           "id": "rpl-apply",
@@ -66143,7 +67521,7 @@
       "name": "Audit chain against its anchor",
       "subject": "audit-log",
       "initial": "audit-anchor-flow-live",
-      "description": "Three lines, the head anchored outside the tenant database at a checkpoint; verification refuses a chain whose head is behind the anchor (OBS-3129).",
+      "description": "Three lines, the head anchored outside the tenant database at a checkpoint; verification refuses a chain whose head is behind the anchor (OBS-3129). behindVerifications counts verifications of a chain whose head is behind the anchor, refusals those refused.",
       "variables": [
         {
           "name": "head",
@@ -66162,6 +67540,11 @@
         },
         {
           "name": "refusals",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "behindVerifications",
           "type": "number",
           "initial": 0
         }
@@ -66198,6 +67581,10 @@
             {
               "set": "truncatedAccepted",
               "to": "truncatedAccepted + 1"
+            },
+            {
+              "set": "behindVerifications",
+              "to": "behindVerifications + 1"
             }
           ]
         },
@@ -66219,6 +67606,10 @@
             {
               "set": "refusals",
               "to": "refusals + 1"
+            },
+            {
+              "set": "behindVerifications",
+              "to": "behindVerifications + 1"
             }
           ]
         }

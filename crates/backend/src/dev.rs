@@ -157,7 +157,7 @@ async fn dev_provision_tenant(
             &identity.correlation,
             json!({ "tenant": tenant.as_str(), "by": identity.tenant.as_str() }),
         );
-        crate::provision::create_tenant(app, request)
+        crate::provision::create_tenant(app, request, "")
     })
     .await?;
     app.hub.committed();

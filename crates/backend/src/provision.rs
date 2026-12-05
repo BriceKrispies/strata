@@ -40,7 +40,7 @@ fn invalid(message: impl Into<String>) -> ApiError {
 
 /// Install the tenant and give its owner a login and a message. A tenant that cannot be made
 /// whole is removed, so a retry starts from nothing.
-pub fn create_tenant(app: &App, request: CreateTenant) -> Result<Json, ApiError> {
+pub fn create_tenant(app: &App, request: CreateTenant, correlation: &str) -> Result<Json, ApiError> {
     let bundle = Bundle::from_json(&request.bundle.to_string()).map_err(invalid)?;
     let login = normalise_login(&request.owner_email);
     if !login.contains('@') || login.len() > 254 {
@@ -92,7 +92,7 @@ pub fn create_tenant(app: &App, request: CreateTenant) -> Result<Json, ApiError>
         Err(error) => {
             LOG.error(
                 "provision.not_sent",
-                "",
+                correlation,
                 json!({ "tenant": tenant.as_str(), "error": error.0 }),
             );
             false
@@ -100,8 +100,14 @@ pub fn create_tenant(app: &App, request: CreateTenant) -> Result<Json, ApiError>
     };
     app.audit(
         "platform.tenant_created",
-        "",
-        json!({ "tenant": tenant.as_str(), "owner": bundle.owner.as_str(), "notified": notified }),
+        correlation,
+        json!({
+            "tenant": tenant.as_str(),
+            "owner": bundle.owner.as_str(),
+            "notified": notified,
+            // The owner's first sign-in link is in the reply when the message was not sent.
+            "link_disclosed": !notified,
+        }),
     );
     let mut reply = json!({
         "tenant": tenant.as_str(),

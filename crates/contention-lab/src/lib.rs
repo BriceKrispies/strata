@@ -64,6 +64,18 @@ pub fn real_app(store: Arc<dyn Store>) -> Shared {
 /// [`sim_store::SimStore`] between the sealed store and the working set, and
 /// [`sim_store::IoProbe`] directly around the adapter.
 pub fn simulated_app(store: Arc<dyn Store>) -> Shared {
+    let mut app = simulated_app_with_writer(store);
+    // The simulator runs one task at a time and switches only at store gates and pauses; a
+    // caller waiting for its tenant writer reaches neither, so it would hold the baton while the
+    // leader waits for it. Under the simulator each intent is decided on its own (the optimistic
+    // path, `STRATA_TENANT_WRITER=off`).
+    Arc::get_mut(&mut app)
+        .expect("a new app has no other owner")
+        .writers = strata_backend::writer::Writers::new(false);
+    app
+}
+
+fn simulated_app_with_writer(store: Arc<dyn Store>) -> Shared {
     App::new_over_working_set(
         config(),
         |store| {

@@ -35,11 +35,14 @@ What this deploys, and why it is shaped as it is:
    podman push $REGISTRY/strata-runtime:$TAG && podman push $REGISTRY/strata-gateway:$TAG
    ```
 
-2. Fill a `terraform.tfvars` (VPC, subnets, certificate, `sites` such as
+2. Fill a `terraform.tfvars` (kept out of git, as is the state, which holds the generated
+   secrets: use an encrypted remote backend for a shared deployment; VPC, subnets, certificate, `sites` such as
    `"notes.example.com=notes"`, the image references) and run `terraform init && terraform apply`.
    Point each site's host name at `load_balancer_dns`.
 
-3. Create the first tenant, as the operator, inside the runtime container:
+3. Create the first tenant, as the operator, inside the runtime container. ECS Exec is off by
+   default (`enable_execute_command`): apply once with it on, create the tenant, then apply again
+   with it off.
 
    ```sh
    aws ecs execute-command --cluster strata-prod --task <task id> --container runtime --interactive \
