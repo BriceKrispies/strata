@@ -424,6 +424,44 @@ test('a refused upgrade is counted when the socket closes, and the fifth stops l
   assert.equal(state.wsStopped, true, 'the fifth refusal stops live updates');
 });
 
+// A tab past the per-session socket cap is refused until another tab of the session closes; it
+// must not stay stopped once a place is free.
+test('a page whose live updates stopped tries once more later and when it becomes visible', () => {
+  let state = boot({ path: '/', session: { session: anonymous }, view: homeModel() }).state;
+  let last;
+  for (let i = 0; i < 5; i += 1) {
+    last = update(state, { type: 'ws_closed', refused: true, ...stamp });
+    state = last.state;
+    const timer = last.effects.find((e) => e.type === 'timer' && e.name === 'reconnect');
+    if (i < 4) state = update(state, { type: 'timer', name: 'reconnect', token: timer.token, ...stamp }).state;
+  }
+  assert.equal(state.wsStopped, true);
+  // The machine's reconnect after the fifth refusal is parked, with a slow retry of its own.
+  const timer = last.effects.find((e) => e.type === 'timer' && e.name === 'reconnect');
+  const parked = update(state, { type: 'timer', name: 'reconnect', token: timer.token, ...stamp });
+  assert.equal(parked.state.wsStopped, true, 'still stopped');
+  assert.ok(!parked.effects.some((e) => e.type === 'ws_connect'), 'no attempt yet');
+  const retry = parked.effects.find((e) => e.type === 'timer' && e.name === 'ws-retry');
+  assert.ok(retry && retry.ms >= 10_000, 'a slow retry is scheduled');
+
+  // The retry runs the parked attempt; one more refusal stops live updates again at once.
+  const tried = update(parked.state, { type: 'timer', name: 'ws-retry', token: retry.token, ...stamp });
+  assert.ok(tried.effects.some((e) => e.type === 'ws_connect'), 'the socket is tried again');
+  assert.equal(tried.state.wsStopped, false);
+  const refusedAgain = update(tried.state, { type: 'ws_closed', refused: true, ...stamp });
+  assert.equal(refusedAgain.state.wsStopped, true, 'one refusal stops it again');
+  // Becoming visible tries the parked attempt too; an open socket clears everything.
+  const again = update(refusedAgain.state, { type: 'timer', name: 'reconnect', token: refusedAgain.effects.find((e) => e.type === 'timer' && e.name === 'reconnect').token, ...stamp });
+  const shown = update(again.state, { type: 'visible', ...stamp });
+  assert.ok(shown.effects.some((e) => e.type === 'ws_connect'), 'a visible tab tries again');
+  const opened = update(shown.state, { type: 'ws_open', ...stamp });
+  assert.equal(opened.state.wsStopped, false);
+  assert.equal(opened.state.wsRefusals, 0);
+  assert.equal(opened.state.wsParked, null);
+  // A visible tab whose live updates are running does nothing.
+  assert.deepEqual(update(opened.state, { type: 'visible', ...stamp }).effects, []);
+});
+
 test('a page whose view carries no site record names the publication the session names', () => {
   const base = initialState();
   const state = { ...base, session: { authenticated: true, principal: 'user:ines', tenant_name: 'Fieldnotes', roles: ['owner'], may: {} } };

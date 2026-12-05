@@ -53,6 +53,17 @@ test('a missing required field and a value over a limit fail in the kernel\'s wo
   assert.equal(MESSAGES.stringTooLong(21, 20), verdict.failed[2].detail);
 });
 
+test('a create that leaves a required field out is the server\'s to fill from its default, an update is not', () => {
+  // The new-article form sends no status: the server starts the post in its default state.
+  const { status: _status, ...created } = complete;
+  const verdict = checkRecord(rules(), draftOf({ op: 'create', fields: created }, null), { roles: ['author'], now: 5 });
+  assert.deepEqual(verdict.failed, []);
+  assert.ok(verdict.undecided.some((u) => u.rule === 'required:post.status'));
+  // Sent empty, it is refused here; on an update the stored record has no default to fall back on.
+  assert.deepEqual(checkRecord(rules(), { ...created, status: null }, {}).failed, [{ rule: 'required:post.status', detail: 'a value is required' }]);
+  assert.deepEqual(checkRecord(rules(), created, { old: { ...created } }).failed, [{ rule: 'required:post.status', detail: 'a value is required' }]);
+});
+
 test('a constraint is violated only by false, and says its message and its rule', () => {
   // An empty string is a value, not an absent one: it passes `required` and fails the constraint.
   const broken = checkRecord(rules(), { ...complete, title: '' }, {});

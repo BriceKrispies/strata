@@ -10044,6 +10044,48 @@
       "checkedBy": [
         "m-pvc-active-only-when-recorded"
       ]
+    },
+    {
+      "id": "fe-114",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-fst-write-for-cookie-owner"
+      ],
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "ref": "FE-114",
+      "section": "Tabs and the leader",
+      "statement": "A write sent from any tab of a browser SHALL be made only for the person whose session the browser's cookie names when it arrives, whatever other tabs of the browser did since the tab learned its session.",
+      "rationale": "Tabs share one cookie but each holds the session it last learned; a tab that slept through a sign-out and another person's sign-in must not write as either. The gateway compares the request token with the cookie's session (crates/bff/src/routes.rs); tests/e2e/tabs.spec.js exercises it in a browser.",
+      "boundaryDetail": "the request token of the session and the browser's shared cookie"
+    },
+    {
+      "id": "fe-115",
+      "kind": "requirement",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-fst-every-tab-hears-end"
+      ],
+      "area": "frontend",
+      "lifecycle": "active",
+      "boundary": "b-13",
+      "milestone": 6,
+      "realisation": "checked",
+      "ref": "FE-115",
+      "section": "Tabs and the leader",
+      "statement": "When a session ends, every open tab of the browser holding it SHALL fall back to signed out without a reload, also when the session frame is lost.",
+      "rationale": "Each tab has its own socket; the backend sends the session frame and closes the sockets of an ended session (crates/backend/src/ws.rs), and a tab whose socket closes reads the session again.",
+      "boundaryDetail": "the session frame and the socket close on every socket of a session"
     }
   ],
   "caseTables": [

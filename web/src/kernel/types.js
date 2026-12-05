@@ -66,6 +66,7 @@
  *   | { type: 'system_theme', dark: boolean }
  *   | { type: 'http_result', id: number, ok: boolean, status: number, body: any }
  *   | { type: 'ws_open' }
+ *   | { type: 'visible' }
  *   | { type: 'ws_message', message: any }
  *   | { type: 'ws_closed', refused?: boolean }
  *   | { type: 'timer', name: string, token: number }

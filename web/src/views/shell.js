@@ -11,7 +11,7 @@ const CONNECTION = {
   open: 'Live: changes appear as they are published.',
   connecting: 'Connecting for live updates…',
   waiting: 'Offline. Reconnecting; the page will catch up.',
-  stopped: 'Live updates have stopped. Reload the page to reconnect.',
+  stopped: 'Live updates have stopped; they are tried again every half minute. Reload the page to reconnect now.',
   idle: '',
 };
 

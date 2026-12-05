@@ -83,6 +83,8 @@ const USER_KINDS = [
 ];
 /** Refusals of the socket upgrade (the server reachable, the connection refused) after which live updates stop. */
 const WS_REFUSAL_LIMIT = 5;
+/** How often a page whose live updates stopped tries once more (also whenever it becomes visible). */
+const WS_RETRY_MS = 30_000;
 
 /** @param {string} kind */
 function isUserKind(kind) {
@@ -138,6 +140,8 @@ export function initialState() {
     /** Refusals of the socket upgrade counted since the socket last opened, and whether live updates gave up. */
     wsRefusals: 0,
     wsStopped: false,
+    /** The reconnect a stopped page holds back, retried later or when the page becomes visible. */
+    wsParked: /** @type {number | null} */ (null),
     focus: { target: '', token: 0 },
   };
 }
@@ -1362,6 +1366,18 @@ export function update(state, msg) {
  * @param {Message} msg
  * @returns {{ state: any, effects: Effect[] }}
  */
+/**
+ * Try the parked reconnect of a page whose live updates stopped: one attempt, and a refusal of it
+ * stops them again at once (the refusals start one short of the limit). Nothing when none is parked.
+ * @param {any} state @param {Message} msg
+ * @returns {Result}
+ */
+function retryParked(state, msg) {
+  if (!state.wsStopped || state.wsParked == null || (msg.type === 'timer' && msg.token !== state.wsParked)) return { state, effects: [] };
+  const resumed = { ...state, wsStopped: false, wsRefusals: WS_REFUSAL_LIMIT - 1, wsParked: null };
+  return liveTimer(resumed, { ...msg, name: 'reconnect', token: state.wsParked }) ?? { state: resumed, effects: [] };
+}
+
 function step(state, msg) {
   switch (msg.type) {
     case 'init': {
@@ -1440,7 +1456,9 @@ function step(state, msg) {
       if (state.factors.ceremony?.id === msg.id) return factorsUpdate(state, msg, { request, toast, signedIn: passkeySignedIn, redispatch }) ?? { state, effects: [] };
       return passkeysUpdate(state, msg, { request, toast, signedIn: passkeySignedIn }) ?? { state, effects: [] };
     case 'ws_open':
-      return { state: { ...state, wsRefusals: 0, wsStopped: false }, effects: [] };
+      return { state: { ...state, wsRefusals: 0, wsStopped: false, wsParked: null }, effects: [] };
+    case 'visible':
+      return retryParked(state, msg);
     case 'ws_message':
       return onSocket(state, msg.message, msg);
     case 'ws_closed': {
@@ -1470,8 +1488,12 @@ function step(state, msg) {
       // A request nobody answered ends as a status-0 outcome, as a lost connection does.
       if (msg.name === 'request') return state.pending[msg.token] ? onHttp(state, { ...msg, type: 'http_result', id: msg.token, ok: false, status: 0, body: null }) : { state, effects: [] };
       if (msg.name.startsWith('lab.')) return labUpdate(state, msg, { request, toast }) ?? { state, effects: [] };
-      // Live updates gave up after repeated refusals: the attempt that was waiting does not run.
-      if (msg.name === 'reconnect' && state.wsStopped) return { state, effects: [] };
+      // Live updates gave up after repeated refusals: the attempt that was waiting is parked, and
+      // tried once more later (a place under the per-session cap may have freed: another tab closed).
+      if (msg.name === 'reconnect' && state.wsStopped) {
+        return { state: { ...state, wsParked: msg.token }, effects: [{ type: 'timer', name: 'ws-retry', token: msg.token, ms: WS_RETRY_MS }] };
+      }
+      if (msg.name === 'ws-retry') return retryParked(state, msg);
       return liveTimer(state, msg) ?? { state, effects: [] };
     }
     default:
