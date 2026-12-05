@@ -23865,7 +23865,7 @@
     {
       "id": "ftl-heartbeat-stale",
       "name": "Leader heartbeat stale",
-      "description": "A follower's check finds the leader's heartbeat in IndexedDB older than the bound.",
+      "description": "A follower's check finds that it has heard no beat of the leader on the principal's BroadcastChannel for longer than the bound.",
       "payload": [
         {
           "name": "tab",
@@ -70750,7 +70750,7 @@
       "instances": {
         "count": 2
       },
-      "description": "Each tab runs its own kernel worker and socket (web/src/worker/main.js); tabs share nothing but the cookie. A tab holds the request token and person of the session it last learned. It falls back to signed out when its own session's frame or socket close reaches it, and it reads the session again when a write is refused or its socket is closed, adopting whatever the cookie names then. Every tab event names its tab; an instance takes only its own.",
+      "description": "Each tab runs its own kernel worker (web/src/worker/main.js); tabs share the cookie, and the socket of their principal is held by one leader tab that relays what it hears to the others (D-FE-3). A tab's socket in this model is that connection as the tab hears it: its own if it leads, the leader's relay if it follows, where the leader's refused reconnect after the close is relayed as the close. A tab holds the request token and person of the session it last learned. It falls back to signed out when its session's frame or socket close reaches it, and it reads the session again when a write is refused or its socket is closed, adopting whatever the cookie names then. Every tab event names its tab; an instance takes only its own.",
       "variables": [
         {
           "name": "token",

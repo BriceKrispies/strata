@@ -1,10 +1,10 @@
-// Several tabs of one browser: one cookie, one session, a kernel worker and a socket per tab.
+// Several tabs of one browser: one cookie, one session, a kernel worker per tab, and one socket per
+// principal, held by the leader tab and relayed to the others (D-FE-3, FE-116).
 //
-// The frontend specification proposes one leader tab per principal (D-FE-3) and an offline write
-// queue (D-FE-5); neither is built. What is built is independent tabs that share the session
-// cookie. These tests check what that design has to hold: a change of session in one tab reaches
-// the others, a stale tab never writes as someone else, two tabs never overwrite each other
-// silently, and the per-session socket cap degrades visibly.
+// The offline write queue (D-FE-5) is not built. These tests check what the design has to hold: a
+// change of session in one tab reaches the others, a stale tab never writes as someone else, two
+// tabs never overwrite each other silently, the socket count does not grow with the tabs, and the
+// socket passes to another tab when its tab closes or freezes.
 import { expect, test } from '@playwright/test';
 
 const BASE = (process.env.STRATA_E2E_BASE_URL ?? 'http://127.0.0.1:4200').replace(/\/$/, '');
@@ -140,8 +140,8 @@ test('two tabs editing the same article: the later save is refused as a conflict
 
   await b.getByLabel('Excerpt').fill('Written in the second tab.');
   await b.getByRole('button', { name: 'Save draft' }).click();
-  // The second tab heard the first tab's save on its own socket and says so; the save is refused,
-  // never written over the first tab's.
+  // The second tab heard the first tab's save (through the leader tab's socket, D-FE-3) and says
+  // so; the save is refused, never written over the first tab's.
   await expect(b.getByRole('alert').first()).toContainText('Someone else saved this article while you were editing');
 
   const c = await context.newPage();
@@ -169,25 +169,123 @@ test('text typed in one tab is kept when another tab signs out', async ({ contex
   await expect(b.getByLabel('Excerpt')).toHaveValue('Typed but not saved.');
 });
 
-test('a tab past the per-session socket cap says live updates stopped, and comes back when a place frees', async ({ context }) => {
-  // Five refused upgrades with backoff (about 16 s), then a retry every 30 s.
-  test.setTimeout(150_000);
+async function role(page) {
+  return page.locator('.colophon__live').getAttribute('data-live-role');
+}
+
+/** The tabs that lead, once exactly one does. */
+async function oneLeader(tabs) {
+  let leaders = [];
+  await expect.poll(async () => {
+    leaders = [];
+    for (const tab of tabs) if ((await role(tab)) === 'leader') leaders.push(tab);
+    return leaders.length;
+  }, { timeout: 20_000 }).toBe(1);
+  return leaders[0];
+}
+
+/** Another person, in another browser, writes a draft: a change the admin's desk shows. */
+async function publishElsewhere(browser, title) {
+  const page = await (await browser.newContext()).newPage();
+  await signIn(page, 'tomasz');
+  await writeDraft(page, title);
+  await page.context().close();
+}
+
+test('nine tabs of one person share one socket: one tab leads, and every tab is live and hears a change', async ({ context, browser }) => {
+  // Verifies: FE-116
+  // Each tab holding its own socket stopped live updates in a ninth tab at the per-session cap of
+  // eight sockets (limits.rs); one leader per principal holds the browser's socket (D-FE-3).
+  test.setTimeout(90_000);
+  const sockets = [];
+  context.on('page', (page) => page.on('websocket', (ws) => sockets.push(ws.url())));
   const first = await context.newPage();
-  await signIn(first, 'tomasz');
+  await signIn(first, 'admin');
   const tabs = [first];
-  // The cap is eight sockets a session (limits.rs).
-  for (let i = 1; i < 8; i += 1) {
+  for (let i = 1; i < 9; i += 1) {
     const tab = await context.newPage();
     await open(tab, '/desk');
     tabs.push(tab);
   }
   for (const tab of tabs) await live(tab);
-  const ninth = await context.newPage();
-  await open(ninth, '/desk');
-  await expect(ninth.locator('.colophon__live')).toHaveAttribute('data-connection', 'stopped', { timeout: 30_000 });
-  // The page itself still works: the desk is drawn from requests, not from the socket.
-  await expect(ninth.getByRole('heading', { level: 1, name: 'Writing desk' })).toBeVisible();
+  await oneLeader(tabs);
+  const title = `Heard In Nine Tabs ${Date.now()}`;
+  await publishElsewhere(browser, title);
+  for (const tab of tabs) await expect(tab.getByText(title).first()).toBeVisible({ timeout: 15_000 });
+  // The tabs opened sockets only as leaders: the visitor's before signing in, then the person's.
+  expect(sockets.length).toBeLessThanOrEqual(3);
+});
 
-  await tabs[3].close();
-  await expect(ninth.locator('.colophon__live')).toHaveAttribute('data-connection', 'open', { timeout: 45_000 });
+test('when the leading tab closes, another tab takes the socket over without a reload', async ({ context, browser }) => {
+  // Verifies: FE-116
+  test.setTimeout(90_000);
+  const first = await context.newPage();
+  await signIn(first, 'admin');
+  const tabs = [first];
+  for (let i = 1; i < 3; i += 1) {
+    const tab = await context.newPage();
+    await open(tab, '/desk');
+    tabs.push(tab);
+  }
+  for (const tab of tabs) await mark(tab);
+  const leader = await oneLeader(tabs);
+  await leader.close();
+  const rest = tabs.filter((tab) => tab !== leader);
+  await oneLeader(rest);
+  for (const tab of rest) await live(tab);
+  const title = `Heard After A Handover ${Date.now()}`;
+  await publishElsewhere(browser, title);
+  for (const tab of rest) {
+    await expect(tab.getByText(title).first()).toBeVisible({ timeout: 15_000 });
+    await stillTheSameDocument(tab);
+  }
+});
+
+/**
+ * Freeze a tab as the browser freezes a background tab: the page, and its kernel worker with it.
+ * CDP's page lifecycle freezes the page only, so the worker's JavaScript is paused in the debugger
+ * as well: no beat, no timer and no message runs in it until it thaws. Returns the thaw.
+ */
+async function freeze(context, page) {
+  const cdp = await context.newCDPSession(page);
+  const attached = new Promise((resolve) => {
+    cdp.on('Target.attachedToTarget', (event) => {
+      if (event.targetInfo.type === 'worker') resolve(event.sessionId);
+    });
+  });
+  await cdp.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: false });
+  const worker = await attached;
+  let id = 0;
+  const inWorker = (method) => cdp.send('Target.sendMessageToTarget', { sessionId: worker, message: JSON.stringify({ id: (id += 1), method }) });
+  await inWorker('Debugger.enable');
+  await inWorker('Debugger.pause');
+  await cdp.send('Page.setWebLifecycleState', { state: 'frozen' });
+  return async () => {
+    await inWorker('Debugger.resume');
+    await cdp.send('Page.setWebLifecycleState', { state: 'active' });
+  };
+}
+
+test('a frozen leading tab is replaced, and steps down when it thaws', async ({ context, browser }) => {
+  // Verifies: FE-116
+  test.setTimeout(90_000);
+  const first = await context.newPage();
+  await signIn(first, 'admin');
+  const second = await context.newPage();
+  await open(second, '/desk');
+  const tabs = [first, second];
+  const leader = await oneLeader(tabs);
+  const other = tabs.find((tab) => tab !== leader);
+  const thaw = await freeze(context, leader);
+  // The follower hears no beat for several beats and takes the lock over (leader.js STALE_MS).
+  await expect(other.locator('.colophon__live')).toHaveAttribute('data-live-role', 'leader', { timeout: 30_000 });
+  await live(other);
+  const title = `Heard While Frozen ${Date.now()}`;
+  await publishElsewhere(browser, title);
+  await expect(other.getByText(title).first()).toBeVisible({ timeout: 15_000 });
+  await thaw();
+  // Thawed, it finds its lock taken: it follows, and catches up on what it missed.
+  await expect(leader.locator('.colophon__live')).toHaveAttribute('data-live-role', 'follower', { timeout: 15_000 });
+  await oneLeader(tabs);
+  await expect(leader.getByText(title).first()).toBeVisible({ timeout: 15_000 });
 });

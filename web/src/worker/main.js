@@ -7,6 +7,7 @@
 
 import { initialState, update } from '../kernel/update.js';
 import { view } from '../kernel/view.js';
+import { BEAT_MS, channelName, leaseCheck } from './leader.js';
 
 /** @typedef {import('../kernel/types.js').Effect} Effect */
 
@@ -17,6 +18,25 @@ let lastRendered = '';
 let applied = 0;
 /** @type {WebSocket | null} */
 let socket = null;
+
+// The browser's one socket per principal (D-FE-3): the Web Lock of the principal makes one tab its
+// leader, and the principal's BroadcastChannel carries what the leader hears to the other tabs and
+// what they would send to the leader. The kernel decides what to relay and what to forward; this
+// shell only holds the lock and the channel.
+/** The principal's key the kernel last asked for, or null before the session is known. */
+let leadKey = /** @type {string | null} */ (null);
+let leading = false;
+/** This tab's name as a leader, new at every grant, so a follower can tell one leadership from the next. */
+let leaderId = '';
+let relayN = 0;
+/** @type {BroadcastChannel | null} */
+let channel = null;
+/** Lets go of the held lock. */
+let release = /** @type {(() => void) | null} */ (null);
+/** Withdraws a request for the lock that is still waiting. */
+let withdraw = /** @type {AbortController | null} */ (null);
+let lastHeard = Date.now();
+let lastTick = Date.now();
 
 /** Run one message through the kernel and carry out what it asks for. */
 function dispatch(message) {
@@ -37,10 +57,111 @@ function render() {
 }
 
 function diag(level, event, correlation, detail) {
-  if (socket?.readyState === WebSocket.OPEN) {
-    socket.send(JSON.stringify({ type: 'diag', level, event, correlation, detail: String(detail).slice(0, 500) }));
+  const message = { type: 'diag', level, event, correlation, detail: String(detail).slice(0, 500) };
+  if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
+  else if (channel && !leading) channel.postMessage({ type: 'forward', message });
+}
+
+/** Ask for the lock of a principal: queued behind its holder, or, with `steal`, taken from it. */
+function requestLock(/** @type {string} */ key, steal = false) {
+  const locks = self.navigator.locks;
+  if (!locks) {
+    // A browser without Web Locks has no way to share one socket: each of its tabs leads.
+    grant(key);
+    return;
+  }
+  withdraw?.abort();
+  const controller = new AbortController();
+  withdraw = steal ? null : controller;
+  locks
+    .request(channelName(key), steal ? { steal: true } : { signal: controller.signal }, () => new Promise((resolve) => {
+      if (key !== leadKey) {
+        resolve(undefined);
+        return;
+      }
+      release = () => resolve(undefined);
+      grant(key);
+    }))
+    .catch(() => {
+      // A withdrawn request rejects too; only a held lock taken by a stealing request matters.
+      if (key === leadKey && leading) stepDown(key);
+    });
+}
+
+function grant(/** @type {string} */ key) {
+  leading = true;
+  withdraw = null;
+  leaderId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+  relayN = 0;
+  dispatch({ type: 'live_role', key, role: 'leader' });
+  beat();
+}
+
+/** The lock was taken from this tab (it was frozen): it follows, and waits its turn again. */
+function stepDown(/** @type {string} */ key) {
+  leading = false;
+  release = null;
+  lastHeard = Date.now();
+  dispatch({ type: 'live_role', key, role: 'follower' });
+  requestLock(key);
+}
+
+/** The kernel names its principal: the former one's lock and channel are let go. */
+function lead(/** @type {string} */ key) {
+  if (key === leadKey) return;
+  withdraw?.abort();
+  withdraw = null;
+  release?.();
+  release = null;
+  leading = false;
+  channel?.close();
+  leadKey = key;
+  channel = new BroadcastChannel(channelName(key));
+  channel.onmessage = (event) => heard(key, event.data);
+  lastHeard = Date.now();
+  requestLock(key);
+  channel.postMessage({ type: 'hello' });
+}
+
+/** A message on the principal's channel. */
+function heard(/** @type {string} */ key, /** @type {any} */ data) {
+  if (key !== leadKey || !data || typeof data !== 'object') return;
+  switch (data.type) {
+    case 'beat':
+      if (!leading) lastHeard = Date.now();
+      break;
+    case 'relay':
+      if (leading) return;
+      lastHeard = Date.now();
+      dispatch({ type: 'live_relay', key, leader: data.leader, n: data.n, payload: data.payload });
+      break;
+    case 'hello':
+      if (leading) dispatch({ type: 'live_joined' });
+      break;
+    case 'forward':
+      if (leading && socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(data.message));
+      break;
+    default:
   }
 }
+
+function beat() {
+  if (leading && channel) channel.postMessage({ type: 'beat', leader: leaderId });
+}
+
+setInterval(() => {
+  const now = Date.now();
+  beat();
+  if (leadKey !== null && channel) {
+    const decision = leaseCheck({ leading, lastHeard, lastTick, now });
+    if (decision === 'resumed') lastHeard = now;
+    if (decision === 'steal') {
+      lastHeard = now;
+      requestLock(leadKey, true);
+    }
+  }
+  lastTick = now;
+}, BEAT_MS);
 
 /** @param {Extract<Effect, { type: 'http' }>} effect */
 async function http(effect) {
@@ -118,6 +239,16 @@ function execute(effect) {
     case 'ws_close':
       socket?.close();
       break;
+    case 'live_lead':
+      lead(effect.key);
+      break;
+    case 'live_broadcast':
+      relayN += 1;
+      channel?.postMessage({ type: 'relay', leader: leaderId, n: relayN, payload: effect.payload });
+      break;
+    case 'live_forward':
+      channel?.postMessage({ type: 'forward', message: effect.message });
+      break;
     case 'timer':
       setTimeout(() => dispatch({ type: 'timer', name: effect.name, token: effect.token }), effect.ms);
       break;
@@ -130,6 +261,9 @@ function execute(effect) {
       self.postMessage({ type: 'effect', effect });
   }
 }
+
+// The shell manages the tab's role: until the lock of its principal is granted, the tab follows.
+state = update(state, { type: 'live_role', key: null, role: 'follower', at: Date.now(), rand: Math.random() }).state;
 
 // The hook that drops the socket exists in development builds only (or when a test build asks for it).
 self.onmessage = (event) => {

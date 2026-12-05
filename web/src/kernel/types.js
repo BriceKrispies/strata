@@ -66,9 +66,11 @@
  *   | { type: 'system_theme', dark: boolean }
  *   | { type: 'http_result', id: number, ok: boolean, status: number, body: any }
  *   | { type: 'ws_open' }
- *   | { type: 'visible' }
  *   | { type: 'ws_message', message: any }
  *   | { type: 'ws_closed', refused?: boolean }
+ *   | { type: 'live_role', key: string | null, role: 'leader' | 'follower' }
+ *   | { type: 'live_relay', key: string, leader: string, n: number, payload: { frame?: any, status?: string, seq?: number | null, refused?: boolean } }
+ *   | { type: 'live_joined' }
  *   | { type: 'timer', name: string, token: number }
  *   | { type: 'passkey_result', id: number, ok: boolean, credential?: any, cancelled?: boolean }
  * ) & Stamp} Message
@@ -82,6 +84,9 @@
  *   | { type: 'ws_connect', csrf?: string }
  *   | { type: 'ws_send', message: any }
  *   | { type: 'ws_close' }
+ *   | { type: 'live_lead', key: string }
+ *   | { type: 'live_broadcast', payload: { frame?: any, status?: string, seq?: number | null, refused?: boolean } }
+ *   | { type: 'live_forward', message: any }
  *   | { type: 'timer', name: string, token: number, ms: number }
  *   | { type: 'push_url', href: string, replace: boolean }
  *   | { type: 'store', key: string, value: string }

@@ -10066,6 +10066,7 @@
       "rationale": "Tabs share one cookie but each holds the session it last learned; a tab that slept through a sign-out and another person's sign-in must not write as either. The gateway compares the request token with the cookie's session (crates/bff/src/routes.rs); tests/e2e/tabs.spec.js exercises it in a browser.",
       "boundaryDetail": "the request token of the session and the browser's shared cookie"
     },
+    {"id": "fe-116", "kind": "requirement", "evaluate": {"method": "scenario"}, "check": "test", "area": "frontend", "lifecycle": "active", "boundary": "b-13", "milestone": 6, "realisation": "checked", "ref": "FE-116", "section": "Tabs and the leader", "statement": "A browser SHALL hold one live socket per principal whatever the number of its tabs, and every tab SHALL show the live state and hear every notice and session end the socket brings; when the tab holding the socket closes or freezes, another tab SHALL take it over without a reload.", "rationale": "Each tab holding a socket of its own made the socket count grow with the tabs, so the per-session cap stopped live updates in a ninth tab for as long as the page stayed open. One leader per principal holds the socket and relays to the others (D-FE-3); tests/e2e/tabs.spec.js exercises nine tabs, a leader closing and a leader frozen.", "boundaryDetail": "the leader's Web Lock, the BroadcastChannel and the per-session socket cap", "traces": ["d-fe-3"]},
     {
       "id": "fe-115",
       "kind": "requirement",
