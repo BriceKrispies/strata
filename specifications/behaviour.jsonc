@@ -16335,6 +16335,280 @@
           }
         ]
       }
+    },
+    {
+      "faultBasis": "fault",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultModel": "fault-model-operations",
+      "id": "m-ld-subscriber-hears-all",
+      "kind": "temporal",
+      "models": "liv-001",
+      "statement": "A subscriber attached to one process eventually hears every write committed through another: with hints, with every hint lost (by the tick), and when its process stops and it resumes on another.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "ld-cross-process",
+          "ld-hints-lost",
+          "ld-process-replaced"
+        ],
+        "expr": "ld-client-flow.seen == ld-log-flow.length",
+        "negatives": [
+          {
+            "scenario": "ld-hints-lost",
+            "faults": [
+              "ld-ticks-lost"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "faultBasis": "fault",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultModel": "fault-model-operations",
+      "id": "m-ld-no-shared-queue",
+      "kind": "temporal",
+      "models": "liv-003",
+      "statement": "Writes committed through one process reach a subscriber of another because each process reads the log itself; when processes instead take entries out of a shared outbox, the subscriber of the process that did not take them never hears them.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "ld-cross-process"
+        ],
+        "expr": "ld-client-flow.seen == ld-log-flow.length",
+        "negatives": [
+          {
+            "scenario": "ld-cross-process",
+            "faults": [
+              "defect-ld-outbox-sweep",
+              "defect-ld-no-read-a-hint",
+              "defect-ld-no-read-a-tick",
+              "defect-ld-no-read-b-hint",
+              "defect-ld-no-read-b-tick"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "faultBasis": "fault",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultModel": "fault-model-operations",
+      "id": "m-ld-told-only-logged",
+      "kind": "invariant",
+      "models": "liv-002",
+      "statement": "A subscriber is never told of more than the tenant's log holds, also when an append is lost.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ld-append-fails",
+          "ld-cross-process"
+        ],
+        "expr": "ld-client-flow.seen <= ld-log-flow.length",
+        "negatives": [
+          {
+            "scenario": "ld-append-fails",
+            "faults": [
+              "defect-ld-fanout-early"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "faultBasis": "fault",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultModel": "fault-model-browser",
+      "id": "m-dfr-only-published-changes",
+      "kind": "invariant",
+      "models": "def-001",
+      "statement": "The live revision moves only by publishes: a change sent outside the pipeline is refused.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "dfr-unstaged",
+          "dfr-two-drafts"
+        ],
+        "expr": "dfr-def-flow.live == dfr-def-flow.published + 1",
+        "negatives": [
+          {
+            "scenario": "dfr-unstaged",
+            "faults": [
+              "defect-dfr-direct"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "faultBasis": "fault",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultModel": "fault-model-browser",
+      "id": "m-dfr-publish-on-live-base",
+      "kind": "invariant",
+      "models": "def-002",
+      "statement": "Every accepted publish was decided on the live revision: of two drafts of one revision, the later publish is refused until it is rebased.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "dfr-two-drafts",
+          "dfr-widening"
+        ],
+        "expr": "dfr-def-flow.published == dfr-def-flow.publishedOnBase",
+        "negatives": [
+          {
+            "scenario": "dfr-two-drafts",
+            "faults": [
+              "defect-dfr-no-cas"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "faultBasis": "fault",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultModel": "fault-model-browser",
+      "id": "m-dfr-widening-approved",
+      "kind": "invariant",
+      "models": "def-003",
+      "statement": "Every published candidate that widens access was approved by an owner.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "dfr-widening",
+          "dfr-two-drafts"
+        ],
+        "expr": "dfr-def-flow.widening == dfr-def-flow.wideningApproved",
+        "negatives": [
+          {
+            "scenario": "dfr-widening",
+            "faults": [
+              "defect-dfr-unapproved"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "faultBasis": "fault",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultModel": "fault-model-browser",
+      "id": "m-dfr-only-staged-published",
+      "kind": "invariant",
+      "models": "def-007",
+      "statement": "Every published candidate was staged.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "dfr-unstaged",
+          "dfr-two-drafts"
+        ],
+        "expr": "dfr-def-flow.published == dfr-def-flow.publishedStaged",
+        "negatives": [
+          {
+            "scenario": "dfr-unstaged",
+            "faults": [
+              "defect-dfr-unstaged"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "faultBasis": "fault",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultModel": "fault-model-browser",
+      "id": "m-dfr-client-reaches-live",
+      "kind": "temporal",
+      "models": "def-004",
+      "statement": "A client eventually draws the live revision: from the notice, or, when the notice is lost, from the heartbeat's log head.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "dfr-notice-lost",
+          "dfr-two-drafts",
+          "dfr-save-across-publish"
+        ],
+        "expr": "dfr-client-flow.rev == dfr-def-flow.live",
+        "negatives": [
+          {
+            "scenario": "dfr-notice-lost",
+            "faults": [
+              "defect-dfr-pong-data-only"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "faultBasis": "fault",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultModel": "fault-model-browser",
+      "id": "m-dfr-writes-on-live-revision",
+      "kind": "invariant",
+      "models": "def-005",
+      "statement": "Every write let through was decided on the live revision: a save from a page drawn before a publish, and every save from a preview, are refused.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "dfr-save-across-publish",
+          "dfr-preview-write"
+        ],
+        "expr": "dfr-def-flow.accepted == dfr-def-flow.acceptedOnLive",
+        "negatives": [
+          {
+            "scenario": "dfr-save-across-publish",
+            "faults": [
+              "defect-dfr-write-any"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "faultBasis": "fault",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultModel": "fault-model-browser",
+      "id": "m-dfr-rollback-restores",
+      "kind": "temporal",
+      "models": "def-006",
+      "statement": "After a rollback to revision 1 the live content is revision 1's.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "dfr-rollback-first"
+        ],
+        "expr": "dfr-def-flow.liveContent == dfr-def-flow.content1",
+        "negatives": [
+          {
+            "scenario": "dfr-rollback-first",
+            "faults": [
+              "defect-dfr-rollback-pointer"
+            ]
+          }
+        ]
+      }
     }
   ],
   "uiScenarios": [
@@ -24887,6 +25161,286 @@
         },
         {
           "name": "person",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "ld-commit",
+      "name": "A request commits a write through a process",
+      "description": "A write of the tenant, routed to process proc, goes to the tenant writer.",
+      "payload": [
+        {
+          "name": "proc",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "ld-append",
+      "name": "The writer appends to the tenant log",
+      "payload": [
+        {
+          "name": "proc",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "ld-hint",
+      "name": "The log of the tenant advanced",
+      "description": "A wake-up for every process that has subscribers of the tenant (for example a database notification). It carries no data and may be lost.",
+      "payload": [
+        {
+          "name": "seq",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "ld-tick",
+      "name": "A process looks at the log on its own",
+      "description": "The periodic read of each subscribed tenant's log head, which makes a lost hint late, not lost.",
+      "payload": [
+        {
+          "name": "proc",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "ld-delivered",
+      "name": "A process tells its subscribers of the log up to an entry",
+      "payload": [
+        {
+          "name": "proc",
+          "type": "string"
+        },
+        {
+          "name": "seq",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "ld-reconnect",
+      "name": "The subscriber connects to another process",
+      "description": "Its process stopped or was replaced; the client reconnects, to whichever process the load balancer picks.",
+      "payload": [
+        {
+          "name": "to",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "ld-resume",
+      "name": "A subscriber resumes on a process from the last entry it heard",
+      "payload": [
+        {
+          "name": "proc",
+          "type": "string"
+        },
+        {
+          "name": "from",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "dfr-publish",
+      "name": "An author publishes a staged candidate",
+      "description": "base is the revision the draft was made against; content stands for the candidate's content hash; widens is 1 when the impact report says someone gains access, approved 1 when an owner approved that; staged is 1 when the candidate was staged (compiled, checked, with its impact report).",
+      "payload": [
+        {
+          "name": "author",
+          "type": "u32"
+        },
+        {
+          "name": "base",
+          "type": "u32"
+        },
+        {
+          "name": "content",
+          "type": "u32"
+        },
+        {
+          "name": "widens",
+          "type": "u32"
+        },
+        {
+          "name": "approved",
+          "type": "u32"
+        },
+        {
+          "name": "staged",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "dfr-rollback",
+      "name": "An author rolls back to an earlier revision",
+      "description": "Publishes the immutable candidate of revision to as a new revision; reversible is what staging said of the changes since.",
+      "payload": [
+        {
+          "name": "author",
+          "type": "u32"
+        },
+        {
+          "name": "base",
+          "type": "u32"
+        },
+        {
+          "name": "to",
+          "type": "u32"
+        },
+        {
+          "name": "reversible",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "dfr-direct",
+      "name": "A definition change is attempted outside the pipeline",
+      "description": "A schema or interface change sent straight to the tenant, not as a staged candidate.",
+      "payload": [
+        {
+          "name": "author",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "dfr-refused",
+      "name": "A publish is refused",
+      "description": "reason: 1 the base is no longer live (rebase and stage again), 2 it widens access without an owner's approval, 3 it was not staged, 4 not through the pipeline, 5 the change cannot be undone.",
+      "payload": [
+        {
+          "name": "author",
+          "type": "u32"
+        },
+        {
+          "name": "reason",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "dfr-advanced",
+      "name": "The live revision moved",
+      "description": "An entry of the tenant log, delivered to clients by live delivery (D-LIVE-1); it may be lost on the way to a client.",
+      "payload": [
+        {
+          "name": "rev",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "dfr-fetch",
+      "name": "A client reads the interface of the live revision",
+      "payload": [
+        {
+          "name": "client",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "dfr-manifest",
+      "name": "The interface of the live revision reaches the client",
+      "payload": [
+        {
+          "name": "client",
+          "type": "u32"
+        },
+        {
+          "name": "rev",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "dfr-heartbeat",
+      "name": "A client's heartbeat is due",
+      "payload": [
+        {
+          "name": "client",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "dfr-heartbeat-q",
+      "name": "A client asks for the log head",
+      "payload": [
+        {
+          "name": "client",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "dfr-pong",
+      "name": "The log head reaches the client, with the live revision",
+      "payload": [
+        {
+          "name": "client",
+          "type": "u32"
+        },
+        {
+          "name": "rev",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "dfr-save",
+      "name": "The person saves in a client",
+      "payload": [
+        {
+          "name": "client",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "dfr-write",
+      "name": "A client sends a write, naming the revision it was decided on",
+      "payload": [
+        {
+          "name": "client",
+          "type": "u32"
+        },
+        {
+          "name": "rev",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "dfr-write-refused",
+      "name": "A write is refused because the definition moved",
+      "payload": [
+        {
+          "name": "client",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "dfr-preview",
+      "name": "A client previews a candidate",
+      "description": "The session reads the candidate's revision instead of the live one.",
+      "payload": [
+        {
+          "name": "client",
+          "type": "u32"
+        },
+        {
+          "name": "rev",
           "type": "u32"
         }
       ]
@@ -70457,6 +71011,1119 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ld-log-flow",
+      "name": "The tenant log",
+      "subject": "tenant-database",
+      "initial": "ldl-open",
+      "description": "The tenant's log (D-PERF-2): an append is durable when the writer answers it, and every append gives the processes a hint. published stands for the pointer of a shared outbox, used only by the design D-LIVE-1 replaces.",
+      "variables": [
+        {
+          "name": "length",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "published",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "ldl-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "ldl-append",
+          "from": "ldl-open",
+          "to": "ldl-open",
+          "on": "ld-append",
+          "effects": [
+            {
+              "set": "length",
+              "to": "length + 1"
+            },
+            {
+              "emit": "ld-hint",
+              "payload": {
+                "seq": "length"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ldl-outbox-sweep",
+          "from": "ldl-open",
+          "to": "ldl-open",
+          "on": "ld-tick",
+          "faultOnly": true,
+          "guard": "published < length",
+          "description": "Defect (the design D-LIVE-1 replaces): the one publication job of the tenant, run by whichever process ticks, takes the waiting entries out of the shared outbox, gives them to that process's subscribers only, and marks them published for every process.",
+          "effects": [
+            {
+              "emit": "ld-delivered",
+              "payload": {
+                "proc": "event.proc",
+                "seq": "length"
+              }
+            },
+            {
+              "set": "published",
+              "to": "length"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ld-proc-a-flow",
+      "name": "Process A of the runtime",
+      "subject": "runtime",
+      "initial": "ldpa-up",
+      "description": "A runtime process (a). Writes of requests routed to it go through the tenant's writer, which appends to the log. It delivers to the subscribers attached to it by reading the tenant's log from its own cursor, whenever a hint says the log advanced, on its tick, and when a subscriber resumes from the last entry it heard. It never takes an entry out of a shared queue, so what it delivers does not depend on which process wrote the entry. cursor is how far it has read.",
+      "variables": [
+        {
+          "name": "cursor",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "ldpa-up",
+          "name": "Serving"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "ldpa-fanout-early",
+          "from": "ldpa-up",
+          "to": "ldpa-up",
+          "on": "ld-commit",
+          "guard": "event.proc == 'a'",
+          "faultOnly": true,
+          "description": "Defect: the process tells its own subscribers of a write from the request path, before the log holds it.",
+          "effects": [
+            {
+              "emit": "ld-delivered",
+              "payload": {
+                "proc": "'a'",
+                "seq": "ld-log-flow.length + 1"
+              }
+            },
+            {
+              "emit": "ld-append",
+              "payload": {
+                "proc": "'a'"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ldpa-commit",
+          "from": "ldpa-up",
+          "to": "ldpa-up",
+          "on": "ld-commit",
+          "guard": "event.proc == 'a'",
+          "effects": [
+            {
+              "emit": "ld-append",
+              "payload": {
+                "proc": "'a'"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ldpa-hint",
+          "from": "ldpa-up",
+          "to": "ldpa-up",
+          "on": "ld-hint",
+          "guard": "cursor < ld-log-flow.length",
+          "effects": [
+            {
+              "set": "cursor",
+              "to": "ld-log-flow.length"
+            },
+            {
+              "emit": "ld-delivered",
+              "payload": {
+                "proc": "'a'",
+                "seq": "ld-log-flow.length"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ldpa-hint-idle",
+          "from": "ldpa-up",
+          "to": "ldpa-up",
+          "on": "ld-hint"
+        },
+        {
+          "id": "ldpa-tick",
+          "from": "ldpa-up",
+          "to": "ldpa-up",
+          "on": "ld-tick",
+          "guard": "event.proc == 'a' && cursor < ld-log-flow.length",
+          "effects": [
+            {
+              "set": "cursor",
+              "to": "ld-log-flow.length"
+            },
+            {
+              "emit": "ld-delivered",
+              "payload": {
+                "proc": "'a'",
+                "seq": "ld-log-flow.length"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ldpa-tick-idle",
+          "from": "ldpa-up",
+          "to": "ldpa-up",
+          "on": "ld-tick",
+          "guard": "event.proc == 'a'"
+        },
+        {
+          "id": "ldpa-resume",
+          "from": "ldpa-up",
+          "to": "ldpa-up",
+          "on": "ld-resume",
+          "guard": "event.proc == 'a' && event.from < ld-log-flow.length",
+          "effects": [
+            {
+              "emit": "ld-delivered",
+              "payload": {
+                "proc": "'a'",
+                "seq": "ld-log-flow.length"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ldpa-resume-idle",
+          "from": "ldpa-up",
+          "to": "ldpa-up",
+          "on": "ld-resume",
+          "guard": "event.proc == 'a'"
+        }
+      ]
+    },
+    {
+      "id": "ld-proc-b-flow",
+      "name": "Process B of the runtime",
+      "subject": "runtime",
+      "initial": "ldpb-up",
+      "description": "A runtime process (b). Writes of requests routed to it go through the tenant's writer, which appends to the log. It delivers to the subscribers attached to it by reading the tenant's log from its own cursor, whenever a hint says the log advanced, on its tick, and when a subscriber resumes from the last entry it heard. It never takes an entry out of a shared queue, so what it delivers does not depend on which process wrote the entry. cursor is how far it has read.",
+      "variables": [
+        {
+          "name": "cursor",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "ldpb-up",
+          "name": "Serving"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "ldpb-fanout-early",
+          "from": "ldpb-up",
+          "to": "ldpb-up",
+          "on": "ld-commit",
+          "guard": "event.proc == 'b'",
+          "faultOnly": true,
+          "description": "Defect: the process tells its own subscribers of a write from the request path, before the log holds it.",
+          "effects": [
+            {
+              "emit": "ld-delivered",
+              "payload": {
+                "proc": "'b'",
+                "seq": "ld-log-flow.length + 1"
+              }
+            },
+            {
+              "emit": "ld-append",
+              "payload": {
+                "proc": "'b'"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ldpb-commit",
+          "from": "ldpb-up",
+          "to": "ldpb-up",
+          "on": "ld-commit",
+          "guard": "event.proc == 'b'",
+          "effects": [
+            {
+              "emit": "ld-append",
+              "payload": {
+                "proc": "'b'"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ldpb-hint",
+          "from": "ldpb-up",
+          "to": "ldpb-up",
+          "on": "ld-hint",
+          "guard": "cursor < ld-log-flow.length",
+          "effects": [
+            {
+              "set": "cursor",
+              "to": "ld-log-flow.length"
+            },
+            {
+              "emit": "ld-delivered",
+              "payload": {
+                "proc": "'b'",
+                "seq": "ld-log-flow.length"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ldpb-hint-idle",
+          "from": "ldpb-up",
+          "to": "ldpb-up",
+          "on": "ld-hint"
+        },
+        {
+          "id": "ldpb-tick",
+          "from": "ldpb-up",
+          "to": "ldpb-up",
+          "on": "ld-tick",
+          "guard": "event.proc == 'b' && cursor < ld-log-flow.length",
+          "effects": [
+            {
+              "set": "cursor",
+              "to": "ld-log-flow.length"
+            },
+            {
+              "emit": "ld-delivered",
+              "payload": {
+                "proc": "'b'",
+                "seq": "ld-log-flow.length"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ldpb-tick-idle",
+          "from": "ldpb-up",
+          "to": "ldpb-up",
+          "on": "ld-tick",
+          "guard": "event.proc == 'b'"
+        },
+        {
+          "id": "ldpb-resume",
+          "from": "ldpb-up",
+          "to": "ldpb-up",
+          "on": "ld-resume",
+          "guard": "event.proc == 'b' && event.from < ld-log-flow.length",
+          "effects": [
+            {
+              "emit": "ld-delivered",
+              "payload": {
+                "proc": "'b'",
+                "seq": "ld-log-flow.length"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ldpb-resume-idle",
+          "from": "ldpb-up",
+          "to": "ldpb-up",
+          "on": "ld-resume",
+          "guard": "event.proc == 'b'"
+        }
+      ]
+    },
+    {
+      "id": "ld-client-flow",
+      "name": "A subscriber of the tenant",
+      "subject": "web-application",
+      "initial": "ldc-attached",
+      "description": "One browser's live connection. It hears the deliveries of the process it is attached to (attached: 0 for A, 1 for B) and remembers the last entry it heard (seen); when it reconnects it resumes from there.",
+      "variables": [
+        {
+          "name": "seen",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "attached",
+          "type": "number",
+          "initial": 1
+        }
+      ],
+      "states": [
+        {
+          "id": "ldc-attached",
+          "name": "Attached"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "ldc-hear-a",
+          "from": "ldc-attached",
+          "to": "ldc-attached",
+          "on": "ld-delivered",
+          "guard": "event.proc == 'a' && attached == 0 && event.seq > seen",
+          "effects": [
+            {
+              "set": "seen",
+              "to": "event.seq"
+            }
+          ]
+        },
+        {
+          "id": "ldc-hear-b",
+          "from": "ldc-attached",
+          "to": "ldc-attached",
+          "on": "ld-delivered",
+          "guard": "event.proc == 'b' && attached == 1 && event.seq > seen",
+          "effects": [
+            {
+              "set": "seen",
+              "to": "event.seq"
+            }
+          ]
+        },
+        {
+          "id": "ldc-ignore",
+          "from": "ldc-attached",
+          "to": "ldc-attached",
+          "on": "ld-delivered"
+        },
+        {
+          "id": "ldc-to-a",
+          "from": "ldc-attached",
+          "to": "ldc-attached",
+          "on": "ld-reconnect",
+          "guard": "event.to == 'a'",
+          "effects": [
+            {
+              "set": "attached",
+              "to": "0"
+            },
+            {
+              "emit": "ld-resume",
+              "payload": {
+                "proc": "'a'",
+                "from": "seen"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ldc-to-b",
+          "from": "ldc-attached",
+          "to": "ldc-attached",
+          "on": "ld-reconnect",
+          "guard": "event.to == 'b'",
+          "effects": [
+            {
+              "set": "attached",
+              "to": "1"
+            },
+            {
+              "emit": "ld-resume",
+              "payload": {
+                "proc": "'b'",
+                "from": "seen"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dfr-def-flow",
+      "name": "The tenant's definition",
+      "subject": "runtime",
+      "initial": "drd-open",
+      "description": "The tenant's definition revisions (D-DEF-1). live is the live revision and liveContent its content; content1 is the immutable content of revision 1. A publish is one log entry, accepted only on the live base, staged, and approved when it widens access. Writes name the revision they were decided on. published counts publishes, publishedOnBase those decided on the live base, publishedStaged those of staged candidates; widening and wideningApproved count publishes that widen access and those an owner approved; accepted and acceptedOnLive count writes let through and those decided on the live revision.",
+      "variables": [
+        {
+          "name": "live",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "liveContent",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "content1",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "next",
+          "type": "number",
+          "initial": 2
+        },
+        {
+          "name": "published",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "publishedOnBase",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "publishedStaged",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "widening",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "wideningApproved",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "accepted",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "acceptedOnLive",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "drd-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "drd-pub-no-cas",
+          "from": "drd-open",
+          "to": "drd-open",
+          "on": "dfr-publish",
+          "faultOnly": true,
+          "guard": "!(event.base == live)",
+          "description": "Defect: a publish is accepted on a base that is no longer live, overwriting what was published since.",
+          "effects": [
+            {
+              "emit": "dfr-advanced",
+              "payload": {
+                "rev": "next"
+              }
+            },
+            {
+              "set": "live",
+              "to": "next"
+            },
+            {
+              "set": "liveContent",
+              "to": "event.content"
+            },
+            {
+              "set": "next",
+              "to": "next + 1"
+            },
+            {
+              "set": "published",
+              "to": "published + 1"
+            },
+            {
+              "set": "publishedStaged",
+              "to": "publishedStaged + 1"
+            }
+          ]
+        },
+        {
+          "id": "drd-pub-unapproved",
+          "from": "drd-open",
+          "to": "drd-open",
+          "on": "dfr-publish",
+          "faultOnly": true,
+          "guard": "event.base == live && event.widens == 1 && event.approved == 0",
+          "description": "Defect: a candidate that widens access is published without an owner's approval.",
+          "effects": [
+            {
+              "emit": "dfr-advanced",
+              "payload": {
+                "rev": "next"
+              }
+            },
+            {
+              "set": "live",
+              "to": "next"
+            },
+            {
+              "set": "liveContent",
+              "to": "event.content"
+            },
+            {
+              "set": "next",
+              "to": "next + 1"
+            },
+            {
+              "set": "published",
+              "to": "published + 1"
+            },
+            {
+              "set": "publishedOnBase",
+              "to": "publishedOnBase + 1"
+            },
+            {
+              "set": "publishedStaged",
+              "to": "publishedStaged + 1"
+            },
+            {
+              "set": "widening",
+              "to": "widening + 1"
+            }
+          ]
+        },
+        {
+          "id": "drd-pub-unstaged",
+          "from": "drd-open",
+          "to": "drd-open",
+          "on": "dfr-publish",
+          "faultOnly": true,
+          "guard": "event.base == live && event.staged == 0",
+          "description": "Defect: a draft is published without being staged.",
+          "effects": [
+            {
+              "emit": "dfr-advanced",
+              "payload": {
+                "rev": "next"
+              }
+            },
+            {
+              "set": "live",
+              "to": "next"
+            },
+            {
+              "set": "liveContent",
+              "to": "event.content"
+            },
+            {
+              "set": "next",
+              "to": "next + 1"
+            },
+            {
+              "set": "published",
+              "to": "published + 1"
+            },
+            {
+              "set": "publishedOnBase",
+              "to": "publishedOnBase + 1"
+            }
+          ]
+        },
+        {
+          "id": "drd-direct-apply",
+          "from": "drd-open",
+          "to": "drd-open",
+          "on": "dfr-direct",
+          "faultOnly": true,
+          "description": "Defect: a definition change is applied outside the pipeline.",
+          "effects": [
+            {
+              "emit": "dfr-advanced",
+              "payload": {
+                "rev": "next"
+              }
+            },
+            {
+              "set": "live",
+              "to": "next"
+            },
+            {
+              "set": "next",
+              "to": "next + 1"
+            }
+          ]
+        },
+        {
+          "id": "drd-rollback-pointer-only",
+          "from": "drd-open",
+          "to": "drd-open",
+          "on": "dfr-rollback",
+          "faultOnly": true,
+          "guard": "event.base == live && event.reversible == 1",
+          "description": "Defect: a rollback moves the revision number but does not restore the earlier candidate's content.",
+          "effects": [
+            {
+              "emit": "dfr-advanced",
+              "payload": {
+                "rev": "next"
+              }
+            },
+            {
+              "set": "live",
+              "to": "next"
+            },
+            {
+              "set": "liveContent",
+              "to": "liveContent"
+            },
+            {
+              "set": "next",
+              "to": "next + 1"
+            },
+            {
+              "set": "published",
+              "to": "published + 1"
+            },
+            {
+              "set": "publishedOnBase",
+              "to": "publishedOnBase + 1"
+            },
+            {
+              "set": "publishedStaged",
+              "to": "publishedStaged + 1"
+            }
+          ]
+        },
+        {
+          "id": "drd-pub-widening",
+          "from": "drd-open",
+          "to": "drd-open",
+          "on": "dfr-publish",
+          "guard": "event.base == live && event.staged == 1 && event.widens == 1 && event.approved == 1",
+          "effects": [
+            {
+              "emit": "dfr-advanced",
+              "payload": {
+                "rev": "next"
+              }
+            },
+            {
+              "set": "live",
+              "to": "next"
+            },
+            {
+              "set": "liveContent",
+              "to": "event.content"
+            },
+            {
+              "set": "next",
+              "to": "next + 1"
+            },
+            {
+              "set": "published",
+              "to": "published + 1"
+            },
+            {
+              "set": "publishedOnBase",
+              "to": "publishedOnBase + 1"
+            },
+            {
+              "set": "publishedStaged",
+              "to": "publishedStaged + 1"
+            },
+            {
+              "set": "widening",
+              "to": "widening + 1"
+            },
+            {
+              "set": "wideningApproved",
+              "to": "wideningApproved + 1"
+            }
+          ]
+        },
+        {
+          "id": "drd-pub",
+          "from": "drd-open",
+          "to": "drd-open",
+          "on": "dfr-publish",
+          "guard": "event.base == live && event.staged == 1 && event.widens == 0",
+          "effects": [
+            {
+              "emit": "dfr-advanced",
+              "payload": {
+                "rev": "next"
+              }
+            },
+            {
+              "set": "live",
+              "to": "next"
+            },
+            {
+              "set": "liveContent",
+              "to": "event.content"
+            },
+            {
+              "set": "next",
+              "to": "next + 1"
+            },
+            {
+              "set": "published",
+              "to": "published + 1"
+            },
+            {
+              "set": "publishedOnBase",
+              "to": "publishedOnBase + 1"
+            },
+            {
+              "set": "publishedStaged",
+              "to": "publishedStaged + 1"
+            }
+          ]
+        },
+        {
+          "id": "drd-pub-stale",
+          "from": "drd-open",
+          "to": "drd-open",
+          "on": "dfr-publish",
+          "guard": "!(event.base == live)",
+          "effects": [
+            {
+              "emit": "dfr-refused",
+              "payload": {
+                "author": "event.author",
+                "reason": "1"
+              }
+            }
+          ]
+        },
+        {
+          "id": "drd-pub-unstaged-refused",
+          "from": "drd-open",
+          "to": "drd-open",
+          "on": "dfr-publish",
+          "guard": "event.staged == 0",
+          "effects": [
+            {
+              "emit": "dfr-refused",
+              "payload": {
+                "author": "event.author",
+                "reason": "3"
+              }
+            }
+          ]
+        },
+        {
+          "id": "drd-pub-unapproved-refused",
+          "from": "drd-open",
+          "to": "drd-open",
+          "on": "dfr-publish",
+          "effects": [
+            {
+              "emit": "dfr-refused",
+              "payload": {
+                "author": "event.author",
+                "reason": "2"
+              }
+            }
+          ]
+        },
+        {
+          "id": "drd-direct-refused",
+          "from": "drd-open",
+          "to": "drd-open",
+          "on": "dfr-direct",
+          "effects": [
+            {
+              "emit": "dfr-refused",
+              "payload": {
+                "author": "event.author",
+                "reason": "4"
+              }
+            }
+          ]
+        },
+        {
+          "id": "drd-rollback",
+          "from": "drd-open",
+          "to": "drd-open",
+          "on": "dfr-rollback",
+          "guard": "event.base == live && event.reversible == 1 && event.to == 1",
+          "effects": [
+            {
+              "emit": "dfr-advanced",
+              "payload": {
+                "rev": "next"
+              }
+            },
+            {
+              "set": "live",
+              "to": "next"
+            },
+            {
+              "set": "liveContent",
+              "to": "content1"
+            },
+            {
+              "set": "next",
+              "to": "next + 1"
+            },
+            {
+              "set": "published",
+              "to": "published + 1"
+            },
+            {
+              "set": "publishedOnBase",
+              "to": "publishedOnBase + 1"
+            },
+            {
+              "set": "publishedStaged",
+              "to": "publishedStaged + 1"
+            }
+          ]
+        },
+        {
+          "id": "drd-rollback-refused",
+          "from": "drd-open",
+          "to": "drd-open",
+          "on": "dfr-rollback",
+          "effects": [
+            {
+              "emit": "dfr-refused",
+              "payload": {
+                "author": "event.author",
+                "reason": "5"
+              }
+            }
+          ]
+        },
+        {
+          "id": "drd-fetch",
+          "from": "drd-open",
+          "to": "drd-open",
+          "on": "dfr-fetch",
+          "effects": [
+            {
+              "emit": "dfr-manifest",
+              "payload": {
+                "client": "event.client",
+                "rev": "live"
+              }
+            }
+          ]
+        },
+        {
+          "id": "drd-head",
+          "from": "drd-open",
+          "to": "drd-open",
+          "on": "dfr-heartbeat-q",
+          "effects": [
+            {
+              "emit": "dfr-pong",
+              "payload": {
+                "client": "event.client",
+                "rev": "live"
+              }
+            }
+          ]
+        },
+        {
+          "id": "drd-write-any",
+          "from": "drd-open",
+          "to": "drd-open",
+          "on": "dfr-write",
+          "faultOnly": true,
+          "guard": "!(event.rev == live)",
+          "description": "Defect: a write decided on another revision is let through.",
+          "effects": [
+            {
+              "set": "accepted",
+              "to": "accepted + 1"
+            }
+          ]
+        },
+        {
+          "id": "drd-write",
+          "from": "drd-open",
+          "to": "drd-open",
+          "on": "dfr-write",
+          "guard": "event.rev == live",
+          "effects": [
+            {
+              "set": "accepted",
+              "to": "accepted + 1"
+            },
+            {
+              "set": "acceptedOnLive",
+              "to": "acceptedOnLive + 1"
+            }
+          ]
+        },
+        {
+          "id": "drd-write-moved",
+          "from": "drd-open",
+          "to": "drd-open",
+          "on": "dfr-write",
+          "effects": [
+            {
+              "emit": "dfr-write-refused",
+              "payload": {
+                "client": "event.client"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dfr-client-flow",
+      "name": "A client of the tenant",
+      "subject": "web-application",
+      "initial": "drc-open",
+      "description": "A browser of the tenant. rev is the revision whose interface it draws and decides on. A notice that the live revision moved, a log head that names another revision, or a write refused because the definition moved makes it read the live interface; the person's typed text is kept (D-FE-13). A preview draws a candidate's revision.",
+      "variables": [
+        {
+          "name": "rev",
+          "type": "number",
+          "initial": 1
+        }
+      ],
+      "states": [
+        {
+          "id": "drc-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "drc-advanced",
+          "from": "drc-open",
+          "to": "drc-open",
+          "on": "dfr-advanced",
+          "guard": "!(event.rev == rev)",
+          "effects": [
+            {
+              "emit": "dfr-fetch",
+              "payload": {
+                "client": "1"
+              }
+            }
+          ]
+        },
+        {
+          "id": "drc-advanced-idle",
+          "from": "drc-open",
+          "to": "drc-open",
+          "on": "dfr-advanced"
+        },
+        {
+          "id": "drc-manifest",
+          "from": "drc-open",
+          "to": "drc-open",
+          "on": "dfr-manifest",
+          "effects": [
+            {
+              "set": "rev",
+              "to": "event.rev"
+            }
+          ]
+        },
+        {
+          "id": "drc-heartbeat",
+          "from": "drc-open",
+          "to": "drc-open",
+          "on": "dfr-heartbeat",
+          "effects": [
+            {
+              "emit": "dfr-heartbeat-q",
+              "payload": {
+                "client": "1"
+              }
+            }
+          ]
+        },
+        {
+          "id": "drc-pong-data-only",
+          "from": "drc-open",
+          "to": "drc-open",
+          "on": "dfr-pong",
+          "faultOnly": true,
+          "description": "Defect (the kernel today): the heartbeat compares the data head only, so a missed change of the definition is never read."
+        },
+        {
+          "id": "drc-pong-behind",
+          "from": "drc-open",
+          "to": "drc-open",
+          "on": "dfr-pong",
+          "guard": "!(event.rev == rev)",
+          "effects": [
+            {
+              "emit": "dfr-fetch",
+              "payload": {
+                "client": "1"
+              }
+            }
+          ]
+        },
+        {
+          "id": "drc-pong",
+          "from": "drc-open",
+          "to": "drc-open",
+          "on": "dfr-pong"
+        },
+        {
+          "id": "drc-save",
+          "from": "drc-open",
+          "to": "drc-open",
+          "on": "dfr-save",
+          "effects": [
+            {
+              "emit": "dfr-write",
+              "payload": {
+                "client": "1",
+                "rev": "rev"
+              }
+            }
+          ]
+        },
+        {
+          "id": "drc-moved",
+          "from": "drc-open",
+          "to": "drc-open",
+          "on": "dfr-write-refused",
+          "effects": [
+            {
+              "emit": "dfr-fetch",
+              "payload": {
+                "client": "1"
+              }
+            }
+          ]
+        },
+        {
+          "id": "drc-preview",
+          "from": "drc-open",
+          "to": "drc-open",
+          "on": "dfr-preview",
+          "effects": [
+            {
+              "set": "rev",
+              "to": "event.rev"
+            }
+          ]
+        }
+      ]
     }
   ],
   "faults": [
@@ -75108,6 +76775,129 @@
       "kind": "enable-transition",
       "transition": "fsc-cookie-only",
       "description": "The defect the request token bound to the session prevents (FE-114)."
+    },
+    {
+      "id": "ld-hint-lost",
+      "name": "Every hint is lost",
+      "kind": "drop-event",
+      "event": "ld-hint",
+      "realises": "fm-live-hint-lost",
+      "description": "No process is woken by an append; only ticks and resumes read the log."
+    },
+    {
+      "id": "ld-ticks-lost",
+      "name": "No process ticks",
+      "kind": "drop-event",
+      "event": "ld-tick",
+      "realises": "fm-live-hint-lost",
+      "description": "Shows that the tick is what makes a lost hint late rather than lost."
+    },
+    {
+      "id": "ld-append-lost",
+      "name": "An append is lost",
+      "kind": "drop-event",
+      "event": "ld-append",
+      "realises": "fm-database-failover",
+      "description": "The tenant database fails over and the append is not made: the request is answered as not written."
+    },
+    {
+      "id": "defect-ld-outbox-sweep",
+      "name": "Subscribers are told from a shared outbox",
+      "kind": "enable-transition",
+      "transition": "ldl-outbox-sweep",
+      "description": "The design D-LIVE-1 replaces: one job takes each entry out of a shared outbox."
+    },
+    {
+      "id": "defect-ld-no-read-a-hint",
+      "name": "Process A does not read the log on a hint",
+      "kind": "disable-transition",
+      "transition": "ldpa-hint",
+      "description": "With defect-ld-outbox-sweep: processes do not read the log themselves."
+    },
+    {
+      "id": "defect-ld-no-read-a-tick",
+      "name": "Process A does not read the log on a tick",
+      "kind": "disable-transition",
+      "transition": "ldpa-tick",
+      "description": "With defect-ld-outbox-sweep: processes do not read the log themselves."
+    },
+    {
+      "id": "defect-ld-no-read-b-hint",
+      "name": "Process B does not read the log on a hint",
+      "kind": "disable-transition",
+      "transition": "ldpb-hint",
+      "description": "With defect-ld-outbox-sweep: processes do not read the log themselves."
+    },
+    {
+      "id": "defect-ld-no-read-b-tick",
+      "name": "Process B does not read the log on a tick",
+      "kind": "disable-transition",
+      "transition": "ldpb-tick",
+      "description": "With defect-ld-outbox-sweep: processes do not read the log themselves."
+    },
+    {
+      "id": "defect-ld-fanout-early",
+      "name": "Process A tells its subscribers before the log holds the write",
+      "kind": "enable-transition",
+      "transition": "ldpa-fanout-early",
+      "description": "The defect LIV-002 forbids."
+    },
+    {
+      "id": "dfr-revision-notice-lost",
+      "name": "The notice of a new revision does not reach the client",
+      "kind": "drop-event",
+      "event": "dfr-advanced",
+      "realises": "fm-browser-notice-lost",
+      "description": "Its socket dropped or the tab was asleep when the revision moved."
+    },
+    {
+      "id": "defect-dfr-no-cas",
+      "name": "A publish is accepted on a stale base",
+      "kind": "enable-transition",
+      "transition": "drd-pub-no-cas",
+      "description": "DEF-002 forbids it."
+    },
+    {
+      "id": "defect-dfr-unapproved",
+      "name": "A widening is published without approval",
+      "kind": "enable-transition",
+      "transition": "drd-pub-unapproved",
+      "description": "DEF-003 forbids it."
+    },
+    {
+      "id": "defect-dfr-unstaged",
+      "name": "A draft is published unstaged",
+      "kind": "enable-transition",
+      "transition": "drd-pub-unstaged",
+      "description": "DEF-007 forbids it."
+    },
+    {
+      "id": "defect-dfr-direct",
+      "name": "A change bypasses the pipeline",
+      "kind": "enable-transition",
+      "transition": "drd-direct-apply",
+      "description": "DEF-001 forbids it."
+    },
+    {
+      "id": "defect-dfr-rollback-pointer",
+      "name": "A rollback restores no content",
+      "kind": "enable-transition",
+      "transition": "drd-rollback-pointer-only",
+      "description": "DEF-006 forbids it."
+    },
+    {
+      "id": "defect-dfr-write-any",
+      "name": "A write on another revision is let through",
+      "kind": "enable-transition",
+      "transition": "drd-write-any",
+      "description": "DEF-005 forbids it."
+    },
+    {
+      "id": "defect-dfr-pong-data-only",
+      "name": "The heartbeat ignores the definition",
+      "kind": "enable-transition",
+      "transition": "drc-pong-data-only",
+      "description": "DEF-004 forbids it; the web kernel does this today (refreshAfter on a pong that is behind reads the view, not the manifest)."
     }
   ],
   "scenarios": [
@@ -94050,6 +95840,438 @@
           }
         }
       ]
+    },
+    {
+      "id": "ld-cross-process",
+      "name": "Writes through one process, a subscriber on another",
+      "description": "The subscriber is attached to B; two writes are committed through A. B reads them from the log when the hints arrive.",
+      "behaviors": [
+        "ld-log-flow",
+        "ld-proc-a-flow",
+        "ld-proc-b-flow",
+        "ld-client-flow"
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": [],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ld-commit",
+          "payload": {
+            "proc": "a"
+          }
+        },
+        {
+          "at": 1,
+          "event": "ld-commit",
+          "payload": {
+            "proc": "a"
+          }
+        },
+        {
+          "at": 4,
+          "event": "ld-tick",
+          "payload": {
+            "proc": "a"
+          }
+        },
+        {
+          "at": 6,
+          "event": "ld-tick",
+          "payload": {
+            "proc": "b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ld-hints-lost",
+      "name": "Every hint is lost",
+      "description": "As ld-cross-process, with no hint reaching any process: B reads the log on its tick.",
+      "behaviors": [
+        "ld-log-flow",
+        "ld-proc-a-flow",
+        "ld-proc-b-flow",
+        "ld-client-flow"
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": [
+        "ld-hint-lost"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ld-commit",
+          "payload": {
+            "proc": "a"
+          }
+        },
+        {
+          "at": 1,
+          "event": "ld-commit",
+          "payload": {
+            "proc": "a"
+          }
+        },
+        {
+          "at": 4,
+          "event": "ld-tick",
+          "payload": {
+            "proc": "a"
+          }
+        },
+        {
+          "at": 4,
+          "event": "ld-tick",
+          "payload": {
+            "proc": "b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ld-process-replaced",
+      "name": "The subscriber's process stops",
+      "description": "The subscriber is on B and hears nothing (hints lost); B stops, and the client reconnects to A, resuming from the last entry it heard. A, which wrote the entries, replays them.",
+      "behaviors": [
+        "ld-log-flow",
+        "ld-proc-a-flow",
+        "ld-proc-b-flow",
+        "ld-client-flow"
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": [
+        "ld-hint-lost"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ld-commit",
+          "payload": {
+            "proc": "a"
+          }
+        },
+        {
+          "at": 1,
+          "event": "ld-commit",
+          "payload": {
+            "proc": "b"
+          }
+        },
+        {
+          "at": 3,
+          "event": "ld-reconnect",
+          "payload": {
+            "to": "a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ld-append-fails",
+      "name": "An append is lost",
+      "description": "The subscriber reconnects to A; a write through A is not appended (the database failed over) and a second one is.",
+      "behaviors": [
+        "ld-log-flow",
+        "ld-proc-a-flow",
+        "ld-proc-b-flow",
+        "ld-client-flow"
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": [
+        "ld-append-lost"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ld-reconnect",
+          "payload": {
+            "to": "a"
+          }
+        },
+        {
+          "at": 1,
+          "event": "ld-commit",
+          "payload": {
+            "proc": "a"
+          }
+        },
+        {
+          "at": 3,
+          "event": "ld-tick",
+          "payload": {
+            "proc": "a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dfr-two-drafts",
+      "name": "Two drafts against one revision",
+      "description": "Authors 1 and 2 both draft against revision 1 and publish at the same moment. Whichever publish lands first is accepted; the other names a base that is no longer live and is refused. The refused author rebases on revision 2, stages again and publishes.",
+      "behaviors": [
+        "dfr-def-flow",
+        "dfr-client-flow"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [],
+      "steps": [
+        {
+          "at": 0,
+          "event": "dfr-publish",
+          "payload": {
+            "author": 1,
+            "base": 1,
+            "content": 2,
+            "widens": 0,
+            "approved": 0,
+            "staged": 1
+          }
+        },
+        {
+          "at": 0,
+          "event": "dfr-publish",
+          "payload": {
+            "author": 2,
+            "base": 1,
+            "content": 3,
+            "widens": 0,
+            "approved": 0,
+            "staged": 1
+          }
+        },
+        {
+          "at": 3,
+          "event": "dfr-publish",
+          "payload": {
+            "author": 2,
+            "base": 2,
+            "content": 3,
+            "widens": 0,
+            "approved": 0,
+            "staged": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "dfr-widening",
+      "name": "A candidate that widens access",
+      "description": "A staged candidate whose impact report says someone gains access is refused without an owner's approval, then published with it.",
+      "behaviors": [
+        "dfr-def-flow",
+        "dfr-client-flow"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [],
+      "steps": [
+        {
+          "at": 0,
+          "event": "dfr-publish",
+          "payload": {
+            "author": 1,
+            "base": 1,
+            "content": 2,
+            "widens": 1,
+            "approved": 0,
+            "staged": 1
+          }
+        },
+        {
+          "at": 2,
+          "event": "dfr-publish",
+          "payload": {
+            "author": 1,
+            "base": 1,
+            "content": 2,
+            "widens": 1,
+            "approved": 1,
+            "staged": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "dfr-unstaged",
+      "name": "A draft sent without staging, and a direct change",
+      "description": "A draft is published without being staged and is refused; a definition change is sent outside the pipeline and is refused; the staged candidate is published.",
+      "behaviors": [
+        "dfr-def-flow",
+        "dfr-client-flow"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [],
+      "steps": [
+        {
+          "at": 0,
+          "event": "dfr-publish",
+          "payload": {
+            "author": 1,
+            "base": 1,
+            "content": 2,
+            "widens": 0,
+            "approved": 0,
+            "staged": 0
+          }
+        },
+        {
+          "at": 1,
+          "event": "dfr-direct",
+          "payload": {
+            "author": 1
+          }
+        },
+        {
+          "at": 2,
+          "event": "dfr-publish",
+          "payload": {
+            "author": 1,
+            "base": 1,
+            "content": 2,
+            "widens": 0,
+            "approved": 0,
+            "staged": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "dfr-notice-lost",
+      "name": "The notice of a publish is lost",
+      "description": "Revision 2 is published while the client's notice is lost; the client's heartbeat finds the log names another revision and reads the interface again.",
+      "behaviors": [
+        "dfr-def-flow",
+        "dfr-client-flow"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "dfr-revision-notice-lost"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "dfr-publish",
+          "payload": {
+            "author": 1,
+            "base": 1,
+            "content": 2,
+            "widens": 0,
+            "approved": 0,
+            "staged": 1
+          }
+        },
+        {
+          "at": 3,
+          "event": "dfr-heartbeat",
+          "payload": {
+            "client": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "dfr-save-across-publish",
+      "name": "A save decided on the revision before",
+      "description": "Revision 2 is published and the client's notice is lost. The person saves: the write names revision 1 and is refused as the definition having moved; the client reads revision 2 and the person saves again.",
+      "behaviors": [
+        "dfr-def-flow",
+        "dfr-client-flow"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [
+        "dfr-revision-notice-lost"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "dfr-publish",
+          "payload": {
+            "author": 1,
+            "base": 1,
+            "content": 2,
+            "widens": 0,
+            "approved": 0,
+            "staged": 1
+          }
+        },
+        {
+          "at": 2,
+          "event": "dfr-save",
+          "payload": {
+            "client": 1
+          }
+        },
+        {
+          "at": 5,
+          "event": "dfr-save",
+          "payload": {
+            "client": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "dfr-preview-write",
+      "name": "A write from a preview",
+      "description": "The client previews candidate revision 9 and saves; the write is refused, since a preview never writes.",
+      "behaviors": [
+        "dfr-def-flow",
+        "dfr-client-flow"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [],
+      "steps": [
+        {
+          "at": 0,
+          "event": "dfr-preview",
+          "payload": {
+            "client": 1,
+            "rev": 9
+          }
+        },
+        {
+          "at": 1,
+          "event": "dfr-save",
+          "payload": {
+            "client": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "dfr-rollback-first",
+      "name": "A rollback to revision 1",
+      "description": "Revision 2 is published; it is rolled back to revision 1 as revision 3, whose content is revision 1's.",
+      "behaviors": [
+        "dfr-def-flow",
+        "dfr-client-flow"
+      ],
+      "faultModel": "fault-model-browser",
+      "faults": [],
+      "steps": [
+        {
+          "at": 0,
+          "event": "dfr-publish",
+          "payload": {
+            "author": 1,
+            "base": 1,
+            "content": 5,
+            "widens": 0,
+            "approved": 0,
+            "staged": 1
+          }
+        },
+        {
+          "at": 2,
+          "event": "dfr-rollback",
+          "payload": {
+            "author": 1,
+            "base": 2,
+            "to": 1,
+            "reversible": 1
+          }
+        }
+      ]
     }
   ],
   "failureModes": [
@@ -94095,7 +96317,8 @@
     {"id":"fm-browser-tab-frozen","name":"A tab is frozen","kind":"stop","target":"web-application","scope":"process","rate":{"value":1,"per":"hour","source":"a-planning-rates"},"description":"The browser freezes a background tab, or keeps it in the back/forward cache: it runs nothing, its timers stop, and it resumes later with its memory intact.","modelling":"exercised"},
     {"id":"fm-browser-session-ended-elsewhere","name":"A browser's session ends at the server","kind":"other","target":"identity-service","scope":"instance","rate":{"value":1,"per":"day","source":"a-planning-rates"},"description":"The session a page believes it holds has expired or was revoked; the page learns it only from an unauthenticated answer.","modelling":"exercised"},
     {"id":"fm-browser-new-build","name":"A new build reaches an open browser","kind":"other","target":"web-application","scope":"process","rate":{"value":1,"per":"day","source":"a-planning-rates"},"description":"A deploy installs a new service worker while tabs of the old build are open and working.","modelling":"exercised"},
-    {"id":"fm-tenant-reader-behind","name":"A tenant follower falls behind the log","kind":"delay","target":"tenant-reader","scope":"process","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A follower of a tenant's log receives its durable batches late (a slow replica, a network delay or a restart).","modelling":"exercised"}
+    {"id":"fm-tenant-reader-behind","name":"A tenant follower falls behind the log","kind":"delay","target":"tenant-reader","scope":"process","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A follower of a tenant's log receives its durable batches late (a slow replica, a network delay or a restart).","modelling":"exercised"},
+    {"id":"fm-live-hint-lost","name":"A hint that a tenant's log advanced is lost","kind":"loss","target":"runtime","scope":"instance","rate":{"value":1,"per":"day","source":"a-planning-rates"},"description":"The notification that wakes the processes serving a tenant's subscribers does not reach one or all of them: a dropped database connection, a full queue.","modelling":"exercised"}
   ],
   "faultModels": [
     {"id":"fault-model-operations","name":"Operations fault model","environment":"env-cloud","description":"The failures of dependencies, data, load and change that the operations requirements answer. Their rates are planning estimates.","modes":["fm-identity-outage","fm-control-database-outage","fm-database-failover","fm-clock-step-back","fm-cdn-outage","fm-mail-outage","fm-key-service-outage","fm-poison-event","fm-trigger-loop","fm-automation-worker-partition","fm-bad-deploy","fm-bad-layout-change","fm-disk-full","fm-certificate-expiry","fm-zone-loss","fm-migration-interrupted","fm-move-copy-fails","fm-failed-switch","fm-move-concurrent-write"],"bounds":[{"scope":"zone","maxConcurrent":1,"source":"d-23"}]},
