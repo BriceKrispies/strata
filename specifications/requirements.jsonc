@@ -10347,6 +10347,28 @@
         "m-dfr-only-staged-published"
       ],
       "realisation": "construction"
+    },
+    {
+      "id": "cms-2992",
+      "kind": "requirement",
+      "ref": "CMS-2992",
+      "statement": "The editor of a record type SHALL refuse a draft only where the kernel, given the same draft, reader and time, refuses it. The record rules SHALL carry every input the kernel uses to complete a record before it checks it: for each readable field, its default as printed rule text, or that the server decides the default when it follows a reference, and the normalisation its text is stored in; and the page SHALL complete a draft as the kernel does, a field a create leaves out taking its default, a field sent empty taking none, and text taking its stored form before limits and constraints are checked. A check the page cannot complete as the kernel does is undecided, never a refusal.",
+      "rationale": "A page that refuses what the kernel would accept blocks the person with no request ever sent, so no disagreement (the server refusing what the page passed) can show it: the page refused every new article because the rules did not carry the default of its status. The check is sound only if the page reads everything the kernel reads; what it cannot read it leaves undecided.",
+      "evaluate": {
+        "method": "property"
+      },
+      "area": "07-content",
+      "section": "Arithmetic and time in rules",
+      "lifecycle": "active",
+      "boundary": "b-1",
+      "boundaryDetail": "`tenant rule language`; editor-record-rules",
+      "traces": [
+        "g-20",
+        "d-7360"
+      ],
+      "milestone": 2,
+      "inSection": "sec-composition-2",
+      "realisation": "checked"
     }
   ],
   "caseTables": [

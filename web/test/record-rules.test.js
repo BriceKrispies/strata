@@ -53,15 +53,45 @@ test('a missing required field and a value over a limit fail in the kernel\'s wo
   assert.equal(MESSAGES.stringTooLong(21, 20), verdict.failed[2].detail);
 });
 
-test('a create that leaves a required field out is the server\'s to fill from its default, an update is not', () => {
-  // The new-article form sends no status: the server starts the post in its default state.
+test('a create that leaves a field out takes its default as the kernel does; one sent empty takes none', () => {
+  // Verifies: CMS-2992 (cases written by hand; the kernel-differential table is record_rules_differential.rs)
+  // The new-article form sends no status: the kernel starts the post in its default, and so does the page.
+  const withDefault = rules({ fields: rules().fields.map((f) => (f.id === 'status' ? { ...f, default: rule("'draft'") } : f)) });
   const { status: _status, ...created } = complete;
-  const verdict = checkRecord(rules(), draftOf({ op: 'create', fields: created }, null), { roles: ['author'], now: 5 });
-  assert.deepEqual(verdict.failed, []);
-  assert.ok(verdict.undecided.some((u) => u.rule === 'required:post.status'));
-  // Sent empty, it is refused here; on an update the stored record has no default to fall back on.
-  assert.deepEqual(checkRecord(rules(), { ...created, status: null }, {}).failed, [{ rule: 'required:post.status', detail: 'a value is required' }]);
-  assert.deepEqual(checkRecord(rules(), created, { old: { ...created } }).failed, [{ rule: 'required:post.status', detail: 'a value is required' }]);
+  const verdict = checkRecord(withDefault, draftOf({ op: 'create', fields: created }, null), { roles: ['author'], now: 5 });
+  assert.deepEqual(verdict, { failed: [], undecided: [{ rule: 'unique:post.slug', reason: 'whether another record has this value is the server\'s' }] });
+  // Sent empty, it takes no default and is refused; an update has no default to fall back on.
+  assert.deepEqual(checkRecord(withDefault, { ...created, status: null }, {}).failed, [{ rule: 'required:post.status', detail: 'a value is required' }]);
+  // The request's null stays in a create's draft as sent empty; on an update it unsets the stored value.
+  assert.deepEqual(draftOf({ op: 'create', fields: { ...created, status: null } }, null), { ...created, status: null });
+  assert.deepEqual(checkRecord(withDefault, draftOf({ op: 'create', fields: { ...created, status: null } }, null), {}).failed, [{ rule: 'required:post.status', detail: 'a value is required' }]);
+  assert.deepEqual(checkRecord(withDefault, created, { old: { ...created } }).failed, [{ rule: 'required:post.status', detail: 'a value is required' }]);
+  // A required field with no default, left out of a create, is refused.
+  assert.deepEqual(checkRecord(rules(), created, {}).failed, [{ rule: 'required:post.status', detail: 'a value is required' }]);
+  // A default the server evaluates (it follows a reference) leaves the field undecided, never refused.
+  const serverDefault = rules({ fields: rules().fields.map((f) => (f.id === 'status' ? { ...f, default: null, default_server_decides: true } : f)) });
+  const left = checkRecord(serverDefault, created, {});
+  assert.deepEqual(left.failed, []);
+  assert.ok(left.undecided.some((u) => u.rule === 'type:post.status'));
+  // A default that fails to evaluate is the kernel's evaluation error.
+  const overflow = rules({ fields: rules().fields.map((f) => (f.id === 'status' ? { ...f, type: 'int', type_name: 'int', default: rule('9007199254740991 + 1') } : f)) });
+  assert.equal(checkRecord(overflow, created, {}).failed[0].rule, 'default:post.status');
+});
+
+test('text is checked in the form its field stores it in', () => {
+  // Verifies: CMS-2992
+  // 'e' + combining acute is 3 bytes; its NFC form is 2. A limit of 2 bytes passes the stored form.
+  const nfc = rules({ limits: { ...rules().limits, string_bytes: 2 }, constraints: [], fields: rules().fields.map((f) => (f.id === 'body' ? { ...f, normalise: 'nfc' } : f)) });
+  const draft = { body: 'e\u0301' };
+  assert.ok(!checkRecord(nfc, draft, { old: draft }).failed.some((f) => f.rule === 'limit:post.body'));
+  // Without its form the same text is over the limit.
+  const plain = rules({ limits: nfc.limits, constraints: [] });
+  assert.ok(checkRecord(plain, draft, { old: draft }).failed.some((f) => f.rule === 'limit:post.body'));
+  // The emoji form adds characters the page does not compute: over a limit it is the server's.
+  const emoji = rules({ limits: nfc.limits, constraints: [], fields: rules().fields.map((f) => (f.id === 'body' ? { ...f, normalise: 'emoji' } : f)) });
+  const over = checkRecord(emoji, { body: 'abc' }, { old: { body: 'abc' } });
+  assert.ok(!over.failed.some((f) => f.rule === 'limit:post.body'));
+  assert.ok(over.undecided.some((u) => u.rule === 'limit:post.body'));
 });
 
 test('a constraint is violated only by false, and says its message and its rule', () => {

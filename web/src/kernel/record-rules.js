@@ -41,7 +41,7 @@ function debugState(/** @type {string | null} */ state) {
 class Undecided extends Error {}
 
 /**
- * @typedef {{ id: string, label: string, type: string, type_name: string, required: boolean, unique: boolean }} RuleField
+ * @typedef {{ id: string, label: string, type: string, type_name: string, required: boolean, unique: boolean, default?: string | null, default_server_decides?: boolean, normalise?: 'nfc' | 'emoji' | null }} RuleField
  * @typedef {{ name: string, from: string, to: string, guard: string | null, server_decides: boolean, sets: string[] }} RuleStep
  * @typedef {{ id: string, field: string, initial: string[], state: string | null, transitions: RuleStep[] }} RuleFlow
  * @typedef {{ object: string, fields: RuleField[], limits: { string_bytes: number, list_items: number, unique_bytes: number, record_bytes: number }, constraints: { id: string, rule: string, message: string }[], workflows: RuleFlow[] }} RecordRules
@@ -187,6 +187,40 @@ function run(text, env) {
 }
 
 /**
+ * The value of a field's default, evaluated as the kernel does with no record, or its
+ * evaluation error in the kernel's words; a thrown `Undecided` when the page cannot.
+ * @param {string} text
+ * @param {ReturnType<typeof envOf>} env
+ * @returns {{ value: any } | { error: string }}
+ */
+function valueOfDefault(text, env) {
+  let expr;
+  try {
+    expr = parse(text);
+  } catch (e) {
+    if (e instanceof ParseError) throw new Undecided(`the page cannot read the default: ${e.message}`);
+    throw e;
+  }
+  try {
+    return { value: evaluate(expr, env) };
+  } catch (e) {
+    if (e instanceof EvalError) return { error: e.message };
+    throw e;
+  }
+}
+
+/**
+ * A value in the form its field stores text in (`normalise::normalise_fields`): NFC for both
+ * forms; the emoji form's added characters are not computed here (see `unsure`).
+ * @param {'nfc' | 'emoji' | null} form
+ * @param {any} value
+ */
+function storedForm(form, value) {
+  if (form === null || typeof value !== 'object' || value === null || typeof value.Str !== 'string') return value;
+  return { Str: value.Str.normalize('NFC') };
+}
+
+/**
  * Check a draft record against what the server sent of the record type.
  * @param {RecordRules} rules
  * @param {Record<string, unknown>} draft The record as it would be stored, wire form; null or absent is unset.
@@ -207,27 +241,48 @@ export function checkRecord(rules, draft, context = {}) {
   const stored = new Map();
   const old = context.old ?? null;
 
+  // The page completes the draft as the kernel does before it checks it (CMS-2992,
+  // `transition::create_record`): a field a create leaves out takes its default, evaluated with
+  // no record; a field sent empty takes none; text takes the form its field stores it in.
+  /** @type {Set<string>} */
+  const unsure = new Set();
+  const defaults = envOf({ record: null, old: null, draft: new Map() }, who);
   for (const field of rules.fields) {
     const at = `${name}.${field.id}`;
     let value;
     try {
       value = valueOf(field.type_name, draft[field.id]);
       if (old) stored.set(field.id, valueOf(field.type_name, old[field.id]));
+      if (!old && !Object.hasOwn(draft, field.id)) {
+        if (field.default_server_decides) throw new Undecided('a default the server evaluates');
+        if (typeof field.default === 'string') {
+          const made = valueOfDefault(field.default, defaults);
+          if ('error' in made) {
+            failed.push({ rule: `default:${at}`, detail: `default of ${field.id}: ${made.error}` });
+            continue;
+          }
+          value = made.value;
+        }
+      }
+      value = storedForm(field.normalise ?? null, value);
     } catch (e) {
       if (!(e instanceof Undecided)) throw e;
       undecided.push({ rule: `type:${at}`, reason: e.message });
       continue;
     }
     values.set(field.id, value);
+    // The emoji form adds characters the page does not compute; a check of its length or of a
+    // rule that reads it is the server's when the page would refuse it.
+    if (field.normalise === 'emoji') unsure.add(field.id);
     if (value === 'Null') {
-      // A create that leaves a field out entirely gets the field's default, which the server
-      // applies and the rules do not carry (a workflow's status starts as its default state):
-      // whether it is then present is the server's to decide. A field sent empty is refused here.
-      if (field.required && !old && !Object.hasOwn(draft, field.id)) undecided.push({ rule: `required:${at}`, reason: 'a default the server applies' });
-      else if (field.required) failed.push({ rule: `required:${at}`, detail: MESSAGES.required() });
+      if (field.required) failed.push({ rule: `required:${at}`, detail: MESSAGES.required() });
       continue;
     }
     const problem = valueProblem(value, rules.limits);
+    if (problem && unsure.has(field.id)) {
+      undecided.push({ rule: `limit:${at}`, reason: 'a text stored in a form the page does not compute' });
+      continue;
+    }
     if (problem) {
       failed.push({ rule: `limit:${at}`, detail: problem });
       continue;
@@ -300,6 +355,8 @@ export function checkRecord(rules, draft, context = {}) {
         // A workflow step assigns fields before the constraints run; their final values are the server's.
         if ([...read].some((field) => assigned.has(field))) throw new Undecided('a field a workflow step assigns');
         const outcome = run(constraint.rule, env);
+        const refused = 'error' in outcome || outcome.result === 'false';
+        if (refused && [...read].some((field) => unsure.has(field))) throw new Undecided('a text stored in a form the page does not compute');
         if ('error' in outcome) failed.push({ rule, detail: MESSAGES.evaluation(constraint.rule, outcome.error) });
         else if (outcome.result === 'false') failed.push({ rule, detail: MESSAGES.constraint(constraint.message, constraint.rule) });
       } catch (e) {
@@ -314,7 +371,9 @@ export function checkRecord(rules, draft, context = {}) {
 
 /**
  * The draft of an editor submission: the fields of the records request the form makes, over the
- * stored record's on an update (a field the request sends as null is unset).
+ * stored record's on an update. A field the request sends as null is unset on an update; on a
+ * create it stays in the draft as sent empty, because the kernel gives a default only to a field
+ * the create leaves out (CMS-2992, `transition::create_record`).
  * @param {{ op?: string, fields?: Record<string, unknown> } | undefined} body The records request's body.
  * @param {Record<string, unknown> | null} stored
  * @returns {Record<string, unknown>}
@@ -322,8 +381,9 @@ export function checkRecord(rules, draft, context = {}) {
 export function draftOf(body, stored) {
   /** @type {Record<string, unknown>} */
   const draft = body?.op === 'update' && stored ? { ...stored } : {};
+  const update = body?.op === 'update' && stored;
   for (const [field, value] of Object.entries(body?.fields ?? {})) {
-    if (value === null) delete draft[field];
+    if (value === null && update) delete draft[field];
     else draft[field] = value;
   }
   return draft;

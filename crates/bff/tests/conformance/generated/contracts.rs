@@ -1287,6 +1287,21 @@ pub const TYPES: &[TypeDecl] = &[
                 ty: Ty::Bool,
                 optional: false,
             },
+            Field {
+                wire: "default",
+                ty: Ty::Text,
+                optional: true,
+            },
+            Field {
+                wire: "default_server_decides",
+                ty: Ty::Bool,
+                optional: false,
+            },
+            Field {
+                wire: "normalise",
+                ty: Ty::Text,
+                optional: true,
+            },
         ]),
     },
     TypeDecl {

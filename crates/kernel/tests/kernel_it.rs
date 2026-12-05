@@ -87,6 +87,9 @@ mod computed;
 #[path = "role_widening.rs"]
 mod role_widening;
 
+#[path = "record_rules_differential.rs"]
+mod record_rules_differential;
+
 #[path = "role_duties.rs"]
 mod role_duties;
 #[path = "visibility.rs"]
