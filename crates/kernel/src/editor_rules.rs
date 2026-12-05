@@ -4,7 +4,9 @@
 //! The answer is for one reader. It carries, for the fields the reader may read: the field's
 //! shape, required flag and size limits; the type's constraints as printed rule text; and, for a
 //! workflow field, the transitions out of the record's current state with their guards as text.
-//! It carries nothing about a field the reader may not read. The decision which fields those are
+//! It carries nothing about a field the reader may not read. It carries every input the kernel
+//! uses to complete a record before it checks it (each readable field's default, CMS-2992), so the
+//! page refuses a draft only where the kernel would. The decision which fields those are
 //! is [`crate::read::redact`], the one a read makes: the stored record is trimmed by it with every
 //! field that has a `read` rule present, and a field that did not survive is not described, not
 //! named by a constraint or a guard, and has no `read` rule sent. A constraint or guard that
@@ -135,6 +137,14 @@ pub fn record_rules(
         .values()
         .filter(|field| readable.contains(&field.id))
         .map(|field| {
+            // The default a create that leaves the field out gets (CMS-2992): the page completes
+            // a new record with it as `transition::create_record` does before any check, so that
+            // it never refuses a draft the kernel would complete and accept. A default that
+            // follows a reference is the server's to evaluate.
+            let open = field
+                .default
+                .as_ref()
+                .is_none_or(|default| sendable(default, &readable));
             json!({
                 "id": field.id.as_str(),
                 "label": field.label,
@@ -142,6 +152,13 @@ pub fn record_rules(
                 "type_name": field.ty.name(),
                 "required": field.required,
                 "unique": field.unique,
+                "default": field.default.as_ref().filter(|_| open).map(|d| d.to_string()),
+                "default_server_decides": !open,
+                // The form the kernel stores the text in before it checks limits and constraints.
+                "normalise": field.normalise.map(|form| match form {
+                    crate::types::Normalisation::Nfc => "nfc",
+                    crate::types::Normalisation::Emoji => "emoji",
+                }),
             })
         })
         .collect();
