@@ -328,18 +328,127 @@ pub fn session_view(tenant: &TenantState, identity: &Identity) -> SessionView {
     }
 }
 
+/// The Argon2id cost of a hash: memory in KiB, iterations and lanes (WG-6321).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Argon2Cost {
+    pub memory_kib: u32,
+    pub iterations: u32,
+    pub parallelism: u32,
+}
+
+/// The least cost the backend starts with: OWASP's minimum for Argon2id (19 MiB, two iterations,
+/// one lane). It is also the default, which is the cost every hash made before this was
+/// configurable has.
+pub const ARGON2_FLOOR: Argon2Cost = Argon2Cost {
+    memory_kib: 19 * 1024,
+    iterations: 2,
+    parallelism: 1,
+};
+
+/// Whether `cost` is at or above the floor and is one Argon2 can run with. A cost that is not is
+/// a refusal to start.
+pub fn check_argon2_cost(cost: Argon2Cost) -> Result<(), String> {
+    if cost.memory_kib < ARGON2_FLOOR.memory_kib {
+        return Err(format!(
+            "the Argon2 memory cost is {} KiB, below the floor of {} KiB (19 MiB)",
+            cost.memory_kib, ARGON2_FLOOR.memory_kib
+        ));
+    }
+    if cost.iterations < ARGON2_FLOOR.iterations {
+        return Err(format!(
+            "the Argon2 iterations are {}, below the floor of {}",
+            cost.iterations, ARGON2_FLOOR.iterations
+        ));
+    }
+    if cost.parallelism < ARGON2_FLOOR.parallelism {
+        return Err(format!(
+            "the Argon2 parallelism is {}, below the floor of {}",
+            cost.parallelism, ARGON2_FLOOR.parallelism
+        ));
+    }
+    argon2_at(cost).map(|_| ()).map_err(|e| e.to_string())
+}
+
+/// Argon2id, version 19, at `cost`.
+fn argon2_at(cost: Argon2Cost) -> Result<Argon2<'static>, argon2::Error> {
+    let params = argon2::Params::new(cost.memory_kib, cost.iterations, cost.parallelism, None)?;
+    Ok(Argon2::new(
+        argon2::Algorithm::Argon2id,
+        argon2::Version::V0x13,
+        params,
+    ))
+}
+
+/// The cost new hashes are made with: the backend's configuration, set once as it starts
+/// (`STRATA_ARGON2_COST_*`). Verification reads each hash's own parameters from its PHC string.
+static COST: std::sync::RwLock<Argon2Cost> = std::sync::RwLock::new(ARGON2_FLOOR);
+
+/// Make `cost` the cost of new hashes. The backend calls this as it starts.
+pub fn set_argon2_cost(cost: Argon2Cost) {
+    *COST
+        .write()
+        .unwrap_or_else(|poisoned| poisoned.into_inner()) = cost;
+}
+
+/// The cost new hashes are made with.
+pub fn argon2_cost() -> Argon2Cost {
+    *COST.read().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
 /// Implements: H-001
 pub fn hash_password(password: &str) -> Result<String, ApiError> {
+    hash_password_with(argon2_cost(), password)
+}
+
+/// A hash of `password` at `cost`, with a fresh salt (H-001).
+pub fn hash_password_with(cost: Argon2Cost, password: &str) -> Result<String, ApiError> {
     let mut salt = [0u8; 16];
     getrandom::getrandom(&mut salt)
         .map_err(|e| ApiError::new(ErrorCode::Unavailable, e.to_string()))?;
     let salt = SaltString::encode_b64(&salt)
         .map_err(|e| ApiError::new(ErrorCode::Internal, e.to_string()))?;
-    // `Argon2::default()` is Argon2id, version 19.
-    Argon2::default()
+    argon2_at(cost)
+        .map_err(|e| ApiError::new(ErrorCode::Internal, e.to_string()))?
         .hash_password(password.as_bytes(), &salt)
         .map(|hash| hash.to_string())
         .map_err(|e| ApiError::new(ErrorCode::Internal, e.to_string()))
+}
+
+/// The hash to store in place of `stored` after `password` opened it: `None` when `stored` already
+/// has `cost`, else `password` hashed at `cost` (WG-6321).
+pub(crate) fn upgraded_password_hash_with(
+    cost: Argon2Cost,
+    password: &str,
+    stored: &str,
+) -> Result<Option<String>, ApiError> {
+    if hash_is_at(cost, stored) {
+        Ok(None)
+    } else {
+        hash_password_with(cost, password).map(Some)
+    }
+}
+
+/// [`upgraded_password_hash_with`] at the configured cost.
+pub(crate) fn upgraded_password_hash(
+    password: &str,
+    stored: &str,
+) -> Result<Option<String>, ApiError> {
+    upgraded_password_hash_with(argon2_cost(), password, stored)
+}
+
+/// Whether a stored PHC string is Argon2id version 19 with the parameters of `cost`.
+fn hash_is_at(cost: Argon2Cost, stored: &str) -> bool {
+    let Ok(parsed) = PasswordHash::new(stored) else {
+        return false;
+    };
+    let Ok(params) = argon2::Params::try_from(&parsed) else {
+        return false;
+    };
+    parsed.algorithm == argon2::ARGON2ID_IDENT
+        && parsed.version == Some(19)
+        && params.m_cost() == cost.memory_kib
+        && params.t_cost() == cost.iterations
+        && params.p_cost() == cost.parallelism
 }
 
 /// Implements: H-002
@@ -365,7 +474,7 @@ pub(crate) fn is_password(password: &str, stored: &str) -> bool {
 }
 
 /// A hash to verify against when the login does not exist, so that a miss costs the same as a
-/// wrong password (IDN-255).
+/// wrong password (IDN-255). It is made at the configured cost, the first time it is needed.
 pub(crate) fn decoy_hash() -> &'static str {
     static DECOY: std::sync::OnceLock<String> = std::sync::OnceLock::new();
     DECOY.get_or_init(|| hash_password("decoy-password").unwrap_or_default())
@@ -807,5 +916,76 @@ mod tests {
         assert!(is_password("scs_legacy", &stored));
         assert!(!is_password("scs_other", &stored));
         assert!(!is_argon2_secret("sha256$00"), "a digest is not Argon2");
+    }
+
+    /// Verifies: H-001 (WG-6321): a new hash has the configured parameters and verifies.
+    #[test]
+    fn a_new_hash_takes_the_configured_cost() {
+        let cost = Argon2Cost {
+            memory_kib: 32 * 1024,
+            iterations: 3,
+            parallelism: 2,
+        };
+        let stored = hash_password_with(cost, "correct horse").unwrap();
+        assert!(
+            stored.starts_with("$argon2id$v=19$m=32768,t=3,p=2$"),
+            "{stored}"
+        );
+        assert!(verify_password("correct horse", &stored));
+        let default = hash_password_with(ARGON2_FLOOR, "correct horse").unwrap();
+        assert!(
+            default.starts_with("$argon2id$v=19$m=19456,t=2,p=1$"),
+            "{default}"
+        );
+    }
+
+    /// Verifies: H-002 (WG-6321): a hash made with other parameters verifies, and is upgraded
+    /// after the check to the configured parameters, and is left alone once they match.
+    #[test]
+    fn a_hash_with_old_parameters_verifies_and_is_upgraded_once() {
+        let old = hash_password_with(ARGON2_FLOOR, "correct horse").unwrap();
+        let cost = Argon2Cost {
+            memory_kib: 32 * 1024,
+            iterations: 3,
+            parallelism: 1,
+        };
+        assert!(verify_password("correct horse", &old));
+        let upgraded = upgraded_password_hash_with(cost, "correct horse", &old)
+            .unwrap()
+            .expect("the parameters differ, so it is upgraded");
+        assert!(
+            upgraded.starts_with("$argon2id$v=19$m=32768,t=3,p=1$"),
+            "{upgraded}"
+        );
+        assert!(verify_password("correct horse", &upgraded));
+        assert!(
+            upgraded_password_hash_with(cost, "correct horse", &upgraded)
+                .unwrap()
+                .is_none()
+        );
+    }
+
+    /// Verifies: H-001 (WG-6321): a cost below the floor, or one Argon2 cannot run, is refused.
+    #[test]
+    fn a_cost_below_the_floor_is_refused() {
+        assert!(check_argon2_cost(ARGON2_FLOOR).is_ok());
+        let at = |memory_kib, iterations, parallelism| Argon2Cost {
+            memory_kib,
+            iterations,
+            parallelism,
+        };
+        assert!(check_argon2_cost(at(18 * 1024, 2, 1)).is_err(), "memory");
+        assert!(
+            check_argon2_cost(at(19 * 1024, 1, 1)).is_err(),
+            "iterations"
+        );
+        assert!(
+            check_argon2_cost(at(19 * 1024, 2, 0)).is_err(),
+            "parallelism"
+        );
+        assert!(
+            check_argon2_cost(at(19 * 1024, 2, 1)).is_ok(),
+            "the floor itself"
+        );
     }
 }

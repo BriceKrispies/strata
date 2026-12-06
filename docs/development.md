@@ -245,6 +245,7 @@ deployment sets them from the memory and cores it has.
 | `STRATA_DIAG_PER_SOCKET`, `STRATA_DIAG_PER_SOURCE` | backend | 50 per socket, 200 per source per minute |
 | `STRATA_LOGINS_PER_SOURCE` | backend | 30 per source per minute |
 | `STRATA_ARGON2_MEMORY_MIB`, `STRATA_ARGON2_WAIT_MS` | backend | 64 (three 19 MiB verifications at once), 3000 |
+| `STRATA_ARGON2_COST_MEMORY_KIB`, `STRATA_ARGON2_COST_ITERATIONS`, `STRATA_ARGON2_COST_PARALLELISM` | backend | 19456 KiB, 2, 1 (the floor; below it the backend refuses to start) |
 | `STRATA_LAB_WORKERS`, `STRATA_LAB_QUEUE`, `STRATA_LAB_RUNS_PER_TENANT` | backend | 2, 4, 2 |
 | `STRATA_TENANT_WRITER` | backend | on. `off` decides each intent on its own with optimistic retries instead of through the tenant's writer (D-PERF-1), for comparison |
 | `STRATA_PG_CA_FILE` | backend | none. PEM certificates the PostgreSQL server's certificate is verified against, besides the Web PKI roots (Amazon RDS's bundle, for example) |
