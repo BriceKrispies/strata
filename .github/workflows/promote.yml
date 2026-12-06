@@ -1,0 +1,72 @@
+# Promote a release that passed stage to production: copy the same digests into the production
+# registry, verify signatures, run the explicit migration step, then deploy (REL-551, REL-557,
+# REL-560, REL-5850, REL-5851, REL-5852, THR-255). Design: docs/release-pipeline.md.
+#
+# NOT ENABLED. Guarded by STRATA_CI_ENABLED. It depends on implementation tasks: the production
+# registry and roles, the `production` GitHub environment with two required reviewers who are not
+# the author (REL-560), the PostgreSQL migrate-fleet one-off task, and the circuit breaker (WG-6325).
+# The deploy step here is the stopgap single-task deployment; the colour switch replaces it.
+name: promote
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_run:
+        description: Run id of the release workflow whose release record to promote
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promote-production
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: vars.STRATA_CI_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    # Required reviewers on this environment are the two approvals; nothing here can bypass them.
+    environment: production
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the release record
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "${{ inputs.release_run }}" --pattern 'release-record-*' --dir record && cp record/*/release.json .
+      - uses: sigstore/cosign-installer@v3
+      - uses: imjasonh/setup-crane@v0.4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.STRATA_PROD_PROMOTE_ROLE }}
+          aws-region: ${{ vars.STRATA_AWS_REGION }}
+      - name: Copy by digest into the production registry and verify (REL-551, THR-255)
+        env:
+          STAGE_REGISTRY: ${{ vars.STRATA_STAGE_REGISTRY }}
+          PROD_REGISTRY: ${{ vars.STRATA_PROD_REGISTRY }}
+          VERIFY_KEY: ${{ vars.STRATA_SIGNING_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          aws ecr get-login-password | crane auth login "$PROD_REGISTRY" -u AWS --password-stdin
+          for target in runtime gateway; do
+            src=$(jq -r ".images.$target" release.json); digest=${src#*@}
+            cosign verify --key "$VERIFY_KEY" "$src" > /dev/null
+            # Copy the image and its signatures and attestations; the digest cannot change.
+            cosign copy "$src" "$PROD_REGISTRY/strata-$target@$digest"
+            dst="$PROD_REGISTRY/strata-$target@$digest"
+            cosign verify --key "$VERIFY_KEY" "$dst" > /dev/null
+            cosign verify-attestation --key "$VERIFY_KEY" --type slsaprovenance1 "$dst" > /dev/null
+            # The keep mark (REL-5850): retention never selects a release-* image.
+            crane tag "$dst" "release-${{ inputs.release_run }}"
+            echo "$target=$dst" >> "$GITHUB_ENV"
+          done
+      - name: Verify the new task definition against production (no traffic)
+        run: ./deploy/aws/scripts/preflight.sh "$runtime" "$gateway"
+      - name: Migration step, after verification and before the deploy (REL-5851)
+        run: ./deploy/aws/scripts/migrate.sh "$runtime" --phase expand --release "${{ inputs.release_run }}"
+      - name: Deploy (stopgap single task; circuit breaker rolls back, WG-6325)
+        run: ./deploy/aws/scripts/deploy.sh "$runtime" "$gateway"

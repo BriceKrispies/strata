@@ -10370,6 +10370,188 @@
       "milestone": 2,
       "inSection": "sec-composition-2",
       "realisation": "checked"
+    },
+    {
+      "id": "rel-5850",
+      "kind": "requirement",
+      "lifecycle": "active",
+      "statement": "The retention rule of the image registry of an environment SHALL select no image that the live release record or the previous release record of that environment names.",
+      "rationale": "A switch back deploys nothing (REL-568), so the image it returns to must still exist; a retention rule by age or count deletes it on a quiet week.",
+      "ref": "REL-5850",
+      "area": "08-platform",
+      "boundary": "b-19",
+      "milestone": 12,
+      "evaluate": {
+        "method": "property"
+      },
+      "section": "Rollback and roll-forward",
+      "inSection": "sec-release-8",
+      "boundaryDetail": "`image registry`",
+      "traces": [
+        "g-552",
+        "d-556",
+        "d-8650"
+      ],
+      "realisation": "checked"
+    },
+    {
+      "id": "rel-5851",
+      "kind": "requirement",
+      "lifecycle": "active",
+      "statement": "A release SHALL start its migration step, as a step of its release record, only after each image of the release that reads the migrated layout is verified in that environment and before its colour switch.",
+      "rationale": "A layout change that runs before the code that reads it is verified, or lazily in the first request of a tenant, is found by tenants and cannot be rolled back (WG-6316 B4, WG-6315 finding 3).",
+      "ref": "REL-5851",
+      "area": "08-platform",
+      "boundary": "b-19",
+      "milestone": 12,
+      "evaluate": {
+        "method": "property"
+      },
+      "section": "Rollback and roll-forward",
+      "inSection": "sec-release-8",
+      "boundaryDetail": "`release record`",
+      "traces": [
+        "g-553",
+        "d-557",
+        "d-8650"
+      ],
+      "realisation": "checked"
+    },
+    {
+      "id": "rel-5855",
+      "kind": "requirement",
+      "lifecycle": "active",
+      "statement": "A release whose migration step fails SHALL make no colour switch.",
+      "rationale": "The new colour needs the layout its migration step makes; the previous colour keeps serving because an expanding step leaves its layout readable (OPS-326).",
+      "ref": "REL-5855",
+      "area": "08-platform",
+      "boundary": "b-19",
+      "milestone": 12,
+      "evaluate": {
+        "method": "property"
+      },
+      "section": "Rollback and roll-forward",
+      "inSection": "sec-release-8",
+      "boundaryDetail": "`release record`",
+      "traces": [
+        "g-553",
+        "d-8650"
+      ],
+      "realisation": "checked"
+    },
+    {
+      "id": "rel-5852",
+      "kind": "requirement",
+      "lifecycle": "active",
+      "statement": "A deployment SHALL start a colour only from images that the registry of its own environment has acknowledged by digest.",
+      "rationale": "An image from a build cache, a workstation or another registry has no acknowledged signature and no record in the environment (WG-6316 B8).",
+      "ref": "REL-5852",
+      "area": "08-platform",
+      "boundary": "b-19",
+      "milestone": 12,
+      "evaluate": {
+        "method": "property"
+      },
+      "section": "Images and configuration",
+      "inSection": "sec-release-2",
+      "boundaryDetail": "`deployment descriptor`",
+      "traces": [
+        "g-550",
+        "d-550",
+        "d-8650"
+      ],
+      "realisation": "checked"
+    },
+    {
+      "id": "rel-5856",
+      "kind": "requirement",
+      "lifecycle": "active",
+      "statement": "An outage of the image registry of an environment SHALL stop no running colour of that environment.",
+      "rationale": "A registry outage must delay a release, not take production down: nothing stops the live colour before the new one is verified and switched (WG-6316 B3, B8).",
+      "ref": "REL-5856",
+      "area": "08-platform",
+      "boundary": "b-19",
+      "milestone": 12,
+      "evaluate": {
+        "method": "property"
+      },
+      "section": "Images and configuration",
+      "inSection": "sec-release-2",
+      "boundaryDetail": "`deployment descriptor`",
+      "traces": [
+        "g-552",
+        "d-556",
+        "d-8650"
+      ],
+      "realisation": "checked"
+    },
+    {
+      "id": "rel-5853",
+      "kind": "requirement",
+      "lifecycle": "active",
+      "statement": "Two builds of one commit SHALL produce component images with the same digests.",
+      "rationale": "An image that cannot be rebuilt bit for bit cannot be checked against its commit.",
+      "ref": "REL-5853",
+      "area": "08-platform",
+      "boundary": "b-19",
+      "milestone": 12,
+      "evaluate": {
+        "method": "property"
+      },
+      "section": "Images and configuration",
+      "inSection": "sec-release-2",
+      "boundaryDetail": "`component image`",
+      "traces": [
+        "g-550",
+        "d-550",
+        "d-8650"
+      ],
+      "realisation": "operational"
+    },
+    {
+      "id": "rel-5857",
+      "kind": "requirement",
+      "lifecycle": "active",
+      "statement": "A component image build SHALL read no input that its commit does not pin by content hash, a certificate authority bundle included.",
+      "rationale": "A build that fetches from a third party breaks when that party republishes: the RDS CA bundle of deploy/Containerfile breaks every build, hotfixes included (WG-6316 B8).",
+      "ref": "REL-5857",
+      "area": "08-platform",
+      "boundary": "b-19",
+      "milestone": 12,
+      "evaluate": {
+        "method": "property"
+      },
+      "section": "Images and configuration",
+      "inSection": "sec-release-2",
+      "boundaryDetail": "`component image`",
+      "traces": [
+        "g-550",
+        "d-550",
+        "d-8650"
+      ],
+      "realisation": "operational"
+    },
+    {
+      "id": "rel-5854",
+      "kind": "requirement",
+      "lifecycle": "active",
+      "statement": "The release pipeline SHALL run the specification gate that gate.json configures, with at most two test jobs, on each commit that it builds.",
+      "rationale": "The gate is the evidence a release is built on (REL-583, ASR-001); the gate enforces its own wall-time budget (scripts/test-tiers.json), so CI runs it unchanged.",
+      "ref": "REL-5854",
+      "area": "08-platform",
+      "boundary": "b-550",
+      "milestone": 12,
+      "evaluate": {
+        "method": "property"
+      },
+      "section": "Promotion and approval",
+      "inSection": "sec-release-4",
+      "boundaryDetail": "`release build`",
+      "traces": [
+        "g-551",
+        "d-8650"
+      ],
+      "realisation": "operational"
     }
   ],
   "caseTables": [

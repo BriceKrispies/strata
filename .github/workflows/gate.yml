@@ -1,0 +1,192 @@
+# The specification gate on every change (REL-5854, REL-583, ASR-001). Design: docs/release-pipeline.md.
+#
+# NOT ENABLED. Every job is guarded by the repository variable STRATA_CI_ENABLED, so this file does
+# nothing until the owner has reviewed it and set that variable to "true" (WG-6328).
+#
+# What it runs is `node scripts/spec-gate.mjs --require-all`, the same gate the Workgraph stack runs:
+# specc check-all, the test tiers, cargo test with at most two jobs, lake build and the Lean audit, the
+# web and script tests, tsc, fmt, clippy, cargo audit, npm audit, Exegra validate and claims, the
+# evidence check and the audit checks. --require-all turns every NOT RUN into a failure.
+#
+# Budget: the gate enforces its own wall-time budget (fullBudgetSeconds in scripts/test-tiers.json,
+# 300 s) on its run, so a run that is too slow fails the gate itself. "Warm" means the build products
+# are present, as on the owner's machine: the caches below restore them, and on a cache miss the
+# "Warm the build" step compiles them before the timed gate starts. That step is outside the budget
+# by design (the budget is the warm gate); its time is printed so cold runs stay visible.
+name: gate
+
+on:
+  pull_request:
+  push:
+    branches: [main, integration]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The owner's hard limit: tests run with at most two jobs.
+  CARGO_BUILD_JOBS: "2"
+  RUST_TEST_THREADS: "2"
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: "0"
+  # The commit of Exegra this commit of Strata is gated with. Exegra's verdict path decides the
+  # claims, so the tool is pinned like any other build input (WG-6328 open question: where the pin lives).
+  EXEGRA_REPOSITORY: BriceKrispies/exegra
+  EXEGRA_REF: ${{ vars.STRATA_EXEGRA_REF }}
+
+jobs:
+  # Exegra's CLI needs two generated WebAssembly modules (src/engine/lean, src/engine/pkg) that its
+  # repository does not commit. They depend only on the Exegra commit, so they are built once per pin
+  # and cached; a later run restores them in seconds.
+  exegra:
+    if: vars.STRATA_CI_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+    steps:
+      - name: Check out Exegra at its pin
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.EXEGRA_REPOSITORY }}
+          ref: ${{ env.EXEGRA_REF }}
+          path: exegra
+          token: ${{ secrets.EXEGRA_READ_TOKEN || github.token }}
+      - id: key
+        run: echo "key=exegra-tool-$(git -C exegra rev-parse HEAD)-v1" >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            exegra/src/engine/lean
+            exegra/src/engine/pkg
+          key: ${{ steps.key.outputs.key }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.15.0
+      - if: steps.cache.outputs.cache-hit != 'true'
+        name: Install elan (Lean toolchain of exegra/formal)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - if: steps.cache.outputs.cache-hit != 'true'
+        name: Build Exegra's WebAssembly modules
+        working-directory: exegra
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo install wasm-bindgen-cli --locked --version "$(sed -n 's/^wasm-bindgen = "=\(.*\)"/\1/p' engine/exegra-engine-wasm/Cargo.toml)"
+          npm ci
+          node tools/build-engine.js
+          node tools/build-formal-wasm.js --jobs 2
+
+  gate:
+    if: vars.STRATA_CI_ENABLED == 'true'
+    needs: exegra
+    # The gate's budget was measured on the owner's machine. A runner slower than that fails the
+    # budget check, which is the gate telling the truth; pick the runner class with that in mind
+    # (docs/release-pipeline.md, "CI").
+    runs-on: ${{ vars.STRATA_GATE_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 45
+    steps:
+      - name: Check out Strata
+        uses: actions/checkout@v4
+        with:
+          path: strata
+      - name: Check out Exegra at its pin
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.EXEGRA_REPOSITORY }}
+          ref: ${{ env.EXEGRA_REF }}
+          path: exegra
+          token: ${{ secrets.EXEGRA_READ_TOKEN || github.token }}
+      - name: Restore Exegra's WebAssembly modules
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            exegra/src/engine/lean
+            exegra/src/engine/pkg
+          key: ${{ needs.exegra.outputs.key }}
+          fail-on-cache-miss: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.15.0
+          cache: npm
+          cache-dependency-path: |
+            strata/package-lock.json
+            exegra/package-lock.json
+      - name: Rust toolchain (rust-toolchain.toml) and cargo-audit
+        working-directory: strata
+        run: |
+          rustup show active-toolchain || rustup toolchain install
+          cargo install cargo-audit --locked --version 0.21.2
+      - name: Lean toolchain (lean/lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      # Build products, keyed so that a change to the lock files or toolchains starts a new entry and
+      # every other change reuses the last one and rebuilds only what changed.
+      - name: Restore cargo registry and the gate's target directory
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            strata/target/gate
+          key: gate-cargo-${{ runner.os }}-${{ hashFiles('strata/rust-toolchain.toml', 'strata/Cargo.lock') }}-${{ github.sha }}
+          restore-keys: |
+            gate-cargo-${{ runner.os }}-${{ hashFiles('strata/rust-toolchain.toml', 'strata/Cargo.lock') }}-
+      - name: Restore the Lean build
+        uses: actions/cache@v4
+        with:
+          path: strata/lean/.lake
+          key: gate-lake-${{ runner.os }}-${{ hashFiles('strata/lean/lean-toolchain', 'strata/lean/lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            gate-lake-${{ runner.os }}-${{ hashFiles('strata/lean/lean-toolchain', 'strata/lean/lake-manifest.json') }}-
+
+      - name: Install Node packages
+        run: |
+          npm ci --prefix strata
+          npm ci --prefix exegra
+      - name: Register this checkout's specification with Exegra
+        working-directory: exegra
+        run: node cli/exegra.js project add strata --spec ../strata/specifications/spec.jsonc --force
+
+      - name: Warm the build (outside the gate's budget)
+        working-directory: strata
+        env:
+          CARGO_TARGET_DIR: target/gate
+          EXEGRA_HOME: ${{ github.workspace }}/exegra
+        run: |
+          start=$(date +%s)
+          cargo test --workspace --lib --bins --tests --features strata-backend/development --no-run --locked
+          cargo build --quiet -p strata-spec-compiler --bin specc --locked
+          (cd lean && lake build)
+          echo "warm-up took $(( $(date +%s) - start )) s"
+
+      - name: Specification gate
+        working-directory: strata
+        env:
+          EXEGRA_HOME: ${{ github.workspace }}/exegra
+          EXEGRA_PROJECT: strata
+        run: node scripts/spec-gate.mjs --require-all
+
+      - name: Keep the gate's records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-${{ github.sha }}
+          path: |
+            strata/var/test-results
+            strata/var/runs
+          retention-days: 30
