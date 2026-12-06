@@ -1,0 +1,141 @@
+# Build, check, sign and publish the images of a commit to the stage registry (REL-550, REL-583,
+# REL-5853, THR-255, THR-256, THR-257). Design: docs/release-pipeline.md, "Stages".
+#
+# NOT ENABLED. Guarded by STRATA_CI_ENABLED like gate.yml. It also depends on implementation tasks
+# that are not done yet: the vendored CA bundle and pinned base digests in deploy/Containerfile
+# (without them the two builds below cannot be equal), the stage registry and the OIDC role
+# (STRATA_STAGE_PUBLISH_ROLE), and the signing key (STRATA_SIGNING_KEY, e.g. awskms://alias/strata-release).
+name: release
+
+on:
+  workflow_run:
+    workflows: [gate]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Commit to build (must have a passing gate run)
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_BUILD_JOBS: "2"
+
+jobs:
+  # Only a commit whose gate passed is built (REL-583).
+  select:
+    if: vars.STRATA_CI_ENABLED == 'true' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-24.04
+    outputs:
+      commit: ${{ steps.c.outputs.commit }}
+      gate_run: ${{ steps.c.outputs.gate_run }}
+    steps:
+      - id: c
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_COMMIT: ${{ inputs.commit }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            echo "commit=${{ github.event.workflow_run.head_sha }}" >> "$GITHUB_OUTPUT"
+            echo "gate_run=${{ github.event.workflow_run.id }}" >> "$GITHUB_OUTPUT"
+          else
+            run=$(gh api "repos/${{ github.repository }}/actions/workflows/gate.yml/runs?head_sha=$INPUT_COMMIT&status=success" --jq '.workflow_runs[0].id')
+            [ -n "$run" ] && [ "$run" != "null" ] || { echo "no passing gate run for $INPUT_COMMIT"; exit 1; }
+            echo "commit=$INPUT_COMMIT" >> "$GITHUB_OUTPUT"
+            echo "gate_run=$run" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Two independent builds of the same commit; the digests must be equal (REL-5853).
+  build:
+    needs: select
+    strategy:
+      matrix:
+        copy: [a, b]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.select.outputs.commit }}
+      - name: Build both targets as OCI archives
+        run: |
+          export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+          for target in runtime gateway; do
+            docker buildx build --file deploy/Containerfile --target "$target" \
+              --build-arg SOURCE_DATE_EPOCH \
+              --output "type=oci,dest=$target.tar,rewrite-timestamp=true" .
+            # The digest of the image manifest (the one a deployment would name).
+            mkdir -p "x-$target" && tar -xf "$target.tar" -C "x-$target"
+            jq -r '.manifests[0].digest' "x-$target/index.json" > "$target.digest"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: images-${{ matrix.copy }}
+          path: |
+            *.tar
+            *.digest
+
+  publish:
+    needs: [select, build]
+    runs-on: ubuntu-24.04
+    environment: stage
+    permissions:
+      contents: read
+      id-token: write   # OIDC to the stage account: no stored cloud key
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: images
+      - name: The two builds are identical
+        run: |
+          for target in runtime gateway; do
+            a=$(cat images/images-a/$target.digest); b=$(cat images/images-b/$target.digest)
+            [ "$a" = "$b" ] || { echo "$target is not reproducible: $a vs $b"; exit 1; }
+            echo "$target $a"
+          done
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.STRATA_STAGE_PUBLISH_ROLE }}
+          aws-region: ${{ vars.STRATA_AWS_REGION }}
+      - uses: aws-actions/amazon-ecr-login@v2
+        id: ecr
+      - uses: sigstore/cosign-installer@v3
+      - uses: imjasonh/setup-crane@v0.4
+      - uses: anchore/sbom-action/download-syft@v0
+      - name: Install grype
+        run: curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh | sh -s -- -b /usr/local/bin
+      - name: Push by digest, bill of materials, scan, sign, attest
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          COMMIT: ${{ needs.select.outputs.commit }}
+          GATE_RUN: ${{ needs.select.outputs.gate_run }}
+          SIGNING_KEY: ${{ vars.STRATA_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          echo '{"commit":"'"$COMMIT"'","gateRun":"'"$GATE_RUN"'","images":{}}' > release.json
+          for target in runtime gateway; do
+            repo="$REGISTRY/strata-$target"
+            digest=$(cat images/images-a/$target.digest)
+            # Copy the OCI archive as is: what is pushed is byte for byte what was built.
+            crane push "images/images-a/$target.tar" "$repo:git-$COMMIT"
+            ref="$repo@$digest"
+            syft "$ref" -o spdx-json > "$target.spdx.json"                       # THR-256
+            grype "sbom:$target.spdx.json" --fail-on high                        # THR-257 (policy: high)
+            cosign sign --yes --key "$SIGNING_KEY" "$ref"                        # THR-255
+            cosign attest --yes --key "$SIGNING_KEY" --type spdxjson --predicate "$target.spdx.json" "$ref"
+            jq -n --arg c "$COMMIT" --arg g "$GATE_RUN" --arg r "${{ github.run_id }}" \
+              '{buildType:"strata/release@v1", commit:$c, gateRun:$g, releaseRun:$r}' > "$target.provenance.json"
+            cosign attest --yes --key "$SIGNING_KEY" --type slsaprovenance1 --predicate "$target.provenance.json" "$ref"
+            jq --arg t "$target" --arg d "$ref" '.images[$t]=$d' release.json > r && mv r release.json
+          done
+          cat release.json
+      # Until the release controller exists, the release record is this file (create-release, CT-224).
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-record-${{ needs.select.outputs.commit }}
+          path: |
+            release.json
+            *.spdx.json
+          retention-days: 400
