@@ -27,6 +27,7 @@
 //! {
 //!   "containerfile": "deploy/Containerfile",   // relative to the build context
 //!   "context": "..",                           // build context, relative to the output directory
+//!   "rollout": { "progressDeadlineSeconds": 300 }, // how long a rollout may take to become healthy (DEP-012)
 //!   "units": {
 //!     "<unit id>": {
 //!       "target": "<build target>",            // default: the unit id
@@ -172,7 +173,13 @@ pub struct Plan {
     pub context: String,
     /// True when a profile was given: then only the units it configures are started.
     pub profiled: bool,
+    /// Seconds a rollout may take to make its new instances healthy before it is reported failed
+    /// (`progressDeadlineSeconds` of each Deployment).
+    pub progress_deadline_seconds: u32,
 }
+
+/// The progress deadline when a profile does not set one: the Kubernetes default.
+pub const DEFAULT_PROGRESS_DEADLINE_SECONDS: u32 = 600;
 
 /// The generated files and the warnings that go with them.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -414,9 +421,9 @@ pub fn load_with_profile(text: &str, profile: Option<&str>) -> Result<Plan, Vec<
             budget: budget::parse(statement),
         });
     }
-    let (containerfile, context) = match profile {
+    let (containerfile, context, progress_deadline_seconds) = match profile {
         Some(text) => apply_profile(text, &mut units, &mut diagnostics),
-        None => (None, "..".to_string()),
+        None => (None, "..".to_string(), DEFAULT_PROGRESS_DEADLINE_SECONDS),
     };
     if !diagnostics.is_empty() {
         return Err(crate::diagnostic::dedup(diagnostics));
@@ -429,31 +436,49 @@ pub fn load_with_profile(text: &str, profile: Option<&str>) -> Result<Plan, Vec<
         containerfile,
         context,
         profiled: profile.is_some(),
+        progress_deadline_seconds,
     })
 }
 
-/// Reads the profile into the units. Returns the Containerfile and the build context.
+/// Reads the profile into the units. Returns the Containerfile, the build context and the progress deadline.
 fn apply_profile(
     text: &str,
     units: &mut [Unit],
     diagnostics: &mut Vec<Diagnostic>,
-) -> (Option<String>, String) {
+) -> (Option<String>, String, u32) {
     let bad = |what: String| Diagnostic::new(PROFILE, "deploy profile", what);
     let value = match jsonc::parse(text) {
         Ok(v) => v,
         Err(e) => {
             diagnostics.push(bad(format!("the profile is not valid JSONC: {e}")));
-            return (None, "..".to_string());
+            return (None, "..".to_string(), DEFAULT_PROGRESS_DEADLINE_SECONDS);
         }
     };
     let Some(top) = value.as_object() else {
         diagnostics.push(bad("the profile is not a JSON object".to_string()));
-        return (None, "..".to_string());
+        return (None, "..".to_string(), DEFAULT_PROGRESS_DEADLINE_SECONDS);
     };
     let containerfile = string(top, "containerfile").map(str::to_string);
     let context = string(top, "context").unwrap_or("..").to_string();
+    let progress_deadline_seconds = match top.get("rollout") {
+        None => DEFAULT_PROGRESS_DEADLINE_SECONDS,
+        Some(rollout) => {
+            match rollout
+                .get("progressDeadlineSeconds")
+                .and_then(Value::as_u64)
+                .and_then(|n| u32::try_from(n).ok())
+                .filter(|n| *n > 0)
+            {
+                Some(n) => n,
+                None => {
+                    diagnostics.push(bad("rollout.progressDeadlineSeconds must be a positive whole number of seconds".to_string()));
+                    DEFAULT_PROGRESS_DEADLINE_SECONDS
+                }
+            }
+        }
+    };
     let Some(entries) = top.get("units").and_then(Value::as_object) else {
-        return (containerfile, context);
+        return (containerfile, context, progress_deadline_seconds);
     };
     let ids: BTreeSet<String> = units.iter().map(|u| u.id.clone()).collect();
     for (id, entry) in entries {
@@ -525,7 +550,7 @@ fn apply_profile(
             }
         }
     }
-    (containerfile, context)
+    (containerfile, context, progress_deadline_seconds)
 }
 
 fn array<'a>(
@@ -851,7 +876,11 @@ fn unit_manifests(plan: &Plan, unit: &Unit) -> String {
     if let Some(r) = &unit.reference {
         let _ = writeln!(out, "    strata.dev/component-ref: {}", q(r));
     }
-    let _ = writeln!(out, "spec:\n  replicas: 1\n  selector:\n    matchLabels:");
+    let _ = writeln!(
+        out,
+        "spec:\n  progressDeadlineSeconds: {}\n  replicas: 1\n  selector:\n    matchLabels:",
+        plan.progress_deadline_seconds
+    );
     let _ = writeln!(out, "      app.kubernetes.io/name: {}", unit.id);
     let _ = writeln!(out, "  template:\n    metadata:\n      labels:");
     let _ = writeln!(out, "        app.kubernetes.io/name: {}", unit.id);

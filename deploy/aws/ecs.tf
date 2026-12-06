@@ -113,7 +113,7 @@ locals {
       { name = "STRATA_FACTOR_KEY", valueFrom = aws_secretsmanager_secret.factor_key.arn },
       { name = "STRATA_PG_URL", valueFrom = aws_secretsmanager_secret.pg_url.arn },
     ],
-    var.smtp_url_secret_arn == "" ? [] : [{ name = "STRATA_SMTP_URL", valueFrom = var.smtp_url_secret_arn }],
+    [{ name = "STRATA_SMTP_URL", valueFrom = var.smtp_url_secret_arn }],
   )
 
   runtime_environment = concat(

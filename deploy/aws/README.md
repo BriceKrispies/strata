@@ -50,8 +50,9 @@ What this deploys, and why it is shaped as it is:
                 --owner you@example.com --origin https://notes.example.com"
    ```
 
-   The owner is mailed a first sign-in link when `smtp_url_secret_arn` is set; otherwise the
-   command prints it (`first_sign_in`) for you to hand on. A bundle of your own goes into the
+   The owner is mailed a first sign-in link through the SMTP server in `smtp_url_secret_arn`, which
+   is required: the backend does not start without it. The command prints the link
+   (`first_sign_in`) for you to hand on only when that message could not be sent. A bundle of your own goes into the
    image's `tenants` directory, or onto the file system.
 
 ## Not covered

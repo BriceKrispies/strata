@@ -4,6 +4,9 @@
 {
   "containerfile": "deploy/Containerfile",
   "context": "..",
+  // How long a rollout may take to make its new instances healthy before it is reported failed and
+  // the version that was serving stays in place (DEP-012). Kubernetes reads it as progressDeadlineSeconds.
+  "rollout": {"progressDeadlineSeconds": 300},
   "units": {
     // crates/backend. It listens on loopback only (it refuses anything else), so the gateway joins
     // its network namespace instead of reaching it over a network.

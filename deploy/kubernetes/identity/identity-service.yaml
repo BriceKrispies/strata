@@ -9,6 +9,7 @@ metadata:
     strata.dev/trust-zone: "identity"
     strata.dev/component-ref: "C-9"
 spec:
+  progressDeadlineSeconds: 300
   replicas: 1
   selector:
     matchLabels:
