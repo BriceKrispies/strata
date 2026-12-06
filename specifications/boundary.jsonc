@@ -102,6 +102,23 @@
         "status": "not-implemented",
         "notes": "web (not built: ST-199)"
       }
+    },
+    {
+      "id": "configuration-source",
+      "name": "Configuration source",
+      "category": "external",
+      "purpose": "Holds the reloadable settings and secrets of the platform as versioned documents (D-RCF-1).",
+      "responsibilities": [
+        "Hold the platform configuration and the secrets it refers to, each with a revision",
+        "Let a process read one consistent revision",
+        "Keep earlier versions of a secret during a rotation"
+      ],
+      "trustZone": "operations",
+      "ref": "C-560",
+      "implementation": {
+        "status": "not-implemented",
+        "notes": "Not built. Today every setting is an environment variable read once at start (RUN-1387) and identity providers come from the file named by STRATA_OIDC_CONFIG with one environment variable per client secret (crates/backend/src/signin/oidc/config.rs). The port and its adapters (mounted files; AWS Secrets Manager and SSM Parameter Store; Kubernetes secrets mounted as files) are proposed by WG-6326, docs/runtime-config-and-rotation.md."
+      }
     }
   ],
   "relationships": [
@@ -285,6 +302,34 @@
       "from": "tenant-script-sandbox",
       "to": "web-application",
       "description": "The script reads the redacted view, returns a UI tree, proposes intents and keeps its state only through the functions the browser kernel imports into it."
+    },
+    {
+      "id": "runtime-reads-configuration",
+      "kind": "reads",
+      "from": "runtime",
+      "to": "configuration-source",
+      "description": "The runtime reads its reloadable settings and secrets (database credentials, sealing keys, mail) from the configuration source."
+    },
+    {
+      "id": "identity-reads-configuration",
+      "kind": "reads",
+      "from": "identity-service",
+      "to": "configuration-source",
+      "description": "The identity service reads the identity provider entries of each tenant and their client secrets from the configuration source."
+    },
+    {
+      "id": "gateway-reads-configuration",
+      "kind": "reads",
+      "from": "gateway",
+      "to": "configuration-source",
+      "description": "The gateway reads the service token it presents and its limits from the configuration source."
+    },
+    {
+      "id": "str-telemetry-observes-configuration-source",
+      "kind": "observes",
+      "from": "telemetry-pipeline",
+      "to": "configuration-source",
+      "description": "The revision each process has applied, and every refused reload."
     }
   ],
   "contracts": [

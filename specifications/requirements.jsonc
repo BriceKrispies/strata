@@ -10370,6 +10370,372 @@
       "milestone": 2,
       "inSection": "sec-composition-2",
       "realisation": "checked"
+    },
+    {
+      "id": "rcf-001",
+      "kind": "requirement",
+      "ref": "RCF-001",
+      "statement": "A reloadable setting or secret SHALL take effect in a running process without a restart, and a request SHALL be served wholly under the configuration revision that was applied when it started.",
+      "rationale": "Rotating a secret or changing a provider must not stop the system (D-RCF-1), and a request that saw half of one revision and half of the next could pair a new key id with an old key.",
+      "area": "08-platform",
+      "section": "Runtime configuration and rotation",
+      "lifecycle": "active",
+      "boundary": "b-19",
+      "boundaryDetail": "the configuration source and the applied snapshot of a process",
+      "milestone": 12,
+      "traces": [
+        "d-rcf-1",
+        "g-261"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-rcf-request-one-snapshot"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "rcf-002",
+      "kind": "requirement",
+      "ref": "RCF-002",
+      "statement": "A candidate configuration revision that fails validation, including one that names a secret the source does not hold or changes a start-only setting, SHALL be refused whole, and the last good revision SHALL stay in force.",
+      "rationale": "A bad edit must not take the platform down or half-apply (D-RCF-1).",
+      "area": "08-platform",
+      "section": "Runtime configuration and rotation",
+      "lifecycle": "active",
+      "boundary": "b-19",
+      "boundaryDetail": "the configuration source",
+      "milestone": 12,
+      "traces": [
+        "d-rcf-1"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-rcf-bad-reload-keeps-last-good"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "rcf-003",
+      "kind": "requirement",
+      "ref": "RCF-003",
+      "statement": "A refused configuration revision SHALL raise an alarm that names the revision, the source and the reason, and contains no secret value.",
+      "rationale": "An operator who believes a rotation applied while it did not will retire the old secret and break the platform.",
+      "area": "08-platform",
+      "section": "Runtime configuration and rotation",
+      "lifecycle": "active",
+      "boundary": "b-12",
+      "boundaryDetail": "the alarm config.reload.refused",
+      "milestone": 12,
+      "traces": [
+        "d-rcf-1",
+        "g-27"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-rcf-bad-reload-alarms"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "rcf-004",
+      "kind": "requirement",
+      "ref": "RCF-004",
+      "statement": "No request SHALL be refused because of a routine rotation of a key, credential or secret while the request is inside that rotation's overlap window.",
+      "rationale": "Rotation that breaks requests is rotation nobody does (G-261, D-RCF-2).",
+      "area": "08-platform",
+      "section": "Runtime configuration and rotation",
+      "lifecycle": "active",
+      "boundary": "b-19",
+      "boundaryDetail": "signing keys, database credentials, sealing keys, identity provider client secrets and webhook secrets",
+      "milestone": 12,
+      "traces": [
+        "d-rcf-2",
+        "g-261"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-rcf-no-refusal-in-overlap"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "rcf-005",
+      "kind": "requirement",
+      "ref": "RCF-005",
+      "statement": "A retired key SHALL NOT be used to seal a value.",
+      "rationale": "A value sealed under a retired key may become unreadable when the key is destroyed (D-RCF-2).",
+      "area": "08-platform",
+      "section": "Runtime configuration and rotation",
+      "lifecycle": "active",
+      "boundary": "b-17",
+      "boundaryDetail": "the key ring",
+      "milestone": 12,
+      "traces": [
+        "d-rcf-2",
+        "g-261"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-rcf-retired-key-never-seals"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "rcf-006",
+      "kind": "requirement",
+      "ref": "RCF-006",
+      "statement": "A sealing key SHALL be retired only when no value is left sealed under it and every process seals under a later key, and the count of values left under each key id SHALL be recorded until it reaches zero.",
+      "rationale": "Completion must be known, not assumed, before a key is retired (D-RCF-2, SEC-251).",
+      "area": "08-platform",
+      "section": "Runtime configuration and rotation",
+      "lifecycle": "active",
+      "boundary": "b-17",
+      "boundaryDetail": "the re-wrap backlog per key id",
+      "milestone": 12,
+      "traces": [
+        "d-rcf-2",
+        "g-261"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-rcf-rotation-completes"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "rcf-007",
+      "kind": "requirement",
+      "ref": "RCF-007",
+      "statement": "A new token signing key SHALL be published in the key set for at least the longest time a relying party may cache the key set before it signs a token.",
+      "rationale": "A relying party with a cached key set refuses a token whose key it has not seen (D-RCF-2).",
+      "area": "08-platform",
+      "section": "Runtime configuration and rotation",
+      "lifecycle": "active",
+      "boundary": "b-6",
+      "boundaryDetail": "`GET /.well-known/jwks.json`",
+      "milestone": 4,
+      "traces": [
+        "d-rcf-2",
+        "g-261"
+      ],
+      "evaluate": {
+        "method": "example"
+      },
+      "realisation": "checked"
+    },
+    {
+      "id": "rcf-008",
+      "kind": "requirement",
+      "ref": "RCF-008",
+      "statement": "Database credentials SHALL be rotated by alternating between two database users, and a rotation SHALL NOT start until every process uses the credential of the previous rotation.",
+      "rationale": "Changing the password of the user in use refuses every connection a process opens before it reloads; a second rotation before convergence does the same to the late process (D-RCF-2).",
+      "area": "08-platform",
+      "section": "Runtime configuration and rotation",
+      "lifecycle": "active",
+      "boundary": "b-19",
+      "boundaryDetail": "the database secret and the connection pool",
+      "milestone": 12,
+      "traces": [
+        "d-rcf-2",
+        "g-261"
+      ],
+      "evaluate": {
+        "method": "example"
+      },
+      "realisation": "checked"
+    },
+    {
+      "id": "rcf-009",
+      "kind": "requirement",
+      "ref": "RCF-009",
+      "statement": "A sign-in callback SHALL be redeemed only when the provider entry it started under still exists with the same issuer and client id, and SHALL otherwise ask the person to start again.",
+      "rationale": "A code issued to one client and issuer must not be redeemed or verified under another (D-RCF-3).",
+      "area": "03-identity",
+      "section": "Identity providers at runtime",
+      "lifecycle": "active",
+      "boundary": "b-5",
+      "boundaryDetail": "the pending sign-in and the provider entry",
+      "milestone": 4,
+      "traces": [
+        "d-rcf-3"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-rcf-idp-signin-against-current-entry"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "rcf-010",
+      "kind": "requirement",
+      "ref": "RCF-010",
+      "statement": "Adding, changing or removing an identity provider entry of a tenant SHALL take effect without a restart and SHALL NOT fail a sign-in in progress with another provider.",
+      "rationale": "Onboarding a tenant's identity provider is routine and must not interrupt anyone (D-RCF-3).",
+      "area": "03-identity",
+      "section": "Identity providers at runtime",
+      "lifecycle": "active",
+      "boundary": "b-5",
+      "boundaryDetail": "provider entries per tenant",
+      "milestone": 4,
+      "traces": [
+        "d-rcf-3"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-rcf-idp-change-keeps-signins"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "rcf-011",
+      "kind": "requirement",
+      "ref": "RCF-011",
+      "statement": "An identity link SHALL be found by tenant, issuer and subject, and never by the local provider id.",
+      "rationale": "A subject is unique only within its issuer (FED-2649); a provider id repointed to another issuer must not attach a stranger to a principal (D-RCF-3).",
+      "area": "03-identity",
+      "section": "Identity providers at runtime",
+      "lifecycle": "active",
+      "boundary": "b-5",
+      "boundaryDetail": "`identity link`",
+      "milestone": 4,
+      "traces": [
+        "d-rcf-3",
+        "d-8218"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-rcf-identity-keyed-by-issuer"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "rcf-012",
+      "kind": "requirement",
+      "ref": "RCF-012",
+      "statement": "A session SHALL record the provider and issuer it was established through, and an operator SHALL be able to end every session of a tenant established through one provider.",
+      "rationale": "Removing a provider leaves its sessions to expire (D-RCF-3); a provider removed for compromise needs its sessions ended at once.",
+      "area": "03-identity",
+      "section": "Identity providers at runtime",
+      "lifecycle": "active",
+      "boundary": "b-5",
+      "boundaryDetail": "sessions",
+      "milestone": 4,
+      "traces": [
+        "d-rcf-3"
+      ],
+      "evaluate": {
+        "method": "example"
+      },
+      "realisation": "checked"
+    },
+    {
+      "id": "rcf-013",
+      "kind": "requirement",
+      "ref": "RCF-013",
+      "statement": "The previous client secret of an identity provider entry SHALL be revoked at the provider only after every process uses the new one.",
+      "rationale": "A callback redeemed with a revoked secret fails although the person did nothing wrong (D-RCF-2).",
+      "area": "03-identity",
+      "section": "Identity providers at runtime",
+      "lifecycle": "active",
+      "boundary": "b-5",
+      "boundaryDetail": "the client secret of a provider entry",
+      "milestone": 4,
+      "traces": [
+        "d-rcf-2",
+        "d-rcf-3"
+      ],
+      "evaluate": {
+        "method": "example"
+      },
+      "realisation": "checked"
+    },
+    {
+      "id": "rcf-014",
+      "kind": "requirement",
+      "ref": "RCF-014",
+      "statement": "Every process SHALL report the configuration revision it has applied and when it applied it, and the platform SHALL report whether every process has applied a given revision.",
+      "rationale": "Rotation steps that retire something wait for convergence (D-RCF-2); an operator must see it.",
+      "area": "08-platform",
+      "section": "Runtime configuration and rotation",
+      "lifecycle": "active",
+      "boundary": "b-12",
+      "boundaryDetail": "the health report and telemetry",
+      "milestone": 12,
+      "traces": [
+        "d-rcf-1",
+        "g-27"
+      ],
+      "evaluate": {
+        "method": "example"
+      },
+      "realisation": "checked"
+    },
+    {
+      "id": "rcf-015",
+      "kind": "requirement",
+      "ref": "RCF-015",
+      "statement": "The backend SHALL read its reloadable configuration through one configuration source port whose adapters are a mounted directory, AWS Secrets Manager and AWS SSM Parameter Store, and reading a mounted directory SHALL need no cloud provider library.",
+      "rationale": "AWS first without lock-in: Kubernetes and compose mount files, AWS may inject files or be read directly (D-RCF-1).",
+      "area": "08-platform",
+      "section": "Runtime configuration and rotation",
+      "lifecycle": "active",
+      "boundary": "b-19",
+      "boundaryDetail": "the configuration source port",
+      "milestone": 12,
+      "traces": [
+        "d-rcf-1"
+      ],
+      "evaluate": {
+        "method": "example"
+      },
+      "realisation": "checked"
+    },
+    {
+      "id": "rcf-016",
+      "kind": "requirement",
+      "ref": "RCF-016",
+      "statement": "A data key version replaced by a routine rotation SHALL stay available for opening until no stored value and no backup within its retention is sealed under it.",
+      "rationale": "Rotation must not make backups unreadable; erasure, not rotation, destroys keys (D-RCF-2, D-8303).",
+      "area": "08-platform",
+      "section": "Runtime configuration and rotation",
+      "lifecycle": "active",
+      "boundary": "b-17",
+      "boundaryDetail": "`data key`",
+      "milestone": 12,
+      "traces": [
+        "d-rcf-2"
+      ],
+      "evaluate": {
+        "method": "example"
+      },
+      "realisation": "checked"
     }
   ],
   "caseTables": [
