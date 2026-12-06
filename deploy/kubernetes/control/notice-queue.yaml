@@ -9,6 +9,7 @@ metadata:
     strata.dev/trust-zone: "control"
     strata.dev/component-ref: "C-28"
 spec:
+  progressDeadlineSeconds: 300
   replicas: 1
   selector:
     matchLabels:
