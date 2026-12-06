@@ -2430,6 +2430,22 @@
       "group": "Content",
       "decided": "2026-11-30",
       "statement": "**Documents are rendered in the platform; e-signature is a connector.** Proposed, not yet accepted. A document is rendered in the platform from a versioned template bound to a record type, by the rendition sandbox with fixed fonts, no clock and deterministic object identifiers, so one template version, one record version and one principal give the same bytes. The document holds only what the requesting principal may read. E-signature is integrated through a connector (D-8951), not built. Rejected: building signature workflows in the platform."
+    },
+    {
+      "id": "d-9400",
+      "ref": "D-9400",
+      "title": "A tenant host is bound by proof, a certificate per host and a port for each outside party",
+      "statement": "**A tenant host is bound by proof, with a certificate per host, through two ports.** A host is bound only through the domain-binding-flow machine: proof by a TXT or CNAME record at a neutral proof label (EDG-301), the certificate authority record read first (EDG-304), a certificate per host ordered through the CertIssuer port (an ACME adapter, an adapter for the certificate service of a cloud), activation at the edge, daily re-proof (EDG-307) and removal through the edge (EDG-308). Lookups go through the DnsProof port. The service credential of the gateway cannot bind a host (EDG-302). Operator approval is a platform policy, off by default (EDG-303). The two ports are the cloud-agnostic seam: AWS is one adapter pair, and docs/custom-domains.md compares the two edges it can use.",
+      "group": "Tenancy",
+      "decided": "2026-12-06"
+    },
+    {
+      "id": "d-9401",
+      "ref": "D-9401",
+      "title": "Sign-in is on the tenant host or on one neutral platform domain, by configuration",
+      "statement": "**Both sign-in places are supported (owner, 2026-12-06).** signin-mode tenant-host keeps the passkey relying party identifier, the cookies and the identity provider callbacks on each tenant host; signin-mode platform-domain puts sign-in pages, the relying party identifier and one fixed callback on a neutral platform sign-in domain, and hands the person to the tenant host with a one-time code that the host exchanges for its own cookie (EDG-320..322). A deployment sets the default and says whether a tenant may choose; the mode is a setting of the tenant. Switching is a transition with both modes accepted, no credential deleted and sessions ended at the end (EDG-323). The decision of which mode a deployment ships with is the owner's.",
+      "group": "Identity",
+      "decided": "2026-12-06"
     }
   ],
   "constraints": [
@@ -2472,7 +2488,10 @@
   "openQuestions": [
     {"id":"q-1","statement":"Is the control directory (tenant directory, session directory, job wake index, platform settings) held on RDS PostgreSQL or on DynamoDB? Either serves every cell on either backend; the choice turns on the wake-index and session-lookup access patterns and on whether a second PostgreSQL dependency is wanted in a deployment whose cells are all SQLite.","ref":"Q-1"},
     {"id":"q-3","statement":"Does the streaming tool of D-8300 stream and restore a tenant file encrypted under D-8305 correctly, reading its write-ahead log frames without the key, or does the file need a plaintext header (SQLCipher's cipher_plaintext_header_size) or a different streaming tool? D-8305 holds either way; this decides the mechanism.","ref":"Q-3"},
-    {"id":"q-4","ref":"Q-4","statement":"Should a read by the system principal return every record of its tenant, unredacted, or none? Today the kernel and the Lean model agree that it returns none: the system holds no role, so no read policy reaches it (KRN-3679). The kernel's redact() and the model's shownField nevertheless treat the system as reading every field, a branch no read reaches. Retention (D-7743, PRV-2744) deletes through the intent ExpireRecords, decided for the system alone, and finds its candidates without a read, so it does not depend on the answer; a job that would read records as the system (an export, an erasure report, a system audit) does (ST-40, ST-194)."}
+    {"id":"q-4","ref":"Q-4","statement":"Should a read by the system principal return every record of its tenant, unredacted, or none? Today the kernel and the Lean model agree that it returns none: the system holds no role, so no read policy reaches it (KRN-3679). The kernel's redact() and the model's shownField nevertheless treat the system as reading every field, a branch no read reaches. Retention (D-7743, PRV-2744) deletes through the intent ExpireRecords, decided for the system alone, and finds its candidates without a read, so it does not depend on the answer; a job that would read records as the system (an export, an erasure report, a system audit) does (ST-40, ST-194)."},
+    {"id":"q-5","ref":"Q-5","statement":"Which sign-in mode does the first deployment default to, and may a tenant choose its own? Tenant-host is the most neutral and the current behaviour; platform-domain survives any later change of host and needs one callback at the tenant's identity provider. Consequence of the choice for passkeys: with tenant-host a passkey registered on one host is lost when the host changes unless the tenant keeps the old host or the browsers' related-origin support is relied on (to verify); with platform-domain it survives, but the browser shows the neutral sign-in domain."},
+    {"id":"q-6","ref":"Q-6","statement":"Does the platform require operator approval of the hosts of any plan (EDG-303)? The design supports it as a policy; it ships off. Trial and sandbox tenants are the case for turning it on, because a free tenant can otherwise obtain a certificate for a look-alike name."},
+    {"id":"q-7","ref":"Q-7","statement":"Which edge carries tenant hosts on AWS: CloudFront multi-tenant distributions with ACM, or an ACME edge fleet behind a network load balancer or Global Accelerator? docs/custom-domains.md recommends the ACME fleet behind static addresses for apex support and portability and keeps CloudFront as the second adapter; the quotas and the multi-tenant distribution product need to be checked against current AWS documentation before the choice."}
   ],
   "releaseStages": [
     {"id":"r0","name":"Foundation","purpose":"The specification gates the code, and a tenant is a database behind clean seams, running locally in containers","milestones":"1, 2","exitEvidence":"Every goal tagged R0 verified. Both tools pass on every commit of the main line.","ref":"R0"},
@@ -3110,6 +3129,22 @@
       "document": "doc-data-scale",
       "order": 3009,
       "body": "\n{{entity:scl-040}}\n\n{{entity:scl-041}}\n\n{{entity:scl-042}}\n\n{{entity:scl-043}}\n\n{{entity:scl-044}}\n\n{{entity:scl-048}}\n\n"
+    },
+    {
+      "id": "sec-edge-300",
+      "title": "Domain onboarding",
+      "level": 2,
+      "document": "doc-edge",
+      "order": 300,
+      "body": "\n{{entity:edg-300}}\n\n{{entity:edg-301}}\n\n{{entity:edg-302}}\n\n{{entity:edg-303}}\n\n{{entity:edg-304}}\n\n{{entity:edg-305}}\n\n{{entity:edg-306}}\n\n{{entity:edg-307}}\n\n{{entity:edg-308}}\n\n{{entity:edg-309}}\n\n{{entity:edg-310}}\n\n{{entity:edg-311}}\n\n{{entity:edg-312}}\n\n{{entity:edg-313}}\n\n{{entity:edg-314}}\n\n"
+    },
+    {
+      "id": "sec-edge-320",
+      "title": "Sign-in domain",
+      "level": 2,
+      "document": "doc-edge",
+      "order": 320,
+      "body": "\n{{entity:edg-320}}\n\n{{entity:edg-321}}\n\n{{entity:edg-322}}\n\n{{entity:edg-323}}\n\n{{entity:edg-324}}\n\n"
     }
   ],
   "views": [
@@ -3134,7 +3169,8 @@
     {"id":"a-lean-wasm-runtime","statement":"The Emscripten build of the Lean runtime, the browser's WebAssembly engine, the JavaScript effect driver and the main-thread DOM adapter behave as specified.","rationale":"docs/formal-verification.md layer B and section 4: the trusted base of a browser kernel compiled from Lean to WebAssembly."},
     {"id":"a-sqlite-spec","statement":"SQLite keeps the decision record per request id and refuses a commit whose base revision is not current, as the trusted SQLite specification of the backend states.","rationale":"D-8761: the store behaviour the backend refinement proofs assume and do not prove."},
     {"id":"a-backend-fairness","statement":"Every backend host step that stays enabled is eventually taken (weak fairness), and the requests competing for one tenant are bounded in number.","rationale":"The hypotheses of Strata.System.reply_leadsTo and publish_leadsTo (protoSpec and the bound N on request ids). Without them no reply or frame is promised."},
-    {"id":"a-contract-timeouts","statement":"The timeout of each contract is a design value for a deployment in one region, chosen from the work the contract does; none is measured.","rationale":"No deployment exists to measure. Each timeout is to be confirmed or replaced by a measured latency budget (the requirements of milestone 12) before the cloud profile is released."}
+    {"id":"a-contract-timeouts","statement":"The timeout of each contract is a design value for a deployment in one region, chosen from the work the contract does; none is measured.","rationale":"No deployment exists to measure. Each timeout is to be confirmed or replaced by a measured latency budget (the requirements of milestone 12) before the cloud profile is released."},
+    {"id":"a-domain-tick","statement":"In the domain binding model one tick stands for one day. The proof window of 7 ticks is 7 days, the lifetime of a certificate of 90 ticks is 90 days, renewal starts 30 ticks before expiry (at tick 60 of the certificate), and the alarm of a certificate that is still unrenewed is raised 14 ticks before expiry (at tick 76). A gap of one tick between a request and its answer fixes an order and is not a duration.","rationale":"The a-tick assumption makes a tick a minute, which suits sign-in links and leases but not certificates. The domain binding model has its own scale, stated once here. The lifetime of 90 days is the lifetime of a certificate of a public ACME authority; a deployment whose issuer gives other lifetimes changes the three numbers together and re-runs the claims (general knowledge, to check against the authority in use)."}
   ],
   "environments": [
     {"id":"env-local","name":"Local container stack","description":"Every component and its dependencies in containers on one machine (D-22).","guarantees":[{"aspect":"zone-count","value":1,"source":"d-22"},{"aspect":"clock-skew","value":0,"unit":"millisecond","source":"d-22"}]},
