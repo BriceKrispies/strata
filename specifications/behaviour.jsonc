@@ -16609,6 +16609,375 @@
           }
         ]
       }
+    },
+    {
+      "id": "m-domain-no-serve-before-proof",
+      "kind": "invariant",
+      "models": "edg-009",
+      "statement": "A host serves the site of a tenant only after the owner proved control of the name, and, where the platform requires it, an operator approved the host.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "domain-onboarding",
+          "domain-dns-not-propagated",
+          "domain-dns-lookup-slow",
+          "domain-proof-window-lapses",
+          "domain-proof-lost",
+          "domain-proof-blip",
+          "domain-renewal-rate-limited",
+          "domain-issuer-answer-lost",
+          "domain-certificate-expires",
+          "domain-edge-outage",
+          "domain-removal",
+          "domain-held-by-another-tenant",
+          "domain-caa-forbids",
+          "domain-needs-approval"
+        ],
+        "expr": "domain-binding-flow.lastServe != 'served' || (domain-binding-flow.proved == true && domain-binding-flow.approved == true)",
+        "negatives": [
+          {
+            "scenario": "domain-dns-not-propagated",
+            "faults": [
+              "defect-serve-before-proof"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-domain-tick"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-domain-held-by-one-tenant",
+      "kind": "invariant",
+      "models": "edg-009",
+      "statement": "A host is granted to one tenant at a time: a request for a host another tenant holds is refused until the holder removes it.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "domain-onboarding",
+          "domain-dns-not-propagated",
+          "domain-dns-lookup-slow",
+          "domain-proof-window-lapses",
+          "domain-proof-lost",
+          "domain-proof-blip",
+          "domain-renewal-rate-limited",
+          "domain-issuer-answer-lost",
+          "domain-certificate-expires",
+          "domain-edge-outage",
+          "domain-removal",
+          "domain-held-by-another-tenant",
+          "domain-caa-forbids",
+          "domain-needs-approval"
+        ],
+        "expr": "domain-binding-flow.grantedTo == 0 || domain-binding-flow.grantedTo == domain-binding-flow.holder",
+        "negatives": [
+          {
+            "scenario": "domain-held-by-another-tenant",
+            "faults": [
+              "defect-host-stolen"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-domain-tick"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-domain-rebind-needs-proof",
+      "kind": "invariant",
+      "models": "edg-253",
+      "statement": "A name that a removed binding held is not ordered a certificate, activated or served until proof is given again.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "domain-onboarding",
+          "domain-dns-not-propagated",
+          "domain-dns-lookup-slow",
+          "domain-proof-window-lapses",
+          "domain-proof-lost",
+          "domain-proof-blip",
+          "domain-renewal-rate-limited",
+          "domain-issuer-answer-lost",
+          "domain-certificate-expires",
+          "domain-edge-outage",
+          "domain-removal",
+          "domain-held-by-another-tenant",
+          "domain-caa-forbids",
+          "domain-needs-approval"
+        ],
+        "expr": "domain-binding-flow.proved == true || domain-binding-flow.state == 'db-free' || domain-binding-flow.state == 'db-awaiting-approval' || domain-binding-flow.state == 'db-proof-pending' || domain-binding-flow.state == 'db-proof-failed' || domain-binding-flow.state == 'db-removing' || domain-binding-flow.state == 'db-removed'",
+        "negatives": [
+          {
+            "scenario": "domain-held-by-another-tenant",
+            "faults": [
+              "defect-rebind-skips-proof"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-domain-tick"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-domain-no-order-against-caa",
+      "kind": "invariant",
+      "models": "edg-254",
+      "statement": "A certificate exists for a host only when its certificate authority record permitted the issuer.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "domain-onboarding",
+          "domain-dns-not-propagated",
+          "domain-dns-lookup-slow",
+          "domain-proof-window-lapses",
+          "domain-proof-lost",
+          "domain-proof-blip",
+          "domain-renewal-rate-limited",
+          "domain-issuer-answer-lost",
+          "domain-certificate-expires",
+          "domain-edge-outage",
+          "domain-removal",
+          "domain-held-by-another-tenant",
+          "domain-caa-forbids",
+          "domain-needs-approval"
+        ],
+        "expr": "domain-binding-flow.certValid == false || domain-binding-flow.caaOk == true",
+        "negatives": [
+          {
+            "scenario": "domain-caa-forbids",
+            "faults": [
+              "defect-issue-despite-caa"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-domain-tick"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-domain-removal-stops-serving",
+      "kind": "invariant",
+      "models": "edg-008",
+      "statement": "A host that is being removed, or is removed, serves nothing; its edge copies are not served while the removal is carried out.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "domain-onboarding",
+          "domain-dns-not-propagated",
+          "domain-dns-lookup-slow",
+          "domain-proof-window-lapses",
+          "domain-proof-lost",
+          "domain-proof-blip",
+          "domain-renewal-rate-limited",
+          "domain-issuer-answer-lost",
+          "domain-certificate-expires",
+          "domain-edge-outage",
+          "domain-removal",
+          "domain-held-by-another-tenant",
+          "domain-caa-forbids",
+          "domain-needs-approval"
+        ],
+        "expr": "domain-binding-flow.lastServe != 'served' || (domain-binding-flow.state != 'db-removing' && domain-binding-flow.state != 'db-removed')",
+        "negatives": [
+          {
+            "scenario": "domain-removal",
+            "faults": [
+              "defect-serve-removed-copy"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-domain-tick"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-domain-expired-certificate-not-served",
+      "kind": "invariant",
+      "models": "edg-010",
+      "statement": "A host whose certificate expired is not served.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "domain-onboarding",
+          "domain-dns-not-propagated",
+          "domain-dns-lookup-slow",
+          "domain-proof-window-lapses",
+          "domain-proof-lost",
+          "domain-proof-blip",
+          "domain-renewal-rate-limited",
+          "domain-issuer-answer-lost",
+          "domain-certificate-expires",
+          "domain-edge-outage",
+          "domain-removal",
+          "domain-held-by-another-tenant",
+          "domain-caa-forbids",
+          "domain-needs-approval"
+        ],
+        "expr": "domain-binding-flow.lastServe != 'served' || domain-binding-flow.certExpired == false",
+        "negatives": [
+          {
+            "scenario": "domain-certificate-expires",
+            "faults": [
+              "defect-serve-expired"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-domain-tick"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-domain-certificate-renewed-or-alarm",
+      "kind": "invariant",
+      "models": "edg-010",
+      "statement": "A certificate is renewed before it expires, or an alarm was raised before it expired: no certificate expires unannounced.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "domain-onboarding",
+          "domain-dns-not-propagated",
+          "domain-dns-lookup-slow",
+          "domain-proof-window-lapses",
+          "domain-proof-lost",
+          "domain-proof-blip",
+          "domain-renewal-rate-limited",
+          "domain-issuer-answer-lost",
+          "domain-certificate-expires",
+          "domain-edge-outage",
+          "domain-removal",
+          "domain-held-by-another-tenant",
+          "domain-caa-forbids",
+          "domain-needs-approval"
+        ],
+        "expr": "domain-binding-flow.certExpired == false || domain-binding-flow.alarm == true",
+        "negatives": [
+          {
+            "scenario": "domain-certificate-expires",
+            "faults": [
+              "renewal-alarm-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-domain-tick"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-domain-certificate-renews",
+      "kind": "temporal",
+      "models": "edg-010",
+      "statement": "A certificate that the issuer can renew is renewed before it expires.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "domain-onboarding",
+          "domain-renewal-rate-limited",
+          "domain-issuer-answer-lost"
+        ],
+        "occurs": {
+          "event": "db-cert-renewed"
+        },
+        "negatives": [
+          {
+            "scenario": "domain-onboarding",
+            "faults": [
+              "issuer-answers-lost"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-domain-tick"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-domain-lost-proof-removes-binding",
+      "kind": "temporal",
+      "models": "edg-252",
+      "statement": "A binding whose proof or target fails the daily lookup three days running is removed.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "domain-proof-lost"
+        ],
+        "occurs": {
+          "event": "db-removal-done"
+        },
+        "negatives": [
+          {
+            "scenario": "domain-proof-lost",
+            "faults": [
+              "proof-loss-ignored"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-domain-tick"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-domain-edge-resyncs-after-outage",
+      "kind": "temporal",
+      "models": "edg-010",
+      "statement": "After an outage of the content delivery network the edge rebuilds its host table and serves the hosts again.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "domain-edge-outage"
+        ],
+        "occurs": {
+          "event": "db-edge-resynced"
+        },
+        "negatives": [
+          {
+            "scenario": "domain-edge-outage",
+            "faults": [
+              "edge-resync-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-domain-tick"
+      ],
+      "faultBasis": "fault"
     }
   ],
   "uiScenarios": [
@@ -25444,6 +25813,238 @@
           "type": "u32"
         }
       ]
+    },
+    {
+      "id": "db-request",
+      "name": "Binding requested",
+      "description": "A tenant owner asks to bind a host. tenant is the tenant; needsApproval says whether the operator must approve the host first.",
+      "delivery": "at-least-once",
+      "payload": [
+        {
+          "name": "tenant",
+          "type": "u64"
+        },
+        {
+          "name": "needsApproval",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": "db-approve",
+      "name": "Binding approved",
+      "description": "An operator approves a host that waits for approval.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "db-proof-result",
+      "name": "Proof looked up",
+      "description": "The DnsProof port looked up the proof record; ok says whether the token of the binding was found where the binding names it.",
+      "delivery": "at-least-once",
+      "payload": [
+        {
+          "name": "ok",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": "db-recheck",
+      "name": "Proof looked up again",
+      "description": "The daily lookup of the proof record and of the target of an active binding; ok says whether both still hold.",
+      "delivery": "at-least-once",
+      "payload": [
+        {
+          "name": "ok",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": "db-caa-result",
+      "name": "Certificate authority record looked up",
+      "description": "The CAA records of the host and its parents were read; permits says whether they allow the issuer of the platform to issue.",
+      "delivery": "at-least-once",
+      "payload": [
+        {
+          "name": "permits",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": "db-issue-result",
+      "name": "Issuance answered",
+      "description": "The CertIssuer port answered an order: outcome is issued, limited (the authority's own rate limit) or failed.",
+      "delivery": "at-least-once",
+      "payload": [
+        {
+          "name": "outcome",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "db-edge-ready",
+      "name": "Edge activated",
+      "description": "The edge confirmed that it holds the certificate and routes the host.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "db-hit",
+      "name": "Request to the host",
+      "description": "A reader's request reaches the edge with the host name in its server name and Host header.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "db-remove",
+      "name": "Removal requested",
+      "description": "The owner removes the binding.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "db-edge-down",
+      "name": "Edge unavailable",
+      "description": "The content delivery network stops answering for the host.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "db-edge-up",
+      "name": "Edge available",
+      "description": "The content delivery network answers again and rebuilds its host table from the directory.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "db-proof-window",
+      "name": "Proof window ended",
+      "description": "The window the owner has to publish the proof record ended.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "db-issue-timeout",
+      "name": "Issuer did not answer",
+      "description": "No answer came for an order within the timeout.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "db-issue-retry",
+      "name": "Order sent again",
+      "description": "The backoff after a refused or unanswered order ended.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "db-renew-due",
+      "name": "Renewal due",
+      "description": "30 days remain on the certificate.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "db-alarm-due",
+      "name": "Renewal alarm due",
+      "description": "14 days remain on a certificate that is not renewed.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "db-cert-expired",
+      "name": "Certificate expired",
+      "description": "The certificate passed its last day.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "db-purge-retry",
+      "name": "Removal at the edge asked again",
+      "description": "The edge did not confirm removal within a tick.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "db-edge-removed",
+      "name": "Edge removal confirmed",
+      "description": "The edge dropped the host, its certificate and every copy stored under the host (EDG-008).",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "db-served",
+      "name": "Request served",
+      "description": "The edge served the site of the tenant.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "db-refused",
+      "name": "Request refused",
+      "description": "The host is not served: the answer is the not-found page, with no tenant database contact (EDG-011).",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "db-unavailable",
+      "name": "Request not served",
+      "description": "The edge could not serve: it is down or the certificate expired.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "db-conflict",
+      "name": "Binding refused",
+      "description": "The host is held by another tenant.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "db-activated",
+      "name": "Binding active",
+      "description": "The host serves the site of the tenant.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "db-cert-renewed",
+      "name": "Certificate renewed",
+      "description": "A new certificate replaced the old one before it expired.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "db-alarm-raised",
+      "name": "Alarm raised",
+      "description": "An operator is alerted: a certificate or an order is not progressing.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "db-alarm-cleared",
+      "name": "Alarm cleared",
+      "description": "The condition that raised the alarm ended.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "db-proof-warning",
+      "name": "Proof not found",
+      "description": "A daily lookup did not find the proof record or the target; the binding keeps serving until the limit of failed lookups.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "db-proof-lost",
+      "name": "Proof lost",
+      "description": "The proof record or the target of the host failed its lookup on three days running (EDG-252).",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "db-removal-done",
+      "name": "Binding removed",
+      "description": "The host is unbound, its edge copies are purged and its certificate is dropped.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "db-edge-resynced",
+      "name": "Edge resynchronised",
+      "description": "The edge rebuilt its host table after an outage.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "db-renew-result",
+      "name": "Renewal answered",
+      "description": "The CertIssuer port answered a renewal order of a certificate already held, or an order for a host whose certificate expired: outcome is issued, limited or failed.",
+      "payload": [
+        {
+          "name": "outcome",
+          "type": "string"
+        }
+      ],
+      "delivery": "at-least-once"
     }
   ],
   "behaviors": [
@@ -72124,6 +72725,2992 @@
           ]
         }
       ]
+    },
+    {
+      "id": "domain-binding-flow",
+      "name": "Tenant domain binding",
+      "subject": "control-plane",
+      "initial": "db-free",
+      "description": "One host name that a tenant binds to its site, from the request to the removal. The host serves nothing until its owner has proved control of the name (EDG-009) and an operator has approved it where the platform requires approval; the certificate authority record is read before any order (EDG-254); the certificate is renewed 30 days before it expires, an alarm is raised at 14 days, and a certificate that expires stops the host (EDG-010); a proof that fails three daily lookups running removes the binding (EDG-252); removal stops the host at once and a name needs fresh proof to be bound again (EDG-253, EDG-008). lastServe is the answer to the last request to the host and is cleared by any other step. One tick is one day (a-domain-tick).",
+      "variables": [
+        {
+          "name": "holder",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "grantedTo",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "approved",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "proved",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "caaOk",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "certValid",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "certExpired",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "alarm",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "edgeUp",
+          "type": "boolean",
+          "initial": true
+        },
+        {
+          "name": "recheckFails",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "issueAttempts",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "renewals",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "lastServe",
+          "type": "string",
+          "initial": ""
+        }
+      ],
+      "states": [
+        {
+          "id": "db-free",
+          "name": "No binding",
+          "ignores": [
+            "db-alarm-due",
+            "db-approve",
+            "db-caa-result",
+            "db-cert-expired",
+            "db-edge-down",
+            "db-edge-ready",
+            "db-edge-removed",
+            "db-edge-up",
+            "db-issue-result",
+            "db-issue-retry",
+            "db-issue-timeout",
+            "db-proof-result",
+            "db-proof-window",
+            "db-purge-retry",
+            "db-recheck",
+            "db-remove",
+            "db-renew-due",
+            "db-renew-result"
+          ]
+        },
+        {
+          "id": "db-awaiting-approval",
+          "name": "Waiting for the operator",
+          "ignores": [
+            "db-alarm-due",
+            "db-caa-result",
+            "db-cert-expired",
+            "db-edge-down",
+            "db-edge-ready",
+            "db-edge-removed",
+            "db-edge-up",
+            "db-issue-result",
+            "db-issue-retry",
+            "db-issue-timeout",
+            "db-proof-result",
+            "db-proof-window",
+            "db-purge-retry",
+            "db-recheck",
+            "db-renew-due",
+            "db-renew-result"
+          ]
+        },
+        {
+          "id": "db-proof-pending",
+          "name": "Proof pending",
+          "ignores": [
+            "db-alarm-due",
+            "db-approve",
+            "db-caa-result",
+            "db-cert-expired",
+            "db-edge-down",
+            "db-edge-ready",
+            "db-edge-removed",
+            "db-edge-up",
+            "db-issue-result",
+            "db-issue-retry",
+            "db-issue-timeout",
+            "db-purge-retry",
+            "db-recheck",
+            "db-renew-due",
+            "db-renew-result"
+          ]
+        },
+        {
+          "id": "db-proof-failed",
+          "name": "Proof not given in time",
+          "ignores": [
+            "db-alarm-due",
+            "db-approve",
+            "db-caa-result",
+            "db-cert-expired",
+            "db-edge-down",
+            "db-edge-ready",
+            "db-edge-removed",
+            "db-edge-up",
+            "db-issue-result",
+            "db-issue-retry",
+            "db-issue-timeout",
+            "db-proof-result",
+            "db-proof-window",
+            "db-purge-retry",
+            "db-recheck",
+            "db-renew-due",
+            "db-renew-result"
+          ]
+        },
+        {
+          "id": "db-verified",
+          "name": "Proof given",
+          "ignores": [
+            "db-alarm-due",
+            "db-approve",
+            "db-cert-expired",
+            "db-edge-down",
+            "db-edge-ready",
+            "db-edge-removed",
+            "db-edge-up",
+            "db-issue-result",
+            "db-issue-retry",
+            "db-issue-timeout",
+            "db-proof-result",
+            "db-proof-window",
+            "db-purge-retry",
+            "db-recheck",
+            "db-renew-due",
+            "db-renew-result"
+          ]
+        },
+        {
+          "id": "db-caa-blocked",
+          "name": "Certificate authority record forbids",
+          "ignores": [
+            "db-alarm-due",
+            "db-approve",
+            "db-cert-expired",
+            "db-edge-down",
+            "db-edge-ready",
+            "db-edge-removed",
+            "db-edge-up",
+            "db-issue-result",
+            "db-issue-retry",
+            "db-issue-timeout",
+            "db-proof-result",
+            "db-proof-window",
+            "db-purge-retry",
+            "db-recheck",
+            "db-renew-due",
+            "db-renew-result"
+          ]
+        },
+        {
+          "id": "db-issuing",
+          "name": "Certificate ordered",
+          "ignores": [
+            "db-alarm-due",
+            "db-approve",
+            "db-caa-result",
+            "db-cert-expired",
+            "db-edge-down",
+            "db-edge-ready",
+            "db-edge-removed",
+            "db-edge-up",
+            "db-issue-retry",
+            "db-proof-result",
+            "db-proof-window",
+            "db-purge-retry",
+            "db-recheck",
+            "db-renew-due",
+            "db-renew-result"
+          ]
+        },
+        {
+          "id": "db-issue-backoff",
+          "name": "Order refused or unanswered, backing off",
+          "ignores": [
+            "db-alarm-due",
+            "db-approve",
+            "db-caa-result",
+            "db-cert-expired",
+            "db-edge-down",
+            "db-edge-ready",
+            "db-edge-removed",
+            "db-edge-up",
+            "db-issue-result",
+            "db-issue-timeout",
+            "db-proof-result",
+            "db-proof-window",
+            "db-purge-retry",
+            "db-recheck",
+            "db-renew-due",
+            "db-renew-result"
+          ]
+        },
+        {
+          "id": "db-activating",
+          "name": "Certificate issued, edge not ready",
+          "ignores": [
+            "db-alarm-due",
+            "db-approve",
+            "db-caa-result",
+            "db-cert-expired",
+            "db-edge-down",
+            "db-edge-removed",
+            "db-edge-up",
+            "db-issue-result",
+            "db-issue-retry",
+            "db-issue-timeout",
+            "db-proof-result",
+            "db-proof-window",
+            "db-purge-retry",
+            "db-recheck",
+            "db-renew-due",
+            "db-renew-result"
+          ]
+        },
+        {
+          "id": "db-active",
+          "name": "Active",
+          "ignores": [
+            "db-alarm-due",
+            "db-approve",
+            "db-caa-result",
+            "db-cert-expired",
+            "db-edge-ready",
+            "db-edge-removed",
+            "db-issue-result",
+            "db-issue-retry",
+            "db-issue-timeout",
+            "db-proof-result",
+            "db-proof-window",
+            "db-purge-retry",
+            "db-renew-result"
+          ]
+        },
+        {
+          "id": "db-renewing",
+          "name": "Active, renewing",
+          "ignores": [
+            "db-approve",
+            "db-caa-result",
+            "db-edge-ready",
+            "db-edge-removed",
+            "db-issue-result",
+            "db-proof-result",
+            "db-proof-window",
+            "db-purge-retry",
+            "db-renew-due"
+          ]
+        },
+        {
+          "id": "db-expired",
+          "name": "Certificate expired",
+          "ignores": [
+            "db-alarm-due",
+            "db-approve",
+            "db-caa-result",
+            "db-cert-expired",
+            "db-edge-down",
+            "db-edge-ready",
+            "db-edge-removed",
+            "db-edge-up",
+            "db-issue-result",
+            "db-proof-result",
+            "db-proof-window",
+            "db-purge-retry",
+            "db-recheck",
+            "db-renew-due"
+          ]
+        },
+        {
+          "id": "db-removing",
+          "name": "Removing",
+          "ignores": [
+            "db-alarm-due",
+            "db-approve",
+            "db-caa-result",
+            "db-cert-expired",
+            "db-edge-down",
+            "db-edge-ready",
+            "db-edge-up",
+            "db-issue-result",
+            "db-issue-retry",
+            "db-issue-timeout",
+            "db-proof-result",
+            "db-proof-window",
+            "db-recheck",
+            "db-remove",
+            "db-renew-due",
+            "db-renew-result"
+          ]
+        },
+        {
+          "id": "db-removed",
+          "name": "Removed",
+          "ignores": [
+            "db-alarm-due",
+            "db-approve",
+            "db-caa-result",
+            "db-cert-expired",
+            "db-edge-down",
+            "db-edge-ready",
+            "db-edge-removed",
+            "db-edge-up",
+            "db-issue-result",
+            "db-issue-retry",
+            "db-issue-timeout",
+            "db-proof-result",
+            "db-proof-window",
+            "db-purge-retry",
+            "db-recheck",
+            "db-remove",
+            "db-renew-due",
+            "db-renew-result"
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "id": "dbf-steal-held-host",
+          "from": "db-active",
+          "to": "db-active",
+          "on": "db-request",
+          "description": "Defect: a host that another tenant holds is granted to the requester without a release.",
+          "faultOnly": true,
+          "guard": "event.tenant != holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "grantedTo",
+              "to": "event.tenant"
+            }
+          ]
+        },
+        {
+          "id": "dbf-hit-before-proof",
+          "from": "db-proof-pending",
+          "to": "db-proof-pending",
+          "on": "db-hit",
+          "description": "Defect: the host serves the site while the proof is pending.",
+          "faultOnly": true,
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "'served'"
+            },
+            {
+              "emit": "db-served"
+            }
+          ]
+        },
+        {
+          "id": "dbf-issue-despite-caa",
+          "from": "db-verified",
+          "to": "db-issuing",
+          "on": "db-caa-result",
+          "description": "Defect: an order is sent although the certificate authority record of the host does not permit the issuer.",
+          "faultOnly": true,
+          "guard": "!event.permits",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "issueAttempts",
+              "to": 1
+            },
+            {
+              "timer": "issue-timeout",
+              "after": 2,
+              "emit": "db-issue-timeout",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-rebind-skips-proof",
+          "from": "db-removed",
+          "to": "db-issuing",
+          "on": "db-request",
+          "description": "Defect: a name that a removed binding held is bound again with no new proof (EDG-253).",
+          "faultOnly": true,
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "holder",
+              "to": "event.tenant"
+            },
+            {
+              "set": "grantedTo",
+              "to": "event.tenant"
+            },
+            {
+              "set": "caaOk",
+              "to": true
+            },
+            {
+              "set": "issueAttempts",
+              "to": 1
+            }
+          ]
+        },
+        {
+          "id": "dbf-hit-expired-served",
+          "from": "db-expired",
+          "to": "db-expired",
+          "on": "db-hit",
+          "description": "Defect: the edge serves a host whose certificate expired.",
+          "faultOnly": true,
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "'served'"
+            },
+            {
+              "emit": "db-served"
+            }
+          ]
+        },
+        {
+          "id": "dbf-hit-removing-stale",
+          "from": "db-removing",
+          "to": "db-removing",
+          "on": "db-hit",
+          "description": "Defect: the edge keeps serving from the copy it holds while the removal is carried out (EDG-008).",
+          "faultOnly": true,
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "'served'"
+            },
+            {
+              "emit": "db-served"
+            }
+          ]
+        },
+        {
+          "id": "dbf-request-free-approval",
+          "from": "db-free",
+          "to": "db-awaiting-approval",
+          "on": "db-request",
+          "guard": "event.needsApproval",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "holder",
+              "to": "event.tenant"
+            },
+            {
+              "set": "grantedTo",
+              "to": "event.tenant"
+            },
+            {
+              "set": "proved",
+              "to": false
+            },
+            {
+              "set": "caaOk",
+              "to": false
+            },
+            {
+              "set": "certValid",
+              "to": false
+            },
+            {
+              "set": "certExpired",
+              "to": false
+            },
+            {
+              "set": "alarm",
+              "to": false
+            },
+            {
+              "set": "recheckFails",
+              "to": 0
+            },
+            {
+              "set": "issueAttempts",
+              "to": 0
+            },
+            {
+              "set": "approved",
+              "to": false
+            }
+          ]
+        },
+        {
+          "id": "dbf-request-free",
+          "from": "db-free",
+          "to": "db-proof-pending",
+          "on": "db-request",
+          "guard": "!event.needsApproval",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "holder",
+              "to": "event.tenant"
+            },
+            {
+              "set": "grantedTo",
+              "to": "event.tenant"
+            },
+            {
+              "set": "proved",
+              "to": false
+            },
+            {
+              "set": "caaOk",
+              "to": false
+            },
+            {
+              "set": "certValid",
+              "to": false
+            },
+            {
+              "set": "certExpired",
+              "to": false
+            },
+            {
+              "set": "alarm",
+              "to": false
+            },
+            {
+              "set": "recheckFails",
+              "to": 0
+            },
+            {
+              "set": "issueAttempts",
+              "to": 0
+            },
+            {
+              "set": "approved",
+              "to": true
+            },
+            {
+              "timer": "proof-window",
+              "after": 7,
+              "emit": "db-proof-window",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-request-removed-approval",
+          "from": "db-removed",
+          "to": "db-awaiting-approval",
+          "on": "db-request",
+          "guard": "event.needsApproval",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "holder",
+              "to": "event.tenant"
+            },
+            {
+              "set": "grantedTo",
+              "to": "event.tenant"
+            },
+            {
+              "set": "proved",
+              "to": false
+            },
+            {
+              "set": "caaOk",
+              "to": false
+            },
+            {
+              "set": "certValid",
+              "to": false
+            },
+            {
+              "set": "certExpired",
+              "to": false
+            },
+            {
+              "set": "alarm",
+              "to": false
+            },
+            {
+              "set": "recheckFails",
+              "to": 0
+            },
+            {
+              "set": "issueAttempts",
+              "to": 0
+            },
+            {
+              "set": "approved",
+              "to": false
+            }
+          ]
+        },
+        {
+          "id": "dbf-request-removed",
+          "from": "db-removed",
+          "to": "db-proof-pending",
+          "on": "db-request",
+          "guard": "!event.needsApproval",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "holder",
+              "to": "event.tenant"
+            },
+            {
+              "set": "grantedTo",
+              "to": "event.tenant"
+            },
+            {
+              "set": "proved",
+              "to": false
+            },
+            {
+              "set": "caaOk",
+              "to": false
+            },
+            {
+              "set": "certValid",
+              "to": false
+            },
+            {
+              "set": "certExpired",
+              "to": false
+            },
+            {
+              "set": "alarm",
+              "to": false
+            },
+            {
+              "set": "recheckFails",
+              "to": 0
+            },
+            {
+              "set": "issueAttempts",
+              "to": 0
+            },
+            {
+              "set": "approved",
+              "to": true
+            },
+            {
+              "timer": "proof-window",
+              "after": 7,
+              "emit": "db-proof-window",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-approve",
+          "from": "db-awaiting-approval",
+          "to": "db-proof-pending",
+          "on": "db-approve",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "approved",
+              "to": true
+            },
+            {
+              "timer": "proof-window",
+              "after": 7,
+              "emit": "db-proof-window",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-conflict-awaiting-approval",
+          "from": "db-awaiting-approval",
+          "to": "db-awaiting-approval",
+          "on": "db-request",
+          "guard": "event.tenant != holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "emit": "db-conflict"
+            }
+          ]
+        },
+        {
+          "id": "dbf-request-again-awaiting-approval",
+          "from": "db-awaiting-approval",
+          "to": "db-awaiting-approval",
+          "on": "db-request",
+          "guard": "event.tenant == holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            }
+          ]
+        },
+        {
+          "id": "dbf-conflict-proof-pending",
+          "from": "db-proof-pending",
+          "to": "db-proof-pending",
+          "on": "db-request",
+          "guard": "event.tenant != holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "emit": "db-conflict"
+            }
+          ]
+        },
+        {
+          "id": "dbf-request-again-proof-pending",
+          "from": "db-proof-pending",
+          "to": "db-proof-pending",
+          "on": "db-request",
+          "guard": "event.tenant == holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            }
+          ]
+        },
+        {
+          "id": "dbf-conflict-proof-failed",
+          "from": "db-proof-failed",
+          "to": "db-proof-failed",
+          "on": "db-request",
+          "guard": "event.tenant != holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "emit": "db-conflict"
+            }
+          ]
+        },
+        {
+          "id": "dbf-conflict-verified",
+          "from": "db-verified",
+          "to": "db-verified",
+          "on": "db-request",
+          "guard": "event.tenant != holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "emit": "db-conflict"
+            }
+          ]
+        },
+        {
+          "id": "dbf-request-again-verified",
+          "from": "db-verified",
+          "to": "db-verified",
+          "on": "db-request",
+          "guard": "event.tenant == holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            }
+          ]
+        },
+        {
+          "id": "dbf-conflict-caa-blocked",
+          "from": "db-caa-blocked",
+          "to": "db-caa-blocked",
+          "on": "db-request",
+          "guard": "event.tenant != holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "emit": "db-conflict"
+            }
+          ]
+        },
+        {
+          "id": "dbf-request-again-caa-blocked",
+          "from": "db-caa-blocked",
+          "to": "db-caa-blocked",
+          "on": "db-request",
+          "guard": "event.tenant == holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            }
+          ]
+        },
+        {
+          "id": "dbf-conflict-issuing",
+          "from": "db-issuing",
+          "to": "db-issuing",
+          "on": "db-request",
+          "guard": "event.tenant != holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "emit": "db-conflict"
+            }
+          ]
+        },
+        {
+          "id": "dbf-request-again-issuing",
+          "from": "db-issuing",
+          "to": "db-issuing",
+          "on": "db-request",
+          "guard": "event.tenant == holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            }
+          ]
+        },
+        {
+          "id": "dbf-conflict-issue-backoff",
+          "from": "db-issue-backoff",
+          "to": "db-issue-backoff",
+          "on": "db-request",
+          "guard": "event.tenant != holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "emit": "db-conflict"
+            }
+          ]
+        },
+        {
+          "id": "dbf-request-again-issue-backoff",
+          "from": "db-issue-backoff",
+          "to": "db-issue-backoff",
+          "on": "db-request",
+          "guard": "event.tenant == holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            }
+          ]
+        },
+        {
+          "id": "dbf-conflict-activating",
+          "from": "db-activating",
+          "to": "db-activating",
+          "on": "db-request",
+          "guard": "event.tenant != holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "emit": "db-conflict"
+            }
+          ]
+        },
+        {
+          "id": "dbf-request-again-activating",
+          "from": "db-activating",
+          "to": "db-activating",
+          "on": "db-request",
+          "guard": "event.tenant == holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            }
+          ]
+        },
+        {
+          "id": "dbf-conflict-active",
+          "from": "db-active",
+          "to": "db-active",
+          "on": "db-request",
+          "guard": "event.tenant != holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "emit": "db-conflict"
+            }
+          ]
+        },
+        {
+          "id": "dbf-request-again-active",
+          "from": "db-active",
+          "to": "db-active",
+          "on": "db-request",
+          "guard": "event.tenant == holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            }
+          ]
+        },
+        {
+          "id": "dbf-conflict-renewing",
+          "from": "db-renewing",
+          "to": "db-renewing",
+          "on": "db-request",
+          "guard": "event.tenant != holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "emit": "db-conflict"
+            }
+          ]
+        },
+        {
+          "id": "dbf-request-again-renewing",
+          "from": "db-renewing",
+          "to": "db-renewing",
+          "on": "db-request",
+          "guard": "event.tenant == holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            }
+          ]
+        },
+        {
+          "id": "dbf-conflict-expired",
+          "from": "db-expired",
+          "to": "db-expired",
+          "on": "db-request",
+          "guard": "event.tenant != holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "emit": "db-conflict"
+            }
+          ]
+        },
+        {
+          "id": "dbf-request-again-expired",
+          "from": "db-expired",
+          "to": "db-expired",
+          "on": "db-request",
+          "guard": "event.tenant == holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            }
+          ]
+        },
+        {
+          "id": "dbf-conflict-removing",
+          "from": "db-removing",
+          "to": "db-removing",
+          "on": "db-request",
+          "guard": "event.tenant != holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "emit": "db-conflict"
+            }
+          ]
+        },
+        {
+          "id": "dbf-request-again-removing",
+          "from": "db-removing",
+          "to": "db-removing",
+          "on": "db-request",
+          "guard": "event.tenant == holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            }
+          ]
+        },
+        {
+          "id": "dbf-retry-proof",
+          "from": "db-proof-failed",
+          "to": "db-proof-pending",
+          "on": "db-request",
+          "guard": "event.tenant == holder",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "timer": "proof-window",
+              "after": 7,
+              "emit": "db-proof-window",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-proof-ok",
+          "from": "db-proof-pending",
+          "to": "db-verified",
+          "on": "db-proof-result",
+          "guard": "event.ok",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "proved",
+              "to": true
+            },
+            {
+              "cancel": "proof-window"
+            }
+          ]
+        },
+        {
+          "id": "dbf-proof-missing",
+          "from": "db-proof-pending",
+          "to": "db-proof-pending",
+          "on": "db-proof-result",
+          "guard": "!event.ok",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            }
+          ]
+        },
+        {
+          "id": "dbf-proof-window-ends",
+          "from": "db-proof-pending",
+          "to": "db-proof-failed",
+          "on": "db-proof-window",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            }
+          ]
+        },
+        {
+          "id": "dbf-caa-permits",
+          "from": "db-verified",
+          "to": "db-issuing",
+          "on": "db-caa-result",
+          "guard": "event.permits",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "caaOk",
+              "to": true
+            },
+            {
+              "set": "issueAttempts",
+              "to": 1
+            },
+            {
+              "timer": "issue-timeout",
+              "after": 2,
+              "emit": "db-issue-timeout",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-caa-forbids",
+          "from": "db-verified",
+          "to": "db-caa-blocked",
+          "on": "db-caa-result",
+          "guard": "!event.permits",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "emit": "db-alarm-raised"
+            }
+          ]
+        },
+        {
+          "id": "dbf-caa-fixed",
+          "from": "db-caa-blocked",
+          "to": "db-issuing",
+          "on": "db-caa-result",
+          "guard": "event.permits",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "caaOk",
+              "to": true
+            },
+            {
+              "set": "issueAttempts",
+              "to": 1
+            },
+            {
+              "timer": "issue-timeout",
+              "after": 2,
+              "emit": "db-issue-timeout",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "emit": "db-alarm-cleared"
+            }
+          ]
+        },
+        {
+          "id": "dbf-issued",
+          "from": "db-issuing",
+          "to": "db-activating",
+          "on": "db-issue-result",
+          "guard": "event.outcome == 'issued'",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "certValid",
+              "to": true
+            },
+            {
+              "cancel": "issue-timeout"
+            }
+          ]
+        },
+        {
+          "id": "dbf-issue-limited",
+          "from": "db-issuing",
+          "to": "db-issue-backoff",
+          "on": "db-issue-result",
+          "guard": "event.outcome == 'limited'",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "cancel": "issue-timeout"
+            },
+            {
+              "timer": "issue-retry",
+              "after": 7,
+              "emit": "db-issue-retry",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-issue-failed",
+          "from": "db-issuing",
+          "to": "db-issue-backoff",
+          "on": "db-issue-result",
+          "guard": "event.outcome == 'failed'",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "cancel": "issue-timeout"
+            },
+            {
+              "timer": "issue-retry",
+              "after": 1,
+              "emit": "db-issue-retry",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-issue-unanswered",
+          "from": "db-issuing",
+          "to": "db-issue-backoff",
+          "on": "db-issue-timeout",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "timer": "issue-retry",
+              "after": 1,
+              "emit": "db-issue-retry",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-issue-retry",
+          "from": "db-issue-backoff",
+          "to": "db-issuing",
+          "on": "db-issue-retry",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "issueAttempts",
+              "to": "issueAttempts + 1"
+            },
+            {
+              "timer": "issue-timeout",
+              "after": 2,
+              "emit": "db-issue-timeout",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-activate",
+          "from": "db-activating",
+          "to": "db-active",
+          "on": "db-edge-ready",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "cancel": "renew"
+            },
+            {
+              "cancel": "alarm"
+            },
+            {
+              "cancel": "expire"
+            },
+            {
+              "timer": "renew",
+              "after": 60,
+              "emit": "db-renew-due",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "timer": "alarm",
+              "after": 76,
+              "emit": "db-alarm-due",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "timer": "expire",
+              "after": 90,
+              "emit": "db-cert-expired",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "set": "alarm",
+              "to": false
+            },
+            {
+              "emit": "db-activated"
+            }
+          ]
+        },
+        {
+          "id": "dbf-serve-active",
+          "from": "db-active",
+          "to": "db-active",
+          "on": "db-hit",
+          "guard": "edgeUp",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "'served'"
+            },
+            {
+              "emit": "db-served"
+            }
+          ]
+        },
+        {
+          "id": "dbf-edge-down-active",
+          "from": "db-active",
+          "to": "db-active",
+          "on": "db-hit",
+          "guard": "!edgeUp",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "'unavailable'"
+            },
+            {
+              "emit": "db-unavailable"
+            }
+          ]
+        },
+        {
+          "id": "dbf-edge-lost-active",
+          "from": "db-active",
+          "to": "db-active",
+          "on": "db-edge-down",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "edgeUp",
+              "to": false
+            }
+          ]
+        },
+        {
+          "id": "dbf-edge-back-active",
+          "from": "db-active",
+          "to": "db-active",
+          "on": "db-edge-up",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "edgeUp",
+              "to": true
+            },
+            {
+              "emit": "db-edge-resynced"
+            }
+          ]
+        },
+        {
+          "id": "dbf-recheck-ok-active",
+          "from": "db-active",
+          "to": "db-active",
+          "on": "db-recheck",
+          "guard": "event.ok",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "recheckFails",
+              "to": 0
+            }
+          ]
+        },
+        {
+          "id": "dbf-recheck-miss-active",
+          "from": "db-active",
+          "to": "db-active",
+          "on": "db-recheck",
+          "guard": "!event.ok && recheckFails < 2",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "recheckFails",
+              "to": "recheckFails + 1"
+            },
+            {
+              "emit": "db-proof-warning"
+            }
+          ]
+        },
+        {
+          "id": "dbf-proof-lost-active",
+          "from": "db-active",
+          "to": "db-removing",
+          "on": "db-recheck",
+          "guard": "!event.ok && recheckFails >= 2",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "proved",
+              "to": false
+            },
+            {
+              "cancel": "renew"
+            },
+            {
+              "cancel": "alarm"
+            },
+            {
+              "cancel": "expire"
+            },
+            {
+              "cancel": "proof-window"
+            },
+            {
+              "cancel": "issue-timeout"
+            },
+            {
+              "cancel": "issue-retry"
+            },
+            {
+              "emit": "db-edge-removed",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "timer": "purge-retry",
+              "after": 1,
+              "emit": "db-purge-retry",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "set": "recheckFails",
+              "to": 0
+            },
+            {
+              "emit": "db-proof-lost"
+            }
+          ]
+        },
+        {
+          "id": "dbf-remove-active",
+          "from": "db-active",
+          "to": "db-removing",
+          "on": "db-remove",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "proved",
+              "to": false
+            },
+            {
+              "cancel": "renew"
+            },
+            {
+              "cancel": "alarm"
+            },
+            {
+              "cancel": "expire"
+            },
+            {
+              "cancel": "proof-window"
+            },
+            {
+              "cancel": "issue-timeout"
+            },
+            {
+              "cancel": "issue-retry"
+            },
+            {
+              "emit": "db-edge-removed",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "timer": "purge-retry",
+              "after": 1,
+              "emit": "db-purge-retry",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-serve-renewing",
+          "from": "db-renewing",
+          "to": "db-renewing",
+          "on": "db-hit",
+          "guard": "edgeUp",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "'served'"
+            },
+            {
+              "emit": "db-served"
+            }
+          ]
+        },
+        {
+          "id": "dbf-edge-down-renewing",
+          "from": "db-renewing",
+          "to": "db-renewing",
+          "on": "db-hit",
+          "guard": "!edgeUp",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "'unavailable'"
+            },
+            {
+              "emit": "db-unavailable"
+            }
+          ]
+        },
+        {
+          "id": "dbf-edge-lost-renewing",
+          "from": "db-renewing",
+          "to": "db-renewing",
+          "on": "db-edge-down",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "edgeUp",
+              "to": false
+            }
+          ]
+        },
+        {
+          "id": "dbf-edge-back-renewing",
+          "from": "db-renewing",
+          "to": "db-renewing",
+          "on": "db-edge-up",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "edgeUp",
+              "to": true
+            },
+            {
+              "emit": "db-edge-resynced"
+            }
+          ]
+        },
+        {
+          "id": "dbf-recheck-ok-renewing",
+          "from": "db-renewing",
+          "to": "db-renewing",
+          "on": "db-recheck",
+          "guard": "event.ok",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "recheckFails",
+              "to": 0
+            }
+          ]
+        },
+        {
+          "id": "dbf-recheck-miss-renewing",
+          "from": "db-renewing",
+          "to": "db-renewing",
+          "on": "db-recheck",
+          "guard": "!event.ok && recheckFails < 2",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "recheckFails",
+              "to": "recheckFails + 1"
+            },
+            {
+              "emit": "db-proof-warning"
+            }
+          ]
+        },
+        {
+          "id": "dbf-proof-lost-renewing",
+          "from": "db-renewing",
+          "to": "db-removing",
+          "on": "db-recheck",
+          "guard": "!event.ok && recheckFails >= 2",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "proved",
+              "to": false
+            },
+            {
+              "cancel": "renew"
+            },
+            {
+              "cancel": "alarm"
+            },
+            {
+              "cancel": "expire"
+            },
+            {
+              "cancel": "proof-window"
+            },
+            {
+              "cancel": "issue-timeout"
+            },
+            {
+              "cancel": "issue-retry"
+            },
+            {
+              "emit": "db-edge-removed",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "timer": "purge-retry",
+              "after": 1,
+              "emit": "db-purge-retry",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "set": "recheckFails",
+              "to": 0
+            },
+            {
+              "emit": "db-proof-lost"
+            }
+          ]
+        },
+        {
+          "id": "dbf-remove-renewing",
+          "from": "db-renewing",
+          "to": "db-removing",
+          "on": "db-remove",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "proved",
+              "to": false
+            },
+            {
+              "cancel": "renew"
+            },
+            {
+              "cancel": "alarm"
+            },
+            {
+              "cancel": "expire"
+            },
+            {
+              "cancel": "proof-window"
+            },
+            {
+              "cancel": "issue-timeout"
+            },
+            {
+              "cancel": "issue-retry"
+            },
+            {
+              "emit": "db-edge-removed",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "timer": "purge-retry",
+              "after": 1,
+              "emit": "db-purge-retry",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-renew-due",
+          "from": "db-active",
+          "to": "db-renewing",
+          "on": "db-renew-due",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "issueAttempts",
+              "to": 1
+            },
+            {
+              "timer": "issue-timeout",
+              "after": 2,
+              "emit": "db-issue-timeout",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-renewed",
+          "from": "db-renewing",
+          "to": "db-active",
+          "on": "db-renew-result",
+          "guard": "event.outcome == 'issued'",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "cancel": "renew"
+            },
+            {
+              "cancel": "alarm"
+            },
+            {
+              "cancel": "expire"
+            },
+            {
+              "timer": "renew",
+              "after": 60,
+              "emit": "db-renew-due",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "timer": "alarm",
+              "after": 76,
+              "emit": "db-alarm-due",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "timer": "expire",
+              "after": 90,
+              "emit": "db-cert-expired",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "set": "renewals",
+              "to": "renewals + 1"
+            },
+            {
+              "set": "alarm",
+              "to": false
+            },
+            {
+              "cancel": "issue-timeout"
+            },
+            {
+              "cancel": "issue-retry"
+            },
+            {
+              "emit": "db-cert-renewed"
+            },
+            {
+              "emit": "db-alarm-cleared"
+            }
+          ]
+        },
+        {
+          "id": "dbf-limited-renewing",
+          "from": "db-renewing",
+          "to": "db-renewing",
+          "on": "db-renew-result",
+          "guard": "event.outcome == 'limited'",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "cancel": "issue-timeout"
+            },
+            {
+              "timer": "issue-retry",
+              "after": 3,
+              "emit": "db-issue-retry",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-failed-renewing",
+          "from": "db-renewing",
+          "to": "db-renewing",
+          "on": "db-renew-result",
+          "guard": "event.outcome == 'failed'",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "cancel": "issue-timeout"
+            },
+            {
+              "timer": "issue-retry",
+              "after": 1,
+              "emit": "db-issue-retry",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-unanswered-renewing",
+          "from": "db-renewing",
+          "to": "db-renewing",
+          "on": "db-issue-timeout",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "timer": "issue-retry",
+              "after": 1,
+              "emit": "db-issue-retry",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-order-again-renewing",
+          "from": "db-renewing",
+          "to": "db-renewing",
+          "on": "db-issue-retry",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "issueAttempts",
+              "to": "issueAttempts + 1"
+            },
+            {
+              "timer": "issue-timeout",
+              "after": 2,
+              "emit": "db-issue-timeout",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ],
+          "guard": "issueAttempts < 10"
+        },
+        {
+          "id": "dbf-limited-expired",
+          "from": "db-expired",
+          "to": "db-expired",
+          "on": "db-renew-result",
+          "guard": "event.outcome == 'limited'",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "cancel": "issue-timeout"
+            },
+            {
+              "timer": "issue-retry",
+              "after": 3,
+              "emit": "db-issue-retry",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-failed-expired",
+          "from": "db-expired",
+          "to": "db-expired",
+          "on": "db-renew-result",
+          "guard": "event.outcome == 'failed'",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "cancel": "issue-timeout"
+            },
+            {
+              "timer": "issue-retry",
+              "after": 1,
+              "emit": "db-issue-retry",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-unanswered-expired",
+          "from": "db-expired",
+          "to": "db-expired",
+          "on": "db-issue-timeout",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "timer": "issue-retry",
+              "after": 1,
+              "emit": "db-issue-retry",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-order-again-expired",
+          "from": "db-expired",
+          "to": "db-expired",
+          "on": "db-issue-retry",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "issueAttempts",
+              "to": "issueAttempts + 1"
+            },
+            {
+              "timer": "issue-timeout",
+              "after": 2,
+              "emit": "db-issue-timeout",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ],
+          "guard": "issueAttempts < 10"
+        },
+        {
+          "id": "dbf-alarm",
+          "from": "db-renewing",
+          "to": "db-renewing",
+          "on": "db-alarm-due",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "alarm",
+              "to": true
+            },
+            {
+              "emit": "db-alarm-raised"
+            }
+          ]
+        },
+        {
+          "id": "dbf-expire",
+          "from": "db-renewing",
+          "to": "db-expired",
+          "on": "db-cert-expired",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "certValid",
+              "to": false
+            },
+            {
+              "set": "certExpired",
+              "to": true
+            }
+          ]
+        },
+        {
+          "id": "dbf-recovered",
+          "from": "db-expired",
+          "to": "db-active",
+          "on": "db-renew-result",
+          "guard": "event.outcome == 'issued'",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "cancel": "renew"
+            },
+            {
+              "cancel": "alarm"
+            },
+            {
+              "cancel": "expire"
+            },
+            {
+              "timer": "renew",
+              "after": 60,
+              "emit": "db-renew-due",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "timer": "alarm",
+              "after": 76,
+              "emit": "db-alarm-due",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "timer": "expire",
+              "after": 90,
+              "emit": "db-cert-expired",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "set": "certValid",
+              "to": true
+            },
+            {
+              "set": "certExpired",
+              "to": false
+            },
+            {
+              "set": "alarm",
+              "to": false
+            },
+            {
+              "set": "renewals",
+              "to": "renewals + 1"
+            },
+            {
+              "cancel": "issue-timeout"
+            },
+            {
+              "cancel": "issue-retry"
+            },
+            {
+              "emit": "db-cert-renewed"
+            },
+            {
+              "emit": "db-alarm-cleared"
+            }
+          ]
+        },
+        {
+          "id": "dbf-hit-expired",
+          "from": "db-expired",
+          "to": "db-expired",
+          "on": "db-hit",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "'unavailable'"
+            },
+            {
+              "emit": "db-unavailable"
+            }
+          ]
+        },
+        {
+          "id": "dbf-remove-expired",
+          "from": "db-expired",
+          "to": "db-removing",
+          "on": "db-remove",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "proved",
+              "to": false
+            },
+            {
+              "cancel": "renew"
+            },
+            {
+              "cancel": "alarm"
+            },
+            {
+              "cancel": "expire"
+            },
+            {
+              "cancel": "proof-window"
+            },
+            {
+              "cancel": "issue-timeout"
+            },
+            {
+              "cancel": "issue-retry"
+            },
+            {
+              "emit": "db-edge-removed",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "timer": "purge-retry",
+              "after": 1,
+              "emit": "db-purge-retry",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-withdraw-awaiting-approval",
+          "from": "db-awaiting-approval",
+          "to": "db-removing",
+          "on": "db-remove",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "proved",
+              "to": false
+            },
+            {
+              "cancel": "renew"
+            },
+            {
+              "cancel": "alarm"
+            },
+            {
+              "cancel": "expire"
+            },
+            {
+              "cancel": "proof-window"
+            },
+            {
+              "cancel": "issue-timeout"
+            },
+            {
+              "cancel": "issue-retry"
+            },
+            {
+              "emit": "db-edge-removed",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "timer": "purge-retry",
+              "after": 1,
+              "emit": "db-purge-retry",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-withdraw-proof-pending",
+          "from": "db-proof-pending",
+          "to": "db-removing",
+          "on": "db-remove",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "proved",
+              "to": false
+            },
+            {
+              "cancel": "renew"
+            },
+            {
+              "cancel": "alarm"
+            },
+            {
+              "cancel": "expire"
+            },
+            {
+              "cancel": "proof-window"
+            },
+            {
+              "cancel": "issue-timeout"
+            },
+            {
+              "cancel": "issue-retry"
+            },
+            {
+              "emit": "db-edge-removed",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "timer": "purge-retry",
+              "after": 1,
+              "emit": "db-purge-retry",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-withdraw-proof-failed",
+          "from": "db-proof-failed",
+          "to": "db-removing",
+          "on": "db-remove",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "proved",
+              "to": false
+            },
+            {
+              "cancel": "renew"
+            },
+            {
+              "cancel": "alarm"
+            },
+            {
+              "cancel": "expire"
+            },
+            {
+              "cancel": "proof-window"
+            },
+            {
+              "cancel": "issue-timeout"
+            },
+            {
+              "cancel": "issue-retry"
+            },
+            {
+              "emit": "db-edge-removed",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "timer": "purge-retry",
+              "after": 1,
+              "emit": "db-purge-retry",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-withdraw-verified",
+          "from": "db-verified",
+          "to": "db-removing",
+          "on": "db-remove",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "proved",
+              "to": false
+            },
+            {
+              "cancel": "renew"
+            },
+            {
+              "cancel": "alarm"
+            },
+            {
+              "cancel": "expire"
+            },
+            {
+              "cancel": "proof-window"
+            },
+            {
+              "cancel": "issue-timeout"
+            },
+            {
+              "cancel": "issue-retry"
+            },
+            {
+              "emit": "db-edge-removed",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "timer": "purge-retry",
+              "after": 1,
+              "emit": "db-purge-retry",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-withdraw-caa-blocked",
+          "from": "db-caa-blocked",
+          "to": "db-removing",
+          "on": "db-remove",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "proved",
+              "to": false
+            },
+            {
+              "cancel": "renew"
+            },
+            {
+              "cancel": "alarm"
+            },
+            {
+              "cancel": "expire"
+            },
+            {
+              "cancel": "proof-window"
+            },
+            {
+              "cancel": "issue-timeout"
+            },
+            {
+              "cancel": "issue-retry"
+            },
+            {
+              "emit": "db-edge-removed",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "timer": "purge-retry",
+              "after": 1,
+              "emit": "db-purge-retry",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-withdraw-issuing",
+          "from": "db-issuing",
+          "to": "db-removing",
+          "on": "db-remove",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "proved",
+              "to": false
+            },
+            {
+              "cancel": "renew"
+            },
+            {
+              "cancel": "alarm"
+            },
+            {
+              "cancel": "expire"
+            },
+            {
+              "cancel": "proof-window"
+            },
+            {
+              "cancel": "issue-timeout"
+            },
+            {
+              "cancel": "issue-retry"
+            },
+            {
+              "emit": "db-edge-removed",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "timer": "purge-retry",
+              "after": 1,
+              "emit": "db-purge-retry",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-withdraw-issue-backoff",
+          "from": "db-issue-backoff",
+          "to": "db-removing",
+          "on": "db-remove",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "proved",
+              "to": false
+            },
+            {
+              "cancel": "renew"
+            },
+            {
+              "cancel": "alarm"
+            },
+            {
+              "cancel": "expire"
+            },
+            {
+              "cancel": "proof-window"
+            },
+            {
+              "cancel": "issue-timeout"
+            },
+            {
+              "cancel": "issue-retry"
+            },
+            {
+              "emit": "db-edge-removed",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "timer": "purge-retry",
+              "after": 1,
+              "emit": "db-purge-retry",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-withdraw-activating",
+          "from": "db-activating",
+          "to": "db-removing",
+          "on": "db-remove",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "proved",
+              "to": false
+            },
+            {
+              "cancel": "renew"
+            },
+            {
+              "cancel": "alarm"
+            },
+            {
+              "cancel": "expire"
+            },
+            {
+              "cancel": "proof-window"
+            },
+            {
+              "cancel": "issue-timeout"
+            },
+            {
+              "cancel": "issue-retry"
+            },
+            {
+              "emit": "db-edge-removed",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "timer": "purge-retry",
+              "after": 1,
+              "emit": "db-purge-retry",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-removed",
+          "from": "db-removing",
+          "to": "db-removed",
+          "on": "db-edge-removed",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "cancel": "purge-retry"
+            },
+            {
+              "set": "holder",
+              "to": 0
+            },
+            {
+              "set": "grantedTo",
+              "to": 0
+            },
+            {
+              "set": "certValid",
+              "to": false
+            },
+            {
+              "set": "caaOk",
+              "to": false
+            },
+            {
+              "emit": "db-removal-done"
+            }
+          ]
+        },
+        {
+          "id": "dbf-purge-retry",
+          "from": "db-removing",
+          "to": "db-removing",
+          "on": "db-purge-retry",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "emit": "db-edge-removed",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            },
+            {
+              "timer": "purge-retry",
+              "after": 1,
+              "emit": "db-purge-retry",
+              "source": {
+                "kind": "assumed",
+                "ref": "a-domain-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dbf-refuse-free",
+          "from": "db-free",
+          "to": "db-free",
+          "on": "db-hit",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "'refused'"
+            },
+            {
+              "emit": "db-refused"
+            }
+          ]
+        },
+        {
+          "id": "dbf-refuse-awaiting-approval",
+          "from": "db-awaiting-approval",
+          "to": "db-awaiting-approval",
+          "on": "db-hit",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "'refused'"
+            },
+            {
+              "emit": "db-refused"
+            }
+          ]
+        },
+        {
+          "id": "dbf-refuse-proof-pending",
+          "from": "db-proof-pending",
+          "to": "db-proof-pending",
+          "on": "db-hit",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "'refused'"
+            },
+            {
+              "emit": "db-refused"
+            }
+          ]
+        },
+        {
+          "id": "dbf-refuse-proof-failed",
+          "from": "db-proof-failed",
+          "to": "db-proof-failed",
+          "on": "db-hit",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "'refused'"
+            },
+            {
+              "emit": "db-refused"
+            }
+          ]
+        },
+        {
+          "id": "dbf-refuse-verified",
+          "from": "db-verified",
+          "to": "db-verified",
+          "on": "db-hit",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "'refused'"
+            },
+            {
+              "emit": "db-refused"
+            }
+          ]
+        },
+        {
+          "id": "dbf-refuse-caa-blocked",
+          "from": "db-caa-blocked",
+          "to": "db-caa-blocked",
+          "on": "db-hit",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "'refused'"
+            },
+            {
+              "emit": "db-refused"
+            }
+          ]
+        },
+        {
+          "id": "dbf-refuse-issuing",
+          "from": "db-issuing",
+          "to": "db-issuing",
+          "on": "db-hit",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "'refused'"
+            },
+            {
+              "emit": "db-refused"
+            }
+          ]
+        },
+        {
+          "id": "dbf-refuse-issue-backoff",
+          "from": "db-issue-backoff",
+          "to": "db-issue-backoff",
+          "on": "db-hit",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "'refused'"
+            },
+            {
+              "emit": "db-refused"
+            }
+          ]
+        },
+        {
+          "id": "dbf-refuse-activating",
+          "from": "db-activating",
+          "to": "db-activating",
+          "on": "db-hit",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "'refused'"
+            },
+            {
+              "emit": "db-refused"
+            }
+          ]
+        },
+        {
+          "id": "dbf-refuse-removing",
+          "from": "db-removing",
+          "to": "db-removing",
+          "on": "db-hit",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "'refused'"
+            },
+            {
+              "emit": "db-refused"
+            }
+          ]
+        },
+        {
+          "id": "dbf-refuse-removed",
+          "from": "db-removed",
+          "to": "db-removed",
+          "on": "db-hit",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "'refused'"
+            },
+            {
+              "emit": "db-refused"
+            }
+          ]
+        },
+        {
+          "id": "dbf-order-exhausted-renewing",
+          "from": "db-renewing",
+          "to": "db-renewing",
+          "on": "db-issue-retry",
+          "guard": "issueAttempts >= 10",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "alarm",
+              "to": true
+            },
+            {
+              "emit": "db-alarm-raised"
+            }
+          ]
+        },
+        {
+          "id": "dbf-order-exhausted-expired",
+          "from": "db-expired",
+          "to": "db-expired",
+          "on": "db-issue-retry",
+          "guard": "issueAttempts >= 10",
+          "effects": [
+            {
+              "set": "lastServe",
+              "to": "''"
+            },
+            {
+              "set": "alarm",
+              "to": true
+            },
+            {
+              "emit": "db-alarm-raised"
+            }
+          ]
+        }
+      ]
     }
   ],
   "faults": [
@@ -76898,6 +80485,134 @@
       "kind": "enable-transition",
       "transition": "drc-pong-data-only",
       "description": "DEF-004 forbids it; the web kernel does this today (refreshAfter on a pong that is behind reads the view, not the manifest)."
+    },
+    {
+      "id": "defect-serve-before-proof",
+      "name": "The host serves while the proof is pending",
+      "kind": "enable-transition",
+      "description": "The defect that EDG-009 forbids.",
+      "transition": "dbf-hit-before-proof"
+    },
+    {
+      "id": "defect-host-stolen",
+      "name": "A held host is granted to another tenant",
+      "kind": "enable-transition",
+      "description": "The defect that EDG-009 forbids: one tenant binds a host another tenant holds.",
+      "transition": "dbf-steal-held-host"
+    },
+    {
+      "id": "defect-issue-despite-caa",
+      "name": "An order is sent against the certificate authority record",
+      "kind": "enable-transition",
+      "description": "The defect that EDG-254 forbids.",
+      "transition": "dbf-issue-despite-caa"
+    },
+    {
+      "id": "defect-rebind-skips-proof",
+      "name": "A removed name is bound again with no new proof",
+      "kind": "enable-transition",
+      "description": "The defect that EDG-253 forbids.",
+      "transition": "dbf-rebind-skips-proof"
+    },
+    {
+      "id": "defect-serve-expired",
+      "name": "The edge serves a host with an expired certificate",
+      "kind": "enable-transition",
+      "description": "The defect that EDG-010 forbids.",
+      "transition": "dbf-hit-expired-served"
+    },
+    {
+      "id": "defect-serve-removed-copy",
+      "name": "The edge serves a host from its copy while it is removed",
+      "kind": "enable-transition",
+      "description": "The defect that EDG-008 forbids.",
+      "transition": "dbf-hit-removing-stale"
+    },
+    {
+      "id": "renewal-alarm-disabled",
+      "name": "The alarm of a certificate that is not renewed is never raised",
+      "kind": "disable-transition",
+      "description": "Shows that the renewal claim can fail.",
+      "transition": "dbf-alarm"
+    },
+    {
+      "id": "proof-loss-ignored",
+      "name": "A lost proof does not remove the binding",
+      "kind": "disable-transition",
+      "description": "Shows that the proof loss claim can fail.",
+      "transition": "dbf-proof-lost-active"
+    },
+    {
+      "id": "edge-resync-disabled",
+      "name": "The edge does not rebuild its host table after an outage",
+      "kind": "disable-transition",
+      "description": "Shows that the outage claim can fail.",
+      "transition": "dbf-edge-back-active"
+    },
+    {
+      "id": "proof-lookup-delayed",
+      "name": "The proof lookup answers 3 days late",
+      "kind": "delay-event",
+      "description": "DNS records not propagated: the lookup of the proof record is answered three days after the owner published it.",
+      "event": "db-proof-result",
+      "by": 3,
+      "occurrence": 1,
+      "realises": "fm-dns-not-propagated"
+    },
+    {
+      "id": "proof-record-deleted",
+      "name": "The proof record is deleted for a day",
+      "kind": "inject-event",
+      "description": "The owner, or the zone's provider, removes the proof record; the daily lookup on day 21 does not find it.",
+      "event": "db-recheck",
+      "at": 21,
+      "payload": {
+        "ok": false
+      },
+      "realises": "fm-proof-record-removed"
+    },
+    {
+      "id": "issuer-first-answer-lost",
+      "name": "The first answer of the issuer is lost",
+      "kind": "drop-event",
+      "description": "The issuer or the network drops the first answer to an order; the control plane times out and orders again.",
+      "event": "db-renew-result",
+      "occurrence": 1,
+      "realises": "fm-issuer-outage"
+    },
+    {
+      "id": "issuer-answers-lost",
+      "name": "The issuer answers nothing",
+      "kind": "drop-event",
+      "description": "Every answer to an order is lost: the issuer is down for longer than the renewal window.",
+      "event": "db-renew-result",
+      "realises": "fm-certificate-expiry"
+    },
+    {
+      "id": "edge-lost",
+      "name": "The edge stops answering at day 10",
+      "kind": "inject-event",
+      "description": "The content delivery network is unavailable from day 10.",
+      "event": "db-edge-down",
+      "at": 10,
+      "realises": "fm-cdn-outage"
+    },
+    {
+      "id": "edge-restored",
+      "name": "The edge answers again at day 13",
+      "kind": "inject-event",
+      "description": "The content delivery network answers again from day 13 and rebuilds its host table.",
+      "event": "db-edge-up",
+      "at": 13
+    },
+    {
+      "id": "edge-removal-lost",
+      "name": "The first confirmation of the edge removal is lost",
+      "kind": "drop-event",
+      "description": "The edge never confirms the first purge; the control plane asks again.",
+      "event": "db-edge-removed",
+      "occurrence": 1,
+      "realises": "fm-purge-lost"
     }
   ],
   "scenarios": [
@@ -96272,6 +99987,1134 @@
           }
         }
       ]
+    },
+    {
+      "id": "domain-onboarding",
+      "name": "A tenant binds a host and it goes live",
+      "description": "The host is requested on day 1 and refused until the proof is found (day 3), the certificate authority record permits (day 4), the certificate is issued (day 5) and the edge activates it (day 7). It is served from day 8, its proof is checked daily, and the certificate is renewed on day 68 when 30 days remain (renewal is due on day 67).",
+      "behaviors": [
+        "domain-binding-flow"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "db-request",
+          "payload": {
+            "tenant": 1,
+            "needsApproval": false
+          }
+        },
+        {
+          "at": 2,
+          "event": "db-hit"
+        },
+        {
+          "at": 3,
+          "event": "db-proof-result",
+          "payload": {
+            "ok": true
+          }
+        },
+        {
+          "at": 4,
+          "event": "db-caa-result",
+          "payload": {
+            "permits": true
+          }
+        },
+        {
+          "at": 5,
+          "event": "db-issue-result",
+          "payload": {
+            "outcome": "issued"
+          }
+        },
+        {
+          "at": 6,
+          "event": "db-hit"
+        },
+        {
+          "at": 7,
+          "event": "db-edge-ready"
+        },
+        {
+          "at": 8,
+          "event": "db-hit"
+        },
+        {
+          "at": 20,
+          "event": "db-recheck",
+          "payload": {
+            "ok": true
+          }
+        },
+        {
+          "at": 40,
+          "event": "db-recheck",
+          "payload": {
+            "ok": true
+          }
+        },
+        {
+          "at": 68,
+          "event": "db-renew-result",
+          "payload": {
+            "outcome": "issued"
+          }
+        },
+        {
+          "at": 70,
+          "event": "db-hit"
+        },
+        {
+          "at": 120,
+          "event": "db-hit"
+        }
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": []
+    },
+    {
+      "id": "domain-dns-not-propagated",
+      "name": "The proof record is not visible yet",
+      "description": "The owner publishes the proof record and the first lookups do not see it (days 3 and 5). The host is refused until the lookup on day 7 finds it.",
+      "behaviors": [
+        "domain-binding-flow"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "db-request",
+          "payload": {
+            "tenant": 1,
+            "needsApproval": false
+          }
+        },
+        {
+          "at": 2,
+          "event": "db-hit"
+        },
+        {
+          "at": 3,
+          "event": "db-proof-result",
+          "payload": {
+            "ok": false
+          }
+        },
+        {
+          "at": 4,
+          "event": "db-hit"
+        },
+        {
+          "at": 5,
+          "event": "db-proof-result",
+          "payload": {
+            "ok": false
+          }
+        },
+        {
+          "at": 6,
+          "event": "db-hit"
+        },
+        {
+          "at": 7,
+          "event": "db-proof-result",
+          "payload": {
+            "ok": true
+          }
+        },
+        {
+          "at": 8,
+          "event": "db-hit"
+        },
+        {
+          "at": 9,
+          "event": "db-caa-result",
+          "payload": {
+            "permits": true
+          }
+        },
+        {
+          "at": 10,
+          "event": "db-issue-result",
+          "payload": {
+            "outcome": "issued"
+          }
+        },
+        {
+          "at": 11,
+          "event": "db-hit"
+        },
+        {
+          "at": 12,
+          "event": "db-edge-ready"
+        },
+        {
+          "at": 13,
+          "event": "db-hit"
+        }
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": []
+    },
+    {
+      "id": "domain-dns-lookup-slow",
+      "name": "The proof lookup is answered late",
+      "description": "The proof is in place on day 2 but the answer to the lookup arrives on day 5. The host is refused until the answer is seen and the later steps ran.",
+      "behaviors": [
+        "domain-binding-flow"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "db-request",
+          "payload": {
+            "tenant": 1,
+            "needsApproval": false
+          }
+        },
+        {
+          "at": 2,
+          "event": "db-proof-result",
+          "payload": {
+            "ok": true
+          }
+        },
+        {
+          "at": 3,
+          "event": "db-hit"
+        },
+        {
+          "at": 4,
+          "event": "db-hit"
+        },
+        {
+          "at": 6,
+          "event": "db-caa-result",
+          "payload": {
+            "permits": true
+          }
+        },
+        {
+          "at": 7,
+          "event": "db-issue-result",
+          "payload": {
+            "outcome": "issued"
+          }
+        },
+        {
+          "at": 8,
+          "event": "db-edge-ready"
+        },
+        {
+          "at": 9,
+          "event": "db-hit"
+        }
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": [
+        "proof-lookup-delayed"
+      ]
+    },
+    {
+      "id": "domain-proof-window-lapses",
+      "name": "The owner does not publish the proof in time",
+      "description": "The owner requests a host and never publishes the record; the window of 7 days ends and the binding fails. The host is refused throughout. The owner asks again on day 10 and proves it on day 12.",
+      "behaviors": [
+        "domain-binding-flow"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "db-request",
+          "payload": {
+            "tenant": 1,
+            "needsApproval": false
+          }
+        },
+        {
+          "at": 3,
+          "event": "db-proof-result",
+          "payload": {
+            "ok": false
+          }
+        },
+        {
+          "at": 5,
+          "event": "db-hit"
+        },
+        {
+          "at": 9,
+          "event": "db-hit"
+        },
+        {
+          "at": 10,
+          "event": "db-request",
+          "payload": {
+            "tenant": 1,
+            "needsApproval": false
+          }
+        },
+        {
+          "at": 11,
+          "event": "db-hit"
+        },
+        {
+          "at": 12,
+          "event": "db-proof-result",
+          "payload": {
+            "ok": true
+          }
+        },
+        {
+          "at": 13,
+          "event": "db-hit"
+        }
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": []
+    },
+    {
+      "id": "domain-proof-lost",
+      "name": "The proof record disappears from an active host",
+      "description": "The host is live by day 8. The daily lookup fails on days 21, 22 and 23: the third failure removes the binding (EDG-252) and the host is refused.",
+      "behaviors": [
+        "domain-binding-flow"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "db-request",
+          "payload": {
+            "tenant": 1,
+            "needsApproval": false
+          }
+        },
+        {
+          "at": 2,
+          "event": "db-hit"
+        },
+        {
+          "at": 3,
+          "event": "db-proof-result",
+          "payload": {
+            "ok": true
+          }
+        },
+        {
+          "at": 4,
+          "event": "db-caa-result",
+          "payload": {
+            "permits": true
+          }
+        },
+        {
+          "at": 5,
+          "event": "db-issue-result",
+          "payload": {
+            "outcome": "issued"
+          }
+        },
+        {
+          "at": 6,
+          "event": "db-hit"
+        },
+        {
+          "at": 7,
+          "event": "db-edge-ready"
+        },
+        {
+          "at": 8,
+          "event": "db-hit"
+        },
+        {
+          "at": 20,
+          "event": "db-recheck",
+          "payload": {
+            "ok": true
+          }
+        },
+        {
+          "at": 21,
+          "event": "db-recheck",
+          "payload": {
+            "ok": false
+          }
+        },
+        {
+          "at": 22,
+          "event": "db-recheck",
+          "payload": {
+            "ok": false
+          }
+        },
+        {
+          "at": 22,
+          "event": "db-hit"
+        },
+        {
+          "at": 23,
+          "event": "db-recheck",
+          "payload": {
+            "ok": false
+          }
+        },
+        {
+          "at": 25,
+          "event": "db-hit"
+        }
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": []
+    },
+    {
+      "id": "domain-proof-blip",
+      "name": "The proof record disappears for a day and comes back",
+      "description": "The host is live by day 8. The lookup on day 21 does not find the record, the one on day 22 does: the binding keeps serving throughout.",
+      "behaviors": [
+        "domain-binding-flow"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "db-request",
+          "payload": {
+            "tenant": 1,
+            "needsApproval": false
+          }
+        },
+        {
+          "at": 2,
+          "event": "db-hit"
+        },
+        {
+          "at": 3,
+          "event": "db-proof-result",
+          "payload": {
+            "ok": true
+          }
+        },
+        {
+          "at": 4,
+          "event": "db-caa-result",
+          "payload": {
+            "permits": true
+          }
+        },
+        {
+          "at": 5,
+          "event": "db-issue-result",
+          "payload": {
+            "outcome": "issued"
+          }
+        },
+        {
+          "at": 6,
+          "event": "db-hit"
+        },
+        {
+          "at": 7,
+          "event": "db-edge-ready"
+        },
+        {
+          "at": 8,
+          "event": "db-hit"
+        },
+        {
+          "at": 20,
+          "event": "db-recheck",
+          "payload": {
+            "ok": true
+          }
+        },
+        {
+          "at": 21,
+          "event": "db-hit"
+        },
+        {
+          "at": 22,
+          "event": "db-recheck",
+          "payload": {
+            "ok": true
+          }
+        },
+        {
+          "at": 23,
+          "event": "db-hit"
+        }
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": [
+        "proof-record-deleted"
+      ]
+    },
+    {
+      "id": "domain-renewal-rate-limited",
+      "name": "The issuer's rate limit delays the renewal",
+      "description": "Renewal starts on day 67 and the issuer refuses the order on day 68 for its own rate limit. The control plane waits three days, orders again on day 71, hits one failure on day 72, orders again on day 73 and succeeds on day 74, before the alarm on day 83. The host serves throughout.",
+      "behaviors": [
+        "domain-binding-flow"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "db-request",
+          "payload": {
+            "tenant": 1,
+            "needsApproval": false
+          }
+        },
+        {
+          "at": 2,
+          "event": "db-hit"
+        },
+        {
+          "at": 3,
+          "event": "db-proof-result",
+          "payload": {
+            "ok": true
+          }
+        },
+        {
+          "at": 4,
+          "event": "db-caa-result",
+          "payload": {
+            "permits": true
+          }
+        },
+        {
+          "at": 5,
+          "event": "db-issue-result",
+          "payload": {
+            "outcome": "issued"
+          }
+        },
+        {
+          "at": 6,
+          "event": "db-hit"
+        },
+        {
+          "at": 7,
+          "event": "db-edge-ready"
+        },
+        {
+          "at": 8,
+          "event": "db-hit"
+        },
+        {
+          "at": 68,
+          "event": "db-renew-result",
+          "payload": {
+            "outcome": "limited"
+          }
+        },
+        {
+          "at": 69,
+          "event": "db-hit"
+        },
+        {
+          "at": 72,
+          "event": "db-renew-result",
+          "payload": {
+            "outcome": "failed"
+          }
+        },
+        {
+          "at": 73,
+          "event": "db-hit"
+        },
+        {
+          "at": 74,
+          "event": "db-renew-result",
+          "payload": {
+            "outcome": "issued"
+          }
+        },
+        {
+          "at": 75,
+          "event": "db-hit"
+        },
+        {
+          "at": 100,
+          "event": "db-hit"
+        }
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": []
+    },
+    {
+      "id": "domain-issuer-answer-lost",
+      "name": "One answer of the issuer is lost during renewal",
+      "description": "The issuer's first answer on day 68 is lost; the control plane times out after two days, orders again on day 70 and the answer on day 71 renews the certificate.",
+      "behaviors": [
+        "domain-binding-flow"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "db-request",
+          "payload": {
+            "tenant": 1,
+            "needsApproval": false
+          }
+        },
+        {
+          "at": 2,
+          "event": "db-hit"
+        },
+        {
+          "at": 3,
+          "event": "db-proof-result",
+          "payload": {
+            "ok": true
+          }
+        },
+        {
+          "at": 4,
+          "event": "db-caa-result",
+          "payload": {
+            "permits": true
+          }
+        },
+        {
+          "at": 5,
+          "event": "db-issue-result",
+          "payload": {
+            "outcome": "issued"
+          }
+        },
+        {
+          "at": 6,
+          "event": "db-hit"
+        },
+        {
+          "at": 7,
+          "event": "db-edge-ready"
+        },
+        {
+          "at": 8,
+          "event": "db-hit"
+        },
+        {
+          "at": 68,
+          "event": "db-renew-result",
+          "payload": {
+            "outcome": "issued"
+          }
+        },
+        {
+          "at": 71,
+          "event": "db-renew-result",
+          "payload": {
+            "outcome": "issued"
+          }
+        },
+        {
+          "at": 72,
+          "event": "db-hit"
+        }
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": [
+        "issuer-first-answer-lost"
+      ]
+    },
+    {
+      "id": "domain-certificate-expires",
+      "name": "The issuer is down until the certificate expires",
+      "description": "Every answer of the issuer is lost from day 68. The alarm is raised on day 83, the certificate expires on day 97 and the host answers 'unavailable' rather than serving with an expired certificate.",
+      "behaviors": [
+        "domain-binding-flow"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "db-request",
+          "payload": {
+            "tenant": 1,
+            "needsApproval": false
+          }
+        },
+        {
+          "at": 2,
+          "event": "db-hit"
+        },
+        {
+          "at": 3,
+          "event": "db-proof-result",
+          "payload": {
+            "ok": true
+          }
+        },
+        {
+          "at": 4,
+          "event": "db-caa-result",
+          "payload": {
+            "permits": true
+          }
+        },
+        {
+          "at": 5,
+          "event": "db-issue-result",
+          "payload": {
+            "outcome": "issued"
+          }
+        },
+        {
+          "at": 6,
+          "event": "db-hit"
+        },
+        {
+          "at": 7,
+          "event": "db-edge-ready"
+        },
+        {
+          "at": 8,
+          "event": "db-hit"
+        },
+        {
+          "at": 68,
+          "event": "db-renew-result",
+          "payload": {
+            "outcome": "issued"
+          }
+        },
+        {
+          "at": 80,
+          "event": "db-hit"
+        },
+        {
+          "at": 90,
+          "event": "db-renew-result",
+          "payload": {
+            "outcome": "issued"
+          }
+        },
+        {
+          "at": 98,
+          "event": "db-hit"
+        },
+        {
+          "at": 100,
+          "event": "db-hit"
+        }
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": [
+        "issuer-answers-lost"
+      ]
+    },
+    {
+      "id": "domain-edge-outage",
+      "name": "The content delivery network is down for three days",
+      "description": "The host is live by day 8, the edge is lost on day 10 and restored on day 13. Requests during the outage are answered 'unavailable', and the edge serves the host again after it rebuilds its table.",
+      "behaviors": [
+        "domain-binding-flow"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "db-request",
+          "payload": {
+            "tenant": 1,
+            "needsApproval": false
+          }
+        },
+        {
+          "at": 2,
+          "event": "db-hit"
+        },
+        {
+          "at": 3,
+          "event": "db-proof-result",
+          "payload": {
+            "ok": true
+          }
+        },
+        {
+          "at": 4,
+          "event": "db-caa-result",
+          "payload": {
+            "permits": true
+          }
+        },
+        {
+          "at": 5,
+          "event": "db-issue-result",
+          "payload": {
+            "outcome": "issued"
+          }
+        },
+        {
+          "at": 6,
+          "event": "db-hit"
+        },
+        {
+          "at": 7,
+          "event": "db-edge-ready"
+        },
+        {
+          "at": 8,
+          "event": "db-hit"
+        },
+        {
+          "at": 9,
+          "event": "db-hit"
+        },
+        {
+          "at": 11,
+          "event": "db-hit"
+        },
+        {
+          "at": 12,
+          "event": "db-hit"
+        },
+        {
+          "at": 14,
+          "event": "db-hit"
+        }
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": [
+        "edge-lost",
+        "edge-restored"
+      ]
+    },
+    {
+      "id": "domain-removal",
+      "name": "A tenant removes a live host",
+      "description": "The host is live by day 8 and removed on day 10. The first confirmation of the edge removal is lost, the control plane asks again and the host is removed on day 12. Requests on days 11 to 13 are refused (EDG-008).",
+      "behaviors": [
+        "domain-binding-flow"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "db-request",
+          "payload": {
+            "tenant": 1,
+            "needsApproval": false
+          }
+        },
+        {
+          "at": 2,
+          "event": "db-hit"
+        },
+        {
+          "at": 3,
+          "event": "db-proof-result",
+          "payload": {
+            "ok": true
+          }
+        },
+        {
+          "at": 4,
+          "event": "db-caa-result",
+          "payload": {
+            "permits": true
+          }
+        },
+        {
+          "at": 5,
+          "event": "db-issue-result",
+          "payload": {
+            "outcome": "issued"
+          }
+        },
+        {
+          "at": 6,
+          "event": "db-hit"
+        },
+        {
+          "at": 7,
+          "event": "db-edge-ready"
+        },
+        {
+          "at": 8,
+          "event": "db-hit"
+        },
+        {
+          "at": 9,
+          "event": "db-hit"
+        },
+        {
+          "at": 10,
+          "event": "db-remove"
+        },
+        {
+          "at": 11,
+          "event": "db-hit"
+        },
+        {
+          "at": 12,
+          "event": "db-hit"
+        },
+        {
+          "at": 13,
+          "event": "db-hit"
+        }
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": [
+        "edge-removal-lost"
+      ]
+    },
+    {
+      "id": "domain-held-by-another-tenant",
+      "name": "Another tenant asks for a host that is held",
+      "description": "Tenant 1 binds the host and goes live. Tenant 2 asks for it on days 9 and 11 and is refused. Tenant 1 removes it on day 12; tenant 2 requests it on day 16, is refused service until it proves control (day 18), and the host goes live for tenant 2.",
+      "behaviors": [
+        "domain-binding-flow"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "db-request",
+          "payload": {
+            "tenant": 1,
+            "needsApproval": false
+          }
+        },
+        {
+          "at": 2,
+          "event": "db-hit"
+        },
+        {
+          "at": 3,
+          "event": "db-proof-result",
+          "payload": {
+            "ok": true
+          }
+        },
+        {
+          "at": 4,
+          "event": "db-caa-result",
+          "payload": {
+            "permits": true
+          }
+        },
+        {
+          "at": 5,
+          "event": "db-issue-result",
+          "payload": {
+            "outcome": "issued"
+          }
+        },
+        {
+          "at": 6,
+          "event": "db-hit"
+        },
+        {
+          "at": 7,
+          "event": "db-edge-ready"
+        },
+        {
+          "at": 8,
+          "event": "db-hit"
+        },
+        {
+          "at": 9,
+          "event": "db-request",
+          "payload": {
+            "tenant": 2,
+            "needsApproval": false
+          }
+        },
+        {
+          "at": 11,
+          "event": "db-request",
+          "payload": {
+            "tenant": 2,
+            "needsApproval": false
+          }
+        },
+        {
+          "at": 12,
+          "event": "db-remove"
+        },
+        {
+          "at": 15,
+          "event": "db-hit"
+        },
+        {
+          "at": 16,
+          "event": "db-request",
+          "payload": {
+            "tenant": 2,
+            "needsApproval": false
+          }
+        },
+        {
+          "at": 17,
+          "event": "db-hit"
+        },
+        {
+          "at": 18,
+          "event": "db-proof-result",
+          "payload": {
+            "ok": true
+          }
+        },
+        {
+          "at": 19,
+          "event": "db-caa-result",
+          "payload": {
+            "permits": true
+          }
+        },
+        {
+          "at": 20,
+          "event": "db-issue-result",
+          "payload": {
+            "outcome": "issued"
+          }
+        },
+        {
+          "at": 21,
+          "event": "db-edge-ready"
+        },
+        {
+          "at": 22,
+          "event": "db-hit"
+        }
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": []
+    },
+    {
+      "id": "domain-caa-forbids",
+      "name": "The certificate authority record forbids the issuer",
+      "description": "The proof is found on day 3 but the CAA records of the host name another issuer: an alarm goes to the operator and no order is sent. The owner fixes the record; the lookup on day 9 permits and the host goes live.",
+      "behaviors": [
+        "domain-binding-flow"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "db-request",
+          "payload": {
+            "tenant": 1,
+            "needsApproval": false
+          }
+        },
+        {
+          "at": 3,
+          "event": "db-proof-result",
+          "payload": {
+            "ok": true
+          }
+        },
+        {
+          "at": 4,
+          "event": "db-caa-result",
+          "payload": {
+            "permits": false
+          }
+        },
+        {
+          "at": 5,
+          "event": "db-issue-result",
+          "payload": {
+            "outcome": "issued"
+          }
+        },
+        {
+          "at": 6,
+          "event": "db-hit"
+        },
+        {
+          "at": 9,
+          "event": "db-caa-result",
+          "payload": {
+            "permits": true
+          }
+        },
+        {
+          "at": 10,
+          "event": "db-issue-result",
+          "payload": {
+            "outcome": "issued"
+          }
+        },
+        {
+          "at": 11,
+          "event": "db-edge-ready"
+        },
+        {
+          "at": 12,
+          "event": "db-hit"
+        }
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": []
+    },
+    {
+      "id": "domain-needs-approval",
+      "name": "An operator approves the host before the proof starts",
+      "description": "The platform requires approval of this tenant's hosts. The request waits; a proof on day 3 is ignored; the operator approves on day 5 and the proof, the certificate and the edge follow.",
+      "behaviors": [
+        "domain-binding-flow"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "db-request",
+          "payload": {
+            "tenant": 1,
+            "needsApproval": true
+          }
+        },
+        {
+          "at": 2,
+          "event": "db-hit"
+        },
+        {
+          "at": 3,
+          "event": "db-proof-result",
+          "payload": {
+            "ok": true
+          }
+        },
+        {
+          "at": 4,
+          "event": "db-hit"
+        },
+        {
+          "at": 5,
+          "event": "db-approve"
+        },
+        {
+          "at": 6,
+          "event": "db-proof-result",
+          "payload": {
+            "ok": true
+          }
+        },
+        {
+          "at": 7,
+          "event": "db-caa-result",
+          "payload": {
+            "permits": true
+          }
+        },
+        {
+          "at": 8,
+          "event": "db-issue-result",
+          "payload": {
+            "outcome": "issued"
+          }
+        },
+        {
+          "at": 9,
+          "event": "db-edge-ready"
+        },
+        {
+          "at": 10,
+          "event": "db-hit"
+        }
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": []
     }
   ],
   "failureModes": [
@@ -96285,7 +101128,7 @@
     {"id":"fm-control-database-outage","name":"The control database cannot be read","kind":"dependency-outage","target":"control-database","scope":"zone","rate":{"value":1,"per":"year","source":"a-planning-rates"},"description":"The tenant directory and the wake index cannot be read.","modelling":"not-modelled","modellingNote":"No behaviour model has the directory or the wake index; ARC-500 and D-528 answer it with directory copies served for 15 minutes."},
     {"id":"fm-database-failover","name":"A tenant database fails over mid-transaction","kind":"crash","target":"tenant-database","scope":"zone","rate":{"value":2,"per":"year","source":"a-planning-rates"},"description":"A tenant database fails over to its standby while a transaction is open, or the instance of a SQLite cell is lost and replaced with its volume reattached.","modelling":"exercised","modellingNote":"The tenant writer models the failed append of a failover both ways: nothing written (twr-io-fail), and written with the acknowledgement lost (twr-io-fail-after-write)."},
     {"id":"fm-clock-step-back","name":"A component's clock steps backwards","kind":"clock-skew","target":"gateway","scope":"instance","rate":{"value":1,"per":"year","source":"a-planning-rates"},"description":"A component's wall clock steps backwards by more than the skew of its environment.","modelling":"not-modelled","modellingNote":"Ticks are logical time and no model has a clock that can step back; a-clock-skew bounds the skew instead."},
-    {"id":"fm-cdn-outage","name":"The content delivery network is unavailable","kind":"dependency-outage","target":"delivery-network","scope":"provider","rate":{"value":1,"per":"year","source":"a-planning-rates"},"description":"Page renders fall through to the origin and add to its load.","modelling":"not-modelled","modellingNote":"No behaviour model has the fall-through of renders to the origin; the edge copy flow models the purge and the lifetime only."},
+    {"id":"fm-cdn-outage","name":"The content delivery network is unavailable","kind":"dependency-outage","target":"delivery-network","scope":"provider","rate":{"value":1,"per":"year","source":"a-planning-rates"},"description":"Page renders fall through to the origin and add to its load.","modelling":"exercised","modellingNote":"Exercised by domain-edge-outage: tenant-host requests are answered 'unavailable' while the edge is down, and the edge rebuilds its host table afterwards. The fall-through of page renders to the origin (the load it adds) is still not modelled; a tenant host has no second path to the origin, by design (docs/custom-domains.md)."},
     {"id":"fm-mail-outage","name":"The mail service does not deliver","kind":"dependency-outage","target":"mail-service","scope":"provider","rate":{"value":4,"per":"year","source":"a-planning-rates"},"description":"Mail cannot be handed to the mail service.","modelling":"exercised"},
     {"id":"fm-key-service-outage","name":"The key service cannot unwrap keys","kind":"dependency-outage","target":"key-service","scope":"zone","rate":{"value":1,"per":"year","source":"a-planning-rates"},"description":"Wrapped tenant data keys cannot be unwrapped.","modelling":"not-modelled","modellingNote":"No behaviour model has the unwrapping of tenant keys."},
     {"id":"fm-poison-event","name":"A committed event keeps failing to publish","kind":"other","target":"runtime","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"Publication of one committed event is refused on every attempt.","modelling":"not-modelled","modellingNote":"No behaviour model has the retry and park of a failing event."},
@@ -96294,7 +101137,7 @@
     {"id":"fm-bad-deploy","name":"A new version fails under real traffic","kind":"other","target":"runtime","scope":"zone","rate":{"value":4,"per":"year","source":"a-planning-rates"},"description":"A version that passes its health check fails when it takes real traffic.","modelling":"not-modelled","modellingNote":"The colour switch flow models verification and switch back, not a version that fails under real traffic."},
     {"id":"fm-bad-layout-change","name":"A layout change fails on some tenants","kind":"partial-apply","target":"tenant-database","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A layout change fails on some tenant databases and succeeds on others.","modelling":"not-modelled","modellingNote":"The migration flow models one run over one tenant, not the waves of a layout change over many."},
     {"id":"fm-disk-full","name":"A tenant database volume is full","kind":"other","target":"tenant-database","scope":"instance","rate":{"value":4,"per":"year","source":"a-planning-rates"},"description":"The volume of a tenant database has no free space.","modelling":"not-modelled","modellingNote":"No behaviour model has storage capacity."},
-    {"id":"fm-certificate-expiry","name":"A tenant domain certificate expires","kind":"other","target":"delivery-network","scope":"provider","rate":{"value":2,"per":"year","source":"a-planning-rates"},"description":"A tenant domain's certificate passes its expiry date unrenewed.","modelling":"not-modelled","modellingNote":"No behaviour model has certificates."},
+    {"id":"fm-certificate-expiry","name":"A tenant domain certificate expires","kind":"other","target":"delivery-network","scope":"provider","rate":{"value":2,"per":"year","source":"a-planning-rates"},"description":"A tenant domain's certificate passes its expiry date unrenewed.","modelling":"exercised","modellingNote":"Exercised by domain-certificate-expires: every answer of the issuer is lost (the fault issuer-answers-lost); the alarm is raised 14 days before expiry and the host stops serving at expiry (m-domain-certificate-renewed-or-alarm, m-domain-expired-certificate-not-served)."},
     {"id":"fm-zone-loss","name":"A zone is lost","kind":"stop","target":"gateway","scope":"zone","rate":{"value":1,"per":"year","source":"a-planning-rates"},"description":"One of the three zones of the cloud profile is lost.","modelling":"not-modelled","modellingNote":"No behaviour model has zones; the cloud profile requirements (DEP-010) and the recovery drill answer it."},
     {"id":"fm-failed-switch","name":"A colour switch fails at the traffic switch","kind":"dependency-outage","target":"traffic-switch","scope":"zone","rate":{"value":1,"per":"year","source":"a-planning-rates"},"description":"The traffic switch does not apply a colour switch or a switch back that the release controller requested.","modelling":"exercised"},
     {"id":"fm-migration-interrupted","name":"A migration run stops between batches","kind":"crash","target":"automation-worker","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A worker running a migration run stops after it commits a batch and before it records the next cursor.","modelling":"exercised","modellingNote":"Exercised by a negative, not by a scenario: the fault migration-crash-before-cursor is the stop that violates m-migration-converts-once in the design where a batch and its cursor are not committed together. The scenario migration-interrupted-resumed models the stop as the event mg-interrupted."},
@@ -96318,10 +101161,40 @@
     {"id":"fm-browser-session-ended-elsewhere","name":"A browser's session ends at the server","kind":"other","target":"identity-service","scope":"instance","rate":{"value":1,"per":"day","source":"a-planning-rates"},"description":"The session a page believes it holds has expired or was revoked; the page learns it only from an unauthenticated answer.","modelling":"exercised"},
     {"id":"fm-browser-new-build","name":"A new build reaches an open browser","kind":"other","target":"web-application","scope":"process","rate":{"value":1,"per":"day","source":"a-planning-rates"},"description":"A deploy installs a new service worker while tabs of the old build are open and working.","modelling":"exercised"},
     {"id":"fm-tenant-reader-behind","name":"A tenant follower falls behind the log","kind":"delay","target":"tenant-reader","scope":"process","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A follower of a tenant's log receives its durable batches late (a slow replica, a network delay or a restart).","modelling":"exercised"},
-    {"id":"fm-live-hint-lost","name":"A hint that a tenant's log advanced is lost","kind":"loss","target":"runtime","scope":"instance","rate":{"value":1,"per":"day","source":"a-planning-rates"},"description":"The notification that wakes the processes serving a tenant's subscribers does not reach one or all of them: a dropped database connection, a full queue.","modelling":"exercised"}
+    {"id":"fm-live-hint-lost","name":"A hint that a tenant's log advanced is lost","kind":"loss","target":"runtime","scope":"instance","rate":{"value":1,"per":"day","source":"a-planning-rates"},"description":"The notification that wakes the processes serving a tenant's subscribers does not reach one or all of them: a dropped database connection, a full queue.","modelling":"exercised"},
+    {"id":"fm-dns-not-propagated","name":"A proof record is not yet visible","kind":"delay","target":"domain-name-system","scope":"instance","rate":{"value":1,"per":"week","source":"a-planning-rates"},"description":"The owner published the proof record or the target of a host, and the resolvers the control plane asks have not seen it.","modelling":"exercised","modellingNote":"Exercised by the scenarios domain-dns-not-propagated and domain-dns-lookup-slow (the fault proof-lookup-delayed)."},
+    {"id":"fm-proof-record-removed","name":"A proof record is removed after the binding is active","kind":"other","target":"domain-name-system","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"The owner, a zone migration or a provider removes the proof record or the target of a host that is already bound.","modelling":"exercised","modellingNote":"Exercised by domain-proof-lost (three failed lookups remove the binding) and domain-proof-blip (one failed lookup does not)."},
+    {"id":"fm-issuance-rate-limited","name":"The issuer refuses an order for its own limit","kind":"other","target":"certificate-authority","scope":"provider","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A public authority limits the orders for a registered domain or an account; the order is refused until a later window.","modelling":"exercised","modellingNote":"Exercised by the scenario domain-renewal-rate-limited with the issuer's answer 'limited'."},
+    {"id":"fm-issuer-outage","name":"The issuer does not answer","kind":"dependency-outage","target":"certificate-authority","scope":"provider","rate":{"value":2,"per":"year","source":"a-planning-rates"},"description":"The certificate authority, or the cloud service that stands for it, does not answer an order.","modelling":"exercised","modellingNote":"Exercised by domain-issuer-answer-lost (one answer lost) and domain-certificate-expires (every answer lost)."}
   ],
   "faultModels": [
-    {"id":"fault-model-operations","name":"Operations fault model","environment":"env-cloud","description":"The failures of dependencies, data, load and change that the operations requirements answer. Their rates are planning estimates.","modes":["fm-live-hint-lost","fm-identity-outage","fm-control-database-outage","fm-database-failover","fm-clock-step-back","fm-cdn-outage","fm-mail-outage","fm-key-service-outage","fm-poison-event","fm-trigger-loop","fm-automation-worker-partition","fm-bad-deploy","fm-bad-layout-change","fm-disk-full","fm-certificate-expiry","fm-zone-loss","fm-migration-interrupted","fm-move-copy-fails","fm-failed-switch","fm-move-concurrent-write"],"bounds":[{"scope":"zone","maxConcurrent":1,"source":"d-23"}]},
+    {"id":"fault-model-operations","name":"Operations fault model","environment":"env-cloud","description":"The failures of dependencies, data, load and change that the operations requirements answer. Their rates are planning estimates.","modes":[
+        "fm-live-hint-lost",
+        "fm-identity-outage",
+        "fm-control-database-outage",
+        "fm-database-failover",
+        "fm-clock-step-back",
+        "fm-cdn-outage",
+        "fm-mail-outage",
+        "fm-key-service-outage",
+        "fm-poison-event",
+        "fm-trigger-loop",
+        "fm-automation-worker-partition",
+        "fm-bad-deploy",
+        "fm-bad-layout-change",
+        "fm-disk-full",
+        "fm-certificate-expiry",
+        "fm-zone-loss",
+        "fm-migration-interrupted",
+        "fm-move-copy-fails",
+        "fm-failed-switch",
+        "fm-move-concurrent-write",
+        "fm-dns-not-propagated",
+        "fm-proof-record-removed",
+        "fm-issuance-rate-limited",
+        "fm-issuer-outage",
+        "fm-purge-lost"
+      ],"bounds":[{"scope":"zone","maxConcurrent":1,"source":"d-23"}]},
     {"id":"fault-model-data-at-scale","name":"Data at scale fault model","environment":"env-cloud","description":"The failures that builds, fed projections and the warehouse feed are meant to survive. Their rates are planning estimates.","modes":["fm-build-interrupted","fm-build-concurrent-write","fm-feed-consumer-delayed","fm-feed-row-redelivered"],"bounds":[{"scope":"zone","maxConcurrent":1,"source":"d-23"}]},
     {"id":"fault-model-launch","name":"Launch fault model","environment":"env-cloud","description":"The failures the design is meant to survive in the first cloud profile. Failures outside it, such as the loss of a region, are answered by a restore (NG-4).","modes":[
         "fm-worker-stalls",
