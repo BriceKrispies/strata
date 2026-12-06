@@ -37,6 +37,9 @@
 //! | `STRATA_ARGON2_MEMORY_MIB` | 64 | Memory for concurrent password verifications (19 MiB each, at least one). |
 //! | `STRATA_ARGON2_WAIT_MS` | 3000 | How long a sign-in waits for a place to hash. |
 //! | `STRATA_ARGON2_PER_TENANT` | 2 | Verifications one tenant may run at once, out of that pool. |
+//! | `STRATA_ARGON2_COST_MEMORY_KIB` | 19456 | Memory, in KiB, one new password hash takes. Floor 19456 (19 MiB); below it the backend refuses to start. |
+//! | `STRATA_ARGON2_COST_ITERATIONS` | 2 | Argon2 iterations of a new password hash. Floor 2. |
+//! | `STRATA_ARGON2_COST_PARALLELISM` | 1 | Argon2 lanes of a new password hash. Floor 1. |
 //! | `STRATA_BLOCKING_PER_TENANT` | 16 | Store calls one tenant may have running or waiting; over it, 429. |
 //! | `STRATA_BLOCKING_QUEUE` | 256 | Store calls all tenants may have running or waiting; over it, 429. |
 //! | `STRATA_LAB_WORKERS` | 2 | Threads running Impact Lab projections. |
@@ -219,7 +222,7 @@ fn limit(name: &str, default: i64) -> Result<i64, String> {
 
 fn limits() -> Result<Limits, String> {
     let defaults = Limits::default();
-    Ok(Limits {
+    let limits = Limits {
         sockets_per_session: limit(
             "STRATA_SOCKETS_PER_SESSION",
             defaults.sockets_per_session as i64,
@@ -249,6 +252,18 @@ fn limits() -> Result<Limits, String> {
             "STRATA_ARGON2_PER_TENANT",
             defaults.argon2_per_tenant as i64,
         )? as usize,
+        argon2_memory_kib: limit(
+            "STRATA_ARGON2_COST_MEMORY_KIB",
+            i64::from(defaults.argon2_memory_kib),
+        )? as u32,
+        argon2_iterations: limit(
+            "STRATA_ARGON2_COST_ITERATIONS",
+            i64::from(defaults.argon2_iterations),
+        )? as u32,
+        argon2_parallelism: limit(
+            "STRATA_ARGON2_COST_PARALLELISM",
+            i64::from(defaults.argon2_parallelism),
+        )? as u32,
         blocking_per_tenant: limit(
             "STRATA_BLOCKING_PER_TENANT",
             defaults.blocking_per_tenant as i64,
@@ -261,7 +276,10 @@ fn limits() -> Result<Limits, String> {
             defaults.lab_runs_per_tenant as i64,
         )? as usize,
         verify_interval_ms: limit("STRATA_VERIFY_INTERVAL_MS", defaults.verify_interval_ms)?,
-    })
+    };
+    // A cost below the floor refuses to start (WG-6321).
+    limits.check_argon2_cost()?;
+    Ok(limits)
 }
 
 /// The SQLite store named by `STRATA_DB` and `STRATA_TENANT_FILES`.

@@ -2,11 +2,28 @@
 
 use super::{normalise_login, SignInMethod};
 use crate::app::{ApiError, App};
-use crate::auth::{decoy_hash, is_password, Caller};
+use crate::auth::{self, decoy_hash, is_password, Caller};
 use serde_json::Value as Json;
 use strata_storage_api::Account;
 
 pub struct Password;
+
+/// After a right password: a hash made at other parameters than the configured ones is replaced
+/// by the same password at them, in this sign-in, so an old hash does not keep its old cost
+/// (WG-6321).
+fn upgraded(app: &App, password: &str, account: Account) -> Result<Account, ApiError> {
+    match auth::upgraded_password_hash(password, &account.password_hash)? {
+        None => Ok(account),
+        Some(password_hash) => {
+            let account = Account {
+                password_hash,
+                ..account
+            };
+            app.store.put_account(&account)?;
+            Ok(account)
+        }
+    }
+}
 
 /// The longest login and password a request may carry.
 const LOGIN_BYTES: usize = 64;
@@ -48,7 +65,10 @@ impl SignInMethod for Password {
         }
         let account = app.store.account(&caller.site, subject)?;
         Ok(match account {
-            Some(account) => is_password(password, &account.password_hash).then_some(account),
+            Some(account) if is_password(password, &account.password_hash) => {
+                Some(upgraded(app, password, account)?)
+            }
+            Some(_) => None,
             None => {
                 // The same work as for a wrong password, so that the time it takes does not say
                 // that there is no such account.

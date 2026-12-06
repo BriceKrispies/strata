@@ -7,6 +7,7 @@
 //! without one share a single source, so leaving the header out is not a way round a limit.
 
 use crate::app::ApiError;
+use crate::auth::{Argon2Cost, ARGON2_FLOOR};
 use std::sync::Arc;
 use std::time::Duration;
 use strata_protocol::api::ErrorCode;
@@ -37,6 +38,13 @@ pub struct Limits {
     /// Argon2 verifications one tenant may hold at once, out of the pool
     /// (`STRATA_ARGON2_PER_TENANT`). A tenant over its share is refused at once, not queued.
     pub argon2_per_tenant: usize,
+    /// Memory, in KiB, one new password hash takes (`STRATA_ARGON2_COST_MEMORY_KIB`). Floor
+    /// 19456 (19 MiB); the default is the cost every hash made before this was configurable has.
+    pub argon2_memory_kib: u32,
+    /// Argon2 iterations of a new password hash (`STRATA_ARGON2_COST_ITERATIONS`). Floor 2.
+    pub argon2_iterations: u32,
+    /// Argon2 lanes of a new password hash (`STRATA_ARGON2_COST_PARALLELISM`). Floor 1.
+    pub argon2_parallelism: u32,
     /// Blocking store calls one tenant may have running or waiting
     /// (`STRATA_BLOCKING_PER_TENANT`); over it, a request is refused with 429.
     pub blocking_per_tenant: usize,
@@ -67,6 +75,9 @@ impl Default for Limits {
             argon2_memory_mib: 64,
             argon2_wait_ms: 3_000,
             argon2_per_tenant: 2,
+            argon2_memory_kib: ARGON2_FLOOR.memory_kib,
+            argon2_iterations: ARGON2_FLOOR.iterations,
+            argon2_parallelism: ARGON2_FLOOR.parallelism,
             blocking_per_tenant: 16,
             blocking_queue: 256,
             lab_workers: 2,
@@ -78,6 +89,20 @@ impl Default for Limits {
 }
 
 impl Limits {
+    /// The Argon2 cost of new password hashes, as configured (WG-6321).
+    pub fn argon2_cost(&self) -> Argon2Cost {
+        Argon2Cost {
+            memory_kib: self.argon2_memory_kib,
+            iterations: self.argon2_iterations,
+            parallelism: self.argon2_parallelism,
+        }
+    }
+
+    /// Whether the configured Argon2 cost is at or above the floor (refused at start otherwise).
+    pub fn check_argon2_cost(&self) -> Result<(), String> {
+        crate::auth::check_argon2_cost(self.argon2_cost())
+    }
+
     /// Concurrent Argon2 verifications the memory budget allows: at least one.
     pub fn argon2_permits(&self) -> usize {
         ((self.argon2_memory_mib / ARGON2_MIB) as usize).max(1)
@@ -241,6 +266,26 @@ mod tests {
         assert_eq!(sized(19), 1);
         assert_eq!(sized(38), 2);
         assert_eq!(sized(64), 3);
+    }
+
+    /// Verifies: H-001 (WG-6321): the default cost is the floor, and a cost below it is refused.
+    #[test]
+    fn the_default_argon2_cost_is_the_floor_and_a_cost_below_it_is_refused() {
+        assert_eq!(Limits::default().argon2_cost(), ARGON2_FLOOR);
+        assert!(Limits::default().check_argon2_cost().is_ok());
+        let below = |limits: Limits| limits.check_argon2_cost().is_err();
+        assert!(below(Limits {
+            argon2_iterations: 1,
+            ..Limits::default()
+        }));
+        assert!(below(Limits {
+            argon2_memory_kib: 1024,
+            ..Limits::default()
+        }));
+        assert!(below(Limits {
+            argon2_parallelism: 0,
+            ..Limits::default()
+        }));
     }
 
     #[test]
