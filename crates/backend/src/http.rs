@@ -1620,7 +1620,7 @@ mod tests {
             federation: Arc::new(Federation::none()),
             factors: Default::default(),
             limits: Limits {
-                argon2_memory_mib: crate::limits::ARGON2_MIB,
+                argon2_memory_mib: 19,
                 ..Limits::default()
             },
         };
