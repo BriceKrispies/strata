@@ -371,6 +371,35 @@ pub(crate) fn decoy_hash() -> &'static str {
     DECOY.get_or_init(|| hash_password("decoy-password").unwrap_or_default())
 }
 
+/// The scheme prefix of a stored client secret digest.
+const CLIENT_DIGEST_PREFIX: &str = "sha256$";
+
+/// The stored form of a client secret: `sha256$` and the lower-case hex SHA-256 of the secret. A
+/// client secret carries at least 256 random bits, so no guessing makes a slow hash worth its
+/// cost, and checking one takes no place in the Argon2 pool (TOK-252).
+///
+/// Implements: H-060
+pub fn client_secret_digest(secret: &str) -> String {
+    format!(
+        "{CLIENT_DIGEST_PREFIX}{}",
+        canon::hash_bytes(secret.as_bytes())
+    )
+}
+
+/// Whether a stored client secret is an Argon2 PHC string, a secret made before digests. Such a
+/// secret is checked with [`is_password`] through the Argon2 pool and rewritten on success.
+pub fn is_argon2_secret(stored: &str) -> bool {
+    !stored.starts_with(CLIENT_DIGEST_PREFIX) && PasswordHash::new(stored).is_ok()
+}
+
+/// Whether `secret` is the one a stored digest was made from, compared in constant time. Only a
+/// `sha256$` digest is accepted here; an Argon2 hash is checked with [`is_password`].
+///
+/// Implements: H-061
+pub fn client_secret_matches(secret: &str, stored: &str) -> bool {
+    stored.starts_with(CLIENT_DIGEST_PREFIX) && same_secret(&client_secret_digest(secret), stored)
+}
+
 /// Check a login for a method and start a session. Any session the caller already holds is
 /// ended, so the session identifier and its token change on every authentication (IDN-011).
 pub fn login(
@@ -750,5 +779,33 @@ mod tests {
             50,
             "a secret drawn for one challenge opens no other"
         );
+    }
+
+    /// Verifies: H-060, H-061
+    #[test]
+    fn a_client_secret_digest_verifies_its_own_secret_and_refuses_any_other() {
+        let secret = "scs_0123456789abcdef";
+        let stored = client_secret_digest(secret);
+        assert!(stored.starts_with("sha256$"), "{stored}");
+        assert_eq!(stored.len(), "sha256$".len() + 64);
+        assert!(!is_argon2_secret(&stored));
+        assert!(client_secret_matches(secret, &stored));
+        assert!(!client_secret_matches("scs_0123456789abcdeg", &stored));
+        assert!(!client_secret_matches("", &stored));
+        assert!(
+            !client_secret_matches(secret, "sha256$"),
+            "a truncated digest"
+        );
+    }
+
+    /// Verifies: H-061
+    #[test]
+    fn a_legacy_argon2_client_secret_is_told_apart_and_never_matches_as_a_digest() {
+        let stored = hash_password("scs_legacy").unwrap();
+        assert!(is_argon2_secret(&stored));
+        assert!(!client_secret_matches("scs_legacy", &stored));
+        assert!(is_password("scs_legacy", &stored));
+        assert!(!is_password("scs_other", &stored));
+        assert!(!is_argon2_secret("sha256$00"), "a digest is not Argon2");
     }
 }
