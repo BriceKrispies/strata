@@ -1,0 +1,39 @@
+# Data sources for an operator's Grafana, to put in provisioning/datasources/. The dashboard and the
+# alert rules of deploy/grafana read the data sources by the uids prometheus, loki and tempo (the
+# dashboard also lets you pick them in its variables). Replace the URLs and set the variables.
+apiVersion: 1
+datasources:
+  - name: Strata metrics
+    uid: prometheus
+    type: prometheus            # Mimir and Prometheus are both read as prometheus
+    access: proxy
+    url: https://mimir.example.org/prometheus
+    basicAuth: true
+    basicAuthUser: ${STRATA_GRAFANA_READ_USER}
+    secureJsonData: { basicAuthPassword: "${STRATA_GRAFANA_READ_PASSWORD}" }
+    jsonData: { httpHeaderName1: X-Scope-OrgID, prometheusType: Mimir, timeInterval: 15s }
+  - name: Strata logs
+    uid: loki
+    type: loki
+    access: proxy
+    url: https://loki.example.org
+    basicAuth: true
+    basicAuthUser: ${STRATA_GRAFANA_READ_USER}
+    secureJsonData: { basicAuthPassword: "${STRATA_GRAFANA_READ_PASSWORD}" }
+    jsonData:
+      httpHeaderName1: X-Scope-OrgID
+      derivedFields:
+        # A log record carries trace_id (OBS-6114); this opens it in Tempo.
+        - { name: trace, matcherType: label, matcherRegex: trace_id, url: "$${__value.raw}", datasourceUid: tempo }
+  - name: Strata traces
+    uid: tempo
+    type: tempo
+    access: proxy
+    url: https://tempo.example.org
+    basicAuth: true
+    basicAuthUser: ${STRATA_GRAFANA_READ_USER}
+    secureJsonData: { basicAuthPassword: "${STRATA_GRAFANA_READ_PASSWORD}" }
+    jsonData:
+      httpHeaderName1: X-Scope-OrgID
+      tracesToLogsV2: { datasourceUid: loki, filterByTraceID: true }
+      tracesToMetrics: { datasourceUid: prometheus }

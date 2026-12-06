@@ -1,0 +1,10 @@
+# kubectl apply -k deploy/telemetry
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: strata-operations
+resources:
+  - kubernetes.yaml
+configMapGenerator:
+  - name: strata-telemetry-config
+    files:
+      - otelcol-gateway.yaml

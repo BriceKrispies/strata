@@ -1,0 +1,114 @@
+# The telemetry pipeline (component telemetry-pipeline, D-TEL-1): an OpenTelemetry Collector, contrib
+# distribution, that receives OTLP from every runtime and gateway of the cluster and exports it over
+# OTLP/HTTP to the Grafana stack the operator runs outside the cluster. Written by hand.
+#
+# Where it exports is read from the environment, so one file serves every backend topology:
+#
+#   STRATA_OTLP_METRICS_ENDPOINT   Mimir:       https://mimir.example.org/otlp
+#                                  Prometheus:  https://prometheus.example.org/api/v1/otlp
+#                                               (started with --web.enable-otlp-receiver)
+#   STRATA_OTLP_LOGS_ENDPOINT      Loki:        https://loki.example.org/otlp
+#   STRATA_OTLP_TRACES_ENDPOINT    Tempo:       https://tempo.example.org:4318   (its OTLP/HTTP receiver)
+#   STRATA_BACKEND_USER            the user of the gateway in front of the stack (basic auth)
+#   STRATA_BACKEND_PASSWORD        its password or token
+#   STRATA_BACKEND_ORG             the tenant of the stack (X-Scope-OrgID); `strata` unless the stack
+#                                  is multi-tenant under another name
+#
+# The exporters add /v1/metrics, /v1/logs and /v1/traces to those endpoints. These credentials are
+# the only ones to the operator's stack and this pod is the only one that holds them (OBS-6110).
+#
+# Traces are decided as a whole (tail sampling): every trace that holds an error or a span over one
+# second is kept, a tenth of the others (OBS-6113, OPS-347). Tail sampling needs every span of a
+# trace in one collector, so this deployment runs one replica; see docs/observability.md.
+# Logs are not sampled, and debug lines are never exported.
+extensions:
+  basicauth/backend:
+    client_auth:
+      username: ${env:STRATA_BACKEND_USER}
+      password: ${env:STRATA_BACKEND_PASSWORD}
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 20
+  # Pod, node and namespace of the sender, as resource attributes.
+  k8sattributes:
+    extract:
+      metadata: [k8s.namespace.name, k8s.pod.name, k8s.node.name]
+  resource/environment:
+    attributes:
+      - { key: deployment.environment.name, value: "${env:STRATA_ENVIRONMENT}", action: insert }
+  filter/no-debug:
+    error_mode: ignore
+    logs:
+      log_record:
+        - 'severity_number < SEVERITY_NUMBER_INFO'
+  tail_sampling:
+    decision_wait: 10s
+    num_traces: 50000
+    policies:
+      - { name: errors, type: status_code, status_code: { status_codes: [ERROR] } }
+      - { name: slow, type: latency, latency: { threshold_ms: 1000 } }
+      - { name: rest, type: probabilistic, probabilistic: { sampling_percentage: 10 } }
+  batch:
+    send_batch_size: 8192
+    timeout: 5s
+
+exporters:
+  otlphttp/metrics:
+    endpoint: ${env:STRATA_OTLP_METRICS_ENDPOINT}
+    auth: { authenticator: basicauth/backend }
+    headers: { X-Scope-OrgID: "${env:STRATA_BACKEND_ORG}" }
+    sending_queue: { enabled: true, queue_size: 2000 }
+    retry_on_failure: { enabled: true, max_elapsed_time: 10m }
+  otlphttp/logs:
+    endpoint: ${env:STRATA_OTLP_LOGS_ENDPOINT}
+    auth: { authenticator: basicauth/backend }
+    headers: { X-Scope-OrgID: "${env:STRATA_BACKEND_ORG}" }
+    sending_queue: { enabled: true, queue_size: 2000 }
+    retry_on_failure: { enabled: true, max_elapsed_time: 10m }
+  otlphttp/traces:
+    endpoint: ${env:STRATA_OTLP_TRACES_ENDPOINT}
+    auth: { authenticator: basicauth/backend }
+    headers: { X-Scope-OrgID: "${env:STRATA_BACKEND_ORG}" }
+    sending_queue: { enabled: true, queue_size: 2000 }
+    retry_on_failure: { enabled: true, max_elapsed_time: 10m }
+
+service:
+  extensions: [basicauth/backend, health_check]
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, k8sattributes, resource/environment, batch]
+      exporters: [otlphttp/metrics]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, k8sattributes, resource/environment, filter/no-debug, batch]
+      exporters: [otlphttp/logs]
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, k8sattributes, resource/environment, tail_sampling, batch]
+      exporters: [otlphttp/traces]
+  telemetry:
+    # The collector's own metrics (otelcol_exporter_send_failed_metric_points_total and the queue
+    # gauges, catalogue entries of component telemetry-pipeline) go through its own metrics pipeline.
+    metrics:
+      level: normal
+      readers:
+        - periodic:
+            interval: 15000
+            exporter:
+              otlp:
+                protocol: http/protobuf
+                endpoint: http://127.0.0.1:4318

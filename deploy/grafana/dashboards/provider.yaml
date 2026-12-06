@@ -1,0 +1,16 @@
+# Grafana dashboard provisioning: read every JSON file of the directory it names. In the
+# grafana/otel-lgtm container this file is mounted at
+# /otel-lgtm/grafana/conf/provisioning/dashboards/custom.yaml; in an operator's Grafana, put it in
+# provisioning/dashboards/ and change `path` to where the dashboard files are.
+apiVersion: 1
+providers:
+  - name: strata
+    orgId: 1
+    folder: Strata
+    type: file
+    disableDeletion: false
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /otel-lgtm/grafana/conf/provisioning/dashboards/custom
+      foldersFromFilesStructure: false
