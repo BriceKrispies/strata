@@ -10370,6 +10370,371 @@
       "milestone": 2,
       "inSection": "sec-composition-2",
       "realisation": "checked"
+    },
+    {
+      "id": "sto-020",
+      "kind": "requirement",
+      "statement": "The tenant directory SHALL record, for each tenant, the cell that serves it and the location of its storage in that cell, and an adapter SHALL open a tenant only at the location the directory records, never at one computed from the tenant id.",
+      "rationale": "A move or a restore changes the recorded placement and nothing else; a location computed from the id cannot change without a change of code (D-8301, WG-6315).",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "STO-020",
+      "area": "01-core",
+      "section": "Cells and backends",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`tenant directory`",
+      "traces": [
+        "g-3",
+        "d-8301",
+        "d-8302"
+      ],
+      "milestone": 2,
+      "inSection": "sec-storage-3",
+      "realisation": "checked"
+    },
+    {
+      "id": "sto-021",
+      "kind": "requirement",
+      "statement": "The control directory SHALL list every cell with its backend kind, region, zone, state and capacity, and a tenant SHALL be placed in or moved to a cell only while that cell is open, in the primary region of the tenant and has capacity for it.",
+      "rationale": "Admission against the recorded capacity keeps a move from filling a cell; the import refusal of a full target remains the last line (MIG-611).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "STO-021",
+      "area": "01-core",
+      "section": "Cells and backends",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`cell`",
+      "traces": [
+        "g-3",
+        "g-4",
+        "d-8301"
+      ],
+      "milestone": 2,
+      "inSection": "sec-storage-3",
+      "realisation": "checked"
+    },
+    {
+      "id": "sto-022",
+      "kind": "requirement",
+      "statement": "The storage conformance suite and the cases of the tenant export SHALL pass on the SQLite adapter and on the PostgreSQL adapter in the routine gate, and a gate run in which the suite of either adapter was ignored, skipped or did not run SHALL fail.",
+      "rationale": "A backend that the gate does not exercise cannot be swapped in at will; the PostgreSQL suite was ignored (D-8309, WG-6316). The local harness that starts PostgreSQL for it is WG-6332.",
+      "evaluate": {
+        "method": "conformance"
+      },
+      "ref": "STO-022",
+      "area": "01-core",
+      "section": "Cells and backends",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "`strata_storage_api::Store`",
+      "traces": [
+        "g-38",
+        "d-8309"
+      ],
+      "milestone": 2,
+      "inSection": "sec-storage-3",
+      "realisation": "checked"
+    },
+    {
+      "id": "sto-023",
+      "kind": "requirement",
+      "statement": "A tenant export written from a cell of either backend SHALL import into a cell of either backend as a state with the same canonical hash, the same journal and the same event sequence and outbox positions, and both SHALL go through the store contract only.",
+      "rationale": "The export is the one mechanism of a move, a restore extraction and an owner archive, so it must not depend on a backend (D-8310, STO-012).",
+      "evaluate": {
+        "method": "conformance"
+      },
+      "ref": "STO-023",
+      "area": "01-core",
+      "section": "Cells and backends",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "`tenant export`",
+      "traces": [
+        "g-38",
+        "g-3",
+        "d-8302",
+        "d-8310"
+      ],
+      "milestone": 2,
+      "inSection": "sec-storage-3",
+      "realisation": "checked"
+    },
+    {
+      "id": "mig-609",
+      "kind": "requirement",
+      "statement": "During a move, the target cell SHALL accept writes for the tenant only after the source cell has been fenced under a new writer generation, so that at most one cell accepts writes for the tenant at any time.",
+      "rationale": "Two cells accepting writes at once would split the history of the tenant; the fence is the existing writer generation (TEN-4060), so the cutover needs no new mechanism (D-8302).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "MIG-609",
+      "area": "02-tenancy",
+      "section": "Moving a tenant",
+      "lifecycle": "active",
+      "boundary": "b-553",
+      "boundaryDetail": "`tenant move`",
+      "traces": [
+        "g-558",
+        "d-8302"
+      ],
+      "milestone": 2,
+      "inSection": "sec-migration-7",
+      "realisation": "checked"
+    },
+    {
+      "id": "mig-610",
+      "kind": "requirement",
+      "statement": "A move SHALL bring to the target every write the source acknowledged before the cutover, and apply each of them exactly once, whatever the order or repetition of the catch-up deliveries.",
+      "rationale": "Catch-up applies journal entries by position, so a redelivered entry is recognised and skipped (D-8302).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "MIG-610",
+      "area": "02-tenancy",
+      "section": "Moving a tenant",
+      "lifecycle": "active",
+      "boundary": "b-553",
+      "boundaryDetail": "`tenant move`",
+      "traces": [
+        "g-558",
+        "d-8302"
+      ],
+      "milestone": 2,
+      "inSection": "sec-migration-7",
+      "realisation": "checked"
+    },
+    {
+      "id": "mig-611",
+      "kind": "requirement",
+      "statement": "A move that fails before the directory switch, by a crash of the move coordinator, a failed or damaged copy, a hash mismatch or a target that refuses the import, SHALL roll back: the source unfenced under a new generation and serving, the directory unchanged and the target copy discarded.",
+      "rationale": "The switch is the one commit point of a move; before it the source stays authoritative (D-8302).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "MIG-611",
+      "area": "02-tenancy",
+      "section": "Moving a tenant",
+      "lifecycle": "active",
+      "boundary": "b-553",
+      "boundaryDetail": "`tenant move`",
+      "traces": [
+        "g-558",
+        "d-8302"
+      ],
+      "milestone": 2,
+      "inSection": "sec-migration-7",
+      "realisation": "checked"
+    },
+    {
+      "id": "ops-3129",
+      "kind": "requirement",
+      "statement": "On a SQLite cell, a tenant SHALL be restorable exactly to the positions whose write-ahead log reached the backup archive with no gap, and a restore to any other point SHALL be refused, naming the nearest restorable points before and after it.",
+      "rationale": "A restore that silently lands on an earlier point than the one asked for loses writes nobody chose to lose; a lost log segment starts a new generation and leaves a gap (D-8303).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "OPS-3129",
+      "area": "09-operations",
+      "section": "Data safety",
+      "lifecycle": "active",
+      "boundary": "b-101",
+      "boundaryDetail": "`tenant restore`",
+      "traces": [
+        "g-39",
+        "g-302",
+        "d-8303"
+      ],
+      "milestone": 2,
+      "inSection": "sec-operations-7",
+      "realisation": "checked"
+    },
+    {
+      "id": "ops-3130",
+      "kind": "requirement",
+      "statement": "A restore of a tenant on either backend SHALL build the restored state beside the live one, swap it in through the fenced cutover of a move, and keep the replaced state as a pre-restore copy for the restore window, so that no acknowledged write is lost without a copy.",
+      "rationale": "The tenant keeps serving while the side copy is built, so writes accepted until the cutover must survive somewhere (D-8303); the pre-restore copy also makes a restore undoable.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "OPS-3130",
+      "area": "09-operations",
+      "section": "Data safety",
+      "lifecycle": "active",
+      "boundary": "b-101",
+      "boundaryDetail": "`tenant restore`",
+      "traces": [
+        "g-39",
+        "g-302",
+        "d-8303"
+      ],
+      "milestone": 2,
+      "inSection": "sec-operations-7",
+      "realisation": "checked"
+    },
+    {
+      "id": "ops-3131",
+      "kind": "requirement",
+      "statement": "On a PostgreSQL cell, a restore of one tenant to a point SHALL recover the instance backup into a side instance that serves no traffic and extract the tenant from it through the tenant export format, leaving every other tenant of the cell unchanged.",
+      "rationale": "Instance-level recovery restores every tenant of the instance; doing it in place would rewind the neighbours of the tenant (D-8303, WG-6316 finding B5).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "OPS-3131",
+      "area": "09-operations",
+      "section": "Data safety",
+      "lifecycle": "active",
+      "boundary": "b-101",
+      "boundaryDetail": "`tenant restore`",
+      "traces": [
+        "g-302",
+        "g-1",
+        "d-8303"
+      ],
+      "milestone": 2,
+      "inSection": "sec-operations-7",
+      "realisation": "checked"
+    },
+    {
+      "id": "ops-3132",
+      "kind": "requirement",
+      "statement": "A side instance made for a restore SHALL be destroyed when the restore ends, whether it succeeded or was refused, and SHALL count, until then, as a backup that holds every tenant of the instance.",
+      "rationale": "A side instance is a full copy of every tenant of the cell outside the retention the erasure receipts promise (PRV-3161).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "OPS-3132",
+      "area": "09-operations",
+      "section": "Data safety",
+      "lifecycle": "active",
+      "boundary": "b-101",
+      "boundaryDetail": "`tenant restore`",
+      "traces": [
+        "g-40",
+        "d-8303"
+      ],
+      "milestone": 2,
+      "inSection": "sec-operations-7",
+      "realisation": "checked"
+    },
+    {
+      "id": "ops-3133",
+      "kind": "requirement",
+      "statement": "A PostgreSQL cell SHALL write a logical export of each of its tenants, in the transfer profile of the tenant export format and encrypted under the data key of the tenant, to the backup archive at least once a day.",
+      "rationale": "A per-tenant copy under the tenant key gives a restore point with no side instance and erases with the key (D-8303).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "OPS-3133",
+      "area": "09-operations",
+      "section": "Data safety",
+      "lifecycle": "active",
+      "boundary": "b-101",
+      "boundaryDetail": "`tenant restore`",
+      "traces": [
+        "g-39",
+        "g-40",
+        "d-8303",
+        "d-8310"
+      ],
+      "milestone": 2,
+      "inSection": "sec-operations-7",
+      "realisation": "operational"
+    },
+    {
+      "id": "prv-3161",
+      "kind": "requirement",
+      "statement": "An erasure receipt for a tenant SHALL be issued only when its data key is destroyed and no copy that is not under that key still holds its data; on a PostgreSQL cell, that is when every instance-level backup and side instance that holds it has expired or been destroyed, within the retention that the cell configures between 14 and 35 days, and the receipt SHALL name that date.",
+      "rationale": "Destroying the key erases only what the key protects; the copies it does not protect are erased by their expiry, and the receipt states when (D-8303, PRV-3124).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "PRV-3161",
+      "area": "09-privacy",
+      "section": "Consistency review additions",
+      "lifecycle": "active",
+      "boundary": "b-101",
+      "boundaryDetail": "`erasure receipt`",
+      "traces": [
+        "g-40",
+        "d-8303",
+        "d-706"
+      ],
+      "milestone": 2,
+      "inSection": "sec-privacy-700",
+      "realisation": "checked"
+    },
+    {
+      "id": "dep-012",
+      "kind": "requirement",
+      "statement": "On AWS, a SQLite cell SHALL run on an EC2 instance pinned to the zone of an EBS volume that holds its tenant files and outlives the instance, and no tenant file SHALL be held on EFS, on another network file system or on the ephemeral storage of a container.",
+      "rationale": "A SQLite file needs a local block device for its locks and its durability (D-8300, D-8311); deploy/aws used Fargate and EFS (WG-6316).",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "DEP-012",
+      "area": "08-platform",
+      "section": "Cloud profile",
+      "lifecycle": "active",
+      "boundary": "b-19",
+      "boundaryDetail": "`deployment descriptor`",
+      "traces": [
+        "g-39",
+        "d-8300",
+        "d-8311"
+      ],
+      "milestone": 2,
+      "inSection": "sec-platform-3",
+      "realisation": "checked"
+    },
+    {
+      "id": "dep-013",
+      "kind": "requirement",
+      "statement": "On Kubernetes, a SQLite cell SHALL run as a StatefulSet of one replica whose tenant files are on a PersistentVolumeClaim of a ReadWriteOnce block storage class.",
+      "rationale": "The StatefulSet keeps the volume with the cell across rescheduling, as the Auto Scaling group of one does on AWS (D-8311).",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "DEP-013",
+      "area": "08-platform",
+      "section": "Cloud profile",
+      "lifecycle": "active",
+      "boundary": "b-19",
+      "boundaryDetail": "`deployment descriptor`",
+      "traces": [
+        "g-39",
+        "d-8300",
+        "d-8311"
+      ],
+      "milestone": 2,
+      "inSection": "sec-platform-3",
+      "realisation": "checked"
+    },
+    {
+      "id": "dep-014",
+      "kind": "requirement",
+      "statement": "The deployment descriptors for AWS and for Kubernetes SHALL be generated from one list of cells in the configuration, each naming its backend kind, and a change of the backend kind of a cell that holds tenants SHALL be refused.",
+      "rationale": "One source of cells keeps the two clouds equal; a backend is changed by moving the tenants out, never by converting a full cell in place (D-8309).",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "DEP-014",
+      "area": "08-platform",
+      "section": "Cloud profile",
+      "lifecycle": "active",
+      "boundary": "b-19",
+      "boundaryDetail": "`deployment descriptor`",
+      "traces": [
+        "g-38",
+        "d-8309",
+        "d-8311"
+      ],
+      "milestone": 2,
+      "inSection": "sec-platform-3",
+      "realisation": "checked"
     }
   ],
   "caseTables": [
