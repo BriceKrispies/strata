@@ -1447,6 +1447,16 @@ pub fn platform_diagnostics(app: &App) -> Result<Json, ApiError> {
         .lock()
         .map(|c| json!(*c))
         .unwrap_or(Json::Null);
+    // Sign-in saturation: the verifications running against the pool and the sign-ins refused as
+    // busy since start (WG-6322).
+    let stats = app.admission.hashing_stats();
+    let sign_in_hashing = json!({
+        "permits": stats.permits,
+        "in_use": stats.in_use,
+        "busy_refusals": stats.busy_refusals,
+        "per_tenant": stats.per_tenant,
+        "wait_ms": stats.wait_ms,
+    });
     Ok(json!({
         "service": "backend",
         "kernel_version": strata_kernel::KERNEL_VERSION,
@@ -1461,6 +1471,7 @@ pub fn platform_diagnostics(app: &App) -> Result<Json, ApiError> {
         "tenants": app.store.tenants()?,
         "sessions": sessions,
         "connections": connections,
+        "sign_in_hashing": sign_in_hashing,
         "pending_operations": app.stats.in_flight.load(Ordering::Relaxed),
         "writers": { "enabled": app.writers.enabled(), "stats": app.writers.stats() },
         "machine_store": app.hub.outbox.get().map(|outbox| outbox.held()),

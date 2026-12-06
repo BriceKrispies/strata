@@ -34,7 +34,7 @@
 //! | `STRATA_DIAG_PER_SOCKET` | 50 | Browser log lines a development socket may write. |
 //! | `STRATA_DIAG_PER_SOURCE` | 200 | Browser log lines one source may write per minute. |
 //! | `STRATA_LOGINS_PER_SOURCE` | 30 | Sign-in attempts one source may make per minute. |
-//! | `STRATA_ARGON2_MEMORY_MIB` | 64 | Memory for concurrent password verifications (19 MiB each, at least one). |
+//! | `STRATA_ARGON2_MEMORY_MIB` | 64 | Memory for concurrent password verifications, each taking its configured cost (19 MiB by default). Below one verification, the backend refuses to start. |
 //! | `STRATA_ARGON2_WAIT_MS` | 3000 | How long a sign-in waits for a place to hash. |
 //! | `STRATA_ARGON2_PER_TENANT` | 2 | Verifications one tenant may run at once, out of that pool. |
 //! | `STRATA_ARGON2_COST_MEMORY_KIB` | 19456 | Memory, in KiB, one new password hash takes. Floor 19456 (19 MiB); below it the backend refuses to start. |
@@ -277,8 +277,10 @@ fn limits() -> Result<Limits, String> {
         )? as usize,
         verify_interval_ms: limit("STRATA_VERIFY_INTERVAL_MS", defaults.verify_interval_ms)?,
     };
-    // A cost below the floor refuses to start (WG-6321).
+    // A cost below the floor refuses to start (WG-6321), and so does a budget that cannot hold one
+    // verification at that cost (WG-6322).
     limits.check_argon2_cost()?;
+    limits.check_argon2_budget()?;
     Ok(limits)
 }
 
