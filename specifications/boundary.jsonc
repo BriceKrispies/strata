@@ -21,7 +21,7 @@
     {"id":"cell","name":"Cell","category":"infrastructure","purpose":"A process or host that serves a subset of the tenants, with the storage backend its configuration names: SQLite files on a block volume that outlives the instance, or a PostgreSQL connection.","responsibilities":["Serve the requests of its tenants through the store contract","Keep the tenant files of its tenants on a block volume that outlives the instance, when the backend is SQLite","Run within the CPU, memory and input and output limits set for the cell","Serve one tenant alone when that tenant needs a performance guarantee (a dedicated cell)","Report the promises of its backend through the capabilities of the store"],"trustZone":"tenant","ref":"C-558","implementation":{"status":"not-implemented"}},
     {"id":"tenant-replication","name":"Tenant file replication","category":"storage","purpose":"Streams each tenant file of a SQLite cell to the backup archive as it changes, under the key of that tenant, and restores one tenant file to a point in time.","responsibilities":["Stream one tenant file to the backup archive under the key of its tenant","Restore one tenant file to a point in time without touching the other files of the cell","Restore the tenant files of a cell in another zone after the loss of a zone"],"trustZone":"data","ref":"C-559","implementation":{"status":"not-implemented"}},
     {"id":"control-plane","name":"Control plane","category":"computational","purpose":"Owns the tenant directory and carries out tenant lifecycle operations.","responsibilities":["Provision, suspend, export, move and delete tenants","Bind domains","Keep the wake index"],"trustZone":"control","ref":"C-7","implementation":{"status":"not-implemented"}},
-    {"id":"control-database","name":"Control directory","category":"storage","purpose":"Holds the tenant directory (each tenant, its state and the cell and placement that serve it), the session directory, domain bindings, platform settings and the wake index, and no tenant content. It is apart from the storage of every tenant and is shared by all cells, on RDS PostgreSQL or on DynamoDB (Q-1); in a single-process deployment it is a SQLite control file. Earlier text calls it the control database.","responsibilities":["Hold identifiers, states and addresses","Hold the placement that names the cell of each tenant, for routing","Be shared by all cells"],"trustZone":"control","ref":"C-8","implementation":{"status":"not-implemented"}},
+    {"id":"control-database","name":"Control directory","category":"storage","purpose":"Holds the tenant directory (each tenant, its state, and the cell, storage location and writer generation that serve it), the list of cells with their backend kind and capacity, the session directory, domain bindings, platform settings and the wake index, and no tenant content. It is apart from the storage of every tenant and is shared by all cells, on PostgreSQL (D-8301); in a single-process deployment it is a SQLite control file. Earlier text calls it the control database.","responsibilities":["Hold identifiers, states and addresses","Hold the placement that names the cell of each tenant, for routing","Be shared by all cells"],"trustZone":"control","ref":"C-8","implementation":{"status":"not-implemented"}},
     {"id":"identity-service","name":"Identity service","category":"computational","purpose":"The only component that handles credentials: sign-in methods, sessions, factors, federation, tokens.","responsibilities":["Authenticate people","Issue and revoke sessions","Sign assertions and access tokens","Record every authentication decision"],"trustZone":"identity","ref":"C-9","implementation":{"status":"manual","notes":"Built in crates/backend: password, emailed-link, passkey, TOTP, recovery-code, OpenID Connect and SAML sign-in, second factors, step-up and account recovery (crates/backend/src/signin), sessions (crates/backend/src/auth.rs), access tokens, introspection, signing-key rotation, clients and grants (crates/backend/src/service), and SCIM provisioning. It runs inside the backend process, not as a separate service, and the identity machines are not what runs. Each contract states its own deployment: shipped where a handler exists, target where none does (sign-up, password change, invitation acceptance, realm configuration)."}},
     {"id":"runtime","name":"Runtime","category":"computational","purpose":"Runs the kernel for a tenant as the tenant's one writer: orders the tenant's intents, folds them with the kernel, appends the deltas to the tenant's log and replies once they are durable (D-PERF-1; today: loads state through the store contract, decides, commits, publishes events).","responsibilities":[
         "Execute intents and reads",
@@ -8713,11 +8713,73 @@
         }
       ],
       "description": "Model type (ST-137): records of one object type linked by a self-reference, and subtree grants over them."
+    },
+    {
+      "id": "storage-backend",
+      "name": "storage-backend",
+      "kind": "enum",
+      "values": [
+        "sqlite",
+        "postgresql"
+      ]
+    },
+    {
+      "id": "cell-state",
+      "name": "cell-state",
+      "kind": "enum",
+      "values": [
+        "open",
+        "draining",
+        "closed"
+      ]
+    },
+    {
+      "id": "export-profile",
+      "name": "export-profile",
+      "kind": "enum",
+      "values": [
+        "owner",
+        "transfer"
+      ]
     }
   ],
   "records": [
     {"id":"rec-tenant","name":"Tenant","owner":"control-plane","key":["tenant-id"],"fields":[{"name":"tenant-id","type":"tenant-id","constraints":{"pattern":"^[a-z][a-z0-9_]*$","maxLength":64}},{"name":"state","type":"tenant-lifecycle"},{"name":"plan","type":"plan-id"},{"name":"placement-id","type":"placement-id","refersTo":"rec-placement","onDelete":"restrict"},{"name":"database-created","type":"bool","optional":true},{"name":"layout-applied","type":"bool","optional":true},{"name":"template-installed","type":"bool","optional":true},{"name":"activated","type":"bool","optional":true},{"name":"flow-state","type":"string"},{"name":"suspension-reason","type":"tenant-suspension-reason","optional":true},{"name":"provisioning-attempts","type":"u64","optional":true},{"name":"expires-at","type":"u64","optional":true},{"name":"forked-from","type":"tenant-id","optional":true,"refersTo":"rec-tenant","constraints":{"pattern":"^[a-z][a-z0-9_]*$","maxLength":64},"onDelete":"cascade"},{"name":"sandbox-starter-key","type":"string","optional":true}],"retention":"Until the tenant is deleted (TEN-011), with the certificate of PRV-354.","schemaVersion":1,"scope":"platform","realisation":"target"},
-    {"id":"rec-placement","name":"Placement","owner":"control-plane","key":["placement-id"],"fields":[{"name":"placement-id","type":"placement-id"},{"name":"cell","type":"cell-id"},{"name":"cluster","type":"cluster-id","optional":true},{"name":"region","type":"region-id"},{"name":"database","type":"database-id","optional":true}],"retention":"Until the tenant is deleted or moved.","schemaVersion":1,"scope":"platform","realisation":"target"},
+    {"id":"rec-placement","name":"Placement","owner":"control-plane","key":["placement-id"],"fields":[
+        {
+          "name": "placement-id",
+          "type": "placement-id"
+        },
+        {
+          "name": "cell",
+          "type": "cell-id"
+        },
+        {
+          "name": "cluster",
+          "type": "cluster-id",
+          "optional": true
+        },
+        {
+          "name": "region",
+          "type": "region-id"
+        },
+        {
+          "name": "database",
+          "type": "database-id",
+          "optional": true
+        },
+        {
+          "name": "location",
+          "type": "string",
+          "description": "Where the storage of the tenant is in its cell, recorded when the tenant is placed and changed only by a move or a restore: the path of the tenant file relative to the volume of a SQLite cell, or the database and schema of a PostgreSQL cell. No adapter computes it from the tenant id (STO-020)."
+        },
+        {
+          "name": "generation",
+          "type": "string",
+          "optional": true,
+          "description": "The writer generation the directory granted the cell for the tenant; a move or a restore changes it before another cell or file may commit (MIG-609)."
+        }
+      ],"retention":"Until the tenant is deleted or moved.","schemaVersion":1,"scope":"platform","realisation":"target"},
     {"id":"rec-domain-binding","name":"Domain binding","owner":"control-plane","key":["host"],"fields":[{"name":"host","type":"host"},{"name":"tenant-id","type":"tenant-id","refersTo":"rec-tenant","constraints":{"pattern":"^[a-z][a-z0-9_]*$","maxLength":64},"onDelete":"cascade"},{"name":"certificate-state","type":"certificate-state"},{"name":"taken-down","type":"bool","optional":true}],"retention":"Until the binding is removed (EDG-008).","schemaVersion":1,"scope":"platform","realisation":"target"},
     {"id":"rec-wake-entry","name":"Wake entry","owner":"control-plane","key":["tenant-id"],"fields":[{"name":"tenant-id","type":"tenant-id","refersTo":"rec-tenant","constraints":{"pattern":"^[a-z][a-z0-9_]*$","maxLength":64},"onDelete":"cascade"},{"name":"due-at","type":"timestamp"}],"retention":"Replaced on every change of the tenant's next due time.","schemaVersion":1,"scope":"platform","realisation":"target"},
     {"id":"rec-principal","name":"Principal","owner":"identity-service","key":["principal-id"],"fields":[{"name":"principal-id","type":"principal-id","refersTo":"principal","role":"subject","constraints":{"pattern":"^[A-Za-z0-9_:.-]+$","maxLength":96},"onDelete":"restrict"},{"name":"kind","type":"principal-kind"},{"name":"state","type":"principal-state"},{"name":"display-name","type":"display-name","personal":"name"},{"name":"email","type":"email-address","personal":"contact"}],"retention":"Until the principal is erased (PRV-353), with the tenant at the latest.","erasure":{"point":"the erasure of the principal (PRV-353), or the removal of the tenant if that comes first"},"schemaVersion":1,"scope":"platform","realisation":"target"},
@@ -16294,6 +16356,151 @@
       "schemaVersion": 1,
       "realisation": "target",
       "description": "A record of an object type the tenant declares regulated, held in tbl-records like every tenant record; such a type may keep its records beyond ten years or permanently (D-8954, proposed)."
+    },
+    {
+      "id": "rec-cell",
+      "name": "Cell",
+      "owner": "control-plane",
+      "key": [
+        "cell-id"
+      ],
+      "fields": [
+        {
+          "name": "cell-id",
+          "type": "cell-id"
+        },
+        {
+          "name": "backend",
+          "type": "storage-backend",
+          "description": "The storage backend of the cell, set by its configuration (STO-008). Not changed while the cell holds a tenant (DEP-014)."
+        },
+        {
+          "name": "region",
+          "type": "region-id"
+        },
+        {
+          "name": "zone",
+          "type": "string",
+          "description": "The availability zone of the volume of a SQLite cell, or of the primary of a PostgreSQL cell."
+        },
+        {
+          "name": "state",
+          "type": "cell-state",
+          "description": "open: takes new tenants and moves in; draining: serves its tenants and takes none; closed: holds none."
+        },
+        {
+          "name": "capacity-tenants",
+          "type": "u64",
+          "description": "The most tenants the cell may hold."
+        },
+        {
+          "name": "capacity-bytes",
+          "type": "u64",
+          "description": "The storage the cell may hold for its tenants, below the size of its volume or database."
+        },
+        {
+          "name": "dedicated-to",
+          "type": "tenant-id",
+          "optional": true,
+          "refersTo": "rec-tenant",
+          "constraints": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 64
+          },
+          "onDelete": "restrict",
+          "description": "The one tenant a dedicated cell serves (STO-016)."
+        }
+      ],
+      "retention": "Until the cell is closed and its retention of backups has passed.",
+      "description": "A cell of the control directory (D-8301, STO-021): the unit that serves a subset of the tenants with one storage backend. The tenant directory names a cell for every tenant through its placement.",
+      "schemaVersion": 1,
+      "scope": "platform",
+      "realisation": "target"
+    },
+    {
+      "id": "rec-tenant-export-manifest",
+      "name": "Tenant export manifest",
+      "owner": "control-plane",
+      "key": [
+        "export-id"
+      ],
+      "fields": [
+        {
+          "name": "export-id",
+          "type": "identifier"
+        },
+        {
+          "name": "tenant-id",
+          "type": "tenant-id",
+          "refersTo": "rec-tenant",
+          "constraints": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 64
+          },
+          "onDelete": "cascade"
+        },
+        {
+          "name": "profile",
+          "type": "export-profile",
+          "description": "owner: the archive a tenant owner receives, without credential material (D-6200); transfer: the complete image a move or a restore uses, which never leaves the platform (D-8310)."
+        },
+        {
+          "name": "format-version",
+          "type": "u32",
+          "description": "The version of the export format; an import refuses a version it does not know (the hook for the versioning design of WG-6333)."
+        },
+        {
+          "name": "layout-version",
+          "type": "u32",
+          "description": "The last storage layout step applied to the source when it was exported."
+        },
+        {
+          "name": "kernel-version",
+          "type": "string"
+        },
+        {
+          "name": "source-backend",
+          "type": "storage-backend"
+        },
+        {
+          "name": "source-cell",
+          "type": "cell-id"
+        },
+        {
+          "name": "generation",
+          "type": "string",
+          "description": "The writer generation of the tenant at the export (nonce and counter)."
+        },
+        {
+          "name": "from-position",
+          "type": "u64",
+          "description": "The journal position after which the export holds entries: 0 for a full export, the position already copied for a catch-up."
+        },
+        {
+          "name": "journal-position",
+          "type": "u64",
+          "description": "The journal position the export is consistent at."
+        },
+        {
+          "name": "state-hash",
+          "type": "hash",
+          "description": "The canonical hash of the tenant state at journal-position."
+        },
+        {
+          "name": "parts-hash",
+          "type": "hash",
+          "description": "The hash over the content hashes of every part of the export (state, journal, events, file manifest, wrapped keys)."
+        },
+        {
+          "name": "created-at",
+          "type": "timestamp"
+        }
+      ],
+      "retention": "With the export it describes: a transfer image for the retention of the source of a move (MIG-572) or for the restore window; an owner archive for its download window (D-351).",
+      "description": "The manifest that opens every tenant export (D-8310, STO-023). The export is written and read through the store contract, never as a database dump, so either backend reads what either wrote.",
+      "schemaVersion": 1,
+      "scope": "platform",
+      "realisation": "target"
     }
   ],
   "copies": [

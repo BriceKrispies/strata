@@ -8,6 +8,10 @@ one PostgreSQL database per tenant (`tenant-database`, `postgres-adapter`, requi
 with a control database and backups outside it. The `Store` contract is expected to carry over,
 but the layout, the tables below and the single-connection design are the prototype's only.
 
+The target since D-8300 (amended 2026-12-06) is a SQLite file per tenant in a cell, with
+PostgreSQL as a per-cell alternative; cells, tenant moves, the tenant export format and
+per-tenant backup and restore on each backend are explained in `docs/storage-cells.md`.
+
 ## What the contract requires
 
 | Guarantee | Meaning |

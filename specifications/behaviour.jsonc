@@ -16609,6 +16609,469 @@
           }
         ]
       }
+    },
+    {
+      "id": "m-cell-move-one-cell-serves",
+      "kind": "invariant",
+      "models": "mig-609",
+      "statement": "At no point of a move do the source and the target cell both accept writes for the tenant: the target is activated only after the source is fenced.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "cm-sqlite-to-postgres",
+          "cm-postgres-to-sqlite",
+          "cm-sqlite-to-sqlite-catch-up-redelivered",
+          "cm-write-during-cutover",
+          "cm-late-write-after-switch",
+          "cm-crash-mid-copy",
+          "cm-crash-during-cutover",
+          "cm-hash-mismatch",
+          "cm-target-full"
+        ],
+        "expr": "!(cell-move-source.serving && cell-move-target.serving)",
+        "negatives": [
+          {
+            "scenario": "cm-sqlite-to-postgres",
+            "faults": [
+              "defect-cm-activate-before-fence"
+            ]
+          },
+          {
+            "scenario": "cm-write-during-cutover",
+            "faults": [
+              "defect-cm-activate-before-fence"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-cell-move-no-write-lost-or-doubled",
+      "kind": "invariant",
+      "models": "mig-610",
+      "statement": "Once the target serves, it holds exactly the writes the source acknowledged and the writes it acknowledged itself: none lost, none applied twice, whether writes arrive late at the fenced source or a catch-up batch arrives twice.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "cm-sqlite-to-postgres",
+          "cm-postgres-to-sqlite",
+          "cm-sqlite-to-sqlite-catch-up-redelivered",
+          "cm-write-during-cutover",
+          "cm-late-write-after-switch"
+        ],
+        "expr": "cell-move-directory.state == 'cmd-target' => cell-move-target.pos == cell-move-source.acked + cell-move-target.acked",
+        "negatives": [
+          {
+            "scenario": "cm-late-write-after-switch",
+            "faults": [
+              "defect-cm-source-ignores-fence"
+            ]
+          },
+          {
+            "scenario": "cm-sqlite-to-sqlite-catch-up-redelivered",
+            "faults": [
+              "defect-cm-catch-up-additive"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-cell-move-failure-keeps-source",
+      "kind": "invariant",
+      "models": "mig-611",
+      "statement": "A move that rolled back leaves the source serving and holding every write it acknowledged, the target not serving, and the directory on the source.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "cm-crash-mid-copy",
+          "cm-crash-during-cutover",
+          "cm-hash-mismatch",
+          "cm-target-full"
+        ],
+        "expr": "cell-move-directory.state == 'cmd-rolled-back' => cell-move-source.serving && !cell-move-target.serving && cell-move-directory.servingCell == 'source' && cell-move-source.pos == cell-move-source.acked",
+        "negatives": [
+          {
+            "scenario": "cm-hash-mismatch",
+            "faults": [
+              "defect-cm-rollback-keeps-fence"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-cell-move-only-verified-copy-serves",
+      "kind": "invariant",
+      "models": "mig-570",
+      "statement": "The target cell serves the tenant only with a copy whose hash matched the source: a copy damaged during the cutover never serves.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "cm-sqlite-to-postgres",
+          "cm-hash-mismatch"
+        ],
+        "expr": "cell-move-target.serving => !cell-move-target.damaged",
+        "negatives": [
+          {
+            "scenario": "cm-hash-mismatch",
+            "faults": [
+              "defect-cm-switch-unverified"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-cell-move-crash-ends-served",
+      "kind": "temporal",
+      "models": "mig-611",
+      "statement": "A move whose coordinator stopped ends with a cell serving the tenant, because the restarted coordinator rolls back a move it finds before its switch.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "cm-crash-mid-copy",
+          "cm-crash-during-cutover"
+        ],
+        "expr": "cell-move-source.serving || cell-move-target.serving",
+        "negatives": [
+          {
+            "scenario": "cm-crash-during-cutover",
+            "faults": [
+              "cm-recovery-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-cell-move-completes",
+      "kind": "temporal",
+      "models": "ten-012",
+      "statement": "A move whose hashes match reaches the target, between SQLite and PostgreSQL cells in either direction and between two SQLite cells.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "cm-sqlite-to-postgres",
+          "cm-postgres-to-sqlite",
+          "cm-sqlite-to-sqlite-catch-up-redelivered",
+          "cm-write-during-cutover"
+        ],
+        "occurs": {
+          "event": "cm-switched"
+        },
+        "negatives": [
+          {
+            "scenario": "cm-sqlite-to-postgres",
+            "faults": [
+              "cm-switch-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-sqlite-restore-holds-the-point",
+      "kind": "invariant",
+      "models": "ops-3129",
+      "statement": "A tenant file restored on a SQLite cell holds exactly the point that was asked for: a point in a gap of the archive or not yet archived is refused, never answered with an earlier one.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "tsr-restore-to-archived-point",
+          "tsr-restore-across-gap",
+          "tsr-restore-ahead-of-archive"
+        ],
+        "expr": "sqlite-tenant-restore-flow.restored => sqlite-tenant-restore-flow.restoredTo == sqlite-tenant-restore-flow.requested",
+        "negatives": [
+          {
+            "scenario": "tsr-restore-across-gap",
+            "faults": [
+              "defect-tsr-swap-unverified"
+            ]
+          },
+          {
+            "scenario": "tsr-restore-ahead-of-archive",
+            "faults": [
+              "defect-tsr-swap-unverified"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-sqlite-restore-leaves-neighbours",
+      "kind": "invariant",
+      "models": "ops-3121",
+      "statement": "Restoring one tenant file changes no other tenant of the cell.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "tsr-restore-to-archived-point"
+        ],
+        "expr": "sqlite-tenant-restore-flow.neighbourPos == sqlite-tenant-restore-flow.neighbourAcked",
+        "negatives": [
+          {
+            "scenario": "tsr-restore-to-archived-point",
+            "faults": [
+              "defect-tsr-restore-whole-volume"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-sqlite-restore-loses-no-acknowledged-write",
+      "kind": "invariant",
+      "models": "ops-3130",
+      "statement": "Every write a SQLite tenant acknowledged before its restored file was swapped in is in the pre-restore copy: a write during the swap is refused, not lost.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "tsr-write-during-restore",
+          "tsr-restore-to-archived-point"
+        ],
+        "expr": "sqlite-tenant-restore-flow.phase == 'cutover' => sqlite-tenant-restore-flow.pos == sqlite-tenant-restore-flow.preRestorePos && sqlite-tenant-restore-flow.acked == sqlite-tenant-restore-flow.preRestorePos",
+        "negatives": [
+          {
+            "scenario": "tsr-write-during-restore",
+            "faults": [
+              "defect-tsr-write-while-fenced"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-postgres-restore-holds-the-point",
+      "kind": "invariant",
+      "models": "ten-015",
+      "statement": "A tenant of a PostgreSQL cell restored from a side instance holds exactly the point that was asked for: a side instance that recovered to another point is not extracted.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "pgr-restore-from-side-instance",
+          "pgr-side-recovery-overshoots"
+        ],
+        "expr": "postgres-tenant-restore-flow.restored => postgres-tenant-restore-flow.restoredTo == postgres-tenant-restore-flow.requested",
+        "negatives": [
+          {
+            "scenario": "pgr-side-recovery-overshoots",
+            "faults": [
+              "defect-pgr-extract-unchecked"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-postgres-restore-leaves-neighbours",
+      "kind": "invariant",
+      "models": "ops-3131",
+      "statement": "Restoring one tenant of a PostgreSQL cell changes no other tenant of the instance, because the recovery happens in a side instance.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "pgr-restore-from-side-instance"
+        ],
+        "expr": "postgres-tenant-restore-flow.neighbourPos == postgres-tenant-restore-flow.neighbourAcked",
+        "negatives": [
+          {
+            "scenario": "pgr-restore-from-side-instance",
+            "faults": [
+              "defect-pgr-restore-in-place"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-postgres-side-instance-destroyed",
+      "kind": "temporal",
+      "models": "ops-3132",
+      "statement": "The side instance of a restore is destroyed when the restore ends, whether the tenant was restored or the restore refused.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "pgr-restore-from-side-instance",
+          "pgr-side-recovery-overshoots"
+        ],
+        "expr": "!postgres-tenant-restore-flow.sideExists",
+        "negatives": [
+          {
+            "scenario": "pgr-side-recovery-overshoots",
+            "faults": [
+              "pgr-side-destroy-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-postgres-restore-loses-no-acknowledged-write",
+      "kind": "invariant",
+      "models": "ops-3130",
+      "statement": "Every write a PostgreSQL tenant acknowledged before its extracted state was swapped in is in the pre-restore copy: a write during the swap is refused, not lost.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "pgr-write-during-restore",
+          "pgr-restore-from-side-instance"
+        ],
+        "expr": "postgres-tenant-restore-flow.phase == 'cutover' => postgres-tenant-restore-flow.pos == postgres-tenant-restore-flow.preRestorePos && postgres-tenant-restore-flow.acked == postgres-tenant-restore-flow.preRestorePos",
+        "negatives": [
+          {
+            "scenario": "pgr-write-during-restore",
+            "faults": [
+              "defect-pgr-write-while-fenced"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-erasure-receipt-only-when-unreadable",
+      "kind": "invariant",
+      "models": "prv-3161",
+      "statement": "An erasure receipt is issued only when the tenant key is destroyed and no copy outside that key holds the tenant: at once on a SQLite cell, after the last instance backup and side instance on a PostgreSQL cell.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "bke-sqlite-erasure",
+          "bke-postgres-erasure-waits-for-expiry",
+          "bke-postgres-erasure-with-side-instance"
+        ],
+        "expr": "backup-erasure-flow.receipt => backup-erasure-flow.keyDestroyed && backup-erasure-flow.plainCopies == 0",
+        "negatives": [
+          {
+            "scenario": "bke-postgres-erasure-waits-for-expiry",
+            "faults": [
+              "defect-bke-receipt-on-key-destruction"
+            ]
+          },
+          {
+            "scenario": "bke-postgres-erasure-with-side-instance",
+            "faults": [
+              "defect-bke-receipt-on-key-destruction"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-erasure-receipt-issued",
+      "kind": "temporal",
+      "models": "prv-3123",
+      "statement": "The erasure of a tenant is completed on both backends: at once on SQLite, when the last copy outside the key goes on PostgreSQL.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "bke-sqlite-erasure",
+          "bke-postgres-erasure-waits-for-expiry",
+          "bke-postgres-erasure-with-side-instance"
+        ],
+        "occurs": {
+          "event": "bke-receipt-issued"
+        },
+        "negatives": [
+          {
+            "scenario": "bke-postgres-erasure-waits-for-expiry",
+            "faults": [
+              "bke-last-expiry-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "restatement"
     }
   ],
   "uiScenarios": [
@@ -25444,6 +25907,394 @@
           "type": "u32"
         }
       ]
+    },
+    {
+      "id": "cm-move-requested",
+      "name": "Cell move requested",
+      "description": "An operator asks to move the tenant to a cell; the payload names the backend of the target cell.",
+      "payload": [
+        {
+          "name": "targetBackend",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "cm-write-requested",
+      "name": "Write requested",
+      "description": "A client sends a write for the tenant; the gateway routes it by the directory."
+    },
+    {
+      "id": "cm-source-write",
+      "name": "Write at the source cell",
+      "description": "A write routed to the source cell, in flight until it arrives."
+    },
+    {
+      "id": "cm-target-write",
+      "name": "Write at the target cell",
+      "description": "A write routed to the target cell after the switch."
+    },
+    {
+      "id": "cm-write-deferred",
+      "name": "Write deferred",
+      "description": "The gateway answers a write during the cutover with a retryable refusal.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "cm-write-refused",
+      "name": "Write refused by a cell",
+      "description": "A cell that is not serving the tenant (fenced, or not yet activated) refuses a write and acknowledges nothing.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "cm-export-requested",
+      "name": "Export requested",
+      "description": "The coordinator asks the source for a transfer image of the tenant.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "cm-exported",
+      "name": "Transfer image written",
+      "description": "The source wrote a consistent export of the tenant at a journal position.",
+      "payload": [
+        {
+          "name": "upTo",
+          "type": "u64"
+        }
+      ],
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "cm-imported",
+      "name": "Transfer image imported",
+      "description": "The target imported the export.",
+      "payload": [
+        {
+          "name": "upTo",
+          "type": "u64"
+        }
+      ],
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "cm-import-refused",
+      "name": "Import refused",
+      "description": "The target refused the import, for want of capacity.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "cm-fence",
+      "name": "Fence the source",
+      "description": "The directory granted a new writer generation; the source must commit nothing under the old one.",
+      "payload": [
+        {
+          "name": "gen",
+          "type": "u64"
+        }
+      ],
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "cm-fenced",
+      "name": "Source fenced",
+      "description": "The source stopped committing and reports its last journal position.",
+      "payload": [
+        {
+          "name": "upTo",
+          "type": "u64"
+        }
+      ],
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "cm-catch-up",
+      "name": "Catch-up batch",
+      "description": "The journal entries of the source from one position up to another, for the target to apply by position.",
+      "payload": [
+        {
+          "name": "from",
+          "type": "u64"
+        },
+        {
+          "name": "upTo",
+          "type": "u64"
+        }
+      ],
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "cm-caught-up",
+      "name": "Target caught up",
+      "description": "The target applied the entries up to a position.",
+      "payload": [
+        {
+          "name": "upTo",
+          "type": "u64"
+        }
+      ],
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "cm-activate",
+      "name": "Activate the target",
+      "description": "The directory names the target as the cell of the tenant; the target starts accepting writes.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "cm-switched",
+      "name": "Directory switched",
+      "description": "The directory switched the tenant to the target cell: the commit point of the move.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "cm-unfence",
+      "name": "Unfence the source",
+      "description": "The rollback grants the source a new writer generation and it serves again.",
+      "payload": [
+        {
+          "name": "gen",
+          "type": "u64"
+        }
+      ],
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "cm-unfenced",
+      "name": "Source serving again",
+      "description": "The source accepts writes again under the new generation.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "cm-discard",
+      "name": "Discard the target copy",
+      "description": "The rollback removes what the target imported.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "cm-move-rolled-back",
+      "name": "Move rolled back",
+      "description": "The move ended without a switch; the source serves.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "cm-mover-crashed",
+      "name": "Move coordinator stopped",
+      "description": "The process that runs the move stops."
+    },
+    {
+      "id": "cm-mover-restarted",
+      "name": "Move coordinator restarted",
+      "description": "A coordinator starts, reads the move record from the control directory and resumes it."
+    },
+    {
+      "id": "cm-target-filled",
+      "name": "Target cell filled",
+      "description": "The target cell runs out of room, for example because its other tenants grew."
+    },
+    {
+      "id": "cm-copy-damaged",
+      "name": "Target copy damaged",
+      "description": "The state the target holds no longer equals what was exported."
+    },
+    {
+      "id": "tsr-write",
+      "name": "Tenant write",
+      "description": "A write to the tenant being restored."
+    },
+    {
+      "id": "tsr-neighbour-write",
+      "name": "Write to another tenant of the cell",
+      "description": "A write to another tenant whose file is on the same volume."
+    },
+    {
+      "id": "tsr-segment",
+      "name": "Log segment shipped",
+      "description": "A segment of the write-ahead log of the tenant file, covering the positions after from up to upTo, reaches the archive.",
+      "payload": [
+        {
+          "name": "from",
+          "type": "u64"
+        },
+        {
+          "name": "upTo",
+          "type": "u64"
+        }
+      ],
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "tsr-snapshot",
+      "name": "New archive generation",
+      "description": "The shipper found a gap and wrote a new snapshot of the tenant file, starting a new generation.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "tsr-restore-requested",
+      "name": "Restore requested",
+      "description": "An operator asks to restore the tenant to a journal position.",
+      "payload": [
+        {
+          "name": "point",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "tsr-restore-refused",
+      "name": "Restore refused",
+      "description": "The point is not restorable from the archive; the refusal names the nearest restorable points.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "tsr-side-built",
+      "name": "Side file built",
+      "description": "The side file was rebuilt from the generation snapshot and the log up to the point, and its hash equals the journal hash at the point.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "tsr-verify",
+      "name": "Verify the side file",
+      "description": "The hash of the side file is compared with the hash the journal records at the point.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "tsr-swap",
+      "name": "Swap the restored file in",
+      "description": "The cutover swaps the side file in place of the live file.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "tsr-restored",
+      "name": "Tenant restored",
+      "description": "The restored file serves the tenant.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "tsr-write-refused",
+      "name": "Write refused during the swap",
+      "description": "The tenant is fenced for the swap; the write is refused and acknowledged to no one.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "pgr-write",
+      "name": "Tenant write",
+      "description": "A write to the tenant being restored."
+    },
+    {
+      "id": "pgr-neighbour-write",
+      "name": "Write to another tenant of the instance",
+      "description": "A write to another tenant held by the same PostgreSQL server."
+    },
+    {
+      "id": "pgr-restore-requested",
+      "name": "Restore requested",
+      "description": "An operator asks to restore the tenant to a journal position.",
+      "payload": [
+        {
+          "name": "point",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "pgr-side-recovered",
+      "name": "Side instance recovered",
+      "description": "The instance backup was recovered into a side instance; the payload is the journal position of the tenant it reached.",
+      "payload": [
+        {
+          "name": "point",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "pgr-recovery-timed-out",
+      "name": "Side recovery deadline passed",
+      "description": "The side instance did not report its recovery within the deadline.",
+      "elapsed": true
+    },
+    {
+      "id": "pgr-swap",
+      "name": "Swap the extracted tenant in",
+      "description": "The cutover imports the extracted tenant in place of the live one.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "pgr-restored",
+      "name": "Tenant restored",
+      "description": "The restored state serves the tenant.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "pgr-restore-refused",
+      "name": "Restore refused",
+      "description": "The side instance did not reach the requested point; nothing changes.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "pgr-side-destroy",
+      "name": "Destroy the side instance",
+      "description": "The side instance and its storage are deleted.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "pgr-write-refused",
+      "name": "Write refused during the swap",
+      "description": "The tenant is fenced for the swap; the write is refused and acknowledged to no one.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "bke-tenant-placed",
+      "name": "Tenant placed",
+      "description": "The tenant is placed on a cell of the given backend.",
+      "payload": [
+        {
+          "name": "backend",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "bke-instance-backup-taken",
+      "name": "Instance backup taken",
+      "description": "An instance-level backup or snapshot of a PostgreSQL cell now holds the tenant; it does not use the tenant key."
+    },
+    {
+      "id": "bke-keyed-copy-written",
+      "name": "Copy under the tenant key written",
+      "description": "A shipped log segment of a SQLite cell or a logical export of a PostgreSQL cell, encrypted under the data key of the tenant."
+    },
+    {
+      "id": "bke-side-instance-made",
+      "name": "Side instance made",
+      "description": "A restore of another tenant of the cell recovered the instance into a side instance, which holds this tenant too."
+    },
+    {
+      "id": "bke-side-instance-destroyed",
+      "name": "Side instance destroyed",
+      "description": "The side instance was destroyed."
+    },
+    {
+      "id": "bke-backup-expired",
+      "name": "Instance backup expired",
+      "description": "An instance-level backup that holds the tenant reached the end of its retention and was removed."
+    },
+    {
+      "id": "bke-erase-requested",
+      "name": "Erasure of the tenant requested",
+      "description": "The tenant is deleted and its data key destroyed."
+    },
+    {
+      "id": "bke-receipt-issued",
+      "name": "Erasure receipt issued",
+      "description": "The erasure receipt states that no readable copy of the tenant remains.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "bke-receipt-deferred",
+      "name": "Erasure receipt deferred",
+      "description": "The receipt is held until the last copy outside the key expires, and its date is stated.",
+      "delivery": "at-most-once"
     }
   ],
   "behaviors": [
@@ -72124,6 +72975,1886 @@
           ]
         }
       ]
+    },
+    {
+      "id": "cell-move-directory",
+      "name": "Cell move: directory and coordinator",
+      "subject": "control-plane",
+      "initial": "cmd-source",
+      "description": "The control directory and the move coordinator for one tenant moving from a source cell to a target cell, of the same or of another backend (D-8302). The directory routes each write by the placement it holds; the coordinator copies, catches up, fences the source under a new generation, compares the hashes and switches, or rolls back. A state hash is modelled as the journal position a side holds, as in the tenant move; a damaged copy is a flag. The switch is the commit point; a restarted coordinator rolls back any move it finds before it.",
+      "variables": [
+        {
+          "name": "servingCell",
+          "type": "string",
+          "initial": "source"
+        },
+        {
+          "name": "generation",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "exportedAt",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "targetBackend",
+          "type": "string",
+          "initial": ""
+        },
+        {
+          "name": "switched",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "matched",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "rolledBack",
+          "type": "boolean",
+          "initial": false
+        }
+      ],
+      "states": [
+        {
+          "id": "cmd-source",
+          "name": "Source serves"
+        },
+        {
+          "id": "cmd-copying",
+          "name": "Copying"
+        },
+        {
+          "id": "cmd-cutover",
+          "name": "Cutover: source fenced, catching up"
+        },
+        {
+          "id": "cmd-crashed",
+          "name": "Coordinator stopped"
+        },
+        {
+          "id": "cmd-rolling-back",
+          "name": "Rolling back"
+        },
+        {
+          "id": "cmd-rolled-back",
+          "name": "Rolled back: source serves"
+        },
+        {
+          "id": "cmd-target",
+          "name": "Target serves"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "cmd-route-source",
+          "from": "cmd-source",
+          "to": "cmd-source",
+          "on": "cm-write-requested",
+          "effects": [
+            {
+              "emit": "cm-source-write",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cmd-route-copying",
+          "from": "cmd-copying",
+          "to": "cmd-copying",
+          "on": "cm-write-requested",
+          "effects": [
+            {
+              "emit": "cm-source-write",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cmd-defer-cutover",
+          "from": "cmd-cutover",
+          "to": "cmd-cutover",
+          "on": "cm-write-requested",
+          "effects": [
+            {
+              "emit": "cm-write-deferred"
+            }
+          ]
+        },
+        {
+          "id": "cmd-route-crashed",
+          "from": "cmd-crashed",
+          "to": "cmd-crashed",
+          "on": "cm-write-requested",
+          "description": "The directory still names the source; a fenced source refuses.",
+          "effects": [
+            {
+              "emit": "cm-source-write",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cmd-defer-rolling-back",
+          "from": "cmd-rolling-back",
+          "to": "cmd-rolling-back",
+          "on": "cm-write-requested",
+          "effects": [
+            {
+              "emit": "cm-write-deferred"
+            }
+          ]
+        },
+        {
+          "id": "cmd-route-rolled-back",
+          "from": "cmd-rolled-back",
+          "to": "cmd-rolled-back",
+          "on": "cm-write-requested",
+          "effects": [
+            {
+              "emit": "cm-source-write",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cmd-route-target",
+          "from": "cmd-target",
+          "to": "cmd-target",
+          "on": "cm-write-requested",
+          "effects": [
+            {
+              "emit": "cm-target-write",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cmd-begin",
+          "from": "cmd-source",
+          "to": "cmd-copying",
+          "on": "cm-move-requested",
+          "effects": [
+            {
+              "set": "targetBackend",
+              "to": "event.targetBackend"
+            },
+            {
+              "emit": "cm-export-requested"
+            }
+          ]
+        },
+        {
+          "id": "cmd-activate-early",
+          "from": "cmd-copying",
+          "to": "cmd-target",
+          "on": "cm-imported",
+          "faultOnly": true,
+          "description": "Defect: switches to the target as soon as the copy is imported, without fencing the source.",
+          "effects": [
+            {
+              "set": "servingCell",
+              "to": "'target'"
+            },
+            {
+              "set": "switched",
+              "to": true
+            },
+            {
+              "emit": "cm-activate"
+            },
+            {
+              "emit": "cm-switched"
+            }
+          ]
+        },
+        {
+          "id": "cmd-start-cutover",
+          "from": "cmd-copying",
+          "to": "cmd-cutover",
+          "on": "cm-imported",
+          "effects": [
+            {
+              "set": "exportedAt",
+              "to": "event.upTo"
+            },
+            {
+              "set": "generation",
+              "to": "generation + 1"
+            },
+            {
+              "emit": "cm-fence",
+              "payload": {
+                "gen": "generation"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cmd-import-refused",
+          "from": "cmd-copying",
+          "to": "cmd-rolling-back",
+          "on": "cm-import-refused",
+          "effects": [
+            {
+              "set": "generation",
+              "to": "generation + 1"
+            },
+            {
+              "emit": "cm-unfence",
+              "payload": {
+                "gen": "generation"
+              }
+            },
+            {
+              "emit": "cm-discard"
+            }
+          ]
+        },
+        {
+          "id": "cmd-crash-copying",
+          "from": "cmd-copying",
+          "to": "cmd-crashed",
+          "on": "cm-mover-crashed",
+          "effects": []
+        },
+        {
+          "id": "cmd-crash-cutover",
+          "from": "cmd-cutover",
+          "to": "cmd-crashed",
+          "on": "cm-mover-crashed",
+          "effects": []
+        },
+        {
+          "id": "cmd-recover",
+          "from": "cmd-crashed",
+          "to": "cmd-rolling-back",
+          "on": "cm-mover-restarted",
+          "description": "The move record shows no switch, so the restarted coordinator rolls back.",
+          "effects": [
+            {
+              "set": "generation",
+              "to": "generation + 1"
+            },
+            {
+              "emit": "cm-unfence",
+              "payload": {
+                "gen": "generation"
+              }
+            },
+            {
+              "emit": "cm-discard"
+            }
+          ]
+        },
+        {
+          "id": "cmd-catch-up",
+          "from": "cmd-cutover",
+          "to": "cmd-cutover",
+          "on": "cm-fenced",
+          "effects": [
+            {
+              "emit": "cm-catch-up",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              },
+              "payload": {
+                "from": "exportedAt",
+                "upTo": "event.upTo"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cmd-switch-unverified",
+          "from": "cmd-cutover",
+          "to": "cmd-target",
+          "on": "cm-caught-up",
+          "faultOnly": true,
+          "description": "Defect: switches without comparing the hashes.",
+          "effects": [
+            {
+              "set": "servingCell",
+              "to": "'target'"
+            },
+            {
+              "set": "switched",
+              "to": true
+            },
+            {
+              "emit": "cm-activate"
+            },
+            {
+              "emit": "cm-switched"
+            }
+          ]
+        },
+        {
+          "id": "cmd-rollback-keeps-fence",
+          "from": "cmd-cutover",
+          "to": "cmd-rolled-back",
+          "on": "cm-caught-up",
+          "faultOnly": true,
+          "guard": "!(cell-move-target.pos == cell-move-source.pos && !cell-move-target.damaged)",
+          "description": "Defect: ends a failed move without unfencing the source.",
+          "effects": [
+            {
+              "set": "rolledBack",
+              "to": true
+            },
+            {
+              "emit": "cm-move-rolled-back"
+            }
+          ]
+        },
+        {
+          "id": "cmd-switch",
+          "from": "cmd-cutover",
+          "to": "cmd-target",
+          "on": "cm-caught-up",
+          "guard": "cell-move-target.pos == cell-move-source.pos && !cell-move-target.damaged",
+          "effects": [
+            {
+              "set": "matched",
+              "to": true
+            },
+            {
+              "set": "servingCell",
+              "to": "'target'"
+            },
+            {
+              "set": "switched",
+              "to": true
+            },
+            {
+              "emit": "cm-activate"
+            },
+            {
+              "emit": "cm-switched"
+            }
+          ]
+        },
+        {
+          "id": "cmd-hash-mismatch",
+          "from": "cmd-cutover",
+          "to": "cmd-rolling-back",
+          "on": "cm-caught-up",
+          "guard": "!(cell-move-target.pos == cell-move-source.pos && !cell-move-target.damaged)",
+          "effects": [
+            {
+              "set": "generation",
+              "to": "generation + 1"
+            },
+            {
+              "emit": "cm-unfence",
+              "payload": {
+                "gen": "generation"
+              }
+            },
+            {
+              "emit": "cm-discard"
+            }
+          ]
+        },
+        {
+          "id": "cmd-finish-rollback",
+          "from": "cmd-rolling-back",
+          "to": "cmd-rolled-back",
+          "on": "cm-unfenced",
+          "effects": [
+            {
+              "set": "rolledBack",
+              "to": true
+            },
+            {
+              "emit": "cm-move-rolled-back"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cell-move-source",
+      "name": "Cell move: source cell",
+      "subject": "cell",
+      "initial": "cms-open",
+      "description": "The source cell of a move. It commits a write only while it holds the current writer generation (serving); once fenced it refuses every write, which is then acknowledged to no one. pos is its journal position, acked the writes it acknowledged.",
+      "variables": [
+        {
+          "name": "serving",
+          "type": "boolean",
+          "initial": true
+        },
+        {
+          "name": "pos",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "acked",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "refused",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "generation",
+          "type": "number",
+          "initial": 1
+        }
+      ],
+      "states": [
+        {
+          "id": "cms-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "cms-accept-fenced",
+          "from": "cms-open",
+          "to": "cms-open",
+          "on": "cm-source-write",
+          "faultOnly": true,
+          "guard": "!serving",
+          "description": "Defect: commits a write under a superseded generation.",
+          "effects": [
+            {
+              "set": "pos",
+              "to": "pos + 1"
+            },
+            {
+              "set": "acked",
+              "to": "acked + 1"
+            }
+          ]
+        },
+        {
+          "id": "cms-accept",
+          "from": "cms-open",
+          "to": "cms-open",
+          "on": "cm-source-write",
+          "guard": "serving",
+          "effects": [
+            {
+              "set": "pos",
+              "to": "pos + 1"
+            },
+            {
+              "set": "acked",
+              "to": "acked + 1"
+            }
+          ]
+        },
+        {
+          "id": "cms-refuse",
+          "from": "cms-open",
+          "to": "cms-open",
+          "on": "cm-source-write",
+          "guard": "!serving",
+          "effects": [
+            {
+              "set": "refused",
+              "to": "refused + 1"
+            },
+            {
+              "emit": "cm-write-refused"
+            }
+          ]
+        },
+        {
+          "id": "cms-export",
+          "from": "cms-open",
+          "to": "cms-open",
+          "on": "cm-export-requested",
+          "effects": [
+            {
+              "emit": "cm-exported",
+              "after": 3,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              },
+              "payload": {
+                "upTo": "pos"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cms-fence",
+          "from": "cms-open",
+          "to": "cms-open",
+          "on": "cm-fence",
+          "effects": [
+            {
+              "set": "serving",
+              "to": false
+            },
+            {
+              "set": "generation",
+              "to": "event.gen"
+            },
+            {
+              "emit": "cm-fenced",
+              "payload": {
+                "upTo": "pos"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cms-unfence",
+          "from": "cms-open",
+          "to": "cms-open",
+          "on": "cm-unfence",
+          "effects": [
+            {
+              "set": "serving",
+              "to": true
+            },
+            {
+              "set": "generation",
+              "to": "event.gen"
+            },
+            {
+              "emit": "cm-unfenced"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cell-move-target",
+      "name": "Cell move: target cell",
+      "subject": "cell",
+      "initial": "cmt-open",
+      "description": "The target cell of a move. It imports the transfer image only while the directory records the move as copying (the move id check), refuses it when full, applies catch-up entries by journal position so a redelivered batch changes nothing, and accepts writes only once activated.",
+      "variables": [
+        {
+          "name": "serving",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "pos",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "acked",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "full",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "damaged",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "imported",
+          "type": "boolean",
+          "initial": false
+        }
+      ],
+      "states": [
+        {
+          "id": "cmt-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "cmt-import-full",
+          "from": "cmt-open",
+          "to": "cmt-open",
+          "on": "cm-exported",
+          "guard": "full && cell-move-directory.state == 'cmd-copying'",
+          "effects": [
+            {
+              "emit": "cm-import-refused"
+            }
+          ]
+        },
+        {
+          "id": "cmt-import",
+          "from": "cmt-open",
+          "to": "cmt-open",
+          "on": "cm-exported",
+          "guard": "!full && cell-move-directory.state == 'cmd-copying'",
+          "effects": [
+            {
+              "set": "pos",
+              "to": "event.upTo"
+            },
+            {
+              "set": "imported",
+              "to": true
+            },
+            {
+              "emit": "cm-imported",
+              "payload": {
+                "upTo": "event.upTo"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cmt-catch-up-additive",
+          "from": "cmt-open",
+          "to": "cmt-open",
+          "on": "cm-catch-up",
+          "faultOnly": true,
+          "description": "Defect: adds the entries of a batch without checking their positions.",
+          "effects": [
+            {
+              "set": "pos",
+              "to": "pos + event.upTo - event.from"
+            },
+            {
+              "emit": "cm-caught-up",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              },
+              "payload": {
+                "upTo": "pos"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cmt-catch-up",
+          "from": "cmt-open",
+          "to": "cmt-open",
+          "on": "cm-catch-up",
+          "guard": "event.upTo > pos",
+          "effects": [
+            {
+              "set": "pos",
+              "to": "event.upTo"
+            },
+            {
+              "emit": "cm-caught-up",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              },
+              "payload": {
+                "upTo": "pos"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cmt-catch-up-seen",
+          "from": "cmt-open",
+          "to": "cmt-open",
+          "on": "cm-catch-up",
+          "guard": "event.upTo <= pos",
+          "effects": [
+            {
+              "emit": "cm-caught-up",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              },
+              "payload": {
+                "upTo": "pos"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cmt-activate",
+          "from": "cmt-open",
+          "to": "cmt-open",
+          "on": "cm-activate",
+          "effects": [
+            {
+              "set": "serving",
+              "to": true
+            }
+          ]
+        },
+        {
+          "id": "cmt-write",
+          "from": "cmt-open",
+          "to": "cmt-open",
+          "on": "cm-target-write",
+          "guard": "serving",
+          "effects": [
+            {
+              "set": "pos",
+              "to": "pos + 1"
+            },
+            {
+              "set": "acked",
+              "to": "acked + 1"
+            }
+          ]
+        },
+        {
+          "id": "cmt-write-refused",
+          "from": "cmt-open",
+          "to": "cmt-open",
+          "on": "cm-target-write",
+          "guard": "!serving",
+          "effects": [
+            {
+              "emit": "cm-write-refused"
+            }
+          ]
+        },
+        {
+          "id": "cmt-discard",
+          "from": "cmt-open",
+          "to": "cmt-open",
+          "on": "cm-discard",
+          "effects": [
+            {
+              "set": "pos",
+              "to": 0
+            },
+            {
+              "set": "imported",
+              "to": false
+            },
+            {
+              "set": "damaged",
+              "to": false
+            }
+          ]
+        },
+        {
+          "id": "cmt-fill",
+          "from": "cmt-open",
+          "to": "cmt-open",
+          "on": "cm-target-filled",
+          "effects": [
+            {
+              "set": "full",
+              "to": true
+            }
+          ]
+        },
+        {
+          "id": "cmt-damage",
+          "from": "cmt-open",
+          "to": "cmt-open",
+          "on": "cm-copy-damaged",
+          "effects": [
+            {
+              "set": "damaged",
+              "to": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sqlite-tenant-restore-flow",
+      "name": "Point-in-time restore of a tenant file",
+      "subject": "tenant-replication",
+      "initial": "tsr-open",
+      "description": "One tenant file of a SQLite cell, its write-ahead log shipped to the archive, and a restore to a journal position (D-8303). shipped is the last position the current archive generation holds with no gap and base its first; oldShipped is the end of the previous generation. A lost segment leaves a gap, and the shipper starts a new generation from a snapshot. A restore builds a side file from the generation snapshot and the log up to the point, checks it against the journal hash, and swaps it in through a fenced cutover that keeps the replaced file as the pre-restore copy. Another tenant of the cell is a counter. A swap starts a new archive generation at the restored position, since the positions after it in the old generation belong to the abandoned history (they stay addressable by generation, which is not modelled).",
+      "variables": [
+        {
+          "name": "phase",
+          "type": "string",
+          "initial": "live"
+        },
+        {
+          "name": "pos",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "acked",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "shipped",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "base",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "oldShipped",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "requested",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "restoredTo",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "restored",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "preRestorePos",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "lostWrites",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "neighbourPos",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "neighbourAcked",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "tsr-open",
+          "name": "Tenant file"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "tsr-write-while-fenced",
+          "from": "tsr-open",
+          "to": "tsr-open",
+          "on": "tsr-write",
+          "faultOnly": true,
+          "guard": "phase == 'cutover'",
+          "description": "Defect: commits a write to the file that is being replaced.",
+          "effects": [
+            {
+              "set": "pos",
+              "to": "pos + 1"
+            },
+            {
+              "set": "acked",
+              "to": "acked + 1"
+            }
+          ]
+        },
+        {
+          "id": "tsr-accept-write",
+          "from": "tsr-open",
+          "to": "tsr-open",
+          "on": "tsr-write",
+          "guard": "phase != 'cutover'",
+          "effects": [
+            {
+              "set": "pos",
+              "to": "pos + 1"
+            },
+            {
+              "set": "acked",
+              "to": "acked + 1"
+            },
+            {
+              "emit": "tsr-segment",
+              "after": 2,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              },
+              "payload": {
+                "from": "pos - 1",
+                "upTo": "pos"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tsr-refuse-write",
+          "from": "tsr-open",
+          "to": "tsr-open",
+          "on": "tsr-write",
+          "guard": "phase == 'cutover'",
+          "effects": [
+            {
+              "emit": "tsr-write-refused"
+            }
+          ]
+        },
+        {
+          "id": "tsr-neighbour",
+          "from": "tsr-open",
+          "to": "tsr-open",
+          "on": "tsr-neighbour-write",
+          "effects": [
+            {
+              "set": "neighbourPos",
+              "to": "neighbourPos + 1"
+            },
+            {
+              "set": "neighbourAcked",
+              "to": "neighbourAcked + 1"
+            }
+          ]
+        },
+        {
+          "id": "tsr-segment-covered",
+          "from": "tsr-open",
+          "to": "tsr-open",
+          "on": "tsr-segment",
+          "guard": "event.upTo <= shipped",
+          "description": "Already in the archive.",
+          "effects": []
+        },
+        {
+          "id": "tsr-segment-next",
+          "from": "tsr-open",
+          "to": "tsr-open",
+          "on": "tsr-segment",
+          "guard": "event.from == shipped",
+          "effects": [
+            {
+              "set": "shipped",
+              "to": "event.upTo"
+            }
+          ]
+        },
+        {
+          "id": "tsr-segment-gap",
+          "from": "tsr-open",
+          "to": "tsr-open",
+          "on": "tsr-segment",
+          "guard": "event.from != shipped",
+          "description": "A segment is missing: start a new generation.",
+          "effects": [
+            {
+              "emit": "tsr-snapshot",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tsr-new-generation",
+          "from": "tsr-open",
+          "to": "tsr-open",
+          "on": "tsr-snapshot",
+          "effects": [
+            {
+              "set": "oldShipped",
+              "to": "shipped"
+            },
+            {
+              "set": "base",
+              "to": "pos"
+            },
+            {
+              "set": "shipped",
+              "to": "pos"
+            }
+          ]
+        },
+        {
+          "id": "tsr-restore-whole-volume",
+          "from": "tsr-open",
+          "to": "tsr-open",
+          "on": "tsr-restore-requested",
+          "faultOnly": true,
+          "guard": "phase == 'live'",
+          "description": "Defect: restores a snapshot of the whole volume, which rewinds every tenant file on it.",
+          "effects": [
+            {
+              "set": "phase",
+              "to": "'building'"
+            },
+            {
+              "set": "requested",
+              "to": "event.point"
+            },
+            {
+              "set": "restored",
+              "to": false
+            },
+            {
+              "set": "neighbourPos",
+              "to": 0
+            },
+            {
+              "emit": "tsr-side-built",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tsr-restore",
+          "from": "tsr-open",
+          "to": "tsr-open",
+          "on": "tsr-restore-requested",
+          "guard": "phase == 'live'",
+          "effects": [
+            {
+              "set": "phase",
+              "to": "'building'"
+            },
+            {
+              "set": "requested",
+              "to": "event.point"
+            },
+            {
+              "set": "restored",
+              "to": false
+            },
+            {
+              "emit": "tsr-side-built",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tsr-refuse-restore",
+          "from": "tsr-open",
+          "to": "tsr-open",
+          "on": "tsr-restore-requested",
+          "guard": "phase != 'live'",
+          "description": "One restore of a tenant at a time.",
+          "effects": [
+            {
+              "emit": "tsr-restore-refused"
+            }
+          ]
+        },
+        {
+          "id": "tsr-build-covered",
+          "from": "tsr-open",
+          "to": "tsr-open",
+          "on": "tsr-side-built",
+          "guard": "requested <= shipped && (requested <= oldShipped || requested >= base)",
+          "description": "The archive holds the point: the side file is the generation snapshot plus the log up to it.",
+          "effects": [
+            {
+              "set": "restoredTo",
+              "to": "requested"
+            },
+            {
+              "emit": "tsr-verify"
+            }
+          ]
+        },
+        {
+          "id": "tsr-build-gap",
+          "from": "tsr-open",
+          "to": "tsr-open",
+          "on": "tsr-side-built",
+          "guard": "requested > oldShipped && requested < base",
+          "description": "The point is in a gap: replaying the archive stops at the end of the previous generation.",
+          "effects": [
+            {
+              "set": "restoredTo",
+              "to": "oldShipped"
+            },
+            {
+              "emit": "tsr-verify"
+            }
+          ]
+        },
+        {
+          "id": "tsr-build-ahead",
+          "from": "tsr-open",
+          "to": "tsr-open",
+          "on": "tsr-side-built",
+          "guard": "requested > shipped",
+          "description": "The point has not reached the archive: replaying stops at the last shipped position.",
+          "effects": [
+            {
+              "set": "restoredTo",
+              "to": "shipped"
+            },
+            {
+              "emit": "tsr-verify"
+            }
+          ]
+        },
+        {
+          "id": "tsr-swap-unverified",
+          "from": "tsr-open",
+          "to": "tsr-open",
+          "on": "tsr-verify",
+          "faultOnly": true,
+          "description": "Defect: swaps the side file in without comparing its hash with the journal hash at the point.",
+          "effects": [
+            {
+              "set": "phase",
+              "to": "'cutover'"
+            },
+            {
+              "set": "preRestorePos",
+              "to": "pos"
+            },
+            {
+              "emit": "tsr-swap",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tsr-verified",
+          "from": "tsr-open",
+          "to": "tsr-open",
+          "on": "tsr-verify",
+          "guard": "restoredTo == requested",
+          "effects": [
+            {
+              "set": "phase",
+              "to": "'cutover'"
+            },
+            {
+              "set": "preRestorePos",
+              "to": "pos"
+            },
+            {
+              "emit": "tsr-swap",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tsr-verify-failed",
+          "from": "tsr-open",
+          "to": "tsr-open",
+          "on": "tsr-verify",
+          "guard": "restoredTo != requested",
+          "description": "The side file does not have the journal hash of the point: it is discarded and the refusal names the nearest restorable points.",
+          "effects": [
+            {
+              "set": "phase",
+              "to": "'live'"
+            },
+            {
+              "emit": "tsr-restore-refused"
+            }
+          ]
+        },
+        {
+          "id": "tsr-swapped",
+          "from": "tsr-open",
+          "to": "tsr-open",
+          "on": "tsr-swap",
+          "effects": [
+            {
+              "set": "lostWrites",
+              "to": "acked - preRestorePos"
+            },
+            {
+              "set": "pos",
+              "to": "restoredTo"
+            },
+            {
+              "set": "shipped",
+              "to": "restoredTo"
+            },
+            {
+              "set": "base",
+              "to": "restoredTo"
+            },
+            {
+              "set": "oldShipped",
+              "to": "restoredTo"
+            },
+            {
+              "set": "phase",
+              "to": "'live'"
+            },
+            {
+              "set": "restored",
+              "to": true
+            },
+            {
+              "emit": "tsr-restored"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "postgres-tenant-restore-flow",
+      "name": "Point-in-time restore of one tenant of a PostgreSQL cell",
+      "subject": "control-plane",
+      "initial": "pgr-open",
+      "description": "One tenant of a PostgreSQL cell restored to a journal position (D-8303). The instance backup is recovered into a side instance that serves no traffic; the tenant is extracted from it through the export format only when the side instance reached the requested position, checked against the journal hash, and swapped in through a fenced cutover that keeps the replaced state as the pre-restore copy. The side instance is destroyed when the restore ends, whatever its outcome. Another tenant of the instance is a counter.",
+      "variables": [
+        {
+          "name": "phase",
+          "type": "string",
+          "initial": "live"
+        },
+        {
+          "name": "pos",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "acked",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "requested",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "restoredTo",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "restored",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "preRestorePos",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "lostWrites",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "sideExists",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "neighbourPos",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "neighbourAcked",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "pgr-open",
+          "name": "Tenant of the cell"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "pgr-write-while-fenced",
+          "from": "pgr-open",
+          "to": "pgr-open",
+          "on": "pgr-write",
+          "faultOnly": true,
+          "guard": "phase == 'cutover'",
+          "description": "Defect: commits a write to the state that is being replaced.",
+          "effects": [
+            {
+              "set": "pos",
+              "to": "pos + 1"
+            },
+            {
+              "set": "acked",
+              "to": "acked + 1"
+            }
+          ]
+        },
+        {
+          "id": "pgr-accept-write",
+          "from": "pgr-open",
+          "to": "pgr-open",
+          "on": "pgr-write",
+          "guard": "phase != 'cutover'",
+          "effects": [
+            {
+              "set": "pos",
+              "to": "pos + 1"
+            },
+            {
+              "set": "acked",
+              "to": "acked + 1"
+            }
+          ]
+        },
+        {
+          "id": "pgr-refuse-write",
+          "from": "pgr-open",
+          "to": "pgr-open",
+          "on": "pgr-write",
+          "guard": "phase == 'cutover'",
+          "effects": [
+            {
+              "emit": "pgr-write-refused"
+            }
+          ]
+        },
+        {
+          "id": "pgr-neighbour",
+          "from": "pgr-open",
+          "to": "pgr-open",
+          "on": "pgr-neighbour-write",
+          "effects": [
+            {
+              "set": "neighbourPos",
+              "to": "neighbourPos + 1"
+            },
+            {
+              "set": "neighbourAcked",
+              "to": "neighbourAcked + 1"
+            }
+          ]
+        },
+        {
+          "id": "pgr-restore-in-place",
+          "from": "pgr-open",
+          "to": "pgr-open",
+          "on": "pgr-restore-requested",
+          "faultOnly": true,
+          "guard": "phase == 'live'",
+          "description": "Defect: recovers the live instance to the point, which rewinds every tenant on it.",
+          "effects": [
+            {
+              "set": "requested",
+              "to": "event.point"
+            },
+            {
+              "set": "restoredTo",
+              "to": "event.point"
+            },
+            {
+              "set": "pos",
+              "to": "event.point"
+            },
+            {
+              "set": "neighbourPos",
+              "to": 0
+            },
+            {
+              "set": "restored",
+              "to": true
+            },
+            {
+              "emit": "pgr-restored"
+            }
+          ]
+        },
+        {
+          "id": "pgr-restore",
+          "from": "pgr-open",
+          "to": "pgr-open",
+          "on": "pgr-restore-requested",
+          "guard": "phase == 'live'",
+          "description": "The recovery of the side instance has a deadline, the recovery time of OPS-335.",
+          "effects": [
+            {
+              "set": "phase",
+              "to": "'building'"
+            },
+            {
+              "set": "requested",
+              "to": "event.point"
+            },
+            {
+              "set": "restored",
+              "to": false
+            },
+            {
+              "set": "sideExists",
+              "to": true
+            },
+            {
+              "timer": "pgr-recovery-deadline",
+              "after": 240,
+              "emit": "pgr-recovery-timed-out",
+              "source": {
+                "kind": "requirement",
+                "ref": "ops-335"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pgr-restore-busy",
+          "from": "pgr-open",
+          "to": "pgr-open",
+          "on": "pgr-restore-requested",
+          "guard": "phase != 'live'",
+          "effects": [
+            {
+              "emit": "pgr-restore-refused"
+            }
+          ]
+        },
+        {
+          "id": "pgr-extract-unchecked",
+          "from": "pgr-open",
+          "to": "pgr-open",
+          "on": "pgr-side-recovered",
+          "faultOnly": true,
+          "guard": "phase == 'building'",
+          "description": "Defect: extracts the tenant whatever point the side instance reached.",
+          "effects": [
+            {
+              "cancel": "pgr-recovery-deadline"
+            },
+            {
+              "set": "phase",
+              "to": "'cutover'"
+            },
+            {
+              "set": "restoredTo",
+              "to": "event.point"
+            },
+            {
+              "set": "preRestorePos",
+              "to": "pos"
+            },
+            {
+              "emit": "pgr-swap",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pgr-extract",
+          "from": "pgr-open",
+          "to": "pgr-open",
+          "on": "pgr-side-recovered",
+          "guard": "phase == 'building' && event.point == requested",
+          "effects": [
+            {
+              "cancel": "pgr-recovery-deadline"
+            },
+            {
+              "set": "phase",
+              "to": "'cutover'"
+            },
+            {
+              "set": "restoredTo",
+              "to": "event.point"
+            },
+            {
+              "set": "preRestorePos",
+              "to": "pos"
+            },
+            {
+              "emit": "pgr-swap",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pgr-recovery-mismatch",
+          "from": "pgr-open",
+          "to": "pgr-open",
+          "on": "pgr-side-recovered",
+          "guard": "phase == 'building' && event.point != requested",
+          "effects": [
+            {
+              "cancel": "pgr-recovery-deadline"
+            },
+            {
+              "set": "phase",
+              "to": "'live'"
+            },
+            {
+              "emit": "pgr-restore-refused"
+            },
+            {
+              "emit": "pgr-side-destroy",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pgr-recovery-timeout",
+          "from": "pgr-open",
+          "to": "pgr-open",
+          "on": "pgr-recovery-timed-out",
+          "guard": "phase == 'building'",
+          "description": "The side instance did not recover in time: the restore is refused and the side instance destroyed.",
+          "effects": [
+            {
+              "set": "phase",
+              "to": "'live'"
+            },
+            {
+              "emit": "pgr-restore-refused"
+            },
+            {
+              "emit": "pgr-side-destroy",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pgr-swapped",
+          "from": "pgr-open",
+          "to": "pgr-open",
+          "on": "pgr-swap",
+          "effects": [
+            {
+              "set": "lostWrites",
+              "to": "acked - preRestorePos"
+            },
+            {
+              "set": "pos",
+              "to": "restoredTo"
+            },
+            {
+              "set": "phase",
+              "to": "'live'"
+            },
+            {
+              "set": "restored",
+              "to": true
+            },
+            {
+              "emit": "pgr-restored"
+            },
+            {
+              "emit": "pgr-side-destroy",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pgr-destroy-side",
+          "from": "pgr-open",
+          "to": "pgr-open",
+          "on": "pgr-side-destroy",
+          "effects": [
+            {
+              "set": "sideExists",
+              "to": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "backup-erasure-flow",
+      "name": "Erasure of a deleted tenant from its backups",
+      "subject": "backup-archive",
+      "initial": "bke-open",
+      "description": "The copies of one tenant in the backup archive and the erasure receipt (D-8303). Copies under the data key of the tenant (shipped log segments, logical exports) become unreadable when the key is destroyed. Copies that do not use the key (instance-level backups of a PostgreSQL cell, side instances of a restore) are counted in plainCopies and stop holding the tenant only when they expire or are destroyed.",
+      "variables": [
+        {
+          "name": "backend",
+          "type": "string",
+          "initial": ""
+        },
+        {
+          "name": "keyedCopies",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "plainCopies",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "keyDestroyed",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "waiting",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "receipt",
+          "type": "boolean",
+          "initial": false
+        }
+      ],
+      "states": [
+        {
+          "id": "bke-open",
+          "name": "Copies held"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "bke-placed",
+          "from": "bke-open",
+          "to": "bke-open",
+          "on": "bke-tenant-placed",
+          "effects": [
+            {
+              "set": "backend",
+              "to": "event.backend"
+            }
+          ]
+        },
+        {
+          "id": "bke-instance-backup",
+          "from": "bke-open",
+          "to": "bke-open",
+          "on": "bke-instance-backup-taken",
+          "guard": "backend == 'postgresql'",
+          "effects": [
+            {
+              "set": "plainCopies",
+              "to": "plainCopies + 1"
+            }
+          ]
+        },
+        {
+          "id": "bke-keyed-copy",
+          "from": "bke-open",
+          "to": "bke-open",
+          "on": "bke-keyed-copy-written",
+          "effects": [
+            {
+              "set": "keyedCopies",
+              "to": "keyedCopies + 1"
+            }
+          ]
+        },
+        {
+          "id": "bke-side-made",
+          "from": "bke-open",
+          "to": "bke-open",
+          "on": "bke-side-instance-made",
+          "guard": "backend == 'postgresql'",
+          "effects": [
+            {
+              "set": "plainCopies",
+              "to": "plainCopies + 1"
+            }
+          ]
+        },
+        {
+          "id": "bke-receipt-on-key",
+          "from": "bke-open",
+          "to": "bke-open",
+          "on": "bke-erase-requested",
+          "faultOnly": true,
+          "description": "Defect: issues the receipt when the key is destroyed, whatever copies do not use it.",
+          "effects": [
+            {
+              "set": "keyDestroyed",
+              "to": true
+            },
+            {
+              "set": "receipt",
+              "to": true
+            },
+            {
+              "emit": "bke-receipt-issued"
+            }
+          ]
+        },
+        {
+          "id": "bke-erase-now",
+          "from": "bke-open",
+          "to": "bke-open",
+          "on": "bke-erase-requested",
+          "guard": "plainCopies == 0",
+          "effects": [
+            {
+              "set": "keyDestroyed",
+              "to": true
+            },
+            {
+              "set": "receipt",
+              "to": true
+            },
+            {
+              "emit": "bke-receipt-issued"
+            }
+          ]
+        },
+        {
+          "id": "bke-erase-wait",
+          "from": "bke-open",
+          "to": "bke-open",
+          "on": "bke-erase-requested",
+          "guard": "plainCopies > 0",
+          "effects": [
+            {
+              "set": "keyDestroyed",
+              "to": true
+            },
+            {
+              "set": "waiting",
+              "to": true
+            },
+            {
+              "emit": "bke-receipt-deferred"
+            }
+          ]
+        },
+        {
+          "id": "bke-expire-last",
+          "from": "bke-open",
+          "to": "bke-open",
+          "on": "bke-backup-expired",
+          "guard": "waiting && plainCopies == 1",
+          "effects": [
+            {
+              "set": "plainCopies",
+              "to": 0
+            },
+            {
+              "set": "waiting",
+              "to": false
+            },
+            {
+              "set": "receipt",
+              "to": true
+            },
+            {
+              "emit": "bke-receipt-issued"
+            }
+          ]
+        },
+        {
+          "id": "bke-expire",
+          "from": "bke-open",
+          "to": "bke-open",
+          "on": "bke-backup-expired",
+          "guard": "!(waiting && plainCopies == 1) && plainCopies > 0",
+          "effects": [
+            {
+              "set": "plainCopies",
+              "to": "plainCopies - 1"
+            }
+          ]
+        },
+        {
+          "id": "bke-side-destroyed-last",
+          "from": "bke-open",
+          "to": "bke-open",
+          "on": "bke-side-instance-destroyed",
+          "guard": "waiting && plainCopies == 1",
+          "effects": [
+            {
+              "set": "plainCopies",
+              "to": 0
+            },
+            {
+              "set": "waiting",
+              "to": false
+            },
+            {
+              "set": "receipt",
+              "to": true
+            },
+            {
+              "emit": "bke-receipt-issued"
+            }
+          ]
+        },
+        {
+          "id": "bke-side-destroyed",
+          "from": "bke-open",
+          "to": "bke-open",
+          "on": "bke-side-instance-destroyed",
+          "guard": "!(waiting && plainCopies == 1) && plainCopies > 0",
+          "effects": [
+            {
+              "set": "plainCopies",
+              "to": "plainCopies - 1"
+            }
+          ]
+        }
+      ]
     }
   ],
   "faults": [
@@ -76898,6 +79629,223 @@
       "kind": "enable-transition",
       "transition": "drc-pong-data-only",
       "description": "DEF-004 forbids it; the web kernel does this today (refreshAfter on a pong that is behind reads the view, not the manifest)."
+    },
+    {
+      "id": "defect-cm-activate-before-fence",
+      "name": "The target is activated before the source is fenced",
+      "kind": "enable-transition",
+      "transition": "cmd-activate-early",
+      "description": "The defect MIG-609 forbids."
+    },
+    {
+      "id": "defect-cm-source-ignores-fence",
+      "name": "The source commits under a superseded generation",
+      "kind": "enable-transition",
+      "transition": "cms-accept-fenced",
+      "description": "The defect that TEN-4060 and MIG-610 forbid."
+    },
+    {
+      "id": "defect-cm-catch-up-additive",
+      "name": "Catch-up adds entries without checking positions",
+      "kind": "enable-transition",
+      "transition": "cmt-catch-up-additive",
+      "description": "The defect MIG-610 forbids: a redelivered batch is applied twice."
+    },
+    {
+      "id": "defect-cm-switch-unverified",
+      "name": "The directory switches without comparing hashes",
+      "kind": "enable-transition",
+      "transition": "cmd-switch-unverified",
+      "description": "The defect MIG-570 forbids."
+    },
+    {
+      "id": "defect-cm-rollback-keeps-fence",
+      "name": "A failed move ends with the source still fenced",
+      "kind": "enable-transition",
+      "transition": "cmd-rollback-keeps-fence",
+      "description": "The defect MIG-611 forbids."
+    },
+    {
+      "id": "cm-recovery-disabled",
+      "name": "A restarted coordinator does not roll back",
+      "kind": "disable-transition",
+      "transition": "cmd-recover",
+      "description": "Shows that a crashed move ends served only because the restarted coordinator rolls it back."
+    },
+    {
+      "id": "cm-switch-disabled",
+      "name": "The directory cannot switch a verified move",
+      "kind": "disable-transition",
+      "transition": "cmd-switch",
+      "description": "Shows that the completion claim can fail."
+    },
+    {
+      "id": "cm-catch-up-redelivered",
+      "name": "A catch-up batch is delivered again",
+      "kind": "duplicate-event",
+      "event": "cm-catch-up",
+      "occurrence": 1,
+      "by": 4,
+      "realises": "fm-move-catch-up-redelivered",
+      "description": "At-least-once delivery: the first catch-up batch reaches the target again after the switch."
+    },
+    {
+      "id": "cm-write-in-flight-past-fence",
+      "name": "A write to the source arrives after the fence",
+      "kind": "delay-event",
+      "event": "cm-source-write",
+      "occurrence": 2,
+      "by": 2,
+      "realises": "fm-move-concurrent-write",
+      "description": "A write routed to the source while the copy runs reaches it after it was fenced."
+    },
+    {
+      "id": "cm-write-in-flight-past-switch",
+      "name": "A write to the source arrives after the switch",
+      "kind": "delay-event",
+      "event": "cm-source-write",
+      "occurrence": 2,
+      "by": 6,
+      "realises": "fm-move-concurrent-write",
+      "description": "A write routed to the source while the copy runs reaches it after the directory switched to the target."
+    },
+    {
+      "id": "cm-mover-crash-copying",
+      "name": "The coordinator stops while copying",
+      "kind": "inject-event",
+      "event": "cm-mover-crashed",
+      "at": 3,
+      "realises": "fm-move-coordinator-crash",
+      "description": "The move coordinator stops before the import completes."
+    },
+    {
+      "id": "cm-mover-crash-cutover",
+      "name": "The coordinator stops during the cutover",
+      "kind": "inject-event",
+      "event": "cm-mover-crashed",
+      "at": 6,
+      "realises": "fm-move-coordinator-crash",
+      "description": "The move coordinator stops after fencing the source and before the switch."
+    },
+    {
+      "id": "cm-copy-damaged-in-transit",
+      "name": "The target copy is damaged",
+      "kind": "inject-event",
+      "event": "cm-copy-damaged",
+      "at": 6,
+      "realises": "fm-move-copy-damaged",
+      "description": "The state the target holds stops matching the export during the cutover."
+    },
+    {
+      "id": "cm-target-cell-fills",
+      "name": "The target cell fills before the import",
+      "kind": "inject-event",
+      "event": "cm-target-filled",
+      "at": 0,
+      "realises": "fm-disk-full",
+      "description": "The volume or database of the target cell has no room left for the import."
+    },
+    {
+      "id": "tsr-segment-lost",
+      "name": "A log segment never reaches the archive",
+      "kind": "drop-event",
+      "event": "tsr-segment",
+      "occurrence": 2,
+      "realises": "fm-wal-segment-lost",
+      "description": "The second segment of the tenant file is lost."
+    },
+    {
+      "id": "tsr-write-at-cutover",
+      "name": "A write arrives during the swap",
+      "kind": "inject-event",
+      "event": "tsr-write",
+      "at": 6,
+      "realises": "fm-restore-concurrent-write",
+      "description": "A writer writes to the tenant as its restored file is swapped in."
+    },
+    {
+      "id": "defect-tsr-swap-unverified",
+      "name": "A side file is swapped in without its hash check",
+      "kind": "enable-transition",
+      "transition": "tsr-swap-unverified",
+      "description": "The defect OPS-3129 and TEN-015 forbid: a point in a gap, or not yet archived, is answered with an earlier one."
+    },
+    {
+      "id": "defect-tsr-restore-whole-volume",
+      "name": "A restore rewinds the whole volume",
+      "kind": "enable-transition",
+      "transition": "tsr-restore-whole-volume",
+      "description": "The defect OPS-3121 forbids."
+    },
+    {
+      "id": "defect-tsr-write-while-fenced",
+      "name": "A write lands on the file being replaced",
+      "kind": "enable-transition",
+      "transition": "tsr-write-while-fenced",
+      "description": "The defect OPS-3130 forbids."
+    },
+    {
+      "id": "pgr-recovery-overshoots",
+      "name": "The side instance recovers past the point",
+      "kind": "inject-event",
+      "event": "pgr-side-recovered",
+      "at": 5,
+      "payload": {
+        "point": 2
+      },
+      "realises": "fm-side-recovery-mismatch",
+      "description": "Recovery to a time stops at a later journal position than the one asked for."
+    },
+    {
+      "id": "pgr-write-at-cutover",
+      "name": "A write arrives during the swap",
+      "kind": "inject-event",
+      "event": "pgr-write",
+      "at": 7,
+      "realises": "fm-restore-concurrent-write",
+      "description": "A writer writes to the tenant as its extracted state is swapped in."
+    },
+    {
+      "id": "defect-pgr-restore-in-place",
+      "name": "The live instance is recovered in place",
+      "kind": "enable-transition",
+      "transition": "pgr-restore-in-place",
+      "description": "The defect OPS-3131 forbids."
+    },
+    {
+      "id": "defect-pgr-extract-unchecked",
+      "name": "The tenant is extracted whatever point was reached",
+      "kind": "enable-transition",
+      "transition": "pgr-extract-unchecked",
+      "description": "The defect TEN-015 forbids."
+    },
+    {
+      "id": "defect-pgr-write-while-fenced",
+      "name": "A write lands on the state being replaced",
+      "kind": "enable-transition",
+      "transition": "pgr-write-while-fenced",
+      "description": "The defect OPS-3130 forbids."
+    },
+    {
+      "id": "pgr-side-destroy-disabled",
+      "name": "The side instance is never destroyed",
+      "kind": "disable-transition",
+      "transition": "pgr-destroy-side",
+      "description": "Shows that OPS-3132 can fail."
+    },
+    {
+      "id": "defect-bke-receipt-on-key-destruction",
+      "name": "The receipt is issued on key destruction alone",
+      "kind": "enable-transition",
+      "transition": "bke-receipt-on-key",
+      "description": "The defect PRV-3124 and PRV-3161 forbid."
+    },
+    {
+      "id": "bke-last-expiry-disabled",
+      "name": "The last expiry does not complete the erasure",
+      "kind": "disable-transition",
+      "transition": "bke-expire-last",
+      "description": "Shows that the receipt claim can fail."
     }
   ],
   "scenarios": [
@@ -96272,6 +99220,660 @@
           }
         }
       ]
+    },
+    {
+      "id": "cm-sqlite-to-postgres",
+      "name": "A tenant moves from a SQLite cell to a PostgreSQL cell while a writer writes",
+      "description": "One write before the move and one during the copy; the source exports at position 1, is fenced at position 2, the target catches up, the hashes match and the directory switches. A write after the switch lands on the target.",
+      "behaviors": [
+        "cell-move-directory",
+        "cell-move-source",
+        "cell-move-target"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "cm-write-requested"
+        },
+        {
+          "at": 2,
+          "event": "cm-move-requested",
+          "payload": {
+            "targetBackend": "postgresql"
+          }
+        },
+        {
+          "at": 3,
+          "event": "cm-write-requested"
+        },
+        {
+          "at": 9,
+          "event": "cm-write-requested"
+        }
+      ]
+    },
+    {
+      "id": "cm-postgres-to-sqlite",
+      "name": "A tenant moves from a PostgreSQL cell to a SQLite cell",
+      "description": "Two writes, the move, a write after the switch.",
+      "behaviors": [
+        "cell-move-directory",
+        "cell-move-source",
+        "cell-move-target"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "cm-write-requested"
+        },
+        {
+          "at": 1,
+          "event": "cm-write-requested"
+        },
+        {
+          "at": 2,
+          "event": "cm-move-requested",
+          "payload": {
+            "targetBackend": "sqlite"
+          }
+        },
+        {
+          "at": 9,
+          "event": "cm-write-requested"
+        }
+      ]
+    },
+    {
+      "id": "cm-sqlite-to-sqlite-catch-up-redelivered",
+      "name": "A move between two SQLite cells whose catch-up batch arrives twice",
+      "description": "As the SQLite to PostgreSQL move, to another SQLite cell; the catch-up batch reaches the target again after the switch.",
+      "behaviors": [
+        "cell-move-directory",
+        "cell-move-source",
+        "cell-move-target"
+      ],
+      "faults": [
+        "cm-catch-up-redelivered"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "cm-write-requested"
+        },
+        {
+          "at": 2,
+          "event": "cm-move-requested",
+          "payload": {
+            "targetBackend": "sqlite"
+          }
+        },
+        {
+          "at": 3,
+          "event": "cm-write-requested"
+        },
+        {
+          "at": 9,
+          "event": "cm-write-requested"
+        }
+      ]
+    },
+    {
+      "id": "cm-write-during-cutover",
+      "name": "Writers arrive during the cutover",
+      "description": "The write sent during the copy reaches the source after it was fenced and is refused; another write sent during the cutover is deferred; the client retries after the switch and the target takes it.",
+      "behaviors": [
+        "cell-move-directory",
+        "cell-move-source",
+        "cell-move-target"
+      ],
+      "faults": [
+        "cm-write-in-flight-past-fence"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "cm-write-requested"
+        },
+        {
+          "at": 2,
+          "event": "cm-move-requested",
+          "payload": {
+            "targetBackend": "postgresql"
+          }
+        },
+        {
+          "at": 3,
+          "event": "cm-write-requested"
+        },
+        {
+          "at": 6,
+          "event": "cm-write-requested"
+        },
+        {
+          "at": 9,
+          "event": "cm-write-requested"
+        }
+      ]
+    },
+    {
+      "id": "cm-late-write-after-switch",
+      "name": "A write to the source arrives after the switch",
+      "description": "The write sent during the copy reaches the source only after the directory switched; the fenced source refuses it.",
+      "behaviors": [
+        "cell-move-directory",
+        "cell-move-source",
+        "cell-move-target"
+      ],
+      "faults": [
+        "cm-write-in-flight-past-switch"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "cm-write-requested"
+        },
+        {
+          "at": 2,
+          "event": "cm-move-requested",
+          "payload": {
+            "targetBackend": "postgresql"
+          }
+        },
+        {
+          "at": 3,
+          "event": "cm-write-requested"
+        }
+      ]
+    },
+    {
+      "id": "cm-crash-mid-copy",
+      "name": "The coordinator stops while copying",
+      "description": "The coordinator stops at tick 3 and restarts at tick 4; it rolls back, and the late import of the abandoned copy is ignored. A write afterwards lands on the source.",
+      "behaviors": [
+        "cell-move-directory",
+        "cell-move-source",
+        "cell-move-target"
+      ],
+      "faults": [
+        "cm-mover-crash-copying"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "cm-write-requested"
+        },
+        {
+          "at": 2,
+          "event": "cm-move-requested",
+          "payload": {
+            "targetBackend": "postgresql"
+          }
+        },
+        {
+          "at": 4,
+          "event": "cm-mover-restarted"
+        },
+        {
+          "at": 8,
+          "event": "cm-write-requested"
+        }
+      ]
+    },
+    {
+      "id": "cm-crash-during-cutover",
+      "name": "The coordinator stops during the cutover",
+      "description": "The source is fenced at tick 5, the coordinator stops at tick 6 and restarts at tick 8; it unfences the source under a new generation and discards the target copy. A write afterwards lands on the source.",
+      "behaviors": [
+        "cell-move-directory",
+        "cell-move-source",
+        "cell-move-target"
+      ],
+      "faults": [
+        "cm-mover-crash-cutover"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "cm-write-requested"
+        },
+        {
+          "at": 2,
+          "event": "cm-move-requested",
+          "payload": {
+            "targetBackend": "sqlite"
+          }
+        },
+        {
+          "at": 3,
+          "event": "cm-write-requested"
+        },
+        {
+          "at": 8,
+          "event": "cm-mover-restarted"
+        },
+        {
+          "at": 10,
+          "event": "cm-write-requested"
+        }
+      ]
+    },
+    {
+      "id": "cm-hash-mismatch",
+      "name": "The target copy no longer matches",
+      "description": "The copy is damaged during the cutover; the hashes differ, the move rolls back and the source serves.",
+      "behaviors": [
+        "cell-move-directory",
+        "cell-move-source",
+        "cell-move-target"
+      ],
+      "faults": [
+        "cm-copy-damaged-in-transit"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "cm-write-requested"
+        },
+        {
+          "at": 2,
+          "event": "cm-move-requested",
+          "payload": {
+            "targetBackend": "postgresql"
+          }
+        },
+        {
+          "at": 3,
+          "event": "cm-write-requested"
+        },
+        {
+          "at": 10,
+          "event": "cm-write-requested"
+        }
+      ]
+    },
+    {
+      "id": "cm-target-full",
+      "name": "The target cell is full",
+      "description": "The target fills before the import and refuses it; the move rolls back without having fenced the source.",
+      "behaviors": [
+        "cell-move-directory",
+        "cell-move-source",
+        "cell-move-target"
+      ],
+      "faults": [
+        "cm-target-cell-fills"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "cm-write-requested"
+        },
+        {
+          "at": 2,
+          "event": "cm-move-requested",
+          "payload": {
+            "targetBackend": "postgresql"
+          }
+        },
+        {
+          "at": 8,
+          "event": "cm-write-requested"
+        }
+      ]
+    },
+    {
+      "id": "tsr-restore-to-archived-point",
+      "name": "A tenant file is restored to an archived point",
+      "description": "Three writes are shipped, another tenant of the cell writes twice, and the tenant is restored to position 2.",
+      "behaviors": [
+        "sqlite-tenant-restore-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "tsr-write"
+        },
+        {
+          "at": 1,
+          "event": "tsr-neighbour-write"
+        },
+        {
+          "at": 2,
+          "event": "tsr-write"
+        },
+        {
+          "at": 3,
+          "event": "tsr-neighbour-write"
+        },
+        {
+          "at": 4,
+          "event": "tsr-write"
+        },
+        {
+          "at": 6,
+          "event": "tsr-restore-requested",
+          "payload": {
+            "point": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "tsr-restore-across-gap",
+      "name": "A restore asks for a point in a gap of the archive",
+      "description": "The second segment is lost; the shipper starts a new generation at position 3. A restore to position 2 rebuilds only up to position 1, fails the hash check and is refused; one to position 3 succeeds.",
+      "behaviors": [
+        "sqlite-tenant-restore-flow"
+      ],
+      "faults": [
+        "tsr-segment-lost"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "tsr-write"
+        },
+        {
+          "at": 2,
+          "event": "tsr-write"
+        },
+        {
+          "at": 4,
+          "event": "tsr-write"
+        },
+        {
+          "at": 8,
+          "event": "tsr-restore-requested",
+          "payload": {
+            "point": 2
+          }
+        },
+        {
+          "at": 11,
+          "event": "tsr-restore-requested",
+          "payload": {
+            "point": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "tsr-restore-ahead-of-archive",
+      "name": "A restore asks for a point not yet archived",
+      "description": "Position 2 is committed but its segment has not reached the archive when the side file is built, so the side file stops at position 1, fails the hash check and the restore is refused; asked again later, it succeeds.",
+      "behaviors": [
+        "sqlite-tenant-restore-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "tsr-write"
+        },
+        {
+          "at": 1,
+          "event": "tsr-write"
+        },
+        {
+          "at": 1,
+          "event": "tsr-restore-requested",
+          "payload": {
+            "point": 2
+          }
+        },
+        {
+          "at": 5,
+          "event": "tsr-restore-requested",
+          "payload": {
+            "point": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "tsr-write-during-restore",
+      "name": "A write arrives as the restored file is swapped in",
+      "description": "A restore to position 1 after two writes; a write arrives during the swap and is refused.",
+      "behaviors": [
+        "sqlite-tenant-restore-flow"
+      ],
+      "faults": [
+        "tsr-write-at-cutover"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "tsr-write"
+        },
+        {
+          "at": 2,
+          "event": "tsr-write"
+        },
+        {
+          "at": 4,
+          "event": "tsr-restore-requested",
+          "payload": {
+            "point": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "pgr-restore-from-side-instance",
+      "name": "One tenant of a PostgreSQL cell is restored from a side instance",
+      "description": "Three writes and a write of another tenant; the tenant is restored to position 2 from a side instance, which is destroyed afterwards.",
+      "behaviors": [
+        "postgres-tenant-restore-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "pgr-write"
+        },
+        {
+          "at": 1,
+          "event": "pgr-write"
+        },
+        {
+          "at": 2,
+          "event": "pgr-neighbour-write"
+        },
+        {
+          "at": 3,
+          "event": "pgr-write"
+        },
+        {
+          "at": 4,
+          "event": "pgr-restore-requested",
+          "payload": {
+            "point": 2
+          }
+        },
+        {
+          "at": 6,
+          "event": "pgr-side-recovered",
+          "payload": {
+            "point": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "pgr-side-recovery-overshoots",
+      "name": "The side instance recovers past the point",
+      "description": "A restore to position 1; the side instance stops at position 2. The restore is refused and the side instance destroyed.",
+      "behaviors": [
+        "postgres-tenant-restore-flow"
+      ],
+      "faults": [
+        "pgr-recovery-overshoots"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "pgr-write"
+        },
+        {
+          "at": 1,
+          "event": "pgr-write"
+        },
+        {
+          "at": 2,
+          "event": "pgr-write"
+        },
+        {
+          "at": 3,
+          "event": "pgr-restore-requested",
+          "payload": {
+            "point": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "pgr-write-during-restore",
+      "name": "A write arrives as the extracted tenant is swapped in",
+      "description": "As the restore from a side instance; a write arrives during the swap and is refused.",
+      "behaviors": [
+        "postgres-tenant-restore-flow"
+      ],
+      "faults": [
+        "pgr-write-at-cutover"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "pgr-write"
+        },
+        {
+          "at": 1,
+          "event": "pgr-write"
+        },
+        {
+          "at": 3,
+          "event": "pgr-write"
+        },
+        {
+          "at": 4,
+          "event": "pgr-restore-requested",
+          "payload": {
+            "point": 2
+          }
+        },
+        {
+          "at": 6,
+          "event": "pgr-side-recovered",
+          "payload": {
+            "point": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "bke-sqlite-erasure",
+      "name": "A deleted tenant of a SQLite cell is erased from its backups",
+      "description": "Every copy is under the tenant key; destroying it completes the erasure at once.",
+      "behaviors": [
+        "backup-erasure-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "bke-tenant-placed",
+          "payload": {
+            "backend": "sqlite"
+          }
+        },
+        {
+          "at": 1,
+          "event": "bke-keyed-copy-written"
+        },
+        {
+          "at": 2,
+          "event": "bke-instance-backup-taken"
+        },
+        {
+          "at": 3,
+          "event": "bke-erase-requested"
+        }
+      ]
+    },
+    {
+      "id": "bke-postgres-erasure-waits-for-expiry",
+      "name": "A deleted tenant of a PostgreSQL cell is erased when its instance backups expire",
+      "description": "Two instance backups and a logical export; the key is destroyed, and the receipt waits until both backups expire.",
+      "behaviors": [
+        "backup-erasure-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "bke-tenant-placed",
+          "payload": {
+            "backend": "postgresql"
+          }
+        },
+        {
+          "at": 1,
+          "event": "bke-instance-backup-taken"
+        },
+        {
+          "at": 2,
+          "event": "bke-keyed-copy-written"
+        },
+        {
+          "at": 3,
+          "event": "bke-instance-backup-taken"
+        },
+        {
+          "at": 4,
+          "event": "bke-erase-requested"
+        },
+        {
+          "at": 5,
+          "event": "bke-backup-expired"
+        },
+        {
+          "at": 6,
+          "event": "bke-backup-expired"
+        }
+      ]
+    },
+    {
+      "id": "bke-postgres-erasure-with-side-instance",
+      "name": "A side instance exists when a tenant of a PostgreSQL cell is erased",
+      "description": "A restore of another tenant made a side instance; the receipt waits for the backup to expire and for the side instance to be destroyed.",
+      "behaviors": [
+        "backup-erasure-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "bke-tenant-placed",
+          "payload": {
+            "backend": "postgresql"
+          }
+        },
+        {
+          "at": 1,
+          "event": "bke-instance-backup-taken"
+        },
+        {
+          "at": 2,
+          "event": "bke-side-instance-made"
+        },
+        {
+          "at": 3,
+          "event": "bke-erase-requested"
+        },
+        {
+          "at": 4,
+          "event": "bke-backup-expired"
+        },
+        {
+          "at": 5,
+          "event": "bke-side-instance-destroyed"
+        }
+      ]
     }
   ],
   "failureModes": [
@@ -96293,7 +99895,7 @@
     {"id":"fm-automation-worker-partition","name":"An automation worker cannot reach its tenant database","kind":"partition","target":"automation-worker","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"An automation worker instance is cut off from a tenant database it leases work from.","modelling":"exercised"},
     {"id":"fm-bad-deploy","name":"A new version fails under real traffic","kind":"other","target":"runtime","scope":"zone","rate":{"value":4,"per":"year","source":"a-planning-rates"},"description":"A version that passes its health check fails when it takes real traffic.","modelling":"not-modelled","modellingNote":"The colour switch flow models verification and switch back, not a version that fails under real traffic."},
     {"id":"fm-bad-layout-change","name":"A layout change fails on some tenants","kind":"partial-apply","target":"tenant-database","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A layout change fails on some tenant databases and succeeds on others.","modelling":"not-modelled","modellingNote":"The migration flow models one run over one tenant, not the waves of a layout change over many."},
-    {"id":"fm-disk-full","name":"A tenant database volume is full","kind":"other","target":"tenant-database","scope":"instance","rate":{"value":4,"per":"year","source":"a-planning-rates"},"description":"The volume of a tenant database has no free space.","modelling":"not-modelled","modellingNote":"No behaviour model has storage capacity."},
+    {"id":"fm-disk-full","name":"A tenant database volume is full","kind":"other","target":"tenant-database","scope":"instance","rate":{"value":4,"per":"year","source":"a-planning-rates"},"description":"The volume of a tenant database has no free space.","modelling":"exercised"},
     {"id":"fm-certificate-expiry","name":"A tenant domain certificate expires","kind":"other","target":"delivery-network","scope":"provider","rate":{"value":2,"per":"year","source":"a-planning-rates"},"description":"A tenant domain's certificate passes its expiry date unrenewed.","modelling":"not-modelled","modellingNote":"No behaviour model has certificates."},
     {"id":"fm-zone-loss","name":"A zone is lost","kind":"stop","target":"gateway","scope":"zone","rate":{"value":1,"per":"year","source":"a-planning-rates"},"description":"One of the three zones of the cloud profile is lost.","modelling":"not-modelled","modellingNote":"No behaviour model has zones; the cloud profile requirements (DEP-010) and the recovery drill answer it."},
     {"id":"fm-failed-switch","name":"A colour switch fails at the traffic switch","kind":"dependency-outage","target":"traffic-switch","scope":"zone","rate":{"value":1,"per":"year","source":"a-planning-rates"},"description":"The traffic switch does not apply a colour switch or a switch back that the release controller requested.","modelling":"exercised"},
@@ -96318,10 +99920,43 @@
     {"id":"fm-browser-session-ended-elsewhere","name":"A browser's session ends at the server","kind":"other","target":"identity-service","scope":"instance","rate":{"value":1,"per":"day","source":"a-planning-rates"},"description":"The session a page believes it holds has expired or was revoked; the page learns it only from an unauthenticated answer.","modelling":"exercised"},
     {"id":"fm-browser-new-build","name":"A new build reaches an open browser","kind":"other","target":"web-application","scope":"process","rate":{"value":1,"per":"day","source":"a-planning-rates"},"description":"A deploy installs a new service worker while tabs of the old build are open and working.","modelling":"exercised"},
     {"id":"fm-tenant-reader-behind","name":"A tenant follower falls behind the log","kind":"delay","target":"tenant-reader","scope":"process","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A follower of a tenant's log receives its durable batches late (a slow replica, a network delay or a restart).","modelling":"exercised"},
-    {"id":"fm-live-hint-lost","name":"A hint that a tenant's log advanced is lost","kind":"loss","target":"runtime","scope":"instance","rate":{"value":1,"per":"day","source":"a-planning-rates"},"description":"The notification that wakes the processes serving a tenant's subscribers does not reach one or all of them: a dropped database connection, a full queue.","modelling":"exercised"}
+    {"id":"fm-live-hint-lost","name":"A hint that a tenant's log advanced is lost","kind":"loss","target":"runtime","scope":"instance","rate":{"value":1,"per":"day","source":"a-planning-rates"},"description":"The notification that wakes the processes serving a tenant's subscribers does not reach one or all of them: a dropped database connection, a full queue.","modelling":"exercised"},
+    {"id":"fm-move-coordinator-crash","name":"The move coordinator stops during a move","kind":"crash","target":"control-plane","scope":"instance","rate":{"value":2,"per":"year","source":"a-planning-rates"},"description":"The process running a tenant move stops before the directory switch, while the source may be fenced.","modelling":"exercised"},
+    {"id":"fm-move-copy-damaged","name":"The copy of a moving tenant arrives damaged","kind":"other","target":"tenant-database","scope":"instance","rate":{"value":1,"per":"year","source":"a-planning-rates"},"description":"The target of a move holds a state that differs from the exported one (a damaged transfer, a defect of an adapter).","modelling":"exercised"},
+    {"id":"fm-move-catch-up-redelivered","name":"A catch-up batch of a move is delivered again","kind":"duplicate","target":"tenant-database","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"The journal entries of a catch-up reach the target a second time, after it applied them.","modelling":"exercised"},
+    {"id":"fm-wal-segment-lost","name":"A shipped write-ahead log segment is lost","kind":"loss","target":"tenant-replication","scope":"instance","rate":{"value":2,"per":"year","source":"a-planning-rates"},"description":"A segment of the write-ahead log of a tenant file never reaches the backup archive (the shipper stops, an upload fails for good).","modelling":"exercised"},
+    {"id":"fm-side-recovery-mismatch","name":"An instance recovery reaches another point than the one asked for","kind":"other","target":"backup-archive","scope":"instance","rate":{"value":4,"per":"year","source":"a-planning-rates"},"description":"The recovery of a PostgreSQL instance into a side instance, which targets a time, stops at a journal position of the tenant other than the requested one.","modelling":"exercised"},
+    {"id":"fm-restore-concurrent-write","name":"A write reaches a tenant as its restored state is swapped in","kind":"concurrent-change","target":"tenant-database","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A writer writes to a tenant at the moment its restored state replaces the live one.","modelling":"exercised"}
   ],
   "faultModels": [
-    {"id":"fault-model-operations","name":"Operations fault model","environment":"env-cloud","description":"The failures of dependencies, data, load and change that the operations requirements answer. Their rates are planning estimates.","modes":["fm-live-hint-lost","fm-identity-outage","fm-control-database-outage","fm-database-failover","fm-clock-step-back","fm-cdn-outage","fm-mail-outage","fm-key-service-outage","fm-poison-event","fm-trigger-loop","fm-automation-worker-partition","fm-bad-deploy","fm-bad-layout-change","fm-disk-full","fm-certificate-expiry","fm-zone-loss","fm-migration-interrupted","fm-move-copy-fails","fm-failed-switch","fm-move-concurrent-write"],"bounds":[{"scope":"zone","maxConcurrent":1,"source":"d-23"}]},
+    {"id":"fault-model-operations","name":"Operations fault model","environment":"env-cloud","description":"The failures of dependencies, data, load and change that the operations requirements answer. Their rates are planning estimates.","modes":[
+        "fm-live-hint-lost",
+        "fm-identity-outage",
+        "fm-control-database-outage",
+        "fm-database-failover",
+        "fm-clock-step-back",
+        "fm-cdn-outage",
+        "fm-mail-outage",
+        "fm-key-service-outage",
+        "fm-poison-event",
+        "fm-trigger-loop",
+        "fm-automation-worker-partition",
+        "fm-bad-deploy",
+        "fm-bad-layout-change",
+        "fm-disk-full",
+        "fm-certificate-expiry",
+        "fm-zone-loss",
+        "fm-migration-interrupted",
+        "fm-move-copy-fails",
+        "fm-failed-switch",
+        "fm-move-concurrent-write",
+        "fm-move-coordinator-crash",
+        "fm-move-copy-damaged",
+        "fm-move-catch-up-redelivered",
+        "fm-wal-segment-lost",
+        "fm-side-recovery-mismatch",
+        "fm-restore-concurrent-write"
+      ],"bounds":[{"scope":"zone","maxConcurrent":1,"source":"d-23"}]},
     {"id":"fault-model-data-at-scale","name":"Data at scale fault model","environment":"env-cloud","description":"The failures that builds, fed projections and the warehouse feed are meant to survive. Their rates are planning estimates.","modes":["fm-build-interrupted","fm-build-concurrent-write","fm-feed-consumer-delayed","fm-feed-row-redelivered"],"bounds":[{"scope":"zone","maxConcurrent":1,"source":"d-23"}]},
     {"id":"fault-model-launch","name":"Launch fault model","environment":"env-cloud","description":"The failures the design is meant to survive in the first cloud profile. Failures outside it, such as the loss of a region, are answered by a restore (NG-4).","modes":[
         "fm-worker-stalls",
