@@ -8789,7 +8789,51 @@
     {"id":"rec-session","name":"Sign-in session","owner":"identity-service","key":["session-id"],"fields":[{"name":"session-id","type":"session-id","constraints":{"pattern":"^[A-Za-z0-9_:.-]+$","maxLength":96}},{"name":"principal-id","type":"principal-id","refersTo":"principal","role":"subject","constraints":{"pattern":"^[A-Za-z0-9_:.-]+$","maxLength":96},"onDelete":"restrict"},{"name":"secret-hash","type":"hash","personal":"credential"},{"name":"authenticated-at","type":"timestamp"},{"name":"expires-at","type":"timestamp"},{"name":"revoked-at","type":"timestamp","optional":true},{"name":"revoked","type":"bool","optional":true},{"name":"state","type":"string"}],"retention":"A day after it ends, so that a revocation can be explained. It holds no network address in clear form and no user agent (PRV-364).","erasure":{"point":"the session ends","bound":1,"unit":"day"},"schemaVersion":1,"unique":[["secret-hash"]],"indexes":[{"name":"sessions_principal","fields":["principal-id"]}],"scope":"platform","realisation":"target"},
     {"id":"rec-challenge","name":"Sign-in challenge","owner":"identity-service","key":["challenge-id"],"fields":[{"name":"challenge-id","type":"challenge-id"},{"name":"kind","type":"challenge-kind"},{"name":"token-hash","type":"hash","personal":"credential"},{"name":"principal-id","type":"principal-id","refersTo":"principal","role":"subject","constraints":{"pattern":"^[A-Za-z0-9_:.-]+$","maxLength":96},"onDelete":"restrict"},{"name":"browser-binding","type":"hash"},{"name":"expires-at","type":"timestamp"},{"name":"consumed","type":"bool"},{"name":"state","type":"string"},{"name":"sessions","type":"u32","optional":true},{"name":"expected-state","type":"string","optional":true},{"name":"federated-sessions","type":"u32","optional":true}],"retention":"Removed at its expiry or at its consumption, whichever comes first. The principal is named only when the address has an account (PRV-365).","erasure":{"point":"its expiry or its consumption, whichever comes first"},"schemaVersion":1,"scope":"platform","realisation":"target"},
     {"id":"rec-grant","name":"Grant","owner":"identity-service","key":["grant-id"],"fields":[{"name":"grant-id","type":"grant-id"},{"name":"principal-id","type":"principal-id","refersTo":"principal","role":"subject","constraints":{"pattern":"^[A-Za-z0-9_:.-]+$","maxLength":96},"onDelete":"restrict"},{"name":"delegator","type":"principal-id","refersTo":"principal","role":"party","constraints":{"pattern":"^[A-Za-z0-9_:.-]+$","maxLength":96},"optional":true,"onDelete":"restrict"},{"name":"scopes","type":"list<string>"},{"name":"revoked-at","type":"timestamp","optional":true},{"name":"expires-at","type":"timestamp"}],"retention":"Until revoked or its expiry passes, then removed with its last token.","schemaVersion":1,"scope":"platform","realisation":"target"},
-    {"id":"rec-event","name":"Domain event","owner":"runtime","key":["seq"],"fields":[{"name":"seq","type":"u64"},{"name":"revision","type":"u64"},{"name":"body","type":"event-body","personal":"other"},{"name":"actor","type":"principal-id","refersTo":"principal","role":"party","constraints":{"pattern":"^[A-Za-z0-9_:.-]+$","maxLength":96},"onDelete":"restrict"},{"name":"correlation","type":"correlation-id"},{"name":"pending","type":"bool","optional":true},{"name":"state","type":"string"}],"retention":"Within the restore window the tenant chooses (D-522), then truncated after a snapshot that carries the state hash at its start.","erasure":{"point":"truncation after the snapshot that closes the restore window the tenant chose (D-522)"},"schemaVersion":1,"scope":"platform","realisation":"target"},
+    {"id":"rec-event","name":"Domain event","owner":"runtime","key":["seq"],"fields":[
+        {
+          "name": "seq",
+          "type": "u64"
+        },
+        {
+          "name": "revision",
+          "type": "u64"
+        },
+        {
+          "name": "body",
+          "type": "event-body",
+          "personal": "other"
+        },
+        {
+          "name": "actor",
+          "type": "principal-id",
+          "refersTo": "principal",
+          "role": "party",
+          "constraints": {
+            "pattern": "^[A-Za-z0-9_:.-]+$",
+            "maxLength": 96
+          },
+          "onDelete": "restrict"
+        },
+        {
+          "name": "correlation",
+          "type": "correlation-id"
+        },
+        {
+          "name": "pending",
+          "type": "bool",
+          "optional": true
+        },
+        {
+          "name": "state",
+          "type": "string"
+        },
+        {
+          "name": "format-version",
+          "type": "u32",
+          "optional": true,
+          "description": "The version of the format the value was written in (ARC-6330, D-6332); absent on values written before versioning, read as version 1."
+        }
+      ],"retention":"Within the restore window the tenant chooses (D-522), then truncated after a snapshot that carries the state hash at its start.","erasure":{"point":"truncation after the snapshot that closes the restore window the tenant chose (D-522)"},"schemaVersion":1,"scope":"platform","realisation":"target"},
     {
       "id": "rec-job",
       "name": "Job",
@@ -8871,6 +8915,12 @@
           "name": "failed",
           "type": "bool",
           "optional": true
+        },
+        {
+          "name": "format-version",
+          "type": "u32",
+          "optional": true,
+          "description": "The version of the format the value was written in (ARC-6330, D-6332); absent on values written before versioning, read as version 1."
         }
       ],
       "retention": "Thirty days after its outcome.",
@@ -9359,7 +9409,30 @@
     },
     {"id":"rec-preview-link","name":"Preview link","owner":"gateway","key":["link-id"],"fields":[{"name":"link-id","type":"link-id"},{"name":"expiresAt","type":"timestamp"},{"name":"shown","type":"u32"},{"name":"state","type":"string"}],"retention":"As long as the preview link it tracks exists.","schemaVersion":1,"scope":"platform","realisation":"target"},
     {"id":"rec-audit-chain","name":"audit chain","owner":"audit-log","key":["tenant-id"],"fields":[{"name":"tenant-id","type":"tenant-id","refersTo":"rec-tenant","constraints":{"pattern":"^[a-z][a-z0-9_]*$","maxLength":64},"onDelete":"cascade"},{"name":"head-seq","type":"u64"},{"name":"sealed","type":"u64"},{"name":"checkpoint-seq","type":"u64","optional":true},{"name":"checkpoint-hash","type":"hash","optional":true}],"retention":"Kept as long as the audit entries of the tenant. The checkpoint survives the expiry of the entries that it stands for (D-6208).","schemaVersion":1,"scope":"platform","realisation":"target"},
-    {"id":"rec-outbox-entry","name":"outbox entry","owner":"runtime","key":["correlation"],"fields":[{"name":"correlation","type":"correlation-id"},{"name":"committed","type":"bool"},{"name":"published","type":"bool"},{"name":"state","type":"string"}],"retention":"Dropped once the event is published.","schemaVersion":1,"scope":"platform","realisation":"target"},
+    {"id":"rec-outbox-entry","name":"outbox entry","owner":"runtime","key":["correlation"],"fields":[
+        {
+          "name": "correlation",
+          "type": "correlation-id"
+        },
+        {
+          "name": "committed",
+          "type": "bool"
+        },
+        {
+          "name": "published",
+          "type": "bool"
+        },
+        {
+          "name": "state",
+          "type": "string"
+        },
+        {
+          "name": "format-version",
+          "type": "u32",
+          "optional": true,
+          "description": "The version of the format the value was written in (ARC-6330, D-6332); absent on values written before versioning, read as version 1."
+        }
+      ],"retention":"Dropped once the event is published.","schemaVersion":1,"scope":"platform","realisation":"target"},
     {"id":"rec-notice-subscriber","name":"Notice subscriber","owner":"connector-runner","key":["subscriber-id"],"fields":[{"name":"subscriber-id","type":"string"},{"name":"applied","type":"u64"},{"name":"effects","type":"u32"},{"name":"state","type":"string"}],"retention":"As long as the subscriber it tracks exists.","schemaVersion":1,"scope":"platform","realisation":"target"},
     {
       "id": "rec-trigger-run",
@@ -16498,6 +16571,189 @@
       ],
       "retention": "With the export it describes: a transfer image for the retention of the source of a move (MIG-572) or for the restore window; an owner archive for its download window (D-351).",
       "description": "The manifest that opens every tenant export (D-8310, STO-023). The export is written and read through the store contract, never as a database dump, so either backend reads what either wrote.",
+      "schemaVersion": 1,
+      "scope": "platform",
+      "realisation": "target"
+    },
+    {
+      "id": "rec-format-write-version",
+      "name": "Write version of a stored kind",
+      "owner": "control-plane",
+      "key": [
+        "kind"
+      ],
+      "fields": [
+        {
+          "name": "kind",
+          "type": "string",
+          "description": "The stored kind: record, event, outbox entry, journal entry, job, schedule, workflow run, export manifest."
+        },
+        {
+          "name": "write-version",
+          "type": "u32",
+          "description": "The format version every binary writes for the kind (ARC-6332)."
+        },
+        {
+          "name": "newest-known",
+          "type": "u32",
+          "description": "The newest version the newest live release reads."
+        },
+        {
+          "name": "raised-by",
+          "type": "release-id",
+          "optional": true
+        }
+      ],
+      "retention": "For the life of the deployment.",
+      "schemaVersion": 1,
+      "scope": "platform",
+      "realisation": "target"
+    },
+    {
+      "id": "rec-writer-switch",
+      "name": "Writer switch of a tenant",
+      "owner": "control-plane",
+      "key": [
+        "tenant-id",
+        "release-id"
+      ],
+      "fields": [
+        {
+          "name": "tenant-id",
+          "type": "tenant-id",
+          "refersTo": "rec-tenant",
+          "constraints": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 64
+          },
+          "onDelete": "cascade"
+        },
+        {
+          "name": "release-id",
+          "type": "release-id"
+        },
+        {
+          "name": "from-colour",
+          "type": "colour-id"
+        },
+        {
+          "name": "to-colour",
+          "type": "colour-id"
+        },
+        {
+          "name": "generation",
+          "type": "string",
+          "description": "The writer generation granted to the new colour at the fence."
+        },
+        {
+          "name": "wave",
+          "type": "u32",
+          "description": "0 for the canary set."
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "description": "fenced, activated or abandoned; a restarted controller resumes a fenced switch (REL-6335)."
+        }
+      ],
+      "retention": "As long as the release record it belongs to.",
+      "schemaVersion": 1,
+      "scope": "platform",
+      "realisation": "target"
+    },
+    {
+      "id": "rec-layout-step",
+      "name": "Layout step applied to a tenant",
+      "owner": "migration-job",
+      "key": [
+        "tenant-id",
+        "version"
+      ],
+      "fields": [
+        {
+          "name": "tenant-id",
+          "type": "tenant-id",
+          "refersTo": "rec-tenant",
+          "constraints": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 64
+          },
+          "onDelete": "cascade"
+        },
+        {
+          "name": "version",
+          "type": "u32"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "phase",
+          "type": "string",
+          "description": "expand, migrate or contract (MIG-6332)."
+        },
+        {
+          "name": "readable-by",
+          "type": "string",
+          "description": "The oldest release that can still serve the tenant after this step (MIG-6332, MIG-6333)."
+        },
+        {
+          "name": "applied-by",
+          "type": "release-id"
+        },
+        {
+          "name": "applied-at",
+          "type": "timestamp"
+        }
+      ],
+      "retention": "Until the tenant is deleted (TEN-011).",
+      "schemaVersion": 1,
+      "scope": "platform",
+      "realisation": "target"
+    },
+    {
+      "id": "rec-quarantined-job",
+      "name": "Quarantined job",
+      "owner": "automation-worker",
+      "key": [
+        "job-id"
+      ],
+      "fields": [
+        {
+          "name": "job-id",
+          "type": "job-id"
+        },
+        {
+          "name": "raw",
+          "type": "string",
+          "description": "The stored bytes of the row, base64, as found."
+        },
+        {
+          "name": "claimed-format-version",
+          "type": "u32",
+          "optional": true
+        },
+        {
+          "name": "error",
+          "type": "string"
+        },
+        {
+          "name": "quarantined-at",
+          "type": "timestamp"
+        },
+        {
+          "name": "released-at",
+          "type": "timestamp",
+          "optional": true
+        },
+        {
+          "name": "discarded-by",
+          "type": "principal-id",
+          "optional": true
+        }
+      ],
+      "retention": "Until released, or for the retention of the job it held once discarded.",
       "schemaVersion": 1,
       "scope": "platform",
       "realisation": "target"
