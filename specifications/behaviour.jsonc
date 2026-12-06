@@ -17072,6 +17072,691 @@
         "a-database-commit"
       ],
       "faultBasis": "restatement"
+    },
+    {
+      "id": "m-rts-one-writer",
+      "kind": "invariant",
+      "models": "rel-6330",
+      "statement": "At no point of a release do both colours write for one tenant: the new colour writes only after the directory activated it, which it does only after the old colour was fenced and drained.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "rts-switch-with-traffic",
+          "rts-readiness-shallow",
+          "rts-crash-mid-switch",
+          "rts-crash-mid-switch-green-lost"
+        ],
+        "expr": "!(rts-blue.serving && rts-green.serving)",
+        "negatives": [
+          {
+            "scenario": "rts-switch-with-traffic",
+            "faults": [
+              "defect-rts-green-self-activate"
+            ]
+          },
+          {
+            "scenario": "rts-switch-with-traffic",
+            "faults": [
+              "defect-rts-blue-ignores-fence"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-rts-no-request-refused",
+      "kind": "invariant",
+      "models": "rel-6333",
+      "statement": "No request of the tenant is refused because of a colour switch: requests that arrive during it are held, and a write that reaches the fenced colour is handed back, also when the controller stops mid-switch.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "rts-switch-with-traffic",
+          "rts-readiness-shallow",
+          "rts-crash-mid-switch",
+          "rts-crash-mid-switch-green-lost"
+        ],
+        "expr": "rts-gateway.accepted == rts-gateway.sent",
+        "negatives": [
+          {
+            "scenario": "rts-switch-with-traffic",
+            "faults": [
+              "defect-rts-gateway-refuses"
+            ]
+          },
+          {
+            "scenario": "rts-switch-with-traffic",
+            "faults": [
+              "defect-rts-blue-refuses-late"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-rts-every-request-committed",
+      "kind": "temporal",
+      "models": "rel-6332",
+      "statement": "Every request sent for the tenant during a release is committed exactly once by one of the colours, whether the switch completes, is interrupted or is abandoned.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "rts-switch-with-traffic",
+          "rts-readiness-shallow",
+          "rts-crash-mid-switch",
+          "rts-crash-mid-switch-green-lost"
+        ],
+        "expr": "rts-blue.acked + rts-green.acked == rts-gateway.sent",
+        "negatives": [
+          {
+            "scenario": "rts-switch-with-traffic",
+            "faults": [
+              "defect-rts-blue-drops-late"
+            ]
+          },
+          {
+            "scenario": "rts-crash-mid-switch",
+            "faults": [
+              "rts-recovery-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-rts-activate-only-ready",
+      "kind": "invariant",
+      "models": "rel-6331",
+      "statement": "The new colour is activated for a tenant only when its readiness found the store of the cell, the control directory and the key service answering.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "rts-readiness-shallow",
+          "rts-switch-with-traffic",
+          "rts-crash-mid-switch-green-lost"
+        ],
+        "expr": "rts-green.serving => rts-directory.activatedWithDeps",
+        "negatives": [
+          {
+            "scenario": "rts-readiness-shallow",
+            "faults": [
+              "defect-rts-readiness-liveness"
+            ]
+          },
+          {
+            "scenario": "rts-switch-with-traffic",
+            "faults": [
+              "defect-rts-green-self-activate"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-rts-interrupted-switch-ends-served",
+      "kind": "temporal",
+      "models": "rel-6335",
+      "statement": "A switch whose controller stopped ends with exactly one colour writing for the tenant: the new one if it is still ready, else the old one, unfenced under a new generation.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "rts-crash-mid-switch",
+          "rts-crash-mid-switch-green-lost"
+        ],
+        "expr": "(rts-blue.serving || rts-green.serving) && !(rts-blue.serving && rts-green.serving)",
+        "negatives": [
+          {
+            "scenario": "rts-crash-mid-switch",
+            "faults": [
+              "rts-recovery-disabled"
+            ]
+          },
+          {
+            "scenario": "rts-crash-mid-switch-green-lost",
+            "faults": [
+              "rts-recovery-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-mw-switch-after-expand",
+      "kind": "invariant",
+      "models": "mig-6331",
+      "statement": "No tenant is switched to the new colour before its expansion committed, on either backend.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "mw-waves-complete",
+          "mw-failed-wave",
+          "mw-canary-fails"
+        ],
+        "expr": "(mw-controller.colourC == 'n1' => mw-runner.layoutC == 2) && (mw-controller.colourA == 'n1' => mw-runner.layoutA == 2) && (mw-controller.colourB == 'n1' => mw-runner.layoutB == 2) && (mw-controller.colourD == 'n1' => mw-runner.layoutD == 2)",
+        "negatives": [
+          {
+            "scenario": "mw-waves-complete",
+            "faults": [
+              "defect-mw-switch-before-expand"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-mw-failed-tenant-stays",
+      "kind": "invariant",
+      "models": "mig-6331",
+      "statement": "A tenant whose expansion failed keeps its previous layout and stays on the old colour.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "mw-waves-complete",
+          "mw-failed-wave",
+          "mw-canary-fails"
+        ],
+        "expr": "(mw-controller.outC == 'failed' => mw-runner.layoutC == 1 && mw-controller.colourC == 'n') && (mw-controller.outA == 'failed' => mw-runner.layoutA == 1 && mw-controller.colourA == 'n') && (mw-controller.outB == 'failed' => mw-runner.layoutB == 1 && mw-controller.colourB == 'n') && (mw-controller.outD == 'failed' => mw-runner.layoutD == 1 && mw-controller.colourD == 'n')",
+        "negatives": [
+          {
+            "scenario": "mw-failed-wave",
+            "faults": [
+              "defect-mw-half-applied"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-mw-failed-wave-stops",
+      "kind": "invariant",
+      "models": "ops-323",
+      "statement": "Once a wave failed beyond its limit, no tenant of a later wave is expanded.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "mw-waves-complete",
+          "mw-failed-wave",
+          "mw-canary-fails"
+        ],
+        "expr": "(mw-controller.failed1 > 0 || mw-controller.outC == 'failed') => mw-runner.layoutD == 1",
+        "negatives": [
+          {
+            "scenario": "mw-failed-wave",
+            "faults": [
+              "defect-mw-continue-after-failure-ok",
+              "defect-mw-continue-after-failure-b"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-mw-canary-first",
+      "kind": "invariant",
+      "models": "rel-6336",
+      "statement": "No tenant outside the canary set is expanded before the canary set held the criteria of the release record.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "mw-waves-complete",
+          "mw-failed-wave",
+          "mw-canary-fails"
+        ],
+        "expr": "(mw-runner.layoutA == 2 || mw-runner.layoutB == 2 || mw-runner.layoutD == 2) => mw-controller.canaryHealthy",
+        "negatives": [
+          {
+            "scenario": "mw-waves-complete",
+            "faults": [
+              "defect-mw-skip-canary"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-mw-step-completes",
+      "kind": "temporal",
+      "models": "mig-6330",
+      "statement": "A migration step with no failing tenant expands and switches every wave, on SQLite and PostgreSQL cells.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "mw-waves-complete"
+        ],
+        "occurs": {
+          "event": "mw-step-completed"
+        },
+        "negatives": [
+          {
+            "scenario": "mw-waves-complete",
+            "faults": [
+              "mw-soak-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-sf-every-format-readable",
+      "kind": "invariant",
+      "models": "arc-6332",
+      "statement": "During a release, release N and release N+1 can each read every stored record, whichever of them wrote it, and after a switch back N reads everything N+1 wrote.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "sf-n-reads-n1-data",
+          "sf-rollback-after-expand",
+          "sf-expand-migrate-contract",
+          "sf-first-release-keeping-unknown-fields"
+        ],
+        "expr": "sf-tenant.decoded == sf-tenant.decodes",
+        "negatives": [
+          {
+            "scenario": "sf-n-reads-n1-data",
+            "faults": [
+              "defect-sf-write-new-format-early"
+            ]
+          },
+          {
+            "scenario": "sf-rollback-after-expand",
+            "faults": [
+              "defect-sf-raise-unchecked"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-sf-reads-latest",
+      "kind": "invariant",
+      "models": "mig-6335",
+      "statement": "Every read returns the last acknowledged value, through the expand phase, a switch back to N, the migrate phase and the contract.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "sf-n-reads-n1-data",
+          "sf-rollback-after-expand",
+          "sf-expand-migrate-contract",
+          "sf-first-release-keeping-unknown-fields"
+        ],
+        "expr": "sf-tenant.freshReads == sf-tenant.reads",
+        "negatives": [
+          {
+            "scenario": "sf-rollback-after-expand",
+            "faults": [
+              "defect-sf-no-dual-write"
+            ]
+          },
+          {
+            "scenario": "sf-expand-migrate-contract",
+            "faults": [
+              "defect-sf-contract-early"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-sf-unknown-field-kept",
+      "kind": "invariant",
+      "models": "arc-6331",
+      "statement": "A field written by release N+1 survives a write-back by release N, which does not know it: N keeps unknown fields, and when N is a release that drops them, N+1 writes no additive field until N is retired.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "sf-n-reads-n1-data",
+          "sf-rollback-after-expand",
+          "sf-expand-migrate-contract",
+          "sf-first-release-keeping-unknown-fields"
+        ],
+        "expr": "sf-tenant.xVal == sf-tenant.xWritten",
+        "negatives": [
+          {
+            "scenario": "sf-first-release-keeping-unknown-fields",
+            "faults": [
+              "defect-sf-additive-before-preserved"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-sf-rollback-after-expand-served",
+      "kind": "invariant",
+      "models": "mig-6333",
+      "statement": "After the expanding step of N+1, release N still serves the tenant: a switch back is never refused because of a step whose readable-by N meets.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "sf-rollback-after-expand",
+          "sf-n-reads-n1-data",
+          "sf-first-release-keeping-unknown-fields"
+        ],
+        "expr": "sf-tenant.rollbacksServed == sf-tenant.rollbacks",
+        "negatives": [
+          {
+            "scenario": "sf-rollback-after-expand",
+            "faults": [
+              "defect-sf-older-binary-refuses-newer-layout"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-sf-contract-completes",
+      "kind": "temporal",
+      "models": "mig-6334",
+      "statement": "Expand, migrate and contract reach the contracted layout once N is retired.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "sf-expand-migrate-contract"
+        ],
+        "occurs": {
+          "event": "sf-contracted"
+        },
+        "negatives": [
+          {
+            "scenario": "sf-expand-migrate-contract",
+            "faults": [
+              "sf-raise-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-jq-undecodable-does-not-block",
+      "kind": "temporal",
+      "models": "sch-6330",
+      "statement": "A job that cannot be decoded does not keep the other jobs of its tenant from running.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "jq-undecodable-row",
+          "jq-newer-format-job"
+        ],
+        "expr": "jq-worker.q2 == 'done'",
+        "negatives": [
+          {
+            "scenario": "jq-undecodable-row",
+            "faults": [
+              "defect-jq-retry-head"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-jq-undecodable-kept",
+      "kind": "invariant",
+      "models": "sch-6330",
+      "statement": "A job that cannot be decoded leaves the queue only into quarantine, and leaves quarantine only by an operator release or a discard recorded in the audit store; it is never deleted silently.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "jq-undecodable-row",
+          "jq-newer-format-job",
+          "jq-released-after-fix",
+          "jq-discarded-after-review"
+        ],
+        "expr": "jq-worker.q1 == 'discarded' => jq-worker.discardAudited",
+        "negatives": [
+          {
+            "scenario": "jq-undecodable-row",
+            "faults": [
+              "defect-jq-drop-bad"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-jq-newer-format-not-run",
+      "kind": "invariant",
+      "models": "sch-6331",
+      "statement": "A job in a format newer than the worker reads is neither run nor quarantined by that worker; it waits in the queue for a reader that knows it.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "jq-newer-format-job"
+        ],
+        "expr": "jq-worker.j3Newer => (jq-worker.q3 != 'done' && jq-worker.q3 != 'quarantined')",
+        "negatives": [
+          {
+            "scenario": "jq-newer-format-job",
+            "faults": [
+              "defect-jq-run-newer-lossy"
+            ]
+          },
+          {
+            "scenario": "jq-newer-format-job",
+            "faults": [
+              "defect-jq-quarantine-newer"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-jq-quarantined-job-runs-after-fix",
+      "kind": "temporal",
+      "models": "sch-6332",
+      "statement": "A quarantined job runs once a release decodes it and an operator releases it.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "jq-released-after-fix"
+        ],
+        "expr": "jq-worker.q1 == 'done'",
+        "negatives": [
+          {
+            "scenario": "jq-released-after-fix",
+            "faults": [
+              "defect-jq-drop-bad"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ju-decision-change-does-not-block",
+      "kind": "temporal",
+      "models": "mig-6337",
+      "statement": "A release whose kernel decides a recorded intent differently still serves the tenant, with the state its journal records.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "ju-decision-changed"
+        ],
+        "expr": "ju-tenant.servedByNew",
+        "negatives": [
+          {
+            "scenario": "ju-decision-changed",
+            "faults": [
+              "defect-ju-replay-intents"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ju-damaged-journal-refused",
+      "kind": "invariant",
+      "models": "mig-6337",
+      "statement": "A tenant is served by a new release only when its recorded changes reach the recorded hash under that release.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "ju-journal-damaged",
+          "ju-decision-changed"
+        ],
+        "expr": "ju-tenant.servedByNew => ju-tenant.changeSum == ju-tenant.recordedHash",
+        "negatives": [
+          {
+            "scenario": "ju-journal-damaged",
+            "faults": [
+              "defect-ju-serve-unchecked"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-ju-divergence-reported",
+      "kind": "temporal",
+      "models": "mig-6337",
+      "statement": "A decision that the new kernel takes differently is reported by the differential check.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "ju-decision-changed"
+        ],
+        "occurs": {
+          "event": "ju-divergence-reported"
+        },
+        "negatives": [
+          {
+            "scenario": "ju-decision-changed",
+            "faults": [
+              "ju-differential-disabled"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-database-commit"
+      ],
+      "faultBasis": "fault"
     }
   ],
   "uiScenarios": [
@@ -26295,6 +26980,438 @@
       "name": "Erasure receipt deferred",
       "description": "The receipt is held until the last copy outside the key expires, and its date is stated.",
       "delivery": "at-most-once"
+    },
+    {
+      "id": "rts-request",
+      "name": "Request for the tenant",
+      "description": "A client sends a write for the tenant to the gateway.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "rts-blue-write",
+      "name": "Write routed to the old colour",
+      "description": "The gateway routes a write of the tenant to the colour of release N.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "rts-green-write",
+      "name": "Write routed to the new colour",
+      "description": "The gateway routes a write of the tenant to the colour of release N+1.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "rts-readiness",
+      "name": "Readiness of the new colour",
+      "description": "The new colour reports its readiness for the tenant: deps is true only when the store of the cell of the tenant, the control directory and the key service answered a real round trip and the layout of the tenant is one it reads (REL-6331).",
+      "delivery": "at-least-once",
+      "payload": [
+        {
+          "name": "deps",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": "rts-switch-requested",
+      "name": "Switch of the tenant requested",
+      "description": "The release controller asks to switch the writer of the tenant to the new colour.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "rts-switch-refused",
+      "name": "Switch refused",
+      "description": "The switch was refused because the new colour is not ready for the tenant.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "rts-hold",
+      "name": "Hold the requests of the tenant",
+      "description": "The gateway holds new requests of the tenant until the switch ends.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "rts-fence",
+      "name": "Fence the old colour",
+      "description": "The directory granted the tenant a new writer generation; the old colour commits nothing under the old one and reports when it has drained.",
+      "delivery": "at-least-once",
+      "payload": [
+        {
+          "name": "gen",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "rts-drained",
+      "name": "Old colour drained",
+      "description": "The old colour has finished or handed back every write it held for the tenant.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "rts-handback",
+      "name": "Write handed back",
+      "description": "A fenced colour returns an uncommitted write to the gateway instead of refusing it.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "rts-activate",
+      "name": "Activate the new colour",
+      "description": "The directory names the new colour as the writer of the tenant under the new generation.",
+      "delivery": "at-least-once",
+      "payload": [
+        {
+          "name": "gen",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "rts-unfence",
+      "name": "Unfence the old colour",
+      "description": "The directory names the old colour as the writer again, under a new generation.",
+      "delivery": "at-least-once",
+      "payload": [
+        {
+          "name": "gen",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "rts-release",
+      "name": "Release the held requests",
+      "description": "The gateway releases the requests it held to the colour that now writes for the tenant.",
+      "delivery": "at-least-once",
+      "payload": [
+        {
+          "name": "colour",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "rts-flush",
+      "name": "Held requests delivered",
+      "description": "The held requests of the tenant reach the colour that writes for it.",
+      "delivery": "at-least-once",
+      "payload": [
+        {
+          "name": "n",
+          "type": "u64"
+        },
+        {
+          "name": "colour",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "rts-refused",
+      "name": "Write refused",
+      "description": "A write of the tenant was refused.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "rts-switched",
+      "name": "Tenant switched",
+      "description": "The writer of the tenant is the new colour.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "rts-switch-rolled-back",
+      "name": "Switch rolled back",
+      "description": "The switch was abandoned and the old colour writes for the tenant again.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "rts-controller-crashed",
+      "name": "Release controller stopped",
+      "description": "The release controller stopped during the switch.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "rts-controller-restarted",
+      "name": "Release controller restarted",
+      "description": "The release controller restarted and reads the switch record.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "mw-step-started",
+      "name": "Migration step started",
+      "description": "The release controller starts the expanding migration step of a release, after the new colour is verified (REL-5851).",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "mw-expand",
+      "name": "Expand one tenant",
+      "description": "The migration runner applies the expanding steps to one tenant: on a SQLite cell on the cell host, one transaction per tenant file; on a PostgreSQL cell as a migration job against the server of the cell, one transaction per tenant schema.",
+      "delivery": "at-least-once",
+      "payload": [
+        {
+          "name": "tenant",
+          "type": "string"
+        },
+        {
+          "name": "backend",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "mw-expanded",
+      "name": "Tenant expanded",
+      "description": "The expanding steps committed for the tenant.",
+      "delivery": "at-least-once",
+      "payload": [
+        {
+          "name": "tenant",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "mw-expand-failed",
+      "name": "Tenant expansion failed",
+      "description": "The expanding steps failed for the tenant and their transaction rolled back.",
+      "delivery": "at-least-once",
+      "payload": [
+        {
+          "name": "tenant",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "mw-layout-broken",
+      "name": "A layout step fails for a tenant",
+      "description": "A step of the layout change cannot be applied to the data of this tenant.",
+      "delivery": "at-least-once",
+      "payload": [
+        {
+          "name": "tenant",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "mw-canary-healthy",
+      "name": "Canary criteria held",
+      "description": "The canary tenants ran on the new colour for the soak of the release record without breaching its criteria.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "mw-step-completed",
+      "name": "Migration step completed",
+      "description": "Every wave expanded and switched.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "mw-step-stopped",
+      "name": "Migration step stopped",
+      "description": "A wave exceeded its failure limit; no later wave starts.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "sf-expanded",
+      "name": "Layout expanded",
+      "description": "The expanding step of release N+1 committed for the tenant: the new column exists beside the old one. Its readable-by is release N.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "sf-switch",
+      "name": "Writer switched to the new colour",
+      "description": "The writer of the tenant is the colour of release N+1.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "sf-rollback",
+      "name": "Switch back to release N",
+      "description": "The release controller switches the writer of the tenant back to the colour of release N.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "sf-write",
+      "name": "Write of the record",
+      "description": "A write of the record: val is the value of the field that changes representation, x the value of a field only release N+1 knows (an additive field).",
+      "delivery": "at-least-once",
+      "payload": [
+        {
+          "name": "val",
+          "type": "u64"
+        },
+        {
+          "name": "x",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "id": "sf-read",
+      "name": "Read of the record",
+      "description": "A read of the record served by the colour named.",
+      "delivery": "at-least-once",
+      "payload": [
+        {
+          "name": "by",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "sf-retire-n",
+      "name": "Release N retired",
+      "description": "The warm window of release N ended (REL-569): N no longer runs and is no longer a rollback target.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "sf-raise-write-version",
+      "name": "Raise the write version",
+      "description": "The release controller asks to raise the write version of the record kind to 2 in the control directory.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "sf-write-version-refused",
+      "name": "Write version not raised",
+      "description": "A binary that does not read the new version is live or a rollback target.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "sf-backfill",
+      "name": "Migrate phase",
+      "description": "A migration run re-encodes the stored records of the tenant in the write version.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "sf-contract",
+      "name": "Contract requested",
+      "description": "The contracting step (dropping the old column) is requested, in a release of its own (REL-574).",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "sf-contracted",
+      "name": "Contracted",
+      "description": "The old representation was removed.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "sf-contract-refused",
+      "name": "Contract refused",
+      "description": "A record is still in the old format, or a binary that reads only the old representation is live or a rollback target.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "sf-rollback-refused",
+      "name": "Switch back refused",
+      "description": "The older binary refused to serve the tenant.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "jq-row-corrupted",
+      "name": "A job row cannot be decoded",
+      "description": "Job j1 of the tenant is stored in bytes no reader can decode.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "jq-row-newer",
+      "name": "A job row is in a newer format",
+      "description": "Job j3 of the tenant is stored in a format version above what this worker reads.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "jq-poll",
+      "name": "Worker polls the queue",
+      "description": "The automation worker takes the next due job of the tenant in queue order.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "jq-quarantined",
+      "name": "Job quarantined",
+      "description": "A job that could not be decoded was moved to quarantine, with its raw bytes and the reason, and an alarm raised.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "jq-parked",
+      "name": "Job left for a newer reader",
+      "description": "A job in a newer format than the worker reads is left in the queue unleased, with an alarm.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "jq-decoder-fixed",
+      "name": "Decoder fixed",
+      "description": "A release that decodes the quarantined row is live.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "jq-quarantine-released",
+      "name": "Quarantined job released",
+      "description": "An operator releases the quarantined job back to the queue.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "jq-reader-upgraded",
+      "name": "Worker reads the newer format",
+      "description": "The worker of a release that reads the newer format takes over.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "ju-kernel-decides-differently",
+      "name": "New kernel decides an intent differently",
+      "description": "The kernel of the new release decides one intent of the journal of the tenant differently from the kernel that recorded it (a fix or a change of behaviour).",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "ju-entry-damaged",
+      "name": "A recorded change is damaged",
+      "description": "A recorded change of the journal of the tenant is damaged.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "ju-upgrade-requested",
+      "name": "Serve under the new kernel",
+      "description": "The release asks to serve the tenant under its kernel version.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "ju-served-by-new",
+      "name": "Served by the new kernel",
+      "description": "The tenant is served under the new kernel version.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "ju-serve-refused",
+      "name": "New kernel refused",
+      "description": "The journal of the tenant did not reproduce its recorded hash under the new release.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "ju-differential-run",
+      "name": "Differential re-decision",
+      "description": "A background job re-decides the journal intents of the tenant under the new kernel, off the serving path.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "ju-divergence-reported",
+      "name": "Divergence reported",
+      "description": "The re-decision of an intent under the new kernel differs from the recorded change; reported with the entry, never applied.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "rts-request-refused",
+      "name": "Request refused",
+      "description": "The gateway answered a request of the tenant with a refusal (an answer to retry counts).",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "sf-n-predates-preservation",
+      "name": "Release N drops unknown fields",
+      "description": "Release N was built before D-6332: it decodes stored values into closed structures and drops the fields it does not know when it writes them back.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "jq-discard-requested",
+      "name": "Operator discards a quarantined job",
+      "description": "An operator discards a quarantined job; the discard is recorded in the platform audit store (SCH-6332).",
+      "delivery": "at-least-once"
     }
   ],
   "behaviors": [
@@ -74855,6 +75972,2788 @@
           ]
         }
       ]
+    },
+    {
+      "id": "rts-gateway",
+      "name": "Tenant writer switch: gateway",
+      "subject": "gateway",
+      "initial": "rtsg-pass",
+      "description": "The gateway routes each write of one tenant to the colour the directory names as its writer. During a switch it holds the requests of the tenant and releases them to the colour that writes after the switch, so no request is refused because of the switch (REL-6333). A write that a fenced colour hands back is held or routed again, never refused. It counts the requests it accepted (routed to a writer or held); a refusal by a colour takes one back.",
+      "variables": [
+        {
+          "name": "colour",
+          "initial": "blue",
+          "type": "string"
+        },
+        {
+          "name": "held",
+          "initial": 0,
+          "type": "number"
+        },
+        {
+          "name": "sent",
+          "initial": 0,
+          "type": "number"
+        },
+        {
+          "name": "refused",
+          "initial": 0,
+          "type": "number"
+        },
+        {
+          "name": "accepted",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "rtsg-pass",
+          "name": "Routing"
+        },
+        {
+          "id": "rtsg-holding",
+          "name": "Holding the requests of the tenant"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "rtsg-refuse-during-switch",
+          "from": "rtsg-holding",
+          "to": "rtsg-holding",
+          "on": "rts-request",
+          "effects": [
+            {
+              "set": "sent",
+              "to": "sent + 1"
+            },
+            {
+              "set": "refused",
+              "to": "refused + 1"
+            },
+            {
+              "emit": "rts-request-refused"
+            }
+          ],
+          "faultOnly": true,
+          "description": "Defect: refuses requests during the switch with an answer to retry, as the read-only window of a move does."
+        },
+        {
+          "id": "rtsg-hold",
+          "from": "rtsg-holding",
+          "to": "rtsg-holding",
+          "on": "rts-request",
+          "effects": [
+            {
+              "set": "sent",
+              "to": "sent + 1"
+            },
+            {
+              "set": "accepted",
+              "to": "accepted + 1"
+            },
+            {
+              "set": "held",
+              "to": "held + 1"
+            }
+          ]
+        },
+        {
+          "id": "rtsg-route-blue",
+          "from": "rtsg-pass",
+          "to": "rtsg-pass",
+          "on": "rts-request",
+          "effects": [
+            {
+              "set": "sent",
+              "to": "sent + 1"
+            },
+            {
+              "set": "accepted",
+              "to": "accepted + 1"
+            },
+            {
+              "emit": "rts-blue-write",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ],
+          "guard": "colour == 'blue'"
+        },
+        {
+          "id": "rtsg-route-green",
+          "from": "rtsg-pass",
+          "to": "rtsg-pass",
+          "on": "rts-request",
+          "effects": [
+            {
+              "set": "sent",
+              "to": "sent + 1"
+            },
+            {
+              "set": "accepted",
+              "to": "accepted + 1"
+            },
+            {
+              "emit": "rts-green-write",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ],
+          "guard": "colour == 'green'"
+        },
+        {
+          "id": "rtsg-begin-hold",
+          "from": "rtsg-pass",
+          "to": "rtsg-holding",
+          "on": "rts-hold",
+          "effects": []
+        },
+        {
+          "id": "rtsg-handback-held",
+          "from": "rtsg-holding",
+          "to": "rtsg-holding",
+          "on": "rts-handback",
+          "effects": [
+            {
+              "set": "held",
+              "to": "held + 1"
+            }
+          ]
+        },
+        {
+          "id": "rtsg-handback-blue",
+          "from": "rtsg-pass",
+          "to": "rtsg-pass",
+          "on": "rts-handback",
+          "effects": [
+            {
+              "emit": "rts-blue-write",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ],
+          "guard": "colour == 'blue'"
+        },
+        {
+          "id": "rtsg-handback-green",
+          "from": "rtsg-pass",
+          "to": "rtsg-pass",
+          "on": "rts-handback",
+          "effects": [
+            {
+              "emit": "rts-green-write",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ],
+          "guard": "colour == 'green'"
+        },
+        {
+          "id": "rtsg-release",
+          "from": "rtsg-holding",
+          "to": "rtsg-pass",
+          "on": "rts-release",
+          "effects": [
+            {
+              "set": "colour",
+              "to": "event.colour"
+            },
+            {
+              "emit": "rts-flush",
+              "payload": {
+                "n": "held",
+                "colour": "event.colour"
+              },
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            },
+            {
+              "set": "held",
+              "to": "0"
+            }
+          ]
+        },
+        {
+          "id": "rtsg-count-refused-pass",
+          "from": "rtsg-pass",
+          "to": "rtsg-pass",
+          "on": "rts-refused",
+          "effects": [
+            {
+              "set": "accepted",
+              "to": "accepted - 1"
+            },
+            {
+              "set": "refused",
+              "to": "refused + 1"
+            },
+            {
+              "emit": "rts-request-refused"
+            }
+          ]
+        },
+        {
+          "id": "rtsg-count-refused-holding",
+          "from": "rtsg-holding",
+          "to": "rtsg-holding",
+          "on": "rts-refused",
+          "effects": [
+            {
+              "set": "accepted",
+              "to": "accepted - 1"
+            },
+            {
+              "set": "refused",
+              "to": "refused + 1"
+            },
+            {
+              "emit": "rts-request-refused"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rts-blue",
+      "name": "Tenant writer switch: old colour",
+      "subject": "runtime",
+      "initial": "rtsb-serving",
+      "description": "The colour of release N, the writer of the tenant before the switch. Fenced under a new generation it commits nothing more, hands back every write that reaches it, and reports that it has drained. Unfenced after an abandoned switch it writes again.",
+      "variables": [
+        {
+          "name": "serving",
+          "initial": true,
+          "type": "boolean"
+        },
+        {
+          "name": "acked",
+          "initial": 0,
+          "type": "number"
+        },
+        {
+          "name": "gen",
+          "initial": 1,
+          "type": "number"
+        }
+      ],
+      "states": [
+        {
+          "id": "rtsb-serving",
+          "name": "Writer of the tenant"
+        },
+        {
+          "id": "rtsb-fenced",
+          "name": "Fenced"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "rtsb-ignore-fence",
+          "from": "rtsb-serving",
+          "to": "rtsb-serving",
+          "on": "rts-fence",
+          "effects": [
+            {
+              "emit": "rts-drained",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ],
+          "faultOnly": true,
+          "description": "Defect: reports drained but keeps writing under the old generation (no generation check on commit)."
+        },
+        {
+          "id": "rtsb-write",
+          "from": "rtsb-serving",
+          "to": "rtsb-serving",
+          "on": "rts-blue-write",
+          "effects": [
+            {
+              "set": "acked",
+              "to": "acked + 1"
+            }
+          ]
+        },
+        {
+          "id": "rtsb-fence",
+          "from": "rtsb-serving",
+          "to": "rtsb-fenced",
+          "on": "rts-fence",
+          "effects": [
+            {
+              "set": "serving",
+              "to": false
+            },
+            {
+              "set": "gen",
+              "to": "event.gen"
+            },
+            {
+              "emit": "rts-drained",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "rtsb-fence-again",
+          "from": "rtsb-fenced",
+          "to": "rtsb-fenced",
+          "on": "rts-fence",
+          "effects": [
+            {
+              "emit": "rts-drained",
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ]
+        },
+        {
+          "id": "rtsb-refuse-late",
+          "from": "rtsb-fenced",
+          "to": "rtsb-fenced",
+          "on": "rts-blue-write",
+          "effects": [
+            {
+              "emit": "rts-refused"
+            }
+          ],
+          "faultOnly": true,
+          "description": "Defect: answers a write that reaches the fenced colour as not committed, as the fenced writer of D-PERF-1 does after its retakes."
+        },
+        {
+          "id": "rtsb-drop-late",
+          "from": "rtsb-fenced",
+          "to": "rtsb-fenced",
+          "on": "rts-blue-write",
+          "effects": [],
+          "faultOnly": true,
+          "description": "Defect: a write that reaches the fenced colour is neither committed nor handed back."
+        },
+        {
+          "id": "rtsb-handback",
+          "from": "rtsb-fenced",
+          "to": "rtsb-fenced",
+          "on": "rts-blue-write",
+          "effects": [
+            {
+              "emit": "rts-handback"
+            }
+          ]
+        },
+        {
+          "id": "rtsb-unfence",
+          "from": "rtsb-fenced",
+          "to": "rtsb-serving",
+          "on": "rts-unfence",
+          "effects": [
+            {
+              "set": "serving",
+              "to": true
+            },
+            {
+              "set": "gen",
+              "to": "event.gen"
+            }
+          ]
+        },
+        {
+          "id": "rtsb-flush",
+          "from": "rtsb-serving",
+          "to": "rtsb-serving",
+          "on": "rts-flush",
+          "effects": [
+            {
+              "set": "acked",
+              "to": "acked + event.n"
+            }
+          ],
+          "guard": "event.colour == 'blue'"
+        }
+      ]
+    },
+    {
+      "id": "rts-green",
+      "name": "Tenant writer switch: new colour",
+      "subject": "runtime",
+      "initial": "rtsn-standby",
+      "description": "The colour of release N+1. It runs beside the old colour against the same cells and takes no tenant on its own: it writes for the tenant only once the directory activates it under the new generation.",
+      "variables": [
+        {
+          "name": "serving",
+          "initial": false,
+          "type": "boolean"
+        },
+        {
+          "name": "acked",
+          "initial": 0,
+          "type": "number"
+        }
+      ],
+      "states": [
+        {
+          "id": "rtsn-standby",
+          "name": "Running, not the writer"
+        },
+        {
+          "id": "rtsn-active",
+          "name": "Writer of the tenant"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "rtsn-self-activate",
+          "from": "rtsn-standby",
+          "to": "rtsn-active",
+          "on": "rts-readiness",
+          "effects": [
+            {
+              "set": "serving",
+              "to": true
+            }
+          ],
+          "faultOnly": true,
+          "description": "Defect: takes the tenant as soon as it runs, by rotating the generation on its first batch (the lazy, unconditional takeover of D-PERF-1)."
+        },
+        {
+          "id": "rtsn-activate",
+          "from": "rtsn-standby",
+          "to": "rtsn-active",
+          "on": "rts-activate",
+          "effects": [
+            {
+              "set": "serving",
+              "to": true
+            }
+          ]
+        },
+        {
+          "id": "rtsn-write",
+          "from": "rtsn-active",
+          "to": "rtsn-active",
+          "on": "rts-green-write",
+          "effects": [
+            {
+              "set": "acked",
+              "to": "acked + 1"
+            }
+          ]
+        },
+        {
+          "id": "rtsn-handback",
+          "from": "rtsn-standby",
+          "to": "rtsn-standby",
+          "on": "rts-green-write",
+          "effects": [
+            {
+              "emit": "rts-handback"
+            }
+          ]
+        },
+        {
+          "id": "rtsn-flush",
+          "from": "rtsn-active",
+          "to": "rtsn-active",
+          "on": "rts-flush",
+          "effects": [
+            {
+              "set": "acked",
+              "to": "acked + event.n"
+            }
+          ],
+          "guard": "event.colour == 'green'"
+        }
+      ]
+    },
+    {
+      "id": "rts-directory",
+      "name": "Tenant writer switch: directory and release controller",
+      "subject": "control-plane",
+      "initial": "rtsd-blue",
+      "description": "The control directory and the release controller for the switch of one tenant writer between colours (D-6331). The switch reuses the writer generation of the move (D-8302): the directory grants a new generation, the gateway holds the requests of the tenant, the old colour is fenced and drains, and the new colour is activated; only a new colour whose readiness checked its real dependencies is activated (REL-6331). A restarted controller fences again (idempotent) and then completes the switch if the new colour is still ready, or abandons it and unfences the old colour under a new generation.",
+      "variables": [
+        {
+          "name": "greenReady",
+          "initial": false,
+          "type": "boolean"
+        },
+        {
+          "name": "depsOk",
+          "initial": false,
+          "type": "boolean"
+        },
+        {
+          "name": "activatedWithDeps",
+          "initial": false,
+          "type": "boolean"
+        },
+        {
+          "name": "generation",
+          "initial": 1,
+          "type": "number"
+        },
+        {
+          "name": "writer",
+          "initial": "blue",
+          "type": "string"
+        }
+      ],
+      "states": [
+        {
+          "id": "rtsd-blue",
+          "name": "Old colour writes"
+        },
+        {
+          "id": "rtsd-draining",
+          "name": "Old colour fenced, draining"
+        },
+        {
+          "id": "rtsd-crashed",
+          "name": "Controller stopped"
+        },
+        {
+          "id": "rtsd-green",
+          "name": "New colour writes"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "rtsd-ready-liveness",
+          "from": "rtsd-blue",
+          "to": "rtsd-blue",
+          "on": "rts-readiness",
+          "effects": [
+            {
+              "set": "depsOk",
+              "to": "event.deps"
+            },
+            {
+              "set": "greenReady",
+              "to": true
+            }
+          ],
+          "faultOnly": true,
+          "description": "Defect: readiness reports a running process, not its dependencies."
+        },
+        {
+          "id": "rtsd-ready",
+          "from": "rtsd-blue",
+          "to": "rtsd-blue",
+          "on": "rts-readiness",
+          "effects": [
+            {
+              "set": "depsOk",
+              "to": "event.deps"
+            },
+            {
+              "set": "greenReady",
+              "to": "event.deps"
+            }
+          ]
+        },
+        {
+          "id": "rtsd-ready-draining",
+          "from": "rtsd-draining",
+          "to": "rtsd-draining",
+          "on": "rts-readiness",
+          "effects": [
+            {
+              "set": "depsOk",
+              "to": "event.deps"
+            },
+            {
+              "set": "greenReady",
+              "to": "event.deps"
+            }
+          ]
+        },
+        {
+          "id": "rtsd-ready-crashed",
+          "from": "rtsd-crashed",
+          "to": "rtsd-crashed",
+          "on": "rts-readiness",
+          "effects": [
+            {
+              "set": "depsOk",
+              "to": "event.deps"
+            },
+            {
+              "set": "greenReady",
+              "to": "event.deps"
+            }
+          ]
+        },
+        {
+          "id": "rtsd-switch-refused",
+          "from": "rtsd-blue",
+          "to": "rtsd-blue",
+          "on": "rts-switch-requested",
+          "effects": [
+            {
+              "emit": "rts-switch-refused"
+            }
+          ],
+          "guard": "!greenReady"
+        },
+        {
+          "id": "rtsd-switch",
+          "from": "rtsd-blue",
+          "to": "rtsd-draining",
+          "on": "rts-switch-requested",
+          "effects": [
+            {
+              "set": "generation",
+              "to": "generation + 1"
+            },
+            {
+              "emit": "rts-hold"
+            },
+            {
+              "emit": "rts-fence",
+              "payload": {
+                "gen": "generation"
+              }
+            }
+          ],
+          "guard": "greenReady"
+        },
+        {
+          "id": "rtsd-activate",
+          "from": "rtsd-draining",
+          "to": "rtsd-green",
+          "on": "rts-drained",
+          "effects": [
+            {
+              "set": "writer",
+              "to": "'green'"
+            },
+            {
+              "set": "activatedWithDeps",
+              "to": "depsOk"
+            },
+            {
+              "emit": "rts-activate",
+              "payload": {
+                "gen": "generation"
+              }
+            },
+            {
+              "emit": "rts-release",
+              "payload": {
+                "colour": "'green'"
+              }
+            },
+            {
+              "emit": "rts-switched"
+            }
+          ],
+          "guard": "greenReady"
+        },
+        {
+          "id": "rtsd-abandon",
+          "from": "rtsd-draining",
+          "to": "rtsd-blue",
+          "on": "rts-drained",
+          "effects": [
+            {
+              "set": "generation",
+              "to": "generation + 1"
+            },
+            {
+              "emit": "rts-unfence",
+              "payload": {
+                "gen": "generation"
+              }
+            },
+            {
+              "emit": "rts-release",
+              "payload": {
+                "colour": "'blue'"
+              }
+            },
+            {
+              "emit": "rts-switch-rolled-back"
+            }
+          ],
+          "guard": "!greenReady"
+        },
+        {
+          "id": "rtsd-crash",
+          "from": "rtsd-draining",
+          "to": "rtsd-crashed",
+          "on": "rts-controller-crashed",
+          "effects": []
+        },
+        {
+          "id": "rtsd-recover",
+          "from": "rtsd-crashed",
+          "to": "rtsd-draining",
+          "on": "rts-controller-restarted",
+          "effects": [
+            {
+              "emit": "rts-fence",
+              "payload": {
+                "gen": "generation"
+              }
+            }
+          ],
+          "description": "The restarted controller reads the switch record and fences again; the drained report then completes or abandons the switch."
+        }
+      ]
+    },
+    {
+      "id": "mw-runner",
+      "name": "Migration waves: runner and tenant layouts",
+      "subject": "migration-job",
+      "initial": "mwr-ready",
+      "description": "The migration runner and the layouts of four tenants: c (the canary, on a SQLite cell), a (SQLite), b and d (PostgreSQL). Each expansion is one transaction per tenant, so a failed one leaves the layout as it was (MIG-555, MIG-565).",
+      "variables": [
+        {
+          "name": "broken",
+          "initial": "",
+          "type": "string"
+        },
+        {
+          "name": "layoutC",
+          "initial": 1,
+          "type": "number"
+        },
+        {
+          "name": "layoutA",
+          "initial": 1,
+          "type": "number"
+        },
+        {
+          "name": "layoutB",
+          "initial": 1,
+          "type": "number"
+        },
+        {
+          "name": "layoutD",
+          "initial": 1,
+          "type": "number"
+        }
+      ],
+      "states": [
+        {
+          "id": "mwr-ready",
+          "name": "Ready"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "mwr-break",
+          "from": "mwr-ready",
+          "to": "mwr-ready",
+          "on": "mw-layout-broken",
+          "effects": [
+            {
+              "set": "broken",
+              "to": "event.tenant"
+            }
+          ]
+        },
+        {
+          "id": "mwr-half-apply",
+          "from": "mwr-ready",
+          "to": "mwr-ready",
+          "on": "mw-expand",
+          "effects": [
+            {
+              "set": "layoutB",
+              "to": "2"
+            },
+            {
+              "emit": "mw-expand-failed",
+              "payload": {
+                "tenant": "event.tenant"
+              },
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ],
+          "guard": "event.tenant == broken && event.tenant == 'b'",
+          "faultOnly": true,
+          "description": "Defect: the failing step was not in the transaction of the tenant (a non-transactional statement), so the layout is left changed though the step failed."
+        },
+        {
+          "id": "mwr-fail",
+          "from": "mwr-ready",
+          "to": "mwr-ready",
+          "on": "mw-expand",
+          "effects": [
+            {
+              "emit": "mw-expand-failed",
+              "payload": {
+                "tenant": "event.tenant"
+              },
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ],
+          "guard": "event.tenant == broken"
+        },
+        {
+          "id": "mwr-expand-c",
+          "from": "mwr-ready",
+          "to": "mwr-ready",
+          "on": "mw-expand",
+          "effects": [
+            {
+              "set": "layoutC",
+              "to": "2"
+            },
+            {
+              "emit": "mw-expanded",
+              "payload": {
+                "tenant": "event.tenant"
+              },
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ],
+          "guard": "event.tenant != broken && event.tenant == 'c'"
+        },
+        {
+          "id": "mwr-expand-a",
+          "from": "mwr-ready",
+          "to": "mwr-ready",
+          "on": "mw-expand",
+          "effects": [
+            {
+              "set": "layoutA",
+              "to": "2"
+            },
+            {
+              "emit": "mw-expanded",
+              "payload": {
+                "tenant": "event.tenant"
+              },
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ],
+          "guard": "event.tenant != broken && event.tenant == 'a'"
+        },
+        {
+          "id": "mwr-expand-b",
+          "from": "mwr-ready",
+          "to": "mwr-ready",
+          "on": "mw-expand",
+          "effects": [
+            {
+              "set": "layoutB",
+              "to": "2"
+            },
+            {
+              "emit": "mw-expanded",
+              "payload": {
+                "tenant": "event.tenant"
+              },
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ],
+          "guard": "event.tenant != broken && event.tenant == 'b'"
+        },
+        {
+          "id": "mwr-expand-d",
+          "from": "mwr-ready",
+          "to": "mwr-ready",
+          "on": "mw-expand",
+          "effects": [
+            {
+              "set": "layoutD",
+              "to": "2"
+            },
+            {
+              "emit": "mw-expanded",
+              "payload": {
+                "tenant": "event.tenant"
+              },
+              "after": 1,
+              "source": {
+                "kind": "assumed",
+                "ref": "a-tick"
+              }
+            }
+          ],
+          "guard": "event.tenant != broken && event.tenant == 'd'"
+        }
+      ]
+    },
+    {
+      "id": "mw-controller",
+      "name": "Migration waves: release controller",
+      "subject": "release-controller",
+      "initial": "mwc-idle",
+      "description": "The explicit migration step of a release (MIG-6330, MIG-6331): the canary set first (tenant c), then the waves (a and b, then d). A tenant is switched to the new colour only once its expansion has committed (ARC-107); a tenant whose expansion failed stays on its layout and on the old colour; a wave whose failures exceed the limit of D-700 stops the step, and no later wave starts. In the model the limit of a wave of two is no failure. The colour switch of one tenant is the protocol of rts-directory, abstracted here as one assignment.",
+      "variables": [
+        {
+          "name": "canaryHealthy",
+          "initial": false,
+          "type": "boolean"
+        },
+        {
+          "name": "colourC",
+          "initial": "n",
+          "type": "string"
+        },
+        {
+          "name": "colourA",
+          "initial": "n",
+          "type": "string"
+        },
+        {
+          "name": "colourB",
+          "initial": "n",
+          "type": "string"
+        },
+        {
+          "name": "colourD",
+          "initial": "n",
+          "type": "string"
+        },
+        {
+          "name": "outC",
+          "initial": "",
+          "type": "string"
+        },
+        {
+          "name": "outA",
+          "initial": "",
+          "type": "string"
+        },
+        {
+          "name": "outB",
+          "initial": "",
+          "type": "string"
+        },
+        {
+          "name": "outD",
+          "initial": "",
+          "type": "string"
+        },
+        {
+          "name": "done1",
+          "initial": 0,
+          "type": "number"
+        },
+        {
+          "name": "failed1",
+          "initial": 0,
+          "type": "number"
+        }
+      ],
+      "states": [
+        {
+          "id": "mwc-idle",
+          "name": "Waiting for the step"
+        },
+        {
+          "id": "mwc-canary",
+          "name": "Expanding the canary set"
+        },
+        {
+          "id": "mwc-soak",
+          "name": "Canary soaking"
+        },
+        {
+          "id": "mwc-wave1",
+          "name": "Wave 1"
+        },
+        {
+          "id": "mwc-wave2",
+          "name": "Wave 2"
+        },
+        {
+          "id": "mwc-done",
+          "name": "Step complete"
+        },
+        {
+          "id": "mwc-stopped",
+          "name": "Step stopped"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "mwc-skip-canary",
+          "from": "mwc-idle",
+          "to": "mwc-wave1",
+          "on": "mw-step-started",
+          "effects": [
+            {
+              "emit": "mw-expand",
+              "payload": {
+                "tenant": "'a'",
+                "backend": "'sqlite'"
+              }
+            },
+            {
+              "emit": "mw-expand",
+              "payload": {
+                "tenant": "'b'",
+                "backend": "'postgresql'"
+              }
+            }
+          ],
+          "faultOnly": true,
+          "description": "Defect: expands every tenant at once, without a canary set."
+        },
+        {
+          "id": "mwc-start",
+          "from": "mwc-idle",
+          "to": "mwc-canary",
+          "on": "mw-step-started",
+          "effects": [
+            {
+              "emit": "mw-expand",
+              "payload": {
+                "tenant": "'c'",
+                "backend": "'sqlite'"
+              }
+            }
+          ]
+        },
+        {
+          "id": "mwc-canary-ok",
+          "from": "mwc-canary",
+          "to": "mwc-soak",
+          "on": "mw-expanded",
+          "effects": [
+            {
+              "set": "outC",
+              "to": "'ok'"
+            },
+            {
+              "set": "colourC",
+              "to": "'n1'"
+            }
+          ],
+          "guard": "event.tenant == 'c'"
+        },
+        {
+          "id": "mwc-canary-failed",
+          "from": "mwc-canary",
+          "to": "mwc-stopped",
+          "on": "mw-expand-failed",
+          "effects": [
+            {
+              "set": "outC",
+              "to": "'failed'"
+            },
+            {
+              "emit": "mw-step-stopped"
+            }
+          ],
+          "guard": "event.tenant == 'c'"
+        },
+        {
+          "id": "mwc-switch-early",
+          "from": "mwc-soak",
+          "to": "mwc-wave1",
+          "on": "mw-canary-healthy",
+          "effects": [
+            {
+              "set": "canaryHealthy",
+              "to": true
+            },
+            {
+              "set": "colourA",
+              "to": "'n1'"
+            },
+            {
+              "set": "colourB",
+              "to": "'n1'"
+            },
+            {
+              "emit": "mw-expand",
+              "payload": {
+                "tenant": "'a'",
+                "backend": "'sqlite'"
+              }
+            },
+            {
+              "emit": "mw-expand",
+              "payload": {
+                "tenant": "'b'",
+                "backend": "'postgresql'"
+              }
+            }
+          ],
+          "faultOnly": true,
+          "description": "Defect: switches the writers of the wave to the new colour when the wave starts, before their expansion has committed."
+        },
+        {
+          "id": "mwc-soaked",
+          "from": "mwc-soak",
+          "to": "mwc-wave1",
+          "on": "mw-canary-healthy",
+          "effects": [
+            {
+              "set": "canaryHealthy",
+              "to": true
+            },
+            {
+              "emit": "mw-expand",
+              "payload": {
+                "tenant": "'a'",
+                "backend": "'sqlite'"
+              }
+            },
+            {
+              "emit": "mw-expand",
+              "payload": {
+                "tenant": "'b'",
+                "backend": "'postgresql'"
+              }
+            }
+          ]
+        },
+        {
+          "id": "mwc-a-ok-continue-anyway",
+          "from": "mwc-wave1",
+          "to": "mwc-wave2",
+          "on": "mw-expanded",
+          "effects": [
+            {
+              "set": "outA",
+              "to": "'ok'"
+            },
+            {
+              "set": "colourA",
+              "to": "'n1'"
+            },
+            {
+              "set": "done1",
+              "to": "done1 + 1"
+            },
+            {
+              "emit": "mw-expand",
+              "payload": {
+                "tenant": "'d'",
+                "backend": "'postgresql'"
+              }
+            }
+          ],
+          "guard": "event.tenant == 'a' && done1 + failed1 == 1 && failed1 > 0",
+          "faultOnly": true,
+          "description": "Defect: starts the next wave although this wave failed beyond its limit."
+        },
+        {
+          "id": "mwc-a-ok-last",
+          "from": "mwc-wave1",
+          "to": "mwc-wave2",
+          "on": "mw-expanded",
+          "effects": [
+            {
+              "set": "outA",
+              "to": "'ok'"
+            },
+            {
+              "set": "colourA",
+              "to": "'n1'"
+            },
+            {
+              "set": "done1",
+              "to": "done1 + 1"
+            },
+            {
+              "emit": "mw-expand",
+              "payload": {
+                "tenant": "'d'",
+                "backend": "'postgresql'"
+              }
+            }
+          ],
+          "guard": "event.tenant == 'a' && done1 + failed1 == 1 && failed1 == 0"
+        },
+        {
+          "id": "mwc-a-ok-last-stop",
+          "from": "mwc-wave1",
+          "to": "mwc-stopped",
+          "on": "mw-expanded",
+          "effects": [
+            {
+              "set": "outA",
+              "to": "'ok'"
+            },
+            {
+              "set": "colourA",
+              "to": "'n1'"
+            },
+            {
+              "set": "done1",
+              "to": "done1 + 1"
+            },
+            {
+              "emit": "mw-step-stopped"
+            }
+          ],
+          "guard": "event.tenant == 'a' && done1 + failed1 == 1 && failed1 > 0"
+        },
+        {
+          "id": "mwc-a-ok",
+          "from": "mwc-wave1",
+          "to": "mwc-wave1",
+          "on": "mw-expanded",
+          "effects": [
+            {
+              "set": "outA",
+              "to": "'ok'"
+            },
+            {
+              "set": "colourA",
+              "to": "'n1'"
+            },
+            {
+              "set": "done1",
+              "to": "done1 + 1"
+            }
+          ],
+          "guard": "event.tenant == 'a' && done1 + failed1 == 0"
+        },
+        {
+          "id": "mwc-a-failed-continue-anyway",
+          "from": "mwc-wave1",
+          "to": "mwc-wave2",
+          "on": "mw-expand-failed",
+          "effects": [
+            {
+              "set": "outA",
+              "to": "'failed'"
+            },
+            {
+              "set": "failed1",
+              "to": "failed1 + 1"
+            },
+            {
+              "emit": "mw-expand",
+              "payload": {
+                "tenant": "'d'",
+                "backend": "'postgresql'"
+              }
+            }
+          ],
+          "guard": "event.tenant == 'a' && done1 + failed1 == 1",
+          "faultOnly": true,
+          "description": "Defect: starts the next wave although this wave failed beyond its limit."
+        },
+        {
+          "id": "mwc-a-failed-last",
+          "from": "mwc-wave1",
+          "to": "mwc-stopped",
+          "on": "mw-expand-failed",
+          "effects": [
+            {
+              "set": "outA",
+              "to": "'failed'"
+            },
+            {
+              "set": "failed1",
+              "to": "failed1 + 1"
+            },
+            {
+              "emit": "mw-step-stopped"
+            }
+          ],
+          "guard": "event.tenant == 'a' && done1 + failed1 == 1"
+        },
+        {
+          "id": "mwc-a-failed",
+          "from": "mwc-wave1",
+          "to": "mwc-wave1",
+          "on": "mw-expand-failed",
+          "effects": [
+            {
+              "set": "outA",
+              "to": "'failed'"
+            },
+            {
+              "set": "failed1",
+              "to": "failed1 + 1"
+            }
+          ],
+          "guard": "event.tenant == 'a' && done1 + failed1 == 0"
+        },
+        {
+          "id": "mwc-b-ok-continue-anyway",
+          "from": "mwc-wave1",
+          "to": "mwc-wave2",
+          "on": "mw-expanded",
+          "effects": [
+            {
+              "set": "outB",
+              "to": "'ok'"
+            },
+            {
+              "set": "colourB",
+              "to": "'n1'"
+            },
+            {
+              "set": "done1",
+              "to": "done1 + 1"
+            },
+            {
+              "emit": "mw-expand",
+              "payload": {
+                "tenant": "'d'",
+                "backend": "'postgresql'"
+              }
+            }
+          ],
+          "guard": "event.tenant == 'b' && done1 + failed1 == 1 && failed1 > 0",
+          "faultOnly": true,
+          "description": "Defect: starts the next wave although this wave failed beyond its limit."
+        },
+        {
+          "id": "mwc-b-ok-last",
+          "from": "mwc-wave1",
+          "to": "mwc-wave2",
+          "on": "mw-expanded",
+          "effects": [
+            {
+              "set": "outB",
+              "to": "'ok'"
+            },
+            {
+              "set": "colourB",
+              "to": "'n1'"
+            },
+            {
+              "set": "done1",
+              "to": "done1 + 1"
+            },
+            {
+              "emit": "mw-expand",
+              "payload": {
+                "tenant": "'d'",
+                "backend": "'postgresql'"
+              }
+            }
+          ],
+          "guard": "event.tenant == 'b' && done1 + failed1 == 1 && failed1 == 0"
+        },
+        {
+          "id": "mwc-b-ok-last-stop",
+          "from": "mwc-wave1",
+          "to": "mwc-stopped",
+          "on": "mw-expanded",
+          "effects": [
+            {
+              "set": "outB",
+              "to": "'ok'"
+            },
+            {
+              "set": "colourB",
+              "to": "'n1'"
+            },
+            {
+              "set": "done1",
+              "to": "done1 + 1"
+            },
+            {
+              "emit": "mw-step-stopped"
+            }
+          ],
+          "guard": "event.tenant == 'b' && done1 + failed1 == 1 && failed1 > 0"
+        },
+        {
+          "id": "mwc-b-ok",
+          "from": "mwc-wave1",
+          "to": "mwc-wave1",
+          "on": "mw-expanded",
+          "effects": [
+            {
+              "set": "outB",
+              "to": "'ok'"
+            },
+            {
+              "set": "colourB",
+              "to": "'n1'"
+            },
+            {
+              "set": "done1",
+              "to": "done1 + 1"
+            }
+          ],
+          "guard": "event.tenant == 'b' && done1 + failed1 == 0"
+        },
+        {
+          "id": "mwc-b-failed-continue-anyway",
+          "from": "mwc-wave1",
+          "to": "mwc-wave2",
+          "on": "mw-expand-failed",
+          "effects": [
+            {
+              "set": "outB",
+              "to": "'failed'"
+            },
+            {
+              "set": "failed1",
+              "to": "failed1 + 1"
+            },
+            {
+              "emit": "mw-expand",
+              "payload": {
+                "tenant": "'d'",
+                "backend": "'postgresql'"
+              }
+            }
+          ],
+          "guard": "event.tenant == 'b' && done1 + failed1 == 1",
+          "faultOnly": true,
+          "description": "Defect: starts the next wave although this wave failed beyond its limit."
+        },
+        {
+          "id": "mwc-b-failed-last",
+          "from": "mwc-wave1",
+          "to": "mwc-stopped",
+          "on": "mw-expand-failed",
+          "effects": [
+            {
+              "set": "outB",
+              "to": "'failed'"
+            },
+            {
+              "set": "failed1",
+              "to": "failed1 + 1"
+            },
+            {
+              "emit": "mw-step-stopped"
+            }
+          ],
+          "guard": "event.tenant == 'b' && done1 + failed1 == 1"
+        },
+        {
+          "id": "mwc-b-failed",
+          "from": "mwc-wave1",
+          "to": "mwc-wave1",
+          "on": "mw-expand-failed",
+          "effects": [
+            {
+              "set": "outB",
+              "to": "'failed'"
+            },
+            {
+              "set": "failed1",
+              "to": "failed1 + 1"
+            }
+          ],
+          "guard": "event.tenant == 'b' && done1 + failed1 == 0"
+        },
+        {
+          "id": "mwc-d-ok",
+          "from": "mwc-wave2",
+          "to": "mwc-done",
+          "on": "mw-expanded",
+          "effects": [
+            {
+              "set": "outD",
+              "to": "'ok'"
+            },
+            {
+              "set": "colourD",
+              "to": "'n1'"
+            },
+            {
+              "emit": "mw-step-completed"
+            }
+          ],
+          "guard": "event.tenant == 'd'"
+        },
+        {
+          "id": "mwc-d-failed",
+          "from": "mwc-wave2",
+          "to": "mwc-stopped",
+          "on": "mw-expand-failed",
+          "effects": [
+            {
+              "set": "outD",
+              "to": "'failed'"
+            },
+            {
+              "emit": "mw-step-stopped"
+            }
+          ],
+          "guard": "event.tenant == 'd'"
+        }
+      ]
+    },
+    {
+      "id": "sf-control",
+      "name": "Stored formats: write version in the control directory",
+      "subject": "release-controller",
+      "initial": "sfc-open",
+      "description": "The write version of one stored kind, held in the control directory (ARC-6332), whether release N is retired, and whether release N keeps the fields it does not know (ARC-6331). The write version is raised only when no binary that cannot read the new version is live or a rollback target. The contracting step runs only when every record is in the new format and N is retired (MIG-6334). Keeping unknown fields is itself a capability of a release: until every binary that can serve has it, an additive field is not written either.",
+      "variables": [
+        {
+          "name": "writeVersion",
+          "initial": 1,
+          "type": "number"
+        },
+        {
+          "name": "nRetired",
+          "initial": false,
+          "type": "boolean"
+        },
+        {
+          "name": "contracted",
+          "initial": false,
+          "type": "boolean"
+        },
+        {
+          "name": "nPreserves",
+          "initial": true,
+          "type": "boolean"
+        }
+      ],
+      "states": [
+        {
+          "id": "sfc-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "sfc-raise-unchecked",
+          "from": "sfc-open",
+          "to": "sfc-open",
+          "on": "sf-raise-write-version",
+          "effects": [
+            {
+              "set": "writeVersion",
+              "to": "2"
+            }
+          ],
+          "faultOnly": true,
+          "description": "Defect: raises the write version as soon as the new release runs (the rule of arc-rolling-change-flow, which ignores the rollback target)."
+        },
+        {
+          "id": "sfc-raise",
+          "from": "sfc-open",
+          "to": "sfc-open",
+          "on": "sf-raise-write-version",
+          "effects": [
+            {
+              "set": "writeVersion",
+              "to": "2"
+            }
+          ],
+          "guard": "nRetired"
+        },
+        {
+          "id": "sfc-raise-refused",
+          "from": "sfc-open",
+          "to": "sfc-open",
+          "on": "sf-raise-write-version",
+          "effects": [
+            {
+              "emit": "sf-write-version-refused"
+            }
+          ],
+          "guard": "!nRetired"
+        },
+        {
+          "id": "sfc-retire",
+          "from": "sfc-open",
+          "to": "sfc-open",
+          "on": "sf-retire-n",
+          "effects": [
+            {
+              "set": "nRetired",
+              "to": true
+            }
+          ],
+          "guard": "nPreserves"
+        },
+        {
+          "id": "sfc-contract-early",
+          "from": "sfc-open",
+          "to": "sfc-open",
+          "on": "sf-contract",
+          "effects": [
+            {
+              "set": "contracted",
+              "to": true
+            },
+            {
+              "emit": "sf-contracted"
+            }
+          ],
+          "faultOnly": true,
+          "description": "Defect: contracts in the release that expanded, before the records are re-encoded and while N is a rollback target."
+        },
+        {
+          "id": "sfc-contract",
+          "from": "sfc-open",
+          "to": "sfc-open",
+          "on": "sf-contract",
+          "effects": [
+            {
+              "set": "contracted",
+              "to": true
+            },
+            {
+              "emit": "sf-contracted"
+            }
+          ],
+          "guard": "nRetired && sf-tenant.fmt == 2"
+        },
+        {
+          "id": "sfc-contract-refused",
+          "from": "sfc-open",
+          "to": "sfc-open",
+          "on": "sf-contract",
+          "effects": [
+            {
+              "emit": "sf-contract-refused"
+            }
+          ],
+          "guard": "!nRetired || sf-tenant.fmt != 2"
+        },
+        {
+          "id": "sfc-n-predates",
+          "from": "sfc-open",
+          "to": "sfc-open",
+          "on": "sf-n-predates-preservation",
+          "effects": [
+            {
+              "set": "nPreserves",
+              "to": false
+            }
+          ]
+        },
+        {
+          "id": "sfc-retire-predating",
+          "from": "sfc-open",
+          "to": "sfc-open",
+          "on": "sf-retire-n",
+          "effects": [
+            {
+              "set": "nRetired",
+              "to": true
+            },
+            {
+              "set": "nPreserves",
+              "to": true
+            }
+          ],
+          "guard": "!nPreserves"
+        }
+      ]
+    },
+    {
+      "id": "sf-tenant",
+      "name": "Stored formats: one record of a tenant across releases N and N+1",
+      "subject": "runtime",
+      "initial": "sft-open",
+      "description": "One stored record of a tenant, read and written by the binaries of release N and N+1. Release N+1 changes the representation of one field (old column to new column, format version 1 to 2) and adds the field x. Release N reads format 1 only and knows nothing of x. While the write version is 1, N+1 writes format 1 with both representations (dual write) and reads the old one; N writes the old representation and keeps x as it found it (ARC-6331) unless it is a release from before D-6332, which writes back only what it knows, and then N+1 holds back x until N is retired. After the write version is 2, N+1 writes format 2 and reads by the format of the record. A binary refuses a layout step only when the step is not readable by it (MIG-6333). The counters record decodes attempted and succeeded, reads and the reads that returned the last acknowledged value, and switches back asked for and served.",
+      "variables": [
+        {
+          "name": "writer",
+          "initial": "n",
+          "type": "string"
+        },
+        {
+          "name": "layout",
+          "initial": 1,
+          "type": "number"
+        },
+        {
+          "name": "fmt",
+          "initial": 1,
+          "type": "number"
+        },
+        {
+          "name": "oldVal",
+          "initial": 0,
+          "type": "number"
+        },
+        {
+          "name": "newVal",
+          "initial": 0,
+          "type": "number"
+        },
+        {
+          "name": "hasOld",
+          "initial": true,
+          "type": "boolean"
+        },
+        {
+          "name": "xVal",
+          "initial": 0,
+          "type": "number"
+        },
+        {
+          "name": "xWritten",
+          "initial": 0,
+          "type": "number"
+        },
+        {
+          "name": "lastAcked",
+          "initial": 0,
+          "type": "number"
+        },
+        {
+          "name": "decodes",
+          "initial": 0,
+          "type": "number"
+        },
+        {
+          "name": "decoded",
+          "initial": 0,
+          "type": "number"
+        },
+        {
+          "name": "reads",
+          "initial": 0,
+          "type": "number"
+        },
+        {
+          "name": "freshReads",
+          "initial": 0,
+          "type": "number"
+        },
+        {
+          "name": "rollbacks",
+          "initial": 0,
+          "type": "number"
+        },
+        {
+          "name": "rollbacksServed",
+          "initial": 0,
+          "type": "number"
+        }
+      ],
+      "states": [
+        {
+          "id": "sft-open",
+          "name": "Open"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "sft-expanded",
+          "from": "sft-open",
+          "to": "sft-open",
+          "on": "sf-expanded",
+          "effects": [
+            {
+              "set": "layout",
+              "to": "2"
+            }
+          ]
+        },
+        {
+          "id": "sft-switch",
+          "from": "sft-open",
+          "to": "sft-open",
+          "on": "sf-switch",
+          "effects": [
+            {
+              "set": "writer",
+              "to": "'n1'"
+            }
+          ]
+        },
+        {
+          "id": "sft-rollback-refused-newer-layout",
+          "from": "sft-open",
+          "to": "sft-open",
+          "on": "sf-rollback",
+          "effects": [
+            {
+              "set": "rollbacks",
+              "to": "rollbacks + 1"
+            },
+            {
+              "emit": "sf-rollback-refused"
+            }
+          ],
+          "guard": "layout > 1 && !sf-control.nRetired",
+          "faultOnly": true,
+          "description": "Defect: the older binary refuses a tenant whose layout ledger has a step it does not know, whatever the step (crates/storage-postgres/src/migrations.rs today)."
+        },
+        {
+          "id": "sft-rollback",
+          "from": "sft-open",
+          "to": "sft-open",
+          "on": "sf-rollback",
+          "effects": [
+            {
+              "set": "writer",
+              "to": "'n'"
+            },
+            {
+              "set": "rollbacks",
+              "to": "rollbacks + 1"
+            },
+            {
+              "set": "rollbacksServed",
+              "to": "rollbacksServed + 1"
+            }
+          ],
+          "guard": "!sf-control.nRetired"
+        },
+        {
+          "id": "sft-rollback-retired",
+          "from": "sft-open",
+          "to": "sft-open",
+          "on": "sf-rollback",
+          "effects": [
+            {
+              "set": "rollbacks",
+              "to": "rollbacks + 1"
+            },
+            {
+              "emit": "sf-rollback-refused"
+            }
+          ],
+          "guard": "sf-control.nRetired",
+          "description": "Release N is retired: there is nothing to switch back to; the release is roll-forward only (REL-575)."
+        },
+        {
+          "id": "sft-n-write",
+          "from": "sft-open",
+          "to": "sft-open",
+          "on": "sf-write",
+          "effects": [
+            {
+              "set": "oldVal",
+              "to": "event.val"
+            },
+            {
+              "set": "lastAcked",
+              "to": "event.val"
+            },
+            {
+              "set": "decodes",
+              "to": "decodes + 1"
+            },
+            {
+              "set": "decoded",
+              "to": "decoded + 1"
+            }
+          ],
+          "guard": "writer == 'n' && fmt == 1 && hasOld && sf-control.nPreserves"
+        },
+        {
+          "id": "sft-n-write-closed",
+          "from": "sft-open",
+          "to": "sft-open",
+          "on": "sf-write",
+          "effects": [
+            {
+              "set": "oldVal",
+              "to": "event.val"
+            },
+            {
+              "set": "lastAcked",
+              "to": "event.val"
+            },
+            {
+              "set": "xVal",
+              "to": "0"
+            },
+            {
+              "set": "decodes",
+              "to": "decodes + 1"
+            },
+            {
+              "set": "decoded",
+              "to": "decoded + 1"
+            }
+          ],
+          "guard": "writer == 'n' && fmt == 1 && hasOld && !sf-control.nPreserves",
+          "description": "A release from before D-6332 writes back only the fields it knows."
+        },
+        {
+          "id": "sft-n-write-unreadable",
+          "from": "sft-open",
+          "to": "sft-open",
+          "on": "sf-write",
+          "effects": [
+            {
+              "set": "decodes",
+              "to": "decodes + 1"
+            }
+          ],
+          "guard": "writer == 'n' && (fmt != 1 || !hasOld)"
+        },
+        {
+          "id": "sft-n1-write-new-early",
+          "from": "sft-open",
+          "to": "sft-open",
+          "on": "sf-write",
+          "effects": [
+            {
+              "set": "fmt",
+              "to": "2"
+            },
+            {
+              "set": "newVal",
+              "to": "event.val"
+            },
+            {
+              "set": "xVal",
+              "to": "event.x"
+            },
+            {
+              "set": "xWritten",
+              "to": "event.x"
+            },
+            {
+              "set": "lastAcked",
+              "to": "event.val"
+            },
+            {
+              "set": "decodes",
+              "to": "decodes + 1"
+            },
+            {
+              "set": "decoded",
+              "to": "decoded + 1"
+            }
+          ],
+          "guard": "writer == 'n1' && sf-control.writeVersion == 1",
+          "faultOnly": true,
+          "description": "Defect: the new binary writes its own format as soon as it runs."
+        },
+        {
+          "id": "sft-n1-write-single",
+          "from": "sft-open",
+          "to": "sft-open",
+          "on": "sf-write",
+          "effects": [
+            {
+              "set": "newVal",
+              "to": "event.val"
+            },
+            {
+              "set": "xVal",
+              "to": "event.x"
+            },
+            {
+              "set": "xWritten",
+              "to": "event.x"
+            },
+            {
+              "set": "lastAcked",
+              "to": "event.val"
+            },
+            {
+              "set": "decodes",
+              "to": "decodes + 1"
+            },
+            {
+              "set": "decoded",
+              "to": "decoded + 1"
+            }
+          ],
+          "guard": "writer == 'n1' && sf-control.writeVersion == 1 && hasOld && sf-control.nPreserves",
+          "faultOnly": true,
+          "description": "Defect: the new binary writes only the new representation during the expand phase (no dual write)."
+        },
+        {
+          "id": "sft-n1-write-x-early",
+          "from": "sft-open",
+          "to": "sft-open",
+          "on": "sf-write",
+          "effects": [
+            {
+              "set": "oldVal",
+              "to": "event.val"
+            },
+            {
+              "set": "newVal",
+              "to": "event.val"
+            },
+            {
+              "set": "xVal",
+              "to": "event.x"
+            },
+            {
+              "set": "xWritten",
+              "to": "event.x"
+            },
+            {
+              "set": "lastAcked",
+              "to": "event.val"
+            },
+            {
+              "set": "decodes",
+              "to": "decodes + 1"
+            },
+            {
+              "set": "decoded",
+              "to": "decoded + 1"
+            }
+          ],
+          "guard": "writer == 'n1' && sf-control.writeVersion == 1 && hasOld && !sf-control.nPreserves",
+          "faultOnly": true,
+          "description": "Defect: the new binary writes an additive field while the rollback target would drop it."
+        },
+        {
+          "id": "sft-n1-write-v1",
+          "from": "sft-open",
+          "to": "sft-open",
+          "on": "sf-write",
+          "effects": [
+            {
+              "set": "oldVal",
+              "to": "event.val"
+            },
+            {
+              "set": "newVal",
+              "to": "event.val"
+            },
+            {
+              "set": "xVal",
+              "to": "event.x"
+            },
+            {
+              "set": "xWritten",
+              "to": "event.x"
+            },
+            {
+              "set": "lastAcked",
+              "to": "event.val"
+            },
+            {
+              "set": "decodes",
+              "to": "decodes + 1"
+            },
+            {
+              "set": "decoded",
+              "to": "decoded + 1"
+            }
+          ],
+          "guard": "writer == 'n1' && sf-control.writeVersion == 1 && hasOld && sf-control.nPreserves"
+        },
+        {
+          "id": "sft-n1-write-v1-no-x",
+          "from": "sft-open",
+          "to": "sft-open",
+          "on": "sf-write",
+          "effects": [
+            {
+              "set": "oldVal",
+              "to": "event.val"
+            },
+            {
+              "set": "newVal",
+              "to": "event.val"
+            },
+            {
+              "set": "lastAcked",
+              "to": "event.val"
+            },
+            {
+              "set": "decodes",
+              "to": "decodes + 1"
+            },
+            {
+              "set": "decoded",
+              "to": "decoded + 1"
+            }
+          ],
+          "guard": "writer == 'n1' && sf-control.writeVersion == 1 && hasOld && !sf-control.nPreserves",
+          "description": "The rollback target drops unknown fields, so the additive field waits."
+        },
+        {
+          "id": "sft-n1-write-v2",
+          "from": "sft-open",
+          "to": "sft-open",
+          "on": "sf-write",
+          "effects": [
+            {
+              "set": "fmt",
+              "to": "2"
+            },
+            {
+              "set": "newVal",
+              "to": "event.val"
+            },
+            {
+              "set": "xVal",
+              "to": "event.x"
+            },
+            {
+              "set": "xWritten",
+              "to": "event.x"
+            },
+            {
+              "set": "lastAcked",
+              "to": "event.val"
+            },
+            {
+              "set": "decodes",
+              "to": "decodes + 1"
+            },
+            {
+              "set": "decoded",
+              "to": "decoded + 1"
+            }
+          ],
+          "guard": "writer == 'n1' && sf-control.writeVersion == 2"
+        },
+        {
+          "id": "sft-read-n-unreadable",
+          "from": "sft-open",
+          "to": "sft-open",
+          "on": "sf-read",
+          "effects": [
+            {
+              "set": "decodes",
+              "to": "decodes + 1"
+            },
+            {
+              "set": "reads",
+              "to": "reads + 1"
+            }
+          ],
+          "guard": "event.by == 'n' && (fmt != 1 || !hasOld)"
+        },
+        {
+          "id": "sft-read-n-fresh",
+          "from": "sft-open",
+          "to": "sft-open",
+          "on": "sf-read",
+          "effects": [
+            {
+              "set": "decodes",
+              "to": "decodes + 1"
+            },
+            {
+              "set": "decoded",
+              "to": "decoded + 1"
+            },
+            {
+              "set": "reads",
+              "to": "reads + 1"
+            },
+            {
+              "set": "freshReads",
+              "to": "freshReads + 1"
+            }
+          ],
+          "guard": "event.by == 'n' && fmt == 1 && hasOld && oldVal == lastAcked"
+        },
+        {
+          "id": "sft-read-n-stale",
+          "from": "sft-open",
+          "to": "sft-open",
+          "on": "sf-read",
+          "effects": [
+            {
+              "set": "decodes",
+              "to": "decodes + 1"
+            },
+            {
+              "set": "decoded",
+              "to": "decoded + 1"
+            },
+            {
+              "set": "reads",
+              "to": "reads + 1"
+            }
+          ],
+          "guard": "event.by == 'n' && fmt == 1 && hasOld && oldVal != lastAcked"
+        },
+        {
+          "id": "sft-read-n1-old-fresh",
+          "from": "sft-open",
+          "to": "sft-open",
+          "on": "sf-read",
+          "effects": [
+            {
+              "set": "decodes",
+              "to": "decodes + 1"
+            },
+            {
+              "set": "decoded",
+              "to": "decoded + 1"
+            },
+            {
+              "set": "reads",
+              "to": "reads + 1"
+            },
+            {
+              "set": "freshReads",
+              "to": "freshReads + 1"
+            }
+          ],
+          "guard": "event.by == 'n1' && fmt == 1 && hasOld && oldVal == lastAcked"
+        },
+        {
+          "id": "sft-read-n1-old-stale",
+          "from": "sft-open",
+          "to": "sft-open",
+          "on": "sf-read",
+          "effects": [
+            {
+              "set": "decodes",
+              "to": "decodes + 1"
+            },
+            {
+              "set": "decoded",
+              "to": "decoded + 1"
+            },
+            {
+              "set": "reads",
+              "to": "reads + 1"
+            }
+          ],
+          "guard": "event.by == 'n1' && fmt == 1 && (!hasOld || oldVal != lastAcked)"
+        },
+        {
+          "id": "sft-read-n1-new-fresh",
+          "from": "sft-open",
+          "to": "sft-open",
+          "on": "sf-read",
+          "effects": [
+            {
+              "set": "decodes",
+              "to": "decodes + 1"
+            },
+            {
+              "set": "decoded",
+              "to": "decoded + 1"
+            },
+            {
+              "set": "reads",
+              "to": "reads + 1"
+            },
+            {
+              "set": "freshReads",
+              "to": "freshReads + 1"
+            }
+          ],
+          "guard": "event.by == 'n1' && fmt == 2 && newVal == lastAcked"
+        },
+        {
+          "id": "sft-read-n1-new-stale",
+          "from": "sft-open",
+          "to": "sft-open",
+          "on": "sf-read",
+          "effects": [
+            {
+              "set": "decodes",
+              "to": "decodes + 1"
+            },
+            {
+              "set": "decoded",
+              "to": "decoded + 1"
+            },
+            {
+              "set": "reads",
+              "to": "reads + 1"
+            }
+          ],
+          "guard": "event.by == 'n1' && fmt == 2 && newVal != lastAcked"
+        },
+        {
+          "id": "sft-backfill",
+          "from": "sft-open",
+          "to": "sft-open",
+          "on": "sf-backfill",
+          "effects": [
+            {
+              "set": "newVal",
+              "to": "oldVal"
+            },
+            {
+              "set": "fmt",
+              "to": "2"
+            }
+          ],
+          "guard": "sf-control.writeVersion == 2 && fmt == 1 && hasOld"
+        },
+        {
+          "id": "sft-contracted",
+          "from": "sft-open",
+          "to": "sft-open",
+          "on": "sf-contracted",
+          "effects": [
+            {
+              "set": "hasOld",
+              "to": false
+            },
+            {
+              "set": "layout",
+              "to": "3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jq-worker",
+      "name": "Job decoding: the queue of one tenant",
+      "subject": "automation-worker",
+      "initial": "jq-open",
+      "description": "The automation worker and the job queue of one tenant: j1, j2 and j3 in due order (SCH-6330, SCH-6331). A row that cannot be decoded is quarantined with its bytes and the reason, and the worker goes on; a row in a format newer than the worker reads is left in the queue, unleased, for a reader that knows it. A quarantined row returns to the queue when an operator releases it after a fix (SCH-6332).",
+      "variables": [
+        {
+          "name": "j1Bad",
+          "initial": false,
+          "type": "boolean"
+        },
+        {
+          "name": "j3Newer",
+          "initial": false,
+          "type": "boolean"
+        },
+        {
+          "name": "q1",
+          "initial": "queued",
+          "type": "string"
+        },
+        {
+          "name": "q2",
+          "initial": "queued",
+          "type": "string"
+        },
+        {
+          "name": "q3",
+          "initial": "queued",
+          "type": "string"
+        },
+        {
+          "name": "errors",
+          "initial": 0,
+          "type": "number"
+        },
+        {
+          "name": "discardAudited",
+          "type": "boolean",
+          "initial": false
+        }
+      ],
+      "states": [
+        {
+          "id": "jq-open",
+          "name": "Serving the queue"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "jq-corrupt",
+          "from": "jq-open",
+          "to": "jq-open",
+          "on": "jq-row-corrupted",
+          "effects": [
+            {
+              "set": "j1Bad",
+              "to": true
+            }
+          ]
+        },
+        {
+          "id": "jq-newer",
+          "from": "jq-open",
+          "to": "jq-open",
+          "on": "jq-row-newer",
+          "effects": [
+            {
+              "set": "j3Newer",
+              "to": true
+            }
+          ]
+        },
+        {
+          "id": "jq-retry-head",
+          "from": "jq-open",
+          "to": "jq-open",
+          "on": "jq-poll",
+          "effects": [
+            {
+              "set": "errors",
+              "to": "errors + 1"
+            }
+          ],
+          "guard": "q1 == 'queued' && j1Bad",
+          "faultOnly": true,
+          "description": "Defect: the worker fails on the row and retries it on every poll, so no later job of the tenant runs (the queue today, WG-6319)."
+        },
+        {
+          "id": "jq-drop-bad",
+          "from": "jq-open",
+          "to": "jq-open",
+          "on": "jq-poll",
+          "effects": [
+            {
+              "set": "q1",
+              "to": "'discarded'"
+            }
+          ],
+          "guard": "q1 == 'queued' && j1Bad",
+          "faultOnly": true,
+          "description": "Defect: the worker deletes the row it cannot decode."
+        },
+        {
+          "id": "jq-quarantine",
+          "from": "jq-open",
+          "to": "jq-open",
+          "on": "jq-poll",
+          "effects": [
+            {
+              "set": "q1",
+              "to": "'quarantined'"
+            },
+            {
+              "emit": "jq-quarantined"
+            }
+          ],
+          "guard": "q1 == 'queued' && j1Bad"
+        },
+        {
+          "id": "jq-run-1",
+          "from": "jq-open",
+          "to": "jq-open",
+          "on": "jq-poll",
+          "effects": [
+            {
+              "set": "q1",
+              "to": "'done'"
+            }
+          ],
+          "guard": "q1 == 'queued' && !j1Bad"
+        },
+        {
+          "id": "jq-run-2",
+          "from": "jq-open",
+          "to": "jq-open",
+          "on": "jq-poll",
+          "effects": [
+            {
+              "set": "q2",
+              "to": "'done'"
+            }
+          ],
+          "guard": "q1 != 'queued' && q2 == 'queued'"
+        },
+        {
+          "id": "jq-run-newer-lossy",
+          "from": "jq-open",
+          "to": "jq-open",
+          "on": "jq-poll",
+          "effects": [
+            {
+              "set": "q3",
+              "to": "'done'"
+            }
+          ],
+          "guard": "q1 != 'queued' && q2 != 'queued' && q3 == 'queued' && j3Newer",
+          "faultOnly": true,
+          "description": "Defect: the worker decodes the newer row by ignoring what it does not know and runs it."
+        },
+        {
+          "id": "jq-quarantine-newer",
+          "from": "jq-open",
+          "to": "jq-open",
+          "on": "jq-poll",
+          "effects": [
+            {
+              "set": "q3",
+              "to": "'quarantined'"
+            }
+          ],
+          "guard": "q1 != 'queued' && q2 != 'queued' && q3 == 'queued' && j3Newer",
+          "faultOnly": true,
+          "description": "Defect: the worker treats a newer row as damaged and quarantines it."
+        },
+        {
+          "id": "jq-park",
+          "from": "jq-open",
+          "to": "jq-open",
+          "on": "jq-poll",
+          "effects": [
+            {
+              "set": "q3",
+              "to": "'parked'"
+            },
+            {
+              "emit": "jq-parked"
+            }
+          ],
+          "guard": "q1 != 'queued' && q2 != 'queued' && q3 == 'queued' && j3Newer"
+        },
+        {
+          "id": "jq-run-3",
+          "from": "jq-open",
+          "to": "jq-open",
+          "on": "jq-poll",
+          "effects": [
+            {
+              "set": "q3",
+              "to": "'done'"
+            }
+          ],
+          "guard": "q1 != 'queued' && q2 != 'queued' && q3 == 'queued' && !j3Newer"
+        },
+        {
+          "id": "jq-fixed",
+          "from": "jq-open",
+          "to": "jq-open",
+          "on": "jq-decoder-fixed",
+          "effects": [
+            {
+              "set": "j1Bad",
+              "to": false
+            }
+          ]
+        },
+        {
+          "id": "jq-release",
+          "from": "jq-open",
+          "to": "jq-open",
+          "on": "jq-quarantine-released",
+          "effects": [
+            {
+              "set": "q1",
+              "to": "'queued'"
+            }
+          ],
+          "guard": "q1 == 'quarantined' && !j1Bad"
+        },
+        {
+          "id": "jq-upgraded",
+          "from": "jq-open",
+          "to": "jq-open",
+          "on": "jq-reader-upgraded",
+          "effects": [
+            {
+              "set": "j3Newer",
+              "to": false
+            },
+            {
+              "set": "q3",
+              "to": "'queued'"
+            }
+          ],
+          "guard": "q3 == 'parked'"
+        },
+        {
+          "id": "jq-discard",
+          "from": "jq-open",
+          "to": "jq-open",
+          "on": "jq-discard-requested",
+          "guard": "q1 == 'quarantined'",
+          "effects": [
+            {
+              "set": "q1",
+              "to": "'discarded'"
+            },
+            {
+              "set": "discardAudited",
+              "to": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ju-tenant",
+      "name": "Journal and kernel upgrade (D-6334)",
+      "subject": "runtime",
+      "initial": "ju-old",
+      "description": "A tenant whose journal records, for each entry, the intent, the change it made and the state hash after it (MIG-6336). Before the tenant is served by a newer release, the recorded changes are applied by its storage code and must reach the recorded hash (MIG-6337): this checks that the release reads every stored format and that the journal is intact. Re-deciding the intents under the new kernel is a differential check off the serving path, whose divergences are reported, never a gate. A hash is modelled as a number: the sum of the recorded changes.",
+      "variables": [
+        {
+          "name": "recordedHash",
+          "initial": 3,
+          "type": "number"
+        },
+        {
+          "name": "changeSum",
+          "initial": 3,
+          "type": "number"
+        },
+        {
+          "name": "decisionChanged",
+          "initial": false,
+          "type": "boolean"
+        },
+        {
+          "name": "servedByNew",
+          "initial": false,
+          "type": "boolean"
+        },
+        {
+          "name": "refused",
+          "initial": 0,
+          "type": "number"
+        }
+      ],
+      "states": [
+        {
+          "id": "ju-old",
+          "name": "Served by the current release"
+        },
+        {
+          "id": "ju-new",
+          "name": "Served by the new release"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "ju-changed",
+          "from": "ju-old",
+          "to": "ju-old",
+          "on": "ju-kernel-decides-differently",
+          "effects": [
+            {
+              "set": "decisionChanged",
+              "to": true
+            }
+          ]
+        },
+        {
+          "id": "ju-damaged",
+          "from": "ju-old",
+          "to": "ju-old",
+          "on": "ju-entry-damaged",
+          "effects": [
+            {
+              "set": "changeSum",
+              "to": "changeSum + 1"
+            }
+          ]
+        },
+        {
+          "id": "ju-replay-intents",
+          "from": "ju-old",
+          "to": "ju-old",
+          "on": "ju-upgrade-requested",
+          "effects": [
+            {
+              "set": "refused",
+              "to": "refused + 1"
+            },
+            {
+              "emit": "ju-serve-refused"
+            }
+          ],
+          "guard": "decisionChanged",
+          "faultOnly": true,
+          "description": "The rule of D-580 as decided: the intents are re-decided under the new kernel and must reach the recorded hash, so a kernel that decides any recorded intent differently can never serve the tenant."
+        },
+        {
+          "id": "ju-serve-unchecked",
+          "from": "ju-old",
+          "to": "ju-new",
+          "on": "ju-upgrade-requested",
+          "effects": [
+            {
+              "set": "servedByNew",
+              "to": true
+            },
+            {
+              "emit": "ju-served-by-new"
+            }
+          ],
+          "faultOnly": true,
+          "description": "Defect: serves under the new release without applying the journal."
+        },
+        {
+          "id": "ju-serve",
+          "from": "ju-old",
+          "to": "ju-new",
+          "on": "ju-upgrade-requested",
+          "effects": [
+            {
+              "set": "servedByNew",
+              "to": true
+            },
+            {
+              "emit": "ju-served-by-new"
+            }
+          ],
+          "guard": "changeSum == recordedHash"
+        },
+        {
+          "id": "ju-refuse",
+          "from": "ju-old",
+          "to": "ju-old",
+          "on": "ju-upgrade-requested",
+          "effects": [
+            {
+              "set": "refused",
+              "to": "refused + 1"
+            },
+            {
+              "emit": "ju-serve-refused"
+            }
+          ],
+          "guard": "changeSum != recordedHash"
+        },
+        {
+          "id": "ju-differential-old",
+          "from": "ju-old",
+          "to": "ju-old",
+          "on": "ju-differential-run",
+          "effects": [
+            {
+              "emit": "ju-divergence-reported"
+            }
+          ],
+          "guard": "decisionChanged"
+        },
+        {
+          "id": "ju-differential-new",
+          "from": "ju-new",
+          "to": "ju-new",
+          "on": "ju-differential-run",
+          "effects": [
+            {
+              "emit": "ju-divergence-reported"
+            }
+          ],
+          "guard": "decisionChanged"
+        }
+      ]
     }
   ],
   "faults": [
@@ -79846,6 +83745,277 @@
       "kind": "disable-transition",
       "transition": "bke-expire-last",
       "description": "Shows that the receipt claim can fail."
+    },
+    {
+      "id": "defect-rts-gateway-refuses",
+      "name": "The gateway refuses requests during a switch",
+      "kind": "enable-transition",
+      "transition": "rtsg-refuse-during-switch",
+      "description": "The defect REL-6333 forbids."
+    },
+    {
+      "id": "defect-rts-blue-ignores-fence",
+      "name": "The old colour commits under a superseded generation",
+      "kind": "enable-transition",
+      "transition": "rtsb-ignore-fence",
+      "description": "The defect TEN-4060 and REL-6332 forbid."
+    },
+    {
+      "id": "defect-rts-blue-refuses-late",
+      "name": "The fenced colour refuses a late write",
+      "kind": "enable-transition",
+      "transition": "rtsb-refuse-late",
+      "description": "The defect REL-6333 forbids; D-PERF-1 does this after its retakes today."
+    },
+    {
+      "id": "defect-rts-blue-drops-late",
+      "name": "The fenced colour drops a late write",
+      "kind": "enable-transition",
+      "transition": "rtsb-drop-late",
+      "description": "The defect REL-6332 forbids."
+    },
+    {
+      "id": "defect-rts-green-self-activate",
+      "name": "The new colour takes the tenant on its own",
+      "kind": "enable-transition",
+      "transition": "rtsn-self-activate",
+      "description": "The defect REL-6330 forbids; the lazy takeover of D-PERF-1 does this today."
+    },
+    {
+      "id": "defect-rts-readiness-liveness",
+      "name": "Readiness checks the process, not its dependencies",
+      "kind": "enable-transition",
+      "transition": "rtsd-ready-liveness",
+      "description": "The defect REL-6331 and OBS-004 forbid."
+    },
+    {
+      "id": "rts-recovery-disabled",
+      "name": "A restarted controller does nothing",
+      "kind": "disable-transition",
+      "transition": "rtsd-recover",
+      "description": "Shows that an interrupted switch ends with one writer only because the restarted controller resumes it."
+    },
+    {
+      "id": "rts-controller-crash",
+      "name": "The release controller stops mid-switch",
+      "kind": "inject-event",
+      "event": "rts-controller-crashed",
+      "at": 3,
+      "realises": "fm-release-controller-crash",
+      "description": "The release controller stops right after fencing the old colour."
+    },
+    {
+      "id": "rts-write-in-flight",
+      "name": "A write to the old colour arrives after the fence",
+      "kind": "delay-event",
+      "event": "rts-blue-write",
+      "occurrence": 2,
+      "by": 2,
+      "realises": "fm-write-in-flight-at-switch",
+      "description": "The write routed to the old colour at tick 2 reaches it after it was fenced at tick 3."
+    },
+    {
+      "id": "rts-green-store-down",
+      "name": "The new colour loses its store",
+      "kind": "inject-event",
+      "event": "rts-readiness",
+      "at": 4,
+      "payload": {
+        "deps": false
+      },
+      "realises": "fm-new-colour-dependency-down",
+      "description": "While the controller is stopped, the new colour reports that the store of the cell no longer answers it."
+    },
+    {
+      "id": "defect-mw-skip-canary",
+      "name": "Every tenant is expanded at once",
+      "kind": "enable-transition",
+      "transition": "mwc-skip-canary",
+      "description": "The defect MIG-6331 forbids."
+    },
+    {
+      "id": "defect-mw-switch-before-expand",
+      "name": "Writers are switched before their expansion committed",
+      "kind": "enable-transition",
+      "transition": "mwc-switch-early",
+      "description": "The defect ARC-107 and MIG-6331 forbid."
+    },
+    {
+      "id": "defect-mw-half-applied",
+      "name": "A failed expansion leaves the layout changed",
+      "kind": "enable-transition",
+      "transition": "mwr-half-apply",
+      "description": "The defect MIG-555 and MIG-565 forbid."
+    },
+    {
+      "id": "defect-mw-continue-after-failure-ok",
+      "name": "The next wave starts after a failed wave (last tenant succeeded)",
+      "kind": "enable-transition",
+      "transition": "mwc-a-ok-continue-anyway",
+      "description": "The defect OPS-323 forbids."
+    },
+    {
+      "id": "defect-mw-continue-after-failure-b",
+      "name": "The next wave starts after a failed wave (failing tenant last)",
+      "kind": "enable-transition",
+      "transition": "mwc-b-failed-continue-anyway",
+      "description": "The defect OPS-323 forbids."
+    },
+    {
+      "id": "mw-soak-disabled",
+      "name": "The canary never reaches its end",
+      "kind": "disable-transition",
+      "transition": "mwc-soaked",
+      "description": "Shows that the completion claim can fail."
+    },
+    {
+      "id": "mw-layout-fails-for-b",
+      "name": "The layout change fails for tenant b",
+      "kind": "inject-event",
+      "event": "mw-layout-broken",
+      "at": 0,
+      "payload": {
+        "tenant": "b"
+      },
+      "realises": "fm-bad-layout-change",
+      "description": "A step of the change cannot be applied to the data of tenant b, on a PostgreSQL cell."
+    },
+    {
+      "id": "mw-layout-fails-for-c",
+      "name": "The layout change fails for the canary",
+      "kind": "inject-event",
+      "event": "mw-layout-broken",
+      "at": 0,
+      "payload": {
+        "tenant": "c"
+      },
+      "realises": "fm-bad-layout-change",
+      "description": "A step of the change cannot be applied to the data of the canary tenant, on a SQLite cell."
+    },
+    {
+      "id": "defect-sf-write-new-format-early",
+      "name": "The new binary writes its format while the old one may read it",
+      "kind": "enable-transition",
+      "transition": "sft-n1-write-new-early",
+      "description": "The defect ARC-6332 forbids."
+    },
+    {
+      "id": "defect-sf-no-dual-write",
+      "name": "The new binary writes only the new representation during expand",
+      "kind": "enable-transition",
+      "transition": "sft-n1-write-single",
+      "description": "The defect MIG-6335 forbids."
+    },
+    {
+      "id": "defect-sf-raise-unchecked",
+      "name": "The write version is raised while the old binary is a rollback target",
+      "kind": "enable-transition",
+      "transition": "sfc-raise-unchecked",
+      "description": "The defect ARC-6332 forbids."
+    },
+    {
+      "id": "defect-sf-contract-early",
+      "name": "The contracting step runs in the release that expanded",
+      "kind": "enable-transition",
+      "transition": "sfc-contract-early",
+      "description": "The defect MIG-6334, OPS-324 and REL-574 forbid."
+    },
+    {
+      "id": "defect-sf-older-binary-refuses-newer-layout",
+      "name": "The older binary refuses any layout step it does not know",
+      "kind": "enable-transition",
+      "transition": "sft-rollback-refused-newer-layout",
+      "description": "The defect MIG-6333 forbids; crates/storage-postgres/src/migrations.rs does this today."
+    },
+    {
+      "id": "sf-raise-disabled",
+      "name": "The write version is never raised",
+      "kind": "disable-transition",
+      "transition": "sfc-raise",
+      "description": "Shows that the completion claim can fail."
+    },
+    {
+      "id": "defect-jq-retry-head",
+      "name": "An undecodable job blocks the queue",
+      "kind": "enable-transition",
+      "transition": "jq-retry-head",
+      "description": "The defect SCH-6330 forbids; the queue does this today."
+    },
+    {
+      "id": "defect-jq-drop-bad",
+      "name": "An undecodable job is deleted",
+      "kind": "enable-transition",
+      "transition": "jq-drop-bad",
+      "description": "The defect SCH-6330 forbids."
+    },
+    {
+      "id": "defect-jq-run-newer-lossy",
+      "name": "A newer job is run by a reader that does not know its format",
+      "kind": "enable-transition",
+      "transition": "jq-run-newer-lossy",
+      "description": "The defect SCH-6331 and ARC-6333 forbid."
+    },
+    {
+      "id": "defect-jq-quarantine-newer",
+      "name": "A newer job is quarantined as damaged",
+      "kind": "enable-transition",
+      "transition": "jq-quarantine-newer",
+      "description": "The defect SCH-6331 forbids."
+    },
+    {
+      "id": "jq-row-undecodable",
+      "name": "Job j1 cannot be decoded",
+      "kind": "inject-event",
+      "event": "jq-row-corrupted",
+      "at": 0,
+      "realises": "fm-undecodable-job",
+      "description": "The first due job of the tenant is stored in bytes no reader decodes."
+    },
+    {
+      "id": "jq-row-newer-version",
+      "name": "Job j3 is in a newer format",
+      "kind": "inject-event",
+      "event": "jq-row-newer",
+      "at": 0,
+      "realises": "fm-job-newer-format",
+      "description": "The third job of the tenant is in a format version above the worker."
+    },
+    {
+      "id": "defect-ju-replay-intents",
+      "name": "Intent replay gates the upgrade (D-580 as decided)",
+      "kind": "enable-transition",
+      "transition": "ju-replay-intents",
+      "description": "Shows the cost of the current D-580: an upgrade that changes a decision is blocked for good."
+    },
+    {
+      "id": "defect-ju-serve-unchecked",
+      "name": "A tenant is served by a new release without checking its journal",
+      "kind": "enable-transition",
+      "transition": "ju-serve-unchecked",
+      "description": "The defect MIG-6337 forbids."
+    },
+    {
+      "id": "ju-differential-disabled",
+      "name": "The differential check never reports",
+      "kind": "disable-transition",
+      "transition": "ju-differential-new",
+      "description": "Shows that the divergence claim can fail."
+    },
+    {
+      "id": "ju-change-damaged",
+      "name": "A recorded change is damaged",
+      "kind": "inject-event",
+      "event": "ju-entry-damaged",
+      "at": 0,
+      "realises": "fm-journal-entry-damaged",
+      "description": "One recorded change of the journal is damaged before the upgrade."
+    },
+    {
+      "id": "defect-sf-additive-before-preserved",
+      "name": "An additive field is written while the rollback target drops it",
+      "kind": "enable-transition",
+      "transition": "sft-n1-write-x-early",
+      "description": "The defect ARC-6331 and D-6332 forbid: the first release that keeps unknown fields must be the rollback target before any additive field is written."
     }
   ],
   "scenarios": [
@@ -99874,6 +104044,703 @@
           "event": "bke-side-instance-destroyed"
         }
       ]
+    },
+    {
+      "id": "rts-switch-with-traffic",
+      "name": "A tenant writer switches colour while its requests keep arriving",
+      "description": "The new colour reports ready at tick 1. Requests arrive at ticks 0, 2, 3, 4 and 7; the switch is requested at tick 3. The old colour is fenced and drains, a write that reaches it after the fence is handed back, the held requests are released to the new colour, and every request is committed once.",
+      "behaviors": [
+        "rts-directory",
+        "rts-blue",
+        "rts-green",
+        "rts-gateway"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rts-request"
+        },
+        {
+          "at": 1,
+          "event": "rts-readiness",
+          "payload": {
+            "deps": true
+          }
+        },
+        {
+          "at": 2,
+          "event": "rts-request"
+        },
+        {
+          "at": 3,
+          "event": "rts-request"
+        },
+        {
+          "at": 3,
+          "event": "rts-switch-requested"
+        },
+        {
+          "at": 4,
+          "event": "rts-request"
+        },
+        {
+          "at": 7,
+          "event": "rts-request"
+        }
+      ],
+      "faults": [
+        "rts-write-in-flight"
+      ]
+    },
+    {
+      "id": "rts-readiness-shallow",
+      "name": "The new colour runs but its store does not answer",
+      "description": "The new colour starts at tick 1 with the store of the cell unreachable and reports not ready; the switch at tick 2 is refused and the old colour keeps writing. The store answers at tick 4, the switch at tick 5 goes ahead.",
+      "behaviors": [
+        "rts-directory",
+        "rts-blue",
+        "rts-green",
+        "rts-gateway"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rts-request"
+        },
+        {
+          "at": 1,
+          "event": "rts-readiness",
+          "payload": {
+            "deps": false
+          }
+        },
+        {
+          "at": 2,
+          "event": "rts-switch-requested"
+        },
+        {
+          "at": 3,
+          "event": "rts-request"
+        },
+        {
+          "at": 4,
+          "event": "rts-readiness",
+          "payload": {
+            "deps": true
+          }
+        },
+        {
+          "at": 5,
+          "event": "rts-switch-requested"
+        },
+        {
+          "at": 5,
+          "event": "rts-request"
+        },
+        {
+          "at": 8,
+          "event": "rts-request"
+        }
+      ]
+    },
+    {
+      "id": "rts-crash-mid-switch",
+      "name": "The release controller stops in the middle of a switch",
+      "description": "The controller fences the old colour at tick 3 and stops at once; requests are held. It restarts at tick 6, fences again, sees the drained report and activates the new colour; the held requests reach it.",
+      "behaviors": [
+        "rts-directory",
+        "rts-blue",
+        "rts-green",
+        "rts-gateway"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rts-request"
+        },
+        {
+          "at": 1,
+          "event": "rts-readiness",
+          "payload": {
+            "deps": true
+          }
+        },
+        {
+          "at": 3,
+          "event": "rts-switch-requested"
+        },
+        {
+          "at": 4,
+          "event": "rts-request"
+        },
+        {
+          "at": 5,
+          "event": "rts-request"
+        },
+        {
+          "at": 6,
+          "event": "rts-controller-restarted"
+        },
+        {
+          "at": 9,
+          "event": "rts-request"
+        }
+      ],
+      "faults": [
+        "rts-controller-crash"
+      ]
+    },
+    {
+      "id": "rts-crash-mid-switch-green-lost",
+      "name": "The controller stops mid-switch and the new colour loses its store meanwhile",
+      "description": "The controller stops at tick 3 after fencing; at tick 4 the new colour reports its store down. The restarted controller abandons the switch, unfences the old colour under a new generation, and the held requests reach the old colour.",
+      "behaviors": [
+        "rts-directory",
+        "rts-blue",
+        "rts-green",
+        "rts-gateway"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rts-request"
+        },
+        {
+          "at": 1,
+          "event": "rts-readiness",
+          "payload": {
+            "deps": true
+          }
+        },
+        {
+          "at": 3,
+          "event": "rts-switch-requested"
+        },
+        {
+          "at": 4,
+          "event": "rts-request"
+        },
+        {
+          "at": 6,
+          "event": "rts-controller-restarted"
+        },
+        {
+          "at": 9,
+          "event": "rts-request"
+        }
+      ],
+      "faults": [
+        "rts-controller-crash",
+        "rts-green-store-down"
+      ]
+    },
+    {
+      "id": "mw-waves-complete",
+      "name": "A migration step runs through the canary and two waves on SQLite and PostgreSQL cells",
+      "description": "The step starts at tick 1. The canary (SQLite) expands and switches, soaks until tick 5, then wave 1 (one SQLite, one PostgreSQL tenant) and wave 2 (PostgreSQL) expand and switch.",
+      "behaviors": [
+        "mw-controller",
+        "mw-runner"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "mw-step-started"
+        },
+        {
+          "at": 5,
+          "event": "mw-canary-healthy"
+        }
+      ]
+    },
+    {
+      "id": "mw-failed-wave",
+      "name": "A migration wave fails on one tenant",
+      "description": "The canary succeeds; in wave 1 tenant b (PostgreSQL) fails. Its transaction rolls back, it stays on its layout and on the old colour, tenant a is expanded and switched, and the step stops before wave 2.",
+      "behaviors": [
+        "mw-controller",
+        "mw-runner"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "mw-step-started"
+        },
+        {
+          "at": 5,
+          "event": "mw-canary-healthy"
+        }
+      ],
+      "faults": [
+        "mw-layout-fails-for-b"
+      ]
+    },
+    {
+      "id": "mw-canary-fails",
+      "name": "The canary tenant fails its expansion",
+      "description": "The canary (SQLite) fails; the step stops and no other tenant is touched.",
+      "behaviors": [
+        "mw-controller",
+        "mw-runner"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "mw-step-started"
+        },
+        {
+          "at": 5,
+          "event": "mw-canary-healthy"
+        }
+      ],
+      "faults": [
+        "mw-layout-fails-for-c"
+      ]
+    },
+    {
+      "id": "sf-n-reads-n1-data",
+      "name": "Release N reads and writes back a record that release N+1 wrote",
+      "description": "N+1 expands and takes the writer, writes the record with x = 7; both colours read it; the tenant goes back to N, which writes the record again and reads it.",
+      "behaviors": [
+        "sf-control",
+        "sf-tenant"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "sf-expanded"
+        },
+        {
+          "at": 1,
+          "event": "sf-switch"
+        },
+        {
+          "at": 2,
+          "event": "sf-write",
+          "payload": {
+            "val": 1,
+            "x": 7
+          }
+        },
+        {
+          "at": 3,
+          "event": "sf-read",
+          "payload": {
+            "by": "n"
+          }
+        },
+        {
+          "at": 3,
+          "event": "sf-read",
+          "payload": {
+            "by": "n1"
+          }
+        },
+        {
+          "at": 4,
+          "event": "sf-rollback"
+        },
+        {
+          "at": 5,
+          "event": "sf-write",
+          "payload": {
+            "val": 2,
+            "x": 0
+          }
+        },
+        {
+          "at": 6,
+          "event": "sf-read",
+          "payload": {
+            "by": "n"
+          }
+        },
+        {
+          "at": 6,
+          "event": "sf-read",
+          "payload": {
+            "by": "n1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sf-rollback-after-expand",
+      "name": "A release is rolled back after its expanding step",
+      "description": "N+1 expands and takes the writer and writes twice; an early request to raise the write version is refused; the tenant is switched back to N, which reads the latest value and writes again.",
+      "behaviors": [
+        "sf-control",
+        "sf-tenant"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "sf-expanded"
+        },
+        {
+          "at": 1,
+          "event": "sf-switch"
+        },
+        {
+          "at": 2,
+          "event": "sf-write",
+          "payload": {
+            "val": 3,
+            "x": 5
+          }
+        },
+        {
+          "at": 3,
+          "event": "sf-raise-write-version"
+        },
+        {
+          "at": 4,
+          "event": "sf-write",
+          "payload": {
+            "val": 4,
+            "x": 5
+          }
+        },
+        {
+          "at": 5,
+          "event": "sf-rollback"
+        },
+        {
+          "at": 6,
+          "event": "sf-read",
+          "payload": {
+            "by": "n"
+          }
+        },
+        {
+          "at": 7,
+          "event": "sf-write",
+          "payload": {
+            "val": 6,
+            "x": 0
+          }
+        },
+        {
+          "at": 8,
+          "event": "sf-read",
+          "payload": {
+            "by": "n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sf-expand-migrate-contract",
+      "name": "Expand, migrate and contract across three releases",
+      "description": "Release R expands and dual-writes; a contract asked for at once is refused; R ends its warm window and N retires; release R+1 raises the write version and re-encodes the records; release R+2 contracts. Reads by N+1 return the latest value throughout.",
+      "behaviors": [
+        "sf-control",
+        "sf-tenant"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "sf-expanded"
+        },
+        {
+          "at": 1,
+          "event": "sf-switch"
+        },
+        {
+          "at": 2,
+          "event": "sf-write",
+          "payload": {
+            "val": 1,
+            "x": 2
+          }
+        },
+        {
+          "at": 3,
+          "event": "sf-contract"
+        },
+        {
+          "at": 4,
+          "event": "sf-read",
+          "payload": {
+            "by": "n1"
+          }
+        },
+        {
+          "at": 5,
+          "event": "sf-retire-n"
+        },
+        {
+          "at": 6,
+          "event": "sf-raise-write-version"
+        },
+        {
+          "at": 7,
+          "event": "sf-backfill"
+        },
+        {
+          "at": 8,
+          "event": "sf-write",
+          "payload": {
+            "val": 9,
+            "x": 2
+          }
+        },
+        {
+          "at": 9,
+          "event": "sf-contract"
+        },
+        {
+          "at": 10,
+          "event": "sf-read",
+          "payload": {
+            "by": "n1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "jq-undecodable-row",
+      "name": "A job row of a tenant cannot be decoded",
+      "description": "The first due job cannot be decoded; the worker quarantines it at the first poll and runs the other two.",
+      "behaviors": [
+        "jq-worker"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "jq-poll"
+        },
+        {
+          "at": 2,
+          "event": "jq-poll"
+        },
+        {
+          "at": 3,
+          "event": "jq-poll"
+        },
+        {
+          "at": 4,
+          "event": "jq-poll"
+        }
+      ],
+      "faults": [
+        "jq-row-undecodable"
+      ]
+    },
+    {
+      "id": "jq-newer-format-job",
+      "name": "A job row is in a format the worker does not read",
+      "description": "The third job is in a newer format; the worker runs the first two and leaves the third in the queue. When a worker that reads it takes over, it runs.",
+      "behaviors": [
+        "jq-worker"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "jq-poll"
+        },
+        {
+          "at": 2,
+          "event": "jq-poll"
+        },
+        {
+          "at": 3,
+          "event": "jq-poll"
+        },
+        {
+          "at": 5,
+          "event": "jq-reader-upgraded"
+        },
+        {
+          "at": 6,
+          "event": "jq-poll"
+        }
+      ],
+      "faults": [
+        "jq-row-newer-version"
+      ]
+    },
+    {
+      "id": "jq-released-after-fix",
+      "name": "A quarantined job runs after a fix",
+      "description": "The first job is quarantined; after a release that decodes it, an operator releases it and it runs.",
+      "behaviors": [
+        "jq-worker"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "jq-poll"
+        },
+        {
+          "at": 2,
+          "event": "jq-poll"
+        },
+        {
+          "at": 3,
+          "event": "jq-poll"
+        },
+        {
+          "at": 4,
+          "event": "jq-decoder-fixed"
+        },
+        {
+          "at": 5,
+          "event": "jq-quarantine-released"
+        },
+        {
+          "at": 6,
+          "event": "jq-poll"
+        }
+      ],
+      "faults": [
+        "jq-row-undecodable"
+      ]
+    },
+    {
+      "id": "ju-decision-changed",
+      "name": "The new release decides a recorded intent differently",
+      "description": "The new kernel decides one recorded intent differently. The recorded changes still reach the recorded hash, so the tenant is served by the new release; the differential run reports the divergence.",
+      "behaviors": [
+        "ju-tenant"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "ju-kernel-decides-differently"
+        },
+        {
+          "at": 1,
+          "event": "ju-upgrade-requested"
+        },
+        {
+          "at": 2,
+          "event": "ju-differential-run"
+        }
+      ]
+    },
+    {
+      "id": "ju-journal-damaged",
+      "name": "The journal of a tenant is damaged before an upgrade",
+      "description": "A recorded change is damaged; applying the journal misses the recorded hash and the tenant stays on the current release.",
+      "behaviors": [
+        "ju-tenant"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "ju-upgrade-requested"
+        },
+        {
+          "at": 2,
+          "event": "ju-upgrade-requested"
+        }
+      ],
+      "faults": [
+        "ju-change-damaged"
+      ]
+    },
+    {
+      "id": "sf-first-release-keeping-unknown-fields",
+      "name": "The previous release drops unknown fields",
+      "description": "Release N predates D-6332. Release N+1 expands, takes the writer and writes the record, holding back x; the tenant goes back to N, which writes the record; N is retired after its window, the tenant returns to N+1, which now writes x.",
+      "behaviors": [
+        "sf-control",
+        "sf-tenant"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "sf-n-predates-preservation"
+        },
+        {
+          "at": 1,
+          "event": "sf-expanded"
+        },
+        {
+          "at": 2,
+          "event": "sf-switch"
+        },
+        {
+          "at": 3,
+          "event": "sf-write",
+          "payload": {
+            "val": 1,
+            "x": 7
+          }
+        },
+        {
+          "at": 4,
+          "event": "sf-rollback"
+        },
+        {
+          "at": 5,
+          "event": "sf-write",
+          "payload": {
+            "val": 2,
+            "x": 0
+          }
+        },
+        {
+          "at": 6,
+          "event": "sf-read",
+          "payload": {
+            "by": "n"
+          }
+        },
+        {
+          "at": 7,
+          "event": "sf-retire-n"
+        },
+        {
+          "at": 8,
+          "event": "sf-switch"
+        },
+        {
+          "at": 9,
+          "event": "sf-write",
+          "payload": {
+            "val": 3,
+            "x": 7
+          }
+        },
+        {
+          "at": 10,
+          "event": "sf-read",
+          "payload": {
+            "by": "n1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "jq-discarded-after-review",
+      "name": "An operator discards a quarantined job",
+      "description": "The first job is quarantined; an operator reviews it and discards it, with an audit entry; the other jobs ran meanwhile.",
+      "behaviors": [
+        "jq-worker"
+      ],
+      "faults": [
+        "jq-row-undecodable"
+      ],
+      "steps": [
+        {
+          "at": 1,
+          "event": "jq-poll"
+        },
+        {
+          "at": 2,
+          "event": "jq-poll"
+        },
+        {
+          "at": 3,
+          "event": "jq-poll"
+        },
+        {
+          "at": 4,
+          "event": "jq-discard-requested"
+        }
+      ]
     }
   ],
   "failureModes": [
@@ -99894,7 +104761,7 @@
     {"id":"fm-trigger-loop","name":"Events create jobs that create events","kind":"other","target":"automation-worker","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A trigger's job creates an event that starts the trigger again.","modelling":"exercised"},
     {"id":"fm-automation-worker-partition","name":"An automation worker cannot reach its tenant database","kind":"partition","target":"automation-worker","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"An automation worker instance is cut off from a tenant database it leases work from.","modelling":"exercised"},
     {"id":"fm-bad-deploy","name":"A new version fails under real traffic","kind":"other","target":"runtime","scope":"zone","rate":{"value":4,"per":"year","source":"a-planning-rates"},"description":"A version that passes its health check fails when it takes real traffic.","modelling":"not-modelled","modellingNote":"The colour switch flow models verification and switch back, not a version that fails under real traffic."},
-    {"id":"fm-bad-layout-change","name":"A layout change fails on some tenants","kind":"partial-apply","target":"tenant-database","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A layout change fails on some tenant databases and succeeds on others.","modelling":"not-modelled","modellingNote":"The migration flow models one run over one tenant, not the waves of a layout change over many."},
+    {"id":"fm-bad-layout-change","name":"A layout change fails on some tenants","kind":"partial-apply","target":"tenant-database","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A layout change fails on some tenant databases and succeeds on others.","modelling":"exercised"},
     {"id":"fm-disk-full","name":"A tenant database volume is full","kind":"other","target":"tenant-database","scope":"instance","rate":{"value":4,"per":"year","source":"a-planning-rates"},"description":"The volume of a tenant database has no free space.","modelling":"exercised"},
     {"id":"fm-certificate-expiry","name":"A tenant domain certificate expires","kind":"other","target":"delivery-network","scope":"provider","rate":{"value":2,"per":"year","source":"a-planning-rates"},"description":"A tenant domain's certificate passes its expiry date unrenewed.","modelling":"not-modelled","modellingNote":"No behaviour model has certificates."},
     {"id":"fm-zone-loss","name":"A zone is lost","kind":"stop","target":"gateway","scope":"zone","rate":{"value":1,"per":"year","source":"a-planning-rates"},"description":"One of the three zones of the cloud profile is lost.","modelling":"not-modelled","modellingNote":"No behaviour model has zones; the cloud profile requirements (DEP-010) and the recovery drill answer it."},
@@ -99926,7 +104793,13 @@
     {"id":"fm-move-catch-up-redelivered","name":"A catch-up batch of a move is delivered again","kind":"duplicate","target":"tenant-database","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"The journal entries of a catch-up reach the target a second time, after it applied them.","modelling":"exercised"},
     {"id":"fm-wal-segment-lost","name":"A shipped write-ahead log segment is lost","kind":"loss","target":"tenant-replication","scope":"instance","rate":{"value":2,"per":"year","source":"a-planning-rates"},"description":"A segment of the write-ahead log of a tenant file never reaches the backup archive (the shipper stops, an upload fails for good).","modelling":"exercised"},
     {"id":"fm-side-recovery-mismatch","name":"An instance recovery reaches another point than the one asked for","kind":"other","target":"backup-archive","scope":"instance","rate":{"value":4,"per":"year","source":"a-planning-rates"},"description":"The recovery of a PostgreSQL instance into a side instance, which targets a time, stops at a journal position of the tenant other than the requested one.","modelling":"exercised"},
-    {"id":"fm-restore-concurrent-write","name":"A write reaches a tenant as its restored state is swapped in","kind":"concurrent-change","target":"tenant-database","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A writer writes to a tenant at the moment its restored state replaces the live one.","modelling":"exercised"}
+    {"id":"fm-restore-concurrent-write","name":"A write reaches a tenant as its restored state is swapped in","kind":"concurrent-change","target":"tenant-database","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A writer writes to a tenant at the moment its restored state replaces the live one.","modelling":"exercised"},
+    {"id":"fm-release-controller-crash","name":"The release controller stops during a colour switch","kind":"crash","target":"release-controller","scope":"instance","rate":{"value":2,"per":"year","source":"a-planning-rates"},"description":"The release controller stops after fencing the old colour for a tenant and before activating the new one.","modelling":"exercised"},
+    {"id":"fm-new-colour-dependency-down","name":"A dependency of the new colour does not answer","kind":"dependency-outage","target":"runtime","scope":"instance","rate":{"value":4,"per":"year","source":"a-planning-rates"},"description":"The new colour runs, but a dependency it needs for a tenant (the store of a cell, the control directory, the key service) does not answer it.","modelling":"exercised"},
+    {"id":"fm-write-in-flight-at-switch","name":"A write is in flight to the old colour when it is fenced","kind":"concurrent-change","target":"runtime","scope":"instance","rate":{"value":1,"per":"week","source":"a-planning-rates"},"description":"A write routed to the old colour before the switch reaches it after it was fenced.","modelling":"exercised"},
+    {"id":"fm-undecodable-job","name":"A stored job cannot be decoded","kind":"other","target":"automation-worker","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A job row of a tenant cannot be decoded: damaged bytes, a field of a type the reader does not accept, or a bug in the encoder that wrote it.","modelling":"exercised"},
+    {"id":"fm-job-newer-format","name":"A stored job is in a format newer than the reader","kind":"other","target":"automation-worker","scope":"instance","rate":{"value":2,"per":"year","source":"a-planning-rates"},"description":"A worker finds a job written in a format version it does not read (a newer binary wrote it, against the write version rule, or the reader was rolled back past it).","modelling":"exercised"},
+    {"id":"fm-journal-entry-damaged","name":"A journal entry no longer reproduces its state","kind":"other","target":"tenant-database","scope":"instance","rate":{"value":1,"per":"year","source":"a-planning-rates"},"description":"A recorded change of the journal of a tenant is damaged, so applying the journal no longer reaches the state hash it records.","modelling":"exercised"}
   ],
   "faultModels": [
     {"id":"fault-model-operations","name":"Operations fault model","environment":"env-cloud","description":"The failures of dependencies, data, load and change that the operations requirements answer. Their rates are planning estimates.","modes":[
@@ -99955,7 +104828,13 @@
         "fm-move-catch-up-redelivered",
         "fm-wal-segment-lost",
         "fm-side-recovery-mismatch",
-        "fm-restore-concurrent-write"
+        "fm-restore-concurrent-write",
+        "fm-release-controller-crash",
+        "fm-new-colour-dependency-down",
+        "fm-write-in-flight-at-switch",
+        "fm-undecodable-job",
+        "fm-job-newer-format",
+        "fm-journal-entry-damaged"
       ],"bounds":[{"scope":"zone","maxConcurrent":1,"source":"d-23"}]},
     {"id":"fault-model-data-at-scale","name":"Data at scale fault model","environment":"env-cloud","description":"The failures that builds, fed projections and the warehouse feed are meant to survive. Their rates are planning estimates.","modes":["fm-build-interrupted","fm-build-concurrent-write","fm-feed-consumer-delayed","fm-feed-row-redelivered"],"bounds":[{"scope":"zone","maxConcurrent":1,"source":"d-23"}]},
     {"id":"fault-model-launch","name":"Launch fault model","environment":"env-cloud","description":"The failures the design is meant to survive in the first cloud profile. Failures outside it, such as the loss of a region, are answered by a restore (NG-4).","modes":[

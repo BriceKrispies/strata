@@ -10735,6 +10735,541 @@
       "milestone": 2,
       "inSection": "sec-platform-3",
       "realisation": "checked"
+    },
+    {
+      "id": "rel-6330",
+      "kind": "requirement",
+      "statement": "During a release the colour of release N and the colour of release N+1 SHALL both run against the same cells, and a colour SHALL write for a tenant only while the control directory grants it the writer generation of that tenant.",
+      "rationale": "Two versions live is what makes a release reversible without downtime; the grant is what keeps them from writing for one tenant at once (D-6331, D-PERF-1).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "REL-6330",
+      "area": "08-platform",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-550",
+      "boundaryDetail": "`writer generation`",
+      "traces": [
+        "g-552",
+        "d-6330",
+        "d-6331"
+      ],
+      "milestone": 12,
+      "inSection": "sec-release-versions",
+      "realisation": "checked"
+    },
+    {
+      "id": "rel-6331",
+      "kind": "requirement",
+      "statement": "A colour SHALL report itself ready for a cell only after a round trip to the store of that cell, to the control directory and to the key service succeeded, its configuration snapshot is valid, and the layout of every tenant it would serve is one it reads.",
+      "rationale": "A readiness that only says the process runs lets a colour take tenants it cannot serve (OBS-004).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "REL-6331",
+      "area": "08-platform",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-550",
+      "boundaryDetail": "`readiness`",
+      "traces": [
+        "g-552",
+        "d-6331"
+      ],
+      "milestone": 12,
+      "inSection": "sec-release-versions",
+      "realisation": "checked"
+    },
+    {
+      "id": "rel-6332",
+      "kind": "requirement",
+      "statement": "The writer of a tenant SHALL be switched between colours by granting a new writer generation, fencing the old colour, letting it drain (finishing or handing back every write it holds) and only then activating the new colour, so that every request sent during the switch is committed exactly once.",
+      "rationale": "The fence is the existing generation check (TEN-4060, D-8302); the drain is what turns a refused late commit into a write handed back.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "REL-6332",
+      "area": "08-platform",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-550",
+      "boundaryDetail": "`writer generation`",
+      "traces": [
+        "g-552",
+        "d-6331"
+      ],
+      "milestone": 12,
+      "inSection": "sec-release-versions",
+      "realisation": "checked"
+    },
+    {
+      "id": "rel-6333",
+      "kind": "requirement",
+      "statement": "No request SHALL be refused because of a colour switch: the gateway holds the requests of a tenant while its writer switches and delivers them to the colour that writes after it, and a write that reaches a fenced colour is handed back, not refused.",
+      "rationale": "The owner decided that a release must not take the system down (D-6330); a refusal to retry is an outage for the client that receives it.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "REL-6333",
+      "area": "08-platform",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-550",
+      "boundaryDetail": "`colour switch`",
+      "traces": [
+        "g-552",
+        "d-6330",
+        "d-6331"
+      ],
+      "milestone": 12,
+      "inSection": "sec-release-versions",
+      "realisation": "checked"
+    },
+    {
+      "id": "rel-6334",
+      "kind": "requirement",
+      "statement": "The gateway SHALL hold the requests of one tenant during its writer switch for no longer than 5 seconds at the 99th percentile.",
+      "rationale": "The hold is the drain of one batch, with no copy; the bound is proposed (Q-6332).",
+      "evaluate": {
+        "method": "budget"
+      },
+      "ref": "REL-6334",
+      "area": "08-platform",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-550",
+      "boundaryDetail": "`colour switch`",
+      "traces": [
+        "g-552",
+        "d-6331"
+      ],
+      "milestone": 12,
+      "inSection": "sec-release-versions",
+      "realisation": "operational"
+    },
+    {
+      "id": "rel-6335",
+      "kind": "requirement",
+      "statement": "A writer switch interrupted by a stop of the release controller SHALL end with exactly one colour writing for the tenant: the new colour if it is still ready, otherwise the old colour unfenced under a new generation, and the held requests delivered to it.",
+      "rationale": "The switch record makes the switch resumable, like the move record (MIG-611).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "REL-6335",
+      "area": "08-platform",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-550",
+      "boundaryDetail": "`writer switch record`",
+      "traces": [
+        "g-552",
+        "d-6331"
+      ],
+      "milestone": 12,
+      "inSection": "sec-release-versions",
+      "realisation": "checked"
+    },
+    {
+      "id": "rel-6336",
+      "kind": "requirement",
+      "statement": "A release SHALL switch the writers of its canary set of tenants first, and switch any other tenant only after the canary set has run on the new colour for the soak of the release record without breaching its criteria.",
+      "rationale": "With one writer per tenant (D-PERF-1) the canary of D-554 is a share of tenants, not of requests (WG-6372).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "REL-6336",
+      "area": "08-platform",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-551",
+      "boundaryDetail": "`canary set`",
+      "traces": [
+        "g-552",
+        "d-554",
+        "d-6331"
+      ],
+      "milestone": 12,
+      "inSection": "sec-release-versions",
+      "realisation": "checked"
+    },
+    {
+      "id": "rel-6337",
+      "kind": "requirement",
+      "statement": "The rollback class of a release record SHALL be computed from the readable-by of every layout step and the write version of every stored kind that the release changes, and a release whose steps are all readable by the previous release SHALL be classed rollback-safe.",
+      "rationale": "A class written by hand is an argument; a computed one is a fact (REL-575, D-6335).",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "REL-6337",
+      "area": "08-platform",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-550",
+      "boundaryDetail": "`release record`",
+      "traces": [
+        "g-553",
+        "d-6335"
+      ],
+      "milestone": 12,
+      "inSection": "sec-release-versions",
+      "realisation": "checked"
+    },
+    {
+      "id": "mig-6330",
+      "kind": "requirement",
+      "statement": "A tenant SHALL be migrated only by the migration step of a release, run per cell (on the host of a SQLite cell, as a migration job against the server of a PostgreSQL cell), and never inside a request; a request for a tenant whose layout is behind what the binary needs is refused as not ready.",
+      "rationale": "A migration inside the first request of a tenant mixes a schema change with a client deadline and cannot be stopped in waves (WG-6315, WG-6328).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "MIG-6330",
+      "area": "02-tenancy",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`layout version`",
+      "traces": [
+        "g-303",
+        "d-6335"
+      ],
+      "milestone": 12,
+      "inSection": "sec-release-versions",
+      "realisation": "checked"
+    },
+    {
+      "id": "mig-6331",
+      "kind": "requirement",
+      "statement": "The migration step SHALL expand the canary set first and then the tenants in waves; a tenant SHALL be switched to the new colour only after its expansion committed; a tenant whose expansion failed SHALL keep its previous layout and the old colour; and a wave whose failures exceed the limit of D-700 SHALL stop the step before the next wave.",
+      "rationale": "Waves bound the reach of a bad step on either backend (OPS-323); the switch after expansion is ARC-107 per tenant.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "MIG-6331",
+      "area": "02-tenancy",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`layout version`",
+      "traces": [
+        "g-303",
+        "d-700",
+        "d-6335"
+      ],
+      "milestone": 12,
+      "inSection": "sec-release-versions",
+      "realisation": "checked"
+    },
+    {
+      "id": "mig-6332",
+      "kind": "requirement",
+      "statement": "Each layout step SHALL record its phase (expand, migrate or contract) and its readable-by, the oldest release that can still serve a tenant after the step, in the layout ledger of the tenant.",
+      "rationale": "The readable-by is what lets an older binary know it may serve a tenant a newer one expanded (D-6335).",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "MIG-6332",
+      "area": "02-tenancy",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`layout version`",
+      "traces": [
+        "g-303",
+        "d-6335"
+      ],
+      "milestone": 12,
+      "inSection": "sec-release-versions",
+      "realisation": "checked"
+    },
+    {
+      "id": "mig-6333",
+      "kind": "requirement",
+      "statement": "A binary SHALL serve a tenant whose layout ledger holds steps it does not know when every such step is readable by its release, and SHALL refuse the tenant naming the first step that is not.",
+      "rationale": "Today an older binary refuses any newer ledger (crates/storage-postgres/src/migrations.rs), which makes every release irreversible after its first migration.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "MIG-6333",
+      "area": "02-tenancy",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`layout version`",
+      "traces": [
+        "g-553",
+        "d-6335"
+      ],
+      "milestone": 12,
+      "inSection": "sec-release-versions",
+      "realisation": "checked"
+    },
+    {
+      "id": "mig-6334",
+      "kind": "requirement",
+      "statement": "A contracting step SHALL run only after every record it touches is in the write version and no live binary and no rollback target reads the representation it removes, in a release of its own.",
+      "rationale": "Contraction removes what an older binary reads (OPS-324, REL-574).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "MIG-6334",
+      "area": "02-tenancy",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`layout version`",
+      "traces": [
+        "g-553",
+        "d-6330"
+      ],
+      "milestone": 12,
+      "inSection": "sec-release-versions",
+      "realisation": "checked"
+    },
+    {
+      "id": "mig-6335",
+      "kind": "requirement",
+      "statement": "While an expanded layout coexists with its previous form, the newer binary SHALL write both representations and read the previous one, until the write version of the kind is raised.",
+      "rationale": "Dual writing keeps the previous release correct after a switch back; reading the previous form keeps the newer release correct while the older one still writes.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "MIG-6335",
+      "area": "02-tenancy",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`layout version`",
+      "traces": [
+        "g-553",
+        "d-6330"
+      ],
+      "milestone": 12,
+      "inSection": "sec-release-versions",
+      "realisation": "checked"
+    },
+    {
+      "id": "mig-6336",
+      "kind": "requirement",
+      "statement": "Each journal entry SHALL record, besides its intent, context and the state hash after it, the change it made, in a versioned format.",
+      "rationale": "The change is what a newer release can check without re-deciding history (D-6334).",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "MIG-6336",
+      "area": "02-tenancy",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "`journal entry`",
+      "traces": [
+        "g-5",
+        "d-6334"
+      ],
+      "milestone": 2,
+      "inSection": "sec-release-versions",
+      "realisation": "checked"
+    },
+    {
+      "id": "mig-6337",
+      "kind": "requirement",
+      "statement": "A tenant SHALL be served by a newer release only after the recorded changes of its journal, applied by that release, reach the state hash the journal records; re-deciding the intents under the newer kernel SHALL be a check off the serving path whose divergences are reported, not a condition of serving.",
+      "rationale": "Proposed replacement of MIG-566 (D-6334): it keeps the integrity check and drops the condition that blocks every kernel fix.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "MIG-6337",
+      "area": "02-tenancy",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "`journal entry`",
+      "traces": [
+        "g-5",
+        "d-6334"
+      ],
+      "milestone": 2,
+      "inSection": "sec-release-versions",
+      "realisation": "checked"
+    },
+    {
+      "id": "arc-6330",
+      "kind": "requirement",
+      "statement": "Every stored record, event, outbox entry, journal entry and job SHALL name the version of its format.",
+      "rationale": "Generalises ARC-115 to every stored kind; a reader must know what it reads (D-6332).",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "ARC-6330",
+      "area": "09-architecture",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "`format version`",
+      "traces": [
+        "g-5",
+        "g-104",
+        "d-6332"
+      ],
+      "milestone": 2,
+      "inSection": "sec-release-versions",
+      "realisation": "checked"
+    },
+    {
+      "id": "arc-6331",
+      "kind": "requirement",
+      "statement": "A reader SHALL keep every field it does not know when it writes a stored value back, unchanged.",
+      "rationale": "Without it an older binary erases what a newer one wrote (serde drops unknown fields by default).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "ARC-6331",
+      "area": "09-architecture",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "`format version`",
+      "traces": [
+        "g-5",
+        "d-6332"
+      ],
+      "milestone": 2,
+      "inSection": "sec-release-versions",
+      "realisation": "checked"
+    },
+    {
+      "id": "arc-6332",
+      "kind": "requirement",
+      "statement": "A binary SHALL write each stored kind in the write version the control directory names for it, and the release controller SHALL raise that version only when no live binary and no rollback target reads less.",
+      "rationale": "This is what lets N and N+1 read each other during a release and lets N read everything after a switch back (D-6332).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "ARC-6332",
+      "area": "09-architecture",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "`format version`",
+      "traces": [
+        "g-5",
+        "g-553",
+        "d-6332"
+      ],
+      "milestone": 2,
+      "inSection": "sec-release-versions",
+      "realisation": "checked"
+    },
+    {
+      "id": "arc-6333",
+      "kind": "requirement",
+      "statement": "A reader SHALL read every format version of a kind from the oldest still stored up to the newest its release knows, and SHALL treat a newer version as unreadable by it, naming the version, never decoding it by guess.",
+      "rationale": "ARC-115 for every kind; a guessed decode writes a wrong state.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "ARC-6333",
+      "area": "09-architecture",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "`format version`",
+      "traces": [
+        "g-5",
+        "d-6332"
+      ],
+      "milestone": 2,
+      "inSection": "sec-release-versions",
+      "realisation": "checked"
+    },
+    {
+      "id": "sch-6330",
+      "kind": "requirement",
+      "statement": "A job row that cannot be decoded SHALL be moved to the quarantine of its tenant with its raw bytes and the error, with an alarm, and the worker SHALL go on with the other jobs of the tenant.",
+      "rationale": "One undecodable row blocks the queue of a tenant today (WG-6319); deleting it would break the promise a job is (D-6333).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "SCH-6330",
+      "area": "04-automation",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`job`",
+      "traces": [
+        "g-5",
+        "d-6333"
+      ],
+      "milestone": 4,
+      "inSection": "sec-release-versions",
+      "realisation": "checked"
+    },
+    {
+      "id": "sch-6331",
+      "kind": "requirement",
+      "statement": "A job row in a format newer than the worker reads SHALL be left due and unleased for a worker that reads it, with an alarm, and neither run nor quarantined.",
+      "rationale": "A newer row is not damaged; it waits for its reader (D-6333).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "SCH-6331",
+      "area": "04-automation",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`job`",
+      "traces": [
+        "g-5",
+        "d-6333"
+      ],
+      "milestone": 4,
+      "inSection": "sec-release-versions",
+      "realisation": "checked"
+    },
+    {
+      "id": "sch-6332",
+      "kind": "requirement",
+      "statement": "A quarantined job SHALL return to the queue only when an operator releases it, or be discarded with an entry in the platform audit store.",
+      "rationale": "Quarantine keeps the job; a person decides its end (D-6333).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "SCH-6332",
+      "area": "04-automation",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-7",
+      "boundaryDetail": "`job`",
+      "traces": [
+        "g-5",
+        "d-6333"
+      ],
+      "milestone": 4,
+      "inSection": "sec-release-versions",
+      "realisation": "checked"
+    },
+    {
+      "id": "sto-6330",
+      "kind": "requirement",
+      "statement": "The conformance suite SHALL run the cases of layout steps (expand, migrate, contract, readable-by), format versions (unknown fields kept, newer version refused) and job quarantine on both storage adapters.",
+      "rationale": "Releases work the same on SQLite and PostgreSQL cells only if both are tested (STO-022, D-8309).",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "STO-6330",
+      "area": "02-tenancy",
+      "section": "Releases across versions",
+      "lifecycle": "active",
+      "boundary": "b-2",
+      "boundaryDetail": "`strata_storage_api::Store`",
+      "traces": [
+        "g-303",
+        "d-8309",
+        "d-6330"
+      ],
+      "milestone": 2,
+      "inSection": "sec-release-versions",
+      "realisation": "checked"
     }
   ],
   "caseTables": [
