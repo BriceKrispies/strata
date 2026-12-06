@@ -96,13 +96,15 @@ database.
   canonical JSON text SQLite holds. A broken constraint (SQLSTATE class 23, the ledger's
   append-only trigger included) is `Invalid`; any other database error, a serialisation failure
   included, is `Unavailable`.
-- **Conformance.** `crates/storage-postgres/tests/postgres.rs` runs every conformance entry point
-  the SQLite test runs against the server named by `STRATA_PG_URL` (for example
+- **Conformance.** `crates/storage-postgres/tests/postgres.rs` runs `conformance::adapter_suite`, the
+  same suite SQLite runs, against the server named by `STRATA_PG_URL` (for example
   `postgres://strata:strata@127.0.0.1:55432/strata`; the role must be allowed to create
-  databases). Each case gets a fresh database `strata_conf_*`; the ones a previous run left are
-  dropped first. The test is `#[ignore]`d, so the gate reports it as ignored without a server. To
-  run it: `STRATA_PG_URL=... cargo test -p strata-storage-postgres --test storage_postgres_slow -- --ignored`.
-  Run with `--ignored` and no variable, it fails and names the variable.
+  databases). Each store the suite asks for is a fresh database `strata_conf_*`; the ones a previous
+  run left are dropped first. The test is `#[ignore]`d, so a plain `cargo test` reports it as ignored
+  without a server. `npm run pg:up` starts a local server, `npm run pg:conformance` runs both
+  backends and `npm run pg:roundtrip` copies a tenant SQLite, PostgreSQL, SQLite and compares the
+  hashes (`docs/development.md`). Run with `--ignored` and no variable, the test fails and names the
+  variable.
 
 ## Bulk jobs
 
@@ -117,7 +119,9 @@ tiers::bulk_loads_resume_after_the_process_dies`.
 
 1. Create a crate that depends on `strata-storage-api` and `strata-kernel`.
 2. Implement `Store`. `check_event_sequence`, `partial_state` and `field_matches` are provided.
-3. Run the conformance suite against it:
+3. Run the conformance suite against it, by implementing `conformance::Backend` (how to make a fresh
+   store, a seeded one and a second handle on the same data) and calling `conformance::adapter_suite`;
+   a check added to the suite then runs on your adapter without a change to it. The table check alone is:
 
    ```rust
    #[test]

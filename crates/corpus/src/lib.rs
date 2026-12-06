@@ -17,6 +17,7 @@
 //! - [`tenant_hash`] is the hash a determinism check compares.
 
 pub mod catalogue;
+pub mod copy;
 pub mod load;
 pub mod populate;
 pub mod reports;

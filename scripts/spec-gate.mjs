@@ -658,6 +658,27 @@ if (withBrowser) {
 }
 
 // ---------------------------------------------------------------------------------------------
+// 5b. PostgreSQL (optional): the shared adapter suite on PostgreSQL and a tenant copied SQLite ->
+//     PostgreSQL -> SQLite with equal hashes (scripts/postgres-swap.mjs). Runs when a server answers at
+//     STRATA_PG_URL (default: the one `node scripts/postgres-swap.mjs up` starts); otherwise it is
+//     NOT RUN, costs one connection attempt, and is never counted as a pass. Its time counts against
+//     the gate's wall budget. --no-test leaves it out, as it leaves out the tests.
+// ---------------------------------------------------------------------------------------------
+if (noTest) {
+  skipCheck('PostgreSQL swap (adapter suite and round trip)', '--no-test does not repeat it');
+} else {
+  const swapScript = join(root, 'scripts', 'postgres-swap.mjs');
+  const up = run(process.execPath, [swapScript, 'available'], { timeoutMs: PROBE_TIMEOUT_MS });
+  if (!up.ok) {
+    skipCheck('PostgreSQL swap (adapter suite and round trip)', 'no PostgreSQL answers at STRATA_PG_URL; start one with npm run pg:up');
+  } else {
+    const swap = run(process.execPath, [swapScript, 'all', '--gate'], { env: { CARGO_TARGET_DIR: cargoEnv.CARGO_TARGET_DIR }, timeoutMs: LONG_TIMEOUT_MS, interleaved: true });
+    writeFileSync(join(resultsDir, 'postgres-swap.txt'), swap.out);
+    check('PostgreSQL swap: adapter suite on PostgreSQL, SQLite -> PostgreSQL -> SQLite round trip with equal hashes', swap.ok, swap.ok ? '' : `${exitText(swap)}: ${lastLine(swap.out)}`);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
 // 3. Evidence: every started requirement has a passing proof (scripts/gate-evidence.mjs)
 // ---------------------------------------------------------------------------------------------
 // A construction requirement is verified by the Exegra claims that model it, so their verdicts are
