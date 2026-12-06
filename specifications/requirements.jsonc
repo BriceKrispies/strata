@@ -24,9 +24,10 @@
         "crates/verification/tests/correspondence.rs::the_differential_harness_runs_through_the_model"
       ],"ref":"KRN-016","area":"01-core","section":"Purity and proof","lifecycle":"active","boundary":"b-1","boundaryDetail":"`strata_verification::lean::kernel_output`","traces":["g-43"],"milestone":1,"inSection":"sec-kernel-4","realisation":"checked"},
     {"id":"sto-001","kind":"requirement","statement":"The memory adapter SHALL pass every check of the storage conformance table.","rationale":"The reference adapter states the contract in the simplest code.","evaluate":{"method":"conformance"},"check":"test","checkedBy":["crates/storage-api/tests/memory.rs::memory_store_conforms"],"ref":"STO-001","area":"01-core","section":"Adapters","lifecycle":"active","boundary":"b-2","boundaryDetail":"`strata_storage_api::Store`","traces":["g-38"],"milestone":1,"cases":["cases-storage-conformance"],"inSection":"sec-storage-2","realisation":"checked"},
-    {"id":"sto-002","kind":"requirement","statement":"The SQLite adapter SHALL pass every check of the storage conformance table on a database file.","rationale":"The adapter used for single-process local work and for simulation.","evaluate":{"method":"conformance"},"check":"test","checkedBy":["crates/storage-sqlite/tests/sqlite.rs::sqlite_store_conforms_on_disk"],"ref":"STO-002","area":"01-core","section":"Adapters","lifecycle":"active","boundary":"b-2","boundaryDetail":"`strata_storage_api::Store`","traces":["g-38","g-36"],"milestone":1,"cases":["cases-storage-conformance"],"inSection":"sec-storage-2","realisation":"checked"},
+    {"id":"sto-002","kind":"requirement","statement":"The SQLite adapter SHALL pass every check of the storage conformance table on a database file.","rationale":"The adapter used for single-process local work and for simulation.","evaluate":{"method":"conformance"},"check":"test","checkedBy":["crates/storage-sqlite/tests/sqlite.rs::sqlite_passes_the_adapter_suite"],"ref":"STO-002","area":"01-core","section":"Adapters","lifecycle":"active","boundary":"b-2","boundaryDetail":"`strata_storage_api::Store`","traces":["g-38","g-36"],"milestone":1,"cases":["cases-storage-conformance"],"inSection":"sec-storage-2","realisation":"checked"},
     {"id":"sto-003","kind":"requirement","statement":"Data acknowledged by the SQLite adapter SHALL be readable after the database file is reopened.","rationale":"Durability is claimed by the adapter and checked.","evaluate":{"method":"example"},"check":"test","checkedBy":["crates/storage-sqlite/tests/sqlite.rs::committed_data_survives_a_reopen"],"ref":"STO-003","area":"01-core","section":"Adapters","lifecycle":"active","boundary":"b-2","boundaryDetail":"`strata_storage_api::Store`","traces":["g-39"],"milestone":1,"inSection":"sec-storage-2","realisation":"checked"},
-    {"id":"sto-004","kind":"requirement","statement":"The PostgreSQL adapter SHALL pass every check of the storage conformance table against a database of one tenant.","rationale":"The configured alternative backend of a cell is accepted on the same terms as the others (D-8300).","evaluate":{"method":"conformance"},"check":"test","checkedBy":["crates/storage-postgres/tests/postgres.rs::postgres_store_conforms"],"ref":"STO-004","area":"01-core","section":"Adapters","lifecycle":"active","boundary":"b-2","boundaryDetail":"`strata_storage_api::Store`","traces":["g-38","g-1","d-1","d-8300"],"milestone":2,"cases":["cases-storage-conformance"],"inSection":"sec-storage-2","realisation":"checked"},
+    {"id":"sto-004","kind":"requirement","statement":"The PostgreSQL adapter SHALL pass every check of the storage conformance table against a database of one tenant.","rationale":"The configured alternative backend of a cell is accepted on the same terms as the others (D-8300).","evaluate":{"method":"conformance"},"check":"test","checkedBy":["crates/storage-postgres/tests/postgres.rs::postgres_passes_the_adapter_suite"],"ref":"STO-004","area":"01-core","section":"Adapters","lifecycle":"active","boundary":"b-2","boundaryDetail":"`strata_storage_api::Store`","traces":["g-38","g-1","d-1","d-8300"],"milestone":2,"cases":["cases-storage-conformance"],"inSection":"sec-storage-2","realisation":"checked"},
+    {"id":"sto-020","kind":"requirement","statement":"Every adapter's tests SHALL run the storage conformance through the one shared adapter suite, which states each group once for all backends, so that no backend keeps a list of checks of its own.","rationale":"Choosing SQLite or PostgreSQL is a configuration choice only if the same checks run on both; a check named in one adapter's test file and not in the other's is how the backends drift apart (WG-6332).","evaluate":{"method":"conformance"},"check":"test","checkedBy":["crates/storage-sqlite/tests/sqlite.rs::sqlite_passes_the_adapter_suite","crates/storage-postgres/tests/postgres.rs::postgres_passes_the_adapter_suite"],"ref":"STO-020","area":"01-core","section":"Adapters","lifecycle":"active","boundary":"b-2","boundaryDetail":"`strata_storage_api::Store`","traces":["g-38","g-1","d-1","d-8300"],"milestone":2,"cases":["cases-storage-conformance"],"inSection":"sec-storage-2","realisation":"checked"},
     {"id":"sto-005","kind":"requirement","statement":"An adapter SHALL open a tenant database using only the placement that the tenant directory returns for that tenant.","rationale":"A move changes the placement and nothing else.","evaluate":{"method":"scenario"},"ref":"STO-005","area":"01-core","section":"Adapters","lifecycle":"active","boundary":"b-2","boundaryDetail":"`strata_storage_api::Store`","traces":["k-3","g-3"],"milestone":2,"inSection":"sec-storage-2","realisation":"checked"},
     {"id":"sto-006","kind":"requirement","statement":"The connections an adapter holds open for one tenant SHALL stay within that tenant's connection quota.","rationale":"A tenant's connections are the first shared resource to run out on a PostgreSQL cell, and a SQLite cell holds one connection per tenant file.","evaluate":{"method":"property"},"ref":"STO-006","area":"01-core","section":"Adapters","lifecycle":"active","boundary":"b-2","boundaryDetail":"`strata_storage_api::Store`","traces":["g-4"],"milestone":2,"inSection":"sec-storage-2","realisation":"checked"},
     {"id":"sto-007","kind":"requirement","statement":"The gateway SHALL route a request for a tenant to the cell that the tenant directory names for that tenant, whichever storage backend the cell uses.","rationale":"Routing by tenant to cell is the same on both backends, so a move between cells or backends changes the directory and nothing else.","evaluate":{"method":"scenario"},"ref":"STO-007","area":"01-core","section":"Cells and backends","lifecycle":"active","boundary":"b-3","boundaryDetail":"`placement`","traces":["g-3","d-8301"],"milestone":2,"inSection":"sec-storage-3","realisation":"checked"},
@@ -3142,10 +3143,9 @@
       "check": "test",
       "checkedBy": [
         "crates/storage-api/tests/memory.rs::memory_store_runs_bulk_jobs",
-        "crates/storage-sqlite/tests/tiers.rs::sqlite_runs_bulk_jobs",
+        "crates/storage-sqlite/tests/sqlite.rs::sqlite_passes_the_adapter_suite",
         "crates/storage-sqlite/tests/tiers.rs::bulk_loads_resume_after_the_process_dies",
-        "crates/storage-api/tests/memory.rs::memory_store_resumes_a_job_run_by_another_principal",
-        "crates/storage-sqlite/tests/tiers.rs::sqlite_resumes_a_job_run_by_another_principal"
+        "crates/storage-api/tests/memory.rs::memory_store_resumes_a_job_run_by_another_principal"
       ],
       "ref": "SCL-040",
       "area": "01-core",
@@ -3230,7 +3230,7 @@
       "check": "test",
       "checkedBy": [
         "crates/storage-api/tests/memory.rs::memory_store_keeps_archived_records_out_of_synchronous_reads",
-        "crates/storage-sqlite/tests/tiers.rs::sqlite_keeps_archived_records_out_of_synchronous_reads"
+        "crates/storage-sqlite/tests/sqlite.rs::sqlite_passes_the_adapter_suite"
       ],
       "ref": "SCL-043",
       "area": "01-core",
@@ -3257,9 +3257,8 @@
       "check": "test",
       "checkedBy": [
         "crates/storage-api/tests/memory.rs::memory_store_erases_and_expires_archived_records",
-        "crates/storage-sqlite/tests/tiers.rs::sqlite_erases_and_expires_archived_records",
-        "crates/storage-api/tests/memory.rs::memory_store_keeps_archived_records_through_schema_changes",
-        "crates/storage-sqlite/tests/tiers.rs::sqlite_keeps_archived_records_through_schema_changes"
+        "crates/storage-sqlite/tests/sqlite.rs::sqlite_passes_the_adapter_suite",
+        "crates/storage-api/tests/memory.rs::memory_store_keeps_archived_records_through_schema_changes"
       ],
       "ref": "SCL-044",
       "area": "01-core",

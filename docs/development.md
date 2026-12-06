@@ -59,6 +59,43 @@ and installs its bundle again; other tenants are not touched. Development logins
 (`accounts.dev.json`) are installed only in development mode, and a start without `STRATA_DEV=1`
 removes any that still open with their published password and ends their sessions.
 
+## SQLite or PostgreSQL
+
+SQLite (one file per tenant) is the default store. PostgreSQL is a swap by configuration, and the
+swap is tested here, locally, not assumed.
+
+**Run the backend on PostgreSQL.** Start a server, then start the backend with the store and the URL;
+nothing else changes:
+
+```text
+npm run pg:up                                     # PostgreSQL 17 on 127.0.0.1:55432 (podman compose)
+STRATA_PG_URL='postgres://strata:strata@127.0.0.1:55432/strata?sslmode=disable' npm run dev -- --store postgres
+npm run pg:down                                   # stop it (add --volumes to drop its data)
+```
+
+Without the dev script the backend takes `STRATA_STORE=postgres` and the same `STRATA_PG_URL`.
+`sslmode=disable` is for this local server only; any other server is reached over verified TLS
+(`docs/storage.md`). Each tenant is a schema in the database the URL names.
+
+**Prove the swap.** The same code runs on both backends:
+
+| Command | What runs |
+|---|---|
+| `npm run pg:conformance` | `conformance::adapter_suite` (`crates/storage-api/src/conformance/adapter.rs`) on SQLite, then on PostgreSQL, and a line per backend: passed or FAILED. Each adapter's test file states only how to make a fresh store; every group (the conformance table, generation, header and record residency, scoped commits, statistics, ledger audit, read differential, bulk jobs, archive tier) runs on every backend |
+| `npm run pg:roundtrip` | Seeds the corpus tenant on SQLite (`strata-corpus build --scale small --seed 1`), copies it to PostgreSQL through the store contract and back to a second SQLite file (`strata-corpus roundtrip`, `crates/corpus/src/copy.rs`), and after each copy compares the content hash, every journal entry, every event and the records of every object type |
+| `npm run pg:swap` | Both of the above |
+
+All three need the server (`STRATA_PG_URL`, default the one `pg:up` starts) and say so when it does not
+answer. `cargo test -p strata-storage-postgres --test storage_postgres_slow -- --ignored` runs the
+PostgreSQL half alone; its tests are `#[ignore]`d so a plain `cargo test` needs no server.
+
+**In the gate.** `npm run spec` runs the PostgreSQL half of the suite and the round trip when a server
+answers at `STRATA_PG_URL` (a TCP connection attempt decides), and prints it as NOT RUN, with the
+command to start the server, when none does. Its time counts against the gate's wall budget when it runs.
+
+The copy replays the tenant's journal. It does not carry segments, sessions, accounts, jobs, snapshots
+or outbox positions, and the tenant move's export format (WG-6331) replaces it.
+
 ## Logs
 
 Both services write one JSON object per line: `ts`, `level`, `service`, `event`, `correlation`

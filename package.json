@@ -24,6 +24,11 @@
     "test:changed": "node scripts/test-changed.mjs",
     "test:module": "node scripts/test-module.mjs",
     "test:tiers": "node scripts/test-tiers.mjs check",
+    "pg:up": "node scripts/postgres-swap.mjs up",
+    "pg:down": "node scripts/postgres-swap.mjs down",
+    "pg:conformance": "node scripts/postgres-swap.mjs conformance",
+    "pg:roundtrip": "node scripts/postgres-swap.mjs roundtrip",
+    "pg:swap": "node scripts/postgres-swap.mjs all",
     "spec": "node scripts/spec-gate.mjs",
     "spec:browser": "node scripts/spec-gate.mjs --browser"
   },
