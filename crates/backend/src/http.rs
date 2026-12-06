@@ -71,12 +71,26 @@ where
     F: FnOnce(&App, &Caller, &Identity) -> Result<T, ApiError> + Send + 'static,
 {
     let caller = auth::caller(headers)?;
-    let correlation = caller.correlation.clone();
     let place = if hashes {
         Some(hashing_place(app, &caller).await?)
     } else {
         None
     };
+    as_caller_holding(app, caller, place, work).await
+}
+
+/// Run blocking work as the caller is identified, holding `place` (when given) for the work.
+async fn as_caller_holding<T, F>(
+    app: &Shared,
+    caller: Caller,
+    place: Option<crate::limits::HashingPlace>,
+    work: F,
+) -> Result<Json<T>, ApiError>
+where
+    T: Serialize + Send + 'static,
+    F: FnOnce(&App, &Caller, &Identity) -> Result<T, ApiError> + Send + 'static,
+{
+    let correlation = caller.correlation.clone();
     let tenant = caller.site.as_str().to_string();
     app.blocking_for(&tenant, move |app| {
         let _place = place;
@@ -86,6 +100,42 @@ where
     .await?
     .map(Json)
     .map_err(|error| error.with_correlation(&correlation))
+}
+
+/// The per-source rate for a client's credential call, then a place to hash only when the client's
+/// secret is still an Argon2 hash (WG-6320). A digest is checked with no place, so routine
+/// introspection by a service account never waits on the Argon2 pool. `None` is a call that
+/// names no client: nothing is counted and nothing is held.
+async fn credential_place(
+    app: &Shared,
+    caller: &Caller,
+    client_id: Option<&str>,
+) -> Result<Option<crate::limits::HashingPlace>, ApiError> {
+    let refuse = |error: ApiError| error.with_correlation(&caller.correlation);
+    let Some(client_id) = client_id else {
+        return Ok(None);
+    };
+    app.admission
+        .login_attempt(caller.visitor_source(), strata_protocol::log::now_ms())
+        .map_err(refuse)?;
+    let tenant = caller.site.as_str().to_string();
+    let site = caller.site.clone();
+    let id = client_id.to_string();
+    let argon2 = app
+        .blocking_for(&tenant, move |app| {
+            clients::secret_needs_argon2(app, &site, &id)
+        })
+        .await
+        .map_err(refuse)?
+        .map_err(refuse)?;
+    if !argon2 {
+        return Ok(None);
+    }
+    app.admission
+        .hashing(&tenant)
+        .await
+        .map(Some)
+        .map_err(refuse)
 }
 
 /// Implements: CT-050
@@ -934,16 +984,20 @@ where
         .map_err(|error| error.with_correlation(&correlation))
 }
 
-/// The token endpoint: client credentials, or the exchange of a delegation. Both check the
-/// client's secret with Argon2, so the request takes the per-source rate and a place to hash.
+/// The token endpoint: client credentials, or the exchange of a delegation. The request takes the
+/// per-source rate; it holds a place to hash only when the client's secret is still Argon2.
 async fn token(
     State(app): State<Shared>,
     headers: HeaderMap,
     Json(body): Json<Json_>,
 ) -> Result<Json<Json_>, ApiError> {
     let caller = auth::caller(&headers)?;
+    let client_id = body
+        .get("client_id")
+        .and_then(Json_::as_str)
+        .unwrap_or_default();
+    let place = credential_place(&app, &caller, Some(client_id)).await?;
     let correlation = caller.correlation.clone();
-    let place = hashing_place(&app, &caller).await?;
     let tenant = caller.site.as_str().to_string();
     app.blocking_for(&tenant, move |app| {
         let _place = place;
@@ -970,9 +1024,14 @@ async fn token_introspect(
     headers: HeaderMap,
     Json(body): Json<Json_>,
 ) -> Result<Json<Json_>, ApiError> {
-    // With client credentials the call checks a secret with Argon2.
-    let hashes = body.get("client_id").is_some();
-    as_caller_at_hashing(&app, &headers, hashes, move |app, caller, identity| {
+    // With client credentials the client's secret is checked; a place to hash is taken only while
+    // that secret is still an Argon2 hash (WG-6320).
+    let caller = auth::caller(&headers)?;
+    let place = match body.get("client_id") {
+        Some(id) => credential_place(&app, &caller, Some(id.as_str().unwrap_or_default())).await?,
+        None => None,
+    };
+    as_caller_holding(&app, caller, place, move |app, caller, identity| {
         tokens::introspect(app, caller, identity, &body)
     })
     .await
@@ -1529,4 +1588,93 @@ pub fn router(app: Shared) -> Router {
     router
         .layer(middleware::from_fn_with_state(app.clone(), gate))
         .with_state(app)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::app::{Config, ThrottleLimits};
+    use crate::auth::hash_password;
+    use crate::limits::Limits;
+    use crate::mail::DevSink;
+    use crate::service::clients::{Client, KIND};
+    use crate::signin::oidc::Federation;
+    use std::path::PathBuf;
+    use std::sync::Arc;
+    use strata_kernel::TenantId;
+    use strata_storage_api::memory::MemoryStore;
+
+    fn app_with_one_argon2_place() -> Shared {
+        let cfg = Config {
+            addr: "127.0.0.1:0".parse().unwrap(),
+            service_token: "test-service-token-0123456789abcdef".into(),
+            dev: true,
+            tenants_dir: PathBuf::from("tenants"),
+            lean_dir: PathBuf::from("lean"),
+            session_ttl_ms: 3_600_000,
+            session_idle_ms: 3_600_000,
+            throttle: ThrottleLimits::default(),
+            passkey_challenge_ttl_ms: 300_000,
+            link_ttl_ms: 900_000,
+            mail: Arc::new(DevSink::memory()),
+            federation: Arc::new(Federation::none()),
+            factors: Default::default(),
+            limits: Limits {
+                argon2_memory_mib: crate::limits::ARGON2_MIB,
+                ..Limits::default()
+            },
+        };
+        App::new(cfg, Arc::new(MemoryStore::new()))
+    }
+
+    fn stored_client(id: &str, secret_hash: String) -> Client {
+        Client {
+            id: id.into(),
+            name: "Feed reader".into(),
+            scopes: vec!["read".into()],
+            secret_hash,
+            secret_set_at: 0,
+            created_at: 0,
+            disabled_at: None,
+        }
+    }
+
+    /// Verifies: TOK-252, H-061
+    #[tokio::test]
+    async fn introspection_takes_an_argon2_place_only_for_a_legacy_client_secret() {
+        let app = app_with_one_argon2_place();
+        let tenant = TenantId::new("fieldnotes").unwrap();
+        let digest = stored_client(
+            "svc:digest",
+            crate::auth::client_secret_digest("scs_digest-secret"),
+        );
+        crate::service::put(&app, &tenant, KIND, &digest.id, &digest, true).unwrap();
+        let legacy = stored_client("svc:legacy", hash_password("scs_legacy").unwrap());
+        crate::service::put(&app, &tenant, KIND, &legacy.id, &legacy, true).unwrap();
+        let caller = Caller {
+            site: tenant.clone(),
+            token: None,
+            correlation: "c-test".into(),
+            source: "203.0.113.7".into(),
+            origin: None,
+            idempotency_key: None,
+            provisioning_token: None,
+        };
+        let free = app.admission.hashing_available();
+        assert!(credential_place(&app, &caller, Some("svc:digest"))
+            .await
+            .unwrap()
+            .is_none());
+        assert_eq!(app.admission.hashing_available(), free, "no place taken");
+        let place = credential_place(&app, &caller, Some("svc:legacy"))
+            .await
+            .unwrap();
+        assert!(place.is_some(), "the legacy secret holds a place");
+        assert_eq!(app.admission.hashing_available(), 0);
+        drop(place);
+        assert!(credential_place(&app, &caller, None)
+            .await
+            .unwrap()
+            .is_none());
+    }
 }
