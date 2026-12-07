@@ -40,7 +40,11 @@ fn invalid(message: impl Into<String>) -> ApiError {
 
 /// Install the tenant and give its owner a login and a message. A tenant that cannot be made
 /// whole is removed, so a retry starts from nothing.
-pub fn create_tenant(app: &App, request: CreateTenant, correlation: &str) -> Result<Json, ApiError> {
+pub fn create_tenant(
+    app: &App,
+    request: CreateTenant,
+    correlation: &str,
+) -> Result<Json, ApiError> {
     let bundle = Bundle::from_json(&request.bundle.to_string()).map_err(invalid)?;
     let login = normalise_login(&request.owner_email);
     if !login.contains('@') || login.len() > 254 {

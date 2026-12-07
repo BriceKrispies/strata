@@ -43,7 +43,10 @@ fn notes_store() -> Arc<MemoryStore> {
     };
     run(
         Principal::System,
-        Intent::CreateTenant { name: TENANT.into(), owner: owner.clone() },
+        Intent::CreateTenant {
+            name: TENANT.into(),
+            owner: owner.clone(),
+        },
     );
     let owner = Principal::User(owner);
     run(
@@ -56,14 +59,21 @@ fn notes_store() -> Arc<MemoryStore> {
     );
     run(
         owner,
-        Intent::AssignRole { principal: principal_id("alpha:writer1"), role: role("writer") },
+        Intent::AssignRole {
+            principal: principal_id("alpha:writer1"),
+            role: role("writer"),
+        },
     );
     store
 }
 
 fn notes(store: &dyn Store) -> usize {
     let loaded = store.load_complete_at(&tenant_id(TENANT)).expect("loads");
-    serde_json::to_value(&loaded.state.tenant).unwrap().to_string().matches("\"slug\"").count()
+    serde_json::to_value(&loaded.state.tenant)
+        .unwrap()
+        .to_string()
+        .matches("\"slug\"")
+        .count()
 }
 
 /// Each of `threads` threads creates `each` notes through one of `apps`, in turn.
@@ -75,7 +85,11 @@ fn burst(apps: &[Shared], threads: usize, each: usize) -> Vec<String> {
                 (0..each)
                     .filter_map(|i| {
                         let intent = new_note(&format!("t{t}-{i}"), &format!("s{t}-{i}"));
-                        let c = ctx(TENANT, user("alpha:writer1"), 10_000 + (t * each + i) as i64);
+                        let c = ctx(
+                            TENANT,
+                            user("alpha:writer1"),
+                            10_000 + (t * each + i) as i64,
+                        );
                         strata_backend::ops::run_intent_unaudited(&app, &c, &intent, false)
                             .err()
                             .map(|e| format!("{e:?}"))
@@ -84,7 +98,10 @@ fn burst(apps: &[Shared], threads: usize, each: usize) -> Vec<String> {
             })
         })
         .collect();
-    handles.into_iter().flat_map(|h| h.join().unwrap()).collect()
+    handles
+        .into_iter()
+        .flat_map(|h| h.join().unwrap())
+        .collect()
 }
 
 /// Verifies: TWR-002, TWR-012
@@ -113,7 +130,10 @@ fn concurrent_requests_of_a_tenant_share_write_transactions() {
 fn two_apps_over_one_store_take_the_tenant_from_each_other_safely() {
     let store = notes_store();
     let before = notes(store.as_ref());
-    let apps = [App::new(config(), store.clone()), App::new(config(), store.clone())];
+    let apps = [
+        App::new(config(), store.clone()),
+        App::new(config(), store.clone()),
+    ];
     let failures = burst(&apps, 8, 15);
     // Every intent is committed once or answered as not committed, never lost or doubled. A
     // writer fenced off by the other decides its intents again and then leaves the tenant to it
@@ -121,10 +141,19 @@ fn two_apps_over_one_store_take_the_tenant_from_each_other_safely() {
     // (the optimistic guard's retries ran out), which the caller may send again.
     let committed = notes(store.as_ref()) - before;
     assert_eq!(committed + failures.len(), 120, "{failures:?}");
-    assert!(failures.iter().all(|f| f.contains("Conflict")), "{failures:?}");
+    assert!(
+        failures.iter().all(|f| f.contains("Conflict")),
+        "{failures:?}"
+    );
     assert!(failures.len() <= 12, "too many conflicts: {failures:?}");
     let fenced: u64 = apps.iter().map(|a| a.writers.stats().fenced).sum();
     let takeovers: u64 = apps.iter().map(|a| a.writers.stats().takeovers).sum();
-    eprintln!("two writers: {fenced} fenced batches, {takeovers} takeovers, {} conflicts", failures.len());
-    assert!(takeovers <= 4, "the writers fenced each other off in turn: {takeovers} takeovers");
+    eprintln!(
+        "two writers: {fenced} fenced batches, {takeovers} takeovers, {} conflicts",
+        failures.len()
+    );
+    assert!(
+        takeovers <= 4,
+        "the writers fenced each other off in turn: {takeovers} takeovers"
+    );
 }

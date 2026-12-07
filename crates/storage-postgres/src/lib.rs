@@ -1420,7 +1420,10 @@ impl Drop for DirtyOnExit<'_> {
 
 impl PostgresStore {
     fn dirty_on_exit(&self, tenant: &TenantId) -> DirtyOnExit<'_> {
-        DirtyOnExit { store: self, tenant: tenant.clone() }
+        DirtyOnExit {
+            store: self,
+            tenant: tenant.clone(),
+        }
     }
 
     /// The tenants whose outbox a sweep reads, and the marks they had then: every tenant of the
@@ -2007,7 +2010,12 @@ impl PostgresStore {
     /// An event that cannot be decoded is parked and reported; a tenant that cannot be read is
     /// skipped and reported. Returns the events, whether the tenant may have more, and whether the
     /// tenant was read at all (a tenant that could not be read is not known to be empty).
-    fn outbox_of(&self, tenant: &TenantId, after: u64, room: usize) -> (Vec<OutboxEntry>, bool, bool) {
+    fn outbox_of(
+        &self,
+        tenant: &TenantId,
+        after: u64,
+        room: usize,
+    ) -> (Vec<OutboxEntry>, bool, bool) {
         let read = || -> StoreResult<(Vec<OutboxEntry>, bool)> {
             let Some(scope) = self.tenant_db(tenant)? else {
                 return Ok((Vec::new(), false));

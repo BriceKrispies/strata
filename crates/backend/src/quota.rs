@@ -1283,7 +1283,10 @@ pub async fn platform_set_route(
         "plans and quotas are set by the platform operator",
     )?;
     let request: PlatformSet = serde_json::from_slice(&body).map_err(|error| {
-        ApiError::new(ErrorCode::Invalid, format!("the request is not a platform change: {error}"))
+        ApiError::new(
+            ErrorCode::Invalid,
+            format!("the request is not a platform change: {error}"),
+        )
     })?;
     app.blocking(move |app| platform_set(app, &request, &correlation))
         .await?

@@ -791,8 +791,12 @@ async fn platform_create_tenant(
         "creating a tenant is for the platform operator",
     )?;
     // The body is read only once the caller is known to be the operator.
-    let request: provision::CreateTenant = serde_json::from_slice(&body)
-        .map_err(|error| ApiError::new(ErrorCode::Invalid, format!("the request is not a tenant to create: {error}")))?;
+    let request: provision::CreateTenant = serde_json::from_slice(&body).map_err(|error| {
+        ApiError::new(
+            ErrorCode::Invalid,
+            format!("the request is not a tenant to create: {error}"),
+        )
+    })?;
     let reply = app
         .blocking(move |app| provision::create_tenant(app, request, &correlation))
         .await??;
@@ -829,7 +833,10 @@ pub(crate) fn require_operator(
         (Some(expected), Some(given)) if auth::same_secret(given, expected) => Ok(correlation),
         (Some(_), _) => {
             app.audit(refused, &correlation, json!({}));
-            Err(ApiError::new(ErrorCode::Unauthenticated, "operator credential required"))
+            Err(ApiError::new(
+                ErrorCode::Unauthenticated,
+                "operator credential required",
+            ))
         }
         (None, _) if app.cfg.dev => Ok(correlation),
         (None, _) => Err(ApiError::new(ErrorCode::NotFound, "not available")),

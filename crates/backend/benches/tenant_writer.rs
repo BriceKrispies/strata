@@ -16,8 +16,8 @@ use std::time::{Duration, Instant};
 use strata_backend::app::{App, Config};
 use strata_kernel::testkit::*;
 use strata_kernel::*;
-use strata_storage_api::memory::MemoryStore;
 use strata_storage_api::execute;
+use strata_storage_api::memory::MemoryStore;
 
 const TENANT: &str = "alpha";
 
@@ -45,7 +45,13 @@ fn store() -> Arc<MemoryStore> {
     let store = Arc::new(MemoryStore::new());
     let owner = principal_id("alpha:owner");
     let steps = [
-        (Principal::System, Intent::CreateTenant { name: TENANT.into(), owner: owner.clone() }),
+        (
+            Principal::System,
+            Intent::CreateTenant {
+                name: TENANT.into(),
+                owner: owner.clone(),
+            },
+        ),
         (
             Principal::User(owner.clone()),
             Intent::ChangeSchema {
@@ -56,18 +62,27 @@ fn store() -> Arc<MemoryStore> {
         ),
         (
             Principal::User(owner),
-            Intent::AssignRole { principal: principal_id("alpha:writer1"), role: role("writer") },
+            Intent::AssignRole {
+                principal: principal_id("alpha:writer1"),
+                role: role("writer"),
+            },
         ),
     ];
     for (i, (principal, intent)) in steps.into_iter().enumerate() {
-        execute(store.as_ref(), &intent, &ctx(TENANT, principal, 1_000 + i as i64)).unwrap();
+        execute(
+            store.as_ref(),
+            &intent,
+            &ctx(TENANT, principal, 1_000 + i as i64),
+        )
+        .unwrap();
     }
     store
 }
 
 fn run(writer: bool, threads: usize, seconds: u64) {
     let mut app = App::new(config(), store());
-    Arc::get_mut(&mut app).expect("only handle").writers = strata_backend::writer::Writers::new(writer);
+    Arc::get_mut(&mut app).expect("only handle").writers =
+        strata_backend::writer::Writers::new(writer);
     let stop = Arc::new(AtomicBool::new(false));
     let failed = Arc::new(AtomicU64::new(0));
     let latencies = Arc::new(Mutex::new(Vec::<f64>::new()));
@@ -82,7 +97,8 @@ fn run(writer: bool, threads: usize, seconds: u64) {
                     let intent = new_note(&format!("t{t}-{i}"), &format!("s{t}-{i}"));
                     let c = ctx(TENANT, user("alpha:writer1"), 10_000 + i as i64);
                     let start = Instant::now();
-                    if strata_backend::ops::run_intent_unaudited(&app, &c, &intent, false).is_err() {
+                    if strata_backend::ops::run_intent_unaudited(&app, &c, &intent, false).is_err()
+                    {
                         failed.fetch_add(1, Ordering::Relaxed);
                     }
                     mine.push(start.elapsed().as_secs_f64() * 1e3);
@@ -114,7 +130,10 @@ fn run(writer: bool, threads: usize, seconds: u64) {
 
 fn main() {
     let env = |name: &str, default: u64| {
-        std::env::var(name).ok().and_then(|v| v.parse().ok()).unwrap_or(default)
+        std::env::var(name)
+            .ok()
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(default)
     };
     let threads = env("TWR009_THREADS", 64) as usize;
     let seconds = env("TWR009_SECONDS", 5);

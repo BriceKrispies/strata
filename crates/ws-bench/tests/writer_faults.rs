@@ -97,21 +97,33 @@ impl Hook for Faulty {
                 return inner.commit(commit);
             }
         }
-        Err(StoreError::Unavailable("connection reset during COMMIT".into()))
+        Err(StoreError::Unavailable(
+            "connection reset during COMMIT".into(),
+        ))
     }
 }
 
 fn holds(store: &dyn Store, slug: &str) -> bool {
-    let loaded = store.load_complete_at(&tenant_id(TENANT)).expect("the tenant loads");
+    let loaded = store
+        .load_complete_at(&tenant_id(TENANT))
+        .expect("the tenant loads");
     serde_json::to_string(&loaded.state.tenant)
         .expect("state serialises")
         .contains(&format!("\"{slug}\""))
 }
 
 /// One intent, committed through a layer with `fault`: its answer and the memory store.
-fn one(fault: Fault) -> (Result<strata_storage_api::Executed, ExecuteError>, Arc<MemoryStore>) {
+fn one(
+    fault: Fault,
+) -> (
+    Result<strata_storage_api::Executed, ExecuteError>,
+    Arc<MemoryStore>,
+) {
     let memory = notes_store();
-    let epoch = memory.rotate_nonce(&tenant_id(TENANT)).expect("rotate").nonce;
+    let epoch = memory
+        .rotate_nonce(&tenant_id(TENANT))
+        .expect("rotate")
+        .nonce;
     let store = Layer::new(
         memory.clone() as Arc<dyn Store>,
         Faulty {
@@ -157,9 +169,18 @@ fn a_commit_whose_reply_was_lost_is_answered_as_committed() {
 
 /// Two creates with one slug in one batch: the second is refused on the first's change. When
 /// the batch's commit is not made, that refusal must not be given: the second is decided again.
-fn twins(fault: Fault) -> (Vec<Result<strata_storage_api::Executed, ExecuteError>>, bool, Arc<MemoryStore>) {
+fn twins(
+    fault: Fault,
+) -> (
+    Vec<Result<strata_storage_api::Executed, ExecuteError>>,
+    bool,
+    Arc<MemoryStore>,
+) {
     let memory = notes_store();
-    let epoch = memory.rotate_nonce(&tenant_id(TENANT)).expect("rotate").nonce;
+    let epoch = memory
+        .rotate_nonce(&tenant_id(TENANT))
+        .expect("rotate")
+        .nonce;
     let store = Layer::new(
         memory.clone() as Arc<dyn Store>,
         Faulty {
@@ -172,8 +193,16 @@ fn twins(fault: Fault) -> (Vec<Result<strata_storage_api::Executed, ExecuteError
     let c1 = ctx(TENANT, user("alpha:writer1"), 60_000);
     let c2 = ctx(TENANT, user("alpha:writer1"), 60_001);
     let jobs = [
-        Job { intent: &a, ctx: &c1, deadline: None },
-        Job { intent: &b, ctx: &c2, deadline: None },
+        Job {
+            intent: &a,
+            ctx: &c1,
+            deadline: None,
+        },
+        Job {
+            intent: &b,
+            ctx: &c2,
+            deadline: None,
+        },
     ];
     let outcome = execute_batch(&store, &jobs, None, Some(epoch));
     (outcome.results, outcome.fenced, memory)
@@ -202,7 +231,10 @@ fn a_writer_taken_over_at_its_commit_commits_nothing() {
     let (results, fenced, memory) = twins(Fault::TakenOverBefore);
     assert!(fenced);
     for result in &results {
-        assert!(matches!(result, Err(error) if is_fenced(error)), "{result:?}");
+        assert!(
+            matches!(result, Err(error) if is_fenced(error)),
+            "{result:?}"
+        );
     }
     assert!(!holds(memory.as_ref(), "same"));
 }

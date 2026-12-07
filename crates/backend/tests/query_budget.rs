@@ -282,11 +282,20 @@ fn a_read_costing_more_than_the_whole_budget_is_refused_without_a_retry_time() {
             .admit(&alpha, &budget, charge_of(whole + 1), Timestamp(minute))
             .expect_err("past the whole budget");
         // Its scan and its cost are both past their allowances (a scan costs twice its records).
-        assert!(matches!(refused.spent, Spent::Scan | Spent::Cost), "{:?}", refused.spent);
+        assert!(
+            matches!(refused.spent, Spent::Scan | Spent::Cost),
+            "{:?}",
+            refused.spent
+        );
         assert_eq!(refused.retry_at, None, "no minute admits it");
     }
     meter
-        .admit(&alpha, &budget, charge_of(whole), Timestamp(MINUTE + 120_001))
+        .admit(
+            &alpha,
+            &budget,
+            charge_of(whole),
+            Timestamp(MINUTE + 120_001),
+        )
         .expect("exactly the whole budget");
     let api = query_budget::Refusal {
         spent: Spent::Cost,

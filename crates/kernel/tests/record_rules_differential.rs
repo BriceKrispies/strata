@@ -83,7 +83,11 @@ fn world() -> World {
         });
     }
     for (id, text, message) in [
-        ("title_short", "len(new.title) <= 4", "A title has at most 4 characters"),
+        (
+            "title_short",
+            "len(new.title) <= 4",
+            "A title has at most 4 characters",
+        ),
         ("count_small", "new.count < 5", "A count is below 5"),
     ] {
         changes.push(SchemaChange::DefineConstraint {
@@ -226,8 +230,14 @@ fn the_page_refuses_only_drafts_the_kernel_refuses() {
             }
         };
         let outcome = world.step(&intent, &context);
-        let rules = record_rules(lookup, &principal, Timestamp(now), &def, update.then_some(&stored))
-            .expect("the kernel describes probe to its owner");
+        let rules = record_rules(
+            lookup,
+            &principal,
+            Timestamp(now),
+            &def,
+            update.then_some(&stored),
+        )
+        .expect("the kernel describes probe to its owner");
         cases.push(json!({
             "index": index,
             "rules": rules,
@@ -247,15 +257,22 @@ fn the_page_refuses_only_drafts_the_kernel_refuses() {
             },
         }));
     }
-    let accepted = cases.iter().filter(|c| c["kernel"]["accepted"] == true).count();
-    assert!(accepted > 20 && accepted < CASES - 20, "the table is not vacuous: {accepted} of {CASES} accepted");
+    let accepted = cases
+        .iter()
+        .filter(|c| c["kernel"]["accepted"] == true)
+        .count();
+    assert!(
+        accepted > 20 && accepted < CASES - 20,
+        "the table is not vacuous: {accepted} of {CASES} accepted"
+    );
 
     if std::env::var("STRATA_SKIP_NODE_TESTS").as_deref() == Ok("1") {
         eprintln!("skipped knowingly: STRATA_SKIP_NODE_TESTS=1");
         return;
     }
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let dir = std::env::temp_dir().join(format!("record-rules-differential-{}", std::process::id()));
+    let dir =
+        std::env::temp_dir().join(format!("record-rules-differential-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("temp dir");
     let table = dir.join("cases.json");
     std::fs::write(&table, serde_json::to_vec(&cases).expect("json")).expect("write cases");
@@ -268,6 +285,9 @@ fn the_page_refuses_only_drafts_the_kernel_refuses() {
     let _ = std::fs::remove_dir_all(&dir);
     let out = String::from_utf8_lossy(&run.stdout);
     let err = String::from_utf8_lossy(&run.stderr);
-    assert!(run.status.success(), "the page and the kernel disagree:\n{out}\n{err}");
+    assert!(
+        run.status.success(),
+        "the page and the kernel disagree:\n{out}\n{err}"
+    );
     eprintln!("{}", out.trim());
 }

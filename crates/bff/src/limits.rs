@@ -133,11 +133,15 @@ impl ProxyNet {
     pub fn contains(&self, address: IpAddr) -> bool {
         match (self.network, address.to_canonical()) {
             (IpAddr::V4(net), IpAddr::V4(a)) => {
-                let mask = u32::MAX.checked_shl(32 - u32::from(self.prefix)).unwrap_or(0);
+                let mask = u32::MAX
+                    .checked_shl(32 - u32::from(self.prefix))
+                    .unwrap_or(0);
                 u32::from(net) & mask == u32::from(a) & mask
             }
             (IpAddr::V6(net), IpAddr::V6(a)) => {
-                let mask = u128::MAX.checked_shl(128 - u32::from(self.prefix)).unwrap_or(0);
+                let mask = u128::MAX
+                    .checked_shl(128 - u32::from(self.prefix))
+                    .unwrap_or(0);
                 u128::from(net) & mask == u128::from(a) & mask
             }
             _ => false,
@@ -149,7 +153,10 @@ impl From<IpAddr> for ProxyNet {
     fn from(address: IpAddr) -> Self {
         let address = address.to_canonical();
         let prefix = if address.is_ipv4() { 32 } else { 128 };
-        ProxyNet { network: address, prefix }
+        ProxyNet {
+            network: address,
+            prefix,
+        }
     }
 }
 
@@ -169,7 +176,10 @@ impl std::str::FromStr for ProxyNet {
             Some(p) => p.parse::<u8>().ok().filter(|p| *p <= max).ok_or_else(bad)?,
             None => max,
         };
-        Ok(ProxyNet { network: address, prefix })
+        Ok(ProxyNet {
+            network: address,
+            prefix,
+        })
     }
 }
 
@@ -199,10 +209,22 @@ mod tests {
     #[test]
     fn a_trusted_network_is_given_in_cidr_notation() {
         let trusted = [net("10.0.0.0/8"), net("fd00::/8")];
-        assert_eq!(client_address(ip("10.20.30.40"), Some("203.0.113.9"), &trusted), ip("203.0.113.9"));
-        assert_eq!(client_address(ip("::ffff:10.1.2.3"), Some("203.0.113.9"), &trusted), ip("203.0.113.9"));
-        assert_eq!(client_address(ip("fd12::1"), Some("2001:db8::7"), &trusted), ip("2001:db8::7"));
-        assert_eq!(client_address(ip("11.0.0.1"), Some("203.0.113.9"), &trusted), ip("11.0.0.1"));
+        assert_eq!(
+            client_address(ip("10.20.30.40"), Some("203.0.113.9"), &trusted),
+            ip("203.0.113.9")
+        );
+        assert_eq!(
+            client_address(ip("::ffff:10.1.2.3"), Some("203.0.113.9"), &trusted),
+            ip("203.0.113.9")
+        );
+        assert_eq!(
+            client_address(ip("fd12::1"), Some("2001:db8::7"), &trusted),
+            ip("2001:db8::7")
+        );
+        assert_eq!(
+            client_address(ip("11.0.0.1"), Some("203.0.113.9"), &trusted),
+            ip("11.0.0.1")
+        );
         assert_eq!(
             client_address(ip("10.0.0.5"), Some("203.0.113.9, 10.9.9.9"), &trusted),
             ip("203.0.113.9"),

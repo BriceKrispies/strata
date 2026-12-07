@@ -37,9 +37,9 @@ use crate::{
     MAX_IDEMPOTENCY_KEY_LEN,
 };
 use std::collections::BTreeSet;
-use strata_kernel::ext::*;
 use std::sync::Arc;
 use std::time::Instant;
+use strata_kernel::ext::*;
 use strata_kernel::{
     apply_delta, Context, DomainError, ErrorKind, Intent, StateNeed, TenantId, Transition,
 };
@@ -106,7 +106,10 @@ pub fn execute_batch(
         let round = round(store, &jobs[next..], admission, epoch);
         fenced |= round.fenced;
         transactions += round.transactions;
-        debug_assert!(!round.results.is_empty(), "a round answers at least one job");
+        debug_assert!(
+            !round.results.is_empty(),
+            "a round answers at least one job"
+        );
         for result in round.results {
             results[next] = Some(result);
             next += 1;
@@ -184,17 +187,16 @@ fn hazards(needs: &BTreeSet<StateNeed>, intent: &Intent, ctx: &Context) -> BTree
         }
     }
     if let Some(key) = &ctx.idempotency_key {
-        keys.insert(scope::idempotency_key(&idempotency_scope_for(intent, ctx), key));
+        keys.insert(scope::idempotency_key(
+            &idempotency_scope_for(intent, ctx),
+            key,
+        ));
     }
     keys
 }
 
 /// The commit of one intent decided alone, by the path of a single request.
-fn alone(
-    store: &dyn Store,
-    job: &Job<'_>,
-    admission: Option<&dyn JobAdmission>,
-) -> Round {
+fn alone(store: &dyn Store, job: &Job<'_>, admission: Option<&dyn JobAdmission>) -> Round {
     Round::one(
         execute_admitting(store, job.intent, job.ctx, job.deadline, admission),
         1,
@@ -397,7 +399,9 @@ fn round(
                             break;
                         }
                         let next = match state.tenant.as_deref() {
-                            Some(tenant_state) => apply_delta(Some(tenant_state), &transition.delta),
+                            Some(tenant_state) => {
+                                apply_delta(Some(tenant_state), &transition.delta)
+                            }
                             None => Err(DomainError::new(
                                 ErrorKind::TenantNotFound,
                                 "the tenant has no state",
@@ -482,7 +486,9 @@ fn round(
                 // Only a store that could not finish (`Unavailable`) may have written the batch;
                 // a refused commit (malformed, missing, unreadable) changed nothing.
                 let outcome = match &error {
-                    StoreError::Unavailable(_) => written_anyway(store, tenant, &commits, generation),
+                    StoreError::Unavailable(_) => {
+                        written_anyway(store, tenant, &commits, generation)
+                    }
                     _ => Written::No,
                 };
                 match outcome {
@@ -491,7 +497,10 @@ fn round(
                     // on the state as it is, by the next round.
                     Written::No => {
                         return Round {
-                            results: up_to_first_member(decided, ExecuteError::Store(error.clone())),
+                            results: up_to_first_member(
+                                decided,
+                                ExecuteError::Store(error.clone()),
+                            ),
                             fenced: false,
                             transactions,
                         };
@@ -551,7 +560,10 @@ fn round(
 /// The answers of a round whose commit was not made: those decided before the first member (on
 /// committed state, so they stand), and `failed` for the first member. What came after it was
 /// decided on that member's uncommitted change, so it is left to the next round.
-fn up_to_first_member(decided: Vec<Decided>, failed: ExecuteError) -> Vec<Result<Executed, ExecuteError>> {
+fn up_to_first_member(
+    decided: Vec<Decided>,
+    failed: ExecuteError,
+) -> Vec<Result<Executed, ExecuteError>> {
     let mut results = Vec::new();
     for d in decided {
         match d {
@@ -603,7 +615,10 @@ fn written_anyway(
         Err(_) => return Written::Unknown,
     };
     let ours = found.len() == commits.len()
-        && found.iter().zip(commits).all(|(entry, commit)| *entry == commit.journal);
+        && found
+            .iter()
+            .zip(commits)
+            .all(|(entry, commit)| *entry == commit.journal);
     if !ours {
         return Written::No;
     }

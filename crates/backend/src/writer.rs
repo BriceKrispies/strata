@@ -28,7 +28,9 @@ use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Condvar, Mutex, TryLockError};
 use std::time::{Duration, Instant};
 use strata_kernel::{Context, Intent, TenantId};
-use strata_storage_api::writer::{execute_batch, expired, is_fenced, outcome_unknown, Job, MAX_BATCH};
+use strata_storage_api::writer::{
+    execute_batch, expired, is_fenced, outcome_unknown, Job, MAX_BATCH,
+};
 use strata_storage_api::{ExecuteError, Executed, StoreError};
 
 /// How many times an intent fenced off by another writer is decided again before it is answered
@@ -179,7 +181,9 @@ impl Writers {
                 Err(TryLockError::WouldBlock) => {
                     // A caller whose deadline passed while it waited leaves the queue, unless a
                     // leader has taken its intent already (then it waits for that answer).
-                    if deadline.is_some_and(|at| Instant::now() >= at) && Self::withdraw(&writer, &slot) {
+                    if deadline.is_some_and(|at| Instant::now() >= at)
+                        && Self::withdraw(&writer, &slot)
+                    {
                         break Err(expired());
                     }
                     let answer = slot.answer.lock().unwrap_or_else(|p| p.into_inner());
@@ -235,11 +239,18 @@ impl Writers {
         if tenants.len() <= KEPT || Arc::strong_count(writer) != 2 {
             return;
         }
-        if !writer.queue.lock().unwrap_or_else(|p| p.into_inner()).is_empty() {
+        if !writer
+            .queue
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .is_empty()
+        {
             return;
         }
         let idle = match writer.lead.try_lock() {
-            Ok(lead) => !lead.yielded_until.is_some_and(|until| Instant::now() < until),
+            Ok(lead) => !lead
+                .yielded_until
+                .is_some_and(|until| Instant::now() < until),
             Err(_) => false,
         };
         if idle {
@@ -266,7 +277,9 @@ impl Writers {
             if batch.is_empty() {
                 return;
             }
-            let yielding = lead.yielded_until.is_some_and(|until| Instant::now() < until);
+            let yielding = lead
+                .yielded_until
+                .is_some_and(|until| Instant::now() < until);
             if lead.epoch.is_none() && !yielding {
                 lead.yielded_until = None;
                 match app.store.rotate_nonce(tenant) {
@@ -308,7 +321,10 @@ impl Writers {
                 // Not committed: decide it again in the next batch, ahead of what arrived since,
                 // so the tenant's order is kept.
                 let retry = matches!(&result, Err(error) if is_fenced(error))
-                    && slot.retakes.fetch_add(1, std::sync::atomic::Ordering::Relaxed) < RETAKES;
+                    && slot
+                        .retakes
+                        .fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+                        < RETAKES;
                 if retry {
                     again.push(slot.clone());
                 } else {
@@ -322,7 +338,12 @@ impl Writers {
                     queue.push_front(slot);
                 }
             }
-            if mine.answer.lock().unwrap_or_else(|p| p.into_inner()).is_some() {
+            if mine
+                .answer
+                .lock()
+                .unwrap_or_else(|p| p.into_inner())
+                .is_some()
+            {
                 // The caller hands over once it has let go of `lead` (`hand_over`).
                 return;
             }

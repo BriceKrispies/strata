@@ -35,8 +35,9 @@ fn main() {
         ]),
     };
     let built = Instant::now();
-    let notes: BTreeMap<RecordId, Arc<Record>> =
-        (1..=records).map(|id| (RecordId(id), Arc::new(record(id)))).collect();
+    let notes: BTreeMap<RecordId, Arc<Record>> = (1..=records)
+        .map(|id| (RecordId(id), Arc::new(record(id))))
+        .collect();
     state.records.insert(note.clone(), notes);
     state.next_record = records + 1;
     let built = built.elapsed();
