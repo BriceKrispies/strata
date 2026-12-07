@@ -1,0 +1,46 @@
+# Weekly check of the vendored certificate authority bundle (REL-5853). Design:
+# docs/release-pipeline.md, "The CA bundle". When Amazon republishes the RDS bundle, this opens a
+# pull request that replaces deploy/trust/aws-rds-global-bundle.pem and lists the certificates added
+# and removed. Builds never download the bundle, so a republish can no longer break a build.
+#
+# NOT ENABLED. Guarded by STRATA_CI_ENABLED; needs the vendored file (implementation task).
+name: trust-bundle
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check:
+    if: vars.STRATA_CI_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and compare
+        id: cmp
+        run: |
+          set -euo pipefail
+          curl -sSfL https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem -o new.pem
+          old=deploy/trust/aws-rds-global-bundle.pem
+          list() { awk '/BEGIN CERT/{c=""} {c=c $0 "\n"} /END CERT/{print c > ("cert" NR ".pem")}' "$1"; for f in cert*.pem; do openssl x509 -in "$f" -noout -subject -enddate | paste -sd' '; done | sort; rm -f cert*.pem; }
+          if cmp -s new.pem "$old"; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          { echo "## Certificates removed"; comm -23 <(list "$old") <(list new.pem); echo; echo "## Certificates added"; comm -13 <(list "$old") <(list new.pem); } > summary.md
+          mv new.pem "$old"
+          sha=$(sha256sum "$old" | cut -d' ' -f1)
+          sed -i "s/^SHA-256: .*/SHA-256: $sha/; s/^Fetched: .*/Fetched: $(date -u +%F)/" deploy/trust/README.md
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Open a pull request
+        if: steps.cmp.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="trust/rds-bundle-$(date -u +%Y%m%d)"
+          git switch -c "$branch"
+          git -c user.name="trust-bundle job" -c user.email="noreply@users.noreply.github.com" commit -am "Update the vendored RDS certificate authority bundle"
+          git push origin "$branch"
+          gh pr create --base integration --head "$branch" --title "Update the vendored RDS CA bundle" --body-file summary.md
