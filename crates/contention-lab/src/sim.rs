@@ -738,10 +738,7 @@ pub fn run<T: Send + 'static>(
         );
     }
     let mut state = sim.lock();
-    loop {
-        let Some(Reverse((at, _, task))) = state.events.pop() else {
-            break;
-        };
+    while let Some(Reverse((at, _, task))) = state.events.pop() {
         state.now = at;
         if state.advance(task) {
             state.baton = Some(task);

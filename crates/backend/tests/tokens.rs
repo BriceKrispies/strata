@@ -524,7 +524,16 @@ async fn a_client_secret_is_shown_once_stored_as_a_hash_and_rotated() {
         !held[0].1.contains(&client.secret),
         "the secret is not stored"
     );
-    assert!(held[0].1.contains("$argon2id$"), "a hash of it is");
+    assert!(
+        !held[0].1.contains("$argon2id$"),
+        "a new secret is kept as its SHA-256 digest, not an Argon2 hash"
+    );
+    assert!(
+        held[0]
+            .1
+            .contains(&strata_backend::auth::client_secret_digest(&client.secret)),
+        "the stored hash is the digest of the secret"
+    );
 
     let (status, rotated) = backend
         .call(

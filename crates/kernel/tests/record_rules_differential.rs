@@ -194,7 +194,7 @@ fn the_page_refuses_only_drafts_the_kernel_refuses() {
     let stored = tenant
         .records_of(&probe)
         .next()
-        .map(|record| record.clone())
+        .cloned()
         .expect("the seed record");
     let lookup = Lookup {
         tenant: &tenant,
