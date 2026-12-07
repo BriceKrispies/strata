@@ -470,7 +470,8 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
-    if !["load", "build", "hash", "check", "recount", "roundtrip"].contains(&args.command.as_str()) {
+    if !["load", "build", "hash", "check", "recount", "roundtrip"].contains(&args.command.as_str())
+    {
         eprintln!("strata-corpus: unknown command {:?}\n{USAGE}", args.command);
         return ExitCode::from(2);
     }

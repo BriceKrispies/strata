@@ -133,7 +133,9 @@ fn tls() -> StoreResult<tokio_postgres_rustls::MakeRustlsConnect> {
         Ok(Arc::new(config))
     });
     match config {
-        Ok(config) => Ok(tokio_postgres_rustls::MakeRustlsConnect::new((**config).clone())),
+        Ok(config) => Ok(tokio_postgres_rustls::MakeRustlsConnect::new(
+            (**config).clone(),
+        )),
         Err(reason) => Err(StoreError::Unavailable(format!("database TLS: {reason}"))),
     }
 }

@@ -51,9 +51,13 @@ fn notes_store() -> MemoryStore {
 /// A deterministic mix of creates (with slugs from a small set, so some collide), updates and
 /// deletes of the records the creates may have made, by two writers.
 fn workload(seed: u64, n: usize) -> Vec<(Intent, Context)> {
-    let mut x = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+    let mut x = seed
+        .wrapping_mul(6364136223846793005)
+        .wrapping_add(1442695040888963407);
     let mut next = move |m: u64| {
-        x = x.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        x = x
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
         (x >> 33) % m
     };
     (0..n)
@@ -73,7 +77,10 @@ fn workload(seed: u64, n: usize) -> Vec<(Intent, Context)> {
                     expected_version: None,
                 },
             };
-            (intent, ctx(TENANT, user(&format!("alpha:{who}")), 5_000 + i as i64))
+            (
+                intent,
+                ctx(TENANT, user(&format!("alpha:{who}")), 5_000 + i as i64),
+            )
         })
         .collect()
 }
@@ -81,7 +88,11 @@ fn workload(seed: u64, n: usize) -> Vec<(Intent, Context)> {
 /// What a caller sees of an outcome: the revision it was committed at, or the kind of refusal.
 fn seen(result: &Result<Executed, ExecuteError>) -> String {
     match result {
-        Ok(done) => format!("ok r{} e{}", done.receipt.revision.0, done.transition.events.len()),
+        Ok(done) => format!(
+            "ok r{} e{}",
+            done.receipt.revision.0,
+            done.transition.events.len()
+        ),
         Err(ExecuteError::Domain(error)) => format!("refused {:?}", error.kind),
         Err(ExecuteError::Store(error)) => format!("store {error}"),
     }
@@ -141,7 +152,10 @@ fn a_batch_decides_what_the_serial_run_decides() {
         );
     }
     eprintln!("writer differential: {committed} commits in {batched_transactions} transactions");
-    assert!(committed > 200, "the workloads commit too little to show anything: {committed}");
+    assert!(
+        committed > 200,
+        "the workloads commit too little to show anything: {committed}"
+    );
     assert!(
         batched_transactions < committed,
         "batches took {batched_transactions} transactions for {committed} commits"
@@ -160,8 +174,16 @@ fn a_unique_value_taken_earlier_in_the_batch_is_refused() {
     let c1 = ctx(TENANT, user("alpha:writer1"), 6_000);
     let c2 = ctx(TENANT, user("alpha:writer2"), 6_001);
     let jobs = [
-        Job { intent: &a, ctx: &c1, deadline: None },
-        Job { intent: &b, ctx: &c2, deadline: None },
+        Job {
+            intent: &a,
+            ctx: &c1,
+            deadline: None,
+        },
+        Job {
+            intent: &b,
+            ctx: &c2,
+            deadline: None,
+        },
     ];
     let outcome = execute_batch(&store, &jobs, None, None);
     assert!(outcome.results[0].is_ok(), "{:?}", outcome.results[0]);
@@ -189,13 +211,28 @@ fn a_writer_that_was_taken_over_commits_nothing() {
     let b = new_note("y", "y1");
     let c = ctx(TENANT, user("alpha:writer1"), 7_000);
     let jobs = [
-        Job { intent: &a, ctx: &c, deadline: None },
-        Job { intent: &b, ctx: &c, deadline: None },
+        Job {
+            intent: &a,
+            ctx: &c,
+            deadline: None,
+        },
+        Job {
+            intent: &b,
+            ctx: &c,
+            deadline: None,
+        },
     ];
     let outcome = execute_batch(&store, &jobs, None, Some(mine));
     assert!(outcome.fenced);
-    assert!(outcome.results.iter().all(|r| matches!(r, Err(ExecuteError::Store(_)))));
-    assert_eq!(final_state(&store), before, "a fenced writer changed the tenant");
+    assert!(outcome
+        .results
+        .iter()
+        .all(|r| matches!(r, Err(ExecuteError::Store(_)))));
+    assert_eq!(
+        final_state(&store),
+        before,
+        "a fenced writer changed the tenant"
+    );
 }
 
 /// Verifies: TWR-002
@@ -207,14 +244,20 @@ fn the_current_writer_commits_a_batch_in_one_transaction() {
     let store = notes_store();
     let tenant = tenant_id(TENANT);
     let mine = store.rotate_nonce(&tenant).expect("rotate").nonce;
-    let intents: Vec<Intent> = (0..10).map(|i| new_note(&format!("n{i}"), &format!("slug{i}"))).collect();
+    let intents: Vec<Intent> = (0..10)
+        .map(|i| new_note(&format!("n{i}"), &format!("slug{i}")))
+        .collect();
     let contexts: Vec<Context> = (0..10)
         .map(|i| ctx(TENANT, user("alpha:writer1"), 8_000 + i))
         .collect();
     let jobs: Vec<Job<'_>> = intents
         .iter()
         .zip(&contexts)
-        .map(|(intent, ctx)| Job { intent, ctx, deadline: None })
+        .map(|(intent, ctx)| Job {
+            intent,
+            ctx,
+            deadline: None,
+        })
         .collect();
     let outcome = execute_batch(&store, &jobs, None, Some(mine));
     assert!(!outcome.fenced);
@@ -224,7 +267,10 @@ fn the_current_writer_commits_a_batch_in_one_transaction() {
         .iter()
         .map(|r| r.as_ref().expect("committed").receipt.revision.0)
         .collect();
-    assert!(revisions.windows(2).all(|w| w[1] == w[0] + 1), "{revisions:?}");
+    assert!(
+        revisions.windows(2).all(|w| w[1] == w[0] + 1),
+        "{revisions:?}"
+    );
 }
 
 /// Verifies: TWR-014 (in part: for requests that carry an idempotency key)
@@ -238,8 +284,16 @@ fn one_key_twice_in_a_batch_commits_once() {
     let mut c = ctx(TENANT, user("alpha:writer1"), 9_000);
     c.idempotency_key = Some("key-1".into());
     let jobs = [
-        Job { intent: &a, ctx: &c, deadline: None },
-        Job { intent: &a, ctx: &c, deadline: None },
+        Job {
+            intent: &a,
+            ctx: &c,
+            deadline: None,
+        },
+        Job {
+            intent: &a,
+            ctx: &c,
+            deadline: None,
+        },
     ];
     let outcome = execute_batch(&store, &jobs, None, None);
     let first = outcome.results[0].as_ref().expect("first committed");

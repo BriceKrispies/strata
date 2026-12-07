@@ -2489,16 +2489,26 @@ async fn creating_a_tenant_is_refused_to_everyone_but_the_operator() {
     });
     let (status, _) = operator_call(&backend, path, None, None, ask.clone()).await;
     assert_eq!(status, 401);
-    let (status, _) =
-        operator_call(&backend, path, Some("not-the-operator-credential-at-all"), None, ask.clone()).await;
+    let (status, _) = operator_call(
+        &backend,
+        path,
+        Some("not-the-operator-credential-at-all"),
+        None,
+        ask.clone(),
+    )
+    .await;
     assert_eq!(status, 401);
     let session = backend
         .login("fieldnotes", "tomasz", "strata-dev-tomasz")
         .await;
-    let (status, _) = operator_call(&backend, path, Some(OPERATOR), Some(&session), ask.clone()).await;
+    let (status, _) =
+        operator_call(&backend, path, Some(OPERATOR), Some(&session), ask.clone()).await;
     assert_eq!(status, 403, "a tenant session is never the operator");
     let tenant = TenantId::new("bootstrapped").unwrap();
-    assert!(store.load(&tenant, &[]).unwrap().tenant.is_none(), "nothing was made by a refusal");
+    assert!(
+        store.load(&tenant, &[]).unwrap().tenant.is_none(),
+        "nothing was made by a refusal"
+    );
     let (status, reply) = operator_call(&backend, path, Some(OPERATOR), None, ask).await;
     assert_eq!(status, 200, "{reply}");
     assert_eq!(reply["owner_login"], "owner@example.com");

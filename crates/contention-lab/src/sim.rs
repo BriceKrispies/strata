@@ -424,9 +424,18 @@ pub fn probe<T>(call: impl FnOnce() -> T) -> T {
     out
 }
 
+#[cfg(unix)]
 fn cpu_ns() -> u64 {
     let t = rustix::time::clock_gettime(rustix::time::ClockId::ThreadCPUTime);
     t.tv_sec as u64 * 1_000_000_000 + t.tv_nsec as u64
+}
+
+/// STOPGAP (WG-6455): the lab measures I/O as wall time minus thread CPU time, and there is no
+/// thread CPU clock here without unsafe code, which the workspace forbids. It refuses rather than
+/// report a wrong split; the crate builds so the workspace tests run on this platform.
+#[cfg(not(unix))]
+fn cpu_ns() -> u64 {
+    panic!("the contention lab needs a thread CPU clock, which it has only on Unix (WG-6455)")
 }
 
 fn mark_resumed() {

@@ -974,10 +974,10 @@ impl SchemaCache {
             }
         }
         let members: Members = decode(text, "tenant members")?;
-        self.members
-            .lock()
-            .map_err(|_| poisoned())?
-            .insert(tenant.clone(), (text.to_string(), Arc::new(members.clone())));
+        self.members.lock().map_err(|_| poisoned())?.insert(
+            tenant.clone(),
+            (text.to_string(), Arc::new(members.clone())),
+        );
         Ok(members)
     }
 
