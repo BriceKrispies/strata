@@ -248,9 +248,9 @@ impl Writers {
             return;
         }
         let idle = match writer.lead.try_lock() {
-            Ok(lead) => !lead
+            Ok(lead) => lead
                 .yielded_until
-                .is_some_and(|until| Instant::now() < until),
+                .is_none_or(|until| Instant::now() >= until),
             Err(_) => false,
         };
         if idle {

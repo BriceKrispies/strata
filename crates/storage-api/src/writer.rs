@@ -147,7 +147,7 @@ enum Decided {
     /// Accepted: committed with the batch.
     Member(Box<Transition>, Box<Commit>),
     /// Answered without a commit: a refusal by the kernel, or the result recorded under its key.
-    Answered(Result<Executed, ExecuteError>),
+    Answered(Box<Result<Executed, ExecuteError>>),
 }
 
 fn invalid_key() -> ExecuteError {
@@ -309,7 +309,7 @@ fn round(
                 }
                 if job.deadline.is_some_and(|at| Instant::now() >= at) {
                     // Answered as not committed; the jobs after it are decided without it.
-                    decided.push(Decided::Answered(Err(expired())));
+                    decided.push(Decided::Answered(Box::new(Err(expired()))));
                     continue;
                 }
                 let mut needs: BTreeSet<StateNeed> = strata_kernel::needs(
@@ -335,7 +335,7 @@ fn round(
                 }
                 if let Some(key) = &job.ctx.idempotency_key {
                     if !valid_idempotency_key(key) {
-                        decided.push(Decided::Answered(Err(invalid_key())));
+                        decided.push(Decided::Answered(Box::new(Err(invalid_key()))));
                         continue;
                     }
                     let key_scope = idempotency_scope_for(job.intent, job.ctx);
@@ -355,12 +355,12 @@ fn round(
                                     replayed: true,
                                 })
                             };
-                            decided.push(Decided::Answered(answer));
+                            decided.push(Decided::Answered(Box::new(answer)));
                             continue;
                         }
                         Ok(None) => {}
                         Err(error) => {
-                            decided.push(Decided::Answered(Err(error.into())));
+                            decided.push(Decided::Answered(Box::new(Err(error.into()))));
                             continue;
                         }
                     }
@@ -375,7 +375,9 @@ fn round(
                         rounds += 1;
                         continue 'decide;
                     }
-                    Err(error) => decided.push(Decided::Answered(Err(ExecuteError::Domain(error)))),
+                    Err(error) => decided.push(Decided::Answered(Box::new(Err(
+                        ExecuteError::Domain(error),
+                    )))),
                     Ok(mut transition) => {
                         let hop = u64::from(job.ctx.hop.unwrap_or(0));
                         // The tenant has no segments (checked above): no membership moves.
@@ -388,7 +390,7 @@ fn round(
                                 break;
                             }
                             Err(error) => {
-                                decided.push(Decided::Answered(Err(error)));
+                                decided.push(Decided::Answered(Box::new(Err(error))));
                                 continue;
                             }
                         }
@@ -517,7 +519,7 @@ fn round(
                                     Err(outcome_unknown())
                                 }
                                 Decided::Answered(_) if after_member => Err(outcome_unknown()),
-                                Decided::Answered(answer) => answer,
+                                Decided::Answered(answer) => *answer,
                             });
                         }
                         return Round {
@@ -545,7 +547,7 @@ fn round(
                         "the store answered a batch with fewer receipts than commits".into(),
                     ))),
                 },
-                Decided::Answered(answer) => answer,
+                Decided::Answered(answer) => *answer,
             });
         }
         debug_assert!(results.len() <= stop.max(1));
@@ -567,7 +569,7 @@ fn up_to_first_member(
     let mut results = Vec::new();
     for d in decided {
         match d {
-            Decided::Answered(answer) => results.push(answer),
+            Decided::Answered(answer) => results.push(*answer),
             Decided::Member(..) => {
                 results.push(Err(failed));
                 break;

@@ -9,6 +9,7 @@ metadata:
     strata.dev/trust-zone: "tenant"
     strata.dev/component-ref: "C-7"
 spec:
+  progressDeadlineSeconds: 600
   replicas: 1
   selector:
     matchLabels:

@@ -1616,7 +1616,7 @@ mod tests {
             addr: "127.0.0.1:0".parse().unwrap(),
             service_token: "test-service-token-0123456789abcdef".into(),
             dev: true,
-            tenants_dir: PathBuf::from("tenants"),
+            tenants_dir: PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tenants")),
             lean_dir: PathBuf::from("lean"),
             session_ttl_ms: 3_600_000,
             session_idle_ms: 3_600_000,
@@ -1631,7 +1631,10 @@ mod tests {
                 ..Limits::default()
             },
         };
-        App::new(cfg, Arc::new(MemoryStore::new()))
+        // The tests write to the fieldnotes tenant, which must exist first.
+        let app = App::new(cfg, Arc::new(MemoryStore::new()));
+        crate::seed::seed(&app).expect("the configured tenants install");
+        app
     }
 
     fn stored_client(id: &str, secret_hash: String) -> Client {
