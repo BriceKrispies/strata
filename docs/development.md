@@ -131,6 +131,14 @@ development the worker also sends its own failures over the socket; they appear 
 Passwords, session tokens and CSRF tokens are never passed to the logger. A browser test reads
 the log files and fails if any of them appears.
 
+## Telemetry in Grafana
+
+Metrics, logs and traces leave a process over OTLP when `OTEL_EXPORTER_OTLP_ENDPOINT` is set.
+`npm run grafana:local` starts Grafana with Prometheus, Loki and Tempo in one container beside a
+Strata started with `npm run dev`, and `npm run grafana:containers` starts it with the container
+stack. What is exported, the dashboard and how to point Strata at an existing Grafana are in
+docs/observability.md.
+
 ## Diagnostics
 
 `GET /api/diagnostics` (schema managers only), or the Diagnostics tab of the Impact Lab, reports

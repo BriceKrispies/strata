@@ -1,0 +1,25 @@
+# Layered on deploy/compose.yaml and deploy/compose.local-grafana.yaml by
+# `npm run grafana:containers`: the runtime and the gateway export their telemetry to the Grafana
+# container over OTLP/HTTP (D-TEL-1, OBS-6109). Written by hand, not generated. The gateway shares
+# the runtime's network namespace, so both reach the container by its alias on the tenant network.
+#
+# OTEL_METRIC_EXPORT_INTERVAL is the shortest the catalogue allows, so a developer sees a change
+# within seconds. A cluster uses the default of 15 seconds.
+services:
+  runtime:
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://strata-grafana:4318"
+      OTEL_EXPORTER_OTLP_PROTOCOL: "http/json"
+      OTEL_SERVICE_NAME: "strata-runtime"
+      OTEL_RESOURCE_ATTRIBUTES: "deployment.environment.name=local,strata.cell=local"
+      OTEL_METRIC_EXPORT_INTERVAL: "5000"
+    depends_on:
+      grafana:
+        condition: service_started
+  gateway:
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://strata-grafana:4318"
+      OTEL_EXPORTER_OTLP_PROTOCOL: "http/json"
+      OTEL_SERVICE_NAME: "strata-gateway"
+      OTEL_RESOURCE_ATTRIBUTES: "deployment.environment.name=local,strata.cell=local"
+      OTEL_METRIC_EXPORT_INTERVAL: "5000"

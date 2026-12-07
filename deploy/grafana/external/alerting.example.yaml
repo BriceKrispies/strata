@@ -1,0 +1,29 @@
+# Alert delivery for an operator's Grafana (provisioning/alerting/). The alert rules are
+# deploy/grafana/alerting/strata-alert-rules.yaml (or deploy/monitoring/strata.rules.yaml in the
+# ruler of the metrics store); they carry the labels severity (page or ticket) and surface. Grafana
+# alerting routes them to the contact points below by those labels. The platform holds no address of
+# an operator (D-TEL-1). An example: the webhook URL, the e-mail address and the policy are the
+# operator's to choose.
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: strata-oncall
+    receivers:
+      - uid: strata-oncall-webhook
+        type: webhook          # a pager, a chat or any receiver that takes a webhook
+        settings: { url: "${STRATA_ALERT_WEBHOOK_URL}", httpMethod: POST }
+  - orgId: 1
+    name: strata-tickets
+    receivers:
+      - uid: strata-tickets-email
+        type: email
+        settings: { addresses: "${STRATA_ALERT_TICKET_EMAIL}" }
+policies:
+  - orgId: 1
+    receiver: strata-tickets
+    group_by: [alertname, surface]
+    routes:
+      - receiver: strata-oncall
+        object_matchers: [["severity", "=", "page"]]
+        group_wait: 30s
+        repeat_interval: 1h
