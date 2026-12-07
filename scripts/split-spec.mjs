@@ -57,7 +57,7 @@ export const SECTION_PART = {
   errorMessages: boundary, presentations: boundary, meters: boundary, retries: boundary,
 
   events: behaviour, behaviors: behaviour, faults: behaviour, scenarios: behaviour, uiScenarios: behaviour,
-  failureModes: behaviour, faultModels: behaviour,
+  failureModes: behaviour, faultModels: behaviour, imports: behaviour,
 
   caseTables: requirements,
 
