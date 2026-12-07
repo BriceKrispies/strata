@@ -16178,6 +16178,7 @@
       ],
       "id": "m-twr-group-commit",
       "kind": "temporal",
+      "models": "twr-025",
       "faultModel": "fault-model-launch",
       "statement": "Intents that arrive while a batch is being decided or appended are appended together: a burst of four intents takes fewer durable writes than intents (D-PERF-1).",
       "evaluate": {

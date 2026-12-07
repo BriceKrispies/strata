@@ -1,7 +1,7 @@
 // Tests for scripts/gate-evidence.mjs. Run with: node --test scripts/gate-evidence.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AUDIT_LEAN, auditCoverage, auditProblems, axiomProblem, statementProblems, statementsText, collectRefs, evaluateEvidence, forbiddenLean, indexLean, indexRust, isRequirementRef, leanOutcome, normaliseScopes, parseAudit, parseCargo, parseLake, reportLines, rustOutcome, scopeMatches, scopeProblems, verifiesFromDoc } from './gate-evidence.mjs';
+import { AUDIT_LEAN, auditCoverage, auditProblems, axiomProblem, statementProblems, statementsText, collectRefs, evaluateEvidence, forbiddenLean, indexJs, indexLean, indexRust, isRequirementRef, leanOutcome, normaliseScopes, parseAudit, parseCargo, parseLake, reportLines, rustOutcome, scopeMatches, scopeProblems, verifiesFromDoc } from './gate-evidence.mjs';
 
 test('refs have the shape of a requirement id, and Verifies lines name them in any case', () => {
   for (const ok of ['KRN-001', 'EML-1562', 'MIG-602', 'A-B-12.3']) assert.ok(isRequirementRef(ok), ok);
@@ -376,4 +376,14 @@ test('a_changed_statement_fails_until_recorded: lean/statements.txt is the revie
   assert.deepEqual(statementProblems(audit, ''), ['good is not in lean/statements.txt']);
   assert.deepEqual(statementProblems(new Map(), 'gone\t1\tTrue\n'), ['gone is in lean/statements.txt but not in the audit']);
   assert.match(statementProblems(new Map(), 'no tab here\n')[0], /malformed line/);
+});
+
+test('node tests with a Verifies comment above are indexed by their title, and a declared check may name them', () => {
+  const lines = ['// Verifies: DS-001, DS-002', "test('a title, with punctuation', () => {});", '', "test('no line', () => {});", '// prose', 'test("double", () => {});'];
+  const found = indexJs('scripts/x.test.mjs', lines.join('\n'));
+  assert.deepEqual(found.map((t) => [t.name, t.refs]), [['a title, with punctuation', ['DS-001', 'DS-002']]]);
+  const checkedBy = ['scripts/x.test.mjs::a title, with punctuation', 'scripts/x.test.mjs::no line'];
+  const result = evaluateEvidence({ requirements: [{ id: 'ds-001', ref: 'DS-001', milestone: 7, check: 'test', checkedBy }], jsTests: found, started: [] });
+  assert.equal(result.checkProblems.length, 1);
+  assert.match(result.checkProblems[0], /no line is not a test or theorem with a Verifies: line/);
 });

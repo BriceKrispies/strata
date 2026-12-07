@@ -2657,7 +2657,7 @@
       ],
       "milestone": 15,
       "inSection": "sec-scl-concurrency",
-      "realisation": "checked"
+      "realisation": "operational"
     },
     {
       "id": "scl-018",
@@ -3075,7 +3075,7 @@
       ],
       "milestone": 15,
       "inSection": "sec-scl-report",
-      "realisation": "checked"
+      "realisation": "operational"
     },
     {
       "id": "scl-037",
@@ -3561,6 +3561,7 @@
     {"id":"twr-010","kind":"requirement","statement":"A read that names a revision SHALL be answered from a state at or after that revision.","rationale":"Read-your-writes through a follower (D-PERF-2). No test names this requirement yet: milestone 15 is not started, and its realisation label states the intended check.","evaluate":{"method":"example"},"ref":"TWR-010","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the tenant reader","traces":["d-perf-2"],"milestone":16,"realisation":"checked"},
     {"id":"twr-011","kind":"requirement","statement":"At most one writer SHALL hold the write lease of a tenant at a time.","rationale":"Two writers deciding on the same state would give the tenant two orders (D-PERF-1, D-11). In the implementation the lease is the nonce of the tenant's generation, rotated by the first batch a process leads for the tenant: there is no lease authority, no expiry and no check that another process is writing, so a rotation always succeeds and at most one writer's epoch is the tenant's nonce at a time. That is all that is enforced: a writer that was taken over believes it holds the tenant until its next commit is refused, and during its yield a fenced writer commits without an epoch. Two orders are kept from the tenant by the generation check (TWR-001, m-twr-append-at-log-position), not by this requirement. No test names this requirement yet: milestone 15 is not started, and its realisation label states the intended check.","evaluate":{"method":"scenario"},"ref":"TWR-011","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the tenant's log","traces":["d-perf-1","d-11"],"milestone":16,"realisation":"checked"},
     {"id":"twr-012","kind":"requirement","statement":"An intent SHALL NOT be refused or decided again because another intent of the same tenant was decided first.","rationale":"The measured cost of the optimistic design is the conflicts themselves (crates/contention-lab). The requirement holds for the intents one writer decides: an intent is never refused or decided again because an earlier intent of its own batch, or of an earlier batch of the same writer, was decided first (a batch closed early decides the rest in the next round, which is neither). It does not hold against commits outside the writer: a job worker, a write at a revision through execute_at, a bulk job, or the other process during a yield. Such a commit makes the store's generation check refuse the writer's round, which is decided again, backing off 5·n ms, at most 8 times, and then refused as a conflict. A fenced intent is also decided again, at most twice. No test names this requirement yet: milestone 15 is not started, and its realisation label states the intended check.","evaluate":{"method":"property"},"ref":"TWR-012","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the writer of a tenant","traces":["d-perf-1"],"milestone":16,"realisation":"checked"},
+    {"id":"twr-025","kind":"requirement","statement":"The intents of a tenant that arrive while a batch is being decided or appended SHALL be appended to the tenant's log together, so that a burst of intents takes fewer durable writes than intents.","rationale":"The durable write is the cost that bounds the writes per second of a tenant (TWR-009), and a burst that shared none of it would pay it once for each intent (D-PERF-1). The model claim m-twr-group-commit was linked to no requirement.","evaluate":{"method":"scenario"},"ref":"TWR-025","area":"01-core","section":"Runtime","lifecycle":"active","boundary":"b-2","boundaryDetail":"the tenant's log","traces":["d-perf-1"],"milestone":16,"realisation":"construction","check":"model-claim","checkedBy":["m-twr-group-commit"]},
     {
       "id": "krn-4001",
       "kind": "requirement",

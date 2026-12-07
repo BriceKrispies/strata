@@ -2048,6 +2048,7 @@ async fn a_view_with_a_field_selection_holds_no_unselected_and_no_redacted_field
 /// A view names the people behind its rows by handle: the reply to a signed-in author carries
 /// their own display name, marked as theirs, and no principal string anywhere; the rows of other
 /// authors name nobody, and a reference field carries its target's title.
+/// Verifies: DS-124
 #[tokio::test]
 async fn a_view_reply_names_people_by_handle_and_titles_its_references() {
     let backend = start().await;

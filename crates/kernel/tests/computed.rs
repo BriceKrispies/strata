@@ -334,7 +334,7 @@ fn a_write_that_would_recompute_too_many_referring_records_is_refused() {
     );
 }
 
-// Verifies: KRN-2928
+// Verifies: KRN-2928, QRY-3169
 #[test]
 fn a_clock_step_refreshes_only_the_values_that_changed() {
     let world = model();

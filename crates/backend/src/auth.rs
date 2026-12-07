@@ -918,7 +918,7 @@ mod tests {
         assert!(!is_argon2_secret("sha256$00"), "a digest is not Argon2");
     }
 
-    /// Verifies: H-001 (WG-6321): a new hash has the configured parameters and verifies.
+    /// Verifies: H-001: a new hash has the configured parameters and verifies.
     #[test]
     fn a_new_hash_takes_the_configured_cost() {
         let cost = Argon2Cost {
@@ -939,7 +939,7 @@ mod tests {
         );
     }
 
-    /// Verifies: H-002 (WG-6321): a hash made with other parameters verifies, and is upgraded
+    /// Verifies: H-002: a hash made with other parameters verifies, and is upgraded
     /// after the check to the configured parameters, and is left alone once they match.
     #[test]
     fn a_hash_with_old_parameters_verifies_and_is_upgraded_once() {
@@ -965,7 +965,7 @@ mod tests {
         );
     }
 
-    /// Verifies: H-001 (WG-6321): a cost below the floor, or one Argon2 cannot run, is refused.
+    /// Verifies: H-001: a cost below the floor, or one Argon2 cannot run, is refused.
     #[test]
     fn a_cost_below_the_floor_is_refused() {
         assert!(check_argon2_cost(ARGON2_FLOOR).is_ok());
