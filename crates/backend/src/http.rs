@@ -1646,7 +1646,7 @@ mod tests {
         }
     }
 
-    /// Verifies: TOK-252, H-061
+    /// Verifies: TOK-255, TOK-257, H-061
     #[tokio::test]
     async fn introspection_takes_an_argon2_place_only_for_a_legacy_client_secret() {
         let app = app_with_one_argon2_place();

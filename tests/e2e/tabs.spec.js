@@ -193,7 +193,7 @@ async function publishElsewhere(browser, title) {
 }
 
 test('nine tabs of one person share one socket: one tab leads, and every tab is live and hears a change', async ({ context, browser }) => {
-  // Verifies: FE-116
+  // Verifies: FE-116, FE-117
   // Each tab holding its own socket stopped live updates in a ninth tab at the per-session cap of
   // eight sockets (limits.rs); one leader per principal holds the browser's socket (D-FE-3).
   test.setTimeout(90_000);
@@ -217,7 +217,7 @@ test('nine tabs of one person share one socket: one tab leads, and every tab is 
 });
 
 test('when the leading tab closes, another tab takes the socket over without a reload', async ({ context, browser }) => {
-  // Verifies: FE-116
+  // Verifies: FE-118
   test.setTimeout(90_000);
   const first = await context.newPage();
   await signIn(first, 'admin');
@@ -267,7 +267,7 @@ async function freeze(context, page) {
 }
 
 test('a frozen leading tab is replaced, and steps down when it thaws', async ({ context, browser }) => {
-  // Verifies: FE-116
+  // Verifies: FE-118
   test.setTimeout(90_000);
   const first = await context.newPage();
   await signIn(first, 'admin');

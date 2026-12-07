@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 import { runCommand } from './gate-run.mjs';
+import { webTestFiles } from './web-tests.mjs';
 
 const here = import.meta.dirname;
 const node = process.execPath;
@@ -52,7 +53,11 @@ test('the gate runs clippy, the format check, both audits, the client tests and 
   assert.match(gate, /'fmt', '--check'/);
   assert.match(gate, /run\('cargo', \['audit'\]/);
   assert.match(gate, /run\('npm', \['audit', '--audit-level=high'\]/);
-  assert.match(gate, /nodeTestFiles = \[[^\]]*web\/test\/client\.test\.js/);
+  // The web test files are read from web/test (scripts/web-tests.mjs), not listed by hand in the gate.
+  assert.match(gate, /import \{ webTestFiles \} from '\.\/web-tests\.mjs'/);
+  assert.match(gate, /nodeTestFiles = webTestFiles\(root\)/);
+  assert.match(gate, /run\(process\.execPath, \['--test', \.\.\.nodeTestFiles\]/);
+  assert.ok(webTestFiles().includes('web/test/client.test.js'), 'the client tests are among the files read from web/test');
   assert.match(gate, /tests\/e2e\/generated\/playwright\.generated\.config\.js/);
 });
 

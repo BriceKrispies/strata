@@ -54,7 +54,7 @@ test('a lone kernel, which no shell manages, leads as one tab always did', () =>
 });
 
 test('the granted tab connects afresh, and relays every frame and its connection state', () => {
-  // Verifies: FE-116
+  // Verifies: FE-116, FE-117
   const tab = managedTab();
   const granted = run(tab.state, [{ type: 'live_role', key: 'visitor', role: 'leader' }]);
   assert.deepEqual(types(granted.effects), ['ws_connect', 'live_broadcast']);
@@ -77,7 +77,7 @@ test('a stale grant, for a principal the tab no longer names, is ignored', () =>
 });
 
 test('a follower takes a relayed notice through the same decisions as its own socket\'s frame', () => {
-  // Verifies: FE-116
+  // Verifies: FE-117
   const tab = managedTab();
   // The first contact with a leader reads the view again: what changed since the page was read is never replayed.
   const contact = run(tab.state, [{ type: 'live_relay', key: 'visitor', leader: 'L1', n: 1, payload: { status: 'open', seq: 40 } }]);
@@ -94,7 +94,7 @@ test('a follower takes a relayed notice through the same decisions as its own so
 });
 
 test('a follower catches up when it may have missed something, and only then', () => {
-  // Verifies: FE-116
+  // Verifies: FE-117
   const tab = managedTab();
   const contact = run(tab.state, [{ type: 'live_relay', key: 'visitor', leader: 'L1', n: 1, payload: { status: 'open', seq: 40 } }]);
   const settled = run(contact.state, [{ type: 'http_result', id: contact.effects[0].id, ok: true, status: 200, body: home }]).state;
@@ -116,7 +116,7 @@ test('a follower catches up when it may have missed something, and only then', (
 });
 
 test('a follower hears a session end the leader relays, and reads the session when the leader is refused', () => {
-  // Verifies: FE-116
+  // Verifies: FE-117
   const person = { ...anonymous, authenticated: true, principal: 'fieldnotes:tomasz', roles: ['author'], csrf_token: 't1' };
   const signedIn = managedTab(person);
   assert.equal(signedIn.state.live.key, 'user:fieldnotes:tomasz');
@@ -128,7 +128,7 @@ test('a follower hears a session end the leader relays, and reads the session wh
 });
 
 test('a follower forwards what the application sends and drops the connection\'s protocol', () => {
-  // Verifies: FE-116
+  // Verifies: FE-117
   const tab = managedTab();
   const { state } = tab;
   const following = { ...state, lab: { ...state.lab, run: { id: 'run-1', status: 'running', progress: null } } };
@@ -141,7 +141,7 @@ test('a follower forwards what the application sends and drops the connection\'s
 });
 
 test('a leader whose lock was taken closes its socket and follows; a change of person changes the lock', () => {
-  // Verifies: FE-116
+  // Verifies: FE-116, FE-118
   const leader = run(managedTab().state, [{ type: 'live_role', key: 'visitor', role: 'leader' }]).state;
   const taken = run(leader, [{ type: 'live_role', key: 'visitor', role: 'follower' }]);
   assert.deepEqual(types(taken.effects), ['ws_close']);
@@ -156,7 +156,7 @@ test('a leader whose lock was taken closes its socket and follows; a change of p
 });
 
 test('a follower takes the lock over only after hearing no beat for several beats, and not because it slept', () => {
-  // Verifies: FE-116
+  // Verifies: FE-118
   const now = 100_000;
   assert.equal(leaseCheck({ leading: false, lastHeard: now - STALE_MS + 1, lastTick: now - BEAT_MS, now }), 'wait');
   assert.equal(leaseCheck({ leading: false, lastHeard: now - STALE_MS - 1, lastTick: now - BEAT_MS, now }), 'steal');

@@ -54,7 +54,7 @@ test('a missing required field and a value over a limit fail in the kernel\'s wo
 });
 
 test('a create that leaves a field out takes its default as the kernel does; one sent empty takes none', () => {
-  // Verifies: CMS-2992 (cases written by hand; the kernel-differential table is record_rules_differential.rs)
+  // Verifies: CMS-2992, CMS-2993, CMS-2994, CMS-2995 (cases written by hand; the kernel-differential table is record_rules_differential.rs)
   // The new-article form sends no status: the kernel starts the post in its default, and so does the page.
   const withDefault = rules({ fields: rules().fields.map((f) => (f.id === 'status' ? { ...f, default: rule("'draft'") } : f)) });
   const { status: _status, ...created } = complete;
@@ -79,7 +79,7 @@ test('a create that leaves a field out takes its default as the kernel does; one
 });
 
 test('text is checked in the form its field stores it in', () => {
-  // Verifies: CMS-2992
+  // Verifies: CMS-2992, CMS-2993, CMS-2994, CMS-2995
   // 'e' + combining acute is 3 bytes; its NFC form is 2. A limit of 2 bytes passes the stored form.
   const nfc = rules({ limits: { ...rules().limits, string_bytes: 2 }, constraints: [], fields: rules().fields.map((f) => (f.id === 'body' ? { ...f, normalise: 'nfc' } : f)) });
   const draft = { body: 'e\u0301' };
