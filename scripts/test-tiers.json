@@ -183,7 +183,7 @@
       "tier": "full",
       "seconds": null,
       "unmeasured": true,
-      "reason": "postgres: Needs STRATA_PG_URL, a PostgreSQL server whose role may create databases, and fails without it; the tiers cannot state an environment requirement, so it is not in the routine tier beside the SQLite conformance test. Its tests are #[ignore]d, so the full tier reports them as ignored unless run with --ignored; the gate runs them in its optional PostgreSQL step when a server answers (scripts/postgres-swap.mjs). Runs the shared adapter suite (conformance::adapter_suite) with a fresh database per store"
+      "reason": "postgres: Needs STRATA_PG_URL, a PostgreSQL server whose role may create databases, and fails without it; the tiers cannot state an environment requirement, so it is not in the routine tier beside the SQLite conformance test. Its tests are #[ignore]d, so the full tier reports them as ignored unless run with --ignored; the gate always runs them in its required PostgreSQL step, starting the local server itself (scripts/postgres-swap.mjs, STO-022). Runs the shared adapter suite (conformance::adapter_suite) with a fresh database per store"
     },
     {
       "package": "strata-storage-sqlite",

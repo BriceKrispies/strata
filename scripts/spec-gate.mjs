@@ -658,19 +658,22 @@ if (withBrowser) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// 5b. PostgreSQL (optional): the shared adapter suite on PostgreSQL and a tenant copied SQLite ->
-//     PostgreSQL -> SQLite with equal hashes (scripts/postgres-swap.mjs). Runs when a server answers at
-//     STRATA_PG_URL (default: the one `node scripts/postgres-swap.mjs up` starts); otherwise it is
-//     NOT RUN, costs one connection attempt, and is never counted as a pass. Its time counts against
-//     the gate's wall budget. --no-test leaves it out, as it leaves out the tests.
+// 5b. PostgreSQL (required, STO-022): the shared adapter suite on PostgreSQL and a tenant copied
+//     SQLite -> PostgreSQL -> SQLite with equal hashes (scripts/postgres-swap.mjs). The gate starts the
+//     local PostgreSQL itself (`postgres-swap.mjs up`, idempotent) unless STRATA_PG_URL names another
+//     server. If no server can be had the step FAILS: a gate that has not run the store on both
+//     backends has not shown that the swap works. Its time counts against the gate's wall budget.
+//     --no-test leaves it out, as it leaves out the tests.
 // ---------------------------------------------------------------------------------------------
 if (noTest) {
   skipCheck('PostgreSQL swap (adapter suite and round trip)', '--no-test does not repeat it');
 } else {
   const swapScript = join(root, 'scripts', 'postgres-swap.mjs');
-  const up = run(process.execPath, [swapScript, 'available'], { timeoutMs: PROBE_TIMEOUT_MS });
+  const up = process.env.STRATA_PG_URL?.trim()
+    ? run(process.execPath, [swapScript, 'available'], { timeoutMs: PROBE_TIMEOUT_MS })
+    : run(process.execPath, [swapScript, 'up'], { timeoutMs: LONG_TIMEOUT_MS });
   if (!up.ok) {
-    skipCheck('PostgreSQL swap (adapter suite and round trip)', 'no PostgreSQL answers at STRATA_PG_URL; start one with npm run pg:up');
+    check('PostgreSQL swap: a PostgreSQL server for the adapter suite', false, `${exitText(up)}: ${lastLine(up.out)}`);
   } else {
     const swap = run(process.execPath, [swapScript, 'all', '--gate'], { env: { CARGO_TARGET_DIR: cargoEnv.CARGO_TARGET_DIR }, timeoutMs: LONG_TIMEOUT_MS, interleaved: true });
     writeFileSync(join(resultsDir, 'postgres-swap.txt'), swap.out);

@@ -89,9 +89,10 @@ All three need the server (`STRATA_PG_URL`, default the one `pg:up` starts) and 
 answer. `cargo test -p strata-storage-postgres --test storage_postgres_slow -- --ignored` runs the
 PostgreSQL half alone; its tests are `#[ignore]`d so a plain `cargo test` needs no server.
 
-**In the gate.** `npm run spec` runs the PostgreSQL half of the suite and the round trip when a server
-answers at `STRATA_PG_URL` (a TCP connection attempt decides), and prints it as NOT RUN, with the
-command to start the server, when none does. Its time counts against the gate's wall budget when it runs.
+**In the gate.** `npm run spec` always runs the PostgreSQL half of the suite and the round trip
+(STO-022). It starts the local server itself (`npm run pg:up`, which does nothing if it is already
+running) unless `STRATA_PG_URL` names another server, and the step fails if no server can be had.
+Its time counts against the gate's wall budget.
 
 The copy replays the tenant's journal. It does not carry segments, sessions, accounts, jobs, snapshots
 or outbox positions, and the tenant move's export format (WG-6331) replaces it.
