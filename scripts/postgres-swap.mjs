@@ -7,7 +7,7 @@
 //   node scripts/postgres-swap.mjs all              conformance, then roundtrip (the default)
 //   node scripts/postgres-swap.mjs available        exit 0 when the server answers, 1 when it does not
 //
-// STRATA_PG_URL names the server (default postgres://strata:strata@127.0.0.1:55432/strata, the one
+// STRATA_PG_URL names the server (default postgres://strata:strata@127.0.0.1:55432/strata?sslmode=disable, the one
 // `up` starts). Every command but `up`, `down` and `available` needs it to answer, and says so when
 // it does not. `--gate` makes `conformance`, `roundtrip` and `all` skip cleanly (exit 0, a line that
 // starts with SKIPPED) when it does not, and run only the PostgreSQL half of the conformance, since the
@@ -25,7 +25,7 @@ const [command = 'all', ...rest] = process.argv.slice(2);
 const gate = rest.includes('--gate');
 const volumes = rest.includes('--volumes');
 const port = process.env.STRATA_PG_PORT ?? '55432';
-const url = process.env.STRATA_PG_URL?.trim() || `postgres://strata:strata@127.0.0.1:${port}/strata`;
+const url = process.env.STRATA_PG_URL?.trim() || `postgres://strata:strata@127.0.0.1:${port}/strata?sslmode=disable`;
 const composeFile = 'deploy/compose.postgres.yaml';
 const env = {
   ...process.env,
@@ -73,10 +73,7 @@ function answers() {
 
 async function requireServer() {
   if (await answers()) return true;
-  if (gate) {
-    console.log(`SKIPPED  PostgreSQL does not answer at ${url.replace(/:[^:@/]*@/, ':***@')}; start it with: node scripts/postgres-swap.mjs up`);
-    return false;
-  }
+  // Never a skip, in the gate or out of it: the swap is required (STO-022).
   console.error(`PostgreSQL does not answer at ${url.replace(/:[^:@/]*@/, ':***@')}. Start it with: node scripts/postgres-swap.mjs up (or set STRATA_PG_URL).`);
   process.exit(2);
 }
@@ -112,7 +109,23 @@ function roundtrip() {
 switch (command) {
   case 'up': {
     const [program, ...base] = composeCommand();
-    process.exit(run(program, [...base, '-f', composeFile, 'up', '-d', '--wait']));
+    // `--wait` is a Docker Compose flag that podman-compose does not have, so start detached and
+    // ask the server itself. A TCP probe is not enough: podman's port forwarder accepts
+    // connections before PostgreSQL listens.
+    const started = run(program, [...base, '-f', composeFile, 'up', '-d']);
+    if (started !== 0) process.exit(started);
+    const ready = () =>
+      spawnSync(program, [...base, '-f', composeFile, 'exec', '-T', 'postgres', 'pg_isready', '-U', 'strata', '-d', 'strata'], { stdio: 'ignore' }).status === 0;
+    const deadline = Date.now() + 120_000;
+    while (!ready()) {
+      if (Date.now() > deadline) {
+        console.error('PostgreSQL did not become ready within 120 s; see its logs with: podman logs strata-postgres-local');
+        process.exit(1);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+    console.log('PostgreSQL is ready.');
+    process.exit(0);
     break;
   }
   case 'down': {
@@ -126,7 +139,7 @@ switch (command) {
   case 'conformance':
   case 'roundtrip':
   case 'all': {
-    if (!(await requireServer())) process.exit(0);
+    await requireServer();
     const ok = (command === 'roundtrip' || conformance()) && (command === 'conformance' || roundtrip());
     console.log(ok ? '\nPostgreSQL swap checks passed' : '\nPostgreSQL swap checks FAILED');
     process.exit(ok ? 0 : 1);
