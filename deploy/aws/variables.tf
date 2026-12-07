@@ -76,9 +76,8 @@ variable "db_multi_az" {
 }
 
 variable "smtp_url_secret_arn" {
-  description = "Optional: a Secrets Manager secret holding STRATA_SMTP_URL (smtps://user:password@host:465). Without it no mail is sent, and tenant owners get their first sign-in link from the create-tenant command."
+  description = "Required: a Secrets Manager secret holding STRATA_SMTP_URL (smtps://user:password@host:465). Outside development the backend refuses to start without an SMTP server (RUN-1383), so the task never starts without this secret."
   type        = string
-  default     = ""
 }
 
 variable "mail_from" {

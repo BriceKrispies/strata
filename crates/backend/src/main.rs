@@ -68,6 +68,51 @@ use strata_storage_sqlite::{default_tenants_dir, SqliteStore};
 
 use strata_runtime::server::{self, env_number as number, env_var as var};
 
+/// The configuration problems found at start, collected so that one start reports every one of
+/// them (RUN-1395) instead of the first.
+#[derive(Default)]
+struct Problems(Vec<String>);
+
+impl Problems {
+    /// Keeps the value, or records its problem and gives `None`.
+    fn check<T>(&mut self, result: Result<T, String>) -> Option<T> {
+        match result {
+            Ok(value) => Some(value),
+            Err(problem) => {
+                self.0.push(problem);
+                None
+            }
+        }
+    }
+
+    fn push(&mut self, problem: impl Into<String>) {
+        self.0.push(problem.into());
+    }
+
+    /// Nothing when no problem was recorded; otherwise one message naming each of them.
+    fn finish(self) -> Result<(), String> {
+        if self.0.is_empty() {
+            return Ok(());
+        }
+        let noun = if self.0.len() == 1 {
+            "problem"
+        } else {
+            "problems"
+        };
+        Err(format!(
+            "{} configuration {noun}; the backend does not start:\n  - {}",
+            self.0.len(),
+            self.0.join("\n  - ")
+        ))
+    }
+}
+
+/// A whole-number setting that takes `default` when unset; a value that is not a number is
+/// recorded as a problem.
+fn number_or(problems: &mut Problems, name: &str, default: i64) -> i64 {
+    problems.check(number(name, default)).unwrap_or(default)
+}
+
 /// The mail transport. An SMTP server is used only when `STRATA_SMTP_URL` names one; otherwise
 /// the development sink keeps the messages and nothing is sent. In development the sink also
 /// writes each message to `var/mail/*.eml`; outside it, nothing is written to disk.
@@ -117,19 +162,24 @@ fn tenants_dir(dev: bool) -> Result<PathBuf, String> {
 /// The tenants' identity providers, from the platform configuration file when one is named. They
 /// are fetched from through the outbound gate, with the development exception only in development
 /// (FED-261, FED-2644).
-fn federation(dev: bool) -> Result<Federation, String> {
+fn federation(problems: &mut Problems, dev: bool) -> Federation {
     let path = var("STRATA_OIDC_CONFIG", "");
-    let federation = if path.is_empty() {
-        Federation::none()
+    let oidc = if path.is_empty() {
+        Some(Federation::none())
     } else {
-        Federation::from_file(&PathBuf::from(path))?
-    }
-    .with_fetch(Arc::new(Http::new(dev)));
+        problems.check(Federation::from_file(&PathBuf::from(path)))
+    };
+    let federation = oidc
+        .unwrap_or_else(Federation::none)
+        .with_fetch(Arc::new(Http::new(dev)));
     let saml = var("STRATA_SAML_CONFIG", "");
     if saml.is_empty() {
-        return Ok(federation);
+        return federation;
     }
-    federation.with_saml_file(&PathBuf::from(saml))
+    // A refused file leaves nothing to serve; the recorded problem stops the start.
+    problems
+        .check(federation.with_saml_file(&PathBuf::from(saml)))
+        .unwrap_or_else(|| Federation::none().with_fetch(Arc::new(Http::new(dev))))
 }
 
 /// What the realms ask of second factors. `STRATA_SECOND_FACTOR_REALMS` names the tenants whose
@@ -137,62 +187,77 @@ fn federation(dev: bool) -> Result<Federation, String> {
 /// derived from `STRATA_FACTOR_KEY`, which outside development is required, at least
 /// [`MIN_FACTOR_KEY`] characters, and not the service token the BFF also holds.
 /// `STRATA_FACTOR_KEY_PREVIOUS` lists keys that still open what they sealed, for a rotation.
-fn factors(service_token: &str, dev: bool) -> Result<FactorPolicy, String> {
+fn factors(problems: &mut Problems, service_token: &str, dev: bool) -> FactorPolicy {
     let mut policy = FactorPolicy::default();
     for name in var("STRATA_SECOND_FACTOR_REALMS", "")
         .split(',')
         .map(str::trim)
         .filter(|name| !name.is_empty())
     {
-        let tenant =
-            TenantId::new(name).map_err(|e| format!("STRATA_SECOND_FACTOR_REALMS: {name}: {e}"))?;
-        policy.realm_required.insert(tenant);
+        match TenantId::new(name) {
+            Ok(tenant) => {
+                policy.realm_required.insert(tenant);
+            }
+            Err(e) => problems.push(format!("STRATA_SECOND_FACTOR_REALMS: {name}: {e}")),
+        }
     }
-    policy.step_up_age_ms = number("STRATA_STEP_UP_AGE_MS", policy.step_up_age_ms)?;
-    policy.recovery_delay_ms = number("STRATA_RECOVERY_DELAY_MS", policy.recovery_delay_ms)?;
+    policy.step_up_age_ms = number_or(problems, "STRATA_STEP_UP_AGE_MS", policy.step_up_age_ms);
+    policy.recovery_delay_ms = number_or(
+        problems,
+        "STRATA_RECOVERY_DELAY_MS",
+        policy.recovery_delay_ms,
+    );
     let key = var("STRATA_FACTOR_KEY", "");
     let previous = var("STRATA_FACTOR_KEY_PREVIOUS", "");
-    seal_keys(&mut policy, service_token, dev, &key, &previous)?;
-    Ok(policy)
+    seal_keys(&mut policy, problems, service_token, dev, &key, &previous);
+    policy
 }
 
 /// The fewest characters a factor key may have.
 const MIN_FACTOR_KEY: usize = 32;
 
+/// Why `value` cannot be a factor key, when it cannot be one.
+fn factor_key_problem(name: &str, value: &str, service_token: &str) -> Option<String> {
+    if value.len() < MIN_FACTOR_KEY {
+        Some(format!(
+            "{name} must be at least {MIN_FACTOR_KEY} characters"
+        ))
+    } else if value == service_token {
+        Some(format!("{name} must not be the service token"))
+    } else {
+        None
+    }
+}
+
+/// Seals the current and the earlier factor keys into `policy`, recording every key that is
+/// refused rather than stopping at the first.
 fn seal_keys(
     policy: &mut FactorPolicy,
+    problems: &mut Problems,
     service_token: &str,
     dev: bool,
     key: &str,
     previous: &str,
-) -> Result<(), String> {
-    let check = |name: &str, value: &str| -> Result<(), String> {
-        if value.len() < MIN_FACTOR_KEY {
-            return Err(format!(
-                "{name} must be at least {MIN_FACTOR_KEY} characters"
-            ));
-        }
-        if value == service_token {
-            return Err(format!("{name} must not be the service token"));
-        }
-        Ok(())
-    };
+) {
     if key.is_empty() {
         if !dev {
-            return Err(format!(
+            problems.push(format!(
                 "STRATA_FACTOR_KEY must be set to at least {MIN_FACTOR_KEY} characters, and not the service token"
             ));
         }
         // Development keeps the built-in key.
     } else {
-        check("STRATA_FACTOR_KEY", key)?;
-        policy.seal_key = SealKey::derive(key);
+        match factor_key_problem("STRATA_FACTOR_KEY", key, service_token) {
+            Some(problem) => problems.push(problem),
+            None => policy.seal_key = SealKey::derive(key),
+        }
     }
     for old in previous.split(',').map(str::trim).filter(|k| !k.is_empty()) {
-        check("STRATA_FACTOR_KEY_PREVIOUS", old)?;
-        policy.previous_seal_keys.push(SealKey::derive(old));
+        match factor_key_problem("STRATA_FACTOR_KEY_PREVIOUS", old, service_token) {
+            Some(problem) => problems.push(problem),
+            None => policy.previous_seal_keys.push(SealKey::derive(old)),
+        }
     }
-    Ok(())
 }
 
 /// The operator credential, when one is configured: at least 24 characters and not the service
@@ -220,68 +285,54 @@ fn limit(name: &str, default: i64) -> Result<i64, String> {
     Ok(value)
 }
 
-fn limits() -> Result<Limits, String> {
-    let defaults = Limits::default();
+/// Every limit, each recorded as a problem when it is not a whole number of at least one. A
+/// refused limit takes its default, which is never served, because the start stops. A cost below
+/// the floor is a problem (WG-6321), and so is a budget that cannot hold one verification at that
+/// cost (WG-6322).
+fn limits(problems: &mut Problems) -> Limits {
+    let d = Limits::default();
+    let mut cap =
+        |name: &str, default: i64| problems.check(limit(name, default)).unwrap_or(default);
     let limits = Limits {
-        sockets_per_session: limit(
-            "STRATA_SOCKETS_PER_SESSION",
-            defaults.sockets_per_session as i64,
-        )? as usize,
-        sockets_per_source: limit(
-            "STRATA_SOCKETS_PER_SOURCE",
-            defaults.sockets_per_source as i64,
-        )? as usize,
-        diag_per_socket: limit(
-            "STRATA_DIAG_PER_SOCKET",
-            i64::from(defaults.diag_per_socket),
-        )? as u32,
-        diag_per_source_per_minute: limit(
+        sockets_per_session: cap("STRATA_SOCKETS_PER_SESSION", d.sockets_per_session as i64)
+            as usize,
+        sockets_per_source: cap("STRATA_SOCKETS_PER_SOURCE", d.sockets_per_source as i64) as usize,
+        diag_per_socket: cap("STRATA_DIAG_PER_SOCKET", i64::from(d.diag_per_socket)) as u32,
+        diag_per_source_per_minute: cap(
             "STRATA_DIAG_PER_SOURCE",
-            defaults.diag_per_source_per_minute as i64,
-        )? as usize,
-        logins_per_source_per_minute: limit(
+            d.diag_per_source_per_minute as i64,
+        ) as usize,
+        logins_per_source_per_minute: cap(
             "STRATA_LOGINS_PER_SOURCE",
-            defaults.logins_per_source_per_minute as i64,
-        )? as usize,
-        argon2_memory_mib: limit(
-            "STRATA_ARGON2_MEMORY_MIB",
-            i64::from(defaults.argon2_memory_mib),
-        )? as u32,
-        argon2_wait_ms: limit("STRATA_ARGON2_WAIT_MS", defaults.argon2_wait_ms as i64)? as u64,
-        argon2_per_tenant: limit(
-            "STRATA_ARGON2_PER_TENANT",
-            defaults.argon2_per_tenant as i64,
-        )? as usize,
-        argon2_memory_kib: limit(
+            d.logins_per_source_per_minute as i64,
+        ) as usize,
+        argon2_memory_mib: cap("STRATA_ARGON2_MEMORY_MIB", i64::from(d.argon2_memory_mib)) as u32,
+        argon2_wait_ms: cap("STRATA_ARGON2_WAIT_MS", d.argon2_wait_ms as i64) as u64,
+        argon2_per_tenant: cap("STRATA_ARGON2_PER_TENANT", d.argon2_per_tenant as i64) as usize,
+        argon2_memory_kib: cap(
             "STRATA_ARGON2_COST_MEMORY_KIB",
-            i64::from(defaults.argon2_memory_kib),
-        )? as u32,
-        argon2_iterations: limit(
+            i64::from(d.argon2_memory_kib),
+        ) as u32,
+        argon2_iterations: cap(
             "STRATA_ARGON2_COST_ITERATIONS",
-            i64::from(defaults.argon2_iterations),
-        )? as u32,
-        argon2_parallelism: limit(
+            i64::from(d.argon2_iterations),
+        ) as u32,
+        argon2_parallelism: cap(
             "STRATA_ARGON2_COST_PARALLELISM",
-            i64::from(defaults.argon2_parallelism),
-        )? as u32,
-        blocking_per_tenant: limit(
-            "STRATA_BLOCKING_PER_TENANT",
-            defaults.blocking_per_tenant as i64,
-        )? as usize,
-        blocking_queue: limit("STRATA_BLOCKING_QUEUE", defaults.blocking_queue as i64)? as usize,
-        lab_workers: limit("STRATA_LAB_WORKERS", defaults.lab_workers as i64)? as usize,
-        lab_queue: limit("STRATA_LAB_QUEUE", defaults.lab_queue as i64)? as usize,
-        lab_runs_per_tenant: limit(
-            "STRATA_LAB_RUNS_PER_TENANT",
-            defaults.lab_runs_per_tenant as i64,
-        )? as usize,
-        verify_interval_ms: limit("STRATA_VERIFY_INTERVAL_MS", defaults.verify_interval_ms)?,
+            i64::from(d.argon2_parallelism),
+        ) as u32,
+        blocking_per_tenant: cap("STRATA_BLOCKING_PER_TENANT", d.blocking_per_tenant as i64)
+            as usize,
+        blocking_queue: cap("STRATA_BLOCKING_QUEUE", d.blocking_queue as i64) as usize,
+        lab_workers: cap("STRATA_LAB_WORKERS", d.lab_workers as i64) as usize,
+        lab_queue: cap("STRATA_LAB_QUEUE", d.lab_queue as i64) as usize,
+        lab_runs_per_tenant: cap("STRATA_LAB_RUNS_PER_TENANT", d.lab_runs_per_tenant as i64)
+            as usize,
+        verify_interval_ms: cap("STRATA_VERIFY_INTERVAL_MS", d.verify_interval_ms),
     };
-    // A cost below the floor refuses to start (WG-6321), and so does a budget that cannot hold one
-    // verification at that cost (WG-6322).
-    limits.check_argon2_cost()?;
-    limits.check_argon2_budget()?;
-    Ok(limits)
+    problems.check(limits.check_argon2_cost());
+    problems.check(limits.check_argon2_budget());
+    limits
 }
 
 /// The SQLite store named by `STRATA_DB` and `STRATA_TENANT_FILES`.
@@ -343,49 +394,83 @@ fn migrate_fleet(args: &[String]) -> Result<(), String> {
     }
 }
 
+/// Every setting the backend reads at start, checked before anything is opened or bound. Each
+/// problem is recorded, and a start with any problem stops with all of them in one message
+/// (RUN-1395): the store is opened only when the settings are sound.
 fn start() -> Result<(Config, Arc<dyn Store>), String> {
+    let mut problems = Problems::default();
+    let addr = problems.check(listen_address());
+    let service_token = var("STRATA_SERVICE_TOKEN", "");
+    if service_token.len() < 24 {
+        problems.push("STRATA_SERVICE_TOKEN must be set to at least 24 characters");
+    }
+    let adapter = var("STRATA_STORE", "sqlite");
+    match adapter.as_str() {
+        "memory" | "sqlite" => {}
+        "postgres" => {
+            if var("STRATA_PG_URL", "").is_empty() {
+                problems.push("STRATA_STORE=postgres needs STRATA_PG_URL");
+            }
+        }
+        other => problems.push(format!("STRATA_STORE: unknown adapter {other:?}")),
+    }
+    let dev = problems.check(development()).unwrap_or(false);
+    problems.check(operator_token(&service_token));
+    let policy = factors(&mut problems, &service_token, dev);
+    let tenants_dir = problems.check(tenants_dir(dev));
+    let mail = problems.check(mailer(dev));
+    let federation = federation(&mut problems, dev);
+    let session_ttl_ms = number_or(
+        &mut problems,
+        "STRATA_SESSION_TTL_MS",
+        strata_backend::app::DEFAULT_SESSION_TTL_MS,
+    );
+    let session_idle_ms = number_or(
+        &mut problems,
+        "STRATA_SESSION_IDLE_MS",
+        strata_backend::app::DEFAULT_SESSION_IDLE_MS,
+    );
+    let passkey_challenge_ttl_ms =
+        number_or(&mut problems, "STRATA_PASSKEY_CHALLENGE_TTL_MS", 300_000);
+    let link_ttl_ms = number_or(&mut problems, "STRATA_LINK_TTL_MS", 15 * 60_000);
+    let limits = limits(&mut problems);
+    problems.finish()?;
+    let (Some(addr), Some(tenants_dir), Some(mail)) = (addr, tenants_dir, mail) else {
+        return Err("internal: a setting was refused without its problem being recorded".into());
+    };
+    let store: Arc<dyn Store> = match adapter.as_str() {
+        "memory" => Arc::new(MemoryStore::new()),
+        "postgres" => Arc::new(postgres_store()?),
+        _ => Arc::new(sqlite_store()?),
+    };
+    let cfg = Config {
+        addr,
+        service_token,
+        dev,
+        tenants_dir,
+        lean_dir: PathBuf::from(var("STRATA_LEAN_DIR", "lean")),
+        session_ttl_ms,
+        session_idle_ms,
+        throttle: Default::default(),
+        passkey_challenge_ttl_ms,
+        link_ttl_ms,
+        mail,
+        federation: Arc::new(federation),
+        factors: policy,
+        limits,
+    };
+    Ok((cfg, store))
+}
+
+/// `STRATA_BACKEND_ADDR`: a loopback address to listen on.
+fn listen_address() -> Result<SocketAddr, String> {
     let addr: SocketAddr = var("STRATA_BACKEND_ADDR", "127.0.0.1:4101")
         .parse()
         .map_err(|e| format!("STRATA_BACKEND_ADDR: {e}"))?;
     if !addr.ip().is_loopback() {
         return Err(format!("the backend only listens on loopback, not {addr}"));
     }
-    let service_token = var("STRATA_SERVICE_TOKEN", "");
-    if service_token.len() < 24 {
-        return Err("STRATA_SERVICE_TOKEN must be set to at least 24 characters".into());
-    }
-    let store: Arc<dyn Store> = match var("STRATA_STORE", "sqlite").as_str() {
-        "memory" => Arc::new(MemoryStore::new()),
-        "sqlite" => Arc::new(sqlite_store()?),
-        "postgres" => Arc::new(postgres_store()?),
-        other => return Err(format!("STRATA_STORE: unknown adapter {other:?}")),
-    };
-    let dev = development()?;
-    operator_token(&service_token)?;
-    let policy = factors(&service_token, dev)?;
-    let cfg = Config {
-        addr,
-        service_token,
-        dev,
-        tenants_dir: tenants_dir(dev)?,
-        lean_dir: PathBuf::from(var("STRATA_LEAN_DIR", "lean")),
-        session_ttl_ms: number(
-            "STRATA_SESSION_TTL_MS",
-            strata_backend::app::DEFAULT_SESSION_TTL_MS,
-        )?,
-        session_idle_ms: number(
-            "STRATA_SESSION_IDLE_MS",
-            strata_backend::app::DEFAULT_SESSION_IDLE_MS,
-        )?,
-        throttle: Default::default(),
-        passkey_challenge_ttl_ms: number("STRATA_PASSKEY_CHALLENGE_TTL_MS", 300_000)?,
-        link_ttl_ms: number("STRATA_LINK_TTL_MS", 15 * 60_000)?,
-        mail: mailer(dev)?,
-        federation: Arc::new(federation(dev)?),
-        factors: policy,
-        limits: limits()?,
-    };
-    Ok((cfg, store))
+    Ok(addr)
 }
 
 /// `strata-backend create-tenant --bundle <tenant.json> --owner <email> --origin <url> [--name
@@ -473,7 +558,32 @@ mod tests {
 
     fn run(dev: bool, key: &str, previous: &str) -> Result<FactorPolicy, String> {
         let mut policy = FactorPolicy::default();
-        seal_keys(&mut policy, TOKEN, dev, key, previous).map(|()| policy)
+        let mut problems = Problems::default();
+        seal_keys(&mut policy, &mut problems, TOKEN, dev, key, previous);
+        problems.finish().map(|()| policy)
+    }
+
+    #[test]
+    fn several_missing_or_invalid_settings_are_reported_in_one_error() {
+        let mut policy = FactorPolicy::default();
+        let mut problems = Problems::default();
+        problems.check::<()>(Err(unconfigured_mail()));
+        seal_keys(&mut policy, &mut problems, TOKEN, false, "", "short");
+        let err = problems.finish().unwrap_err();
+        assert!(err.starts_with("3 configuration problems"), "{err}");
+        assert!(err.contains("STRATA_SMTP_URL"), "{err}");
+        assert!(err.contains("STRATA_FACTOR_KEY must be set"), "{err}");
+        assert!(
+            err.contains("STRATA_FACTOR_KEY_PREVIOUS must be at least"),
+            "{err}"
+        );
+    }
+
+    #[test]
+    fn a_sound_configuration_produces_no_problem() {
+        let mut problems = Problems::default();
+        assert_eq!(problems.check(Ok::<u8, String>(1)), Some(1));
+        assert!(problems.finish().is_ok());
     }
 
     #[test]
