@@ -16,7 +16,7 @@ use std::time::Instant;
 use strata_kernel::testkit::*;
 use strata_kernel::*;
 use strata_storage_api::bulk::{self, BatchSpec, BulkJob, BulkKind, BulkSource, Phase, Point};
-use strata_storage_api::{conformance, execute, Store};
+use strata_storage_api::{execute, Store};
 use strata_storage_sqlite::{default_tenants_dir, SqliteStore};
 
 static COUNTER: AtomicU32 = AtomicU32::new(0);
@@ -33,44 +33,6 @@ fn fresh_path(name: &str) -> PathBuf {
     }
     let _ = std::fs::remove_dir_all(default_tenants_dir(&path));
     path
-}
-
-fn memory() -> Box<dyn Store> {
-    Box::new(SqliteStore::open_in_memory(Timestamp(1)).unwrap())
-}
-
-/// The bulk cases on SQLite files: a job stopped at every point resumes, a batch is whole, and a
-/// withdrawn index answers from the records.
-// Verifies: SCL-040
-#[test]
-fn sqlite_runs_bulk_jobs() {
-    conformance::bulk_load_resumes_after_a_stop_at_every_point(&|| {
-        Box::new(SqliteStore::open(&fresh_path("bulk"), Timestamp(1)).unwrap()) as Box<dyn Store>
-    });
-    conformance::a_batch_is_committed_whole_or_not_at_all(memory().as_ref());
-    conformance::a_withdrawn_index_answers_from_the_records(memory().as_ref());
-    conformance::bulk_jobs_keep_maintained_summaries(&|| {
-        Box::new(SqliteStore::open(&fresh_path("bulk-summaries"), Timestamp(1)).unwrap())
-            as Box<dyn Store>
-    });
-}
-
-/// The archive cases on SQLite, and through the resident store, whose cached records must not
-/// outlive a move.
-// Verifies: SCL-043
-#[test]
-fn sqlite_keeps_archived_records_out_of_synchronous_reads() {
-    conformance::archived_records_leave_every_synchronous_read(memory().as_ref());
-    let inner = std::sync::Arc::new(SqliteStore::open_in_memory(Timestamp(1)).unwrap());
-    let resident = strata_storage_api::ResidentStore::new(inner, 1 << 22);
-    conformance::archived_records_leave_every_synchronous_read(&resident);
-}
-
-// Verifies: SCL-044
-#[test]
-fn sqlite_erases_and_expires_archived_records() {
-    conformance::erasure_reaches_archived_records(memory().as_ref());
-    conformance::the_archive_follows_retention(memory().as_ref());
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -400,23 +362,4 @@ fn bulk_loads_resume_after_the_process_dies() {
         }
         let _ = std::fs::remove_dir_all(default_tenants_dir(&path));
     }
-}
-
-/// A job resumed by another principal commits each batch once, and a job that stops for good
-/// rebuilds the index it withdrew.
-// Verifies: SCL-040
-#[test]
-fn sqlite_resumes_a_job_run_by_another_principal() {
-    conformance::a_job_resumed_by_another_principal_commits_each_batch_once(&|| {
-        Box::new(SqliteStore::open(&fresh_path("handover"), Timestamp(1)).unwrap())
-            as Box<dyn Store>
-    });
-    conformance::a_stopped_job_restores_what_it_withdrew(&memory);
-}
-
-/// A schema change does not leave archived records out of erasure and retention.
-// Verifies: SCL-044
-#[test]
-fn sqlite_keeps_archived_records_through_schema_changes() {
-    conformance::schema_changes_do_not_strand_archived_records(memory().as_ref());
 }

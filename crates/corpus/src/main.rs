@@ -8,6 +8,7 @@
 //! strata-corpus recount [--store <store>] [--tenant <id>]
 //! strata-corpus hash  [--store <store>] [--tenant <id>]
 //! strata-corpus check [--product <id>]
+//! strata-corpus roundtrip --store <store> --via <store> --back <store> [--tenant <id>] [--replace]
 //!
 //! --store   memory (the default) | sqlite:<control database file> | postgres[:<url>]
 //!           postgres without a url reads STRATA_PG_URL.
@@ -18,6 +19,12 @@
 //! `--report` declares the report of Demo 1 (`reports`) before the records; `--base` creates the
 //! tenant from a tenant directory (a publication) instead of an empty bundle. `recount` recounts
 //! each maintained summary of the report from every order and compares.
+//!
+//! `roundtrip` copies the tenant from `--store` to `--via` and from there to `--back`, through the
+//! store contract (`strata_corpus::copy`), and after each copy compares content hash, journal,
+//! events and the records of every object type. With `--replace` the tenant is removed from the two
+//! destinations first. For SQLite and PostgreSQL: `--store sqlite:<file> --via postgres
+//! --back sqlite:<another file>`.
 //!
 //! `check` installs each product on a fresh in-memory tenant of its own, then all of them into one
 //! tenant, and prints every problem the kernel reports for each, not only the first.
@@ -46,6 +53,7 @@ const USAGE: &str = "usage:
   strata-corpus recount [--store <store>] [--tenant <id>] [--base <tenant dir>]
   strata-corpus hash  [--store <store>] [--tenant <id>]
   strata-corpus check [--product <id>]
+  strata-corpus roundtrip --store <store> --via <store> --back <store> [--tenant <id>] [--replace]
   --store memory (default) | sqlite:<control database file> | postgres[:<url>]";
 
 struct Args {
@@ -64,6 +72,8 @@ struct Args {
     spec: Option<String>,
     corpus: Option<String>,
     product: Option<String>,
+    via: Option<String>,
+    back: Option<String>,
 }
 
 fn parse(mut raw: Vec<String>) -> Result<Args, String> {
@@ -87,6 +97,8 @@ fn parse(mut raw: Vec<String>) -> Result<Args, String> {
         spec: None,
         corpus: None,
         product: None,
+        via: None,
+        back: None,
     };
     let mut scale_given = false;
     let mut it = raw.into_iter();
@@ -113,6 +125,8 @@ fn parse(mut raw: Vec<String>) -> Result<Args, String> {
             "--spec" => args.spec = Some(value("--spec")?),
             "--corpus" => args.corpus = Some(value("--corpus")?),
             "--product" => args.product = Some(value("--product")?),
+            "--via" => args.via = Some(value("--via")?),
+            "--back" => args.back = Some(value("--back")?),
             "--replace" => args.replace = true,
             "--report" => args.report = true,
             "--count" => {
@@ -248,6 +262,55 @@ fn run(args: Args) -> Result<(), CorpusError> {
         if total > 0 {
             return Err(CorpusError::new("the corpus does not install cleanly"));
         }
+        return Ok(());
+    }
+
+    if args.command == "roundtrip" {
+        let tenant = TenantId::new(args.tenant.clone()).map_err(CorpusError::from_display)?;
+        let named = |name: &str, value: &Option<String>| {
+            value
+                .clone()
+                .ok_or_else(|| CorpusError::new(format!("roundtrip needs {name} <store>")))
+        };
+        let via_name = named("--via", &args.via)?;
+        let back_name = named("--back", &args.back)?;
+        let via = open_store(&via_name)?;
+        let back = open_store(&back_name)?;
+        let origin = tenant_hash(store, &tenant)?;
+        println!(
+            "source {} holds {} at {origin}",
+            args.store,
+            tenant.as_str()
+        );
+        let stages: [(&str, &dyn Store, &str, &dyn Store); 2] = [
+            (&args.store, store, &via_name, via.as_ref()),
+            (&via_name, via.as_ref(), &back_name, back.as_ref()),
+        ];
+        for (from_name, from, to_name, to) in stages {
+            if args.replace {
+                to.reset_tenant(&tenant)
+                    .map_err(CorpusError::from_display)?;
+            }
+            let started = Instant::now();
+            let copied = strata_corpus::copy::copy_tenant(from, to, &tenant)?;
+            let compared = strata_corpus::copy::compare(from, to, &tenant)?;
+            println!(
+                "{from_name} -> {to_name}: {} journal entries replayed in {:.1}s; hash {} equal,                  {} journal entries, {} events, {} object types read equal",
+                copied.entries,
+                started.elapsed().as_secs_f64(),
+                compared.hash,
+                compared.journal_entries,
+                compared.events,
+                compared.object_types
+            );
+        }
+        let last = tenant_hash(back.as_ref(), &tenant)?;
+        if last != origin {
+            return Err(CorpusError::new(format!(
+                "the tenant came back as {last}, it left as {origin}"
+            )));
+        }
+        println!("round trip ok: {origin}");
         return Ok(());
     }
 

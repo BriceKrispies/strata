@@ -2,6 +2,7 @@
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::Arc;
 use strata_kernel::testkit::*;
 use strata_kernel::*;
 use strata_storage_api::{
@@ -27,38 +28,36 @@ fn fresh_path(name: &str) -> PathBuf {
     path
 }
 
-/// Maintained summaries are kept in the commits on disk and equal their recount (D-8707).
-// Verifies: SCL-022, SCL-024
-#[test]
-fn sqlite_store_keeps_maintained_summaries() {
-    conformance::summaries_conform(
-        &SqliteStore::open(&fresh_path("summaries"), Timestamp(1)).unwrap(),
-    );
-}
-
-/// Verifies: STO-002
+/// Verifies: STO-001, STO-002, STO-020
 ///
-/// Every row of the table in the specification has a check and every check has a row, and each
-/// check runs on a database file.
+/// The whole shared adapter suite (`conformance::adapter_suite`) on SQLite files: the same groups,
+/// from the same code, that run on PostgreSQL (`storage-postgres/tests/postgres.rs`).
 #[test]
-fn sqlite_store_conforms_on_disk() {
-    let ran = conformance::run(&|| {
-        Box::new(SqliteStore::open(&fresh_path("conformance"), Timestamp(1)).unwrap())
-            as Box<dyn Store>
+fn sqlite_passes_the_adapter_suite() {
+    let open = |name: &str| SqliteStore::open(&fresh_path(name), Timestamp(1)).unwrap();
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let spec = root.join("specifications/spec.jsonc");
+    let lean = root.join("lean");
+    let fresh = || Box::new(open("suite")) as Box<dyn Store>;
+    let shared = || Arc::new(open("suite-shared")) as Arc<dyn Store>;
+    let seeded = |seed| {
+        Box::new(open("suite-seeded").with_nonces(SeededNonces::shared(seed))) as Box<dyn Store>
+    };
+    let pair = || {
+        let path = fresh_path("suite-pair");
+        let first = Arc::new(SqliteStore::open(&path, Timestamp(1)).unwrap()) as Arc<dyn Store>;
+        let second = Box::new(SqliteStore::open(&path, Timestamp(2)).unwrap()) as Box<dyn Store>;
+        (first, second)
+    };
+    conformance::adapter_suite(&conformance::Backend {
+        name: "SQLite",
+        spec: &spec,
+        lean: &lean,
+        fresh: &fresh,
+        fresh_shared: &shared,
+        seeded: &seeded,
+        pair: &pair,
     });
-    let spec = strata_spec_parts::read_spec_text(std::path::Path::new(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../specifications/spec.jsonc"
-    )))
-    .expect("the specification file");
-    let (mut ran, mut rows) = (ran, conformance::spec_cases(&spec));
-    assert!(rows.len() >= 13, "the table was not read: {rows:?}");
-    ran.sort();
-    rows.sort();
-    assert_eq!(
-        ran, rows,
-        "the checks that ran are not the rows of the conformance table"
-    );
 }
 
 /// Verifies: OPS-318
@@ -486,64 +485,6 @@ fn open_tenant_files_are_bounded() {
     }
 }
 
-/// Scoped commits on SQLite (ST-4): a commit conflicts only on a write to what its decision read.
-#[test]
-fn sqlite_scopes_commits_by_read_and_write_set() {
-    let store = SqliteStore::open_in_memory(Timestamp(1)).unwrap();
-    conformance::scoped_commits_conform(&store);
-}
-
-/// Archive moves mark their type for scoped commits and leave the statistics (ST-4, D-8713).
-#[test]
-fn sqlite_archive_moves_mark_their_type() {
-    let store = SqliteStore::open(&fresh_path("archive-scope"), Timestamp(1)).unwrap();
-    conformance::archive_moves_mark_their_type(&store);
-}
-
-/// Field statistics kept in the commit on SQLite (ST-4).
-#[test]
-fn sqlite_keeps_field_statistics() {
-    let store = SqliteStore::open(&fresh_path("statistics"), Timestamp(1)).unwrap();
-    conformance::statistics_follow_commits(&store);
-}
-
-/// One commit that writes a record more than once, on SQLite (ST-4).
-#[test]
-fn sqlite_counts_each_write_of_a_commit_once() {
-    let store = SqliteStore::open(&fresh_path("statistics-multi"), Timestamp(1)).unwrap();
-    conformance::statistics_follow_multi_write_commits(&store);
-}
-
-/// Writers at once on one SQLite file (ST-4): the serial run in commit order, and one commit and
-/// one replay for two requests with one idempotency key.
-#[test]
-fn sqlite_commits_concurrent_writers_serially() {
-    let store = SqliteStore::open(&fresh_path("concurrent"), Timestamp(1)).unwrap();
-    conformance::concurrent_commits_conform(&store);
-}
-
-/// The tenant generation of the contract holds on SQLite: it follows what a load returns for
-/// every method of the trait, a commit is accepted only at the generation its decision was made
-/// on, a load's generation is the generation of its rows under concurrent commits, and a seeded
-/// store is reproducible.
-// Verifies: STO-001
-#[test]
-fn sqlite_keeps_the_tenant_generation() {
-    let fresh = || Box::new(SqliteStore::open_in_memory(Timestamp(1)).unwrap()) as Box<dyn Store>;
-    conformance::generation_follows_every_store_method(&fresh);
-    conformance::a_commit_names_the_generation_it_was_decided_on(fresh().as_ref());
-    conformance::interleaved_commits_and_loads_keep_each_revision_with_one_generation(
-        fresh().as_ref(),
-    );
-    conformance::generations_are_reproducible_from_the_seed(&|seed| {
-        Box::new(
-            SqliteStore::open_in_memory(Timestamp(1))
-                .unwrap()
-                .with_nonces(SeededNonces::shared(seed)),
-        ) as Box<dyn Store>
-    });
-}
-
 /// A handle cycle (the open file is closed to make room and opened again) leaves the generation
 /// as it was: opening draws no nonce and raises no counter.
 // Verifies: STO-001
@@ -768,61 +709,6 @@ fn a_tenant_file_from_before_the_generation_gets_one() {
     assert_eq!(executed.receipt.generation, held.raised());
 }
 
-/// Header residency over SQLite (WG-5390): the conformance suite passes through a
-/// `ResidentStore`, the schema is decoded once per tenant per generation, a commit that does and
-/// one that does not touch the header each leave it current, and a commit from a second handle on
-/// the same files makes the next load refresh.
-// Verifies: STO-001
-#[test]
-fn resident_store_over_sqlite_keeps_the_header_current() {
-    use std::sync::Arc;
-    use strata_storage_api::ResidentStore;
-    let resident = || {
-        let inner = Arc::new(SqliteStore::open_in_memory(Timestamp(1)).unwrap());
-        Box::new(ResidentStore::header_only(inner)) as Box<dyn Store>
-    };
-    let ran = conformance::run(&resident);
-    assert!(ran.len() >= 13, "the suite ran: {ran:?}");
-    conformance::generation_follows_every_store_method(&resident);
-    let fresh = || Arc::new(SqliteStore::open_in_memory(Timestamp(1)).unwrap()) as Arc<dyn Store>;
-    conformance::resident_header_is_decoded_once_per_generation(&fresh);
-    conformance::a_commit_leaves_the_resident_header_current(&fresh);
-
-    let path = fresh_path("resident-foreign");
-    let first = Arc::new(SqliteStore::open(&path, Timestamp(1)).unwrap());
-    let second = SqliteStore::open(&path, Timestamp(2)).unwrap();
-    conformance::a_foreign_commit_refreshes_the_resident_header(first, &second);
-}
-
-/// Record residency over SQLite (WG-5391): the conformance suite passes through a `ResidentStore`
-/// that holds records under a budget, records are served at the current generation, a commit drops
-/// what it writes, a delete that clears references drops the referrers, a commit from a second
-/// handle on the same files is seen, a generated schedule returns one generation every time, and
-/// the budget holds.
-// Verifies: STO-001
-#[test]
-fn resident_store_over_sqlite_serves_records_at_one_generation() {
-    use std::sync::Arc;
-    use strata_storage_api::ResidentStore;
-    let resident = || {
-        let inner = Arc::new(SqliteStore::open_in_memory(Timestamp(1)).unwrap());
-        Box::new(ResidentStore::new(inner, 1 << 22)) as Box<dyn Store>
-    };
-    let ran = conformance::run(&resident);
-    assert!(ran.len() >= 13, "the suite ran: {ran:?}");
-    let fresh = || Arc::new(SqliteStore::open_in_memory(Timestamp(1)).unwrap()) as Arc<dyn Store>;
-    conformance::resident_records_are_served_at_the_current_generation(&fresh);
-    conformance::a_commit_carries_the_resident_records_and_invalidates_what_it_writes(&fresh);
-    conformance::a_delete_that_clears_references_invalidates_the_referrers(&fresh);
-    conformance::interleaved_commits_between_loads_return_one_generation(&fresh, 6);
-    conformance::resident_bytes_never_exceed_the_budget(&fresh, 3);
-
-    let path = fresh_path("resident-records-foreign");
-    let first = Arc::new(SqliteStore::open(&path, Timestamp(1)).unwrap());
-    let second = SqliteStore::open(&path, Timestamp(2)).unwrap();
-    conformance::a_foreign_commit_refreshes_the_resident_records(first, &second);
-}
-
 /// Verifies: fm-provisioning-step-fails
 ///
 /// An install announced before its creating commit is `provisioning` from that commit on: a
@@ -930,16 +816,6 @@ fn award(key: &str, amount: i64) -> Intent {
             ],
         },
     }
-}
-
-/// Verifies: LDG-2925, LDG-2923, LDG-2911
-///
-/// On disk, a transaction is audited by its own commit and a snapshot from before it is not
-/// restored over it.
-#[test]
-fn a_ledger_transaction_is_audited_and_a_restore_cannot_drop_it_on_disk() {
-    let store = SqliteStore::open(&fresh_path("ledger-audit"), Timestamp(1)).unwrap();
-    conformance::a_ledger_transaction_is_audited_in_its_commit_and_a_restore_cannot_drop_it(&store);
 }
 
 /// Verifies: LDG-2926

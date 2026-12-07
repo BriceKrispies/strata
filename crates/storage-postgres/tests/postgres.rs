@@ -11,6 +11,7 @@
 
 use postgres::{Client, NoTls};
 use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::Arc;
 use std::sync::{Mutex, OnceLock};
 use strata_kernel::testkit::*;
 use strata_kernel::{ExistingData, Intent, Principal, Timestamp};
@@ -118,93 +119,41 @@ fn fresh_database() -> String {
     url_of_database(&url, &name)
 }
 
-/// Verifies: STO-004
+/// Verifies: STO-001, STO-002, STO-004, STO-020
 ///
-/// Every row of the table in the specification has a check and every check has a row, and each
-/// check runs on a database of its own.
+/// The whole shared adapter suite (`conformance::adapter_suite`) on PostgreSQL: the same groups,
+/// from the same code, that run on SQLite (`storage-sqlite/tests/sqlite.rs`). Each store it asks
+/// for is a database of its own.
 #[test]
 #[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
-fn postgres_store_conforms() {
-    let ran = conformance::run(&|| Box::new(fresh_store()) as Box<dyn Store>);
-    let spec = strata_spec_parts::read_spec_text(std::path::Path::new(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../specifications/spec.jsonc"
-    )))
-    .expect("the specification file");
-    let (mut ran, mut rows) = (ran, conformance::spec_cases(&spec));
-    assert!(rows.len() >= 13, "the table was not read: {rows:?}");
-    ran.sort();
-    rows.sort();
-    assert_eq!(
-        ran, rows,
-        "the checks that ran are not the rows of the conformance table"
-    );
-}
-
-/// Maintained summaries are kept in the commits on PostgreSQL and equal their recount (D-8707).
-// Verifies: SCL-022, SCL-024
-#[test]
-#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
-fn postgres_store_keeps_maintained_summaries() {
-    conformance::summaries_conform(&fresh_store());
-}
-
-/// Verifies: STO-002
-///
-/// The tenant generation of the contract holds on PostgreSQL: it follows what a load returns for
-/// every method of the trait, a commit is accepted only at the generation its decision was made
-/// on, a load's generation is the generation of its rows under concurrent commits, and a seeded
-/// store is reproducible.
-#[test]
-#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
-fn postgres_store_keeps_the_tenant_generation() {
-    conformance::generation_follows_every_store_method(&|| {
-        Box::new(fresh_store()) as Box<dyn Store>
+fn postgres_passes_the_adapter_suite() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let spec = root.join("specifications/spec.jsonc");
+    let lean = root.join("lean");
+    let fresh = || Box::new(fresh_store()) as Box<dyn Store>;
+    let shared = || Arc::new(fresh_store()) as Arc<dyn Store>;
+    let seeded =
+        |seed| Box::new(fresh_store().with_nonces(SeededNonces::shared(seed))) as Box<dyn Store>;
+    let pair = || {
+        let url = fresh_database();
+        let connect = |at: i64| {
+            PostgresStore::connect(&url, Timestamp(at))
+                .unwrap_or_else(|e| panic!("could not connect a store to {url}: {e}"))
+        };
+        (
+            Arc::new(connect(1)) as Arc<dyn Store>,
+            Box::new(connect(2)) as Box<dyn Store>,
+        )
+    };
+    conformance::adapter_suite(&conformance::Backend {
+        name: "PostgreSQL",
+        spec: &spec,
+        lean: &lean,
+        fresh: &fresh,
+        fresh_shared: &shared,
+        seeded: &seeded,
+        pair: &pair,
     });
-    conformance::a_commit_names_the_generation_it_was_decided_on(&fresh_store());
-    conformance::interleaved_commits_and_loads_keep_each_revision_with_one_generation(
-        &fresh_store(),
-    );
-    conformance::generations_are_reproducible_from_the_seed(&|seed| {
-        Box::new(fresh_store().with_nonces(SeededNonces::shared(seed))) as Box<dyn Store>
-    });
-}
-
-/// Scoped commits on PostgreSQL (ST-4): a commit conflicts only on a write to what its decision
-/// read, and is otherwise decided again on the store's counters.
-#[test]
-#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
-fn postgres_scopes_commits_by_read_and_write_set() {
-    conformance::scoped_commits_conform(&fresh_store());
-}
-
-/// Archive moves mark their type for scoped commits and leave the statistics (ST-4, D-8713).
-#[test]
-#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
-fn postgres_archive_moves_mark_their_type() {
-    conformance::archive_moves_mark_their_type(&fresh_store());
-}
-
-/// Field statistics kept in the commit on PostgreSQL (ST-4).
-#[test]
-#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
-fn postgres_keeps_field_statistics() {
-    conformance::statistics_follow_commits(&fresh_store());
-}
-
-/// One commit that writes a record more than once, on PostgreSQL (ST-4).
-#[test]
-#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
-fn postgres_counts_each_write_of_a_commit_once() {
-    conformance::statistics_follow_multi_write_commits(&fresh_store());
-}
-
-/// Writers at once on PostgreSQL (ST-4): the serial run in commit order, and one commit and one
-/// replay for two requests with one idempotency key.
-#[test]
-#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
-fn postgres_commits_concurrent_writers_serially() {
-    conformance::concurrent_commits_conform(&fresh_store());
 }
 
 /// Verifies: STO-002
@@ -250,110 +199,4 @@ fn the_generation_is_read_from_a_tenant_with_an_unreadable_schema() {
         "the schema document is unreadable"
     );
     assert_eq!(store.generation(&alpha).unwrap(), Some(held));
-}
-
-/// Verifies: STO-002
-///
-/// Header residency over PostgreSQL (WG-5390): the conformance suite passes through a
-/// `ResidentStore`, the schema is decoded once per tenant per generation, a commit that does and
-/// one that does not touch the header each leave it current, and a commit from a second
-/// connection to the same database makes the next load refresh.
-#[test]
-#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
-fn resident_store_over_postgres_keeps_the_header_current() {
-    use std::sync::Arc;
-    use strata_storage_api::ResidentStore;
-    let resident =
-        || Box::new(ResidentStore::header_only(Arc::new(fresh_store()))) as Box<dyn Store>;
-    let ran = conformance::run(&resident);
-    assert!(ran.len() >= 13, "the suite ran: {ran:?}");
-    conformance::generation_follows_every_store_method(&resident);
-    let fresh = || Arc::new(fresh_store()) as Arc<dyn Store>;
-    conformance::resident_header_is_decoded_once_per_generation(&fresh);
-    conformance::a_commit_leaves_the_resident_header_current(&fresh);
-
-    let url = fresh_database();
-    let connect = || {
-        PostgresStore::connect(&url, Timestamp(1))
-            .unwrap_or_else(|e| panic!("could not connect a store to {url}: {e}"))
-    };
-    let first = Arc::new(connect());
-    let second = connect();
-    conformance::a_foreign_commit_refreshes_the_resident_header(first, &second);
-}
-
-/// Verifies: SCL-004
-///
-/// The read differential through PostgreSQL: the committed fixture's scenarios, with their reads,
-/// print what the kernel prints (`conformance::read_differential`), and its index pages hold
-/// exactly what the StateNeed names.
-#[test]
-#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
-fn reads_run_the_same_on_the_kernel_and_postgres() {
-    let lean = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../lean");
-    let make = || Box::new(fresh_store()) as Box<dyn Store>;
-    conformance::read_differential::agree(
-        "PostgreSQL",
-        &make,
-        &conformance::read_differential::fixture(&lean),
-    );
-    conformance::read_differential::agree(
-        "PostgreSQL",
-        &make,
-        &conformance::read_differential::random(40),
-    );
-    conformance::read_differential::index_pages_follow_the_need(&make);
-}
-
-/// Bulk jobs on PostgreSQL: a job stopped at every point resumes with each record created once, a
-/// batch is committed whole, and a withdrawn index answers from the records.
-/// Verifies: SCL-040
-#[test]
-#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
-fn postgres_runs_bulk_jobs() {
-    conformance::bulk_load_resumes_after_a_stop_at_every_point(&|| {
-        Box::new(fresh_store()) as Box<dyn Store>
-    });
-    conformance::a_batch_is_committed_whole_or_not_at_all(&fresh_store());
-    conformance::a_withdrawn_index_answers_from_the_records(&fresh_store());
-    conformance::bulk_jobs_keep_maintained_summaries(&|| Box::new(fresh_store()) as Box<dyn Store>);
-}
-
-/// Archived records leave every synchronous read on PostgreSQL.
-/// Verifies: SCL-043
-#[test]
-#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
-fn postgres_keeps_archived_records_out_of_synchronous_reads() {
-    conformance::archived_records_leave_every_synchronous_read(&fresh_store());
-}
-
-/// An erasure reaches archived records on PostgreSQL, and retention deletes them.
-/// Verifies: SCL-044
-#[test]
-#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
-fn postgres_erases_and_expires_archived_records() {
-    conformance::erasure_reaches_archived_records(&fresh_store());
-    conformance::the_archive_follows_retention(&fresh_store());
-}
-
-/// A job resumed by another principal commits each batch once on PostgreSQL, and a job that stops
-/// for good rebuilds the index it withdrew.
-/// Verifies: SCL-040
-#[test]
-#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
-fn postgres_resumes_a_job_run_by_another_principal() {
-    conformance::a_job_resumed_by_another_principal_commits_each_batch_once(&|| {
-        Box::new(fresh_store()) as Box<dyn Store>
-    });
-    conformance::a_stopped_job_restores_what_it_withdrew(&|| {
-        Box::new(fresh_store()) as Box<dyn Store>
-    });
-}
-
-/// A schema change does not leave archived records out of erasure and retention on PostgreSQL.
-/// Verifies: SCL-044
-#[test]
-#[ignore = "needs PostgreSQL: set STRATA_PG_URL and run with --ignored"]
-fn postgres_keeps_archived_records_through_schema_changes() {
-    conformance::schema_changes_do_not_strand_archived_records(&fresh_store());
 }
