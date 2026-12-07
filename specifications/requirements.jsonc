@@ -531,7 +531,7 @@
     {"id":"wfl-256","kind":"requirement","statement":"The connector runner SHALL reach no platform component other than the outbound gate and the key service.","rationale":"A connector that reaches the platform's own components is a route from tenant automation into the platform.","evaluate":{"method":"scenario"},"ref":"WFL-256","area":"04-automation","section":"Reach","lifecycle":"active","boundary":"b-252","boundaryDetail":"`connector runner`","traces":["g-47","k-252"],"milestone":5,"inSection":"sec-workflows-251","realisation":"construction"},
     {"id":"thr-250","kind":"requirement","statement":"Every HTTP response of a platform component SHALL carry the security header set of its response class, including error and redirect responses.","rationale":"Headers left off error pages are headers an attacker can find.","evaluate":{"method":"property"},"ref":"THR-250","area":"09-threat","section":"Responses and transport","lifecycle":"active","boundary":"b-9","boundaryDetail":"`HTTP response`","traces":["g-250","g-256"],"milestone":2,"inSection":"sec-threat-251","realisation":"checked"},
     {"id":"thr-251","kind":"requirement","statement":"A connection to a platform endpoint SHALL negotiate only the protocol versions of TLS that the platform policy lists.","rationale":"An older protocol version is a downgrade that the endpoint refuses.","evaluate":{"method":"example"},"ref":"THR-251","area":"09-threat","section":"Responses and transport","lifecycle":"active","boundary":"b-10","boundaryDetail":"`TLS`","traces":["g-21","g-256"],"milestone":6,"inSection":"sec-threat-251","realisation":"checked"},
-    {"id":"thr-252","kind":"requirement","statement":"The strict transport security header of a custom domain SHALL omit the preload and subdomain directives unless the tenant owner requests them in writing.","rationale":"A preloaded directive applies to every name under the domain, including the ones the tenant does not run.","evaluate":{"method":"example"},"ref":"THR-252","area":"09-threat","section":"Responses and transport","lifecycle":"active","boundary":"b-10","boundaryDetail":"`Strict-Transport-Security`","traces":["g-21"],"milestone":6,"inSection":"sec-threat-251","realisation":"checked"},
+    {"id":"thr-252","kind":"requirement","statement":"The strict transport security header of every tenant host SHALL carry max-age only, without the includeSubDomains and preload directives, unless the tenant owner requests them in writing; the header SHALL be sent on every response, including redirects and error pages (THR-250).","rationale":"A tenant host is a name the platform does not own and its subdomains are names the platform does not run; a directive that covers them, or a preloaded one, applies to hosts the tenant did not hand over. The platform makes no difference between a name the tenant owns and a name the platform gave it, so the rule is on every tenant host.","evaluate":{"method":"example"},"ref":"THR-252","area":"09-threat","section":"Responses and transport","lifecycle":"active","boundary":"b-10","boundaryDetail":"`Strict-Transport-Security`","traces":["g-21"],"milestone":6,"inSection":"sec-threat-251","realisation":"checked"},
     {"id":"thr-253","kind":"requirement","statement":"The operator console SHALL accept connections only from the operations network.","rationale":"An administration interface on the public network is found by scanning.","evaluate":{"method":"scenario"},"ref":"THR-253","area":"09-threat","section":"Reachability","lifecycle":"active","boundary":"b-250","boundaryDetail":"`operator console`","traces":["g-256"],"milestone":10,"inSection":"sec-threat-252","realisation":"operational"},
     {"id":"thr-254","kind":"requirement","statement":"A deployment SHALL refuse a network connection from a component that the architecture does not name as a caller of the receiving component.","rationale":"Network policy is the architecture enforced, so an unnamed caller is refused at the network.","evaluate":{"method":"scenario"},"ref":"THR-254","area":"09-threat","section":"Reachability","lifecycle":"active","boundary":"b-19","boundaryDetail":"`network policy`","traces":["g-256"],"milestone":2,"inSection":"sec-threat-252","realisation":"checked"},
     {"id":"thr-255","kind":"requirement","statement":"A component image SHALL run only when its signature and its build provenance verify against the release key.","rationale":"An image that cannot be traced to its build is one that nobody can vouch for.","evaluate":{"method":"scenario"},"ref":"THR-255","area":"09-threat","section":"Supply chain","lifecycle":"active","boundary":"b-19","boundaryDetail":"`image`","traces":["g-259"],"milestone":2,"inSection":"sec-threat-253","realisation":"operational"},
@@ -11846,6 +11846,426 @@
         "d-8650"
       ],
       "realisation": "operational"
+    },
+    {
+      "id": "edg-300",
+      "kind": "requirement",
+      "statement": "A tenant host binding SHALL pass through the states of the domain binding machine, and a host SHALL be served only in the states active and renewing.",
+      "rationale": "Serving is a state, not a side effect of a record; every other state answers the not-found page of EDG-011 or, for an expired certificate, the unavailable page.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "EDG-300",
+      "area": "05-delivery",
+      "section": "Domain onboarding",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`domain binding`",
+      "traces": [
+        "g-21"
+      ],
+      "milestone": 6,
+      "inSection": "sec-edge-300",
+      "realisation": "checked"
+    },
+    {
+      "id": "edg-301",
+      "kind": "requirement",
+      "statement": "A binding SHALL become verified only when a DnsProof port finds the token of the binding at the proof label of the host, as a TXT record or as a CNAME record, and the token SHALL be random, bound to one tenant and one host, and valid for 7 days.",
+      "rationale": "A token another tenant cannot guess, bound to the pair it proves, is the proof of EDG-009.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "EDG-301",
+      "area": "05-delivery",
+      "section": "Domain onboarding",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`domain binding`",
+      "traces": [
+        "g-21"
+      ],
+      "milestone": 6,
+      "inSection": "sec-edge-300",
+      "realisation": "checked"
+    },
+    {
+      "id": "edg-302",
+      "kind": "requirement",
+      "statement": "No credential that acts for the platform alone, including the service credential of the gateway, SHALL record a binding as verified or active; only the control plane records them, and only after its own proof check, or on a request of an owner with a fresh authentication or of an operator.",
+      "rationale": "Today anyone who holds the service credential can bind any origin; the gateway holds it.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "EDG-302",
+      "area": "05-delivery",
+      "section": "Domain onboarding",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`domain binding`",
+      "traces": [
+        "g-21"
+      ],
+      "milestone": 6,
+      "inSection": "sec-edge-300",
+      "realisation": "checked"
+    },
+    {
+      "id": "edg-303",
+      "kind": "requirement",
+      "statement": "The platform SHALL be able to require an operator's approval of every host of a tenant, set per tenant or per plan; where it is required, the binding waits in the state awaiting-approval, no proof is accepted and no order is sent until the operator approves.",
+      "rationale": "Approval is a policy of the platform, not a step every tenant waits for: it answers look-alike and abuse risk for trial and sandbox tenants.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "EDG-303",
+      "area": "05-delivery",
+      "section": "Domain onboarding",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`domain binding`",
+      "traces": [
+        "g-21"
+      ],
+      "milestone": 6,
+      "inSection": "sec-edge-300",
+      "realisation": "checked"
+    },
+    {
+      "id": "edg-304",
+      "kind": "requirement",
+      "statement": "The control plane SHALL read the certificate authority records of a host and its parents before every order and send no order when they do not name an issuer of the platform, and SHALL orders certificates through a CertIssuer port with the operations order, renew, revoke and status, whatever issuer stands behind it.",
+      "rationale": "EDG-254 stated as a rule of the port; the issuer is replaceable (an ACME authority, a cloud service).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "EDG-304",
+      "area": "05-delivery",
+      "section": "Domain onboarding",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`domain binding`",
+      "traces": [
+        "g-21"
+      ],
+      "milestone": 6,
+      "inSection": "sec-edge-300",
+      "realisation": "checked"
+    },
+    {
+      "id": "edg-305",
+      "kind": "requirement",
+      "statement": "The control plane SHALL start the renewal of a certificate when one third of its lifetime remains, order again after a refused or unanswered order with a backoff, and raise an alarm to the operators when one sixth of its lifetime remains and the certificate is not renewed.",
+      "rationale": "EDG-010 as a rule with a measurable start and a measurable alarm; the model runs it at 60, 76 and 90 days of a 90 day certificate (a-domain-tick).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "EDG-305",
+      "area": "05-delivery",
+      "section": "Domain onboarding",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`domain binding`",
+      "traces": [
+        "g-21"
+      ],
+      "milestone": 6,
+      "inSection": "sec-edge-300",
+      "realisation": "checked"
+    },
+    {
+      "id": "edg-306",
+      "kind": "requirement",
+      "statement": "The control plane SHALL hold the last day of the certificate of each binding, expose the days that remain as a metric per binding and as the smallest value over all bindings, and alert on a certificate that expired; a host with an expired certificate SHALL NOT be served.",
+      "rationale": "An alarm needs something to read; an alert on the minimum catches a renewal that stopped for every host at once.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "EDG-306",
+      "area": "05-delivery",
+      "section": "Domain onboarding",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`domain binding`",
+      "traces": [
+        "g-21"
+      ],
+      "milestone": 6,
+      "inSection": "sec-edge-300",
+      "realisation": "checked"
+    },
+    {
+      "id": "edg-307",
+      "kind": "requirement",
+      "statement": "The control plane SHALL look up the proof record and the target of every active binding once a day, keep serving after a failed lookup, and remove the binding after three failed lookups in a row.",
+      "rationale": "One failed lookup is usually a resolver or a provider (EDG-252 would otherwise take a tenant's site down for a blip); three in a row is a change.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "EDG-307",
+      "area": "05-delivery",
+      "section": "Domain onboarding",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`domain binding`",
+      "traces": [
+        "g-21"
+      ],
+      "milestone": 6,
+      "inSection": "sec-edge-300",
+      "realisation": "checked"
+    },
+    {
+      "id": "edg-308",
+      "kind": "requirement",
+      "statement": "Removing a binding SHALL first make the gateway refuse the host, then ask the edge to drop the host, its certificate and every copy stored under the host, and SHALL ask again until the edge confirms; the binding is removed when the edge confirms, and renewal stops at the first step.",
+      "rationale": "The directory is the first line: a lost purge must not keep a removed host serving.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "EDG-308",
+      "area": "05-delivery",
+      "section": "Domain onboarding",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`domain binding`",
+      "traces": [
+        "g-21"
+      ],
+      "milestone": 6,
+      "inSection": "sec-edge-300",
+      "realisation": "checked"
+    },
+    {
+      "id": "edg-309",
+      "kind": "requirement",
+      "statement": "A tenant SHALL be able to change its host by binding the new host, with its own proof, making it primary, and removing the old host after a retention period the owner chooses, during which the old host answers a permanent redirect to the primary host; sessions and passkeys of the old host SHALL NOT be carried over where sign-in is on the tenant host.",
+      "rationale": "A change of name is the addition of a name and later the removal of another; cookies and passkeys are bound to the host.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "EDG-309",
+      "area": "05-delivery",
+      "section": "Domain onboarding",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`domain binding`",
+      "traces": [
+        "g-21"
+      ],
+      "milestone": 6,
+      "inSection": "sec-edge-300",
+      "realisation": "checked"
+    },
+    {
+      "id": "edg-310",
+      "kind": "requirement",
+      "statement": "The platform SHALL tell the owner what to publish for a host: for a subdomain, a CNAME record to the edge name of the deployment; for an apex, an ALIAS or ANAME record to the same name where the zone's provider has one, or A and AAAA records to the static addresses of the edge; and the proof check SHALL accept the host as pointing at the platform if it resolves to the edge name or to those addresses.",
+      "rationale": "An apex cannot hold a CNAME; the platform must give a path that works there.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "EDG-310",
+      "area": "05-delivery",
+      "section": "Domain onboarding",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`domain binding`",
+      "traces": [
+        "g-21"
+      ],
+      "milestone": 6,
+      "inSection": "sec-edge-300",
+      "realisation": "checked"
+    },
+    {
+      "id": "edg-311",
+      "kind": "requirement",
+      "statement": "The edge name that tenants point at, the label of the proof record, the proof tokens, the static addresses' reverse names, the shared sign-in domain and the shared file domain SHALL NOT contain the product name, and a deployment SHALL refuse to start with one that does.",
+      "rationale": "The tenant sees these names in its own DNS console and, for the sign-in domain, in a browser's address bar.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "EDG-311",
+      "area": "05-delivery",
+      "section": "Domain onboarding",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`domain binding`",
+      "traces": [
+        "g-21"
+      ],
+      "milestone": 6,
+      "inSection": "sec-edge-300",
+      "realisation": "checked"
+    },
+    {
+      "id": "edg-312",
+      "kind": "requirement",
+      "statement": "The control plane SHALL limit, per tenant, the bindings that can be requested in a day, the hosts a tenant holds, the proof lookups a host can ask for by hand in an hour, and, per host, the orders in a week, and SHALL limit orders across tenants to stay inside the limits of the issuer.",
+      "rationale": "A tenant cannot spend the issuer's limits or the platform's lookups for the others.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "EDG-312",
+      "area": "05-delivery",
+      "section": "Domain onboarding",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`domain binding`",
+      "traces": [
+        "g-21"
+      ],
+      "milestone": 6,
+      "inSection": "sec-edge-300",
+      "realisation": "checked"
+    },
+    {
+      "id": "edg-313",
+      "kind": "requirement",
+      "statement": "A binding SHALL carry a primary flag, one binding per tenant is primary, and every other host of the tenant SHALL answer a permanent redirect to the same path on the primary host once it is active.",
+      "rationale": "Mail links, redirect URIs and canonical addresses come from one host.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "EDG-313",
+      "area": "05-delivery",
+      "section": "Domain onboarding",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`domain binding`",
+      "traces": [
+        "g-21"
+      ],
+      "milestone": 6,
+      "inSection": "sec-edge-300",
+      "realisation": "checked"
+    },
+    {
+      "id": "edg-314",
+      "kind": "requirement",
+      "statement": "The private key of a tenant certificate SHALL be created inside the issuer adapter or the secret store of the deployment, SHALL NOT be written to the tenant database or the control database, and SHALL be destroyed when the binding is removed.",
+      "rationale": "A key that never leaves the secret store cannot leak from a database backup.",
+      "evaluate": {
+        "method": "property"
+      },
+      "ref": "EDG-314",
+      "area": "05-delivery",
+      "section": "Domain onboarding",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`domain binding`",
+      "traces": [
+        "g-21"
+      ],
+      "milestone": 6,
+      "inSection": "sec-edge-300",
+      "realisation": "checked"
+    },
+    {
+      "id": "edg-320",
+      "kind": "requirement",
+      "statement": "The platform SHALL support two places for sign-in, selectable by configuration: the tenant host (signin-mode tenant-host) and one neutral platform sign-in domain (signin-mode platform-domain), with a default for the deployment and a setting per tenant that the platform may allow or forbid.",
+      "rationale": "The owner has not chosen one for ever; both are supported so a deployment or a tenant can (D-9401).",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "EDG-320",
+      "area": "05-delivery",
+      "section": "Sign-in domain",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`domain binding`",
+      "traces": [
+        "g-21"
+      ],
+      "milestone": 6,
+      "inSection": "sec-edge-320",
+      "realisation": "checked"
+    },
+    {
+      "id": "edg-321",
+      "kind": "requirement",
+      "statement": "With signin-mode tenant-host, the passkey relying party identifier, the session cookie, the sign-in state cookies and the callback of every identity provider SHALL be those of the host the person is on, and the control plane SHALL show, for each binding, the exact callback URL to register.",
+      "rationale": "This is the current behaviour and the most neutral: nothing but the tenant's own host is visible.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "EDG-321",
+      "area": "05-delivery",
+      "section": "Sign-in domain",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`domain binding`",
+      "traces": [
+        "g-21"
+      ],
+      "milestone": 6,
+      "inSection": "sec-edge-320",
+      "realisation": "checked"
+    },
+    {
+      "id": "edg-322",
+      "kind": "requirement",
+      "statement": "With signin-mode platform-domain, sign-in pages, the passkey relying party identifier and the callback of every identity provider SHALL be on the sign-in domain; the session cookie SHALL be issued on the tenant host, in exchange for a code that is used once, bound to the browser that began the sign-in, and valid for one minute; and the sign-in domain SHALL serve no tenant content.",
+      "rationale": "One callback and one relying party identifier survive any change of tenant host; the cost is a visible neutral domain during sign-in.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "EDG-322",
+      "area": "05-delivery",
+      "section": "Sign-in domain",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`domain binding`",
+      "traces": [
+        "g-21"
+      ],
+      "milestone": 6,
+      "inSection": "sec-edge-320",
+      "realisation": "checked"
+    },
+    {
+      "id": "edg-323",
+      "kind": "requirement",
+      "statement": "Switching a tenant from one signin-mode to the other SHALL run in three steps: both modes accepted (a transition period the owner sees), the owner and the people register passkeys and the owner registers the new callback at the identity provider, and then the old mode is turned off; no step SHALL delete a credential or an identity provider registration of the old mode, and the sessions of the tenant SHALL end at the last step.",
+      "rationale": "Passkeys and identity provider registrations are bound to the domain and cannot be moved; the platform can only make the move safe.",
+      "evaluate": {
+        "method": "scenario"
+      },
+      "ref": "EDG-323",
+      "area": "05-delivery",
+      "section": "Sign-in domain",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`domain binding`",
+      "traces": [
+        "g-21"
+      ],
+      "milestone": 6,
+      "inSection": "sec-edge-320",
+      "realisation": "checked"
+    },
+    {
+      "id": "edg-324",
+      "kind": "requirement",
+      "statement": "The mail links, the OpenID Connect redirect URI and the SAML entity identifier of a tenant SHALL be derived from the sign-in mode and the primary host of the tenant, in one place.",
+      "rationale": "A change of primary host must change every one of them together.",
+      "evaluate": {
+        "method": "example"
+      },
+      "ref": "EDG-324",
+      "area": "05-delivery",
+      "section": "Sign-in domain",
+      "lifecycle": "active",
+      "boundary": "b-3",
+      "boundaryDetail": "`domain binding`",
+      "traces": [
+        "g-21"
+      ],
+      "milestone": 6,
+      "inSection": "sec-edge-320",
+      "realisation": "checked"
     }
   ],
   "caseTables": [

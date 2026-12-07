@@ -137,6 +137,36 @@
         "status": "not-implemented",
         "notes": "Not built. Today every setting is an environment variable read once at start (RUN-1387) and identity providers come from the file named by STRATA_OIDC_CONFIG with one environment variable per client secret (crates/backend/src/signin/oidc/config.rs). The port and its adapters (mounted files; AWS Secrets Manager and SSM Parameter Store; Kubernetes secrets mounted as files) are proposed by WG-6326, docs/runtime-config-and-rotation.md."
       }
+    },
+    {
+      "id": "certificate-authority",
+      "name": "Certificate issuer",
+      "category": "external",
+      "purpose": "Issues and renews the certificate of a tenant domain on request, after the control plane has proved control of the name. Reached only through the CertIssuer port of the control plane: an ACME authority, or the certificate service of a cloud.",
+      "responsibilities": [
+        "Issue a certificate for one host name",
+        "Renew it before it expires",
+        "Refuse or defer an order that exceeds its own limits"
+      ],
+      "trustZone": "public",
+      "ref": "C-9101",
+      "implementation": {
+        "status": "not-implemented"
+      }
+    },
+    {
+      "id": "domain-name-system",
+      "name": "Domain name system",
+      "category": "external",
+      "purpose": "Answers the lookups of the control plane for the proof record, the certificate authority record and the target of a tenant host. Reached only through the DnsProof port of the control plane.",
+      "responsibilities": [
+        "Answer TXT, CNAME, CAA, A and AAAA lookups for a tenant host"
+      ],
+      "trustZone": "public",
+      "ref": "C-9102",
+      "implementation": {
+        "status": "not-implemented"
+      }
     }
   ],
   "relationships": [
@@ -348,6 +378,20 @@
       "from": "telemetry-pipeline",
       "to": "configuration-source",
       "description": "The revision each process has applied, and every refused reload."
+    },
+    {
+      "id": "control-plane-calls-certificate-authority",
+      "kind": "invokes",
+      "from": "control-plane",
+      "to": "certificate-authority",
+      "description": "Certificates of tenant domains are ordered and renewed through the CertIssuer port."
+    },
+    {
+      "id": "control-plane-calls-domain-name-system",
+      "kind": "invokes",
+      "from": "control-plane",
+      "to": "domain-name-system",
+      "description": "Proof of control, certificate authority records and the target of a host are looked up through the DnsProof port."
     }
   ],
   "contracts": [
@@ -738,8 +782,59 @@
       }
     },
     {"id":"keep-sandbox","name":"Keep a sandbox tenant","ref":"CT-043","realisation":"generated","implementedBy":"control-plane","auth":{"scheme":"session","roles":["owner"],"csrf":true,"origin":true,"description":"An owner of the tenant","requires":["sandbox-keep"]},"idempotent":true,"inputs":[{"name":"tenant","type":"tenant-id"}],"outputs":[{"name":"kind","type":"tenant-kind"}],"postconditions":["The kind changes to production without copying records (ADM-156)."],"errors":[{"name":"unauthenticated","condition":"No valid session or credential accompanies the request.","type":"api-error","kind":"unauthenticated"},{"name":"forbidden","condition":"The caller holds no permission for the operation.","type":"api-error","kind":"forbidden"},{"name":"not-found","condition":"The tenant named by the input does not exist.","type":"api-error","kind":"not_found"},{"name":"tenant-mismatch","condition":"A tenant input names a tenant other than the one resolved from the host and session; the request is refused, recorded as an audit entry and raised as an alert to the platform operators (TEN-1140, THR-259).","type":"api-error","kind":"forbidden"}],"exposure":"public","tenantScope":"request","deployment":"target"},
-    {"id":"bind-domain","name":"Bind a domain name to a tenant","ref":"CT-044","realisation":"generated","implementedBy":"control-plane","auth":{"scheme":"session","roles":["owner"],"csrf":true,"origin":true,"description":"An owner of the tenant","requires":["domain-manage"],"stepUp":"15 min"},"idempotent":true,"inputs":[{"name":"tenant","type":"tenant-id"},{"name":"host","type":"host"}],"outputs":[{"name":"binding","type":"domain-binding"}],"postconditions":["The tenant serves its site from the name only after proof of control (EDG-009).","A name that a removed tenant held is bound to another tenant only after proof is given again (EDG-253)."],"errors":[{"name":"unauthenticated","condition":"No valid session or credential accompanies the request.","type":"api-error","kind":"unauthenticated"},{"name":"forbidden","condition":"The caller holds no permission for the operation.","type":"api-error","kind":"forbidden"},{"name":"invalid","condition":"Control of the name is not proved.","type":"api-error","kind":"invalid"},{"name":"conflict","condition":"The name is bound to another tenant.","type":"api-error","kind":"conflict"},{"name":"step-up-required","condition":"The last authentication of the session is older than the step-up age, or the session now appears from another network context than the one that authenticated it, and the person has not authenticated again (D-6201, IDN-019). The call changes nothing.","type":"api-error","kind":"forbidden"},{"name":"tenant-mismatch","condition":"A tenant input names a tenant other than the one resolved from the host and session; the request is refused, recorded as an audit entry and raised as an alert to the platform operators (TEN-1140, THR-259).","type":"api-error","kind":"forbidden"}],"exposure":"public","tenantScope":"request","deployment":"target"},
-    {"id":"remove-domain-binding","name":"Remove a domain binding","ref":"CT-045","realisation":"generated","implementedBy":"control-plane","auth":{"scheme":"session","roles":["owner"],"csrf":true,"origin":true,"description":"An owner of the tenant","requires":["domain-manage"],"stepUp":"15 min"},"idempotent":true,"inputs":[{"name":"tenant","type":"tenant-id"},{"name":"host","type":"host"}],"outputs":[],"postconditions":["Every edge copy stored under the host name is purged (EDG-008)."],"errors":[{"name":"unauthenticated","condition":"No valid session or credential accompanies the request.","type":"api-error","kind":"unauthenticated"},{"name":"forbidden","condition":"The caller holds no permission for the operation.","type":"api-error","kind":"forbidden"},{"name":"not-found","condition":"The binding does not exist for this tenant.","type":"api-error","kind":"not_found"},{"name":"step-up-required","condition":"The last authentication of the session is older than the step-up age, or the session now appears from another network context than the one that authenticated it, and the person has not authenticated again (D-6201, IDN-019). The call changes nothing.","type":"api-error","kind":"forbidden"},{"name":"tenant-mismatch","condition":"A tenant input names a tenant other than the one resolved from the host and session; the request is refused, recorded as an audit entry and raised as an alert to the platform operators (TEN-1140, THR-259).","type":"api-error","kind":"forbidden"}],"exposure":"public","tenantScope":"request","deployment":"target"},
+    {"id":"bind-domain","name":"Request the binding of a domain name to a tenant","ref":"CT-044","realisation":"generated","implementedBy":"control-plane","auth":{"scheme":"session","roles":["owner"],"csrf":true,"origin":true,"description":"An owner of the tenant","requires":["domain-manage"],"stepUp":"15 min"},"idempotent":true,"inputs":[{"name":"tenant","type":"tenant-id"},{"name":"host","type":"host"}],"outputs":[{"name":"binding","type":"domain-binding"}],"postconditions":[
+        "The binding is created in the state proof-pending (or awaiting-approval where the platform requires it) and the answer carries the record to publish: the proof label, the token once, the proof method, and the edge name or addresses to point at (EDG-301, EDG-310).",
+        "The tenant serves its site from the name only in the state active, which the control plane reaches by its own proof check, a certificate and activation at the edge (EDG-300, EDG-009).",
+        "No credential that acts for the platform alone can bind a host (EDG-302).",
+        "A name that a removed tenant held is bound to another tenant only after proof is given again (EDG-253)."
+      ],"errors":[
+        {
+          "name": "unauthenticated",
+          "condition": "No valid session or credential accompanies the request.",
+          "type": "api-error",
+          "kind": "unauthenticated"
+        },
+        {
+          "name": "forbidden",
+          "condition": "The caller holds no permission for the operation.",
+          "type": "api-error",
+          "kind": "forbidden"
+        },
+        {
+          "name": "invalid",
+          "condition": "Control of the name is not proved.",
+          "type": "api-error",
+          "kind": "invalid"
+        },
+        {
+          "name": "conflict",
+          "condition": "The name is bound to another tenant.",
+          "type": "api-error",
+          "kind": "conflict"
+        },
+        {
+          "name": "step-up-required",
+          "condition": "The last authentication of the session is older than the step-up age, or the session now appears from another network context than the one that authenticated it, and the person has not authenticated again (D-6201, IDN-019). The call changes nothing.",
+          "type": "api-error",
+          "kind": "forbidden"
+        },
+        {
+          "name": "tenant-mismatch",
+          "condition": "A tenant input names a tenant other than the one resolved from the host and session; the request is refused, recorded as an audit entry and raised as an alert to the platform operators (TEN-1140, THR-259).",
+          "type": "api-error",
+          "kind": "forbidden"
+        },
+        {
+          "name": "throttled",
+          "condition": "The caller exceeded a limit that applies to it.",
+          "type": "api-error",
+          "kind": "throttled"
+        }
+      ],"exposure":"public","tenantScope":"request","deployment":"target"},
+    {"id":"remove-domain-binding","name":"Remove a domain binding","ref":"CT-045","realisation":"generated","implementedBy":"control-plane","auth":{"scheme":"session","roles":["owner"],"csrf":true,"origin":true,"description":"An owner of the tenant","requires":["domain-manage"],"stepUp":"15 min"},"idempotent":true,"inputs":[{"name":"tenant","type":"tenant-id"},{"name":"host","type":"host"}],"outputs":[],"postconditions":[
+        "The gateway refuses the host at once; the edge drops the host, its certificate and every edge copy stored under the host name, and is asked again until it confirms (EDG-008, EDG-308).",
+        "Renewal of the certificate stops and its private key is destroyed (EDG-314)."
+      ],"errors":[{"name":"unauthenticated","condition":"No valid session or credential accompanies the request.","type":"api-error","kind":"unauthenticated"},{"name":"forbidden","condition":"The caller holds no permission for the operation.","type":"api-error","kind":"forbidden"},{"name":"not-found","condition":"The binding does not exist for this tenant.","type":"api-error","kind":"not_found"},{"name":"step-up-required","condition":"The last authentication of the session is older than the step-up age, or the session now appears from another network context than the one that authenticated it, and the person has not authenticated again (D-6201, IDN-019). The call changes nothing.","type":"api-error","kind":"forbidden"},{"name":"tenant-mismatch","condition":"A tenant input names a tenant other than the one resolved from the host and session; the request is refused, recorded as an audit entry and raised as an alert to the platform operators (TEN-1140, THR-259).","type":"api-error","kind":"forbidden"}],"exposure":"public","tenantScope":"request","deployment":"target"},
     {"id":"change-plan","name":"Change the plan of a tenant","ref":"CT-046","realisation":"generated","implementedBy":"control-plane","auth":{"scheme":"session","roles":["owner"],"csrf":true,"origin":true,"description":"An owner of the tenant","requires":["plan-change"]},"idempotent":true,"inputs":[{"name":"tenant","type":"tenant-id"},{"name":"plan","type":"plan-id"}],"outputs":[{"name":"plan","type":"plan-id"}],"errors":[{"name":"unauthenticated","condition":"No valid session or credential accompanies the request.","type":"api-error","kind":"unauthenticated"},{"name":"forbidden","condition":"The caller holds no permission for the operation.","type":"api-error","kind":"forbidden"},{"name":"invalid","condition":"The tenant holds more of a metered quantity than the new plan allows; the quantity is named (MIG-583).","type":"api-error","kind":"invalid"},{"name":"billing-standing","condition":"The billing account of the tenant is not in good standing: an invoice is past its due date, or a paid plan has no payment method (BIL-1204).","type":"api-error","kind":"conflict"},{"name":"contract-required","condition":"The change is to or from Enterprise and no contract is recorded for the tenant (BIL-1204, CT-551).","type":"api-error","kind":"forbidden"},{"name":"not-found","condition":"The tenant does not exist for this tenant.","type":"api-error","kind":"not_found"},{"name":"tenant-mismatch","condition":"A tenant input names a tenant other than the one resolved from the host and session; the request is refused, recorded as an audit entry and raised as an alert to the platform operators (TEN-1140, THR-259).","type":"api-error","kind":"forbidden"}],"exposure":"public","tenantScope":"request","deployment":"target","postconditions":["The change is recorded in the audit log with the previous plan, the new plan, the principal and the correlation (D-508, OPS-329, OBS-1217).","A change to or from Enterprise takes effect only when the platform operator has recorded a contract for the tenant (BIL-1204, D-6202)."]},
     {"id":"find-due-tenants","name":"Find tenants that have due work","ref":"CT-047","realisation":"generated","implementedBy":"control-plane","auth":{"scheme":"service","description":"Service credential of a platform component","requires":["tenant-resolve"]},"idempotent":true,"inputs":[{"name":"now","type":"timestamp"},{"name":"limit","type":"u32"}],"outputs":[{"name":"tenants","type":"list<wake-entry>"}],"postconditions":["Each entry holds a tenant identifier and a due time and no content of a job (SCH-008).","The index is rebuildable from the tenant databases (ARC-101)."],"errors":[{"name":"unauthenticated","condition":"No valid session or credential accompanies the request.","type":"api-error","kind":"unauthenticated"}],"exposure":"internal","readOnly":true,"deployment":"target","tenantScope":"platform"},
     {"id":"record-next-due","name":"Record when a tenant next has work","ref":"CT-048","realisation":"generated","implementedBy":"control-plane","auth":{"scheme":"service","description":"Service credential of a platform component","requires":["tenant-resolve"]},"idempotent":true,"inputs":[{"name":"tenant","type":"tenant-id"},{"name":"due-at","type":"timestamp","optional":true}],"outputs":[],"postconditions":["The previous entry of the tenant is replaced."],"errors":[{"name":"unauthenticated","condition":"No valid session or credential accompanies the request.","type":"api-error","kind":"unauthenticated"},{"name":"not-found","condition":"The tenant named by the input does not exist.","type":"api-error","kind":"not_found"}],"exposure":"internal","deployment":"target","tenantScope":"platform"},
@@ -1161,7 +1256,10 @@
         "ref": "a-contract-timeouts"
       }
     },
-    {"id":"register-edge-domain","name":"Register or remove a tenant domain at the edge","ref":"CT-105","realisation":"generated","implementedBy":"delivery-network-control","auth":{"scheme":"service","description":"Service credential of a platform component","requires":["edge-control"]},"idempotent":true,"inputs":[{"name":"host","type":"host"},{"name":"action","type":"string"}],"outputs":[{"name":"certificate-state","type":"certificate-state"}],"postconditions":["The certificate is renewed before it expires (EDG-010)."],"errors":[{"name":"invalid","condition":"The certificate authority record of the domain does not permit issuing (EDG-254).","type":"api-error","kind":"invalid"}],"exposure":"internal","deployment":"target","tenantScope":"platform"},
+    {"id":"register-edge-domain","name":"Register or remove a tenant domain at the edge","ref":"CT-105","realisation":"generated","implementedBy":"delivery-network-control","auth":{"scheme":"service","description":"Service credential of a platform component","requires":["edge-control"]},"idempotent":true,"inputs":[{"name":"host","type":"host"},{"name":"action","type":"string"}],"outputs":[{"name":"certificate-state","type":"certificate-state"}],"postconditions":[
+        "The certificate is renewed before it expires (EDG-010, EDG-305); an alarm is raised when it is not (EDG-306).",
+        "The edge serves the host only after it holds the certificate and the control plane activated the binding (EDG-300)."
+      ],"errors":[{"name":"invalid","condition":"The certificate authority record of the domain does not permit issuing (EDG-254).","type":"api-error","kind":"invalid"}],"exposure":"internal","deployment":"target","tenantScope":"platform"},
     {"id":"sign-media-address","name":"Sign an address for a private media file","ref":"CT-106","realisation":"generated","implementedBy":"gateway","auth":{"scheme":"session","csrf":true,"origin":true,"description":"A signed-in principal who may read the file","requires":["media-sign"]},"idempotent":true,"inputs":[{"name":"tenant","type":"tenant-id"},{"name":"file","type":"hash"},{"name":"principal","type":"principal-id"},{"name":"expires-at","type":"timestamp"},{"name":"record","type":"record-id","optional":true,"description":"A record that refers to the file and that the caller may read; the readability of the file is decided from it (D-6587)."}],"outputs":[{"name":"address","type":"url"}],"postconditions":["A private media file is delivered only through an address signed for the principal with an expiry (EDG-012).","The address is signed only when the caller may read the file as D-6587 states, and the signed principal may read it too; otherwise the call is refused (EDG-1592).","expires-at is at most the address-max-seconds of the tenant, at most 3600 seconds, after now (EDG-1592)."],"errors":[{"name":"unauthenticated","condition":"No valid session or credential accompanies the request.","type":"api-error","kind":"unauthenticated"},{"name":"forbidden","condition":"The caller holds no permission for the operation.","type":"api-error","kind":"forbidden"},{"name":"not-found","condition":"The file does not exist for this tenant, or the caller may not read it; the two are not told apart.","type":"api-error","kind":"not_found"},{"name":"invalid","condition":"expires-at is in the past or later than the maximum.","type":"api-error","kind":"invalid"},{"name":"tenant-mismatch","condition":"A tenant input names a tenant other than the one resolved from the host and session; the request is refused, recorded as an audit entry and raised as an alert to the platform operators (TEN-1140, THR-259).","type":"api-error","kind":"forbidden"}],"exposure":"public","tenantScope":"request","deployment":"shipped","bffRoute":"POST /api/files/sign"},
     {"id":"set-storability-directives","name":"Set the storability directives of a response","ref":"CT-107","realisation":"generated","implementedBy":"gateway","auth":{"scheme":"in-process","description":"Local call inside the platform process; no network credential"},"idempotent":true,"inputs":[{"name":"principal-dependent","type":"bool"},{"name":"record-keys","type":"list<string>"}],"outputs":[{"name":"cache-control","type":"string"},{"name":"surrogate-key","type":"string"},{"name":"vary","type":"string"}],"postconditions":["A response that depends on the principal is not storable by shared intermediaries (EDG-002).","A published page carries surrogate keys naming the tenant and each record it was rendered from (EDG-003).","The edge key includes the host name and every request header that changes the response, and no other (EDG-001, EDG-250)."],"errors":[{"name":"invalid","condition":"A header value that a tenant supplies contains a line break (EDG-255).","type":"api-error","kind":"invalid"}],"exposure":"local","deployment":"target"},
     {"id":"list-operations","name":"List the operations of the catalogue","ref":"CT-108","realisation":"generated","implementedBy":"agent-gateway","auth":{"scheme":"delegation","tenantPolicies":true,"description":"A principal whose policies permit the operation","requires":["catalogue-read"]},"idempotent":true,"inputs":[{"name":"tenant","type":"tenant-id"},{"name":"cursor","type":"string","optional":true},{"name":"limit","type":"u32","optional":true,"description":"At most 100; 50 when absent."}],"outputs":[{"name":"operations","type":"list<operation-entry>"},{"name":"next","type":"string","optional":true}],"postconditions":["Every operation of the authoring application is listed with a stable name, a version and a deprecation state (AGT-001, AGT-400).","Each operation is marked as permitted or not for the requesting principal (AGT-002).","A change of schema version shows without a deployment (AGT-003).","Tenant-defined names appear only as quoted data inside a description (AGS-405)."],"errors":[{"name":"unauthenticated","condition":"No valid session or credential accompanies the request.","type":"api-error","kind":"unauthenticated"},{"name":"tenant-mismatch","condition":"A tenant input names a tenant other than the one resolved from the host and session; the request is refused, recorded as an audit entry and raised as an alert to the platform operators (TEN-1140, THR-259).","type":"api-error","kind":"forbidden"}],"exposure":"public","readOnly":true,"tenantScope":"request","deployment":"target"},
@@ -6749,7 +6847,171 @@
     {"id":"lift-subject-restriction","name":"Lift the restriction of one principal","ref":"CT-1705","realisation":"generated","implementedBy":"subject-rights-service","auth":{"scheme":"session","roles":["owner"],"csrf":true,"origin":true,"description":"An owner of the tenant","requires":["subject-rights"],"stepUp":"15 min"},"idempotent":true,"inputs":[{"name":"tenant","type":"tenant-id"},{"name":"principal","type":"principal-id"}],"outputs":[{"name":"lifted","type":"bool"}],"postconditions":["The restriction is removed; the personal fields of the principal are shown by views again and the retention sweep treats its records as any other (PRV-352, PRV-2742)."],"errors":[{"name":"unauthenticated","condition":"No valid session or credential accompanies the request.","type":"api-error","kind":"unauthenticated"},{"name":"forbidden","condition":"The caller does not own the tenant.","type":"api-error","kind":"forbidden"},{"name":"step-up-required","condition":"The last authentication of the session is older than the step-up age, or the session now appears from another network context than the one that authenticated it, and the person has not authenticated again (D-6201, IDN-019). The call changes nothing.","type":"api-error","kind":"forbidden"},{"name":"tenant-mismatch","condition":"A tenant input names a tenant other than the one resolved from the host and session; the request is refused, recorded as an audit entry and raised as an alert to the platform operators (TEN-1140, THR-259).","type":"api-error","kind":"forbidden"}],"exposure":"public","tenantScope":"request","bffRoute":"POST /api/subject-rights/lift-restriction","deployment":"shipped"},
     {"id":"release-legal-hold","name":"Release a legal hold","ref":"CT-1706","realisation":"generated","implementedBy":"subject-rights-service","auth":{"scheme":"session","roles":["owner"],"csrf":true,"origin":true,"description":"An owner of the tenant","requires":["subject-rights"],"stepUp":"15 min"},"idempotent":true,"inputs":[{"name":"tenant","type":"tenant-id"},{"name":"hold","type":"hold-id"}],"outputs":[{"name":"released-at","type":"timestamp"}],"postconditions":["The hold no longer suspends erasure or retention; it stays listed with the time it was released (PRV-355, PRV-2743)."],"errors":[{"name":"unauthenticated","condition":"No valid session or credential accompanies the request.","type":"api-error","kind":"unauthenticated"},{"name":"forbidden","condition":"The caller does not own the tenant.","type":"api-error","kind":"forbidden"},{"name":"step-up-required","condition":"The last authentication of the session is older than the step-up age, or the session now appears from another network context than the one that authenticated it, and the person has not authenticated again (D-6201, IDN-019). The call changes nothing.","type":"api-error","kind":"forbidden"},{"name":"not-found","condition":"No such hold in this tenant.","type":"api-error","kind":"not_found"},{"name":"tenant-mismatch","condition":"A tenant input names a tenant other than the one resolved from the host and session; the request is refused, recorded as an audit entry and raised as an alert to the platform operators (TEN-1140, THR-259).","type":"api-error","kind":"forbidden"}],"exposure":"public","tenantScope":"request","bffRoute":"POST /api/subject-rights/release-hold","deployment":"shipped"},
     {"id":"list-legal-holds","name":"List the legal holds of a tenant","ref":"CT-1707","realisation":"generated","implementedBy":"subject-rights-service","auth":{"scheme":"session","roles":["owner"],"csrf":true,"origin":true,"description":"An owner of the tenant","requires":["subject-rights"]},"idempotent":true,"inputs":[{"name":"tenant","type":"tenant-id"}],"outputs":[{"name":"holds","type":"list<json>"}],"postconditions":["The holds of the tenant are returned, active and released, newest first, each with its scope, reason, time and the time it was released (PRV-355)."],"errors":[{"name":"unauthenticated","condition":"No valid session or credential accompanies the request.","type":"api-error","kind":"unauthenticated"},{"name":"forbidden","condition":"The caller does not own the tenant.","type":"api-error","kind":"forbidden"},{"name":"tenant-mismatch","condition":"A tenant input names a tenant other than the one resolved from the host and session; the request is refused, recorded as an audit entry and raised as an alert to the platform operators (TEN-1140, THR-259).","type":"api-error","kind":"forbidden"}],"exposure":"public","readOnly":true,"tenantScope":"request","bffRoute":"POST /api/subject-rights/holds","deployment":"shipped"},
-    {"id":"apply-lab-change","name":"Apply the change a projection of the impact lab showed","ref":"CT-1855","conformanceExample":"{\"change\": \"require post.excerpt\", \"existing\": \"grandfather\"}","conformanceSetup":"[{\"read\": \"/api/lab/overview\", \"set\": {\"revision\": \"tenant.revision\"}}]","realisation":"generated","implementedBy":"simulator","bffRoute":"POST /api/lab/apply","auth":{"scheme":"session","roles":["owner"],"csrf":true,"origin":true,"stepUp":"15 min","description":"An owner of the tenant","requires":["change-project"]},"idempotent":false,"inputs":[{"name":"run","type":"string","optional":true,"description":"The id of a finished projection of the impact lab; its change, its handling of existing records and the revision it was taken at are the ones applied."},{"name":"change","type":"string","optional":true,"description":"Instead of a run: the change in the proposal syntax."},{"name":"existing","type":"string","optional":true,"description":"With change: reject or grandfather."},{"name":"revision","type":"u64","optional":true,"description":"With change: the revision of the tenant the projection was taken at."},{"name":"schema-version","type":"schema-version","optional":true,"description":"With change: the schema version at that revision; the current one when absent."}],"outputs":[{"name":"version","type":"schema-version"},{"name":"revision","type":"u64"}],"preconditions":["The request carries the request token of the session (GWY-002)."],"postconditions":["The change of the projection is committed as one change of the schema with expected-version set to the schema version of the projection, and only while the tenant is still at the revision the projection was taken at (AGT-2940).","A tenant at another revision, whether when the request is read or when the commit is made, is refused with a conflict that names the revision it is at; nothing is committed, and the change is not decided again on the newer state (AGT-2940, D-7940).","A projection is applied once: after the first apply the tenant is at a newer revision, and a second apply of the same projection is refused as stale.","The call is an audit entry of the tenant that names the run, the revision of the projection, the new revision and the new schema version.","The call is refused unless the caller is an owner of the tenant with an authentication that is not older than the step-up age (D-6201, IDN-019)."],"errors":[{"name":"unauthenticated","condition":"No valid session or credential accompanies the request.","type":"api-error","kind":"unauthenticated"},{"name":"forbidden","condition":"The caller is not an owner of the tenant.","type":"api-error","kind":"forbidden"},{"name":"step-up-required","condition":"The last authentication of the session is older than the step-up age, or the session now appears from another network context than the one that authenticated it, and the person has not authenticated again (D-6201, IDN-019). The call changes nothing.","type":"api-error","kind":"forbidden"},{"name":"invalid","condition":"The change does not parse, existing is not reject or grandfather, or the request names neither a run nor a change with its revision.","type":"api-error","kind":"invalid"},{"name":"not-found","condition":"The run is not held by this backend process: its results are lost when it restarts.","type":"api-error","kind":"not_found"},{"name":"conflict","condition":"The tenant is not at the revision the projection was taken at, or the run has not finished; the answer names the current revision and the tenant is left unchanged (AGT-2940).","type":"api-error","kind":"conflict"},{"name":"tenant-mismatch","condition":"A tenant input names a tenant other than the one resolved from the host and session; the request is refused, recorded as an audit entry and raised as an alert to the platform operators (TEN-1140, THR-259).","type":"api-error","kind":"forbidden"}],"exposure":"public","tenantScope":"request","deployment":"shipped"}
+    {"id":"apply-lab-change","name":"Apply the change a projection of the impact lab showed","ref":"CT-1855","conformanceExample":"{\"change\": \"require post.excerpt\", \"existing\": \"grandfather\"}","conformanceSetup":"[{\"read\": \"/api/lab/overview\", \"set\": {\"revision\": \"tenant.revision\"}}]","realisation":"generated","implementedBy":"simulator","bffRoute":"POST /api/lab/apply","auth":{"scheme":"session","roles":["owner"],"csrf":true,"origin":true,"stepUp":"15 min","description":"An owner of the tenant","requires":["change-project"]},"idempotent":false,"inputs":[{"name":"run","type":"string","optional":true,"description":"The id of a finished projection of the impact lab; its change, its handling of existing records and the revision it was taken at are the ones applied."},{"name":"change","type":"string","optional":true,"description":"Instead of a run: the change in the proposal syntax."},{"name":"existing","type":"string","optional":true,"description":"With change: reject or grandfather."},{"name":"revision","type":"u64","optional":true,"description":"With change: the revision of the tenant the projection was taken at."},{"name":"schema-version","type":"schema-version","optional":true,"description":"With change: the schema version at that revision; the current one when absent."}],"outputs":[{"name":"version","type":"schema-version"},{"name":"revision","type":"u64"}],"preconditions":["The request carries the request token of the session (GWY-002)."],"postconditions":["The change of the projection is committed as one change of the schema with expected-version set to the schema version of the projection, and only while the tenant is still at the revision the projection was taken at (AGT-2940).","A tenant at another revision, whether when the request is read or when the commit is made, is refused with a conflict that names the revision it is at; nothing is committed, and the change is not decided again on the newer state (AGT-2940, D-7940).","A projection is applied once: after the first apply the tenant is at a newer revision, and a second apply of the same projection is refused as stale.","The call is an audit entry of the tenant that names the run, the revision of the projection, the new revision and the new schema version.","The call is refused unless the caller is an owner of the tenant with an authentication that is not older than the step-up age (D-6201, IDN-019)."],"errors":[{"name":"unauthenticated","condition":"No valid session or credential accompanies the request.","type":"api-error","kind":"unauthenticated"},{"name":"forbidden","condition":"The caller is not an owner of the tenant.","type":"api-error","kind":"forbidden"},{"name":"step-up-required","condition":"The last authentication of the session is older than the step-up age, or the session now appears from another network context than the one that authenticated it, and the person has not authenticated again (D-6201, IDN-019). The call changes nothing.","type":"api-error","kind":"forbidden"},{"name":"invalid","condition":"The change does not parse, existing is not reject or grandfather, or the request names neither a run nor a change with its revision.","type":"api-error","kind":"invalid"},{"name":"not-found","condition":"The run is not held by this backend process: its results are lost when it restarts.","type":"api-error","kind":"not_found"},{"name":"conflict","condition":"The tenant is not at the revision the projection was taken at, or the run has not finished; the answer names the current revision and the tenant is left unchanged (AGT-2940).","type":"api-error","kind":"conflict"},{"name":"tenant-mismatch","condition":"A tenant input names a tenant other than the one resolved from the host and session; the request is refused, recorded as an audit entry and raised as an alert to the platform operators (TEN-1140, THR-259).","type":"api-error","kind":"forbidden"}],"exposure":"public","tenantScope":"request","deployment":"shipped"},
+    {
+      "id": "check-domain-binding",
+      "name": "Check the proof of a domain binding now",
+      "ref": "CT-5601",
+      "realisation": "generated",
+      "implementedBy": "control-plane",
+      "auth": {
+        "scheme": "session",
+        "roles": [
+          "owner"
+        ],
+        "csrf": true,
+        "origin": true,
+        "description": "An owner of the tenant",
+        "requires": [
+          "domain-manage"
+        ],
+        "stepUp": "15 min"
+      },
+      "idempotent": true,
+      "inputs": [
+        {
+          "name": "tenant",
+          "type": "tenant-id"
+        },
+        {
+          "name": "host",
+          "type": "host"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "binding",
+          "type": "domain-binding"
+        }
+      ],
+      "postconditions": [
+        "The control plane looks up the proof record and the certificate authority record of the host once, through the DnsProof port, and advances the binding if it can (EDG-301, EDG-304).",
+        "The call is limited per tenant (EDG-312)."
+      ],
+      "errors": [
+        {
+          "name": "unauthenticated",
+          "condition": "No valid session or credential accompanies the request.",
+          "type": "api-error",
+          "kind": "unauthenticated"
+        },
+        {
+          "name": "forbidden",
+          "condition": "The caller holds no permission for the operation.",
+          "type": "api-error",
+          "kind": "forbidden"
+        },
+        {
+          "name": "not-found",
+          "condition": "The binding does not exist for this tenant.",
+          "type": "api-error",
+          "kind": "not_found"
+        },
+        {
+          "name": "step-up-required",
+          "condition": "The last authentication of the session is older than the step-up age, or the session now appears from another network context than the one that authenticated it, and the person has not authenticated again (D-6201, IDN-019). The call changes nothing.",
+          "type": "api-error",
+          "kind": "forbidden"
+        },
+        {
+          "name": "tenant-mismatch",
+          "condition": "A tenant input names a tenant other than the one resolved from the host and session; the request is refused, recorded as an audit entry and raised as an alert to the platform operators (TEN-1140, THR-259).",
+          "type": "api-error",
+          "kind": "forbidden"
+        },
+        {
+          "name": "throttled",
+          "condition": "The caller exceeded a limit that applies to it.",
+          "type": "api-error",
+          "kind": "throttled"
+        }
+      ],
+      "exposure": "public",
+      "tenantScope": "request",
+      "deployment": "target"
+    },
+    {
+      "id": "set-primary-domain",
+      "name": "Make a verified host the primary host of a tenant",
+      "ref": "CT-5602",
+      "realisation": "generated",
+      "implementedBy": "control-plane",
+      "auth": {
+        "scheme": "session",
+        "roles": [
+          "owner"
+        ],
+        "csrf": true,
+        "origin": true,
+        "description": "An owner of the tenant",
+        "requires": [
+          "domain-manage"
+        ],
+        "stepUp": "15 min"
+      },
+      "idempotent": true,
+      "inputs": [
+        {
+          "name": "tenant",
+          "type": "tenant-id"
+        },
+        {
+          "name": "host",
+          "type": "host"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "binding",
+          "type": "domain-binding"
+        }
+      ],
+      "postconditions": [
+        "The host becomes primary only in the state active; every other host of the tenant answers a permanent redirect to it (EDG-313).",
+        "Mail links, redirect URIs and the SAML entity identifier follow the primary host (EDG-324); the owner is shown the callbacks to register first (EDG-321)."
+      ],
+      "errors": [
+        {
+          "name": "unauthenticated",
+          "condition": "No valid session or credential accompanies the request.",
+          "type": "api-error",
+          "kind": "unauthenticated"
+        },
+        {
+          "name": "forbidden",
+          "condition": "The caller holds no permission for the operation.",
+          "type": "api-error",
+          "kind": "forbidden"
+        },
+        {
+          "name": "not-found",
+          "condition": "The binding does not exist for this tenant.",
+          "type": "api-error",
+          "kind": "not_found"
+        },
+        {
+          "name": "step-up-required",
+          "condition": "The last authentication of the session is older than the step-up age, or the session now appears from another network context than the one that authenticated it, and the person has not authenticated again (D-6201, IDN-019). The call changes nothing.",
+          "type": "api-error",
+          "kind": "forbidden"
+        },
+        {
+          "name": "tenant-mismatch",
+          "condition": "A tenant input names a tenant other than the one resolved from the host and session; the request is refused, recorded as an audit entry and raised as an alert to the platform operators (TEN-1140, THR-259).",
+          "type": "api-error",
+          "kind": "forbidden"
+        },
+        {
+          "name": "throttled",
+          "condition": "The caller exceeded a limit that applies to it.",
+          "type": "api-error",
+          "kind": "throttled"
+        }
+      ],
+      "exposure": "public",
+      "tenantScope": "request",
+      "deployment": "target"
+    }
   ],
   "validations": [
     {"id":"val-sign-in-login","description":"update.js onSubmit: a login that is empty after trimming is refused before any request.","contract":"sign-in-at-site","input":"login","rule":"pattern","pattern":"[\\s\\S]*\\S[\\s\\S]*","message":"Enter your name and password."},
@@ -8138,7 +8400,13 @@
     {"id":"workflow-state","name":"workflow-state","kind":"scalar","repr":"string","description":"The state a tenant workflow gives a record; tenant-defined."},
     {"id":"tenant-lifecycle","name":"tenant-state","kind":"enum","values":["provisioning","active","suspended","moving","restoring","deleting"]},
     {"id":"principal-state","name":"principal-state","kind":"enum","values":["active","suspended","erased"]},
-    {"id":"certificate-state","name":"certificate-state","kind":"enum","values":["pending","valid","expired"]},
+    {"id":"certificate-state","name":"certificate-state","kind":"enum","values":[
+        "pending",
+        "valid",
+        "renewing",
+        "expired",
+        "failed"
+      ]},
     {"id":"domain-state","name":"domain-state","kind":"enum","values":["pending","proved"]},
     {"id":"job-state","name":"job-state","kind":"enum","values":[
         "waiting",
@@ -8247,7 +8515,44 @@
     {"id":"desk-page-data","name":"Desk Page Data","kind":"struct","fields":[{"name":"site","type":"publication-row","optional":true},{"name":"posts","type":"list<post-row>"}],"description":"The sections of the writing desk view."},
     {"id":"new-article-page-data","name":"New Article Page Data","kind":"struct","fields":[{"name":"site","type":"publication-row","optional":true},{"name":"categories","type":"list<category-row>"},{"name":"authors","type":"list<author-row>"}],"description":"The sections of the view for a new article."},
     {"id":"edit-article-page-data","name":"Edit Article Page Data","kind":"struct","fields":[{"name":"site","type":"publication-row","optional":true},{"name":"post","type":"post-row","optional":true},{"name":"categories","type":"list<category-row>"},{"name":"authors","type":"list<author-row>"}],"description":"The sections of the view for editing an article."},
-    {"id":"domain-binding","name":"Domain Binding","kind":"struct","fields":[{"name":"host","type":"host"},{"name":"tenant","type":"tenant-id"},{"name":"certificate-state","type":"certificate-state"}],"description":"A domain name bound to a tenant."},
+    {"id":"domain-binding","name":"Domain Binding","kind":"struct","fields":[
+        {
+          "name": "host",
+          "type": "host"
+        },
+        {
+          "name": "tenant",
+          "type": "tenant-id"
+        },
+        {
+          "name": "certificate-state",
+          "type": "certificate-state"
+        },
+        {
+          "name": "binding-state",
+          "type": "domain-binding-state"
+        },
+        {
+          "name": "proof-method",
+          "type": "domain-proof-method"
+        },
+        {
+          "name": "proof-label",
+          "type": "text"
+        },
+        {
+          "name": "proof-token",
+          "type": "text"
+        },
+        {
+          "name": "edge-target",
+          "type": "text"
+        },
+        {
+          "name": "primary",
+          "type": "bool"
+        }
+      ],"description":"A domain name bound to a tenant."},
     {"id":"erasure-receipt","name":"Erasure Receipt","kind":"struct","fields":[{"name":"request","type":"string"},{"name":"principal","type":"principal-id"},{"name":"at","type":"timestamp"},{"name":"records","type":"list<record-id>"},{"name":"changed","type":"list<erased-record>"},{"name":"reached","type":"list<string>"},{"name":"not-reached","type":"list<string>"},{"name":"complete","type":"bool"},{"name":"batches","type":"u32"},{"name":"batch-bound","type":"u64"}],"description":"The receipt of an erasure (PRV-353). reached and not-reached are sentences that name a copy, what happened to it or why it was not reached, and the task that closes the gap; changed names each record changed and the fields cleared, never their values. complete is true only when no copy is left unreached, which is false until the subject key of D-350 is built. batches is the number of commits the erasure took and batch-bound the most records one commit changes. reached also states the restriction of processing that was in force on the principal and each legal hold that kept a record unchanged (PRV-2463); not-reached lists each record a hold kept."},
     {"id":"error-code","name":"Error Code","kind":"enum","values":["unauthenticated","forbidden","not_found","conflict","invalid","throttled","unavailable","internal"],"description":"strata_protocol::api::ErrorCode, as it is written on the wire (snake_case); each has one HTTP status, the one system.generation.errorKinds gives the error kind of the same name."},
     {"id":"event-stream","name":"Event Stream","kind":"struct","fields":[{"name":"tenant","type":"tenant-id"},{"name":"position","type":"u64"}],"description":"A stream of notices, resumable from a position; a notice never carries record contents."},
@@ -8806,6 +9111,48 @@
         "owner",
         "transfer"
       ]
+    },
+    {
+      "id": "domain-binding-state",
+      "name": "domain-binding-state",
+      "kind": "enum",
+      "values": [
+        "requested",
+        "awaiting-approval",
+        "proof-pending",
+        "proof-failed",
+        "verified",
+        "caa-blocked",
+        "issuing",
+        "issue-backoff",
+        "activating",
+        "active",
+        "renewing",
+        "expired",
+        "removing",
+        "removed"
+      ],
+      "description": "The states of the domain-binding-flow machine, in its order."
+    },
+    {
+      "id": "domain-proof-method",
+      "name": "domain-proof-method",
+      "kind": "enum",
+      "values": [
+        "txt",
+        "cname"
+      ],
+      "description": "How the owner proves control of a host: a TXT record at the proof label that holds the token, or a CNAME at the proof label that points at a name the platform controls."
+    },
+    {
+      "id": "signin-mode",
+      "name": "signin-mode",
+      "kind": "enum",
+      "values": [
+        "tenant-host",
+        "platform-domain"
+      ],
+      "description": "Where people sign in: on the tenant's own host, or on the one neutral sign-in domain of the platform (D-9401)."
     }
   ],
   "records": [
@@ -8845,7 +9192,79 @@
           "description": "The writer generation the directory granted the cell for the tenant; a move or a restore changes it before another cell or file may commit (MIG-609)."
         }
       ],"retention":"Until the tenant is deleted or moved.","schemaVersion":1,"scope":"platform","realisation":"target"},
-    {"id":"rec-domain-binding","name":"Domain binding","owner":"control-plane","key":["host"],"fields":[{"name":"host","type":"host"},{"name":"tenant-id","type":"tenant-id","refersTo":"rec-tenant","constraints":{"pattern":"^[a-z][a-z0-9_]*$","maxLength":64},"onDelete":"cascade"},{"name":"certificate-state","type":"certificate-state"},{"name":"taken-down","type":"bool","optional":true}],"retention":"Until the binding is removed (EDG-008).","schemaVersion":1,"scope":"platform","realisation":"target"},
+    {"id":"rec-domain-binding","name":"Domain binding","owner":"control-plane","key":["host"],"fields":[
+        {
+          "name": "host",
+          "type": "host"
+        },
+        {
+          "name": "tenant-id",
+          "type": "tenant-id",
+          "refersTo": "rec-tenant",
+          "constraints": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 64
+          },
+          "onDelete": "cascade"
+        },
+        {
+          "name": "certificate-state",
+          "type": "certificate-state"
+        },
+        {
+          "name": "taken-down",
+          "type": "bool",
+          "optional": true
+        },
+        {
+          "name": "binding-state",
+          "type": "domain-binding-state"
+        },
+        {
+          "name": "proof-method",
+          "type": "domain-proof-method"
+        },
+        {
+          "name": "proof-token-hash",
+          "type": "hash",
+          "description": "The hash of the token the owner publishes; the token itself is shown once."
+        },
+        {
+          "name": "proof-expires-at",
+          "type": "timestamp",
+          "optional": true
+        },
+        {
+          "name": "approved",
+          "type": "bool"
+        },
+        {
+          "name": "primary",
+          "type": "bool"
+        },
+        {
+          "name": "not-after",
+          "type": "timestamp",
+          "optional": true,
+          "description": "The last day of the certificate the edge holds; the expiry monitor reads it (EDG-306)."
+        },
+        {
+          "name": "last-verified-at",
+          "type": "timestamp",
+          "optional": true
+        },
+        {
+          "name": "failed-lookups",
+          "type": "u32",
+          "optional": true,
+          "description": "Daily lookups of the proof that failed in a row (EDG-307)."
+        },
+        {
+          "name": "removed-at",
+          "type": "timestamp",
+          "optional": true
+        }
+      ],"retention":"Until the binding is removed (EDG-008).","schemaVersion":1,"scope":"platform","realisation":"target"},
     {"id":"rec-wake-entry","name":"Wake entry","owner":"control-plane","key":["tenant-id"],"fields":[{"name":"tenant-id","type":"tenant-id","refersTo":"rec-tenant","constraints":{"pattern":"^[a-z][a-z0-9_]*$","maxLength":64},"onDelete":"cascade"},{"name":"due-at","type":"timestamp"}],"retention":"Replaced on every change of the tenant's next due time.","schemaVersion":1,"scope":"platform","realisation":"target"},
     {"id":"rec-principal","name":"Principal","owner":"identity-service","key":["principal-id"],"fields":[{"name":"principal-id","type":"principal-id","refersTo":"principal","role":"subject","constraints":{"pattern":"^[A-Za-z0-9_:.-]+$","maxLength":96},"onDelete":"restrict"},{"name":"kind","type":"principal-kind"},{"name":"state","type":"principal-state"},{"name":"display-name","type":"display-name","personal":"name"},{"name":"email","type":"email-address","personal":"contact"}],"retention":"Until the principal is erased (PRV-353), with the tenant at the latest.","erasure":{"point":"the erasure of the principal (PRV-353), or the removal of the tenant if that comes first"},"schemaVersion":1,"scope":"platform","realisation":"target"},
     {"id":"rec-credential","name":"Credential","owner":"identity-service","key":["credential-id"],"fields":[{"name":"credential-id","type":"credential-id"},{"name":"principal-id","type":"principal-id","refersTo":"principal","role":"subject","constraints":{"pattern":"^[A-Za-z0-9_:.-]+$","maxLength":96},"onDelete":"restrict"},{"name":"kind","type":"credential-kind"},{"name":"secret-hash","type":"hash","personal":"credential"}],"retention":"Until replaced or the principal is erased.","erasure":{"point":"its replacement, or the erasure of the principal"},"schemaVersion":1,"scope":"platform","realisation":"target"},
@@ -20357,6 +20776,39 @@
       "scope": "session",
       "contract": "deliver-view",
       "meter": "meter-requests",
+      "onExceed": "refuse",
+      "error": "throttled",
+      "heldBy": "limit-store"
+    },
+    {
+      "id": "q-bind-domain",
+      "description": "Calls of bind-domain for one tenant.",
+      "scope": "tenant",
+      "contract": "bind-domain",
+      "limit": 20,
+      "window": "1 d",
+      "onExceed": "refuse",
+      "error": "throttled",
+      "heldBy": "limit-store"
+    },
+    {
+      "id": "q-check-domain-binding",
+      "description": "Calls of check-domain-binding for one tenant: each is a lookup of the proof record.",
+      "scope": "tenant",
+      "contract": "check-domain-binding",
+      "limit": 30,
+      "window": "1 h",
+      "onExceed": "refuse",
+      "error": "throttled",
+      "heldBy": "limit-store"
+    },
+    {
+      "id": "q-set-primary-domain",
+      "description": "Calls of set-primary-domain for one tenant.",
+      "scope": "tenant",
+      "contract": "set-primary-domain",
+      "limit": 10,
+      "window": "1 d",
       "onExceed": "refuse",
       "error": "throttled",
       "heldBy": "limit-store"
