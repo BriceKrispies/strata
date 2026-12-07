@@ -295,17 +295,87 @@ What the models do not cover:
 - Several catch-up rounds, the tenant's files, and the region check are described but not
   modelled.
 
+## Checked against the SQLite and PostgreSQL model libraries (WG-6421)
+
+The models above treat a store as perfect. WG-6421 checks the storage claims against Exegra's
+model libraries of the two engines (Exegra `docs/model-libraries.md`), whose machines run beside
+Strata's in one scenario, faults included.
+
+### How the libraries are imported
+
+`specifications/behaviour.jsonc`, section `imports`:
+
+| Import | Library | Alias | Element bound under | Events bound to Strata's |
+|---|---|---|---|---|
+| `use-sqlite-cell` | `sqlite` | `cellsq` | `tenant-database` | `sqlite__p-commit` -> `stb-sq-commit` |
+| `use-postgres-cell` | `postgres` | `cellpg` | `tenant-database` | `postgres__repl-commit` -> `stb-pg-commit`, `postgres__repl-acked` -> `stb-pg-committed` |
+| `use-postgres-directory` | `postgres` | `ctlpg` | `control-database` | `postgres__repl-commit` -> `stb-dir-commit`, `postgres__repl-acked` -> `stb-dir-committed` |
+
+- The two PostgreSQL instances let one scenario hold the control directory and a cell, for example
+  a move from a SQLite cell to a PostgreSQL cell while the directory fails over.
+- A Strata machine selects the instance by the cell's backend. For example `stb-commit-path`
+  sends `stb-sq-commit` to a SQLite cell and `stb-pg-commit` to a PostgreSQL cell.
+- The models are the behaviours `stb-*`. Their claims are `m-stb-*`.
+- `m-sf-rollback-after-expand-served` also runs with its expanding step committed through each
+  library: the scenarios `stb-sf-rollback-after-expand-sqlite` and `-postgres`.
+
+### What exploring found, and what changed
+
+Each row was first explored with the design as written. Where that broke a claim, the defect
+that represents the old design is now the claim's negative, and the specification changed.
+
+| Area | Backend | Break (counterexample) | Change |
+|---|---|---|---|
+| Commit durability | SQLite | `synchronous=NORMAL`: two commits acknowledged, power lost at tick 1, recovered 0 of 2 | STO-6421, D-6421: WAL with `synchronous=FULL` (the code already does this; the specification did not require it) |
+| Commit durability | PostgreSQL | asynchronous standby: two commits replied, primary fails, promoted standby holds 0 | STO-6421, D-6421: a synchronous standby |
+| Move and directory | both | asynchronous directory standby: the switch returns, the target acknowledges a write, the directory fails over and names the fenced source again, and the write is in no named cell | STO-6422, D-6421: the control directory commits synchronously to a standby |
+| Writer fencing | SQLite | a replacement instance that relies on SQLite's file lock writes beside the old instance | STO-6424: open only after the old instance can no longer write |
+| Writer fencing | PostgreSQL | lazy takeover at read committed: the taker loads head 1, the stale append commits head 2, and both commit (write skew) | STO-6423, D-6424: a row lock or serializable isolation. D-6331's grant already prevents the overlap |
+| Durable jobs | PostgreSQL | a late completion and a lease re-grant at read committed both commit, and the job runs after its outcome | STO-6423, D-6424 |
+| Durable jobs | SQLite | a completion that checks its token outside its write transaction gives 2 outcomes | STO-6423 (decide inside BEGIN IMMEDIATE) |
+| Migration step | SQLite | the step beside the serving writer holds the write lock past the writer's busy timeout: SQLITE_BUSY, and the write is refused | MIG-6421, D-6422: the step runs inside the writer switch |
+| Migration step | PostgreSQL | without `lock_timeout` the ALTER TABLE waits for a long reader and the next request queues for ever | MIG-6422, D-6422 |
+| Export | SQLite | position and state read outside one read transaction: manifest at 1, state at 2 | STO-6425 |
+| Export | PostgreSQL | at read committed: manifest at 1, state at 5 | STO-6425: repeatable read, with the position read first |
+| Erasure | PostgreSQL | asynchronous standby: receipt issued, the failover brings the database back. A receipt on the drop request: DROP without FORCE refused (55006), the database still exists | PRV-6421 |
+| D-8312 | PostgreSQL | CREATE DATABASE in a transaction (25001); two pools over the CONNECTION LIMIT during a switch (53300); DROP refused while a fenced pool is open (55006) | STO-6426, STO-6427, D-6423 |
+
+Verified without a design change:
+
+- **SQLite erasure.** The archive is under the tenant key (PRV-3125). The negative is an archive
+  shipped decrypted, the failure mode Q-3 asks about.
+- **SQLite zone restore.** The loss window is the shipping interval (OPS-3124), and a restore
+  reports what it lost (OPS-3122).
+- **The older binary refusing a newer layout step.** This breaks
+  `m-sf-rollback-after-expand-served` on both backends once the expanding step has committed
+  through the library.
+
+What the libraries cannot reach, so it is not explored:
+
+- PostgreSQL row locks. The code's `SELECT ... FOR UPDATE` is therefore checked through its
+  serializable alternative.
+- Continuous archiving and instance point-in-time recovery. The `pgr-*` restore models stay
+  library-free.
+- `max_connections` (Q-6423).
+- SQLite's successful upgrade of a read transaction to a write.
+- Real time.
+
+The migration-wave models (`mw-*`) still use an abstract runner. One library instance is one
+tenant database, and the four tenants of a wave would need four instances per backend. The step
+of one tenant is the `stb-sq-expand` and `stb-pg-expand` models.
+
 ## Open questions for the owner
 
-- **D-8310 and D-8311 are proposed, not decided.** These are the export format with its two
-  profiles, and the cell deployment shape including tenant files on S3-compatible storage
-  instead of EFS.
+- **Q-6421.** Expanding steps that exceed the hold bound once they run inside the switch.
+- **Q-6422.** Which synchronous-standby deployment to use on AWS, and at what cost.
+- **Q-6423.** The capacity of a PostgreSQL cell under a database per tenant.
+- **D-6421 to D-6424 are proposed**, not decided.
 - **Q-3 is still open.** Does Litestream ship a SQLCipher-encrypted file correctly? If not, the
   options are SQLCipher's plaintext header or a WAL shipper built into the cell. A built-in
-  shipper would also give exact journal positions for the gap rule.
-- **The layout inside a PostgreSQL cell.** The options are a schema per tenant, as the code does
-  today, or a database per tenant (better `pg_dump` and drop isolation, more connections). The
-  directory records either one.
+  shipper would also give exact journal positions for the gap rule. An archive that holds the
+  file decrypted breaks `m-stb-sq-erased-tenant-unreadable-in-archive` (PRV-3125).
+- **The layout inside a PostgreSQL cell** is decided: a database per tenant (D-8312). Its
+  lifecycle is D-6423.
 - **Customer-facing promises.** PostgreSQL cells keep a weaker erasure promise (up to the
   configured instance-backup retention). That needs to be in customer terms wherever PostgreSQL
   cells serve tenants.

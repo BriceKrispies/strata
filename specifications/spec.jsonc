@@ -36,6 +36,7 @@
     "failureModes": "behaviour.jsonc",
     "faultModels": "behaviour.jsonc",
     "faults": "behaviour.jsonc",
+    "imports": "behaviour.jsonc",
     "featureFlags": "boundary.jsonc",
     "forms": "boundary.jsonc",
     "functions": "functions.jsonc",
