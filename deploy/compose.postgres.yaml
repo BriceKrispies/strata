@@ -1,0 +1,28 @@
+# A local PostgreSQL for the store swap checks (scripts/postgres-swap.mjs). Written by hand, not
+# generated. Same image as deploy/compose.local-aws.yaml, pinned.
+#
+#   node scripts/postgres-swap.mjs up      start it and wait until it answers
+#   node scripts/postgres-swap.mjs down    stop it (add --volumes to delete its data)
+#
+# Published on loopback only, at STRATA_PG_PORT (default 55432). The superuser `strata` may create
+# databases, which the conformance tests need (one fresh database per case).
+name: "strata-postgres"
+services:
+  postgres:
+    image: "docker.io/library/postgres:17.12-alpine"
+    container_name: "strata-postgres-local"
+    environment:
+      POSTGRES_USER: "strata"
+      POSTGRES_PASSWORD: "strata"
+      POSTGRES_DB: "strata"
+    ports:
+      - "127.0.0.1:${STRATA_PG_PORT:-55432}:5432"
+    volumes:
+      - "strata-postgres-local:/var/lib/postgresql/data"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "strata", "-d", "strata"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  strata-postgres-local: {}

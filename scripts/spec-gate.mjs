@@ -658,6 +658,30 @@ if (withBrowser) {
 }
 
 // ---------------------------------------------------------------------------------------------
+// 5b. PostgreSQL (required, STO-022): the shared adapter suite on PostgreSQL and a tenant copied
+//     SQLite -> PostgreSQL -> SQLite with equal hashes (scripts/postgres-swap.mjs). The gate starts the
+//     local PostgreSQL itself (`postgres-swap.mjs up`, idempotent) unless STRATA_PG_URL names another
+//     server. If no server can be had the step FAILS: a gate that has not run the store on both
+//     backends has not shown that the swap works. Its time counts against the gate's wall budget.
+//     --no-test leaves it out, as it leaves out the tests.
+// ---------------------------------------------------------------------------------------------
+if (noTest) {
+  skipCheck('PostgreSQL swap (adapter suite and round trip)', '--no-test does not repeat it');
+} else {
+  const swapScript = join(root, 'scripts', 'postgres-swap.mjs');
+  const up = process.env.STRATA_PG_URL?.trim()
+    ? run(process.execPath, [swapScript, 'available'], { timeoutMs: PROBE_TIMEOUT_MS })
+    : run(process.execPath, [swapScript, 'up'], { timeoutMs: LONG_TIMEOUT_MS });
+  if (!up.ok) {
+    check('PostgreSQL swap: a PostgreSQL server for the adapter suite', false, `${exitText(up)}: ${lastLine(up.out)}`);
+  } else {
+    const swap = run(process.execPath, [swapScript, 'all', '--gate'], { env: { CARGO_TARGET_DIR: cargoEnv.CARGO_TARGET_DIR }, timeoutMs: LONG_TIMEOUT_MS, interleaved: true });
+    writeFileSync(join(resultsDir, 'postgres-swap.txt'), swap.out);
+    check('PostgreSQL swap: adapter suite on PostgreSQL, SQLite -> PostgreSQL -> SQLite round trip with equal hashes', swap.ok, swap.ok ? '' : `${exitText(swap)}: ${lastLine(swap.out)}`);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
 // 3. Evidence: every started requirement has a passing proof (scripts/gate-evidence.mjs)
 // ---------------------------------------------------------------------------------------------
 // A construction requirement is verified by the Exegra claims that model it, so their verdicts are

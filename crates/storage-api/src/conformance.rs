@@ -14,12 +14,14 @@ use std::collections::BTreeMap;
 use strata_kernel::testkit::*;
 use strata_kernel::*;
 
+mod adapter;
 mod concurrency;
 mod generation;
 pub mod read_differential;
 mod resident;
 mod scope;
 mod statistics;
+pub use adapter::{adapter_suite, Backend};
 pub use concurrency::concurrent_commits_conform;
 mod tiers;
 pub use generation::{
