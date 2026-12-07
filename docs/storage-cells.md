@@ -231,7 +231,7 @@ Model: behaviour `backup-erasure-flow`. Requirements PRV-3123, PRV-3124, PRV-312
 
 ## Deployment shape
 
-D-8311 (proposed), DEP-012, DEP-013, DEP-014, STO-014 and STO-015.
+D-8311 (proposed), DEP-015, DEP-013, DEP-014, STO-014 and STO-015.
 
 | | AWS | Kubernetes |
 |---|---|---|
@@ -251,7 +251,7 @@ Tenant files move from EFS to object storage, addressed by tenant and content ha
 between cells of one region then copies no file bytes.
 
 The current `deploy/aws` (Fargate, one RDS instance holding every tenant as a schema, EFS) does
-not conform (DEP-012) and is replaced. `docs/design/isolation-aws.md` 4.6/4.9 and `README.md`
+not conform (DEP-015) and is replaced. `docs/design/isolation-aws.md` 4.6/4.9 and `README.md`
 describe the old shape and are corrected with it.
 
 ## What was simulated

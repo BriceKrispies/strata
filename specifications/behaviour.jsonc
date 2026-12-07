@@ -17793,7 +17793,304 @@
     {"id":"m-stb-pg-export-is-one-snapshot","kind":"invariant","models":"sto-6425","statement":"On a PostgreSQL cell, the state a tenant export holds is the state at the journal position its manifest records.","evaluate":{"method":"state-invariant","scenarios":["stb-pg-export-during-writes"],"expr":"stb-pg-export.content < 0 || stb-pg-export.content == stb-pg-export.pos","negatives":[{"scenario":"stb-pg-export-during-writes","faults":["defect-stb-pg-export-read-committed"]}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-database-commit"],"faultBasis":"fault"},
     {"id":"m-stb-pg-tenant-database-created","kind":"temporal","models":"sto-6426","statement":"A tenant placed on a PostgreSQL cell gets its own database and is served from it, also when an earlier attempt of the placement created the database.","evaluate":{"method":"eventually","scenarios":["stb-pg-tenant-db-lifecycle","stb-pg-tenant-db-recreated"],"expr":"stb-pg-tenant-db.ready","negatives":[{"scenario":"stb-pg-tenant-db-lifecycle","faults":["defect-stb-pg-create-in-transaction"],"note":"CREATE DATABASE in a transaction block is refused (25001): the tenant never gets its database."},{"scenario":"stb-pg-tenant-db-recreated","faults":["defect-stb-pg-create-exists-fails"],"note":"Taking 42P04 as a failure: the resumed placement never completes."}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-database-commit"],"faultBasis":"fault"},
     {"id":"m-stb-pg-switch-new-colour-connects","kind":"temporal","models":"sto-6427","statement":"At a writer switch on a PostgreSQL cell, the new colour opens its whole pool to the tenant database within the database's connection limit.","evaluate":{"method":"eventually","scenarios":["stb-pg-tenant-db-lifecycle"],"expr":"stb-pg-tenant-db.greenConnected == 2","negatives":[{"scenario":"stb-pg-tenant-db-lifecycle","faults":["defect-stb-pg-switch-keeps-old-pool"],"note":"Both pools together exceed the CONNECTION LIMIT: the new colour is refused (53300)."},{"scenario":"stb-pg-tenant-db-lifecycle","faults":["defect-stb-pg-switch-opens-before-exit"],"note":"Opening as soon as the old pool closed: the old sessions keep their slots until their backends exit (53300)."}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-database-commit"],"faultBasis":"fault"},
-    {"id":"m-stb-pg-removed-tenant-database-dropped","kind":"temporal","models":"sto-6427","statement":"When a tenant leaves a PostgreSQL cell, its database is dropped.","evaluate":{"method":"eventually","scenarios":["stb-pg-tenant-db-lifecycle"],"expr":"stb-pg-tenant-db.dropped","negatives":[{"scenario":"stb-pg-tenant-db-lifecycle","faults":["defect-stb-pg-drop-while-pooled"],"note":"DROP DATABASE is refused while a session is open (55006)."}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-database-commit"],"faultBasis":"fault"}
+    {"id":"m-stb-pg-removed-tenant-database-dropped","kind":"temporal","models":"sto-6427","statement":"When a tenant leaves a PostgreSQL cell, its database is dropped.","evaluate":{"method":"eventually","scenarios":["stb-pg-tenant-db-lifecycle"],"expr":"stb-pg-tenant-db.dropped","negatives":[{"scenario":"stb-pg-tenant-db-lifecycle","faults":["defect-stb-pg-drop-while-pooled"],"note":"DROP DATABASE is refused while a session is open (55006)."}]},"faultModel":"fault-model-operations","assumptions":["a-model-abstraction","a-database-commit"],"faultBasis":"fault"},
+    {
+      "id": "m-rcf-request-one-snapshot",
+      "kind": "invariant",
+      "models": "rcf-001",
+      "statement": "A request finishes under the configuration revision it started under, also when a reload lands while it is in flight.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "rcf-reload-mid-request"
+        ],
+        "expr": "rcf-reload-flow.servedRev == rcf-reload-flow.startedRev",
+        "negatives": [
+          {
+            "scenario": "rcf-reload-mid-request",
+            "faults": [
+              "defect-rcf-request-reads-live"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-rotation",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-rcf-bad-reload-keeps-last-good",
+      "kind": "invariant",
+      "models": "rcf-002",
+      "statement": "The configuration in force is always one that validated: an invalid revision, or one naming a secret the source does not hold, leaves the last good revision in force.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "rcf-bad-reload",
+          "rcf-dangling-reference"
+        ],
+        "expr": "rcf-reload-flow.applied == rcf-reload-flow.lastValid",
+        "negatives": [
+          {
+            "scenario": "rcf-bad-reload",
+            "faults": [
+              "defect-rcf-apply-unvalidated"
+            ]
+          },
+          {
+            "scenario": "rcf-dangling-reference",
+            "faults": [
+              "defect-rcf-apply-unvalidated"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-rotation",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-rcf-bad-reload-alarms",
+      "kind": "temporal",
+      "models": "rcf-003",
+      "statement": "Every invalid revision that reaches a process raises the alarm.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "rcf-bad-reload",
+          "rcf-dangling-reference"
+        ],
+        "expr": "rcf-reload-flow.alarms == rcf-reload-flow.invalidSeen",
+        "negatives": [
+          {
+            "scenario": "rcf-bad-reload",
+            "faults": [
+              "defect-rcf-refuse-silently"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-rotation",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-rcf-no-refusal-in-overlap",
+      "kind": "temporal",
+      "models": "rcf-004",
+      "statement": "No request, token, connection, sealed value, sign-in callback or webhook delivery is refused because of a routine rotation while it is inside that rotation's overlap window: signing keys, database credentials, sealing keys, identity provider client secrets and webhook secrets.",
+      "evaluate": {
+        "method": "never",
+        "scenarios": [
+          "rcf-sk-rotation",
+          "rcf-db-rotation",
+          "rcf-db-double-rotation",
+          "rcf-key-rotation",
+          "rcf-idp-secret-rotation",
+          "rcf-wh-rotation"
+        ],
+        "occurs": {
+          "event": "rcf-overlap-refused"
+        },
+        "negatives": [
+          {
+            "scenario": "rcf-sk-rotation",
+            "faults": [
+              "defect-rcf-sk-activate-on-publish"
+            ]
+          },
+          {
+            "scenario": "rcf-sk-rotation",
+            "faults": [
+              "defect-rcf-sk-drop-previous"
+            ]
+          },
+          {
+            "scenario": "rcf-db-rotation",
+            "faults": [
+              "defect-rcf-db-in-place"
+            ]
+          },
+          {
+            "scenario": "rcf-db-double-rotation",
+            "faults": [
+              "defect-rcf-db-rotate-unconverged"
+            ]
+          },
+          {
+            "scenario": "rcf-key-rotation",
+            "faults": [
+              "defect-rcf-key-activate-early"
+            ]
+          },
+          {
+            "scenario": "rcf-idp-secret-rotation",
+            "faults": [
+              "defect-rcf-idp-retire-old-early"
+            ]
+          },
+          {
+            "scenario": "rcf-wh-rotation",
+            "faults": [
+              "defect-rcf-wh-drop-previous"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-rotation",
+      "assumptions": [
+        "a-model-abstraction",
+        "a-tick"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-rcf-retired-key-never-seals",
+      "kind": "invariant",
+      "models": "rcf-005",
+      "statement": "No value is sealed under a retired key, also when a process applies the key ring late.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "rcf-key-retire-late-process",
+          "rcf-key-rotation"
+        ],
+        "expr": "rcf-keyring-flow.sealKey > rcf-keyring-flow.retiredAtSeal",
+        "negatives": [
+          {
+            "scenario": "rcf-key-retire-late-process",
+            "faults": [
+              "defect-rcf-key-retire-unchecked"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-rotation",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-rcf-rotation-completes",
+      "kind": "temporal",
+      "models": "rcf-006",
+      "statement": "A sealing key rotation completes: the re-wrap job empties the backlog of the old key and the old key is retired.",
+      "evaluate": {
+        "method": "eventually",
+        "scenarios": [
+          "rcf-key-rotation",
+          "rcf-key-retire-late-process"
+        ],
+        "expr": "rcf-keyring-flow.retiredUpTo == 1 && rcf-keyring-flow.pending == 0",
+        "negatives": [
+          {
+            "scenario": "rcf-key-rotation",
+            "faults": [
+              "defect-rcf-rewrap-stopped"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-rotation",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "restatement"
+    },
+    {
+      "id": "m-rcf-idp-signin-against-current-entry",
+      "kind": "invariant",
+      "models": "rcf-009",
+      "statement": "A sign-in callback is redeemed only under the provider entry as it stands at the callback: when the entry it started under was removed or repointed to another issuer or client, the person is asked to start again.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "rcf-idp-repointed",
+          "rcf-idp-removed"
+        ],
+        "expr": "rcf-idp-flow.accEntryPresent && rcf-idp-flow.accEntryIssuer == rcf-idp-flow.accTokenIssuer",
+        "negatives": [
+          {
+            "scenario": "rcf-idp-repointed",
+            "faults": [
+              "defect-rcf-idp-stale-entry-a"
+            ]
+          },
+          {
+            "scenario": "rcf-idp-removed",
+            "faults": [
+              "defect-rcf-idp-stale-entry-a"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-rotation",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-rcf-idp-change-keeps-signins",
+      "kind": "temporal",
+      "models": "rcf-010",
+      "statement": "Adding an identity provider entry while people sign in fails no sign-in in progress with another provider.",
+      "evaluate": {
+        "method": "never",
+        "scenarios": [
+          "rcf-idp-added-during-signin"
+        ],
+        "occurs": {
+          "event": "rcf-overlap-refused"
+        },
+        "negatives": [
+          {
+            "scenario": "rcf-idp-added-during-signin",
+            "faults": [
+              "defect-rcf-idp-reload-drops-pending"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-rotation",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-rcf-identity-keyed-by-issuer",
+      "kind": "invariant",
+      "models": "rcf-011",
+      "statement": "An identity is never found under another issuer: when a provider id is repointed to a new issuer, a subject of the new issuer that equals a subject of the old one does not reach the old principal.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "rcf-idp-repointed"
+        ],
+        "expr": "rcf-idp-flow.reachedIssuer == 'none' || rcf-idp-flow.reachedIssuer == rcf-idp-flow.tokIss",
+        "negatives": [
+          {
+            "scenario": "rcf-idp-repointed",
+            "faults": [
+              "defect-rcf-idp-link-by-label-a"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-rotation",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    }
   ],
   "uiScenarios": [
     {"id":"ui-front-page","name":"The front page shows the featured essay and the earlier ones","verifies":["cms-002","cms-003"],"description":"Journey of tests/e2e/site.spec.js, the test named \"the front page shows the featured essay and the earlier ones\". Hand-written test keeps: that the first of the earlier essays is \"The Second Hundred Hours\" (position among siblings); the full-page screenshot, which asserts nothing.","steps":[{"goto":{"screen":"screen-front-page"}},{"expectTitle":{"text":"Fieldnotes"}},{"expectRole":{"role":"heading","level":1,"name":"Fieldnotes"}},{"expectRole":{"role":"heading","level":2,"name":"The Jig Is the Work"}},{"expectCount":{"role":"article","within":{"role":"region","name":"Earlier essays"},"count":5}},{"expectNoText":{"text":"Notes Toward a Workbench"}},{"expectRole":{"role":"img","namePattern":"plywood fixture holding a chair leg"}},{"expectAttribute":{"attribute":"data-accent","value":"moss"}}]},
@@ -27480,7 +27777,500 @@
     {"id":"stb-tenant-removed","name":"Tenant database removed","description":"The tenant leaves the cell (a move after its retention, an erasure, the end of a restore window): its database is dropped."},
     {"id":"stb-tenant-opened","name":"Tenant opened by a cell process","description":"A process of a SQLite cell opens the tenant: the key service unwraps its data key, which the process holds in memory (D-8305, STO-019)."},
     {"id":"stb-key-dropped","name":"Fenced processes dropped the tenant key","description":"Every process that held the unwrapped data key of the erased tenant has been fenced and has dropped the key."},
-    {"id":"stb-copy-read","name":"A copy of the tenant file is read","description":"A process tries to read a copy of the tenant file: holder is the process that opened the tenant before the erasure, reading the live file.","payload":[{"name":"who","type":"string"}]}
+    {"id":"stb-copy-read","name":"A copy of the tenant file is read","description":"A process tries to read a copy of the tenant file: holder is the process that opened the tenant before the erasure, reading the live file.","payload":[{"name":"who","type":"string"}]},
+    {
+      "id": "rcf-overlap-refused",
+      "name": "A request is refused because of a rotation inside its overlap window",
+      "description": "The outcome RCF-004 forbids: a request, token, connection or delivery made with a key, credential or secret that its rotation still promises to honour is refused. kind names the rotation (signing-key, database-credential, data-key, idp-client-secret, webhook-secret, provider-change).",
+      "payload": [
+        {
+          "name": "kind",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "rcf-source-changed",
+      "name": "The configuration source holds a new revision",
+      "description": "A process sees a new revision, by its watch on mounted files or its poll of the secret store. wellFormed is false when the revision fails validation (a malformed or unknown field, a value out of range, a change to a start-only setting); refsResolve is false when it names a secret the source does not hold.",
+      "payload": [
+        {
+          "name": "rev",
+          "type": "u32"
+        },
+        {
+          "name": "wellFormed",
+          "type": "bool"
+        },
+        {
+          "name": "refsResolve",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": "rcf-request-start",
+      "name": "A request starts",
+      "description": "A request begins; it pins the configuration snapshot that is applied at that moment.",
+      "payload": [
+        {
+          "name": "req",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-request-end",
+      "name": "A request finishes",
+      "payload": [
+        {
+          "name": "req",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-reload-applied",
+      "name": "A configuration revision is applied",
+      "payload": [
+        {
+          "name": "rev",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-reload-refused",
+      "name": "A configuration revision is refused and the alarm raised",
+      "description": "The alarm config.reload.refused: the revision, the source and the reason, never a secret value.",
+      "payload": [
+        {
+          "name": "rev",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-request-served",
+      "name": "A request is answered under a configuration revision",
+      "payload": [
+        {
+          "name": "rev",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-sk-publish",
+      "name": "A new signing key is published",
+      "description": "The key is added to the published key set (GET /.well-known/jwks.json) and verifies from now on; it does not sign yet.",
+      "payload": [
+        {
+          "name": "kid",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-sk-activate",
+      "name": "A published signing key starts to sign",
+      "description": "Allowed once the key has been published for at least the longest time a relying party may cache the key set.",
+      "payload": [
+        {
+          "name": "kid",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-sk-retire",
+      "name": "The previous signing key is removed from the key set",
+      "description": "tokensExpired: the longest token lifetime plus the clock skew has passed since the key last signed.",
+      "payload": [
+        {
+          "name": "kid",
+          "type": "u32"
+        },
+        {
+          "name": "tokensExpired",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": "rcf-jwks-refresh",
+      "name": "A relying party refreshes its copy of the key set",
+      "payload": [
+        {
+          "name": "verifier",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "rcf-sk-sign",
+      "name": "The identity service signs a token",
+      "payload": [
+        {
+          "name": "req",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-sk-token",
+      "name": "A token is presented to a relying party",
+      "payload": [
+        {
+          "name": "kid",
+          "type": "u32"
+        },
+        {
+          "name": "expired",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": "rcf-sk-accepted",
+      "name": "The relying party accepts the token",
+      "payload": [
+        {
+          "name": "kid",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-sk-refused",
+      "name": "The relying party refuses the token",
+      "payload": [
+        {
+          "name": "kid",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-db-rotate",
+      "name": "The database credential is rotated",
+      "description": "The rotation job (AWS Secrets Manager rotation, or the Kubernetes rotation job) sets a new password on the user that is not in use and makes it the current one in the secret.",
+      "payload": [
+        {
+          "name": "pw",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-db-reload",
+      "name": "A process applies the current database secret",
+      "description": "The pool takes the new credential for every connection it opens from now on; open connections are recycled as they come back idle or reach their lifetime.",
+      "payload": [
+        {
+          "name": "proc",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "rcf-db-query",
+      "name": "A request uses the pool",
+      "description": "fresh: the pool opens a new connection for it (an open connection is already authenticated and stays valid).",
+      "payload": [
+        {
+          "name": "fresh",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": "rcf-db-served",
+      "name": "The request gets a connection",
+      "payload": [
+        {
+          "name": "user",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "rcf-db-rotation-deferred",
+      "name": "A rotation is deferred until every process uses the current credential",
+      "payload": [
+        {
+          "name": "pw",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-key-introduce",
+      "name": "A new key is added to the key ring",
+      "description": "Held for opening; not used to seal yet.",
+      "payload": [
+        {
+          "name": "kid",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-key-reload",
+      "name": "A process applies the key ring",
+      "payload": [
+        {
+          "name": "proc",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "rcf-key-activate",
+      "name": "A held key becomes the key that seals",
+      "payload": [
+        {
+          "name": "kid",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-key-seal",
+      "name": "A process seals a value",
+      "payload": [
+        {
+          "name": "proc",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "rcf-key-open",
+      "name": "A process opens the value sealed last",
+      "payload": [
+        {
+          "name": "proc",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "rcf-key-rewrap",
+      "name": "The background job re-wraps values under the active key",
+      "payload": [
+        {
+          "name": "n",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-key-retire",
+      "name": "A key is retired",
+      "description": "Retired: removed from the ring; it neither seals nor opens.",
+      "payload": [
+        {
+          "name": "kid",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-key-opened",
+      "name": "A value is opened",
+      "payload": [
+        {
+          "name": "kid",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-key-refused",
+      "name": "A value is refused",
+      "payload": [
+        {
+          "name": "kid",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-key-deferred",
+      "name": "A key step is deferred",
+      "description": "An activation waits until every process holds the key; a retirement waits until no value is sealed under the key and every process seals under a later one.",
+      "payload": [
+        {
+          "name": "kid",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-idp-reload",
+      "name": "A process applies a revision of the identity provider entries of a tenant",
+      "description": "The entries of the tenant: provider corp (its issuer, client id and the client secret version it uses) and provider acme (issuer okta, client c9), each present or removed.",
+      "payload": [
+        {
+          "name": "corpPresent",
+          "type": "bool"
+        },
+        {
+          "name": "corpIssuer",
+          "type": "string"
+        },
+        {
+          "name": "corpClient",
+          "type": "string"
+        },
+        {
+          "name": "corpSecret",
+          "type": "u32"
+        },
+        {
+          "name": "acmePresent",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": "rcf-idp-secret-added",
+      "name": "A second client secret is created at the identity provider",
+      "description": "Okta keeps two client secrets of an application active at once; Keycloak keeps the rotated secret valid for a set time under its client secret rotation policy.",
+      "payload": [
+        {
+          "name": "secret",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-idp-retire-old",
+      "name": "The old client secret is revoked at the identity provider",
+      "description": "The rotation job revokes it, only after every process uses the new one.",
+      "payload": [
+        {
+          "name": "secret",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-signin-start",
+      "name": "A person starts a sign-in with a provider",
+      "payload": [
+        {
+          "name": "user",
+          "type": "string"
+        },
+        {
+          "name": "provider",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "rcf-signin-callback",
+      "name": "The provider sends the person back with a code",
+      "description": "issuer and sub are those of the identity token the code is redeemed for.",
+      "payload": [
+        {
+          "name": "user",
+          "type": "string"
+        },
+        {
+          "name": "issuer",
+          "type": "string"
+        },
+        {
+          "name": "sub",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "rcf-signin-accepted",
+      "name": "The sign-in completes",
+      "payload": [
+        {
+          "name": "user",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "rcf-signin-restart",
+      "name": "The person is asked to start the sign-in again",
+      "description": "The provider entry the sign-in started under was removed, or its issuer or client changed: the callback is not redeemed.",
+      "payload": [
+        {
+          "name": "user",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "rcf-signin-refused",
+      "name": "The sign-in is refused",
+      "payload": [
+        {
+          "name": "user",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "rcf-wh-rotate",
+      "name": "The secret of an inbound webhook endpoint is rotated",
+      "payload": [
+        {
+          "name": "secret",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-wh-overlap-ends",
+      "name": "The overlap of a webhook secret rotation ends",
+      "payload": [
+        {
+          "name": "secret",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-wh-delivery",
+      "name": "A signed inbound delivery arrives",
+      "description": "secret: the secret the sender signed with.",
+      "payload": [
+        {
+          "name": "secret",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-wh-accepted",
+      "name": "The delivery is accepted",
+      "payload": [
+        {
+          "name": "secret",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "id": "rcf-wh-refused",
+      "name": "The delivery is refused",
+      "payload": [
+        {
+          "name": "secret",
+          "type": "u32"
+        }
+      ]
+    }
   ],
   "behaviors": [
     {"id":"emailed-link-flow","name":"Emailed link","subject":"identity-service","initial":"ml-idle","description":"One sign-in link: issued, presented, accepted once in the requesting browser within its lifetime of 15 ticks.","variables":[{"name":"issuedAt","type":"number","initial":0},{"name":"sessions","type":"number","initial":0}],"states":[{"id":"ml-idle","name":"No link"},{"id":"ml-pending","name":"Link issued"},{"id":"ml-used","name":"Link used"}],"transitions":[{"id":"ml-issue","from":"ml-idle","to":"ml-pending","on":"ml-requested","effects":[{"set":"issuedAt","to":"time"},{"emit":"ml-mailed"}]},{"id":"ml-accept-unchecked","from":"ml-pending","to":"ml-used","on":"ml-presented","faultOnly":true,"guard":"event.token == 'good'","description":"Defect: accepts the right token without checking lifetime or browser.","effects":[{"set":"sessions","to":"sessions + 1"},{"emit":"ml-session-issued"}]},{"id":"ml-accept-untimed","from":"ml-pending","to":"ml-used","on":"ml-presented","faultOnly":true,"guard":"event.token == 'good' && event.browser == 'requester'","description":"Defect: accepts the right token without checking lifetime or browser.","effects":[{"set":"sessions","to":"sessions + 1"},{"emit":"ml-session-issued"}]},{"id":"ml-accept-unbrowsed","from":"ml-pending","to":"ml-used","on":"ml-presented","faultOnly":true,"guard":"event.token == 'good' && time - issuedAt <= 15","description":"Defect: accepts the right token without checking lifetime or browser.","effects":[{"set":"sessions","to":"sessions + 1"},{"emit":"ml-session-issued"}]},{"id":"ml-accept","from":"ml-pending","to":"ml-used","on":"ml-presented","guard":"event.token == 'good' && event.browser == 'requester' && time - issuedAt <= 15","effects":[{"set":"sessions","to":"sessions + 1"},{"emit":"ml-session-issued"}]},{"id":"ml-refuse-pending","from":"ml-pending","to":"ml-pending","on":"ml-presented","effects":[{"emit":"ml-refused"}]},{"id":"ml-accept-again","from":"ml-used","to":"ml-used","on":"ml-presented","faultOnly":true,"description":"Defect: accepts a link that was already used.","effects":[{"set":"sessions","to":"sessions + 1"},{"emit":"ml-session-issued"}]},{"id":"ml-refuse-used","from":"ml-used","to":"ml-used","on":"ml-presented","effects":[{"emit":"ml-refused"}]}],"realisation":"target"},
@@ -78958,7 +79748,2480 @@
     {"id":"stb-pg-erasure","name":"Erasure of a tenant database on a PostgreSQL cell","subject":"control-plane","initial":"stb-pe-running","description":"The erasure of one tenant on a PostgreSQL cell drops its database (D-8312) WITH (FORCE), the tenant being fenced, and issues the receipt only once the drop returned without the replication WARNING under the setup of STO-6421 (PRV-6421; the wait for instance backups of PRV-3123 is the model backup-erasure-flow). A drop returned with the WARNING, or one that waited when the primary restarted, is confirmed by a later commit of the coordinator before the receipt. A failover to a standby that lacks the drop brings the database back (resurrected).","variables":[{"name":"receipt","type":"boolean","initial":false},{"name":"dropped","type":"boolean","initial":false},{"name":"unknown","type":"boolean","initial":false},{"name":"resurrected","type":"boolean","initial":false}],"states":[{"id":"stb-pe-running","name":"Running"}],"transitions":[{"id":"stb-pe-receipt-on-request","from":"stb-pe-running","to":"stb-pe-running","on":"stb-tenant-erased","faultOnly":true,"description":"Defect: the receipt is issued when the drop is asked for, without FORCE and without waiting for it.","effects":[{"emit":"cellpg__drop-db","payload":{"force":"false","own":"false"}},{"set":"receipt","to":"true"}]},{"id":"stb-pe-erase","from":"stb-pe-running","to":"stb-pe-running","on":"stb-tenant-erased","effects":[{"emit":"cellpg__drop-db","payload":{"force":"true","own":"false"}}]},{"id":"stb-pe-dropped","from":"stb-pe-running","to":"stb-pe-running","on":"cellpg__db-dropped","description":"The drop is a commit that the standby must receive.","effects":[{"set":"dropped","to":"true"},{"emit":"stb-pg-commit"}]},{"id":"stb-pe-receipt-warned","from":"stb-pe-running","to":"stb-pe-running","on":"stb-pg-committed","guard":"dropped && event.warning","faultOnly":true,"description":"Defect: the receipt is issued on a drop returned with the replication WARNING.","effects":[{"set":"receipt","to":"true"}]},{"id":"stb-pe-warned","from":"stb-pe-running","to":"stb-pe-running","on":"stb-pg-committed","guard":"dropped && event.warning","description":"The drop is only local: no receipt; the coordinator confirms it with a later commit.","effects":[{"set":"unknown","to":"true"}]},{"id":"stb-pe-durable","from":"stb-pe-running","to":"stb-pe-running","on":"stb-pg-committed","guard":"dropped","effects":[{"set":"receipt","to":"true"}]},{"id":"stb-pe-receipt-after-restart","from":"stb-pe-running","to":"stb-pe-running","on":"cellpg__primary-restarted","guard":"dropped","faultOnly":true,"description":"Defect: after the primary restarts, the coordinator finds the database gone and issues the receipt.","effects":[{"set":"receipt","to":"true"}]},{"id":"stb-pe-restarted","from":"stb-pe-running","to":"stb-pe-running","on":"cellpg__primary-restarted","guard":"dropped","description":"The drop waited when the primary restarted: the coordinator commits again and issues the receipt when that commit returns.","effects":[{"emit":"stb-pg-commit"}]},{"id":"stb-pe-failover-kept","from":"stb-pe-running","to":"stb-pe-running","on":"cellpg__promoted","guard":"event.count >= 1","effects":[]},{"id":"stb-pe-failover-lost","from":"stb-pe-running","to":"stb-pe-running","on":"cellpg__promoted","guard":"event.count < 1","description":"The promoted standby lacks the drop: the tenant database exists again.","effects":[{"set":"resurrected","to":"true"}]}]},
     {"id":"stb-sq-export","name":"Tenant export on a SQLite cell","subject":"control-plane","initial":"stb-sx-running","description":"A tenant export reads the journal position for its manifest and then the state, in one read transaction on the tenant file (cellsq__wal), so a commit made meanwhile is in neither. pos is the position the manifest records, content the position of the state read.","variables":[{"name":"pos","type":"number","initial":-1},{"name":"content","type":"number","initial":-1},{"name":"reads","type":"number","initial":0}],"states":[{"id":"stb-sx-running","name":"Running"}],"transitions":[{"id":"stb-sx-autocommit","from":"stb-sx-running","to":"stb-sx-running","on":"stb-export-requested","guard":"event.backend == 'sqlite'","faultOnly":true,"description":"Defect: the position and the state are read in separate statements, outside one read transaction.","effects":[{"emit":"cellsq__read"},{"emit":"cellsq__read","after":2,"source":{"kind":"assumed","ref":"a-tick"}}]},{"id":"stb-sx-start","from":"stb-sx-running","to":"stb-sx-running","on":"stb-export-requested","guard":"event.backend == 'sqlite'","effects":[{"emit":"cellsq__read-begin"},{"emit":"cellsq__read","after":2,"source":{"kind":"assumed","ref":"a-tick"}},{"emit":"cellsq__read-end","after":3,"source":{"kind":"assumed","ref":"a-tick"}}]},{"id":"stb-sx-pos","from":"stb-sx-running","to":"stb-sx-running","on":"cellsq__read-result","guard":"reads == 0","effects":[{"set":"pos","to":"event.rows"},{"set":"reads","to":"1"}]},{"id":"stb-sx-content","from":"stb-sx-running","to":"stb-sx-running","on":"cellsq__read-result","guard":"reads == 1","effects":[{"set":"content","to":"event.rows"},{"set":"reads","to":"2"}]}]},
     {"id":"stb-pg-export","name":"Tenant export on a PostgreSQL cell","subject":"control-plane","initial":"stb-px-running","description":"A tenant export reads the journal position (key a) and then the state (key b) in one repeatable-read transaction on the tenant database (cellpg__mvcc); its snapshot is taken at its first read, which is the read of the position. pos and content are what the two reads returned.","variables":[{"name":"pos","type":"number","initial":-1},{"name":"content","type":"number","initial":-1}],"states":[{"id":"stb-px-running","name":"Running"}],"transitions":[{"id":"stb-px-read-committed","from":"stb-px-running","to":"stb-px-running","on":"stb-export-requested","guard":"event.backend == 'postgresql'","faultOnly":true,"description":"Defect: the export runs at read committed, a snapshot per statement.","effects":[{"emit":"cellpg__begin","payload":{"tx":"'t1'","level":"'rc'"}},{"emit":"cellpg__read","payload":{"tx":"'t1'","key":"'a'"},"after":1,"source":{"kind":"assumed","ref":"a-tick"}},{"emit":"cellpg__read","payload":{"tx":"'t1'","key":"'b'"},"after":3,"source":{"kind":"assumed","ref":"a-tick"}},{"emit":"cellpg__commit","payload":{"tx":"'t1'"},"after":4,"source":{"kind":"assumed","ref":"a-tick"}}]},{"id":"stb-px-start","from":"stb-px-running","to":"stb-px-running","on":"stb-export-requested","guard":"event.backend == 'postgresql'","effects":[{"emit":"cellpg__begin","payload":{"tx":"'t1'","level":"'rr'"}},{"emit":"cellpg__read","payload":{"tx":"'t1'","key":"'a'"},"after":1,"source":{"kind":"assumed","ref":"a-tick"}},{"emit":"cellpg__read","payload":{"tx":"'t1'","key":"'b'"},"after":3,"source":{"kind":"assumed","ref":"a-tick"}},{"emit":"cellpg__commit","payload":{"tx":"'t1'"},"after":4,"source":{"kind":"assumed","ref":"a-tick"}}]},{"id":"stb-px-pos","from":"stb-px-running","to":"stb-px-running","on":"cellpg__read-result","guard":"event.tx == 't1' && event.key == 'a'","effects":[{"set":"pos","to":"event.value"}]},{"id":"stb-px-content","from":"stb-px-running","to":"stb-px-running","on":"cellpg__read-result","guard":"event.tx == 't1' && event.key == 'b'","effects":[{"set":"content","to":"event.value"}]}]},
-    {"id":"stb-pg-tenant-db","name":"A tenant database on a PostgreSQL cell","subject":"postgres-adapter","initial":"stb-ptd-running","description":"One tenant database (D-8312, cellpg__database) whose CONNECTION LIMIT, 2, is the tenant's connection quota (STO-006): created outside a transaction block (a database an earlier attempt of the same placement created, 42P04, is taken as created), then opened by the serving colour's pool (n1, n2). At a writer switch the fenced colour closes its pool as part of its drain, and the new colour opens its own (g1, g2) only once the server has ended the old sessions' backends, since a closed session keeps its slot until then. When the tenant leaves, the processes fenced on it close their pools and the database is dropped WITH (FORCE) (D-6423).","variables":[{"name":"placing","type":"boolean","initial":false},{"name":"ready","type":"boolean","initial":false},{"name":"switching","type":"boolean","initial":false},{"name":"exited","type":"number","initial":0},{"name":"greenConnected","type":"number","initial":0},{"name":"refused","type":"number","initial":0},{"name":"dropped","type":"boolean","initial":false}],"states":[{"id":"stb-ptd-running","name":"Running"}],"transitions":[{"id":"stb-ptd-create-in-tx","from":"stb-ptd-running","to":"stb-ptd-running","on":"stb-tenant-placed","faultOnly":true,"description":"Defect: the database is created in the transaction that initialises the tenant.","effects":[{"set":"placing","to":"true"},{"emit":"cellpg__create-db","payload":{"inTx":"true","limit":"2"}}]},{"id":"stb-ptd-create","from":"stb-ptd-running","to":"stb-ptd-running","on":"stb-tenant-placed","effects":[{"set":"placing","to":"true"},{"emit":"cellpg__create-db","payload":{"inTx":"false","limit":"2"}}]},{"id":"stb-ptd-created","from":"stb-ptd-running","to":"stb-ptd-running","on":"cellpg__db-created","guard":"placing","effects":[{"emit":"cellpg__connect","payload":{"conn":"'n1'","other":"false"}},{"emit":"cellpg__connect","payload":{"conn":"'n2'","other":"false"},"after":1,"source":{"kind":"assumed","ref":"a-tick"}}]},{"id":"stb-ptd-exists-fails","from":"stb-ptd-running","to":"stb-ptd-running","on":"cellpg__db-exists","guard":"placing","faultOnly":true,"description":"Defect: 42P04 is taken as a failure of the placement, which never completes.","effects":[]},{"id":"stb-ptd-exists","from":"stb-ptd-running","to":"stb-ptd-running","on":"cellpg__db-exists","guard":"placing","description":"An earlier attempt of this placement created the database: the step finds it and goes on (STO-6426).","effects":[{"emit":"cellpg__connect","payload":{"conn":"'n1'","other":"false"}},{"emit":"cellpg__connect","payload":{"conn":"'n2'","other":"false"},"after":1,"source":{"kind":"assumed","ref":"a-tick"}}]},{"id":"stb-ptd-blue","from":"stb-ptd-running","to":"stb-ptd-running","on":"cellpg__connected","guard":"event.conn == 'n1' || event.conn == 'n2'","effects":[{"set":"ready","to":"true"}]},{"id":"stb-ptd-green","from":"stb-ptd-running","to":"stb-ptd-running","on":"cellpg__connected","guard":"event.conn == 'g1' || event.conn == 'g2'","effects":[{"set":"greenConnected","to":"greenConnected + 1"}]},{"id":"stb-ptd-refused","from":"stb-ptd-running","to":"stb-ptd-running","on":"cellpg__too-many-connections","effects":[{"set":"refused","to":"refused + 1"}]},{"id":"stb-ptd-switch-keep-pool","from":"stb-ptd-running","to":"stb-ptd-running","on":"stb-colour-switch","faultOnly":true,"description":"Defect: the new colour opens its pool while the fenced colour keeps its own.","effects":[{"emit":"cellpg__connect","payload":{"conn":"'g1'","other":"false"}},{"emit":"cellpg__connect","payload":{"conn":"'g2'","other":"false"},"after":1,"source":{"kind":"assumed","ref":"a-tick"}}]},{"id":"stb-ptd-switch-early","from":"stb-ptd-running","to":"stb-ptd-running","on":"stb-colour-switch","faultOnly":true,"description":"Defect: the new colour opens its pool as soon as the fenced colour closed its connections, before the server ended their backends.","effects":[{"emit":"cellpg__disconnect","payload":{"conn":"'n1'","other":"false"}},{"emit":"cellpg__disconnect","payload":{"conn":"'n2'","other":"false"}},{"emit":"cellpg__connect","payload":{"conn":"'g1'","other":"false"},"after":1,"source":{"kind":"assumed","ref":"a-tick"}},{"emit":"cellpg__connect","payload":{"conn":"'g2'","other":"false"},"after":2,"source":{"kind":"assumed","ref":"a-tick"}}]},{"id":"stb-ptd-switch","from":"stb-ptd-running","to":"stb-ptd-running","on":"stb-colour-switch","effects":[{"set":"switching","to":"true"},{"emit":"cellpg__disconnect","payload":{"conn":"'n1'","other":"false"}},{"emit":"cellpg__disconnect","payload":{"conn":"'n2'","other":"false"}}]},{"id":"stb-ptd-old-gone","from":"stb-ptd-running","to":"stb-ptd-running","on":"cellpg__backend-exited","guard":"switching && exited == 1 && (event.conn == 'n1' || event.conn == 'n2')","description":"The server has ended both backends of the fenced pool: the new colour opens its own.","effects":[{"set":"exited","to":"2"},{"set":"switching","to":"false"},{"emit":"cellpg__connect","payload":{"conn":"'g1'","other":"false"},"after":1,"source":{"kind":"assumed","ref":"a-tick"}},{"emit":"cellpg__connect","payload":{"conn":"'g2'","other":"false"},"after":2,"source":{"kind":"assumed","ref":"a-tick"}}]},{"id":"stb-ptd-old-exited","from":"stb-ptd-running","to":"stb-ptd-running","on":"cellpg__backend-exited","guard":"switching && (event.conn == 'n1' || event.conn == 'n2')","effects":[{"set":"exited","to":"exited + 1"}]},{"id":"stb-ptd-drop-pooled","from":"stb-ptd-running","to":"stb-ptd-running","on":"stb-tenant-removed","faultOnly":true,"description":"Defect: the database is dropped without FORCE while a fenced process keeps its pool.","effects":[{"emit":"cellpg__drop-db","payload":{"force":"false","own":"false"}}]},{"id":"stb-ptd-remove","from":"stb-ptd-running","to":"stb-ptd-running","on":"stb-tenant-removed","effects":[{"emit":"cellpg__disconnect","payload":{"conn":"'g1'","other":"false"}},{"emit":"cellpg__disconnect","payload":{"conn":"'g2'","other":"false"}},{"emit":"cellpg__drop-db","payload":{"force":"true","own":"false"},"after":1,"source":{"kind":"assumed","ref":"a-tick"}}]},{"id":"stb-ptd-dropped","from":"stb-ptd-running","to":"stb-ptd-running","on":"cellpg__db-dropped","effects":[{"set":"dropped","to":"true"}]}]}
+    {"id":"stb-pg-tenant-db","name":"A tenant database on a PostgreSQL cell","subject":"postgres-adapter","initial":"stb-ptd-running","description":"One tenant database (D-8312, cellpg__database) whose CONNECTION LIMIT, 2, is the tenant's connection quota (STO-006): created outside a transaction block (a database an earlier attempt of the same placement created, 42P04, is taken as created), then opened by the serving colour's pool (n1, n2). At a writer switch the fenced colour closes its pool as part of its drain, and the new colour opens its own (g1, g2) only once the server has ended the old sessions' backends, since a closed session keeps its slot until then. When the tenant leaves, the processes fenced on it close their pools and the database is dropped WITH (FORCE) (D-6423).","variables":[{"name":"placing","type":"boolean","initial":false},{"name":"ready","type":"boolean","initial":false},{"name":"switching","type":"boolean","initial":false},{"name":"exited","type":"number","initial":0},{"name":"greenConnected","type":"number","initial":0},{"name":"refused","type":"number","initial":0},{"name":"dropped","type":"boolean","initial":false}],"states":[{"id":"stb-ptd-running","name":"Running"}],"transitions":[{"id":"stb-ptd-create-in-tx","from":"stb-ptd-running","to":"stb-ptd-running","on":"stb-tenant-placed","faultOnly":true,"description":"Defect: the database is created in the transaction that initialises the tenant.","effects":[{"set":"placing","to":"true"},{"emit":"cellpg__create-db","payload":{"inTx":"true","limit":"2"}}]},{"id":"stb-ptd-create","from":"stb-ptd-running","to":"stb-ptd-running","on":"stb-tenant-placed","effects":[{"set":"placing","to":"true"},{"emit":"cellpg__create-db","payload":{"inTx":"false","limit":"2"}}]},{"id":"stb-ptd-created","from":"stb-ptd-running","to":"stb-ptd-running","on":"cellpg__db-created","guard":"placing","effects":[{"emit":"cellpg__connect","payload":{"conn":"'n1'","other":"false"}},{"emit":"cellpg__connect","payload":{"conn":"'n2'","other":"false"},"after":1,"source":{"kind":"assumed","ref":"a-tick"}}]},{"id":"stb-ptd-exists-fails","from":"stb-ptd-running","to":"stb-ptd-running","on":"cellpg__db-exists","guard":"placing","faultOnly":true,"description":"Defect: 42P04 is taken as a failure of the placement, which never completes.","effects":[]},{"id":"stb-ptd-exists","from":"stb-ptd-running","to":"stb-ptd-running","on":"cellpg__db-exists","guard":"placing","description":"An earlier attempt of this placement created the database: the step finds it and goes on (STO-6426).","effects":[{"emit":"cellpg__connect","payload":{"conn":"'n1'","other":"false"}},{"emit":"cellpg__connect","payload":{"conn":"'n2'","other":"false"},"after":1,"source":{"kind":"assumed","ref":"a-tick"}}]},{"id":"stb-ptd-blue","from":"stb-ptd-running","to":"stb-ptd-running","on":"cellpg__connected","guard":"event.conn == 'n1' || event.conn == 'n2'","effects":[{"set":"ready","to":"true"}]},{"id":"stb-ptd-green","from":"stb-ptd-running","to":"stb-ptd-running","on":"cellpg__connected","guard":"event.conn == 'g1' || event.conn == 'g2'","effects":[{"set":"greenConnected","to":"greenConnected + 1"}]},{"id":"stb-ptd-refused","from":"stb-ptd-running","to":"stb-ptd-running","on":"cellpg__too-many-connections","effects":[{"set":"refused","to":"refused + 1"}]},{"id":"stb-ptd-switch-keep-pool","from":"stb-ptd-running","to":"stb-ptd-running","on":"stb-colour-switch","faultOnly":true,"description":"Defect: the new colour opens its pool while the fenced colour keeps its own.","effects":[{"emit":"cellpg__connect","payload":{"conn":"'g1'","other":"false"}},{"emit":"cellpg__connect","payload":{"conn":"'g2'","other":"false"},"after":1,"source":{"kind":"assumed","ref":"a-tick"}}]},{"id":"stb-ptd-switch-early","from":"stb-ptd-running","to":"stb-ptd-running","on":"stb-colour-switch","faultOnly":true,"description":"Defect: the new colour opens its pool as soon as the fenced colour closed its connections, before the server ended their backends.","effects":[{"emit":"cellpg__disconnect","payload":{"conn":"'n1'","other":"false"}},{"emit":"cellpg__disconnect","payload":{"conn":"'n2'","other":"false"}},{"emit":"cellpg__connect","payload":{"conn":"'g1'","other":"false"},"after":1,"source":{"kind":"assumed","ref":"a-tick"}},{"emit":"cellpg__connect","payload":{"conn":"'g2'","other":"false"},"after":2,"source":{"kind":"assumed","ref":"a-tick"}}]},{"id":"stb-ptd-switch","from":"stb-ptd-running","to":"stb-ptd-running","on":"stb-colour-switch","effects":[{"set":"switching","to":"true"},{"emit":"cellpg__disconnect","payload":{"conn":"'n1'","other":"false"}},{"emit":"cellpg__disconnect","payload":{"conn":"'n2'","other":"false"}}]},{"id":"stb-ptd-old-gone","from":"stb-ptd-running","to":"stb-ptd-running","on":"cellpg__backend-exited","guard":"switching && exited == 1 && (event.conn == 'n1' || event.conn == 'n2')","description":"The server has ended both backends of the fenced pool: the new colour opens its own.","effects":[{"set":"exited","to":"2"},{"set":"switching","to":"false"},{"emit":"cellpg__connect","payload":{"conn":"'g1'","other":"false"},"after":1,"source":{"kind":"assumed","ref":"a-tick"}},{"emit":"cellpg__connect","payload":{"conn":"'g2'","other":"false"},"after":2,"source":{"kind":"assumed","ref":"a-tick"}}]},{"id":"stb-ptd-old-exited","from":"stb-ptd-running","to":"stb-ptd-running","on":"cellpg__backend-exited","guard":"switching && (event.conn == 'n1' || event.conn == 'n2')","effects":[{"set":"exited","to":"exited + 1"}]},{"id":"stb-ptd-drop-pooled","from":"stb-ptd-running","to":"stb-ptd-running","on":"stb-tenant-removed","faultOnly":true,"description":"Defect: the database is dropped without FORCE while a fenced process keeps its pool.","effects":[{"emit":"cellpg__drop-db","payload":{"force":"false","own":"false"}}]},{"id":"stb-ptd-remove","from":"stb-ptd-running","to":"stb-ptd-running","on":"stb-tenant-removed","effects":[{"emit":"cellpg__disconnect","payload":{"conn":"'g1'","other":"false"}},{"emit":"cellpg__disconnect","payload":{"conn":"'g2'","other":"false"}},{"emit":"cellpg__drop-db","payload":{"force":"true","own":"false"},"after":1,"source":{"kind":"assumed","ref":"a-tick"}}]},{"id":"stb-ptd-dropped","from":"stb-ptd-running","to":"stb-ptd-running","on":"cellpg__db-dropped","effects":[{"set":"dropped","to":"true"}]}]},
+    {
+      "id": "rcf-reload-flow",
+      "name": "Reload of the runtime configuration",
+      "subject": "runtime",
+      "initial": "rcf-reload-flow-open",
+      "description": "One process applying revisions of the configuration source (D-RCF-1). A candidate is validated whole; a valid newer one replaces the applied snapshot in one step; an invalid one is refused, the last good snapshot stays in force and an alarm is raised. A request pins the snapshot applied when it starts and uses it to the end. applied is the revision in force; the oracle lastValid is the newest revision that validated, invalidSeen the invalid candidates seen and alarms the alarms raised; reqRev is the revision the request in flight pinned, and startedRev and servedRev the revisions the last finished request started and was served under.",
+      "variables": [
+        {
+          "name": "applied",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "lastValid",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "invalidSeen",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "alarms",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "reqRev",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "startedRev",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "servedRev",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "inFlight",
+          "type": "boolean",
+          "initial": false
+        }
+      ],
+      "states": [
+        {
+          "id": "rcf-reload-flow-open",
+          "name": "Running"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "rcf-r-apply-unvalidated",
+          "on": "rcf-source-changed",
+          "guard": "event.rev > applied && !(event.wellFormed && event.refsResolve)",
+          "effects": [
+            {
+              "set": "applied",
+              "to": "event.rev"
+            },
+            {
+              "set": "invalidSeen",
+              "to": "invalidSeen + 1"
+            },
+            {
+              "emit": "rcf-reload-applied",
+              "payload": {
+                "rev": "event.rev"
+              }
+            }
+          ],
+          "from": "rcf-reload-flow-open",
+          "to": "rcf-reload-flow-open",
+          "faultOnly": true,
+          "description": "Defect: applies a candidate without validating it (today a bad file stops the process at start; a naive reload would apply it)."
+        },
+        {
+          "id": "rcf-r-refuse-silently",
+          "on": "rcf-source-changed",
+          "guard": "!(event.wellFormed && event.refsResolve)",
+          "effects": [
+            {
+              "set": "invalidSeen",
+              "to": "invalidSeen + 1"
+            }
+          ],
+          "from": "rcf-reload-flow-open",
+          "to": "rcf-reload-flow-open",
+          "faultOnly": true,
+          "description": "Defect: refuses an invalid candidate without raising the alarm, so the operator believes it applied."
+        },
+        {
+          "id": "rcf-r-refuse",
+          "on": "rcf-source-changed",
+          "guard": "!(event.wellFormed && event.refsResolve)",
+          "effects": [
+            {
+              "set": "invalidSeen",
+              "to": "invalidSeen + 1"
+            },
+            {
+              "set": "alarms",
+              "to": "alarms + 1"
+            },
+            {
+              "emit": "rcf-reload-refused",
+              "payload": {
+                "rev": "event.rev"
+              }
+            }
+          ],
+          "from": "rcf-reload-flow-open",
+          "to": "rcf-reload-flow-open"
+        },
+        {
+          "id": "rcf-r-apply",
+          "on": "rcf-source-changed",
+          "guard": "event.rev > applied",
+          "effects": [
+            {
+              "set": "applied",
+              "to": "event.rev"
+            },
+            {
+              "set": "lastValid",
+              "to": "event.rev"
+            },
+            {
+              "emit": "rcf-reload-applied",
+              "payload": {
+                "rev": "event.rev"
+              }
+            }
+          ],
+          "from": "rcf-reload-flow-open",
+          "to": "rcf-reload-flow-open"
+        },
+        {
+          "id": "rcf-r-stale",
+          "on": "rcf-source-changed",
+          "otherwise": true,
+          "effects": [
+            {
+              "set": "applied",
+              "to": "applied"
+            }
+          ],
+          "from": "rcf-reload-flow-open",
+          "to": "rcf-reload-flow-open"
+        },
+        {
+          "id": "rcf-r-start",
+          "on": "rcf-request-start",
+          "otherwise": true,
+          "effects": [
+            {
+              "set": "reqRev",
+              "to": "applied"
+            },
+            {
+              "set": "inFlight",
+              "to": true
+            }
+          ],
+          "from": "rcf-reload-flow-open",
+          "to": "rcf-reload-flow-open"
+        },
+        {
+          "id": "rcf-r-end-live",
+          "on": "rcf-request-end",
+          "guard": "inFlight && applied != reqRev",
+          "effects": [
+            {
+              "set": "startedRev",
+              "to": "reqRev"
+            },
+            {
+              "set": "servedRev",
+              "to": "applied"
+            },
+            {
+              "set": "inFlight",
+              "to": false
+            },
+            {
+              "emit": "rcf-request-served",
+              "payload": {
+                "rev": "applied"
+              }
+            }
+          ],
+          "from": "rcf-reload-flow-open",
+          "to": "rcf-reload-flow-open",
+          "faultOnly": true,
+          "description": "Defect: the request reads the live configuration pointer again instead of its pinned snapshot, and finishes under another revision than it started."
+        },
+        {
+          "id": "rcf-r-end",
+          "on": "rcf-request-end",
+          "guard": "inFlight",
+          "effects": [
+            {
+              "set": "startedRev",
+              "to": "reqRev"
+            },
+            {
+              "set": "servedRev",
+              "to": "reqRev"
+            },
+            {
+              "set": "inFlight",
+              "to": false
+            },
+            {
+              "emit": "rcf-request-served",
+              "payload": {
+                "rev": "reqRev"
+              }
+            }
+          ],
+          "from": "rcf-reload-flow-open",
+          "to": "rcf-reload-flow-open"
+        },
+        {
+          "id": "rcf-r-end-none",
+          "on": "rcf-request-end",
+          "otherwise": true,
+          "effects": [
+            {
+              "set": "inFlight",
+              "to": false
+            }
+          ],
+          "from": "rcf-reload-flow-open",
+          "to": "rcf-reload-flow-open"
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "rcf-signing-flow",
+      "name": "Signing key rotation with publication ahead",
+      "subject": "identity-service",
+      "initial": "rcf-signing-flow-open",
+      "description": "The token signing keys of the identity service and one relying party (a gateway) that verifies with a cached copy of the published key set (D-RCF-2). A key is published, then activated after the cache lifetime, then the previous key is retired once every token it signed has expired. active signs, next is published and not yet signing, previous verifies only; highestSigned is the newest key that ever signed (the oracle of which tokens are genuine). vActive, vNext and vPrevious are the relying party's cached copy.",
+      "variables": [
+        {
+          "name": "active",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "next",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "previous",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "highestSigned",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "vActive",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "vNext",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "vPrevious",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "rcf-signing-flow-open",
+          "name": "Running"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "rcf-s-publish-activates",
+          "on": "rcf-sk-publish",
+          "guard": "event.kid > active",
+          "effects": [
+            {
+              "set": "previous",
+              "to": "active"
+            },
+            {
+              "set": "active",
+              "to": "event.kid"
+            },
+            {
+              "set": "next",
+              "to": 0
+            }
+          ],
+          "from": "rcf-signing-flow-open",
+          "to": "rcf-signing-flow-open",
+          "faultOnly": true,
+          "description": "Defect: a new key signs as soon as it is published, before relying parties have refreshed their copy of the key set."
+        },
+        {
+          "id": "rcf-s-publish",
+          "on": "rcf-sk-publish",
+          "guard": "event.kid > active",
+          "effects": [
+            {
+              "set": "next",
+              "to": "event.kid"
+            }
+          ],
+          "from": "rcf-signing-flow-open",
+          "to": "rcf-signing-flow-open"
+        },
+        {
+          "id": "rcf-s-publish-ignored",
+          "on": "rcf-sk-publish",
+          "otherwise": true,
+          "effects": [
+            {
+              "set": "next",
+              "to": "next"
+            }
+          ],
+          "from": "rcf-signing-flow-open",
+          "to": "rcf-signing-flow-open"
+        },
+        {
+          "id": "rcf-s-activate-drops-previous",
+          "on": "rcf-sk-activate",
+          "guard": "next != 0 && event.kid == next",
+          "effects": [
+            {
+              "set": "previous",
+              "to": 0
+            },
+            {
+              "set": "active",
+              "to": "next"
+            },
+            {
+              "set": "next",
+              "to": 0
+            }
+          ],
+          "from": "rcf-signing-flow-open",
+          "to": "rcf-signing-flow-open",
+          "faultOnly": true,
+          "description": "Defect: activation removes the old key from the key set at once, while tokens it signed are unexpired."
+        },
+        {
+          "id": "rcf-s-activate",
+          "on": "rcf-sk-activate",
+          "guard": "next != 0 && event.kid == next",
+          "effects": [
+            {
+              "set": "previous",
+              "to": "active"
+            },
+            {
+              "set": "active",
+              "to": "next"
+            },
+            {
+              "set": "next",
+              "to": 0
+            }
+          ],
+          "from": "rcf-signing-flow-open",
+          "to": "rcf-signing-flow-open"
+        },
+        {
+          "id": "rcf-s-activate-ignored",
+          "on": "rcf-sk-activate",
+          "otherwise": true,
+          "effects": [
+            {
+              "set": "next",
+              "to": "next"
+            }
+          ],
+          "from": "rcf-signing-flow-open",
+          "to": "rcf-signing-flow-open"
+        },
+        {
+          "id": "rcf-s-retire",
+          "on": "rcf-sk-retire",
+          "guard": "event.kid == previous && event.tokensExpired",
+          "effects": [
+            {
+              "set": "previous",
+              "to": 0
+            }
+          ],
+          "from": "rcf-signing-flow-open",
+          "to": "rcf-signing-flow-open"
+        },
+        {
+          "id": "rcf-s-retire-deferred",
+          "on": "rcf-sk-retire",
+          "otherwise": true,
+          "effects": [
+            {
+              "set": "previous",
+              "to": "previous"
+            }
+          ],
+          "from": "rcf-signing-flow-open",
+          "to": "rcf-signing-flow-open"
+        },
+        {
+          "id": "rcf-s-refresh",
+          "on": "rcf-jwks-refresh",
+          "otherwise": true,
+          "effects": [
+            {
+              "set": "vActive",
+              "to": "active"
+            },
+            {
+              "set": "vNext",
+              "to": "next"
+            },
+            {
+              "set": "vPrevious",
+              "to": "previous"
+            }
+          ],
+          "from": "rcf-signing-flow-open",
+          "to": "rcf-signing-flow-open"
+        },
+        {
+          "id": "rcf-s-sign-new",
+          "on": "rcf-sk-sign",
+          "guard": "active > highestSigned",
+          "effects": [
+            {
+              "set": "highestSigned",
+              "to": "active"
+            },
+            {
+              "emit": "rcf-sk-token",
+              "payload": {
+                "kid": "active",
+                "expired": "false"
+              }
+            }
+          ],
+          "from": "rcf-signing-flow-open",
+          "to": "rcf-signing-flow-open"
+        },
+        {
+          "id": "rcf-s-sign",
+          "on": "rcf-sk-sign",
+          "otherwise": true,
+          "effects": [
+            {
+              "emit": "rcf-sk-token",
+              "payload": {
+                "kid": "active",
+                "expired": "false"
+              }
+            }
+          ],
+          "from": "rcf-signing-flow-open",
+          "to": "rcf-signing-flow-open"
+        },
+        {
+          "id": "rcf-s-accept",
+          "on": "rcf-sk-token",
+          "guard": "!event.expired && event.kid != 0 && (event.kid == vActive || event.kid == vNext || event.kid == vPrevious)",
+          "effects": [
+            {
+              "emit": "rcf-sk-accepted",
+              "payload": {
+                "kid": "event.kid"
+              }
+            }
+          ],
+          "from": "rcf-signing-flow-open",
+          "to": "rcf-signing-flow-open"
+        },
+        {
+          "id": "rcf-s-refuse-overlap",
+          "on": "rcf-sk-token",
+          "guard": "!event.expired && event.kid <= highestSigned",
+          "effects": [
+            {
+              "emit": "rcf-overlap-refused",
+              "payload": {
+                "kind": "'signing-key'"
+              }
+            }
+          ],
+          "from": "rcf-signing-flow-open",
+          "to": "rcf-signing-flow-open"
+        },
+        {
+          "id": "rcf-s-refuse",
+          "on": "rcf-sk-token",
+          "otherwise": true,
+          "effects": [
+            {
+              "emit": "rcf-sk-refused",
+              "payload": {
+                "kid": "event.kid"
+              }
+            }
+          ],
+          "from": "rcf-signing-flow-open",
+          "to": "rcf-signing-flow-open"
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "rcf-db-flow",
+      "name": "Database credential rotation with alternating users",
+      "subject": "runtime",
+      "initial": "rcf-db-flow-open",
+      "description": "Two database users, a and b, take turns (D-RCF-2). A rotation sets a new password on the user not in use and makes it current in the secret; the user in use keeps its password until the next rotation, so a process that has not reloaded still connects. The next rotation waits until every process uses the current credential. pwA and pwB are the passwords the database holds; secretUser and secretPw the secret; poolUser and poolPw the process's applied credential.",
+      "variables": [
+        {
+          "name": "pwA",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "pwB",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "secretUser",
+          "type": "string",
+          "initial": "a"
+        },
+        {
+          "name": "secretPw",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "poolUser",
+          "type": "string",
+          "initial": "a"
+        },
+        {
+          "name": "poolPw",
+          "type": "number",
+          "initial": 1
+        }
+      ],
+      "states": [
+        {
+          "id": "rcf-db-flow-open",
+          "name": "Running"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "rcf-db-rotate-in-place",
+          "on": "rcf-db-rotate",
+          "guard": "secretUser == 'a'",
+          "effects": [
+            {
+              "set": "pwA",
+              "to": "event.pw"
+            },
+            {
+              "set": "secretPw",
+              "to": "event.pw"
+            }
+          ],
+          "from": "rcf-db-flow-open",
+          "to": "rcf-db-flow-open",
+          "faultOnly": true,
+          "description": "Defect: the password of the user in use is changed in place (one user, no alternation), so a process that has not reloaded can no longer connect."
+        },
+        {
+          "id": "rcf-db-rotate-unconverged",
+          "on": "rcf-db-rotate",
+          "guard": "secretUser == 'b'",
+          "effects": [
+            {
+              "set": "pwA",
+              "to": "event.pw"
+            },
+            {
+              "set": "secretUser",
+              "to": "'a'"
+            },
+            {
+              "set": "secretPw",
+              "to": "event.pw"
+            }
+          ],
+          "from": "rcf-db-flow-open",
+          "to": "rcf-db-flow-open",
+          "faultOnly": true,
+          "description": "Defect: a second rotation starts before every process uses the credential of the first, and changes the password of the user a late process still uses."
+        },
+        {
+          "id": "rcf-db-rotate-to-b",
+          "on": "rcf-db-rotate",
+          "guard": "secretUser == 'a' && poolUser == 'a' && poolPw == secretPw",
+          "effects": [
+            {
+              "set": "pwB",
+              "to": "event.pw"
+            },
+            {
+              "set": "secretUser",
+              "to": "'b'"
+            },
+            {
+              "set": "secretPw",
+              "to": "event.pw"
+            }
+          ],
+          "from": "rcf-db-flow-open",
+          "to": "rcf-db-flow-open"
+        },
+        {
+          "id": "rcf-db-rotate-to-a",
+          "on": "rcf-db-rotate",
+          "guard": "secretUser == 'b' && poolUser == 'b' && poolPw == secretPw",
+          "effects": [
+            {
+              "set": "pwA",
+              "to": "event.pw"
+            },
+            {
+              "set": "secretUser",
+              "to": "'a'"
+            },
+            {
+              "set": "secretPw",
+              "to": "event.pw"
+            }
+          ],
+          "from": "rcf-db-flow-open",
+          "to": "rcf-db-flow-open"
+        },
+        {
+          "id": "rcf-db-rotate-deferred",
+          "on": "rcf-db-rotate",
+          "otherwise": true,
+          "effects": [
+            {
+              "emit": "rcf-db-rotation-deferred",
+              "payload": {
+                "pw": "event.pw"
+              }
+            }
+          ],
+          "from": "rcf-db-flow-open",
+          "to": "rcf-db-flow-open"
+        },
+        {
+          "id": "rcf-db-reload-apply",
+          "on": "rcf-db-reload",
+          "otherwise": true,
+          "effects": [
+            {
+              "set": "poolUser",
+              "to": "secretUser"
+            },
+            {
+              "set": "poolPw",
+              "to": "secretPw"
+            }
+          ],
+          "from": "rcf-db-flow-open",
+          "to": "rcf-db-flow-open"
+        },
+        {
+          "id": "rcf-db-open-ok",
+          "on": "rcf-db-query",
+          "guard": "event.fresh && ((poolUser == 'a' && poolPw == pwA) || (poolUser == 'b' && poolPw == pwB))",
+          "effects": [
+            {
+              "emit": "rcf-db-served",
+              "payload": {
+                "user": "poolUser"
+              }
+            }
+          ],
+          "from": "rcf-db-flow-open",
+          "to": "rcf-db-flow-open"
+        },
+        {
+          "id": "rcf-db-open-refused",
+          "on": "rcf-db-query",
+          "guard": "event.fresh",
+          "effects": [
+            {
+              "emit": "rcf-overlap-refused",
+              "payload": {
+                "kind": "'database-credential'"
+              }
+            }
+          ],
+          "from": "rcf-db-flow-open",
+          "to": "rcf-db-flow-open"
+        },
+        {
+          "id": "rcf-db-existing",
+          "on": "rcf-db-query",
+          "otherwise": true,
+          "effects": [
+            {
+              "emit": "rcf-db-served",
+              "payload": {
+                "user": "poolUser"
+              }
+            }
+          ],
+          "from": "rcf-db-flow-open",
+          "to": "rcf-db-flow-open"
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "rcf-keyring-flow",
+      "name": "Sealing key rotation with re-wrap and completion tracking",
+      "subject": "key-service",
+      "initial": "rcf-keyring-flow-open",
+      "description": "A key ring that seals values, as the process key ring in the configuration source and, with the active key read inside the write transaction, a tenant's data keys (D-RCF-2). A new key is introduced (held, opens), activated only when every process holds it, and the old key is retired only when the re-wrap job has moved every value off it and every process seals under the new one. Two processes, a and b. held and active are the ring's; aHeld, aActive, bHeld and bActive what each process applied; underActive and pending count values sealed under the active key and under older keys (the re-wrap backlog: completion tracking); retiredUpTo the keys retired; lastSealed the key of the newest value; sealKey and retiredAtSeal the key the last seal used and the keys retired at that moment.",
+      "variables": [
+        {
+          "name": "held",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "active",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "retiredUpTo",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "aHeld",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "aActive",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "bHeld",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "bActive",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "underActive",
+          "type": "number",
+          "initial": 3
+        },
+        {
+          "name": "pending",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "lastSealed",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "sealKey",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "retiredAtSeal",
+          "type": "number",
+          "initial": 0
+        }
+      ],
+      "states": [
+        {
+          "id": "rcf-keyring-flow-open",
+          "name": "Running"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "rcf-k-introduce",
+          "on": "rcf-key-introduce",
+          "guard": "event.kid > held",
+          "effects": [
+            {
+              "set": "held",
+              "to": "event.kid"
+            }
+          ],
+          "from": "rcf-keyring-flow-open",
+          "to": "rcf-keyring-flow-open"
+        },
+        {
+          "id": "rcf-k-introduce-ignored",
+          "on": "rcf-key-introduce",
+          "otherwise": true,
+          "effects": [
+            {
+              "set": "held",
+              "to": "held"
+            }
+          ],
+          "from": "rcf-keyring-flow-open",
+          "to": "rcf-keyring-flow-open"
+        },
+        {
+          "id": "rcf-k-reload-a",
+          "on": "rcf-key-reload",
+          "guard": "event.proc == 'a'",
+          "effects": [
+            {
+              "set": "aHeld",
+              "to": "held"
+            },
+            {
+              "set": "aActive",
+              "to": "active"
+            }
+          ],
+          "from": "rcf-keyring-flow-open",
+          "to": "rcf-keyring-flow-open"
+        },
+        {
+          "id": "rcf-k-reload-b",
+          "on": "rcf-key-reload",
+          "otherwise": true,
+          "effects": [
+            {
+              "set": "bHeld",
+              "to": "held"
+            },
+            {
+              "set": "bActive",
+              "to": "active"
+            }
+          ],
+          "from": "rcf-keyring-flow-open",
+          "to": "rcf-keyring-flow-open"
+        },
+        {
+          "id": "rcf-k-activate-early",
+          "on": "rcf-key-activate",
+          "guard": "event.kid == held && event.kid > active",
+          "effects": [
+            {
+              "set": "active",
+              "to": "event.kid"
+            },
+            {
+              "set": "pending",
+              "to": "pending + underActive"
+            },
+            {
+              "set": "underActive",
+              "to": 0
+            }
+          ],
+          "from": "rcf-keyring-flow-open",
+          "to": "rcf-keyring-flow-open",
+          "faultOnly": true,
+          "description": "Defect: a key seals before every process holds it, so a process that has not reloaded cannot open what another sealed."
+        },
+        {
+          "id": "rcf-k-activate",
+          "on": "rcf-key-activate",
+          "guard": "event.kid == held && event.kid > active && aHeld >= event.kid && bHeld >= event.kid",
+          "effects": [
+            {
+              "set": "active",
+              "to": "event.kid"
+            },
+            {
+              "set": "pending",
+              "to": "pending + underActive"
+            },
+            {
+              "set": "underActive",
+              "to": 0
+            }
+          ],
+          "from": "rcf-keyring-flow-open",
+          "to": "rcf-keyring-flow-open"
+        },
+        {
+          "id": "rcf-k-activate-deferred",
+          "on": "rcf-key-activate",
+          "otherwise": true,
+          "effects": [
+            {
+              "emit": "rcf-key-deferred",
+              "payload": {
+                "kid": "event.kid"
+              }
+            }
+          ],
+          "from": "rcf-keyring-flow-open",
+          "to": "rcf-keyring-flow-open"
+        },
+        {
+          "id": "rcf-k-seal-a-active",
+          "on": "rcf-key-seal",
+          "guard": "event.proc == 'a' && aActive == active",
+          "effects": [
+            {
+              "set": "underActive",
+              "to": "underActive + 1"
+            },
+            {
+              "set": "lastSealed",
+              "to": "aActive"
+            },
+            {
+              "set": "sealKey",
+              "to": "aActive"
+            },
+            {
+              "set": "retiredAtSeal",
+              "to": "retiredUpTo"
+            }
+          ],
+          "from": "rcf-keyring-flow-open",
+          "to": "rcf-keyring-flow-open"
+        },
+        {
+          "id": "rcf-k-seal-a-old",
+          "on": "rcf-key-seal",
+          "guard": "event.proc == 'a' && aActive > retiredUpTo",
+          "effects": [
+            {
+              "set": "pending",
+              "to": "pending + 1"
+            },
+            {
+              "set": "lastSealed",
+              "to": "aActive"
+            },
+            {
+              "set": "sealKey",
+              "to": "aActive"
+            },
+            {
+              "set": "retiredAtSeal",
+              "to": "retiredUpTo"
+            }
+          ],
+          "from": "rcf-keyring-flow-open",
+          "to": "rcf-keyring-flow-open"
+        },
+        {
+          "id": "rcf-k-seal-a-retired",
+          "on": "rcf-key-seal",
+          "guard": "event.proc == 'a'",
+          "effects": [
+            {
+              "set": "pending",
+              "to": "pending + 1"
+            },
+            {
+              "set": "lastSealed",
+              "to": "aActive"
+            },
+            {
+              "set": "sealKey",
+              "to": "aActive"
+            },
+            {
+              "set": "retiredAtSeal",
+              "to": "retiredUpTo"
+            }
+          ],
+          "from": "rcf-keyring-flow-open",
+          "to": "rcf-keyring-flow-open"
+        },
+        {
+          "id": "rcf-k-seal-b-active",
+          "on": "rcf-key-seal",
+          "guard": "bActive == active",
+          "effects": [
+            {
+              "set": "underActive",
+              "to": "underActive + 1"
+            },
+            {
+              "set": "lastSealed",
+              "to": "bActive"
+            },
+            {
+              "set": "sealKey",
+              "to": "bActive"
+            },
+            {
+              "set": "retiredAtSeal",
+              "to": "retiredUpTo"
+            }
+          ],
+          "from": "rcf-keyring-flow-open",
+          "to": "rcf-keyring-flow-open"
+        },
+        {
+          "id": "rcf-k-seal-b-old",
+          "on": "rcf-key-seal",
+          "guard": "bActive > retiredUpTo",
+          "effects": [
+            {
+              "set": "pending",
+              "to": "pending + 1"
+            },
+            {
+              "set": "lastSealed",
+              "to": "bActive"
+            },
+            {
+              "set": "sealKey",
+              "to": "bActive"
+            },
+            {
+              "set": "retiredAtSeal",
+              "to": "retiredUpTo"
+            }
+          ],
+          "from": "rcf-keyring-flow-open",
+          "to": "rcf-keyring-flow-open"
+        },
+        {
+          "id": "rcf-k-seal-b-retired",
+          "on": "rcf-key-seal",
+          "otherwise": true,
+          "effects": [
+            {
+              "set": "pending",
+              "to": "pending + 1"
+            },
+            {
+              "set": "lastSealed",
+              "to": "bActive"
+            },
+            {
+              "set": "sealKey",
+              "to": "bActive"
+            },
+            {
+              "set": "retiredAtSeal",
+              "to": "retiredUpTo"
+            }
+          ],
+          "from": "rcf-keyring-flow-open",
+          "to": "rcf-keyring-flow-open"
+        },
+        {
+          "id": "rcf-k-open-a",
+          "on": "rcf-key-open",
+          "guard": "event.proc == 'a' && lastSealed <= aHeld && lastSealed > retiredUpTo",
+          "effects": [
+            {
+              "emit": "rcf-key-opened",
+              "payload": {
+                "kid": "lastSealed"
+              }
+            }
+          ],
+          "from": "rcf-keyring-flow-open",
+          "to": "rcf-keyring-flow-open"
+        },
+        {
+          "id": "rcf-k-open-b",
+          "on": "rcf-key-open",
+          "guard": "event.proc == 'b' && lastSealed <= bHeld && lastSealed > retiredUpTo",
+          "effects": [
+            {
+              "emit": "rcf-key-opened",
+              "payload": {
+                "kid": "lastSealed"
+              }
+            }
+          ],
+          "from": "rcf-keyring-flow-open",
+          "to": "rcf-keyring-flow-open"
+        },
+        {
+          "id": "rcf-k-open-overlap",
+          "on": "rcf-key-open",
+          "guard": "lastSealed > retiredUpTo",
+          "effects": [
+            {
+              "emit": "rcf-overlap-refused",
+              "payload": {
+                "kind": "'data-key'"
+              }
+            }
+          ],
+          "from": "rcf-keyring-flow-open",
+          "to": "rcf-keyring-flow-open"
+        },
+        {
+          "id": "rcf-k-open-refused",
+          "on": "rcf-key-open",
+          "otherwise": true,
+          "effects": [
+            {
+              "emit": "rcf-key-refused",
+              "payload": {
+                "kid": "lastSealed"
+              }
+            }
+          ],
+          "from": "rcf-keyring-flow-open",
+          "to": "rcf-keyring-flow-open"
+        },
+        {
+          "id": "rcf-k-rewrap",
+          "on": "rcf-key-rewrap",
+          "guard": "event.n > 0 && pending == event.n",
+          "effects": [
+            {
+              "set": "pending",
+              "to": 0
+            },
+            {
+              "set": "underActive",
+              "to": "underActive + event.n"
+            },
+            {
+              "set": "lastSealed",
+              "to": "active"
+            }
+          ],
+          "from": "rcf-keyring-flow-open",
+          "to": "rcf-keyring-flow-open"
+        },
+        {
+          "id": "rcf-k-rewrap-part",
+          "on": "rcf-key-rewrap",
+          "guard": "event.n > 0 && pending > event.n",
+          "effects": [
+            {
+              "set": "pending",
+              "to": "pending - event.n"
+            },
+            {
+              "set": "underActive",
+              "to": "underActive + event.n"
+            }
+          ],
+          "from": "rcf-keyring-flow-open",
+          "to": "rcf-keyring-flow-open"
+        },
+        {
+          "id": "rcf-k-rewrap-ignored",
+          "on": "rcf-key-rewrap",
+          "otherwise": true,
+          "effects": [
+            {
+              "set": "pending",
+              "to": "pending"
+            }
+          ],
+          "from": "rcf-keyring-flow-open",
+          "to": "rcf-keyring-flow-open"
+        },
+        {
+          "id": "rcf-k-retire-unchecked",
+          "on": "rcf-key-retire",
+          "guard": "event.kid < active",
+          "effects": [
+            {
+              "set": "retiredUpTo",
+              "to": "event.kid"
+            }
+          ],
+          "from": "rcf-keyring-flow-open",
+          "to": "rcf-keyring-flow-open",
+          "faultOnly": true,
+          "description": "Defect: a key is retired on schedule, without checking the re-wrap backlog or that every process seals under the new key."
+        },
+        {
+          "id": "rcf-k-retire",
+          "on": "rcf-key-retire",
+          "guard": "event.kid < active && pending == 0 && aActive > event.kid && bActive > event.kid",
+          "effects": [
+            {
+              "set": "retiredUpTo",
+              "to": "event.kid"
+            }
+          ],
+          "from": "rcf-keyring-flow-open",
+          "to": "rcf-keyring-flow-open"
+        },
+        {
+          "id": "rcf-k-retire-deferred",
+          "on": "rcf-key-retire",
+          "otherwise": true,
+          "effects": [
+            {
+              "emit": "rcf-key-deferred",
+              "payload": {
+                "kid": "event.kid"
+              }
+            }
+          ],
+          "from": "rcf-keyring-flow-open",
+          "to": "rcf-keyring-flow-open"
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "rcf-idp-flow",
+      "name": "Identity provider entries changed at runtime",
+      "subject": "identity-service",
+      "initial": "rcf-idp-flow-open",
+      "description": "The identity provider entries of one tenant, applied at runtime, and the sign-ins in progress (D-RCF-3). A sign-in records the provider id, issuer and client id it started under. At the callback the current entry is used: if it was removed or its issuer or client changed, the person is asked to start again; otherwise the code is redeemed with the client secret of the current entry. Identities are found by issuer and subject. corp starts as a Keycloak realm (issuer kc) with a linked identity (kc, u1); acme is an Okta entry added later. idpS1 and idpS2 say which client secrets of corp the provider accepts. The oracle variables, set at each completed sign-in: whether the entry existed then, its issuer and the issuer of the token (accEntryPresent, accEntryIssuer, accTokenIssuer), and the issuer of the link the identity reached (none for a new principal) with the issuer of the token (reachedIssuer, tokIss); sessions counts sessions.",
+      "variables": [
+        {
+          "name": "corpPresent",
+          "type": "boolean",
+          "initial": true
+        },
+        {
+          "name": "corpIssuer",
+          "type": "string",
+          "initial": "kc"
+        },
+        {
+          "name": "corpClient",
+          "type": "string",
+          "initial": "c1"
+        },
+        {
+          "name": "corpSecret",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "acmePresent",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "idpS1",
+          "type": "boolean",
+          "initial": true
+        },
+        {
+          "name": "idpS2",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "aProv",
+          "type": "string",
+          "initial": "none"
+        },
+        {
+          "name": "aIss",
+          "type": "string",
+          "initial": ""
+        },
+        {
+          "name": "aClient",
+          "type": "string",
+          "initial": ""
+        },
+        {
+          "name": "aStarted",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "bProv",
+          "type": "string",
+          "initial": "none"
+        },
+        {
+          "name": "bIss",
+          "type": "string",
+          "initial": ""
+        },
+        {
+          "name": "bClient",
+          "type": "string",
+          "initial": ""
+        },
+        {
+          "name": "bStarted",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "linkProv",
+          "type": "string",
+          "initial": "corp"
+        },
+        {
+          "name": "linkIssuer",
+          "type": "string",
+          "initial": "kc"
+        },
+        {
+          "name": "linkSub",
+          "type": "string",
+          "initial": "u1"
+        },
+        {
+          "name": "sessions",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "accEntryPresent",
+          "type": "boolean",
+          "initial": true
+        },
+        {
+          "name": "accEntryIssuer",
+          "type": "string",
+          "initial": "kc"
+        },
+        {
+          "name": "accTokenIssuer",
+          "type": "string",
+          "initial": "kc"
+        },
+        {
+          "name": "reachedIssuer",
+          "type": "string",
+          "initial": "none"
+        },
+        {
+          "name": "tokIss",
+          "type": "string",
+          "initial": ""
+        }
+      ],
+      "states": [
+        {
+          "id": "rcf-idp-flow-open",
+          "name": "Running"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "rcf-i-reload-drops-pending",
+          "on": "rcf-idp-reload",
+          "guard": "event.corpSecret > 0",
+          "effects": [
+            {
+              "set": "corpPresent",
+              "to": "event.corpPresent"
+            },
+            {
+              "set": "corpIssuer",
+              "to": "event.corpIssuer"
+            },
+            {
+              "set": "corpClient",
+              "to": "event.corpClient"
+            },
+            {
+              "set": "corpSecret",
+              "to": "event.corpSecret"
+            },
+            {
+              "set": "acmePresent",
+              "to": "event.acmePresent"
+            },
+            {
+              "set": "aProv",
+              "to": "'none'"
+            },
+            {
+              "set": "bProv",
+              "to": "'none'"
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open",
+          "faultOnly": true,
+          "description": "Defect: applying new provider entries rebuilds the federation state and loses the sign-ins in progress (as a restart does today)."
+        },
+        {
+          "id": "rcf-i-reload",
+          "on": "rcf-idp-reload",
+          "otherwise": true,
+          "effects": [
+            {
+              "set": "corpPresent",
+              "to": "event.corpPresent"
+            },
+            {
+              "set": "corpIssuer",
+              "to": "event.corpIssuer"
+            },
+            {
+              "set": "corpClient",
+              "to": "event.corpClient"
+            },
+            {
+              "set": "corpSecret",
+              "to": "event.corpSecret"
+            },
+            {
+              "set": "acmePresent",
+              "to": "event.acmePresent"
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        },
+        {
+          "id": "rcf-i-secret-added",
+          "on": "rcf-idp-secret-added",
+          "otherwise": true,
+          "effects": [
+            {
+              "set": "idpS2",
+              "to": true
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        },
+        {
+          "id": "rcf-i-retire-old-early",
+          "on": "rcf-idp-retire-old",
+          "guard": "event.secret == 1",
+          "effects": [
+            {
+              "set": "idpS1",
+              "to": false
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open",
+          "faultOnly": true,
+          "description": "Defect: the old client secret is revoked at the provider before every process uses the new one."
+        },
+        {
+          "id": "rcf-i-retire-old",
+          "on": "rcf-idp-retire-old",
+          "guard": "event.secret == 1 && corpSecret == 2",
+          "effects": [
+            {
+              "set": "idpS1",
+              "to": false
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        },
+        {
+          "id": "rcf-i-retire-old-deferred",
+          "on": "rcf-idp-retire-old",
+          "otherwise": true,
+          "effects": [
+            {
+              "set": "idpS1",
+              "to": "idpS1"
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        },
+        {
+          "id": "rcf-i-start-a-corp",
+          "on": "rcf-signin-start",
+          "guard": "event.user == 'a' && event.provider == 'corp' && corpPresent",
+          "effects": [
+            {
+              "set": "aProv",
+              "to": "'corp'"
+            },
+            {
+              "set": "aIss",
+              "to": "corpIssuer"
+            },
+            {
+              "set": "aClient",
+              "to": "corpClient"
+            },
+            {
+              "set": "aStarted",
+              "to": true
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        },
+        {
+          "id": "rcf-i-start-a-acme",
+          "on": "rcf-signin-start",
+          "guard": "event.user == 'a' && event.provider == 'acme' && acmePresent",
+          "effects": [
+            {
+              "set": "aProv",
+              "to": "'acme'"
+            },
+            {
+              "set": "aIss",
+              "to": "'okta'"
+            },
+            {
+              "set": "aClient",
+              "to": "'c9'"
+            },
+            {
+              "set": "aStarted",
+              "to": true
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        },
+        {
+          "id": "rcf-i-start-b-corp",
+          "on": "rcf-signin-start",
+          "guard": "event.user == 'b' && event.provider == 'corp' && corpPresent",
+          "effects": [
+            {
+              "set": "bProv",
+              "to": "'corp'"
+            },
+            {
+              "set": "bIss",
+              "to": "corpIssuer"
+            },
+            {
+              "set": "bClient",
+              "to": "corpClient"
+            },
+            {
+              "set": "bStarted",
+              "to": true
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        },
+        {
+          "id": "rcf-i-start-b-acme",
+          "on": "rcf-signin-start",
+          "guard": "event.user == 'b' && event.provider == 'acme' && acmePresent",
+          "effects": [
+            {
+              "set": "bProv",
+              "to": "'acme'"
+            },
+            {
+              "set": "bIss",
+              "to": "'okta'"
+            },
+            {
+              "set": "bClient",
+              "to": "'c9'"
+            },
+            {
+              "set": "bStarted",
+              "to": true
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        },
+        {
+          "id": "rcf-i-start-refused",
+          "on": "rcf-signin-start",
+          "otherwise": true,
+          "effects": [
+            {
+              "emit": "rcf-signin-refused",
+              "payload": {
+                "user": "event.user"
+              }
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        },
+        {
+          "id": "rcf-i-a-stale-accept",
+          "on": "rcf-signin-callback",
+          "guard": "event.user == 'a' && aProv == 'corp' && event.issuer == aIss && !(corpPresent && corpIssuer == aIss && corpClient == aClient)",
+          "effects": [
+            {
+              "set": "accEntryPresent",
+              "to": "corpPresent"
+            },
+            {
+              "set": "accEntryIssuer",
+              "to": "corpIssuer"
+            },
+            {
+              "set": "accTokenIssuer",
+              "to": "event.issuer"
+            },
+            {
+              "set": "tokIss",
+              "to": "event.issuer"
+            },
+            {
+              "set": "reachedIssuer",
+              "to": "event.issuer"
+            },
+            {
+              "set": "sessions",
+              "to": "sessions + 1"
+            },
+            {
+              "set": "aProv",
+              "to": "'none'"
+            },
+            {
+              "set": "aStarted",
+              "to": false
+            },
+            {
+              "emit": "rcf-signin-accepted",
+              "payload": {
+                "user": "event.user"
+              }
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open",
+          "faultOnly": true,
+          "description": "Defect: the callback is redeemed with the provider entry recorded when the sign-in started, although that entry was since removed or repointed."
+        },
+        {
+          "id": "rcf-i-a-entry-changed",
+          "on": "rcf-signin-callback",
+          "guard": "event.user == 'a' && aProv == 'corp' && !(corpPresent && corpIssuer == aIss && corpClient == aClient)",
+          "effects": [
+            {
+              "set": "aProv",
+              "to": "'none'"
+            },
+            {
+              "set": "aStarted",
+              "to": false
+            },
+            {
+              "emit": "rcf-signin-restart",
+              "payload": {
+                "user": "event.user"
+              }
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        },
+        {
+          "id": "rcf-i-a-secret-refused",
+          "on": "rcf-signin-callback",
+          "guard": "event.user == 'a' && aProv == 'corp' && !((corpSecret == 1 && idpS1) || (corpSecret == 2 && idpS2))",
+          "effects": [
+            {
+              "set": "aProv",
+              "to": "'none'"
+            },
+            {
+              "set": "aStarted",
+              "to": false
+            },
+            {
+              "emit": "rcf-overlap-refused",
+              "payload": {
+                "kind": "'idp-client-secret'"
+              }
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        },
+        {
+          "id": "rcf-i-a-link-by-label",
+          "on": "rcf-signin-callback",
+          "guard": "event.user == 'a' && aProv == 'corp' && event.issuer == aIss && linkProv == 'corp' && linkSub == event.sub && linkIssuer != event.issuer",
+          "effects": [
+            {
+              "set": "accEntryPresent",
+              "to": "corpPresent"
+            },
+            {
+              "set": "accEntryIssuer",
+              "to": "corpIssuer"
+            },
+            {
+              "set": "accTokenIssuer",
+              "to": "event.issuer"
+            },
+            {
+              "set": "tokIss",
+              "to": "event.issuer"
+            },
+            {
+              "set": "reachedIssuer",
+              "to": "linkIssuer"
+            },
+            {
+              "set": "sessions",
+              "to": "sessions + 1"
+            },
+            {
+              "set": "aProv",
+              "to": "'none'"
+            },
+            {
+              "set": "aStarted",
+              "to": false
+            },
+            {
+              "emit": "rcf-signin-accepted",
+              "payload": {
+                "user": "event.user"
+              }
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open",
+          "faultOnly": true,
+          "description": "Defect: the identity is looked up by the local provider id and the subject (today's key), so a subject of the new issuer finds the principal of the old issuer's subject."
+        },
+        {
+          "id": "rcf-i-a-corp-linked",
+          "on": "rcf-signin-callback",
+          "guard": "event.user == 'a' && aProv == 'corp' && event.issuer == aIss && linkIssuer == event.issuer && linkSub == event.sub",
+          "effects": [
+            {
+              "set": "accEntryPresent",
+              "to": "corpPresent"
+            },
+            {
+              "set": "accEntryIssuer",
+              "to": "corpIssuer"
+            },
+            {
+              "set": "accTokenIssuer",
+              "to": "event.issuer"
+            },
+            {
+              "set": "tokIss",
+              "to": "event.issuer"
+            },
+            {
+              "set": "reachedIssuer",
+              "to": "linkIssuer"
+            },
+            {
+              "set": "sessions",
+              "to": "sessions + 1"
+            },
+            {
+              "set": "aProv",
+              "to": "'none'"
+            },
+            {
+              "set": "aStarted",
+              "to": false
+            },
+            {
+              "emit": "rcf-signin-accepted",
+              "payload": {
+                "user": "event.user"
+              }
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        },
+        {
+          "id": "rcf-i-a-corp-accept",
+          "on": "rcf-signin-callback",
+          "guard": "event.user == 'a' && aProv == 'corp' && event.issuer == aIss",
+          "effects": [
+            {
+              "set": "accEntryPresent",
+              "to": "corpPresent"
+            },
+            {
+              "set": "accEntryIssuer",
+              "to": "corpIssuer"
+            },
+            {
+              "set": "accTokenIssuer",
+              "to": "event.issuer"
+            },
+            {
+              "set": "tokIss",
+              "to": "event.issuer"
+            },
+            {
+              "set": "reachedIssuer",
+              "to": "'none'"
+            },
+            {
+              "set": "sessions",
+              "to": "sessions + 1"
+            },
+            {
+              "set": "aProv",
+              "to": "'none'"
+            },
+            {
+              "set": "aStarted",
+              "to": false
+            },
+            {
+              "emit": "rcf-signin-accepted",
+              "payload": {
+                "user": "event.user"
+              }
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        },
+        {
+          "id": "rcf-i-a-acme-removed",
+          "on": "rcf-signin-callback",
+          "guard": "event.user == 'a' && aProv == 'acme' && !acmePresent",
+          "effects": [
+            {
+              "set": "aProv",
+              "to": "'none'"
+            },
+            {
+              "set": "aStarted",
+              "to": false
+            },
+            {
+              "emit": "rcf-signin-restart",
+              "payload": {
+                "user": "event.user"
+              }
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        },
+        {
+          "id": "rcf-i-a-acme-accept",
+          "on": "rcf-signin-callback",
+          "guard": "event.user == 'a' && aProv == 'acme' && event.issuer == 'okta'",
+          "effects": [
+            {
+              "set": "accEntryPresent",
+              "to": "acmePresent"
+            },
+            {
+              "set": "accEntryIssuer",
+              "to": "'okta'"
+            },
+            {
+              "set": "accTokenIssuer",
+              "to": "event.issuer"
+            },
+            {
+              "set": "tokIss",
+              "to": "event.issuer"
+            },
+            {
+              "set": "reachedIssuer",
+              "to": "'none'"
+            },
+            {
+              "set": "sessions",
+              "to": "sessions + 1"
+            },
+            {
+              "set": "aProv",
+              "to": "'none'"
+            },
+            {
+              "set": "aStarted",
+              "to": false
+            },
+            {
+              "emit": "rcf-signin-accepted",
+              "payload": {
+                "user": "event.user"
+              }
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        },
+        {
+          "id": "rcf-i-a-lost",
+          "on": "rcf-signin-callback",
+          "guard": "event.user == 'a' && aProv == 'none' && aStarted",
+          "effects": [
+            {
+              "set": "aStarted",
+              "to": false
+            },
+            {
+              "emit": "rcf-overlap-refused",
+              "payload": {
+                "kind": "'provider-change'"
+              }
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        },
+        {
+          "id": "rcf-i-b-stale-accept",
+          "on": "rcf-signin-callback",
+          "guard": "event.user == 'b' && bProv == 'corp' && event.issuer == bIss && !(corpPresent && corpIssuer == bIss && corpClient == bClient)",
+          "effects": [
+            {
+              "set": "accEntryPresent",
+              "to": "corpPresent"
+            },
+            {
+              "set": "accEntryIssuer",
+              "to": "corpIssuer"
+            },
+            {
+              "set": "accTokenIssuer",
+              "to": "event.issuer"
+            },
+            {
+              "set": "tokIss",
+              "to": "event.issuer"
+            },
+            {
+              "set": "reachedIssuer",
+              "to": "event.issuer"
+            },
+            {
+              "set": "sessions",
+              "to": "sessions + 1"
+            },
+            {
+              "set": "bProv",
+              "to": "'none'"
+            },
+            {
+              "set": "bStarted",
+              "to": false
+            },
+            {
+              "emit": "rcf-signin-accepted",
+              "payload": {
+                "user": "event.user"
+              }
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open",
+          "faultOnly": true,
+          "description": "Defect: the callback is redeemed with the provider entry recorded when the sign-in started, although that entry was since removed or repointed."
+        },
+        {
+          "id": "rcf-i-b-entry-changed",
+          "on": "rcf-signin-callback",
+          "guard": "event.user == 'b' && bProv == 'corp' && !(corpPresent && corpIssuer == bIss && corpClient == bClient)",
+          "effects": [
+            {
+              "set": "bProv",
+              "to": "'none'"
+            },
+            {
+              "set": "bStarted",
+              "to": false
+            },
+            {
+              "emit": "rcf-signin-restart",
+              "payload": {
+                "user": "event.user"
+              }
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        },
+        {
+          "id": "rcf-i-b-secret-refused",
+          "on": "rcf-signin-callback",
+          "guard": "event.user == 'b' && bProv == 'corp' && !((corpSecret == 1 && idpS1) || (corpSecret == 2 && idpS2))",
+          "effects": [
+            {
+              "set": "bProv",
+              "to": "'none'"
+            },
+            {
+              "set": "bStarted",
+              "to": false
+            },
+            {
+              "emit": "rcf-overlap-refused",
+              "payload": {
+                "kind": "'idp-client-secret'"
+              }
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        },
+        {
+          "id": "rcf-i-b-link-by-label",
+          "on": "rcf-signin-callback",
+          "guard": "event.user == 'b' && bProv == 'corp' && event.issuer == bIss && linkProv == 'corp' && linkSub == event.sub && linkIssuer != event.issuer",
+          "effects": [
+            {
+              "set": "accEntryPresent",
+              "to": "corpPresent"
+            },
+            {
+              "set": "accEntryIssuer",
+              "to": "corpIssuer"
+            },
+            {
+              "set": "accTokenIssuer",
+              "to": "event.issuer"
+            },
+            {
+              "set": "tokIss",
+              "to": "event.issuer"
+            },
+            {
+              "set": "reachedIssuer",
+              "to": "linkIssuer"
+            },
+            {
+              "set": "sessions",
+              "to": "sessions + 1"
+            },
+            {
+              "set": "bProv",
+              "to": "'none'"
+            },
+            {
+              "set": "bStarted",
+              "to": false
+            },
+            {
+              "emit": "rcf-signin-accepted",
+              "payload": {
+                "user": "event.user"
+              }
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open",
+          "faultOnly": true,
+          "description": "Defect: the identity is looked up by the local provider id and the subject (today's key), so a subject of the new issuer finds the principal of the old issuer's subject."
+        },
+        {
+          "id": "rcf-i-b-corp-linked",
+          "on": "rcf-signin-callback",
+          "guard": "event.user == 'b' && bProv == 'corp' && event.issuer == bIss && linkIssuer == event.issuer && linkSub == event.sub",
+          "effects": [
+            {
+              "set": "accEntryPresent",
+              "to": "corpPresent"
+            },
+            {
+              "set": "accEntryIssuer",
+              "to": "corpIssuer"
+            },
+            {
+              "set": "accTokenIssuer",
+              "to": "event.issuer"
+            },
+            {
+              "set": "tokIss",
+              "to": "event.issuer"
+            },
+            {
+              "set": "reachedIssuer",
+              "to": "linkIssuer"
+            },
+            {
+              "set": "sessions",
+              "to": "sessions + 1"
+            },
+            {
+              "set": "bProv",
+              "to": "'none'"
+            },
+            {
+              "set": "bStarted",
+              "to": false
+            },
+            {
+              "emit": "rcf-signin-accepted",
+              "payload": {
+                "user": "event.user"
+              }
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        },
+        {
+          "id": "rcf-i-b-corp-accept",
+          "on": "rcf-signin-callback",
+          "guard": "event.user == 'b' && bProv == 'corp' && event.issuer == bIss",
+          "effects": [
+            {
+              "set": "accEntryPresent",
+              "to": "corpPresent"
+            },
+            {
+              "set": "accEntryIssuer",
+              "to": "corpIssuer"
+            },
+            {
+              "set": "accTokenIssuer",
+              "to": "event.issuer"
+            },
+            {
+              "set": "tokIss",
+              "to": "event.issuer"
+            },
+            {
+              "set": "reachedIssuer",
+              "to": "'none'"
+            },
+            {
+              "set": "sessions",
+              "to": "sessions + 1"
+            },
+            {
+              "set": "bProv",
+              "to": "'none'"
+            },
+            {
+              "set": "bStarted",
+              "to": false
+            },
+            {
+              "emit": "rcf-signin-accepted",
+              "payload": {
+                "user": "event.user"
+              }
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        },
+        {
+          "id": "rcf-i-b-acme-removed",
+          "on": "rcf-signin-callback",
+          "guard": "event.user == 'b' && bProv == 'acme' && !acmePresent",
+          "effects": [
+            {
+              "set": "bProv",
+              "to": "'none'"
+            },
+            {
+              "set": "bStarted",
+              "to": false
+            },
+            {
+              "emit": "rcf-signin-restart",
+              "payload": {
+                "user": "event.user"
+              }
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        },
+        {
+          "id": "rcf-i-b-acme-accept",
+          "on": "rcf-signin-callback",
+          "guard": "event.user == 'b' && bProv == 'acme' && event.issuer == 'okta'",
+          "effects": [
+            {
+              "set": "accEntryPresent",
+              "to": "acmePresent"
+            },
+            {
+              "set": "accEntryIssuer",
+              "to": "'okta'"
+            },
+            {
+              "set": "accTokenIssuer",
+              "to": "event.issuer"
+            },
+            {
+              "set": "tokIss",
+              "to": "event.issuer"
+            },
+            {
+              "set": "reachedIssuer",
+              "to": "'none'"
+            },
+            {
+              "set": "sessions",
+              "to": "sessions + 1"
+            },
+            {
+              "set": "bProv",
+              "to": "'none'"
+            },
+            {
+              "set": "bStarted",
+              "to": false
+            },
+            {
+              "emit": "rcf-signin-accepted",
+              "payload": {
+                "user": "event.user"
+              }
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        },
+        {
+          "id": "rcf-i-b-lost",
+          "on": "rcf-signin-callback",
+          "guard": "event.user == 'b' && bProv == 'none' && bStarted",
+          "effects": [
+            {
+              "set": "bStarted",
+              "to": false
+            },
+            {
+              "emit": "rcf-overlap-refused",
+              "payload": {
+                "kind": "'provider-change'"
+              }
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        },
+        {
+          "id": "rcf-i-callback-refused",
+          "on": "rcf-signin-callback",
+          "otherwise": true,
+          "effects": [
+            {
+              "emit": "rcf-signin-refused",
+              "payload": {
+                "user": "event.user"
+              }
+            }
+          ],
+          "from": "rcf-idp-flow-open",
+          "to": "rcf-idp-flow-open"
+        }
+      ],
+      "realisation": "target"
+    },
+    {
+      "id": "rcf-webhook-flow",
+      "name": "Inbound webhook secret rotation",
+      "subject": "runtime",
+      "initial": "rcf-webhook-flow-open",
+      "description": "The secret of one inbound webhook endpoint (INT-3265, D-6569): after a rotation the new and the previous secret both verify for twenty-four hours (1440 ticks, a-tick), then only the new one. overlapOpen is the oracle of the promised window.",
+      "variables": [
+        {
+          "name": "current",
+          "type": "number",
+          "initial": 1
+        },
+        {
+          "name": "previous",
+          "type": "number",
+          "initial": 0
+        },
+        {
+          "name": "previousValid",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "overlapOpen",
+          "type": "boolean",
+          "initial": false
+        }
+      ],
+      "states": [
+        {
+          "id": "rcf-webhook-flow-open",
+          "name": "Running"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "rcf-w-rotate-drops-previous",
+          "on": "rcf-wh-rotate",
+          "guard": "event.secret != current",
+          "effects": [
+            {
+              "set": "previous",
+              "to": "current"
+            },
+            {
+              "set": "current",
+              "to": "event.secret"
+            },
+            {
+              "set": "previousValid",
+              "to": false
+            },
+            {
+              "set": "overlapOpen",
+              "to": true
+            },
+            {
+              "timer": "overlap",
+              "after": 1440,
+              "emit": "rcf-wh-overlap-ends",
+              "payload": {
+                "secret": "event.secret"
+              },
+              "source": {
+                "kind": "requirement",
+                "ref": "int-3265"
+              }
+            }
+          ],
+          "from": "rcf-webhook-flow-open",
+          "to": "rcf-webhook-flow-open",
+          "faultOnly": true,
+          "description": "Defect: the rotation replaces the secret and stops verifying the previous one at once."
+        },
+        {
+          "id": "rcf-w-rotate",
+          "on": "rcf-wh-rotate",
+          "guard": "event.secret != current",
+          "effects": [
+            {
+              "set": "previous",
+              "to": "current"
+            },
+            {
+              "set": "current",
+              "to": "event.secret"
+            },
+            {
+              "set": "previousValid",
+              "to": true
+            },
+            {
+              "set": "overlapOpen",
+              "to": true
+            },
+            {
+              "timer": "overlap",
+              "after": 1440,
+              "emit": "rcf-wh-overlap-ends",
+              "payload": {
+                "secret": "event.secret"
+              },
+              "source": {
+                "kind": "requirement",
+                "ref": "int-3265"
+              }
+            }
+          ],
+          "from": "rcf-webhook-flow-open",
+          "to": "rcf-webhook-flow-open"
+        },
+        {
+          "id": "rcf-w-rotate-ignored",
+          "on": "rcf-wh-rotate",
+          "otherwise": true,
+          "effects": [
+            {
+              "set": "current",
+              "to": "current"
+            }
+          ],
+          "from": "rcf-webhook-flow-open",
+          "to": "rcf-webhook-flow-open"
+        },
+        {
+          "id": "rcf-w-overlap-ends",
+          "on": "rcf-wh-overlap-ends",
+          "otherwise": true,
+          "effects": [
+            {
+              "set": "previousValid",
+              "to": false
+            },
+            {
+              "set": "overlapOpen",
+              "to": false
+            }
+          ],
+          "from": "rcf-webhook-flow-open",
+          "to": "rcf-webhook-flow-open"
+        },
+        {
+          "id": "rcf-w-accept",
+          "on": "rcf-wh-delivery",
+          "guard": "event.secret == current || (previousValid && event.secret == previous)",
+          "effects": [
+            {
+              "emit": "rcf-wh-accepted",
+              "payload": {
+                "secret": "event.secret"
+              }
+            }
+          ],
+          "from": "rcf-webhook-flow-open",
+          "to": "rcf-webhook-flow-open"
+        },
+        {
+          "id": "rcf-w-refuse-overlap",
+          "on": "rcf-wh-delivery",
+          "guard": "overlapOpen && event.secret == previous",
+          "effects": [
+            {
+              "emit": "rcf-overlap-refused",
+              "payload": {
+                "kind": "'webhook-secret'"
+              }
+            }
+          ],
+          "from": "rcf-webhook-flow-open",
+          "to": "rcf-webhook-flow-open"
+        },
+        {
+          "id": "rcf-w-refuse",
+          "on": "rcf-wh-delivery",
+          "otherwise": true,
+          "effects": [
+            {
+              "emit": "rcf-wh-refused",
+              "payload": {
+                "secret": "event.secret"
+              }
+            }
+          ],
+          "from": "rcf-webhook-flow-open",
+          "to": "rcf-webhook-flow-open"
+        }
+      ],
+      "realisation": "target"
+    }
   ],
   "faults": [
     {"id":"defect-link-replay","name":"A used link is accepted again","kind":"enable-transition","transition":"ml-accept-again","description":"The defect that IDN-003 forbids."},
@@ -84255,7 +87518,287 @@
     {"id":"defect-stb-sq-archive-unguarded","name":"Commits acknowledged whatever the archive lag","kind":"enable-transition","transition":"stb-sa-commit-unguarded","description":"The defect STO-6428 forbids."},
     {"id":"defect-stb-sq-erasure-receipt-early","name":"The erasure receipt while a process holds the key","kind":"enable-transition","transition":"stb-se-receipt-early","description":"The defect PRV-6422 forbids."},
     {"id":"defect-stb-pg-switch-opens-before-exit","name":"The new colour opens its pool before the old backends exited","kind":"enable-transition","transition":"stb-ptd-switch-early","description":"The defect STO-6427 forbids: a closed session keeps its slot until its backend exits."},
-    {"id":"defect-stb-pg-create-exists-fails","name":"42P04 fails the placement","kind":"enable-transition","transition":"stb-ptd-exists-fails","description":"The defect STO-6426 forbids."}
+    {"id":"defect-stb-pg-create-exists-fails","name":"42P04 fails the placement","kind":"enable-transition","transition":"stb-ptd-exists-fails","description":"The defect STO-6426 forbids."},
+    {
+      "id": "defect-rcf-apply-unvalidated",
+      "name": "A reload applies a candidate without validating it",
+      "kind": "enable-transition",
+      "transition": "rcf-r-apply-unvalidated",
+      "description": "The defect RCF-002 forbids."
+    },
+    {
+      "id": "defect-rcf-refuse-silently",
+      "name": "A refused reload raises no alarm",
+      "kind": "enable-transition",
+      "transition": "rcf-r-refuse-silently",
+      "description": "The defect RCF-003 forbids."
+    },
+    {
+      "id": "defect-rcf-request-reads-live",
+      "name": "A request reads the live configuration twice",
+      "kind": "enable-transition",
+      "transition": "rcf-r-end-live",
+      "description": "The defect RCF-001 forbids."
+    },
+    {
+      "id": "rcf-bad-candidate",
+      "name": "An invalid revision reaches the source",
+      "kind": "inject-event",
+      "event": "rcf-source-changed",
+      "at": 1,
+      "payload": {
+        "rev": 2,
+        "wellFormed": false,
+        "refsResolve": true
+      },
+      "realises": "fm-rcf-bad-config",
+      "description": "An operator writes a configuration with an unknown field into the source."
+    },
+    {
+      "id": "rcf-dangling-candidate",
+      "name": "A revision names a secret not yet written",
+      "kind": "inject-event",
+      "event": "rcf-source-changed",
+      "at": 1,
+      "payload": {
+        "rev": 2,
+        "wellFormed": true,
+        "refsResolve": false
+      },
+      "realises": "fm-rcf-bad-config",
+      "description": "The configuration that names a new secret version is written before the secret (the wrong order); the next revision, after the secret is written, is valid."
+    },
+    {
+      "id": "rcf-reload-during-request",
+      "name": "A valid revision is applied while a request is in flight",
+      "kind": "inject-event",
+      "event": "rcf-source-changed",
+      "at": 1,
+      "payload": {
+        "rev": 2,
+        "wellFormed": true,
+        "refsResolve": true
+      },
+      "realises": "fm-rcf-rotation-races-request",
+      "description": "A rotation lands between the start and the end of a request."
+    },
+    {
+      "id": "defect-rcf-sk-activate-on-publish",
+      "name": "A signing key signs as soon as it is published",
+      "kind": "enable-transition",
+      "transition": "rcf-s-publish-activates",
+      "description": "The defect RCF-007 forbids."
+    },
+    {
+      "id": "defect-rcf-sk-drop-previous",
+      "name": "Activation drops the previous signing key",
+      "kind": "enable-transition",
+      "transition": "rcf-s-activate-drops-previous",
+      "description": "The defect TOK-008 and RCF-004 forbid."
+    },
+    {
+      "id": "rcf-sk-old-token-in-flight",
+      "name": "A token of the previous key arrives after the switch",
+      "kind": "inject-event",
+      "event": "rcf-sk-token",
+      "at": 7,
+      "payload": {
+        "kid": 1,
+        "expired": false
+      },
+      "realises": "fm-rcf-rotation-races-request",
+      "description": "A token signed by key 1 before the switch is presented after key 2 started to sign."
+    },
+    {
+      "id": "defect-rcf-db-in-place",
+      "name": "The database password is changed in place",
+      "kind": "enable-transition",
+      "transition": "rcf-db-rotate-in-place",
+      "description": "The defect RCF-008 forbids."
+    },
+    {
+      "id": "defect-rcf-db-rotate-unconverged",
+      "name": "A second database rotation starts before every process applied the first",
+      "kind": "enable-transition",
+      "transition": "rcf-db-rotate-unconverged",
+      "description": "The defect RCF-008 forbids."
+    },
+    {
+      "id": "rcf-db-late-process-connects",
+      "name": "A process that has not reloaded opens a connection",
+      "kind": "inject-event",
+      "event": "rcf-db-query",
+      "at": 2,
+      "payload": {
+        "fresh": true
+      },
+      "realises": "fm-rcf-process-behind",
+      "description": "After the rotation and before its reload, the process opens a connection with the credential it holds."
+    },
+    {
+      "id": "rcf-db-second-rotation-early",
+      "name": "A second rotation is asked for before the processes reload",
+      "kind": "inject-event",
+      "event": "rcf-db-rotate",
+      "at": 1,
+      "payload": {
+        "pw": 3
+      },
+      "realises": "fm-rcf-rotation-races-request",
+      "description": "The rotation schedule, or an operator, asks for another rotation while a process still uses the previous credential."
+    },
+    {
+      "id": "defect-rcf-key-activate-early",
+      "name": "A key seals before every process holds it",
+      "kind": "enable-transition",
+      "transition": "rcf-k-activate-early",
+      "description": "The defect RCF-006 forbids."
+    },
+    {
+      "id": "defect-rcf-key-retire-unchecked",
+      "name": "A key is retired without checking the backlog or the processes",
+      "kind": "enable-transition",
+      "transition": "rcf-k-retire-unchecked",
+      "description": "The defect RCF-005 and RCF-006 forbid."
+    },
+    {
+      "id": "defect-rcf-rewrap-stopped",
+      "name": "The re-wrap job does not run",
+      "kind": "disable-transition",
+      "transition": "rcf-k-rewrap",
+      "description": "Shows that the rotation completes only through the re-wrap job (the step that empties the backlog)."
+    },
+    {
+      "id": "rcf-key-other-process-opens",
+      "name": "A process that has not reloaded opens a value",
+      "kind": "inject-event",
+      "event": "rcf-key-open",
+      "at": 5,
+      "payload": {
+        "proc": "b"
+      },
+      "realises": "fm-rcf-process-behind",
+      "description": "Process b, which has not applied the new ring, opens the value process a sealed last."
+    },
+    {
+      "id": "rcf-key-late-process-seals",
+      "name": "A process that has not reloaded seals a value",
+      "kind": "inject-event",
+      "event": "rcf-key-seal",
+      "at": 7,
+      "payload": {
+        "proc": "b"
+      },
+      "realises": "fm-rcf-process-behind",
+      "description": "Process b still seals under key 1 after key 2 became active and the backlog was re-wrapped."
+    },
+    {
+      "id": "defect-rcf-idp-reload-drops-pending",
+      "name": "Applying provider entries loses sign-ins in progress",
+      "kind": "enable-transition",
+      "transition": "rcf-i-reload-drops-pending",
+      "description": "The defect RCF-010 forbids."
+    },
+    {
+      "id": "defect-rcf-idp-retire-old-early",
+      "name": "The old client secret is revoked before every process uses the new one",
+      "kind": "enable-transition",
+      "transition": "rcf-i-retire-old-early",
+      "description": "The defect RCF-013 forbids."
+    },
+    {
+      "id": "defect-rcf-idp-stale-entry-a",
+      "name": "A callback is redeemed under the entry its sign-in started with",
+      "kind": "enable-transition",
+      "transition": "rcf-i-a-stale-accept",
+      "description": "The defect RCF-009 forbids."
+    },
+    {
+      "id": "defect-rcf-idp-link-by-label-a",
+      "name": "Identities are found by provider id and subject",
+      "kind": "enable-transition",
+      "transition": "rcf-i-a-link-by-label",
+      "description": "The defect RCF-011 forbids."
+    },
+    {
+      "id": "rcf-idp-added-mid-signin",
+      "name": "A provider is added while a sign-in is in progress",
+      "kind": "inject-event",
+      "event": "rcf-idp-reload",
+      "at": 1,
+      "payload": {
+        "corpPresent": true,
+        "corpIssuer": "kc",
+        "corpClient": "c1",
+        "corpSecret": 1,
+        "acmePresent": true
+      },
+      "realises": "fm-rcf-provider-changed-mid-signin",
+      "description": "The operator adds the Okta entry acme for the tenant while person a is at the Keycloak login page."
+    },
+    {
+      "id": "rcf-idp-repointed-mid-signin",
+      "name": "A provider entry is repointed to another issuer during a sign-in",
+      "kind": "inject-event",
+      "event": "rcf-idp-reload",
+      "at": 1,
+      "payload": {
+        "corpPresent": true,
+        "corpIssuer": "okta",
+        "corpClient": "c2",
+        "corpSecret": 1,
+        "acmePresent": false
+      },
+      "realises": "fm-rcf-provider-changed-mid-signin",
+      "description": "The operator moves provider id corp from the Keycloak realm to an Okta application while person a is at the Keycloak login page."
+    },
+    {
+      "id": "rcf-idp-removed-mid-signin",
+      "name": "A provider entry is removed during a sign-in",
+      "kind": "inject-event",
+      "event": "rcf-idp-reload",
+      "at": 1,
+      "payload": {
+        "corpPresent": false,
+        "corpIssuer": "kc",
+        "corpClient": "c1",
+        "corpSecret": 1,
+        "acmePresent": false
+      },
+      "realises": "fm-rcf-provider-changed-mid-signin",
+      "description": "The operator removes provider corp while person a is at its login page."
+    },
+    {
+      "id": "rcf-idp-retire-asked-early",
+      "name": "The revocation of the old client secret is asked for before the processes reload",
+      "kind": "inject-event",
+      "event": "rcf-idp-retire-old",
+      "at": 2,
+      "payload": {
+        "secret": 1
+      },
+      "realises": "fm-rcf-rotation-races-request",
+      "description": "The rotation job asks to revoke secret 1 at the provider while a callback that will use it is in flight."
+    },
+    {
+      "id": "defect-rcf-wh-drop-previous",
+      "name": "A webhook rotation stops verifying the previous secret at once",
+      "kind": "enable-transition",
+      "transition": "rcf-w-rotate-drops-previous",
+      "description": "The defect INT-3265 forbids."
+    },
+    {
+      "id": "rcf-wh-old-signature-in-flight",
+      "name": "A delivery signed with the previous secret arrives after the rotation",
+      "kind": "inject-event",
+      "event": "rcf-wh-delivery",
+      "at": 2,
+      "payload": {
+        "secret": 1
+      },
+      "realises": "fm-rcf-rotation-races-request",
+      "description": "The sender has not switched to the new secret yet."
+    }
   ],
   "scenarios": [
     {"id":"build-interrupted","name":"A build interrupted between pages","description":"A build over four records takes a page, stops, resumes and reaches its ready commit.","behaviors":["projection-build"],"steps":[{"at":1,"event":"pb-step"},{"at":2,"event":"pb-crash"},{"at":3,"event":"pb-step"},{"at":4,"event":"pb-step"},{"at":5,"event":"pb-step"},{"at":6,"event":"pb-step"}]},
@@ -105020,7 +108563,822 @@
     {"id":"stb-sq-export-during-writes","name":"A tenant on a SQLite cell is exported while it is written","description":"A commit at tick 0; the export starts at tick 1; another commit at tick 2, between the export's two reads.","behaviors":["stb-sq-export","cellsq__wal"],"steps":[{"at":0,"event":"cellsq__commit-txn","payload":{"conn":"w"}},{"at":1,"event":"stb-export-requested","payload":{"backend":"sqlite"}},{"at":2,"event":"cellsq__commit-txn","payload":{"conn":"w"}}]},
     {"id":"stb-pg-export-during-writes","name":"A tenant on a PostgreSQL cell is exported while a writer commits","description":"A writer updates the position and the state at tick 2 and commits at tick 3, between the export's two reads.","behaviors":["stb-pg-export","cellpg__mvcc"],"steps":[{"at":0,"event":"cellpg__begin","payload":{"tx":"t2","level":"rc"}},{"at":1,"event":"stb-export-requested","payload":{"backend":"postgresql"}},{"at":2,"event":"cellpg__write","payload":{"tx":"t2","key":"a","value":5}},{"at":2,"event":"cellpg__write","payload":{"tx":"t2","key":"b","value":5}},{"at":3,"event":"cellpg__commit","payload":{"tx":"t2"}}]},
     {"id":"stb-pg-tenant-db-lifecycle","name":"A tenant database on a PostgreSQL cell: placed, switched between colours, removed","description":"The tenant is placed at tick 0, its writer switches colour at tick 4, the server ends the old pool's backends at tick 6, and the tenant leaves the cell at tick 10.","behaviors":["stb-pg-tenant-db","cellpg__database"],"steps":[{"at":0,"event":"stb-tenant-placed"},{"at":4,"event":"stb-colour-switch"},{"at":6,"event":"cellpg__backend-exited","payload":{"conn":"n1","other":false}},{"at":6,"event":"cellpg__backend-exited","payload":{"conn":"n2","other":false}},{"at":10,"event":"stb-tenant-removed"}]},
-    {"id":"stb-pg-tenant-db-recreated","name":"The placement of a tenant on a PostgreSQL cell resumes after its database was created","description":"An earlier attempt of the placement created the database at tick 0 and stopped; the coordinator resumes the placement at tick 1.","behaviors":["stb-pg-tenant-db","cellpg__database"],"steps":[{"at":0,"event":"cellpg__create-db","payload":{"inTx":false,"limit":2}},{"at":1,"event":"stb-tenant-placed"}]}
+    {"id":"stb-pg-tenant-db-recreated","name":"The placement of a tenant on a PostgreSQL cell resumes after its database was created","description":"An earlier attempt of the placement created the database at tick 0 and stopped; the coordinator resumes the placement at tick 1.","behaviors":["stb-pg-tenant-db","cellpg__database"],"steps":[{"at":0,"event":"cellpg__create-db","payload":{"inTx":false,"limit":2}},{"at":1,"event":"stb-tenant-placed"}]},
+    {
+      "id": "rcf-bad-reload",
+      "name": "A bad reload keeps the last good configuration",
+      "description": "A request is in flight under revision 1 when an invalid revision 2 arrives: it is refused with an alarm and revision 1 stays in force; a valid revision 3 is then applied.",
+      "behaviors": [
+        "rcf-reload-flow"
+      ],
+      "faultModel": "fault-model-rotation",
+      "faults": [
+        "rcf-bad-candidate"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rcf-request-start",
+          "payload": {
+            "req": 1
+          }
+        },
+        {
+          "at": 2,
+          "event": "rcf-request-end",
+          "payload": {
+            "req": 1
+          }
+        },
+        {
+          "at": 3,
+          "event": "rcf-source-changed",
+          "payload": {
+            "rev": 3,
+            "wellFormed": true,
+            "refsResolve": true
+          }
+        },
+        {
+          "at": 4,
+          "event": "rcf-request-start",
+          "payload": {
+            "req": 2
+          }
+        },
+        {
+          "at": 5,
+          "event": "rcf-request-end",
+          "payload": {
+            "req": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "rcf-dangling-reference",
+      "name": "A configuration that names a missing secret is refused until the secret exists",
+      "description": "Revision 2 names a secret version the source does not hold yet: refused, alarm, revision 1 kept. Revision 3, written after the secret, applies.",
+      "behaviors": [
+        "rcf-reload-flow"
+      ],
+      "faultModel": "fault-model-rotation",
+      "faults": [
+        "rcf-dangling-candidate"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rcf-request-start",
+          "payload": {
+            "req": 1
+          }
+        },
+        {
+          "at": 2,
+          "event": "rcf-request-end",
+          "payload": {
+            "req": 1
+          }
+        },
+        {
+          "at": 3,
+          "event": "rcf-source-changed",
+          "payload": {
+            "rev": 3,
+            "wellFormed": true,
+            "refsResolve": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "rcf-reload-mid-request",
+      "name": "A reload lands while a request is in flight",
+      "description": "Revision 2 is applied between the start and the end of a request; the request finishes under revision 1, the next one starts under revision 2.",
+      "behaviors": [
+        "rcf-reload-flow"
+      ],
+      "faultModel": "fault-model-rotation",
+      "faults": [
+        "rcf-reload-during-request"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rcf-request-start",
+          "payload": {
+            "req": 1
+          }
+        },
+        {
+          "at": 2,
+          "event": "rcf-request-end",
+          "payload": {
+            "req": 1
+          }
+        },
+        {
+          "at": 3,
+          "event": "rcf-request-start",
+          "payload": {
+            "req": 2
+          }
+        },
+        {
+          "at": 4,
+          "event": "rcf-request-end",
+          "payload": {
+            "req": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "rcf-sk-rotation",
+      "name": "A signing key rotation while tokens are in use",
+      "description": "Key 2 is published, the relying party refreshes, key 2 signs, a token of key 1 still in flight verifies, and key 1 is retired after its tokens expired; an expired token of key 1 is then refused.",
+      "behaviors": [
+        "rcf-signing-flow"
+      ],
+      "faultModel": "fault-model-rotation",
+      "faults": [
+        "rcf-sk-old-token-in-flight"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rcf-sk-sign",
+          "payload": {
+            "req": 1
+          }
+        },
+        {
+          "at": 1,
+          "event": "rcf-sk-publish",
+          "payload": {
+            "kid": 2
+          }
+        },
+        {
+          "at": 2,
+          "event": "rcf-sk-sign",
+          "payload": {
+            "req": 2
+          }
+        },
+        {
+          "at": 3,
+          "event": "rcf-jwks-refresh",
+          "payload": {
+            "verifier": "gateway"
+          }
+        },
+        {
+          "at": 4,
+          "event": "rcf-sk-activate",
+          "payload": {
+            "kid": 2
+          }
+        },
+        {
+          "at": 5,
+          "event": "rcf-sk-sign",
+          "payload": {
+            "req": 3
+          }
+        },
+        {
+          "at": 6,
+          "event": "rcf-jwks-refresh",
+          "payload": {
+            "verifier": "gateway"
+          }
+        },
+        {
+          "at": 8,
+          "event": "rcf-sk-retire",
+          "payload": {
+            "kid": 1,
+            "tokensExpired": true
+          }
+        },
+        {
+          "at": 9,
+          "event": "rcf-jwks-refresh",
+          "payload": {
+            "verifier": "gateway"
+          }
+        },
+        {
+          "at": 10,
+          "event": "rcf-sk-token",
+          "payload": {
+            "kid": 1,
+            "expired": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "rcf-db-rotation",
+      "name": "A database credential rotation while requests run",
+      "description": "User b gets password 2 and becomes current; the process, not yet reloaded, still connects as a; after it reloads it connects as b. The next rotation gives a password 3.",
+      "behaviors": [
+        "rcf-db-flow"
+      ],
+      "faultModel": "fault-model-rotation",
+      "faults": [
+        "rcf-db-late-process-connects"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rcf-db-query",
+          "payload": {
+            "fresh": true
+          }
+        },
+        {
+          "at": 1,
+          "event": "rcf-db-rotate",
+          "payload": {
+            "pw": 2
+          }
+        },
+        {
+          "at": 3,
+          "event": "rcf-db-query",
+          "payload": {
+            "fresh": false
+          }
+        },
+        {
+          "at": 4,
+          "event": "rcf-db-reload",
+          "payload": {
+            "proc": "p1"
+          }
+        },
+        {
+          "at": 5,
+          "event": "rcf-db-query",
+          "payload": {
+            "fresh": true
+          }
+        },
+        {
+          "at": 6,
+          "event": "rcf-db-rotate",
+          "payload": {
+            "pw": 3
+          }
+        },
+        {
+          "at": 7,
+          "event": "rcf-db-query",
+          "payload": {
+            "fresh": true
+          }
+        },
+        {
+          "at": 8,
+          "event": "rcf-db-reload",
+          "payload": {
+            "proc": "p1"
+          }
+        },
+        {
+          "at": 9,
+          "event": "rcf-db-query",
+          "payload": {
+            "fresh": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "rcf-db-double-rotation",
+      "name": "Two database rotations before the processes reload",
+      "description": "A second rotation is asked for before the process applied the first: it is deferred, the process keeps connecting as a, reloads, and the rotation then goes ahead.",
+      "behaviors": [
+        "rcf-db-flow"
+      ],
+      "faultModel": "fault-model-rotation",
+      "faults": [
+        "rcf-db-second-rotation-early"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rcf-db-rotate",
+          "payload": {
+            "pw": 2
+          }
+        },
+        {
+          "at": 2,
+          "event": "rcf-db-query",
+          "payload": {
+            "fresh": true
+          }
+        },
+        {
+          "at": 3,
+          "event": "rcf-db-reload",
+          "payload": {
+            "proc": "p1"
+          }
+        },
+        {
+          "at": 4,
+          "event": "rcf-db-rotate",
+          "payload": {
+            "pw": 3
+          }
+        },
+        {
+          "at": 5,
+          "event": "rcf-db-query",
+          "payload": {
+            "fresh": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "rcf-key-rotation",
+      "name": "A sealing key rotation while values are sealed and opened",
+      "description": "Key 2 is introduced; process a applies it; an activation is deferred because b does not hold it yet; a seals under key 1 and b opens it; b applies the ring; key 2 is activated; the job re-wraps the backlog of four values; key 1 is retired.",
+      "behaviors": [
+        "rcf-keyring-flow"
+      ],
+      "faultModel": "fault-model-rotation",
+      "faults": [
+        "rcf-key-other-process-opens"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rcf-key-introduce",
+          "payload": {
+            "kid": 2
+          }
+        },
+        {
+          "at": 1,
+          "event": "rcf-key-reload",
+          "payload": {
+            "proc": "a"
+          }
+        },
+        {
+          "at": 2,
+          "event": "rcf-key-activate",
+          "payload": {
+            "kid": 2
+          }
+        },
+        {
+          "at": 3,
+          "event": "rcf-key-reload",
+          "payload": {
+            "proc": "a"
+          }
+        },
+        {
+          "at": 4,
+          "event": "rcf-key-seal",
+          "payload": {
+            "proc": "a"
+          }
+        },
+        {
+          "at": 6,
+          "event": "rcf-key-reload",
+          "payload": {
+            "proc": "b"
+          }
+        },
+        {
+          "at": 7,
+          "event": "rcf-key-activate",
+          "payload": {
+            "kid": 2
+          }
+        },
+        {
+          "at": 8,
+          "event": "rcf-key-reload",
+          "payload": {
+            "proc": "a"
+          }
+        },
+        {
+          "at": 9,
+          "event": "rcf-key-reload",
+          "payload": {
+            "proc": "b"
+          }
+        },
+        {
+          "at": 10,
+          "event": "rcf-key-rewrap",
+          "payload": {
+            "n": 4
+          }
+        },
+        {
+          "at": 11,
+          "event": "rcf-key-retire",
+          "payload": {
+            "kid": 1
+          }
+        },
+        {
+          "at": 12,
+          "event": "rcf-key-seal",
+          "payload": {
+            "proc": "b"
+          }
+        },
+        {
+          "at": 13,
+          "event": "rcf-key-open",
+          "payload": {
+            "proc": "a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rcf-key-retire-late-process",
+      "name": "A retirement while one process is behind",
+      "description": "Key 2 is active and the backlog re-wrapped, but process b has not applied the ring: the retirement of key 1 is deferred, b seals under key 1 (in the overlap), applies the ring, the job re-wraps that value and key 1 is retired.",
+      "behaviors": [
+        "rcf-keyring-flow"
+      ],
+      "faultModel": "fault-model-rotation",
+      "faults": [
+        "rcf-key-late-process-seals"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rcf-key-introduce",
+          "payload": {
+            "kid": 2
+          }
+        },
+        {
+          "at": 1,
+          "event": "rcf-key-reload",
+          "payload": {
+            "proc": "a"
+          }
+        },
+        {
+          "at": 2,
+          "event": "rcf-key-reload",
+          "payload": {
+            "proc": "b"
+          }
+        },
+        {
+          "at": 3,
+          "event": "rcf-key-activate",
+          "payload": {
+            "kid": 2
+          }
+        },
+        {
+          "at": 4,
+          "event": "rcf-key-reload",
+          "payload": {
+            "proc": "a"
+          }
+        },
+        {
+          "at": 5,
+          "event": "rcf-key-rewrap",
+          "payload": {
+            "n": 3
+          }
+        },
+        {
+          "at": 6,
+          "event": "rcf-key-retire",
+          "payload": {
+            "kid": 1
+          }
+        },
+        {
+          "at": 8,
+          "event": "rcf-key-reload",
+          "payload": {
+            "proc": "b"
+          }
+        },
+        {
+          "at": 9,
+          "event": "rcf-key-rewrap",
+          "payload": {
+            "n": 1
+          }
+        },
+        {
+          "at": 10,
+          "event": "rcf-key-retire",
+          "payload": {
+            "kid": 1
+          }
+        },
+        {
+          "at": 11,
+          "event": "rcf-key-open",
+          "payload": {
+            "proc": "b"
+          }
+        },
+        {
+          "at": 12,
+          "event": "rcf-key-seal",
+          "payload": {
+            "proc": "a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rcf-idp-added-during-signin",
+      "name": "An identity provider is added while people sign in",
+      "description": "Person a starts a sign-in with corp (Keycloak); the operator adds acme (Okta); person b signs in with acme; person a's callback completes and links to the principal of (kc, u1).",
+      "behaviors": [
+        "rcf-idp-flow"
+      ],
+      "faultModel": "fault-model-rotation",
+      "faults": [
+        "rcf-idp-added-mid-signin"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rcf-signin-start",
+          "payload": {
+            "user": "a",
+            "provider": "corp"
+          }
+        },
+        {
+          "at": 2,
+          "event": "rcf-signin-start",
+          "payload": {
+            "user": "b",
+            "provider": "acme"
+          }
+        },
+        {
+          "at": 3,
+          "event": "rcf-signin-callback",
+          "payload": {
+            "user": "a",
+            "issuer": "kc",
+            "sub": "u1"
+          }
+        },
+        {
+          "at": 4,
+          "event": "rcf-signin-callback",
+          "payload": {
+            "user": "b",
+            "issuer": "okta",
+            "sub": "o9"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rcf-idp-secret-rotation",
+      "name": "An identity provider client secret rotation during a sign-in",
+      "description": "Secret 2 is created at the provider; person a starts a sign-in; the revocation of secret 1 is asked for and deferred; the callback is redeemed with secret 1; the process applies secret 2; secret 1 is revoked; a second sign-in uses secret 2.",
+      "behaviors": [
+        "rcf-idp-flow"
+      ],
+      "faultModel": "fault-model-rotation",
+      "faults": [
+        "rcf-idp-retire-asked-early"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rcf-idp-secret-added",
+          "payload": {
+            "secret": 2
+          }
+        },
+        {
+          "at": 1,
+          "event": "rcf-signin-start",
+          "payload": {
+            "user": "a",
+            "provider": "corp"
+          }
+        },
+        {
+          "at": 3,
+          "event": "rcf-signin-callback",
+          "payload": {
+            "user": "a",
+            "issuer": "kc",
+            "sub": "u1"
+          }
+        },
+        {
+          "at": 4,
+          "event": "rcf-idp-reload",
+          "payload": {
+            "corpPresent": true,
+            "corpIssuer": "kc",
+            "corpClient": "c1",
+            "corpSecret": 2,
+            "acmePresent": false
+          }
+        },
+        {
+          "at": 5,
+          "event": "rcf-idp-retire-old",
+          "payload": {
+            "secret": 1
+          }
+        },
+        {
+          "at": 6,
+          "event": "rcf-signin-start",
+          "payload": {
+            "user": "a",
+            "provider": "corp"
+          }
+        },
+        {
+          "at": 7,
+          "event": "rcf-signin-callback",
+          "payload": {
+            "user": "a",
+            "issuer": "kc",
+            "sub": "u1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rcf-idp-repointed",
+      "name": "A provider id is repointed from Keycloak to Okta",
+      "description": "Person a is signing in with corp when corp is repointed to an Okta application: the callback is not redeemed and a is asked to start again. On the new sign-in Okta returns subject u1, the same string as the Keycloak subject of an existing link; it is a different identity and finds no principal.",
+      "behaviors": [
+        "rcf-idp-flow"
+      ],
+      "faultModel": "fault-model-rotation",
+      "faults": [
+        "rcf-idp-repointed-mid-signin"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rcf-signin-start",
+          "payload": {
+            "user": "a",
+            "provider": "corp"
+          }
+        },
+        {
+          "at": 2,
+          "event": "rcf-signin-callback",
+          "payload": {
+            "user": "a",
+            "issuer": "kc",
+            "sub": "u1"
+          }
+        },
+        {
+          "at": 3,
+          "event": "rcf-signin-start",
+          "payload": {
+            "user": "a",
+            "provider": "corp"
+          }
+        },
+        {
+          "at": 4,
+          "event": "rcf-signin-callback",
+          "payload": {
+            "user": "a",
+            "issuer": "okta",
+            "sub": "u1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rcf-idp-removed",
+      "name": "A provider is removed during a sign-in",
+      "description": "Person a is signing in with corp when corp is removed: the callback is not redeemed. The operator then adds acme and person b signs in with it.",
+      "behaviors": [
+        "rcf-idp-flow"
+      ],
+      "faultModel": "fault-model-rotation",
+      "faults": [
+        "rcf-idp-removed-mid-signin"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rcf-signin-start",
+          "payload": {
+            "user": "a",
+            "provider": "corp"
+          }
+        },
+        {
+          "at": 2,
+          "event": "rcf-signin-callback",
+          "payload": {
+            "user": "a",
+            "issuer": "kc",
+            "sub": "u1"
+          }
+        },
+        {
+          "at": 3,
+          "event": "rcf-idp-reload",
+          "payload": {
+            "corpPresent": false,
+            "corpIssuer": "kc",
+            "corpClient": "c1",
+            "corpSecret": 1,
+            "acmePresent": true
+          }
+        },
+        {
+          "at": 4,
+          "event": "rcf-signin-start",
+          "payload": {
+            "user": "b",
+            "provider": "acme"
+          }
+        },
+        {
+          "at": 5,
+          "event": "rcf-signin-callback",
+          "payload": {
+            "user": "b",
+            "issuer": "okta",
+            "sub": "o9"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rcf-wh-rotation",
+      "name": "An inbound webhook secret rotation while deliveries arrive",
+      "description": "A delivery under secret 1; the secret is rotated to 2; a delivery still signed with 1 arrives and is accepted; one signed with 2 is accepted; after the twenty-four hours a delivery signed with 1 is refused.",
+      "behaviors": [
+        "rcf-webhook-flow"
+      ],
+      "faultModel": "fault-model-rotation",
+      "faults": [
+        "rcf-wh-old-signature-in-flight"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rcf-wh-delivery",
+          "payload": {
+            "secret": 1
+          }
+        },
+        {
+          "at": 1,
+          "event": "rcf-wh-rotate",
+          "payload": {
+            "secret": 2
+          }
+        },
+        {
+          "at": 3,
+          "event": "rcf-wh-delivery",
+          "payload": {
+            "secret": 2
+          }
+        },
+        {
+          "at": 1500,
+          "event": "rcf-wh-delivery",
+          "payload": {
+            "secret": 1
+          }
+        }
+      ]
+    }
   ],
   "failureModes": [
     {"id":"fm-worker-stalls","name":"A worker stalls while holding a lease","kind":"stop","target":"automation-worker","scope":"process","rate":{"value":1,"per":"day","source":"a-planning-rates"},"description":"A worker stops responding and later resumes with the lease it held.","modelling":"exercised"},
@@ -105078,7 +109436,11 @@
     {"id":"fm-write-in-flight-at-switch","name":"A write is in flight to the old colour when it is fenced","kind":"concurrent-change","target":"runtime","scope":"instance","rate":{"value":1,"per":"week","source":"a-planning-rates"},"description":"A write routed to the old colour before the switch reaches it after it was fenced.","modelling":"exercised"},
     {"id":"fm-undecodable-job","name":"A stored job cannot be decoded","kind":"other","target":"automation-worker","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A job row of a tenant cannot be decoded: damaged bytes, a field of a type the reader does not accept, or a bug in the encoder that wrote it.","modelling":"exercised"},
     {"id":"fm-job-newer-format","name":"A stored job is in a format newer than the reader","kind":"other","target":"automation-worker","scope":"instance","rate":{"value":2,"per":"year","source":"a-planning-rates"},"description":"A worker finds a job written in a format version it does not read (a newer binary wrote it, against the write version rule, or the reader was rolled back past it).","modelling":"exercised"},
-    {"id":"fm-journal-entry-damaged","name":"A journal entry no longer reproduces its state","kind":"other","target":"tenant-database","scope":"instance","rate":{"value":1,"per":"year","source":"a-planning-rates"},"description":"A recorded change of the journal of a tenant is damaged, so applying the journal no longer reaches the state hash it records.","modelling":"exercised"}
+    {"id":"fm-journal-entry-damaged","name":"A journal entry no longer reproduces its state","kind":"other","target":"tenant-database","scope":"instance","rate":{"value":1,"per":"year","source":"a-planning-rates"},"description":"A recorded change of the journal of a tenant is damaged, so applying the journal no longer reaches the state hash it records.","modelling":"exercised"},
+    {"id":"fm-rcf-bad-config","name":"A configuration change is invalid","kind":"other","target":"configuration-source","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A revision of the configuration source does not validate: a malformed or unknown field, a value out of range, a change to a start-only setting, or a reference to a secret the source does not hold yet (the secret and the configuration that names it were written in the wrong order).","modelling":"exercised"},
+    {"id":"fm-rcf-rotation-races-request","name":"A rotation races a request","kind":"concurrent-change","target":"runtime","scope":"instance","rate":{"value":1,"per":"week","source":"a-planning-rates"},"description":"A key, credential or secret is rotated while a request, token, connection or delivery made with the previous one is still in flight.","modelling":"exercised"},
+    {"id":"fm-rcf-process-behind","name":"A process applies a configuration revision late","kind":"delay","target":"runtime","scope":"process","rate":{"value":1,"per":"week","source":"a-planning-rates"},"description":"One process (or a relying party caching published keys) is still on an earlier revision while others have applied a newer one: its poll has not come round, its watch was lost, or it was paused.","modelling":"exercised"},
+    {"id":"fm-rcf-provider-changed-mid-signin","name":"An identity provider entry changes during a sign-in","kind":"concurrent-change","target":"external-identity-provider","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"An operator adds, changes or removes an identity provider entry of a tenant while people of that tenant are between the start of a sign-in and its callback.","modelling":"exercised"}
   ],
   "faultModels": [
     {"id":"fault-model-operations","name":"Operations fault model","environment":"env-cloud","description":"The failures of dependencies, data, load and change that the operations requirements answer. Their rates are planning estimates.","modes":[
@@ -105141,7 +109503,19 @@
         "fm-browser-tab-frozen",
         "fm-browser-session-ended-elsewhere",
         "fm-browser-new-build"
-      ]}
+      ]},
+    {
+      "id": "fault-model-rotation",
+      "name": "Runtime configuration and rotation fault model",
+      "environment": "env-cloud",
+      "description": "The failures that runtime configuration and routine rotation must survive without stopping the system (D-RCF-1, D-RCF-2, D-RCF-3). Their rates are planning estimates.",
+      "modes": [
+        "fm-rcf-bad-config",
+        "fm-rcf-rotation-races-request",
+        "fm-rcf-process-behind",
+        "fm-rcf-provider-changed-mid-signin"
+      ]
+    }
   ],
   "imports": [
     {"id":"use-sqlite-cell","library":"sqlite","as":"cellsq","versions":{"min":"2.0.0","below":"3.0.0"},"description":"The SQLite engine under one tenant file of a SQLite cell (D-8300): the store contract on a SQLite cell is realised by this instance. Its commit pipeline is driven by the commit of the tenant writer (stb-sq-commit).","bind":[{"element":"sqlite__database","to":"tenant-database","note":"A tenant file on the block volume of a SQLite cell."},{"event":"sqlite__p-commit","to":"stb-sq-commit","note":"The store contract's commit of a tenant on a SQLite cell."}]},

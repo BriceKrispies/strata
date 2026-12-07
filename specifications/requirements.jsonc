@@ -10669,14 +10669,14 @@
       "realisation": "checked"
     },
     {
-      "id": "dep-012",
+      "id": "dep-015",
       "kind": "requirement",
       "statement": "On AWS, a SQLite cell SHALL run on an EC2 instance pinned to the zone of an EBS volume that holds its tenant files and outlives the instance, and no tenant file SHALL be held on EFS, on another network file system or on the ephemeral storage of a container.",
       "rationale": "A SQLite file needs a local block device for its locks and its durability (D-8300, D-8311); deploy/aws used Fargate and EFS (WG-6316).",
       "evaluate": {
         "method": "property"
       },
-      "ref": "DEP-012",
+      "ref": "DEP-015",
       "area": "08-platform",
       "section": "Cloud profile",
       "lifecycle": "active",
@@ -11283,7 +11283,373 @@
     {"id":"mig-6421","kind":"requirement","statement":"The expanding step of a tenant SHALL run inside the tenant's writer switch, after the gateway holds the tenant's writes and the old writer is drained and before the new writer is activated, so that no write of the tenant waits on the step's lock and is refused.","rationale":"On a SQLite cell a step beside the serving writer holds the one write lock past the writer's busy timeout and the write is refused with SQLITE_BUSY (m-stb-sq-expand-refuses-no-write; D-6422 amends D-6335). On a PostgreSQL cell the step's ACCESS EXCLUSIVE lock also holds the tenant's reads, which MIG-6422 bounds.","evaluate":{"method":"scenario"},"ref":"MIG-6421","area":"02-tenancy","section":"Releases across versions","lifecycle":"active","boundary":"b-3","boundaryDetail":"`layout version`","traces":["g-303","d-6422","d-6335"],"milestone":12,"inSection":"sec-release-versions","realisation":"checked"},
     {"id":"mig-6422","kind":"requirement","statement":"Every statement of an expanding step on a PostgreSQL cell SHALL run with a lock_timeout, and a step whose lock wait times out SHALL fail for that tenant, leaving it on its layout and on the old colour. Since ALTER TABLE's ACCESS EXCLUSIVE lock blocks every read of the table while it waits and while it is held, the step SHALL change the catalogue only (no table rewrite under the lock), and the lock_timeout plus the step's hold SHALL fit the hold bound of REL-6334, which on a PostgreSQL cell bounds the tenant's reads as well as its writes.","rationale":"An ALTER TABLE that waits for a long reader queues every later request of the tenant behind it (m-stb-pg-expand-never-stalls-reads). Reads do not go on from their snapshots while it holds the lock (WG-6423 H5; PostgreSQL model library 2.0.0, postgres__ddl-blocks-reads): m-stb-pg-expand-read-stall-bounded breaks when the step rewrites the table or when the lock_timeout exceeds the bound (D-6422).","evaluate":{"method":"scenario"},"ref":"MIG-6422","area":"02-tenancy","section":"Releases across versions","lifecycle":"active","boundary":"b-3","boundaryDetail":"`layout version`","traces":["g-303","d-6422"],"milestone":12,"inSection":"sec-release-versions","realisation":"checked"},
     {"id":"prv-6421","kind":"requirement","statement":"On a PostgreSQL cell, an erasure SHALL be reported only once the drop of the tenant's database has returned without the WARNING that it might not have been replicated, under conditions (1) to (4) of STO-6421; a drop returned with that WARNING, or one that waited when the primary restarted, SHALL be confirmed by a later commit of the erasure that returns without it before the receipt.","rationale":"A receipt issued on the drop request, on a drop an asynchronous or lagging standby lacks, on a drop returned with the WARNING, or because a restarted primary shows the database gone names a database that still exists or comes back at a failover (m-stb-pg-erased-database-stays-dropped; D-6421).","evaluate":{"method":"scenario"},"ref":"PRV-6421","area":"09-privacy","section":"Consistency review additions","lifecycle":"active","boundary":"b-101","boundaryDetail":"`erasure receipt`","traces":["g-40","d-8312","d-6421"],"milestone":2,"inSection":"sec-privacy-700","realisation":"checked"},
-    {"id":"prv-6422","kind":"requirement","statement":"On a SQLite cell, an erasure SHALL be reported only after the wrapped data key of the tenant is destroyed and every process that unwrapped it has been fenced on the tenant and has dropped the key.","rationale":"A process that opened the tenant holds its unwrapped data key in memory (D-8305, STO-019), so a receipt issued once the wrapped key is destroyed leaves that process able to read the file (m-stb-sq-erased-tenant-unreadable-in-archive, whose other negative is an archive holding the file decrypted, Q-3). Replaces the claim WG-6423 found true by construction (H4).","evaluate":{"method":"scenario"},"ref":"PRV-6422","area":"09-privacy","section":"Consistency review additions","lifecycle":"active","boundary":"b-101","boundaryDetail":"`erasure receipt`","traces":["g-40","d-8305","d-25"],"milestone":2,"inSection":"sec-privacy-700","realisation":"checked"}
+    {"id":"prv-6422","kind":"requirement","statement":"On a SQLite cell, an erasure SHALL be reported only after the wrapped data key of the tenant is destroyed and every process that unwrapped it has been fenced on the tenant and has dropped the key.","rationale":"A process that opened the tenant holds its unwrapped data key in memory (D-8305, STO-019), so a receipt issued once the wrapped key is destroyed leaves that process able to read the file (m-stb-sq-erased-tenant-unreadable-in-archive, whose other negative is an archive holding the file decrypted, Q-3). Replaces the claim WG-6423 found true by construction (H4).","evaluate":{"method":"scenario"},"ref":"PRV-6422","area":"09-privacy","section":"Consistency review additions","lifecycle":"active","boundary":"b-101","boundaryDetail":"`erasure receipt`","traces":["g-40","d-8305","d-25"],"milestone":2,"inSection":"sec-privacy-700","realisation":"checked"},
+    {
+      "id": "rcf-001",
+      "kind": "requirement",
+      "ref": "RCF-001",
+      "statement": "A reloadable setting or secret SHALL take effect in a running process without a restart, and a request SHALL be served wholly under the configuration revision that was applied when it started.",
+      "rationale": "Rotating a secret or changing a provider must not stop the system (D-RCF-1), and a request that saw half of one revision and half of the next could pair a new key id with an old key.",
+      "area": "08-platform",
+      "section": "Runtime configuration and rotation",
+      "lifecycle": "active",
+      "boundary": "b-19",
+      "boundaryDetail": "the configuration source and the applied snapshot of a process",
+      "milestone": 12,
+      "traces": [
+        "d-rcf-1",
+        "g-261"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-rcf-request-one-snapshot"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "rcf-002",
+      "kind": "requirement",
+      "ref": "RCF-002",
+      "statement": "A candidate configuration revision that fails validation, including one that names a secret the source does not hold or changes a start-only setting, SHALL be refused whole, and the last good revision SHALL stay in force.",
+      "rationale": "A bad edit must not take the platform down or half-apply (D-RCF-1).",
+      "area": "08-platform",
+      "section": "Runtime configuration and rotation",
+      "lifecycle": "active",
+      "boundary": "b-19",
+      "boundaryDetail": "the configuration source",
+      "milestone": 12,
+      "traces": [
+        "d-rcf-1"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-rcf-bad-reload-keeps-last-good"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "rcf-003",
+      "kind": "requirement",
+      "ref": "RCF-003",
+      "statement": "A refused configuration revision SHALL raise an alarm that names the revision, the source and the reason, and contains no secret value.",
+      "rationale": "An operator who believes a rotation applied while it did not will retire the old secret and break the platform.",
+      "area": "08-platform",
+      "section": "Runtime configuration and rotation",
+      "lifecycle": "active",
+      "boundary": "b-12",
+      "boundaryDetail": "the alarm config.reload.refused",
+      "milestone": 12,
+      "traces": [
+        "d-rcf-1",
+        "g-27"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-rcf-bad-reload-alarms"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "rcf-004",
+      "kind": "requirement",
+      "ref": "RCF-004",
+      "statement": "No request SHALL be refused because of a routine rotation of a key, credential or secret while the request is inside that rotation's overlap window.",
+      "rationale": "Rotation that breaks requests is rotation nobody does (G-261, D-RCF-2).",
+      "area": "08-platform",
+      "section": "Runtime configuration and rotation",
+      "lifecycle": "active",
+      "boundary": "b-19",
+      "boundaryDetail": "signing keys, database credentials, sealing keys, identity provider client secrets and webhook secrets",
+      "milestone": 12,
+      "traces": [
+        "d-rcf-2",
+        "g-261"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-rcf-no-refusal-in-overlap"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "rcf-005",
+      "kind": "requirement",
+      "ref": "RCF-005",
+      "statement": "A retired key SHALL NOT be used to seal a value.",
+      "rationale": "A value sealed under a retired key may become unreadable when the key is destroyed (D-RCF-2).",
+      "area": "08-platform",
+      "section": "Runtime configuration and rotation",
+      "lifecycle": "active",
+      "boundary": "b-17",
+      "boundaryDetail": "the key ring",
+      "milestone": 12,
+      "traces": [
+        "d-rcf-2",
+        "g-261"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-rcf-retired-key-never-seals"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "rcf-006",
+      "kind": "requirement",
+      "ref": "RCF-006",
+      "statement": "A sealing key SHALL be retired only when no value is left sealed under it and every process seals under a later key, and the count of values left under each key id SHALL be recorded until it reaches zero.",
+      "rationale": "Completion must be known, not assumed, before a key is retired (D-RCF-2, SEC-251).",
+      "area": "08-platform",
+      "section": "Runtime configuration and rotation",
+      "lifecycle": "active",
+      "boundary": "b-17",
+      "boundaryDetail": "the re-wrap backlog per key id",
+      "milestone": 12,
+      "traces": [
+        "d-rcf-2",
+        "g-261"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-rcf-rotation-completes"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "rcf-007",
+      "kind": "requirement",
+      "ref": "RCF-007",
+      "statement": "A new token signing key SHALL be published in the key set for at least the longest time a relying party may cache the key set before it signs a token.",
+      "rationale": "A relying party with a cached key set refuses a token whose key it has not seen (D-RCF-2).",
+      "area": "08-platform",
+      "section": "Runtime configuration and rotation",
+      "lifecycle": "active",
+      "boundary": "b-6",
+      "boundaryDetail": "`GET /.well-known/jwks.json`",
+      "milestone": 4,
+      "traces": [
+        "d-rcf-2",
+        "g-261"
+      ],
+      "evaluate": {
+        "method": "example"
+      },
+      "realisation": "checked"
+    },
+    {
+      "id": "rcf-008",
+      "kind": "requirement",
+      "ref": "RCF-008",
+      "statement": "Database credentials SHALL be rotated by alternating between two database users, and a rotation SHALL NOT start until every process uses the credential of the previous rotation.",
+      "rationale": "Changing the password of the user in use refuses every connection a process opens before it reloads; a second rotation before convergence does the same to the late process (D-RCF-2).",
+      "area": "08-platform",
+      "section": "Runtime configuration and rotation",
+      "lifecycle": "active",
+      "boundary": "b-19",
+      "boundaryDetail": "the database secret and the connection pool",
+      "milestone": 12,
+      "traces": [
+        "d-rcf-2",
+        "g-261"
+      ],
+      "evaluate": {
+        "method": "example"
+      },
+      "realisation": "checked"
+    },
+    {
+      "id": "rcf-009",
+      "kind": "requirement",
+      "ref": "RCF-009",
+      "statement": "A sign-in callback SHALL be redeemed only when the provider entry it started under still exists with the same issuer and client id, and SHALL otherwise ask the person to start again.",
+      "rationale": "A code issued to one client and issuer must not be redeemed or verified under another (D-RCF-3).",
+      "area": "03-identity",
+      "section": "Identity providers at runtime",
+      "lifecycle": "active",
+      "boundary": "b-5",
+      "boundaryDetail": "the pending sign-in and the provider entry",
+      "milestone": 4,
+      "traces": [
+        "d-rcf-3"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-rcf-idp-signin-against-current-entry"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "rcf-010",
+      "kind": "requirement",
+      "ref": "RCF-010",
+      "statement": "Adding, changing or removing an identity provider entry of a tenant SHALL take effect without a restart and SHALL NOT fail a sign-in in progress with another provider.",
+      "rationale": "Onboarding a tenant's identity provider is routine and must not interrupt anyone (D-RCF-3).",
+      "area": "03-identity",
+      "section": "Identity providers at runtime",
+      "lifecycle": "active",
+      "boundary": "b-5",
+      "boundaryDetail": "provider entries per tenant",
+      "milestone": 4,
+      "traces": [
+        "d-rcf-3"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-rcf-idp-change-keeps-signins"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "rcf-011",
+      "kind": "requirement",
+      "ref": "RCF-011",
+      "statement": "An identity link SHALL be found by tenant, issuer and subject, and never by the local provider id.",
+      "rationale": "A subject is unique only within its issuer (FED-2649); a provider id repointed to another issuer must not attach a stranger to a principal (D-RCF-3).",
+      "area": "03-identity",
+      "section": "Identity providers at runtime",
+      "lifecycle": "active",
+      "boundary": "b-5",
+      "boundaryDetail": "`identity link`",
+      "milestone": 4,
+      "traces": [
+        "d-rcf-3",
+        "d-8218"
+      ],
+      "evaluate": {
+        "method": "scenario"
+      },
+      "check": "model-claim",
+      "checkedBy": [
+        "m-rcf-identity-keyed-by-issuer"
+      ],
+      "realisation": "construction"
+    },
+    {
+      "id": "rcf-012",
+      "kind": "requirement",
+      "ref": "RCF-012",
+      "statement": "A session SHALL record the provider and issuer it was established through, and an operator SHALL be able to end every session of a tenant established through one provider.",
+      "rationale": "Removing a provider leaves its sessions to expire (D-RCF-3); a provider removed for compromise needs its sessions ended at once.",
+      "area": "03-identity",
+      "section": "Identity providers at runtime",
+      "lifecycle": "active",
+      "boundary": "b-5",
+      "boundaryDetail": "sessions",
+      "milestone": 4,
+      "traces": [
+        "d-rcf-3"
+      ],
+      "evaluate": {
+        "method": "example"
+      },
+      "realisation": "checked"
+    },
+    {
+      "id": "rcf-013",
+      "kind": "requirement",
+      "ref": "RCF-013",
+      "statement": "The previous client secret of an identity provider entry SHALL be revoked at the provider only after every process uses the new one.",
+      "rationale": "A callback redeemed with a revoked secret fails although the person did nothing wrong (D-RCF-2).",
+      "area": "03-identity",
+      "section": "Identity providers at runtime",
+      "lifecycle": "active",
+      "boundary": "b-5",
+      "boundaryDetail": "the client secret of a provider entry",
+      "milestone": 4,
+      "traces": [
+        "d-rcf-2",
+        "d-rcf-3"
+      ],
+      "evaluate": {
+        "method": "example"
+      },
+      "realisation": "checked"
+    },
+    {
+      "id": "rcf-014",
+      "kind": "requirement",
+      "ref": "RCF-014",
+      "statement": "Every process SHALL report the configuration revision it has applied and when it applied it, and the platform SHALL report whether every process has applied a given revision.",
+      "rationale": "Rotation steps that retire something wait for convergence (D-RCF-2); an operator must see it.",
+      "area": "08-platform",
+      "section": "Runtime configuration and rotation",
+      "lifecycle": "active",
+      "boundary": "b-12",
+      "boundaryDetail": "the health report and telemetry",
+      "milestone": 12,
+      "traces": [
+        "d-rcf-1",
+        "g-27"
+      ],
+      "evaluate": {
+        "method": "example"
+      },
+      "realisation": "checked"
+    },
+    {
+      "id": "rcf-015",
+      "kind": "requirement",
+      "ref": "RCF-015",
+      "statement": "The backend SHALL read its reloadable configuration through one configuration source port whose adapters are a mounted directory, AWS Secrets Manager and AWS SSM Parameter Store, and reading a mounted directory SHALL need no cloud provider library.",
+      "rationale": "AWS first without lock-in: Kubernetes and compose mount files, AWS may inject files or be read directly (D-RCF-1).",
+      "area": "08-platform",
+      "section": "Runtime configuration and rotation",
+      "lifecycle": "active",
+      "boundary": "b-19",
+      "boundaryDetail": "the configuration source port",
+      "milestone": 12,
+      "traces": [
+        "d-rcf-1"
+      ],
+      "evaluate": {
+        "method": "example"
+      },
+      "realisation": "checked"
+    },
+    {
+      "id": "rcf-016",
+      "kind": "requirement",
+      "ref": "RCF-016",
+      "statement": "A data key version replaced by a routine rotation SHALL stay available for opening until no stored value and no backup within its retention is sealed under it.",
+      "rationale": "Rotation must not make backups unreadable; erasure, not rotation, destroys keys (D-RCF-2, D-8303).",
+      "area": "08-platform",
+      "section": "Runtime configuration and rotation",
+      "lifecycle": "active",
+      "boundary": "b-17",
+      "boundaryDetail": "`data key`",
+      "milestone": 12,
+      "traces": [
+        "d-rcf-2"
+      ],
+      "evaluate": {
+        "method": "example"
+      },
+      "realisation": "checked"
+    }
   ],
   "caseTables": [
     {"id":"cases-storage-conformance","path":"specifications/spec.jsonc","title":"Storage conformance","document":"doc-cases-storage-conformance","body":"# Storage conformance\n\nEvery check an adapter of the store contract passes. The checks are run by `strata_storage_api::conformance::run` against a fresh, empty store.\n\n## Cases\n\n| Case | Establishes |\n|---|---|\n| absent-tenant | A tenant that does not exist loads as absent, with no events |\n| state-equals-kernel | After a sequence of intents the stored state has the canonical hash of the state the kernel computed |\n| stale-commit | A commit based on an old revision conflicts and changes nothing |\n| malformed-commit | A commit whose events do not continue the sequence is refused whole |\n| partial-load | A load returns the records its needs name, and the tenant header |\n| list-containment | A lookup by value finds records whose list field contains the value |\n| tenant-isolation | Equal record identifiers in two tenants resolve to different records |\n| outbox-order | Unpublished events are returned in commit order within each tenant, with per-tenant positions, until marked published for their tenant |\n| publish-after-commit | An event is in the outbox only once its commit is: a refused or conflicting commit leaves nothing there, and marking one tenant published leaves the others waiting |\n| journal-replay | The journal replays through the kernel to the stored state |\n| sessions | Sessions are stored, found by token hash, revoked with a commit and purged |\n| accounts | A login is scoped to its tenant |\n| snapshots | A snapshot restores to a state with the same canonical hash |\n| idempotency | A repeated idempotency key returns the first result and commits nothing; the key is scoped to its tenant and principal, refused for another intent and forgotten after its retention, and a request past its deadline commits nothing |\n| reset | A reset removes everything |\n| ledger | Ledger postings are stored by the commit that decided them and read back whole and through each ledger need; erasure clears the principal and keeps every amount and balance; a snapshot older than an entry is not restored |\n","columns":["Case","Establishes"],"rowCount":16},
