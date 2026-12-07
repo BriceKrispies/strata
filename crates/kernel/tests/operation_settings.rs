@@ -216,6 +216,7 @@ fn setting_world() -> World {
 
 /// A person's write takes the invoker's own value, not another person's, and makes one event that
 /// names the invoker.
+/// Verifies: OPR-1820
 #[test]
 fn a_person_step_writes_only_the_invokers_own_value_and_makes_one_event() {
     let world = setting_world();
@@ -246,6 +247,7 @@ fn a_person_step_writes_only_the_invokers_own_value_and_makes_one_event() {
 }
 
 /// A value outside the closed list is refused with the rule the settings route applies.
+/// Verifies: OPR-1821
 #[test]
 fn a_value_outside_the_allowed_list_is_refused_as_the_settings_route_refuses_it() {
     let world = setting_world();
@@ -276,6 +278,7 @@ fn a_value_outside_the_allowed_list_is_refused_as_the_settings_route_refuses_it(
 }
 
 /// A range is enforced for a tenant write as the route enforces it.
+/// Verifies: OPR-1821
 #[test]
 fn a_range_is_enforced_for_a_tenant_write_as_the_route_enforces_it() {
     let world = setting_world();
@@ -300,6 +303,7 @@ fn a_range_is_enforced_for_a_tenant_write_as_the_route_enforces_it() {
 
 /// A tenant-level write needs the capability setting-write-tenant of the invoker, which the owner
 /// holds and a member does not.
+/// Verifies: OPR-1820
 #[test]
 fn a_tenant_step_needs_setting_write_tenant_of_its_invoker() {
     let world = setting_world();
@@ -329,6 +333,7 @@ fn a_tenant_step_needs_setting_write_tenant_of_its_invoker() {
 
 /// Two writes of one setting in one invocation make two events, and the second reads the revision
 /// the first left.
+/// Verifies: OPR-1821
 #[test]
 fn each_write_of_an_invocation_makes_one_event_and_the_second_reads_the_first() {
     let world = setting_world();
@@ -410,6 +415,7 @@ fn the_writes_of_an_invocation_commit_together_or_not_at_all() {
 
 /// An operation that writes a setting the tenant does not define, or at a level the definition does
 /// not allow, is refused when it is defined.
+/// Verifies: OPR-1819
 #[test]
 fn an_operation_that_writes_an_undefined_setting_or_a_closed_level_is_refused_when_defined() {
     let world = setting_world();

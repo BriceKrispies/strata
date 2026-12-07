@@ -83,6 +83,7 @@ const CASES: &[(&str, bool, i64)] = &[
     ("", false, 0),
 ];
 
+/// Verifies: CMS-3242, CMS-3243
 #[test]
 fn is_emoji_and_graphemes_hold_for_each_case_of_the_table() {
     assert!(CASES.len() >= 30, "the table has {} cases", CASES.len());
@@ -100,6 +101,7 @@ fn is_emoji_and_graphemes_hold_for_each_case_of_the_table() {
     }
 }
 
+/// Verifies: CMS-3242
 #[test]
 fn len_still_counts_code_points_where_graphemes_counts_the_clusters() {
     let family = "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}";
@@ -121,6 +123,7 @@ fn len_still_counts_code_points_where_graphemes_counts_the_clusters() {
     );
 }
 
+/// Verifies: CMS-3245
 #[test]
 fn an_emoji_field_stores_the_vs16_form_of_either_spelling() {
     let form = |text: &str| normalised(Normalisation::Emoji, text);
@@ -139,6 +142,7 @@ fn an_emoji_field_stores_the_vs16_form_of_either_spelling() {
     assert_eq!(form("\u{2764}\u{2764}"), "\u{2764}\u{2764}");
 }
 
+/// Verifies: CMS-3244
 #[test]
 fn an_nfc_field_stores_composed_text() {
     assert_eq!(normalised(Normalisation::Nfc, "e\u{301}"), "\u{E9}");
@@ -207,6 +211,7 @@ fn stored(world: &World) -> Vec<Option<Value>> {
         .collect()
 }
 
+/// Verifies: CMS-3245
 #[test]
 fn a_unique_emoji_field_stores_one_value_for_both_spellings_and_refuses_the_second() {
     let world = must(

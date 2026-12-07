@@ -138,6 +138,7 @@ fn an_upgrade_changes_the_parts_it_changes_and_a_removal_takes_the_interface_out
 /// A screen part carries the shape of what it binds, with a fingerprint: the object a section
 /// reads with each field's type and requirement, and the operation of a form or action with its
 /// inputs. A change to a field's type changes the shape, its fingerprint and the part's hash.
+/// Verifies: DS-122
 #[test]
 fn a_field_type_change_moves_the_section_fingerprint() {
     let mut world = world();
@@ -203,6 +204,7 @@ fn a_field_type_change_moves_the_section_fingerprint() {
 
 /// The shape of a section carries the display type its object type's presentation declares for
 /// each field, and the title field the presentation names.
+/// Verifies: DS-122
 #[test]
 fn a_section_shape_carries_the_declared_display_types_and_title() {
     let mut world = world();

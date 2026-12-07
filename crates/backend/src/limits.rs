@@ -307,7 +307,7 @@ impl Admission {
 mod tests {
     use super::*;
 
-    /// Verifies: H-001 (WG-6322): the permits follow the configured cost, at the default and at a
+    /// Verifies: H-001: the permits follow the configured cost, at the default and at a
     /// raised one, and a budget below one verification is refused at start.
     #[test]
     fn the_memory_budget_sets_the_number_of_concurrent_verifications() {
@@ -347,7 +347,7 @@ mod tests {
         assert!(Limits::default().check_argon2_budget().is_ok());
     }
 
-    /// Verifies: H-001 (WG-6321): the default cost is the floor, and a cost below it is refused.
+    /// Verifies: H-001: the default cost is the floor, and a cost below it is refused.
     #[test]
     fn the_default_argon2_cost_is_the_floor_and_a_cost_below_it_is_refused() {
         assert_eq!(Limits::default().argon2_cost(), ARGON2_FLOOR);

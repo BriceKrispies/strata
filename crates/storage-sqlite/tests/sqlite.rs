@@ -28,7 +28,7 @@ fn fresh_path(name: &str) -> PathBuf {
     path
 }
 
-/// Verifies: STO-001, STO-002, STO-020
+/// Verifies: STO-001, STO-002, STO-020, SCL-040, SCL-043, SCL-044
 ///
 /// The whole shared adapter suite (`conformance::adapter_suite`) on SQLite files: the same groups,
 /// from the same code, that run on PostgreSQL (`storage-postgres/tests/postgres.rs`).

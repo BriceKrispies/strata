@@ -519,6 +519,7 @@ fn reactions(world: &World) -> Vec<&Record> {
 
 /// The reaction of a toggle is one commit: created when none is there, removed when one is, each
 /// of them one revision.
+/// Verifies: OPR-1815
 #[test]
 fn a_toggle_removes_the_callers_reaction_when_present_and_creates_it_otherwise() {
     let base = must(
@@ -557,6 +558,7 @@ fn a_toggle_removes_the_callers_reaction_when_present_and_creates_it_otherwise()
 /// second is based on a revision that is gone and fails with `VersionConflict`, which the caller
 /// may retry. The retry decides on the new state and removes the reaction, so at most one remains
 /// at any point. The unique constraint refuses a second create of the same triple as well.
+/// Verifies: OPR-1817
 #[test]
 fn two_concurrent_toggles_by_one_person_leave_at_most_one_reaction() {
     let base = must(
@@ -618,6 +620,7 @@ fn two_concurrent_toggles_by_one_person_leave_at_most_one_reaction() {
 /// A find reads only the records the invoker may read. The writer's own note is found and raised;
 /// the same title on a reaction it cannot read (another person's) is not a candidate, so the
 /// toggle creates its own reaction without any refusal and leaves the other one alone.
+/// Verifies: OPR-1814
 #[test]
 fn a_find_does_not_see_a_record_the_invoker_may_not_read() {
     let world = must(
@@ -642,6 +645,7 @@ fn a_find_does_not_see_a_record_the_invoker_may_not_read() {
 
 /// Two notes with one title that the invoker may read are two matches: the find refuses with the
 /// step's error code, and nothing is changed.
+/// Verifies: OPR-1813
 #[test]
 fn two_readable_matches_refuse_with_the_steps_error_code() {
     let world = must(
@@ -889,6 +893,7 @@ fn unit_entries(world: &World, who: &str, unit: &LedgerUnit) -> Vec<LedgerEntry>
 /// Add, remove, add: the toggle posts what it gives and receives on add and reverses both on remove.
 /// The balances return to zero on remove, and the daily cap counts the two additions only, so a
 /// third addition of the day is refused although the removal came first.
+/// Verifies: LDG-3223
 #[test]
 fn a_toggle_that_reverses_its_postings_on_remove_leaves_balances_and_the_cap_count_of_additions() {
     let base = reversal_world();

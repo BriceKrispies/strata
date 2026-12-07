@@ -56,6 +56,7 @@ test('display type: datetime refuses values that are not instants', () => {
   assert.deepEqual(fmt({ value: 1e20, fieldType: 'time', displayType: 'datetime' }), EMPTY);
 });
 
+// Verifies: DS-120
 test('display type: date formats a civil date as itself, in any zone', () => {
   for (const timeZone of ['Etc/GMT+12', 'Pacific/Kiritimati', 'UTC']) {
     assert.deepEqual(
@@ -81,6 +82,7 @@ test('display types: duration, count, number, percent', () => {
   assert.deepEqual(fmt({ value: 4250, fieldType: 'int', displayType: 'percent', props: { scale: 2 } }), { kind: 'number', text: '42.50%' });
 });
 
+// Verifies: DS-120
 test('display type: money is exact, rounds half-even by default, and takes currency and scale from props', () => {
   assert.deepEqual(fmt({ value: '12345678901234567890123', fieldType: 'int', displayType: 'money', props: { currency: 'EUR' } }), {
     kind: 'money', text: '€123,456,789,012,345,678,901.23',
@@ -303,6 +305,7 @@ function assertDrawable(node, id, label) {
   }
 }
 
+// Verifies: DS-119
 test('property: no fallback draws an epoch, a record id, a principal or JSON', () => {
   const r = generator(20261124);
   for (const fieldType of ['time', 'ref', 'bool', 'list', 'file', 'int', 'str', 'language', 'created_by']) {

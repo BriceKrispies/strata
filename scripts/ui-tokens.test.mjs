@@ -20,6 +20,7 @@ test('the contrast arithmetic matches WCAG', () => {
   assert.equal(ratio(parseHex('#777777'), parseHex('#ffffff')).toFixed(2), '4.48');
 });
 
+// Verifies: DS-101
 test('both real presets pass every contrast pair in both schemes, every variant', () => {
   const catalogue = loadCatalogue();
   assert.deepEqual(
@@ -29,6 +30,7 @@ test('both real presets pass every contrast pair in both schemes, every variant'
   assert.deepEqual(refusals(catalogue), []);
 });
 
+// Verifies: DS-101
 test('the catalogue lists the non-text pairs on every surface', () => {
   const { contrastPairs } = loadCatalogue();
   for (const fg of ['border-strong', 'control-border', 'focus', 'accent']) {
@@ -38,6 +40,7 @@ test('the catalogue lists the non-text pairs on every surface', () => {
   }
 });
 
+// Verifies: DS-101
 test('a preset below the minimum is refused, naming the pair, the scheme and the ratio', () => {
   const catalogue = loadCatalogue();
   catalogue.themes.push(...parseJsonc(readFileSync(fixtureFile, 'utf8')).themes);
@@ -87,6 +90,7 @@ test('data-theme selects the neutral preset, and fieldnotes is the default when 
   assert.match(fieldnotes, /--font-display: 'Fraunces Variable'/);
 });
 
+// Verifies: DS-102
 test('the neutral preset uses the system font stack and names no font file or web font', () => {
   const catalogue = loadCatalogue();
   const neutral = expandPresets(catalogue)[0];
@@ -103,6 +107,7 @@ test('the generated stylesheets write no physical (left, right, top, bottom) pro
   assert.doesNotMatch(css, /(margin|padding|border)-(left|right|top|bottom)|(^|\s)(left|right|top|bottom|width|height)\s*:/m);
 });
 
+// Verifies: DS-102
 test('the style literal check finds colours and font families and passes tokens', () => {
   const css = [
     '.a { color: #fff; }',
@@ -118,11 +123,13 @@ test('the style literal check finds colours and font families and passes tokens'
   assert.deepEqual(found.map((f) => [f.line, f.kind]), [[1, 'colour'], [2, 'colour'], [3, 'colour'], [4, 'font family']]);
 });
 
+// Verifies: DS-102
 test('no stylesheet in web/src/styles names a literal colour or font outside the generated tokens, or draws a pill', () => {
   assert.deepEqual(checkStyles(), []);
 });
 
 /// The failing fixture of the No-pills check (D-DS-31): every refused rule is found, no allowed one.
+// Verifies: DS-022
 test('the no-pills check refuses pill radii and capsule class names, and passes avatars, dots and tokens', () => {
   const dir = fileURLToPath(new URL('./fixtures/style-literals/', import.meta.url));
   const problems = checkStyles(dir);
@@ -133,6 +140,7 @@ test('the no-pills check refuses pill radii and capsule class names, and passes 
   assert.ok(problems.every((p) => p.endsWith('the design system has no pills (D-DS-31)')));
 });
 
+// Verifies: DS-022
 test('findPills reads each declaration with the selector of its block', () => {
   const css = [
     '@layer components {',
@@ -154,6 +162,7 @@ test('findPills reads each declaration with the selector of its block', () => {
   assert.deepEqual(findPills('.a { border-radius: var(--radius-1) 0; }', { designSystem: true }), []);
 });
 
+// Verifies: DS-022
 test('the catalogue has no pill token, and a pill token or a capsule primitive is refused', () => {
   const catalogue = loadCatalogue();
   assert.ok(!catalogue.tokens.some((t) => /pill/.test(t.id)), 'radius-pill is gone');

@@ -67,6 +67,7 @@ fn a_presentation_that_fits_its_object_type_is_accepted() {
 }
 
 /// A presentation of an object type the tenant does not have is refused.
+/// Verifies: DS-118
 #[test]
 fn a_presentation_of_an_unknown_object_type_is_refused() {
     let text = refusal(define("notes_none", presentation("nothing", None, &[])));
@@ -74,6 +75,7 @@ fn a_presentation_of_an_unknown_object_type_is_refused() {
 }
 
 /// A field the object type does not have is refused.
+/// Verifies: DS-118
 #[test]
 fn a_presentation_naming_an_unknown_field_is_refused() {
     let text = refusal(define(
@@ -90,6 +92,7 @@ fn a_presentation_naming_an_unknown_field_is_refused() {
 
 /// A display type that does not apply to the field's type is refused: a person is a string, a
 /// count an integer, and `created_by` is a person and nothing else.
+/// Verifies: DS-118
 #[test]
 fn a_display_type_that_does_not_fit_the_field_type_is_refused() {
     for (name, display) in [
@@ -106,6 +109,7 @@ fn a_display_type_that_does_not_fit_the_field_type_is_refused() {
 }
 
 /// A title taken from a field that is not a string is refused.
+/// Verifies: DS-118
 #[test]
 fn a_title_that_is_not_a_string_field_is_refused() {
     let text = refusal(define(
@@ -245,6 +249,7 @@ fn discard_on(id: &str, row: Option<&str>, source: &str) -> Vec<SchemaChange> {
 }
 
 /// A row action whose `note` argument is the row's id is accepted.
+/// Verifies: DS-147
 #[test]
 fn a_row_action_reads_its_rows_id_and_fields() {
     let world = notes_screen();

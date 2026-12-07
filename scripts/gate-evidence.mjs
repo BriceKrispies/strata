@@ -305,6 +305,29 @@ export function rustOutcome(site, results) {
 }
 
 // ---------------------------------------------------------------------------------------------
+// JavaScript: node:test tests that carry a `Verifies:` line
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * The top-level `test('title', ...)` calls of one node:test file with a `Verifies:` comment directly above:
+ * `{file, line, name, refs}`, `name` the title. Their results are not recorded, so they prove nothing by
+ * themselves; they let a requirement's declared check name them (`<file>::<title>`).
+ */
+export function indexJs(path, text) {
+  const lines = text.split('\n');
+  const out = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    const m = /^test\((?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`([^`$]*)`)/.exec(lines[i]);
+    if (!m) continue;
+    const comment = [];
+    for (let j = i - 1; j >= 0 && /^\s*\/\//.test(lines[j]); j -= 1) comment.unshift(lines[j].replace(/^\s*\/\/+/, ''));
+    const refs = verifiesFromDoc(comment.join('\n'));
+    if (refs.length > 0) out.push({ file: path, line: i + 1, name: (m[1] ?? m[2] ?? m[3]).replace(/\\(.)/g, '$1'), refs });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------
 // Lean: theorems that carry a `Verifies:` line
 // ---------------------------------------------------------------------------------------------
 
@@ -723,11 +746,12 @@ export function scopeMatches(scope, requirement) {
  *   modelClaims   the `m-` claims: `{id, models}`
  *   verdicts      Exegra claim verdicts: `{claimId, status}[]`, or null when there are none
  *   rustTests     `indexRust` results, with `rustResults` from `parseCargo`
+ *   jsTests       `indexJs` results (declared checks only: their results are not recorded)
  *   leanTheorems  `indexLean` results, with `lake` from `parseLake`
  *   started       the started milestone numbers
  * Returns `{ok, proven, unproven, unknownRefs, checkProblems, trivial, counts}`. `unproven` lists the started requirements with no passing proof.
  */
-export function evaluateEvidence({ requirements: allRequirements, knownRefs = null, modelClaims = [], verdicts = null, rustTests = [], rustResults = [], leanTheorems = [], lake = null, audit = null, started, scopes = [] }) {
+export function evaluateEvidence({ requirements: allRequirements, knownRefs = null, modelClaims = [], verdicts = null, rustTests = [], rustResults = [], jsTests = [], leanTheorems = [], lake = null, audit = null, started, scopes = [] }) {
   const startedSet = new Set(started);
   let requirements = allRequirements;
   const byRef = new Map();
@@ -778,7 +802,8 @@ export function evaluateEvidence({ requirements: allRequirements, knownRefs = nu
         const fn = name.slice(at + 2);
         const rust = rustTests.find((s) => s.file === file && (s.name === fn || (s.names ?? []).some((n) => n.name === fn)));
         const lean = leanTheorems.find((s) => s.file === file && s.name === fn);
-        const site = rust ?? lean;
+        const js = jsTests.find((s) => s.file === file && s.name === fn);
+        const site = rust ?? lean ?? js;
         if (!site) checkProblems.push(`${where}: ${r.check} ${name} is not a test or theorem with a Verifies: line`);
         else if (!site.refs.includes(ref)) checkProblems.push(`${where}: ${name} carries no Verifies: line for ${where}`);
       } else if (r.check === 'model-claim') {
@@ -938,7 +963,11 @@ export function collectEvidence(root) {
   for (const file of leanFiles.filter((f) => f.endsWith('.lean'))) {
     leanTheorems.push(...indexLean(rel(root, file), readFileSync(file, 'utf8')));
   }
-  return { rustTests, leanTheorems };
+  const jsTests = [];
+  const jsFiles = [];
+  for (const dir of ['scripts', 'web/test']) if (existsSync(join(root, dir))) walk(join(root, dir), jsFiles, skip);
+  for (const file of jsFiles.filter((f) => /\.test\.(mjs|js)$/.test(f))) jsTests.push(...indexJs(rel(root, file), readFileSync(file, 'utf8')));
+  return { rustTests, leanTheorems, jsTests };
 }
 
 /**
@@ -974,6 +1003,7 @@ export function runEvidence({ root, spec, resultsDir, verdicts, started, scopes 
     verdicts,
     rustTests: evidence.rustTests,
     rustResults: results.rustResults,
+    jsTests: evidence.jsTests,
     leanTheorems: evidence.leanTheorems,
     lake: results.lake,
     audit: results.audit,
