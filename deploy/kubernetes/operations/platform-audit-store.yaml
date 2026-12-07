@@ -9,6 +9,7 @@ metadata:
     strata.dev/trust-zone: "operations"
     strata.dev/component-ref: "C-556"
 spec:
+  progressDeadlineSeconds: 300
   replicas: 1
   selector:
     matchLabels:
