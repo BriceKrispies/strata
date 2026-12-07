@@ -21,6 +21,11 @@
 // development exception, so STRATA_IDP=1 implies STRATA_DEV=1 and this script sets it.
 //   node scripts/containers.mjs idp [-- args]    fresh stack with Keycloak, then the idp tests against it
 //
+// STRATA_GRAFANA=1 selects the local telemetry profile: Grafana with Prometheus, Loki and Tempo runs
+// beside the stack (deploy/compose.local-grafana.yaml) and the runtime and the gateway export to it over
+// OTLP (deploy/compose.local-grafana-stack.yaml). See docs/observability.md.
+//   node scripts/containers.mjs grafana          start the stack with Grafana (npm run grafana:containers)
+//
 // The compose provider is `podman compose`, or `podman-compose` when that is missing; set
 // STRATA_COMPOSE to a command line to override.
 
@@ -63,6 +68,7 @@ const files = () => [
   ...(process.env.STRATA_DEV === '1' ? ['tests/e2e/compose.e2e.yaml'] : []),
   ...(process.env.STRATA_AWS === '1' ? ['deploy/compose.local-aws.yaml'] : []),
   ...(process.env.STRATA_IDP === '1' ? ['deploy/compose.local-idp.yaml'] : []),
+  ...(process.env.STRATA_GRAFANA === '1' ? ['deploy/compose.local-grafana.yaml', 'deploy/compose.local-grafana-stack.yaml'] : []),
 ];
 
 function compose(args, env) {
@@ -139,6 +145,14 @@ Keycloak is the identity provider (development values only).
   Logs           podman logs strata-keycloak
 `);
   }
+  if (process.env.STRATA_GRAFANA === '1') {
+    console.log(`
+Grafana shows the telemetry of this stack (development values only).
+
+  Grafana        http://127.0.0.1:3000/d/strata-overview     admin / admin
+  OTLP           http://127.0.0.1:4318 (HTTP), 127.0.0.1:4317 (gRPC)
+`);
+  }
   console.log(`
 Strata is running in containers.
 
@@ -157,6 +171,24 @@ switch (command) {
   case 'up':
     await up(flag('fresh'));
     break;
+  case 'grafana':
+    process.env.STRATA_GRAFANA = '1';
+    await up(flag('fresh'));
+    break;
+  case 'grafana-only':
+  case 'grafana-down': {
+    // Grafana alone, for a Strata started with `npm run dev` on this machine (docs/observability.md).
+    const [program, ...head] = composeCommand();
+    const action = command === 'grafana-only' ? ['up', '-d'] : ['down', ...(flag('volumes') ? ['--volumes'] : [])];
+    const status = run(program, [...head, '-p', 'strata-grafana', '-f', 'deploy/compose.local-grafana.yaml', ...action]);
+    if (status === 0 && command === 'grafana-only') {
+      console.log(`
+Grafana  http://127.0.0.1:3000/d/strata-overview   (admin / admin)
+Start Strata with OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318, see docs/observability.md`);
+    }
+    process.exit(status);
+    break;
+  }
   case 'down':
     process.exit(down(flag('volumes')));
     break;
@@ -186,6 +218,6 @@ switch (command) {
     break;
   }
   default:
-    console.error('usage: node scripts/containers.mjs build | up [--fresh] | down [--volumes] | e2e [-- playwright args] | idp [-- playwright args]');
+    console.error('usage: node scripts/containers.mjs build | up [--fresh] | down [--volumes] | e2e [-- playwright args] | idp [-- playwright args] | grafana | grafana-only | grafana-down [--volumes]');
     process.exit(2);
 }
