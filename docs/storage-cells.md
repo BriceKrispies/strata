@@ -66,7 +66,7 @@ For each tenant the directory records a **placement** (`rec-placement`): the cel
 
 - The location is the file path relative to the volume, or the database and schema.
 - It is recorded when the tenant is placed, and changes only by a move or a restore.
-- No adapter computes a location from the tenant id (STO-020).
+- No adapter computes a location from the tenant id (STO-024).
 
 This replaces today's code:
 

@@ -10371,14 +10371,14 @@
       "realisation": "checked"
     },
     {
-      "id": "sto-020",
+      "id": "sto-024",
       "kind": "requirement",
       "statement": "The tenant directory SHALL record, for each tenant, the cell that serves it and the location of its storage in that cell, and an adapter SHALL open a tenant only at the location the directory records, never at one computed from the tenant id.",
       "rationale": "A move or a restore changes the recorded placement and nothing else; a location computed from the id cannot change without a change of code (D-8301, WG-6315).",
       "evaluate": {
         "method": "property"
       },
-      "ref": "STO-020",
+      "ref": "STO-024",
       "area": "01-core",
       "section": "Cells and backends",
       "lifecycle": "active",

@@ -8771,7 +8771,7 @@
         {
           "name": "location",
           "type": "string",
-          "description": "Where the storage of the tenant is in its cell, recorded when the tenant is placed and changed only by a move or a restore: the path of the tenant file relative to the volume of a SQLite cell, or the database and schema of a PostgreSQL cell. No adapter computes it from the tenant id (STO-020)."
+          "description": "Where the storage of the tenant is in its cell, recorded when the tenant is placed and changed only by a move or a restore: the path of the tenant file relative to the volume of a SQLite cell, or the database and schema of a PostgreSQL cell. No adapter computes it from the tenant id (STO-024)."
         },
         {
           "name": "generation",
