@@ -167,13 +167,23 @@ the step against Exegra's SQLite library broke this design as first written
 - A write that waits past its busy timeout gets SQLITE_BUSY and is refused.
 
 So the expand now happens between the drain of N and the activation of N+1, while the gateway
-holds the tenant's writes. Reads go on from their snapshots. A failed step abandons the switch
-and unfences N.
+holds the tenant's writes. On a SQLite cell reads go on from their WAL snapshots. A failed step
+abandons the switch and unfences N.
 
-On PostgreSQL the same protocol applies, with one addition. Every statement of the step runs with
-a `lock_timeout` (MIG-6422): an ALTER TABLE that waits for a long reader would queue every later
-request of the tenant behind it (`m-stb-pg-expand-never-stalls-reads`). A step whose wait times
-out fails for that tenant.
+On PostgreSQL the same protocol applies, but reads do not go on (corrected in WG-6439). ALTER
+TABLE takes ACCESS EXCLUSIVE, which blocks every read of the table while the statement waits for
+the lock and while it holds it. So (MIG-6422):
+
+- Every statement of the step runs with a `lock_timeout`. An ALTER TABLE that waits for a long
+  reader would otherwise queue every later request of the tenant behind it
+  (`m-stb-pg-expand-never-stalls-reads`, negative `cellpg__lock-timer-lost`). A step whose wait
+  times out fails for that tenant.
+- The step changes the catalogue only: no table rewrite under the lock.
+- The `lock_timeout` plus the step's hold fit the hold bound of REL-6334, which on a PostgreSQL
+  cell bounds the tenant's reads as well as its writes. `m-stb-pg-expand-read-stall-bounded`
+  checks that a queued read waits at most the bound and is never refused. Its negatives are a step
+  that rewrites the table (`defect-stb-pg-expand-rewrites`) and a `lock_timeout` longer than the
+  bound (`stb-pg-lock-timeout-too-long`).
 
 The hold now lasts as long as the step, so a step must fit the hold bound of REL-6334. Steps that
 do not fit are Q-6421.
@@ -401,7 +411,9 @@ What the models do not cover:
   acceptable, or may a release give up its rollback target early by a recorded decision?
 - **Q-6335.** Amend K-550 so that expanding changes ship with the release that needs them?
 - **Q-6421.** Expanding steps longer than the hold bound, now that the step runs inside the switch
-  (D-6422).
+  (D-6422). On a PostgreSQL cell the bound also limits how long the step stalls the tenant's
+  reads (MIG-6422), so a step that must rewrite a table needs another form (a new table filled in
+  the background, or a release that gives up the bound by a recorded decision).
 - **D-6331 to D-6335 are proposed**, not decided.
 
 The generated files were not regenerated in this design change, so the semantic hash in them is
