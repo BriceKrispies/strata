@@ -7,14 +7,13 @@
 //! without one share a single source, so leaving the header out is not a way round a limit.
 
 use crate::app::ApiError;
+use crate::auth::{Argon2Cost, ARGON2_FLOOR};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 use strata_protocol::api::ErrorCode;
 use strata_runtime::limits::{source_key, Cap, Permit, Rate};
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
-
-/// The memory one Argon2 verification takes with the default parameters (m = 19456 KiB).
-pub const ARGON2_MIB: u32 = 19;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Limits {
@@ -29,7 +28,8 @@ pub struct Limits {
     /// Sign-in attempts one source may make per minute (`STRATA_LOGINS_PER_SOURCE`).
     pub logins_per_source_per_minute: usize,
     /// Memory, in MiB, that concurrent Argon2 verifications may take together
-    /// (`STRATA_ARGON2_MEMORY_MIB`). One verification takes [`ARGON2_MIB`].
+    /// (`STRATA_ARGON2_MEMORY_MIB`). One verification takes its configured cost, rounded up to
+    /// whole MiB (see [`Limits::argon2_mib_per_verification`]).
     pub argon2_memory_mib: u32,
     /// How long a sign-in waits for a place to hash before it is refused
     /// (`STRATA_ARGON2_WAIT_MS`).
@@ -37,6 +37,13 @@ pub struct Limits {
     /// Argon2 verifications one tenant may hold at once, out of the pool
     /// (`STRATA_ARGON2_PER_TENANT`). A tenant over its share is refused at once, not queued.
     pub argon2_per_tenant: usize,
+    /// Memory, in KiB, one new password hash takes (`STRATA_ARGON2_COST_MEMORY_KIB`). Floor
+    /// 19456 (19 MiB); the default is the cost every hash made before this was configurable has.
+    pub argon2_memory_kib: u32,
+    /// Argon2 iterations of a new password hash (`STRATA_ARGON2_COST_ITERATIONS`). Floor 2.
+    pub argon2_iterations: u32,
+    /// Argon2 lanes of a new password hash (`STRATA_ARGON2_COST_PARALLELISM`). Floor 1.
+    pub argon2_parallelism: u32,
     /// Blocking store calls one tenant may have running or waiting
     /// (`STRATA_BLOCKING_PER_TENANT`); over it, a request is refused with 429.
     pub blocking_per_tenant: usize,
@@ -67,6 +74,9 @@ impl Default for Limits {
             argon2_memory_mib: 64,
             argon2_wait_ms: 3_000,
             argon2_per_tenant: 2,
+            argon2_memory_kib: ARGON2_FLOOR.memory_kib,
+            argon2_iterations: ARGON2_FLOOR.iterations,
+            argon2_parallelism: ARGON2_FLOOR.parallelism,
             blocking_per_tenant: 16,
             blocking_queue: 256,
             lab_workers: 2,
@@ -78,9 +88,41 @@ impl Default for Limits {
 }
 
 impl Limits {
-    /// Concurrent Argon2 verifications the memory budget allows: at least one.
+    /// The Argon2 cost of new password hashes, as configured (WG-6321).
+    pub fn argon2_cost(&self) -> Argon2Cost {
+        Argon2Cost {
+            memory_kib: self.argon2_memory_kib,
+            iterations: self.argon2_iterations,
+            parallelism: self.argon2_parallelism,
+        }
+    }
+
+    /// Whether the configured Argon2 cost is at or above the floor (refused at start otherwise).
+    pub fn check_argon2_cost(&self) -> Result<(), String> {
+        crate::auth::check_argon2_cost(self.argon2_cost())
+    }
+
+    /// The memory one Argon2 verification takes at the configured cost, in whole MiB, rounded up.
+    pub fn argon2_mib_per_verification(&self) -> u32 {
+        u64::from(self.argon2_memory_kib).div_ceil(1024) as u32
+    }
+
+    /// Concurrent Argon2 verifications the memory budget allows at the configured cost. Zero when
+    /// the budget is below one verification, which is a refusal to start.
     pub fn argon2_permits(&self) -> usize {
-        ((self.argon2_memory_mib / ARGON2_MIB) as usize).max(1)
+        (self.argon2_memory_mib / self.argon2_mib_per_verification().max(1)) as usize
+    }
+
+    /// Refuse a memory budget that cannot hold one verification at the configured cost (WG-6322).
+    pub fn check_argon2_budget(&self) -> Result<(), String> {
+        if self.argon2_permits() == 0 {
+            return Err(format!(
+                "STRATA_ARGON2_MEMORY_MIB is {} MiB, below one Argon2 verification of {} MiB at the configured cost",
+                self.argon2_memory_mib,
+                self.argon2_mib_per_verification()
+            ));
+        }
+        Ok(())
     }
 }
 
@@ -91,12 +133,30 @@ pub struct SocketPlaces {
     _source: Option<Permit>,
 }
 
+/// The state of the Argon2 pool, for the platform diagnostics (WG-6322).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct HashingStats {
+    /// Verifications the memory budget allows at once.
+    pub permits: usize,
+    /// Verifications running now.
+    pub in_use: usize,
+    /// Sign-ins refused as busy since the backend started.
+    pub busy_refusals: u64,
+    /// Verifications one tenant may hold at once.
+    pub per_tenant: usize,
+    /// How long a sign-in waits for a place before it is refused.
+    pub wait_ms: u64,
+}
+
 pub struct Admission {
     sockets_by_session: Cap,
     sockets_by_source: Cap,
     diag: Rate,
     logins: Rate,
     argon2: Arc<Semaphore>,
+    argon2_permits: usize,
+    argon2_busy: AtomicU64,
+    argon2_per_tenant: usize,
     argon2_wait: Duration,
     argon2_by_tenant: Cap,
     work_by_tenant: Cap,
@@ -131,6 +191,9 @@ impl Admission {
             diag: Rate::new(limits.diag_per_source_per_minute, 60_000),
             logins: Rate::new(limits.logins_per_source_per_minute, 60_000),
             argon2: Arc::new(Semaphore::new(limits.argon2_permits())),
+            argon2_permits: limits.argon2_permits(),
+            argon2_busy: AtomicU64::new(0),
+            argon2_per_tenant: limits.argon2_per_tenant.max(1),
             argon2_wait: Duration::from_millis(limits.argon2_wait_ms),
             argon2_by_tenant: Cap::new(limits.argon2_per_tenant.max(1)),
             work_by_tenant: Cap::new(limits.blocking_per_tenant.max(1)),
@@ -207,7 +270,10 @@ impl Admission {
     /// refused at once; otherwise this waits briefly for the pool, and is refused when no place
     /// frees. Hold it only around the hashing, never across a network call.
     pub async fn hashing(&self, tenant: &str) -> Result<HashingPlace, ApiError> {
-        let busy = || throttled("Sign-in is busy right now. Wait a moment and try again.");
+        let busy = || {
+            self.argon2_busy.fetch_add(1, Ordering::Relaxed);
+            throttled("Sign-in is busy right now. Wait a moment and try again.")
+        };
         let by_tenant = self.argon2_by_tenant.acquire(tenant).ok_or_else(busy)?;
         match tokio::time::timeout(self.argon2_wait, self.argon2.clone().acquire_owned()).await {
             Ok(Ok(pool)) => Ok(HashingPlace {
@@ -222,25 +288,83 @@ impl Admission {
     pub fn hashing_available(&self) -> usize {
         self.argon2.available_permits()
     }
+
+    /// The pool's state: its size, what is running, the busy refusals so far and its limits.
+    pub fn hashing_stats(&self) -> HashingStats {
+        HashingStats {
+            permits: self.argon2_permits,
+            in_use: self
+                .argon2_permits
+                .saturating_sub(self.argon2.available_permits()),
+            busy_refusals: self.argon2_busy.load(Ordering::Relaxed),
+            per_tenant: self.argon2_per_tenant,
+            wait_ms: self.argon2_wait.as_millis() as u64,
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// Verifies: H-001 (WG-6322): the permits follow the configured cost, at the default and at a
+    /// raised one, and a budget below one verification is refused at start.
     #[test]
     fn the_memory_budget_sets_the_number_of_concurrent_verifications() {
-        let sized = |mib| {
+        let sized = |budget_mib, memory_kib| {
             Limits {
-                argon2_memory_mib: mib,
+                argon2_memory_mib: budget_mib,
+                argon2_memory_kib: memory_kib,
                 ..Limits::default()
             }
             .argon2_permits()
         };
-        assert_eq!(sized(0), 1, "never none");
-        assert_eq!(sized(19), 1);
-        assert_eq!(sized(38), 2);
-        assert_eq!(sized(64), 3);
+        // The default cost, 19 MiB a verification.
+        assert_eq!(
+            sized(0, ARGON2_FLOOR.memory_kib),
+            0,
+            "none: refused at start"
+        );
+        assert_eq!(sized(18, ARGON2_FLOOR.memory_kib), 0);
+        assert_eq!(sized(19, ARGON2_FLOOR.memory_kib), 1);
+        assert_eq!(sized(38, ARGON2_FLOOR.memory_kib), 2);
+        assert_eq!(sized(64, ARGON2_FLOOR.memory_kib), 3);
+        // A raised cost, 32 MiB a verification, takes more of the same budget.
+        assert_eq!(sized(64, 32 * 1024), 2);
+        assert_eq!(sized(31, 32 * 1024), 0);
+        assert_eq!(sized(96, 32 * 1024), 3);
+        // A cost that is not a whole MiB rounds up: 19.5 MiB takes 20.
+        assert_eq!(sized(40, 19 * 1024 + 512), 2);
+        let refused = Limits {
+            argon2_memory_mib: 31,
+            argon2_memory_kib: 32 * 1024,
+            ..Limits::default()
+        };
+        assert!(
+            refused.check_argon2_budget().is_err(),
+            "below one verification"
+        );
+        assert!(Limits::default().check_argon2_budget().is_ok());
+    }
+
+    /// Verifies: H-001 (WG-6321): the default cost is the floor, and a cost below it is refused.
+    #[test]
+    fn the_default_argon2_cost_is_the_floor_and_a_cost_below_it_is_refused() {
+        assert_eq!(Limits::default().argon2_cost(), ARGON2_FLOOR);
+        assert!(Limits::default().check_argon2_cost().is_ok());
+        let below = |limits: Limits| limits.check_argon2_cost().is_err();
+        assert!(below(Limits {
+            argon2_iterations: 1,
+            ..Limits::default()
+        }));
+        assert!(below(Limits {
+            argon2_memory_kib: 1024,
+            ..Limits::default()
+        }));
+        assert!(below(Limits {
+            argon2_parallelism: 0,
+            ..Limits::default()
+        }));
     }
 
     #[test]
@@ -272,7 +396,15 @@ mod tests {
         assert_eq!(admission.hashing_available(), 0);
         let refused = admission.hashing("u").await.err().expect("no second place");
         assert_eq!(refused.0.code, ErrorCode::Throttled);
+        let stats = admission.hashing_stats();
+        assert_eq!(
+            (stats.permits, stats.in_use),
+            (1, 1),
+            "the held place shows"
+        );
+        assert_eq!(stats.busy_refusals, 1, "the busy refusal is counted");
         drop(held);
+        assert_eq!(admission.hashing_stats().in_use, 0, "the place is freed");
         assert!(admission.hashing("t").await.is_ok(), "the place was freed");
     }
 

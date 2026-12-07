@@ -10,7 +10,10 @@
 use super::tokens::valid_scope;
 use super::{get, list, put, require_owner, text};
 use crate::app::{ApiError, App};
-use crate::auth::{decoy_hash, hash_password, is_password, random_hex, Caller, Identity};
+use crate::auth::{
+    client_secret_digest, client_secret_matches, is_argon2_secret, is_password, random_hex, Caller,
+    Identity,
+};
 use crate::signin::{rules, throttled};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value as Json};
@@ -30,7 +33,9 @@ pub struct Client {
     pub name: String,
     /// What the client may be issued tokens for, at most.
     pub scopes: Vec<String>,
-    /// An Argon2id hash. The secret itself is kept nowhere.
+    /// The secret's digest, `sha256$` and its hex SHA-256 (H-060). A secret made before digests
+    /// is an Argon2id hash here until its first successful check rewrites it. The secret itself
+    /// is kept nowhere.
     pub secret_hash: String,
     pub secret_set_at: i64,
     pub created_at: i64,
@@ -38,8 +43,16 @@ pub struct Client {
     pub disabled_at: Option<i64>,
 }
 
+/// A client secret: 32 random bytes (256 bits), so a fast digest is enough to store it (TOK-252).
 fn fresh_secret() -> Result<String, ApiError> {
-    Ok(format!("scs_{}", random_hex(24)?))
+    Ok(format!("scs_{}", random_hex(32)?))
+}
+
+/// The client whose secret is still an Argon2 hash, so that checking it takes a place in the
+/// Argon2 pool. A client that does not exist, or is revoked, needs none: its check is a digest
+/// comparison (WG-6320).
+pub fn secret_needs_argon2(app: &App, tenant: &TenantId, id: &str) -> Result<bool, ApiError> {
+    Ok(live(app, tenant, id)?.is_some_and(|client| is_argon2_secret(&client.secret_hash)))
 }
 
 fn summary(client: &Client) -> Json {
@@ -85,7 +98,7 @@ pub fn create(app: &App, identity: &Identity, body: &Json) -> Result<Json, ApiEr
         id: format!("svc:{}", random_hex(8)?),
         name,
         scopes,
-        secret_hash: hash_password(&secret)?,
+        secret_hash: client_secret_digest(&secret),
         secret_set_at: now,
         created_at: now,
         disabled_at: None,
@@ -126,7 +139,7 @@ pub fn rotate_secret(app: &App, identity: &Identity, body: &Json) -> Result<Json
         ));
     }
     let secret = fresh_secret()?;
-    client.secret_hash = hash_password(&secret)?;
+    client.secret_hash = client_secret_digest(&secret);
     client.secret_set_at = app.now().0;
     put(app, &identity.tenant, KIND, id, &client, false)?;
     app.audit(
@@ -188,14 +201,27 @@ pub fn authenticate(
     {
         return Err(throttled());
     }
-    let client = live(app, &caller.site, client_id)?;
-    let hash = client
-        .as_ref()
-        .map_or_else(|| decoy_hash().to_string(), |c| c.secret_hash.clone());
-    let right = is_password(secret, &hash) && client.is_some();
-    if !right {
+    let verified = match live(app, &caller.site, client_id)? {
+        None => {
+            // Costs the same as a wrong secret of a client that exists (IDN-255).
+            client_secret_matches(secret, &client_secret_digest("unknown client"));
+            None
+        }
+        Some(mut client) if is_argon2_secret(&client.secret_hash) => {
+            if is_password(secret, &client.secret_hash) {
+                // The first success rewrites the secret to its digest (WG-6320).
+                client.secret_hash = client_secret_digest(secret);
+                put(app, &caller.site, KIND, &client.id, &client, false)?;
+                Some(client)
+            } else {
+                None
+            }
+        }
+        Some(client) => client_secret_matches(secret, &client.secret_hash).then_some(client),
+    };
+    let Some(client) = verified else {
         return Ok(None);
-    }
+    };
     let [account_rule, source_rule, realm_rule] = &limits;
     app.store.throttle_settle(
         &caller.site,
@@ -207,5 +233,138 @@ pub fn authenticate(
         app.store
             .throttle_settle(&caller.site, &rule.key, rule.max, ThrottleSettle::Refund)?;
     }
-    Ok(client)
+    Ok(Some(client))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::app::{Config, ThrottleLimits};
+    use crate::auth::hash_password;
+    use crate::mail::DevSink;
+    use crate::signin::oidc::Federation;
+    use std::path::PathBuf;
+    use std::sync::Arc;
+    use strata_storage_api::memory::MemoryStore;
+
+    fn app() -> Arc<App> {
+        let cfg = Config {
+            addr: "127.0.0.1:0".parse().unwrap(),
+            service_token: "test-service-token-0123456789abcdef".into(),
+            dev: true,
+            tenants_dir: PathBuf::from("tenants"),
+            lean_dir: PathBuf::from("lean"),
+            session_ttl_ms: 3_600_000,
+            session_idle_ms: 3_600_000,
+            throttle: ThrottleLimits::default(),
+            passkey_challenge_ttl_ms: 300_000,
+            link_ttl_ms: 900_000,
+            mail: Arc::new(DevSink::memory()),
+            federation: Arc::new(Federation::none()),
+            factors: Default::default(),
+            limits: Default::default(),
+        };
+        App::new(cfg, Arc::new(MemoryStore::new()))
+    }
+
+    fn caller(site: &TenantId) -> Caller {
+        Caller {
+            site: site.clone(),
+            token: None,
+            correlation: "c-test".into(),
+            source: "203.0.113.7".into(),
+            origin: None,
+            idempotency_key: None,
+            provisioning_token: None,
+        }
+    }
+
+    fn client(id: &str, secret_hash: String) -> Client {
+        Client {
+            id: id.into(),
+            name: "Feed reader".into(),
+            scopes: vec!["read".into()],
+            secret_hash,
+            secret_set_at: 0,
+            created_at: 0,
+            disabled_at: None,
+        }
+    }
+
+    /// Verifies: TOK-252
+    #[test]
+    fn a_fresh_client_secret_carries_256_bits() {
+        let secret = fresh_secret().unwrap();
+        let hex = secret.strip_prefix("scs_").expect("the prefix");
+        assert_eq!(hex.len(), 64, "32 bytes in lower-case hex");
+        assert!(hex.chars().all(|c| c.is_ascii_hexdigit()));
+    }
+
+    /// Verifies: TOK-252, H-061
+    #[test]
+    fn a_digested_client_secret_verifies_and_a_wrong_one_is_refused() {
+        let app = app();
+        let tenant = TenantId::new("fieldnotes").unwrap();
+        let secret = fresh_secret().unwrap();
+        put(
+            &app,
+            &tenant,
+            KIND,
+            "svc:digest",
+            &client("svc:digest", client_secret_digest(&secret)),
+            true,
+        )
+        .unwrap();
+        let caller = caller(&tenant);
+        assert!(!secret_needs_argon2(&app, &tenant, "svc:digest").unwrap());
+        assert!(authenticate(&app, &caller, "svc:digest", &secret)
+            .unwrap()
+            .is_some());
+        assert!(authenticate(&app, &caller, "svc:digest", "scs_wrong")
+            .unwrap()
+            .is_none());
+    }
+
+    /// Verifies: TOK-252, H-001
+    #[test]
+    fn a_legacy_argon2_client_secret_verifies_then_is_rewritten_to_its_digest() {
+        let app = app();
+        let tenant = TenantId::new("fieldnotes").unwrap();
+        let secret = "scs_legacy-secret";
+        put(
+            &app,
+            &tenant,
+            KIND,
+            "svc:legacy",
+            &client("svc:legacy", hash_password(secret).unwrap()),
+            true,
+        )
+        .unwrap();
+        let caller = caller(&tenant);
+        assert!(secret_needs_argon2(&app, &tenant, "svc:legacy").unwrap());
+        assert!(authenticate(&app, &caller, "svc:legacy", secret)
+            .unwrap()
+            .is_some());
+        let stored: Client = get(&app, &tenant, KIND, "svc:legacy").unwrap().unwrap();
+        assert_eq!(stored.secret_hash, client_secret_digest(secret));
+        assert!(!secret_needs_argon2(&app, &tenant, "svc:legacy").unwrap());
+        assert!(authenticate(&app, &caller, "svc:legacy", secret)
+            .unwrap()
+            .is_some());
+        assert!(authenticate(&app, &caller, "svc:legacy", "scs_other")
+            .unwrap()
+            .is_none());
+    }
+
+    /// Verifies: TOK-252
+    #[test]
+    fn a_revoked_or_unknown_client_needs_no_argon2_place() {
+        let app = app();
+        let tenant = TenantId::new("fieldnotes").unwrap();
+        let mut revoked = client("svc:old", hash_password("scs_x").unwrap());
+        revoked.disabled_at = Some(1);
+        put(&app, &tenant, KIND, "svc:old", &revoked, true).unwrap();
+        assert!(!secret_needs_argon2(&app, &tenant, "svc:old").unwrap());
+        assert!(!secret_needs_argon2(&app, &tenant, "svc:none").unwrap());
+    }
 }

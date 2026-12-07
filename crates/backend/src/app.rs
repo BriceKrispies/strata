@@ -373,6 +373,28 @@ impl App {
         store: Arc<dyn Store>,
         operator_token: Option<String>,
     ) -> Shared {
+        // The Argon2 cost of new hashes is the configured one (WG-6321). The process refuses a cost
+        // below the floor before it gets here, so a failure is a programming error.
+        cfg.limits
+            .check_argon2_cost()
+            .expect("the Argon2 cost is checked before the backend starts");
+        cfg.limits
+            .check_argon2_budget()
+            .expect("the Argon2 budget is checked before the backend starts");
+        crate::auth::set_argon2_cost(cfg.limits.argon2_cost());
+        // The sign-in pool as it starts (WG-6322): how many verifications run at once, and how many
+        // may wait for one of a tenant.
+        LOG.info(
+            "argon2.pool",
+            "startup",
+            json!({
+                "permits": cfg.limits.argon2_permits(),
+                "per_tenant": cfg.limits.argon2_per_tenant,
+                "wait_ms": cfg.limits.argon2_wait_ms,
+                "memory_kib": cfg.limits.argon2_memory_kib,
+                "budget_mib": cfg.limits.argon2_memory_mib,
+            }),
+        );
         // Every read and write of the process goes through the sealed store: personal fields are
         // sealed under their subjects' keys on the way in and opened on the way out (D-350).
         let keys = Arc::new(SubjectKeys::new(Arc::new(InProcessKeyService::new(
