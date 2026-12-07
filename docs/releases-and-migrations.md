@@ -53,9 +53,10 @@ release R (binary N+1), N live
   readiness of N+1 per cell                    real round trips: store, directory, key service,
                                                config snapshot, layouts it reads (REL-6331)
   migration step, expand only                  per cell, canary set first, then waves (MIG-6330/6331)
-    for each tenant of the wave:
-      expand (one transaction per tenant)      readable-by N, so N still serves it (MIG-6333)
-      switch its writer N -> N+1               directory generation, hold, fence, drain (REL-6332)
+    for each tenant of the wave, one switch:   (D-6422, WG-6421)
+      grant, hold, fence, drain N              directory generation (REL-6332)
+      expand (one transaction per tenant)      readable-by N, so N can still serve it (MIG-6333)
+      activate N+1, release the held writes    a failed step unfences N instead (MIG-6421)
     a wave failing beyond D-700 stops the step tenants switched so far may stay or switch back
   N stays warm for its window (REL-569)        switch back = switch each writer back, deploys nothing
 release R+1 (after R's window)
@@ -157,6 +158,25 @@ The waves:
   (their layout is readable by N).
 
 The release pipeline is the same for both backends. Only the runner and the snapshot differ.
+
+**The step runs inside the tenant's writer switch (D-6422, WG-6421; amends D-6335).** Exploring
+the step against Exegra's SQLite library broke this design as first written
+(`m-stb-sq-expand-refuses-no-write`):
+
+- A runner that expands a tenant file beside the serving writer holds the file's one write lock.
+- A write that waits past its busy timeout gets SQLITE_BUSY and is refused.
+
+So the expand now happens between the drain of N and the activation of N+1, while the gateway
+holds the tenant's writes. Reads go on from their snapshots. A failed step abandons the switch
+and unfences N.
+
+On PostgreSQL the same protocol applies, with one addition. Every statement of the step runs with
+a `lock_timeout` (MIG-6422): an ALTER TABLE that waits for a long reader would queue every later
+request of the tenant behind it (`m-stb-pg-expand-never-stalls-reads`). A step whose wait times
+out fails for that tenant.
+
+The hold now lasts as long as the step, so a step must fit the hold bound of REL-6334. Steps that
+do not fit are Q-6421.
 
 ## 4. Expand, migrate, contract
 
@@ -380,6 +400,8 @@ What the models do not cover:
 - **Q-6334.** Non-additive format changes and contractions take at least two releases. Is that
   acceptable, or may a release give up its rollback target early by a recorded decision?
 - **Q-6335.** Amend K-550 so that expanding changes ship with the release that needs them?
+- **Q-6421.** Expanding steps longer than the hold bound, now that the step runs inside the switch
+  (D-6422).
 - **D-6331 to D-6335 are proposed**, not decided.
 
 The generated files were not regenerated in this design change, so the semantic hash in them is
