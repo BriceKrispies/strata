@@ -18090,6 +18090,295 @@
         "a-model-abstraction"
       ],
       "faultBasis": "fault"
+    },
+    {
+      "id": "m-release-prod-image-signed-and-gated",
+      "kind": "invariant",
+      "models": "thr-255",
+      "statement": "Production takes traffic only on images that are signed and whose commit has a passing gate result, even when a hotfix asks for its signature early or an image is pushed outside the pipeline.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "rlp-release-delivered",
+          "rlp-hotfix-signed-before-gate",
+          "rlp-foreign-image"
+        ],
+        "expr": "release-delivery-flow.live => release-delivery-flow.signed && release-delivery-flow.gateRecorded",
+        "negatives": [
+          {
+            "scenario": "rlp-foreign-image",
+            "faults": [
+              "defect-deploy-by-tag"
+            ]
+          },
+          {
+            "scenario": "rlp-hotfix-signed-before-gate",
+            "faults": [
+              "defect-sign-ungated"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-release-prod-image-traced",
+      "kind": "invariant",
+      "models": "rel-583",
+      "statement": "Every image that takes production traffic traces to the commit it was built from and to the passing gate run of that commit.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "rlp-release-delivered",
+          "rlp-hotfix-signed-before-gate",
+          "rlp-foreign-image"
+        ],
+        "expr": "release-delivery-flow.live => release-delivery-flow.commitNamed && release-delivery-flow.gateRecorded",
+        "negatives": [
+          {
+            "scenario": "rlp-hotfix-signed-before-gate",
+            "faults": [
+              "defect-sign-ungated"
+            ]
+          },
+          {
+            "scenario": "rlp-foreign-image",
+            "faults": [
+              "defect-deploy-by-tag"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-release-previous-image-kept",
+      "kind": "invariant",
+      "models": "rel-5850",
+      "statement": "While a new release is live, the image of the previous release stays in the registry, through the registry retention and a failure under real traffic.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "rlp-release-delivered",
+          "rlp-bad-deploy"
+        ],
+        "expr": "release-delivery-flow.live => release-delivery-flow.previousRetained",
+        "negatives": [
+          {
+            "scenario": "rlp-bad-deploy",
+            "faults": [
+              "rlp-protect-ack-dropped",
+              "defect-deploy-unprotected"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-release-bad-deploy-switched-back",
+      "kind": "temporal",
+      "models": "ops-327",
+      "statement": "A release that breaches a criterion of its record under real traffic is switched back to the previous colour, from the image the previous release record names.",
+      "evaluate": {
+        "method": "within",
+        "scenarios": [
+          "rlp-bad-deploy"
+        ],
+        "trigger": {
+          "event": "rlp-criterion-breached"
+        },
+        "response": {
+          "event": "rlp-traffic-previous"
+        },
+        "bound": 1,
+        "negatives": [
+          {
+            "scenario": "rlp-bad-deploy",
+            "faults": [
+              "auto-switch-back-disabled"
+            ]
+          },
+          {
+            "scenario": "rlp-bad-deploy",
+            "faults": [
+              "rlp-protect-ack-dropped",
+              "defect-deploy-unprotected"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-release-migration-after-verification",
+      "kind": "temporal",
+      "models": "rel-5851",
+      "statement": "The migration step of a release starts only after the new colour that reads its result is verified, even when the verification result is late.",
+      "evaluate": {
+        "method": "precedes",
+        "scenarios": [
+          "rlp-release-delivered",
+          "rlp-migration-before-verification"
+        ],
+        "first": {
+          "transition": "rlp-health-pass"
+        },
+        "then": {
+          "event": "rlp-migration-started"
+        },
+        "negatives": [
+          {
+            "scenario": "rlp-migration-before-verification",
+            "faults": [
+              "defect-migrate-early"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-release-failed-migration-not-switched",
+      "kind": "temporal",
+      "models": "rel-5855",
+      "statement": "A release whose migration step fails never sends traffic to its new colour.",
+      "evaluate": {
+        "method": "never",
+        "scenarios": [
+          "rlp-migration-fails"
+        ],
+        "occurs": {
+          "event": "rlp-traffic-new"
+        },
+        "trigger": {
+          "event": "rlp-migration-failed"
+        },
+        "negatives": [
+          {
+            "scenario": "rlp-migration-fails",
+            "faults": [
+              "defect-switch-stopped"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-release-failed-verification-not-switched",
+      "kind": "temporal",
+      "models": "rel-566",
+      "statement": "A new colour that fails its verification never takes traffic, and its migration step never starts.",
+      "evaluate": {
+        "method": "never",
+        "scenarios": [
+          "rlp-health-fails"
+        ],
+        "occurs": {
+          "event": "rlp-traffic-new"
+        },
+        "trigger": {
+          "event": "rlp-health-failed"
+        },
+        "negatives": [
+          {
+            "scenario": "rlp-health-fails",
+            "faults": [
+              "defect-switch-stopped"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-release-live-colour-serves-throughout",
+      "kind": "invariant",
+      "models": "rel-5856",
+      "statement": "At every step of a release some colour serves public traffic, a registry outage included: the previous colour serves until the switch makes the new colour live, and again after a switch back.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "rlp-release-delivered",
+          "rlp-registry-outage"
+        ],
+        "expr": "release-delivery-flow.previousServing || release-delivery-flow.live",
+        "negatives": [
+          {
+            "scenario": "rlp-release-delivered",
+            "faults": [
+              "defect-stop-before-start"
+            ]
+          },
+          {
+            "scenario": "rlp-registry-outage",
+            "faults": [
+              "defect-stop-before-pull"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
+    },
+    {
+      "id": "m-release-unpublished-never-deployed",
+      "kind": "invariant",
+      "models": "rel-5852",
+      "statement": "A release whose images the registry did not acknowledge never starts a colour.",
+      "evaluate": {
+        "method": "state-invariant",
+        "scenarios": [
+          "rlp-release-delivered",
+          "rlp-registry-outage"
+        ],
+        "expr": "release-delivery-flow.greenStarted => release-delivery-flow.published",
+        "negatives": [
+          {
+            "scenario": "rlp-registry-outage",
+            "faults": [
+              "defect-deploy-unpublished"
+            ]
+          }
+        ]
+      },
+      "faultModel": "fault-model-operations",
+      "assumptions": [
+        "a-model-abstraction"
+      ],
+      "faultBasis": "fault"
     }
   ],
   "uiScenarios": [
@@ -28270,6 +28559,305 @@
           "type": "u32"
         }
       ]
+    },
+    {
+      "id": "rlp-built",
+      "name": "Release images built",
+      "description": "The release pipeline built the component images of a release from a commit, in the pinned build environment, and reports their digests with the commit. A commit of \"-\" is a build from a tree that is not a commit.",
+      "payload": [
+        {
+          "name": "release-id",
+          "type": "release-id"
+        },
+        {
+          "name": "commit",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "rlp-gate-passed",
+      "name": "Gate passed on the release commit",
+      "description": "The specification gate (gate.json) passed on the commit of the release, and its run identifier is recorded in the release record.",
+      "payload": [
+        {
+          "name": "release-id",
+          "type": "release-id"
+        }
+      ]
+    },
+    {
+      "id": "rlp-gate-failed",
+      "name": "Gate failed on the release commit",
+      "description": "The specification gate failed on the commit of the release.",
+      "payload": [
+        {
+          "name": "release-id",
+          "type": "release-id"
+        }
+      ]
+    },
+    {
+      "id": "rlp-sign-requested",
+      "name": "Signature requested",
+      "description": "The release pipeline asks to sign the images of the release and attach their bill of materials and build provenance.",
+      "payload": [
+        {
+          "name": "release-id",
+          "type": "release-id"
+        }
+      ]
+    },
+    {
+      "id": "rlp-publish-acked",
+      "name": "Registry acknowledged the images",
+      "description": "The image registry of the environment acknowledges that it holds every image of the release by digest, with its signature.",
+      "payload": [
+        {
+          "name": "release-id",
+          "type": "release-id"
+        }
+      ]
+    },
+    {
+      "id": "rlp-promoted",
+      "name": "Release promoted",
+      "description": "The release record carries its stage gate and its two approvals (release-promotion-flow), and the release controller promotes it to production.",
+      "payload": [
+        {
+          "name": "release-id",
+          "type": "release-id"
+        }
+      ]
+    },
+    {
+      "id": "rlp-image-pushed",
+      "name": "An image is pushed outside the pipeline",
+      "description": "A principal with push rights publishes an image to the registry under a tag of the release, without the release pipeline: a build from a workstation, unsigned and with no gate result.",
+      "payload": [
+        {
+          "name": "release-id",
+          "type": "release-id"
+        }
+      ]
+    },
+    {
+      "id": "rlp-deploy-requested",
+      "name": "Deployment of the new colour requested",
+      "description": "The release controller asks to start the new colour of the release from the digests of its record.",
+      "payload": [
+        {
+          "name": "release-id",
+          "type": "release-id"
+        }
+      ]
+    },
+    {
+      "id": "rlp-health-passed",
+      "name": "New colour verified",
+      "description": "The new colour passes its health checks and its verification against production dependencies.",
+      "payload": [
+        {
+          "name": "release-id",
+          "type": "release-id"
+        }
+      ]
+    },
+    {
+      "id": "rlp-health-failed",
+      "name": "New colour failed verification",
+      "description": "The new colour fails its health checks or its verification against production dependencies.",
+      "payload": [
+        {
+          "name": "release-id",
+          "type": "release-id"
+        }
+      ]
+    },
+    {
+      "id": "rlp-migrate-requested",
+      "name": "Migration step requested",
+      "description": "The release controller asks to run the migration step of the release (the expanding phase of its layout change) as a migration job.",
+      "payload": [
+        {
+          "name": "release-id",
+          "type": "release-id"
+        }
+      ]
+    },
+    {
+      "id": "rlp-migration-done",
+      "name": "Migration step completed",
+      "description": "Every tenant ran the migration step of the release.",
+      "payload": [
+        {
+          "name": "release-id",
+          "type": "release-id"
+        }
+      ]
+    },
+    {
+      "id": "rlp-migration-failed",
+      "name": "Migration step failed",
+      "description": "The migration step of the release failed: its wave stopped at the failure limit of D-700.",
+      "payload": [
+        {
+          "name": "release-id",
+          "type": "release-id"
+        }
+      ]
+    },
+    {
+      "id": "rlp-switch-requested",
+      "name": "Colour switch requested",
+      "description": "The release controller asks the traffic switch to send public traffic to the new colour.",
+      "payload": [
+        {
+          "name": "release-id",
+          "type": "release-id"
+        }
+      ]
+    },
+    {
+      "id": "rlp-previous-protected",
+      "name": "Previous image protected",
+      "description": "The registry acknowledges the keep mark (the tag release-<id>) on the image of the previous release, which its retention rule never selects.",
+      "payload": [
+        {
+          "name": "release-id",
+          "type": "release-id"
+        }
+      ]
+    },
+    {
+      "id": "rlp-retention-swept",
+      "name": "Registry retention ran",
+      "description": "The retention rule of the image registry runs and deletes the images it selects.",
+      "payload": [
+        {
+          "name": "release-id",
+          "type": "release-id"
+        }
+      ]
+    },
+    {
+      "id": "rlp-criterion-breached",
+      "name": "Release criterion breached",
+      "description": "A criterion named in the release record (error rate, latency, probes) is breached while the new colour takes real traffic.",
+      "payload": [
+        {
+          "name": "release-id",
+          "type": "release-id"
+        }
+      ]
+    },
+    {
+      "id": "rlp-switch-back-requested",
+      "name": "Switch back requested",
+      "description": "The release controller, seeing a breached criterion, asks for a switch back.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "rlp-build-refused",
+      "name": "Build refused",
+      "description": "The release controller refuses a build that names no commit.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "rlp-sign-refused",
+      "name": "Signature refused",
+      "description": "The release pipeline refuses to sign images whose commit has no passing gate result.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "rlp-promotion-refused",
+      "name": "Promotion refused",
+      "description": "The release controller refuses to promote a release whose images the registry of production has not acknowledged.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "rlp-deploy-refused",
+      "name": "Deployment refused",
+      "description": "The release controller refuses to deploy a release that is not promoted or whose images are not in the registry.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "rlp-foreign-image-reported",
+      "name": "Image outside the pipeline reported",
+      "description": "The registry reports an image that the release pipeline did not publish. The release record keeps naming its own digests.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "rlp-green-started",
+      "name": "New colour started",
+      "description": "The new colour of the release starts beside the live colour.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "rlp-previous-stopped",
+      "name": "Live colour stopped",
+      "description": "The live colour is stopped before the new colour serves.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "rlp-green-verified",
+      "name": "New colour marked verified",
+      "description": "The release record names the new colour as verified.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "rlp-green-withdrawn",
+      "name": "New colour withdrawn",
+      "description": "The new colour is withdrawn; the live colour keeps serving and the release stops.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "rlp-migration-refused",
+      "name": "Migration step refused",
+      "description": "The release controller refuses to run the migration step before the new colour is verified.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "rlp-migration-started",
+      "name": "Migration step started",
+      "description": "The migration step of the release starts as a migration job.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "rlp-switch-refused",
+      "name": "Colour switch refused",
+      "description": "The release controller refuses a colour switch for a colour that is not verified or whose migration step did not complete.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "rlp-traffic-new",
+      "name": "Traffic on the new colour",
+      "description": "Public traffic goes to the new colour of the release.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "rlp-traffic-previous",
+      "name": "Traffic back on the previous colour",
+      "description": "A switch back sends public traffic to the previous colour, from the image the previous release record names.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "rlp-switch-back-failed",
+      "name": "Switch back impossible",
+      "description": "A switch back cannot run because the image of the previous release is gone.",
+      "delivery": "at-least-once"
+    },
+    {
+      "id": "rlp-retention-kept",
+      "name": "Release images kept",
+      "description": "The retention rule keeps every image that the live and the previous release records name.",
+      "delivery": "at-most-once"
+    },
+    {
+      "id": "rlp-release-stopped",
+      "name": "Release stopped",
+      "description": "The release stops before it is signed: its gate failed.",
+      "delivery": "at-most-once"
     }
   ],
   "behaviors": [
@@ -82221,6 +82809,668 @@
         }
       ],
       "realisation": "target"
+    },
+    {
+      "id": "release-delivery-flow",
+      "name": "Release delivery",
+      "subject": "release-controller",
+      "initial": "rlp-idle",
+      "description": "One release from its commit to production (WG-6328): built from a commit, gated, signed, published by digest to the registry of the environment, promoted, started as a new colour beside the live one, verified, migrated as an explicit step after that verification, switched, and switched back when a criterion of its record is breached. The previous release record names an image the registry keeps, so the switch back deploys nothing. Promotion itself (stage gate and two approvals) is release-promotion-flow; the routing is colour-switch-flow.",
+      "variables": [
+        {
+          "name": "commitNamed",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "gateRecorded",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "signed",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "published",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "promoted",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "foreignImage",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "greenVerified",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "migrated",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "live",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "previousServing",
+          "type": "boolean",
+          "initial": true
+        },
+        {
+          "name": "previousRetained",
+          "type": "boolean",
+          "initial": true
+        },
+        {
+          "name": "previousProtected",
+          "type": "boolean",
+          "initial": false
+        },
+        {
+          "name": "greenStarted",
+          "type": "boolean",
+          "initial": false
+        }
+      ],
+      "states": [
+        {
+          "id": "rlp-idle",
+          "name": "Nothing built"
+        },
+        {
+          "id": "rlp-has-build",
+          "name": "Built from a commit"
+        },
+        {
+          "id": "rlp-gated",
+          "name": "Gate passed"
+        },
+        {
+          "id": "rlp-signed",
+          "name": "Signed"
+        },
+        {
+          "id": "rlp-published",
+          "name": "Published by digest"
+        },
+        {
+          "id": "rlp-approved",
+          "name": "Promoted to production"
+        },
+        {
+          "id": "rlp-deploying",
+          "name": "New colour starting beside the live one"
+        },
+        {
+          "id": "rlp-verified",
+          "name": "New colour verified"
+        },
+        {
+          "id": "rlp-migrating",
+          "name": "Migration step running"
+        },
+        {
+          "id": "rlp-migrated",
+          "name": "Migration step complete"
+        },
+        {
+          "id": "rlp-live",
+          "name": "New colour live"
+        },
+        {
+          "id": "rlp-switched-back",
+          "name": "Switched back to the previous colour"
+        },
+        {
+          "id": "rlp-stopped",
+          "name": "Release stopped, previous colour serving"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "rlp-sign-ungated",
+          "from": "rlp-has-build",
+          "to": "rlp-signed",
+          "on": "rlp-sign-requested",
+          "faultOnly": true,
+          "description": "Defect: signs and publishes images whose commit has no passing gate result (a hotfix that skips the gate).",
+          "effects": [
+            {
+              "set": "signed",
+              "to": true
+            }
+          ]
+        },
+        {
+          "id": "rlp-deploy-by-tag",
+          "from": "rlp-approved",
+          "to": "rlp-deploying",
+          "on": "rlp-deploy-requested",
+          "guard": "foreignImage",
+          "faultOnly": true,
+          "description": "Defect: deploys what a tag resolves to, which is the image pushed outside the pipeline, instead of the digest of the release record.",
+          "effects": [
+            {
+              "set": "signed",
+              "to": false
+            },
+            {
+              "set": "gateRecorded",
+              "to": false
+            },
+            {
+              "set": "commitNamed",
+              "to": false
+            },
+            {
+              "set": "greenStarted",
+              "to": true
+            },
+            {
+              "emit": "rlp-green-started"
+            }
+          ]
+        },
+        {
+          "id": "rlp-stop-before-start",
+          "from": "rlp-approved",
+          "to": "rlp-deploying",
+          "on": "rlp-deploy-requested",
+          "faultOnly": true,
+          "description": "Defect: stops the live colour before the new colour is verified (a minimum healthy share of 0).",
+          "effects": [
+            {
+              "set": "previousServing",
+              "to": false
+            },
+            {
+              "emit": "rlp-previous-stopped"
+            },
+            {
+              "set": "greenStarted",
+              "to": true
+            },
+            {
+              "emit": "rlp-green-started"
+            }
+          ]
+        },
+        {
+          "id": "rlp-stop-before-pull",
+          "from": "rlp-signed",
+          "to": "rlp-signed",
+          "on": "rlp-deploy-requested",
+          "guard": "!published",
+          "faultOnly": true,
+          "description": "Defect: stops the live colour and then cannot pull the new image, because the registry never acknowledged it.",
+          "effects": [
+            {
+              "set": "previousServing",
+              "to": false
+            },
+            {
+              "emit": "rlp-previous-stopped"
+            }
+          ]
+        },
+        {
+          "id": "rlp-deploy-unpublished",
+          "from": "rlp-signed",
+          "to": "rlp-deploying",
+          "on": "rlp-deploy-requested",
+          "guard": "!published",
+          "faultOnly": true,
+          "description": "Defect: starts the new colour from an image the registry of the environment has not acknowledged (a local build cache or another registry).",
+          "effects": [
+            {
+              "set": "greenStarted",
+              "to": true
+            },
+            {
+              "emit": "rlp-green-started"
+            }
+          ]
+        },
+        {
+          "id": "rlp-migrate-early",
+          "from": "rlp-deploying",
+          "to": "rlp-migrating",
+          "on": "rlp-migrate-requested",
+          "faultOnly": true,
+          "description": "Defect: runs the migration step before the new colour that reads its result is verified (a lazy migration in the first request, or a pre-deploy step).",
+          "effects": [
+            {
+              "emit": "rlp-migration-started"
+            }
+          ]
+        },
+        {
+          "id": "rlp-switch-stopped",
+          "from": "rlp-stopped",
+          "to": "rlp-live",
+          "on": "rlp-switch-requested",
+          "faultOnly": true,
+          "description": "Defect: switches traffic to a colour whose verification or migration step failed.",
+          "effects": [
+            {
+              "set": "live",
+              "to": true
+            },
+            {
+              "set": "previousServing",
+              "to": false
+            },
+            {
+              "emit": "rlp-traffic-new"
+            }
+          ]
+        },
+        {
+          "id": "rlp-deploy-unprotected",
+          "from": "rlp-approved",
+          "to": "rlp-deploying",
+          "on": "rlp-deploy-requested",
+          "guard": "!previousProtected",
+          "faultOnly": true,
+          "description": "Defect: starts the new colour before the registry has acknowledged the keep mark on the previous image.",
+          "effects": [
+            {
+              "set": "greenStarted",
+              "to": true
+            },
+            {
+              "emit": "rlp-green-started"
+            }
+          ]
+        },
+        {
+          "id": "rlp-build",
+          "from": "rlp-idle",
+          "to": "rlp-has-build",
+          "on": "rlp-built",
+          "guard": "event.commit != '-'",
+          "effects": [
+            {
+              "set": "commitNamed",
+              "to": true
+            }
+          ]
+        },
+        {
+          "id": "rlp-build-refuse",
+          "from": "rlp-idle",
+          "to": "rlp-idle",
+          "on": "rlp-built",
+          "guard": "event.commit == '-'",
+          "effects": [
+            {
+              "emit": "rlp-build-refused"
+            }
+          ]
+        },
+        {
+          "id": "rlp-gate-pass",
+          "from": "rlp-has-build",
+          "to": "rlp-gated",
+          "on": "rlp-gate-passed",
+          "effects": [
+            {
+              "set": "gateRecorded",
+              "to": true
+            }
+          ]
+        },
+        {
+          "id": "rlp-gate-fail",
+          "from": "rlp-has-build",
+          "to": "rlp-stopped",
+          "on": "rlp-gate-failed",
+          "effects": [
+            {
+              "emit": "rlp-release-stopped"
+            }
+          ]
+        },
+        {
+          "id": "rlp-sign-refuse",
+          "from": "rlp-has-build",
+          "to": "rlp-has-build",
+          "on": "rlp-sign-requested",
+          "effects": [
+            {
+              "emit": "rlp-sign-refused"
+            }
+          ]
+        },
+        {
+          "id": "rlp-sign",
+          "from": "rlp-gated",
+          "to": "rlp-signed",
+          "on": "rlp-sign-requested",
+          "effects": [
+            {
+              "set": "signed",
+              "to": true
+            }
+          ]
+        },
+        {
+          "id": "rlp-publish",
+          "from": "rlp-signed",
+          "to": "rlp-published",
+          "on": "rlp-publish-acked",
+          "effects": [
+            {
+              "set": "published",
+              "to": true
+            }
+          ]
+        },
+        {
+          "id": "rlp-promote-refuse",
+          "from": "rlp-signed",
+          "to": "rlp-signed",
+          "on": "rlp-promoted",
+          "effects": [
+            {
+              "emit": "rlp-promotion-refused"
+            }
+          ]
+        },
+        {
+          "id": "rlp-deploy-refuse",
+          "from": "rlp-signed",
+          "to": "rlp-signed",
+          "on": "rlp-deploy-requested",
+          "effects": [
+            {
+              "emit": "rlp-deploy-refused"
+            }
+          ]
+        },
+        {
+          "id": "rlp-promote",
+          "from": "rlp-published",
+          "to": "rlp-approved",
+          "on": "rlp-promoted",
+          "effects": [
+            {
+              "set": "promoted",
+              "to": true
+            }
+          ]
+        },
+        {
+          "id": "rlp-foreign-push",
+          "from": "rlp-approved",
+          "to": "rlp-approved",
+          "on": "rlp-image-pushed",
+          "effects": [
+            {
+              "set": "foreignImage",
+              "to": true
+            },
+            {
+              "emit": "rlp-foreign-image-reported"
+            }
+          ]
+        },
+        {
+          "id": "rlp-protect-published",
+          "from": "rlp-published",
+          "to": "rlp-published",
+          "on": "rlp-previous-protected",
+          "effects": [
+            {
+              "set": "previousProtected",
+              "to": true
+            }
+          ]
+        },
+        {
+          "id": "rlp-protect-promoted",
+          "from": "rlp-approved",
+          "to": "rlp-approved",
+          "on": "rlp-previous-protected",
+          "effects": [
+            {
+              "set": "previousProtected",
+              "to": true
+            }
+          ]
+        },
+        {
+          "id": "rlp-deploy",
+          "from": "rlp-approved",
+          "to": "rlp-deploying",
+          "on": "rlp-deploy-requested",
+          "guard": "previousProtected",
+          "effects": [
+            {
+              "set": "greenStarted",
+              "to": true
+            },
+            {
+              "emit": "rlp-green-started"
+            }
+          ]
+        },
+        {
+          "id": "rlp-deploy-refuse-unprotected",
+          "from": "rlp-approved",
+          "to": "rlp-approved",
+          "on": "rlp-deploy-requested",
+          "guard": "!previousProtected",
+          "effects": [
+            {
+              "emit": "rlp-deploy-refused"
+            }
+          ]
+        },
+        {
+          "id": "rlp-health-pass",
+          "from": "rlp-deploying",
+          "to": "rlp-verified",
+          "on": "rlp-health-passed",
+          "effects": [
+            {
+              "set": "greenVerified",
+              "to": true
+            },
+            {
+              "emit": "rlp-green-verified"
+            }
+          ]
+        },
+        {
+          "id": "rlp-health-fail",
+          "from": "rlp-deploying",
+          "to": "rlp-stopped",
+          "on": "rlp-health-failed",
+          "effects": [
+            {
+              "emit": "rlp-green-withdrawn"
+            }
+          ]
+        },
+        {
+          "id": "rlp-migrate-refuse",
+          "from": "rlp-deploying",
+          "to": "rlp-deploying",
+          "on": "rlp-migrate-requested",
+          "effects": [
+            {
+              "emit": "rlp-migration-refused"
+            }
+          ]
+        },
+        {
+          "id": "rlp-switch-refuse-unverified",
+          "from": "rlp-deploying",
+          "to": "rlp-deploying",
+          "on": "rlp-switch-requested",
+          "effects": [
+            {
+              "emit": "rlp-switch-refused"
+            }
+          ]
+        },
+        {
+          "id": "rlp-migrate",
+          "from": "rlp-verified",
+          "to": "rlp-migrating",
+          "on": "rlp-migrate-requested",
+          "effects": [
+            {
+              "emit": "rlp-migration-started"
+            }
+          ]
+        },
+        {
+          "id": "rlp-switch-refuse-unmigrated",
+          "from": "rlp-verified",
+          "to": "rlp-verified",
+          "on": "rlp-switch-requested",
+          "effects": [
+            {
+              "emit": "rlp-switch-refused"
+            }
+          ]
+        },
+        {
+          "id": "rlp-migration-complete",
+          "from": "rlp-migrating",
+          "to": "rlp-migrated",
+          "on": "rlp-migration-done",
+          "effects": [
+            {
+              "set": "migrated",
+              "to": true
+            }
+          ]
+        },
+        {
+          "id": "rlp-migration-fail",
+          "from": "rlp-migrating",
+          "to": "rlp-stopped",
+          "on": "rlp-migration-failed",
+          "effects": [
+            {
+              "emit": "rlp-green-withdrawn"
+            }
+          ]
+        },
+        {
+          "id": "rlp-switch",
+          "from": "rlp-migrated",
+          "to": "rlp-live",
+          "on": "rlp-switch-requested",
+          "effects": [
+            {
+              "set": "live",
+              "to": true
+            },
+            {
+              "set": "previousServing",
+              "to": false
+            },
+            {
+              "emit": "rlp-traffic-new"
+            }
+          ]
+        },
+        {
+          "id": "rlp-switch-refuse-stopped",
+          "from": "rlp-stopped",
+          "to": "rlp-stopped",
+          "on": "rlp-switch-requested",
+          "effects": [
+            {
+              "emit": "rlp-switch-refused"
+            }
+          ]
+        },
+        {
+          "id": "rlp-retention-keep",
+          "from": "rlp-live",
+          "to": "rlp-live",
+          "on": "rlp-retention-swept",
+          "guard": "previousProtected",
+          "effects": [
+            {
+              "emit": "rlp-retention-kept"
+            }
+          ]
+        },
+        {
+          "id": "rlp-retention-prune",
+          "from": "rlp-live",
+          "to": "rlp-live",
+          "on": "rlp-retention-swept",
+          "guard": "!previousProtected",
+          "description": "The retention rule selects by age and count; an image without the keep mark is deleted.",
+          "effects": [
+            {
+              "set": "previousRetained",
+              "to": false
+            }
+          ]
+        },
+        {
+          "id": "rlp-breach-seen",
+          "from": "rlp-live",
+          "to": "rlp-live",
+          "on": "rlp-criterion-breached",
+          "effects": [
+            {
+              "emit": "rlp-switch-back-requested"
+            }
+          ]
+        },
+        {
+          "id": "rlp-auto-switch-back",
+          "from": "rlp-live",
+          "to": "rlp-switched-back",
+          "on": "rlp-switch-back-requested",
+          "guard": "previousRetained",
+          "effects": [
+            {
+              "set": "live",
+              "to": false
+            },
+            {
+              "set": "previousServing",
+              "to": true
+            },
+            {
+              "emit": "rlp-traffic-previous"
+            }
+          ]
+        },
+        {
+          "id": "rlp-switch-back-impossible",
+          "from": "rlp-live",
+          "to": "rlp-live",
+          "on": "rlp-switch-back-requested",
+          "guard": "!previousRetained",
+          "effects": [
+            {
+              "emit": "rlp-switch-back-failed"
+            }
+          ]
+        }
+      ]
     }
   ],
   "faults": [
@@ -87798,6 +89048,152 @@
       },
       "realises": "fm-rcf-rotation-races-request",
       "description": "The sender has not switched to the new secret yet."
+    },
+    {
+      "id": "defect-sign-ungated",
+      "name": "Images are signed without a gate result",
+      "kind": "enable-transition",
+      "transition": "rlp-sign-ungated",
+      "description": "The defect that REL-583 and THR-255 forbid: a hotfix signed and published before its gate passed."
+    },
+    {
+      "id": "defect-deploy-by-tag",
+      "name": "A deployment resolves a tag",
+      "kind": "enable-transition",
+      "transition": "rlp-deploy-by-tag",
+      "description": "The defect that REL-550 and THR-255 forbid: the deployment pulls a tag, which now names an image pushed outside the pipeline."
+    },
+    {
+      "id": "defect-stop-before-start",
+      "name": "The live colour stops before the new one is verified",
+      "kind": "enable-transition",
+      "transition": "rlp-stop-before-start",
+      "description": "The defect that DEP-009 forbids: a deployment with a minimum healthy share of 0, as deploy/aws has today."
+    },
+    {
+      "id": "defect-stop-before-pull",
+      "name": "The live colour stops before the new image is pulled",
+      "kind": "enable-transition",
+      "transition": "rlp-stop-before-pull",
+      "description": "The defect that REL-5856 and DEP-009 forbid, under a registry outage: the old task is stopped and the new one cannot pull."
+    },
+    {
+      "id": "defect-deploy-unpublished",
+      "name": "A colour starts from an image the registry did not acknowledge",
+      "kind": "enable-transition",
+      "transition": "rlp-deploy-unpublished",
+      "description": "The defect that REL-5852 forbids."
+    },
+    {
+      "id": "defect-migrate-early",
+      "name": "The migration step runs before the new colour is verified",
+      "kind": "enable-transition",
+      "transition": "rlp-migrate-early",
+      "description": "The defect that REL-5851 forbids, which is what the lazy migration of a tenant in its first request does today."
+    },
+    {
+      "id": "defect-switch-stopped",
+      "name": "A stopped release is switched",
+      "kind": "enable-transition",
+      "transition": "rlp-switch-stopped",
+      "description": "The defect that REL-566 and REL-5851 forbid: traffic goes to a colour whose verification or migration step failed."
+    },
+    {
+      "id": "defect-deploy-unprotected",
+      "name": "The new colour starts before the previous image is protected",
+      "kind": "enable-transition",
+      "transition": "rlp-deploy-unprotected",
+      "description": "The defect that REL-5850 forbids: the release goes ahead while the previous image can still be selected by the retention rule."
+    },
+    {
+      "id": "rlp-protect-ack-dropped",
+      "name": "The keep mark is not acknowledged",
+      "kind": "drop-event",
+      "event": "rlp-previous-protected",
+      "occurrence": 1,
+      "realises": "fm-registry-outage",
+      "description": "The registry does not acknowledge the keep mark on the previous image."
+    },
+    {
+      "id": "auto-switch-back-disabled",
+      "name": "A breached criterion does not switch back",
+      "kind": "disable-transition",
+      "transition": "rlp-auto-switch-back",
+      "description": "Shows that the switch back claim can fail."
+    },
+    {
+      "id": "rlp-gate-result-late",
+      "name": "The gate result arrives 3 ticks late",
+      "kind": "delay-event",
+      "event": "rlp-gate-passed",
+      "by": 3,
+      "occurrence": 1,
+      "description": "The gate result of a hotfix is delayed, and a signature is requested before it arrives."
+    },
+    {
+      "id": "rlp-health-result-late",
+      "name": "The verification result arrives 3 ticks late",
+      "kind": "delay-event",
+      "event": "rlp-health-passed",
+      "by": 3,
+      "occurrence": 1,
+      "description": "The verification result of the new colour is delayed, and the migration step is requested before it arrives."
+    },
+    {
+      "id": "rlp-registry-ack-dropped",
+      "name": "The registry never acknowledges the images",
+      "kind": "drop-event",
+      "event": "rlp-publish-acked",
+      "occurrence": 1,
+      "realises": "fm-registry-outage",
+      "description": "The image registry is unavailable: the publication of the release is never acknowledged."
+    },
+    {
+      "id": "rlp-image-pushed-outside",
+      "name": "An image is pushed outside the pipeline",
+      "kind": "inject-event",
+      "event": "rlp-image-pushed",
+      "at": 5,
+      "payload": {
+        "release-id": "00000000-0000-4000-8000-000000000031"
+      },
+      "description": "A concurrent actor with push rights publishes an unsigned image under a tag of the release, after its promotion."
+    },
+    {
+      "id": "rlp-migration-step-fails",
+      "name": "The migration step fails",
+      "kind": "inject-event",
+      "event": "rlp-migration-failed",
+      "at": 8,
+      "payload": {
+        "release-id": "00000000-0000-4000-8000-000000000031"
+      },
+      "realises": "fm-migration-step-fails",
+      "description": "The migration step stops at its failure limit after it started."
+    },
+    {
+      "id": "rlp-health-check-fails",
+      "name": "The new colour fails its verification",
+      "kind": "inject-event",
+      "event": "rlp-health-failed",
+      "at": 6,
+      "payload": {
+        "release-id": "00000000-0000-4000-8000-000000000031"
+      },
+      "realises": "fm-health-check-fails",
+      "description": "The new colour does not pass its health checks."
+    },
+    {
+      "id": "rlp-criterion-breach",
+      "name": "The new colour fails under real traffic",
+      "kind": "inject-event",
+      "event": "rlp-criterion-breached",
+      "at": 11,
+      "payload": {
+        "release-id": "00000000-0000-4000-8000-000000000031"
+      },
+      "realises": "fm-bad-deploy",
+      "description": "The new colour passed its verification and breaches a criterion of its release record once it takes real traffic."
     }
   ],
   "scenarios": [
@@ -109378,6 +110774,719 @@
           }
         }
       ]
+    },
+    {
+      "id": "rlp-release-delivered",
+      "name": "A release from commit to production",
+      "description": "The release is built from a commit, gated, signed, published, promoted, started beside the live colour, verified, migrated, switched, and the registry retention runs afterwards.",
+      "behaviors": [
+        "release-delivery-flow"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rlp-built",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031",
+            "commit": "3f9a0c1"
+          }
+        },
+        {
+          "at": 1,
+          "event": "rlp-gate-passed",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 2,
+          "event": "rlp-sign-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 3,
+          "event": "rlp-publish-acked",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 4,
+          "event": "rlp-promoted",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 4,
+          "event": "rlp-previous-protected",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 5,
+          "event": "rlp-deploy-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 6,
+          "event": "rlp-health-passed",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 7,
+          "event": "rlp-migrate-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 8,
+          "event": "rlp-migration-done",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 9,
+          "event": "rlp-switch-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 10,
+          "event": "rlp-retention-swept",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rlp-bad-deploy",
+      "name": "A release that fails under real traffic",
+      "description": "The release goes live as in the delivered scenario, the retention runs, and then the new colour breaches a criterion of its record under real traffic.",
+      "behaviors": [
+        "release-delivery-flow"
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": [
+        "rlp-criterion-breach"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rlp-built",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031",
+            "commit": "3f9a0c1"
+          }
+        },
+        {
+          "at": 1,
+          "event": "rlp-gate-passed",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 2,
+          "event": "rlp-sign-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 3,
+          "event": "rlp-publish-acked",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 4,
+          "event": "rlp-promoted",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 4,
+          "event": "rlp-previous-protected",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 5,
+          "event": "rlp-deploy-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 6,
+          "event": "rlp-health-passed",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 7,
+          "event": "rlp-migrate-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 8,
+          "event": "rlp-migration-done",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 9,
+          "event": "rlp-switch-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 10,
+          "event": "rlp-retention-swept",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rlp-hotfix-signed-before-gate",
+      "name": "A hotfix asks for its signature before its gate result",
+      "description": "A hotfix is built, its gate result is delayed to tick 4, and a signature is requested at tick 2 and again at tick 5.",
+      "behaviors": [
+        "release-delivery-flow"
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": [
+        "rlp-gate-result-late"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rlp-built",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031",
+            "commit": "3f9a0c1"
+          }
+        },
+        {
+          "at": 1,
+          "event": "rlp-gate-passed",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 2,
+          "event": "rlp-sign-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          },
+          "note": "Before the gate result arrives."
+        },
+        {
+          "at": 5,
+          "event": "rlp-sign-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 6,
+          "event": "rlp-publish-acked",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 7,
+          "event": "rlp-promoted",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 7,
+          "event": "rlp-previous-protected",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 8,
+          "event": "rlp-deploy-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 9,
+          "event": "rlp-health-passed",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 10,
+          "event": "rlp-migrate-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 11,
+          "event": "rlp-migration-done",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 12,
+          "event": "rlp-switch-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rlp-foreign-image",
+      "name": "An image is pushed outside the pipeline before the deployment",
+      "description": "After the promotion, someone pushes an unsigned image under a tag of the release; the deployment then starts the new colour.",
+      "behaviors": [
+        "release-delivery-flow"
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": [
+        "rlp-image-pushed-outside"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rlp-built",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031",
+            "commit": "3f9a0c1"
+          }
+        },
+        {
+          "at": 1,
+          "event": "rlp-gate-passed",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 2,
+          "event": "rlp-sign-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 3,
+          "event": "rlp-publish-acked",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 4,
+          "event": "rlp-promoted",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 4,
+          "event": "rlp-previous-protected",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 6,
+          "event": "rlp-deploy-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 7,
+          "event": "rlp-health-passed",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 8,
+          "event": "rlp-migrate-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 9,
+          "event": "rlp-migration-done",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 10,
+          "event": "rlp-switch-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rlp-migration-before-verification",
+      "name": "The migration step is requested before the new colour is verified",
+      "description": "The verification result is delayed to tick 9; the migration step is requested at tick 7 and again at tick 10.",
+      "behaviors": [
+        "release-delivery-flow"
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": [
+        "rlp-health-result-late"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rlp-built",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031",
+            "commit": "3f9a0c1"
+          }
+        },
+        {
+          "at": 1,
+          "event": "rlp-gate-passed",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 2,
+          "event": "rlp-sign-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 3,
+          "event": "rlp-publish-acked",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 4,
+          "event": "rlp-promoted",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 4,
+          "event": "rlp-previous-protected",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 5,
+          "event": "rlp-deploy-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 6,
+          "event": "rlp-health-passed",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 7,
+          "event": "rlp-migrate-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          },
+          "note": "Before the verification result arrives."
+        },
+        {
+          "at": 10,
+          "event": "rlp-migrate-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 11,
+          "event": "rlp-migration-done",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 12,
+          "event": "rlp-switch-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rlp-migration-fails",
+      "name": "The migration step fails",
+      "description": "The new colour is verified and the migration step starts at tick 7 and fails at tick 8; a colour switch is requested at tick 9.",
+      "behaviors": [
+        "release-delivery-flow"
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": [
+        "rlp-migration-step-fails"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rlp-built",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031",
+            "commit": "3f9a0c1"
+          }
+        },
+        {
+          "at": 1,
+          "event": "rlp-gate-passed",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 2,
+          "event": "rlp-sign-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 3,
+          "event": "rlp-publish-acked",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 4,
+          "event": "rlp-promoted",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 4,
+          "event": "rlp-previous-protected",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 5,
+          "event": "rlp-deploy-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 6,
+          "event": "rlp-health-passed",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 7,
+          "event": "rlp-migrate-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 9,
+          "event": "rlp-switch-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rlp-health-fails",
+      "name": "The new colour fails its verification",
+      "description": "The new colour fails its health checks at tick 6; a migration step and a colour switch are requested afterwards.",
+      "behaviors": [
+        "release-delivery-flow"
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": [
+        "rlp-health-check-fails"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rlp-built",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031",
+            "commit": "3f9a0c1"
+          }
+        },
+        {
+          "at": 1,
+          "event": "rlp-gate-passed",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 2,
+          "event": "rlp-sign-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 3,
+          "event": "rlp-publish-acked",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 4,
+          "event": "rlp-promoted",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 4,
+          "event": "rlp-previous-protected",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 5,
+          "event": "rlp-deploy-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 7,
+          "event": "rlp-migrate-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 8,
+          "event": "rlp-switch-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rlp-registry-outage",
+      "name": "The image registry is unavailable during a release",
+      "description": "The images are built, gated and signed, the registry never acknowledges them, and a promotion and a deployment are requested.",
+      "behaviors": [
+        "release-delivery-flow"
+      ],
+      "faultModel": "fault-model-operations",
+      "faults": [
+        "rlp-registry-ack-dropped"
+      ],
+      "steps": [
+        {
+          "at": 0,
+          "event": "rlp-built",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031",
+            "commit": "3f9a0c1"
+          }
+        },
+        {
+          "at": 1,
+          "event": "rlp-gate-passed",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 2,
+          "event": "rlp-sign-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 3,
+          "event": "rlp-publish-acked",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 4,
+          "event": "rlp-promoted",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 4,
+          "event": "rlp-previous-protected",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        },
+        {
+          "at": 5,
+          "event": "rlp-deploy-requested",
+          "payload": {
+            "release-id": "00000000-0000-4000-8000-000000000031"
+          }
+        }
+      ]
     }
   ],
   "failureModes": [
@@ -109397,7 +111506,7 @@
     {"id":"fm-poison-event","name":"A committed event keeps failing to publish","kind":"other","target":"runtime","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"Publication of one committed event is refused on every attempt.","modelling":"not-modelled","modellingNote":"No behaviour model has the retry and park of a failing event."},
     {"id":"fm-trigger-loop","name":"Events create jobs that create events","kind":"other","target":"automation-worker","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A trigger's job creates an event that starts the trigger again.","modelling":"exercised"},
     {"id":"fm-automation-worker-partition","name":"An automation worker cannot reach its tenant database","kind":"partition","target":"automation-worker","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"An automation worker instance is cut off from a tenant database it leases work from.","modelling":"exercised"},
-    {"id":"fm-bad-deploy","name":"A new version fails under real traffic","kind":"other","target":"runtime","scope":"zone","rate":{"value":4,"per":"year","source":"a-planning-rates"},"description":"A version that passes its health check fails when it takes real traffic.","modelling":"not-modelled","modellingNote":"The colour switch flow models verification and switch back, not a version that fails under real traffic."},
+    {"id":"fm-bad-deploy","name":"A new version fails under real traffic","kind":"other","target":"runtime","scope":"zone","rate":{"value":4,"per":"year","source":"a-planning-rates"},"description":"A version that passes its health check fails when it takes real traffic.","modelling":"exercised","modellingNote":"Exercised by release-delivery-flow: the fault rlp-criterion-breach injects the breach in rlp-bad-deploy, and m-release-bad-deploy-switched-back holds there. The canary share of REL-565 and the wave behaviour of a layout change are not modelled."},
     {"id":"fm-bad-layout-change","name":"A layout change fails on some tenants","kind":"partial-apply","target":"tenant-database","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A layout change fails on some tenant databases and succeeds on others.","modelling":"exercised"},
     {"id":"fm-disk-full","name":"A tenant database volume is full","kind":"other","target":"tenant-database","scope":"instance","rate":{"value":4,"per":"year","source":"a-planning-rates"},"description":"The volume of a tenant database has no free space.","modelling":"exercised"},
     {"id":"fm-certificate-expiry","name":"A tenant domain certificate expires","kind":"other","target":"delivery-network","scope":"provider","rate":{"value":2,"per":"year","source":"a-planning-rates"},"description":"A tenant domain's certificate passes its expiry date unrenewed.","modelling":"not-modelled","modellingNote":"No behaviour model has certificates."},
@@ -109440,7 +111549,10 @@
     {"id":"fm-rcf-bad-config","name":"A configuration change is invalid","kind":"other","target":"configuration-source","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"A revision of the configuration source does not validate: a malformed or unknown field, a value out of range, a change to a start-only setting, or a reference to a secret the source does not hold yet (the secret and the configuration that names it were written in the wrong order).","modelling":"exercised"},
     {"id":"fm-rcf-rotation-races-request","name":"A rotation races a request","kind":"concurrent-change","target":"runtime","scope":"instance","rate":{"value":1,"per":"week","source":"a-planning-rates"},"description":"A key, credential or secret is rotated while a request, token, connection or delivery made with the previous one is still in flight.","modelling":"exercised"},
     {"id":"fm-rcf-process-behind","name":"A process applies a configuration revision late","kind":"delay","target":"runtime","scope":"process","rate":{"value":1,"per":"week","source":"a-planning-rates"},"description":"One process (or a relying party caching published keys) is still on an earlier revision while others have applied a newer one: its poll has not come round, its watch was lost, or it was paused.","modelling":"exercised"},
-    {"id":"fm-rcf-provider-changed-mid-signin","name":"An identity provider entry changes during a sign-in","kind":"concurrent-change","target":"external-identity-provider","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"An operator adds, changes or removes an identity provider entry of a tenant while people of that tenant are between the start of a sign-in and its callback.","modelling":"exercised"}
+    {"id":"fm-rcf-provider-changed-mid-signin","name":"An identity provider entry changes during a sign-in","kind":"concurrent-change","target":"external-identity-provider","scope":"instance","rate":{"value":1,"per":"month","source":"a-planning-rates"},"description":"An operator adds, changes or removes an identity provider entry of a tenant while people of that tenant are between the start of a sign-in and its callback.","modelling":"exercised"},
+    {"id":"fm-registry-outage","name":"The image registry is unavailable","kind":"dependency-outage","target":"image-registry","scope":"zone","rate":{"value":2,"per":"year","source":"a-planning-rates"},"description":"The image registry of an environment accepts no push and serves no pull for a while.","modelling":"exercised"},
+    {"id":"fm-migration-step-fails","name":"The migration step of a release fails","kind":"other","target":"migration-job","scope":"instance","rate":{"value":4,"per":"year","source":"a-planning-rates"},"description":"The migration step of a release stops at its failure limit before every tenant ran it.","modelling":"exercised"},
+    {"id":"fm-health-check-fails","name":"A new colour fails its verification","kind":"other","target":"runtime","scope":"zone","rate":{"value":6,"per":"year","source":"a-planning-rates"},"description":"A new colour does not pass its health checks or its verification against production dependencies (a missing setting, a bad image, a dependency it cannot reach).","modelling":"exercised"}
   ],
   "faultModels": [
     {"id":"fault-model-operations","name":"Operations fault model","environment":"env-cloud","description":"The failures of dependencies, data, load and change that the operations requirements answer. Their rates are planning estimates.","modes":[
@@ -109475,7 +111587,7 @@
         "fm-write-in-flight-at-switch",
         "fm-undecodable-job",
         "fm-job-newer-format",
-        "fm-journal-entry-damaged"
+        "fm-journal-entry-damaged","fm-registry-outage","fm-migration-step-fails","fm-health-check-fails"
       ],"bounds":[{"scope":"zone","maxConcurrent":1,"source":"d-23"}]},
     {"id":"fault-model-data-at-scale","name":"Data at scale fault model","environment":"env-cloud","description":"The failures that builds, fed projections and the warehouse feed are meant to survive. Their rates are planning estimates.","modes":["fm-build-interrupted","fm-build-concurrent-write","fm-feed-consumer-delayed","fm-feed-row-redelivered"],"bounds":[{"scope":"zone","maxConcurrent":1,"source":"d-23"}]},
     {"id":"fault-model-launch","name":"Launch fault model","environment":"env-cloud","description":"The failures the design is meant to survive in the first cloud profile. Failures outside it, such as the loss of a region, are answered by a restore (NG-4).","modes":[
