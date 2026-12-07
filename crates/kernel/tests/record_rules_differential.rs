@@ -168,7 +168,7 @@ fn wire_fields(fields: &BTreeMap<FieldId, Value>) -> Json {
 
 const FIELDS: [&str; 6] = ["title", "status", "count", "owner", "tags", "mood"];
 
-/// Verifies: CMS-2992
+/// Verifies: CMS-2992, CMS-2993, CMS-2994, CMS-2995
 #[test]
 fn the_page_refuses_only_drafts_the_kernel_refuses() {
     let world = world();

@@ -101,7 +101,9 @@ theorem mem_run (key : Nat → Nat × Nat) :
 /-- A bulk job crashed at any point and resumed by any principal, from a progress record that lags
     its commits, commits every batch of the job and no other, each exactly once: the batch keys are
     the job's, so the resume finds the batches committed by whoever ran them (D-8712).
-    Verifies: SCL-040 -/
+Verifies: SCL-040
+Witness: Strata.DataTiers.resumed_witness
+Broken: Strata.DataTiers.resumed_gap_when_the_record_is_ahead -/
 theorem resumed_commits_each_batch_once (job p₁ p₂ n c p : Nat) (hp : p ≤ c) (hc : c ≤ n) :
     (resumed job p₁ p₂ n c p).Nodup ∧
       ∀ x, x ∈ resumed job p₁ p₂ n c p ↔ x.1 = job ∧ x.2 < n := by
@@ -119,6 +121,18 @@ theorem resumed_commits_each_batch_once (job p₁ p₂ n c p : Nat) (hp : p ≤ 
     by_cases hbp : b < p
     · exact Or.inl ⟨b, by omega, ha, rfl⟩
     · exact Or.inr ⟨b, ⟨by omega, by omega⟩, ha, rfl⟩
+
+/-- A job of five batches, run by principal 1 up to a crash after three commits and resumed by
+    principal 2 from a record that lags by one batch. -/
+theorem resumed_witness :
+    (resumed 7 1 2 5 3 2).Nodup ∧ ∀ x, x ∈ resumed 7 1 2 5 3 2 ↔ x.1 = 7 ∧ x.2 < 5 :=
+  resumed_commits_each_batch_once 7 1 2 5 3 2 (by decide) (by decide)
+
+/-- The progress record must not run ahead of the commits: resumed from batch 4 after two commits,
+    the job leaves batches 2 and 3 uncommitted. -/
+theorem resumed_gap_when_the_record_is_ahead :
+    ¬ (∀ x, x ∈ resumed 7 1 2 5 2 4 ↔ x.1 = 7 ∧ x.2 < 5) :=
+  fun h => absurd ((h (7, 2)).2 ⟨rfl, by decide⟩) (by decide)
 
 /-! ## A query budget
 
@@ -216,7 +230,9 @@ theorem admitIn_fresh (cl tl s c : Nat) (hc : c ≤ cl) (htl : 0 < tl) :
 /-- A minute never admits more than its quota, and admits a read only while it has time left; so
     the time spent passes its quota by at most the time of the reads admitted before it was spent
     (D-8712).
-    Verifies: SCL-042 -/
+Verifies: SCL-042
+Witness: Strata.DataTiers.spend_witness
+Broken: Strata.DataTiers.spend_passes_the_quota_from_an_overspent_window -/
 theorem spend_within_limit (cl tl : Nat) (m : Window) (hm : m.cost ≤ cl) (now c t : Nat) :
     (admitRead cl tl m now c).2.cost ≤ cl ∧ (finish m now t).cost ≤ cl ∧
       ((admitRead cl tl m now c).1 = .admitted → (current m now).time < tl) :=
@@ -224,9 +240,23 @@ theorem spend_within_limit (cl tl : Nat) (m : Window) (hm : m.cost ≤ cl) (now 
    Nat.le_trans (current_cost m now) hm,
    admitIn_admitted cl tl _ c⟩
 
+/-- A minute that has spent 3 of a quota of 10 and 2 ms of 5, asked for a read of cost 4 that then
+    takes 6 ms. -/
+theorem spend_witness :
+    (admitRead 10 5 ⟨0, 3, 2⟩ 100 4).2.cost ≤ 10 ∧ (finish ⟨0, 3, 2⟩ 100 6).cost ≤ 10 ∧
+      ((admitRead 10 5 ⟨0, 3, 2⟩ 100 4).1 = .admitted → (current ⟨0, 3, 2⟩ 100).time < 5) :=
+  spend_within_limit 10 5 ⟨0, 3, 2⟩ (by decide) 100 4 6
+
+/-- The bound needs the window to be within its quota to begin with: a window that has spent 12 of
+    10 stays over it after a read is refused. -/
+theorem spend_passes_the_quota_from_an_overspent_window :
+    ¬ ((admitRead 10 5 ⟨0, 12, 0⟩ 100 1).2.cost ≤ 10) := by decide
+
 /-- A refused read is throttled with the start of the next minute, after `now`, and the same read
     asked again then, with nothing else in between, is admitted (D-8712).
-    Verifies: SCL-042 -/
+Verifies: SCL-042
+Witness: Strata.DataTiers.throttled_witness
+Broken: Strata.DataTiers.too_large_is_not_admitted_in_the_next_minute -/
 theorem throttled_names_the_next_minute (cl tl : Nat) (m : Window) (now c r : Nat) (htl : 0 < tl)
     (h : (admitRead cl tl m now c).1 = .throttled r) :
     now < r ∧ r = windowStart now + 60000 ∧
@@ -248,6 +278,18 @@ theorem throttled_names_the_next_minute (cl tl : Nat) (m : Window) (now c r : Na
   show (admitIn cl tl (current (admitRead cl tl m now c).2 r) c).1 = .admitted
   rw [hfresh]
   exact admitIn_fresh cl tl _ c hc htl
+
+/-- A read of cost 4 in a minute that has spent 7 of 10 is throttled to the start of the next
+    minute, where it is admitted. -/
+theorem throttled_witness :
+    100 < 60000 ∧ 60000 = windowStart 100 + 60000 ∧
+      (admitRead 10 5 (admitRead 10 5 ⟨0, 7, 0⟩ 100 4).2 60000 4).1 = .admitted :=
+  throttled_names_the_next_minute 10 5 ⟨0, 7, 0⟩ 100 4 60000 (by decide) (by decide)
+
+/-- Waiting does not admit a read whose charge alone is past the quota: asked again in the next
+    minute, it is refused as too large. -/
+theorem too_large_is_not_admitted_in_the_next_minute :
+    ¬ ((admitRead 10 5 (admitRead 10 5 ⟨0, 0, 0⟩ 100 11).2 60000 11).1 = .admitted) := by decide
 
 /-- A charge past the quota is refused as too large in every window, never with a retry time:
     no minute admits it (D-8712). -/
@@ -337,7 +379,9 @@ theorem change_shaped {α : Type} (to : Nat) (μ : α → α) (s s' : Tiers α) 
     records of the state (`need_by_scan`, which every adapter's load is checked against), and a
     read's rows come from what its loads return (every plan's, `Planner.candidate_sound`); the
     archived ids are gone from the state (D-8713).
-    Verifies: SCL-043 -/
+Verifies: SCL-043
+Witness: Strata.DataTiers.synchronous_reads_witness
+Broken: Strata.DataTiers.unarchived_read_returns_the_record -/
 theorem synchronous_reads_exclude_archived {α : Type} (read : List (Rec α) → List (Rec α))
     (rows_from : ∀ l x, x ∈ read l → x ∈ l) (needs : List (Rec α → Bool)) (ids : List Nat)
     (s : Tiers α) :
@@ -348,6 +392,20 @@ theorem synchronous_reads_exclude_archived {α : Type} (read : List (Rec α) →
   obtain ⟨_, _, ⟨_, hnot⟩, _⟩ := hmem
   simp_all
 
+/-- Records 2 and 3 of a tenant, record 2 archived: a read that returns every row of the state
+    returns record 3 and not record 2. -/
+theorem synchronous_reads_witness :
+    (⟨3, 0, 6⟩ : Rec Nat).id ∉ [2] :=
+  synchronous_reads_exclude_archived (α := Nat) id (fun _ _ h => h) [fun _ => true] [2]
+    ⟨[⟨2, 0, 5⟩, ⟨3, 0, 6⟩], [], 0⟩ ⟨3, 0, 6⟩ (by decide)
+
+/-- Archiving nothing leaves the record in the state, and a read returns it. -/
+theorem unarchived_read_returns_the_record :
+    ¬ ∀ x ∈ ([fun (_ : Rec Nat) => true]).flatMap
+        (fun need => (archive [] (⟨[⟨2, 0, 5⟩], [], 0⟩ : Tiers Nat)).hot.filter need),
+      x.id ∉ [2] :=
+  fun h => h ⟨2, 0, 5⟩ (by decide) (by decide)
+
 /-- Archiving loses no record: each is in one tier or the other, before and after. -/
 theorem archive_keeps_every_record {α : Type} (ids : List Nat) (s : Tiers α) (x : Rec α) :
     x ∈ (archive ids s).hot ∨ x ∈ (archive ids s).cold ↔ x ∈ s.hot ∨ x ∈ s.cold := by
@@ -357,7 +415,9 @@ theorem archive_keeps_every_record {α : Type} (ids : List Nat) (s : Tiers α) (
 /-- An erasure reaches archived records across schema changes: from tiers whose records all have
     the schema's shape, archive some, make any schema change that is accepted, archive again, and
     every archived record is erased as a record of the state is (D-8713).
-    Verifies: SCL-044 -/
+Verifies: SCL-044
+Witness: Strata.DataTiers.erasure_witness
+Broken: Strata.DataTiers.erasure_misses_an_archived_record_after_an_unrefused_change -/
 theorem erasure_reaches_the_archive {α : Type} (e : α → α) (ids ids' : List Nat) (to : Nat)
     (μ : α → α) (s s' : Tiers α) (h : Shaped s) (hc : change to μ (archive ids s) = some s') :
     (erase e (archive ids' s')).cold
@@ -368,6 +428,27 @@ theorem erasure_reaches_the_archive {α : Type} (e : α → α) (ids ids' : List
   apply List.map_congr_left
   intro x hx
   simp [hs x (Or.inr hx)]
+
+/-- Records 2 and 3 of shape 0, a change to shape 1 made while nothing is archived, then record 3
+    archived and erased. -/
+theorem erasure_witness :
+    (erase (fun _ => 0) (archive [3] (⟨[⟨2, 1, 5⟩, ⟨3, 1, 6⟩], [], 1⟩ : Tiers Nat))).cold
+      = (archive [3] (⟨[⟨2, 1, 5⟩, ⟨3, 1, 6⟩], [], 1⟩ : Tiers Nat)).cold.map
+          (fun x => { x with body := (fun _ => 0) x.body }) :=
+  erasure_reaches_the_archive (α := Nat) (fun _ => 0) [] [3] 1 id
+    ⟨[⟨2, 0, 5⟩, ⟨3, 0, 6⟩], [], 0⟩ ⟨[⟨2, 1, 5⟩, ⟨3, 1, 6⟩], [], 1⟩
+    (fun x hx => by
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+      rcases hx with rfl | rfl <;> rfl)
+    rfl
+
+/-- Without the refusal, the change that reshapes the state leaves the archived record in its old
+    shape, and the erasure leaves it as it was. -/
+theorem erasure_misses_an_archived_record_after_an_unrefused_change :
+    ¬ ((erase (fun _ => 0) (changeUnchecked 1 id
+          (archive [2] (⟨[⟨2, 0, 5⟩], [], 0⟩ : Tiers Nat)))).cold
+        = (changeUnchecked 1 id (archive [2] (⟨[⟨2, 0, 5⟩], [], 0⟩ : Tiers Nat))).cold.map
+            (fun x => { x with body := (fun _ => 0) x.body })) := by decide
 
 end DataTiers
 end Strata

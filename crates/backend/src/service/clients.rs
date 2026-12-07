@@ -300,7 +300,7 @@ mod tests {
         assert!(hex.chars().all(|c| c.is_ascii_hexdigit()));
     }
 
-    /// Verifies: TOK-252, H-061
+    /// Verifies: TOK-254, TOK-255, H-061
     #[test]
     fn a_digested_client_secret_verifies_and_a_wrong_one_is_refused() {
         let app = app();
@@ -325,7 +325,7 @@ mod tests {
             .is_none());
     }
 
-    /// Verifies: TOK-252, H-001
+    /// Verifies: TOK-257, TOK-258, H-001
     #[test]
     fn a_legacy_argon2_client_secret_verifies_then_is_rewritten_to_its_digest() {
         let app = app();
@@ -356,7 +356,7 @@ mod tests {
             .is_none());
     }
 
-    /// Verifies: TOK-252
+    /// Verifies: TOK-255
     #[test]
     fn a_revoked_or_unknown_client_needs_no_argon2_place() {
         let app = app();

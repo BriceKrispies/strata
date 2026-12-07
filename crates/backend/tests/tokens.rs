@@ -499,7 +499,7 @@ async fn a_compromised_key_is_retired_at_once() {
     assert_eq!(status, 403);
 }
 
-/// Verifies: TOK-252
+/// Verifies: TOK-254, TOK-256
 ///
 /// A secret is in the reply that made it and in no other, the store holds a hash of it, and
 /// rotating it ends the old one.
