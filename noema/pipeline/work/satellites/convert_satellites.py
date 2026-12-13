@@ -21,10 +21,16 @@ Conventions mirror C:/dev/strata/noema/spec (12-boundarydata.nl instance style,
     section items) as $SatJson, same constructors as $Json in 01-types.nl
     (the decision-5 fallback precedent in 10-scenario-types.nl).
 
-Each fragment is self-contained (types + instances in one file) so that
-`noema-lang check --in <fragment>` passes on a single file. The REPORT.md
-integration section describes splitting the type declarations into the
-existing strata/noema/spec type fragments when landing.
+Fragments 16/19 are self-contained (types + instances in one file) so that
+`noema-lang check --in <fragment>` passes on a single file. Fragments 17/18
+are seam-merged for the shared store (WG-6929): declarations identical to
+the main fragments (01/08/10/12) are dropped and their instances reference
+the main types, and satellite-only shapes keep satellite type names
+($SpecUiStepSat, $SpecStepFixtureScenario, $SpecStepCookieAttributes,
+$SpecStep* / $SpecFixture* subsets) instead of redefining main types under
+main names. 17/18 therefore check/commit in shared-store context
+(`noema-lang check/commit --db <store>`, or a concatenated
+01+08+10+12+fragment context), not as single files.
 """
 
 import json
@@ -156,6 +162,13 @@ def lit_u64(n):
 
 def lit_i64(n):
     return f"lit(i64({int(n)}))"
+
+
+def lit_int(n):
+    # WG-6929: a field/map value typed `int` must be lit(int(...)), as in
+    # 08-intent-types.nl $spec_system. lit(i64(...)) against an `int`
+    # argument is refused by the kernel in store context (18 sat_conf_system).
+    return f"lit(int({int(n)}))"
 
 
 def lit_bool(b):
@@ -383,25 +396,9 @@ def convert_tokens(stats):
 # 17: step fixtures (tests/e2e/step-fixtures/spec.jsonc)
 # --------------------------------------------------------------------------
 
-STEP_TYPES = """type $SpecUiLocator :: SpecUiLocator(role: str, name: option(str), namePattern: option(str)).
-derive $SpecUiLocator :: [eq, cmp].
-note $SpecUiLocator :: doc("UI element locator, copied from 10-scenario-types.nl SpecUiLocator (role required; name/namePattern optional).").
-
-type $SpecUiCookieAttributes :: SpecUiCookieAttributes(httpOnly: option(bool), secure: option(bool), sameSite: option(str), path: option(str), hostPrefix: option(bool)).
-derive $SpecUiCookieAttributes :: [eq, cmp].
-note $SpecUiCookieAttributes :: doc("Cookie attributes object as in 10-scenario-types.nl SpecUiCookieAttributes, unified by optionals because the fixture's violates-expectCookie-attributes names httpOnly alone (the {role}/{role,name}/{role,namePattern} precedent of SpecUiLocator in 10).").
-
-type $SpecUiClickItem :: SpecUiClickItem(title: str).
-derive $SpecUiClickItem :: [eq, cmp].
-note $SpecUiClickItem :: doc("clickAction.item, copied from 10-scenario-types.nl SpecUiClickItem.").
-
-type $SpecUiViewport :: SpecUiViewport(width: u64, height: u64).
-derive $SpecUiViewport :: [eq, cmp].
-note $SpecUiViewport :: doc("Viewport size, copied from 10-scenario-types.nl SpecUiViewport; also the setViewport step payload.").
-
-type $SpecFormControl :: Checkbox() | Number() | Password() | Radio() | Select() | Text() | Textarea().
-derive $SpecFormControl :: [eq, cmp].
-note $SpecFormControl :: doc("Form field control vocabulary, copied from 12-boundarydata.nl SpecFormControl.").
+STEP_TYPES = """type $SpecStepCookieAttributes :: SpecStepCookieAttributes(httpOnly: option(bool), secure: option(bool), sameSite: option(str), path: option(str), hostPrefix: option(bool)).
+derive $SpecStepCookieAttributes :: [eq, cmp].
+note $SpecStepCookieAttributes :: doc("Step-fixture cookie attributes object: SpecUiCookieAttributes of 10-scenario-types.nl unified by optionals because the fixture violates-expectCookie-attributes names httpOnly alone. A satellite name is used on purpose (WG-6929 seam): the main SpecUiCookieAttributes requires httpOnly/secure/sameSite/path, and redefining it under the main name with optionals breaks the committed main instances in 11 (spec_ui_scenario_ui_sign_in_and_out, spec_ui_scenario_ui_tenants_share_nothing elaborate against the main type with plain bool/str fields). SpecUiStepSat steps elaborate against this type; main SpecUiStep steps against the 10 type.").
 
 type $SpecStepFormFieldOption :: SpecStepFormFieldOption(value: str, label: str).
 derive $SpecStepFormFieldOption :: [eq, cmp].
@@ -426,18 +423,6 @@ note $SpecStepAction :: doc("Step-fixtures actions[] item (2): the fixture subse
 type $SpecStepScreen :: SpecStepScreen(id: str, name: str, route: str, query: option(array(str))).
 derive $SpecStepScreen :: [eq, cmp].
 note $SpecStepScreen :: doc("Step-fixtures screens[] item (4): the fixture subset of SpecScreen in 12-boundarydata.nl (viewModel/kind/auth/title/nav do not occur in the fixture screens).").
-
-type $SpecLiveBindingCondition :: Text(expr: str) | In(value: str, in: str).
-derive $SpecLiveBindingCondition :: [eq, cmp].
-note $SpecLiveBindingCondition :: doc("Live binding condition, copied from 12-boundarydata.nl SpecLiveBindingCondition.").
-
-type $SpecLiveBindingWhen :: SpecLiveBindingWhen(any: array(adt(strata.types.SpecLiveBindingCondition, []))).
-derive $SpecLiveBindingWhen :: [eq, cmp].
-note $SpecLiveBindingWhen :: doc("Live binding when clause, copied from 12-boundarydata.nl SpecLiveBindingWhen.").
-
-type $SpecLiveBinding :: SpecLiveBinding(id: str, screen: str, event: str, refresh: str, when: option(adt(strata.types.SpecLiveBindingWhen, []))).
-derive $SpecLiveBinding :: [eq, cmp].
-note $SpecLiveBinding :: doc("Step-fixtures liveBindings[] item (1, no when clause); shape identical to SpecLiveBinding in 12-boundarydata.nl.").
 
 type $SpecStepEventField :: SpecStepEventField(name: str, type: str).
 derive $SpecStepEventField :: [eq, cmp].
@@ -467,7 +452,7 @@ type $SpecStepSystem :: SpecStepSystem(id: str, name: str, telemetry: adt(strata
 derive $SpecStepSystem :: [eq, cmp].
 note $SpecStepSystem :: doc("Step-fixtures system object: id/name of the fixture suite and its telemetry services.").
 
-type $SpecUiStepSat :: Goto(screen: str, params: option(map(str, str)), host: option(str)) | ExpectTitle(text: option(str), pattern: option(str)) | ExpectRole(role: str, name: option(str), namePattern: option(str), level: option(u64), state: option(str), within: option(adt(strata.types.SpecUiLocator, [])), timeoutMs: option(u64)) | ExpectCount(role: str, count: u64, level: option(u64), name: option(str), namePattern: option(str), within: option(adt(strata.types.SpecUiLocator, []))) | ExpectNoText(text: str) | ExpectAttribute(attribute: str, value: option(str), pattern: option(str), role: option(str), name: option(str), timeoutMs: option(u64)) | RecordRequests(value: str) | ExpectNoRequest(log: str, path: str) | Mark(value: str) | Click(role: str, name: option(str), namePattern: option(str), within: option(adt(strata.types.SpecUiLocator, []))) | ExpectScreen(screen: str, params: option(map(str, str))) | ExpectText(text: option(str), pattern: option(str), within: option(adt(strata.types.SpecUiLocator, [])), timeoutMs: option(u64)) | ExpectNoReload(value: str) | Back() | Fill(form: option(str), field: option(str), role: option(str), name: option(str), value: adt(strata.types.Json, [])) | Press(value: str) | GotoPath(path: str, fragment: option(str)) | ExpectStatus(value: u64) | ExpectRequests(log: str, to: str, atLeast: option(u64), fromWorker: option(bool), only: option(bool)) | ApiCall(method: str, path: str, as: option(str), anonymous: option(bool), host: option(str), headers: option(map(str, str)), body: option(map(str, adt(strata.types.Json, []))), expectStatus: option(u64), expectJson: option(map(str, adt(strata.types.Json, []))), expectBodyIncludes: option(array(str)), expectBodyExcludes: option(array(str)), capture: option(map(str, str))) | Submit(form: str) | ExpectLog(service: str, event: str, fields: map(str, str), timeoutMs: option(u64)) | ExpectCookie(name: str, absent: option(bool), attributes: option(adt(strata.types.SpecUiCookieAttributes, []))) | ClickAction(action: str, item: option(adt(strata.types.SpecUiClickItem, [])), confirm: option(bool)) | SwitchBrowser(value: str) | Capture(name: str, from: str, cookie: option(str), element: option(adt(strata.types.SpecUiLocator, [])), attribute: option(str), header: option(str)) | CaptureMail(name: str, pattern: str, to: str, timeoutMs: option(u64), as: option(str)) | Focus(role: str, name: str) | WaitFor(event: str, timeoutMs: option(u64)) | LogScan(forbid: array(str)) | GoOffline(value: option(bool)) | GoOnline(value: option(bool)) | Emulate(colorScheme: option(str), mobile: option(bool), touch: option(bool), reducedMotion: option(str)) | Reload(value: option(bool)) | AxeScan(value: option(bool)) | ExpectNoOverflow(value: option(bool)) | ExpectBeside(a: adt(strata.types.SpecUiLocator, []), b: adt(strata.types.SpecUiLocator, []), side: str) | SetCookie(name: str, value: str, host: str, attributes: option(adt(strata.types.SpecUiCookieAttributes, []))) | ExpectNoEvent(event: str, forMs: u64) | ExpectUrl(pattern: str, absent: option(bool), timeoutMs: option(u64)) | SetViewport(width: u64, height: u64).
+type $SpecUiStepSat :: Goto(screen: str, params: option(map(str, str)), host: option(str)) | ExpectTitle(text: option(str), pattern: option(str)) | ExpectRole(role: str, name: option(str), namePattern: option(str), level: option(u64), state: option(str), within: option(adt(strata.types.SpecUiLocator, [])), timeoutMs: option(u64)) | ExpectCount(role: str, count: u64, level: option(u64), name: option(str), namePattern: option(str), within: option(adt(strata.types.SpecUiLocator, []))) | ExpectNoText(text: str) | ExpectAttribute(attribute: str, value: option(str), pattern: option(str), role: option(str), name: option(str), timeoutMs: option(u64)) | RecordRequests(value: str) | ExpectNoRequest(log: str, path: str) | Mark(value: str) | Click(role: str, name: option(str), namePattern: option(str), within: option(adt(strata.types.SpecUiLocator, []))) | ExpectScreen(screen: str, params: option(map(str, str))) | ExpectText(text: option(str), pattern: option(str), within: option(adt(strata.types.SpecUiLocator, [])), timeoutMs: option(u64)) | ExpectNoReload(value: str) | Back() | Fill(form: option(str), field: option(str), role: option(str), name: option(str), value: adt(strata.types.Json, [])) | Press(value: str) | GotoPath(path: str, fragment: option(str)) | ExpectStatus(value: u64) | ExpectRequests(log: str, to: str, atLeast: option(u64), fromWorker: option(bool), only: option(bool)) | ApiCall(method: str, path: str, as: option(str), anonymous: option(bool), host: option(str), headers: option(map(str, str)), body: option(map(str, adt(strata.types.Json, []))), expectStatus: option(u64), expectJson: option(map(str, adt(strata.types.Json, []))), expectBodyIncludes: option(array(str)), expectBodyExcludes: option(array(str)), capture: option(map(str, str))) | Submit(form: str) | ExpectLog(service: str, event: str, fields: map(str, str), timeoutMs: option(u64)) | ExpectCookie(name: str, absent: option(bool), attributes: option(adt(strata.types.SpecStepCookieAttributes, []))) | ClickAction(action: str, item: option(adt(strata.types.SpecUiClickItem, [])), confirm: option(bool)) | SwitchBrowser(value: str) | Capture(name: str, from: str, cookie: option(str), element: option(adt(strata.types.SpecUiLocator, [])), attribute: option(str), header: option(str)) | CaptureMail(name: str, pattern: str, to: str, timeoutMs: option(u64), as: option(str)) | Focus(role: str, name: str) | WaitFor(event: str, timeoutMs: option(u64)) | LogScan(forbid: array(str)) | GoOffline(value: option(bool)) | GoOnline(value: option(bool)) | Emulate(colorScheme: option(str), mobile: option(bool), touch: option(bool), reducedMotion: option(str)) | Reload(value: option(bool)) | AxeScan(value: option(bool)) | ExpectNoOverflow(value: option(bool)) | ExpectBeside(a: adt(strata.types.SpecUiLocator, []), b: adt(strata.types.SpecUiLocator, []), side: str) | SetCookie(name: str, value: str, host: str, attributes: option(adt(strata.types.SpecStepCookieAttributes, []))) | ExpectNoEvent(event: str, forMs: u64) | ExpectUrl(pattern: str, absent: option(bool), timeoutMs: option(u64)) | SetViewport(width: u64, height: u64).
 derive $SpecUiStepSat :: [eq, cmp].
 note $SpecUiStepSat :: doc("Step-fixture uiScenarios.steps[] element: SpecUiStep of 10-scenario-types.nl extended only where the fixture schema differs - ExpectTitle gains pattern, ExpectScreen params becomes optional (bare-string form), GotoPath gains fragment, ExpectLog and WaitFor gain timeoutMs, Capture gains attribute/header, Emulate gains reducedMotion, SetCookie attributes becomes optional, the empty-object verbs back/axeScan/goOffline/goOnline/reload/expectNoOverflow carry an optional bool payload ({} vs true in the fixture), and three verbs the main corpus never uses are added: captureMail, expectUrl, setViewport. apiCall body/expectJson are $Json as in 10, and fill value is $Json because fixture fill values are bool/int/str (str in 10, where the main corpus fills are always strings).").
 """ + """
@@ -489,7 +474,7 @@ def _locator_term(obj):
 def _cookie_attrs_term(obj):
     if obj is None:
         return None
-    return con("SpecUiCookieAttributes", "SpecUiCookieAttributes", [
+    return con("SpecStepCookieAttributes", "SpecStepCookieAttributes", [
         _opt_bool(obj, "httpOnly"), _opt_bool(obj, "secure"), _opt_str(obj, "sameSite"),
         _opt_str(obj, "path"), _opt_bool(obj, "hostPrefix")])
 
@@ -607,7 +592,7 @@ def step_term(verb, payload, counts):
     if verb == "expectCookie":
         return con("SpecUiStepSat", "ExpectCookie", [
             lit_str(p["name"]), _opt_bool(p, "absent"),
-            opt(adt("SpecUiCookieAttributes"),
+            opt(adt("SpecStepCookieAttributes"),
                 _cookie_attrs_term(p["attributes"]) if "attributes" in p else None)])
     if verb == "clickAction":
         item = None
@@ -640,7 +625,7 @@ def step_term(verb, payload, counts):
     if verb == "setCookie":
         return con("SpecUiStepSat", "SetCookie", [
             lit_str(p["name"]), lit_str(p["value"]), lit_str(p["host"]),
-            opt(adt("SpecUiCookieAttributes"),
+            opt(adt("SpecStepCookieAttributes"),
                 _cookie_attrs_term(p["attributes"]) if "attributes" in p else None)])
     if verb == "expectNoEvent":
         return con("SpecUiStepSat", "ExpectNoEvent", [lit_str(p["event"]), lit_u64(p["forMs"])])
@@ -758,7 +743,7 @@ def convert_steps(stats):
                           ["// Step fixtures from tests/e2e/step-fixtures/spec.jsonc (WG-6923): the fixture",
                            "// system/events/screens/forms/actions/live bindings and the 99 pass-*/violates-*",
                            "// journeys as evaluated instances. Step type is SpecUiStepSat (see its note)."],
-                          [JSON_TYPE, STEP_TYPES], defs)
+                          [STEP_TYPES], defs)
     stats["stepFixtures"] = {"source": str(STEP_SPEC), "fragment": "17-satellite-stepfixtures.nl",
                              "bytes": size, "converted": c, "verbCounts": dict(sorted(counts.items())),
                              "total": {"system": 1, "events": len(data["events"]), "screens": len(data["screens"]),
@@ -772,25 +757,13 @@ def convert_steps(stats):
 # 18: conformance fixtures (crates/bff/tests/conformance/fixtures/spec.jsonc)
 # --------------------------------------------------------------------------
 
-CONF_TYPES = """type $SpecRoleLevel :: Platform() | Tenant().
-derive $SpecRoleLevel :: [eq, cmp].
-note $SpecRoleLevel :: doc("Role level vocabulary, copied from 12-boundarydata.nl SpecRoleLevel.").
-
-type $SpecFixtureRole :: SpecFixtureRole(id: str, level: adt(strata.types.SpecRoleLevel, []), capabilities: array(str)).
+CONF_TYPES = """type $SpecFixtureRole :: SpecFixtureRole(id: str, level: adt(strata.types.SpecRoleLevel, []), capabilities: array(str)).
 derive $SpecFixtureRole :: [eq, cmp].
 note $SpecFixtureRole :: doc("Conformance-fixture roles[] item (5): the fixture subset of SpecRole in 12-boundarydata.nl (name/description/holders do not occur in the fixture).").
 
 type $SpecFixtureQuota :: SpecFixtureQuota(id: str, scope: str, contract: str, limit: u64, window: str, onExceed: str, error: str).
 derive $SpecFixtureQuota :: [eq, cmp].
 note $SpecFixtureQuota :: doc("Conformance-fixture quotas[] item (2): the fixture subset of SpecQuota in 12-boundarydata.nl (description/heldBy/meter do not occur; scope/onExceed/error stay the source words source-address/refuse/throttled).").
-
-type $SpecCapability :: SpecCapability(id: str, name: str, description: str, core: option(bool), source: option(str)).
-derive $SpecCapability :: [eq, cmp].
-note $SpecCapability :: doc("Capability shape identical to SpecCapability in 12-boundarydata.nl; conformance-fixtures capabilities[] (5) fit it exactly.").
-
-type $SpecComponentImplementationStatus :: Manual() | NotImplemented().
-derive $SpecComponentImplementationStatus :: [eq, cmp].
-note $SpecComponentImplementationStatus :: doc("Component implementation status vocabulary, copied from 12-boundarydata.nl.").
 
 type $SpecFixtureComponentImplementation :: SpecFixtureComponentImplementation(status: adt(strata.types.SpecComponentImplementationStatus, [])).
 derive $SpecFixtureComponentImplementation :: [eq, cmp].
@@ -816,10 +789,6 @@ type $SpecFixtureContract :: SpecFixtureContract(id: str, name: str, ref: option
 derive $SpecFixtureContract :: [eq, cmp].
 note $SpecFixtureContract :: doc("Conformance-fixtures contracts[] item (14: 13 shipped, 1 target unshipped-note): the fixture contract shape - 06-contracts.nl carries contract facts only as note text, so the fixture fields (including the conformanceExample the G4 renderer does not yet use, and per-error kinds) become typed fields here.").
 
-type $SpecSystemErrorBody :: SpecSystemErrorBody(type: str, code: str, message: str, correlation: str, runtime: map(str, str)).
-derive $SpecSystemErrorBody :: [eq, cmp].
-note $SpecSystemErrorBody :: doc("Error body shape identical to SpecSystemErrorBody in 08-intent-types.nl (type/field names of the error body and its runtime kind mapping).").
-
 type $SpecFixtureGeneration :: SpecFixtureGeneration(wireCase: str, errorKinds: map(str, int), errorBody: adt(strata.types.SpecSystemErrorBody, [])).
 derive $SpecFixtureGeneration :: [eq, cmp].
 note $SpecFixtureGeneration :: doc("Conformance-fixture system.generation: wire case, the error-kind HTTP statuses, and the error body declaration.").
@@ -833,29 +802,12 @@ note $SpecFixtureSystem :: doc("Conformance-fixtures system object (id conforman
 def _fixture_declared_types(data):
     lines = []
     by_id = {t["id"]: t for t in data["types"]}
-    # dependency order: ErrorCode, Check, ApiError, TenantId, NoteId, Note
-    ec = by_id["error-code"]
-    ctors = []
-    for v in ec["values"]:
-        # snake_case -> constructor with capitalised first letter only
-        # (not_found -> Not_found), exactly as $ErrorCode in 01-types.nl
-        ctors.append(v[:1].upper() + v[1:])
-    lines.append(f"type $ErrorCode :: {' | '.join(c + '()' for c in ctors)}.")
-    lines.append("derive $ErrorCode :: [eq, cmp].")
-    lines.append(f"note $ErrorCode :: doc({nl_str(ec.get('description') or 'conformance fixture type error-code (enum).')}).")
-    lines.append("")
-    lines.append("type $Check :: Check(rule: str, passed: bool, detail: str).")
-    lines.append("derive $Check :: [eq, cmp].")
-    lines.append(f"note $Check :: doc({nl_str(by_id['check'].get('description') or 'conformance fixture type check (struct).')}).")
-    lines.append("")
-    lines.append("type $ApiError :: ApiError(code: adt(strata.types.ErrorCode, []), message: str, kind: option(str), failed: option(array(adt(strata.types.Check, []))), correlation: str).")
-    lines.append("derive $ApiError :: [eq, cmp].")
-    lines.append(f"note $ApiError :: doc({nl_str(by_id['api-error'].get('description') or 'conformance fixture type api-error (struct).')}).")
-    lines.append("")
-    lines.append("type $TenantId :: TenantId(v: str).")
-    lines.append("derive $TenantId :: [eq, cmp].")
-    lines.append("note $TenantId :: doc(\"conformance fixture type tenant-id (id, repr string); no description in the source.\").")
-    lines.append("")
+    # WG-6929 seam: the fixture types error-code/check/api-error/tenant-id
+    # are identical to the 01-types.nl declarations of the same names and
+    # are dropped here (instances and loaders reference the 01 types in
+    # store context). Only note-id/note, which have no 01 counterpart
+    # under those names, are declared in this fragment.
+    # dependency order: NoteId, Note
     lines.append("type $NoteId :: NoteId(v: u64).")
     lines.append("derive $NoteId :: [eq, cmp].")
     lines.append("note $NoteId :: doc(\"conformance fixture type note-id (id, repr u64); no description in the source.\").")
@@ -879,7 +831,7 @@ def convert_conformance(stats):
         map_term("str", "str", [(lit_str(k), lit_str(v)) for k, v in eb["runtime"].items()])])
     generation = con("SpecFixtureGeneration", "SpecFixtureGeneration", [
         lit_str(gen["wireCase"]),
-        map_term("str", "int", [(lit_str(k), lit_i64(v)) for k, v in gen["errorKinds"].items()]),
+        map_term("str", "int", [(lit_str(k), lit_int(v)) for k, v in gen["errorKinds"].items()]),
         error_body])
     defs.append(instance_def("sat_conf_system", "SpecFixtureSystem",
                              con("SpecFixtureSystem", "SpecFixtureSystem", [

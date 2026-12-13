@@ -1,9 +1,5 @@
 module strata.types.
 
-type $SpecRoleLevel :: Platform() | Tenant().
-derive $SpecRoleLevel :: [eq, cmp].
-note $SpecRoleLevel :: doc("Role level vocabulary, copied from 12-boundarydata.nl SpecRoleLevel.").
-
 type $SpecFixtureRole :: SpecFixtureRole(id: str, level: adt(strata.types.SpecRoleLevel, []), capabilities: array(str)).
 derive $SpecFixtureRole :: [eq, cmp].
 note $SpecFixtureRole :: doc("Conformance-fixture roles[] item (5): the fixture subset of SpecRole in 12-boundarydata.nl (name/description/holders do not occur in the fixture).").
@@ -11,14 +7,6 @@ note $SpecFixtureRole :: doc("Conformance-fixture roles[] item (5): the fixture 
 type $SpecFixtureQuota :: SpecFixtureQuota(id: str, scope: str, contract: str, limit: u64, window: str, onExceed: str, error: str).
 derive $SpecFixtureQuota :: [eq, cmp].
 note $SpecFixtureQuota :: doc("Conformance-fixture quotas[] item (2): the fixture subset of SpecQuota in 12-boundarydata.nl (description/heldBy/meter do not occur; scope/onExceed/error stay the source words source-address/refuse/throttled).").
-
-type $SpecCapability :: SpecCapability(id: str, name: str, description: str, core: option(bool), source: option(str)).
-derive $SpecCapability :: [eq, cmp].
-note $SpecCapability :: doc("Capability shape identical to SpecCapability in 12-boundarydata.nl; conformance-fixtures capabilities[] (5) fit it exactly.").
-
-type $SpecComponentImplementationStatus :: Manual() | NotImplemented().
-derive $SpecComponentImplementationStatus :: [eq, cmp].
-note $SpecComponentImplementationStatus :: doc("Component implementation status vocabulary, copied from 12-boundarydata.nl.").
 
 type $SpecFixtureComponentImplementation :: SpecFixtureComponentImplementation(status: adt(strata.types.SpecComponentImplementationStatus, [])).
 derive $SpecFixtureComponentImplementation :: [eq, cmp].
@@ -44,10 +32,6 @@ type $SpecFixtureContract :: SpecFixtureContract(id: str, name: str, ref: option
 derive $SpecFixtureContract :: [eq, cmp].
 note $SpecFixtureContract :: doc("Conformance-fixtures contracts[] item (14: 13 shipped, 1 target unshipped-note): the fixture contract shape - 06-contracts.nl carries contract facts only as note text, so the fixture fields (including the conformanceExample the G4 renderer does not yet use, and per-error kinds) become typed fields here.").
 
-type $SpecSystemErrorBody :: SpecSystemErrorBody(type: str, code: str, message: str, correlation: str, runtime: map(str, str)).
-derive $SpecSystemErrorBody :: [eq, cmp].
-note $SpecSystemErrorBody :: doc("Error body shape identical to SpecSystemErrorBody in 08-intent-types.nl (type/field names of the error body and its runtime kind mapping).").
-
 type $SpecFixtureGeneration :: SpecFixtureGeneration(wireCase: str, errorKinds: map(str, int), errorBody: adt(strata.types.SpecSystemErrorBody, [])).
 derive $SpecFixtureGeneration :: [eq, cmp].
 note $SpecFixtureGeneration :: doc("Conformance-fixture system.generation: wire case, the error-kind HTTP statuses, and the error body declaration.").
@@ -55,22 +39,6 @@ note $SpecFixtureGeneration :: doc("Conformance-fixture system.generation: wire 
 type $SpecFixtureSystem :: SpecFixtureSystem(id: str, name: str, generation: adt(strata.types.SpecFixtureGeneration, [])).
 derive $SpecFixtureSystem :: [eq, cmp].
 note $SpecFixtureSystem :: doc("Conformance-fixtures system object (id conformance-fixtures).").
-
-type $ErrorCode :: Unauthenticated() | Forbidden() | Not_found() | Conflict() | Invalid() | Throttled() | Unavailable() | Internal().
-derive $ErrorCode :: [eq, cmp].
-note $ErrorCode :: doc("strata_protocol::api::ErrorCode, as it is written on the wire (snake_case); each has one HTTP status, the one system.generation.errorKinds gives the error kind of the same name.").
-
-type $Check :: Check(rule: str, passed: bool, detail: str).
-derive $Check :: [eq, cmp].
-note $Check :: doc("strata_kernel::Check: one evaluated rule.").
-
-type $ApiError :: ApiError(code: adt(strata.types.ErrorCode, []), message: str, kind: option(str), failed: option(array(adt(strata.types.Check, []))), correlation: str).
-derive $ApiError :: [eq, cmp].
-note $ApiError :: doc("strata_protocol::api::ErrorReply: the error body of every HTTP operation (system.generation.errorBody). kind and failed are left out when absent, and the correlation is the request's correlation id as given.").
-
-type $TenantId :: TenantId(v: str).
-derive $TenantId :: [eq, cmp].
-note $TenantId :: doc("conformance fixture type tenant-id (id, repr string); no description in the source.").
 
 type $NoteId :: NoteId(v: u64).
 derive $NoteId :: [eq, cmp].
@@ -81,7 +49,7 @@ derive $Note :: [eq, cmp].
 note $Note :: doc("conformance fixture type note (struct); field word-count of the source is word_count here, tags is optional (list<string> in the source).").
 
 def $sat_conf_system :: adt(strata.types.SpecFixtureSystem, []).
-$sat_conf_system := con(strata.types.SpecFixtureSystem, [], 'SpecFixtureSystem', [lit(str("conformance-fixtures")), lit(str("Conformance fixtures")), con(strata.types.SpecFixtureGeneration, [], 'SpecFixtureGeneration', [lit(str("snake_case")), app(app(app(ref(std.map.insert, [str, int]), cmp(str), app(app(app(ref(std.map.insert, [str, int]), cmp(str), app(app(app(ref(std.map.insert, [str, int]), cmp(str), app(app(app(ref(std.map.insert, [str, int]), cmp(str), app(app(app(ref(std.map.insert, [str, int]), cmp(str), app(app(app(ref(std.map.insert, [str, int]), cmp(str), app(app(app(ref(std.map.insert, [str, int]), cmp(str), app(app(app(ref(std.map.insert, [str, int]), cmp(str), ref(std.map.empty, [str, int])), lit(str("unauthenticated"))), lit(i64(401)))), lit(str("forbidden"))), lit(i64(403)))), lit(str("not_found"))), lit(i64(404)))), lit(str("conflict"))), lit(i64(409)))), lit(str("invalid"))), lit(i64(422)))), lit(str("throttled"))), lit(i64(429)))), lit(str("unavailable"))), lit(i64(503)))), lit(str("internal"))), lit(i64(500))), con(strata.types.SpecSystemErrorBody, [], 'SpecSystemErrorBody', [lit(str("api-error")), lit(str("code")), lit(str("message")), lit(str("correlation")), app(app(app(ref(std.map.insert, [str, str]), cmp(str), app(app(app(ref(std.map.insert, [str, str]), cmp(str), app(app(app(ref(std.map.insert, [str, str]), cmp(str), app(app(app(ref(std.map.insert, [str, str]), cmp(str), app(app(app(ref(std.map.insert, [str, str]), cmp(str), app(app(app(ref(std.map.insert, [str, str]), cmp(str), ref(std.map.empty, [str, str])), lit(str("unauthenticated"))), lit(str("unauthenticated")))), lit(str("forbidden"))), lit(str("forbidden")))), lit(str("invalid-request"))), lit(str("invalid")))), lit(str("timeout"))), lit(str("unavailable")))), lit(str("unavailable"))), lit(str("unavailable")))), lit(str("internal"))), lit(str("internal")))])])]).
+$sat_conf_system := con(strata.types.SpecFixtureSystem, [], 'SpecFixtureSystem', [lit(str("conformance-fixtures")), lit(str("Conformance fixtures")), con(strata.types.SpecFixtureGeneration, [], 'SpecFixtureGeneration', [lit(str("snake_case")), app(app(app(ref(std.map.insert, [str, int]), cmp(str), app(app(app(ref(std.map.insert, [str, int]), cmp(str), app(app(app(ref(std.map.insert, [str, int]), cmp(str), app(app(app(ref(std.map.insert, [str, int]), cmp(str), app(app(app(ref(std.map.insert, [str, int]), cmp(str), app(app(app(ref(std.map.insert, [str, int]), cmp(str), app(app(app(ref(std.map.insert, [str, int]), cmp(str), app(app(app(ref(std.map.insert, [str, int]), cmp(str), ref(std.map.empty, [str, int])), lit(str("unauthenticated"))), lit(int(401)))), lit(str("forbidden"))), lit(int(403)))), lit(str("not_found"))), lit(int(404)))), lit(str("conflict"))), lit(int(409)))), lit(str("invalid"))), lit(int(422)))), lit(str("throttled"))), lit(int(429)))), lit(str("unavailable"))), lit(int(503)))), lit(str("internal"))), lit(int(500))), con(strata.types.SpecSystemErrorBody, [], 'SpecSystemErrorBody', [lit(str("api-error")), lit(str("code")), lit(str("message")), lit(str("correlation")), app(app(app(ref(std.map.insert, [str, str]), cmp(str), app(app(app(ref(std.map.insert, [str, str]), cmp(str), app(app(app(ref(std.map.insert, [str, str]), cmp(str), app(app(app(ref(std.map.insert, [str, str]), cmp(str), app(app(app(ref(std.map.insert, [str, str]), cmp(str), app(app(app(ref(std.map.insert, [str, str]), cmp(str), ref(std.map.empty, [str, str])), lit(str("unauthenticated"))), lit(str("unauthenticated")))), lit(str("forbidden"))), lit(str("forbidden")))), lit(str("invalid-request"))), lit(str("invalid")))), lit(str("timeout"))), lit(str("unavailable")))), lit(str("unavailable"))), lit(str("unavailable")))), lit(str("internal"))), lit(str("internal")))])])]).
 note $sat_conf_system :: doc("conformance-fixtures system (typed value of SpecFixtureSystem).").
 
 def $sat_conf_role_visitor :: adt(strata.types.SpecFixtureRole, []).
