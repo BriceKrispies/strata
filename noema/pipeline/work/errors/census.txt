@@ -1,0 +1,646 @@
+WG-6885 census: Strata declared-errors functions, fail/try/call sites
+functions total: 364; with errors field: 83
+types total: 540
+
+== errors field values ==
+rejection: 70 fns; kind=union; variants: rejected(error: domain-error)
+api-failure: 6 fns; kind=union; variants: refused(value: api-error) | insufficient-state(value: state-need)
+plain-error: 3 fns; kind=union; variants: message(text: string)
+schema-problem: 2 fns; kind=union; variants: problem(text: string)
+execute-failure: 2 fns; kind=union; variants: domain(value: domain-error) | insufficient-state(value: state-need)
+every errors value is a type id in TYPES of kind union: True
+any fn returns text contains 'result<': False
+any param type contains 'result<': False
+type id 'result' exists (collision with $Result): False
+std.nl contains 'Result': False
+
+== site totals ==
+fail sites: 226
+   200 fail tail
+    13 fail binder-step-fold-tail
+    13 fail hole-letV
+try sites: 121
+    57 try tail
+    32 try hole-letV
+    11 try binder-step-fold-tail
+     4 try hole-ctor-field
+     2 try hole-binder-src:find
+     2 try binder-step-fold-hole-mScrut
+     2 try binder-step-map-tail
+     2 try hole-call-arg
+     2 try binder-step-fold-hole-letV
+     1 try binder-step-fold-hole-binder-src:filter
+     1 try hole-plain-op-arg:get
+     1 try binder-step-fold-hole-binder-src:fold
+     1 try binder-step-fold-hole-ifC
+     1 try binder-step-fold-hole-fieldObj
+     1 try binder-step-fold-hole-unop
+     1 try binder-step-fold-hole-call-arg
+calls to errors functions: 131
+   121 call rel=same-errors use=try
+     6 call rel=diff-errors use=match-scrut
+     2 call rel=same-errors use=match-scrut
+     2 call rel=no-errors use=match-scrut
+    57 call tail
+    32 call hole-letV
+    11 call binder-step-fold-tail
+     7 call hole-mScrut
+     5 call binder-step-fold-hole-mScrut
+     4 call hole-ctor-field
+     2 call hole-binder-src:find
+     2 call binder-step-map-tail
+     2 call hole-call-arg
+     2 call binder-step-fold-hole-letV
+     1 call binder-step-fold-hole-binder-src:filter
+     1 call hole-plain-op-arg:get
+     1 call binder-step-fold-hole-binder-src:fold
+     1 call binder-step-fold-hole-ifC
+     1 call binder-step-fold-hole-fieldObj
+     1 call binder-step-fold-hole-unop
+     1 call binder-step-fold-hole-call-arg
+Ok/Err match arms: 70
+try sites whose inner is not a same-errors call: 0 []
+try/fail sites in no-errors functions: 0
+fail sites whose argument head does not match the fn errors type: 0
+
+== per errors-function verdicts (errors mechanism only) ==
+after-decision	errors=rejection	returns=transition-result	fail=0	try=1	calls-to-errors=1	COVERED(tail/strict-hole)
+after-decision-run	errors=rejection	returns=transition-result	fail=0	try=1	calls-to-errors=1	COVERED(tail/strict-hole)
+apply-change	errors=schema-problem	returns=schema-step	fail=29	try=1	calls-to-errors=1	COVERED(tail/strict-hole)
+apply-delta	errors=rejection	returns=tenant-state	fail=5	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+apply-meta-change	errors=schema-problem	returns=schema-step	fail=21	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+assemble-view	errors=api-failure	returns=view-data	fail=3	try=1	calls-to-errors=1	COVERED(binder-fold/map-rewrite x1)
+change-member	errors=rejection	returns=decided	fail=4	try=2	calls-to-errors=2	COVERED(tail/strict-hole)
+change-schema	errors=rejection	returns=decided	fail=7	try=5	calls-to-errors=6	COVERED(tail/strict-hole)
+check-version	errors=rejection	returns=draft	fail=1	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+coerce	errors=plain-error	returns=value	fail=0	try=3	calls-to-errors=3	COVERED(binder-fold/map-rewrite x1)
+coerce-fields	errors=plain-error	returns=map<field-id, value>	fail=2	try=0	calls-to-errors=1	COVERED(binder-fold/map-rewrite x2)
+coerce-mutation	errors=api-failure	returns=intent	fail=1	try=2	calls-to-errors=2	COVERED(tail/strict-hole)
+coerce-scalar	errors=plain-error	returns=value	fail=11	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+create-invitation	errors=rejection	returns=decided	fail=6	try=2	calls-to-errors=2	COVERED(tail/strict-hole)
+create-record	errors=rejection	returns=decided	fail=0	try=7	calls-to-errors=7	COVERED(tail/strict-hole)
+create-tenant	errors=rejection	returns=transition-result	fail=2	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+decide-assign-scoped-role	errors=rejection	returns=decided	fail=5	try=3	calls-to-errors=3	COVERED(tail/strict-hole)
+decide-mutation	errors=api-failure	returns=accepted-intent	fail=4	try=1	calls-to-errors=2	COVERED(tail/strict-hole)
+decide-revoke-scoped-role	errors=rejection	returns=decided	fail=2	try=2	calls-to-errors=2	COVERED(tail/strict-hole)
+defaults	errors=rejection	returns=defaults-outcome	fail=1	try=0	calls-to-errors=0	COVERED(binder-fold/map-rewrite x1)
+define-team	errors=rejection	returns=decided	fail=1	try=1	calls-to-errors=1	COVERED(tail/strict-hole)
+delete-record	errors=rejection	returns=decided	fail=2	try=5	calls-to-errors=5	COVERED(binder-fold/map-rewrite x3)
+execute-decide	errors=execute-failure	returns=accepted-intent	fail=4	try=0	calls-to-errors=1	COVERED(tail/strict-hole)
+execute-read-decide	errors=execute-failure	returns=read-result	fail=4	try=0	calls-to-errors=1	COVERED(tail/strict-hole)
+field-step	errors=rejection	returns=validation-outcome	fail=0	try=2	calls-to-errors=2	COVERED(binder-fold/map-rewrite x1)
+initial-checks	errors=rejection	returns=draft	fail=2	try=0	calls-to-errors=0	COVERED(binder-fold/map-rewrite x2)
+intent-decision	errors=rejection	returns=transition-result	fail=15	try=20	calls-to-errors=20	COVERED(tail/strict-hole)
+kernel-plan-migration	errors=rejection	returns=migration-plan	fail=0	try=1	calls-to-errors=1	COVERED(tail/strict-hole)
+kernel-read	errors=rejection	returns=read-result	fail=5	try=4	calls-to-errors=4	COVERED(binder-fold/map-rewrite x2)
+kernel-transition	errors=rejection	returns=transition-result	fail=0	try=1	calls-to-errors=1	COVERED(tail/strict-hole)
+ledger-intent-decision	errors=rejection	returns=list<check>	fail=2	try=1	calls-to-errors=1	COVERED(binder-fold/map-rewrite x1)
+ledger-limit-checks	errors=rejection	returns=list<check>	fail=0	try=1	calls-to-errors=1	COVERED(binder-fold/map-rewrite x1)
+ledger-limit-step	errors=rejection	returns=ledger-limit-walk	fail=5	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+ledger-posting-precheck	errors=rejection	returns=list<check>	fail=7	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+ledger-removal-check	errors=rejection	returns=draft	fail=0	try=3	calls-to-errors=3	COVERED(binder-fold/map-rewrite x2)
+ledger-removal-step	errors=rejection	returns=draft	fail=2	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+lookup-all	errors=rejection	returns=list<record>	fail=1	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+lookup-by-field	errors=rejection	returns=list<record>	fail=1	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+lookup-by-fields	errors=rejection	returns=list<record>	fail=1	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+lookup-page	errors=rejection	returns=list<record>	fail=1	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+lookup-record	errors=rejection	returns=option<record>	fail=1	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+mutation-fields	errors=api-failure	returns=map<field-id, value>	fail=2	try=0	calls-to-errors=1	COVERED(tail/strict-hole)
+named-read	errors=rejection	returns=read-result	fail=5	try=4	calls-to-errors=4	COVERED(binder-fold/map-rewrite x3)
+object-def	errors=rejection	returns=object-type-def	fail=1	try=1	calls-to-errors=1	COVERED(tail/strict-hole)
+plan-migration	errors=rejection	returns=migration-plan	fail=3	try=3	calls-to-errors=4	COVERED(binder-fold/map-rewrite x3)
+redact	errors=rejection	returns=record	fail=1	try=0	calls-to-errors=0	COVERED(binder-fold/map-rewrite x1)
+redact-rows	errors=rejection	returns=list<record>	fail=0	try=1	calls-to-errors=1	COVERED(binder-fold/map-rewrite x1)
+redeem-invitation-intent	errors=rejection	returns=decided	fail=10	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+require	errors=rejection	returns=draft	fail=2	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+require-capability	errors=rejection	returns=draft	fail=1	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+require-conferrable	errors=rejection	returns=draft	fail=1	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+require-definition-authority	errors=rejection	returns=draft	fail=0	try=7	calls-to-errors=7	COVERED(binder-fold/map-rewrite x3)
+require-duties-apart	errors=rejection	returns=draft	fail=1	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+require-operation-powers	errors=rejection	returns=draft	fail=1	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+require-owner-role-kept	errors=rejection	returns=draft	fail=1	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+require-widening	errors=rejection	returns=draft	fail=1	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+resolve-setting	errors=rejection	returns=setting-resolution	fail=1	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+revoke-invitation	errors=rejection	returns=decided	fail=4	try=2	calls-to-errors=2	COVERED(tail/strict-hole)
+setting-caller	errors=rejection	returns=principal-id	fail=1	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+setting-capability	errors=rejection	returns=list<check>	fail=1	try=2	calls-to-errors=2	COVERED(tail/strict-hole)
+setting-capability-check	errors=rejection	returns=list<check>	fail=1	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+setting-change-effects	errors=rejection	returns=setting-effects	fail=1	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+setting-definition-of	errors=rejection	returns=setting-def	fail=1	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+setting-existence-check	errors=rejection	returns=list<check>	fail=1	try=1	calls-to-errors=1	COVERED(tail/strict-hole)
+setting-level-check	errors=rejection	returns=list<check>	fail=1	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+setting-override-count-check	errors=rejection	returns=list<check>	fail=1	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+setting-revision-check	errors=rejection	returns=list<check>	fail=1	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+setting-subject	errors=rejection	returns=string	fail=5	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+setting-value-check	errors=rejection	returns=list<check>	fail=2	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+stored	errors=rejection	returns=record	fail=1	try=2	calls-to-errors=2	COVERED(tail/strict-hole)
+team-member	errors=rejection	returns=decided	fail=2	try=3	calls-to-errors=3	COVERED(tail/strict-hole)
+team-of	errors=rejection	returns=team-def	fail=1	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+team-role	errors=rejection	returns=decided	fail=4	try=3	calls-to-errors=3	COVERED(tail/strict-hole)
+unique-duplicates	errors=rejection	returns=list<check>	fail=0	try=1	calls-to-errors=1	COVERED(binder-fold/map-rewrite x1)
+unique-step	errors=rejection	returns=validation-outcome	fail=0	try=1	calls-to-errors=1	COVERED(tail/strict-hole)
+update-record	errors=rejection	returns=decided	fail=0	try=8	calls-to-errors=8	COVERED(binder-fold/map-rewrite x1)
+validate-record	errors=rejection	returns=validation-outcome	fail=0	try=2	calls-to-errors=2	COVERED(binder-fold/map-rewrite x2)
+validation-into-result	errors=rejection	returns=list<check>	fail=1	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+view-read	errors=api-failure	returns=read-result	fail=3	try=0	calls-to-errors=1	COVERED(tail/strict-hole)
+view-section-step	errors=api-failure	returns=view-progress	fail=0	try=2	calls-to-errors=2	COVERED(binder-fold/map-rewrite x1)
+visible-in	errors=rejection	returns=bool	fail=1	try=0	calls-to-errors=0	COVERED(tail/strict-hole)
+workflow-step	errors=rejection	returns=workflow-outcome	fail=4	try=0	calls-to-errors=0	COVERED(binder-fold/map-rewrite x3)
+write-setting	errors=rejection	returns=decided	fail=0	try=8	calls-to-errors=8	COVERED(tail/strict-hole)
+verdict COVERED: 83
+
+== match-scrutinee calls to errors functions (no try; matched Ok/Err) ==
+coerce-fields	fn_errors=plain-error	callee=coerce	callee_errors=plain-error	body	binder-step-fold-hole-mScrut
+plan-migration	fn_errors=rejection	callee=apply-change	callee_errors=schema-problem	let:applied	binder-step-fold-hole-mScrut
+change-schema	fn_errors=rejection	callee=plan-migration	callee_errors=rejection	body	hole-mScrut
+needs	fn_errors=None	callee=apply-change	callee_errors=schema-problem	body	binder-step-fold-hole-mScrut
+execute-decide	fn_errors=execute-failure	callee=intent-decision	callee_errors=rejection	body	hole-mScrut
+mutation-fields	fn_errors=api-failure	callee=coerce-fields	callee_errors=plain-error	body	hole-mScrut
+unreadable-as-missing	fn_errors=None	callee=lookup-record	callee_errors=rejection	let:readable	hole-mScrut
+decide-mutation	fn_errors=api-failure	callee=intent-decision	callee_errors=rejection	body	hole-mScrut
+execute-read-decide	fn_errors=execute-failure	callee=kernel-read	callee_errors=rejection	body	hole-mScrut
+view-read	fn_errors=api-failure	callee=kernel-read	callee_errors=rejection	body	hole-mScrut
+
+== every fail site ==
+lookup-record	body	tail	arg=rejection.rejected	frames=ifE
+lookup-by-field	body	tail	arg=rejection.rejected	frames=ifE
+validation-into-result	body	tail	arg=rejection.rejected	frames=mArm:Some
+defaults	body	binder-step-fold-tail	arg=call draft-reject(->rejection)	frames=step:fold/ifE/mArm:Some/mArm:Err
+coerce-scalar	body	tail	arg=call coerce-mismatch(->plain-error)	frames=mArm:bool/mArm:_
+coerce-scalar	body	tail	arg=call coerce-mismatch(->plain-error)	frames=mArm:number/mArm:int/mArm:None
+coerce-scalar	body	tail	arg=call coerce-mismatch(->plain-error)	frames=mArm:number/mArm:time/mArm:None
+coerce-scalar	body	tail	arg=call coerce-mismatch(->plain-error)	frames=mArm:number/mArm:ref/mArm:None
+coerce-scalar	body	tail	arg=call coerce-mismatch(->plain-error)	frames=mArm:number/mArm:_
+coerce-scalar	body	tail	arg=plain-error.message	frames=mArm:string/mArm:time/mArm:None
+coerce-scalar	body	tail	arg=plain-error.message	frames=mArm:string/mArm:ref/ifT/mArm:None
+coerce-scalar	body	tail	arg=call coerce-mismatch(->plain-error)	frames=mArm:string/mArm:ref/ifE
+coerce-scalar	body	tail	arg=call coerce-mismatch(->plain-error)	frames=mArm:string/mArm:_
+coerce-scalar	body	tail	arg=call coerce-mismatch(->plain-error)	frames=mArm:array
+coerce-scalar	body	tail	arg=call coerce-mismatch(->plain-error)	frames=mArm:object
+coerce-fields	body	binder-step-fold-tail	arg=plain-error.message	frames=step:fold/mArm:None
+coerce-fields	body	binder-step-fold-tail	arg=plain-error.message	frames=step:fold/mArm:Some/mArm:Some/mArm:Err/mArm:message
+require	body	tail	arg=rejection.rejected	frames=ifE/mArm:Some
+require	body	tail	arg=call draft-reject(->rejection)	frames=ifE/mArm:None
+check-version	body	tail	arg=call draft-reject(->rejection)	frames=mArm:Some/ifT
+stored	body	tail	arg=call draft-reject(->rejection)	frames=mArm:None
+create-tenant	body	tail	arg=rejection.rejected	frames=mArm:system/ifT
+create-tenant	body	tail	arg=rejection.rejected	frames=mArm:_
+initial-checks	body	binder-step-fold-tail	arg=call initial-refusal(->rejection)	frames=step:fold/letB/mArm:str/ifE
+initial-checks	body	binder-step-fold-tail	arg=call initial-refusal(->rejection)	frames=step:fold/letB/mArm:_
+workflow-step	body	binder-step-fold-tail	arg=rejection.rejected	frames=ifE/letV/step:fold/ifE/mArm:Some/mArm:Err/mArm:Some
+workflow-step	body	tail	arg=call draft-reject(->rejection)	frames=ifE/letB/mArm:None/letB
+workflow-step	body	binder-step-fold-tail	arg=rejection.rejected	frames=ifE/letB/mArm:Some/letV/step:fold/mArm:Some/mArm:Err/mArm:Some
+workflow-step	body	binder-step-fold-tail	arg=call draft-reject(->rejection)	frames=ifE/letB/mArm:Some/letV/step:fold/mArm:Some/mArm:Err/mArm:None
+delete-record	let:scan	binder-step-fold-tail	arg=call draft-reject(->rejection)	frames=step:fold/step:fold/letB/ifT
+delete-record	let:checked	binder-step-fold-tail	arg=call draft-reject(->rejection)	frames=step:fold/ifT
+change-member	body	tail	arg=call draft-reject(->rejection)	frames=ifT
+change-member	body	tail	arg=call draft-reject(->rejection)	frames=ifE/ifT
+change-member	body	tail	arg=call draft-reject(->rejection)	frames=ifE/ifE/letB/ifT
+change-member	body	tail	arg=call draft-reject(->rejection)	frames=ifE/ifE/letB/ifE/mArm:Some
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:define-field/mArm:None
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:define-relationship/mArm:None
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-field/mArm:None
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-field/mArm:Some/ifT
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:define-constraint/mArm:None
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-constraint/mArm:None
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-constraint/mArm:Some/ifT
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:define-role/ifT
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:define-role-permissions/ifT
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-policy/ifT
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-workflow/ifT
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-query/ifT
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-view/ifT
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-trigger/ifT
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-automation/ifT
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-automation/ifE/mArm:Some
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-operation/ifT
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:define-unique/mArm:None
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-unique/mArm:None
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-unique/mArm:Some/ifT
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-setting/ifT
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-capability/ifT
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:set-ledger-limit/mArm:Some/mArm:Some
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-ledger-definition/mArm:unit/ifT
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-ledger-definition/mArm:pool/ifT
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-ledger-definition/mArm:limit/mArm:None/letB/ifT
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:define-separation/ifT
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-separation/ifT
+apply-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-separation/ifE/ifT
+lookup-all	body	tail	arg=rejection.rejected	frames=ifE
+plan-migration	let:applied	binder-step-fold-tail	arg=rejection.rejected	frames=step:fold/mArm:Err/mArm:problem
+plan-migration	body	tail	arg=rejection.rejected	frames=mArm:Some
+plan-migration	body	tail	arg=rejection.rejected	frames=mArm:None/mArm:Some
+change-schema	body	tail	arg=call draft-reject(->rejection)	frames=ifT
+change-schema	body	tail	arg=call draft-reject(->rejection)	frames=ifE/ifT
+change-schema	body	tail	arg=call draft-reject(->rejection)	frames=ifE/ifE/ifT
+change-schema	body	hole-letV	arg=rejection.rejected	frames=ifE/ifE/ifE/letB/letB/letB/letV/mArm:Err/mArm:rejected
+change-schema	body	tail	arg=call draft-reject(->rejection)	frames=ifE/ifE/ifE/letB/letB/letB/letB/letB/letB/letB/ifT
+change-schema	body	tail	arg=call draft-reject(->rejection)	frames=ifE/ifE/ifE/letB/letB/letB/letB/letB/letB/letB/ifE/ifT
+change-schema	body	tail	arg=call draft-reject(->rejection)	frames=ifE/ifE/ifE/letB/letB/letB/letB/letB/letB/letB/ifE/ifE/mArm:Some
+intent-decision	body	tail	arg=rejection.rejected	frames=ifT
+intent-decision	body	tail	arg=rejection.rejected	frames=ifE/mArm:Some
+intent-decision	body	tail	arg=rejection.rejected	frames=ifE/mArm:None/mArm:create-tenant/mArm:Some
+intent-decision	body	tail	arg=rejection.rejected	frames=ifE/mArm:None/mArm:_/mArm:None
+intent-decision	body	tail	arg=rejection.rejected	frames=ifE/mArm:None/mArm:_/mArm:Some/ifT
+intent-decision	body	hole-letV	arg=rejection.rejected	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:create-tenant
+intent-decision	body	hole-letV	arg=rejection.rejected	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:erase-subject
+intent-decision	body	hole-letV	arg=rejection.rejected	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:invoke-operation
+intent-decision	body	hole-letV	arg=rejection.rejected	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:post-ledger/letB
+intent-decision	body	hole-letV	arg=rejection.rejected	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:post-ledger-transaction
+intent-decision	body	hole-letV	arg=rejection.rejected	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:expire-ledger
+intent-decision	body	hole-letV	arg=rejection.rejected	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:expire-records
+intent-decision	body	hole-letV	arg=rejection.rejected	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:refresh-computed
+intent-decision	body	hole-letV	arg=rejection.rejected	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:file-hold
+intent-decision	body	hole-letV	arg=rejection.rejected	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:decide-hold
+apply-delta	let:start	tail	arg=ref conflict	frames=mArm:None/mArm:None/mArm:Some/mArm:_
+apply-delta	let:start	tail	arg=rejection.rejected	frames=mArm:None/mArm:None/mArm:None
+apply-delta	let:start	tail	arg=ref conflict	frames=mArm:None/mArm:Some
+apply-delta	let:start	tail	arg=ref conflict	frames=mArm:Some/mArm:Some/ifE
+apply-delta	let:start	tail	arg=ref conflict	frames=mArm:Some/mArm:None
+kernel-read	body	tail	arg=rejection.rejected	frames=ifT
+kernel-read	body	tail	arg=rejection.rejected	frames=ifE/mArm:None
+kernel-read	body	tail	arg=rejection.rejected	frames=ifE/mArm:Some/ifT
+kernel-read	body	hole-letV	arg=rejection.rejected	frames=ifE/mArm:Some/ifE/mArm:records/letV/ifT
+kernel-read	body	hole-letV	arg=rejection.rejected	frames=ifE/mArm:Some/ifE/mArm:records/letV/ifE/ifT
+execute-decide	body	tail	arg=execute-failure.insufficient-state	frames=mArm:Some
+execute-decide	body	tail	arg=execute-failure.insufficient-state	frames=mArm:None/mArm:Err/mArm:rejected/mArm:Some/ifT
+execute-decide	body	tail	arg=execute-failure.domain	frames=mArm:None/mArm:Err/mArm:rejected/mArm:Some/ifE
+execute-decide	body	tail	arg=execute-failure.domain	frames=mArm:None/mArm:Err/mArm:rejected/mArm:None
+mutation-fields	body	tail	arg=api-failure.refused	frames=mArm:None
+mutation-fields	body	tail	arg=api-failure.refused	frames=mArm:Some/mArm:Err/mArm:message
+coerce-mutation	let:site	tail	arg=api-failure.refused	frames=mArm:None
+decide-mutation	body	tail	arg=api-failure.insufficient-state	frames=mArm:Some
+decide-mutation	body	tail	arg=api-failure.insufficient-state	frames=mArm:None/mArm:Err/mArm:rejected/mArm:Some/ifT
+decide-mutation	body	tail	arg=api-failure.refused	frames=mArm:None/mArm:Err/mArm:rejected/mArm:Some/ifE
+decide-mutation	body	tail	arg=api-failure.refused	frames=mArm:None/mArm:Err/mArm:rejected/mArm:None
+execute-read-decide	body	tail	arg=execute-failure.insufficient-state	frames=mArm:Some
+execute-read-decide	body	tail	arg=execute-failure.insufficient-state	frames=mArm:None/mArm:Err/mArm:rejected/mArm:Some/ifT
+execute-read-decide	body	tail	arg=execute-failure.domain	frames=mArm:None/mArm:Err/mArm:rejected/mArm:Some/ifE
+execute-read-decide	body	tail	arg=execute-failure.domain	frames=mArm:None/mArm:Err/mArm:rejected/mArm:None
+view-read	body	tail	arg=api-failure.insufficient-state	frames=mArm:Err/mArm:rejected/mArm:Some/ifT
+view-read	body	tail	arg=api-failure.refused	frames=mArm:Err/mArm:rejected/mArm:Some/ifE
+view-read	body	tail	arg=api-failure.refused	frames=mArm:Err/mArm:rejected/mArm:None
+assemble-view	let:site	tail	arg=api-failure.refused	frames=mArm:None
+assemble-view	let:found	tail	arg=api-failure.refused	frames=mArm:None
+assemble-view	let:progress	tail	arg=api-failure.insufficient-state	frames=mArm:Some
+object-def	body	tail	arg=call draft-reject(->rejection)	frames=mArm:None
+require-duties-apart	body	tail	arg=call draft-reject(->rejection)	frames=mArm:Some
+require-owner-role-kept	body	tail	arg=call draft-reject(->rejection)	frames=ifT
+decide-assign-scoped-role	body	tail	arg=call draft-reject(->rejection)	frames=ifT
+decide-assign-scoped-role	body	tail	arg=call draft-reject(->rejection)	frames=ifE/ifT
+decide-assign-scoped-role	body	tail	arg=call draft-reject(->rejection)	frames=ifE/ifE/ifT
+decide-assign-scoped-role	body	tail	arg=call draft-reject(->rejection)	frames=ifE/ifE/ifE/mArm:Some
+decide-assign-scoped-role	body	tail	arg=call draft-reject(->rejection)	frames=ifE/ifE/ifE/mArm:None/letB/letB/ifT
+decide-revoke-scoped-role	body	tail	arg=call draft-reject(->rejection)	frames=ifT
+decide-revoke-scoped-role	body	tail	arg=call draft-reject(->rejection)	frames=ifE/letB/letB/letB/ifT
+require-conferrable	body	tail	arg=call draft-reject(->rejection)	frames=mArm:Some
+team-of	body	tail	arg=call draft-reject(->rejection)	frames=mArm:None
+define-team	body	tail	arg=call draft-reject(->rejection)	frames=ifT
+team-role	body	tail	arg=call draft-reject(->rejection)	frames=ifT
+team-role	body	tail	arg=call draft-reject(->rejection)	frames=ifE/ifT
+team-role	body	tail	arg=call draft-reject(->rejection)	frames=ifE/ifE/letB/letB/letB/letB/ifT
+team-role	body	tail	arg=call draft-reject(->rejection)	frames=ifE/ifE/letB/letB/letB/letB/ifE/mArm:Some
+team-member	body	tail	arg=call draft-reject(->rejection)	frames=ifT
+team-member	body	tail	arg=call draft-reject(->rejection)	frames=ifE/mArm:Some
+create-invitation	body	tail	arg=call draft-reject(->rejection)	frames=mArm:user/ifT
+create-invitation	body	tail	arg=call draft-reject(->rejection)	frames=mArm:user/ifE/ifT
+create-invitation	body	tail	arg=call draft-reject(->rejection)	frames=mArm:user/ifE/ifE/ifT
+create-invitation	body	tail	arg=call draft-reject(->rejection)	frames=mArm:user/ifE/ifE/ifE/mArm:Some/ifT
+create-invitation	body	tail	arg=call draft-reject(->rejection)	frames=mArm:user/ifE/ifE/ifE/mArm:Some/ifE
+create-invitation	body	tail	arg=call draft-reject(->rejection)	frames=mArm:_
+redeem-invitation-intent	body	tail	arg=call draft-reject(->rejection)	frames=mArm:user/mArm:None
+redeem-invitation-intent	body	tail	arg=call draft-reject(->rejection)	frames=mArm:user/mArm:Some/mArm:None
+redeem-invitation-intent	body	tail	arg=call draft-reject(->rejection)	frames=mArm:user/mArm:Some/mArm:Some/ifT
+redeem-invitation-intent	body	tail	arg=call draft-reject(->rejection)	frames=mArm:user/mArm:Some/mArm:Some/ifE/letB/mArm:Some
+redeem-invitation-intent	body	tail	arg=call draft-reject(->rejection)	frames=mArm:user/mArm:Some/mArm:Some/ifE/letB/mArm:None/letB/mArm:Some
+redeem-invitation-intent	body	tail	arg=call draft-reject(->rejection)	frames=mArm:user/mArm:Some/mArm:Some/ifE/letB/mArm:None/letB/mArm:None/letB/letB/ifT
+redeem-invitation-intent	body	tail	arg=call draft-reject(->rejection)	frames=mArm:user/mArm:Some/mArm:Some/ifE/letB/mArm:None/letB/mArm:None/letB/letB/ifE/letB/letB/ifT
+redeem-invitation-intent	body	tail	arg=call draft-reject(->rejection)	frames=mArm:user/mArm:Some/mArm:Some/ifE/letB/mArm:None/letB/mArm:None/letB/letB/ifE/letB/letB/ifE/mArm:Some
+redeem-invitation-intent	body	tail	arg=call draft-reject(->rejection)	frames=mArm:user/mArm:Some/mArm:Some/ifE/letB/mArm:None/letB/mArm:None/letB/letB/ifE/letB/letB/ifE/mArm:None/letB/letB/letB/mArm:Some
+redeem-invitation-intent	body	tail	arg=call draft-reject(->rejection)	frames=mArm:_
+revoke-invitation	body	tail	arg=call draft-reject(->rejection)	frames=mArm:user/mArm:None
+revoke-invitation	body	tail	arg=call draft-reject(->rejection)	frames=mArm:user/mArm:Some/mArm:Some
+revoke-invitation	body	tail	arg=call draft-reject(->rejection)	frames=mArm:user/mArm:Some/mArm:None/mArm:Some
+revoke-invitation	body	tail	arg=call draft-reject(->rejection)	frames=mArm:_
+lookup-page	body	tail	arg=rejection.rejected	frames=ifE
+named-read	body	tail	arg=rejection.rejected	frames=mArm:None
+named-read	body	tail	arg=rejection.rejected	frames=mArm:Some/mArm:Some
+named-read	body	tail	arg=rejection.rejected	frames=mArm:Some/mArm:None/mArm:Some
+named-read	body	tail	arg=rejection.rejected	frames=mArm:Some/mArm:None/mArm:None/letB/letB/letB/ifT
+named-read	body	binder-step-fold-tail	arg=rejection.rejected	frames=mArm:Some/mArm:None/mArm:None/letB/letB/letB/ifE/letB/letV/step:fold/ifE/letB/mArm:Some/letB/mArm:Err/mArm:Some
+lookup-by-fields	body	tail	arg=rejection.rejected	frames=ifE
+require-capability	body	tail	arg=call draft-reject(->rejection)	frames=ifE
+require-operation-powers	body	tail	arg=call draft-reject(->rejection)	frames=ifE
+require-widening	body	tail	arg=call draft-reject(->rejection)	frames=ifE/ifE
+apply-meta-change	body	tail	arg=schema-problem.problem	frames=mArm:set-retention/mArm:None
+apply-meta-change	body	tail	arg=schema-problem.problem	frames=mArm:clear-retention/mArm:None
+apply-meta-change	body	tail	arg=schema-problem.problem	frames=mArm:clear-retention/mArm:Some/ifT
+apply-meta-change	body	tail	arg=schema-problem.problem	frames=mArm:set-publication/mArm:None
+apply-meta-change	body	tail	arg=schema-problem.problem	frames=mArm:clear-publication/mArm:None
+apply-meta-change	body	tail	arg=schema-problem.problem	frames=mArm:clear-publication/mArm:Some/ifT
+apply-meta-change	body	tail	arg=schema-problem.problem	frames=mArm:set-language-field/mArm:None
+apply-meta-change	body	tail	arg=schema-problem.problem	frames=mArm:clear-language-field/mArm:None
+apply-meta-change	body	tail	arg=schema-problem.problem	frames=mArm:clear-language-field/mArm:Some/ifT
+apply-meta-change	body	tail	arg=schema-problem.problem	frames=mArm:set-translation-group/mArm:None
+apply-meta-change	body	tail	arg=schema-problem.problem	frames=mArm:clear-translation-group/mArm:None
+apply-meta-change	body	tail	arg=schema-problem.problem	frames=mArm:clear-translation-group/mArm:Some/ifT
+apply-meta-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-object/mArm:None
+apply-meta-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-role/ifT
+apply-meta-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-role/ifE/mArm:None
+apply-meta-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-mail-template/ifT
+apply-meta-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-notice-template/ifT
+apply-meta-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-token/ifT
+apply-meta-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-product/ifT
+apply-meta-change	body	tail	arg=schema-problem.problem	frames=mArm:remove-ui-element/ifT
+apply-meta-change	body	tail	arg=schema-problem.problem	frames=mArm:_
+redact	body	binder-step-fold-tail	arg=rejection.rejected	frames=mArm:_/mArm:Some/letB/letB/letB/letB/letV/step:fold/mArm:Some/ifE/mArm:Err/mArm:Some
+resolve-setting	body	tail	arg=rejection.rejected	frames=mArm:None
+setting-caller	body	tail	arg=call setting-refusal(->rejection)	frames=mArm:_
+setting-capability	body	tail	arg=call setting-refusal(->rejection)	frames=mArm:platform
+setting-capability-check	body	tail	arg=call setting-refusal(->rejection)	frames=ifE
+setting-definition-of	body	tail	arg=call setting-refusal(->rejection)	frames=mArm:None
+setting-level-check	body	tail	arg=call setting-refusal(->rejection)	frames=ifE
+setting-subject	body	tail	arg=call setting-refusal(->rejection)	frames=mArm:tenant/mArm:Some
+setting-subject	body	tail	arg=call setting-refusal(->rejection)	frames=mArm:person/mArm:Some
+setting-subject	body	tail	arg=call setting-refusal(->rejection)	frames=mArm:team/mArm:Some/ifT
+setting-subject	body	tail	arg=call setting-refusal(->rejection)	frames=mArm:team/mArm:None
+setting-subject	body	tail	arg=call setting-refusal(->rejection)	frames=mArm:platform
+setting-value-check	body	tail	arg=call setting-refusal(->rejection)	frames=mArm:Some/mArm:null
+setting-value-check	body	tail	arg=call setting-refusal(->rejection)	frames=mArm:Some/mArm:_/mArm:Some
+setting-revision-check	body	tail	arg=call setting-refusal(->rejection)	frames=ifE
+setting-override-count-check	body	tail	arg=call setting-refusal(->rejection)	frames=ifT
+setting-existence-check	body	tail	arg=call setting-refusal(->rejection)	frames=mArm:None/mArm:None
+setting-change-effects	body	tail	arg=call draft-reject(->rejection)	frames=mArm:Some
+ledger-limit-step	body	tail	arg=rejection.rejected	frames=mArm:set-ledger-limit/mArm:Some/letB/ifT
+ledger-limit-step	body	tail	arg=rejection.rejected	frames=mArm:set-ledger-limit/mArm:Some/letB/ifE/letB/letB/ifT
+ledger-limit-step	body	tail	arg=rejection.rejected	frames=mArm:remove-ledger-definition/mArm:limit/mArm:Some/letB/mArm:Some/letB/ifT
+ledger-limit-step	body	tail	arg=rejection.rejected	frames=mArm:remove-ledger-definition/mArm:limit/mArm:Some/letB/mArm:None/letB/ifT
+ledger-limit-step	body	tail	arg=rejection.rejected	frames=mArm:remove-ledger-definition/mArm:limit/mArm:Some/letB/mArm:None/letB/ifE/ifT
+ledger-removal-step	body	tail	arg=rejection.rejected	frames=ifT
+ledger-removal-step	body	tail	arg=rejection.rejected	frames=ifE/ifT
+visible-in	body	tail	arg=rejection.rejected	frames=ifE/mArm:Some
+ledger-posting-precheck	body	tail	arg=rejection.rejected	frames=ifT
+ledger-posting-precheck	body	tail	arg=rejection.rejected	frames=ifE/letB/letB/ifT
+ledger-posting-precheck	body	tail	arg=rejection.rejected	frames=ifE/letB/letB/ifE/letB/ifT
+ledger-posting-precheck	body	tail	arg=rejection.rejected	frames=ifE/letB/letB/ifE/letB/ifE/ifT
+ledger-posting-precheck	body	tail	arg=rejection.rejected	frames=ifE/letB/letB/ifE/letB/ifE/ifE/ifT
+ledger-posting-precheck	body	tail	arg=rejection.rejected	frames=ifE/letB/letB/ifE/letB/ifE/ifE/ifE/ifT
+ledger-posting-precheck	body	tail	arg=rejection.rejected	frames=ifE/letB/letB/ifE/letB/ifE/ifE/ifE/ifE/ifT
+ledger-intent-decision	body	tail	arg=rejection.rejected	frames=ifT
+ledger-intent-decision	body	tail	arg=rejection.rejected	frames=ifE/letB/ifT
+
+== every try site ==
+field-step	body	hole-binder-src:find	callee=lookup-by-field	frames=ifE/letB/letB/ifE/ifE/letB/letV/ifT/mScrut/binderSrc:find
+field-step	body	binder-step-fold-hole-mScrut	callee=lookup-record	frames=ifE/letB/letB/ifE/ifE/letB/letB/mArm:Some/step:fold/mScrut
+validate-record	let:checked	binder-step-fold-tail	callee=field-step	frames=step:fold
+validate-record	let:uniques	binder-step-fold-tail	callee=unique-step	frames=step:fold
+coerce	body	binder-step-map-tail	callee=coerce-scalar	frames=mArm:list/mArm:array/newtype/step:map
+coerce	body	tail	callee=coerce-scalar	frames=mArm:list/mArm:_
+coerce	body	tail	callee=coerce-scalar	frames=mArm:_
+stored	let:found	tail	callee=lookup-record	frames=
+stored	let:d1	tail	callee=require	frames=mArm:None
+create-record	let:def	tail	callee=object-def	frames=
+create-record	let:gate	tail	callee=require	frames=ifE
+create-record	let:filled	tail	callee=defaults	frames=
+create-record	let:d1	tail	callee=require	frames=
+create-record	let:d2	tail	callee=initial-checks	frames=
+create-record	let:evidence	tail	callee=validation-into-result	frames=
+create-record	let:evidence	hole-call-arg	callee=validate-record	frames=try/callArg:validation-into-result
+update-record	let:def	tail	callee=object-def	frames=
+update-record	let:old	tail	callee=stored	frames=
+update-record	let:d1	tail	callee=require	frames=
+update-record	let:d2	tail	callee=check-version	frames=
+update-record	let:flow	binder-step-fold-tail	callee=workflow-step	frames=step:fold
+update-record	let:d3	tail	callee=require	frames=ifT
+update-record	let:evidence	tail	callee=validation-into-result	frames=
+update-record	let:evidence	hole-call-arg	callee=validate-record	frames=try/callArg:validation-into-result
+delete-record	let:def	tail	callee=object-def	frames=
+delete-record	let:old	tail	callee=stored	frames=
+delete-record	let:d1	tail	callee=require	frames=
+delete-record	let:d2	tail	callee=check-version	frames=
+delete-record	let:scan	binder-step-fold-hole-binder-src:filter	callee=lookup-by-field	frames=step:fold/binderSrc:fold/binderSrc:filter
+change-member	let:d1	tail	callee=require	frames=
+change-member	body	hole-letV	callee=require-conferrable	frames=ifE/ifE/letV
+apply-change	body	tail	callee=apply-meta-change	frames=mArm:_
+plan-migration	body	hole-plain-op-arg:get	callee=unique-duplicates	frames=mArm:None/mScrut/plainArg:get
+plan-migration	body	binder-step-fold-hole-binder-src:fold	callee=lookup-all	frames=mArm:None/mArm:None/step:fold/mArm:Some/ifE/binderSrc:fold
+plan-migration	body	binder-step-fold-hole-letV	callee=validate-record	frames=mArm:None/mArm:None/step:fold/mArm:Some/ifE/step:fold/letB/letB/letB/letV
+change-schema	let:d1	tail	callee=require	frames=
+change-schema	body	hole-letV	callee=require-definition-authority	frames=ifE/ifE/ifE/letV
+change-schema	body	hole-letV	callee=require-owner-role-kept	frames=ifE/ifE/ifE/letB/letV
+change-schema	body	hole-letV	callee=ledger-removal-check	frames=ifE/ifE/ifE/letB/letB/letV
+change-schema	body	hole-letV	callee=setting-change-effects	frames=ifE/ifE/ifE/letB/letB/letB/letB/letV
+intent-decision	body	tail	callee=create-tenant	frames=ifE/mArm:None/mArm:create-tenant/mArm:None
+intent-decision	body	hole-letV	callee=change-schema	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:change-schema
+intent-decision	body	hole-letV	callee=change-member	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:assign-role
+intent-decision	body	hole-letV	callee=decide-assign-scoped-role	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:assign-scoped-role
+intent-decision	body	hole-letV	callee=decide-revoke-scoped-role	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:revoke-scoped-role
+intent-decision	body	hole-letV	callee=change-member	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:revoke-role
+intent-decision	body	hole-letV	callee=define-team	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:define-team
+intent-decision	body	hole-letV	callee=team-role	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:assign-team-role
+intent-decision	body	hole-letV	callee=team-role	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:revoke-team-role
+intent-decision	body	hole-letV	callee=team-member	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:add-team-member
+intent-decision	body	hole-letV	callee=team-member	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:remove-team-member
+intent-decision	body	hole-letV	callee=create-invitation	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:create-invitation
+intent-decision	body	hole-letV	callee=redeem-invitation-intent	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:redeem-invitation
+intent-decision	body	hole-letV	callee=revoke-invitation	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:revoke-invitation
+intent-decision	body	hole-letV	callee=create-record	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:create-record
+intent-decision	body	hole-letV	callee=update-record	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:update-record
+intent-decision	body	hole-letV	callee=delete-record	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:delete-record
+intent-decision	body	hole-letV	callee=write-setting	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:write-setting
+intent-decision	body	hole-letV	callee=ledger-intent-decision	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:post-ledger/letV
+intent-decision	body	tail	callee=after-decision	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letB
+kernel-read	body	binder-step-fold-hole-mScrut	callee=lookup-record	frames=ifE/mArm:Some/ifE/mArm:records/letV/ifE/ifE/step:fold/mScrut
+kernel-read	body	binder-step-fold-hole-ifC	callee=visible-in	frames=ifE/mArm:Some/ifE/mArm:records/letV/ifE/ifE/step:fold/mArm:Some/ifC
+kernel-read	body	hole-ctor-field	callee=redact-rows	frames=ifE/mArm:Some/ifE/mArm:records/letB/ctor:rows
+kernel-read	body	tail	callee=named-read	frames=ifE/mArm:Some/ifE/mArm:named
+kernel-transition	body	tail	callee=intent-decision	frames=
+kernel-plan-migration	body	tail	callee=plan-migration	frames=
+coerce-mutation	body	hole-ctor-field	callee=mutation-fields	frames=mArm:create/ctor:fields
+coerce-mutation	body	hole-ctor-field	callee=mutation-fields	frames=mArm:update/ctor:fields
+decide-mutation	let:intent	tail	callee=coerce-mutation	frames=
+view-section-step	let:result	tail	callee=view-read	frames=
+view-section-step	let:included	binder-step-fold-hole-fieldObj	callee=view-read	frames=step:fold/mArm:Some/plainArg:insert/binderSrc:fold/fieldObj
+assemble-view	let:progress	binder-step-fold-tail	callee=view-section-step	frames=mArm:None/step:fold/mArm:Some
+object-def	let:d1	tail	callee=require	frames=mArm:None
+decide-assign-scoped-role	let:d1	tail	callee=require	frames=
+decide-assign-scoped-role	body	hole-letV	callee=require-conferrable	frames=ifE/ifE/ifE/mArm:None/letV
+decide-assign-scoped-role	body	hole-letV	callee=require-duties-apart	frames=ifE/ifE/ifE/mArm:None/letB/letB/ifE/letB/letV
+decide-revoke-scoped-role	let:d1	tail	callee=require	frames=
+decide-revoke-scoped-role	body	hole-letV	callee=require-conferrable	frames=ifE/letV
+define-team	let:d1	tail	callee=require	frames=
+team-role	let:d1	tail	callee=require	frames=
+team-role	let:def0	tail	callee=team-of	frames=
+team-role	body	hole-letV	callee=require-conferrable	frames=ifE/ifE/letV
+team-member	let:d1	tail	callee=require	frames=
+team-member	let:def0	tail	callee=team-of	frames=
+team-member	let:d2	tail	callee=require-conferrable	frames=
+create-invitation	let:d1	tail	callee=require	frames=
+create-invitation	body	hole-letV	callee=require-conferrable	frames=mArm:user/ifE/ifE/ifE/mArm:None/letV
+revoke-invitation	let:d1	tail	callee=require	frames=
+revoke-invitation	body	hole-letV	callee=require-conferrable	frames=mArm:user/mArm:Some/mArm:None/mArm:None/letV
+named-read	body	hole-letV	callee=lookup-page	frames=mArm:Some/mArm:None/mArm:None/letB/letB/letV
+named-read	body	binder-step-fold-hole-unop	callee=visible-in	frames=mArm:Some/mArm:None/mArm:None/letB/letB/letB/ifE/letB/letV/step:fold/ifC/un:!
+named-read	body	binder-step-fold-hole-letV	callee=redact	frames=mArm:Some/mArm:None/mArm:None/letB/letB/letB/ifE/letB/letV/step:fold/ifE/letV/ifE
+named-read	body	hole-ctor-field	callee=redact-rows	frames=mArm:Some/mArm:None/mArm:None/letB/letB/letB/ifE/letB/letB/letB/letB/ifT/ctor:rows
+unique-step	body	hole-binder-src:find	callee=lookup-by-fields	frames=ifE/mScrut/binderSrc:find
+unique-duplicates	body	binder-step-fold-hole-call-arg	callee=lookup-all	frames=step:fold/ifE/mArm:define-unique/ifE/mArm:Some/mArm:Some/callArg:duplicate-check
+require-definition-authority	let:d1	tail	callee=require-capability	frames=ifT
+require-definition-authority	let:d1b	tail	callee=require-capability	frames=ifT
+require-definition-authority	let:d1bs	tail	callee=require-capability	frames=ifT
+require-definition-authority	let:d1c	tail	callee=require-capability	frames=ifT
+require-definition-authority	let:d2	binder-step-fold-tail	callee=require-conferrable	frames=step:fold/mArm:define-automation
+require-definition-authority	let:d2	binder-step-fold-tail	callee=require-operation-powers	frames=step:fold/mArm:define-operation
+require-definition-authority	body	binder-step-fold-tail	callee=require-widening	frames=step:fold
+redact-rows	body	binder-step-map-tail	callee=redact	frames=step:map
+after-decision-run	body	hole-letV	callee=apply-delta	frames=letV
+after-decision	body	tail	callee=after-decision-run	frames=ifE
+setting-capability	body	tail	callee=setting-capability-check	frames=mArm:tenant
+setting-capability	body	tail	callee=setting-capability-check	frames=mArm:team
+setting-existence-check	body	tail	callee=setting-override-count-check	frames=mArm:Some/mArm:None
+write-setting	let:caller	tail	callee=setting-caller	frames=
+write-setting	let:e2	tail	callee=setting-capability	frames=
+write-setting	let:def	tail	callee=setting-definition-of	frames=
+write-setting	let:e4	tail	callee=setting-level-check	frames=
+write-setting	let:subject	tail	callee=setting-subject	frames=
+write-setting	let:e5	tail	callee=setting-value-check	frames=
+write-setting	let:e6	tail	callee=setting-revision-check	frames=
+write-setting	let:e7	tail	callee=setting-existence-check	frames=
+ledger-limit-checks	body	binder-step-fold-tail	callee=ledger-limit-step	frames=letV/step:fold
+ledger-removal-check	body	hole-letV	callee=ledger-limit-checks	frames=letV
+ledger-removal-check	body	binder-step-fold-tail	callee=ledger-removal-step	frames=letB/letB/step:fold/mArm:remove-ledger-definition/mArm:unit
+ledger-removal-check	body	binder-step-fold-tail	callee=ledger-removal-step	frames=letB/letB/step:fold/mArm:remove-ledger-definition/mArm:pool
+ledger-intent-decision	body	binder-step-fold-tail	callee=ledger-posting-precheck	frames=ifE/letB/ifE/step:fold
+
+== every call to an errors function ==
+field-step	body	same-errors/try	hole-binder-src:find	callee=lookup-by-field	frames=ifE/letB/letB/ifE/ifE/letB/letV/ifT/mScrut/binderSrc:find/try
+field-step	body	same-errors/try	binder-step-fold-hole-mScrut	callee=lookup-record	frames=ifE/letB/letB/ifE/ifE/letB/letB/mArm:Some/step:fold/mScrut/try
+validate-record	let:checked	same-errors/try	binder-step-fold-tail	callee=field-step	frames=step:fold/try
+validate-record	let:uniques	same-errors/try	binder-step-fold-tail	callee=unique-step	frames=step:fold/try
+coerce	body	same-errors/try	binder-step-map-tail	callee=coerce-scalar	frames=mArm:list/mArm:array/newtype/step:map/try
+coerce	body	same-errors/try	tail	callee=coerce-scalar	frames=mArm:list/mArm:_/try
+coerce	body	same-errors/try	tail	callee=coerce-scalar	frames=mArm:_/try
+coerce-fields	body	same-errors/match-scrut	binder-step-fold-hole-mScrut	callee=coerce	frames=step:fold/mArm:Some/mArm:Some/mScrut
+stored	let:found	same-errors/try	tail	callee=lookup-record	frames=try
+stored	let:d1	same-errors/try	tail	callee=require	frames=mArm:None/try
+create-record	let:def	same-errors/try	tail	callee=object-def	frames=try
+create-record	let:gate	same-errors/try	tail	callee=require	frames=ifE/try
+create-record	let:filled	same-errors/try	tail	callee=defaults	frames=try
+create-record	let:d1	same-errors/try	tail	callee=require	frames=try
+create-record	let:d2	same-errors/try	tail	callee=initial-checks	frames=try
+create-record	let:evidence	same-errors/try	tail	callee=validation-into-result	frames=try
+create-record	let:evidence	same-errors/try	hole-call-arg	callee=validate-record	frames=try/callArg:validation-into-result/try
+update-record	let:def	same-errors/try	tail	callee=object-def	frames=try
+update-record	let:old	same-errors/try	tail	callee=stored	frames=try
+update-record	let:d1	same-errors/try	tail	callee=require	frames=try
+update-record	let:d2	same-errors/try	tail	callee=check-version	frames=try
+update-record	let:flow	same-errors/try	binder-step-fold-tail	callee=workflow-step	frames=step:fold/try
+update-record	let:d3	same-errors/try	tail	callee=require	frames=ifT/try
+update-record	let:evidence	same-errors/try	tail	callee=validation-into-result	frames=try
+update-record	let:evidence	same-errors/try	hole-call-arg	callee=validate-record	frames=try/callArg:validation-into-result/try
+delete-record	let:def	same-errors/try	tail	callee=object-def	frames=try
+delete-record	let:old	same-errors/try	tail	callee=stored	frames=try
+delete-record	let:d1	same-errors/try	tail	callee=require	frames=try
+delete-record	let:d2	same-errors/try	tail	callee=check-version	frames=try
+delete-record	let:scan	same-errors/try	binder-step-fold-hole-binder-src:filter	callee=lookup-by-field	frames=step:fold/binderSrc:fold/binderSrc:filter/try
+change-member	let:d1	same-errors/try	tail	callee=require	frames=try
+change-member	body	same-errors/try	hole-letV	callee=require-conferrable	frames=ifE/ifE/letV/try
+apply-change	body	same-errors/try	tail	callee=apply-meta-change	frames=mArm:_/try
+plan-migration	let:applied	diff-errors/match-scrut	binder-step-fold-hole-mScrut	callee=apply-change	frames=step:fold/mScrut
+plan-migration	body	same-errors/try	hole-plain-op-arg:get	callee=unique-duplicates	frames=mArm:None/mScrut/plainArg:get/try
+plan-migration	body	same-errors/try	binder-step-fold-hole-binder-src:fold	callee=lookup-all	frames=mArm:None/mArm:None/step:fold/mArm:Some/ifE/binderSrc:fold/try
+plan-migration	body	same-errors/try	binder-step-fold-hole-letV	callee=validate-record	frames=mArm:None/mArm:None/step:fold/mArm:Some/ifE/step:fold/letB/letB/letB/letV/try
+change-schema	let:d1	same-errors/try	tail	callee=require	frames=try
+change-schema	body	same-errors/try	hole-letV	callee=require-definition-authority	frames=ifE/ifE/ifE/letV/try
+change-schema	body	same-errors/try	hole-letV	callee=require-owner-role-kept	frames=ifE/ifE/ifE/letB/letV/try
+change-schema	body	same-errors/try	hole-letV	callee=ledger-removal-check	frames=ifE/ifE/ifE/letB/letB/letV/try
+change-schema	body	same-errors/match-scrut	hole-mScrut	callee=plan-migration	frames=ifE/ifE/ifE/letB/letB/letB/letV/mScrut
+change-schema	body	same-errors/try	hole-letV	callee=setting-change-effects	frames=ifE/ifE/ifE/letB/letB/letB/letB/letV/try
+intent-decision	body	same-errors/try	tail	callee=create-tenant	frames=ifE/mArm:None/mArm:create-tenant/mArm:None/try
+intent-decision	body	same-errors/try	hole-letV	callee=change-schema	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:change-schema/try
+intent-decision	body	same-errors/try	hole-letV	callee=change-member	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:assign-role/try
+intent-decision	body	same-errors/try	hole-letV	callee=decide-assign-scoped-role	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:assign-scoped-role/try
+intent-decision	body	same-errors/try	hole-letV	callee=decide-revoke-scoped-role	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:revoke-scoped-role/try
+intent-decision	body	same-errors/try	hole-letV	callee=change-member	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:revoke-role/try
+intent-decision	body	same-errors/try	hole-letV	callee=define-team	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:define-team/try
+intent-decision	body	same-errors/try	hole-letV	callee=team-role	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:assign-team-role/try
+intent-decision	body	same-errors/try	hole-letV	callee=team-role	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:revoke-team-role/try
+intent-decision	body	same-errors/try	hole-letV	callee=team-member	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:add-team-member/try
+intent-decision	body	same-errors/try	hole-letV	callee=team-member	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:remove-team-member/try
+intent-decision	body	same-errors/try	hole-letV	callee=create-invitation	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:create-invitation/try
+intent-decision	body	same-errors/try	hole-letV	callee=redeem-invitation-intent	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:redeem-invitation/try
+intent-decision	body	same-errors/try	hole-letV	callee=revoke-invitation	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:revoke-invitation/try
+intent-decision	body	same-errors/try	hole-letV	callee=create-record	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:create-record/try
+intent-decision	body	same-errors/try	hole-letV	callee=update-record	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:update-record/try
+intent-decision	body	same-errors/try	hole-letV	callee=delete-record	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:delete-record/try
+intent-decision	body	same-errors/try	hole-letV	callee=write-setting	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:write-setting/try
+intent-decision	body	same-errors/try	hole-letV	callee=ledger-intent-decision	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letV/mArm:post-ledger/letV/try
+intent-decision	body	same-errors/try	tail	callee=after-decision	frames=ifE/mArm:None/mArm:_/mArm:Some/ifE/letB/letB/try
+needs	body	no-errors/match-scrut	binder-step-fold-hole-mScrut	callee=apply-change	frames=mArm:Some/callArg:need-order/mArm:change-schema/letV/step:fold/mScrut
+kernel-read	body	same-errors/try	binder-step-fold-hole-mScrut	callee=lookup-record	frames=ifE/mArm:Some/ifE/mArm:records/letV/ifE/ifE/step:fold/mScrut/try
+kernel-read	body	same-errors/try	binder-step-fold-hole-ifC	callee=visible-in	frames=ifE/mArm:Some/ifE/mArm:records/letV/ifE/ifE/step:fold/mArm:Some/ifC/try
+kernel-read	body	same-errors/try	hole-ctor-field	callee=redact-rows	frames=ifE/mArm:Some/ifE/mArm:records/letB/ctor:rows/try
+kernel-read	body	same-errors/try	tail	callee=named-read	frames=ifE/mArm:Some/ifE/mArm:named/try
+kernel-transition	body	same-errors/try	tail	callee=intent-decision	frames=try
+kernel-plan-migration	body	same-errors/try	tail	callee=plan-migration	frames=try
+execute-decide	body	diff-errors/match-scrut	hole-mScrut	callee=intent-decision	frames=mArm:None/mScrut
+mutation-fields	body	diff-errors/match-scrut	hole-mScrut	callee=coerce-fields	frames=mArm:Some/mScrut
+coerce-mutation	body	same-errors/try	hole-ctor-field	callee=mutation-fields	frames=mArm:create/ctor:fields/try
+coerce-mutation	body	same-errors/try	hole-ctor-field	callee=mutation-fields	frames=mArm:update/ctor:fields/try
+unreadable-as-missing	let:readable	no-errors/match-scrut	hole-mScrut	callee=lookup-record	frames=mScrut
+decide-mutation	let:intent	same-errors/try	tail	callee=coerce-mutation	frames=try
+decide-mutation	body	diff-errors/match-scrut	hole-mScrut	callee=intent-decision	frames=mArm:None/mScrut
+execute-read-decide	body	diff-errors/match-scrut	hole-mScrut	callee=kernel-read	frames=mArm:None/mScrut
+view-read	body	diff-errors/match-scrut	hole-mScrut	callee=kernel-read	frames=mScrut
+view-section-step	let:result	same-errors/try	tail	callee=view-read	frames=try
+view-section-step	let:included	same-errors/try	binder-step-fold-hole-fieldObj	callee=view-read	frames=step:fold/mArm:Some/plainArg:insert/binderSrc:fold/fieldObj/try
+assemble-view	let:progress	same-errors/try	binder-step-fold-tail	callee=view-section-step	frames=mArm:None/step:fold/mArm:Some/try
+object-def	let:d1	same-errors/try	tail	callee=require	frames=mArm:None/try
+decide-assign-scoped-role	let:d1	same-errors/try	tail	callee=require	frames=try
+decide-assign-scoped-role	body	same-errors/try	hole-letV	callee=require-conferrable	frames=ifE/ifE/ifE/mArm:None/letV/try
+decide-assign-scoped-role	body	same-errors/try	hole-letV	callee=require-duties-apart	frames=ifE/ifE/ifE/mArm:None/letB/letB/ifE/letB/letV/try
+decide-revoke-scoped-role	let:d1	same-errors/try	tail	callee=require	frames=try
+decide-revoke-scoped-role	body	same-errors/try	hole-letV	callee=require-conferrable	frames=ifE/letV/try
+define-team	let:d1	same-errors/try	tail	callee=require	frames=try
+team-role	let:d1	same-errors/try	tail	callee=require	frames=try
+team-role	let:def0	same-errors/try	tail	callee=team-of	frames=try
+team-role	body	same-errors/try	hole-letV	callee=require-conferrable	frames=ifE/ifE/letV/try
+team-member	let:d1	same-errors/try	tail	callee=require	frames=try
+team-member	let:def0	same-errors/try	tail	callee=team-of	frames=try
+team-member	let:d2	same-errors/try	tail	callee=require-conferrable	frames=try
+create-invitation	let:d1	same-errors/try	tail	callee=require	frames=try
+create-invitation	body	same-errors/try	hole-letV	callee=require-conferrable	frames=mArm:user/ifE/ifE/ifE/mArm:None/letV/try
+revoke-invitation	let:d1	same-errors/try	tail	callee=require	frames=try
+revoke-invitation	body	same-errors/try	hole-letV	callee=require-conferrable	frames=mArm:user/mArm:Some/mArm:None/mArm:None/letV/try
+named-read	body	same-errors/try	hole-letV	callee=lookup-page	frames=mArm:Some/mArm:None/mArm:None/letB/letB/letV/try
+named-read	body	same-errors/try	binder-step-fold-hole-unop	callee=visible-in	frames=mArm:Some/mArm:None/mArm:None/letB/letB/letB/ifE/letB/letV/step:fold/ifC/un:!/try
+named-read	body	same-errors/try	binder-step-fold-hole-letV	callee=redact	frames=mArm:Some/mArm:None/mArm:None/letB/letB/letB/ifE/letB/letV/step:fold/ifE/letV/ifE/try
+named-read	body	same-errors/try	hole-ctor-field	callee=redact-rows	frames=mArm:Some/mArm:None/mArm:None/letB/letB/letB/ifE/letB/letB/letB/letB/ifT/ctor:rows/try
+unique-step	body	same-errors/try	hole-binder-src:find	callee=lookup-by-fields	frames=ifE/mScrut/binderSrc:find/try
+unique-duplicates	body	same-errors/try	binder-step-fold-hole-call-arg	callee=lookup-all	frames=step:fold/ifE/mArm:define-unique/ifE/mArm:Some/mArm:Some/callArg:duplicate-check/try
+require-definition-authority	let:d1	same-errors/try	tail	callee=require-capability	frames=ifT/try
+require-definition-authority	let:d1b	same-errors/try	tail	callee=require-capability	frames=ifT/try
+require-definition-authority	let:d1bs	same-errors/try	tail	callee=require-capability	frames=ifT/try
+require-definition-authority	let:d1c	same-errors/try	tail	callee=require-capability	frames=ifT/try
+require-definition-authority	let:d2	same-errors/try	binder-step-fold-tail	callee=require-conferrable	frames=step:fold/mArm:define-automation/try
+require-definition-authority	let:d2	same-errors/try	binder-step-fold-tail	callee=require-operation-powers	frames=step:fold/mArm:define-operation/try
+require-definition-authority	body	same-errors/try	binder-step-fold-tail	callee=require-widening	frames=step:fold/try
+redact-rows	body	same-errors/try	binder-step-map-tail	callee=redact	frames=step:map/try
+after-decision-run	body	same-errors/try	hole-letV	callee=apply-delta	frames=letV/try
+after-decision	body	same-errors/try	tail	callee=after-decision-run	frames=ifE/try
+setting-capability	body	same-errors/try	tail	callee=setting-capability-check	frames=mArm:tenant/try
+setting-capability	body	same-errors/try	tail	callee=setting-capability-check	frames=mArm:team/try
+setting-existence-check	body	same-errors/try	tail	callee=setting-override-count-check	frames=mArm:Some/mArm:None/try
+write-setting	let:caller	same-errors/try	tail	callee=setting-caller	frames=try
+write-setting	let:e2	same-errors/try	tail	callee=setting-capability	frames=try
+write-setting	let:def	same-errors/try	tail	callee=setting-definition-of	frames=try
+write-setting	let:e4	same-errors/try	tail	callee=setting-level-check	frames=try
+write-setting	let:subject	same-errors/try	tail	callee=setting-subject	frames=try
+write-setting	let:e5	same-errors/try	tail	callee=setting-value-check	frames=try
+write-setting	let:e6	same-errors/try	tail	callee=setting-revision-check	frames=try
+write-setting	let:e7	same-errors/try	tail	callee=setting-existence-check	frames=try
+ledger-limit-checks	body	same-errors/try	binder-step-fold-tail	callee=ledger-limit-step	frames=letV/step:fold/try
+ledger-removal-check	body	same-errors/try	hole-letV	callee=ledger-limit-checks	frames=letV/try
+ledger-removal-check	body	same-errors/try	binder-step-fold-tail	callee=ledger-removal-step	frames=letB/letB/step:fold/mArm:remove-ledger-definition/mArm:unit/try
+ledger-removal-check	body	same-errors/try	binder-step-fold-tail	callee=ledger-removal-step	frames=letB/letB/step:fold/mArm:remove-ledger-definition/mArm:pool/try
+ledger-intent-decision	body	same-errors/try	binder-step-fold-tail	callee=ledger-posting-precheck	frames=ifE/letB/ifE/step:fold/try

@@ -1,0 +1,294 @@
+WG-6882 census: Strata eval/check/print over tenant-rule-language -> Noema
+translator module: language_op.py (elab_language_op dispatch, elab.lang_helpers registry)
+
+== site totals (parsed AST, strata_parse) ==
+parsed sites: 29  eval=14 check=11 print=4
+distinct enclosing functions: 20
+parse failures over all lets+bodies: 0
+
+== verification against textual grep of the dump bodies ==
+naive \b(eval|check|print)\s*\( matches: 39
+op-start (?<![A-Za-z0-9_-])(eval|check|print)\s*\( matches: 29
+parsed-AST sites: 29 (op-start == parsed: True)
+naive-grep false positives are call targets whose names end in -check/-eval/-print (\b fires after '-'): ['duplicate-check', 'ledger-removal-check', 'record-limit-check', 'setting-capability-check', 'setting-existence-check', 'setting-level-check', 'setting-override-count-check', 'setting-revision-check', 'setting-value-check']
+
+language argument at every site (args[0] AST): ['tenant-rule-language']
+every args[0] is ("ref", ["tenant-rule-language"]) -- one segment, the corpus's only language (strata-spec-full.json languages[0])
+
+== Expr variants: the type (dump type 'expr', 27 variants) ==
+27 variants: lit, var, through, param, now, principal, has-role, not, and, or, cmp, in, is-null, len, lower, contains, starts-with, is-slug, graphemes, is-emoji, ancestor-of, if, arith, ms-between, duration, concat, text
+value variants: null, bool, int, str, time, ref, list
+
+== Expr constructs reached: constructed in bodies, and in fixture data ==
+body-constructed expr.* (all 364 functions): {'expr.param': 1, 'expr.starts-with': 1, 'expr.lit': 2, 'expr.var': 1}
+fixture expr nodes (exampleFixtures, context-aware walk): 1185
+    337  lit
+    295  cmp
+    242  var
+    125  principal
+     60  now
+     57  len
+     26  param
+     11  is-null
+     10  through
+     10  has-role
+      4  and
+      4  not
+      3  or
+      1  if
+cmp ops in fixtures: {'eq': 237, 'le': 57, 'ge': 1}
+lit value kinds in fixtures: {'str': 214, 'int': 62, 'bare:null': 59, 'bool': 2}
+var/through scopes in fixtures: {'record': 163, 'new': 77, 'old': 12}
+additional expr-looking bare unit strings in the records section: 6 (all the string 'principal' under a 'key' field of tenant record data -- records hold data, not expressions, so these are key strings, not Expr values; fixture counts above exclude them)
+variants present in corpus data/code: ['and', 'cmp', 'has-role', 'if', 'is-null', 'len', 'lit', 'not', 'now', 'or', 'param', 'principal', 'starts-with', 'through', 'var']
+variants in no fixture and constructed in no body: ['in', 'lower', 'contains', 'is-slug', 'graphemes', 'is-emoji', 'ancestor-of', 'arith', 'ms-between', 'duration', 'concat', 'text']
+all other sites take expr values from schema/record data (constraint.expr, field default/read, policy condition, workflow guard/set, query filter, scoped-role scope, trigger condition/run-key, automation/operation step expressions): opaque at translation time, any checked variant can arrive. The helper therefore implements the full 27-variant union; see the runtime-refusal section for the three variants Noema cannot evaluate exactly off ASCII.
+
+== helper registry (post-order, elab.lang_helpers) ==
+   0 lang_value_kind              295 chars
+   1 lang_is_field_name           691 chars
+   2 lang_is_system_attr          424 chars
+   3 lang_system_attr_shape       430 chars
+   4 lang_scope_record            371 chars
+   5 lang_scope_word              176 chars
+   6 lang_attr                   1009 chars
+   7 lang_literal_text           3781 chars
+   8 lang_text_value              825 chars
+   9 lang_arith_checked           975 chars
+  10 lang_duration_mul            650 chars
+  11 lang_is_slug                 546 chars
+  12 lang_graphemes_ascii         627 chars
+  13 lang_contains_value          313 chars
+  14 lang_str_in                  178 chars
+  15 lang_char_str               1866 chars
+  16 lang_hex                     337 chars
+  17 lang_hex2                    198 chars
+  18 lang_debug_str              1525 chars
+  19 lang_value_debug            1214 chars
+  20 lang_ancestor_walk          3085 chars
+  21 lang_int_payload             233 chars
+  22 lang_str_payload             248 chars
+  23 lang_list_payload            491 chars
+  24 lang_eval_inner            48162 chars
+  25 lang_eval                    327 chars
+  26 lang_eval_lookup             417 chars
+  27 lang_is_shape                408 chars
+  28 lang_field_shape             826 chars
+  29 lang_ref_field_shape         987 chars
+  30 lang_shape_debug             453 chars
+  31 lang_expect_shape            553 chars
+  32 lang_check                 23587 chars
+  33 lang_print_quote             563 chars
+  34 lang_value_print             981 chars
+  35 lang_print                  7411 chars
+total helper text: 105163 chars
+
+== every eval/check/print site ==
+[0] null-value body errors=None op=eval argc=3
+    expr arg: constructed:param :: expr.param('absent')
+              expr.param('absent')
+    env arg:  expr-env{record=null, old=null, new=null, param={}, now=value.time(0), principal=value.... :: expr-env{record=null, old=null, new=null, param={}, now=value.time(0), principal=value.str(''), ...}
+    result:   match-scrutinee: Ok(x) => x | Err(e) => value.int(0)
+    verdict:  EMITTED helpers=26
+[1] policy-step body errors=None op=eval argc=4
+    expr arg: bound:c
+              c
+    env arg:  param:env:expr-env :: env
+    lookup:   lookup
+    result:   match-scrutinee: Ok(v) => match v {...} | Err(_) => let d = call deny(acc, rule, what, policy-outcome.failed) in policy-progress{granted=d.granted, checks=d.ch...
+    verdict:  EMITTED helpers=26
+[2] clear-breaks body errors=None op=eval argc=3
+    expr arg: bound:c.expr
+              c.expr
+    env arg:  let:env=( expr-env{record=scope-new, old=null, new=scope-new, param={}, now=value.time(now), prin... ) :: env
+    result:   match-scrutinee: Ok(r) => match r {...} | Err(_) => true
+    verdict:  EMITTED helpers=26
+[3] constraint-checks body errors=None op=print argc=2
+    expr arg: bound:c.expr
+              c.expr
+    env arg:  <none> :: <none>
+    result:   nested(frames=step:fold/letB/letV)
+    verdict:  EMITTED helpers=29
+[4] constraint-checks body errors=None op=eval argc=3
+    expr arg: bound:c.expr
+              c.expr
+    env arg:  let:env=( expr-env{record=scope-new, old=match old {...}, new=scope-new, param={}, now=value.time... ) :: env
+    result:   match-scrutinee: Ok(r) => match r {...} | Err(e) => call outcome-fail(a, error-kind.evaluation, rule, format('{}: {}', text, e))
+    verdict:  EMITTED helpers=29
+[5] defaults body errors=rejection op=eval argc=3
+    expr arg: bound:d
+              d
+    env arg:  let:env=( expr-env{record=null, old=null, new=null, param={}, now=value.time(now), principal=call... ) :: env
+    result:   match-scrutinee: Ok(x) => if call value-is-null(x) then a else defaults-outcome{values=insert(a.values, f.id, ... | Err(e) => fail(call draft-reject(a.evidence, error-kind.evaluation, form...)
+    verdict:  EMITTED helpers=29
+[6] defaults body errors=rejection op=print argc=2
+    expr arg: bound:d
+              d
+    env arg:  <none> :: <none>
+    result:   nested(frames=ctor:evidence/plainArg:concat/list/ctor:detail)
+    verdict:  EMITTED helpers=29
+[7] text-starts-with body errors=None op=eval argc=3
+    expr arg: constructed:starts-with,lit,lit :: expr.starts-with{text=expr.lit(value.str(text)), prefix=expr.lit(value.str(prefix))}
+              expr.starts-with{text=expr.lit(value.str(text)), prefix=expr.lit(value.str(prefix))}
+    env arg:  expr-env{record=null, old=null, new=null, param={}, now=value.time(0), principal=value.... :: expr-env{record=null, old=null, new=null, param={}, now=value.time(0), principal=value.str(''), ...}
+    result:   match-scrutinee: Ok(r) => match r {...} | Err(e) => false
+    verdict:  EMITTED helpers=26
+[8] object-problems let:field-problems errors=None op=check argc=3
+    expr arg: bound:d
+              d
+    env arg:  let:bare=( expr-check-env{fields={}, params=[], roles=roles} ) :: bare
+    result:   match-scrutinee: Ok(_) => [] | Err(e) => [format('{}: default: {}', at, e)]
+    verdict:  EMITTED helpers=16
+[9] object-problems let:field-problems errors=None op=check argc=3
+    expr arg: bound:r
+              r
+    env arg:  let:env=( expr-check-env{fields=call field-shapes(object.fields), params=[], roles=roles} ) :: env
+    result:   match-scrutinee: Ok(s) => if ((s == 'bool') || (s == 'any')) then [] else [format('{}: read is {}, not a truth value', at... | Err(e) => [format('{}: read: {}', at, e)]
+    verdict:  EMITTED helpers=16
+[10] object-problems body errors=None op=check argc=3
+    expr arg: bound:c.expr
+              c.expr
+    env arg:  let:env=( expr-check-env{fields=call field-shapes(object.fields), params=[], roles=roles} ) :: env
+    result:   match-scrutinee: Ok(s) => if ((s == 'bool') || (s == 'any')) then [] else [format('{}.{}: constraint is {}, not a truth v... | Err(e) => [format('{}.{}: {}', object.id, c.id, e)]
+    verdict:  EMITTED helpers=16
+[11] policy-problems let:p4 errors=None op=check argc=3
+    expr arg: bound:c
+              c
+    env arg:  expr-check-env{fields=shapes, params=[], roles=roles} :: expr-check-env{fields=shapes, params=[], roles=roles}
+    result:   match-scrutinee: Ok(_) => [] | Err(e) => [format('{}: {}', at, e)]
+    verdict:  EMITTED helpers=16
+[12] workflow-problems body errors=None op=check argc=3
+    expr arg: bound:g
+              g
+    env arg:  bound:env :: env
+    result:   match-scrutinee: Ok(_) => [] | Err(e) => [format('{}.{}: guard: {}', at, t.name, e)]
+    verdict:  EMITTED helpers=16
+[13] workflow-problems body errors=None op=check argc=3
+    expr arg: bound:e2
+              e2
+    env arg:  bound:env :: env
+    result:   match-scrutinee: Ok(_) => [] | Err(e) => [format('{}.{}: set {}: {}', at, t.name, k)]
+    verdict:  EMITTED helpers=16
+[14] query-problems body errors=None op=check argc=3
+    expr arg: bound:fl
+              fl
+    env arg:  bound:env :: env
+    result:   match-scrutinee: Ok(_) => [] | Err(e) => [format('{}: filter: {}', at, e)]
+    verdict:  EMITTED helpers=16
+[15] query-problems body errors=None op=check argc=3
+    expr arg: constructed:var :: expr.var{scope=scope.record, field=k.field}
+              expr.var{scope=scope.record, field=k.field}
+    env arg:  bound:env :: env
+    result:   match-scrutinee: Ok(_) => ps | Err(e) => concat(ps, [format('{}: order: {}', at, e)])
+    verdict:  EMITTED helpers=16
+[16] policy-check-text let:text errors=None op=print argc=2
+    expr arg: bound:e
+              e
+    env arg:  <none> :: <none>
+    result:   nested(frames=mArm:Some)
+    verdict:  EMITTED helpers=5
+[17] policy-check-text let:scope-text errors=None op=print argc=2
+    expr arg: bound:e
+              e
+    env arg:  <none> :: <none>
+    result:   nested(frames=mArm:Some)
+    verdict:  EMITTED helpers=5
+[18] workflow-step body errors=rejection op=eval argc=4
+    expr arg: bound:g
+              g
+    env arg:  let:env=( expr-env{record=call record-scope(old), old=call record-scope(old), new=call record-sco... ) :: env
+    lookup:   lookup
+    result:   match-scrutinee: Ok(r) => match r {...} | Err(e) => match call rule-missing(g, reach) {...}
+    verdict:  EMITTED helpers=26
+[19] workflow-step body errors=rejection op=eval argc=4
+    expr arg: bound:e
+              e
+    env arg:  let:env=( expr-env{record=call record-scope(old), old=call record-scope(old), new=call record-sco... ) :: env
+    lookup:   lookup
+    result:   match-scrutinee: Ok(x) => insert(acc, k, x) | Err(err) => match call rule-missing(e, reach) {...}
+    verdict:  EMITTED helpers=26
+[20] scope-predicate-problem body errors=None op=check argc=3
+    expr arg: param:predicate:expr
+              predicate
+    env arg:  expr-check-env{fields=shapes, params=[], roles=keys(schema.roles)} :: expr-check-env{fields=shapes, params=[], roles=keys(schema.roles)}
+    result:   match-scrutinee: Ok(s) => if (s == 'bool') then null else scope-problem{kind=error-kind.invalid-intent, m... | Err(e) => if startsWith(e, 'unknown field') then scope-problem{kind=error-kind.scope-unknown-fie... else scope-proble...
+    verdict:  EMITTED helpers=16
+[21] scoped-policy-step body errors=None op=eval argc=4
+    expr arg: bound:c
+              c
+    env arg:  param:env:expr-env :: env
+    lookup:   lookup
+    result:   match-scrutinee: Ok(v) => match v {...} | Err(_) => let d = call deny(acc, rule, what, policy-outcome.failed) in policy-progress{granted=d.granted, checks=d.ch...
+    verdict:  EMITTED helpers=26
+[22] scoped-step body errors=None op=eval argc=4
+    expr arg: param:s:scoped-role.scope
+              s.scope
+    env arg:  param:env:expr-env :: env
+    lookup:   lookup
+    result:   match-scrutinee: Ok(v) => match v {...} | Err(_) => let d = call deny(acc, rule, what, policy-outcome.failed) in policy-progress{granted=d.granted, checks=d.ch...
+    verdict:  EMITTED helpers=26
+[23] named-read body errors=rejection op=eval argc=4
+    expr arg: bound:filter
+              filter
+    env arg:  expr-env{record=call record-scope(shown), old=call record-scope(shown), new=call record... :: expr-env{record=call record-scope(shown), old=call record-scope(shown), new=call record-scope(shown), param=params, now=value.time(context.now), pr...
+    lookup:   call rule-lookup(reach)
+    result:   match-scrutinee: Ok(x) => if (x == value.bool(true)) then concat(acc, [shown]) else acc | Err(_) => match call rule-missing(filter, reach) {...}
+    verdict:  EMITTED helpers=26
+[24] expr-problem body errors=None op=check argc=3
+    expr arg: param:e:expr
+              e
+    env arg:  param:env:expr-check-env :: env
+    result:   match-scrutinee: Ok(_) => [] | Err(err) => [format('{}: {}: {}', at, what, err)]
+    verdict:  EMITTED helpers=16
+[25] truth-problem body errors=None op=check argc=3
+    expr arg: param:e:expr
+              e
+    env arg:  param:env:expr-check-env :: env
+    result:   match-scrutinee: Ok(s) => if ((s == 'bool') || (s == 'any')) then [] else [format('{}: {} is {}, not a truth value', at, ... | Err(err) => [format('{}: {}: {}', at, what, err)]
+    verdict:  EMITTED helpers=16
+[26] redact body errors=rejection op=eval argc=4
+    expr arg: bound:rule
+              rule
+    env arg:  bound:env :: env
+    lookup:   lookup
+    result:   match-scrutinee: Ok(x) => if (x == value.bool(true)) then acc else concat(acc, [f]) | Err(_) => match call rule-missing(rule, reach) {...}
+    verdict:  EMITTED helpers=26
+[27] decide-run let:cond errors=None op=eval argc=3
+    expr arg: bound:c
+              c
+    env arg:  let:env=( expr-env{record=match s.record {...}, old=match s.old {...}, new=match s.new {...}, par... ) :: env
+    result:   match-scrutinee: Ok(v) => if (v == value.bool(true)) then 1 else 0 | Err(_) => 2
+    verdict:  EMITTED helpers=26
+[28] decide-run body errors=None op=eval argc=3
+    expr arg: bound:key
+              key
+    env arg:  let:env=( expr-env{record=match s.record {...}, old=match s.old {...}, new=match s.new {...}, par... ) :: env
+    result:   match-scrutinee: Ok(v) => match v {...} | Err(_) => call trigger-decline(trigger, event, hop, automation-exception-reason.condition-failed)
+    verdict:  EMITTED helpers=26
+
+== translator refusals (convert.Refuse names) ==
+  lang-eval-arity / lang-check-arity / lang-print-arity   wrong argc
+  lang-<op>-language-not-ref                             args[0] not a ref
+  lang-<op>-language-path                                args[0] path != 1 segment
+  lang-<op>-unknown-<id>                                 language != tenant-rule-language
+  lang-op-<name>                                         dispatch on a non-language op
+  lang-helper-<name> / lang-case-missing-<tid>-<ctor> / lang-field-*  internal completeness
+  (plus whatever convert.Refuse the argument elaboration raises, e.g. unresolved-ref-*, convert-*)
+no corpus site hits a lang-* refusal: all 29 sites dispatch (see verdicts)
+
+== runtime refusals inside the generated helpers (named Err texts) ==
+  lower on a non-ASCII string:
+    Err "lower needs unicode text, and none is available"
+  graphemes on a non-ASCII string:
+    Err "graphemes needs a grapheme segmenter, and none is available"
+  is_emoji on a non-ASCII string:
+    Err "is_emoji needs emoji tables, and none is available"
+these three messages are invented in specc bridge style ("ancestor_of needs a lookup, and none is available"); no kernel text exists for the missing Noema facility. On ASCII inputs the same arms are exact (lower_ascii; grapheme count = chars minus CRLF pairs; is_emoji = false). No other variant refuses at runtime.
+
+== semantics choices where the references disagree (see report) ==
+  through/ancestor follow: Exegra lookup-map reading (field-keyed for through, object-keyed for ancestor_of), kernel error texts where pinned
+  eval Var/Through-target invalid names: kernel/Exegra 'unknown attribute X' (specc's BTreeMap bridge never validates -- rejected)
+  check Var/Through invalid names: 'invalid field identifier: {debug}' (kernel-cases); check through requires shape ref, then system-shape or any
+  ancestor_of check: Exegra (literal operands, field-name and non-empty-object checks, Bool) -- specc bridge always-Err rejected
+  now/principal kind validation: specc bridge messages with Rust-Debug values, applied lazily at the node (bridge applies at entry; corpus envs are always well-typed, so unobservable on the corpus)
+  ancestor_of walk errors: kernel underscore texts for too-long/cycle/holds; Exegra 'the lookup does not cover <object> <id>' for coverage

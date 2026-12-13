@@ -1,0 +1,195 @@
+WG-6892 census -- Strata spec `claims` section -> typed Noema (strata-claims.nl)
+source: C:\Users\owner\AppData\Local\Temp\opencode\strata-spec-full.json
+entities: 3837
+
+== kinds ==
+  requirement: 2944
+  invariant: 433
+  temporal: 420
+  structural: 40
+
+== top-level fields (presence, python types) ==
+  id: 3837 {'str': 3837}
+  kind: 3837 {'str': 3837}
+  statement: 3837 {'str': 3837}
+  evaluate: 3837 {'dict': 3837}
+  rationale: 2977 {'str': 2977}
+  area: 2967 {'str': 2967}
+  ref: 2944 {'str': 2944}
+  section: 2944 {'str': 2944}
+  lifecycle: 2944 {'str': 2944}
+  boundary: 2944 {'str': 2944}
+  milestone: 2944 {'int': 2944}
+  realisation: 2944 {'str': 2944}
+  traces: 2942 {'list': 2942}
+  boundaryDetail: 2779 {'str': 2779}
+  inSection: 2487 {'str': 2487}
+  models: 870 {'str': 870}
+  assumptions: 828 {'list': 828}
+  faultModel: 798 {'str': 798}
+  faultBasis: 703 {'str': 703}
+  check: 276 {'str': 276}
+  checkedBy: 276 {'list': 276}
+  cases: 46 {'list': 46}
+  seam: 12 {'int': 12}
+  subjects: 1 {'list': 1}
+
+== field sets by kind ==
+  kind=invariant total=433 distinct=6
+    340 x ['assumptions', 'evaluate', 'faultBasis', 'faultModel', 'id', 'kind', 'models', 'statement']
+    34 x ['assumptions', 'evaluate', 'id', 'kind', 'models', 'statement']
+    23 x ['area', 'evaluate', 'faultModel', 'id', 'kind', 'statement']
+    15 x ['evaluate', 'faultModel', 'id', 'kind', 'models', 'rationale', 'statement']
+    15 x ['evaluate', 'id', 'kind', 'models', 'rationale', 'statement']
+    6 x ['evaluate', 'id', 'kind', 'models', 'statement']
+  kind=requirement total=2944 distinct=10
+    2296 x ['area', 'boundary', 'boundaryDetail', 'evaluate', 'id', 'inSection', 'kind', 'lifecycle', 'milestone', 'rationale', 'realisation', 'ref', 'section', 'statement', 'traces']
+    177 x ['area', 'boundary', 'boundaryDetail', 'evaluate', 'id', 'kind', 'lifecycle', 'milestone', 'rationale', 'realisation', 'ref', 'section', 'statement', 'traces']
+    141 x ['area', 'boundary', 'evaluate', 'id', 'kind', 'lifecycle', 'milestone', 'rationale', 'realisation', 'ref', 'section', 'statement', 'traces']
+    133 x ['area', 'boundary', 'boundaryDetail', 'check', 'checkedBy', 'evaluate', 'id', 'inSection', 'kind', 'lifecycle', 'milestone', 'rationale', 'realisation', 'ref', 'section', 'statement', 'traces']
+    113 x ['area', 'boundary', 'boundaryDetail', 'check', 'checkedBy', 'evaluate', 'id', 'kind', 'lifecycle', 'milestone', 'rationale', 'realisation', 'ref', 'section', 'statement', 'traces']
+    42 x ['area', 'boundary', 'boundaryDetail', 'cases', 'evaluate', 'id', 'inSection', 'kind', 'lifecycle', 'milestone', 'rationale', 'realisation', 'ref', 'section', 'statement', 'traces']
+    24 x ['area', 'boundary', 'check', 'checkedBy', 'evaluate', 'id', 'kind', 'lifecycle', 'milestone', 'rationale', 'realisation', 'ref', 'section', 'statement', 'traces']
+    12 x ['area', 'boundary', 'boundaryDetail', 'evaluate', 'id', 'inSection', 'kind', 'lifecycle', 'milestone', 'rationale', 'realisation', 'ref', 'seam', 'section', 'statement', 'traces']
+    4 x ['area', 'boundary', 'boundaryDetail', 'cases', 'check', 'checkedBy', 'evaluate', 'id', 'inSection', 'kind', 'lifecycle', 'milestone', 'rationale', 'realisation', 'ref', 'section', 'statement', 'traces']
+    2 x ['area', 'boundary', 'boundaryDetail', 'check', 'checkedBy', 'evaluate', 'id', 'kind', 'lifecycle', 'milestone', 'rationale', 'realisation', 'ref', 'section', 'statement']
+  kind=structural total=40 distinct=3
+    35 x ['assumptions', 'evaluate', 'id', 'kind', 'models', 'statement']
+    3 x ['evaluate', 'id', 'kind', 'models', 'statement']
+    2 x ['evaluate', 'id', 'kind', 'models', 'rationale', 'statement']
+  kind=temporal total=420 distinct=3
+    363 x ['assumptions', 'evaluate', 'faultBasis', 'faultModel', 'id', 'kind', 'models', 'statement']
+    56 x ['assumptions', 'evaluate', 'faultModel', 'id', 'kind', 'models', 'statement']
+    1 x ['evaluate', 'faultModel', 'id', 'kind', 'models', 'rationale', 'statement', 'subjects']
+
+== closed-vocabulary fields (distinct values) ==
+  kind: 4 distinct; top: [('requirement', 2944), ('invariant', 433), ('temporal', 420), ('structural', 40)]
+  lifecycle: 1 distinct; top: [('active', 2944)]
+  realisation: 3 distinct; top: [('checked', 2752), ('operational', 99), ('construction', 93)]
+  check: 4 distinct; top: [('test', 153), ('model-claim', 121), ('differential', 1), ('budget', 1)]
+  faultBasis: 2 distinct; top: [('fault', 436), ('restatement', 267)]
+  area: 17 distinct; top: [('04-automation', 522), ('01-core', 334), ('07-content', 274), ('10-product', 265), ('02-tenancy', 211), ('design-system', 211), ('09-administration', 204), ('03-identity', 159)]
+  section: 339 distinct; top: [('Process fundamentals', 114), ('Life cycle', 54), ('Cells and backends', 52), ('Arithmetic and time in rules', 44), ('Releases across versions', 41), ('Tenant operations', 40), ('Product notices, preferences and digests', 39), ('Product bundles: install, upgrade and remove', 39)]
+  boundary: 46 distinct; top: [('b-1', 496), ('b-13', 365), ('b-3', 241), ('b-7', 228), ('b-9', 184), ('b-2', 180), ('b-11', 132), ('b-19', 116)]
+  faultModel: 5 distinct; top: [('fault-model-launch', 554), ('fault-model-operations', 199), ('fault-model-browser', 27), ('fault-model-data-at-scale', 9), ('fault-model-rotation', 9)]
+  milestone: 17 distinct; top: [(2, 453), (13, 444), (6, 411), (5, 330), (7, 307), (11, 190), (12, 138), (3, 130)]
+  seam: 3 distinct; top: [(2, 8), (1, 2), (3, 2)]
+
+== evaluate.method census ==
+  scenario: 1567
+      1567 x keys=['method']
+  example: 647
+      647 x keys=['method']
+  property: 501
+      501 x keys=['method']
+  state-invariant: 340
+      340 x keys=['expr', 'method', 'negatives', 'scenarios']
+  eventually: 191
+      123 x keys=['method', 'negatives', 'occurs', 'scenarios']
+      68 x keys=['expr', 'method', 'negatives', 'scenarios']
+  refines: 120
+      107 x keys=['behavior', 'method', 'scenarios']
+      13 x keys=['behavior', 'method']
+  lean-theorem: 107
+      107 x keys=['about', 'method', 'package', 'theorem']
+  never: 91
+      84 x keys=['method', 'negatives', 'occurs', 'scenarios']
+      7 x keys=['method', 'negatives', 'occurs', 'scenarios', 'trigger']
+  proof: 90
+      90 x keys=['method']
+  budget: 64
+      64 x keys=['method']
+  conformance: 54
+      54 x keys=['method']
+  no-relationship: 16
+      8 x keys=['from', 'kinds', 'method', 'to', 'transitive']
+      7 x keys=['from', 'method', 'to', 'transitive']
+      1 x keys=['from', 'method', 'to']
+  only-via: 13
+      9 x keys=['from', 'method', 'to', 'via']
+      4 x keys=['from', 'kinds', 'method', 'to', 'via']
+  data-model: 9
+      6 x keys=['method', 'rules']
+      3 x keys=['method', 'records', 'rules']
+  quiet-after: 7
+      7 x keys=['bound', 'forbidden', 'method', 'negatives', 'scenarios', 'trigger']
+  precedes: 6
+      6 x keys=['first', 'method', 'negatives', 'scenarios', 'then']
+  data-cases: 6
+      6 x keys=['cases', 'method', 'negatives', 'relations']
+  journey: 3
+      1 x keys=['acts', 'behaviors', 'expect', 'journey', 'method', 'negatives']
+      1 x keys=['acts', 'behaviors', 'expect', 'journey', 'link', 'method', 'negatives']
+      1 x keys=['acts', 'behaviors', 'expect', 'faults', 'journey', 'link', 'method', 'negatives']
+  acyclic: 2
+      1 x keys=['kinds', 'method']
+      1 x keys=['kinds', 'method', 'within']
+  conformance-interface: 1
+      1 x keys=['contract', 'method']
+  replays: 1
+      1 x keys=['behaviors', 'bound', 'method', 'negatives', 'open', 'trace']
+  within: 1
+      1 x keys=['bound', 'method', 'negatives', 'response', 'scenarios', 'trigger']
+  distinct deep evaluate shapes: 41
+
+== outcome counts (reconciles to entities) ==
+  fully typed (no JSON-text fallback field): 3837
+    of which carrying at least one $Json-typed value (typed ADT, not text): 8
+  with any JSON-text fallback field: 0 (none by construction; see below)
+  refused: 0
+  check: 3837 + 0 + 0 = 3837 (entities 3837)
+
+== JSON-text fallback fields ==
+  NONE. Every field is a typed Noema field (str/int/bool/array/map/option/named ADT).
+  Genuinely heterogeneous sub-values (census evidence below) use the existing
+  typed $Json ADT (strata.types.Json: JNull/JBool/JNum/JStr/JList/JObject),
+  never JSON text in a str:
+    - evaluate.data-cases cases[].with and negatives[].with: map(str,$Json);
+      values observed: str, list[str], int, null (14 negatives, 1 case).
+    - evaluate.replays negatives[].mutate replace/insert payloads: map(str,$Json);
+      payload keys/values vary per mutation (after/n/seq...).
+    - data-cases expect tuples: array(array($Json)); elements observed str and int.
+    - journey acts[].payload: option(map(str,$Json)); keys/ints vary.
+  str-typed fields that are NOT JSON anywhere in the corpus (source-site note):
+    statement/rationale/boundaryDetail (prose), evaluate expr/rule/clauses
+    (spec mini-language text), ids and cross-reference lists (traces, checkedBy,
+    scenarios, behaviors, faults, assumptions, cases, kinds, rules, subjects).
+
+== refusal taxonomy (converter raises Refuse with these names; none fired if 0 above) ==
+  kind-not-in-census-*
+  enum-value-not-in-census-*
+  evaluate-method-not-in-census-*
+  evaluate-<method>-keys-* (unknown/missing evaluate keys)
+  *Claim-missing-required-* / *Claim-unknown-field-*
+  stepref-shape-*
+  component-set-shape-*
+  negative-shape-*
+  mutate-shape-*
+  relation-keys-*
+  data-case-keys-*
+  case-expect-shape-*
+  journey-*-keys-*
+  type-mismatch-*
+  string-control-char (from convert.nl_str)
+  bad-slug-*
+  def-name-collision-*
+
+== cross-reference fields kept as str (target dump sections) ==
+  id -> own identity (also def name slug); ref -> display form of id (id.upper(), requirements only)
+  models -> sections/components models ids (e.g. idn-003); area/section/inSection -> sections/areas
+  boundary -> boundaries (b-*); traces -> goals/keys (k-*, g-*, d-* ...); checkedBy -> test paths
+  cases -> caseTables; faultModel -> faultModels; assumptions -> assumptions section
+  evaluate.scenarios -> scenarios; evaluate.behavior(s)/subjects -> behaviors; faults -> faults
+
+== collision scan ==
+  taken $Names in scanned siblings: 7616
+  our type names colliding: none
+  our def names colliding: none
+
+== emitted file ==
+  lines: 14498
+  property holes emitted (requirements only, supplement): 2944
+
+== structural self-check ==
+  unbalanced/no-end-mark lines: 0
+  refused entities: 0

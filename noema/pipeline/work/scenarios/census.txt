@@ -1,0 +1,116 @@
+STRATA BEHAVIOUR-MODEL SECTIONS -> NOEMA (.nl)  CENSUS  (WG-6894)
+source: C:\Users\owner\AppData\Local\Temp\opencode\strata-spec-full.json
+conventions: convert.py (parse_ty/render_ty/pascal/snake/nl_str/TYPES/EQ_ABLE/CMP_ABLE/ty_able) imported as module; local namednew fixpoint for eq/cmp (decision 8).
+existing type names checked (strata-types.nl + work/boundary/*.nl + work/behaviors/*.nl): 7616; collisions with emitted Spec* names: none
+emitted types: 26 (SpecTimeUnit, SpecFaultKind, SpecFailureModeKind, SpecFailureModeScope, SpecFailureModelling, SpecRatePer, SpecImportLibrary, SpecScenarioStep, SpecScenarioRoute, SpecScenarioMetrics, SpecScenario, SpecFaultWindow, SpecFault, SpecFailureModeRate, SpecFailureMode, SpecFaultModelBound, SpecFaultModel, SpecUiLocator, SpecUiCookieAttributes, SpecUiClickItem, SpecUiViewport, SpecUiStep, SpecUiScenario, SpecImportVersions, SpecImportBind, SpecImport)
+derives: eq 26/26, cmp 26/26; neither: none
+
+== PER-SECTION ACCOUNTING (typed = item validates against its Spec* ADT schema) ==
+-- scenarios: total 957; typed 957; refused 0; area-prefixed fe=24 ds=27 perf=12 (converted by section regardless of prefix); seeded in work/specstore/seed-specstore.nl as strata.spec.<id> note(JSON): 957/957
+-- faults: total 911; typed 911; refused 0; area-prefixed fe=2 ds=29 perf=0 (converted by section regardless of prefix); seeded in work/specstore/seed-specstore.nl as strata.spec.<id> note(JSON): 911/911
+-- failureModes: total 67; typed 67; refused 0; area-prefixed fe=0 ds=0 perf=0 (converted by section regardless of prefix); seeded in work/specstore/seed-specstore.nl as strata.spec.<id> note(JSON): 67/67
+-- faultModels: total 5; typed 5; refused 0; area-prefixed fe=0 ds=0 perf=0 (converted by section regardless of prefix); seeded in work/specstore/seed-specstore.nl as strata.spec.<id> note(JSON): 5/5
+-- uiScenarios: total 46; typed 46; refused 0; area-prefixed fe=0 ds=0 perf=0 (converted by section regardless of prefix); seeded in work/specstore/seed-specstore.nl as strata.spec.<id> note(JSON): 46/46
+-- imports: total 5; typed 5; refused 0; area-prefixed fe=0 ds=0 perf=0 (converted by section regardless of prefix); seeded in work/specstore/seed-specstore.nl as strata.spec.<id> note(JSON): 5/5
+seed superseded ids: all 1991 section ids (1991 found in seed, no id occurs in two of the six sections); typed types supersede the JSON-text seed notes for these ids at integration (instances are not emitted here - decision 1).
+
+== FALLBACK ACCOUNTING (typed-generic / JSON fields, per-field evidence) ==
+scenarios.steps[].payload -> option(map(str, $Value)) [TYPED-GENERIC fallback]: 1750/2940 steps carry a payload; 203 distinct key+value-type shapes; value types {'int': 661, 'str': 1680, 'bool': 375} (0 nested dict/list values); per-event payload shape constant for 654/654 step events (events with >1 shape incl. absence: 0); 31 step events are import-library events absent from the events section (91 steps).
+   most frequent payload shapes: 140x (('tenant-id', 'str'),); 97x (('release-id', 'str'),); 66x (('move-id', 'str'),); 44x (('guess', 'str'), ('limit-key', 'str')); 42x (('environment-id', 'str'),)
+faults[].payload -> option(map(str, $Value)) [TYPED-GENERIC fallback]: 64 faults carry a payload (all kind=inject-event); 43 distinct shapes; value types {'str': 49, 'int': 39, 'bool': 16}; shapes shared with scenario payloads: 40.
+uiScenarios apiCall.body -> option(map(str, $Json)) [JSON fallback]: 74/135 apiCalls carry a body; 30 top-level key shapes / 38 deep shapes (incl. empty {} x7, nested fields/Operations dicts and lists - no single field set covers the corpus).
+uiScenarios apiCall.expectJson -> option(map(str, $Json)) [JSON fallback]: 32/135 apiCalls carry expectJson; 12 distinct shapes (dotted-path keys; scalar, list and null values - $Value has no null-list/object shape for these).
+all other fields of all six sections are fully typed (closed ADTs, optionals, arrays, str cross-reference ids, or map(str,str)/map(str,$Value) as above); JSON-text (str) fallback fields: none.
+
+== NESTED-SHAPE CENSUS ==
+-- scenarios.steps[] (2940 steps): outer keys at/event always; payload 1750, note 175 (payload counts above; 234 distinct whole-step shapes with payload key sets expanded).
+   step key counts: {'at': 2940, 'event': 2940, 'payload': 1750, 'note': 175}; at range [0, 90000000], all int >= 0.
+-- scenarios.routes[]: {"('dict', (('behavior', ('str',)), ('by', ('str',)), ('event', ('str',)), ('field', ('str',))))": 253}
+-- scenarios.metrics: {"('dict', (('quantiles', ('list', ('str',))),))": 12}
+-- faults.window: {"('dict', (('at', ('int',)), ('until', ('int',))))": 4}
+-- faults kind x extra-field profile:
+      1  crash-instance: ('at', 'behavior', 'instance', 'notify', 'restartAfter')
+      1  crash-instance: ('at', 'behavior', 'instance', 'realises')
+      2  crash-instance: ('at', 'behavior', 'instance', 'realises', 'restartAfter')
+     18  delay-event: ('by', 'event')
+     15  delay-event: ('by', 'event', 'occurrence')
+     11  delay-event: ('by', 'event', 'occurrence', 'realises')
+      2  delay-event: ('by', 'event', 'realises')
+      2  disable-transition: ('realises', 'transition')
+    141  disable-transition: ('transition',)
+      6  drop-event: ('event',)
+     11  drop-event: ('event', 'occurrence')
+      9  drop-event: ('event', 'occurrence', 'realises')
+     16  drop-event: ('event', 'realises')
+      4  duplicate-event: ('by', 'event')
+      4  duplicate-event: ('by', 'event', 'occurrence')
+      2  duplicate-event: ('by', 'event', 'occurrence', 'realises')
+      2  duplicate-event: ('event', 'occurrence')
+      1  duplicate-event: ('event', 'realises')
+     10  enable-transition: ('realises', 'transition')
+    514  enable-transition: ('transition',)
+     43  inject-event: ('at', 'event')
+     38  inject-event: ('at', 'event', 'payload')
+     26  inject-event: ('at', 'event', 'payload', 'realises')
+     22  inject-event: ('at', 'event', 'realises')
+      1  lose-event: ('event',)
+      4  pause-instance: ('behavior', 'instance', 'realises', 'window')
+      1  retry-event: ('attempts', 'event')
+      3  retry-event: ('attempts', 'event', 'occurrence')
+      1  retry-event: ('attempts', 'event', 'occurrence', 'realises')
+-- failureModes.rate: {"('dict', (('per', ('str',)), ('source', ('str',)), ('value', ('int',))))": 67}
+-- faultModels.bounds[]: {"('dict', (('maxConcurrent', ('int',)), ('scope', ('str',)), ('source', ('str',))))": 3}
+-- uiScenarios.steps[] by verb (steps, distinct payload shapes):
+   expectRole: 136 steps, 9 payload shapes
+   apiCall: 135 steps, 86 payload shapes
+   goto: 117 steps, 4 payload shapes
+   fill: 111 steps, 2 payload shapes
+   expectText: 90 steps, 8 payload shapes
+   click: 68 steps, 3 payload shapes
+   submit: 57 steps, 1 payload shapes
+   switchBrowser: 48 steps, 1 payload shapes
+   expectCount: 26 steps, 5 payload shapes
+   expectAttribute: 24 steps, 4 payload shapes
+   clickAction: 18 steps, 3 payload shapes
+   axeScan: 17 steps, 1 payload shapes
+   press: 9 steps, 1 payload shapes
+   expectNoReload: 8 steps, 1 payload shapes
+   expectLog: 8 steps, 4 payload shapes
+   expectNoText: 7 steps, 1 payload shapes
+   mark: 6 steps, 1 payload shapes
+   capture: 5 steps, 2 payload shapes
+   expectCookie: 4 steps, 2 payload shapes
+   expectNoOverflow: 4 steps, 1 payload shapes
+   expectTitle: 3 steps, 1 payload shapes
+   recordRequests: 3 steps, 1 payload shapes
+   expectScreen: 3 steps, 2 payload shapes
+   gotoPath: 3 steps, 1 payload shapes
+   expectRequests: 3 steps, 2 payload shapes
+   emulate: 3 steps, 2 payload shapes
+   expectNoRequest: 2 steps, 1 payload shapes
+   back: 2 steps, 1 payload shapes
+   expectStatus: 2 steps, 1 payload shapes
+   focus: 2 steps, 1 payload shapes
+   waitFor: 2 steps, 1 payload shapes
+   logScan: 2 steps, 1 payload shapes
+   reload: 2 steps, 1 payload shapes
+   goOffline: 1 steps, 1 payload shapes
+   goOnline: 1 steps, 1 payload shapes
+   expectBeside: 1 steps, 1 payload shapes
+   setCookie: 1 steps, 1 payload shapes
+   expectNoEvent: 1 steps, 1 payload shapes
+-- uiScenarios locator objects (within/element/a/b):
+    68  ('dict', (('name', ('str',)), ('role', ('str',))))
+    26  ('dict', (('role', ('str',)),))
+     5  ('dict', (('namePattern', ('str',)), ('role', ('str',))))
+-- imports.bind[]: {"('dict', (('element', ('str',)), ('note', ('str',)), ('to', ('str',))))": 5, "('dict', (('event', ('str',)), ('note', ('str',)), ('to', ('str',))))": 5}
+-- imports.versions: {"('dict', (('below', ('str',)), ('min', ('str',))))": 5}
+
+== CROSS-REFERENCE str FIELDS (stay str, decision 2) ==
+scenarios: behaviors[], faults[], faultModel, workloads[], premises[], steps[].event, routes[].event/behavior/by/field
+faults: transition, event, realises (failureModes id), behavior, notify
+failureModes: target, rate.source; faultModels: environment, modes[], bounds[].source
+uiScenarios: verifies[], browsers[]; imports: bind[].to, bind element/event heads, as
+
+== REFUSAL TAXONOMY ==
+  (no per-item refusals: every item of the six sections validates against its Spec* schema)

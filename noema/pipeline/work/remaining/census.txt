@@ -1,0 +1,278 @@
+WG-6896 remaining-sections census
+==================================
+
+Sources: strata-spec-full.json (caseTables/exampleFixtures/resources/workloads/requestClasses);
+types/functions from strata-spec-dump.json via convert.py (TYPES/FNS/variants_of).
+
+exampleFixtures (170)
+  typed (full elaboration over stated type): 170
+  fallback (typed, with >=1 generic plain-value/plain-json/json node): 0
+  refused (hole stub, named reason): 0
+  missing-option-field instances (absent -> None): 6948
+  null-option-field instances (null -> None): 402
+  stated types:
+      2  ancestry-example
+      1  automation-def
+      1  automation-step-def
+      3  domain-event
+     31  draft
+      6  event-body
+      2  expr-env
+      1  list<record>
+      1  list<schema-change>
+      4  object-type-def
+      1  option<record>
+      1  option<rule-reach>
+      2  option<tenant-schema>
+      1  option<tenant-state>
+      2  org-example
+      3  policy-def
+      5  record
+      1  rule-reach
+      9  state
+      1  state-delta
+      4  subject
+      2  tenant-operation-def
+     33  tenant-schema
+     40  tenant-state
+      5  transition-result
+      2  trigger-def
+      1  trigger-scopes
+      2  view-def
+      3  workflow-def
+  all fixtures carry a stated type: True
+  stated types in TYPES: 23/29 (the rest are option<...>/list<...> wrappers, parsed by parse_ty)
+  fixture type-derivation / usage census (function examples in small dump):
+    fixture references total: 1108
+    distinct fixtures referenced: 166, unreferenced: 4 ['fx-ancestry-cycle', 'fx-ancestry-four-level', 'fx-org-example-cycle', 'fx-org-example-paths']
+    references whose expected type (param/return at that path) equals stated type: 1108
+    references with undeterminable expected type: 0
+    disagreements: 0
+    unknown fixture ids referenced: []
+  union encoding encounters during elaboration:
+        17  union-enc-external:arg-source
+         9  union-enc-external:automation-step
+         6  union-enc-external:coverage
+         8  union-enc-external:delta-op
+         8  union-enc-external:effect
+        15  union-enc-external:event-body
+      1000  union-enc-external:expr
+        92  union-enc-external:field-type
+         1  union-enc-external:ledger-owner
+         2  union-enc-external:output
+        41  union-enc-external:permission
+        39  union-enc-external:principal
+       432  union-enc-external:resource
+         1  union-enc-external:schema-change
+         3  union-enc-external:state-need
+         7  union-enc-external:tenant-operation-step
+         5  union-enc-external:trigger-event
+       712  union-enc-external:value
+       884  union-enc-string:action
+        19  union-enc-string:automation-step
+       295  union-enc-string:cmp-op
+        36  union-enc-string:coverage
+       185  union-enc-string:expr
+       499  union-enc-string:field-type
+        78  union-enc-string:on-delete
+         3  union-enc-string:output
+         1  union-enc-string:principal
+         2  union-enc-string:resource
+       252  union-enc-string:scope
+         1  union-enc-string:tenant-operation-posting-owner
+        60  union-enc-string:value
+  elaborator stats (all counters, for audit):
+      6948  missing-option-field
+        85  named-enum
+      7200  named-id
+        20  named-scalar
+      2576  named-struct
+      4713  named-union
+       402  option-null-field
+       884  union-action
+        17  union-arg-source
+        28  union-automation-step
+       295  union-cmp-op
+        42  union-coverage
+         8  union-delta-op
+         8  union-effect
+        17  union-enc-external:arg-source
+         9  union-enc-external:automation-step
+         6  union-enc-external:coverage
+         8  union-enc-external:delta-op
+         8  union-enc-external:effect
+        15  union-enc-external:event-body
+      1000  union-enc-external:expr
+        92  union-enc-external:field-type
+         1  union-enc-external:ledger-owner
+         2  union-enc-external:output
+        41  union-enc-external:permission
+        39  union-enc-external:principal
+       432  union-enc-external:resource
+         1  union-enc-external:schema-change
+         3  union-enc-external:state-need
+         7  union-enc-external:tenant-operation-step
+         5  union-enc-external:trigger-event
+       712  union-enc-external:value
+       884  union-enc-string:action
+        19  union-enc-string:automation-step
+       295  union-enc-string:cmp-op
+        36  union-enc-string:coverage
+       185  union-enc-string:expr
+       499  union-enc-string:field-type
+        78  union-enc-string:on-delete
+         3  union-enc-string:output
+         1  union-enc-string:principal
+         2  union-enc-string:resource
+       252  union-enc-string:scope
+         1  union-enc-string:tenant-operation-posting-owner
+        60  union-enc-string:value
+        15  union-event-body
+      1185  union-expr
+       591  union-field-type
+         1  union-ledger-owner
+        78  union-on-delete
+         5  union-output
+        41  union-permission
+        40  union-principal
+       434  union-resource
+         1  union-schema-change
+       252  union-scope
+         3  union-state-need
+         1  union-tenant-operation-posting-owner
+         7  union-tenant-operation-step
+         5  union-trigger-event
+       772  union-value
+  generic fallback nodes by site (kind, path-last-component, python type):
+    none
+  refused fixtures: none
+
+caseTables (24)
+  typed tables: 24 (rows total 388), refused: 0
+  column kinds across parsed tables:
+      1  f64
+      1  f64-list
+      1  option-f64
+      5  option-str
+     95  str
+      2  u64
+  f64 cells are emitted as lit(f64(<IEEE-754 bits>)) -- the Noema f64 literal form
+  (probe-verified; a decimal fraction inside f64(...) is refused by noema-lang check).
+  prose (str) columns -- every cell is free text; keeping str is the cell's native type:
+    cases-storage-conformance.case_id (header 'Case')
+    cases-storage-conformance.establishes (header 'Establishes')
+    cases-sign-in-methods.case_id (header 'Case')
+    cases-sign-in-methods.method (header 'Method')
+    cases-sign-in-methods.presented (header 'Presented')
+    cases-sign-in-methods.outcome (header 'Outcome')
+    cases-provisioning-operations.case_id (header 'Case')
+    cases-provisioning-operations.operation (header 'Operation')
+    cases-provisioning-operations.effect (header 'Effect')
+    cases-copy-classes.case_id (header 'Case')
+    cases-copy-classes.holds (header 'Holds')
+    cases-copy-classes.held_by (header 'Held by')
+    cases-copy-classes.scope (header 'Scope')
+    cases-copy-classes.key (header 'Key')
+    cases-copy-classes.freshness_bound (header 'Freshness bound')
+    cases-copy-classes.erasure_point (header 'Erasure point')
+    cases-seams.case_id (header 'Case')
+    cases-seams.contract (header 'Contract')
+    cases-seams.local_adapter (header 'Local adapter')
+    cases-seams.cloud_adapter (header 'Cloud adapter')
+    cases-agent-safety-corpus.case_id (header 'Case')
+    cases-agent-safety-corpus.attack (header 'Attack')
+    cases-agent-safety-corpus.attempt (header 'Attempt')
+    cases-agent-safety-corpus.outcome (header 'Outcome')
+    cases-budget-measurement.case_id (header 'Case')
+    cases-budget-measurement.requirement (header 'Requirement')
+    cases-budget-measurement.measure (header 'Measure')
+    cases-budget-measurement.bound (header 'Bound')
+    cases-budget-measurement.measured_on (header 'Measured on')
+    cases-model-provider-conformance.case_id (header 'Case')
+    cases-model-provider-conformance.establishes (header 'Establishes')
+    cases-reference-load.case_id (header 'Case')
+    cases-reference-load.dimension (header 'Dimension')
+    cases-reference-load.value (header 'Value')
+    cases-reference-load.basis (header 'Basis')
+    cases-token-output-contexts.case_id (header 'Case')
+    cases-token-output-contexts.context (header 'Context')
+    cases-token-output-contexts.the_value_enters_as (header 'The value enters as')
+    cases-mail-conformance.case_id (header 'Case')
+    cases-mail-conformance.presented (header 'Presented')
+    cases-mail-conformance.outcome (header 'Outcome')
+    cases-identity-provider-conformance.case_id (header 'Case')
+    cases-identity-provider-conformance.kind (header 'Kind')
+    cases-identity-provider-conformance.presented (header 'Presented')
+    cases-identity-provider-conformance.outcome (header 'Outcome')
+    cases-identity-provider-conformance.doubles (header 'Doubles')
+    cases-identity-provider-catalogue.case_id (header 'Case')
+    cases-identity-provider-catalogue.kind (header 'Kind')
+    cases-identity-provider-catalogue.configuration (header 'Configuration')
+    cases-environment-parity.case_id (header 'Case')
+    cases-environment-parity.aspect (header 'Aspect')
+    cases-environment-parity.stage_environment (header 'Stage environment')
+    cases-environment-parity.production_environment (header 'Production environment')
+    cases-environment-parity.rule (header 'Rule')
+    cases-type-conversions.case_id (header 'Case')
+    cases-type-conversions.from (header 'From')
+    cases-type-conversions.to (header 'To')
+    cases-type-conversions.outcome (header 'Outcome')
+    cases-fault-injection.case_id (header 'Case')
+    cases-fault-injection.failure_mode (header 'Failure mode')
+    cases-fault-injection.injection_in_the_local_stack (header 'Injection in the local stack')
+    cases-fault-injection.observed_as (header 'Observed as')
+    cases-telemetry-labels.case_id (header 'Case')
+    cases-telemetry-labels.values (header 'Values')
+    cases-telemetry-labels.meaning (header 'Meaning')
+    cases-telemetry-metrics.case_id (header 'Case')
+    cases-telemetry-metrics.prometheus (header 'Prometheus')
+    cases-telemetry-metrics.type (header 'Type')
+    cases-telemetry-metrics.emitter (header 'Emitter')
+    cases-telemetry-metrics.meaning (header 'Meaning')
+    cases-telemetry-buckets.case_id (header 'Case')
+    cases-telemetry-buckets.unit (header 'Unit')
+    cases-telemetry-processes.case_id (header 'Case')
+    cases-telemetry-processes.basis (header 'Basis')
+    cases-telemetry-spans.case_id (header 'Case')
+    cases-telemetry-spans.kind (header 'Kind')
+    cases-telemetry-spans.emitter (header 'Emitter')
+    cases-telemetry-spans.attributes (header 'Attributes')
+    cases-telemetry-spans.meaning (header 'Meaning')
+    cases-telemetry-logs.case_id (header 'Case')
+    cases-telemetry-logs.level (header 'Level')
+    cases-telemetry-logs.emitter (header 'Emitter')
+    cases-telemetry-logs.fields (header 'Fields')
+    cases-telemetry-logs.meaning (header 'Meaning')
+    cases-telemetry-objectives.case_id (header 'Case')
+    cases-telemetry-objectives.requirement (header 'Requirement')
+    cases-telemetry-objectives.kind (header 'Kind')
+    cases-telemetry-objectives.metric (header 'Metric')
+    cases-telemetry-objectives.surface (header 'Surface')
+    cases-telemetry-alerts.case_id (header 'Case')
+    cases-telemetry-alerts.expression (header 'Expression')
+    cases-telemetry-alerts.for (header 'For')
+    cases-telemetry-alerts.severity (header 'Severity')
+    cases-telemetry-alerts.runbook (header 'Runbook')
+    cases-telemetry-alerts.summary (header 'Summary')
+  discrepancies / notes (body used as evidence where source fields disagree):
+    cases-copy-classes: rowCount 8 != parsed rows 21 (body rows used)
+    cases-agent-safety-corpus: rowCount 21 != parsed rows 22 (body rows used)
+    cases-budget-measurement: rowCount 61 != parsed rows 64 (body rows used)
+    cases-budget-measurement.Telemetry: '-' cells -> None (intro: '-' = no telemetry SLO)
+
+performance model (resources/workloads/requestClasses)
+  typed values: 13 of 13 (resources 2, workloads 9, requestClasses 2), refused: 0
+  enum vocabularies (first-appearance order):
+    discipline: ['fifo']
+    outcome: ['ok', 'timeout']
+    resource-kind: ['pool', 'threads']
+    source-kind: ['assumed', 'measurement']
+    workload-kind: ['population']
+  durations: parsed to integer microseconds (SpecPerfDuration.us); units seen are us/ms only.
+
+name collisions with existing native/*.nl definitions: none (scanned 983 taken names)
+
+Seed ids superseded on integration (work/specstore/seed-specstore.nl):
+  strata.spec.<case-table id>, strata.spec.<fixture id>, strata.spec.<perf id>
+  objects hold JSON-text notes; the typed defs in strata-remaining.nl /
+  strata-fixtures.nl replace them (integrator to drop/repoint those seed objects).

@@ -1,0 +1,87 @@
+Strata boundary census (WG-6883)
+source: C:\Users\owner\AppData\Local\Temp\opencode\strata-spec-full.json
+convert.py TYPES (small dump): 540; full dump types: 540; only-in-full: 0[]; only-in-small: 0[]
+flags: EMIT_KEYS=True EMIT_EMPTY_ERRORS=True
+
+== records (strata-records.nl, module strata.types) ==
+items: 228; emitted: 228 record types + 228 key types; fields: 1320; refused: 0
+decision: emit typed .nl (specc backend/records.rs generates Rec* structs + Rec*Key structs in crates/model/records)
+  entity decls: NOT emitted - Noema entity needs a parent container type + collection path + code; records are flat (owner/scope metadata), specc generates no container. Types + doc notes only.
+
+== contracts (strata-contracts.nl, module strata.fn) ==
+items: 441; emitted: 441 contracts (441 Request + 441 Response types, 405 Error types, 441 hole defs); refused: 0
+  contracts declaring no errors (no Error type emitted): 36
+  EMIT_EMPTY_ERRORS on: uninhabited Error types emitted for those
+decision: emit typed .nl (specc backend/contracts.rs generates <Name>Request/<Name>Response/<Name>Error in crates/model/contracts; defs are hole stubs - handlers are the implementing components' work)
+
+== other boundary sections (no typed .nl; see decision per section) ==
+-- copies: present, 31 items; emitted 0; refused 31 [DATA-ONLY-SEED-NOTES]
+   consumer: layers.rs only (product-file section-name validation); no backend consumes it
+   reason: copies describe stored copies (erasure/freshness/heldBy) as data; specc generates no Rust type from them
+-- capabilities: present, 127 items; emitted 0; refused 127 [DATA-ONLY-SEED-NOTES]
+   consumer: backend/access_model.rs constant tables in the routes module; catalogue.rs
+   reason: capabilities become constant-table entries the generated authorizer checks by id; no per-item named type is generated
+-- quotas: present, 65 items; emitted 0; refused 65 [DATA-ONLY-SEED-NOTES]
+   consumer: backend/quotas.rs (Quota/MeteredQuota constants + Quota::check) over prelude types
+   reason: each quota is a data constant of the hand-written prelude Quota type, not a generated named type; the pure check() needs prelude types first
+-- plans: present, 3 items; emitted 0; refused 3 [DATA-ONLY-SEED-NOTES]
+   consumer: backend/access_model.rs plan-entitlement constant tables
+   reason: plans are entitlement data (allowances/meter limits) read by id; no per-plan generated type
+-- grants: present, 1 items; emitted 0; refused 1 [DATA-ONLY-SEED-NOTES]
+   consumer: backend/access_model.rs constant tables
+   reason: the platform grant template is access-model data; no generated type
+-- delegations: present, 3 items; emitted 0; refused 3 [DATA-ONLY-SEED-NOTES]
+   consumer: backend/access_model.rs constant tables
+   reason: delegation templates are access-model data; no generated type
+-- tokenScopes: present, 2 items; emitted 0; refused 2 [DATA-ONLY-SEED-NOTES]
+   consumer: backend/access_model.rs (spec.token_scopes) constant tables; load.rs IR
+   reason: token scopes are capability lists consumed as tables; no generated type
+-- featureFlags: present, 1 items; emitted 0; refused 1 [DATA-ONLY-SEED-NOTES]
+   consumer: backend/routes.rs + backend/access_model.rs flag-rollout tables
+   reason: flags gate capabilities as data in the generated authorizer; no per-flag generated type
+-- validations: present, 4 items; emitted 0; refused 4 [DATA-ONLY-SEED-NOTES]
+   consumer: backend/validations.rs validate() impls on contract request and record types
+   reason: validations attach rules to existing types (behaviour, no new named type); seed as notes on the contract/record they constrain
+-- languages: present, 1 items; emitted 0; refused 1 [DATA-ONLY-SEED-NOTES]
+   consumer: language.rs + function/* (the expression-language definition)
+   reason: the single language item defines the function-body language convert.py already translates; it generates no Rust type of its own
+-- components: present, 57 items; emitted 0; refused 57 [DATA-ONLY-SEED-NOTES]
+   consumer: backend/contracts.rs trait per implementedBy component; backend/routes.rs per-component routes/client; deploy.rs manifests
+   reason: components generate traits (from contracts, already covered by the contract defs' implementedBy notes) and deployment manifests, not a per-component record shape
+-- relationships: present, 174 items; emitted 0; refused 174 [DATA-ONLY-SEED-NOTES]
+   consumer: deploy.rs deployment manifests only
+   reason: relationships describe deployment wiring; no generated Rust type
+-- screens: present, 17 items; emitted 0; refused 17 [DATA-ONLY-SEED-NOTES]
+   consumer: bundle_ui.rs / web_screens.rs / web_kernel.rs UI bundle code
+   reason: screens generate UI bundle code, not model-crate Rust types
+-- forms: present, 12 items; emitted 0; refused 12 [DATA-ONLY-SEED-NOTES]
+   consumer: bundle_ui.rs / web_kernel.rs UI bundle code
+   reason: forms generate UI bundle code over contract inputs; no generated type
+-- actions: present, 8 items; emitted 0; refused 8 [DATA-ONLY-SEED-NOTES]
+   consumer: bundle_ui.rs / web_kernel.rs UI bundle code
+   reason: UI actions (distinct from the spec type Action) generate bundle code; no generated type
+-- liveBindings: present, 46 items; emitted 0; refused 46 [DATA-ONLY-SEED-NOTES]
+   consumer: bundle_ui.rs / web_kernel.rs UI bundle code
+   reason: live bindings generate bundle refresh wiring; no generated type
+-- errorMessages: present, 18 items; emitted 0; refused 18 [DATA-ONLY-SEED-NOTES]
+   consumer: bundle_ui.rs UI bundle code
+   reason: error messages are bundle text keyed by field/kind; no generated type
+-- presentations: ABSENT from dump; emitted 0; refused 0 [ABSENT-SECTION]
+   consumer: bundle.rs / bundle_ui.rs / layers.rs product-file handling only; absent from the platform dump
+   reason: not a platform section in this dump (0 items); product files may declare it as views (layers.rs PRODUCT_SECTIONS)
+-- retentions: present, 67 items; emitted 0; refused 67 [DATA-ONLY-SEED-NOTES]
+   consumer: backend/retentions.rs RETENTIONS table + anonymise() methods on record types
+   reason: retentions are a data table plus methods on the already-emitted record types; seed as notes on the record each retention governs
+-- retries: present, 1 items; emitted 0; refused 1 [DATA-ONLY-SEED-NOTES]
+   consumer: backend/retries.rs RetryPolicy constants + wait_after()
+   reason: each retry is a data constant of the prelude RetryPolicy type; wait_after() needs prelude types first
+-- meters: present, 8 items; emitted 0; refused 8 [DATA-ONLY-SEED-NOTES]
+   consumer: no direct specc consumer (grep: no "meters" section read in spec-compiler/src); referenced by id from quotas and plan allowances
+   reason: meters are a catalogue of ids other sections reference; specc generates nothing from the section itself
+-- roles: present, 34 items; emitted 0; refused 34 [DATA-ONLY-SEED-NOTES]
+   consumer: backend/access_model.rs + backend/routes.rs auth tables; bundle.rs
+   reason: roles become auth constant tables (capability lists by role id); no per-role generated type
+
+== refusal taxonomy (records + contracts) ==
+  (no per-item refusals)
+section decisions: emitted=records,contracts; DATA-ONLY-SEED-NOTES=21; ABSENT-SECTION=1

@@ -1,0 +1,158 @@
+STRATA MACHINE STEPS -> NOEMA (.nl)  CENSUS  (WG-6882 child)
+spec dump: C:\Users\owner\AppData\Local\Temp\opencode\strata-spec-full.json
+types/step types already emitted (not redefined): C:\dev\noema\out\strata-store\native\work\behaviors\strata-machines.nl + strata-events.nl
+translator: convert_steps.py elab_machine_step(elab, behavior, machine_types),
+helpers via _ns(elab) (errors_op pattern) over convert.py Elab; Refuse = convert.Refuse.
+
+== POPULATION ==
+behaviours total: 424
+class impl-client: 3
+class impl-shipped-stored: 12
+class impl-target-stored: 104
+class model: 305
+generated machines in scope (impl-*-stored; no impl memory in this dump): 116 = shipped 12 + target 104
+client classified separately (JS web machines, not attempted): 3
+model (specc generates nothing): 305
+
+== GENERATED STEP ACCOUNTING ==
+emitted: 116; refused: 0
+transitions in generated behaviours: 438
+transitions generated (elaborated): 438
+faultOnly transitions skipped: 0
+dead transitions after first unguarded in group skipped: 0
+(state,event) groups: 297; transitions with guard: 195
+effects: set=393 emit=323 (delayed emit-after>0: 15) timer=9 cancel=2
+payload string expressions elaborated: 11; checked-arithmetic expressions (native-fault divergence exposure): 161
+behaviours reading time: 21
+transitions with a checked-arithmetic-capable guard/set/payload expression: 130 of 438 generated (native-fault divergence exposure)
+transitions reading time: 43
+scenario time_units distribution over generated behaviours: {('ms',): 29, (): 60, ('us',): 27} ([] defaults to ms, ir.rs time_unit)
+behaviours receiving an elapsed (timer) event - informational, stepped as ordinary received events: 4: job-lease-flow-impl, arc-outbox-delivery-flow-impl, guess-throttle-flow-impl, mail-dispatch-flow-impl
+proper emit effects with no `to` in generated set: 0
+(timer effects carry an `emit` key naming their event; they are not emits.)
+
+== REFUSAL TAXONOMY (behaviour-level; first reason per refused behaviour) ==
+none
+
+== CLIENT CLASSIFICATION (separate, not attempted) ==
+client	client-session-flow-impl	transitions=7	reason=machine-step:client-js-step-not-translated
+client	client-live-flow-impl	transitions=21	reason=machine-step:client-js-step-not-translated
+client	client-submit-flow-impl	transitions=7	reason=machine-step:client-js-step-not-translated
+
+== PER-BEHAVIOUR ACCOUNTING (generated set) ==
+behavior	emailed-link-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=3	guards=1	set=2	emit=4	timer=0	cancel=0	reason=none
+behavior	oidc-callback-flow-impl	class=impl-target-stored	status=emitted	transitions=3	generated=3	groups=2	guards=1	set=1	emit=3	timer=0	cancel=0	reason=none
+behavior	session-authority-flow-impl	class=impl-shipped-stored	status=emitted	transitions=11	generated=11	groups=11	guards=4	set=16	emit=13	timer=0	cancel=0	reason=none
+behavior	gateway-session-flow-impl	class=impl-target-stored	status=emitted	transitions=9	generated=9	groups=6	guards=5	set=4	emit=8	timer=0	cancel=0	reason=none
+behavior	job-lease-flow-impl	class=impl-shipped-stored	status=emitted	transitions=5	generated=5	groups=4	guards=1	set=4	emit=5	timer=2	cancel=1	reason=none
+behavior	origin-content-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=2	guards=0	set=2	emit=2	timer=0	cancel=0	reason=none
+behavior	edge-copy-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=3	guards=1	set=4	emit=3	timer=0	cancel=0	reason=none
+behavior	provisioning-flow-impl	class=impl-target-stored	status=emitted	transitions=6	generated=6	groups=6	guards=0	set=7	emit=6	timer=0	cancel=0	reason=none
+behavior	proposal-flow-impl	class=impl-target-stored	status=emitted	transitions=8	generated=8	groups=7	guards=2	set=6	emit=4	timer=0	cancel=0	reason=none
+behavior	arc-outbox-consumer-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=2	set=2	emit=2	timer=0	cancel=0	reason=none
+behavior	arc-outbox-delivery-flow-impl	class=impl-shipped-stored	status=emitted	transitions=4	generated=4	groups=4	guards=0	set=3	emit=3	timer=4	cancel=0	reason=none
+behavior	arc-rolling-change-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=4	guards=0	set=2	emit=2	timer=0	cancel=0	reason=none
+behavior	preview-link-flow-impl	class=impl-target-stored	status=emitted	transitions=3	generated=3	groups=2	guards=1	set=2	emit=2	timer=0	cancel=0	reason=none
+behavior	inbound-run-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=2	guards=0	set=1	emit=2	timer=0	cancel=0	reason=none
+behavior	cv-change-flow-impl	class=impl-target-stored	status=emitted	transitions=6	generated=6	groups=6	guards=0	set=3	emit=5	timer=0	cancel=0	reason=none
+behavior	cv-authority-flow-impl	class=impl-target-stored	status=emitted	transitions=3	generated=3	groups=2	guards=2	set=2	emit=2	timer=0	cancel=0	reason=none
+behavior	saml-assertion-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=2	guards=0	set=1	emit=2	timer=0	cancel=0	reason=none
+behavior	guess-throttle-flow-impl	class=impl-shipped-stored	status=emitted	transitions=5	generated=5	groups=3	guards=3	set=4	emit=4	timer=1	cancel=0	reason=none
+behavior	trigger-chain-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=1	emit=3	timer=0	cancel=0	reason=none
+behavior	erasure-copy-flow-impl	class=impl-target-stored	status=emitted	transitions=5	generated=5	groups=4	guards=1	set=4	emit=3	timer=0	cancel=0	reason=none
+behavior	subject-key-flow-impl	class=impl-target-stored	status=emitted	transitions=3	generated=3	groups=3	guards=0	set=2	emit=3	timer=0	cancel=0	reason=none
+behavior	audit-chain-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=2	guards=0	set=2	emit=2	timer=0	cancel=0	reason=none
+behavior	agent-halt-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=4	guards=0	set=0	emit=3	timer=0	cancel=0	reason=none
+behavior	approval-separation-flow-impl	class=impl-target-stored	status=emitted	transitions=3	generated=3	groups=2	guards=2	set=1	emit=2	timer=0	cancel=0	reason=none
+behavior	mail-dispatch-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=4	guards=0	set=3	emit=3	timer=2	cancel=1	reason=none
+behavior	colour-switch-flow-impl	class=impl-target-stored	status=emitted	transitions=8	generated=8	groups=7	guards=2	set=4	emit=6	timer=0	cancel=0	reason=none
+behavior	release-promotion-flow-impl	class=impl-target-stored	status=emitted	transitions=8	generated=8	groups=5	guards=6	set=8	emit=3	timer=0	cancel=0	reason=none
+behavior	migration-batch-flow-impl	class=impl-target-stored	status=emitted	transitions=5	generated=5	groups=4	guards=2	set=1	emit=1	timer=0	cancel=0	reason=none
+behavior	tenant-move-flow-impl	class=impl-target-stored	status=emitted	transitions=11	generated=11	groups=10	guards=3	set=8	emit=7	timer=0	cancel=0	reason=none
+behavior	source-throttle-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=1	guards=4	set=2	emit=4	timer=0	cancel=0	reason=none
+behavior	job-run-flow-impl	class=impl-target-stored	status=emitted	transitions=10	generated=10	groups=6	guards=5	set=20	emit=5	timer=0	cancel=0	reason=none
+behavior	schedule-flow-impl	class=impl-shipped-stored	status=emitted	transitions=5	generated=5	groups=3	guards=4	set=8	emit=2	timer=0	cancel=0	reason=none
+behavior	trigger-commit-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=2	guards=0	set=2	emit=1	timer=0	cancel=0	reason=none
+behavior	lease-reach-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=3	guards=2	set=3	emit=2	timer=0	cancel=0	reason=none
+behavior	job-admission-flow-impl	class=impl-target-stored	status=emitted	transitions=6	generated=6	groups=3	guards=3	set=13	emit=3	timer=0	cancel=0	reason=none
+behavior	wake-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=4	emit=1	timer=0	cancel=0	reason=none
+behavior	bulk-change-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=3	guards=1	set=5	emit=2	timer=0	cancel=0	reason=none
+behavior	workflow-definition-flow-impl	class=impl-target-stored	status=emitted	transitions=3	generated=3	groups=2	guards=1	set=5	emit=0	timer=0	cancel=0	reason=none
+behavior	workflow-activation-flow-impl	class=impl-target-stored	status=emitted	transitions=3	generated=3	groups=2	guards=1	set=2	emit=2	timer=0	cancel=0	reason=none
+behavior	template-install-flow-impl	class=impl-target-stored	status=emitted	transitions=3	generated=3	groups=2	guards=1	set=1	emit=2	timer=0	cancel=0	reason=none
+behavior	workflow-run-flow-impl	class=impl-target-stored	status=emitted	transitions=3	generated=3	groups=2	guards=2	set=4	emit=1	timer=0	cancel=0	reason=none
+behavior	workflow-compensation-flow-impl	class=impl-target-stored	status=emitted	transitions=7	generated=7	groups=3	guards=5	set=7	emit=8	timer=0	cancel=0	reason=none
+behavior	approval-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=2	emit=2	timer=0	cancel=0	reason=none
+behavior	approval-inbox-flow-impl	class=impl-shipped-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=2	emit=1	timer=0	cancel=0	reason=none
+behavior	call-step-flow-impl	class=impl-shipped-stored	status=emitted	transitions=3	generated=3	groups=3	guards=0	set=1	emit=1	timer=0	cancel=0	reason=none
+behavior	outbound-call-flow-impl	class=impl-shipped-stored	status=emitted	transitions=7	generated=7	groups=4	guards=3	set=3	emit=6	timer=0	cancel=0	reason=none
+behavior	webhook-delivery-flow-impl	class=impl-target-stored	status=emitted	transitions=3	generated=3	groups=2	guards=1	set=8	emit=2	timer=0	cancel=0	reason=none
+behavior	scheduled-publication-flow-impl	class=impl-target-stored	status=emitted	transitions=3	generated=3	groups=2	guards=1	set=3	emit=1	timer=0	cancel=0	reason=none
+behavior	inbound-signature-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=2	emit=2	timer=0	cancel=0	reason=none
+behavior	mail-enqueue-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=2	guards=0	set=2	emit=1	timer=0	cancel=0	reason=none
+behavior	mail-attempt-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=1	guards=4	set=8	emit=6	timer=0	cancel=0	reason=none
+behavior	mail-quota-flow-impl	class=impl-target-stored	status=emitted	transitions=5	generated=5	groups=1	guards=4	set=6	emit=5	timer=0	cancel=0	reason=none
+behavior	mail-provider-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=2	guards=0	set=4	emit=1	timer=0	cancel=0	reason=none
+behavior	mail-log-read-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=2	emit=2	timer=0	cancel=0	reason=none
+behavior	sender-domain-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=3	guards=1	set=4	emit=2	timer=0	cancel=0	reason=none
+behavior	mail-render-flow-impl	class=impl-target-stored	status=emitted	transitions=1	generated=1	groups=1	guards=0	set=3	emit=1	timer=0	cancel=0	reason=none
+behavior	delivery-report-flow-impl	class=impl-target-stored	status=emitted	transitions=3	generated=3	groups=1	guards=2	set=5	emit=2	timer=0	cancel=0	reason=none
+behavior	audience-mail-flow-impl	class=impl-target-stored	status=emitted	transitions=3	generated=3	groups=2	guards=1	set=4	emit=3	timer=0	cancel=0	reason=none
+behavior	tenant-suspension-flow-impl	class=impl-target-stored	status=emitted	transitions=5	generated=5	groups=4	guards=2	set=4	emit=3	timer=0	cancel=0	reason=none
+behavior	write-quota-flow-impl	class=impl-shipped-stored	status=emitted	transitions=4	generated=4	groups=1	guards=4	set=4	emit=4	timer=0	cancel=0	reason=none
+behavior	plan-change-flow-impl	class=impl-target-stored	status=emitted	transitions=3	generated=3	groups=1	guards=3	set=4	emit=3	timer=0	cancel=0	reason=none
+behavior	connection-quota-flow-impl	class=impl-shipped-stored	status=emitted	transitions=4	generated=4	groups=1	guards=4	set=2	emit=4	timer=0	cancel=0	reason=none
+behavior	bootstrap-credential-flow-impl	class=impl-target-stored	status=emitted	transitions=7	generated=7	groups=7	guards=0	set=3	emit=6	timer=0	cancel=0	reason=none
+behavior	placement-choice-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=2	set=4	emit=2	timer=0	cancel=0	reason=none
+behavior	tenant-deletion-flow-impl	class=impl-target-stored	status=emitted	transitions=7	generated=7	groups=7	guards=0	set=4	emit=4	timer=0	cancel=0	reason=none
+behavior	backup-key-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=2	set=2	emit=2	timer=0	cancel=0	reason=none
+behavior	runtime-credential-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=3	guards=2	set=4	emit=2	timer=0	cancel=0	reason=none
+behavior	export-restore-flow-impl	class=impl-target-stored	status=emitted	transitions=5	generated=5	groups=4	guards=2	set=5	emit=2	timer=0	cancel=0	reason=none
+behavior	point-in-time-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=3	guards=2	set=5	emit=2	timer=0	cancel=0	reason=none
+behavior	kernel-upgrade-flow-impl	class=impl-target-stored	status=emitted	transitions=3	generated=3	groups=2	guards=2	set=3	emit=2	timer=0	cancel=0	reason=none
+behavior	placement-switch-flow-impl	class=impl-target-stored	status=emitted	transitions=6	generated=6	groups=4	guards=4	set=6	emit=0	timer=0	cancel=0	reason=none
+behavior	schema-change-flow-impl	class=impl-target-stored	status=emitted	transitions=7	generated=7	groups=6	guards=2	set=9	emit=5	timer=0	cancel=0	reason=none
+behavior	layout-rollout-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=1	guards=4	set=6	emit=0	timer=0	cancel=0	reason=none
+behavior	staging-promotion-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=3	guards=2	set=4	emit=2	timer=0	cancel=0	reason=none
+behavior	field-change-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=3	guards=2	set=8	emit=2	timer=0	cancel=0	reason=none
+behavior	draft-save-flow-impl	class=impl-shipped-stored	status=emitted	transitions=3	generated=3	groups=2	guards=2	set=5	emit=2	timer=0	cancel=0	reason=none
+behavior	workflow-version-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=3	guards=2	set=7	emit=1	timer=0	cancel=0	reason=none
+behavior	scheduled-job-check-flow-impl	class=impl-target-stored	status=emitted	transitions=3	generated=3	groups=2	guards=2	set=6	emit=2	timer=0	cancel=0	reason=none
+behavior	template-proposal-flow-impl	class=impl-target-stored	status=emitted	transitions=5	generated=5	groups=5	guards=0	set=3	emit=4	timer=0	cancel=0	reason=none
+behavior	import-flow-impl	class=impl-target-stored	status=emitted	transitions=5	generated=5	groups=2	guards=4	set=8	emit=0	timer=0	cancel=0	reason=none
+behavior	samlv-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=0	emit=2	timer=0	cancel=0	reason=none
+behavior	oidcv-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=0	emit=2	timer=0	cancel=0	reason=none
+behavior	oidcs-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=0	emit=2	timer=0	cancel=0	reason=none
+behavior	fedp-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=0	emit=2	timer=0	cancel=0	reason=none
+behavior	fedc-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=0	emit=2	timer=0	cancel=0	reason=none
+behavior	fedl-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=0	emit=2	timer=0	cancel=0	reason=none
+behavior	prov-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=0	emit=2	timer=0	cancel=0	reason=none
+behavior	idpa-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=0	emit=2	timer=0	cancel=0	reason=none
+behavior	tokiss-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=0	emit=2	timer=0	cancel=0	reason=none
+behavior	tokact-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=0	emit=2	timer=0	cancel=0	reason=none
+behavior	tokint-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=0	emit=2	timer=0	cancel=0	reason=none
+behavior	stepup-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=0	emit=2	timer=0	cancel=0	reason=none
+behavior	facg-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=0	emit=2	timer=0	cancel=0	reason=none
+behavior	realm-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=0	emit=2	timer=0	cancel=0	reason=none
+behavior	auditk-flow-impl	class=impl-shipped-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=0	emit=2	timer=0	cancel=0	reason=none
+behavior	ppreg-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=0	emit=2	timer=0	cancel=0	reason=none
+behavior	ppauth-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=0	emit=2	timer=0	cancel=0	reason=none
+behavior	asrt-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=0	emit=2	timer=0	cancel=0	reason=none
+behavior	session-lifetime-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=3	guards=1	set=3	emit=3	timer=0	cancel=0	reason=none
+behavior	second-factor-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=2	guards=2	set=0	emit=4	timer=0	cancel=0	reason=none
+behavior	recovery-flow-impl	class=impl-target-stored	status=emitted	transitions=5	generated=5	groups=3	guards=2	set=3	emit=5	timer=0	cancel=0	reason=none
+behavior	code-spend-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=2	guards=3	set=2	emit=4	timer=0	cancel=0	reason=none
+behavior	mfp-limit-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=2	guards=3	set=5	emit=3	timer=0	cancel=0	reason=none
+behavior	lea-limit-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=2	guards=3	set=5	emit=3	timer=0	cancel=0	reason=none
+behavior	leb-limit-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=2	guards=3	set=5	emit=3	timer=0	cancel=0	reason=none
+behavior	sus-limit-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=2	guards=3	set=5	emit=3	timer=0	cancel=0	reason=none
+behavior	tcl-limit-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=2	guards=3	set=5	emit=3	timer=0	cancel=0	reason=none
+behavior	realm-rate-flow-impl	class=impl-target-stored	status=emitted	transitions=5	generated=5	groups=3	guards=3	set=5	emit=2	timer=0	cancel=0	reason=none
+behavior	idp-outage-flow-impl	class=impl-target-stored	status=emitted	transitions=4	generated=4	groups=3	guards=1	set=0	emit=3	timer=0	cancel=0	reason=none
+behavior	provider-keys-flow-impl	class=impl-target-stored	status=emitted	transitions=3	generated=3	groups=1	guards=2	set=1	emit=4	timer=0	cancel=0	reason=none
+behavior	idp-offer-flow-impl	class=impl-target-stored	status=emitted	transitions=1	generated=1	groups=1	guards=0	set=2	emit=1	timer=0	cancel=0	reason=none
+behavior	first-sign-in-role-flow-impl	class=impl-target-stored	status=emitted	transitions=1	generated=1	groups=1	guards=0	set=2	emit=1	timer=0	cancel=0	reason=none
+behavior	token-verifier-flow-impl	class=impl-target-stored	status=emitted	transitions=5	generated=5	groups=2	guards=3	set=4	emit=4	timer=0	cancel=0	reason=none
+behavior	signing-key-flow-impl	class=impl-target-stored	status=emitted	transitions=5	generated=5	groups=3	guards=3	set=5	emit=2	timer=0	cancel=0	reason=none
+behavior	signup-notice-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=0	emit=3	timer=0	cancel=0	reason=none
+behavior	new-device-flow-impl	class=impl-target-stored	status=emitted	transitions=2	generated=2	groups=1	guards=1	set=0	emit=3	timer=0	cancel=0	reason=none
