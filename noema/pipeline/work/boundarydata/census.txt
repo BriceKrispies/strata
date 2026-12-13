@@ -1,0 +1,513 @@
+Strata boundary-data census (WG-6895; supersedes the DATA-ONLY-SEED-NOTES decisions in work/boundary/census.txt)
+source: C:\Users\owner\AppData\Local\Temp\opencode\strata-spec-full.json
+helpers: convert.py (pascal/snake/nl_str/render_ty/con_term/con_option/ty_able/Refuse), imported read-only
+type-name collisions with existing native tree: 0
+
+== general decisions ==
+ module strata.types in one file (strata-boundarydata.nl): types + closed value defs; no strata.fn fragment needed.
+ main type per section $Spec<Singular>; value def $spec_<section>_<snake(id)>() returning that ADT.
+ cross-reference id strings stay str (own ids, contract/capability/meter/record/screen/component ids).
+ JSON ints -> unbounded int; JSON bool/str keep their types; duration/window texts stay str.
+ enum-ized: identifier-like closed vocabularies (2-12 distinct values in this dump); constructors pascal(value), alphabetical.
+   singleton domains stay str (featureFlag default=off, quota error=throttled, liveBinding refresh=whole,
+   retry backoff.kind=exponential, validation unit=bytes, language operator result texts incl. operand:1).
+ absent key -> option None; present key -> Some (absent/present distinction preserved, e.g. capabilities.core).
+ field order = first-appearance union order in the dump; names are snake_case renderings of JSON keys (camelCase/kebab folded).
+ renames: forms.fields[].derive -> derive_from (declarator word avoided). Kept as-is (probe-checked): from/to/of/in/case/type/then/on/default/result.
+ nested objects -> ADTs; unions for copies.freshness, languages operands[], liveBindings when.any[];
+   key-varying string bags (forms/actions arguments, then.arguments, onSuccess view/params) -> map(str,str) via std.map.of_entries.
+ derives: eq/cmp by local greatest-fixpoint able logic mirroring convert.py (all types here are able: no bytes).
+ FALLBACK (JSON-text str for an object/list value): none in any section. Every object/list value in the dump
+   is an ADT, union, enum, map(str,str), or array of those/str/int/bool. str fields below hold spec strings,
+   not serialised objects (evidence per section in STR-TYPED lines).
+
+== components -> SpecComponent (def $spec_component_<id>) ==
+ items: 57; typed value defs emitted: 57; refused: 0; fallback fields: 0
+ types emitted (5): SpecComponentCategory, SpecComponentTrustZone, SpecComponentImplementationStatus, SpecComponentImplementation, SpecComponent
+ consumer (WG-6883 census): backend/contracts.rs trait per implementedBy component; backend/routes.rs per-component routes/client; deploy.rs manifests
+ design: implementation is a nested ADT (status enum; notes/language/modules optional); category and trustZone are enums; ref optional (56/57).
+ enum fields: category->SpecComponentCategory, trustZone->SpecComponentTrustZone, implementation.status->SpecComponentImplementationStatus
+ str-typed (spec strings, not fallback): purpose/responsibilities/notes are prose strings as in the dump.
+ shape census:
+   item.id: present 57/57 [str:57]
+   item.name: present 57/57 [str:57]
+   item.category: present 57/57 [str:57]
+   item.purpose: present 57/57 [str:57]
+   item.responsibilities: present 57/57 [list:57]
+   item.trustZone: present 57/57 [str:57]
+   item.ref: present 56/57 [str:56]
+   item.implementation: present 57/57 [obj:57]
+  nested implementation (obj, 57):
+     implementation.status: present 57/57 [str:57]
+     implementation.notes: present 26/57 [str:26]
+     implementation.language: present 1/57 [str:1]
+     implementation.modules: present 1/57 [list:1]
+
+== relationships -> SpecRelationship (def $spec_relationship_<id>) ==
+ items: 174; typed value defs emitted: 174; refused: 0; fallback fields: 0
+ types emitted (2): SpecRelationshipKind, SpecRelationship
+ consumer (WG-6883 census): deploy.rs deployment manifests only
+ design: kind enum (10 values); from/to are component-id strings; label optional (1/174).
+ enum fields: kind->SpecRelationshipKind
+ shape census:
+   item.id: present 174/174 [str:174]
+   item.kind: present 174/174 [str:174]
+   item.from: present 174/174 [str:174]
+   item.to: present 174/174 [str:174]
+   item.description: present 174/174 [str:174]
+   item.label: present 1/174 [str:1]
+
+== copies -> SpecCopy (def $spec_copy_<id>) ==
+ items: 31; typed value defs emitted: 31; refused: 0; fallback fields: 0
+ types emitted (5): SpecCopyUnit, SpecCopyScope, SpecCopyFreshness, SpecCopyErasure, SpecCopy
+ consumer (WG-6883 census): layers.rs only (product-file section-name validation); no backend consumes it
+ design: freshness is the TextBound|NumericBound union (bound str without unit, or bound int with unit; unit present iff bound is int on all 31); erasure is a struct with optional bound/unit/source; scope and unit are enums.
+ enum fields: scope->SpecCopyScope, freshness.unit/erasure.unit->SpecCopyUnit
+ str-typed (spec strings, not fallback): freshness TextBound.bound is a prose/keyword bound string (zero/declared/pinned/…), part of the union, not serialised JSON.
+ shape census:
+   item.id: present 31/31 [str:31]
+   item.name: present 31/31 [str:31]
+   item.of: present 31/31 [list:31]
+   item.heldBy: present 31/31 [str:31]
+   item.scope: present 31/31 [str:31]
+   item.freshness: present 31/31 [obj:31]
+   item.description: present 31/31 [str:31]
+   item.erasure: present 31/31 [obj:31]
+   item.fields: present 13/31 [list:13]
+   item.dependsOnAuthority: present 15/31 [bool:15]
+  nested freshness (obj, 31):
+     freshness.bound: present 31/31 [int:12,str:19]
+     freshness.mechanism: present 31/31 [str:31]
+     freshness.source: present 31/31 [str:31]
+     freshness.unit: present 12/31 [str:12]
+  nested erasure (obj, 31):
+     erasure.point: present 31/31 [str:31]
+     erasure.bound: present 19/31 [int:19]
+     erasure.unit: present 19/31 [str:19]
+     erasure.source: present 22/31 [str:22]
+ union evidence freshness: bound types {'int-bound': 12, 'str-bound': 19}; unit present iff bound is int: True -> TextBound|NumericBound
+
+== capabilities -> SpecCapability (def $spec_capability_<id>) ==
+ items: 127; typed value defs emitted: 127; refused: 0; fallback fields: 0
+ types emitted (1): SpecCapability
+ consumer (WG-6883 census): backend/access_model.rs constant tables in the routes module; catalogue.rs
+ design: This is the specc constant table as typed values: one def per capability. core is option(bool): present-and-true on 126, absent on placement-dedicated.
+ shape census:
+   item.id: present 127/127 [str:127]
+   item.name: present 127/127 [str:127]
+   item.description: present 127/127 [str:127]
+   item.core: present 126/127 [bool:126]
+   item.source: present 3/127 [str:3]
+
+== quotas -> SpecQuota (def $spec_quota_<id>) ==
+ items: 65; typed value defs emitted: 65; refused: 0; fallback fields: 0
+ types emitted (3): SpecQuotaScope, SpecQuotaOnExceed, SpecQuota
+ consumer (WG-6883 census): backend/quotas.rs (Quota/MeteredQuota constants + Quota::check) over prelude types
+ design: One def per quota (the constants quotas.rs tabulates). scope/onExceed enums; limit/window optional (absent together on the one metered quota q-deliver-view-session, which carries meter instead); error present on 30/65 (always throttled, kept str as a singleton domain).
+ enum fields: scope->SpecQuotaScope, onExceed->SpecQuotaOnExceed
+ str-typed (spec strings, not fallback): window/error are strings (error is throttled on the 30 items that carry it).
+ shape census:
+   item.id: present 65/65 [str:65]
+   item.description: present 65/65 [str:65]
+   item.scope: present 65/65 [str:65]
+   item.contract: present 65/65 [str:65]
+   item.limit: present 64/65 [int:64]
+   item.window: present 64/65 [str:64]
+   item.onExceed: present 65/65 [str:65]
+   item.error: present 30/65 [str:30]
+   item.heldBy: present 65/65 [str:65]
+   item.meter: present 1/65 [str:1]
+
+== plans -> SpecPlan (def $spec_plan_<id>) ==
+ items: 3; typed value defs emitted: 3; refused: 0; fallback fields: 0
+ types emitted (2): SpecPlanAllowance, SpecPlan
+ consumer (WG-6883 census): backend/access_model.rs plan-entitlement constant tables
+ design: allowances[] is a nested ADT: meter str, limit/window/description/unlimited optional (enterprise allowances carry unlimited instead of limit).
+ str-typed (spec strings, not fallback): window/description are strings.
+ shape census:
+   item.id: present 3/3 [str:3]
+   item.name: present 3/3 [str:3]
+   item.description: present 3/3 [str:3]
+   item.capabilities: present 3/3 [list:3]
+   item.source: present 3/3 [str:3]
+   item.allowances: present 3/3 [list:3]
+  nested allowances[] (obj elements, 24):
+     allowances[].meter: present 24/24 [str:24]
+     allowances[].limit: present 18/24 [int:18]
+     allowances[].window: present 9/24 [str:9]
+     allowances[].description: present 14/24 [str:14]
+     allowances[].unlimited: present 6/24 [bool:6]
+
+== grants -> SpecGrant (def $spec_grant_<id>) ==
+ items: 1; typed value defs emitted: 1; refused: 0; fallback fields: 0
+ types emitted (1): SpecGrant
+ consumer (WG-6883 census): backend/access_model.rs constant tables
+ design: Single platform grant template as a typed value.
+ shape census:
+   item.id: present 1/1 [str:1]
+   item.name: present 1/1 [str:1]
+   item.description: present 1/1 [str:1]
+   item.issuer: present 1/1 [str:1]
+   item.grantee: present 1/1 [str:1]
+   item.capabilities: present 1/1 [list:1]
+   item.perTenant: present 1/1 [bool:1]
+   item.source: present 1/1 [str:1]
+   item.maxDuration: present 1/1 [str:1]
+
+== delegations -> SpecDelegation (def $spec_delegation_<id>) ==
+ items: 3; typed value defs emitted: 3; refused: 0; fallback fields: 0
+ types emitted (1): SpecDelegation
+ consumer (WG-6883 census): backend/access_model.rs constant tables
+ design: from/to are token-scope/component id strings; source optional (2/3).
+ shape census:
+   item.id: present 3/3 [str:3]
+   item.name: present 3/3 [str:3]
+   item.description: present 3/3 [str:3]
+   item.from: present 3/3 [str:3]
+   item.to: present 3/3 [str:3]
+   item.capabilities: present 3/3 [list:3]
+   item.source: present 2/3 [str:2]
+
+== tokenScopes -> SpecTokenScope (def $spec_token_scope_<id>) ==
+ items: 2; typed value defs emitted: 2; refused: 0; fallback fields: 0
+ types emitted (1): SpecTokenScope
+ consumer (WG-6883 census): backend/access_model.rs (spec.token_scopes) constant tables; load.rs IR
+ design: Capability lists stay array(str) of capability ids (cross-refs).
+ shape census:
+   item.id: present 2/2 [str:2]
+   item.name: present 2/2 [str:2]
+   item.description: present 2/2 [str:2]
+   item.capabilities: present 2/2 [list:2]
+   item.source: present 1/2 [str:1]
+
+== featureFlags -> SpecFeatureFlag (def $spec_feature_flag_<id>) ==
+ items: 1; typed value defs emitted: 1; refused: 0; fallback fields: 0
+ types emitted (1): SpecFeatureFlag
+ consumer (WG-6883 census): backend/routes.rs + backend/access_model.rs flag-rollout tables
+ design: default stays str (only value off in the dump; singleton domain, no enum invented).
+ str-typed (spec strings, not fallback): default is the string off (singleton domain).
+ shape census:
+   item.id: present 1/1 [str:1]
+   item.name: present 1/1 [str:1]
+   item.description: present 1/1 [str:1]
+   item.gates: present 1/1 [list:1]
+   item.default: present 1/1 [str:1]
+   item.source: present 1/1 [str:1]
+
+== validations -> SpecValidation (def $spec_validation_<id>) ==
+ items: 4; typed value defs emitted: 4; refused: 0; fallback fields: 0
+ types emitted (2): SpecValidationRule, SpecValidation
+ consumer (WG-6883 census): backend/validations.rs validate() impls on contract request and record types
+ design: rule enum (pattern/required/maxLength); pattern/max_length/unit optional by rule; unit stays str (only bytes).
+ enum fields: rule->SpecValidationRule
+ str-typed (spec strings, not fallback): pattern is a regex string; unit is bytes (singleton).
+ shape census:
+   item.id: present 4/4 [str:4]
+   item.description: present 4/4 [str:4]
+   item.contract: present 4/4 [str:4]
+   item.input: present 4/4 [str:4]
+   item.rule: present 4/4 [str:4]
+   item.pattern: present 2/4 [str:2]
+   item.message: present 4/4 [str:4]
+   item.maxLength: present 1/4 [int:1]
+   item.unit: present 1/4 [str:1]
+
+== languages -> SpecLanguage (def $spec_language_<id>) ==
+ items: 1; typed value defs emitted: 1; refused: 0; fallback fields: 0
+ types emitted (13): SpecLanguageShape, SpecLanguageScopeKind, SpecLanguageOperatorCaseField, SpecLanguageOperatorSyntaxForm, SpecLanguageOperatorSyntaxAssoc, SpecLanguageOperatorNulls, SpecLanguageScopeAttribute, SpecLanguageScope, SpecLanguageOperatorCase, SpecLanguageOperatorSyntax, SpecLanguageOperand, SpecLanguageOperator, SpecLanguage
+ consumer (WG-6883 census): language.rs + function/* (the expression-language definition)
+ design: Typed faithfully as data only (no evaluator semantics; WG-6890): scopes with optional value/attributes, operators with optional case/result and syntax token/precedence/assoc, operands[] as Shape|AnyOf over the shape enum. operator.variant and result stay str (variant names; results include operand:1/operand:2, which are not shapes).
+ enum fields: shapes[]/anyShape/scopes[].attributes[].shape/operands shape tokens->SpecLanguageShape, scopes[].kind->SpecLanguageScopeKind, operators[].case.field->SpecLanguageOperatorCaseField, operators[].syntax.form->SpecLanguageOperatorSyntaxForm, operators[].syntax.assoc->SpecLanguageOperatorSyntaxAssoc, operators[].nulls->SpecLanguageOperatorNulls
+ str-typed (spec strings, not fallback): ast/values are type-name references (expr/value); variant/result/primitive/token are name strings; description is prose.
+ shape census:
+   item.id: present 1/1 [str:1]
+   item.name: present 1/1 [str:1]
+   item.ast: present 1/1 [str:1]
+   item.values: present 1/1 [str:1]
+   item.shapes: present 1/1 [list:1]
+   item.anyShape: present 1/1 [str:1]
+   item.scopes: present 1/1 [list:1]
+   item.operators: present 1/1 [list:1]
+   item.description: present 1/1 [str:1]
+  nested scopes[] (obj elements, 7):
+     scopes[].name: present 7/7 [str:7]
+     scopes[].kind: present 7/7 [str:7]
+     scopes[].value: present 3/7 [str:3]
+     scopes[].attributes: present 3/7 [list:3]
+  nested scopes[].attributes[] (obj elements, 15):
+       scopes[].attributes[].name: present 15/15 [str:15]
+       scopes[].attributes[].shape: present 15/15 [str:15]
+  nested operators[] (obj elements, 42):
+     operators[].name: present 42/42 [str:42]
+     operators[].variant: present 42/42 [str:42]
+     operators[].case: present 19/42 [obj:19]
+     operators[].syntax: present 42/42 [obj:42]
+     operators[].operands: present 42/42 [list:42]
+     operators[].result: present 40/42 [str:40]
+     operators[].nulls: present 42/42 [str:42]
+     operators[].primitive: present 42/42 [str:42]
+  nested operators[].case (obj, 19):
+       operators[].case.field: present 19/19 [str:19]
+       operators[].case.value: present 19/19 [str:19]
+  nested operators[].syntax (obj, 42):
+       operators[].syntax.form: present 42/42 [str:42]
+       operators[].syntax.token: present 40/42 [str:40]
+       operators[].syntax.precedence: present 13/42 [int:13]
+       operators[].syntax.assoc: present 12/42 [str:12]
+ union evidence operators[].operands[] element types: {'list': 13, 'str': 35} (str = one shape name, list = choice of shapes) -> Shape|AnyOf
+
+== screens -> SpecScreen (def $spec_screen_<id>) ==
+ items: 17; typed value defs emitted: 17; refused: 0; fallback fields: 0
+ types emitted (5): SpecScreenAuth, SpecScreenNavArea, SpecScreenNavVisibleTo, SpecScreenLocal, SpecScreen
+ consumer (WG-6883 census): bundle_ui.rs / web_screens.rs / web_kernel.rs UI bundle code
+ design: auth/navArea/navVisibleTo enums; nav* fields, query, signIn, local, onEnter, viewOutputs optional; local[] is a nested ADT; viewOutputs/onEnter/query are arrays of spec strings (descriptor texts, not objects).
+ enum fields: auth->SpecScreenAuth, navArea->SpecScreenNavArea, navVisibleTo->SpecScreenNavVisibleTo
+ str-typed (spec strings, not fallback): route/kind/viewName/title/viewOutputs[]/onEnter[]/query[] are spec strings (viewOutputs are descriptor texts, not objects).
+ shape census:
+   item.id: present 17/17 [str:17]
+   item.name: present 17/17 [str:17]
+   item.route: present 17/17 [str:17]
+   item.viewModel: present 17/17 [str:17]
+   item.kind: present 17/17 [str:17]
+   item.auth: present 17/17 [str:17]
+   item.description: present 17/17 [str:17]
+   item.viewName: present 17/17 [str:17]
+   item.title: present 17/17 [str:17]
+   item.navLabel: present 6/17 [str:6]
+   item.navOrder: present 6/17 [int:6]
+   item.navArea: present 6/17 [str:6]
+   item.navVisibleTo: present 6/17 [str:6]
+   item.navCurrent: present 6/17 [list:6]
+   item.query: present 2/17 [list:2]
+   item.signIn: present 1/17 [bool:1]
+   item.local: present 3/17 [list:3]
+   item.onEnter: present 4/17 [list:4]
+   item.viewOutputs: present 4/17 [list:4]
+  nested local[] (obj elements, 4):
+     local[].name: present 4/4 [str:4]
+     local[].type: present 4/4 [str:4]
+
+== forms -> SpecForm (def $spec_form_<id>) ==
+ items: 12; typed value defs emitted: 12; refused: 0; fallback fields: 0
+ types emitted (12): SpecFormControl, SpecFormOnErrorShow, SpecFormFieldOption, SpecFormFieldOptionsFrom, SpecFormFieldInitialWhere, SpecFormFieldInitial, SpecFormField, SpecFormNavigate, SpecFormOnSuccess, SpecFormOnError, SpecFormThen, SpecForm
+ consumer (WG-6883 census): bundle_ui.rs / web_kernel.rs UI bundle code
+ design: fields[] nested ADT (control enum; initial/options/optionsFrom optional nested ADTs; derive renamed derive_from); onSuccess navigate/view, then and top-level arguments are typed structs/maps (view and arguments are map(str,str) – keys vary per form, values are all strings).
+ enum fields: fields[].control->SpecFormControl, onError.show->SpecFormOnErrorShow
+ str-typed (spec strings, not fallback): labels/submitLabel/toast/announce and path/expression strings in initial/arguments are spec strings; argument values are expression texts held in map(str,str).
+ shape census:
+   item.id: present 12/12 [str:12]
+   item.screen: present 12/12 [str:12]
+   item.contract: present 12/12 [str:12]
+   item.fields: present 12/12 [list:12]
+   item.submitLabel: present 12/12 [str:12]
+   item.onSuccess: present 12/12 [obj:12]
+   item.onError: present 12/12 [obj:12]
+   item.then: present 1/12 [obj:1]
+   item.arguments: present 6/12 [obj:6]
+  nested fields[] (obj elements, 72):
+     fields[].name: present 72/72 [str:72]
+     fields[].input: present 72/72 [str:72]
+     fields[].label: present 72/72 [str:72]
+     fields[].control: present 72/72 [str:72]
+     fields[].normalize: present 1/72 [str:1]
+     fields[].derive: present 2/72 [str:2]
+     fields[].transform: present 2/72 [str:2]
+     fields[].until: present 2/72 [str:2]
+     fields[].optionsFrom: present 14/72 [obj:14]
+     fields[].initial: present 46/72 [obj:46]
+     fields[].options: present 6/72 [list:6]
+  nested fields[].optionsFrom (obj, 14):
+       fields[].optionsFrom.path: present 14/14 [str:14]
+       fields[].optionsFrom.value: present 12/14 [str:12]
+       fields[].optionsFrom.label: present 12/14 [str:12]
+  nested fields[].initial (obj, 46):
+       fields[].initial.path: present 46/46 [str:46]
+       fields[].initial.where: present 2/46 [obj:2]
+       fields[].initial.value: present 2/46 [str:2]
+       fields[].initial.join: present 4/46 [str:4]
+  nested fields[].options[] (obj elements, 42):
+       fields[].options[].value: present 42/42 [str:42]
+       fields[].options[].label: present 42/42 [str:42]
+  nested onSuccess (obj, 12):
+     onSuccess.toast: present 11/12 [str:11]
+     onSuccess.navigate: present 9/12 [obj:9]
+     onSuccess.view: present 7/12 [obj:7]
+  nested onError (obj, 12):
+     onError.show: present 12/12 [str:12]
+     onError.announce: present 7/12 [str:7]
+  nested then (obj, 1):
+     then.contract: present 1/1 [str:1]
+     then.arguments: present 1/1 [obj:1]
+  nested arguments (obj, 6):
+     arguments.article: present 4/6 [str:4]
+     arguments.expected-version: present 5/6 [str:5]
+     arguments.status: present 2/6 [str:2]
+     arguments.publication: present 1/6 [str:1]
+     arguments.challenge: present 1/6 [str:1]
+     arguments.token: present 1/6 [str:1]
+
+== actions -> SpecAction (def $spec_action_<id>) ==
+ items: 8; typed value defs emitted: 8; refused: 0; fallback fields: 0
+ types emitted (8): SpecActionOnErrorShow, SpecActionAuth, SpecActionOnSuccessNavigate, SpecActionOnSuccess, SpecActionOnError, SpecActionAlsoOn, SpecActionResult, SpecAction
+ consumer (WG-6883 census): bundle_ui.rs / web_kernel.rs UI bundle code
+ design: UI actions (distinct from strata.types.Action; this type is SpecAction). onSuccess/onError/result/alsoOn nested ADTs; arguments is map(str,str).
+ enum fields: onError.show->SpecActionOnErrorShow, alsoOn.auth->SpecActionAuth
+ str-typed (spec strings, not fallback): labels/toasts/prefixes/confirm texts and argument expression values (map(str,str)) are spec strings.
+ shape census:
+   item.id: present 8/8 [str:8]
+   item.screen: present 8/8 [str:8]
+   item.label: present 8/8 [str:8]
+   item.contract: present 8/8 [str:8]
+   item.onSuccess: present 8/8 [obj:8]
+   item.onError: present 8/8 [obj:8]
+   item.alsoOn: present 2/8 [obj:2]
+   item.form: present 2/8 [str:2]
+   item.arguments: present 5/8 [obj:5]
+   item.result: present 2/8 [obj:2]
+   item.forEach: present 3/8 [str:3]
+   item.uiName: present 3/8 [str:3]
+   item.uiMarker: present 3/8 [str:3]
+   item.uiRowKey: present 3/8 [str:3]
+   item.uiLabelKey: present 3/8 [str:3]
+   item.confirm: present 1/8 [str:1]
+   item.confirmAnnounce: present 1/8 [str:1]
+   item.uiAsk: present 1/8 [str:1]
+  nested onSuccess (obj, 8):
+     onSuccess.navigate: present 1/8 [obj:1]
+     onSuccess.toast: present 5/8 [str:5]
+  nested onError (obj, 8):
+     onError.show: present 8/8 [str:8]
+     onError.prefix: present 4/8 [str:4]
+  nested alsoOn (obj, 2):
+     alsoOn.auth: present 2/2 [str:2]
+  nested arguments (obj, 5):
+     arguments.markdown: present 2/5 [str:2]
+     arguments.article: present 3/5 [str:3]
+     arguments.expected-version: present 3/5 [str:3]
+     arguments.title: present 2/5 [str:2]
+     arguments.slug: present 2/5 [str:2]
+     arguments.body: present 2/5 [str:2]
+     arguments.status: present 2/5 [str:2]
+  nested result (obj, 2):
+     result.into: present 2/2 [str:2]
+     result.output: present 2/2 [str:2]
+
+== liveBindings -> SpecLiveBinding (def $spec_live_binding_<id>) ==
+ items: 46; typed value defs emitted: 46; refused: 0; fallback fields: 0
+ types emitted (3): SpecLiveBindingCondition, SpecLiveBindingWhen, SpecLiveBinding
+ consumer (WG-6883 census): bundle_ui.rs / web_kernel.rs UI bundle code
+ design: when.any[] elements are Text(expr) | In(value,in); refresh stays str (only whole in the dump).
+ enum fields: (none enum-ized; refresh=whole only)
+ str-typed (spec strings, not fallback): Text(expr) holds the when expression string verbatim; refresh is whole (singleton).
+ shape census:
+   item.id: present 46/46 [str:46]
+   item.screen: present 46/46 [str:46]
+   item.event: present 46/46 [str:46]
+   item.refresh: present 46/46 [str:46]
+   item.when: present 14/46 [obj:14]
+  nested when (obj, 14):
+     when.any: present 14/14 [list:14]
+ union evidence when.any[] element types: {'obj': 14, 'str': 28} over 14 when objects -> Text|In
+
+== errorMessages -> SpecErrorMessage (def $spec_error_message_<id>) ==
+ items: 18; typed value defs emitted: 18; refused: 0; fallback fields: 0
+ types emitted (2): SpecErrorMessageOn, SpecErrorMessage
+ consumer (WG-6883 census): bundle_ui.rs UI bundle code
+ design: on enum (check/error); kinds/field/description/fallback/appliesTo optional.
+ enum fields: on->SpecErrorMessageOn
+ str-typed (spec strings, not fallback): text may be a ${…} template string as in the dump.
+ shape census:
+   item.id: present 18/18 [str:18]
+   item.on: present 18/18 [str:18]
+   item.kinds: present 13/18 [list:13]
+   item.text: present 18/18 [str:18]
+   item.field: present 5/18 [str:5]
+   item.description: present 6/18 [str:6]
+   item.fallback: present 1/18 [str:1]
+   item.appliesTo: present 7/18 [list:7]
+
+== retentions -> SpecRetention (def $spec_retention_<id>) ==
+ items: 67; typed value defs emitted: 67; refused: 0; fallback fields: 0
+ types emitted (2): SpecRetentionThen, SpecRetention
+ consumer (WG-6883 census): backend/retentions.rs RETENTIONS table + anonymise() methods on record types
+ design: One def per retention (the RETENTIONS table as typed values). then enum (delete/anonymise); until/keepFor are alternative ends, both optional; fields/minimum/suspendedBy optional.
+ enum fields: then->SpecRetentionThen
+ str-typed (spec strings, not fallback): until is an event id string; keepFor/minimum are duration texts.
+ shape census:
+   item.id: present 67/67 [str:67]
+   item.description: present 67/67 [str:67]
+   item.record: present 67/67 [str:67]
+   item.until: present 59/67 [str:59]
+   item.then: present 67/67 [str:67]
+   item.source: present 65/67 [str:65]
+   item.keepFor: present 8/67 [str:8]
+   item.fields: present 2/67 [list:2]
+   item.minimum: present 1/67 [str:1]
+   item.suspendedBy: present 1/67 [list:1]
+
+== retries -> SpecRetry (def $spec_retry_<id>) ==
+ items: 1; typed value defs emitted: 1; refused: 0; fallback fields: 0
+ types emitted (5): SpecRetryClassifyAction, SpecRetryBackoff, SpecRetryClassify, SpecRetryServerDelay, SpecRetry
+ consumer (WG-6883 census): backend/retries.rs RetryPolicy constants + wait_after()
+ design: Single RetryPolicy constant as a typed value; backoff/classify[]/serverDelay nested ADTs; backoff.kind stays str (only exponential).
+ enum fields: classify[].action->SpecRetryClassifyAction (backoff.kind stays str: exponential only)
+ str-typed (spec strings, not fallback): base/cap/timeout/max are duration texts; status is a status-class string (4xx/429/…); backoff.kind is exponential (singleton).
+ shape census:
+   item.id: present 1/1 [str:1]
+   item.description: present 1/1 [str:1]
+   item.contract: present 1/1 [str:1]
+   item.attempts: present 1/1 [int:1]
+   item.backoff: present 1/1 [obj:1]
+   item.idempotencyKey: present 1/1 [str:1]
+   item.timeout: present 1/1 [str:1]
+   item.classify: present 1/1 [list:1]
+   item.serverDelay: present 1/1 [obj:1]
+   item.source: present 1/1 [str:1]
+  nested backoff (obj, 1):
+     backoff.kind: present 1/1 [str:1]
+     backoff.base: present 1/1 [str:1]
+     backoff.cap: present 1/1 [str:1]
+  nested classify[] (obj elements, 4):
+     classify[].status: present 4/4 [str:4]
+     classify[].action: present 4/4 [str:4]
+  nested serverDelay (obj, 1):
+     serverDelay.from: present 1/1 [str:1]
+     serverDelay.max: present 1/1 [str:1]
+
+== meters -> SpecMeter (def $spec_meter_<id>) ==
+ items: 8; typed value defs emitted: 8; refused: 0; fallback fields: 0
+ types emitted (2): SpecMeterKind, SpecMeter
+ consumer (WG-6883 census): no direct specc consumer (referenced by id from quotas and plan allowances)
+ design: Catalogue other sections reference by id; kind enum (rate/level).
+ enum fields: kind->SpecMeterKind
+ shape census:
+   item.id: present 8/8 [str:8]
+   item.name: present 8/8 [str:8]
+   item.kind: present 8/8 [str:8]
+   item.unit: present 8/8 [str:8]
+
+== roles -> SpecRole (def $spec_role_<id>) ==
+ items: 34; typed value defs emitted: 34; refused: 0; fallback fields: 0
+ types emitted (2): SpecRoleLevel, SpecRole
+ consumer (WG-6883 census): backend/access_model.rs + backend/routes.rs auth tables; bundle.rs
+ design: One def per role (the auth tables). level enum; capabilities/holders are array(str) of ids.
+ enum fields: level->SpecRoleLevel
+ shape census:
+   item.id: present 34/34 [str:34]
+   item.name: present 34/34 [str:34]
+   item.description: present 34/34 [str:34]
+   item.level: present 34/34 [str:34]
+   item.holders: present 34/34 [list:34]
+   item.capabilities: present 34/34 [list:34]
+   item.source: present 20/34 [str:20]
+
+== presentations ==
+ ABSENT from dump; emitted 0; refused 0 [ABSENT-SECTION]
+ consumer: bundle.rs / bundle_ui.rs / layers.rs product-file handling only; absent from the platform dump
+ reason: not a platform section in this dump (0 items); product files may declare it as views (layers.rs PRODUCT_SECTIONS)
+
+== summary ==
+ typed items emitted: 680; refused: 0; fallback fields: 0; absent sections: presentations
+ sections typed: components, relationships, copies, capabilities, quotas, plans, grants, delegations, tokenScopes, featureFlags, validations, languages, screens, forms, actions, liveBindings, errorMessages, retentions, retries, meters, roles
+ refusal reasons: (none)
+ types emitted in file: 78 (27 enums, 48 structs, 3 unions)

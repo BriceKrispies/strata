@@ -1,0 +1,800 @@
+WG-6884 format(...) census
+=========================
+
+Method: see census.py docstring. Pass A (AST walk) is exhaustive;
+Pass B (typed) = convert.Elab.elab(arg, None, env) with a tolerant env,
+syntactic fallback where that refuses.
+
+functions in dump: 364
+parse failures: 0
+format ops (Pass A): 545
+  in bodies: 440   in let exprs: 105
+  (earlier grep count 440 = bodies only; 440 + 105 let-expr ops = 545;
+   raw substring count of 'format(' over bodies+lets is also 545, confirming Pass A.)
+functions containing format: 141
+placeholders total: 848
+  display: 836
+  debug: 10
+  json: 2
+non-literal first argument: 0
+arity mismatches (holes != args-1): 0
+format texts with stray braces in literal pieces: 18
+  (specc/Exegra scan, NOT Rust escaping: '{{}}' = '{' + hole + '}',
+   and 'Ledger { unit: {} }' contains literal braces around a hole.)
+  request-text [body] 'Ledger { unit: {} }'
+  need-debug [body] 'Record { object: ObjectTypeId("{}"), id: RecordId({}) }'
+  need-debug [body] 'ByField { object: ObjectTypeId("{}"), field: FieldId("{}"), value: {} }'
+  need-debug [body] 'PageOf { object: ObjectTypeId("{}"), after: {:?}, limit: {} }'
+  need-debug [body] 'ByFields { object: ObjectTypeId("{}"), fields: {{}} }'
+  need-debug [body] 'IndexPage { object: ObjectTypeId("{}"), field: FieldId("{}"), lower: IndexBound { value: {}, inclusive: {} }, upper: IndexBound { value: {}, inclusive: {} }, descending: {}, after: {}, limit: {} }'
+  need-debug [body] 'Some(IndexPosition { value: {}, id: RecordId({}) })'
+  need-debug [body] 'PairPage { object: ObjectTypeId("{}"), field: FieldId("{}"), value: {}, order: {:?}, descending: {}, after: {}, limit: {} }'
+  need-debug [body] 'Some(IndexPosition { value: {}, id: RecordId({}) })'
+  need-debug [body] 'Account { account: LedgerAccountId({}) }'
+  need-debug [body] 'EntryByKey { account: LedgerAccountId({}), key: {:?} }'
+  need-debug [body] 'Entries { account: LedgerAccountId({}), after: {:?}, limit: {} }'
+  need-debug [body] 'Ranked { unit: LedgerUnit("{}"), scope: LedgerScope("{}"), order: {:?}, offset: {}, limit: {} }'
+  need-debug [body] 'UnitUsed { unit: LedgerUnit("{}") }'
+  need-debug [body] 'PoolUsed { pool: LedgerPoolName("{}") }'
+  need-debug [body] 'Limit { owner: {:?}, unit: LedgerUnit("{}"), scope: LedgerScope("{}") }'
+  need-debug [body] 'Expiring { unit: LedgerUnit("{}"), cutoff: {}, limit: {} }'
+  resource-debug [body] 'Ledger { unit: {} }'
+
+ops by placeholder count: {1: 322, 2: 165, 3: 46, 4: 8, 5: 2, 7: 1, 9: 1}
+
+== display (836) by rendered type ==
+   308  str [elab]
+   110  adt(strata.types.ObjectTypeId, []) [elab]
+    37  adt(strata.types.FieldId, []) [elab]
+    37  adt(strata.types.RoleId, []) [elab]
+    35  u64 [elab]
+    31  untyped [none]
+    29  adt(strata.types.LedgerUnit, []) [elab]
+    27  adt(strata.types.WorkflowId, []) [elab]
+    23  adt(strata.types.RecordId, []) [elab]
+    17  adt(strata.types.SettingId, []) [elab]
+    15  adt(strata.types.PrincipalId, []) [elab]
+    12  str [synth]
+    12  adt(strata.types.ConstraintId, []) [elab]
+    10  adt(strata.types.PolicyId, []) [elab]
+    10  adt(strata.types.QueryId, []) [elab]
+    10  adt(strata.types.CapabilityName, []) [elab]
+     9  u32 [elab]
+     9  adt(strata.types.LedgerPoolName, []) [elab]
+     9  adt(strata.types.SettingLevel, []) [elab]
+     8  i64 [elab]
+     8  adt(strata.types.SeparationId, []) [elab]
+     7  bool [elab]
+     6  adt(strata.types.TriggerId, []) [elab]
+     6  adt(strata.types.TenantOperationId, []) [elab]
+     6  int [elab]
+     6  adt(strata.types.TemplateId, []) [elab]
+     5  adt(strata.types.StepName, []) [elab]
+     4  adt(strata.types.ViewId, []) [elab]
+     4  adt(strata.types.TenantId, []) [elab]
+     4  adt(strata.types.TeamId, []) [elab]
+     4  adt(strata.types.InvitationId, []) [elab]
+     4  adt(strata.types.LedgerAmount, []) [elab]
+     3  adt(strata.types.LedgerAccountId, []) [elab]
+     3  adt(strata.types.ProductId, []) [elab]
+     2  adt(strata.types.LedgerScope, []) [elab]
+     2  adt(strata.types.Timestamp, []) [elab]
+     1  f64 [elab]
+     1  adt(strata.types.StateRevision, []) [elab]
+     1  adt(strata.types.SchemaVersion, []) [elab]
+     1  u64 [synth]
+-- display by class label --
+   320  builtin:string(base=('str',))
+   110  named:object-type-id(kind=id,repr=('b', 'string'),base=('str',))
+    37  named:field-id(kind=id,repr=('b', 'string'),base=('str',))
+    37  named:role-id(kind=id,repr=('b', 'string'),base=('str',))
+    36  builtin:u64(base=('int', 'u64'))
+    31  untyped
+    29  named:ledger-unit(kind=id,repr=('b', 'string'),base=('str',))
+    27  named:workflow-id(kind=id,repr=('b', 'string'),base=('str',))
+    23  named:record-id(kind=id,repr=('b', 'u64'),base=('int', 'u64'))
+    17  named:setting-id(kind=id,repr=('b', 'string'),base=('str',))
+    15  named:principal-id(kind=id,repr=('b', 'string'),base=('str',))
+    12  named:constraint-id(kind=id,repr=('b', 'string'),base=('str',))
+    10  named:policy-id(kind=id,repr=('b', 'string'),base=('str',))
+    10  named:query-id(kind=id,repr=('b', 'string'),base=('str',))
+    10  named:capability-name(kind=id,repr=('b', 'string'),base=('str',))
+     9  builtin:u32(base=('int', 'u32'))
+     9  named:ledger-pool-name(kind=id,repr=('b', 'string'),base=('str',))
+     9  named:setting-level(kind=enum,repr=None,base=('other',))
+     8  builtin:i64(base=('int', 'i64'))
+     8  named:separation-id(kind=id,repr=('b', 'string'),base=('str',))
+     7  builtin:bool(base=('bool',))
+     6  named:trigger-id(kind=id,repr=('b', 'string'),base=('str',))
+     6  named:tenant-operation-id(kind=id,repr=('b', 'string'),base=('str',))
+     6  builtin:int(base=('int', 'int'))
+     6  named:template-id(kind=id,repr=('b', 'string'),base=('str',))
+     5  named:step-name(kind=id,repr=('b', 'string'),base=('str',))
+     4  named:view-id(kind=id,repr=('b', 'string'),base=('str',))
+     4  named:tenant-id(kind=id,repr=('b', 'string'),base=('str',))
+     4  named:team-id(kind=id,repr=('b', 'string'),base=('str',))
+     4  named:invitation-id(kind=id,repr=('b', 'string'),base=('str',))
+     4  named:ledger-amount(kind=scalar,repr=('b', 'i64'),base=('int', 'i64'))
+     3  named:ledger-account-id(kind=id,repr=('b', 'uuid'),base=('str',))
+     3  named:product-id(kind=id,repr=('b', 'string'),base=('str',))
+     2  named:ledger-scope(kind=scalar,repr=('b', 'string'),base=('str',))
+     2  builtin:timestamp(base=('int', 'i64'))
+     1  builtin:f64(base=('float', 'f64'))
+     1  named:state-revision(kind=id,repr=('b', 'u64'),base=('int', 'u64'))
+     1  named:schema-version(kind=id,repr=('b', 'u64'),base=('int', 'u64'))
+-- display by argument node kind --
+   759  ref
+    43  call
+    16  op
+    11  match
+     4  num
+     1  bin
+     1  field
+     1  if
+
+== debug (10) by rendered type ==
+     5  str [elab]
+     1  option(adt(strata.types.RecordId, [])) [elab]
+     1  option(u64) [elab]
+     1  adt(strata.types.LedgerOrder, []) [elab]
+     1  adt(strata.types.LedgerOwner, []) [elab]
+     1  adt(strata.types.LedgerLimit, []) [elab]
+-- debug by class label --
+     5  builtin:string(base=('str',))
+     1  option(base=('other',),elem=adt(strata.types.RecordId, []))
+     1  option(base=('other',),elem=u64)
+     1  named:ledger-order(kind=enum,repr=None,base=('other',))
+     1  named:ledger-owner(kind=union,repr=None,base=('other',))
+     1  named:ledger-limit(kind=struct,repr=None,base=('other',))
+-- debug by argument node kind --
+    10  ref
+
+== json (2) by rendered type ==
+     2  str [elab]
+-- json by class label --
+     2  builtin:string(base=('str',))
+-- json by argument node kind --
+     2  ref
+
+== untyped placeholders (elab and synth both failed) ==
+count: 31
+  constraint-checks [body] hole=display node=ref elab_reason=unresolved-ref-e arg=('ref', ['e'])
+  defaults [body] hole=display node=ref elab_reason=unresolved-ref-e arg=('ref', ['e'])
+  object-problems [let:field-problems] hole=display node=ref elab_reason=unresolved-ref-e arg=('ref', ['e'])
+  object-problems [let:field-problems] hole=display node=ref elab_reason=unresolved-ref-e arg=('ref', ['e'])
+  object-problems [body] hole=display node=ref elab_reason=unresolved-ref-e arg=('ref', ['e'])
+  policy-problems [let:p4] hole=display node=ref elab_reason=unresolved-ref-e arg=('ref', ['e'])
+  workflow-problems [body] hole=display node=ref elab_reason=unresolved-ref-e arg=('ref', ['e'])
+  workflow-problems [body] hole=display node=ref elab_reason=unresolved-ref-e arg=('ref', ['e'])
+  query-problems [body] hole=display node=ref elab_reason=unresolved-ref-e arg=('ref', ['e'])
+  query-problems [body] hole=display node=ref elab_reason=unresolved-ref-e arg=('ref', ['e'])
+  coerce-fields [body] hole=display node=ref elab_reason=unresolved-ref-m arg=('ref', ['m'])
+  workflow-step [body] hole=display node=ref elab_reason=unresolved-ref-e arg=('ref', ['e'])
+  workflow-step [body] hole=display node=ref elab_reason=unresolved-ref-err arg=('ref', ['err'])
+  change-schema [body] hole=display node=ref elab_reason='NoneType' object is not subscriptable arg=('ref', ['x', 'object'])
+  change-schema [body] hole=display node=ref elab_reason='NoneType' object is not subscriptable arg=('ref', ['x', 'id'])
+  change-schema [body] hole=display node=ref elab_reason='NoneType' object is not subscriptable arg=('ref', ['x', 'object'])
+  change-schema [body] hole=display node=ref elab_reason='NoneType' object is not subscriptable arg=('ref', ['x', 'id'])
+  change-schema [body] hole=display node=ref elab_reason='NoneType' object is not subscriptable arg=('ref', ['x', 'check', 'rule'])
+  scope-predicate-problem [body] hole=display node=ref elab_reason=unresolved-ref-e arg=('ref', ['e'])
+  scope-predicate-problem [body] hole=display node=ref elab_reason=unresolved-ref-e arg=('ref', ['e'])
+  scoped-role-problems [let:uniq] hole=display node=ref elab_reason='NoneType' object is not subscriptable arg=('ref', ['x', 'principal'])
+  scoped-role-problems [let:uniq] hole=display node=ref elab_reason='NoneType' object is not subscriptable arg=('ref', ['x', 'role'])
+  scoped-role-problems [let:uniq] hole=display node=ref elab_reason='NoneType' object is not subscriptable arg=('ref', ['x', 'object'])
+  scoped-role-problems [body] hole=display node=ref elab_reason='NoneType' object is not subscriptable arg=('ref', ['a', 'principal'])
+  scoped-role-problems [body] hole=display node=ref elab_reason='NoneType' object is not subscriptable arg=('ref', ['a', 'role'])
+  scoped-role-problems [body] hole=display node=ref elab_reason='NoneType' object is not subscriptable arg=('ref', ['a', 'object'])
+  scoped-role-problems [body] hole=display node=ref elab_reason='NoneType' object is not subscriptable arg=('ref', ['a', 'role'])
+  scoped-role-problems [body] hole=display node=ref elab_reason='NoneType' object is not subscriptable arg=('ref', ['a', 'principal'])
+  scoped-role-problems [body] hole=display node=ref elab_reason='NoneType' object is not subscriptable arg=('ref', ['a', 'object'])
+  expr-problem [body] hole=display node=ref elab_reason=unresolved-ref-err arg=('ref', ['err'])
+  truth-problem [body] hole=display node=ref elab_reason=unresolved-ref-err arg=('ref', ['err'])
+
+== typed-source split ==
+  elab: 804
+  none: 31
+  synth: 13
+
+Limits of Pass B (read before quoting type counts):
+- elab(arg, None, env) cannot type expected-driven constructs (bare
+  enum-variant refs, Some(...), null, []); those use the syntactic
+  fallback, which knows declared param/let/field types and call
+  returns but not binder element types when the source is untyped.
+- match/binder env types are derived from the scrutinee/source type
+  as convert computes it; if that fails, binders get ty=None and
+  their uses fall back to syntax (often untyped).
+- elab() may refuse on unrelated subterm problems inside a larger
+  argument expression (e.g. an inner op convert does not handle);
+  the synth fallback then classifies by the outermost node shape.
+- Rendered types use convert.render_ty; 'ty(...)' labels are types
+  render_ty refuses, kept verbatim.
+
+== disposition by hole (format_op.classify; 'ok' = translated, else refusal name) ==
+-- display --
+   804  ok
+    31  untyped
+     1  format-display-float-f64
+-- debug --
+    10  ok
+-- json --
+     2  ok
+refused/untyped placeholders (fn, hole, rendered type, reason):
+  constraint-checks display UNTYPED node=ref elab=unresolved-ref-e
+  defaults display UNTYPED node=ref elab=unresolved-ref-e
+  object-problems display UNTYPED node=ref elab=unresolved-ref-e
+  object-problems display UNTYPED node=ref elab=unresolved-ref-e
+  object-problems display UNTYPED node=ref elab=unresolved-ref-e
+  policy-problems display UNTYPED node=ref elab=unresolved-ref-e
+  workflow-problems display UNTYPED node=ref elab=unresolved-ref-e
+  workflow-problems display UNTYPED node=ref elab=unresolved-ref-e
+  query-problems display UNTYPED node=ref elab=unresolved-ref-e
+  query-problems display UNTYPED node=ref elab=unresolved-ref-e
+  json-number-text display f64 -> format-display-float-f64
+  coerce-fields display UNTYPED node=ref elab=unresolved-ref-m
+  workflow-step display UNTYPED node=ref elab=unresolved-ref-e
+  workflow-step display UNTYPED node=ref elab=unresolved-ref-err
+  change-schema display UNTYPED node=ref elab='NoneType' object is not subscriptable
+  change-schema display UNTYPED node=ref elab='NoneType' object is not subscriptable
+  change-schema display UNTYPED node=ref elab='NoneType' object is not subscriptable
+  change-schema display UNTYPED node=ref elab='NoneType' object is not subscriptable
+  change-schema display UNTYPED node=ref elab='NoneType' object is not subscriptable
+  scope-predicate-problem display UNTYPED node=ref elab=unresolved-ref-e
+  scope-predicate-problem display UNTYPED node=ref elab=unresolved-ref-e
+  scoped-role-problems display UNTYPED node=ref elab='NoneType' object is not subscriptable
+  scoped-role-problems display UNTYPED node=ref elab='NoneType' object is not subscriptable
+  scoped-role-problems display UNTYPED node=ref elab='NoneType' object is not subscriptable
+  scoped-role-problems display UNTYPED node=ref elab='NoneType' object is not subscriptable
+  scoped-role-problems display UNTYPED node=ref elab='NoneType' object is not subscriptable
+  scoped-role-problems display UNTYPED node=ref elab='NoneType' object is not subscriptable
+  scoped-role-problems display UNTYPED node=ref elab='NoneType' object is not subscriptable
+  scoped-role-problems display UNTYPED node=ref elab='NoneType' object is not subscriptable
+  scoped-role-problems display UNTYPED node=ref elab='NoneType' object is not subscriptable
+  expr-problem display UNTYPED node=ref elab=unresolved-ref-err
+  truth-problem display UNTYPED node=ref elab=unresolved-ref-err
+
+== all format texts (fn, where, text) ==
+request-text	body	'{} on {}'	holes=['display', 'display']
+request-text	body	'Object(ObjectTypeId("{}"))'	holes=['display']
+request-text	body	'Ledger { unit: {} }'	holes=['display']
+request-text	body	'Some(LedgerUnit("{}"))'	holes=['display']
+policy-step	let:rule	'policy:{}'	holes=['display']
+field-type-scalar-name	body	'reference<{}>'	holes=['display']
+field-type-name	body	'list<{}>'	holes=['display']
+value-debug-leaf	body	'Bool({})'	holes=['display']
+value-debug-leaf	body	'Int({})'	holes=['display']
+value-debug-leaf	body	'Str("{}")'	holes=['display']
+value-debug-leaf	body	'Time({})'	holes=['display']
+value-debug-leaf	body	'Ref(RecordId({}))'	holes=['display']
+value-debug	body	'List([{}])'	holes=['display']
+need-debug	body	'Record { object: ObjectTypeId("{}"), id: RecordId({}) }'	holes=['display', 'display']
+need-debug	body	'ByField { object: ObjectTypeId("{}"), field: FieldId("{}"), value: {} }'	holes=['display', 'display', 'display']
+need-debug	body	'AllOf(ObjectTypeId("{}"))'	holes=['display']
+need-debug	body	'PageOf { object: ObjectTypeId("{}"), after: {:?}, limit: {} }'	holes=['display', 'debug', 'display']
+need-debug	body	'ByFields { object: ObjectTypeId("{}"), fields: {{}} }'	holes=['display', 'display']
+need-debug	body	'FieldId("{}"): {}'	holes=['display', 'display']
+need-debug	body	'{}, FieldId("{}"): {}'	holes=['display', 'display', 'display']
+need-debug	body	'IndexPage { object: ObjectTypeId("{}"), field: FieldId("{}"), lower: IndexBound { value: {}, inclusive: {} }, upper: IndexBound { value: {}, inclusive: {} }, descending: {}, after: {}, limit: {} }'	holes=['display', 'display', 'display', 'display', 'display', 'display', 'display', 'display', 'display']
+need-debug	body	'Some(IndexPosition { value: {}, id: RecordId({}) })'	holes=['display', 'display']
+need-debug	body	'PairPage { object: ObjectTypeId("{}"), field: FieldId("{}"), value: {}, order: {:?}, descending: {}, after: {}, limit: {} }'	holes=['display', 'display', 'display', 'debug', 'display', 'display', 'display']
+need-debug	body	'Some(IndexPosition { value: {}, id: RecordId({}) })'	holes=['display', 'display']
+need-debug	body	'Ledger({})'	holes=['display']
+need-debug	body	'Account { account: LedgerAccountId({}) }'	holes=['display']
+need-debug	body	'EntryByKey { account: LedgerAccountId({}), key: {:?} }'	holes=['display', 'debug']
+need-debug	body	'Entries { account: LedgerAccountId({}), after: {:?}, limit: {} }'	holes=['display', 'debug', 'display']
+need-debug	body	'Ranked { unit: LedgerUnit("{}"), scope: LedgerScope("{}"), order: {:?}, offset: {}, limit: {} }'	holes=['display', 'display', 'debug', 'display', 'display']
+need-debug	body	'UnitUsed { unit: LedgerUnit("{}") }'	holes=['display']
+need-debug	body	'PoolUsed { pool: LedgerPoolName("{}") }'	holes=['display']
+need-debug	body	'Limit { owner: {:?}, unit: LedgerUnit("{}"), scope: LedgerScope("{}") }'	holes=['debug', 'display', 'display']
+need-debug	body	'Expiring { unit: LedgerUnit("{}"), cutoff: {}, limit: {} }'	holes=['display', 'display', 'display']
+need-debug	body	'Summary({:?})'	holes=['debug']
+insufficient	body	'the snapshot does not cover {}'	holes=['display']
+unknown-field-checks	body	'field:{}.{}'	holes=['display', 'display']
+field-step	let:at	'{}.{}'	holes=['display', 'display']
+field-step	body	'required:{}'	holes=['display']
+field-step	body	'required:{}'	holes=['display']
+field-step	body	'type:{}'	holes=['display']
+field-step	body	'expected {}, found {}'	holes=['display', 'display']
+field-step	body	'type:{}'	holes=['display']
+field-step	body	'unique:{}'	holes=['display']
+field-step	body	'record {} already has this value'	holes=['display']
+field-step	body	'unique:{}'	holes=['display']
+field-step	body	'unique:{}'	holes=['display']
+field-step	body	'reference:{}'	holes=['display']
+field-step	body	'{} {} exists'	holes=['display', 'display']
+field-step	body	'reference:{}'	holes=['display']
+field-step	body	'{} {} does not exist'	holes=['display', 'display']
+workflow-checks	body	'workflow_state:{}'	holes=['display']
+workflow-checks	body	'{} is a state'	holes=['display']
+workflow-checks	body	'workflow_state:{}'	holes=['display']
+workflow-checks	body	'{} is not a state'	holes=['display']
+constraint-checks	body	'constraint:{}.{}'	holes=['display', 'display']
+constraint-checks	body	'{} [{}]'	holes=['display', 'display']
+constraint-checks	body	'{}: {}'	holes=['display', 'display']
+validation-into-result	body	'{}: {}'	holes=['display', 'display']
+draft-reject	body	'intent:{}'	holes=['display']
+defaults	body	'default:{}.{}'	holes=['display', 'display']
+defaults	body	'default of {}: {}'	holes=['display', 'display']
+object-problems	let:field-problems	'{}.{}'	holes=['display', 'display']
+object-problems	let:field-problems	'{}: refers to unknown object type {}'	holes=['display', 'display']
+object-problems	let:field-problems	'{}: nested lists are not supported'	holes=['display']
+object-problems	let:field-problems	'{}: a list field cannot be unique'	holes=['display']
+object-problems	let:field-problems	'{}: default: {}'	holes=['display', 'display']
+object-problems	let:field-problems	'{}: read is {}, not a truth value'	holes=['display', 'display']
+object-problems	let:field-problems	'{}: read: {}'	holes=['display', 'display']
+object-problems	let:retention-problems	'{}: a type with a personal field must declare retention (D-6584)'	holes=['display']
+object-problems	body	'{}.{}: constraint is {}, not a truth value'	holes=['display', 'display', 'display']
+object-problems	body	'{}.{}: {}'	holes=['display', 'display', 'display']
+policy-problems	let:at	'policy {}'	holes=['display']
+policy-problems	let:p1	'{}: unknown role {}'	holes=['display', 'display']
+policy-problems	let:p1	'{}: the owner role needs no policy'	holes=['display']
+policy-problems	let:p2	'{}: unknown object type {}'	holes=['display', 'display']
+policy-problems	let:p3	'{}: action {} does not fit the resource'	holes=['display', 'display']
+policy-problems	let:p4	'{}: a policy on every object cannot read fields'	holes=['display']
+policy-problems	let:p4	'{}: {}'	holes=['display', 'display']
+workflow-problems	let:at	'workflow {}'	holes=['display']
+workflow-problems	body	'{}: unknown object type {}'	holes=['display', 'display']
+workflow-problems	body	'{}: field {} is not a string'	holes=['display', 'display']
+workflow-problems	body	'{}: unknown field {}'	holes=['display', 'display']
+workflow-problems	body	'{}: no initial state'	holes=['display']
+workflow-problems	body	'{}.{}: guard: {}'	holes=['display', 'display', 'display']
+workflow-problems	body	'{}.{}: sets unknown field {}'	holes=['display', 'display', 'display']
+workflow-problems	body	'{}.{}: sets {}, the field of another workflow of {}: a transition may not assign it'	holes=['display', 'display', 'display', 'display']
+workflow-problems	body	'{}.{}: sets {} to a value that is not a string literal: a workflow field takes only a state written as a literal'	holes=['display', 'display', 'display']
+workflow-problems	body	'{}.{}: set {}: {}'	holes=['display', 'display', 'display', 'display']
+workflow-problems	body	'{}.{}: sets {} to {}, which is not a state of the workflow {}'	holes=['display', 'display', 'display', 'display', 'display']
+query-problems	let:at	'query {}'	holes=['display']
+query-problems	body	'{}: unknown object type {}'	holes=['display', 'display']
+query-problems	body	'{}: filter: {}'	holes=['display', 'display']
+query-problems	body	'{}: order: {}'	holes=['display', 'display']
+section-problems	let:here	'{}.{}'	holes=['display', 'display']
+section-problems	body	'{}: unknown query {}'	holes=['display', 'display']
+section-problems	body	'{}: query has no parameter {}'	holes=['display', 'display']
+section-problems	body	'{}: section {} is not single'	holes=['display', 'display']
+section-problems	body	'{}: section {} itself depends on a section'	holes=['display', 'display']
+section-problems	body	'{}: unknown section {}'	holes=['display', 'display']
+section-problems	body	'{}: {} is not a reference field'	holes=['display', 'display']
+section-problems	body	'{}: {} is not a string field'	holes=['display', 'display']
+view-problems	let:at	'view {}'	holes=['display']
+view-problems	let:p1	'{}: route must start with /'	holes=['display']
+view-problems	let:p1	'{}: route {} is already taken'	holes=['display', 'display']
+json-number-text	body	'{}'	holes=['display']
+json-number-text	body	'{}'	holes=['display']
+json-number-text	body	'{}'	holes=['display']
+json-leaf-text	body	'{}'	holes=['display']
+json-leaf-text	body	'"{}"'	holes=['display']
+json-text	body	'"{}":{}'	holes=['display', 'display']
+coerce-mismatch	body	'expected {}, got {}'	holes=['display', 'display']
+coerce-scalar	body	'not a UTC timestamp: "{}"'	holes=['display']
+coerce-scalar	body	'unknown record key {}'	holes=['display']
+coerce-fields	body	'{} has no field {}'	holes=['display', 'display']
+coerce-fields	body	'{}: {}'	holes=['display', 'display']
+principal-debug	body	'User(PrincipalId("{}"))'	holes=['display']
+resource-debug	body	'Object(ObjectTypeId("{}"))'	holes=['display']
+resource-debug	body	'Ledger { unit: {} }'	holes=['display']
+resource-debug	body	'Some(LedgerUnit("{}"))'	holes=['display']
+revision-debug	body	'Some(StateRevision({}))'	holes=['display']
+string-set-debug	body	'"{}"'	holes=['display']
+string-set-debug	body	'"{}"'	holes=['display']
+policy-check-text	body	'{} where {}'	holes=['display', 'display']
+policy-check-text	body	'{} where {} and {}'	holes=['display', 'display', 'display']
+policy-check-text	body	'{} is false'	holes=['display']
+policy-check-text	body	'{} is null'	holes=['display']
+policy-check-text	body	'{}: evaluation failed'	holes=['display']
+policy-check-text	body	'no policy grants {}'	holes=['display']
+require	body	'{} may not {} {}'	holes=['display', 'display', 'display']
+check-version	body	'record is at version {}, expected {}'	holes=['display', 'display']
+stored	body	'no {} {}'	holes=['display', 'display']
+initial-refusal	body	'workflow:{}:initial'	holes=['display']
+initial-refusal	body	'a new record must start in one of {}'	holes=['display']
+initial-refusal	body	'{} is not an initial state of {}'	holes=['display', 'display']
+initial-checks	body	'workflow:{}:initial'	holes=['display']
+initial-checks	body	'starts in {}'	holes=['display']
+workflow-step	let:rule	'workflow:{}'	holes=['display']
+workflow-step	body	'{}: guard is not true'	holes=['display']
+workflow-step	body	'{}: guard is not true'	holes=['display']
+workflow-step	body	'{}: {}'	holes=['display', 'display']
+workflow-step	body	'no transition from {} to {}'	holes=['display', 'display']
+workflow-step	body	'{}: set {}: {}'	holes=['display', 'display', 'display']
+workflow-step	body	'{}:{}'	holes=['display', 'display']
+workflow-step	body	'{} -> {}'	holes=['display', 'display']
+update-record	let:fired	'workflow:{}:{}'	holes=['display', 'display']
+delete-record	let:scan	'reference:{}.{}'	holes=['display', 'display']
+delete-record	let:scan	'{} {} still refers to this record'	holes=['display', 'display']
+delete-record	let:scan	'{} {} refers to {} {}'	holes=['display', 'display', 'display', 'display']
+delete-record	let:scan	'cleared on {} {}'	holes=['display', 'display']
+delete-record	let:checked	'constraint:{}'	holes=['display']
+delete-record	let:checked	'{} {} would violate a constraint once cleared'	holes=['display', 'display']
+delete-record	let:checked	'{} {} would violate a constraint when {} {} is deleted'	holes=['display', 'display', 'display', 'display']
+change-member	body	'no role {}'	holes=['display']
+apply-change	body	'define object {}'	holes=['display']
+apply-change	body	'no object type {}'	holes=['display']
+apply-change	body	'redefine field {}.{}'	holes=['display', 'display']
+apply-change	body	'define field {}.{}'	holes=['display', 'display']
+apply-change	body	'no object type {}'	holes=['display']
+apply-change	body	'define relationship {}.{} -> {}'	holes=['display', 'display', 'display']
+apply-change	body	'no object type {}'	holes=['display']
+apply-change	body	'no field {}.{}'	holes=['display', 'display']
+apply-change	body	'remove field {}.{}'	holes=['display', 'display']
+apply-change	body	'no object type {}'	holes=['display']
+apply-change	body	'define constraint {}.{}'	holes=['display', 'display']
+apply-change	body	'no object type {}'	holes=['display']
+apply-change	body	'no constraint {}.{}'	holes=['display', 'display']
+apply-change	body	'remove constraint {}.{}'	holes=['display', 'display']
+apply-change	body	'{} is built in'	holes=['display']
+apply-change	body	'define role {}'	holes=['display']
+apply-change	body	'no role {}'	holes=['display']
+apply-change	body	'define permissions of role {}'	holes=['display']
+apply-change	body	'define policy {}'	holes=['display']
+apply-change	body	'no policy {}'	holes=['display']
+apply-change	body	'remove policy {}'	holes=['display']
+apply-change	body	'define workflow {}'	holes=['display']
+apply-change	body	'no workflow {}'	holes=['display']
+apply-change	body	'remove workflow {}'	holes=['display']
+apply-change	body	'define query {}'	holes=['display']
+apply-change	body	'no query {}'	holes=['display']
+apply-change	body	'remove query {}'	holes=['display']
+apply-change	body	'define view {}'	holes=['display']
+apply-change	body	'no view {}'	holes=['display']
+apply-change	body	'remove view {}'	holes=['display']
+apply-change	body	'define trigger {}'	holes=['display']
+apply-change	body	'no trigger {}'	holes=['display']
+apply-change	body	'remove trigger {}'	holes=['display']
+apply-change	body	'define automation {}'	holes=['display']
+apply-change	body	'no automation {}'	holes=['display']
+apply-change	body	'automation {} is named by trigger {}'	holes=['display', 'display']
+apply-change	body	'remove automation {}'	holes=['display']
+apply-change	body	'define operation {}'	holes=['display']
+apply-change	body	'no operation {}'	holes=['display']
+apply-change	body	'remove operation {}'	holes=['display']
+apply-change	body	'no object type {}'	holes=['display']
+apply-change	body	'define unique constraint {}.{}'	holes=['display', 'display']
+apply-change	body	'no object type {}'	holes=['display']
+apply-change	body	'no unique constraint {}.{}'	holes=['display', 'display']
+apply-change	body	'remove unique constraint {}.{}'	holes=['display', 'display']
+apply-change	body	'define setting {}'	holes=['display']
+apply-change	body	'no setting {}'	holes=['display']
+apply-change	body	'remove setting {}'	holes=['display']
+apply-change	body	'define capability {}'	holes=['display']
+apply-change	body	'no capability {}'	holes=['display']
+apply-change	body	'remove capability {}'	holes=['display']
+apply-change	body	'declare ledger unit {}'	holes=['display']
+apply-change	body	'redeclare ledger unit {}'	holes=['display']
+apply-change	body	'declare ledger pool {}'	holes=['display']
+apply-change	body	'redeclare ledger pool {}'	holes=['display']
+apply-change	body	'set the limits of one account of ledger unit {}'	holes=['display']
+apply-change	body	'{:?}'	holes=['debug']
+apply-change	body	'set the limits of ledger unit {}'	holes=['display']
+apply-change	body	'no ledger unit {}'	holes=['display']
+apply-change	body	'remove ledger unit {}'	holes=['display']
+apply-change	body	'no ledger pool {}'	holes=['display']
+apply-change	body	'remove ledger pool {}'	holes=['display']
+apply-change	body	'remove a limit of one account of ledger unit {}'	holes=['display']
+apply-change	body	'no such limit of ledger unit {}'	holes=['display']
+apply-change	body	'remove a limit of ledger unit {}'	holes=['display']
+apply-change	body	'{} is a separation of the platform, which a tenant does not declare again'	holes=['display']
+apply-change	body	'define separation {}'	holes=['display']
+apply-change	body	'{} is a separation of the platform, which is not removed'	holes=['display']
+apply-change	body	'no separation {}'	holes=['display']
+apply-change	body	'remove separation {}'	holes=['display']
+plan-migration	body	'{}: {}'	holes=['display', 'display']
+change-schema	body	'schema is at version {}, expected {}'	holes=['display', 'display']
+change-schema	body	'{} changes in one schema change is more than the maximum of 200'	holes=['display']
+change-schema	body	'{}/{}'	holes=['display', 'display']
+change-schema	body	'existing:{}/{}:{}'	holes=['display', 'display', 'display']
+change-schema	body	'{} existing record(s) would not conform to the new schema'	holes=['display']
+intent-decision	body	'snapshot is of {}, context names {}'	holes=['display', 'display']
+apply-delta	let:conflict	'delta is based on {}, state is at {}'	holes=['display', 'display']
+apply-delta	let:next	'{}/{}/{}'	holes=['display', 'display', 'display']
+apply-delta	let:next	'{}/{}/{}'	holes=['display', 'display', 'display']
+kernel-read	body	'{} ids in one read is more than the maximum of 200'	holes=['display']
+kernel-read	body	'no object type {}'	holes=['display']
+problem-field	body	'{}:'	holes=['display']
+mutation-fields	body	'no object type {}'	holes=['display']
+mutation-fields	body	'input:{}.{}'	holes=['display', 'display']
+coerce-mutation	let:site	'no site {}'	holes=['display']
+unreadable-as-missing	let:message	'no {} {}'	holes=['display', 'display']
+assemble-view	let:site	'no site {}'	holes=['display']
+assemble-view	let:found	'nothing at {}'	holes=['display']
+object-def	body	'no object type {}'	holes=['display']
+scope-predicate-problem	body	'no object type {}'	holes=['display']
+scope-predicate-problem	body	'a scope predicate is a truth value, not {}'	holes=['display']
+scope-predicate-problem	body	'the scope names a field {} does not declare: {}'	holes=['display', 'display']
+scope-predicate-problem	body	'the scope: {}'	holes=['display']
+scoped-policy-step	let:rule	'policy:{}:scoped:{}'	holes=['display', 'display']
+scoped-step	let:rule	'scope:{}'	holes=['display']
+scoped-step	body	'permission:scoped:{}'	holes=['display']
+duty-pairs-of	body	'{} {} {} {}'	holes=['display', 'display', 'display', 'display']
+duty-pairs-of	body	'{} would hold the role that {} and the role that {}'	holes=['display', 'display', 'display']
+decide-assign-scoped-role	body	'no role {}'	holes=['display']
+decide-assign-scoped-role	body	'the role {} is not narrowed by a scope'	holes=['display']
+decide-assign-scoped-role	body	'the role {} is named by a hold rule, which a scoped assignment does not go through'	holes=['display']
+decide-revoke-scoped-role	body	'no role {}'	holes=['display']
+decide-revoke-scoped-role	body	'{} holds no scoped role {} on {}'	holes=['display', 'display', 'display']
+self-action-problem	body	'{}: self-action field {} is not a field of {}'	holes=['display', 'display', 'display']
+self-action-problem	body	'{}: self-action field {} of {} is not text'	holes=['display', 'display', 'display']
+scoped-role-problems	let:uniq	'{} {} {}'	holes=['display', 'display', 'display']
+scoped-role-problems	let:uniq	'{} {} {}'	holes=['display', 'display', 'display']
+scoped-role-problems	let:uniq	'{} {} {}'	holes=['display', 'display', 'display']
+scoped-role-problems	body	'limit: {} scoped role assignments is more than the maximum of 10000'	holes=['display']
+scoped-role-problems	body	'scoped role {} of {} on {}'	holes=['display', 'display', 'display']
+scoped-role-problems	body	'{}: unknown role'	holes=['display']
+scoped-role-problems	body	'{}: the role is not narrowed by a scope'	holes=['display']
+scoped-role-problems	body	'{}: {}'	holes=['display', 'display']
+scoped-role-problems	body	'{} {} {}'	holes=['display', 'display', 'display']
+scoped-role-problems	body	'{} {} {}'	holes=['display', 'display', 'display']
+scoped-role-problems	body	'scoped role {} of {} on {} is assigned {} times'	holes=['display', 'display', 'display', 'display']
+separation-problems	body	'limit: {} separations is more than the maximum of 200'	holes=['display']
+separation-problems	body	'separation {}'	holes=['display']
+separation-problems	body	'{}: the key is not the id {}'	holes=['display', 'display']
+separation-problems	body	'{}: the id is a separation of the platform'	holes=['display']
+separation-problems	body	'{}: it names the capability {} twice'	holes=['display', 'display']
+separation-side-problems	body	'{}: the {} capability needs a name'	holes=['display', 'display']
+separation-side-problems	body	'{}: capability {} is neither a platform capability nor declared in the tenant'	holes=['display', 'display']
+separation-side-problems	body	'{}: the {} duty needs a sentence'	holes=['display', 'display']
+grant-key	body	'1{} {}'	holes=['display', 'display']
+grant-text	body	'capability {}'	holes=['display']
+grant-text	body	'{}:{}'	holes=['display', 'display']
+may-confer	let:rule	'permission:confer:{}'	holes=['display']
+may-confer	let:powers	'policy {}: {} on {}'	holes=['display', 'display', 'display']
+may-confer	body	'role {} grants no permission'	holes=['display']
+may-confer	body	'holds every permission that role {} grants'	holes=['display']
+may-confer	body	'lacks {} of the {} permissions that role {} grants: {}'	holes=['display', 'display', 'display', 'display']
+require-conferrable	body	'may not confer role {}: {}'	holes=['display', 'display']
+team-principal	body	'team:{}'	holes=['display']
+team-of	body	'no team {}'	holes=['display']
+team-role	body	'no role {}'	holes=['display']
+create-invitation	body	'invitation {} already exists'	holes=['display']
+create-invitation	body	'no role {}'	holes=['display']
+redeem-invitation-intent	body	'no invitation {}'	holes=['display']
+redeem-invitation-intent	body	'already redeemed by {}'	holes=['display']
+redeem-invitation-intent	body	'revoked by {}'	holes=['display']
+redeem-invitation-intent	body	'the issuer may no longer confer {}'	holes=['display']
+revoke-invitation	body	'no invitation {}'	holes=['display']
+query-page-errors	body	'a page size of {} is more than the maximum of 200'	holes=['display']
+named-read	body	'no query {}'	holes=['display']
+named-read	body	'query {} has no parameter {}'	holes=['display', 'display']
+named-read	body	'query {} orders {} records, more than the scan bound of 10000'	holes=['display', 'display']
+named-read	body	'scan-bound:{}'	holes=['display']
+reserved-principal	body	'the principal id {} starts with the reserved prefix team:'	holes=['display']
+reserved-principal	body	'the principal id {} starts with the reserved prefix automation:'	holes=['display']
+reserved-principal	body	'the principal id {} starts with the reserved prefix automation:, which no signed-in person may hold'	holes=['display']
+expr-problem	body	'{}: {}: {}'	holes=['display', 'display', 'display']
+truth-problem	body	'{}: {} is {}, not a truth value'	holes=['display', 'display', 'display']
+truth-problem	body	'{}: {}: {}'	holes=['display', 'display', 'display']
+unique-problems	body	'{}.{}'	holes=['display', 'display']
+unique-problems	body	'{}: a unique constraint names {} fields, not two to four'	holes=['display', 'display']
+unique-problems	body	'{}: unknown field {}'	holes=['display', 'display']
+unique-problems	body	'{}: {} is a list field'	holes=['display', 'display']
+unique-problems	body	'{}: names a field twice'	holes=['display']
+unique-problems	body	'{}: a unique constraint needs a message'	holes=['display']
+unique-step	let:rule	'unique:{}.{}'	holes=['display', 'display']
+unique-step	body	'{}: record {} already has these values'	holes=['display', 'display']
+unique-step	body	'{}: another record already has these values'	holes=['display']
+duplicate-check	let:names	'{}'	holes=['display']
+duplicate-check	let:names	'{}, {}'	holes=['display', 'display']
+duplicate-check	let:found	'records {} and {} have the same values in {}'	holes=['display', 'display', 'display']
+duplicate-check	body	'unique:{}.{}'	holes=['display', 'display']
+trigger-def-problems	let:at	'trigger {}'	holes=['display']
+trigger-def-problems	let:p1	'{}: unknown automation {}'	holes=['display', 'display']
+trigger-def-problems	let:p2	'{}: unknown object type {}'	holes=['display', 'display']
+trigger-def-problems	let:p2	'{}: unknown object type {}'	holes=['display', 'display']
+trigger-def-problems	let:p2	'{}: no workflow of {} has a transition {}'	holes=['display', 'display', 'display']
+trigger-def-problems	let:p2	'{}: unknown object type {}'	holes=['display', 'display']
+trigger-def-problems	let:p2	'{}: names ledger unit {}, which the tenant does not declare'	holes=['display', 'display']
+trigger-def-problems	let:p2	'{}: unknown setting {}'	holes=['display', 'display']
+trigger-problems	body	'limit: {} triggers is more than the maximum of 100'	holes=['display']
+automation-params	body	'{}_{}'	holes=['display', 'display']
+written-problems	body	'{}: unknown object type {}'	holes=['display', 'display']
+written-problems	body	'{}: unknown field {}'	holes=['display', 'display']
+written-problems	body	'{}'	holes=['display']
+automation-step-problems	let:p1	'{}: unknown step {}'	holes=['display', 'display']
+automation-step-problems	let:p2	'{}: retry attempts outside 1 to 10'	holes=['display']
+automation-step-problems	let:mismatch	'{}: a branch names both an object type and a record, or neither'	holes=['display']
+automation-step-problems	let:p3	'{}: names ledger unit {}, which the tenant does not declare'	holes=['display', 'display']
+automation-step-problems	let:p3	'{}: a mail names exactly one of to, address and segment'	holes=['display']
+automation-step-problems	let:p3	'{}: a notice names exactly one of to and segment'	holes=['display']
+automation-step-problems	let:p3	'body {}'	holes=['display']
+automation-step-problems	let:p3	'{}: unknown object type {}'	holes=['display', 'display']
+automation-step-problems	let:p3	'{}: a fan-out batch is from 1 to 100'	holes=['display']
+automation-step-problems	let:p3	'{}: unknown policy {}'	holes=['display', 'display']
+automation-step-problems	let:p3	'input {}'	holes=['display']
+automation-def-problems	let:at	'automation {}'	holes=['display']
+automation-def-problems	let:p1	'{}: the id is taken by a field workflow'	holes=['display']
+automation-def-problems	let:p2	'{}: {} steps is more than the maximum of 50'	holes=['display', 'display']
+automation-def-problems	let:p3	'{}: unknown start step {}'	holes=['display', 'display']
+automation-def-problems	let:p4	'{}: unknown role {}'	holes=['display', 'display']
+automation-def-problems	let:p4	'{}: everyone already holds public'	holes=['display']
+automation-def-problems	let:p6	'{}.{}'	holes=['display', 'display']
+automation-def-problems	let:p7	'{}.{}: cannot be reached from the start step'	holes=['display', 'display']
+operation-step-problems	let:sat	'{}.{}'	holes=['display', 'display']
+operation-step-problems	let:p1	'{}: step {:?} is not a name'	holes=['display', 'debug']
+operation-step-problems	let:p1	'{}: step {} has the name of an input'	holes=['display', 'display']
+operation-step-problems	body	'{}: names ledger unit {}, which the tenant does not declare'	holes=['display', 'display']
+operation-step-problems	body	'{}: a transaction has 2 to 64 legs, not {}'	holes=['display', 'display']
+operation-step-problems	body	'{}: names ledger unit {}, which the tenant does not declare'	holes=['display', 'display']
+operation-def-problems	let:at	'operation {}'	holes=['display']
+operation-def-problems	let:p1	'{}: {} steps is more than the maximum of 16'	holes=['display', 'display']
+operation-def-problems	let:p1	'{}: {} posting steps is more than the maximum of 8'	holes=['display', 'display']
+operation-def-problems	let:p1	'{}: names no invoker'	holes=['display']
+operation-def-problems	let:p1	'{}: unknown role {}'	holes=['display', 'display']
+operation-def-problems	let:p2	'{}: input {:?} is not a name'	holes=['display', 'debug']
+operation-def-problems	let:p2	'{}: input {} refers to unknown object type {}'	holes=['display', 'display', 'display']
+operation-def-problems	let:p2	'{}: input {} is declared twice'	holes=['display', 'display']
+operation-def-problems	let:p3	'{}: unknown subject object type {}'	holes=['display', 'display']
+operation-def-problems	let:p3	'{}: subject input {} is not a reference to {}'	holes=['display', 'display', 'display']
+operation-def-problems	let:p4	'{}: condition {} names no error code'	holes=['display', 'display']
+operation-def-problems	let:p4	'condition {}'	holes=['display']
+operation-def-problems	let:p4	'{}: condition {} is declared twice'	holes=['display', 'display']
+operation-def-problems	let:p5	'{}: step {} is declared twice'	holes=['display', 'display']
+operation-lacks	let:actions	'{} on {}'	holes=['display', 'display']
+operation-lacks	let:actions	'{} on {}'	holes=['display', 'display']
+operation-lacks	let:actions	'{} on {}'	holes=['display', 'display']
+require-capability	let:rule	'permission:capability:{}'	holes=['display']
+require-capability	body	'holds {}'	holes=['display']
+require-capability	body	'does not hold {}'	holes=['display']
+require-capability	body	'the change needs the capability {}'	holes=['display']
+require-operation-powers	let:rule	'operation:{}:definer_powers'	holes=['display']
+require-operation-powers	let:detail	'{}, {}'	holes=['display', 'display']
+require-operation-powers	body	'may not define operation {}: lacks {}'	holes=['display', 'display']
+grant-description	body	'capability {}'	holes=['display']
+grant-description	body	'{}:{}'	holes=['display', 'display']
+widening-added	body	'policy {}: {} on {}'	holes=['display', 'display', 'display']
+widening-lacking	body	'policy {}: {} on {}'	holes=['display', 'display', 'display']
+require-widening	let:rule	'permission:widen:{}'	holes=['display']
+require-widening	let:detail	'{}, {}'	holes=['display', 'display']
+require-widening	body	'holds every power the change adds to role {}'	holes=['display']
+require-widening	body	'may not widen role {}: lacks {}'	holes=['display', 'display']
+apply-meta-change	body	'no object type {}'	holes=['display']
+apply-meta-change	body	'set retention of {}'	holes=['display']
+apply-meta-change	body	'no object type {}'	holes=['display']
+apply-meta-change	body	'{} declares no retention'	holes=['display']
+apply-meta-change	body	'clear retention of {}'	holes=['display']
+apply-meta-change	body	'no object type {}'	holes=['display']
+apply-meta-change	body	'set publication of {}'	holes=['display']
+apply-meta-change	body	'no object type {}'	holes=['display']
+apply-meta-change	body	'{} declares no publication'	holes=['display']
+apply-meta-change	body	'clear publication of {}'	holes=['display']
+apply-meta-change	body	'no object type {}'	holes=['display']
+apply-meta-change	body	'set language field of {} to {}'	holes=['display', 'display']
+apply-meta-change	body	'no object type {}'	holes=['display']
+apply-meta-change	body	'{} declares no language field'	holes=['display']
+apply-meta-change	body	'clear language field of {}'	holes=['display']
+apply-meta-change	body	'no object type {}'	holes=['display']
+apply-meta-change	body	'set translation group of {} to {}'	holes=['display', 'display']
+apply-meta-change	body	'no object type {}'	holes=['display']
+apply-meta-change	body	'{} declares no translation group'	holes=['display']
+apply-meta-change	body	'clear translation group of {}'	holes=['display']
+apply-meta-change	body	'no object type {}'	holes=['display']
+apply-meta-change	body	'remove object {}'	holes=['display']
+apply-meta-change	body	'{} is built in'	holes=['display']
+apply-meta-change	body	'no role {}'	holes=['display']
+apply-meta-change	body	'remove role {}'	holes=['display']
+apply-meta-change	body	'define mail template {}'	holes=['display']
+apply-meta-change	body	'no mail template {}'	holes=['display']
+apply-meta-change	body	'remove mail template {}'	holes=['display']
+apply-meta-change	body	'define notice template {}'	holes=['display']
+apply-meta-change	body	'no notice template {}'	holes=['display']
+apply-meta-change	body	'remove notice template {}'	holes=['display']
+apply-meta-change	body	'define token {}'	holes=['display']
+apply-meta-change	body	'no token {}'	holes=['display']
+apply-meta-change	body	'remove token {}'	holes=['display']
+apply-meta-change	body	'record product {} {}'	holes=['display', 'display']
+apply-meta-change	body	'no product {}'	holes=['display']
+apply-meta-change	body	'remove product {}'	holes=['display']
+apply-meta-change	body	'define interface element {}'	holes=['display']
+apply-meta-change	body	'no interface element {}'	holes=['display']
+apply-meta-change	body	'remove interface element {}'	holes=['display']
+json-string-bytes	body	'{:json}'	holes=['json']
+value-json-bytes-inner	body	'{}'	holes=['display']
+value-json-bytes-inner	body	'{}'	holes=['display']
+value-json-bytes-inner	body	'{}'	holes=['display']
+record-json-bytes	body	'{}'	holes=['display']
+record-json-bytes	body	'{}'	holes=['display']
+record-json-bytes	body	'{}'	holes=['display']
+record-json-bytes	body	'{}'	holes=['display']
+limit-problem-scalar	body	'a string of {} bytes is longer than the maximum of {}'	holes=['display', 'display']
+value-limit-problem	body	'a list of {} items is longer than the maximum of {}'	holes=['display', 'display']
+record-limit-check	body	'limit:record:{}'	holes=['display']
+record-limit-check	body	'a record of {} bytes is larger than the maximum of {}'	holes=['display', 'display']
+limit-step	body	'limit:{}'	holes=['display']
+limit-step	body	'limit:unique:{}'	holes=['display']
+limit-step	body	'a value in a unique field is at most {} bytes encoded'	holes=['display']
+limit-count-problem	body	'limit: {} {} is more than the maximum of {}'	holes=['display', 'display', 'display']
+schema-limit-problems	body	'limit: query {} declares a limit outside 1 to 200'	holes=['display']
+field-count-problem	body	'limit: {} has {} fields, more than the maximum of 100'	holes=['display', 'display']
+role-permission-problems	body	'role {}'	holes=['display']
+role-permission-problems	body	'{}: permissions of an unknown role'	holes=['display']
+role-permission-problems	body	'{}: the owner role holds every permission'	holes=['display']
+role-permission-problems	body	'{}: a capability needs a name'	holes=['display']
+role-permission-problems	body	'{}: {}'	holes=['display', 'display']
+role-permission-problems	body	'{}: permission on unknown object type {}'	holes=['display', 'display']
+role-permission-problems	body	'{}: permission on {} names no action'	holes=['display', 'display']
+team-problems	body	'team {}'	holes=['display']
+team-problems	body	'{}: unknown role {}'	holes=['display', 'display']
+team-problems	body	'{}: everyone already holds public'	holes=['display']
+invitation-problems	body	'invitation {}'	holes=['display']
+invitation-problems	body	'{}: names no address'	holes=['display']
+invitation-problems	body	'{}: unknown role {}'	holes=['display', 'display']
+rule-lookup	body	'{}'	holes=['display']
+rule-lookup	body	'{}'	holes=['display']
+automation-roles	body	'automation:{}'	holes=['display']
+value-canonical-leaf	body	'{}'	holes=['display']
+value-canonical-leaf	body	'{}'	holes=['display']
+value-canonical-leaf	body	'{:json}'	holes=['json']
+value-canonical-leaf	body	'{}'	holes=['display']
+value-canonical-leaf	body	'{}'	holes=['display']
+suspend-lost	body	'automation:{}:suspended'	holes=['display']
+suspend-lost	body	'definer {} may no longer confer role {}: {}'	holes=['display', 'display', 'display']
+trigger-start	body	'automation:{}'	holes=['display']
+decide-run	let:pid	'automation:{}'	holes=['display']
+decide-run	body	'the condition of trigger {} cannot be evaluated'	holes=['display']
+decide-run	body	'hop {} is past the hop limit of {}'	holes=['display', 'display']
+decide-run	body	'the run key of automation {} is null'	holes=['display']
+decide-run	body	'the run key of automation {} cannot be evaluated'	holes=['display']
+decide-trigger	body	'automation {} does not exist'	holes=['display']
+decide-trigger	body	'automation {} is suspended: its definer may not confer role {}'	holes=['display', 'display']
+decide-trigger	body	'automation:{}'	holes=['display']
+setting-override-at	body	'{}/{}/{}'	holes=['display', 'display', 'display']
+setting-type-problem	body	'a {} is not a value of type {}'	holes=['display', 'display']
+setting-type-problem	body	'type {} is not one the kernel holds: bool, i64, string or timestamp (a declared id, scalar or enum type is not held)'	holes=['display']
+resolve-setting	body	'no setting {}'	holes=['display']
+resolve-setting	body	'no setting {}'	holes=['display']
+setting-capability-check	body	'permission:capability:{}'	holes=['display']
+setting-capability-check	body	'holds {}'	holes=['display']
+setting-capability-check	body	'permission:capability:{}'	holes=['display']
+setting-capability-check	body	'a write at the {} level needs the capability {}'	holes=['display', 'display']
+setting-definition-of	body	'no setting {}'	holes=['display']
+setting-level-check	body	'{}'	holes=['display']
+setting-level-check	body	'setting {} takes no override at the {} level: {}'	holes=['display', 'display', 'display']
+setting-subject	body	'a write at the {} level names no team'	holes=['display']
+setting-subject	body	'a write at the {} level names no team'	holes=['display']
+setting-subject	body	'no team {}'	holes=['display']
+setting-subject	body	'a write at the {} level names no team'	holes=['display']
+setting-value-check	body	'setting {}: {}'	holes=['display', 'display']
+setting-revision-check	body	'{}'	holes=['display']
+setting-revision-check	body	'the override of {} is at revision {}, expected {}'	holes=['display', 'display', 'display']
+setting-override-count-check	body	'{} overrides is the maximum of {}'	holes=['display', 'display']
+setting-existence-check	body	'there is no override of {} to remove'	holes=['display']
+setting-effects-step	body	'setting {}: the type changes from {} to {} while overrides of it exist (SET-004)'	holes=['display', 'display', 'display']
+setting-def-problems	let:at	'setting {}'	holes=['display']
+setting-def-problems	body	'{}: held under the key {}'	holes=['display', 'display']
+setting-def-problems	body	'{}: a setting allows at least one level'	holes=['display']
+setting-def-problems	body	'{}: a lock is by the platform or the tenant'	holes=['display']
+setting-def-problems	body	'{}: a lock is by the platform or the tenant'	holes=['display']
+setting-def-problems	body	'{}: a setting needs a label'	holes=['display']
+setting-def-problems	body	'{}: default: {} (SET-002)'	holes=['display', 'display']
+capability-grant-problem	body	'capability {} is neither a platform capability nor declared in the tenant'	holes=['display']
+capability-grant-problem	body	'capability {} belongs to product {} and role {} to product {}'	holes=['display', 'display', 'display', 'display']
+capability-def-problems	body	'capability {}: held under the key {}'	holes=['display', 'display']
+capability-def-problems	body	'capability {}: an id is a namespace and a name of lower-case letters, digits and underscores, joined by two underscores'	holes=['display']
+capability-def-problems	body	'capability {}: a capability needs a name'	holes=['display']
+ledger-amount-problem	body	'{}: {} is outside the range of an amount'	holes=['display', 'display']
+ledger-limit-problems	let:at	'ledger limit of {}'	holes=['display']
+ledger-limit-problems	body	'{}: unknown ledger unit {}'	holes=['display', 'display']
+ledger-limit-problems	body	'{}: unknown ledger pool {}'	holes=['display', 'display']
+ledger-limit-problems	body	'{}: a limit of a unit names no scope'	holes=['display']
+ledger-limit-problems	body	'{}: a scope is at most 128 bytes'	holes=['display']
+ledger-limit-problems	body	'{}: the floor {} is above the cap {}'	holes=['display', 'display', 'display']
+ledger-limit-problems	body	'{}: a cap per period needs its period, and a period its cap'	holes=['display']
+ledger-limit-problems	body	'{}: sets no limit'	holes=['display']
+ledger-problems	body	'ledger unit {}: declared under another name'	holes=['display']
+ledger-problems	body	'ledger pool {}: declared under another name'	holes=['display']
+ledger-limit-step	body	'too-many: a tenant holds at most {} account limits'	holes=['display']
+ledger-limit-step	body	'too-many: a tenant holds at most {} account limits'	holes=['display']
+ledger-limit-step	body	'{} account limit(s) after the change'	holes=['display']
+ledger-limit-step	body	'no such limit of ledger unit {}'	holes=['display']
+ledger-limit-step	body	'no such limit of ledger unit {}'	holes=['display']
+ledger-limit-step	body	'no such limit of ledger unit {}'	holes=['display']
+ledger-limit-step	body	'no such limit of ledger unit {}'	holes=['display']
+ledger-removal-check	body	'ledger unit {}'	holes=['display']
+ledger-removal-check	body	'ledger pool {}'	holes=['display']
+ledger-removal-step	body	'{} is named by an account and is not removed'	holes=['display']
+ledger-removal-step	body	'{} is named by an account and is not removed'	holes=['display']
+ledger-removal-step	body	'no account names {}'	holes=['display']
+ledger-refused	body	'{}: {}'	holes=['display', 'display']
+ledger-posting-precheck	body	'the tenant declares no ledger unit {}'	holes=['display']
+ledger-posting-precheck	body	'unit {} is declared'	holes=['display']
+ledger-posting-precheck	body	'the tenant has no principal {}'	holes=['display']
+ledger-posting-precheck	body	'the tenant declares no ledger pool {}'	holes=['display']
+ledger-posting-precheck	body	'an amount is a whole number from -{} to {} other than 0, not {}'	holes=['display', 'display', 'display']
+ledger-intent-decision	body	'a posting change names 1 to {} postings, not {}'	holes=['display', 'display']

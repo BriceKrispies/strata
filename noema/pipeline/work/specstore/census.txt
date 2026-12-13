@@ -1,0 +1,108 @@
+Strata spec-store seed census (WG-6887 (parent WG-6882))
+dump:        C:\Users\owner\AppData\Local\Temp\opencode\strata-spec-full.json
+seed file:   C:\dev\noema\out\strata-store\native\work\specstore\seed-specstore.nl (5624234 bytes, 8175 clauses)
+generator:   seed_specstore.py (this census is written by its __main__)
+
+Definitions
+  entities   = list elements, or 1 for a singleton section (exegra/system/vocabulary)
+  json_bytes = sum over entities of len(compact_json(entity) as UTF-8);
+               compact JSON = json.dumps(..., ensure_ascii=False, separators=(',', ':'))
+  nl_bytes   = bytes of the emitted Tier 0 clause lines for the section (0 if covered/refused)
+  clause     = object('<id>', note('<id>', "<compact JSON>")).  one per line, object-id order
+  slug       = slugOf(id) per Noema.Lang.Elab: lower-case, '_'->'-', ':'->'.'
+
+Totals (reconciliation)
+  dump sections:            58
+  seeded sections:          52
+  already-covered sections: 6
+  entities in dump:         11532
+  entities seeded-scope:    8175 (emitted 8175 + refused 0)
+  entities already-covered: 3357
+  check emitted+refused+covered == dump entities: True
+  json_bytes (all sections, per-entity sum): 9042163
+  nl_bytes (seeded sections, emitted lines): 5624234
+  seeded entities whose note text needed a \xHH escape: 0
+
+Per section (dump order)
+  section         status                                                       entities  emitted  refused  json_bytes  nl_bytes
+  exegra          seeded                                                              1        1        0           5        69
+  system          seeded                                                              1        1        0        1185      1381
+  vocabulary      seeded                                                              1        1        0       26185     29195
+  goals           seeded                                                            149      149        0       28610     40418
+  nonGoals        seeded                                                             29       29        0        6550      8774
+  boundaries      seeded                                                             47       47        0       16572     21118
+  decisions       seeded                                                            593      593        0      576020    627076
+  constraints     seeded                                                             35       35        0        6011      8619
+  openQuestions   seeded                                                             20       20        0        9944     11404
+  releaseStages   seeded                                                              5        5        0        1637      2027
+  milestones      seeded                                                             17       17        0       10545     12091
+  terms           seeded                                                            106      106        0       18941     28727
+  documents       seeded                                                             65       65        0        7042     13728
+  sections        seeded                                                            360      360        0      127662    168903
+  views           seeded                                                              6        6        0         879      1405
+  assumptions     seeded                                                             15       15        0        5606      7014
+  environments    seeded                                                              4        4        0        1995      2483
+  integrityRules  seeded                                                              2        2        0         925      1225
+  identities      seeded                                                              4        4        0         249       593
+  components      seeded                                                             57       57        0       36814     43608
+  relationships   seeded                                                            174      174        0       32447     55161
+  contracts       covered: boundary typed conversion (types/records/contracts)      441        0        0      638481         0
+  validations     seeded                                                              4        4        0        1244      1778
+  screens         seeded                                                             17       17        0        5927      8087
+  forms           seeded                                                             12       12        0       15525     19309
+  actions         seeded                                                              8        8        0        2592      3692
+  liveBindings    seeded                                                             46       46        0        6506     11852
+  retentions      seeded                                                             67       67        0       17864     25386
+  types           covered: boundary typed conversion (types/records/contracts)      540        0        0      264017         0
+  records         covered: boundary typed conversion (types/records/contracts)      228        0        0      179054         0
+  copies          seeded                                                             31       31        0       20176     24846
+  errorMessages   seeded                                                             18       18        0        2948      4840
+  languages       seeded                                                              1        1        0       10192     12256
+  featureFlags    seeded                                                              1        1        0         260       362
+  delegations     seeded                                                              3        3        0        1228      1568
+  tokenScopes     seeded                                                              2        2        0         603       825
+  grants          seeded                                                              1        1        0         413       523
+  roles           seeded                                                             34       34        0       11536     15544
+  plans           seeded                                                              3        3        0        2683      3183
+  capabilities    seeded                                                            127      127        0       18089     29927
+  quotas          seeded                                                             65       65        0       16643     24483
+  meters          seeded                                                              8        8        0         678      1494
+  retries         seeded                                                              1        1        0         693       863
+  claims          seeded                                                           3837     3837        0     2261176   2778680
+  uiScenarios     seeded                                                             46       46        0       93365    111097
+  events          covered: WG-6886 (behaviours/events)                             1360        0        0      225663         0
+  behaviors       covered: WG-6886 (behaviours/events)                              424        0        0     1049327         0
+  faults          seeded                                                            911      911        0      205265    317587
+  scenarios       seeded                                                            957      957        0      485752    638212
+  failureModes    seeded                                                             67       67        0       26049     35015
+  faultModels     seeded                                                              5        5        0        3302      4026
+  imports         seeded                                                              5        5        0        2563      3253
+  caseTables      seeded                                                             24       24        0       68109     71833
+  functions       covered: WG-6875 (functions)                                      364        0        0     2174114         0
+  exampleFixtures seeded                                                            170      170        0      311703    384697
+  resources       seeded                                                              2        2        0         459       645
+  requestClasses  seeded                                                              2        2        0         299       499
+  workloads       seeded                                                              9        9        0        1841      2853
+  TOTAL                                                                           11532     8175        0     9042163   5624234
+
+Slug collisions
+  collision groups: 0 (every seeded slug is unique across all seeded sections).
+  covered-section slug check: 3357 entities in covered sections; global (seeded+covered) collision groups: 0
+  The disambiguation path below is implemented but unused on this dump.
+  disambiguated entities: 0
+  resolution rule (implemented in _resolve_collisions): a colliding slug group is
+  disambiguated as <slug>.<slugOf(section)> for every member; any remainder is
+  numbered -2, -3, ... in dump order.  Singleton slugs: exegra -> strata.spec.exegra,
+  system (id 'strata') -> strata.spec.strata, vocabulary -> strata.spec.vocabulary.
+
+Refusals (by name)
+  refused entities: 0
+  Escape rule: \n \r \t \" \\ short; other C0 controls and DEL as \xHH (Term.lean);
+  lone surrogates and ids containing control characters are refused above.
+  (In the seeded scope no entity needed refusal: JSON encoding already escapes
+  C0 controls, and the one DEL-bearing entity in the dump sits in the covered
+  functions section.)
+
+Cross-check against pre-existing seed file
+  C:\dev\noema\out\strata-store\native\seed-spec-strata.nl: 6 object ids; overlap with this seed: 0
+

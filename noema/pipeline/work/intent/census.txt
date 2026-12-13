@@ -1,0 +1,287 @@
+Strata intent census (WG-6893, parent WG-6882)
+source: C:\Users\owner\AppData\Local\Temp\opencode\strata-spec-full.json
+helpers: convert.py imported from C:\Users\owner\AppData\Local\Temp\opencode (parse_ty/render_ty for builtin leaves, pascal/snake/nl_str, TYPES/EQ_ABLE/CMP_ABLE, Refuse)
+existing taken type names scanned: 7616 (strata-types.nl + work/boundary/*.nl + work/behaviors/*.nl); collisions with this file's type names: none
+types emitted this file: 34; eq-able: 34, cmp-able: 34 (convert.py _able_fixpoint mirrored locally; its EQ/CMP tables are identical by construction)
+
+== decisions -> $SpecDecision ==
+items: 593 (list items); typed: 593 (100.0%); json-text-fallback: 0; refused: 0
+schema fields (per type, counted once per variant): typed 8, json-text-fallback 0, refused 0; field occurrences present: 3613
+  $SpecDecision [struct] objects=593 derives=eq/cmp
+    SpecDecision.id -> id: str present 593/593 kinds={'str': 593} distinct=593 XREF[own id (d-... as written)]
+    SpecDecision.ref -> ref: str present 593/593 kinds={'str': 593} distinct=593 XREF[spec ref as written (D-...)]
+    SpecDecision.group -> group: str present 593/593 kinds={'str': 593} distinct=23
+    SpecDecision.title -> title: str present 593/593 kinds={'str': 593} distinct=593
+    SpecDecision.decided -> decided: option(str) present 529/593 kinds={'str': 529} distinct=11
+    SpecDecision.statement -> statement: str present 593/593 kinds={'str': 593} distinct=593
+    SpecDecision.source -> source: option(str) present 100/593 kinds={'str': 100} distinct=49
+    SpecDecision.owner -> owner: option(str) present 19/593 kinds={'str': 19} distinct=1
+== goals -> $SpecGoal ==
+items: 149 (list items); typed: 149 (100.0%); json-text-fallback: 0; refused: 0
+schema fields (per type, counted once per variant): typed 5, json-text-fallback 0, refused 0; field occurrences present: 745
+  $SpecGoal [struct] objects=149 derives=eq/cmp
+    SpecGoal.id -> id: str present 149/149 kinds={'str': 149} distinct=149 XREF[own id (g-...)]
+    SpecGoal.statement -> statement: str present 149/149 kinds={'str': 149} distinct=149
+    SpecGoal.stage -> stage: str present 149/149 kinds={'str': 149} distinct=5 XREF[releaseStages.ref as written (R0..R4)]
+    SpecGoal.group -> group: str present 149/149 kinds={'str': 149} distinct=18
+    SpecGoal.ref -> ref: str present 149/149 kinds={'str': 149} distinct=149 XREF[spec ref as written (G-...)]
+== nonGoals -> $SpecNonGoal ==
+items: 29 (list items); typed: 29 (100.0%); json-text-fallback: 0; refused: 0
+schema fields (per type, counted once per variant): typed 4, json-text-fallback 0, refused 0; field occurrences present: 116
+  $SpecNonGoal [struct] objects=29 derives=eq/cmp
+    SpecNonGoal.id -> id: str present 29/29 kinds={'str': 29} distinct=29 XREF[own id (ng-...)]
+    SpecNonGoal.statement -> statement: str present 29/29 kinds={'str': 29} distinct=29
+    SpecNonGoal.horizon -> horizon: str present 29/29 kinds={'str': 29} distinct=5
+    SpecNonGoal.ref -> ref: str present 29/29 kinds={'str': 29} distinct=29 XREF[spec ref as written (NG-...)]
+== boundaries -> $SpecBoundary ==
+items: 47 (list items); typed: 47 (100.0%); json-text-fallback: 0; refused: 0
+schema fields (per type, counted once per variant): typed 7, json-text-fallback 0, refused 0; field occurrences present: 289
+  $SpecBoundary [struct] objects=47 derives=eq/cmp
+    SpecBoundary.id -> id: str present 47/47 kinds={'str': 47} distinct=47 XREF[own id (b-...)]
+    SpecBoundary.name -> name: str present 47/47 kinds={'str': 47} distinct=47
+    SpecBoundary.interfaceKind -> interface_kind: str present 47/47 kinds={'str': 47} distinct=25
+    SpecBoundary.usedBy -> used_by: str present 47/47 kinds={'str': 47} distinct=41
+    SpecBoundary.ref -> ref: str present 47/47 kinds={'str': 47} distinct=47 XREF[spec ref as written (B-...)]
+    SpecBoundary.contracts -> contracts: array(str) present 47/47 kinds={'list': 47} distinct=0 XREF[contract ids (contracts section)]
+    SpecBoundary.neverQueued -> never_queued: option(bool) present 7/47 kinds={'bool': 7} distinct=1
+== constraints -> $SpecConstraint ==
+items: 35 (list items); typed: 35 (100.0%); json-text-fallback: 0; refused: 0
+schema fields (per type, counted once per variant): typed 4, json-text-fallback 0, refused 0; field occurrences present: 140
+  $SpecConstraint [struct] objects=35 derives=eq/cmp
+    SpecConstraint.id -> id: str present 35/35 kinds={'str': 35} distinct=35 XREF[own id (k-...)]
+    SpecConstraint.statement -> statement: str present 35/35 kinds={'str': 35} distinct=35
+    SpecConstraint.group -> group: str present 35/35 kinds={'str': 35} distinct=12
+    SpecConstraint.ref -> ref: str present 35/35 kinds={'str': 35} distinct=35 XREF[spec ref as written (K-...)]
+== openQuestions -> $SpecOpenQuestion ==
+items: 20 (list items); typed: 20 (100.0%); json-text-fallback: 0; refused: 0
+schema fields (per type, counted once per variant): typed 3, json-text-fallback 0, refused 0; field occurrences present: 60
+  $SpecOpenQuestion [struct] objects=20 derives=eq/cmp
+    SpecOpenQuestion.id -> id: str present 20/20 kinds={'str': 20} distinct=20 XREF[own id (q-...)]
+    SpecOpenQuestion.statement -> statement: str present 20/20 kinds={'str': 20} distinct=20
+    SpecOpenQuestion.ref -> ref: str present 20/20 kinds={'str': 20} distinct=20 XREF[spec ref as written (Q-...)]
+== assumptions -> $SpecAssumption ==
+items: 15 (list items); typed: 15 (100.0%); json-text-fallback: 0; refused: 0
+schema fields (per type, counted once per variant): typed 3, json-text-fallback 0, refused 0; field occurrences present: 45
+  $SpecAssumption [struct] objects=15 derives=eq/cmp
+    SpecAssumption.id -> id: str present 15/15 kinds={'str': 15} distinct=15 XREF[own id (a-...)]
+    SpecAssumption.statement -> statement: str present 15/15 kinds={'str': 15} distinct=15
+    SpecAssumption.rationale -> rationale: str present 15/15 kinds={'str': 15} distinct=15
+== releaseStages -> $SpecReleaseStage ==
+items: 5 (list items); typed: 5 (100.0%); json-text-fallback: 0; refused: 0
+schema fields (per type, counted once per variant): typed 6, json-text-fallback 0, refused 0; field occurrences present: 30
+  $SpecReleaseStage [struct] objects=5 derives=eq/cmp
+    SpecReleaseStage.id -> id: str present 5/5 kinds={'str': 5} distinct=5 XREF[own id (r0..r4)]
+    SpecReleaseStage.name -> name: str present 5/5 kinds={'str': 5} distinct=5
+    SpecReleaseStage.purpose -> purpose: str present 5/5 kinds={'str': 5} distinct=5
+    SpecReleaseStage.milestones -> milestones: str present 5/5 kinds={'str': 5} distinct=5 XREF[milestone numbers as written ('1, 2' column); kept str, not parsed]
+    SpecReleaseStage.exitEvidence -> exit_evidence: str present 5/5 kinds={'str': 5} distinct=5
+    SpecReleaseStage.ref -> ref: str present 5/5 kinds={'str': 5} distinct=5 XREF[spec ref as written (R0..R4)]
+== milestones -> $SpecMilestone ==
+items: 17 (list items); typed: 17 (100.0%); json-text-fallback: 0; refused: 0
+schema fields (per type, counted once per variant): typed 8, json-text-fallback 0, refused 0; field occurrences present: 136
+  $SpecMilestone [struct] objects=17 derives=eq/cmp
+    SpecMilestone.id -> id: str present 17/17 kinds={'str': 17} distinct=17 XREF[own id (rm-...)]
+    SpecMilestone.name -> name: str present 17/17 kinds={'str': 17} distinct=17
+    SpecMilestone.number -> number: int present 17/17 kinds={'int': 17} distinct=17 range 1..17
+    SpecMilestone.proves -> proves: str present 17/17 kinds={'str': 17} distinct=17
+    SpecMilestone.stage -> stage: str present 17/17 kinds={'str': 17} distinct=5 XREF[release-stage ref as written (R0..R4)]
+    SpecMilestone.stageRef -> stage_ref: str present 17/17 kinds={'str': 17} distinct=5 XREF[releaseStages.id (r0..r4)]
+    SpecMilestone.detail -> detail: str present 17/17 kinds={'str': 17} distinct=17
+    SpecMilestone.ref -> ref: str present 17/17 kinds={'str': 17} distinct=17 XREF[spec ref as written (RM-...)]
+== terms -> $SpecTerm ==
+items: 106 (list items); typed: 106 (100.0%); json-text-fallback: 0; refused: 0
+schema fields (per type, counted once per variant): typed 3, json-text-fallback 0, refused 0; field occurrences present: 318
+  $SpecTerm [struct] objects=106 derives=eq/cmp
+    SpecTerm.id -> id: str present 106/106 kinds={'str': 106} distinct=106 XREF[own id (term-...)]
+    SpecTerm.term -> term: str present 106/106 kinds={'str': 106} distinct=106
+    SpecTerm.definition -> definition: str present 106/106 kinds={'str': 106} distinct=106
+== documents -> $SpecDocument ==
+items: 65 (list items); typed: 65 (100.0%); json-text-fallback: 0; refused: 0
+schema fields (per type, counted once per variant): typed 4, json-text-fallback 0, refused 0; field occurrences present: 260
+  $SpecDocument [struct] objects=65 derives=eq/cmp
+    SpecDocument.id -> id: str present 65/65 kinds={'str': 65} distinct=65 XREF[own id (doc-...)]
+    SpecDocument.path -> path: str present 65/65 kinds={'str': 65} distinct=1 XREF[repository path as written (all 65 are specifications/spec.jsonc)]
+    SpecDocument.title -> title: str present 65/65 kinds={'str': 65} distinct=65
+    SpecDocument.role -> role: str present 65/65 kinds={'str': 65} distinct=6
+== sections -> $SpecSection ==
+items: 360 (list items); typed: 360 (100.0%); json-text-fallback: 0; refused: 0
+schema fields (per type, counted once per variant): typed 6, json-text-fallback 0, refused 0; field occurrences present: 2160
+  $SpecSection [struct] objects=360 derives=eq/cmp
+    SpecSection.id -> id: str present 360/360 kinds={'str': 360} distinct=360 XREF[own id (sec-...)]
+    SpecSection.title -> title: str present 360/360 kinds={'str': 360} distinct=344
+    SpecSection.level -> level: int present 360/360 kinds={'int': 360} distinct=11 range 1..11
+    SpecSection.document -> document: str present 360/360 kinds={'str': 360} distinct=41 XREF[documents.id (doc-...)]
+    SpecSection.order -> order: int present 360/360 kinds={'int': 360} distinct=86 range 1..3009
+    SpecSection.body -> body: str present 360/360 kinds={'str': 360} distinct=360
+== views -> $SpecViewDisplay, $SpecView ==
+items: 6 (list items); typed: 6 (100.0%); json-text-fallback: 0; refused: 0
+schema fields (per type, counted once per variant): typed 7, json-text-fallback 0, refused 0; field occurrences present: 28
+  $SpecViewDisplay [union-object] objects=2 derives=eq/cmp
+    union-object sole keys: {'colorBy': 1, 'depth': 1}
+    SpecViewDisplay.colorBy -> color_by: str present 1/2 kinds={'str': 1} distinct=1
+    SpecViewDisplay.depth -> depth: int present 1/2 kinds={'int': 1} distinct=1 range 1..1
+  $SpecView [struct] objects=6 derives=eq/cmp
+    SpecView.id -> id: str present 6/6 kinds={'str': 6} distinct=6 XREF[own id (view slug)]
+    SpecView.name -> name: str present 6/6 kinds={'str': 6} distinct=6
+    SpecView.projection -> projection: str present 6/6 kinds={'str': 6} distinct=5
+    SpecView.description -> description: str present 6/6 kinds={'str': 6} distinct=6
+    SpecView.display -> display: option(adt(strata.types.SpecViewDisplay, [])) present 2/6 kinds={'dict': 2} distinct=0
+== integrityRules -> $SpecIntegrityRule ==
+items: 2 (list items); typed: 2 (100.0%); json-text-fallback: 0; refused: 0
+schema fields (per type, counted once per variant): typed 6, json-text-fallback 0, refused 0; field occurrences present: 12
+  $SpecIntegrityRule [struct] objects=2 derives=eq/cmp
+    SpecIntegrityRule.id -> id: str present 2/2 kinds={'str': 2} distinct=2 XREF[own id (rule slug)]
+    SpecIntegrityRule.severity -> severity: str present 2/2 kinds={'str': 2} distinct=1
+    SpecIntegrityRule.statement -> statement: str present 2/2 kinds={'str': 2} distinct=2
+    SpecIntegrityRule.rule -> rule: str present 2/2 kinds={'str': 2} distinct=2
+    SpecIntegrityRule.rationale -> rationale: str present 2/2 kinds={'str': 2} distinct=2
+    SpecIntegrityRule.basis -> basis: array(str) present 2/2 kinds={'list': 2} distinct=0 XREF[decision ids (d-...)]
+== environments -> $SpecEnvironmentGuaranteeValue, $SpecEnvironmentGuarantee, $SpecEnvironment ==
+items: 4 (list items); typed: 4 (100.0%); json-text-fallback: 0; refused: 0
+schema fields (per type, counted once per variant): typed 10, json-text-fallback 0, refused 0; field occurrences present: 72
+  $SpecEnvironmentGuaranteeValue [union-scalar] objects=13 derives=eq/cmp
+    union-scalar kinds: {'int': 11, 'str': 2}
+    SpecEnvironmentGuaranteeValue.v -> v: int present 11/13 kinds={'int': 11, 'str': 2} distinct=6 range 0..500
+    SpecEnvironmentGuaranteeValue.v -> v: str present 2/13 kinds={'int': 11, 'str': 2} distinct=6 range 0..500
+  $SpecEnvironmentGuarantee [struct] objects=13 derives=eq/cmp
+    SpecEnvironmentGuarantee.aspect -> aspect: str present 13/13 kinds={'str': 13} distinct=5
+    SpecEnvironmentGuarantee.value -> value: adt(strata.types.SpecEnvironmentGuaranteeValue, []) present 13/13 kinds={'int': 11, 'str': 2} distinct=6 range 0..500
+    SpecEnvironmentGuarantee.unit -> unit: option(str) present 4/13 kinds={'str': 4} distinct=1
+    SpecEnvironmentGuarantee.source -> source: str present 13/13 kinds={'str': 13} distinct=6 XREF[decision/assumption id (d-... / a-...)]
+  $SpecEnvironment [struct] objects=4 derives=eq/cmp
+    SpecEnvironment.id -> id: str present 4/4 kinds={'str': 4} distinct=4 XREF[own id (env-...)]
+    SpecEnvironment.name -> name: str present 4/4 kinds={'str': 4} distinct=4
+    SpecEnvironment.description -> description: str present 4/4 kinds={'str': 4} distinct=4
+    SpecEnvironment.guarantees -> guarantees: array(adt(strata.types.SpecEnvironmentGuarantee, [])) present 4/4 kinds={'list': 4} distinct=0
+== identities -> $SpecIdentity ==
+items: 4 (list items); typed: 4 (100.0%); json-text-fallback: 0; refused: 0
+schema fields (per type, counted once per variant): typed 2, json-text-fallback 0, refused 0; field occurrences present: 8
+  $SpecIdentity [struct] objects=4 derives=eq/cmp
+    SpecIdentity.id -> id: str present 4/4 kinds={'str': 4} distinct=4 XREF[own id (u-...)]
+    SpecIdentity.element -> element: str present 4/4 kinds={'str': 4} distinct=4 XREF[element id/kind as written (no catalogue section in dump)]
+== system -> $SpecSystemErrorBody, $SpecSystemGateway, $SpecSystemGeneration, $SpecSystemTelemetryService, $SpecSystemTelemetry, $SpecSystem ==
+items: 1 (singleton value); typed: 1 (100.0%); json-text-fallback: 0; refused: 0
+schema fields (per type, counted once per variant): typed 24, json-text-fallback 0, refused 0; field occurrences present: 27
+  $SpecSystemErrorBody [struct] objects=1 derives=eq/cmp
+    SpecSystemErrorBody.type -> type: str present 1/1 kinds={'str': 1} distinct=1
+    SpecSystemErrorBody.code -> code: str present 1/1 kinds={'str': 1} distinct=1
+    SpecSystemErrorBody.message -> message: str present 1/1 kinds={'str': 1} distinct=1
+    SpecSystemErrorBody.correlation -> correlation: str present 1/1 kinds={'str': 1} distinct=1
+    SpecSystemErrorBody.runtime -> runtime: map(str, str) present 1/1 kinds={'dict': 1} distinct=0 XREF[map keys runtime error names, values error kinds, as written]
+  $SpecSystemGateway [struct] objects=1 derives=eq/cmp
+    SpecSystemGateway.prefix -> prefix: str present 1/1 kinds={'str': 1} distinct=1
+  $SpecSystemGeneration [struct] objects=1 derives=eq/cmp
+    SpecSystemGeneration.target -> target: str present 1/1 kinds={'str': 1} distinct=1
+    SpecSystemGeneration.wireCase -> wire_case: str present 1/1 kinds={'str': 1} distinct=1
+    SpecSystemGeneration.errorKinds -> error_kinds: map(str, int) present 1/1 kinds={'dict': 1} distinct=0 XREF[map keys are error-kind names as written; values are HTTP codes (int)]
+    SpecSystemGeneration.errorBody -> error_body: adt(strata.types.SpecSystemErrorBody, []) present 1/1 kinds={'dict': 1} distinct=0
+    SpecSystemGeneration.gateway -> gateway: adt(strata.types.SpecSystemGateway, []) present 1/1 kinds={'dict': 1} distinct=0
+    SpecSystemGeneration.developmentConditions -> development_conditions: array(str) present 1/1 kinds={'list': 1} distinct=0
+    SpecSystemGeneration.functionBranches -> function_branches: str present 1/1 kinds={'str': 1} distinct=1
+  $SpecSystemTelemetryService [struct] objects=2 derives=eq/cmp
+    SpecSystemTelemetryService.id -> id: str present 2/2 kinds={'str': 2} distinct=2 XREF[service id as written]
+    SpecSystemTelemetryService.component -> component: str present 2/2 kinds={'str': 2} distinct=2 XREF[components.id as written (runtime/gateway)]
+    SpecSystemTelemetryService.log -> log: str present 2/2 kinds={'str': 2} distinct=2
+  $SpecSystemTelemetry [struct] objects=1 derives=eq/cmp
+    SpecSystemTelemetry.format -> format: str present 1/1 kinds={'str': 1} distinct=1
+    SpecSystemTelemetry.services -> services: array(adt(strata.types.SpecSystemTelemetryService, [])) present 1/1 kinds={'list': 1} distinct=0
+  $SpecSystem [struct] objects=1 derives=eq/cmp
+    SpecSystem.id -> id: str present 1/1 kinds={'str': 1} distinct=1 XREF[own id ('strata'; seed id strata.spec.strata)]
+    SpecSystem.name -> name: str present 1/1 kinds={'str': 1} distinct=1
+    SpecSystem.version -> version: str present 1/1 kinds={'str': 1} distinct=1
+    SpecSystem.description -> description: str present 1/1 kinds={'str': 1} distinct=1
+    SpecSystem.generation -> generation: adt(strata.types.SpecSystemGeneration, []) present 1/1 kinds={'dict': 1} distinct=0
+    SpecSystem.telemetry -> telemetry: adt(strata.types.SpecSystemTelemetry, []) present 1/1 kinds={'dict': 1} distinct=0
+== exegra -> $SpecExegra ==
+items: 1 (singleton value); typed: 1 (100.0%); json-text-fallback: 0; refused: 0
+schema fields (per type, counted once per variant): typed 1, json-text-fallback 0, refused 0; field occurrences present: 1
+  $SpecExegra [struct] objects=1 derives=eq/cmp
+    SpecExegra.v -> v: str present 1/1 kinds={'str': 1} distinct=1
+== vocabulary -> $SpecVocabularyPropertyItems, $SpecVocabularyProperty, $SpecVocabularyPropertyDef, $SpecVocabularyEntityKind, $SpecVocabularyDirection, $SpecVocabularyRelationshipKind, $SpecVocabularyVerificationMethod, $SpecVocabulary ==
+items: 1 (singleton value); typed: 1 (100.0%); json-text-fallback: 0; refused: 0
+schema fields (per type, counted once per variant): typed 39, json-text-fallback 0, refused 0; field occurrences present: 656
+  $SpecVocabularyPropertyItems [struct] objects=25 derives=eq/cmp
+    SpecVocabularyPropertyItems.type -> type: str present 25/25 kinds={'str': 25} distinct=2
+    SpecVocabularyPropertyItems.ref -> ref: option(array(str)) present 20/25 kinds={'list': 20} distinct=0 XREF[entity-kind names as written]
+  $SpecVocabularyProperty [struct] objects=76 derives=eq/cmp
+    SpecVocabularyProperty.type -> type: str present 76/76 kinds={'str': 76} distinct=6
+    SpecVocabularyProperty.required -> required: option(bool) present 26/76 kinds={'bool': 26} distinct=1
+    SpecVocabularyProperty.label -> label: str present 76/76 kinds={'str': 76} distinct=35
+    SpecVocabularyProperty.doc -> doc: option(str) present 47/76 kinds={'str': 47} distinct=22
+    SpecVocabularyProperty.values -> values: option(array(str)) present 1/76 kinds={'list': 1} distinct=0
+    SpecVocabularyProperty.ref -> ref: option(array(str)) present 4/76 kinds={'list': 4} distinct=0 XREF[entity-kind names as written]
+    SpecVocabularyProperty.items -> items: option(adt(strata.types.SpecVocabularyPropertyItems, [])) present 12/76 kinds={'dict': 12} distinct=0
+  $SpecVocabularyPropertyDef [struct] objects=50 derives=eq/cmp
+    SpecVocabularyPropertyDef.entity -> entity: str present 50/50 kinds={'str': 50} distinct=11 XREF[entity-kind name as written]
+    SpecVocabularyPropertyDef.name -> name: str present 50/50 kinds={'str': 50} distinct=44
+    SpecVocabularyPropertyDef.type -> type: str present 50/50 kinds={'str': 50} distinct=7
+    SpecVocabularyPropertyDef.label -> label: str present 50/50 kinds={'str': 50} distinct=45
+    SpecVocabularyPropertyDef.doc -> doc: option(str) present 47/50 kinds={'str': 47} distinct=45
+    SpecVocabularyPropertyDef.items -> items: option(adt(strata.types.SpecVocabularyPropertyItems, [])) present 13/50 kinds={'dict': 13} distinct=0 XREF[see $SpecVocabularyPropertyItems (ref = entity-kind names)]
+    SpecVocabularyPropertyDef.ref -> ref: option(array(str)) present 4/50 kinds={'list': 4} distinct=0 XREF[entity-kind names as written]
+    SpecVocabularyPropertyDef.values -> values: option(array(str)) present 7/50 kinds={'list': 7} distinct=0
+  $SpecVocabularyEntityKind [struct] objects=12 derives=eq/cmp
+    SpecVocabularyEntityKind.label -> label: str present 12/12 kinds={'str': 12} distinct=12
+    SpecVocabularyEntityKind.section -> section: str present 12/12 kinds={'str': 12} distinct=12 XREF[dump section name as written (documents/sections/...)]
+    SpecVocabularyEntityKind.shape -> shape: str present 12/12 kinds={'str': 12} distinct=10
+    SpecVocabularyEntityKind.color -> color: str present 12/12 kinds={'str': 12} distinct=10
+    SpecVocabularyEntityKind.doc -> doc: str present 12/12 kinds={'str': 12} distinct=12
+    SpecVocabularyEntityKind.properties -> properties: map(str, adt(strata.types.SpecVocabularyProperty, [])) present 12/12 kinds={'dict': 12} distinct=0
+  $SpecVocabularyDirection [struct] objects=1 derives=eq/cmp
+    SpecVocabularyDirection.control -> control: str present 1/1 kinds={'str': 1} distinct=1
+    SpecVocabularyDirection.data -> data: str present 1/1 kinds={'str': 1} distinct=1
+  $SpecVocabularyRelationshipKind [struct] objects=1 derives=eq/cmp
+    SpecVocabularyRelationshipKind.label -> label: str present 1/1 kinds={'str': 1} distinct=1
+    SpecVocabularyRelationshipKind.line -> line: str present 1/1 kinds={'str': 1} distinct=1
+    SpecVocabularyRelationshipKind.color -> color: str present 1/1 kinds={'str': 1} distinct=1
+    SpecVocabularyRelationshipKind.dependency -> dependency: bool present 1/1 kinds={'bool': 1} distinct=1
+    SpecVocabularyRelationshipKind.class -> class: str present 1/1 kinds={'str': 1} distinct=1
+    SpecVocabularyRelationshipKind.direction -> direction: adt(strata.types.SpecVocabularyDirection, []) present 1/1 kinds={'dict': 1} distinct=0
+    SpecVocabularyRelationshipKind.parent -> parent: str present 1/1 kinds={'str': 1} distinct=1 XREF[relationship-kind name as written ('interacts-with', not a key of the map)]
+    SpecVocabularyRelationshipKind.description -> description: str present 1/1 kinds={'str': 1} distinct=1
+  $SpecVocabularyVerificationMethod [struct] objects=6 derives=eq/cmp
+    SpecVocabularyVerificationMethod.label -> label: str present 6/6 kinds={'str': 6} distinct=6
+    SpecVocabularyVerificationMethod.description -> description: str present 6/6 kinds={'str': 6} distinct=6
+  $SpecVocabulary [struct] objects=1 derives=eq/cmp
+    SpecVocabulary.entityKinds -> entity_kinds: map(str, adt(strata.types.SpecVocabularyEntityKind, [])) present 1/1 kinds={'dict': 1} distinct=0
+    SpecVocabulary.properties -> properties: array(adt(strata.types.SpecVocabularyPropertyDef, [])) present 1/1 kinds={'list': 1} distinct=0
+    SpecVocabulary.relationshipKinds -> relationship_kinds: map(str, adt(strata.types.SpecVocabularyRelationshipKind, [])) present 1/1 kinds={'dict': 1} distinct=0
+    SpecVocabulary.verificationMethods -> verification_methods: map(str, adt(strata.types.SpecVocabularyVerificationMethod, [])) present 1/1 kinds={'dict': 1} distinct=0
+
+== totals ==
+items (list items + singleton values): 1460; typed: 1460 (100.0%); json-text-fallback: 0 (0.0%); refused: 0
+schema fields per emitted type (summed over sections above): see per-section lines; fallback fields: none
+
+== JSON-text fallback fields (evidence) ==
+NONE. Every field of every section above is a typed Noema field (str/int/bool,
+array(...), option(...), map(str, ...) with a typed value ADT, or adt($Spec...) to a
+declared union/struct). Nested-object inventory proved by the census walks:
+  views.display: {colorBy:str} x1, {depth:int} x1, absent x4 -> $SpecViewDisplay union
+  environments.guarantees[]: {aspect,value,source} x9 + unit x4; value int x11 / str x2
+    -> $SpecEnvironmentGuarantee + $SpecEnvironmentGuaranteeValue(anti-cheat union, not text)
+  system.generation: errorKinds map(str,int) x8, errorBody{type,code,message,correlation,
+    runtime map(str,str) x6}, gateway{prefix}, developmentConditions array(str) x1,
+    target/wireCase/functionBranches str -> $SpecSystemGeneration/$SpecSystemErrorBody/$SpecSystemGateway
+  system.telemetry: format str, services[{id,component,log}] x2 -> $SpecSystemTelemetry(Service)
+  vocabulary.entityKinds: map x12 of {label,section,shape,color,doc,properties}
+    properties: map(str,$SpecVocabularyProperty) - 76 objects: type/label always;
+    required bool x26 (all true), doc x47, values array(str) x1, ref array(str) x4,
+    items{$SpecVocabularyPropertyItems{type,ref?}} x12 -> all option(...) typed
+  vocabulary.properties: array($SpecVocabularyPropertyDef) x50 - entity/name/type/label
+    always; doc x47, items x13, ref x4, values x7 (no required field in this list)
+  vocabulary.relationshipKinds: map x1 {label,line,color,dependency:bool,class,
+    direction{control,data},parent,description} -> $SpecVocabularyRelationshipKind/Direction
+  vocabulary.verificationMethods: map x6 {label,description} -> $SpecVocabularyVerificationMethod
+  exegra: the raw string '0.1' -> $SpecExegra(v:str) + $spec_exegra def (not a JSON-text field;
+    the field IS str in the source)
+No float or null value occurs in any of the 19 sections (value-kind census: only
+str/int/bool/list/dict); the only control character in any string is \n, which nl_str escapes.
+
+== refusal taxonomy ==
+  (no refusals)
+
+== singleton decisions ==
+system/exegra/vocabulary: struct type(s) + nullary def (arrow(unit, [], adt(...)), head _) returning
+the full typed singleton term. Justification and term-shape evidence: convert_intent.py header, decision 4.
+seed ids superseded at value level: strata.spec.strata (system, id 'strata'), strata.spec.exegra,
+strata.spec.vocabulary (see REPORT.md integration notes; list-section seed notes are NOT superseded).

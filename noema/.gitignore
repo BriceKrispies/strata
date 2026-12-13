@@ -1,0 +1,5 @@
+store/*.db
+storedb/
+generated/
+
+__pycache__/
