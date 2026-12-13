@@ -330,6 +330,174 @@ def hole_reason(c):
     return c.get("realisation") or "unknown"
 
 
+# ---------- structured contract facts (WG-6922 enrichment) ----------
+# Grammar of the segments appended to the contract doc note, IN THIS ORDER,
+# after the legacy segments above (the legacy prefix is byte-unchanged; the
+# decl/def lines are untouched). Segments are joined with "; ". A fact
+# absent in the spec emits no bit/segment - absent never means a default.
+# A token (bare value) contains none of: space, ';', ',', '=', '|', '"',
+# newline, tab (refused per-item otherwise, convert.py `_note_refusesafe`
+# discipline). A <json-string> is json.dumps(value) (exact round-trip via
+# json.loads on the decoded note text).
+#
+#   authfacts <bit>...        from contracts[].auth, bits in fixed order,
+#                               present-only: scheme=<tok>
+#                               requires=<tok,>...  (spec order)
+#                               roles=<tok,>...     (spec order)
+#                               tenantPolicies=<true|false | tok,>...
+#                               csrf=<true|false> origin=<true|false>
+#                               stepUp=<json-string> secret=<tok>
+#                             (auth.description/justification stay only in
+#                             the legacy flattened `auth {...}` segment.)
+#   optin <snake,>...         contracts[].inputs[] with optional=true,
+#   optout <snake,>...        contracts[].outputs[] with optional=true, in
+#                             spec order; segment only when nonempty. This
+#                             list is the authoritative `optional` flag,
+#                             independent of the option(...) wrapper the
+#                             03 decl carries (required option<T> and
+#                             optional T collapse there).
+#   encodein <entry>...       contracts[].inputs[] with encode, spec order,
+#                             entries joined " | ": <snake> <bit>... with
+#                             bits in fixed order, present-only:
+#                               trim=<true|false> split=<json-string>
+#                               as=<tok> empty=<tok>
+#   conform <bit>...          contracts[].conformance{Example,Probe,Setup},
+#                             present-only, fixed order:
+#                               example=<json-string> probe=<json-string>
+#                               setup=<json-string>
+#                             (value = spec string verbatim, itself JSON
+#                             text, JSON-encoded once; json.loads twice
+#                             recovers the object/list.)
+#   contractx <bit>...        present-only, fixed order:
+#                               readOnly=<true|false>   (readOnly)
+#                               bindingPath=<tok> bindingCase=<tok>
+#                                 (binding.{path,case}; 0 contracts in the
+#                                 current spec state a binding - reserved)
+#   errfacts <entry>...       contracts[].errors[], spec order, entries
+#                             joined " | ", ALWAYS LAST (the condition is
+#                             free text): <name-as-is> kind=<tok>
+#                               [type=<tok>] [status=<int>]
+#                               condition: <text to next " | " or end>
+#                             status is carried only when the spec states
+#                             it (no error does today); normally status is
+#                             derived from kind via
+#                             system.generation.errorKinds (08 fragment).
+
+def _tok(seg, v):
+    s = str(v)
+    if any(ch in s for ch in ' ;,=|"') or "\n" in s or "\t" in s:
+        raise C.Refuse(f"note-grammar-{seg}-{s!r}")
+    return s
+
+
+def _bool_tok(seg, v):
+    if not isinstance(v, bool):
+        raise C.Refuse(f"note-grammar-{seg}-notbool-{v!r}")
+    return "true" if v else "false"
+
+
+def _authfacts_bits(c):
+    a = c.get("auth") or {}
+    if not isinstance(a, dict):
+        raise C.Refuse(f"auth-not-object-{c['id']}")
+    bits = []
+    if a.get("scheme") is not None:
+        bits.append("scheme=" + _tok("scheme", a["scheme"]))
+    for key in ("requires", "roles"):
+        if a.get(key) is not None:
+            if not isinstance(a[key], list):
+                raise C.Refuse(f"auth-{key}-not-list-{c['id']}")
+            bits.append(key + "=" + ",".join(_tok(key, x) for x in a[key]))
+    if a.get("tenantPolicies") is not None:
+        v = a["tenantPolicies"]
+        if isinstance(v, bool):
+            bits.append("tenantPolicies=" + _bool_tok("tenantPolicies", v))
+        elif isinstance(v, list):
+            bits.append("tenantPolicies=" + ",".join(_tok("tenantPolicies", x) for x in v))
+        else:
+            raise C.Refuse(f"auth-tenantPolicies-shape-{c['id']}")
+    for key in ("csrf", "origin"):
+        if a.get(key) is not None:
+            bits.append(key + "=" + _bool_tok(key, a[key]))
+    if a.get("stepUp") is not None:
+        bits.append("stepUp=" + json.dumps(str(a["stepUp"])))
+    if a.get("secret") is not None:
+        bits.append("secret=" + _tok("secret", a["secret"]))
+    return bits
+
+
+def _encodein_entries(c):
+    out = []
+    for f in c.get("inputs") or []:
+        enc = f.get("encode")
+        if enc is None:
+            continue
+        if not isinstance(enc, dict):
+            raise C.Refuse(f"encode-not-object-{c['id']}-{f.get('name')}")
+        unknown = sorted(set(enc) - {"trim", "split", "as", "empty"})
+        if unknown:
+            raise C.Refuse(f"encode-unknown-{','.join(unknown)}-{c['id']}-{f.get('name')}")
+        bits = []
+        if enc.get("trim") is not None:
+            bits.append("trim=" + _bool_tok("encode.trim", enc["trim"]))
+        if enc.get("split") is not None:
+            bits.append("split=" + json.dumps(str(enc["split"])))
+        if enc.get("as") is not None:
+            bits.append("as=" + _tok("encode.as", enc["as"]))
+        if enc.get("empty") is not None:
+            bits.append("empty=" + _tok("encode.empty", enc["empty"]))
+        if not bits:
+            raise C.Refuse(f"encode-empty-{c['id']}-{f.get('name')}")
+        out.append(C.snake(f["name"]) + " " + " ".join(bits))
+    return out
+
+
+def _conform_bits(c):
+    bits = []
+    for spec_key, bit in (("conformanceExample", "example"),
+                          ("conformanceProbe", "probe"),
+                          ("conformanceSetup", "setup")):
+        v = c.get(spec_key)
+        if v is not None:
+            if not isinstance(v, str):
+                raise C.Refuse(f"conform-{bit}-not-string-{c['id']}")
+            bits.append(bit + "=" + json.dumps(v))
+    return bits
+
+
+def _contractx_bits(c):
+    bits = []
+    if c.get("readOnly") is not None:
+        bits.append("readOnly=" + _bool_tok("readOnly", c["readOnly"]))
+    b = c.get("binding")
+    if b is not None:
+        if not isinstance(b, dict) or sorted(b) not in ([], ["case"], ["path"], ["case", "path"]):
+            raise C.Refuse(f"binding-shape-{c['id']}")
+        if b.get("path") is not None:
+            bits.append("bindingPath=" + _tok("binding.path", b["path"]))
+        if b.get("case") is not None:
+            bits.append("bindingCase=" + _tok("binding.case", b["case"]))
+    return bits
+
+
+def _errfacts_entries(c):
+    out = []
+    for e in c.get("errors") or []:
+        if e.get("name") is None or e.get("kind") is None or e.get("condition") is None:
+            raise C.Refuse(f"error-fact-missing-{c['id']}-{e.get('name')}")
+        cond = str(e["condition"])
+        if " | " in cond or "\n" in cond or cond != cond.strip():
+            raise C.Refuse(f"note-grammar-condition-{c['id']}-{e['name']}")
+        bits = [f"{_tok('error-name', e['name'])} kind={_tok('error-kind', e['kind'])}"]
+        if e.get("type") is not None:
+            bits.append("type=" + _tok("error-type", e["type"]))
+        if e.get("status") is not None:
+            bits.append("status=" + _tok("error-status", e["status"]))
+        bits.append("condition: " + cond)
+        out.append(" ".join(bits))
+    return out
+
+
 def contract_note(c):
     parts = [f"contract {c['id']} ({c.get('name')})",
              f"ref {c.get('ref')}",
@@ -354,6 +522,28 @@ def contract_note(c):
               "timeoutMs", "timeoutSource", "offline", "milestone"):
         if c.get(k) is not None:
             parts.append(f"{k} {flat(c[k])}")
+    # Structured facts (WG-6922): appended segments only; the legacy note
+    # prefix above is byte-unchanged. `errfacts` is always last.
+    bits = _authfacts_bits(c)
+    if bits:
+        parts.append("authfacts " + " ".join(bits))
+    for grp, hdr in (("inputs", "optin"), ("outputs", "optout")):
+        names = [_tok(hdr, C.snake(f["name"])) for f in c.get(grp) or []
+                 if f.get("optional")]
+        if names:
+            parts.append(hdr + " " + ",".join(names))
+    enc = _encodein_entries(c)
+    if enc:
+        parts.append("encodein " + " | ".join(enc))
+    bits = _conform_bits(c)
+    if bits:
+        parts.append("conform " + " ".join(bits))
+    bits = _contractx_bits(c)
+    if bits:
+        parts.append("contractx " + " ".join(bits))
+    errs = _errfacts_entries(c)
+    if errs:
+        parts.append("errfacts " + " | ".join(errs))
     return "; ".join(parts)
 
 

@@ -614,6 +614,28 @@ def _transition_line(idx, t):
             f"effects: {'; '.join(effs) if effs else 'none'}")
 
 
+# Structured payload fact (WG-6922): in the event doc note, between the
+# `domain:` segment and any `logging:` segment (logging stays last - the
+# G4 loader anchors it at end-of-note):
+#   optpayload <snake,>...    events[].payload[] with optional=true, in
+#                             spec order; segment only when nonempty.
+# The list is the authoritative `optional` flag, independent of the
+# option(...) wrapper the payload decl carries (required option<T> and
+# optional T collapse there; optional option<T> double-wraps). The legacy
+# `(optional)` text in the `payload fields: [...]` inventory is unchanged.
+
+def _optpayload_names(payload):
+    """snake() names of optional payload fields, or None on a bad token."""
+    out = []
+    for f in payload or []:
+        if f.get("optional"):
+            n = snake(f["name"])
+            if any(ch in n for ch in ' ;,=|"') or "\n" in n or "\t" in n:
+                return None
+            out.append(n)
+    return out
+
+
 def emit_events(spec, registry):
     """strata-events.nl body (module strata.types already written by caller is
     NOT included; returns (lines, records, new_variants))."""
@@ -677,6 +699,13 @@ def emit_events(spec, registry):
                f"(empty payload struct, as generated)")
         doc += (f"; delivery: {ev.get('delivery') or 'none'}; elapsed: {bool(ev.get('elapsed'))}; "
                 f"domain: {bool(ev.get('domain'))}")
+        optnames = _optpayload_names(ev.get("payload"))
+        if optnames is None:
+            rec["refused"] = f"optpayload-token-{ev.get('id')}"
+            registry.discard(pname)
+            continue
+        if optnames:
+            doc += "; optpayload " + ",".join(optnames)
         if ev.get("logging") is not None:
             doc += f"; logging: {_json_compact(ev.get('logging'))}"
         lines.append(f"note ${pname} :: doc({doc_str(doc)}).")
