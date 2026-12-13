@@ -68,5 +68,5 @@ for f in d["functions"]:
         total += 1
 lines.append(f'println!("differential AGREE ({total} examples)");')
 lines.append("}")
-open(r"C:\dev\noema\out\strata-store\native16-emit\nm_app\examples\differential.rs", "w", encoding="utf-8").write("\n".join(lines) + "\n")
+open(r"C:\dev\strata\noema\generated\nm_app\examples\differential.rs", "w", encoding="utf-8").write("\n".join(lines) + "\n")
 print("examples:", total)
