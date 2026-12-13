@@ -6,7 +6,8 @@ Output: strata-types.nl (module strata.types) + strata-fns.nl (module strata.fn)
         + refusal census (stdout + refuse.txt).
 Every function that cannot be elaborated gets a named refusal; nothing is
 approximated silently. Types: id/scalar -> newtype ADT over repr (constraints
-pattern/maxLength are NOT enforced at construction in v1 - recorded limitation);
+pattern/maxLength are NOT enforced at construction in v1 - recorded limitation;
+they ARE carried in the type's doc note for the Rust emitter - see emit_types);
 timestamp/duration -> newtype over i64/u64; uuid repr -> newtype over str.
 """
 import json, re, sys, collections, pathlib
@@ -18,6 +19,11 @@ sys.modules.setdefault("convert", sys.modules["__main__"])
 from strata_parse import parse
 
 DUMP = r"C:\Users\owner\AppData\Local\Temp\opencode\strata-spec-dump.json"
+# Full merged spec, read only by emit_types for the wire-case walk (system
+# generation case + contract/event roots, specc wire.rs). Types and functions
+# still come from DUMP above, so function elaboration inputs are unchanged;
+# when the full spec is absent the wire segment is omitted (see _wire_cases).
+FULL = r"C:\Users\owner\AppData\Local\Temp\opencode\strata-spec-full.json"
 OUT = pathlib.Path(r"C:\dev\noema\out\strata-store\native")
 
 class Refuse(Exception):
@@ -1429,6 +1435,294 @@ def eff_ty(fty, opt):
 def field_ty_nl(fty, opt):
     return render_ty(eff_ty(fty, opt))
 
+# ---------- type doc notes (WG-6901 enrichment) ----------
+# The `type`/`derive` decls below are unchanged in shape: fn elaboration
+# (variants_of, parse_ty, field_access, convert) reads spec fields through
+# those decls and stays exactly as it was. Everything a Rust types emitter
+# needs that the decl shape cannot say is carried in ONE doc note per type:
+#
+#   note $Name :: doc("<payload>").
+#
+# The payload is one line of `; `-separated segments IN THIS ORDER (each
+# bracketed segment present only under its stated condition, so a reader
+# scans the markers in order; only `description:` may contain ';'):
+#
+#   type <spec-id>; kind <id|scalar|enum|struct|union>
+#   [; constraints [pattern=<p>] [minLength=<n>] [maxLength=<n>]]
+#       only when the spec type has constraints; keys in that order, absent
+#       keys omitted. A pattern contains no space, ';' or '=' (converter
+#       refuses otherwise): values are space-terminated within the segment.
+#   [; encoding tag=<external|internal|adjacent> [tagField=<f>]
+#       [contentField=<f>] [variantCase=<PascalCase|snake_case|kebab-case>]]
+#       unions only, only when the spec type states an encoding. No encoding
+#       segment means specc's default (ir.rs Encoding::default): external
+#       tag, variantCase unset (wire name as written).
+#   [; wire <snake_case|kebab-case|camelCase>]
+#       structs/unions only, and only when the full spec was available for
+#       the wire-case walk (_wire_cases, specc wire.rs). The case of the
+#       first contract/event payload reaching the type; kebab-case when no
+#       contract reaches it (wire.rs unwrap_or_default).
+#   [; values <v1>,<v2>,...]        enums only: the spec values, as written.
+#   [; shapes <Ident>=<unit|newtype|tuple|struct>:<spec variant name>,...]
+#       unions only, one entry per variant in declaration order. Ident is
+#       the Rust variant ident (specc naming::pascal of the spec name);
+#       shape is the spec variant's own newtype/tuple flags (no flags and
+#       fields present = struct-like, no fields = unit). The spec name after
+#       ':' is the variant name as written (its wire/doc source).
+#   [; fields <key>=<spec field name>,...]
+#       only fields whose spec name differs from the native (snake) field
+#       name in the decl - with this converter's snake() that is exactly the
+#       names containing '-'; an omitted field's spec name IS its native
+#       name. <key> is the native field name, or <VariantIdent>.<native>
+#       inside a union variant.
+#   [; optfields <key>=<required|double>,...]
+#       only fields whose declared type is option<...>: required when the
+#       field is not optional (present, may be null), double when it is
+#       (Option<Option<T>>). Fields optional over a non-option type are
+#       already plain option(...) in the decl and need no entry.
+#   [; shared <key>=<path>,...]
+#       only fields whose declared type holds shared<...>. <path> walks the
+#       EFFECTIVE type (a declared-optional field wrapped in option<...>
+#       first) through option/list/set/map_key/map_value components joined
+#       by '.', or 'top' for a shared at the root; several paths in one
+#       field are joined by '+'. The decl keeps shared<> transparent
+#       (parse_ty); this note is where the Arc position lives.
+#   ; name: <spec display name>
+#   [; description: <spec description>]   verbatim, to the end of the string.
+#
+# Sources, per segment: the spec type's own fields in DUMP (`types` entry:
+# id, kind, constraints, encoding, values, variants[*].newtype/tuple/name/
+# fields[*].name/type/optional, name, description) - all already loaded.
+# `wire` is the one derived segment: specc's wire.rs walk over the full
+# spec's contracts/events/system (see _wire_cases). Nothing is read from
+# specc's generated Rust.
+
+def _words(name):
+    """specc naming.rs `words`: lower-case words split at non-alphanumerics
+    and at lower/digit->upper and acronym-end boundaries."""
+    out = []
+    for run in re.split(r"[^A-Za-z0-9]+", name):
+        if not run:
+            continue
+        word = ""
+        for i, c in enumerate(run):
+            if i > 0:
+                prev = run[i - 1]
+                nxt = run[i + 1] if i + 1 < len(run) else ""
+                if word and (((prev.islower() or prev.isdigit()) and c.isupper())
+                             or (prev.isupper() and c.isupper() and nxt.islower())):
+                    out.append(word)
+                    word = ""
+            word += c.lower()
+        if word:
+            out.append(word)
+    return out
+
+def _specc_pascal(name):
+    joined = "".join(w[:1].upper() + w[1:] for w in _words(name))
+    return joined + "_" if joined in ("self", "Self", "super", "crate") else joined
+
+def _parse_spec_ty(s):
+    """Spec type text -> tree retaining shared<>: ('shared'|'list'|'set'|
+    'option', inner) | ('map', k, v) | ('leaf', name). boxed<> is as
+    transparent here as in parse_ty."""
+    s = str(s).strip()
+    m = re.match(r"^(list|set|option|shared|boxed)<(.*)>$", s, re.S)
+    if m:
+        if m.group(1) == "boxed":
+            return _parse_spec_ty(m.group(2))
+        return (m.group(1), _parse_spec_ty(m.group(2)))
+    m = re.match(r"^map<(.+)>$", s, re.S)
+    if m:
+        inner = m.group(1)
+        parts, depth, cur = [], 0, ""
+        for c in inner:
+            if c == "<":
+                depth += 1
+            elif c == ">":
+                depth -= 1
+            if c == "," and depth == 0:
+                parts.append(cur)
+                cur = ""
+            else:
+                cur += c
+        parts.append(cur)
+        return ("map", _parse_spec_ty(parts[0]), _parse_spec_ty(parts[1]))
+    return ("leaf", s)
+
+def _shared_paths(tystr, optional):
+    """Paths to every shared<> node in a field's effective type: the declared
+    type, wrapped in option<> when the field is optional (specc renders an
+    optional field as Option<declared type>, so optional over option<> is
+    two layers). Components: option/list/set/map_key/map_value."""
+    tree = _parse_spec_ty(tystr)
+    if optional:
+        tree = ("option", tree)
+    out = []
+    def walk(node, path):
+        k = node[0]
+        if k == "shared":
+            out.append(path)
+        elif k in ("list", "set", "option"):
+            walk(node[1], path + (k,))
+        elif k == "map":
+            walk(node[1], path + ("map_key",))
+            walk(node[2], path + ("map_value",))
+    walk(tree, ())
+    return out
+
+def _wire_cases():
+    """Per-type wire case by specc wire.rs `type_cases`: the case of the
+    first contract (binding.case, else system.generation.wireCase) or
+    contract-naming event payload that reaches the type through
+    list/set/option/shared/map and struct/union fields. Returns None when
+    the full spec cannot be loaded (the note then omits `wire`, and an
+    emitter falls back to naming fields as its canonical snake case)."""
+    try:
+        full = json.load(open(FULL, encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    def parse_case(text):
+        return text if text in ("snake_case", "kebab-case", "camelCase") else None
+    system_case = parse_case((((full.get("system") or {}).get("generation") or {}).get("wireCase") or "")) or "kebab-case"
+    contracts = {c["id"]: c for c in full.get("contracts") or []}
+    def contract_case(c):
+        return parse_case((c.get("binding") or {}).get("case") or "") or system_case
+    def fields_of(tid):
+        t = TYPES.get(tid)
+        if t is None:
+            return None
+        if t.get("kind") == "struct":
+            return t.get("fields") or []
+        if t.get("kind") == "union":
+            out = []
+            for v in t.get("variants") or []:
+                out += v.get("fields") or []
+            return out
+        return None
+    roots = []
+    for c in full.get("contracts") or []:
+        case = contract_case(c)
+        for group in ("inputs", "outputs", "errors"):
+            for f in c.get(group) or []:
+                if f.get("type"):
+                    roots.append((f["type"], case))
+    for ev in full.get("events") or []:
+        c = contracts.get(ev.get("contract") or "")
+        if c is None:
+            continue
+        for f in ev.get("payload") or []:
+            if f.get("type"):
+                roots.append((f["type"], contract_case(c)))
+    cases = {}
+    for root, case in roots:
+        stack = [_parse_spec_ty(root)]
+        while stack:
+            node = stack.pop()
+            k = node[0]
+            if k in ("list", "set", "option", "shared"):
+                stack.append(node[1])
+            elif k == "map":
+                stack.append(node[1])
+                stack.append(node[2])
+            elif k == "leaf":
+                fields = fields_of(node[1])
+                if fields is None or node[1] in cases:
+                    continue
+                cases[node[1]] = case
+                for f in fields:
+                    stack.append(_parse_spec_ty(f["type"]))
+    return cases
+
+def _note_refusesafe(seg, text):
+    if ";" in text or "," in text:
+        raise Refuse(f"note-grammar-{seg}")
+    return text
+
+def _type_note(t, wire_cases):
+    """The doc-note payload for one spec type (see grammar above), built
+    from its DUMP `types` entry plus the wire-case walk."""
+    tid = t["id"]
+    kind = t.get("kind")
+    parts = [f"type {tid}", f"kind {kind}"]
+    cons = t.get("constraints") or {}
+    if cons:
+        bits = []
+        if cons.get("pattern") is not None:
+            p = cons["pattern"]
+            if " " in p or ";" in p or "=" in p:
+                raise Refuse(f"note-grammar-pattern-{tid}")
+            bits.append(f"pattern={p}")
+        if cons.get("minLength") is not None:
+            bits.append(f"minLength={cons['minLength']}")
+        if cons.get("maxLength") is not None:
+            bits.append(f"maxLength={cons['maxLength']}")
+        parts.append("constraints " + " ".join(bits))
+    if kind == "union":
+        enc = t.get("encoding")
+        if enc:
+            bits = [f"tag={enc.get('tag') or 'external'}"]
+            if enc.get("tagField"):
+                bits.append(f"tagField={_note_refusesafe('tagField', enc['tagField'])}")
+            if enc.get("contentField"):
+                bits.append(f"contentField={_note_refusesafe('contentField', enc['contentField'])}")
+            if enc.get("variantCase"):
+                bits.append(f"variantCase={enc['variantCase']}")
+            parts.append("encoding " + " ".join(bits))
+    if kind in ("struct", "union") and wire_cases is not None:
+        parts.append(f"wire {wire_cases.get(tid, 'kebab-case')}")
+    if kind == "enum":
+        vals = [_note_refusesafe("value", v) for v in t.get("values") or []]
+        parts.append("values " + ",".join(vals))
+    if kind == "union":
+        shapes = []
+        for v in t.get("variants") or []:
+            if v.get("newtype") and v.get("tuple"):
+                raise Refuse(f"variant-both-newtype-tuple-{tid}-{v.get('name')}")
+            if not v.get("fields"):
+                shape = "unit"
+            elif v.get("tuple"):
+                shape = "tuple"
+            elif v.get("newtype"):
+                shape = "newtype"
+            else:
+                shape = "struct"
+            shapes.append(f"{_specc_pascal(v['name'])}={shape}:{_note_refusesafe('variant', v['name'])}")
+        parts.append("shapes " + ",".join(shapes))
+    # field-level segments, shared by structs and union variants
+    field_entries, opt_entries, shared_entries = [], [], []
+    owners = []
+    if kind == "struct":
+        owners = [("", f) for f in t.get("fields") or []]
+    elif kind == "union":
+        for v in t.get("variants") or []:
+            owners += [(_specc_pascal(v["name"]), f) for f in v.get("fields") or []]
+    for vn, f in owners:
+        native = snake(f["name"])
+        key = f"{vn}.{native}" if vn else native
+        if native != f["name"]:
+            field_entries.append(f"{key}={_note_refusesafe('field', f['name'])}")
+        tystr = str(f.get("type") or "")
+        if tystr.strip().startswith("option<"):
+            opt_entries.append(f"{key}={'double' if f.get('optional') else 'required'}")
+        paths = _shared_paths(tystr, bool(f.get("optional")))
+        if paths:
+            encoded = "+".join(".".join(p) if p else "top" for p in paths)
+            shared_entries.append(f"{key}={encoded}")
+    if field_entries:
+        parts.append("fields " + ",".join(field_entries))
+    if opt_entries:
+        parts.append("optfields " + ",".join(opt_entries))
+    if shared_entries:
+        parts.append("shared " + ",".join(shared_entries))
+    name = t.get("name") or ""
+    if ";" in name:
+        raise Refuse(f"note-grammar-name-{tid}")
+    parts.append(f"name: {name}")
+    if t.get("description"):
+        parts.append(f"description: {t['description']}")
+    return "; ".join(parts)
+
 def emit_types():
     lines = ["module strata.types.", ""]
     # pseudo builtins first
@@ -1441,6 +1735,7 @@ def emit_types():
         lines.append(f"derive ${w} :: [eq, cmp].")
     lines.append("derive $Json :: [eq, cmp].")
     seen = {}
+    wire_cases = _wire_cases()
     for t in d["types"]:
         tid = t["id"]
         pname = pascal(tid)
@@ -1453,6 +1748,11 @@ def emit_types():
             else:
                 ctor_strs.append(f"{pasc}()")
         lines.append(f"type ${pname} :: {' | '.join(ctor_strs)}.")
+        # Enrichment (WG-6901): the spec facts the decl shape cannot carry,
+        # as one structured doc note. Decl/derive lines are unchanged, so
+        # fn elaboration over this fragment is unchanged. No notes for the
+        # pseudo header types above (they have no spec `types` entry).
+        lines.append(f"note ${pname} :: doc({nl_str(_type_note(t, wire_cases))}).")
         ders = []
         if EQ_ABLE.get(tid): ders.append("eq")
         if CMP_ABLE.get(tid): ders.append("cmp")
