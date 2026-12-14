@@ -77,7 +77,7 @@ INTEGRATION into convert.py (coordinator):
 """
 import sys
 
-sys.path.insert(0, r"C:\Users\owner\AppData\Local\Temp\opencode")
+import pathlib as _pl; sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))  # pipeline root (strata_paths)
 import convert
 from convert import (
     Refuse, prim, app, ref_typed, render_ty, base_class, variants_of,

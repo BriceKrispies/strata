@@ -1,6 +1,7 @@
 import sys
-sys.path.insert(0, r"C:\Users\owner\AppData\Local\Temp\opencode")
-sys.path.insert(0, r"C:\dev\noema\out\strata-store\native\work\format")
+import pathlib as _pl
+sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 import convert, format_op
 from convert import Refuse, parse_ty
 from strata_parse import parse

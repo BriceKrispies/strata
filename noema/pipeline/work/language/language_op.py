@@ -117,7 +117,7 @@ handle, and every site in the corpus is a direct match scrutinee.
 """
 import sys
 
-sys.path.insert(0, r"C:\Users\owner\AppData\Local\Temp\opencode")
+import pathlib as _pl; sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))  # pipeline root (strata_paths)
 import convert
 from convert import (
     Refuse, prim, app, ref_typed, render_ty, con_term, con_option,
@@ -2032,8 +2032,7 @@ import pathlib as _pathlib
 import re as _re
 
 _HERE = _pathlib.Path(__file__).resolve().parent
-_TEMP = _pathlib.Path(r"C:\Users\owner\AppData\Local\Temp\opencode")
-_DUMP = _TEMP / "strata-spec-dump.json"
+from strata_paths import DUMP as _DUMP
 _DEFAULT_PARSE = None
 
 

@@ -77,12 +77,9 @@ import pathlib
 import re
 import sys
 
-TEMP_DIR = pathlib.Path(r"C:\Users\owner\AppData\Local\Temp\opencode")
-SPEC_FULL = TEMP_DIR / "strata-spec-full.json"
-OUT_DIR = pathlib.Path(r"C:\dev\noema\out\strata-store\native\work\machinesteps")
-
-if str(TEMP_DIR) not in sys.path:
-    sys.path.insert(0, str(TEMP_DIR))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+from strata_paths import FULL as SPEC_FULL, OUT_ROOT
+OUT_DIR = OUT_ROOT / "work" / "machinesteps"
 
 try:
     import convert as _conv  # noqa: E402  (read-only reference translator)
@@ -1124,6 +1121,7 @@ def main(argv=None):
         fragment.append(f"note strata.fn.machine_{ns.snake(b['id'])} :: doc({_doc_str(ns, doc)}).")
         fragment.append("")
     frag_path = OUT_DIR / "strata-machine-steps.nl"
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     frag_path.write_text("\n".join(fragment) + "\n", encoding="utf-8")
     # ---- census ----
     L = []
@@ -1131,7 +1129,7 @@ def main(argv=None):
     add("STRATA MACHINE STEPS -> NOEMA (.nl)  CENSUS  (WG-6882 child)")
     add(f"spec dump: {spec_path}")
     add(f"types/step types already emitted (not redefined): "
-        f"C:\\dev\\noema\\out\\strata-store\\native\\work\\behaviors\\strata-machines.nl + strata-events.nl")
+        f"{OUT_DIR.parent / 'behaviors' / 'strata-machines.nl'} + strata-events.nl")
     add("translator: convert_steps.py elab_machine_step(elab, behavior, machine_types),")
     add("helpers via _ns(elab) (errors_op pattern) over convert.py Elab; Refuse = convert.Refuse.")
     add("")

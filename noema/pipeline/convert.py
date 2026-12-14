@@ -11,20 +11,18 @@ they ARE carried in the type's doc note for the Rust emitter - see emit_types);
 timestamp/duration -> newtype over i64/u64; uuid repr -> newtype over str.
 """
 import json, re, sys, collections, pathlib
-sys.path.insert(0, r"C:\Users\owner\AppData\Local\Temp\opencode")
-sys.path.insert(0, r"C:\dev\noema\out\strata-store\native\work\errors")
-sys.path.insert(0, r"C:\dev\noema\out\strata-store\native\work\format")
-sys.path.insert(0, r"C:\dev\noema\out\strata-store\native\work\language")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from strata_paths import DUMP, FULL, OUT_ROOT as OUT, PIPELINE_DIR
+for _area in ("errors", "format", "language"):
+    sys.path.insert(0, str(PIPELINE_DIR / "work" / _area))
 sys.modules.setdefault("convert", sys.modules["__main__"])
 from strata_parse import parse
-
-DUMP = r"C:\Users\owner\AppData\Local\Temp\opencode\strata-spec-dump.json"
 # Full merged spec, read only by emit_types for the wire-case walk (system
 # generation case + contract/event roots, specc wire.rs). Types and functions
 # still come from DUMP above, so function elaboration inputs are unchanged;
 # when the full spec is absent the wire segment is omitted (see _wire_cases).
-FULL = r"C:\Users\owner\AppData\Local\Temp\opencode\strata-spec-full.json"
-OUT = pathlib.Path(r"C:\dev\noema\out\strata-store\native")
+# FULL/DUMP/OUT come from strata_paths (reference/strata-spec-*.json;
+# OUT_ROOT defaults to pipeline/out, override with $NOEMA_STRATA_OUT).
 
 class Refuse(Exception):
     pass

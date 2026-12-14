@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 import json, sys
-sys.path.insert(0, r"C:\Users\owner\AppData\Local\Temp\opencode")
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
+from strata_paths import DUMP, OUT_ROOT
 from strata_parse import parse
 
-d = json.load(open(r"C:\Users\owner\AppData\Local\Temp\opencode\strata-spec-dump.json", encoding="utf-8"))
+d = json.load(open(DUMP, encoding="utf-8"))
 refused = set()
-for line in open(r"C:\dev\noema\out\strata-store\native\refuse.txt", encoding="utf-8"):
+for line in open(OUT_ROOT / "refuse.txt", encoding="utf-8"):
     refused.add(line.split("\t")[0])
 translated = [f["id"] for f in d["functions"] if f["id"] not in refused]
 
@@ -40,4 +41,4 @@ def closure_reaches_hole(fid, seen=None):
 free = [f for f in translated if not closure_reaches_hole(f)]
 print(f"translated={len(translated)} hole_free={len(free)}")
 print(" ".join(free))
-open(r"C:\Users\owner\AppData\Local\Temp\opencode\holefree.txt", "w").write("\n".join(free))
+open(OUT_ROOT / "holefree.txt", "w").write("\n".join(free))

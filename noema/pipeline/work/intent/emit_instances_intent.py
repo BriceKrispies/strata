@@ -8,12 +8,13 @@ one typed value per list entity as an arrow(unit) def (the probed singleton form
 Reuses convert_intent's census/registry/value_term machinery unchanged.
 """
 import json, pathlib, sys
-sys.path.insert(0, r"C:\Users\owner\AppData\Local\Temp\opencode")
-sys.path.insert(0, r"C:\dev\noema\out\strata-store\native\work\intent")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from strata_paths import OUT_ROOT
 import convert as C
 import convert_intent as CI
 
-OUT = pathlib.Path(r"C:\dev\noema\out\strata-store\native\work\intent")
+OUT = OUT_ROOT / "work" / "intent"
 SINGULAR = {
     "decisions": "decision", "goals": "goal", "nonGoals": "non_goal",
     "boundaries": "boundary", "constraints": "constraint",
@@ -51,6 +52,7 @@ for sec in CI.SECTION_ORDER:
         except Exception as e:
             refused[f"{sec}:{eid}"] = f"unexpected-{type(e).__name__}: {e}"
 text = "module strata.fn.\n\n" + "\n\n".join(chunks) + "\n"
+OUT.mkdir(parents=True, exist_ok=True)
 (OUT / "strata-intent-instances.nl").write_text(text, encoding="utf-8")
 (OUT / "instances-census.txt").write_text(
     f"entities: {total}\nemitted: {len(chunks)}\nrefused: {len(refused)}\n" +

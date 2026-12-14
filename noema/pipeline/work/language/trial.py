@@ -1,6 +1,6 @@
 import sys, json
-sys.path.insert(0, r"C:\Users\owner\AppData\Local\Temp\opencode")
-sys.path.insert(0, r"C:\dev\noema\out\strata-store\native\work\language")
+import pathlib as _pl; sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))  # pipeline root (strata_paths)
+sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 import convert
 import language_op as L
 

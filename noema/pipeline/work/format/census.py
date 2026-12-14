@@ -35,7 +35,7 @@ Run:  python census.py     (writes census.txt next to this file)
 """
 import sys, json, collections, pathlib, re
 
-sys.path.insert(0, r"C:\Users\owner\AppData\Local\Temp\opencode")
+import pathlib as _pl; sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))  # pipeline root (strata_paths)
 import convert
 from convert import parse_ty, render_ty, base_class, variants_of, kind_of_named, repr_of_named, pascal, snake
 from strata_parse import parse
@@ -526,7 +526,9 @@ def main():
     for r in ops:
         A(f"{r['fn']}\t{r['where']}\t{r.get('text')!r}\tholes={r.get('holes')}")
 
-    out = HERE / "census.txt"
+    from strata_paths import OUT_ROOT
+    out = OUT_ROOT / "work" / "format" / "census.txt"
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"ops={len(ops)} placeholders={len(placeholders)} body={body_ops} let={let_ops} parse_fail={len(parse_failures)}")
     print(collections.Counter(p['hole'] for p in placeholders))

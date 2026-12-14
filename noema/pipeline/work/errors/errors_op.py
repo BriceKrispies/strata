@@ -44,11 +44,10 @@ import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-TEMP = pathlib.Path(r"C:\Users\owner\AppData\Local\Temp\opencode")
-DUMP = TEMP / "strata-spec-dump.json"
+sys.path.insert(0, str(HERE.parents[1]))  # pipeline root (strata_paths)
+from strata_paths import DUMP, OUT_ROOT
+TEMP = OUT_ROOT  # historical name: census std.nl probe path only (checked for existence)
 
-if str(TEMP) not in sys.path:
-    sys.path.insert(0, str(TEMP))
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 

@@ -119,11 +119,11 @@ import pathlib
 import re
 import sys
 
-sys.path.insert(0, r"C:\Users\owner\AppData\Local\Temp\opencode")
+import pathlib as _pl; sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))  # pipeline root (strata_paths)
+from strata_paths import FULL as FULL_DUMP, OUT_ROOT
 import convert as C  # parse_ty, render_ty, pascal, snake, nl_str, TYPES, EQ_ABLE, CMP_ABLE, ty_able, Refuse, FNS
 
-FULL_DUMP = r"C:\Users\owner\AppData\Local\Temp\opencode\strata-spec-full.json"
-OUT = pathlib.Path(__file__).resolve().parent
+OUT = OUT_ROOT / "work" / "boundary"
 
 EMIT_KEYS = True            # decision 2: mirror specc's <Record>Key structs
 EMIT_EMPTY_ERRORS = True   # coordinator decision (WG-6882 identical-Rust goal): mirror specc's uninhabited enums

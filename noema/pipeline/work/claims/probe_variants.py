@@ -1,5 +1,7 @@
 import json, pathlib, sys
-sys.path.insert(0, r"C:\dev\noema\out\strata-store\native\work\claims")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+from strata_paths import OUT_ROOT
 import convert_claims as cc
 
 d = json.load(open(cc.FULL_DUMP, encoding="utf-8"))
@@ -37,7 +39,8 @@ lines.insert(2, "derive $Json :: [eq, cmp].")
 for cl in sel:
     cl_lines, _ = cc.claim_clauses(cl)
     lines.extend(cl_lines)
-out = pathlib.Path(r"C:\dev\noema\out\strata-store\native\work\claims\probe-variants.nl")
+out = OUT_ROOT / "work" / "claims" / "probe-variants.nl"
+out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 print(f"probe claims: {len(sel)} methods: {sorted(picked)}")
 print(f"wrote {out} ({out.stat().st_size} bytes)")

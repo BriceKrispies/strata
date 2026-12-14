@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-import json
-d = json.load(open(r"C:\Users\owner\AppData\Local\Temp\opencode\strata-spec-dump.json", encoding="utf-8"))
-free = {l.strip() for l in open(r"C:\Users\owner\AppData\Local\Temp\opencode\holefree.txt", encoding="utf-8") if l.strip()}
+import json, pathlib, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from strata_paths import DUMP, OUT_ROOT, GENERATED_DIR
+d = json.load(open(DUMP, encoding="utf-8"))
+free = {l.strip() for l in open(OUT_ROOT / "holefree.txt", encoding="utf-8") if l.strip()}
 ALLOWED = {"u64","i64","u32","i32","string","bool","list<string>","list<u64>","list<i64>","option<u64>","option<i64>","option<string>"}
 def has_fix(v):
     if isinstance(v, dict): return "fixture" in v or any(has_fix(x) for x in v.values())
@@ -68,5 +70,5 @@ for f in d["functions"]:
         total += 1
 lines.append(f'println!("differential AGREE ({total} examples)");')
 lines.append("}")
-open(r"C:\dev\strata\noema\generated\nm_app\examples\differential.rs", "w", encoding="utf-8").write("\n".join(lines) + "\n")
+(lambda p: (p.parent.mkdir(parents=True, exist_ok=True), p.write_text("\n".join(lines) + "\n", encoding="utf-8")))(GENERATED_DIR / "nm_app" / "examples" / "differential.rs")
 print("examples:", total)

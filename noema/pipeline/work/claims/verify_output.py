@@ -1,9 +1,10 @@
 import json, re, pathlib, collections, sys
-sys.path.insert(0, r"C:\Users\owner\AppData\Local\Temp\opencode")
+import pathlib as _pl; sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))  # pipeline root (strata_paths)
 import convert as conv
 
-claims = json.load(open(r'C:\Users\owner\AppData\Local\Temp\opencode\strata-spec-full.json', encoding='utf-8'))['claims']
-text = pathlib.Path(r'C:\dev\noema\out\strata-store\native\work\claims\strata-claims.nl').read_text(encoding='utf-8')
+from strata_paths import FULL, OUT_ROOT
+claims = json.load(open(FULL, encoding='utf-8'))['claims']
+text = (OUT_ROOT / "work" / "claims" / "strata-claims.nl").read_text(encoding='utf-8')
 lines = text.splitlines()
 print("lines", len(lines), "bytes", len(text.encode('utf-8')))
 kinds = collections.Counter(re.match(r'^(\w+)', ln).group(1) if re.match(r'^(\w+)', ln) else '?' for ln in lines if ln.strip())

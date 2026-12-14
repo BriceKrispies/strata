@@ -37,14 +37,13 @@ import collections, json, re, sys
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-sys.path.insert(0, r"C:\Users\owner\AppData\Local\Temp\opencode")
+import pathlib as _pl; sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))  # pipeline root (strata_paths)
 sys.setrecursionlimit(100000)
 import convert as C  # noqa: E402  (loads strata-spec-dump.json; read-only)
 
 Refuse = C.Refuse
-FULL = Path(r"C:\Users\owner\AppData\Local\Temp\opencode\strata-spec-full.json")
-NATIVE = Path(r"C:\dev\noema\out\strata-store\native")
-OUTDIR = Path(r"C:\dev\noema\out\strata-store\native\work\remaining")
+from strata_paths import FULL, OUT_ROOT as NATIVE
+OUTDIR = NATIVE / "work" / "remaining"
 
 full = json.load(open(FULL, encoding="utf-8"))
 FIXTURES = full["exampleFixtures"]

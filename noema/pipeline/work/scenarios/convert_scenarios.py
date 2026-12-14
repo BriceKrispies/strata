@@ -135,16 +135,15 @@ import pathlib
 import re
 import sys
 
-sys.path.insert(0, r"C:\Users\owner\AppData\Local\Temp\opencode")
+import pathlib as _pl; sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))  # pipeline root (strata_paths)
 import convert as C  # parse_ty, render_ty, pascal, snake, nl_str, TYPES, EQ_ABLE, CMP_ABLE, ty_able, Refuse
 
-FULL_DUMP = r"C:\Users\owner\AppData\Local\Temp\opencode\strata-spec-full.json"
-OUT = pathlib.Path(__file__).resolve().parent
-SEED_NL = pathlib.Path(r"C:\dev\noema\out\strata-store\native\work\specstore\seed-specstore.nl")
-EXISTING_NL = [
-    pathlib.Path(r"C:\dev\noema\out\strata-store\native\strata-types.nl"),
-] + sorted(pathlib.Path(r"C:\dev\noema\out\strata-store\native\work\boundary").glob("*.nl")) \
-  + sorted(pathlib.Path(r"C:\dev\noema\out\strata-store\native\work\behaviors").glob("*.nl"))
+from strata_paths import FULL as FULL_DUMP, OUT_ROOT, SPEC_FRAGMENTS_DIR, first_existing
+OUT = OUT_ROOT / "work" / "scenarios"
+SEED_NL = OUT_ROOT / "work" / "specstore" / "seed-specstore.nl"
+_bound = sorted((OUT_ROOT / "work" / "boundary").glob("*.nl")) or [SPEC_FRAGMENTS_DIR / n for n in ("02-records.nl", "03-contract-types.nl")]
+_behav = sorted((OUT_ROOT / "work" / "behaviors").glob("*.nl")) or [SPEC_FRAGMENTS_DIR / n for n in ("04-events.nl", "05-machines.nl")]
+EXISTING_NL = [first_existing([OUT_ROOT / "strata-types.nl", SPEC_FRAGMENTS_DIR / "01-types.nl"])] + _bound + _behav
 
 SECTIONS = ["scenarios", "faults", "failureModes", "faultModels", "uiScenarios", "imports"]
 
@@ -1173,6 +1172,7 @@ def main():
     reg = build_registry(d)
     text, eq, cmp_ = emit(reg)
     stats = validate_all(d)
+    OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "strata-scenarios.nl").write_text(text, encoding="utf-8")
     (OUT / "census.txt").write_text(census_text(d, reg, eq, cmp_, stats), encoding="utf-8")
     for sec in SECTIONS:

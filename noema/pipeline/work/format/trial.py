@@ -1,6 +1,7 @@
 import sys, collections, pathlib
-sys.path.insert(0, r"C:\Users\owner\AppData\Local\Temp\opencode")
-sys.path.insert(0, r"C:\dev\noema\out\strata-store\native\work\format")
+import pathlib as _pl; sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))  # pipeline root (strata_paths)
+sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from strata_paths import OUT_ROOT
 import convert
 import format_op
 
@@ -79,6 +80,8 @@ for reason, n in collections.Counter(still.values()).most_common():
     print(f"  {n:4d}  {reason}")
 for fid in sorted(still)[:15]:
     print("  sample", fid, still[fid])
-pathlib.Path(r"C:\dev\noema\out\strata-store\native\work\format\trial-helpers.nl").write_text(
+_trial_out = OUT_ROOT / "work" / "format" / "trial-helpers.nl"
+_trial_out.parent.mkdir(parents=True, exist_ok=True)
+_trial_out.write_text(
     format_op.emit_helpers(helpers_all), encoding="utf-8")
 print("wrote trial-helpers.nl")

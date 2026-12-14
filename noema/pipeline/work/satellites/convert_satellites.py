@@ -1,14 +1,15 @@
 """Converter: Strata satellite JSONC specs -> native Noema .nl fragments (WG-6923).
 
 Sources (read-only inputs):
-  - C:/dev/strata/specifications/ui-catalogue.jsonc                          (tokens)
-  - C:/dev/strata/tests/e2e/step-fixtures/spec.jsonc                        (step fixtures)
-  - C:/dev/strata/crates/bff/tests/conformance/fixtures/spec.jsonc          (conformance fixtures)
-  - C:/dev/strata/crates/spec-compiler/tests/fixtures/products/**/*.jsonc   (product fixtures)
+  - specifications/ui-catalogue.jsonc                          (tokens)
+  - tests/e2e/step-fixtures/spec.jsonc                         (step fixtures)
+  - crates/bff/tests/conformance/fixtures/spec.jsonc           (conformance fixtures)
+  - crates/spec-compiler/tests/fixtures/products/**/*.jsonc    (product fixtures)
+  (all under STRATA_ROOT, resolved by strata_paths)
 
 Outputs: ../fragments/{16,17,18,19}-*.nl plus ../census/conversion-manifest.json.
 
-Conventions mirror C:/dev/strata/noema/spec (12-boundarydata.nl instance style,
+Conventions mirror noema/spec (12-boundarydata.nl instance style,
 10-scenario-types.nl step shapes, 13-remaining.nl f64 bit-pattern literals):
   * types first (module strata.types.), then one evaluated `def` per entity;
   * strings lit(str("...")), u64 lit(u64(n)), i64 lit(i64(n)), bool lit(bool(b));
@@ -39,11 +40,11 @@ import re
 import struct
 import sys
 
-SATELLITES = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+from strata_paths import STRATA_ROOT as STRATA, OUT_ROOT
+SATELLITES = OUT_ROOT / "work"
 FRAGMENTS = SATELLITES / "fragments"
 CENSUS = SATELLITES / "census"
-
-STRATA = pathlib.Path(r"C:\dev\strata")
 UI_CATALOGUE = STRATA / "specifications" / "ui-catalogue.jsonc"
 STEP_SPEC = STRATA / "tests" / "e2e" / "step-fixtures" / "spec.jsonc"
 CONF_SPEC = STRATA / "crates" / "bff" / "tests" / "conformance" / "fixtures" / "spec.jsonc"

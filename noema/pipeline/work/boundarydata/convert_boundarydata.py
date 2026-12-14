@@ -84,12 +84,12 @@ import pathlib
 import re
 import sys
 
-sys.path.insert(0, r"C:\Users\owner\AppData\Local\Temp\opencode")
+import pathlib as _pl; sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))  # pipeline root (strata_paths)
 import convert as C  # pascal, snake, nl_str, render_ty, con_term, con_option, Refuse, TYPES, ty_able
 
-FULL_DUMP = r"C:\Users\owner\AppData\Local\Temp\opencode\strata-spec-full.json"
-OUT = pathlib.Path(__file__).resolve().parent
-NATIVE_ROOT = pathlib.Path(r"C:\dev\noema\out\strata-store\native")
+from strata_paths import FULL as FULL_DUMP, OUT_ROOT
+OUT = OUT_ROOT / "work" / "boundarydata"
+NATIVE_ROOT = OUT_ROOT
 OUT_FILE = OUT / "strata-boundarydata.nl"
 
 IDENT = re.compile(r"^[A-Za-z_$][A-Za-z0-9_$]*$")

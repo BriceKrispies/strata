@@ -8,13 +8,13 @@ Values are built recursively from the registry field specs (convert_scenarios
 Registry), reusing its validators. Expectation: 1,991 defs, 0 refusals.
 """
 import json, pathlib, re, sys
-sys.path.insert(0, r"C:\Users\owner\AppData\Local\Temp\opencode")
-sys.path.insert(0, r"C:\dev\noema\out\strata-store\native\work\scenarios")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from strata_paths import FULL as DUMP, OUT_ROOT
 import convert as C
 import convert_scenarios as CS
 
-DUMP = r"C:\Users\owner\AppData\Local\Temp\opencode\strata-spec-full.json"
-OUT = pathlib.Path(r"C:\dev\noema\out\strata-store\native\work\scenarios")
+OUT = OUT_ROOT / "work" / "scenarios"
 
 d = json.load(open(DUMP, encoding="utf-8"))
 REG = CS.build_registry(d)
@@ -228,6 +228,7 @@ def main():
             except Exception as e:
                 refused[f"{sec}:{item.get('id')}"] = f"unexpected-{type(e).__name__}: {e}"
     text = "module strata.fn.\n\n" + "\n\n".join(chunks) + "\n"
+    OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "strata-scenario-instances.nl").write_text(text, encoding="utf-8")
     (OUT / "instances-census.txt").write_text(
         f"entities: {total}\nemitted: {len(chunks)}\nrefused: {len(refused)}\n" +

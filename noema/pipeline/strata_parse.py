@@ -346,7 +346,8 @@ def parse(src):
 
 if __name__ == "__main__":
     import json, sys
-    d = json.load(open(r"C:\Users\owner\AppData\Local\Temp\opencode\strata-spec-dump.json", encoding="utf-8"))
+    from strata_paths import DUMP
+    d = json.load(open(DUMP, encoding="utf-8"))
     ok = bad = 0
     import collections
     reasons = collections.Counter()

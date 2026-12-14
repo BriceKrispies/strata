@@ -47,21 +47,38 @@ canonical store, and the current Rust emission.
 - Dispatch tables and `from_record`/`to_record` storage conversions are not
   yet translated (follow-up, scoped in `pipeline/work/machinesteps/REPORT.md`).
 
-## Regeneration (known debt)
+## Regeneration
 
-The pipeline scripts still contain absolute paths into the old Noema
-checkout (`C:\dev\noema\out\...` and the temp dir). Moving them here made
-the layout canonical but not yet portable: fix the path constants
-(`convert.py` DUMP/OUT, `work/*/convert_*.py` OUT dirs, `sys.path` inserts)
-before relying on regeneration. The committed `.nl` fragments in `spec/`
-are the source of truth meanwhile; the store is derived from them.
+Portable since WG-6963: `pipeline/strata_paths.py` resolves every path
+relative to the pipeline (env overrides `NOEMA_STRATA_SPEC_DIR` /
+`NOEMA_STRATA_OUT`); `pipeline/make_dumps.py` regenerates the committed
+reference dumps in `pipeline/reference/` from `specifications/*.jsonc`
+(in-place regeneration is hash-identical). Converters reproduce the
+landed fragments with six named residuals (producer-vs-tracked derive
+lines in 02/03/04, claims `property` holes in 07, the 05 steps merge,
+CRLF-vs-LF) — the tracked fragments win; do not adopt producer output
+for those lines without re-verification. The store
+(`store/strata-native.db`, gitignored) was rebuilt from fragments 01–19
+(rev 20, 52,628 objects); snapshot equivalence vs the previous rev 23
+was proven line-by-line with exactly one differing object (the V1
+pattern literal `{10}` → `{10,}`, whose root cause was a defect in the
+old temp-dir dump generation, now fixed at source). The committed
+`.nl` fragments remain the source of truth; the store is derived.
 
-## Generation / parity (next phase)
+## Generation / parity
 
-`generated/` is the current `noema-emit-app` output (nm_* crates):
-functional behaviour verified by differential drivers (85/85 spec examples
-on the scalar subset), but it is **not** specc-shaped Rust. Making Noema
-produce the same Rust specc produces — drop-in `strata-model` crates
-verified by Strata's own tests — is the open parity phase; see
-`pipeline/work/divergences.md` (esp. D1 fault channel, D2 float formatting,
-D10 emission shape) for the decision list.
+The specc-shaped emitter prototypes (types, functions, records,
+contracts, routes, machines, the remaining generated files, web, e2e,
+catalogue, conformance, deploy, tokens, bundles, scenarios) are proven
+by drop-in tests: an all-emissions Strata copy passes the model crates,
+kernel/backend/BFF/substrate suites, and the full workspace (one
+hand-written BFF test-harness race excepted); Playwright step-fixtures
+pass 99/99 and the generated journeys are at parity with the
+oracle-generated stack (remaining red journeys fail identically with
+oracle files — Strata app/spec divergences at this commit). The
+emitter suite is being consolidated under `pipeline/emit/` behind one
+regeneration driver (WG-6961). See `pipeline/work/divergences.md` for
+the register (D1 fault channel and D2 float formatting remain latent,
+unexercised divergences; PF-1/2/3, LAN-1, EMIT-HDR-1 and V1 are closed).
+The older `generated/` nm_* emission remains as the differential
+harness it was built as.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """WG-6892: Strata spec `claims` section -> typed Noema (.nl), module strata.types.
 
-Input:  C:\\Users\\owner\\AppData\\Local\\Temp\\opencode\\strata-spec-full.json  (`claims`, 3837 entities)
+Input:  reference/strata-spec-full.json (via strata_paths; `claims`, 3837 entities)
 Output: strata-claims.nl (beside this script) + census.txt
 
 Honest-conversion rule (owner instruction): every spec field becomes a typed
@@ -55,24 +55,23 @@ import pathlib
 import re
 import sys
 
-sys.path.insert(0, r"C:\Users\owner\AppData\Local\Temp\opencode")
+import pathlib as _pl; sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))  # pipeline root (strata_paths)
 import convert as conv  # translator conventions: nl_str/pascal/snake/prim/app/ref_typed/con_term/con_option/render_ty/Refuse/EQ_ABLE/ty_able
 
-FULL_DUMP = r"C:\Users\owner\AppData\Local\Temp\opencode\strata-spec-full.json"
-HERE = pathlib.Path(__file__).resolve().parent
-OUT_NL = HERE / "strata-claims.nl"
-OUT_CENSUS = HERE / "census.txt"
+from strata_paths import FULL as FULL_DUMP, OUT_ROOT
+OUT_NL = OUT_ROOT / "work" / "claims" / "strata-claims.nl"
+OUT_CENSUS = OUT_ROOT / "work" / "claims" / "census.txt"
 
 EMIT_PROPERTY_HOLES = True
 PROPERTY_HOLE_REASON = "spec-requirement-statement-not-formalised"
 
 # Siblings whose $Names must not be collided with (checked in census mode).
 TAKEN_SCAN = [
-    r"C:\dev\noema\out\strata-store\native\strata-types.nl",
-    r"C:\dev\noema\out\strata-store\native\work\boundary\strata-records.nl",
-    r"C:\dev\noema\out\strata-store\native\work\boundary\strata-contract-types.nl",
-    r"C:\dev\noema\out\strata-store\native\work\behaviors\strata-events.nl",
-    r"C:\dev\noema\out\strata-store\native\work\behaviors\strata-machines.nl",
+    str(OUT_ROOT / "strata-types.nl"),
+    str(OUT_ROOT / "work" / "boundary" / "strata-records.nl"),
+    str(OUT_ROOT / "work" / "boundary" / "strata-contract-types.nl"),
+    str(OUT_ROOT / "work" / "behaviors" / "strata-events.nl"),
+    str(OUT_ROOT / "work" / "behaviors" / "strata-machines.nl"),
 ]
 
 Refuse = conv.Refuse
@@ -1065,6 +1064,7 @@ def main(argv=None):
     problems = structural_check(lines)
     refused = [(i, r) for i, (s, r, _j) in outcomes.items() if s == "refused"]
     text = "\n".join(lines) + "\n"
+    OUT_NL.parent.mkdir(parents=True, exist_ok=True)
     OUT_NL.write_text(text, encoding="utf-8", newline="\n")
     census_text = render_census(claims, cen, outcomes, lines)
     census_text += "== structural self-check ==\n"

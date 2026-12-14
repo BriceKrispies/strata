@@ -35,7 +35,8 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
-DEFAULT_DUMP = Path(r"C:\Users\owner\AppData\Local\Temp\opencode\strata-spec-full.json")
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from strata_paths import FULL as DEFAULT_DUMP, OUT_ROOT as _OUT_ROOT
 HOME = "strata"
 WORKSTREAM = "WG-6887 (parent WG-6882)"
 
@@ -48,6 +49,12 @@ COVERED: dict[str, str] = {
     "functions": "already covered: WG-6875 (functions)",
     "behaviors": "already covered: WG-6886 (behaviours/events)",
     "events": "already covered: WG-6886 (behaviours/events)",
+    # deploy.jsonc keys merged into the generated full dump (WG-6963): a
+    # deployment profile, not spec entities; never seeded.
+    "containerfile": "not a spec section: deploy.jsonc profile (WG-6963)",
+    "context": "not a spec section: deploy.jsonc profile (WG-6963)",
+    "rollout": "not a spec section: deploy.jsonc profile (WG-6963)",
+    "units": "not a spec section: deploy.jsonc profile (WG-6963)",
 }
 
 # Singleton (non-list) sections in the dump.  A list element without a string
@@ -616,8 +623,8 @@ def main(argv: list[str] | None = None) -> int:
     here = Path(__file__).resolve().parent
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--dump", type=Path, default=DEFAULT_DUMP)
-    ap.add_argument("--out", type=Path, default=here / "seed-specstore.nl")
-    ap.add_argument("--census", type=Path, default=here / "census.txt")
+    ap.add_argument("--out", type=Path, default=_OUT_ROOT / "work" / "specstore" / "seed-specstore.nl")
+    ap.add_argument("--census", type=Path, default=_OUT_ROOT / "work" / "specstore" / "census.txt")
     args = ap.parse_args(argv)
 
     data = json.loads(args.dump.read_text(encoding="utf-8"))
@@ -632,6 +639,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"error: {e}", file=sys.stderr)
         print(f"error: {len(errors)} validation error(s); nothing written", file=sys.stderr)
         return 1
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.census.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_bytes(rendered.encode("utf-8"))
     write_census(result, rendered, args.dump, args.out, args.census)
     print(

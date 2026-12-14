@@ -34,12 +34,10 @@ import pathlib
 import re
 import sys
 
-TEMP_DIR = pathlib.Path(r"C:\Users\owner\AppData\Local\Temp\opencode")
-SPEC_FULL = TEMP_DIR / "strata-spec-full.json"
-EXISTING_TYPES_NL = pathlib.Path(r"C:\dev\noema\out\strata-store\native\strata-types.nl")
-OUT_DIR = pathlib.Path(r"C:\dev\noema\out\strata-store\native\work\behaviors")
-
-sys.path.insert(0, str(TEMP_DIR))
+import pathlib as _pl; sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))  # pipeline root (strata_paths)
+from strata_paths import FULL as SPEC_FULL, OUT_ROOT, SPEC_FRAGMENTS_DIR, first_existing
+EXISTING_TYPES_NL = first_existing([OUT_ROOT / "strata-types.nl", SPEC_FRAGMENTS_DIR / "01-types.nl"])
+OUT_DIR = OUT_ROOT / "work" / "behaviors"
 try:
     import convert as _conv  # noqa: E402  (read-only reference translator)
     parse_ty = _conv.parse_ty
@@ -49,7 +47,7 @@ try:
     nl_str = _conv.nl_str
     _EQ0 = dict(_conv.EQ_ABLE)
     _CMP0 = dict(_conv.CMP_ABLE)
-    CONVENTIONS_SRC = "imported from C:\\Users\\owner\\AppData\\Local\\Temp\\opencode\\convert.py"
+    CONVENTIONS_SRC = "imported from convert.py (pipeline root, via strata_paths)"
 except Exception as _exc:  # fallback: verbatim copies of convert.py:22-99, 162-193
     CONVENTIONS_SRC = f"local copies of convert.py conventions (import failed: {_exc!r})"
     _EQ0 = _CMP0 = None

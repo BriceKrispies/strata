@@ -133,15 +133,15 @@ import pathlib
 import re
 import sys
 
-sys.path.insert(0, r"C:\Users\owner\AppData\Local\Temp\opencode")
+import pathlib as _pl; sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))  # pipeline root (strata_paths)
 import convert as C  # parse_ty/render_ty/pascal/snake/nl_str/TYPES/EQ_ABLE/CMP_ABLE/ty_able/Refuse
 
-FULL_DUMP = r"C:\Users\owner\AppData\Local\Temp\opencode\strata-spec-full.json"
-OUT = pathlib.Path(__file__).resolve().parent
-NATIVE = pathlib.Path(r"C:\dev\noema\out\strata-store\native")
-EXISTING_NL = ([NATIVE / "strata-types.nl"]
-               + sorted((NATIVE / "work" / "boundary").glob("*.nl"))
-               + sorted((NATIVE / "work" / "behaviors").glob("*.nl")))
+from strata_paths import FULL as FULL_DUMP, OUT_ROOT, SPEC_FRAGMENTS_DIR, first_existing
+OUT = OUT_ROOT / "work" / "intent"
+NATIVE = OUT_ROOT
+_bound = sorted((NATIVE / "work" / "boundary").glob("*.nl")) or [SPEC_FRAGMENTS_DIR / n for n in ("02-records.nl", "03-contract-types.nl")]
+_behav = sorted((NATIVE / "work" / "behaviors").glob("*.nl")) or [SPEC_FRAGMENTS_DIR / n for n in ("04-events.nl", "05-machines.nl")]
+EXISTING_NL = [first_existing([NATIVE / "strata-types.nl", SPEC_FRAGMENTS_DIR / "01-types.nl"])] + _bound + _behav
 
 SECTION_ORDER = ["decisions", "goals", "nonGoals", "boundaries", "constraints",
                  "openQuestions", "assumptions", "releaseStages", "milestones",
@@ -903,7 +903,7 @@ def census_text(d, stats):
     add = L.append
     add("Strata intent census (WG-6893, parent WG-6882)")
     add(f"source: {FULL_DUMP}")
-    add("helpers: convert.py imported from C:\\Users\\owner\\AppData\\Local\\Temp\\opencode "
+    add("helpers: convert.py imported from the pipeline root (via strata_paths) "
         "(parse_ty/render_ty for builtin leaves, pascal/snake/nl_str, TYPES/EQ_ABLE/CMP_ABLE, Refuse)")
     add(f"existing taken type names scanned: {len(stats['taken_types'])} "
         f"(strata-types.nl + work/boundary/*.nl + work/behaviors/*.nl); "
