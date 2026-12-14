@@ -76,8 +76,12 @@ hand-written BFF test-harness race excepted); Playwright step-fixtures
 pass 99/99 and the generated journeys are at parity with the
 oracle-generated stack (remaining red journeys fail identically with
 oracle files — Strata app/spec divergences at this commit). The
-emitter suite is being consolidated under `pipeline/emit/` behind one
-regeneration driver (WG-6961). See `pipeline/work/divergences.md` for
+emitter suite lives under `pipeline/emit/` behind one regeneration
+driver (`python noema/pipeline/emit/regenerate.py <generate|web|e2e|
+catalogue|conformance|deploy|tokens|bundle|scenarios> --out-dir DIR`;
+landed-location regeneration verified against the assembled copy:
+228 files byte-identical, 8 CRLF-only, 1 known header exception).
+See `pipeline/work/divergences.md` for
 the register (D1 fault channel and D2 float formatting remain latent,
 unexercised divergences; PF-1/2/3, LAN-1, EMIT-HDR-1 and V1 are closed).
 The older `generated/` nm_* emission remains as the differential
