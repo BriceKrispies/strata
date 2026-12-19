@@ -47,13 +47,13 @@ $erase_record(Object, Record, Subject, Now) := hole(tuple(option(adt(strata.kern
 note $erase_record :: doc("rust crates/kernel/src/erasure.rs:226-289 erasure::erase_record -- Erase the subject from one record. Returns the change, if the record holds anything of the subject that can be erased, and a note for each personal field that cannot be (a required reference or language has no empty value to put in its place).").
 
 def $holds :: arrow(adt(strata.types.Value, []), [], arrow(adt(strata.types.PrincipalId, []), [], bool)).
-$holds(Null(), Subject) := hole(bool, "crates/kernel/src/erasure.rs:190 Null").
-$holds(Bool(Value2), Subject) := hole(bool, "crates/kernel/src/erasure.rs:190 Bool").
-$holds(Int(Value2), Subject) := hole(bool, "crates/kernel/src/erasure.rs:190 Int").
-$holds(Str(Value2), Subject) := hole(bool, "crates/kernel/src/erasure.rs:188 Str").
-$holds(Time(Value2), Subject) := hole(bool, "crates/kernel/src/erasure.rs:190 Time").
-$holds(Ref(Value2), Subject) := hole(bool, "crates/kernel/src/erasure.rs:190 Ref").
-$holds(List(Value2), Subject) := hole(bool, "crates/kernel/src/erasure.rs:189 List").
+$holds(Null(), Subject) := lit(bool(false)).
+$holds(Bool(Value2), Subject) := lit(bool(false)).
+$holds(Int(Value2), Subject) := lit(bool(false)).
+$holds(Str(Value2), Subject) := case(Subject, [[Text] => prim(strEq, [Value2, Text])]).
+$holds(Time(Value2), Subject) := lit(bool(false)).
+$holds(Ref(Value2), Subject) := lit(bool(false)).
+$holds(List(Value2), Subject) := app(app(ref(std.array.any, [adt(strata.types.Value, [])]), fn(F, Item, adt(strata.types.Value, []), [], bool, app(app(ref($holds), Item), Subject))), Value2).
 note $holds :: doc("rust crates/kernel/src/erasure.rs:186-192 erasure::holds").
 
 def $holds_text :: arrow(adt(strata.types.FieldType, []), [], bool).

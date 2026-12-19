@@ -29,7 +29,33 @@ $TenantSchema.all_teams(Self) := hole(array(adt(strata.types.TeamDef, [])), "cra
 note $TenantSchema.all_teams :: doc("rust crates/kernel/src/schema.rs:198-200 schema::TenantSchema::all_teams [rules: extension-trait-as-functions, iterator-as-array]").
 
 def $TenantSchema.genesis :: arrow(unit, [], adt(strata.types.TenantSchema, [])).
-$TenantSchema.genesis(Unit) := hole(adt(strata.types.TenantSchema, []), "crates/kernel/src/schema.rs:132").
+$TenantSchema.genesis(Unit) :=
+    con(strata.types.TenantSchema, [], 'TenantSchema', [
+        con(strata.types.SchemaVersion, [], 'SchemaVersion', [prim(u64OfInt, [lit(int(1))])]),
+        ref(std.map.empty, [adt(strata.types.ObjectTypeId, []), adt(strata.types.ObjectTypeDef, [])]),
+        app(app(ref(std.map.of_entries, [adt(strata.types.RoleId, []), adt(strata.types.RoleDef, [])]), cmp(adt(strata.types.RoleId, []))), prim(arrPush(tuple(adt(strata.types.RoleId, []), adt(strata.types.RoleDef, []))), [prim(arrPush(tuple(adt(strata.types.RoleId, []), adt(strata.types.RoleDef, []))), [prim(arrEmpty(tuple(adt(strata.types.RoleId, []), adt(strata.types.RoleDef, []))), []), con(std.Tuple2, [adt(strata.types.RoleId, []), adt(strata.types.RoleDef, [])], 'Mk', [app(ref(strata.kernel.types.public_role), lit(unit)), con(strata.types.RoleDef, [], 'RoleDef', [app(ref(strata.kernel.types.public_role), lit(unit)), lit(str("Everyone"))])])]), con(std.Tuple2, [adt(strata.types.RoleId, []), adt(strata.types.RoleDef, [])], 'Mk', [app(ref(strata.kernel.types.owner_role), lit(unit)), con(strata.types.RoleDef, [], 'RoleDef', [app(ref(strata.kernel.types.owner_role), lit(unit)), lit(str("Owner"))])])])),
+        con(std.Option, [map(adt(strata.types.RoleId, []), array(adt(strata.types.Permission, [])))], 'None', []),
+        con(std.Option, [map(adt(strata.types.TeamId, []), adt(strata.types.TeamDef, []))], 'None', []),
+        con(std.Option, [map(adt(strata.types.InvitationId, []), adt(strata.types.InvitationDef, []))], 'None', []),
+        ref(std.map.empty, [adt(strata.types.PolicyId, []), adt(strata.types.PolicyDef, [])]),
+        ref(std.map.empty, [adt(strata.types.WorkflowId, []), adt(strata.types.WorkflowDef, [])]),
+        ref(std.map.empty, [adt(strata.types.QueryId, []), adt(strata.types.QueryDef, [])]),
+        ref(std.map.empty, [adt(strata.types.ViewId, []), adt(strata.types.ViewDef, [])]),
+        con(std.Option, [map(adt(strata.types.TriggerId, []), adt(strata.types.TriggerDef, []))], 'None', []),
+        con(std.Option, [map(adt(strata.types.WorkflowId, []), adt(strata.types.AutomationDef, []))], 'None', []),
+        con(std.Option, [map(adt(strata.types.TenantOperationId, []), adt(strata.types.TenantOperationDef, []))], 'None', []),
+        con(std.Option, [map(adt(strata.types.SettingId, []), adt(strata.types.SettingDef, []))], 'None', []),
+        con(std.Option, [map(adt(strata.types.CapabilityName, []), adt(strata.types.CapabilityDef, []))], 'None', []),
+        con(std.Option, [adt(strata.types.LedgerDeclarations, [])], 'None', []),
+        con(std.Option, [map(adt(strata.types.TemplateId, []), adt(strata.types.MailTemplateDecl, []))], 'None', []),
+        con(std.Option, [map(adt(strata.types.TemplateId, []), adt(strata.types.NoticeTemplateDecl, []))], 'None', []),
+        con(std.Option, [map(str, adt(strata.types.TokenDecl, []))], 'None', []),
+        con(std.Option, [map(adt(strata.types.ProductId, []), adt(strata.types.InstalledProduct, []))], 'None', []),
+        con(std.Option, [map(str, adt(strata.types.UiElement, []))], 'None', []),
+        con(std.Option, [array(adt(strata.types.ScopedRole, []))], 'None', []),
+        con(std.Option, [map(adt(strata.types.HoldRuleId, []), adt(strata.types.HoldRule, []))], 'None', []),
+        con(std.Option, [map(adt(strata.types.HeldOperationId, []), adt(strata.types.HeldOperation, []))], 'None', []),
+        con(std.Option, [map(adt(strata.types.SeparationId, []), adt(strata.types.SeparationDef, []))], 'None', [])]).
 note $TenantSchema.genesis :: doc("rust crates/kernel/src/schema.rs:132-172 schema::TenantSchema::genesis [rules: extension-trait-as-functions]").
 
 def $TenantSchema.grants_of :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.RoleId, []), [], set(adt(strata.types.Grant, [])))).

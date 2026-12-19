@@ -25,7 +25,7 @@ $is_declared(Schema, Name) := hole(bool, "crates/kernel/src/capabilities.rs:40")
 note $is_declared :: doc("rust crates/kernel/src/capabilities.rs:40-45 capabilities::is_declared -- Whether the schema declares a capability.").
 
 def $is_product_form :: arrow(str, [], bool).
-$is_product_form(Name) := hole(bool, "crates/kernel/src/capabilities.rs:35").
+$is_product_form(Name) := app(app(ref(std.str.contains), Name), lit(str("__"))).
 note $is_product_form :: doc("rust crates/kernel/src/capabilities.rs:35-37 capabilities::is_product_form -- Whether a capability name is of the product form, which the platform never uses.").
 
 def $namespace_of :: arrow(str, [], option(str)).
@@ -33,6 +33,6 @@ $namespace_of(Id) := hole(option(str), "crates/kernel/src/capabilities.rs:29").
 note $namespace_of :: doc("rust crates/kernel/src/capabilities.rs:29-32 capabilities::namespace_of -- The namespace of an id of the product form (`member_tiers__promote` is in `member_tiers`), or `None` for an id of the platform form.").
 
 def $well_formed :: arrow(str, [], bool).
-$well_formed(Id) := hole(bool, "crates/kernel/src/capabilities.rs:101").
+$well_formed(Id) := (Idx36 is app(app(ref(std.str.find), Id), lit(str("__"))), ( prim(intLt, [Idx36, lit(int(0))]) -> lit(bool(false)) ; (Ns37 is prim(strSlice, [Id, lit(int(0)), Idx36]), Nm38 is prim(strSlice, [Id, prim(intAdd, [Idx36, lit(int(2))]), prim(intSub, [prim(strByteLen, [Id]), prim(intAdd, [Idx36, lit(int(2))])])]), prim(boolAnd, [( prim(intLt, [lit(int(0)), prim(strByteLen, [Ns37])]) -> ( app(ref(std.char.is_ascii_lower), app(app(ref(std.str.char_at), Ns37), lit(int(0)))) -> app(app(ref(std.str.all_chars), Ns37), fn(_, Ch39, char, [], bool, ( app(ref(std.char.is_ascii_lower), Ch39) -> lit(bool(true)) ; ( app(ref(std.char.is_ascii_digit), Ch39) -> lit(bool(true)) ; prim(intEq, [app(ref(std.char.code), Ch39), lit(int(95))]) ) ))) ; lit(bool(false)) ) ; lit(bool(false)) ), prim(boolAnd, [prim(boolNot, [app(app(ref(std.str.ends_with), Ns37), lit(str("_")))]), prim(boolAnd, [( prim(intLt, [lit(int(0)), prim(strByteLen, [Nm38])]) -> ( app(ref(std.char.is_ascii_lower), app(app(ref(std.str.char_at), Nm38), lit(int(0)))) -> app(app(ref(std.str.all_chars), Nm38), fn(_, Ch40, char, [], bool, ( app(ref(std.char.is_ascii_lower), Ch40) -> lit(bool(true)) ; ( app(ref(std.char.is_ascii_digit), Ch40) -> lit(bool(true)) ; prim(intEq, [app(ref(std.char.code), Ch40), lit(int(95))]) ) ))) ; lit(bool(false)) ) ; lit(bool(false)) ), prim(intLe, [prim(strByteLen, [Id]), lit(int(128))])])])])) ) ).
 note $well_formed :: doc("rust crates/kernel/src/capabilities.rs:101-111 capabilities::well_formed -- Whether an id is `<namespace>__<name>`, each part of `[a-z][a-z0-9_]*`, the namespace not ending in an underscore so that the first two underscores in a row are the separator.").
 
