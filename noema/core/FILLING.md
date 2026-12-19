@@ -171,3 +171,13 @@ read with the kernel. The rule language is no longer a reason to leave a kernel 
   `strata.kernel.model_core.tenant_rule_language.Expr.display.fmt`, not the specification's `lang_print`.
 - A `&mut fmt::Formatter` parameter is the text so far, threaded like `&mut String`: `write!(f, ..)`
   appends to it.
+
+## Facts fillers looked up (wave 5)
+
+- `arrEmpty` and `arrLen` take the element type as their type argument.
+- A nullary constructor's pattern lists no fields: `[]`, not `_`.
+- To fold over a map's values, take `std.map.values` first; `arrFold` does not take a map.
+- `std.str.find` returns -1 when the needle is absent.
+- Call the existing `as_str` definitions (`AggregateKind.as_str`, `EntityKind.as_str`) rather than
+  inlining their text.
+- `Display` of an `Expr` is `model_core.tenant_rule_language.Expr.display.fmt`, not `strata.fn.lang_print`.
