@@ -94,5 +94,573 @@
     "item": "strata.kernel.world.SnapshotSource.Error",
     "line": 85,
     "reason": "an associated type"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.aggregates.Row",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.audience.Fields",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.audience.Footprint",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.blocks.Cx",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.blocks.Rendered",
+    "line": 0,
+    "reason": "strata.types.Json has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.blocks.Walk",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.computed.Dependent",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.computed.Recomputed",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.computed.Refresh",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.declared_types.DeclaredType",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.definitions.StepCheck",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.duties.Separation",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.erasure.Declared",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.erasure.Erased",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.erasure.Erasure",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.expr.Env",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.expr.Row",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.expr.Scopes",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.expr.TypeEnv",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.ledger.Decided",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.operations.Invoker",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.operations.Run",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.query_plan.Atom",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.query_plan.Collector",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.query_plan.End",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.query_plan.Reader",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.query_plan.Resolved",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.query_plan.Start",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.query_plan.Stream",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.retention.DuePage",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.retention.Expiry",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.rewrite.Sub",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.rules.Lookup",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.rules.RolePower",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.rules.Subject",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.segments.Raw",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.summary.Declared",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.summary.Recount",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.summary_check.Tally",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.summary_check.Verify",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.transition.Draft",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.triggers.Reads",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.triggers.Scopes",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.world.SnapshotSource",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.AboutPageData",
+    "line": 0,
+    "reason": "strata.types.PublicationRow has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.ArticlePageData",
+    "line": 0,
+    "reason": "strata.types.PublicationRow has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.AuthorPageData",
+    "line": 0,
+    "reason": "strata.types.PublicationRow has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.AuthorRow",
+    "line": 0,
+    "reason": "strata.types.Json has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.AuthorsPageData",
+    "line": 0,
+    "reason": "strata.types.PublicationRow has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.CategoryRow",
+    "line": 0,
+    "reason": "strata.types.Json has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.DeskPageData",
+    "line": 0,
+    "reason": "strata.types.PublicationRow has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.EditArticlePageData",
+    "line": 0,
+    "reason": "strata.types.PublicationRow has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.FrontPageData",
+    "line": 0,
+    "reason": "strata.types.PublicationRow has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.IdentityAssertion",
+    "line": 0,
+    "reason": "the type bytes"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.JsonNumber",
+    "line": 0,
+    "reason": "a float (D2)"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.MarkdownFold",
+    "line": 0,
+    "reason": "strata.types.PlainJson has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.MarkdownSummary",
+    "line": 0,
+    "reason": "strata.types.PlainJson has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.Mutation",
+    "line": 0,
+    "reason": "strata.types.PlainJson has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.NewArticlePageData",
+    "line": 0,
+    "reason": "strata.types.PublicationRow has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.PlainJson",
+    "line": 0,
+    "reason": "strata.types.JsonNumber has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.PostRow",
+    "line": 0,
+    "reason": "strata.types.Json has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.PublicationRow",
+    "line": 0,
+    "reason": "strata.types.Json has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.SearchPageData",
+    "line": 0,
+    "reason": "strata.types.PublicationRow has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.Secret",
+    "line": 0,
+    "reason": "the type bytes"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.SessionRecord",
+    "line": 0,
+    "reason": "strata.types.Secret has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.SessionView",
+    "line": 0,
+    "reason": "strata.types.Secret has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.SitePageData",
+    "line": 0,
+    "reason": "strata.types.PublicationRow has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.SpendEntry",
+    "line": 0,
+    "reason": "a float (D2)"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.TopicPageData",
+    "line": 0,
+    "reason": "strata.types.PublicationRow has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.TopicsPageData",
+    "line": 0,
+    "reason": "strata.types.PublicationRow has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.WrappedSecret",
+    "line": 0,
+    "reason": "the type bytes"
   }
 ]

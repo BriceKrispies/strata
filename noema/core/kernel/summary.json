@@ -19,13 +19,14 @@
   "layers": 37,
   "module_prefix": "strata.kernel",
   "modules": 57,
-  "refusals": 12,
+  "refusals": 83,
   "refusals_by_class": {
     "associated-type": 1,
     "fnmut": 1,
     "generic-structural-bound": 2,
     "generic-trait-bound": 2,
     "macro": 2,
+    "no-debug": 71,
     "trait-impl": 3,
     "unknown-type": 1
   },

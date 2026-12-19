@@ -120,3 +120,19 @@ the Rust does. Call it; never skip the check or build the id with `con` when the
 - `.ok()`: `case(R, [[V] => Some(V), [_] => None])`. `.is_err()`, `.expect(..)` (a `fail` on `Err`) likewise.
 - `.map_err(|e| e.to_string())`: `app(ref(strata.kernel.model.TypeConstraintViolation.to_string), E)`.
 - `.as_str()`, `String::from(id)`, `Display`: the inner string, `case(Id, [[S] => S])`.
+
+## Debug text (rule `debug-as-generated`)
+
+`{:?}` is no longer a reason to leave a hole. `noema/core/kernel/debug.nl` holds Rust's derived `Debug`
+text for every type that has one, generated and checked against Rust (`noema/core/check_debug.py`):
+
+- A type of the specification: `app(ref(strata.kernel.debug.types.ErrorKind), K)`. A kernel type:
+  `strata.kernel.debug.<module>.<Name>` (`debug.ledger.Limits`).
+- A generic type takes its parameters' printers first:
+  `app(app(app(ref(strata.kernel.debug.types.Result, [u64, str]), ref(strata.kernel.debug.u64)), ref(strata.kernel.debug.str)), R)`.
+- Structural values: `debug.str`, `debug.char`, `debug.bool`, `debug.int`, `debug.u8`..`debug.i128`,
+  `app(ref(strata.kernel.debug.option, [T]), PrintT)`, likewise `array`, `set`, `map` (key then value
+  printer) and `tuple2`..`tuple4` (one printer per element).
+- `{x:?}` of a `String` is `app(ref(strata.kernel.debug.str), X)`: it adds the quotes and escapes.
+- A type listed in `refusals.json` with class `no-debug` has no printer (no `Debug` in Rust, a float
+  field, `bytes`): leave that hole and name it.

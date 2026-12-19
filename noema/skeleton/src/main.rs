@@ -27,6 +27,7 @@ use syn::visit::Visit;
 
 mod instrument;
 mod model;
+mod debug;
 
 // ------------------------------------------------------------------------------------------------
 // arguments
@@ -2648,6 +2649,7 @@ fn main() {
         files.insert(fname, s);
     }
 
+    let spec_files_for_debug: Vec<(String, String)>;
     // The model-core constructors the kernel calls, from the specification's constraints
     // (rule constraint-as-validator).
     {
@@ -2658,6 +2660,7 @@ fn main() {
             .map(|p| (p.display().to_string(), fs::read_to_string(&p).unwrap_or_default()))
             .collect();
         spec_files.sort();
+        spec_files_for_debug = spec_files.clone();
         let (text, refused) = model::module(&args.prefix, &model::constrained(&spec_files));
         for (name, reason) in refused {
             refusals.push(Refusal {
@@ -2670,6 +2673,58 @@ fn main() {
             });
         }
         files.insert("model.nl".into(), text);
+    }
+
+    // Rust `{:?}` text for every type that derives Debug (rule debug-as-generated).
+    {
+        let mut shapes: BTreeMap<String, debug::RustShape> = BTreeMap::new();
+        // The specification's `Result` is Rust's.
+        shapes.insert(
+            "strata.types.Result".into(),
+            debug::RustShape { debug: true, variants: vec![("Ok".into(), debug::Fields::Tuple(1)), ("Err".into(), debug::Fields::Tuple(1))] },
+        );
+        let core = args.crate_dir.parent().map(|p| p.join("model-core/src")).unwrap_or_default();
+        let mut core_files: Vec<PathBuf> = fs::read_dir(&core)
+            .map(|rd| rd.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x == "rs")).collect())
+            .unwrap_or_default();
+        core_files.sort();
+        for f in core_files {
+            let Ok(parsed) = syn::parse_file(&fs::read_to_string(&f).unwrap_or_default()) else { continue };
+            for item in &parsed.items {
+                if let Some((name, shape)) = debug::shape_of(item) {
+                    shapes.entry(format!("strata.types.{name}")).or_insert(shape);
+                }
+            }
+        }
+        for m in &modules {
+            let mid = if m.rust_path.is_empty() { args.prefix.clone() } else { format!("{}.{}", args.prefix, m.rust_path.replace("::", ".")) };
+            for item in &m.items {
+                if let Some((name, shape)) = debug::shape_of(item) {
+                    shapes.insert(format!("{mid}.{name}"), shape);
+                }
+            }
+        }
+        let mut types = vec![];
+        for (_, text) in &spec_files_for_debug {
+            types.extend(debug::nl_types(text));
+        }
+        for (name, text) in &files {
+            if name != "model.nl" {
+                types.extend(debug::nl_types(text));
+            }
+        }
+        let (text, refused) = debug::module(&types, &shapes);
+        for (name, reason) in refused {
+            refusals.push(Refusal {
+                file: "noema/spec".into(),
+                line: 0,
+                item: name,
+                construct: "Debug".into(),
+                class: "no-debug".into(),
+                reason,
+            });
+        }
+        files.insert("debug.nl".into(), text);
     }
 
     let mut holes: Vec<Hole> = defs
