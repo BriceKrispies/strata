@@ -1,0 +1,2698 @@
+[
+  {
+    "class": "trait-polymorphism",
+    "construct": "trait",
+    "file": "crates/storage-api/src/admission.rs",
+    "item": "strata.storage_api.admission.JobAdmission",
+    "line": 129,
+    "reason": "a trait with zero or several impls (needs a dictionary or a closed sum)"
+  },
+  {
+    "class": "mut-ref-nested",
+    "construct": "type",
+    "file": "crates/storage-api/src/admission.rs",
+    "item": "strata.storage_api.admission.JobAdmission",
+    "line": 129,
+    "reason": "a `&mut` inside a type (only a parameter's outer `&mut` is threaded)"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/archive.rs",
+    "item": "strata.storage_api.archive.purge_removed",
+    "line": 164,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/archive.rs",
+    "item": "strata.storage_api.archive.set_rule",
+    "line": 187,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/archive.rs",
+    "item": "strata.storage_api.archive.rules",
+    "line": 207,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/archive.rs",
+    "item": "strata.storage_api.archive.run",
+    "line": 239,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/archive.rs",
+    "item": "strata.storage_api.archive.run_all",
+    "line": 297,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/archive.rs",
+    "item": "strata.storage_api.archive.report_page",
+    "line": 320,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/archive.rs",
+    "item": "strata.storage_api.archive.erase_subject",
+    "line": 338,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/archive.rs",
+    "item": "strata.storage_api.archive.expire",
+    "line": 384,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/archive.rs",
+    "item": "strata.storage_api.archive.visit_archived",
+    "line": 424,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/archive.rs",
+    "item": "strata.storage_api.archive.holds_subject",
+    "line": 455,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/archive.rs",
+    "item": "strata.storage_api.archive.subject_records",
+    "line": 467,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-polymorphism",
+    "construct": "trait",
+    "file": "crates/storage-api/src/bulk.rs",
+    "item": "strata.storage_api.bulk.Maintained",
+    "line": 70,
+    "reason": "a trait with zero or several impls (needs a dictionary or a closed sum)"
+  },
+  {
+    "class": "generic-alias",
+    "construct": "type",
+    "file": "crates/storage-api/src/bulk.rs",
+    "item": "strata.storage_api.bulk.Maintained",
+    "line": 70,
+    "reason": "the generic type alias `StoreResult`"
+  },
+  {
+    "class": "trait-impl",
+    "construct": "impl",
+    "file": "crates/storage-api/src/bulk.rs",
+    "item": "strata.storage_api.bulk.RecordIndexes.<Maintained>",
+    "line": 92,
+    "reason": "the impl of the trait `Maintained`: dispatch over a trait needs a dictionary or a closed sum"
+  },
+  {
+    "class": "trait-impl",
+    "construct": "impl",
+    "file": "crates/storage-api/src/bulk.rs",
+    "item": "strata.storage_api.bulk.Summaries.<Maintained>",
+    "line": 124,
+    "reason": "the impl of the trait `Maintained`: dispatch over a trait needs a dictionary or a closed sum"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/bulk.rs",
+    "item": "strata.storage_api.bulk.standard_maintained",
+    "line": 176,
+    "reason": "the dyn-trait `Maintained`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "type",
+    "file": "crates/storage-api/src/bulk.rs",
+    "item": "strata.storage_api.bulk.BulkJob",
+    "line": 269,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/bulk.rs",
+    "item": "strata.storage_api.bulk.progress",
+    "line": 293,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/storage-api/src/bulk.rs",
+    "item": "strata.storage_api.bulk.BulkJob",
+    "line": 302,
+    "reason": "uses the refused type `strata.storage_api.bulk.BulkJob` (the dyn-trait `Store`)"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/bulk.rs",
+    "item": "strata.storage_api.bulk.abandon",
+    "line": 528,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "generic-alias",
+    "construct": "fn",
+    "file": "crates/storage-api/src/bulk.rs",
+    "item": "strata.storage_api.bulk.check_chain",
+    "line": 610,
+    "reason": "the generic type alias `StoreResult`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "type",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.Pair",
+    "line": 55,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.Pair",
+    "line": 61,
+    "reason": "uses the refused type `strata.storage_api.conformance.Pair` (the dyn-trait `Store`)"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.absent_tenant_loads_as_absent",
+    "line": 184,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.stored_state_equals_kernel_state",
+    "line": 199,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.a_stale_commit_conflicts_and_changes_nothing",
+    "line": 238,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.a_malformed_commit_is_refused_whole",
+    "line": 301,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.partial_loads_hold_what_the_needs_name",
+    "line": 354,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.list_fields_answer_field_lookups_by_containment",
+    "line": 444,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.tenants_are_isolated",
+    "line": 478,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.publish_everything",
+    "line": 521,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.events_are_ordered_and_stay_in_the_outbox_until_published",
+    "line": 533,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.events_are_published_only_after_their_commit",
+    "line": 599,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.the_journal_replays_to_the_stored_state",
+    "line": 694,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.sessions_are_stored_revoked_and_purged",
+    "line": 739,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.documents_are_scoped_to_their_tenant_and_kind",
+    "line": 860,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.idempotency_keys_return_the_first_result",
+    "line": 902,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.audit_is_kept_per_tenant",
+    "line": 1030,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.accounts_are_scoped_to_their_tenant",
+    "line": 1069,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.a_principal_is_removed_with_every_credential_it_held",
+    "line": 1137,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.an_account_is_created_once_and_updated_only_from_what_was_read",
+    "line": 1321,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.snapshots_restore_to_the_same_hash",
+    "line": 1367,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.the_ledger_is_kept_with_its_commit_and_never_rewritten",
+    "line": 1421,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.reset_removes_everything",
+    "line": 1590,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.pair_pages_follow_writes_and_definitions",
+    "line": 1675,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.jobs_conform",
+    "line": 1906,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "const",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.CHECKS",
+    "line": 2300,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.run",
+    "line": 2384,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.schedules_conform",
+    "line": 2426,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.idempotency_retention_is_a_property_of_the_entry",
+    "line": 2602,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.run_keys_conform",
+    "line": 2727,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.automation_purge_conforms",
+    "line": 2841,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.a_ledger_transaction_is_audited_in_its_commit_and_a_restore_cannot_drop_it",
+    "line": 3071,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance.rs",
+    "item": "strata.storage_api.conformance.summaries_conform",
+    "line": 3193,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "type",
+    "file": "crates/storage-api/src/conformance/adapter.rs",
+    "item": "strata.storage_api.conformance.adapter.Backend",
+    "line": 17,
+    "reason": "the type `Path` is neither local, native nor mapped"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/adapter.rs",
+    "item": "strata.storage_api.conformance.adapter.adapter_suite",
+    "line": 37,
+    "reason": "uses the refused type `strata.storage_api.conformance.adapter.Backend` (the type `Path` is neither local, native nor mapped)"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/concurrency.rs",
+    "item": "strata.storage_api.conformance.concurrency.concurrent_commits_conform",
+    "line": 21,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/concurrency.rs",
+    "item": "strata.storage_api.conformance.concurrency.same_key_requests_replay",
+    "line": 29,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/concurrency.rs",
+    "item": "strata.storage_api.conformance.concurrency.concurrent_writers_are_serial",
+    "line": 70,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/generation.rs",
+    "item": "strata.storage_api.conformance.generation.observe",
+    "line": 39,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "type",
+    "file": "crates/storage-api/src/conformance/generation.rs",
+    "item": "strata.storage_api.conformance.generation.Fx",
+    "line": 74,
+    "reason": "the type `Cell < i64 >` is neither local, native nor mapped"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/storage-api/src/conformance/generation.rs",
+    "item": "strata.storage_api.conformance.generation.Fx",
+    "line": 82,
+    "reason": "uses the refused type `strata.storage_api.conformance.generation.Fx` (the type `Cell < i64 >` is neither local, native nor mapped)"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/generation.rs",
+    "item": "strata.storage_api.conformance.generation.commit_note",
+    "line": 101,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/generation.rs",
+    "item": "strata.storage_api.conformance.generation.populated",
+    "line": 131,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/generation.rs",
+    "item": "strata.storage_api.conformance.generation.cases",
+    "line": 216,
+    "reason": "uses the refused type `strata.storage_api.conformance.generation.Fx` (the type `Cell < i64 >` is neither local, native nor mapped)"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/generation.rs",
+    "item": "strata.storage_api.conformance.generation.generation_follows_every_store_method",
+    "line": 1047,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/generation.rs",
+    "item": "strata.storage_api.conformance.generation.a_commit_names_the_generation_it_was_decided_on",
+    "line": 1165,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/generation.rs",
+    "item": "strata.storage_api.conformance.generation.interleaved_commits_and_loads_keep_each_revision_with_one_generation",
+    "line": 1324,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/generation.rs",
+    "item": "strata.storage_api.conformance.generation.schedule_trace",
+    "line": 1430,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/generation.rs",
+    "item": "strata.storage_api.conformance.generation.generations_are_reproducible_from_the_seed",
+    "line": 1488,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "type",
+    "file": "crates/storage-api/src/conformance/read_differential.rs",
+    "item": "strata.storage_api.conformance.read_differential.StoreEngine",
+    "line": 18,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/storage-api/src/conformance/read_differential.rs",
+    "item": "strata.storage_api.conformance.read_differential.StoreEngine",
+    "line": 26,
+    "reason": "uses the refused type `strata.storage_api.conformance.read_differential.StoreEngine` (the dyn-trait `Store`)"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/storage-api/src/conformance/read_differential.rs",
+    "item": "strata.storage_api.conformance.read_differential.StoreEngine",
+    "line": 61,
+    "reason": "uses the refused type `strata.storage_api.conformance.read_differential.StoreEngine` (the dyn-trait `Store`)"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/read_differential.rs",
+    "item": "strata.storage_api.conformance.read_differential.agree",
+    "line": 133,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/read_differential.rs",
+    "item": "strata.storage_api.conformance.read_differential.agree_with",
+    "line": 138,
+    "reason": "uses the refused type `strata.storage_api.conformance.read_differential.StoreEngine` (the dyn-trait `Store`)"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/read_differential.rs",
+    "item": "strata.storage_api.conformance.read_differential.index_pages_follow_the_need",
+    "line": 155,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/read_differential.rs",
+    "item": "strata.storage_api.conformance.read_differential.pages_follow_the_need",
+    "line": 219,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/read_differential.rs",
+    "item": "strata.storage_api.conformance.read_differential.fixture",
+    "line": 381,
+    "reason": "the type `std :: path :: Path` is neither local, native nor mapped"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/resident.rs",
+    "item": "strata.storage_api.conformance.resident.create",
+    "line": 40,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/resident.rs",
+    "item": "strata.storage_api.conformance.resident.change_schema",
+    "line": 53,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/resident.rs",
+    "item": "strata.storage_api.conformance.resident.add_field",
+    "line": 67,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/resident.rs",
+    "item": "strata.storage_api.conformance.resident.add_note",
+    "line": 79,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/resident.rs",
+    "item": "strata.storage_api.conformance.resident.assert_serves_what_the_store_returns",
+    "line": 95,
+    "reason": "uses the refused type `strata.storage_api.resident.ResidentStore` (the type `Mutex < BTreeMap < TenantId , Slot > >` is neither local, native nor mapped)"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/resident.rs",
+    "item": "strata.storage_api.conformance.resident.resident_header_is_decoded_once_per_generation",
+    "line": 108,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/resident.rs",
+    "item": "strata.storage_api.conformance.resident.a_commit_leaves_the_resident_header_current",
+    "line": 181,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/resident.rs",
+    "item": "strata.storage_api.conformance.resident.a_foreign_commit_refreshes_the_resident_header",
+    "line": 226,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/resident.rs",
+    "item": "strata.storage_api.conformance.resident.note_ids",
+    "line": 268,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/resident.rs",
+    "item": "strata.storage_api.conformance.resident.update_note",
+    "line": 283,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/resident.rs",
+    "item": "strata.storage_api.conformance.resident.delete_record",
+    "line": 297,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/resident.rs",
+    "item": "strata.storage_api.conformance.resident.assert_same_as_store",
+    "line": 310,
+    "reason": "uses the refused type `strata.storage_api.resident.ResidentStore` (the type `Mutex < BTreeMap < TenantId , Slot > >` is neither local, native nor mapped)"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/resident.rs",
+    "item": "strata.storage_api.conformance.resident.resident_records_are_served_at_the_current_generation",
+    "line": 324,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/resident.rs",
+    "item": "strata.storage_api.conformance.resident.a_commit_carries_the_resident_records_and_invalidates_what_it_writes",
+    "line": 394,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/resident.rs",
+    "item": "strata.storage_api.conformance.resident.a_delete_that_clears_references_invalidates_the_referrers",
+    "line": 490,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/resident.rs",
+    "item": "strata.storage_api.conformance.resident.a_foreign_commit_refreshes_the_resident_records",
+    "line": 584,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/resident.rs",
+    "item": "strata.storage_api.conformance.resident.run_schedule",
+    "line": 629,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/resident.rs",
+    "item": "strata.storage_api.conformance.resident.interleaved_commits_between_loads_return_one_generation",
+    "line": 714,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/resident.rs",
+    "item": "strata.storage_api.conformance.resident.resident_bytes_never_exceed_the_budget",
+    "line": 727,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/scope.rs",
+    "item": "strata.storage_api.conformance.scope.decide",
+    "line": 22,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/scope.rs",
+    "item": "strata.storage_api.conformance.scope.commit",
+    "line": 48,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/scope.rs",
+    "item": "strata.storage_api.conformance.scope.serial",
+    "line": 75,
+    "reason": "uses the refused type `strata.storage_api.conformance.Pair` (the dyn-trait `Store`)"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/scope.rs",
+    "item": "strata.storage_api.conformance.scope.scoped_commits_conform",
+    "line": 84,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/scope.rs",
+    "item": "strata.storage_api.conformance.scope.reads_through_a_reference_conflict",
+    "line": 224,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/scope.rs",
+    "item": "strata.storage_api.conformance.scope.deletes_mark_their_type",
+    "line": 265,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/scope.rs",
+    "item": "strata.storage_api.conformance.scope.a_refused_rebase_changes_nothing",
+    "line": 326,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/scope.rs",
+    "item": "strata.storage_api.conformance.scope.a_restore_refuses_every_earlier_view",
+    "line": 356,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/scope.rs",
+    "item": "strata.storage_api.conformance.scope.archive_moves_mark_their_type",
+    "line": 390,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/statistics.rs",
+    "item": "strata.storage_api.conformance.statistics.recount",
+    "line": 13,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/statistics.rs",
+    "item": "strata.storage_api.conformance.statistics.agree",
+    "line": 19,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/statistics.rs",
+    "item": "strata.storage_api.conformance.statistics.statistics_follow_commits",
+    "line": 35,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/statistics.rs",
+    "item": "strata.storage_api.conformance.statistics.statistics_follow_multi_write_commits",
+    "line": 245,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/tiers.rs",
+    "item": "strata.storage_api.conformance.tiers.slugs",
+    "line": 29,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/tiers.rs",
+    "item": "strata.storage_api.conformance.tiers.job",
+    "line": 42,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/tiers.rs",
+    "item": "strata.storage_api.conformance.tiers.bulk_load_resumes_after_a_stop_at_every_point",
+    "line": 62,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/tiers.rs",
+    "item": "strata.storage_api.conformance.tiers.a_batch_is_committed_whole_or_not_at_all",
+    "line": 140,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/tiers.rs",
+    "item": "strata.storage_api.conformance.tiers.a_job_resumed_by_another_principal_commits_each_batch_once",
+    "line": 189,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/tiers.rs",
+    "item": "strata.storage_api.conformance.tiers.events_job",
+    "line": 253,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/tiers.rs",
+    "item": "strata.storage_api.conformance.tiers.a_stopped_job_restores_what_it_withdrew",
+    "line": 275,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/tiers.rs",
+    "item": "strata.storage_api.conformance.tiers.bulk_needs",
+    "line": 350,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/tiers.rs",
+    "item": "strata.storage_api.conformance.tiers.a_withdrawn_index_answers_from_the_records",
+    "line": 357,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/tiers.rs",
+    "item": "strata.storage_api.conformance.tiers.with_events",
+    "line": 455,
+    "reason": "uses the refused type `strata.storage_api.conformance.Pair` (the dyn-trait `Store`)"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/tiers.rs",
+    "item": "strata.storage_api.conformance.tiers.event",
+    "line": 570,
+    "reason": "uses the refused type `strata.storage_api.conformance.Pair` (the dyn-trait `Store`)"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/tiers.rs",
+    "item": "strata.storage_api.conformance.tiers.archived_events",
+    "line": 598,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/tiers.rs",
+    "item": "strata.storage_api.conformance.tiers.archived_records_leave_every_synchronous_read",
+    "line": 647,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/tiers.rs",
+    "item": "strata.storage_api.conformance.tiers.erasure_reaches_archived_records",
+    "line": 800,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/tiers.rs",
+    "item": "strata.storage_api.conformance.tiers.schema_changes_do_not_strand_archived_records",
+    "line": 875,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/tiers.rs",
+    "item": "strata.storage_api.conformance.tiers.the_archive_follows_retention",
+    "line": 985,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/tiers.rs",
+    "item": "strata.storage_api.conformance.tiers.bulk_jobs_keep_maintained_summaries",
+    "line": 1080,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/conformance/tiers.rs",
+    "item": "strata.storage_api.conformance.tiers.archive_rules_refuse_types_with_summaries",
+    "line": 1145,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/covering.rs",
+    "item": "strata.storage_api.covering.load_covering",
+    "line": 47,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "generic-trait-bound",
+    "construct": "fn",
+    "file": "crates/storage-api/src/generation.rs",
+    "item": "strata.storage_api.generation.nonce_text.serialize",
+    "line": 92,
+    "reason": "`S: Serializer` (a trait dictionary)"
+  },
+  {
+    "class": "generic-trait-bound",
+    "construct": "fn",
+    "file": "crates/storage-api/src/generation.rs",
+    "item": "strata.storage_api.generation.nonce_text.deserialize",
+    "line": 96,
+    "reason": "`D: Deserializer < 'de >` (a trait dictionary)"
+  },
+  {
+    "class": "trait-polymorphism",
+    "construct": "trait",
+    "file": "crates/storage-api/src/generation.rs",
+    "item": "strata.storage_api.generation.NonceSource",
+    "line": 118,
+    "reason": "a trait with zero or several impls (needs a dictionary or a closed sum)"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "type",
+    "file": "crates/storage-api/src/generation.rs",
+    "item": "strata.storage_api.generation.SeededNonces",
+    "line": 145,
+    "reason": "the type `Mutex < BTreeMap < TenantId , u64 > >` is neither local, native nor mapped"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/storage-api/src/generation.rs",
+    "item": "strata.storage_api.generation.SeededNonces",
+    "line": 150,
+    "reason": "uses the refused type `strata.storage_api.generation.SeededNonces` (the type `Mutex < BTreeMap < TenantId , u64 > >` is neither local, native nor mapped)"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/storage-api/src/generation.rs",
+    "item": "strata.storage_api.generation.SeededNonces",
+    "line": 164,
+    "reason": "uses the refused type `strata.storage_api.generation.SeededNonces` (the type `Mutex < BTreeMap < TenantId , u64 > >` is neither local, native nor mapped)"
+  },
+  {
+    "class": "generic-alias",
+    "construct": "fn",
+    "file": "crates/storage-api/src/ledger_audit.rs",
+    "item": "strata.storage_api.ledger_audit.check_restore",
+    "line": 224,
+    "reason": "the generic type alias `StoreResult`"
+  },
+  {
+    "class": "trait-polymorphism",
+    "construct": "trait",
+    "file": "crates/storage-api/src/lib.rs",
+    "item": "strata.storage_api.Store",
+    "line": 845,
+    "reason": "a trait with zero or several impls (needs a dictionary or a closed sum)"
+  },
+  {
+    "class": "generic-alias",
+    "construct": "type",
+    "file": "crates/storage-api/src/lib.rs",
+    "item": "strata.storage_api.Store",
+    "line": 845,
+    "reason": "the generic type alias `StoreResult`"
+  },
+  {
+    "class": "generic-alias",
+    "construct": "fn",
+    "file": "crates/storage-api/src/lib.rs",
+    "item": "strata.storage_api.check_event_sequence",
+    "line": 1936,
+    "reason": "the generic type alias `StoreResult`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/lib.rs",
+    "item": "strata.storage_api.execute",
+    "line": 2181,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/lib.rs",
+    "item": "strata.storage_api.execute_by",
+    "line": 2199,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/lib.rs",
+    "item": "strata.storage_api.execute_admitting",
+    "line": 2210,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/lib.rs",
+    "item": "strata.storage_api.execute_at",
+    "line": 2226,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/lib.rs",
+    "item": "strata.storage_api.execute_since",
+    "line": 2240,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/lib.rs",
+    "item": "strata.storage_api.execute_guarded",
+    "line": 2254,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/lib.rs",
+    "item": "strata.storage_api.query",
+    "line": 2589,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/lib.rs",
+    "item": "strata.storage_api.query_planned",
+    "line": 2599,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/lib.rs",
+    "item": "strata.storage_api.aggregate",
+    "line": 2643,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "generic-alias",
+    "construct": "fn",
+    "file": "crates/storage-api/src/memory.rs",
+    "item": "strata.storage_api.memory.check_jobs",
+    "line": 183,
+    "reason": "the generic type alias `StoreResult`"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "type",
+    "file": "crates/storage-api/src/memory.rs",
+    "item": "strata.storage_api.memory.MemoryStore",
+    "line": 190,
+    "reason": "the type `Mutex < Inner >` is neither local, native nor mapped"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/storage-api/src/memory.rs",
+    "item": "strata.storage_api.memory.MemoryStore",
+    "line": 200,
+    "reason": "uses the refused type `strata.storage_api.memory.MemoryStore` (the type `Mutex < Inner >` is neither local, native nor mapped)"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/storage-api/src/memory.rs",
+    "item": "strata.storage_api.memory.MemoryStore",
+    "line": 206,
+    "reason": "uses the refused type `strata.storage_api.memory.MemoryStore` (the type `Mutex < Inner >` is neither local, native nor mapped)"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/storage-api/src/memory.rs",
+    "item": "strata.storage_api.memory.MemoryStore",
+    "line": 275,
+    "reason": "uses the refused type `strata.storage_api.memory.MemoryStore` (the type `Mutex < Inner >` is neither local, native nor mapped)"
+  },
+  {
+    "class": "generic-alias",
+    "construct": "fn",
+    "file": "crates/storage-api/src/memory.rs",
+    "item": "strata.storage_api.memory.commit_in",
+    "line": 2585,
+    "reason": "the generic type alias `StoreResult`"
+  },
+  {
+    "class": "generic-alias",
+    "construct": "fn",
+    "file": "crates/storage-api/src/memory.rs",
+    "item": "strata.storage_api.memory.guard",
+    "line": 2726,
+    "reason": "the generic type alias `StoreResult`"
+  },
+  {
+    "class": "macro",
+    "construct": "macro",
+    "file": "crates/storage-api/src/pause.rs",
+    "item": "strata.storage_api.pause.thread_local!",
+    "line": 13,
+    "reason": "a macro definition or invocation at item level"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/storage-api/src/pause.rs",
+    "item": "strata.storage_api.pause.pause",
+    "line": 19,
+    "reason": "the type `Duration` is neither local, native nor mapped"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/storage-api/src/pause.rs",
+    "item": "strata.storage_api.pause.install_on_this_thread",
+    "line": 33,
+    "reason": "the type `Duration` is neither local, native nor mapped"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "type",
+    "file": "crates/storage-api/src/resident.rs",
+    "item": "strata.storage_api.resident.ResidentStore",
+    "line": 242,
+    "reason": "the type `Mutex < BTreeMap < TenantId , Slot > >` is neither local, native nor mapped"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/storage-api/src/resident.rs",
+    "item": "strata.storage_api.resident.unpoisoned",
+    "line": 264,
+    "reason": "the type `Mutex < T >` is neither local, native nor mapped"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/storage-api/src/resident.rs",
+    "item": "strata.storage_api.resident.ResidentStore",
+    "line": 325,
+    "reason": "uses the refused type `strata.storage_api.resident.ResidentStore` (the type `Mutex < BTreeMap < TenantId , Slot > >` is neither local, native nor mapped)"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/storage-api/src/resident.rs",
+    "item": "strata.storage_api.resident.ResidentStore",
+    "line": 811,
+    "reason": "uses the refused type `strata.storage_api.resident.ResidentStore` (the type `Mutex < BTreeMap < TenantId , Slot > >` is neither local, native nor mapped)"
+  },
+  {
+    "class": "generic-alias",
+    "construct": "fn",
+    "file": "crates/storage-api/src/scope.rs",
+    "item": "strata.storage_api.scope.verdict",
+    "line": 157,
+    "reason": "the generic type alias `StoreResult`"
+  },
+  {
+    "class": "generic-alias",
+    "construct": "fn",
+    "file": "crates/storage-api/src/scope.rs",
+    "item": "strata.storage_api.scope.check_rebased",
+    "line": 204,
+    "reason": "the generic type alias `StoreResult`"
+  },
+  {
+    "class": "trait-polymorphism",
+    "construct": "trait",
+    "file": "crates/storage-api/src/sealed.rs",
+    "item": "strata.storage_api.sealed.CipherSession",
+    "line": 174,
+    "reason": "a trait with zero or several impls (needs a dictionary or a closed sum)"
+  },
+  {
+    "class": "trait-polymorphism",
+    "construct": "trait",
+    "file": "crates/storage-api/src/sealed.rs",
+    "item": "strata.storage_api.sealed.FieldCipher",
+    "line": 214,
+    "reason": "a trait with zero or several impls (needs a dictionary or a closed sum)"
+  },
+  {
+    "class": "trait-object",
+    "construct": "type",
+    "file": "crates/storage-api/src/sealed.rs",
+    "item": "strata.storage_api.sealed.FieldCipher",
+    "line": 214,
+    "reason": "the dyn-trait `CipherSession + 'a`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "type",
+    "file": "crates/storage-api/src/sealed.rs",
+    "item": "strata.storage_api.sealed.Sealer",
+    "line": 312,
+    "reason": "the dyn-trait `CipherSession + 's`"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/storage-api/src/sealed.rs",
+    "item": "strata.storage_api.sealed.Sealer",
+    "line": 321,
+    "reason": "uses the refused type `strata.storage_api.sealed.Sealer` (the dyn-trait `CipherSession + 's`)"
+  },
+  {
+    "class": "trait-object",
+    "construct": "type",
+    "file": "crates/storage-api/src/sealed.rs",
+    "item": "strata.storage_api.sealed.Opener",
+    "line": 514,
+    "reason": "the dyn-trait `CipherSession + 's`"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/storage-api/src/sealed.rs",
+    "item": "strata.storage_api.sealed.Opener",
+    "line": 518,
+    "reason": "uses the refused type `strata.storage_api.sealed.Opener` (the dyn-trait `CipherSession + 's`)"
+  },
+  {
+    "class": "trait-object",
+    "construct": "type",
+    "file": "crates/storage-api/src/sealed.rs",
+    "item": "strata.storage_api.sealed.SealedStore",
+    "line": 642,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/storage-api/src/sealed.rs",
+    "item": "strata.storage_api.sealed.SealedStore",
+    "line": 647,
+    "reason": "uses the refused type `strata.storage_api.sealed.SealedStore` (the dyn-trait `Store`)"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/storage-api/src/sealed.rs",
+    "item": "strata.storage_api.sealed.SealedStore",
+    "line": 1032,
+    "reason": "uses the refused type `strata.storage_api.sealed.SealedStore` (the dyn-trait `Store`)"
+  },
+  {
+    "class": "trait-object",
+    "construct": "type",
+    "file": "crates/storage-api/src/search.rs",
+    "item": "strata.storage_api.search.StoreSource",
+    "line": 11,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/storage-api/src/search.rs",
+    "item": "strata.storage_api.search.StoreSource",
+    "line": 16,
+    "reason": "uses the refused type `strata.storage_api.search.StoreSource` (the dyn-trait `Store`)"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/search.rs",
+    "item": "strata.storage_api.search.run",
+    "line": 37,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/segment_pump.rs",
+    "item": "strata.storage_api.segment_pump.pump",
+    "line": 67,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/segments.rs",
+    "item": "strata.storage_api.segments.load_for",
+    "line": 94,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/segments.rs",
+    "item": "strata.storage_api.segments.decide_change",
+    "line": 128,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/segments.rs",
+    "item": "strata.storage_api.segments.commit_own",
+    "line": 215,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/segments.rs",
+    "item": "strata.storage_api.segments.define",
+    "line": 261,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/segments.rs",
+    "item": "strata.storage_api.segments.remove",
+    "line": 287,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/segments.rs",
+    "item": "strata.storage_api.segments.run_batch",
+    "line": 306,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/segments.rs",
+    "item": "strata.storage_api.segments.run_pending",
+    "line": 434,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/segments.rs",
+    "item": "strata.storage_api.segments.start_refresh",
+    "line": 449,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/segments.rs",
+    "item": "strata.storage_api.segments.skip_refresh",
+    "line": 472,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/segments.rs",
+    "item": "strata.storage_api.segments.erase",
+    "line": 487,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/segments.rs",
+    "item": "strata.storage_api.segments.read_with",
+    "line": 514,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/segments.rs",
+    "item": "strata.storage_api.segments.members",
+    "line": 560,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/segments.rs",
+    "item": "strata.storage_api.segments.count",
+    "line": 580,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/segments.rs",
+    "item": "strata.storage_api.segments.mine",
+    "line": 609,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/segments.rs",
+    "item": "strata.storage_api.segments.is_member",
+    "line": 621,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/segments.rs",
+    "item": "strata.storage_api.segments.test",
+    "line": 632,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/segments.rs",
+    "item": "strata.storage_api.segments.preview",
+    "line": 666,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/segments.rs",
+    "item": "strata.storage_api.segments.commit_change",
+    "line": 706,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/stats.rs",
+    "item": "strata.storage_api.stats.apply",
+    "line": 55,
+    "reason": "the dyn-trait `StatRows`"
+  },
+  {
+    "class": "generic-alias",
+    "construct": "method",
+    "file": "crates/storage-api/src/stats.rs",
+    "item": "strata.storage_api.stats.Counts.count",
+    "line": 163,
+    "reason": "the generic type alias `StoreResult`"
+  },
+  {
+    "class": "generic-alias",
+    "construct": "method",
+    "file": "crates/storage-api/src/stats.rs",
+    "item": "strata.storage_api.stats.Counts.set_count",
+    "line": 171,
+    "reason": "the generic type alias `StoreResult`"
+  },
+  {
+    "class": "generic-alias",
+    "construct": "method",
+    "file": "crates/storage-api/src/stats.rs",
+    "item": "strata.storage_api.stats.Counts.bump",
+    "line": 187,
+    "reason": "the generic type alias `StoreResult`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/summaries.rs",
+    "item": "strata.storage_api.summaries.recount",
+    "line": 52,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "type",
+    "file": "crates/storage-api/src/writer.rs",
+    "item": "strata.storage_api.writer.Job",
+    "line": 56,
+    "reason": "the type `Instant` is neither local, native nor mapped"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/writer.rs",
+    "item": "strata.storage_api.writer.execute_batch",
+    "line": 90,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/writer.rs",
+    "item": "strata.storage_api.writer.alone",
+    "line": 199,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/writer.rs",
+    "item": "strata.storage_api.writer.fenced_alone",
+    "line": 210,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/writer.rs",
+    "item": "strata.storage_api.writer.round",
+    "line": 233,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/storage-api/src/writer.rs",
+    "item": "strata.storage_api.writer.written_anyway",
+    "line": 605,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.AggregateRun",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.AggregateRun",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.Commit",
+    "line": 0,
+    "reason": "strata.storage_api.jobs.NewJob has no debug function"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.Commit",
+    "line": 0,
+    "reason": "strata.storage_api.generation.Generation has no JSON encoder"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.ExecuteError",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.Executed",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.IdempotentResult",
+    "line": 0,
+    "reason": "strata.storage_api.Receipt has no JSON encoder"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.PlatformWrite",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.PrincipalRemoval",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.Receipt",
+    "line": 0,
+    "reason": "strata.storage_api.generation.Generation has no JSON encoder"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.StoreError",
+    "line": 0,
+    "reason": "strata.storage_api.generation.Generation has no JSON encoder"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.ThrottleRow",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.ThrottleRule",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.ThrottleSettle",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.ThrottleVerdict",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.admission.JobLimits",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.admission.JobLimits",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.admission.Placement",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.archive.Archived",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.archive.ReportPage",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.bulk.BatchOutcome",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.bulk.BatchOutcome",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.bulk.BulkError",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.bulk.Point",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.bulk.RecordIndexes",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.bulk.RecordIndexes",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.bulk.Summaries",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.bulk.Summaries",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.conformance.generation.Expect",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.conformance.generation.Observed",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.conformance.scope.Pending",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.conformance.scope.Pending",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.covering.Covered",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.generation.Generation",
+    "line": 0,
+    "reason": "the serde attributes with"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.generation.Loaded",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.generation.RandomNonces",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.jobs.Job",
+    "line": 0,
+    "reason": "strata.storage_api.jobs.JobWork has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.jobs.JobChange",
+    "line": 0,
+    "reason": "strata.storage_api.jobs.Job has no debug function"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.jobs.JobChange",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.jobs.JobWork",
+    "line": 0,
+    "reason": "strata.types.Json has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.jobs.Lease",
+    "line": 0,
+    "reason": "strata.storage_api.jobs.Job has no debug function"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.jobs.Lease",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.jobs.NewJob",
+    "line": 0,
+    "reason": "strata.storage_api.jobs.JobWork has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.jobs.Reported",
+    "line": 0,
+    "reason": "strata.storage_api.jobs.Job has no debug function"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.jobs.Reported",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.jobs.Settled",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.jobs.StepRecord",
+    "line": 0,
+    "reason": "strata.types.Json has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.jobs.WorkerWrites",
+    "line": 0,
+    "reason": "strata.storage_api.jobs.StepRecord has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.ledger_audit.Header",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.ledger_audit.Header",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.memory.Inner",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.memory.Inner",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.resident.HeldHeader",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.resident.HeldLoad",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.resident.Invalidated",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.resident.Read",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.resident.Read",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.resident.RecordEntry",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.resident.RecordEntry",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.resident.Resident",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.resident.Resident",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.resident.ResidentStats",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.resident.Tenant",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.resident.Tenant",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.schedules.AutomationPurged",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.schedules.AutomationRetention",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.schedules.SetOutcome",
+    "line": 0,
+    "reason": "strata.storage_api.jobs.NewJob has no debug function"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.schedules.SetOutcome",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.scope.CommitScope",
+    "line": 0,
+    "reason": "strata.storage_api.generation.Generation has no JSON encoder"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.scope.RebaseBase",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.scope.Verdict",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.sealed.Plan",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.sealed.Plan",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.sealed.Token",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.segment_pump.Pumped",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.segments.BatchOutcome",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.segments.ChangeDecision",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.segments.SegmentCommit",
+    "line": 0,
+    "reason": "strata.storage_api.jobs.WorkerWrites has no debug function"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.stats.Counts",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.summaries.Recounted",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.writer.Decided",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.writer.Decided",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.writer.Outcome",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.writer.Outcome",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.writer.Round",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.writer.Round",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.storage_api.writer.Written",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.writer.Written",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.AboutPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.ArticlePageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.AuthorPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.AuthorRow",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.AuthorsPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.CategoryRow",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.DeskPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.EditArticlePageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.EvalError",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.FrontPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.IdentityAssertion",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.IdentityAssertion",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.JsonNumber",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.JsonNumber",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.MarkdownFold",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.MarkdownFold",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.MarkdownSummary",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.MarkdownSummary",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.Mutation",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.Mutation",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.NewArticlePageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.PlainJson",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.PlainJson",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.PostRow",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.PublicationRow",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.SearchPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.Secret",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.Secret",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.SessionRecord",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.SessionRecord",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.SessionView",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.SessionView",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.Shape",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.SitePageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.SpendEntry",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.SpendEntry",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.TopicPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.TopicsPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.WrappedSecret",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.WrappedSecret",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  }
+]

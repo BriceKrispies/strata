@@ -1,0 +1,3435 @@
+[
+  {
+    "deps": [],
+    "end_line": 2149,
+    "file": "crates/storage-api/src/lib.rs",
+    "id": "strata.storage_api.ExecuteError.from_store_error.from",
+    "kind": "method",
+    "layer": 0,
+    "line": 2147,
+    "module": "",
+    "rules": [
+      "std-trait-as-functions"
+    ],
+    "rust": "::ExecuteError::from",
+    "scc": 1
+  },
+  {
+    "deps": [],
+    "end_line": 498,
+    "file": "crates/storage-api/src/lib.rs",
+    "id": "strata.storage_api.PrincipalRemoval.is_empty",
+    "kind": "method",
+    "layer": 0,
+    "line": 496,
+    "module": "",
+    "rules": [],
+    "rust": "::PrincipalRemoval::is_empty",
+    "scc": 7
+  },
+  {
+    "deps": [],
+    "end_line": 156,
+    "file": "crates/storage-api/src/lib.rs",
+    "id": "strata.storage_api.StoreError.display.fmt",
+    "kind": "method",
+    "layer": 0,
+    "line": 135,
+    "module": "",
+    "rules": [
+      "display-as-str"
+    ],
+    "rust": "::StoreError::fmt",
+    "scc": 8
+  },
+  {
+    "deps": [],
+    "end_line": 588,
+    "file": "crates/storage-api/src/lib.rs",
+    "id": "strata.storage_api.throttle_refund",
+    "kind": "fn",
+    "layer": 0,
+    "line": 582,
+    "module": "",
+    "rules": [],
+    "rust": "::throttle_refund",
+    "scc": 9
+  },
+  {
+    "deps": [],
+    "end_line": 112,
+    "file": "crates/storage-api/src/archive.rs",
+    "id": "strata.storage_api.archive.holds_files",
+    "kind": "fn",
+    "layer": 0,
+    "line": 106,
+    "module": "archive",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "archive::holds_files",
+    "scc": 16
+  },
+  {
+    "deps": [],
+    "end_line": 252,
+    "file": "crates/storage-api/src/bulk.rs",
+    "id": "strata.storage_api.bulk.BulkError.from_store_error.from",
+    "kind": "method",
+    "layer": 0,
+    "line": 250,
+    "module": "bulk",
+    "rules": [
+      "std-trait-as-functions"
+    ],
+    "rust": "bulk::BulkError::from",
+    "scc": 20
+  },
+  {
+    "deps": [],
+    "end_line": 216,
+    "file": "crates/storage-api/src/bulk.rs",
+    "id": "strata.storage_api.bulk.Progress.batches",
+    "kind": "method",
+    "layer": 0,
+    "line": 214,
+    "module": "bulk",
+    "rules": [],
+    "rust": "bulk::Progress::batches",
+    "scc": 23
+  },
+  {
+    "deps": [],
+    "end_line": 57,
+    "file": "crates/storage-api/src/bulk.rs",
+    "id": "strata.storage_api.bulk.Vec.total",
+    "kind": "method",
+    "layer": 0,
+    "line": 55,
+    "module": "bulk",
+    "rules": [
+      "dyn-trait-as-record"
+    ],
+    "rust": "bulk::Vec::total",
+    "scc": 25
+  },
+  {
+    "deps": [],
+    "end_line": 284,
+    "file": "crates/storage-api/src/bulk.rs",
+    "id": "strata.storage_api.bulk.batch_key",
+    "kind": "fn",
+    "layer": 0,
+    "line": 282,
+    "module": "bulk",
+    "rules": [],
+    "rust": "bulk::batch_key",
+    "scc": 26
+  },
+  {
+    "deps": [],
+    "end_line": 290,
+    "file": "crates/storage-api/src/bulk.rs",
+    "id": "strata.storage_api.bulk.job_scope",
+    "kind": "fn",
+    "layer": 0,
+    "line": 288,
+    "module": "bulk",
+    "rules": [],
+    "rust": "bulk::job_scope",
+    "scc": 27
+  },
+  {
+    "deps": [],
+    "end_line": 518,
+    "file": "crates/storage-api/src/conformance.rs",
+    "id": "strata.storage_api.conformance.of_tenant",
+    "kind": "fn",
+    "layer": 0,
+    "line": 512,
+    "module": "conformance",
+    "rules": [],
+    "rust": "conformance::of_tenant",
+    "scc": 28
+  },
+  {
+    "deps": [],
+    "end_line": 182,
+    "file": "crates/storage-api/src/conformance.rs",
+    "id": "strata.storage_api.conformance.session",
+    "kind": "fn",
+    "layer": 0,
+    "line": 167,
+    "module": "conformance",
+    "rules": [],
+    "rust": "conformance::session",
+    "scc": 29
+  },
+  {
+    "deps": [],
+    "end_line": 129,
+    "file": "crates/storage-api/src/conformance/read_differential.rs",
+    "id": "strata.storage_api.conformance.read_differential.first_difference",
+    "kind": "fn",
+    "layer": 0,
+    "line": 115,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "scenario",
+            "ty": "str"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "return"
+        ],
+        "kind": "for",
+        "line": 117
+      }
+    ],
+    "module": "conformance::read_differential",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "conformance::read_differential::first_difference",
+    "scc": 31
+  },
+  {
+    "deps": [],
+    "end_line": 59,
+    "file": "crates/storage-api/src/conformance/read_differential.rs",
+    "id": "strata.storage_api.conformance.read_differential.kind",
+    "kind": "fn",
+    "layer": 0,
+    "line": 54,
+    "module": "conformance::read_differential",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "conformance::read_differential::kind",
+    "scc": 32
+  },
+  {
+    "deps": [],
+    "end_line": 215,
+    "file": "crates/storage-api/src/conformance/read_differential.rs",
+    "id": "strata.storage_api.conformance.read_differential.page_names",
+    "kind": "fn",
+    "layer": 0,
+    "line": 210,
+    "module": "conformance::read_differential",
+    "rules": [],
+    "rust": "conformance::read_differential::page_names",
+    "scc": 33
+  },
+  {
+    "deps": [],
+    "end_line": 37,
+    "file": "crates/storage-api/src/conformance/resident.rs",
+    "id": "strata.storage_api.conformance.resident.owner",
+    "kind": "fn",
+    "layer": 0,
+    "line": 35,
+    "module": "conformance::resident",
+    "rules": [],
+    "rust": "conformance::resident::owner",
+    "scc": 34
+  },
+  {
+    "deps": [],
+    "end_line": 215,
+    "file": "crates/storage-api/src/conformance/statistics.rs",
+    "id": "strata.storage_api.conformance.statistics.operation",
+    "kind": "fn",
+    "layer": 0,
+    "line": 196,
+    "module": "conformance::statistics",
+    "rules": [],
+    "rust": "conformance::statistics::operation",
+    "scc": 35
+  },
+  {
+    "deps": [],
+    "end_line": 641,
+    "file": "crates/storage-api/src/conformance/tiers.rs",
+    "id": "strata.storage_api.conformance.tiers.named",
+    "kind": "fn",
+    "layer": 0,
+    "line": 631,
+    "module": "conformance::tiers",
+    "rules": [],
+    "rust": "conformance::tiers::named",
+    "scc": 37
+  },
+  {
+    "deps": [],
+    "end_line": 27,
+    "file": "crates/storage-api/src/conformance/tiers.rs",
+    "id": "strata.storage_api.conformance.tiers.notes",
+    "kind": "fn",
+    "layer": 0,
+    "line": 23,
+    "module": "conformance::tiers",
+    "rules": [
+      "usize-as-int"
+    ],
+    "rust": "conformance::tiers::notes",
+    "scc": 38
+  },
+  {
+    "deps": [],
+    "end_line": 21,
+    "file": "crates/storage-api/src/conformance/tiers.rs",
+    "id": "strata.storage_api.conformance.tiers.owner",
+    "kind": "fn",
+    "layer": 0,
+    "line": 19,
+    "module": "conformance::tiers",
+    "rules": [],
+    "rust": "conformance::tiers::owner",
+    "scc": 39
+  },
+  {
+    "deps": [],
+    "end_line": 595,
+    "file": "crates/storage-api/src/conformance/tiers.rs",
+    "id": "strata.storage_api.conformance.tiers.rule",
+    "kind": "fn",
+    "layer": 0,
+    "line": 590,
+    "module": "conformance::tiers",
+    "rules": [
+      "alias-expanded"
+    ],
+    "rust": "conformance::tiers::rule",
+    "scc": 40
+  },
+  {
+    "deps": [],
+    "end_line": 17,
+    "file": "crates/storage-api/src/conformance/tiers.rs",
+    "id": "strata.storage_api.conformance.tiers.writer",
+    "kind": "fn",
+    "layer": 0,
+    "line": 15,
+    "module": "conformance::tiers",
+    "rules": [],
+    "rust": "conformance::tiers::writer",
+    "scc": 41
+  },
+  {
+    "deps": [],
+    "end_line": 86,
+    "file": "crates/storage-api/src/generation.rs",
+    "id": "strata.storage_api.generation.Generation.display.fmt",
+    "kind": "method",
+    "layer": 0,
+    "line": 84,
+    "module": "generation",
+    "rules": [
+      "display-as-str"
+    ],
+    "rust": "generation::Generation::fmt",
+    "scc": 43
+  },
+  {
+    "deps": [],
+    "end_line": 50,
+    "file": "crates/storage-api/src/generation.rs",
+    "id": "strata.storage_api.generation.Generation.first",
+    "kind": "method",
+    "layer": 0,
+    "line": 48,
+    "module": "generation",
+    "rules": [],
+    "rust": "generation::Generation::first",
+    "scc": 44
+  },
+  {
+    "deps": [],
+    "end_line": 72,
+    "file": "crates/storage-api/src/generation.rs",
+    "id": "strata.storage_api.generation.Generation.nonce_hex",
+    "kind": "method",
+    "layer": 0,
+    "line": 70,
+    "module": "generation",
+    "rules": [],
+    "rust": "generation::Generation::nonce_hex",
+    "scc": 45
+  },
+  {
+    "deps": [],
+    "end_line": 59,
+    "file": "crates/storage-api/src/generation.rs",
+    "id": "strata.storage_api.generation.Generation.raised",
+    "kind": "method",
+    "layer": 0,
+    "line": 54,
+    "module": "generation",
+    "rules": [],
+    "rust": "generation::Generation::raised",
+    "scc": 46
+  },
+  {
+    "deps": [],
+    "end_line": 67,
+    "file": "crates/storage-api/src/generation.rs",
+    "id": "strata.storage_api.generation.Generation.rotated",
+    "kind": "method",
+    "layer": 0,
+    "line": 62,
+    "module": "generation",
+    "rules": [],
+    "rust": "generation::Generation::rotated",
+    "scc": 47
+  },
+  {
+    "deps": [],
+    "end_line": 139,
+    "file": "crates/storage-api/src/generation.rs",
+    "id": "strata.storage_api.generation.random_nonces",
+    "kind": "fn",
+    "layer": 0,
+    "line": 137,
+    "module": "generation",
+    "rules": [
+      "dyn-trait-as-record"
+    ],
+    "rust": "generation::random_nonces",
+    "scc": 48
+  },
+  {
+    "deps": [],
+    "end_line": 559,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.ExceptionKind.as_str",
+    "kind": "method",
+    "layer": 0,
+    "line": 552,
+    "module": "jobs",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "jobs::ExceptionKind::as_str",
+    "scc": 53
+  },
+  {
+    "deps": [],
+    "end_line": 71,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.JobState.as_str",
+    "kind": "method",
+    "layer": 0,
+    "line": 63,
+    "module": "jobs",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "jobs::JobState::as_str",
+    "scc": 55
+  },
+  {
+    "deps": [],
+    "end_line": 393,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.RunState.as_str",
+    "kind": "method",
+    "layer": 0,
+    "line": 383,
+    "module": "jobs",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "jobs::RunState::as_str",
+    "scc": 59
+  },
+  {
+    "deps": [],
+    "end_line": 798,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.apply_lease",
+    "kind": "fn",
+    "layer": 0,
+    "line": 775,
+    "module": "jobs",
+    "rules": [],
+    "rust": "jobs::apply_lease",
+    "scc": 61
+  },
+  {
+    "deps": [],
+    "end_line": 900,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.apply_retry",
+    "kind": "fn",
+    "layer": 0,
+    "line": 889,
+    "module": "jobs",
+    "rules": [],
+    "rust": "jobs::apply_retry",
+    "scc": 62
+  },
+  {
+    "deps": [],
+    "end_line": 655,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.awaits_decision",
+    "kind": "fn",
+    "layer": 0,
+    "line": 649,
+    "module": "jobs",
+    "rules": [],
+    "rust": "jobs::awaits_decision",
+    "scc": 63
+  },
+  {
+    "deps": [],
+    "end_line": 664,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.decision_conflict",
+    "kind": "fn",
+    "layer": 0,
+    "line": 658,
+    "module": "jobs",
+    "rules": [],
+    "rust": "jobs::decision_conflict",
+    "scc": 64
+  },
+  {
+    "deps": [],
+    "end_line": 770,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.leasable",
+    "kind": "fn",
+    "layer": 0,
+    "line": 768,
+    "module": "jobs",
+    "rules": [],
+    "rust": "jobs::leasable",
+    "scc": 65
+  },
+  {
+    "deps": [],
+    "end_line": 123,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.retry_delay_ms",
+    "kind": "fn",
+    "layer": 0,
+    "line": 118,
+    "module": "jobs",
+    "rules": [],
+    "rust": "jobs::retry_delay_ms",
+    "scc": 66
+  },
+  {
+    "deps": [],
+    "end_line": 179,
+    "file": "crates/storage-api/src/memory.rs",
+    "id": "strata.storage_api.memory.Inner.job_mut.put",
+    "kind": "lens-put",
+    "layer": 0,
+    "line": 175,
+    "module": "memory",
+    "rules": [
+      "mut-return-as-lens"
+    ],
+    "rust": "memory::Inner::job_mut (write-back)",
+    "scc": 72
+  },
+  {
+    "deps": [],
+    "end_line": 128,
+    "file": "crates/storage-api/src/resident.rs",
+    "id": "strata.storage_api.resident.HeldHeader.of",
+    "kind": "method",
+    "layer": 0,
+    "line": 120,
+    "module": "resident",
+    "rules": [],
+    "rust": "resident::HeldHeader::of",
+    "scc": 74
+  },
+  {
+    "deps": [],
+    "end_line": 118,
+    "file": "crates/storage-api/src/resident.rs",
+    "id": "strata.storage_api.resident.HeldHeader.state",
+    "kind": "method",
+    "layer": 0,
+    "line": 98,
+    "module": "resident",
+    "rules": [],
+    "rust": "resident::HeldHeader::state",
+    "scc": 75
+  },
+  {
+    "deps": [],
+    "end_line": 281,
+    "file": "crates/storage-api/src/resident.rs",
+    "id": "strata.storage_api.resident.writes_header",
+    "kind": "fn",
+    "layer": 0,
+    "line": 269,
+    "module": "resident",
+    "rules": [],
+    "rust": "resident::writes_header",
+    "scc": 77
+  },
+  {
+    "deps": [],
+    "end_line": 70,
+    "file": "crates/storage-api/src/schedules.rs",
+    "id": "strata.storage_api.schedules.AutomationPurged.total",
+    "kind": "method",
+    "layer": 0,
+    "line": 68,
+    "module": "schedules",
+    "rules": [],
+    "rust": "schedules::AutomationPurged::total",
+    "scc": 78
+  },
+  {
+    "deps": [],
+    "end_line": 99,
+    "file": "crates/storage-api/src/schedules.rs",
+    "id": "strata.storage_api.schedules.Schedule.has_open_job",
+    "kind": "method",
+    "layer": 0,
+    "line": 97,
+    "module": "schedules",
+    "rules": [],
+    "rust": "schedules::Schedule::has_open_job",
+    "scc": 80
+  },
+  {
+    "deps": [],
+    "end_line": 129,
+    "file": "crates/storage-api/src/schedules.rs",
+    "id": "strata.storage_api.schedules.job_key",
+    "kind": "fn",
+    "layer": 0,
+    "line": 127,
+    "module": "schedules",
+    "rules": [],
+    "rust": "schedules::job_key",
+    "scc": 81
+  },
+  {
+    "deps": [],
+    "end_line": 200,
+    "file": "crates/storage-api/src/scope.rs",
+    "id": "strata.storage_api.scope.conflict",
+    "kind": "fn",
+    "layer": 0,
+    "line": 190,
+    "module": "scope",
+    "rules": [],
+    "rust": "scope::conflict",
+    "scc": 85
+  },
+  {
+    "deps": [],
+    "end_line": 32,
+    "file": "crates/storage-api/src/scope.rs",
+    "id": "strata.storage_api.scope.summary_key",
+    "kind": "fn",
+    "layer": 0,
+    "line": 30,
+    "module": "scope",
+    "rules": [],
+    "rust": "scope::summary_key",
+    "scc": 86
+  },
+  {
+    "deps": [],
+    "end_line": 254,
+    "file": "crates/storage-api/src/sealed.rs",
+    "id": "strata.storage_api.sealed.Plan.is_empty",
+    "kind": "method",
+    "layer": 0,
+    "line": 252,
+    "module": "sealed",
+    "rules": [],
+    "rust": "sealed::Plan::is_empty",
+    "scc": 92
+  },
+  {
+    "deps": [],
+    "end_line": 109,
+    "file": "crates/storage-api/src/sealed.rs",
+    "id": "strata.storage_api.sealed.Token.blind_hashes",
+    "kind": "method",
+    "layer": 0,
+    "line": 107,
+    "module": "sealed",
+    "rules": [
+      "iterator-as-array"
+    ],
+    "rust": "sealed::Token::blind_hashes",
+    "scc": 94
+  },
+  {
+    "deps": [],
+    "end_line": 147,
+    "file": "crates/storage-api/src/sealed.rs",
+    "id": "strata.storage_api.sealed.is_blind",
+    "kind": "fn",
+    "layer": 0,
+    "line": 145,
+    "module": "sealed",
+    "rules": [],
+    "rust": "sealed::is_blind",
+    "scc": 95
+  },
+  {
+    "deps": [],
+    "end_line": 137,
+    "file": "crates/storage-api/src/sealed.rs",
+    "id": "strata.storage_api.sealed.is_sealed",
+    "kind": "fn",
+    "layer": 0,
+    "line": 135,
+    "module": "sealed",
+    "rules": [],
+    "rust": "sealed::is_sealed",
+    "scc": 96
+  },
+  {
+    "deps": [],
+    "end_line": 305,
+    "file": "crates/storage-api/src/sealed.rs",
+    "id": "strata.storage_api.sealed.schema_after",
+    "kind": "fn",
+    "layer": 0,
+    "line": 300,
+    "module": "sealed",
+    "rules": [],
+    "rust": "sealed::schema_after",
+    "scc": 97
+  },
+  {
+    "deps": [],
+    "end_line": 639,
+    "file": "crates/storage-api/src/sealed.rs",
+    "id": "strata.storage_api.sealed.single",
+    "kind": "fn",
+    "layer": 0,
+    "line": 637,
+    "module": "sealed",
+    "rules": [],
+    "rust": "sealed::single",
+    "scc": 98
+  },
+  {
+    "deps": [],
+    "end_line": 126,
+    "file": "crates/storage-api/src/segment_jobs.rs",
+    "id": "strata.storage_api.segment_jobs.interval_ms",
+    "kind": "fn",
+    "layer": 0,
+    "line": 121,
+    "module": "segment_jobs",
+    "rules": [],
+    "rust": "segment_jobs::interval_ms",
+    "scc": 100
+  },
+  {
+    "deps": [],
+    "end_line": 557,
+    "file": "crates/storage-api/src/segments.rs",
+    "id": "strata.storage_api.segments.by_principal",
+    "kind": "fn",
+    "layer": 0,
+    "line": 548,
+    "module": "segments",
+    "rules": [],
+    "rust": "segments::by_principal",
+    "scc": 106
+  },
+  {
+    "deps": [],
+    "end_line": 75,
+    "file": "crates/storage-api/src/segments.rs",
+    "id": "strata.storage_api.segments.conflict",
+    "kind": "fn",
+    "layer": 0,
+    "line": 69,
+    "module": "segments",
+    "rules": [],
+    "rust": "segments::conflict",
+    "scc": 107
+  },
+  {
+    "deps": [],
+    "end_line": 67,
+    "file": "crates/storage-api/src/segments.rs",
+    "id": "strata.storage_api.segments.domain",
+    "kind": "fn",
+    "layer": 0,
+    "line": 65,
+    "module": "segments",
+    "rules": [],
+    "rust": "segments::domain",
+    "scc": 108
+  },
+  {
+    "deps": [],
+    "end_line": 728,
+    "file": "crates/storage-api/src/segments.rs",
+    "id": "strata.storage_api.segments.write_conflict",
+    "kind": "fn",
+    "layer": 0,
+    "line": 722,
+    "module": "segments",
+    "rules": [],
+    "rust": "segments::write_conflict",
+    "scc": 109
+  },
+  {
+    "deps": [],
+    "end_line": 142,
+    "file": "crates/storage-api/src/writer.rs",
+    "id": "strata.storage_api.writer.Round.one",
+    "kind": "method",
+    "layer": 0,
+    "line": 136,
+    "module": "writer",
+    "rules": [
+      "usize-as-int"
+    ],
+    "rust": "writer::Round::one",
+    "scc": 509
+  },
+  {
+    "deps": [],
+    "end_line": 165,
+    "file": "crates/storage-api/src/writer.rs",
+    "id": "strata.storage_api.writer.expired",
+    "kind": "fn",
+    "layer": 0,
+    "line": 160,
+    "module": "writer",
+    "rules": [],
+    "rust": "writer::expired",
+    "scc": 510
+  },
+  {
+    "deps": [],
+    "end_line": 84,
+    "file": "crates/storage-api/src/writer.rs",
+    "id": "strata.storage_api.writer.is_fenced",
+    "kind": "fn",
+    "layer": 0,
+    "line": 82,
+    "module": "writer",
+    "rules": [],
+    "rust": "writer::is_fenced",
+    "scc": 511
+  },
+  {
+    "deps": [],
+    "end_line": 599,
+    "file": "crates/storage-api/src/writer.rs",
+    "id": "strata.storage_api.writer.outcome_unknown",
+    "kind": "fn",
+    "layer": 0,
+    "line": 595,
+    "module": "writer",
+    "rules": [],
+    "rust": "writer::outcome_unknown",
+    "scc": 512
+  },
+  {
+    "deps": [
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put"
+    ],
+    "end_line": 308,
+    "file": "crates/storage-api/src/lib.rs",
+    "id": "strata.storage_api.changed_objects",
+    "kind": "fn",
+    "layer": 1,
+    "line": 298,
+    "module": "",
+    "rules": [],
+    "rust": "::changed_objects",
+    "scc": 513
+  },
+  {
+    "deps": [
+      "strata.storage_api.IDEMPOTENCY_RETENTION_MS"
+    ],
+    "end_line": 219,
+    "file": "crates/storage-api/src/lib.rs",
+    "id": "strata.storage_api.default_retention_ms",
+    "kind": "fn",
+    "layer": 1,
+    "line": 217,
+    "module": "",
+    "rules": [],
+    "rust": "::default_retention_ms",
+    "scc": 514
+  },
+  {
+    "deps": [
+      "strata.storage_api.conformance.tiers.rule"
+    ],
+    "end_line": 579,
+    "file": "crates/storage-api/src/lib.rs",
+    "id": "strata.storage_api.throttle_step",
+    "kind": "fn",
+    "layer": 1,
+    "line": 552,
+    "module": "",
+    "rules": [],
+    "rust": "::throttle_step",
+    "scc": 515
+  },
+  {
+    "deps": [
+      "strata.storage_api.conformance.tiers.rule"
+    ],
+    "end_line": 235,
+    "file": "crates/storage-api/src/archive.rs",
+    "id": "strata.storage_api.archive.as_rule",
+    "kind": "fn",
+    "layer": 1,
+    "line": 230,
+    "module": "archive",
+    "rules": [
+      "alias-expanded"
+    ],
+    "rust": "archive::as_rule",
+    "scc": 516
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put"
+    ],
+    "end_line": 18,
+    "file": "crates/storage-api/src/conformance/concurrency.rs",
+    "id": "strata.storage_api.conformance.concurrency.new_person",
+    "kind": "fn",
+    "layer": 1,
+    "line": 13,
+    "module": "conformance::concurrency",
+    "rules": [],
+    "rust": "conformance::concurrency::new_person",
+    "scc": 517
+  },
+  {
+    "deps": [
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put"
+    ],
+    "end_line": 266,
+    "file": "crates/storage-api/src/conformance/resident.rs",
+    "id": "strata.storage_api.conformance.resident.rec",
+    "kind": "fn",
+    "layer": 1,
+    "line": 261,
+    "module": "conformance::resident",
+    "rules": [],
+    "rust": "conformance::resident::rec",
+    "scc": 518
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put"
+    ],
+    "end_line": 72,
+    "file": "crates/storage-api/src/conformance/scope.rs",
+    "id": "strata.storage_api.conformance.scope.new_person",
+    "kind": "fn",
+    "layer": 1,
+    "line": 67,
+    "module": "conformance::scope",
+    "rules": [],
+    "rust": "conformance::scope::new_person",
+    "scc": 519
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put"
+    ],
+    "end_line": 220,
+    "file": "crates/storage-api/src/conformance/scope.rs",
+    "id": "strata.storage_api.conformance.scope.note_by",
+    "kind": "fn",
+    "layer": 1,
+    "line": 211,
+    "module": "conformance::scope",
+    "rules": [],
+    "rust": "conformance::scope::note_by",
+    "scc": 520
+  },
+  {
+    "deps": [
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put"
+    ],
+    "end_line": 223,
+    "file": "crates/storage-api/src/conformance/statistics.rs",
+    "id": "strata.storage_api.conformance.statistics.create",
+    "kind": "fn",
+    "layer": 1,
+    "line": 217,
+    "module": "conformance::statistics",
+    "rules": [],
+    "rust": "conformance::statistics::create",
+    "scc": 521
+  },
+  {
+    "deps": [
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put"
+    ],
+    "end_line": 240,
+    "file": "crates/storage-api/src/conformance/statistics.rs",
+    "id": "strata.storage_api.conformance.statistics.delete",
+    "kind": "fn",
+    "layer": 1,
+    "line": 234,
+    "module": "conformance::statistics",
+    "rules": [],
+    "rust": "conformance::statistics::delete",
+    "scc": 522
+  },
+  {
+    "deps": [
+      "strata.kernel.composite.rank",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.settings.rank"
+    ],
+    "end_line": 232,
+    "file": "crates/storage-api/src/conformance/statistics.rs",
+    "id": "strata.storage_api.conformance.statistics.update",
+    "kind": "fn",
+    "layer": 1,
+    "line": 225,
+    "module": "conformance::statistics",
+    "rules": [],
+    "rust": "conformance::statistics::update",
+    "scc": 523
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text"
+    ],
+    "end_line": 80,
+    "file": "crates/storage-api/src/generation.rs",
+    "id": "strata.storage_api.generation.Generation.parse_nonce",
+    "kind": "method",
+    "layer": 1,
+    "line": 75,
+    "module": "generation",
+    "rules": [],
+    "rust": "generation::Generation::parse_nonce",
+    "scc": 524
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text"
+    ],
+    "end_line": 569,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.ExceptionKind.parse",
+    "kind": "method",
+    "layer": 1,
+    "line": 561,
+    "module": "jobs",
+    "rules": [],
+    "rust": "jobs::ExceptionKind::parse",
+    "scc": 525
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text"
+    ],
+    "end_line": 91,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.JobState.parse",
+    "kind": "method",
+    "layer": 1,
+    "line": 82,
+    "module": "jobs",
+    "rules": [],
+    "rust": "jobs::JobState::parse",
+    "scc": 526
+  },
+  {
+    "deps": [
+      "strata.storage_api.jobs.DEFAULT_ATTEMPTS",
+      "strata.storage_api.jobs.DEFAULT_FIRST_DELAY_MS",
+      "strata.storage_api.jobs.DEFAULT_LEASE_MS",
+      "strata.storage_api.jobs.DEFAULT_MAX_DELAY_MS"
+    ],
+    "end_line": 113,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.RetryPolicy.default.default",
+    "kind": "method",
+    "layer": 1,
+    "line": 106,
+    "module": "jobs",
+    "rules": [
+      "std-trait-as-functions"
+    ],
+    "rust": "jobs::RetryPolicy::default",
+    "scc": 527
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text"
+    ],
+    "end_line": 406,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.RunState.parse",
+    "kind": "method",
+    "layer": 1,
+    "line": 395,
+    "module": "jobs",
+    "rules": [],
+    "rust": "jobs::RunState::parse",
+    "scc": 528
+  },
+  {
+    "deps": [
+      "strata.storage_api.jobs.MAX_ERROR_LEN"
+    ],
+    "end_line": 723,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.clip_error",
+    "kind": "fn",
+    "layer": 1,
+    "line": 714,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "end",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "condition"
+        ],
+        "kind": "while",
+        "line": 719
+      }
+    ],
+    "module": "jobs",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "jobs::clip_error",
+    "scc": 529
+  },
+  {
+    "deps": [
+      "strata.storage_api.jobs.ExceptionKind.settled_by_owner"
+    ],
+    "end_line": 937,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.exception_expired",
+    "kind": "fn",
+    "layer": 1,
+    "line": 930,
+    "module": "jobs",
+    "rules": [],
+    "rust": "jobs::exception_expired",
+    "scc": 530
+  },
+  {
+    "deps": [
+      "strata.storage_api.jobs.MAX_JOB_KEY_LEN"
+    ],
+    "end_line": 744,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.job_problem",
+    "kind": "fn",
+    "layer": 1,
+    "line": 727,
+    "module": "jobs",
+    "rules": [],
+    "rust": "jobs::job_problem",
+    "scc": 531
+  },
+  {
+    "deps": [
+      "strata.storage_api.jobs.ExceptionKind.settled_by_owner"
+    ],
+    "end_line": 960,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.settle_problem",
+    "kind": "fn",
+    "layer": 1,
+    "line": 943,
+    "module": "jobs",
+    "rules": [],
+    "rust": "jobs::settle_problem",
+    "scc": 532
+  },
+  {
+    "deps": [
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.storage_api.ledger_audit.KIND",
+      "strata.storage_api.ledger_audit.VERIFICATION"
+    ],
+    "end_line": 215,
+    "file": "crates/storage-api/src/ledger_audit.rs",
+    "id": "strata.storage_api.ledger_audit.verification_line",
+    "kind": "fn",
+    "layer": 1,
+    "line": 184,
+    "module": "ledger_audit",
+    "rules": [],
+    "rust": "ledger_audit::verification_line",
+    "scc": 533
+  },
+  {
+    "deps": [
+      "strata.kernel.products.list",
+      "strata.kernel.templates.list"
+    ],
+    "end_line": 123,
+    "file": "crates/storage-api/src/memory.rs",
+    "id": "strata.storage_api.memory.Inner.add_exceptions",
+    "kind": "method",
+    "layer": 1,
+    "line": 114,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "list",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 116
+      }
+    ],
+    "module": "memory",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "memory::Inner::add_exceptions",
+    "scc": 534
+  },
+  {
+    "deps": [
+      "strata.kernel.products.list",
+      "strata.kernel.templates.list"
+    ],
+    "end_line": 179,
+    "file": "crates/storage-api/src/memory.rs",
+    "id": "strata.storage_api.memory.Inner.job_mut",
+    "kind": "method",
+    "layer": 1,
+    "line": 175,
+    "module": "memory",
+    "rules": [
+      "mut-ref-as-value",
+      "mut-return-as-lens"
+    ],
+    "rust": "memory::Inner::job_mut",
+    "scc": 535
+  },
+  {
+    "deps": [
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put"
+    ],
+    "end_line": 316,
+    "file": "crates/storage-api/src/resident.rs",
+    "id": "strata.storage_api.resident.invalidated_by",
+    "kind": "fn",
+    "layer": 1,
+    "line": 294,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "keys",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "return"
+        ],
+        "kind": "for",
+        "line": 296
+      }
+    ],
+    "module": "resident",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "resident::invalidated_by",
+    "scc": 536
+  },
+  {
+    "deps": [
+      "strata.storage_api.schedules.DAY_MS"
+    ],
+    "end_line": 31,
+    "file": "crates/storage-api/src/schedules.rs",
+    "id": "strata.storage_api.schedules.EXCEPTION_RETENTION_MS",
+    "kind": "const",
+    "layer": 1,
+    "line": 31,
+    "module": "schedules",
+    "rules": [
+      "const-as-unit-arrow"
+    ],
+    "rust": "schedules::EXCEPTION_RETENTION_MS",
+    "scc": 537
+  },
+  {
+    "deps": [
+      "strata.storage_api.schedules.DAY_MS"
+    ],
+    "end_line": 25,
+    "file": "crates/storage-api/src/schedules.rs",
+    "id": "strata.storage_api.schedules.JOB_RETENTION_MS",
+    "kind": "const",
+    "layer": 1,
+    "line": 25,
+    "module": "schedules",
+    "rules": [
+      "const-as-unit-arrow"
+    ],
+    "rust": "schedules::JOB_RETENTION_MS",
+    "scc": 538
+  },
+  {
+    "deps": [
+      "strata.storage_api.schedules.DAY_MS"
+    ],
+    "end_line": 28,
+    "file": "crates/storage-api/src/schedules.rs",
+    "id": "strata.storage_api.schedules.RUN_RETENTION_MS",
+    "kind": "const",
+    "layer": 1,
+    "line": 28,
+    "module": "schedules",
+    "rules": [
+      "const-as-unit-arrow"
+    ],
+    "rust": "schedules::RUN_RETENTION_MS",
+    "scc": 539
+  },
+  {
+    "deps": [
+      "strata.storage_api.scope.EVERYTHING",
+      "strata.storage_api.scope.HEADER"
+    ],
+    "end_line": 72,
+    "file": "crates/storage-api/src/scope.rs",
+    "id": "strata.storage_api.scope.CommitScope.keys",
+    "kind": "method",
+    "layer": 1,
+    "line": 67,
+    "module": "scope",
+    "rules": [],
+    "rust": "scope::CommitScope::keys",
+    "scc": 540
+  },
+  {
+    "deps": [
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put"
+    ],
+    "end_line": 54,
+    "file": "crates/storage-api/src/scope.rs",
+    "id": "strata.storage_api.scope.type_key",
+    "kind": "fn",
+    "layer": 1,
+    "line": 52,
+    "module": "scope",
+    "rules": [],
+    "rust": "scope::type_key",
+    "scc": 541
+  },
+  {
+    "deps": [
+      "strata.storage_api.sealed.BLIND_PREFIX"
+    ],
+    "end_line": 142,
+    "file": "crates/storage-api/src/sealed.rs",
+    "id": "strata.storage_api.sealed.blind_value",
+    "kind": "fn",
+    "layer": 1,
+    "line": 140,
+    "module": "sealed",
+    "rules": [],
+    "rust": "sealed::blind_value",
+    "scc": 542
+  },
+  {
+    "deps": [
+      "strata.kernel.aggregates.plain"
+    ],
+    "end_line": 309,
+    "file": "crates/storage-api/src/sealed.rs",
+    "id": "strata.storage_api.sealed.decode_plain",
+    "kind": "fn",
+    "layer": 1,
+    "line": 307,
+    "module": "sealed",
+    "rules": [],
+    "rust": "sealed::decode_plain",
+    "scc": 543
+  },
+  {
+    "deps": [
+      "strata.storage_api.sealed.TOKEN_PREFIX"
+    ],
+    "end_line": 132,
+    "file": "crates/storage-api/src/sealed.rs",
+    "id": "strata.storage_api.sealed.format_token",
+    "kind": "fn",
+    "layer": 1,
+    "line": 130,
+    "module": "sealed",
+    "rules": [],
+    "rust": "sealed::format_token",
+    "scc": 544
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.kernel.model_core.tenant_rule_language.Parser.next",
+      "strata.storage_api.sealed.TOKEN_PREFIX"
+    ],
+    "end_line": 127,
+    "file": "crates/storage-api/src/sealed.rs",
+    "id": "strata.storage_api.sealed.parse_token",
+    "kind": "fn",
+    "layer": 1,
+    "line": 113,
+    "module": "sealed",
+    "rules": [],
+    "rust": "sealed::parse_token",
+    "scc": 545
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.storage_api.sealed.TOKEN_PREFIX"
+    ],
+    "end_line": 286,
+    "file": "crates/storage-api/src/sealed.rs",
+    "id": "strata.storage_api.sealed.principals_in",
+    "kind": "fn",
+    "layer": 1,
+    "line": 265,
+    "module": "sealed",
+    "rules": [],
+    "rust": "sealed::principals_in",
+    "scc": 546
+  },
+  {
+    "deps": [
+      "strata.storage_api.segment_jobs.DAY_MS"
+    ],
+    "end_line": 165,
+    "file": "crates/storage-api/src/segment_jobs.rs",
+    "id": "strata.storage_api.segment_jobs.day_start",
+    "kind": "fn",
+    "layer": 1,
+    "line": 163,
+    "module": "segment_jobs",
+    "rules": [],
+    "rust": "segment_jobs::day_start",
+    "scc": 547
+  },
+  {
+    "deps": [
+      "strata.storage_api.segment_jobs.interval_ms"
+    ],
+    "end_line": 132,
+    "file": "crates/storage-api/src/segment_jobs.rs",
+    "id": "strata.storage_api.segment_jobs.next_refresh",
+    "kind": "fn",
+    "layer": 1,
+    "line": 130,
+    "module": "segment_jobs",
+    "rules": [],
+    "rust": "segment_jobs::next_refresh",
+    "scc": 548
+  },
+  {
+    "deps": [
+      "strata.kernel.summary.differences"
+    ],
+    "end_line": 47,
+    "file": "crates/storage-api/src/summaries.rs",
+    "id": "strata.storage_api.summaries.Recounted.differences",
+    "kind": "method",
+    "layer": 1,
+    "line": 42,
+    "module": "summaries",
+    "rules": [],
+    "rust": "summaries::Recounted::differences",
+    "scc": 707
+  },
+  {
+    "deps": [
+      "strata.kernel.summary.same_groups"
+    ],
+    "end_line": 39,
+    "file": "crates/storage-api/src/summaries.rs",
+    "id": "strata.storage_api.summaries.Recounted.equal",
+    "kind": "method",
+    "layer": 1,
+    "line": 33,
+    "module": "summaries",
+    "rules": [],
+    "rust": "summaries::Recounted::equal",
+    "scc": 708
+  },
+  {
+    "deps": [
+      "strata.storage_api.writer.FENCED"
+    ],
+    "end_line": 75,
+    "file": "crates/storage-api/src/writer.rs",
+    "id": "strata.storage_api.writer.fenced_error",
+    "kind": "fn",
+    "layer": 1,
+    "line": 73,
+    "module": "writer",
+    "rules": [],
+    "rust": "writer::fenced_error",
+    "scc": 709
+  },
+  {
+    "deps": [
+      "strata.storage_api.schedules.RUN_RETENTION_MS"
+    ],
+    "end_line": 194,
+    "file": "crates/storage-api/src/lib.rs",
+    "id": "strata.storage_api.AUTOMATION_STEP_RETENTION_MS",
+    "kind": "const",
+    "layer": 2,
+    "line": 193,
+    "module": "",
+    "rules": [
+      "const-as-unit-arrow"
+    ],
+    "rust": "::AUTOMATION_STEP_RETENTION_MS",
+    "scc": 710
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.kernel.model_core.tenant_rule_language.Parser.next"
+    ],
+    "end_line": 2416,
+    "file": "crates/storage-api/src/conformance.rs",
+    "id": "strata.storage_api.conformance.spec_cases",
+    "kind": "fn",
+    "layer": 2,
+    "line": 2397,
+    "module": "conformance",
+    "rules": [],
+    "rust": "conformance::spec_cases",
+    "scc": 711
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.storage_api.conformance.generation.SEGMENT"
+    ],
+    "end_line": 28,
+    "file": "crates/storage-api/src/conformance/generation.rs",
+    "id": "strata.storage_api.conformance.generation.segment_id",
+    "kind": "fn",
+    "layer": 2,
+    "line": 26,
+    "module": "conformance::generation",
+    "rules": [],
+    "rust": "conformance::generation::segment_id",
+    "scc": 712
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect"
+    ],
+    "end_line": 210,
+    "file": "crates/storage-api/src/conformance/generation.rs",
+    "id": "strata.storage_api.conformance.generation.trait_methods",
+    "kind": "fn",
+    "layer": 2,
+    "line": 193,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "methods",
+            "ty": "set(str)"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "break"
+        ],
+        "kind": "for",
+        "line": 200
+      }
+    ],
+    "module": "conformance::generation",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "conformance::generation::trait_methods",
+    "scc": 713
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect"
+    ],
+    "end_line": 133,
+    "file": "crates/storage-api/src/generation.rs",
+    "id": "strata.storage_api.generation.RandomNonces.nonce_source.draw",
+    "kind": "method",
+    "layer": 2,
+    "line": 128,
+    "module": "generation",
+    "rules": [
+      "dyn-trait-as-record"
+    ],
+    "rust": "generation::RandomNonces::draw",
+    "scc": 714
+  },
+  {
+    "deps": [
+      "strata.storage_api.jobs.JobState.ended",
+      "strata.storage_api.jobs.RunState.ended",
+      "strata.storage_api.jobs.clip_error"
+    ],
+    "end_line": 884,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.apply_cancel",
+    "kind": "fn",
+    "layer": 2,
+    "line": 874,
+    "module": "jobs",
+    "rules": [],
+    "rust": "jobs::apply_cancel",
+    "scc": 715
+  },
+  {
+    "deps": [
+      "strata.storage_api.schedules.EXCEPTION_RETENTION_MS",
+      "strata.storage_api.schedules.JOB_RETENTION_MS",
+      "strata.storage_api.schedules.RUN_RETENTION_MS"
+    ],
+    "end_line": 55,
+    "file": "crates/storage-api/src/schedules.rs",
+    "id": "strata.storage_api.schedules.AutomationRetention.default.default",
+    "kind": "method",
+    "layer": 2,
+    "line": 49,
+    "module": "schedules",
+    "rules": [
+      "std-trait-as-functions"
+    ],
+    "rust": "schedules::AutomationRetention::default",
+    "scc": 716
+  },
+  {
+    "deps": [
+      "strata.storage_api.jobs.RetryPolicy.default.default",
+      "strata.storage_api.schedules.job_key"
+    ],
+    "end_line": 142,
+    "file": "crates/storage-api/src/schedules.rs",
+    "id": "strata.storage_api.schedules.new_schedule_job",
+    "kind": "fn",
+    "layer": 2,
+    "line": 132,
+    "module": "schedules",
+    "rules": [],
+    "rust": "schedules::new_schedule_job",
+    "scc": 717
+  },
+  {
+    "deps": [
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.storage_api.scope.HEADER",
+      "strata.storage_api.scope.summary_key",
+      "strata.storage_api.scope.type_key"
+    ],
+    "end_line": 108,
+    "file": "crates/storage-api/src/scope.rs",
+    "id": "strata.storage_api.scope.written_keys",
+    "kind": "fn",
+    "layer": 2,
+    "line": 97,
+    "module": "scope",
+    "rules": [],
+    "rust": "scope::written_keys",
+    "scc": 718
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.storage_api.sealed.Token.blind_hashes",
+      "strata.storage_api.sealed.blind_value",
+      "strata.storage_api.sealed.parse_token"
+    ],
+    "end_line": 169,
+    "file": "crates/storage-api/src/sealed.rs",
+    "id": "strata.storage_api.sealed.index_values",
+    "kind": "fn",
+    "layer": 2,
+    "line": 163,
+    "module": "sealed",
+    "rules": [],
+    "rust": "sealed::index_values",
+    "scc": 719
+  },
+  {
+    "deps": [
+      "strata.storage_api.sealed.principals_in"
+    ],
+    "end_line": 296,
+    "file": "crates/storage-api/src/sealed.rs",
+    "id": "strata.storage_api.sealed.subjects_of",
+    "kind": "fn",
+    "layer": 2,
+    "line": 291,
+    "module": "sealed",
+    "rules": [],
+    "rust": "sealed::subjects_of",
+    "scc": 720
+  },
+  {
+    "deps": [
+      "strata.storage_api.segment_jobs.DAY_MS",
+      "strata.storage_api.segment_jobs.day_start"
+    ],
+    "end_line": 171,
+    "file": "crates/storage-api/src/segment_jobs.rs",
+    "id": "strata.storage_api.segment_jobs.next_day",
+    "kind": "fn",
+    "layer": 2,
+    "line": 169,
+    "module": "segment_jobs",
+    "rules": [],
+    "rust": "segment_jobs::next_day",
+    "scc": 721
+  },
+  {
+    "deps": [
+      "strata.storage_api.jobs.RetryPolicy.default.default"
+    ],
+    "end_line": 107,
+    "file": "crates/storage-api/src/segment_jobs.rs",
+    "id": "strata.storage_api.segment_jobs.refresh_job",
+    "kind": "fn",
+    "layer": 2,
+    "line": 100,
+    "module": "segment_jobs",
+    "rules": [],
+    "rust": "segment_jobs::refresh_job",
+    "scc": 722
+  },
+  {
+    "deps": [
+      "strata.kernel.intent.DomainError.new",
+      "strata.storage_api.segments.domain"
+    ],
+    "end_line": 546,
+    "file": "crates/storage-api/src/segments.rs",
+    "id": "strata.storage_api.segments.find",
+    "kind": "fn",
+    "layer": 2,
+    "line": 539,
+    "module": "segments",
+    "rules": [],
+    "rust": "segments::find",
+    "scc": 723
+  },
+  {
+    "deps": [
+      "strata.kernel.intent.DomainError.new",
+      "strata.storage_api.MAX_IDEMPOTENCY_KEY_LEN"
+    ],
+    "end_line": 158,
+    "file": "crates/storage-api/src/writer.rs",
+    "id": "strata.storage_api.writer.invalid_key",
+    "kind": "fn",
+    "layer": 2,
+    "line": 153,
+    "module": "writer",
+    "rules": [],
+    "rust": "writer::invalid_key",
+    "scc": 814
+  },
+  {
+    "deps": [
+      "strata.kernel.automation.AUTOMATION_PREFIX",
+      "strata.storage_api.AUTOMATION_STEP_RETENTION_MS",
+      "strata.storage_api.IDEMPOTENCY_RETENTION_MS",
+      "strata.storage_api.OPERATION_RETENTION_MS"
+    ],
+    "end_line": 215,
+    "file": "crates/storage-api/src/lib.rs",
+    "id": "strata.storage_api.idempotency_retention",
+    "kind": "fn",
+    "layer": 3,
+    "line": 201,
+    "module": "",
+    "rules": [],
+    "rust": "::idempotency_retention",
+    "scc": 815
+  },
+  {
+    "deps": [
+      "strata.kernel.canon.hash_bytes",
+      "strata.kernel.holds.text"
+    ],
+    "end_line": 711,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.derived_uuid",
+    "kind": "fn",
+    "layer": 3,
+    "line": 696,
+    "module": "jobs",
+    "rules": [],
+    "rust": "jobs::derived_uuid",
+    "scc": 816
+  },
+  {
+    "deps": [
+      "strata.storage_api.conformance.statistics.create",
+      "strata.storage_api.schedules.Schedule.has_open_job",
+      "strata.storage_api.schedules.new_schedule_job"
+    ],
+    "end_line": 215,
+    "file": "crates/storage-api/src/schedules.rs",
+    "id": "strata.storage_api.schedules.apply_set",
+    "kind": "fn",
+    "layer": 3,
+    "line": 164,
+    "module": "schedules",
+    "rules": [],
+    "rust": "schedules::apply_set",
+    "scc": 817
+  },
+  {
+    "deps": [
+      "strata.kernel.ledger_policy.fields",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put"
+    ],
+    "end_line": 260,
+    "file": "crates/storage-api/src/sealed.rs",
+    "id": "strata.storage_api.sealed.Plan.declaration",
+    "kind": "method",
+    "layer": 3,
+    "line": 256,
+    "module": "sealed",
+    "rules": [],
+    "rust": "sealed::Plan::declaration",
+    "scc": 818
+  },
+  {
+    "deps": [
+      "strata.kernel.canon.hash_bytes",
+      "strata.kernel.holds.text"
+    ],
+    "end_line": 69,
+    "file": "crates/storage-api/src/segment_jobs.rs",
+    "id": "strata.storage_api.segment_jobs.short",
+    "kind": "fn",
+    "layer": 3,
+    "line": 64,
+    "module": "segment_jobs",
+    "rules": [],
+    "rust": "segment_jobs::short",
+    "scc": 819
+  },
+  {
+    "deps": [
+      "strata.kernel.segment_flow.detail",
+      "strata.kernel.triggers.detail",
+      "strata.storage_api.jobs.derived_uuid"
+    ],
+    "end_line": 1051,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.declined_record",
+    "kind": "fn",
+    "layer": 4,
+    "line": 1019,
+    "module": "jobs",
+    "rules": [],
+    "rust": "jobs::declined_record",
+    "scc": 877
+  },
+  {
+    "deps": [
+      "strata.kernel.retention.ended",
+      "strata.storage_api.jobs.JobState.ended",
+      "strata.storage_api.jobs.RunState.ended"
+    ],
+    "end_line": 912,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.job_expired",
+    "kind": "fn",
+    "layer": 4,
+    "line": 903,
+    "module": "jobs",
+    "rules": [],
+    "rust": "jobs::job_expired",
+    "scc": 878
+  },
+  {
+    "deps": [
+      "strata.storage_api.segment_jobs.short"
+    ],
+    "end_line": 82,
+    "file": "crates/storage-api/src/segment_jobs.rs",
+    "id": "strata.storage_api.segment_jobs.batch_key",
+    "kind": "fn",
+    "layer": 4,
+    "line": 73,
+    "module": "segment_jobs",
+    "rules": [],
+    "rust": "segment_jobs::batch_key",
+    "scc": 879
+  },
+  {
+    "deps": [
+      "strata.storage_api.jobs.RetryPolicy.default.default",
+      "strata.storage_api.segment_jobs.short"
+    ],
+    "end_line": 117,
+    "file": "crates/storage-api/src/segment_jobs.rs",
+    "id": "strata.storage_api.segment_jobs.events_job",
+    "kind": "fn",
+    "layer": 4,
+    "line": 110,
+    "module": "segment_jobs",
+    "rules": [],
+    "rust": "segment_jobs::events_job",
+    "scc": 880
+  },
+  {
+    "deps": [
+      "strata.storage_api.jobs.RetryPolicy.default.default",
+      "strata.storage_api.segment_jobs.batch_key"
+    ],
+    "end_line": 97,
+    "file": "crates/storage-api/src/segment_jobs.rs",
+    "id": "strata.storage_api.segment_jobs.batch_job",
+    "kind": "fn",
+    "layer": 5,
+    "line": 85,
+    "module": "segment_jobs",
+    "rules": [],
+    "rust": "segment_jobs::batch_job",
+    "scc": 913
+  },
+  {
+    "deps": [
+      "strata.storage_api.segment_jobs.batch_job",
+      "strata.storage_api.segment_jobs.events_job",
+      "strata.storage_api.segment_jobs.next_refresh",
+      "strata.storage_api.segment_jobs.refresh_job"
+    ],
+    "end_line": 160,
+    "file": "crates/storage-api/src/segment_jobs.rs",
+    "id": "strata.storage_api.segment_jobs.of_write",
+    "kind": "fn",
+    "layer": 6,
+    "line": 144,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "jobs",
+            "ty": "array(adt(strata.storage_api.jobs.NewJob, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 146
+      },
+      {
+        "carried": [
+          {
+            "name": "jobs",
+            "ty": "array(adt(strata.storage_api.jobs.NewJob, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 151
+      }
+    ],
+    "module": "segment_jobs",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "segment_jobs::of_write",
+    "scc": 931
+  },
+  {
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.summary.key",
+      "strata.storage_api.MAX_IDEMPOTENCY_KEY_LEN"
+    ],
+    "end_line": 230,
+    "file": "crates/storage-api/src/lib.rs",
+    "id": "strata.storage_api.valid_idempotency_key",
+    "kind": "fn",
+    "layer": 9,
+    "line": 226,
+    "module": "",
+    "rules": [],
+    "rust": "::valid_idempotency_key",
+    "scc": 956
+  },
+  {
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.summary.declared",
+      "strata.kernel.summary.key",
+      "strata.storage_api.archive.holds_files",
+      "strata.storage_api.conformance.tiers.rule"
+    ],
+    "end_line": 104,
+    "file": "crates/storage-api/src/archive.rs",
+    "id": "strata.storage_api.archive.refusal",
+    "kind": "fn",
+    "layer": 9,
+    "line": 51,
+    "module": "archive",
+    "rules": [
+      "alias-expanded"
+    ],
+    "rust": "archive::refusal",
+    "scc": 957
+  },
+  {
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.summary.key",
+      "strata.storage_api.jobs.derived_uuid"
+    ],
+    "end_line": 693,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.job_id",
+    "kind": "fn",
+    "layer": 9,
+    "line": 691,
+    "module": "jobs",
+    "rules": [],
+    "rust": "jobs::job_id",
+    "scc": 958
+  },
+  {
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.summary.key",
+      "strata.storage_api.jobs.RetryPolicy.default.default"
+    ],
+    "end_line": 1015,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.start_job",
+    "kind": "fn",
+    "layer": 9,
+    "line": 994,
+    "module": "jobs",
+    "rules": [],
+    "rust": "jobs::start_job",
+    "scc": 959
+  },
+  {
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.summary.key",
+      "strata.storage_api.scope.EVERYTHING",
+      "strata.storage_api.scope.HEADER"
+    ],
+    "end_line": 128,
+    "file": "crates/storage-api/src/scope.rs",
+    "id": "strata.storage_api.scope.conflicts",
+    "kind": "fn",
+    "layer": 9,
+    "line": 123,
+    "module": "scope",
+    "rules": [],
+    "rust": "scope::conflicts",
+    "scc": 960
+  },
+  {
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.summary.key",
+      "strata.storage_api.scope.IDEMPOTENCY_BUCKETS"
+    ],
+    "end_line": 49,
+    "file": "crates/storage-api/src/scope.rs",
+    "id": "strata.storage_api.scope.idempotency_key",
+    "kind": "fn",
+    "layer": 9,
+    "line": 41,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "hash",
+            "ty": "u64"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 44
+      }
+    ],
+    "module": "scope",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "scope::idempotency_key",
+    "scc": 961
+  },
+  {
+    "deps": [
+      "strata.kernel.segment_flow.detail",
+      "strata.kernel.triggers.detail",
+      "strata.storage_api.admission.DAY_MS",
+      "strata.storage_api.admission.REASON_JOB_QUOTA",
+      "strata.storage_api.jobs.derived_uuid",
+      "strata.storage_api.jobs.job_id"
+    ],
+    "end_line": 125,
+    "file": "crates/storage-api/src/admission.rs",
+    "id": "strata.storage_api.admission.held_record",
+    "kind": "fn",
+    "layer": 10,
+    "line": 100,
+    "module": "admission",
+    "rules": [],
+    "rust": "admission::held_record",
+    "scc": 999
+  },
+  {
+    "deps": [
+      "strata.storage_api.jobs.job_id"
+    ],
+    "end_line": 764,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.new_job",
+    "kind": "fn",
+    "layer": 10,
+    "line": 747,
+    "module": "jobs",
+    "rules": [],
+    "rust": "jobs::new_job",
+    "scc": 1000
+  },
+  {
+    "deps": [
+      "strata.storage_api.conformance.statistics.operation",
+      "strata.storage_api.scope.idempotency_key"
+    ],
+    "end_line": 62,
+    "file": "crates/storage-api/src/ledger_audit.rs",
+    "id": "strata.storage_api.ledger_audit.header_of",
+    "kind": "fn",
+    "layer": 10,
+    "line": 40,
+    "module": "ledger_audit",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "ledger_audit::header_of",
+    "scc": 1001
+  },
+  {
+    "deps": [
+      "strata.storage_api.scope.idempotency_key",
+      "strata.storage_api.scope.written_keys"
+    ],
+    "end_line": 117,
+    "file": "crates/storage-api/src/scope.rs",
+    "id": "strata.storage_api.scope.commit_written_keys",
+    "kind": "fn",
+    "layer": 10,
+    "line": 111,
+    "module": "scope",
+    "rules": [],
+    "rust": "scope::commit_written_keys",
+    "scc": 1002
+  },
+  {
+    "deps": [
+      "strata.kernel.ledger_policy.fields",
+      "strata.kernel.query_plan.field_stats_of"
+    ],
+    "end_line": 118,
+    "file": "crates/storage-api/src/stats.rs",
+    "id": "strata.storage_api.stats.assemble",
+    "kind": "fn",
+    "layer": 10,
+    "line": 100,
+    "module": "stats",
+    "rules": [
+      "iterator-as-array"
+    ],
+    "rust": "stats::assemble",
+    "scc": 1003
+  },
+  {
+    "deps": [
+      "strata.kernel.canon.canonical_json"
+    ],
+    "end_line": 294,
+    "file": "crates/storage-api/src/lib.rs",
+    "id": "strata.storage_api.idempotency_scope",
+    "kind": "fn",
+    "layer": 11,
+    "line": 292,
+    "module": "",
+    "rules": [],
+    "rust": "::idempotency_scope",
+    "scc": 1016
+  },
+  {
+    "deps": [
+      "strata.storage_api.admission.DAY_MS",
+      "strata.storage_api.admission.MAX_PERIODS_AHEAD",
+      "strata.storage_api.admission.MINUTE_MS",
+      "strata.storage_api.admission.held_record"
+    ],
+    "end_line": 96,
+    "file": "crates/storage-api/src/admission.rs",
+    "id": "strata.storage_api.admission.place_jobs",
+    "kind": "fn",
+    "layer": 11,
+    "line": 52,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "day_added",
+            "ty": "map(i64, u64)"
+          },
+          {
+            "name": "held",
+            "ty": "?"
+          },
+          {
+            "name": "minute_added",
+            "ty": "map(i64, u64)"
+          },
+          {
+            "name": "placements",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 63
+      },
+      {
+        "carried": [
+          {
+            "name": "day",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "condition"
+        ],
+        "kind": "while",
+        "line": 67
+      },
+      {
+        "carried": [
+          {
+            "name": "minute",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "condition"
+        ],
+        "kind": "while",
+        "line": 82
+      }
+    ],
+    "module": "admission",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "admission::place_jobs",
+    "scc": 1017
+  },
+  {
+    "deps": [
+      "strata.kernel.canon.canonical_json",
+      "strata.kernel.canon.hash_bytes"
+    ],
+    "end_line": 63,
+    "file": "crates/storage-api/src/audit_chain.rs",
+    "id": "strata.storage_api.audit_chain.audit_link",
+    "kind": "fn",
+    "layer": 11,
+    "line": 55,
+    "module": "audit_chain",
+    "rules": [],
+    "rust": "audit_chain::audit_link",
+    "scc": 1018
+  },
+  {
+    "deps": [
+      "strata.storage_api.scope.commit_written_keys"
+    ],
+    "end_line": 261,
+    "file": "crates/storage-api/src/conformance/scope.rs",
+    "id": "strata.storage_api.conformance.scope.written_of",
+    "kind": "fn",
+    "layer": 11,
+    "line": 259,
+    "module": "conformance::scope",
+    "rules": [],
+    "rust": "conformance::scope::written_of",
+    "scc": 1019
+  },
+  {
+    "deps": [
+      "strata.kernel.ledger.header",
+      "strata.kernel.ledger_chain.heads",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.storage_api.ledger_audit.EXPIRY",
+      "strata.storage_api.ledger_audit.KIND",
+      "strata.storage_api.ledger_audit.POSTING",
+      "strata.storage_api.ledger_audit.REVERSAL",
+      "strata.storage_api.ledger_audit.header_of"
+    ],
+    "end_line": 148,
+    "file": "crates/storage-api/src/ledger_audit.rs",
+    "id": "strata.storage_api.ledger_audit.lines",
+    "kind": "fn",
+    "layer": 11,
+    "line": 65,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "groups",
+            "ty": "array(tuple(option(str), array(adt(strata.types.LedgerEntry, []))))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 79
+      },
+      {
+        "carried": [
+          {
+            "name": "heads",
+            "ty": "map(str, tuple(u64, str))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 105
+      }
+    ],
+    "module": "ledger_audit",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "ledger_audit::lines",
+    "scc": 1020
+  },
+  {
+    "deps": [
+      "strata.kernel.products.list",
+      "strata.kernel.templates.list",
+      "strata.storage_api.jobs.job_id",
+      "strata.storage_api.jobs.new_job"
+    ],
+    "end_line": 111,
+    "file": "crates/storage-api/src/memory.rs",
+    "id": "strata.storage_api.memory.Inner.add_jobs",
+    "kind": "method",
+    "layer": 11,
+    "line": 98,
+    "module": "memory",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "memory::Inner::add_jobs",
+    "scc": 1021
+  },
+  {
+    "deps": [
+      "strata.kernel.canon.canonical_json",
+      "strata.kernel.canon.hash_bytes",
+      "strata.kernel.computed.values",
+      "strata.storage_api.resident.ENTRY_OVERHEAD"
+    ],
+    "end_line": 204,
+    "file": "crates/storage-api/src/resident.rs",
+    "id": "strata.storage_api.resident.Resident.admit",
+    "kind": "method",
+    "layer": 11,
+    "line": 190,
+    "module": "resident",
+    "rules": [],
+    "rust": "resident::Resident::admit",
+    "scc": 1022
+  },
+  {
+    "deps": [
+      "strata.kernel.canon.canonical_json",
+      "strata.kernel.composite.key",
+      "strata.kernel.summary.key",
+      "strata.storage_api.resident.RECORD_OVERHEAD"
+    ],
+    "end_line": 224,
+    "file": "crates/storage-api/src/resident.rs",
+    "id": "strata.storage_api.resident.entry_bytes",
+    "kind": "fn",
+    "layer": 11,
+    "line": 218,
+    "module": "resident",
+    "rules": [
+      "alias-expanded"
+    ],
+    "rust": "resident::entry_bytes",
+    "scc": 1023
+  },
+  {
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.ledger_policy.fields",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.summary.key",
+      "strata.storage_api.stats.RECORDS",
+      "strata.storage_api.stats.assemble"
+    ],
+    "end_line": 159,
+    "file": "crates/storage-api/src/stats.rs",
+    "id": "strata.storage_api.stats.Counts.stats",
+    "kind": "method",
+    "layer": 11,
+    "line": 140,
+    "module": "stats",
+    "rules": [],
+    "rust": "stats::Counts::stats",
+    "scc": 1024
+  },
+  {
+    "deps": [
+      "strata.storage_api.conformance.statistics.operation",
+      "strata.storage_api.idempotency_scope"
+    ],
+    "end_line": 319,
+    "file": "crates/storage-api/src/lib.rs",
+    "id": "strata.storage_api.idempotency_scope_for",
+    "kind": "fn",
+    "layer": 12,
+    "line": 313,
+    "module": "",
+    "rules": [],
+    "rust": "::idempotency_scope_for",
+    "scc": 1041
+  },
+  {
+    "deps": [
+      "strata.storage_api.audit_chain.ANCHOR_MISMATCH",
+      "strata.storage_api.ledger_audit.lines"
+    ],
+    "end_line": 175,
+    "file": "crates/storage-api/src/audit_chain.rs",
+    "id": "strata.storage_api.audit_chain.anchor_break",
+    "kind": "fn",
+    "layer": 12,
+    "line": 147,
+    "module": "audit_chain",
+    "rules": [],
+    "rust": "audit_chain::anchor_break",
+    "scc": 1042
+  },
+  {
+    "deps": [
+      "strata.kernel.canon.hash_of",
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect"
+    ],
+    "end_line": 91,
+    "file": "crates/storage-api/src/conformance/resident.rs",
+    "id": "strata.storage_api.conformance.resident.schema_of",
+    "kind": "fn",
+    "layer": 12,
+    "line": 88,
+    "module": "conformance::resident",
+    "rules": [],
+    "rust": "conformance::resident::schema_of",
+    "scc": 1043
+  },
+  {
+    "deps": [
+      "strata.kernel.products.list",
+      "strata.kernel.templates.list",
+      "strata.kernel.types.Value.as_str",
+      "strata.storage_api.ledger_audit.KIND",
+      "strata.storage_api.ledger_audit.lines"
+    ],
+    "end_line": 181,
+    "file": "crates/storage-api/src/ledger_audit.rs",
+    "id": "strata.storage_api.ledger_audit.anchors",
+    "kind": "fn",
+    "layer": 12,
+    "line": 152,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "found",
+            "ty": "map(str, tuple(u64, str))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 156
+      },
+      {
+        "carried": [
+          {
+            "name": "found",
+            "ty": "map(str, tuple(u64, str))"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 166
+      }
+    ],
+    "module": "ledger_audit",
+    "rules": [
+      "iterator-as-array",
+      "loop-as-recursion"
+    ],
+    "rust": "ledger_audit::anchors",
+    "scc": 1044
+  },
+  {
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.computed.values",
+      "strata.kernel.query_plan.stat_key",
+      "strata.kernel.query_plan.stat_values",
+      "strata.kernel.summary.key"
+    ],
+    "end_line": 52,
+    "file": "crates/storage-api/src/stats.rs",
+    "id": "strata.storage_api.stats.contribution",
+    "kind": "fn",
+    "layer": 12,
+    "line": 41,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "map(adt(strata.types.FieldId, []), map(str, i64))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 43
+      },
+      {
+        "carried": [
+          {
+            "name": "keys",
+            "ty": "map(str, i64)"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 46
+      }
+    ],
+    "module": "stats",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "stats::contribution",
+    "scc": 1045
+  },
+  {
+    "deps": [
+      "strata.kernel.summary.answer"
+    ],
+    "end_line": 580,
+    "file": "crates/storage-api/src/writer.rs",
+    "id": "strata.storage_api.writer.up_to_first_member",
+    "kind": "fn",
+    "layer": 13,
+    "line": 565,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "results",
+            "ty": "array(adt(strata.types.Result, [adt(strata.storage_api.Executed, []), adt(strata.storage_api.ExecuteError, [])]))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "break"
+        ],
+        "kind": "for",
+        "line": 570
+      }
+    ],
+    "module": "writer",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "writer::up_to_first_member",
+    "scc": 1094
+  },
+  {
+    "deps": [
+      "strata.kernel.duties.apply",
+      "strata.kernel.holds.apply",
+      "strata.kernel.ledger.apply",
+      "strata.kernel.object_meta.apply",
+      "strata.kernel.products.apply",
+      "strata.kernel.search.apply",
+      "strata.kernel.summary.apply",
+      "strata.kernel.templates.apply",
+      "strata.kernel.ui.apply"
+    ],
+    "end_line": 137,
+    "file": "crates/storage-api/src/stats.rs",
+    "id": "strata.storage_api.stats.Counts.of",
+    "kind": "method",
+    "layer": 14,
+    "line": 130,
+    "loops": [
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 132
+      }
+    ],
+    "module": "stats",
+    "rules": [
+      "iterator-as-array",
+      "loop-as-recursion"
+    ],
+    "rust": "stats::Counts::of",
+    "scc": 1095
+  },
+  {
+    "deps": [
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.segments.changes",
+      "strata.kernel.segments.count"
+    ],
+    "end_line": 160,
+    "file": "crates/storage-api/src/archive.rs",
+    "id": "strata.storage_api.archive.schema_refusal",
+    "kind": "fn",
+    "layer": 16,
+    "line": 117,
+    "module": "archive",
+    "rules": [],
+    "rust": "archive::schema_refusal",
+    "scc": 1145
+  },
+  {
+    "deps": [
+      "strata.kernel.segments.count"
+    ],
+    "end_line": 65,
+    "file": "crates/storage-api/src/bulk.rs",
+    "id": "strata.storage_api.bulk.Vec.items",
+    "kind": "method",
+    "layer": 16,
+    "line": 59,
+    "module": "bulk",
+    "rules": [
+      "dyn-trait-as-record"
+    ],
+    "rust": "bulk::Vec::items",
+    "scc": 1146
+  },
+  {
+    "deps": [
+      "strata.kernel.aggregates.run",
+      "strata.kernel.retention.ended",
+      "strata.storage_api.jobs.JobState.ended",
+      "strata.storage_api.jobs.RunState.ended"
+    ],
+    "end_line": 925,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.run_expired",
+    "kind": "fn",
+    "layer": 16,
+    "line": 916,
+    "module": "jobs",
+    "rules": [],
+    "rust": "jobs::run_expired",
+    "scc": 1147
+  },
+  {
+    "deps": [
+      "strata.kernel.append_only.declared",
+      "strata.kernel.erasure.declared",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.operations.plan",
+      "strata.kernel.search.plan",
+      "strata.kernel.summary.declared",
+      "strata.kernel.summary.plan"
+    ],
+    "end_line": 250,
+    "file": "crates/storage-api/src/sealed.rs",
+    "id": "strata.storage_api.sealed.Plan.of",
+    "kind": "method",
+    "layer": 16,
+    "line": 232,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "plan",
+            "ty": "adt(strata.storage_api.sealed.Plan, [])"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 234
+      }
+    ],
+    "module": "sealed",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "sealed::Plan::of",
+    "scc": 1148
+  },
+  {
+    "deps": [
+      "strata.kernel.transition.stored",
+      "strata.storage_api.sealed.BLIND_PREFIX",
+      "strata.storage_api.sealed.Token.blind_hashes",
+      "strata.storage_api.sealed.parse_token"
+    ],
+    "end_line": 158,
+    "file": "crates/storage-api/src/sealed.rs",
+    "id": "strata.storage_api.sealed.blind_matches",
+    "kind": "fn",
+    "layer": 16,
+    "line": 150,
+    "module": "sealed",
+    "rules": [],
+    "rust": "sealed::blind_matches",
+    "scc": 1149
+  },
+  {
+    "deps": [
+      "strata.kernel.approvals.Refusal.describe",
+      "strata.kernel.intent.DomainError.describe"
+    ],
+    "end_line": 2143,
+    "file": "crates/storage-api/src/lib.rs",
+    "id": "strata.storage_api.ExecuteError.display.fmt",
+    "kind": "method",
+    "layer": 17,
+    "line": 2138,
+    "module": "",
+    "rules": [
+      "display-as-str"
+    ],
+    "rust": "::ExecuteError::fmt",
+    "scc": 1228
+  },
+  {
+    "deps": [
+      "strata.kernel.state.Record.get",
+      "strata.kernel.transition.stored",
+      "strata.storage_api.sealed.blind_matches",
+      "strata.storage_api.sealed.is_blind"
+    ],
+    "end_line": 1969,
+    "file": "crates/storage-api/src/lib.rs",
+    "id": "strata.storage_api.field_matches",
+    "kind": "fn",
+    "layer": 17,
+    "line": 1962,
+    "module": "",
+    "rules": [],
+    "rust": "::field_matches",
+    "scc": 1229
+  },
+  {
+    "deps": [
+      "strata.kernel.definitions.report",
+      "strata.storage_api.audit_chain.ANCHOR_MISMATCH",
+      "strata.storage_api.audit_chain.anchor_break",
+      "strata.storage_api.audit_chain.audit_link",
+      "strata.storage_api.ledger_audit.lines"
+    ],
+    "end_line": 144,
+    "file": "crates/storage-api/src/audit_chain.rs",
+    "id": "strata.storage_api.audit_chain.verify_audit_chain",
+    "kind": "fn",
+    "layer": 17,
+    "line": 88,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "report",
+            "ty": "adt(strata.storage_api.audit_chain.AuditChainReport, [])"
+          },
+          {
+            "name": "previous",
+            "ty": "option(tuple(u64, str))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "break"
+        ],
+        "kind": "for",
+        "line": 97
+      }
+    ],
+    "module": "audit_chain",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "audit_chain::verify_audit_chain",
+    "scc": 1230
+  },
+  {
+    "deps": [
+      "strata.kernel.approvals.Refusal.describe",
+      "strata.kernel.intent.DomainError.describe"
+    ],
+    "end_line": 265,
+    "file": "crates/storage-api/src/bulk.rs",
+    "id": "strata.storage_api.bulk.BulkError.display.fmt",
+    "kind": "method",
+    "layer": 17,
+    "line": 256,
+    "module": "bulk",
+    "rules": [
+      "display-as-str"
+    ],
+    "rust": "bulk::BulkError::fmt",
+    "scc": 1231
+  },
+  {
+    "deps": [
+      "strata.kernel.blocks.render"
+    ],
+    "end_line": 400,
+    "file": "crates/storage-api/src/conformance/read_differential.rs",
+    "id": "strata.storage_api.conformance.read_differential.random",
+    "kind": "fn",
+    "layer": 17,
+    "line": 395,
+    "module": "conformance::read_differential",
+    "rules": [
+      "usize-as-int"
+    ],
+    "rust": "conformance::read_differential::random",
+    "scc": 1232
+  },
+  {
+    "deps": [
+      "strata.kernel.definitions.report"
+    ],
+    "end_line": 807,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.report_fails_job",
+    "kind": "fn",
+    "layer": 17,
+    "line": 802,
+    "module": "jobs",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "jobs::report_fails_job",
+    "scc": 1233
+  },
+  {
+    "deps": [
+      "strata.kernel.ledger_policy.fields",
+      "strata.kernel.model_core.tenant_rule_language.order",
+      "strata.kernel.query_plan.index_page",
+      "strata.kernel.query_plan.pair_page",
+      "strata.storage_api.field_matches"
+    ],
+    "end_line": 2023,
+    "file": "crates/storage-api/src/lib.rs",
+    "id": "strata.storage_api.need_by_scan",
+    "kind": "fn",
+    "layer": 18,
+    "line": 1973,
+    "module": "",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "::need_by_scan",
+    "scc": 1280
+  },
+  {
+    "deps": [
+      "strata.kernel.definitions.report",
+      "strata.storage_api.jobs.clip_error",
+      "strata.storage_api.jobs.report_fails_job",
+      "strata.storage_api.jobs.retry_delay_ms"
+    ],
+    "end_line": 870,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.apply_report",
+    "kind": "fn",
+    "layer": 18,
+    "line": 812,
+    "module": "jobs",
+    "rules": [],
+    "rust": "jobs::apply_report",
+    "scc": 1281
+  },
+  {
+    "deps": [
+      "strata.kernel.expr.missing",
+      "strata.kernel.query_plan.read_missing_with_stats",
+      "strata.kernel.read.read_with_stats"
+    ],
+    "end_line": 142,
+    "file": "crates/storage-api/src/covering.rs",
+    "id": "strata.storage_api.covering.read_asking_with_stats",
+    "kind": "fn",
+    "layer": 23,
+    "line": 122,
+    "module": "covering",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "covering::read_asking_with_stats",
+    "scc": 1321
+  },
+  {
+    "deps": [
+      "strata.storage_api.covering.read_asking_with_stats"
+    ],
+    "end_line": 119,
+    "file": "crates/storage-api/src/covering.rs",
+    "id": "strata.storage_api.covering.read_asking",
+    "kind": "fn",
+    "layer": 24,
+    "line": 112,
+    "module": "covering",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "covering::read_asking",
+    "scc": 1323
+  },
+  {
+    "deps": [
+      "strata.kernel.ledger.header",
+      "strata.kernel.transition.transition"
+    ],
+    "end_line": 89,
+    "file": "crates/storage-api/src/segments.rs",
+    "id": "strata.storage_api.segments.schema_after",
+    "kind": "fn",
+    "layer": 26,
+    "line": 78,
+    "module": "segments",
+    "rules": [],
+    "rust": "segments::schema_after",
+    "scc": 1331
+  },
+  {
+    "deps": [
+      "strata.kernel.transition.transition"
+    ],
+    "end_line": 209,
+    "file": "crates/storage-api/src/conformance/scope.rs",
+    "id": "strata.storage_api.conformance.scope.person_id",
+    "kind": "fn",
+    "layer": 27,
+    "line": 204,
+    "module": "conformance::scope",
+    "rules": [],
+    "rust": "conformance::scope::person_id",
+    "scc": 1332
+  },
+  {
+    "deps": [
+      "strata.kernel.transition.transition",
+      "strata.storage_api.jobs.declined_record",
+      "strata.storage_api.jobs.start_job"
+    ],
+    "end_line": 988,
+    "file": "crates/storage-api/src/jobs.rs",
+    "id": "strata.storage_api.jobs.trigger_intake",
+    "kind": "fn",
+    "layer": 27,
+    "line": 971,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "jobs",
+            "ty": "?"
+          },
+          {
+            "name": "exceptions",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 978
+      }
+    ],
+    "module": "jobs",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "jobs::trigger_intake",
+    "scc": 1333
+  },
+  {
+    "deps": [
+      "strata.kernel.bulk.advance",
+      "strata.kernel.evolution.advance",
+      "strata.storage_api.conformance.statistics.create",
+      "strata.storage_api.schedules.new_schedule_job"
+    ],
+    "end_line": 236,
+    "file": "crates/storage-api/src/schedules.rs",
+    "id": "strata.storage_api.schedules.apply_completion",
+    "kind": "fn",
+    "layer": 27,
+    "line": 221,
+    "module": "schedules",
+    "rules": [],
+    "rust": "schedules::apply_completion",
+    "scc": 1334
+  },
+  {
+    "deps": [
+      "strata.kernel.aggregates.matches",
+      "strata.kernel.approvals.decide",
+      "strata.kernel.declared_types.lookup",
+      "strata.kernel.erasure.decide",
+      "strata.kernel.holds.decide",
+      "strata.kernel.intent.DomainError.new",
+      "strata.kernel.ledger_expiry.decide",
+      "strata.kernel.ledger_transaction.decide",
+      "strata.kernel.query_plan.position",
+      "strata.kernel.retention.decide",
+      "strata.kernel.search.decide",
+      "strata.kernel.search.position",
+      "strata.kernel.segment_flow.decide",
+      "strata.kernel.segment_flow.matches",
+      "strata.kernel.segment_flow.subject_of",
+      "strata.kernel.triggers.decide",
+      "strata.kernel.triggers.matches",
+      "strata.storage_api.jobs.declined_record",
+      "strata.storage_api.jobs.start_job"
+    ],
+    "end_line": 218,
+    "file": "crates/storage-api/src/segment_pump.rs",
+    "id": "strata.storage_api.segment_pump.decide_all",
+    "kind": "fn",
+    "layer": 27,
+    "line": 172,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "work",
+            "ty": "adt(strata.storage_api.jobs.WorkerWrites, [])"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 188
+      },
+      {
+        "carried": [
+          {
+            "name": "work",
+            "ty": "adt(strata.storage_api.jobs.WorkerWrites, [])"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "?",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 193
+      }
+    ],
+    "module": "segment_pump",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "segment_pump::decide_all",
+    "scc": 1335
+  },
+  {
+    "deps": [
+      "strata.kernel.KERNEL_VERSION",
+      "strata.kernel.canon.hash_of",
+      "strata.kernel.composite.key",
+      "strata.kernel.summary.key",
+      "strata.kernel.transition.transition",
+      "strata.storage_api.idempotency_retention",
+      "strata.storage_api.idempotency_scope_for",
+      "strata.storage_api.jobs.trigger_intake",
+      "strata.storage_api.ledger_audit.lines"
+    ],
+    "end_line": 403,
+    "file": "crates/storage-api/src/lib.rs",
+    "id": "strata.storage_api.Commit.of",
+    "kind": "method",
+    "layer": 28,
+    "line": 327,
+    "module": "",
+    "rules": [],
+    "rust": "::Commit::of",
+    "scc": 1342
+  },
+  {
+    "deps": [
+      "strata.kernel.aggregates.needs",
+      "strata.kernel.composite.key",
+      "strata.kernel.erasure.needs",
+      "strata.kernel.ledger.empty_state",
+      "strata.kernel.ledger.partial",
+      "strata.kernel.ledger.tidy_state",
+      "strata.kernel.ledger_expiry.needs",
+      "strata.kernel.ledger_policy.fields",
+      "strata.kernel.ledger_transaction.needs",
+      "strata.kernel.model_core.tenant_rule_language.order",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.operations.needs",
+      "strata.kernel.query_plan.index_page",
+      "strata.kernel.query_plan.pair_page",
+      "strata.kernel.retention.needs",
+      "strata.kernel.state.TenantState.record",
+      "strata.kernel.summary.key",
+      "strata.kernel.transition.needs",
+      "strata.storage_api.field_matches"
+    ],
+    "end_line": 2127,
+    "file": "crates/storage-api/src/lib.rs",
+    "id": "strata.storage_api.partial_state",
+    "kind": "fn",
+    "layer": 28,
+    "line": 2026,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "thin",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 2033
+      },
+      {
+        "carried": [
+          {
+            "name": "thin",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 2114
+      }
+    ],
+    "module": "",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "::partial_state",
+    "scc": 1343
+  },
+  {
+    "deps": [
+      "strata.kernel.aggregates.run",
+      "strata.kernel.bulk.advance",
+      "strata.kernel.composite.key",
+      "strata.kernel.evolution.advance",
+      "strata.kernel.summary.key",
+      "strata.storage_api.conformance.statistics.create",
+      "strata.storage_api.memory.Inner.add_exceptions",
+      "strata.storage_api.memory.Inner.add_jobs",
+      "strata.storage_api.schedules.apply_completion"
+    ],
+    "end_line": 173,
+    "file": "crates/storage-api/src/memory.rs",
+    "id": "strata.storage_api.memory.Inner.write",
+    "kind": "method",
+    "layer": 28,
+    "line": 126,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "runs",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 128
+      },
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 142
+      },
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 150
+      },
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 159
+      }
+    ],
+    "module": "memory",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "memory::Inner::write",
+    "scc": 1344
+  },
+  {
+    "deps": [
+      "strata.kernel.aggregates.needs",
+      "strata.kernel.composite.key",
+      "strata.kernel.erasure.needs",
+      "strata.kernel.ledger_expiry.needs",
+      "strata.kernel.ledger_transaction.needs",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.operations.needs",
+      "strata.kernel.retention.needs",
+      "strata.kernel.summary.key",
+      "strata.kernel.transition.needs",
+      "strata.storage_api.scope.HEADER",
+      "strata.storage_api.scope.summary_key",
+      "strata.storage_api.scope.type_key"
+    ],
+    "end_line": 92,
+    "file": "crates/storage-api/src/scope.rs",
+    "id": "strata.storage_api.scope.read_keys",
+    "kind": "fn",
+    "layer": 28,
+    "line": 77,
+    "module": "scope",
+    "rules": [
+      "iterator-as-array"
+    ],
+    "rust": "scope::read_keys",
+    "scc": 1345
+  },
+  {
+    "deps": [
+      "strata.kernel.aggregates.needs",
+      "strata.kernel.composite.key",
+      "strata.kernel.erasure.needs",
+      "strata.kernel.ledger_expiry.needs",
+      "strata.kernel.ledger_transaction.needs",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.operations.needs",
+      "strata.kernel.retention.needs",
+      "strata.kernel.summary.key",
+      "strata.kernel.transition.needs",
+      "strata.storage_api.idempotency_scope_for",
+      "strata.storage_api.scope.EVERYTHING",
+      "strata.storage_api.scope.HEADER",
+      "strata.storage_api.scope.idempotency_key",
+      "strata.storage_api.scope.summary_key",
+      "strata.storage_api.scope.type_key"
+    ],
+    "end_line": 196,
+    "file": "crates/storage-api/src/writer.rs",
+    "id": "strata.storage_api.writer.hazards",
+    "kind": "fn",
+    "layer": 28,
+    "line": 169,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "keys",
+            "ty": "set(str)"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 173
+      }
+    ],
+    "module": "writer",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "writer::hazards",
+    "scc": 1350
+  },
+  {
+    "deps": [
+      "strata.kernel.canon.hash_of",
+      "strata.kernel.composite.key",
+      "strata.kernel.summary.key",
+      "strata.kernel.transition.transition",
+      "strata.storage_api.Commit.of",
+      "strata.storage_api.bulk.BATCH_KEY_RETENTION_MS",
+      "strata.storage_api.generation.Generation.raised"
+    ],
+    "end_line": 606,
+    "file": "crates/storage-api/src/bulk.rs",
+    "id": "strata.storage_api.bulk.commits_of",
+    "kind": "fn",
+    "layer": 29,
+    "line": 568,
+    "module": "bulk",
+    "rules": [],
+    "rust": "bulk::commits_of",
+    "scc": 1351
+  }
+]

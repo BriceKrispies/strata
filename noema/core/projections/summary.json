@@ -1,0 +1,28 @@
+{
+  "crate": "crates/projections",
+  "holes": 29,
+  "holes_by_rule": {
+    "alias-expanded": 2,
+    "const-as-unit-arrow": 1,
+    "loop-as-recursion": 3,
+    "match-as-equations": 3,
+    "usize-as-int": 3
+  },
+  "layers": 20,
+  "module_prefix": "strata.projections",
+  "modules": 7,
+  "refusals": 126,
+  "refusals_by_class": {
+    "ambiguous-name": 1,
+    "no-debug": 33,
+    "no-json": 31,
+    "refused-dependency": 17,
+    "result-alias": 8,
+    "trait-impl": 2,
+    "trait-object": 8,
+    "trait-polymorphism": 1,
+    "unknown-type": 25
+  },
+  "translated": 12,
+  "types": 307
+}

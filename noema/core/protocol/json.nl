@@ -94,8 +94,8 @@ $ws.SessionState(Expired()) := con(strata.types.Json, [], 'JStr', [lit(str("expi
 $ws.SessionState(Revoked()) := con(strata.types.Json, [], 'JStr', [lit(str("revoked"))]).
 
 def $decodes.api.ErrorCode :: arrow(str, [], bool).
-$decodes.api.ErrorCode(Text) := (app(app(eq(str), Text), lit(str("internal"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("unavailable"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("throttled"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("invalid"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("conflict"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("not_found"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("forbidden"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("unauthenticated"))) -> lit(bool(true)) ; lit(bool(false)))))))))).
+$decodes.api.ErrorCode(Text_) := (app(app(eq(str), Text_), lit(str("internal"))) -> lit(bool(true)) ; (app(app(eq(str), Text_), lit(str("unavailable"))) -> lit(bool(true)) ; (app(app(eq(str), Text_), lit(str("throttled"))) -> lit(bool(true)) ; (app(app(eq(str), Text_), lit(str("invalid"))) -> lit(bool(true)) ; (app(app(eq(str), Text_), lit(str("conflict"))) -> lit(bool(true)) ; (app(app(eq(str), Text_), lit(str("not_found"))) -> lit(bool(true)) ; (app(app(eq(str), Text_), lit(str("forbidden"))) -> lit(bool(true)) ; (app(app(eq(str), Text_), lit(str("unauthenticated"))) -> lit(bool(true)) ; lit(bool(false)))))))))).
 
 def $decodes.ws.SessionState :: arrow(str, [], bool).
-$decodes.ws.SessionState(Text) := (app(app(eq(str), Text), lit(str("revoked"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("expired"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("active"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("anonymous"))) -> lit(bool(true)) ; lit(bool(false)))))).
+$decodes.ws.SessionState(Text_) := (app(app(eq(str), Text_), lit(str("revoked"))) -> lit(bool(true)) ; (app(app(eq(str), Text_), lit(str("expired"))) -> lit(bool(true)) ; (app(app(eq(str), Text_), lit(str("active"))) -> lit(bool(true)) ; (app(app(eq(str), Text_), lit(str("anonymous"))) -> lit(bool(true)) ; lit(bool(false)))))).
 

@@ -1,0 +1,23 @@
+{
+  "instrumented": 190,
+  "skipped": {
+    "strata.substrate.affordance.reason_name": "result holds a reference or lifetime",
+    "strata.substrate.markdown.bounded": "result holds a reference or lifetime",
+    "strata.substrate.markdown.bullet_item": "result holds a reference or lifetime",
+    "strata.substrate.markdown.ordered_item": "result holds a reference or lifetime",
+    "strata.substrate.product.split_product_version": "result holds a reference or lifetime",
+    "strata.substrate.project.match_route": "result holds a reference or lifetime",
+    "strata.substrate.project.section_order": "result holds a reference or lifetime",
+    "strata.substrate.project.title_field": "result holds a reference or lifetime",
+    "strata.substrate.project.view_capability": "result holds a reference or lifetime",
+    "strata.substrate.proposal.target": "result holds a reference or lifetime",
+    "strata.substrate.theme.known_theme": "result holds a reference or lifetime",
+    "strata.substrate.theme.pick": "result holds a reference or lifetime",
+    "strata.substrate.theme.record_theme": "result holds a reference or lifetime",
+    "strata.substrate.theme.resolve": "result holds a reference or lifetime",
+    "strata.substrate.theme.tenant_theme": "result holds a reference or lifetime",
+    "strata.substrate.ui.Definition.part": "result holds a reference or lifetime",
+    "strata.substrate.ui.Manifest.screen_of_view": "result holds a reference or lifetime",
+    "strata.substrate.ui.live_of": "a parameter is a pattern"
+  }
+}

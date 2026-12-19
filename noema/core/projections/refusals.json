@@ -1,0 +1,1010 @@
+[
+  {
+    "class": "trait-object",
+    "construct": "method",
+    "file": "crates/projections/src/access.rs",
+    "item": "strata.projections.access.Access.load",
+    "line": 29,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "result-alias",
+    "construct": "method",
+    "file": "crates/projections/src/access.rs",
+    "item": "strata.projections.access.Access.row",
+    "line": 91,
+    "reason": "the one-argument result alias `Result < Option < Row > >`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/projections/src/access.rs",
+    "item": "strata.projections.access.roles",
+    "line": 135,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "type",
+    "file": "crates/projections/src/bulk.rs",
+    "item": "strata.projections.bulk.BulkProjections",
+    "line": 16,
+    "reason": "the type `Mutex < ProjectionDb >` is neither local, native nor mapped"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/projections/src/bulk.rs",
+    "item": "strata.projections.bulk.BulkProjections",
+    "line": 20,
+    "reason": "uses the refused type `strata.projections.bulk.BulkProjections` (the type `Mutex < ProjectionDb >` is neither local, native nor mapped)"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/projections/src/bulk.rs",
+    "item": "strata.projections.bulk.maintained",
+    "line": 32,
+    "reason": "the type `Mutex < ProjectionDb >` is neither local, native nor mapped"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "fn",
+    "file": "crates/projections/src/bulk.rs",
+    "item": "strata.projections.bulk.store_error",
+    "line": 38,
+    "reason": "uses the refused type `strata.projections.Error` (the type `Error` is declared in several modules and no import picks one)"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "fn",
+    "file": "crates/projections/src/bulk.rs",
+    "item": "strata.projections.bulk.over",
+    "line": 46,
+    "reason": "uses the refused type `strata.projections.projection.ProjectionDb` (the type `Connection` is neither local, native nor mapped)"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/projections/src/bulk.rs",
+    "item": "strata.projections.bulk.BulkProjections",
+    "line": 65,
+    "reason": "uses the refused type `strata.projections.bulk.BulkProjections` (the type `Mutex < ProjectionDb >` is neither local, native nor mapped)"
+  },
+  {
+    "class": "trait-polymorphism",
+    "construct": "trait",
+    "file": "crates/projections/src/feed.rs",
+    "item": "strata.projections.feed.FeedSink",
+    "line": 144,
+    "reason": "a trait with zero or several impls (needs a dictionary or a closed sum)"
+  },
+  {
+    "class": "trait-impl",
+    "construct": "impl",
+    "file": "crates/projections/src/feed.rs",
+    "item": "strata.projections.feed.MemorySink.<FeedSink>",
+    "line": 155,
+    "reason": "the impl of the trait `FeedSink`: dispatch over a trait needs a dictionary or a closed sum"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "type",
+    "file": "crates/projections/src/feed.rs",
+    "item": "strata.projections.feed.FileSink",
+    "line": 164,
+    "reason": "the type `PathBuf` is neither local, native nor mapped"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/projections/src/feed.rs",
+    "item": "strata.projections.feed.FileSink",
+    "line": 168,
+    "reason": "uses the refused type `strata.projections.feed.FileSink` (the type `PathBuf` is neither local, native nor mapped)"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/projections/src/feed.rs",
+    "item": "strata.projections.feed.FileSink",
+    "line": 178,
+    "reason": "uses the refused type `strata.projections.feed.FileSink` (the type `PathBuf` is neither local, native nor mapped)"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/projections/src/feed.rs",
+    "item": "strata.projections.feed.read_jsonl",
+    "line": 205,
+    "reason": "the type `Path` is neither local, native nor mapped"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/projections/src/feed.rs",
+    "item": "strata.projections.feed.layout",
+    "line": 218,
+    "reason": "the type `Connection` is neither local, native nor mapped"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/projections/src/feed.rs",
+    "item": "strata.projections.feed.read_state",
+    "line": 258,
+    "reason": "the type `Connection` is neither local, native nor mapped"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/projections/src/feed.rs",
+    "item": "strata.projections.feed.write_state",
+    "line": 277,
+    "reason": "the type `Connection` is neither local, native nor mapped"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/projections/src/feed.rs",
+    "item": "strata.projections.feed.read_seen",
+    "line": 293,
+    "reason": "the type `Connection` is neither local, native nor mapped"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/projections/src/feed.rs",
+    "item": "strata.projections.feed.write_seen",
+    "line": 304,
+    "reason": "the type `Connection` is neither local, native nor mapped"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/projections/src/feed.rs",
+    "item": "strata.projections.feed.put_schema",
+    "line": 313,
+    "reason": "the type `Connection` is neither local, native nor mapped"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/projections/src/feed.rs",
+    "item": "strata.projections.feed.schema_at",
+    "line": 327,
+    "reason": "the type `Connection` is neither local, native nor mapped"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/projections/src/feed.rs",
+    "item": "strata.projections.feed.read_erased",
+    "line": 353,
+    "reason": "the type `Connection` is neither local, native nor mapped"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/projections/src/feed.rs",
+    "item": "strata.projections.feed.note_erasures",
+    "line": 362,
+    "reason": "the dyn-trait `CipherSession`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/projections/src/feed.rs",
+    "item": "strata.projections.feed.cells",
+    "line": 384,
+    "reason": "the dyn-trait `CipherSession`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/projections/src/feed.rs",
+    "item": "strata.projections.feed.upsert_body",
+    "line": 442,
+    "reason": "the dyn-trait `CipherSession`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/projections/src/feed.rs",
+    "item": "strata.projections.feed.events_between",
+    "line": 460,
+    "reason": "the dyn-trait `Store`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "fn",
+    "file": "crates/projections/src/feed.rs",
+    "item": "strata.projections.feed.subject_name",
+    "line": 477,
+    "reason": "the dyn-trait `CipherSession`"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/projections/src/feed.rs",
+    "item": "strata.projections.feed.ProjectionDb",
+    "line": 482,
+    "reason": "uses the refused type `strata.projections.projection.ProjectionDb` (the type `Connection` is neither local, native nor mapped)"
+  },
+  {
+    "class": "result-alias",
+    "construct": "method",
+    "file": "crates/projections/src/feed.rs",
+    "item": "strata.projections.feed.Consumer.apply",
+    "line": 809,
+    "reason": "the one-argument result alias `Result < () >`"
+  },
+  {
+    "class": "trait-object",
+    "construct": "method",
+    "file": "crates/projections/src/feed.rs",
+    "item": "strata.projections.feed.Consumer.opened",
+    "line": 847,
+    "reason": "the dyn-trait `CipherSession`"
+  },
+  {
+    "class": "result-alias",
+    "construct": "method",
+    "file": "crates/projections/src/feed.rs",
+    "item": "strata.projections.feed.Consumer.apply_all",
+    "line": 872,
+    "reason": "the one-argument result alias `Result < () >`"
+  },
+  {
+    "class": "result-alias",
+    "construct": "fn",
+    "file": "crates/projections/src/lib.rs",
+    "item": "strata.projections.parse_nonce",
+    "line": 46,
+    "reason": "the one-argument result alias `Result < u128 >`"
+  },
+  {
+    "class": "ambiguous-name",
+    "construct": "type",
+    "file": "crates/projections/src/lib.rs",
+    "item": "strata.projections.Error",
+    "line": 52,
+    "reason": "the type `Error` is declared in several modules and no import picks one"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/projections/src/lib.rs",
+    "item": "strata.projections.Error",
+    "line": 63,
+    "reason": "uses the refused type `strata.projections.Error` (the type `Error` is declared in several modules and no import picks one)"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/projections/src/lib.rs",
+    "item": "strata.projections.Error",
+    "line": 80,
+    "reason": "uses the refused type `strata.projections.Error` (the type `Error` is declared in several modules and no import picks one)"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/projections/src/lib.rs",
+    "item": "strata.projections.Error",
+    "line": 91,
+    "reason": "uses the refused type `strata.projections.Error` (the type `Error` is declared in several modules and no import picks one)"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/projections/src/lib.rs",
+    "item": "strata.projections.Error",
+    "line": 93,
+    "reason": "uses the refused type `strata.projections.Error` (the type `Error` is declared in several modules and no import picks one)"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/projections/src/lib.rs",
+    "item": "strata.projections.Error",
+    "line": 99,
+    "reason": "uses the refused type `strata.projections.Error` (the type `Error` is declared in several modules and no import picks one)"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/projections/src/lib.rs",
+    "item": "strata.projections.Error",
+    "line": 105,
+    "reason": "uses the refused type `strata.projections.Error` (the type `Error` is declared in several modules and no import picks one)"
+  },
+  {
+    "class": "result-alias",
+    "construct": "method",
+    "file": "crates/projections/src/projection.rs",
+    "item": "strata.projections.projection.BuildStatus.parse",
+    "line": 92,
+    "reason": "the one-argument result alias `Result < Self >`"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "type",
+    "file": "crates/projections/src/projection.rs",
+    "item": "strata.projections.projection.ProjectionDb",
+    "line": 184,
+    "reason": "the type `Connection` is neither local, native nor mapped"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/projections/src/projection.rs",
+    "item": "strata.projections.projection.ProjectionDb",
+    "line": 207,
+    "reason": "uses the refused type `strata.projections.projection.ProjectionDb` (the type `Connection` is neither local, native nor mapped)"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "fn",
+    "file": "crates/projections/src/projection.rs",
+    "item": "strata.projections.projection.not_ready",
+    "line": 915,
+    "reason": "uses the refused type `strata.projections.Error` (the type `Error` is declared in several modules and no import picks one)"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "fn",
+    "file": "crates/projections/src/projection.rs",
+    "item": "strata.projections.projection.stale",
+    "line": 922,
+    "reason": "uses the refused type `strata.projections.Error` (the type `Error` is declared in several modules and no import picks one)"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/projections/src/projection.rs",
+    "item": "strata.projections.projection.read_build",
+    "line": 929,
+    "reason": "the type `Connection` is neither local, native nor mapped"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/projections/src/projection.rs",
+    "item": "strata.projections.projection.create_table",
+    "line": 980,
+    "reason": "the type `Transaction < '_ >` is neither local, native nor mapped"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/projections/src/projection.rs",
+    "item": "strata.projections.projection.drop_abandoned",
+    "line": 1006,
+    "reason": "the type `Transaction < '_ >` is neither local, native nor mapped"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/projections/src/projection.rs",
+    "item": "strata.projections.projection.upsert",
+    "line": 1020,
+    "reason": "the type `Connection` is neither local, native nor mapped"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/projections/src/projection.rs",
+    "item": "strata.projections.projection.set_stamp",
+    "line": 1046,
+    "reason": "the type `Connection` is neither local, native nor mapped"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/projections/src/projection.rs",
+    "item": "strata.projections.projection.table_rows",
+    "line": 1069,
+    "reason": "the type `Connection` is neither local, native nor mapped"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/projections/src/projection.rs",
+    "item": "strata.projections.projection.catch_up",
+    "line": 1086,
+    "reason": "the type `Connection` is neither local, native nor mapped"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/projections/src/projection.rs",
+    "item": "strata.projections.projection.round",
+    "line": 1105,
+    "reason": "the type `Connection` is neither local, native nor mapped"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/projections/src/projection.rs",
+    "item": "strata.projections.projection.apply_event",
+    "line": 1175,
+    "reason": "the type `Connection` is neither local, native nor mapped"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/projections/src/report.rs",
+    "item": "strata.projections.report.layout",
+    "line": 138,
+    "reason": "the type `Connection` is neither local, native nor mapped"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "fn",
+    "file": "crates/projections/src/report.rs",
+    "item": "strata.projections.report.read_run",
+    "line": 218,
+    "reason": "the type `Connection` is neither local, native nor mapped"
+  },
+  {
+    "class": "result-alias",
+    "construct": "method",
+    "file": "crates/projections/src/report.rs",
+    "item": "strata.projections.report.Plan.column",
+    "line": 283,
+    "reason": "the one-argument result alias `Result < Resolved >`"
+  },
+  {
+    "class": "refused-dependency",
+    "construct": "impl",
+    "file": "crates/projections/src/report.rs",
+    "item": "strata.projections.report.ProjectionDb",
+    "line": 317,
+    "reason": "uses the refused type `strata.projections.projection.ProjectionDb` (the type `Connection` is neither local, native nor mapped)"
+  },
+  {
+    "class": "result-alias",
+    "construct": "method",
+    "file": "crates/projections/src/report.rs",
+    "item": "strata.projections.report.Plan.shapes_table",
+    "line": 1316,
+    "reason": "the one-argument result alias `Result < String >`"
+  },
+  {
+    "class": "result-alias",
+    "construct": "fn",
+    "file": "crates/projections/src/report.rs",
+    "item": "strata.projections.report.check_bounds",
+    "line": 1419,
+    "reason": "the one-argument result alias `Result < () >`"
+  },
+  {
+    "class": "trait-impl",
+    "construct": "impl",
+    "file": "crates/projections/src/typed.rs",
+    "item": "strata.projections.typed.Cell.<ToSql>",
+    "line": 49,
+    "reason": "the impl of the trait `ToSql`: dispatch over a trait needs a dictionary or a closed sum"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "method",
+    "file": "crates/projections/src/typed.rs",
+    "item": "strata.projections.typed.Cell.from_sql",
+    "line": 60,
+    "reason": "the type `ValueRef < '_ >` is neither local, native nor mapped"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.projections.Stamp",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.projections.access.Access",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.projections.access.Access",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.projections.feed.Consumer",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.projections.feed.MemorySink",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.projections.feed.State",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.projections.feed.State",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.projections.projection.Answer",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.projections.projection.Build",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.projections.projection.BuildProgress",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.projections.projection.BuildStatus",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.projections.projection.Head",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.projections.projection.ProjectionQuery",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.projections.report.Delivery",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.projections.report.Part",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.projections.report.Part",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.projections.report.Plan",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.projections.report.Plan",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.projections.report.ReportResult",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.projections.report.Resolved",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.projections.report.Resolved",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.projections.report.Run",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.projections.report.Run",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.projections.report.RunProgress",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.AboutPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.ArticlePageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.AuthorPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.AuthorRow",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.AuthorsPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.CategoryRow",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.DeskPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.EditArticlePageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.EvalError",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.FrontPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.IdentityAssertion",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.IdentityAssertion",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.JsonNumber",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.JsonNumber",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.MarkdownFold",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.MarkdownFold",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.MarkdownSummary",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.MarkdownSummary",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.Mutation",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.Mutation",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.NewArticlePageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.PlainJson",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.PlainJson",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.PostRow",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.PublicationRow",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.SearchPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.Secret",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.Secret",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.SessionRecord",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.SessionRecord",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.SessionView",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.SessionView",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.Shape",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.SitePageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.SpendEntry",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.SpendEntry",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.TopicPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.TopicsPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.WrappedSecret",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.WrappedSecret",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  }
+]

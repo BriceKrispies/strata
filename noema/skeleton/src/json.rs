@@ -564,20 +564,20 @@ fn decodes_fn(t: &NlType, r: &SerdeShape, validators: &BTreeSet<String>) -> Opti
     let body = if r.is_enum && r.tag.is_none() {
         let names: Vec<&String> = r.variants.iter().filter(|(_, f)| *f == SFields::Unit).map(|(n, _)| n).collect();
         names.iter().fold("lit(bool(false))".to_string(), |acc, n| {
-            format!("(app(app(eq(str), Text), {}) -> lit(bool(true)) ; {acc})", s(n))
+            format!("(app(app(eq(str), Text_), {}) -> lit(bool(true)) ; {acc})", s(n))
         })
     } else if !r.is_enum && r.try_from_string {
         if !validators.contains(&t.name) {
             return None;
         }
         let model = format!("strata.kernel.model.{}.new", t.name);
-        format!("case(app(ref({model}), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))])")
+        format!("case(app(ref({model}), Text_), [[_] => lit(bool(true)), [_] => lit(bool(false))])")
     } else if !r.is_enum && r.transparent && t.ctors.len() == 1 && t.ctors[0].1.len() == 1 && t.ctors[0].1[0] == "str" {
         "lit(bool(true))".to_string()
     } else {
         return None;
     };
-    Some(format!("{head}${id}(Text) := {body}.\n"))
+    Some(format!("{head}${id}(Text_) := {body}.\n"))
 }
 
 pub fn module(types: &[NlType], rust: &BTreeMap<String, SerdeShape>, validators: &BTreeSet<String>) -> (String, Vec<(String, String)>) {
@@ -676,9 +676,9 @@ mod tests {
         ]);
         let validators: BTreeSet<String> = ["TeamId".to_string()].into();
         let (m, _) = module(&nl_types(text), &rust, &validators);
-        assert!(m.contains("$decodes.types.Kind(Text) := (app(app(eq(str), Text), lit(str(\"bulk-delete\"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str(\"load\"))) -> lit(bool(true)) ; lit(bool(false))))."), "{m}");
-        assert!(m.contains("$decodes.types.Name(Text) := lit(bool(true))."), "{m}");
-        assert!(m.contains("$decodes.types.TeamId(Text) := case(app(ref(strata.kernel.model.TeamId.new), Text)"), "{m}");
+        assert!(m.contains("$decodes.types.Kind(Text_) := (app(app(eq(str), Text_), lit(str(\"bulk-delete\"))) -> lit(bool(true)) ; (app(app(eq(str), Text_), lit(str(\"load\"))) -> lit(bool(true)) ; lit(bool(false))))."), "{m}");
+        assert!(m.contains("$decodes.types.Name(Text_) := lit(bool(true))."), "{m}");
+        assert!(m.contains("$decodes.types.TeamId(Text_) := case(app(ref(strata.kernel.model.TeamId.new), Text_)"), "{m}");
         assert!(!m.contains("$decodes.types.Wire"), "{m}");
     }
 

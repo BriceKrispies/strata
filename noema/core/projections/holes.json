@@ -1,0 +1,547 @@
+[
+  {
+    "deps": [],
+    "end_line": 43,
+    "file": "crates/projections/src/lib.rs",
+    "id": "strata.projections.Stamp.nonce_text",
+    "kind": "method",
+    "layer": 0,
+    "line": 41,
+    "module": "",
+    "rules": [],
+    "rust": "::Stamp::nonce_text",
+    "scc": 0
+  },
+  {
+    "deps": [],
+    "end_line": 63,
+    "file": "crates/projections/src/bulk.rs",
+    "id": "strata.projections.bulk.now_ms",
+    "kind": "fn",
+    "layer": 0,
+    "line": 59,
+    "module": "bulk",
+    "rules": [],
+    "rust": "bulk::now_ms",
+    "scc": 2
+  },
+  {
+    "blocked_by": [
+      "strata.projections.feed.cells"
+    ],
+    "deps": [],
+    "end_line": 113,
+    "file": "crates/projections/src/feed.rs",
+    "id": "strata.projections.feed.FeedRow.subjects",
+    "kind": "method",
+    "layer": 0,
+    "line": 105,
+    "module": "feed",
+    "rules": [],
+    "rust": "feed::FeedRow::subjects",
+    "scc": 4
+  },
+  {
+    "deps": [],
+    "end_line": 133,
+    "file": "crates/projections/src/projection.rs",
+    "id": "strata.projections.projection.Build.table",
+    "kind": "method",
+    "layer": 0,
+    "line": 131,
+    "module": "projection",
+    "rules": [],
+    "rust": "projection::Build::table",
+    "scc": 6
+  },
+  {
+    "deps": [],
+    "end_line": 91,
+    "file": "crates/projections/src/projection.rs",
+    "id": "strata.projections.projection.BuildStatus.as_str",
+    "kind": "method",
+    "layer": 0,
+    "line": 83,
+    "module": "projection",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "projection::BuildStatus::as_str",
+    "scc": 7
+  },
+  {
+    "deps": [],
+    "end_line": 205,
+    "file": "crates/projections/src/projection.rs",
+    "id": "strata.projections.projection.NULL_KEY",
+    "kind": "const",
+    "layer": 0,
+    "line": 205,
+    "module": "projection",
+    "rules": [
+      "const-as-unit-arrow"
+    ],
+    "rust": "projection::NULL_KEY",
+    "scc": 11
+  },
+  {
+    "deps": [],
+    "end_line": 1357,
+    "file": "crates/projections/src/report.rs",
+    "id": "strata.projections.report.avg",
+    "kind": "fn",
+    "layer": 0,
+    "line": 1342,
+    "module": "report",
+    "rules": [],
+    "rust": "report::avg",
+    "scc": 17
+  },
+  {
+    "deps": [],
+    "end_line": 1410,
+    "file": "crates/projections/src/report.rs",
+    "id": "strata.projections.report.is_number",
+    "kind": "fn",
+    "layer": 0,
+    "line": 1403,
+    "module": "report",
+    "rules": [],
+    "rust": "report::is_number",
+    "scc": 18
+  },
+  {
+    "deps": [],
+    "end_line": 1415,
+    "file": "crates/projections/src/report.rs",
+    "id": "strata.projections.report.is_ready",
+    "kind": "fn",
+    "layer": 0,
+    "line": 1413,
+    "module": "report",
+    "rules": [],
+    "rust": "report::is_ready",
+    "scc": 19
+  },
+  {
+    "deps": [],
+    "end_line": 1339,
+    "file": "crates/projections/src/report.rs",
+    "id": "strata.projections.report.narrow",
+    "kind": "fn",
+    "layer": 0,
+    "line": 1334,
+    "module": "report",
+    "rules": [],
+    "rust": "report::narrow",
+    "scc": 20
+  },
+  {
+    "deps": [],
+    "end_line": 315,
+    "file": "crates/projections/src/report.rs",
+    "id": "strata.projections.report.op_sql",
+    "kind": "fn",
+    "layer": 0,
+    "line": 306,
+    "module": "report",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "report::op_sql",
+    "scc": 21
+  },
+  {
+    "deps": [],
+    "end_line": 76,
+    "file": "crates/projections/src/typed.rs",
+    "id": "strata.projections.typed.Cell.as_int",
+    "kind": "method",
+    "layer": 0,
+    "line": 71,
+    "module": "typed",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "typed::Cell::as_int",
+    "scc": 528
+  },
+  {
+    "blocked_by": [
+      "strata.projections.feed.cells"
+    ],
+    "deps": [
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put"
+    ],
+    "end_line": 140,
+    "file": "crates/projections/src/feed.rs",
+    "id": "strata.projections.feed.FeedRow.record",
+    "kind": "method",
+    "layer": 1,
+    "line": 116,
+    "module": "feed",
+    "rules": [],
+    "rust": "feed::FeedRow::record",
+    "scc": 530
+  },
+  {
+    "deps": [
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put"
+    ],
+    "end_line": 347,
+    "file": "crates/projections/src/feed.rs",
+    "id": "strata.projections.feed.seal_scope",
+    "kind": "fn",
+    "layer": 1,
+    "line": 345,
+    "module": "feed",
+    "rules": [],
+    "rust": "feed::seal_scope",
+    "scc": 531
+  },
+  {
+    "deps": [
+      "strata.projections.typed.FIXED"
+    ],
+    "end_line": 1198,
+    "file": "crates/projections/src/projection.rs",
+    "id": "strata.projections.projection.fixed_columns",
+    "kind": "fn",
+    "layer": 1,
+    "line": 1196,
+    "module": "projection",
+    "rules": [],
+    "rust": "projection::fixed_columns",
+    "scc": 532
+  },
+  {
+    "deps": [
+      "strata.projections.report.is_number"
+    ],
+    "end_line": 1400,
+    "file": "crates/projections/src/report.rs",
+    "id": "strata.projections.report.field",
+    "kind": "fn",
+    "layer": 1,
+    "line": 1391,
+    "module": "report",
+    "rules": [],
+    "rust": "report::field",
+    "scc": 533
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.storage_api.conformance.read_differential.kind"
+    ],
+    "end_line": 108,
+    "file": "crates/projections/src/typed.rs",
+    "id": "strata.projections.typed.Shape.of",
+    "kind": "method",
+    "layer": 1,
+    "line": 83,
+    "module": "typed",
+    "rules": [],
+    "rust": "typed::Shape::of",
+    "scc": 698
+  },
+  {
+    "deps": [
+      "strata.projections.typed.FIXED"
+    ],
+    "end_line": 162,
+    "file": "crates/projections/src/typed.rs",
+    "id": "strata.projections.typed.Shape.width",
+    "kind": "method",
+    "layer": 1,
+    "line": 160,
+    "module": "typed",
+    "rules": [
+      "usize-as-int"
+    ],
+    "rust": "typed::Shape::width",
+    "scc": 699
+  },
+  {
+    "deps": [
+      "strata.projections.report.field"
+    ],
+    "end_line": 1387,
+    "file": "crates/projections/src/report.rs",
+    "id": "strata.projections.report.csv",
+    "kind": "fn",
+    "layer": 2,
+    "line": 1360,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "head",
+            "ty": "array(str)"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 1363
+      },
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "str"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 1372
+      }
+    ],
+    "module": "report",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "report::csv",
+    "scc": 700
+  },
+  {
+    "deps": [
+      "strata.projections.report.field",
+      "strata.projections.typed.FIXED"
+    ],
+    "end_line": 130,
+    "file": "crates/projections/src/typed.rs",
+    "id": "strata.projections.typed.Shape.position",
+    "kind": "method",
+    "layer": 2,
+    "line": 118,
+    "module": "typed",
+    "rules": [
+      "usize-as-int"
+    ],
+    "rust": "typed::Shape::position",
+    "scc": 803
+  },
+  {
+    "deps": [
+      "strata.kernel.editor_rules.shape",
+      "strata.projections.report.field",
+      "strata.projections.typed.FIXED",
+      "strata.projections.typed.Shape.position"
+    ],
+    "end_line": 85,
+    "file": "crates/projections/src/access.rs",
+    "id": "strata.projections.access.Access.may_filter",
+    "kind": "method",
+    "layer": 3,
+    "line": 71,
+    "module": "access",
+    "rules": [],
+    "rust": "access::Access::may_filter",
+    "scc": 804
+  },
+  {
+    "deps": [
+      "strata.projections.typed.FIXED",
+      "strata.projections.typed.Shape.position"
+    ],
+    "end_line": 158,
+    "file": "crates/projections/src/typed.rs",
+    "id": "strata.projections.typed.Shape.column",
+    "kind": "method",
+    "layer": 3,
+    "line": 142,
+    "module": "typed",
+    "rules": [],
+    "rust": "typed::Shape::column",
+    "scc": 863
+  },
+  {
+    "blocked_by": [
+      "strata.projections.feed.cells"
+    ],
+    "deps": [
+      "strata.kernel.expr.Scopes.record",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.rules.Lookup.record",
+      "strata.kernel.rules.Subject.record",
+      "strata.kernel.state.TenantState.record",
+      "strata.projections.feed.FeedRow.record"
+    ],
+    "end_line": 896,
+    "file": "crates/projections/src/feed.rs",
+    "id": "strata.projections.feed.Consumer.current",
+    "kind": "method",
+    "layer": 6,
+    "line": 880,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "map(tuple(adt(strata.types.ObjectTypeId, []), u64), option(adt(strata.types.Record, [])))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 882
+      }
+    ],
+    "module": "feed",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "feed::Consumer::current",
+    "scc": 939
+  },
+  {
+    "blocked_by": [
+      "strata.projections.feed.cells"
+    ],
+    "deps": [
+      "strata.kernel.canon.hash_of"
+    ],
+    "end_line": 911,
+    "file": "crates/projections/src/feed.rs",
+    "id": "strata.projections.feed.digest",
+    "kind": "fn",
+    "layer": 12,
+    "line": 909,
+    "module": "feed",
+    "rules": [],
+    "rust": "feed::digest",
+    "scc": 1028
+  },
+  {
+    "blocked_by": [
+      "strata.projections.feed.cells"
+    ],
+    "deps": [
+      "strata.kernel.canon.canonical_json",
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.storage_api.conformance.read_differential.kind"
+    ],
+    "end_line": 196,
+    "file": "crates/projections/src/typed.rs",
+    "id": "strata.projections.typed.cell_of",
+    "kind": "fn",
+    "layer": 12,
+    "line": 187,
+    "module": "typed",
+    "rules": [],
+    "rust": "typed::cell_of",
+    "scc": 1049
+  },
+  {
+    "blocked_by": [
+      "strata.projections.feed.cells"
+    ],
+    "deps": [
+      "strata.kernel.canon.hash_bytes",
+      "strata.kernel.holds.text"
+    ],
+    "end_line": 115,
+    "file": "crates/projections/src/typed.rs",
+    "id": "strata.projections.typed.Shape.hash",
+    "kind": "method",
+    "layer": 13,
+    "line": 112,
+    "module": "typed",
+    "rules": [],
+    "rust": "typed::Shape::hash",
+    "scc": 1083
+  },
+  {
+    "blocked_by": [
+      "strata.projections.feed.cells"
+    ],
+    "deps": [
+      "strata.projections.typed.Shape.width",
+      "strata.projections.typed.cell_of"
+    ],
+    "end_line": 182,
+    "file": "crates/projections/src/typed.rs",
+    "id": "strata.projections.typed.Shape.row",
+    "kind": "method",
+    "layer": 13,
+    "line": 165,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "row",
+            "ty": "array(adt(strata.projections.typed.Cell, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 175
+      }
+    ],
+    "module": "typed",
+    "rules": [
+      "alias-expanded",
+      "loop-as-recursion"
+    ],
+    "rust": "typed::Shape::row",
+    "scc": 1084
+  },
+  {
+    "blocked_by": [
+      "strata.projections.feed.cells"
+    ],
+    "deps": [
+      "strata.kernel.editor_rules.shape",
+      "strata.projections.feed.Consumer.current",
+      "strata.projections.typed.Shape.row"
+    ],
+    "end_line": 905,
+    "file": "crates/projections/src/feed.rs",
+    "id": "strata.projections.feed.Consumer.typed_rows",
+    "kind": "method",
+    "layer": 14,
+    "line": 899,
+    "module": "feed",
+    "rules": [
+      "alias-expanded"
+    ],
+    "rust": "feed::Consumer::typed_rows",
+    "scc": 1085
+  },
+  {
+    "blocked_by": [
+      "strata.projections.feed.cells"
+    ],
+    "deps": [
+      "strata.kernel.query_plan.position",
+      "strata.kernel.search.position",
+      "strata.projections.typed.FIXED"
+    ],
+    "end_line": 139,
+    "file": "crates/projections/src/typed.rs",
+    "id": "strata.projections.typed.Shape.column_name",
+    "kind": "method",
+    "layer": 19,
+    "line": 133,
+    "module": "typed",
+    "rules": [
+      "usize-as-int"
+    ],
+    "rust": "typed::Shape::column_name",
+    "scc": 1330
+  }
+]

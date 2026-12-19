@@ -1,0 +1,37 @@
+{
+  "crate": "crates/storage-api",
+  "holes": 179,
+  "holes_by_rule": {
+    "alias-expanded": 4,
+    "const-as-unit-arrow": 4,
+    "display-as-str": 4,
+    "dyn-trait-as-record": 4,
+    "iterator-as-array": 5,
+    "loop-as-recursion": 20,
+    "match-as-equations": 8,
+    "mut-ref-as-value": 1,
+    "mut-return-as-lens": 2,
+    "mut-threading": 6,
+    "std-trait-as-functions": 4,
+    "usize-as-int": 3
+  },
+  "layers": 30,
+  "module_prefix": "strata.storage_api",
+  "modules": 28,
+  "refusals": 337,
+  "refusals_by_class": {
+    "generic-alias": 13,
+    "generic-trait-bound": 2,
+    "macro": 1,
+    "mut-ref-nested": 1,
+    "no-debug": 55,
+    "no-json": 73,
+    "refused-dependency": 25,
+    "trait-impl": 2,
+    "trait-object": 149,
+    "trait-polymorphism": 6,
+    "unknown-type": 10
+  },
+  "translated": 58,
+  "types": 266
+}
