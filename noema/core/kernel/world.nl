@@ -35,7 +35,7 @@ $World.search(Self, Request, Ctx) := hole(adt(strata.types.Result, [adt(strata.k
 note $World.search :: doc("rust crates/kernel/src/world.rs:47-56 world::World::search -- A search of the tenant of `ctx`, over this world's records: the index probes are answered by scanning the records of each object type (`search::candidates_in`).").
 
 def $World.state :: arrow(adt(strata.kernel.world.World, []), [], arrow(adt(strata.types.TenantId, []), [], adt(strata.types.State, []))).
-$World.state(Self, Tenant) := hole(adt(strata.types.State, []), "crates/kernel/src/world.rs:22").
+$World.state(Self, Tenant) := case(Self, [[Ts] => case(app(app(app(ref(std.map.get, [adt(strata.types.TenantId, []), adt(strata.types.TenantState, [])]), cmp(adt(strata.types.TenantId, []))), Ts), Tenant), [[] => app(ref(strata.kernel.state.State.absent), Tenant), [Found] => app(ref(strata.kernel.state.State.complete), Found)])]).
 note $World.state :: doc("rust crates/kernel/src/world.rs:22-27 world::World::state -- The complete snapshot of one tenant, as `transition` wants it.").
 
 def $World.step :: arrow(adt(strata.kernel.world.World, []), [], arrow(adt(strata.types.Intent, []), [], arrow(adt(strata.types.Context, []), [], adt(strata.types.Result, [tuple(adt(strata.kernel.world.World, []), adt(strata.types.TransitionResult, [])), adt(strata.types.DomainError, [])])))).

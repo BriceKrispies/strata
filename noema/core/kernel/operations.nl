@@ -156,33 +156,33 @@ $answer_refusal(Op, Error) := hole(adt(strata.kernel.operations.Preflight, []), 
 note $answer_refusal :: doc("rust crates/kernel/src/operations.rs:370-392 operations::answer_refusal -- The preflight answer of a refusal by one of the stages: a snapshot that falls short is `unknown`, every other refusal is `refused` with its code.").
 
 def $children :: arrow(adt(strata.types.Expr, []), [], array(adt(strata.types.Expr, []))).
-$children(Lit(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:645 Lit").
-$children(Var(Scope, Field)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:645 Var").
-$children(Through(Scope, Reference, Field)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:645 Through").
-$children(Param(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:645 Param").
-$children(Now()) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:645 Now").
-$children(Principal()) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:645 Principal").
-$children(HasRole(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:645 HasRole").
-$children(Not(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:654 Not").
-$children(And(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:655 And").
-$children(Or(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:655 Or").
-$children(Cmp(Op, Left, Right)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:663 Cmp").
-$children(In(Item, List)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:663 In").
-$children(IsNull(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:654 IsNull").
-$children(Len(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:654 Len").
-$children(Lower(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:654 Lower").
-$children(Contains(Haystack, Needle)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:663 Contains").
-$children(StartsWith(Text, Prefix)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:663 StartsWith").
-$children(IsSlug(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:654 IsSlug").
-$children(Graphemes(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:654 Graphemes").
-$children(IsEmoji(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:654 IsEmoji").
-$children(AncestorOf(X, Y, Object, Via)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:656 AncestorOf").
-$children(If(Condition, Then, Else)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:664 If").
-$children(Arith(Op, Left, Right)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:663 Arith").
-$children(MsBetween(From, To)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:663 MsBetween").
-$children(Duration(Unit, Amount)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:654 Duration").
-$children(Concat(Left, Right)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:663 Concat").
-$children(Text(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:654 Text").
+$children(Lit(Value)) := prim(arrEmpty(adt(strata.types.Expr, [])), []).
+$children(Var(Scope, Field)) := prim(arrEmpty(adt(strata.types.Expr, [])), []).
+$children(Through(Scope, Reference, Field)) := prim(arrEmpty(adt(strata.types.Expr, [])), []).
+$children(Param(Value)) := prim(arrEmpty(adt(strata.types.Expr, [])), []).
+$children(Now()) := prim(arrEmpty(adt(strata.types.Expr, [])), []).
+$children(Principal()) := prim(arrEmpty(adt(strata.types.Expr, [])), []).
+$children(HasRole(Value)) := prim(arrEmpty(adt(strata.types.Expr, [])), []).
+$children(Not(Value)) := prim(arrPush(adt(strata.types.Expr, [])), [prim(arrEmpty(adt(strata.types.Expr, [])), []), Value]).
+$children(And(Value)) := Value.
+$children(Or(Value)) := Value.
+$children(Cmp(Op, Left, Right)) := prim(arrPush(adt(strata.types.Expr, [])), [prim(arrPush(adt(strata.types.Expr, [])), [prim(arrEmpty(adt(strata.types.Expr, [])), []), Left]), Right]).
+$children(In(Item, List)) := prim(arrPush(adt(strata.types.Expr, [])), [prim(arrPush(adt(strata.types.Expr, [])), [prim(arrEmpty(adt(strata.types.Expr, [])), []), Item]), List]).
+$children(IsNull(Value)) := prim(arrPush(adt(strata.types.Expr, [])), [prim(arrEmpty(adt(strata.types.Expr, [])), []), Value]).
+$children(Len(Value)) := prim(arrPush(adt(strata.types.Expr, [])), [prim(arrEmpty(adt(strata.types.Expr, [])), []), Value]).
+$children(Lower(Value)) := prim(arrPush(adt(strata.types.Expr, [])), [prim(arrEmpty(adt(strata.types.Expr, [])), []), Value]).
+$children(Contains(Haystack, Needle)) := prim(arrPush(adt(strata.types.Expr, [])), [prim(arrPush(adt(strata.types.Expr, [])), [prim(arrEmpty(adt(strata.types.Expr, [])), []), Haystack]), Needle]).
+$children(StartsWith(Text, Prefix)) := prim(arrPush(adt(strata.types.Expr, [])), [prim(arrPush(adt(strata.types.Expr, [])), [prim(arrEmpty(adt(strata.types.Expr, [])), []), Text]), Prefix]).
+$children(IsSlug(Value)) := prim(arrPush(adt(strata.types.Expr, [])), [prim(arrEmpty(adt(strata.types.Expr, [])), []), Value]).
+$children(Graphemes(Value)) := prim(arrPush(adt(strata.types.Expr, [])), [prim(arrEmpty(adt(strata.types.Expr, [])), []), Value]).
+$children(IsEmoji(Value)) := prim(arrPush(adt(strata.types.Expr, [])), [prim(arrEmpty(adt(strata.types.Expr, [])), []), Value]).
+$children(AncestorOf(X, Y, Object, Via)) := prim(arrPush(adt(strata.types.Expr, [])), [prim(arrPush(adt(strata.types.Expr, [])), [prim(arrPush(adt(strata.types.Expr, [])), [prim(arrPush(adt(strata.types.Expr, [])), [prim(arrEmpty(adt(strata.types.Expr, [])), []), X]), Y]), Object]), Via]).
+$children(If(Condition, Then, Else)) := prim(arrPush(adt(strata.types.Expr, [])), [prim(arrPush(adt(strata.types.Expr, [])), [prim(arrPush(adt(strata.types.Expr, [])), [prim(arrEmpty(adt(strata.types.Expr, [])), []), Condition]), Then]), Else]).
+$children(Arith(Op, Left, Right)) := prim(arrPush(adt(strata.types.Expr, [])), [prim(arrPush(adt(strata.types.Expr, [])), [prim(arrEmpty(adt(strata.types.Expr, [])), []), Left]), Right]).
+$children(MsBetween(From, To)) := prim(arrPush(adt(strata.types.Expr, [])), [prim(arrPush(adt(strata.types.Expr, [])), [prim(arrEmpty(adt(strata.types.Expr, [])), []), From]), To]).
+$children(Duration(Unit, Amount)) := prim(arrPush(adt(strata.types.Expr, [])), [prim(arrEmpty(adt(strata.types.Expr, [])), []), Amount]).
+$children(Concat(Left, Right)) := prim(arrPush(adt(strata.types.Expr, [])), [prim(arrPush(adt(strata.types.Expr, [])), [prim(arrEmpty(adt(strata.types.Expr, [])), []), Left]), Right]).
+$children(Text(Value)) := prim(arrPush(adt(strata.types.Expr, [])), [prim(arrEmpty(adt(strata.types.Expr, [])), []), Value]).
 note $children :: doc("rust crates/kernel/src/operations.rs:637-666 operations::children -- The direct sub-expressions of an expression.").
 
 def $field_withheld :: arrow(adt(strata.kernel.rules.Lookup, []), [], arrow(adt(strata.kernel.expr.Env, []), [], arrow(adt(strata.types.Record, []), [], arrow(str, [], bool)))).

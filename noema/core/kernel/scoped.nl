@@ -5,7 +5,7 @@ $MAX_SCOPED_ROLES(Unit) := lit(int(10000)).
 note $MAX_SCOPED_ROLES :: doc("rust crates/kernel/src/scoped.rs:29-29 scoped::MAX_SCOPED_ROLES [rules: const-as-unit-arrow, usize-as-int] -- The most scoped assignments a tenant holds.").
 
 def $of :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.PrincipalId, []), [], array(adt(strata.types.ScopedRole, [])))).
-$of(Schema, Principal) := hole(array(adt(strata.types.ScopedRole, [])), "crates/kernel/src/scoped.rs:32").
+$of(Schema, Principal) := case(Schema, [[_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, Scoped, _, _, _] => case(Scoped, [[] => prim(arrEmpty(adt(strata.types.ScopedRole, [])), []), [Held] => app(app(ref(std.array.filter, [adt(strata.types.ScopedRole, [])]), fn(_, H, adt(strata.types.ScopedRole, []), [], bool, case(H, [[P, _, _, _] => app(app(eq(adt(strata.types.PrincipalId, [])), P), Principal)]))), Held)])]).
 note $of :: doc("rust crates/kernel/src/scoped.rs:32-41 scoped::of [rules: iterator-as-array] -- The scoped assignments of one principal.").
 
 def $predicate_problem :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], arrow(adt(strata.types.Expr, []), [], option(tuple(adt(strata.types.ErrorKind, []), str))))).

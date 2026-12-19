@@ -199,7 +199,7 @@ $may_read(Tenant, Principal) := hole(bool, "crates/kernel/src/settings.rs:407").
 note $may_read :: doc("rust crates/kernel/src/settings.rs:407-418 settings::may_read -- Whether the principal may read settings at all (SET-010, WG-5600): the capability `setting-read`. The platform's account-holder role names it for every signed-in person (boundary.jsonc, roles), and platform roles are not among a tenant's roles, so a signed-in person who is not an automation holds it here; a visitor or the system holds it only through a tenant role that names it, and the signed-in checks of the routes refuse a visitor before this is asked.").
 
 def $open_levels :: arrow(adt(strata.types.SettingDef, []), [], set(adt(strata.types.SettingLevel, []))).
-$open_levels(Def) := hole(set(adt(strata.types.SettingLevel, [])), "crates/kernel/src/settings.rs:154").
+$open_levels(Def) := case(Def, [[_, _, _, _, Levels, _, _, _, _] => app(app(ref(std.set.of_array, [adt(strata.types.SettingLevel, [])]), cmp(adt(strata.types.SettingLevel, []))), app(app(ref(std.array.filter, [adt(strata.types.SettingLevel, [])]), fn(F1, Lv, adt(strata.types.SettingLevel, []), [], bool, app(app(ref(strata.kernel.settings.is_open), Def), Lv))), app(ref(std.set.elements, [adt(strata.types.SettingLevel, [])]), Levels)))]).
 note $open_levels :: doc("rust crates/kernel/src/settings.rs:154-160 settings::open_levels -- The levels of a definition that are open (SET-014).").
 
 def $override_key :: arrow(adt(strata.types.SettingId, []), [], arrow(adt(strata.types.SettingLevel, []), [], arrow(str, [], str))).

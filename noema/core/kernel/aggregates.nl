@@ -16,15 +16,15 @@ $SUM_OVERFLOW(Unit) := lit(str("sum-overflow")).
 note $SUM_OVERFLOW :: doc("rust crates/kernel/src/aggregates.rs:53-53 aggregates::SUM_OVERFLOW [rules: const-as-unit-arrow] -- The rule a refusal names when a sum does not fit the type of its field (AGG-022).").
 
 def $aggregates_of :: arrow(adt(strata.types.QueryDef, []), [], array(adt(strata.types.AggregateDef, []))).
-$aggregates_of(Def) := hole(array(adt(strata.types.AggregateDef, [])), "crates/kernel/src/aggregates.rs:58").
+$aggregates_of(Def) := case(Def, [[_, _, _, _, _, _, Aggs, _, _] => case(Aggs, [[] => prim(arrEmpty(adt(strata.types.AggregateDef, [])), []), [Found] => Found])]).
 note $aggregates_of :: doc("rust crates/kernel/src/aggregates.rs:58-60 aggregates::aggregates_of -- The aggregates a query declares; none for a query stored before aggregates.").
 
 def $declared_of :: arrow(adt(strata.types.QueryDef, []), [], array(adt(strata.types.FieldId, []))).
-$declared_of(Def) := hole(array(adt(strata.types.FieldId, [])), "crates/kernel/src/aggregates.rs:63").
+$declared_of(Def) := case(Def, [[_, _, _, _, _, _, _, Fields, _] => case(Fields, [[] => prim(arrEmpty(adt(strata.types.FieldId, [])), []), [Found] => Found])]).
 note $declared_of :: doc("rust crates/kernel/src/aggregates.rs:63-65 aggregates::declared_of -- The fields a query declares that a request filter or an aggregate may name.").
 
 def $dependencies :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.QueryId, []), [], arrow(adt(strata.types.AggregateId, []), [], option(set(adt(strata.types.ObjectTypeId, [])))))).
-$dependencies(Schema, Query, Aggregate) := hole(option(set(adt(strata.types.ObjectTypeId, []))), "crates/kernel/src/aggregates.rs:354").
+$dependencies(Schema, Query, Aggregate) := Hit is app(app(app(ref(std.map.get, [adt(strata.types.QueryId, []), adt(strata.types.QueryDef, [])]), cmp(adt(strata.types.QueryId, []))), case(Schema, [[_, _, _, _, _, _, _, _, Qs, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _] => Qs])), Query), case(Hit, [[] => con(std.Option, [set(adt(strata.types.ObjectTypeId, []))], 'None', []), [Def] => (Pick is prim(arrFold(adt(strata.types.AggregateDef, []), option(adt(strata.types.AggregateDef, []))), [app(ref(strata.kernel.aggregates.aggregates_of), Def), con(std.Option, [adt(strata.types.AggregateDef, [])], 'None', []), fn(_, Ac, option(adt(strata.types.AggregateDef, [])), [], arrow(adt(strata.types.AggregateDef, []), [], option(adt(strata.types.AggregateDef, []))), fn(_, Ag, adt(strata.types.AggregateDef, []), [], option(adt(strata.types.AggregateDef, [])), case(Ac, [[] => case(Ag, [[Id, _, _, _, _, _, _, _, _, _] => (app(app(eq(adt(strata.types.AggregateId, [])), Id), Aggregate) -> con(std.Option, [adt(strata.types.AggregateDef, [])], 'Some', [Ag]) ; con(std.Option, [adt(strata.types.AggregateDef, [])], 'None', []))]), [Found0] => Ac])))]), case(Pick, [[] => con(std.Option, [set(adt(strata.types.ObjectTypeId, []))], 'None', []), [Agg] => con(std.Option, [set(adt(strata.types.ObjectTypeId, []))], 'Some', [app(app(app(ref(strata.kernel.aggregates.depends_on), Schema), Def), Agg)])]))]).
 note $dependencies :: doc("rust crates/kernel/src/aggregates.rs:354-362 aggregates::dependencies -- The object types the aggregate `aggregate` of the query `query` depends on under `schema` (AGG-042), or `None` when the query or the aggregate does not exist. A stored result is keyed by the revision of each of them (D-5064), so this is asked before the result is computed; it is the set that a result of the same aggregate names in `depends_on`.").
 
 def $depends_on :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.QueryDef, []), [], arrow(adt(strata.types.AggregateDef, []), [], set(adt(strata.types.ObjectTypeId, []))))).

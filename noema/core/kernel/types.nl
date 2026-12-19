@@ -9,14 +9,14 @@ $FieldType.name(Self) := case(Self, [[] => lit(str("string")), [] => lit(str("in
 note $FieldType.name :: doc("rust crates/kernel/src/types.rs:182-193 types::FieldType::name [rules: extension-trait-as-functions]").
 
 def $FieldType.ref_target :: arrow(adt(strata.types.FieldType, []), [], option(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool))).
-$FieldType.ref_target(Str()) := hole(option(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool)), "crates/kernel/src/types.rs:202 Str").
-$FieldType.ref_target(Int()) := hole(option(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool)), "crates/kernel/src/types.rs:202 Int").
-$FieldType.ref_target(Bool()) := hole(option(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool)), "crates/kernel/src/types.rs:202 Bool").
-$FieldType.ref_target(Time()) := hole(option(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool)), "crates/kernel/src/types.rs:202 Time").
-$FieldType.ref_target(Ref(Target, OnDelete)) := hole(option(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool)), "crates/kernel/src/types.rs:197 Ref").
-$FieldType.ref_target(List(Value)) := hole(option(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool)), "crates/kernel/src/types.rs:198 List").
-$FieldType.ref_target(File(MediaTypes, MaxBytes, Renditions)) := hole(option(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool)), "crates/kernel/src/types.rs:202 File").
-$FieldType.ref_target(Language()) := hole(option(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool)), "crates/kernel/src/types.rs:202 Language").
+$FieldType.ref_target(Str()) := con(std.Option, [adt(std.Tuple3, [adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool])], 'None', []).
+$FieldType.ref_target(Int()) := con(std.Option, [adt(std.Tuple3, [adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool])], 'None', []).
+$FieldType.ref_target(Bool()) := con(std.Option, [adt(std.Tuple3, [adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool])], 'None', []).
+$FieldType.ref_target(Time()) := con(std.Option, [adt(std.Tuple3, [adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool])], 'None', []).
+$FieldType.ref_target(Ref(Target, OnDelete)) := con(std.Option, [adt(std.Tuple3, [adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool])], 'Some', [con(std.Tuple3, [adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool], 'Mk', [Target, OnDelete, lit(bool(false))])]).
+$FieldType.ref_target(List(Value)) := case(Value, [[] => con(std.Option, [adt(std.Tuple3, [adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool])], 'None', []), [] => con(std.Option, [adt(std.Tuple3, [adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool])], 'None', []), [] => con(std.Option, [adt(std.Tuple3, [adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool])], 'None', []), [] => con(std.Option, [adt(std.Tuple3, [adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool])], 'None', []), [T, D] => con(std.Option, [adt(std.Tuple3, [adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool])], 'Some', [con(std.Tuple3, [adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool], 'Mk', [T, D, lit(bool(true))])]), [_] => con(std.Option, [adt(std.Tuple3, [adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool])], 'None', []), [_, _, _] => con(std.Option, [adt(std.Tuple3, [adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool])], 'None', []), [] => con(std.Option, [adt(std.Tuple3, [adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool])], 'None', [])]).
+$FieldType.ref_target(File(MediaTypes, MaxBytes, Renditions)) := con(std.Option, [adt(std.Tuple3, [adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool])], 'None', []).
+$FieldType.ref_target(Language()) := con(std.Option, [adt(std.Tuple3, [adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool])], 'None', []).
 note $FieldType.ref_target :: doc("rust crates/kernel/src/types.rs:195-204 types::FieldType::ref_target [rules: extension-trait-as-functions]").
 
 def $Value.as_str :: arrow(adt(strata.types.Value, []), [], option(str)).

@@ -29,7 +29,7 @@ $decide(Lookup, Schema, Ctx, Hop, Event, Trigger) := hole(adt(strata.types.Resul
 note $decide :: doc("rust crates/kernel/src/triggers.rs:456-591 triggers::decide -- Decide one trigger whose event matches `event`, in the state after the transition (`lookup`, `schema`): the effect it appends, or `None` (D-7200). In order: a paused trigger appends nothing; a missing automation declines with `automation-removed` and a suspended one with `run-as-suspended`, and a draft with `automation-inactive`, whatever the condition; an event about a record the automation principal may not read appends nothing; a condition that reads what the principal may not read, or that cannot be evaluated, declines with `condition-failed`, and a false one appends nothing; past the hop limit the trigger declines with `hop-limit`; a run key that is null or cannot be evaluated declines with `condition-failed`; otherwise the run starts. A condition or run key that needs a record the snapshot does not hold is `InsufficientState` naming it (SCH-2203).").
 
 def $detail :: arrow(str, [], str).
-$detail(Text) := hole(str, "crates/kernel/src/triggers.rs:439").
+$detail(Text) := ( prim(intLe, [prim(strLen, [Text]), app(ref(strata.kernel.triggers.MAX_DETAIL), lit(unit))]) -> Text ; app(app(ref(std.str.prefix_chars), Text), app(ref(strata.kernel.triggers.MAX_DETAIL), lit(unit))) ).
 note $detail :: doc("rust crates/kernel/src/triggers.rs:439-445 triggers::detail -- A detail of at most [`MAX_DETAIL`] characters.").
 
 def $event_params :: arrow(adt(strata.types.DomainEvent, []), [], arrow(u32, [], arrow(adt(strata.types.TriggerEvent, []), [], map(str, adt(strata.types.Value, []))))).
@@ -53,33 +53,33 @@ $matches(On, Body) := hole(bool, "crates/kernel/src/triggers.rs:147").
 note $matches :: doc("rust crates/kernel/src/triggers.rs:147-172 triggers::matches -- Whether a trigger's event matches a domain event (D-6522, D-7200): the kind and the object type and, for record-updated naming a transition, a transition the update fired (D-7203). The other trigger events come from engines outside the kernel and match no kernel event; a ledger-posted trigger matches the entry posted to a ledger unit it names (D-6523).").
 
 def $reads :: arrow(adt(strata.types.Expr, []), [], arrow(array(adt(strata.kernel.triggers.Reads, [])), [], array(adt(strata.kernel.triggers.Reads, [])))).
-$reads(Lit(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:307 Lit").
-$reads(Var(Scope, Field), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:303 Var").
-$reads(Through(Scope, Reference, Field), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:304 Through").
-$reads(Param(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:307 Param").
-$reads(Now(), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:307 Now").
-$reads(Principal(), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:307 Principal").
-$reads(HasRole(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:307 HasRole").
-$reads(Not(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:316 Not").
-$reads(And(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:317 And").
-$reads(Or(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:317 Or").
-$reads(Cmp(Op, Left, Right), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:334 Cmp").
-$reads(In(Item, List), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:334 In").
-$reads(IsNull(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:316 IsNull").
-$reads(Len(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:316 Len").
-$reads(Lower(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:316 Lower").
-$reads(Contains(Haystack, Needle), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:334 Contains").
-$reads(StartsWith(Text, Prefix), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:334 StartsWith").
-$reads(IsSlug(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:316 IsSlug").
-$reads(Graphemes(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:316 Graphemes").
-$reads(IsEmoji(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:316 IsEmoji").
-$reads(AncestorOf(X, Y, Object, Via), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:322 AncestorOf").
-$reads(If(Condition, Then, Else), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:338 If").
-$reads(Arith(Op, Left, Right), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:334 Arith").
-$reads(MsBetween(From, To), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:334 MsBetween").
-$reads(Duration(Unit, Amount), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:316 Duration").
-$reads(Concat(Left, Right), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:334 Concat").
-$reads(Text(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:316 Text").
+$reads(Lit(Value), Out) := Out.
+$reads(Var(Scope, Field), Out) := prim(arrPush(adt(strata.kernel.triggers.Reads, [])), [Out, con(strata.kernel.triggers.Reads, [], 'Field', [Scope, Field])]).
+$reads(Through(Scope, Reference, Field), Out) := prim(arrPush(adt(strata.kernel.triggers.Reads, [])), [Out, con(strata.kernel.triggers.Reads, [], 'Through', [Scope, Reference, Field])]).
+$reads(Param(Value), Out) := Out.
+$reads(Now(), Out) := Out.
+$reads(Principal(), Out) := Out.
+$reads(HasRole(Value), Out) := Out.
+$reads(Not(Value), Out) := app(app(ref(strata.kernel.triggers.reads), Value), Out).
+$reads(And(Value), Out) := prim(arrFold(adt(strata.types.Expr, []), array(adt(strata.kernel.triggers.Reads, []))), [Value, Out, fn(_, Acc, array(adt(strata.kernel.triggers.Reads, [])), [], arrow(adt(strata.types.Expr, []), [], array(adt(strata.kernel.triggers.Reads, []))), fn(_, Item, adt(strata.types.Expr, []), [], array(adt(strata.kernel.triggers.Reads, [])), app(app(ref(strata.kernel.triggers.reads), Item), Acc)))]).
+$reads(Or(Value), Out) := prim(arrFold(adt(strata.types.Expr, []), array(adt(strata.kernel.triggers.Reads, []))), [Value, Out, fn(_, Acc, array(adt(strata.kernel.triggers.Reads, [])), [], arrow(adt(strata.types.Expr, []), [], array(adt(strata.kernel.triggers.Reads, []))), fn(_, Item, adt(strata.types.Expr, []), [], array(adt(strata.kernel.triggers.Reads, [])), app(app(ref(strata.kernel.triggers.reads), Item), Acc)))]).
+$reads(Cmp(Op, Left, Right), Out) := app(app(ref(strata.kernel.triggers.reads), Right), app(app(ref(strata.kernel.triggers.reads), Left), Out)).
+$reads(In(Item, List), Out) := app(app(ref(strata.kernel.triggers.reads), List), app(app(ref(strata.kernel.triggers.reads), Item), Out)).
+$reads(IsNull(Value), Out) := app(app(ref(strata.kernel.triggers.reads), Value), Out).
+$reads(Len(Value), Out) := app(app(ref(strata.kernel.triggers.reads), Value), Out).
+$reads(Lower(Value), Out) := app(app(ref(strata.kernel.triggers.reads), Value), Out).
+$reads(Contains(Haystack, Needle), Out) := app(app(ref(strata.kernel.triggers.reads), Needle), app(app(ref(strata.kernel.triggers.reads), Haystack), Out)).
+$reads(StartsWith(Text, Prefix), Out) := app(app(ref(strata.kernel.triggers.reads), Prefix), app(app(ref(strata.kernel.triggers.reads), Text), Out)).
+$reads(IsSlug(Value), Out) := app(app(ref(strata.kernel.triggers.reads), Value), Out).
+$reads(Graphemes(Value), Out) := app(app(ref(strata.kernel.triggers.reads), Value), Out).
+$reads(IsEmoji(Value), Out) := app(app(ref(strata.kernel.triggers.reads), Value), Out).
+$reads(AncestorOf(X, Y, Object, Via), Out) := app(app(ref(strata.kernel.triggers.reads), Via), app(app(ref(strata.kernel.triggers.reads), Object), app(app(ref(strata.kernel.triggers.reads), Y), app(app(ref(strata.kernel.triggers.reads), X), Out)))).
+$reads(If(Condition, Then, Else), Out) := app(app(ref(strata.kernel.triggers.reads), Else), app(app(ref(strata.kernel.triggers.reads), Then), app(app(ref(strata.kernel.triggers.reads), Condition), Out))).
+$reads(Arith(Op, Left, Right), Out) := app(app(ref(strata.kernel.triggers.reads), Right), app(app(ref(strata.kernel.triggers.reads), Left), Out)).
+$reads(MsBetween(From, To), Out) := app(app(ref(strata.kernel.triggers.reads), To), app(app(ref(strata.kernel.triggers.reads), From), Out)).
+$reads(Duration(Unit, Amount), Out) := app(app(ref(strata.kernel.triggers.reads), Amount), Out).
+$reads(Concat(Left, Right), Out) := app(app(ref(strata.kernel.triggers.reads), Right), app(app(ref(strata.kernel.triggers.reads), Left), Out)).
+$reads(Text(Value), Out) := app(app(ref(strata.kernel.triggers.reads), Value), Out).
 note $reads :: doc("rust crates/kernel/src/triggers.rs:301-344 triggers::reads [rules: mut-threading] -- Every field an expression reads, in the order it is written.").
 
 def $scopes :: arrow(adt(strata.kernel.rules.Lookup, []), [], arrow(adt(strata.types.Principal, []), [], arrow(adt(strata.types.Timestamp, []), [], arrow(adt(strata.types.EventBody, []), [], adt(strata.types.Result, [option(adt(strata.kernel.triggers.Scopes, [])), adt(strata.types.DomainError, [])]))))).
@@ -87,7 +87,7 @@ $scopes(Lookup, Principal, Now, Body) := hole(adt(strata.types.Result, [option(a
 note $scopes :: doc("rust crates/kernel/src/triggers.rs:246-291 triggers::scopes -- The scopes of an event as the automation principal may observe them: `None` when it may not read the record the event leaves (the record created, the record after an update, the record deleted), so the trigger does not observe the event; the scope `old` of an update only when it may read the record as it was (D-7201).").
 
 def $stamp_definitions :: arrow(array(adt(strata.types.SchemaChange, [])), [], arrow(adt(strata.types.Context, []), [], array(adt(strata.types.SchemaChange, [])))).
-$stamp_definitions(Changes, Ctx) := hole(array(adt(strata.types.SchemaChange, [])), "crates/kernel/src/triggers.rs:74").
+$stamp_definitions(Changes, Ctx) := case(Ctx, [[_, Principal, _, Now, _, _, _, _, _, _] => (Definer is case(Principal, [[] => con(std.Option, [adt(strata.types.PrincipalId, [])], 'None', []), [] => con(std.Option, [adt(strata.types.PrincipalId, [])], 'None', []), [Id] => con(std.Option, [adt(strata.types.PrincipalId, [])], 'Some', [Id])]), prim(arrMap(adt(strata.types.SchemaChange, []), adt(strata.types.SchemaChange, [])), [Changes, fn(_, C, adt(strata.types.SchemaChange, []), [], adt(strata.types.SchemaChange, []), case(C, [[_, _] => C, [_, _] => C, [_, _, _, _, _, _] => C, [_, _] => C, [_, _] => C, [_, _] => C, [_] => C, [_, _] => C, [_] => C, [_] => C, [_] => C, [_] => C, [_] => C, [_] => C, [_] => C, [_] => C, [Td] => case(Td, [[T1, T2, T3, T4, T5, _, _] => con(strata.types.SchemaChange, [], 'DefineTrigger', [con(strata.types.TriggerDef, [], 'TriggerDef', [T1, T2, T3, T4, T5, Definer, con(std.Option, [adt(strata.types.Timestamp, [])], 'Some', [Now])])])]), [_] => C, [Ad] => case(Ad, [[A1, A2, A3, A4, A5, A6, _, _, _, A10] => con(strata.types.SchemaChange, [], 'DefineAutomation', [con(strata.types.AutomationDef, [], 'AutomationDef', [A1, A2, A3, A4, A5, A6, Definer, con(std.Option, [adt(strata.types.Timestamp, [])], 'Some', [Now]), con(std.Option, [adt(strata.types.RoleId, [])], 'None', []), A10])])]), [_] => C, [_] => C, [_] => C, [_, _] => C, [_, _] => C, [_] => C, [_] => C, [_] => C, [_] => C, [_] => C, [_] => C, [_] => C, [_] => C, [_, _] => C, [_] => C, [_, _] => C, [_] => C, [_, _] => C, [_] => C, [_, _] => C, [_] => C, [_, _] => C, [_] => C, [_] => C, [_] => C, [_] => C, [_] => C, [_] => C, [_] => C, [_] => C, [_] => C, [_, _] => C, [_] => C, [_] => C, [_, _, _] => C, [_, _, _, _] => C, [_, _, _, _, _, _] => C, [_, _] => C, [_] => C, [_] => C, [_] => C, [_] => C, [_] => C]))]))]).
 note $stamp_definitions :: doc("rust crates/kernel/src/triggers.rs:74-96 triggers::stamp_definitions -- The changes of a schema change with every definition of a trigger or an automation stamped with who defined it and when, from the context and never from the input (D-7204, WFL-2201): `defined-by` is the acting person (none for the system or an anonymous caller), `defined-at` the time of the context. An automation defined again is no longer suspended: the change that defines it checks that its definer may confer every run-as role before it is accepted (WFL-1528), which is what lifts a suspension (D-6526).").
 
 def $suspend_lost :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.Context, []), [], arrow(adt(strata.types.TransitionResult, []), [], tuple(adt(strata.types.TenantState, []), adt(strata.types.TransitionResult, []))))).

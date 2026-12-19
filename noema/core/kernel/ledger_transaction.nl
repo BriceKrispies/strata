@@ -25,11 +25,11 @@ $leg_key(Key, N) := prim(strAppend, [Key, prim(strAppend, [lit(str(":")), prim(s
 note $leg_key :: doc("rust crates/kernel/src/ledger_transaction.rs:74-76 ledger_transaction::leg_key [rules: usize-as-int] -- The idempotency key of the entry of leg `n` of the transaction keyed `key`.").
 
 def $leg_request :: arrow(adt(strata.types.LedgerTransaction, []), [], arrow(int, [], adt(strata.types.LedgerPostingRequest, []))).
-$leg_request(Tx, N) := hole(adt(strata.types.LedgerPostingRequest, []), "crates/kernel/src/ledger_transaction.rs:60").
+$leg_request(Tx, N) := case(Tx, [[_, Key, Reason, _, Legs] => (Len is prim(arrLen(adt(strata.types.LedgerLeg, [])), [Legs]), ( prim(intLe, [Len, N]) -> fail(adt(strata.types.LedgerPostingRequest, []), "index out of bounds") ; (Leg is prim(arrGet(adt(strata.types.LedgerLeg, [])), [Legs, N]), case(Leg, [[Lo, Lu, Am, Ls] => con(strata.types.LedgerPostingRequest, [], 'LedgerPostingRequest', [Lo, Lu, Am, app(app(ref(strata.kernel.ledger_transaction.leg_key), Key), N), Reason, con(std.Option, [u64], 'None', []), Ls])])) ))]).
 note $leg_request :: doc("rust crates/kernel/src/ledger_transaction.rs:60-71 ledger_transaction::leg_request [rules: usize-as-int] -- The posting that leg `n` of a transaction asks for.").
 
 def $max_legs :: arrow(adt(strata.types.TenantState, []), [], int).
-$max_legs(Tenant) := hole(int, "crates/kernel/src/ledger_transaction.rs:89").
+$max_legs(Tenant) := (Ceiling is app(ref(strata.kernel.limits.MAX_LEDGER_TRANSACTION_LEGS), lit(unit)), Id is con(strata.types.SettingId, [], 'SettingId', [app(ref(strata.kernel.ledger_transaction.MAX_LEGS_SETTING), lit(unit))]), Found is app(app(app(ref(strata.kernel.settings.resolve), Tenant), con(strata.types.Principal, [], 'System', [])), Id), case(Found, [[F] => case(F, [[_, V, _, _, _, _] => case(V, [[] => Ceiling, [_] => Ceiling, [N] => ( prim(iCmp(le, i64), [lit(i64(2)), N]) -> app(app(ref(std.int.min, []), prim(iToInt(i64), [N])), Ceiling) ; Ceiling ), [_] => Ceiling, [_] => Ceiling, [_] => Ceiling, [_] => Ceiling])]), [_] => Ceiling])).
 note $max_legs :: doc("rust crates/kernel/src/ledger_transaction.rs:89-101 ledger_transaction::max_legs [rules: usize-as-int] -- The most entries a transaction of the tenant may name: its declared maximum, never above the platform's (LDG-2914).").
 
 def $needs :: arrow(adt(strata.types.TenantId, []), [], arrow(adt(strata.types.LedgerTransaction, []), [], array(adt(strata.types.StateNeed, [])))).

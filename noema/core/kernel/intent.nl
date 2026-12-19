@@ -13,7 +13,7 @@ $DomainError.describe(Self) := hole(str, "crates/kernel/src/intent.rs:102").
 note $DomainError.describe :: doc("rust crates/kernel/src/intent.rs:102-104 intent::DomainError::describe [rules: extension-trait-as-functions]").
 
 def $DomainError.new :: arrow(adt(strata.types.ErrorKind, []), [], arrow(str, [], adt(strata.types.DomainError, []))).
-$DomainError.new(Kind, Message) := hole(adt(strata.types.DomainError, []), "crates/kernel/src/intent.rs:88").
+$DomainError.new(Kind, Message) := con(strata.types.DomainError, [], 'DomainError', [Kind, Message, prim(arrEmpty(adt(strata.types.Check, [])), []), con(std.Option, [adt(strata.types.StateNeed, [])], 'None', [])]).
 note $DomainError.new :: doc("rust crates/kernel/src/intent.rs:88-95 intent::DomainError::new [rules: extension-trait-as-functions, into-string-as-str]").
 
 def $DomainError.with :: arrow(adt(strata.types.DomainError, []), [], arrow(array(adt(strata.types.Check, [])), [], adt(strata.types.DomainError, []))).

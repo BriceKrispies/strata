@@ -329,7 +329,7 @@ $indexable(Object, Name) := hole(adt(strata.types.Result, [tuple(adt(strata.type
 note $indexable :: doc("rust crates/kernel/src/query_plan.rs:264-287 query_plan::indexable -- The field an index plan may use, or why not.").
 
 def $is_after :: arrow(adt(strata.types.Value, []), [], arrow(adt(strata.types.RecordId, []), [], arrow(adt(strata.types.IndexPosition, []), [], arrow(bool, [], bool)))).
-$is_after(Value, Id, After, Descending) := hole(bool, "crates/kernel/src/query_plan.rs:791").
+$is_after(Value, Id, IndexPosition(AfterValue, AfterId), Descending) := (Order is app(app(app(app(app(ref(strata.kernel.query_plan.index_cmp), Value), Id), AfterValue), AfterId), Descending), app(app(eq(ordering), Order), con(std.Ordering, [], 'Gt', []))).
 note $is_after :: doc("rust crates/kernel/src/query_plan.rs:791-793 query_plan::is_after -- Whether `(value, id)` comes after `after` in an index page's order.").
 
 def $keyable :: arrow(adt(strata.types.Value, []), [], bool).
@@ -350,7 +350,33 @@ $named_needs(Schema, Def, Params, Asked, Cursor, Stats) := hole(array(adt(strata
 note $named_needs :: doc("rust crates/kernel/src/query_plan.rs:1193-1241 query_plan::named_needs -- The state a named query read is expected to need: the window, the scan, or the first page of candidates of each stream. Nothing for a request the kernel will refuse, and nothing for a probe on `principal`, which the kernel asks for once it knows the reader.").
 
 def $operand_of :: arrow(adt(strata.types.Expr, []), [], arrow(adt(strata.types.QueryDef, []), [], option(adt(strata.kernel.query_plan.Operand, [])))).
-$operand_of(Expr, Def) := hole(option(adt(strata.kernel.query_plan.Operand, [])), "crates/kernel/src/query_plan.rs:211").
+$operand_of(Lit(V), Def) := ( app(ref(strata.kernel.query_plan.scalar), V) -> con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'Some', [con(strata.kernel.query_plan.Operand, [], 'Lit', [V])]) ; con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []) ).
+$operand_of(Param(Name), Def) := case(Def, [[_, _, _, Params, _, _, _, _, _] => ( app(app(app(ref(std.set.has, [str]), cmp(str)), Params), Name) -> con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'Some', [con(strata.kernel.query_plan.Operand, [], 'Param', [Name])]) ; con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []) )]).
+$operand_of(Principal(), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'Some', [con(strata.kernel.query_plan.Operand, [], 'Principal', [])]).
+$operand_of(Var(_, _), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
+$operand_of(Through(_, _, _), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
+$operand_of(Now(), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
+$operand_of(HasRole(_), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
+$operand_of(Not(_), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
+$operand_of(And(_), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
+$operand_of(Or(_), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
+$operand_of(Cmp(_, _, _), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
+$operand_of(In(_, _), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
+$operand_of(IsNull(_), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
+$operand_of(Len(_), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
+$operand_of(Lower(_), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
+$operand_of(Contains(_, _), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
+$operand_of(StartsWith(_, _), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
+$operand_of(IsSlug(_), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
+$operand_of(Graphemes(_), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
+$operand_of(IsEmoji(_), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
+$operand_of(AncestorOf(_, _, _, _), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
+$operand_of(If(_, _, _), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
+$operand_of(Arith(_, _, _), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
+$operand_of(MsBetween(_, _), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
+$operand_of(Duration(_, _), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
+$operand_of(Concat(_, _), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
+$operand_of(Text(_), Def) := con(std.Option, [adt(strata.kernel.query_plan.Operand, [])], 'None', []).
 note $operand_of :: doc("rust crates/kernel/src/query_plan.rs:211-218 query_plan::operand_of").
 
 def $operand_value :: arrow(adt(strata.kernel.query_plan.Operand, []), [], arrow(map(str, adt(strata.types.Value, [])), [], arrow(option(adt(strata.types.Principal, [])), [], option(adt(strata.types.Value, []))))).
@@ -366,7 +392,7 @@ $orderable(Object, Name) := hole(adt(strata.types.Result, [unit, str]), "crates/
 note $orderable :: doc("rust crates/kernel/src/query_plan.rs:494-514 query_plan::orderable -- Whether the pair index orders by `name`, or why not: `$created_at`, `$updated_at`, and an integer or time field an index may use (KRN-2920).").
 
 def $page_size :: arrow(adt(strata.types.QueryDef, []), [], arrow(option(u32), [], adt(strata.types.Result, [u32, adt(strata.types.DomainError, [])]))).
-$page_size(Def, Asked) := hole(adt(strata.types.Result, [u32, adt(strata.types.DomainError, [])]), "crates/kernel/src/query_plan.rs:1163").
+$page_size(Def, Asked) := case(Def, [[_, _, _, _, _, Limit, _, _, _] => (Size is case(Asked, [[] => case(Limit, [[] => app(ref(strata.kernel.limits.DEFAULT_PAGE_SIZE), lit(unit)), [L] => L]), [A] => A]), Max is app(ref(strata.kernel.limits.MAX_PAGE_SIZE), lit(unit)), ( prim(iCmp(eq, u32), [Size, lit(u32(0))]) -> con(strata.types.Result, [u32, adt(strata.types.DomainError, [])], 'Err', [con(strata.types.DomainError, [], 'DomainError', [con(strata.types.ErrorKind, [], 'InvalidIntent', []), lit(str("a page size is at least 1")), prim(arrEmpty(adt(strata.types.Check, [])), []), con(std.Option, [adt(strata.types.StateNeed, [])], 'None', [])])]) ; ( prim(iCmp(gt, u32), [Size, Max]) -> con(strata.types.Result, [u32, adt(strata.types.DomainError, [])], 'Err', [con(strata.types.DomainError, [], 'DomainError', [con(strata.types.ErrorKind, [], 'LimitExceeded', []), prim(strAppend, [lit(str("a page size of ")), prim(strAppend, [prim(strOfInt, [prim(iToInt(u32), [Size])]), prim(strAppend, [lit(str(" is more than the maximum of ")), prim(strOfInt, [prim(iToInt(u32), [Max])])])])]), prim(arrEmpty(adt(strata.types.Check, [])), []), con(std.Option, [adt(strata.types.StateNeed, [])], 'None', [])])]) ; con(strata.types.Result, [u32, adt(strata.types.DomainError, [])], 'Ok', [Size]) ) )) ]).
 note $page_size :: doc("rust crates/kernel/src/query_plan.rs:1163-1181 query_plan::page_size -- The page size of a named query read (KRN-1285): the one the request names, else the one the query declares, else the default.").
 
 def $pair_page :: arrow(array(adt(strata.types.Record, [])), [], arrow(adt(strata.types.FieldId, []), [], arrow(adt(strata.types.Value, []), [], arrow(str, [], arrow(bool, [], arrow(option(adt(strata.types.IndexPosition, [])), [], arrow(u32, [], array(adt(strata.types.Record, []))))))))).
@@ -494,6 +520,6 @@ $within(Value, Lower, Upper) := case(Lower, [[LV, LI] => case(Upper, [[UV, UI] =
 note $within :: doc("rust crates/kernel/src/query_plan.rs:758-770 query_plan::within -- Whether `value` lies between the bounds, in `Value`'s order.").
 
 def $wrong_cursor :: arrow(unit, [], adt(strata.types.DomainError, [])).
-$wrong_cursor(Unit) := hole(adt(strata.types.DomainError, []), "crates/kernel/src/query_plan.rs:1183").
+$wrong_cursor(Unit) := con(strata.types.DomainError, [], 'DomainError', [con(strata.types.ErrorKind, [], 'InvalidIntent', []), lit(str("the cursor is not one this query issued")), prim(arrEmpty(adt(strata.types.Check, [])), []), con(std.Option, [adt(strata.types.StateNeed, [])], 'None', [])]).
 note $wrong_cursor :: doc("rust crates/kernel/src/query_plan.rs:1183-1188 query_plan::wrong_cursor").
 

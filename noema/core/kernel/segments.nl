@@ -147,7 +147,7 @@ $MIN_REFRESH_SECONDS(Unit) := lit(u32(60)).
 note $MIN_REFRESH_SECONDS :: doc("rust crates/kernel/src/segments.rs:82-82 segments::MIN_REFRESH_SECONDS [rules: const-as-unit-arrow] -- The shortest and longest refresh interval of a time-dependent predicate (SEG-017).").
 
 def $Reads.field_names :: arrow(adt(strata.kernel.segments.Reads, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], array(str))).
-$Reads.field_names(Self, Subject) := hole(array(str), "crates/kernel/src/segments.rs:620").
+$Reads.field_names(Self, Subject) := case(Self, [[SF, _, Hops, _, _, _] => case(Subject, [[SN] => app(ref(std.set.elements, [str]), app(app(ref(std.set.of_array, [str]), cmp(str)), prim(arrFold(adt(std.Tuple2, [adt(strata.types.FieldId, []), adt(std.Tuple2, [adt(strata.types.ObjectTypeId, []), set(adt(strata.types.FieldId, []))])]), array(str)), [app(ref(std.map.entries, [adt(strata.types.FieldId, []), adt(std.Tuple2, [adt(strata.types.ObjectTypeId, []), set(adt(strata.types.FieldId, []))])]), Hops), prim(arrMap(adt(strata.types.FieldId, []), str), [app(ref(std.set.elements, [adt(strata.types.FieldId, [])]), SF), fn(_, F, adt(strata.types.FieldId, []), [], str, case(F, [[FN] => prim(strAppend, [prim(strAppend, [SN, lit(str("."))]), FN])]))]), fn(_, Acc, array(str), [], arrow(adt(std.Tuple2, [adt(strata.types.FieldId, []), adt(std.Tuple2, [adt(strata.types.ObjectTypeId, []), set(adt(strata.types.FieldId, []))])]), [], array(str)), fn(_, E, adt(std.Tuple2, [adt(strata.types.FieldId, []), adt(std.Tuple2, [adt(strata.types.ObjectTypeId, []), set(adt(strata.types.FieldId, []))])]), [], array(str), case(E, [[R, Pair] => case(R, [[RN] => case(Pair, [[Obj, Fs] => case(Obj, [[ON] => app(app(ref(std.array.concat, [str]), ( prim(boolNot, [app(app(app(ref(std.set.has, [adt(strata.types.FieldId, [])]), cmp(adt(strata.types.FieldId, []))), SF), R)]) -> prim(arrPush(str), [Acc, prim(strAppend, [prim(strAppend, [SN, lit(str("."))]), RN])]) ; Acc )), prim(arrMap(adt(strata.types.FieldId, []), str), [app(ref(std.set.elements, [adt(strata.types.FieldId, [])]), Fs), fn(_, F2, adt(strata.types.FieldId, []), [], str, case(F2, [[FN2] => prim(strAppend, [prim(strAppend, [ON, lit(str("."))]), FN2])]))]))])])])])))])))])]).
 note $Reads.field_names :: doc("rust crates/kernel/src/segments.rs:620-635 segments::Reads::field_names -- Every (object type, field) it reads, as `object.field`.").
 
 def $Reads.objects :: arrow(adt(strata.kernel.segments.Reads, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], set(adt(strata.types.ObjectTypeId, [])))).
@@ -211,33 +211,35 @@ $SegmentWrite.merge(Self, Other) := hole(adt(strata.kernel.segments.SegmentWrite
 note $SegmentWrite.merge :: doc("rust crates/kernel/src/segments.rs:309-326 segments::SegmentWrite::merge [rules: mut-threading] -- Both writes, as one.").
 
 def $affine :: arrow(adt(strata.types.Expr, []), [], bool).
-$affine(Lit(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 Lit").
-$affine(Var(Scope, Field)) := hole(bool, "crates/kernel/src/segments.rs:687 Var").
-$affine(Through(Scope, Reference, Field)) := hole(bool, "crates/kernel/src/segments.rs:687 Through").
-$affine(Param(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 Param").
-$affine(Now()) := hole(bool, "crates/kernel/src/segments.rs:682 Now").
-$affine(Principal()) := hole(bool, "crates/kernel/src/segments.rs:687 Principal").
-$affine(HasRole(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 HasRole").
-$affine(Not(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 Not").
-$affine(And(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 And").
-$affine(Or(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 Or").
-$affine(Cmp(Op, Left, Right)) := hole(bool, "crates/kernel/src/segments.rs:687 Cmp").
-$affine(In(Item, List)) := hole(bool, "crates/kernel/src/segments.rs:687 In").
-$affine(IsNull(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 IsNull").
-$affine(Len(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 Len").
-$affine(Lower(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 Lower").
-$affine(Contains(Haystack, Needle)) := hole(bool, "crates/kernel/src/segments.rs:687 Contains").
-$affine(StartsWith(Text, Prefix)) := hole(bool, "crates/kernel/src/segments.rs:687 StartsWith").
-$affine(IsSlug(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 IsSlug").
-$affine(Graphemes(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 Graphemes").
-$affine(IsEmoji(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 IsEmoji").
-$affine(AncestorOf(X, Y, Object, Via)) := hole(bool, "crates/kernel/src/segments.rs:687 AncestorOf").
-$affine(If(Condition, Then, Else)) := hole(bool, "crates/kernel/src/segments.rs:687 If").
-$affine(Arith(Op, Left, Right)) := hole(bool, "crates/kernel/src/segments.rs:683 Arith").
-$affine(MsBetween(From, To)) := hole(bool, "crates/kernel/src/segments.rs:687 MsBetween").
-$affine(Duration(Unit, Amount)) := hole(bool, "crates/kernel/src/segments.rs:687 Duration").
-$affine(Concat(Left, Right)) := hole(bool, "crates/kernel/src/segments.rs:687 Concat").
-$affine(Text(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 Text").
+$affine(Lit(Value)) := lit(bool(false)).
+$affine(Var(Scope, Field)) := lit(bool(false)).
+$affine(Through(Scope, Reference, Field)) := lit(bool(false)).
+$affine(Param(Value)) := lit(bool(false)).
+$affine(Now()) := lit(bool(true)).
+$affine(Principal()) := lit(bool(false)).
+$affine(HasRole(Value)) := lit(bool(false)).
+$affine(Not(Value)) := lit(bool(false)).
+$affine(And(Value)) := lit(bool(false)).
+$affine(Or(Value)) := lit(bool(false)).
+$affine(Cmp(Op, Left, Right)) := lit(bool(false)).
+$affine(In(Item, List)) := lit(bool(false)).
+$affine(IsNull(Value)) := lit(bool(false)).
+$affine(Len(Value)) := lit(bool(false)).
+$affine(Lower(Value)) := lit(bool(false)).
+$affine(Contains(Haystack, Needle)) := lit(bool(false)).
+$affine(StartsWith(Text, Prefix)) := lit(bool(false)).
+$affine(IsSlug(Value)) := lit(bool(false)).
+$affine(Graphemes(Value)) := lit(bool(false)).
+$affine(IsEmoji(Value)) := lit(bool(false)).
+$affine(AncestorOf(X, Y, Object, Via)) := lit(bool(false)).
+$affine(If(Condition, Then, Else)) := lit(bool(false)).
+$affine(Arith(Add(), Left, Right)) := prim(boolOr, [prim(boolAnd, [app(ref(strata.kernel.segments.affine), Left), prim(boolNot, [app(ref(strata.kernel.segments.reads_now), Right)])]), prim(boolAnd, [app(ref(strata.kernel.segments.affine), Right), prim(boolNot, [app(ref(strata.kernel.segments.reads_now), Left)])])]).
+$affine(Arith(Sub(), Left, Right)) := prim(boolAnd, [app(ref(strata.kernel.segments.affine), Left), prim(boolNot, [app(ref(strata.kernel.segments.reads_now), Right)])]).
+$affine(Arith(Mul(), Left, Right)) := lit(bool(false)).
+$affine(MsBetween(From, To)) := lit(bool(false)).
+$affine(Duration(Unit, Amount)) := lit(bool(false)).
+$affine(Concat(Left, Right)) := lit(bool(false)).
+$affine(Text(Value)) := lit(bool(false)).
 note $affine :: doc("rust crates/kernel/src/segments.rs:680-689 segments::affine -- Whether an expression is `now` moved by an amount that does not read the time: `now`, `now + x`, `x + now` or `now - x`.").
 
 def $after_map :: arrow(array(tuple(option(adt(strata.types.Record, [])), option(adt(strata.types.Record, [])))), [], map(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.RecordId, [])), option(adt(strata.types.Record, [])))).
@@ -253,7 +255,9 @@ $batch_current(Catalog, Batch) := case(Batch, [[BSeg, _, BVer, _, _, _, _] => ap
 note $batch_current :: doc("rust crates/kernel/src/segments.rs:2222-2226 segments::batch_current -- Whether a batch is of the current version of its segment: a batch of a superseded version writes nothing (SEG-025).").
 
 def $batch_load :: arrow(adt(strata.kernel.segments.Segment, []), [], arrow(adt(strata.kernel.segments.Batch, []), [], arrow(adt(strata.types.Timestamp, []), [], adt(strata.kernel.segments.BatchLoad, [])))).
-$batch_load(Segment, Batch, Now) := hole(adt(strata.kernel.segments.BatchLoad, []), "crates/kernel/src/segments.rs:2229").
+$batch_load(Segment, Batch(_, All(), _, After, _, _, _), Now) := case(Segment, [[_, _, Subj, _, _, _, _, _, _, _, _, _, _, _] => con(strata.kernel.segments.BatchLoad, [], 'Page', [Subj, After, prim(iOfInt(u32), [prim(intAdd, [app(ref(strata.kernel.segments.BATCH), lit(unit)), lit(int(1))])])])]).
+$batch_load(Segment, Batch(_, Referencing(Field, Record), _, After, _, _, _), Now) := case(Segment, [[_, _, Subj, _, _, _, _, _, _, _, _, _, _, _] => con(strata.kernel.segments.BatchLoad, [], 'Referencing', [Subj, Field, Record, After, prim(iOfInt(u32), [prim(intAdd, [app(ref(strata.kernel.segments.BATCH), lit(unit)), lit(int(1))])])])]).
+$batch_load(Segment, Batch(_, Due(), _, _, _, _, _), Now) := case(Segment, [[SegId, _, _, _, _, _, _, _, _, _, _, _, _, _] => con(strata.kernel.segments.BatchLoad, [], 'Due', [SegId, Now, prim(iOfInt(u32), [prim(intAdd, [app(ref(strata.kernel.segments.BATCH), lit(unit)), lit(int(1))])])])]) .
 note $batch_load :: doc("rust crates/kernel/src/segments.rs:2229-2250 segments::batch_load -- What a batch loads: one more than a batch, so that it knows whether another follows.").
 
 def $batch_targets :: arrow(array(adt(strata.kernel.segments.Segment, [])), [], arrow(adt(strata.kernel.segments.Batch, []), [], arrow(array(adt(strata.types.Record, [])), [], arrow(array(adt(strata.kernel.segments.Wake, [])), [], arrow(adt(strata.types.Timestamp, []), [], tuple(array(adt(strata.kernel.segments.Target, [])), adt(strata.kernel.segments.BatchChange, []))))))).
@@ -325,33 +329,33 @@ $holds_capability(Tenant, Principal, Name) := hole(bool, "crates/kernel/src/segm
 note $holds_capability :: doc("rust crates/kernel/src/segments.rs:973-979 segments::holds_capability -- Whether a principal holds a capability; the owner holds every one.").
 
 def $indexable :: arrow(adt(strata.types.Expr, []), [], bool).
-$indexable(Lit(Value)) := hole(bool, "crates/kernel/src/segments.rs:706 Lit").
-$indexable(Var(Scope, Field)) := hole(bool, "crates/kernel/src/segments.rs:706 Var").
-$indexable(Through(Scope, Reference, Field)) := hole(bool, "crates/kernel/src/segments.rs:706 Through").
-$indexable(Param(Value)) := hole(bool, "crates/kernel/src/segments.rs:706 Param").
-$indexable(Now()) := hole(bool, "crates/kernel/src/segments.rs:695 Now").
-$indexable(Principal()) := hole(bool, "crates/kernel/src/segments.rs:706 Principal").
-$indexable(HasRole(Value)) := hole(bool, "crates/kernel/src/segments.rs:706 HasRole").
-$indexable(Not(Value)) := hole(bool, "crates/kernel/src/segments.rs:715 Not").
-$indexable(And(Value)) := hole(bool, "crates/kernel/src/segments.rs:716 And").
-$indexable(Or(Value)) := hole(bool, "crates/kernel/src/segments.rs:716 Or").
-$indexable(Cmp(Op, Left, Right)) := hole(bool, "crates/kernel/src/segments.rs:696 Cmp").
-$indexable(In(Item, List)) := hole(bool, "crates/kernel/src/segments.rs:723 In").
-$indexable(IsNull(Value)) := hole(bool, "crates/kernel/src/segments.rs:715 IsNull").
-$indexable(Len(Value)) := hole(bool, "crates/kernel/src/segments.rs:715 Len").
-$indexable(Lower(Value)) := hole(bool, "crates/kernel/src/segments.rs:715 Lower").
-$indexable(Contains(Haystack, Needle)) := hole(bool, "crates/kernel/src/segments.rs:723 Contains").
-$indexable(StartsWith(Text, Prefix)) := hole(bool, "crates/kernel/src/segments.rs:723 StartsWith").
-$indexable(IsSlug(Value)) := hole(bool, "crates/kernel/src/segments.rs:715 IsSlug").
-$indexable(Graphemes(Value)) := hole(bool, "crates/kernel/src/segments.rs:715 Graphemes").
-$indexable(IsEmoji(Value)) := hole(bool, "crates/kernel/src/segments.rs:715 IsEmoji").
-$indexable(AncestorOf(X, Y, Object, Via)) := hole(bool, "crates/kernel/src/segments.rs:717 AncestorOf").
-$indexable(If(Condition, Then, Else)) := hole(bool, "crates/kernel/src/segments.rs:724 If").
-$indexable(Arith(Op, Left, Right)) := hole(bool, "crates/kernel/src/segments.rs:723 Arith").
-$indexable(MsBetween(From, To)) := hole(bool, "crates/kernel/src/segments.rs:723 MsBetween").
-$indexable(Duration(Unit, Amount)) := hole(bool, "crates/kernel/src/segments.rs:715 Duration").
-$indexable(Concat(Left, Right)) := hole(bool, "crates/kernel/src/segments.rs:723 Concat").
-$indexable(Text(Value)) := hole(bool, "crates/kernel/src/segments.rs:715 Text").
+$indexable(Lit(Value)) := lit(bool(true)).
+$indexable(Var(Scope, Field)) := lit(bool(true)).
+$indexable(Through(Scope, Reference, Field)) := lit(bool(true)).
+$indexable(Param(Value)) := lit(bool(true)).
+$indexable(Now()) := lit(bool(false)).
+$indexable(Principal()) := lit(bool(true)).
+$indexable(HasRole(Value)) := lit(bool(true)).
+$indexable(Not(Value)) := app(ref(strata.kernel.segments.indexable), Value).
+$indexable(And(Value)) := app(app(ref(std.array.all, [adt(strata.types.Expr, [])]), ref(strata.kernel.segments.indexable)), Value).
+$indexable(Or(Value)) := app(app(ref(std.array.all, [adt(strata.types.Expr, [])]), ref(strata.kernel.segments.indexable)), Value).
+$indexable(Cmp(Op, Left, Right)) := prim(boolOr, [prim(boolOr, [prim(boolAnd, [app(ref(strata.kernel.segments.affine), Left), prim(boolNot, [app(ref(strata.kernel.segments.reads_now), Right)])]), prim(boolAnd, [app(ref(strata.kernel.segments.affine), Right), prim(boolNot, [app(ref(strata.kernel.segments.reads_now), Left)])])]), prim(boolAnd, [app(ref(strata.kernel.segments.indexable), Left), app(ref(strata.kernel.segments.indexable), Right)])]).
+$indexable(In(Item, List)) := prim(boolAnd, [app(ref(strata.kernel.segments.indexable), Item), app(ref(strata.kernel.segments.indexable), List)]).
+$indexable(IsNull(Value)) := app(ref(strata.kernel.segments.indexable), Value).
+$indexable(Len(Value)) := app(ref(strata.kernel.segments.indexable), Value).
+$indexable(Lower(Value)) := app(ref(strata.kernel.segments.indexable), Value).
+$indexable(Contains(Haystack, Needle)) := prim(boolAnd, [app(ref(strata.kernel.segments.indexable), Haystack), app(ref(strata.kernel.segments.indexable), Needle)]).
+$indexable(StartsWith(Text, Prefix)) := prim(boolAnd, [app(ref(strata.kernel.segments.indexable), Text), app(ref(strata.kernel.segments.indexable), Prefix)]).
+$indexable(IsSlug(Value)) := app(ref(strata.kernel.segments.indexable), Value).
+$indexable(Graphemes(Value)) := app(ref(strata.kernel.segments.indexable), Value).
+$indexable(IsEmoji(Value)) := app(ref(strata.kernel.segments.indexable), Value).
+$indexable(AncestorOf(X, Y, Object, Via)) := lit(bool(false)).
+$indexable(If(Condition, Then, Else)) := prim(boolAnd, [app(ref(strata.kernel.segments.indexable), Condition), prim(boolAnd, [app(ref(strata.kernel.segments.indexable), Then), app(ref(strata.kernel.segments.indexable), Else)])]).
+$indexable(Arith(Op, Left, Right)) := prim(boolAnd, [app(ref(strata.kernel.segments.indexable), Left), app(ref(strata.kernel.segments.indexable), Right)]).
+$indexable(MsBetween(From, To)) := prim(boolAnd, [app(ref(strata.kernel.segments.indexable), From), app(ref(strata.kernel.segments.indexable), To)]).
+$indexable(Duration(Unit, Amount)) := app(ref(strata.kernel.segments.indexable), Amount).
+$indexable(Concat(Left, Right)) := prim(boolAnd, [app(ref(strata.kernel.segments.indexable), Left), app(ref(strata.kernel.segments.indexable), Right)]).
+$indexable(Text(Value)) := app(ref(strata.kernel.segments.indexable), Value).
 note $indexable :: doc("rust crates/kernel/src/segments.rs:693-726 segments::indexable -- Whether every read of the time is one side of a comparison whose other side does not read the time (D-6555), so that each evaluation also gives the next instant the value can change.").
 
 def $invalid :: arrow(str, [], arrow(array(adt(strata.types.Check, [])), [], adt(strata.types.DomainError, []))).
@@ -375,7 +379,9 @@ $members_page(State, Reader, Segment, Rows, Limit, Now) := hole(adt(strata.types
 note $members_page :: doc("rust crates/kernel/src/segments.rs:2489-2531 segments::members_page [rules: usize-as-int] -- One page of the members of a segment as a reader is shown it (CT-292): of `rows` (a page of memberships in principal order from the store), those whose subject records the reader may read; `state` covers the subject record of each (`StateNeed::ByField` of the principal field). The next cursor is the last person examined when the page was full.").
 
 def $my_segments :: arrow(array(adt(strata.kernel.segments.Segment, [])), [], arrow(adt(strata.types.Principal, []), [], arrow(array(adt(strata.kernel.segments.Membership, [])), [], adt(strata.types.Result, [array(adt(strata.types.SegmentSummary, [])), adt(strata.types.DomainError, [])])))).
-$my_segments(Catalog, Caller, Memberships) := hole(adt(strata.types.Result, [array(adt(strata.types.SegmentSummary, [])), adt(strata.types.DomainError, [])]), "crates/kernel/src/segments.rs:2635").
+$my_segments(Catalog, System(), Memberships) := con(strata.types.Result, [array(adt(strata.types.SegmentSummary, [])), adt(strata.types.DomainError, [])], 'Err', [app(app(ref(strata.kernel.intent.DomainError.new), con(strata.types.ErrorKind, [], 'Unauthorized', [])), prim(strAppend, [app(ref(strata.kernel.segments.SEGMENTS_READ_OWN), lit(unit)), lit(str(" is held by signed-in persons"))]))]).
+$my_segments(Catalog, Anonymous(), Memberships) := con(strata.types.Result, [array(adt(strata.types.SegmentSummary, [])), adt(strata.types.DomainError, [])], 'Err', [app(app(ref(strata.kernel.intent.DomainError.new), con(strata.types.ErrorKind, [], 'Unauthorized', [])), prim(strAppend, [app(ref(strata.kernel.segments.SEGMENTS_READ_OWN), lit(unit)), lit(str(" is held by signed-in persons"))]))]).
+$my_segments(Catalog, User(Person), Memberships) := con(strata.types.Result, [array(adt(strata.types.SegmentSummary, [])), adt(strata.types.DomainError, [])], 'Ok', [prim(arrFold(adt(strata.kernel.segments.Membership, []), array(adt(strata.types.SegmentSummary, []))), [app(app(ref(std.array.filter, [adt(strata.kernel.segments.Membership, [])]), fn(_, M0, adt(strata.kernel.segments.Membership, []), [], bool, case(M0, [[_, P, _, _] => app(app(eq(adt(strata.types.PrincipalId, [])), P), Person)]))), Memberships), prim(arrEmpty(adt(strata.types.SegmentSummary, [])), []), fn(_, Acc, array(adt(strata.types.SegmentSummary, [])), [], arrow(adt(strata.kernel.segments.Membership, []), [], array(adt(strata.types.SegmentSummary, []))), fn(_, M, adt(strata.kernel.segments.Membership, []), [], array(adt(strata.types.SegmentSummary, [])), case(M, [[MSeg, _, _, Since] => (Found is app(app(ref(std.array.filter, [adt(strata.kernel.segments.Segment, [])]), fn(_, S, adt(strata.kernel.segments.Segment, []), [], bool, case(S, [[Id, _, _, _, _, _, _, _, _, _, Vis, _, _, _] => prim(boolAnd, [app(app(eq(adt(strata.types.SegmentId, [])), Id), MSeg), Vis])]))), Catalog), ( prim(intLt, [lit(int(0)), prim(arrLen(adt(strata.kernel.segments.Segment, [])), [Found])]) -> (First is prim(arrGet(adt(strata.kernel.segments.Segment, [])), [Found, lit(int(0))]), case(First, [[Id2, Name, _, _, _, _, _, _, _, _, _, _, _, _] => prim(arrPush(adt(strata.types.SegmentSummary, [])), [Acc, con(strata.types.SegmentSummary, [], 'SegmentSummary', [Id2, Name, Since])])])) ; Acc ))])))])]).
 note $my_segments :: doc("rust crates/kernel/src/segments.rs:2635-2660 segments::my_segments -- The segments marked visible to members that a signed-in person belongs to (CT-813, SEG-1540), from the person's memberships. Every signed-in person holds `segments-read-own` (D-6555); an anonymous caller is refused.").
 
 def $needs_for :: arrow(array(adt(strata.kernel.segments.Segment, [])), [], arrow(adt(strata.types.State, []), [], arrow(array(adt(strata.kernel.segments.Target, [])), [], array(adt(strata.types.StateNeed, []))))).
@@ -475,7 +481,7 @@ $schema_change_problems(Catalog, Old, New) := hole(array(str), "crates/kernel/sr
 note $schema_change_problems :: doc("rust crates/kernel/src/segments.rs:1356-1404 segments::schema_change_problems -- The problems a schema change would give the segments of a tenant (SEG-006): a field a segment names, or the principal field it is listed by, that the new schema removes or retypes.").
 
 def $segment_id_of :: arrow(array(u8), [], adt(strata.types.SegmentId, [])).
-$segment_id_of(Bytes) := hole(adt(strata.types.SegmentId, []), "crates/kernel/src/segments.rs:575").
+$segment_id_of(Bytes) := (Hex is prim(arrFold(u8, str), [Bytes, lit(str("")), fn(_, Acc, str, [], arrow(u8, [], str), fn(_, B, u8, [], str, (Bi is prim(iToInt(u8), [B]), prim(strAppend, [prim(strAppend, [Acc, prim(strSlice, [lit(str("0123456789abcdef")), prim(intDiv, [Bi, lit(int(16))]), lit(int(1))])]), prim(strSlice, [lit(str("0123456789abcdef")), prim(intMod, [Bi, lit(int(16))]), lit(int(1))])]))))]), con(strata.types.SegmentId, [], 'SegmentId', [con(strata.types.Uuid, [], 'Uuid', [prim(strAppend, [prim(strAppend, [prim(strAppend, [prim(strAppend, [prim(strAppend, [prim(strAppend, [prim(strAppend, [prim(strAppend, [prim(strSlice, [Hex, lit(int(0)), lit(int(8))]), lit(str("-"))]), prim(strSlice, [Hex, lit(int(8)), lit(int(4))])]), lit(str("-"))]), prim(strSlice, [Hex, lit(int(12)), lit(int(4))])]), lit(str("-"))]), prim(strSlice, [Hex, lit(int(16)), lit(int(4))])]), lit(str("-"))]), prim(strSlice, [Hex, lit(int(20)), lit(int(12))])])])])).
 note $segment_id_of :: doc("rust crates/kernel/src/segments.rs:575-587 segments::segment_id_of -- A segment-id from its sixteen bytes. The kernel has no uuid dependency of its own, so the id is written in its text form and decoded as the generated type decodes it.").
 
 def $skip_refresh :: arrow(adt(strata.kernel.segments.Segment, []), [], arrow(adt(strata.types.Timestamp, []), [], adt(strata.kernel.segments.SegmentWrite, []))).

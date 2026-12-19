@@ -41,7 +41,7 @@ $Verify.values(Self) := hole(map(tuple(option(adt(strata.types.Value, [])), opti
 note $Verify.values :: doc("rust crates/kernel/src/summary_check.rs:215-246 summary_check::Verify::values [rules: alias-expanded]").
 
 def $bucket_of :: arrow(adt(strata.types.TimeBucket, []), [], arrow(i64, [], i64)).
-$bucket_of(Bucket, At) := hole(i64, "crates/kernel/src/summary_check.rs:95").
+$bucket_of(Bucket, At) := case(Bucket, [[Un, OffsetMinutes, WeekStart] => (Clamped is app(app(ref(std.int.max), prim(intNeg, [lit(int(1440))])), app(app(ref(std.int.min), lit(int(1440))), case(OffsetMinutes, [[] => lit(int(0)), [Om] => prim(iToInt(i64), [Om])]))), OffsetI is prim(intMul, [Clamped, lit(int(60000))]), LocalI is app(app(ref(std.int.max), prim(intNeg, [lit(int(9223372036854775808))])), app(app(ref(std.int.min), lit(int(9223372036854775807))), prim(intAdd, [prim(iToInt(i64), [At]), OffsetI]))), DayMs is prim(iToInt(i64), [app(ref(strata.kernel.summary_check.DAY_MS), lit(unit))]), DayI is app(app(ref(std.int.div_euclid), LocalI), DayMs), FirstI is case(Un, [[] => DayI, [] => (Wk is case(WeekStart, [[] => lit(int(0)), [Wd] => app(app(ref(std.int.min), prim(iToInt(u32), [Wd])), lit(int(6)))]), Mon is app(app(ref(std.int.rem_euclid), prim(intAdd, [DayI, lit(int(3))])), lit(int(7))), prim(intSub, [DayI, app(app(ref(std.int.rem_euclid), prim(intSub, [Mon, Wk])), lit(int(7)))])), [] => prim(iToInt(i64), [app(ref(strata.kernel.summary_check.month_start), prim(iOfInt(i64), [DayI]))])]), ProdI is app(app(ref(std.int.max), prim(intNeg, [lit(int(9223372036854775808))])), app(app(ref(std.int.min), lit(int(9223372036854775807))), prim(intMul, [FirstI, lit(int(86400000))]))), ResI is app(app(ref(std.int.max), prim(intNeg, [lit(int(9223372036854775808))])), app(app(ref(std.int.min), lit(int(9223372036854775807))), prim(intSub, [ProdI, OffsetI]))), prim(iOfInt(i64), [ResI]))]).
 note $bucket_of :: doc("rust crates/kernel/src/summary_check.rs:95-109 summary_check::bucket_of -- The start in UTC of the bucket a time falls in.").
 
 def $is_leap :: arrow(i64, [], bool).
@@ -53,7 +53,7 @@ $leaps_before(Y) := Y1 is prim(iBin(subChecked, i64), [Y, lit(i64(1))]), prim(iB
 note $leaps_before :: doc("rust crates/kernel/src/summary_check.rs:65-68 summary_check::leaps_before -- Leap days in the years `1970..y` (negative before 1970).").
 
 def $month_days :: arrow(i64, [], arrow(int, [], i64)).
-$month_days(Y, M) := hole(i64, "crates/kernel/src/summary_check.rs:55").
+$month_days(Y, M) := ( prim(boolAnd, [prim(intEq, [M, lit(int(1))]), app(ref(strata.kernel.summary_check.is_leap), Y)]) -> lit(i64(29)) ; ( prim(intEq, [M, lit(int(0))]) -> lit(i64(31)) ; ( prim(intEq, [M, lit(int(1))]) -> lit(i64(28)) ; ( prim(intEq, [M, lit(int(2))]) -> lit(i64(31)) ; ( prim(intEq, [M, lit(int(3))]) -> lit(i64(30)) ; ( prim(intEq, [M, lit(int(4))]) -> lit(i64(31)) ; ( prim(intEq, [M, lit(int(5))]) -> lit(i64(30)) ; ( prim(intEq, [M, lit(int(6))]) -> lit(i64(31)) ; ( prim(intEq, [M, lit(int(7))]) -> lit(i64(31)) ; ( prim(intEq, [M, lit(int(8))]) -> lit(i64(30)) ; ( prim(intEq, [M, lit(int(9))]) -> lit(i64(31)) ; ( prim(intEq, [M, lit(int(10))]) -> lit(i64(30)) ; ( prim(intEq, [M, lit(int(11))]) -> lit(i64(31)) ; fail(i64, "index out of bounds") ))))))))))))).
 note $month_days :: doc("rust crates/kernel/src/summary_check.rs:55-62 summary_check::month_days [rules: usize-as-int]").
 
 def $month_start :: arrow(i64, [], i64).
