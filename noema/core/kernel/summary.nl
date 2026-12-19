@@ -13,7 +13,7 @@ $Acc.add(Self, Other) := case(Self, [[C1, V1, S1, M1] => case(Other, [[C2, V2, S
 note $Acc.add :: doc("rust crates/kernel/src/summary.rs:270-281 summary::Acc::add [rules: mut-threading]").
 
 def $Acc.group :: arrow(adt(strata.kernel.summary.Acc, []), [], arrow(array(adt(strata.types.Value, [])), [], adt(strata.types.SummaryGroup, []))).
-$Acc.group(Self, Key) := hole(adt(strata.types.SummaryGroup, []), "crates/kernel/src/summary.rs:296").
+$Acc.group(Self, Key) := case(Self, [[Cn, Vd, Sm, Vs] => con(strata.types.SummaryGroup, [], 'SummaryGroup', [Key, (Ng1 is prim(iToInt(i128), [Cn]), ( prim(intLt, [Ng1, prim(intNeg, [lit(int(9223372036854775808))])]) -> prim(iOfInt(i64), [prim(intNeg, [lit(int(9223372036854775808))])]) ; ( prim(intLt, [lit(int(9223372036854775807)), Ng1]) -> prim(iOfInt(i64), [lit(int(9223372036854775807))]) ; prim(iOfInt(i64), [Ng1]) ) )), (Ng2 is prim(iToInt(i128), [Vd]), ( prim(intLt, [Ng2, prim(intNeg, [lit(int(9223372036854775808))])]) -> prim(iOfInt(i64), [prim(intNeg, [lit(int(9223372036854775808))])]) ; ( prim(intLt, [lit(int(9223372036854775807)), Ng2]) -> prim(iOfInt(i64), [lit(int(9223372036854775807))]) ; prim(iOfInt(i64), [Ng2]) ) )), prim(strOfInt, [prim(iToInt(i128), [Sm])]), prim(arrMap(adt(std.Tuple2, [adt(strata.types.Value, []), i128]), adt(strata.types.SummaryCount, [])), [app(ref(std.map.entries, [adt(strata.types.Value, []), i128]), Vs), fn(_, Ex, adt(std.Tuple2, [adt(strata.types.Value, []), i128]), [], adt(strata.types.SummaryCount, []), case(Ex, [[Vx, Nx] => con(strata.types.SummaryCount, [], 'SummaryCount', [Vx, (Ng3 is prim(iToInt(i128), [Nx]), ( prim(intLt, [Ng3, prim(intNeg, [lit(int(9223372036854775808))])]) -> prim(iOfInt(i64), [prim(intNeg, [lit(int(9223372036854775808))])]) ; ( prim(intLt, [lit(int(9223372036854775807)), Ng3]) -> prim(iOfInt(i64), [lit(int(9223372036854775807))]) ; prim(iOfInt(i64), [Ng3]) ) ))])]))])])]).
 note $Acc.group :: doc("rust crates/kernel/src/summary.rs:296-312 summary::Acc::group").
 
 def $Acc.is_zero :: arrow(adt(strata.kernel.summary.Acc, []), [], bool).
@@ -57,7 +57,7 @@ $Recount.object(Self) := hole(adt(strata.types.ObjectTypeId, []), "crates/kernel
 note $Recount.object :: doc("rust crates/kernel/src/summary.rs:1040-1042 summary::Recount::object").
 
 def $admitted :: arrow(adt(strata.types.Record, []), [], arrow(adt(strata.types.FieldId, []), [], arrow(map(adt(strata.types.FieldId, []), adt(strata.types.FieldType, [])), [], option(adt(strata.types.Value, []))))).
-$admitted(Record, Field, Types) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/summary.rs:158").
+$admitted(Record, Field, Types) := (V0 is app(app(ref(strata.kernel.state.Record.get), Record), Field), ( app(ref(strata.kernel.types.Value.is_null), V0) -> con(std.Option, [adt(strata.types.Value, [])], 'None', []) ; case(app(app(app(ref(std.map.get, [adt(strata.types.FieldId, []), adt(strata.types.FieldType, [])]), cmp(adt(strata.types.FieldId, []))), Types), Field), [[] => con(std.Option, [adt(strata.types.Value, [])], 'None', []), [Ty] => ( app(app(ref(strata.kernel.types.FieldType.admits), Ty), V0) -> con(std.Option, [adt(strata.types.Value, [])], 'Some', [V0]) ; con(std.Option, [adt(strata.types.Value, [])], 'None', []) )]) )).
 note $admitted :: doc("rust crates/kernel/src/summary.rs:158-168 summary::admitted -- The value a record holds in a field when its declared type admits it, as [`crate::aggregates`] reads it.").
 
 def $answer :: arrow(adt(strata.types.State, []), [], arrow(adt(strata.types.AggregateRequest, []), [], arrow(adt(strata.types.Context, []), [], option(adt(strata.types.Result, [adt(strata.types.AggregateResult, []), adt(strata.types.DomainError, [])]))))).
@@ -77,7 +77,7 @@ $build_in_commit(Lookup, Schema, Key, Written) := hole(option(tuple(adt(strata.t
 note $build_in_commit :: doc("rust crates/kernel/src/summary.rs:605-624 summary::build_in_commit [rules: usize-as-int] -- The summary computed in a schema-change commit from the records of its type as the commit leaves them, with the widest fan-out of a record, or `None` when the snapshot does not hold the whole type.").
 
 def $civil_from_days :: arrow(i64, [], tuple(i64, i64)).
-$civil_from_days(Z) := hole(tuple(i64, i64), "crates/kernel/src/summary.rs:102").
+$civil_from_days(Z) := Z1 is prim(iBin(addChecked, i64), [Z, lit(i64(719468))]), Era is app(ref(strata.kernel.summary.floor_div), Z1, lit(i64(146097))), Doe is prim(iBin(subChecked, i64), [Z1, prim(iBin(mulChecked, i64), [Era, lit(i64(146097))])]), Yoe is prim(iBin(div, i64), [prim(iBin(subChecked, i64), [prim(iBin(addChecked, i64), [prim(iBin(subChecked, i64), [Doe, prim(iBin(div, i64), [Doe, lit(i64(1460))])]), prim(iBin(div, i64), [Doe, lit(i64(36524))])]), prim(iBin(div, i64), [Doe, lit(i64(146096))])]), lit(i64(365))]), Doy is prim(iBin(subChecked, i64), [Doe, prim(iBin(subChecked, i64), [prim(iBin(addChecked, i64), [prim(iBin(mulChecked, i64), [lit(i64(365)), Yoe]), prim(iBin(div, i64), [Yoe, lit(i64(4))])]), prim(iBin(div, i64), [Yoe, lit(i64(100))])])]), Mp is prim(iBin(div, i64), [prim(iBin(addChecked, i64), [prim(iBin(mulChecked, i64), [lit(i64(5)), Doy]), lit(i64(2))]), lit(i64(153))]), M is ( prim(iCmp(lt, i64), [Mp, lit(i64(10))]) -> prim(iBin(addChecked, i64), [Mp, lit(i64(3))]) ; prim(iBin(subChecked, i64), [Mp, lit(i64(9))]) ), Y is prim(iBin(addChecked, i64), [prim(iBin(addChecked, i64), [Yoe, prim(iBin(mulChecked, i64), [Era, lit(i64(400))])]), ( prim(iCmp(le, i64), [M, lit(i64(2))]) -> lit(i64(1)) ; lit(i64(0)) )]), con(std.Tuple2, [i64, i64], 'Mk', [Y, M]).
 note $civil_from_days :: doc("rust crates/kernel/src/summary.rs:102-112 summary::civil_from_days -- The civil year and month of a day number.").
 
 def $contribute :: arrow(map(array(adt(strata.types.Value, [])), adt(strata.kernel.summary.Acc, [])), [], arrow(adt(strata.kernel.summary.Declared, []), [], arrow(map(adt(strata.types.FieldId, []), adt(strata.types.FieldType, [])), [], arrow(adt(strata.types.Record, []), [], arrow(i128, [], arrow(int, [], tuple(adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])]), map(array(adt(strata.types.Value, [])), adt(strata.kernel.summary.Acc, []))))))))).
@@ -89,7 +89,7 @@ $count_in(Groups, Agg, Types, Record, Keys, Sign) := hole(map(array(adt(strata.t
 note $count_in :: doc("rust crates/kernel/src/summary.rs:360-389 summary::count_in [rules: alias-expanded, mut-threading] -- Add a selected record's contribution under the given keys, times `sign`.").
 
 def $days_from_civil :: arrow(i64, [], arrow(i64, [], arrow(i64, [], i64))).
-$days_from_civil(Y, M, D) := hole(i64, "crates/kernel/src/summary.rs:91").
+$days_from_civil(Y, M, D) := Y1 is ( prim(iCmp(le, i64), [M, lit(i64(2))]) -> prim(iBin(subChecked, i64), [Y, lit(i64(1))]) ; Y ), Era is app(ref(strata.kernel.summary.floor_div), Y1, lit(i64(400))), Yoe is prim(iBin(subChecked, i64), [Y1, prim(iBin(mulChecked, i64), [Era, lit(i64(400))])]), Mp is prim(iBin(rem, i64), [prim(iBin(addChecked, i64), [M, lit(i64(9))]), lit(i64(12))]), Doy is prim(iBin(subChecked, i64), [prim(iBin(addChecked, i64), [prim(iBin(div, i64), [prim(iBin(addChecked, i64), [prim(iBin(mulChecked, i64), [lit(i64(153)), Mp]), lit(i64(2))]), lit(i64(5))]), D]), lit(i64(1))]), Doe is prim(iBin(addChecked, i64), [prim(iBin(subChecked, i64), [prim(iBin(addChecked, i64), [prim(iBin(mulChecked, i64), [Yoe, lit(i64(365))]), prim(iBin(div, i64), [Yoe, lit(i64(4))])]), prim(iBin(div, i64), [Yoe, lit(i64(100))])]), Doy]), prim(iBin(subChecked, i64), [prim(iBin(addChecked, i64), [prim(iBin(mulChecked, i64), [Era, lit(i64(146097))]), Doe]), lit(i64(719468))]).
 note $days_from_civil :: doc("rust crates/kernel/src/summary.rs:91-99 summary::days_from_civil -- Days since 1970-01-01 of a civil date (Howard Hinnant's algorithm).").
 
 def $declared :: arrow(adt(strata.types.TenantSchema, []), [], map(str, adt(strata.kernel.summary.Declared, []))).
@@ -101,7 +101,7 @@ $differences(A, B) := hole(array(str), "crates/kernel/src/summary.rs:1077").
 note $differences :: doc("rust crates/kernel/src/summary.rs:1077-1083 summary::differences -- The groups on which two states differ, by group id, for a report of a failed recount.").
 
 def $drop_op :: arrow(str, [], arrow(adt(strata.types.SchemaVersion, []), [], adt(strata.types.DeltaOp, []))).
-$drop_op(Key, Version) := hole(adt(strata.types.DeltaOp, []), "crates/kernel/src/summary.rs:784").
+$drop_op(Key, Version) := con(strata.types.DeltaOp, [], 'Summary', [con(strata.types.SummaryDelta, [], 'SummaryDelta', [Key, Version, con(strata.types.SummaryChange, [], 'Drop', [])])]).
 note $drop_op :: doc("rust crates/kernel/src/summary.rs:784-790 summary::drop_op").
 
 def $eligibility :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.kernel.summary.Declared, []), [], adt(strata.types.Result, [unit, str]))).
@@ -169,7 +169,7 @@ $plan(State, Request, Ctx) := hole(array(str), "crates/kernel/src/summary.rs:109
 note $plan :: doc("rust crates/kernel/src/summary.rs:1097-1159 summary::plan -- How an aggregate request is answered, one line per step: from the summary, or from the records and why not from the summary. A seam for explain-query (ST-4), which states the plan in full.").
 
 def $rebuild_op :: arrow(str, [], arrow(adt(strata.types.SummaryState, []), [], adt(strata.types.DeltaOp, []))).
-$rebuild_op(Key, State) := hole(adt(strata.types.DeltaOp, []), "crates/kernel/src/summary.rs:1087").
+$rebuild_op(Key, State) := case(State, [[Ver, Rdy, Grp] => con(strata.types.DeltaOp, [], 'Summary', [con(strata.types.SummaryDelta, [], 'SummaryDelta', [Key, Ver, con(strata.types.SummaryChange, [], 'Replace', [State])])])]).
 note $rebuild_op :: doc("rust crates/kernel/src/summary.rs:1087-1093 summary::rebuild_op -- The change of a rebuild: the recount of the records as the commit leaves them replaces the summary, ready when computed under the schema in force.").
 
 def $result_of :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.kernel.summary.Declared, []), [], arrow(adt(strata.types.SummaryState, []), [], arrow(adt(strata.types.StateRevision, []), [], adt(strata.types.Result, [adt(strata.types.AggregateResult, []), adt(strata.types.DomainError, [])]))))).
@@ -193,7 +193,7 @@ $served_groups(Schema, Key, Held) := hole(option(adt(strata.types.Result, [array
 note $served_groups :: doc("rust crates/kernel/src/summary.rs:902-909 summary::served_groups -- The groups a ready summary is served as, by key: what [`answer`] serves its audience.").
 
 def $served_key :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.AggregateRequest, []), [], option(str))).
-$served_key(Schema, Request) := hole(option(str), "crates/kernel/src/summary.rs:861").
+$served_key(Schema, Request) := case(Schema, [[_, _, _, _, _, _, _, _, Qs, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _] => case(Request, [[Rq, Ra, Rp, Rf] => (Def0 is app(app(app(ref(std.map.get, [adt(strata.types.QueryId, []), adt(strata.types.QueryDef, [])]), cmp(adt(strata.types.QueryId, []))), Qs), Rq), case(Def0, [[] => con(std.Option, [str], 'None', []), [QD] => case(QD, [[_, _, _, _, _, _, Aggs, _, _] => case(Aggs, [[] => con(std.Option, [str], 'None', []), [Arr] => (Found0 is prim(arrFold(adt(strata.types.AggregateDef, []), option(adt(strata.types.AggregateDef, []))), [Arr, con(std.Option, [adt(strata.types.AggregateDef, [])], 'None', []), fn(_, Ac0, option(adt(strata.types.AggregateDef, [])), [], arrow(adt(strata.types.AggregateDef, []), [], option(adt(strata.types.AggregateDef, []))), fn(_, Ag0, adt(strata.types.AggregateDef, []), [], option(adt(strata.types.AggregateDef, [])), case(Ac0, [[] => case(Ag0, [[Id0, _, _, _, _, _, _, _, _, _] => (app(app(eq(adt(strata.types.AggregateId, [])), Id0), Ra) -> con(std.Option, [adt(strata.types.AggregateDef, [])], 'Some', [Ag0]) ; con(std.Option, [adt(strata.types.AggregateDef, [])], 'None', []))]), [F0] => Ac0])))]), case(Found0, [[] => con(std.Option, [str], 'None', []), [Ag1] => case(Ag1, [[_, _, _, _, _, _, _, _, _, Mt] => case(Mt, [[] => con(std.Option, [str], 'None', []), [_] => case(Rq, [[QS] => case(Ra, [[AS] => ( prim(boolAnd, [prim(intEq, [app(ref(std.map.size, [str, adt(strata.types.Value, [])]), Rp), lit(int(0))]), prim(intEq, [app(ref(std.map.size, [adt(strata.types.FieldId, []), adt(strata.types.Value, [])]), Rf), lit(int(0))])]) -> con(std.Option, [str], 'Some', [app(app(ref(strata.kernel.summary.key), QS), AS)]) ; con(std.Option, [str], 'None', []) )])])])])]))])])]))])]).
 note $served_key :: doc("rust crates/kernel/src/summary.rs:861-872 summary::served_key -- The summary a request would be served from: a maintained aggregate asked with no parameters and no filter.").
 
 def $to_groups :: arrow(map(array(adt(strata.types.Value, [])), adt(strata.kernel.summary.Acc, [])), [], array(adt(strata.types.SummaryGroup, []))).
@@ -205,7 +205,7 @@ $types_of(Schema, Def, Agg) := case(Schema, [[_, Objects, _, _, _, _, _, _, _, _
 note $types_of :: doc("rust crates/kernel/src/summary.rs:135-154 summary::types_of -- The types of the fields an aggregate names.").
 
 def $unready :: arrow(adt(strata.types.State, []), [], arrow(adt(strata.types.TenantState, []), [], arrow(str, [], bool))).
-$unready(State, Tenant, Key) := hole(bool, "crates/kernel/src/summary.rs:775").
+$unready(State, Tenant, Key) := case(State, [[_, _, Cv] => ( app(app(ref(strata.kernel.state.Coverage.covers), Cv), con(strata.types.StateNeed, [], 'Summary', [Key])) -> case(Tenant, [[_, _, _, _, _, _, _, _, _, _, Sm] => case(Sm, [[] => lit(bool(false)), [Ms] => case(app(app(app(ref(std.map.get, [str, adt(strata.types.SummaryState, [])]), cmp(str)), Ms), Key), [[] => lit(bool(false)), [Hd] => case(Hd, [[_, Rd, _] => prim(boolNot, [Rd])])])])]) ; lit(bool(false)) )]).
 note $unready :: doc("rust crates/kernel/src/summary.rs:775-782 summary::unready -- Whether the commit's snapshot holds the summary `key` and it is not ready.").
 
 def $value_of :: arrow(adt(strata.types.AggregateKind, []), [], arrow(adt(strata.kernel.summary.Acc, []), [], adt(strata.types.Result, [option(adt(strata.types.Value, [])), adt(strata.types.DomainError, [])]))).
