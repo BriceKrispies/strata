@@ -4968,10 +4968,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -4994,10 +4990,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5017,10 +5009,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5039,10 +5027,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5063,10 +5047,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5096,10 +5076,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5124,10 +5100,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5153,10 +5125,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5176,10 +5144,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5201,10 +5165,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5227,10 +5187,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5250,10 +5206,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5280,10 +5232,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5329,10 +5277,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5429,10 +5373,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5467,10 +5407,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5521,10 +5457,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5605,10 +5537,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5757,10 +5685,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5782,10 +5706,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5821,10 +5741,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5844,10 +5760,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5891,10 +5803,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5914,10 +5822,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5938,10 +5842,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5960,10 +5860,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -5991,10 +5887,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id",
       "strata.verification.lean_diff.list_token"
     ],
@@ -6081,10 +5973,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -6130,10 +6018,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -6187,10 +6071,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -6246,10 +6126,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -6328,10 +6204,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -6378,10 +6250,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -6400,10 +6268,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -6425,10 +6289,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -6472,10 +6332,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -6496,10 +6352,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -6567,10 +6419,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id",
       "strata.verification.lean_diff.list_token"
     ],
@@ -6598,10 +6446,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -6620,10 +6464,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -6645,10 +6485,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -6677,10 +6513,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -6699,10 +6531,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -6721,10 +6549,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -6793,10 +6617,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -6815,10 +6635,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id",
       "strata.verification.lean_diff.list_token"
     ],
@@ -6860,10 +6676,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id",
       "strata.verification.lean_diff.list_token"
     ],
@@ -6888,10 +6700,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -6912,10 +6720,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id",
       "strata.verification.lean_diff.list_token"
     ],
@@ -6952,10 +6756,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -6975,10 +6775,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -7023,10 +6819,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -7055,10 +6847,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -7078,10 +6866,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -7127,10 +6911,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -7164,10 +6944,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id",
       "strata.verification.lean_diff.list_token"
     ],
@@ -7191,10 +6967,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -7319,10 +7091,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id",
       "strata.verification.lean_diff.list_token"
     ],
@@ -7342,10 +7110,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id",
       "strata.verification.lean_diff.list_token"
     ],
@@ -7401,10 +7165,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id"
     ],
     "deps": [
@@ -7426,10 +7186,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id",
       "strata.verification.lean.op_outcomes",
       "strata.verification.lean_diff.ledger_shapes",
@@ -7505,10 +7261,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id",
       "strata.verification.lean_diff.list_token"
     ],
@@ -7562,10 +7314,6 @@
   },
   {
     "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from",
       "strata.verification.lean.id",
       "strata.verification.lean_diff.list_token"
     ],

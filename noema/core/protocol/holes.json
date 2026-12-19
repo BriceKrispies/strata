@@ -190,12 +190,6 @@
     "scc": 912
   },
   {
-    "blocked_by": [
-      "strata.kernel.model_core.tenant_rule_language.Parser.args",
-      "strata.kernel.rules.missing_error",
-      "strata.kernel.templates.remove_from",
-      "strata.kernel.transition.remove_from"
-    ],
     "deps": [
       "strata.kernel.aggregates.run",
       "strata.kernel.declared_types.names",

@@ -2913,6 +2913,14 @@ fn main() {
         }
         edges[i].sort();
     }
+    // A dependency crate's definitions are its own translation's to fill (rule dependency-crate): what
+    // blocks them there does not block this crate's callers through them. A direct call of an item the
+    // dependency refused still blocks the caller.
+    for (i, d) in defs.iter().enumerate() {
+        if ctx.foreign_of(&d.module).is_some() {
+            blocked_by[i].clear();
+        }
+    }
     // Blocked is transitive: calling a blocked definition blocks the caller (by the same items).
     loop {
         let mut changed = false;
