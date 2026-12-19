@@ -142,6 +142,14 @@ def $declarations :: arrow(adt(strata.types.TenantSchema, []), [], adt(strata.ty
 $declarations(Schema) := case(Schema, [[_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, Ledg, _, _, _, _, _, _, _, _, _] => case(Ledg, [[] => con(strata.types.LedgerDeclarations, [], 'LedgerDeclarations', [ref(std.map.empty, [adt(strata.types.LedgerUnit, []), adt(strata.types.LedgerUnitDecl, [])]), ref(std.map.empty, [adt(strata.types.LedgerPoolName, []), adt(strata.types.LedgerPoolDecl, [])]), prim(arrEmpty(adt(strata.types.LedgerLimit, [])), [])]), [D] => D])]).
 note $declarations :: doc("rust crates/kernel/src/ledger.rs:150-156 ledger::declarations -- The declarations of a schema; an empty set when it declares nothing.").
 
+def $declarations_mut :: arrow(adt(strata.types.TenantSchema, []), [], adt(strata.types.LedgerDeclarations, [])).
+$declarations_mut(Schema) := hole(adt(strata.types.LedgerDeclarations, []), "crates/kernel/src/ledger.rs:1283").
+note $declarations_mut :: doc("rust crates/kernel/src/ledger.rs:1283-1289 ledger::declarations_mut [rules: mut-ref-as-value, mut-return-as-lens] -- The table of declarations, to change it. A table left empty is no table at all, so a schema that declares nothing hashes as one that never did.").
+
+def $declarations_mut.put :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.LedgerDeclarations, []), [], adt(strata.types.TenantSchema, []))).
+$declarations_mut.put(Schema, Part) := hole(adt(strata.types.TenantSchema, []), "crates/kernel/src/ledger.rs:1283").
+note $declarations_mut.put :: doc("rust crates/kernel/src/ledger.rs:1283-1289 ledger::declarations_mut (write-back) [rules: mut-return-as-lens] -- Writes the part `declarations_mut` reads back into parameter 1 (the whole); a caller's assignment through the returned `&mut` is this call.").
+
 def $empty_state :: arrow(unit, [], adt(strata.types.LedgerState, [])).
 $empty_state(Unit) := con(strata.types.LedgerState, [], 'LedgerState', [ref(std.map.empty, [str, adt(strata.types.LedgerAccount, [])]), ref(std.map.empty, [str, array(adt(strata.types.LedgerEntry, []))]), con(std.Option, [array(adt(strata.types.LedgerLimit, []))], 'None', [])]).
 note $empty_state :: doc("rust crates/kernel/src/ledger.rs:1068-1074 ledger::empty_state -- A ledger state that holds nothing.").

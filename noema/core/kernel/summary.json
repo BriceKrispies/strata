@@ -1,33 +1,33 @@
 {
   "crate": "crates/kernel",
-  "holes": 1108,
+  "holes": 1127,
   "holes_by_rule": {
-    "alias-expanded": 18,
+    "alias-expanded": 22,
     "const-as-unit-arrow": 163,
     "display-as-str": 2,
-    "extension-trait-as-functions": 36,
-    "fn-trait-as-arrow": 2,
+    "extension-trait-as-functions": 37,
+    "fn-trait-as-arrow": 3,
     "into-string-as-str": 18,
     "iterator-as-array": 22,
     "match-as-equations": 83,
-    "mut-threading": 180,
-    "usize-as-int": 88
+    "mut-ref-as-value": 4,
+    "mut-return-as-lens": 6,
+    "mut-threading": 191,
+    "usize-as-int": 89
   },
-  "layers": 36,
+  "layers": 37,
   "module_prefix": "strata.kernel",
   "modules": 57,
-  "refusals": 18,
+  "refusals": 12,
   "refusals_by_class": {
     "associated-type": 1,
     "fnmut": 1,
     "generic-structural-bound": 2,
     "generic-trait-bound": 2,
     "macro": 2,
-    "mut-ref-nested": 5,
-    "refused-dependency": 1,
     "trait-impl": 3,
     "unknown-type": 1
   },
   "translated": 17,
-  "types": 140
+  "types": 141
 }

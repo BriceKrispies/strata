@@ -420,6 +420,8 @@ struct Ctx<'a> {
     globs: BTreeMap<String, Vec<Vec<String>>>,
     /// Types declared per module: (module, name).
     declared: BTreeSet<(String, String)>,
+    /// Set while `map_ty_owned` maps a type: a `&mut T` at any depth reads as `T`.
+    mut_ok: std::cell::Cell<bool>,
 }
 
 /// What a type name resolves to.
@@ -549,21 +551,38 @@ impl<'a> Ctx<'a> {
     }
 
     fn map_ty(&self, ty: &syn::Type, sc: &Scope, rules: &mut BTreeSet<String>) -> Result<String, Refuse> {
+        self.map_ty_in(ty, sc, rules, false)
+    }
+
+    /// As `map_ty`, with a `&mut T` anywhere in the type read as `T` (rule mut-ref-as-value).
+    fn map_ty_owned(&self, ty: &syn::Type, sc: &Scope, rules: &mut BTreeSet<String>) -> Result<String, Refuse> {
+        let was = self.mut_ok.replace(true);
+        let r = self.map_ty_in(ty, sc, rules, true);
+        self.mut_ok.set(was);
+        r
+    }
+
+    fn map_ty_in(&self, ty: &syn::Type, sc: &Scope, rules: &mut BTreeSet<String>, mut_ok: bool) -> Result<String, Refuse> {
         use syn::Type as T;
         match ty {
             T::Reference(r) => {
                 if r.mutability.is_some() {
-                    return Err(refuse("mut-ref-nested", "a `&mut` inside a type (only a parameter's outer `&mut` is threaded)"));
+                    if !mut_ok && !self.mut_ok.get() {
+                        return Err(refuse("mut-ref-nested", "a `&mut` inside a type (only a parameter's outer `&mut` is threaded)"));
+                    }
+                    // Where a `&mut` is held (a struct field) or returned (an accessor), the value
+                    // itself is carried: rule mut-ref-as-value.
+                    rules.insert("mut-ref-as-value".into());
                 }
                 if let T::Slice(s) = &*r.elem {
-                    return Ok(format!("array({})", self.map_ty(&s.elem, sc, rules)?));
+                    return Ok(format!("array({})", self.map_ty_in(&s.elem, sc, rules, mut_ok)?));
                 }
-                self.map_ty(&r.elem, sc, rules)
+                self.map_ty_in(&r.elem, sc, rules, mut_ok)
             }
-            T::Paren(p) => self.map_ty(&p.elem, sc, rules),
-            T::Group(g) => self.map_ty(&g.elem, sc, rules),
-            T::Slice(s) => Ok(format!("array({})", self.map_ty(&s.elem, sc, rules)?)),
-            T::Array(a) => Ok(format!("array({})", self.map_ty(&a.elem, sc, rules)?)),
+            T::Paren(p) => self.map_ty_in(&p.elem, sc, rules, mut_ok),
+            T::Group(g) => self.map_ty_in(&g.elem, sc, rules, mut_ok),
+            T::Slice(s) => Ok(format!("array({})", self.map_ty_in(&s.elem, sc, rules, mut_ok)?)),
+            T::Array(a) => Ok(format!("array({})", self.map_ty_in(&a.elem, sc, rules, mut_ok)?)),
             T::Tuple(t) => {
                 if t.elems.is_empty() {
                     return Ok("unit".into());
@@ -571,7 +590,7 @@ impl<'a> Ctx<'a> {
                 if t.elems.len() > 8 {
                     return Err(refuse("tuple-arity", format!("a tuple of {} elements (Noema tuples take 2 to 8)", t.elems.len())));
                 }
-                let parts: Result<Vec<_>, _> = t.elems.iter().map(|e| self.map_ty(e, sc, rules)).collect();
+                let parts: Result<Vec<_>, _> = t.elems.iter().map(|e| self.map_ty_in(e, sc, rules, mut_ok)).collect();
                 Ok(format!("tuple({})", parts?.join(", ")))
             }
             T::Never(_) => Err(refuse("never-type", "the never type `!`")),
@@ -580,11 +599,11 @@ impl<'a> Ctx<'a> {
             T::BareFn(f) => {
                 let mut dom = Vec::new();
                 for i in &f.inputs {
-                    dom.push(self.map_ty(&i.ty, sc, rules)?);
+                    dom.push(self.map_ty_in(&i.ty, sc, rules, mut_ok)?);
                 }
                 let cod = match &f.output {
                     syn::ReturnType::Default => "unit".to_string(),
-                    syn::ReturnType::Type(_, t) => self.map_ty(t, sc, rules)?,
+                    syn::ReturnType::Type(_, t) => self.map_ty_in(t, sc, rules, mut_ok)?,
                 };
                 Ok(curry(&dom, &cod))
             }
@@ -1156,7 +1175,7 @@ fn read_sig(
     sc: &mut Scope,
     rules: &mut BTreeSet<String>,
     self_ty: Option<&str>,
-) -> Result<(Vec<String>, Vec<(String, String)>, String), Refuse> {
+) -> Result<(Vec<String>, Vec<(String, String)>, String, Option<Lens>), Refuse> {
     if sig.asyncness.is_some() {
         return Err(refuse("async", "an async function"));
     }
@@ -1189,9 +1208,10 @@ fn read_sig(
                 let name = var_name(&pname, &mut used);
                 let (ty, is_mut) = match &*pt.ty {
                     syn::Type::Reference(r) if r.mutability.is_some() => (&*r.elem, true),
-                    t => (t, false),
+                    t => (t, option_of_mut(t)),
                 };
-                let mapped = ctx.map_ty(ty, sc, rules)?;
+                // `Option<&mut T>` is threaded as `option(T)`, like a `&mut T`.
+                let mapped = if is_mut { ctx.map_ty_owned(ty, sc, rules)? } else { ctx.map_ty(ty, sc, rules)? };
                 if is_mut {
                     rules.insert("mut-threading".into());
                     threaded.push(mapped.clone());
@@ -1200,10 +1220,28 @@ fn read_sig(
             }
         }
     }
+    let lens = match &sig.output {
+        syn::ReturnType::Type(_, t) => mut_ref_in(t),
+        syn::ReturnType::Default => None,
+    };
     let ret = match &sig.output {
         syn::ReturnType::Default => "unit".to_string(),
+        syn::ReturnType::Type(_, t) if lens.is_some() => ctx.map_ty_owned(t, sc, rules)?,
         syn::ReturnType::Type(_, t) => ctx.map_ty(t, sc, rules)?,
     };
+    // An accessor returning a `&mut T` into a `&mut` parameter is a lens (rule mut-return-as-lens):
+    // this definition reads the part (it threads nothing), and `<id>.put` writes a changed part back.
+    if let Some(inner) = lens {
+        if threaded.len() != 1 {
+            return Err(refuse("mut-return", "a returned `&mut` with other than one `&mut` parameter to borrow from"));
+        }
+        rules.remove("mut-threading");
+        rules.insert("mut-return-as-lens".into());
+        let part = ctx.map_ty(inner, sc, rules)?;
+        let whole = threaded[0].clone();
+        let at = params.iter().position(|p| p.1 == whole).unwrap_or(0);
+        return Ok((tvars, params, ret, Some(Lens { at, part, whole })));
+    }
     // `&mut` parameters are threaded: the result carries their final values after the Rust result.
     let ret = if threaded.is_empty() {
         ret
@@ -1221,7 +1259,75 @@ fn read_sig(
             return Err(refuse("tuple-arity", "more than 8 threaded results"));
         }
     };
-    Ok((tvars, params, ret))
+    Ok((tvars, params, ret, None))
+}
+
+/// A lens accessor's write-back: the parameter it borrows from (by position), the part's type and
+/// the whole's type.
+#[derive(Clone)]
+struct Lens {
+    at: usize,
+    part: String,
+    whole: String,
+}
+
+/// `Option<&mut T>`.
+fn option_of_mut(t: &syn::Type) -> bool {
+    let syn::Type::Path(p) = t else { return false };
+    let Some(last) = p.path.segments.last() else { return false };
+    if last.ident != "Option" {
+        return false;
+    }
+    let syn::PathArguments::AngleBracketed(a) = &last.arguments else { return false };
+    matches!(a.args.first(), Some(syn::GenericArgument::Type(syn::Type::Reference(r))) if r.mutability.is_some())
+}
+
+/// The referent of the first `&mut` in a type (`&mut T`, `Option<&mut T>`, `Result<&mut T, E>`).
+fn mut_ref_in(t: &syn::Type) -> Option<&syn::Type> {
+    match t {
+        syn::Type::Reference(r) if r.mutability.is_some() => Some(&r.elem),
+        syn::Type::Reference(r) => mut_ref_in(&r.elem),
+        syn::Type::Paren(p) => mut_ref_in(&p.elem),
+        syn::Type::Path(p) => p.path.segments.iter().find_map(|s| match &s.arguments {
+            syn::PathArguments::AngleBracketed(a) => a.args.iter().find_map(|g| match g {
+                syn::GenericArgument::Type(t) => mut_ref_in(t),
+                _ => None,
+            }),
+            _ => None,
+        }),
+        syn::Type::Tuple(tu) => tu.elems.iter().find_map(mut_ref_in),
+        _ => None,
+    }
+}
+
+/// The write-back of a lens accessor `d`: `$<id>.put` takes the accessor's parameters with the
+/// whole by value, then the changed part, and gives the whole with the part written back. It has no
+/// Rust body of its own: it is what a caller's assignment through the returned `&mut` does.
+fn lens_put(d: &Def, l: &Lens) -> Def {
+    let mut used: BTreeSet<String> = d.params.iter().map(|p| p.0.clone()).collect();
+    let mut params = d.params.clone();
+    params.push((var_name("part", &mut used), l.part.clone()));
+    let mut rules = BTreeSet::new();
+    rules.insert("mut-return-as-lens".to_string());
+    Def {
+        id: format!("{}.put", d.id),
+        module: d.module.clone(),
+        file: d.file.clone(),
+        line: d.line,
+        end_line: d.end_line,
+        rust: format!("{} (write-back)", d.rust),
+        kind: "lens-put",
+        tvars: d.tvars.clone(),
+        params,
+        ret: l.whole.clone(),
+        rules,
+        doc: format!("Writes the part `{}` reads back into parameter {} (the whole); a caller's assignment through the returned `&mut` is this call.", d.rust_name, l.at + 1),
+        body: None,
+        owner: d.owner.clone(),
+        rust_name: format!("{}__put", d.rust_name),
+        rust_params: vec![],
+        rust_param_tys: vec![],
+    }
 }
 
 fn ty_render(params: &[(String, String)], ret: &str) -> String {
@@ -1412,6 +1518,7 @@ fn main() {
         imports: BTreeMap::new(),
         globs: BTreeMap::new(),
         declared: BTreeSet::new(),
+        mut_ok: std::cell::Cell::new(false),
     };
     for m in &modules {
         ctx.imports.entry(m.rust_path.clone()).or_default();
@@ -1497,7 +1604,7 @@ fn main() {
                 let mut fields_of = |fields: &syn::Fields| -> Result<Vec<(Option<String>, String)>, Refuse> {
                     let mut out = Vec::new();
                     for f in fields {
-                        let t = ctx.map_ty(&f.ty, &sc, &mut rules)?;
+                        let t = ctx.map_ty_owned(&f.ty, &sc, &mut rules)?;
                         out.push((f.ident.as_ref().map(|i| i.to_string().trim_start_matches("r#").to_string()), t));
                     }
                     Ok(out)
@@ -1581,7 +1688,8 @@ fn main() {
                     let mut sc = Scope { module: &m.rust_path, generics: BTreeMap::new(), fn_bounds: BTreeMap::new(), self_ty: None };
                     let mut rules = BTreeSet::new();
                     match read_sig(&ctx, &f.sig, &mut sc, &mut rules, None) {
-                        Ok((tvars, params, ret)) => defs.push(Def {
+                        Ok((tvars, params, ret, lens)) => {
+                          defs.push(Def {
                             id,
                             module: m.rust_path.clone(),
                             file: m.file.clone(),
@@ -1599,7 +1707,12 @@ fn main() {
                             rust_name: f.sig.ident.to_string(),
                             rust_params: rust_param_names(&f.sig),
                             rust_param_tys: rust_param_tys(&f.sig),
-                        }),
+                          });
+                          if let Some(l) = lens {
+                              let put = lens_put(defs.last().unwrap(), &l);
+                              defs.push(put);
+                          }
+                        }
                         Err(r) => push_refusal(&m.file, line_of(&f.sig.ident), id, "fn", r),
                     }
                 }
@@ -1771,12 +1884,12 @@ fn main() {
                         rules.insert(r.into());
                     }
                     let sig_result = if trait_name.as_deref() == Some("Display") && mname == "fmt" {
-                        Ok((vec![], vec![("Self_".to_string(), self_ty.clone())], "str".to_string()))
+                        Ok((vec![], vec![("Self_".to_string(), self_ty.clone())], "str".to_string(), None))
                     } else {
                         read_sig(&ctx, &sig, &mut msc, &mut rules, Some(&self_ty))
                     };
                     match sig_result {
-                        Ok((tvars, params, ret)) => {
+                        Ok((tvars, params, ret, lens)) => {
                             let mut all_tvars = impl_tvars.clone();
                             all_tvars.extend(tvars);
                             defs.push(Def {
@@ -1797,7 +1910,11 @@ fn main() {
                                 rust_name: mname,
                                 rust_params: rust_param_names(&sig),
                                 rust_param_tys: rust_param_tys(&sig),
-                            })
+                            });
+                            if let Some(l) = lens {
+                                let put = lens_put(defs.last().unwrap(), &l);
+                                defs.push(put);
+                            }
                         }
                         Err(r) => push_refusal(&m.file, line_of(&sig.ident), id, "method", r),
                     }
@@ -1946,6 +2063,16 @@ fn main() {
         }
         out.remove(&i);
         edges[i] = out.into_iter().collect();
+    }
+    // A caller of a lens accessor also writes back through it: it depends on `<id>.put` too.
+    for i in 0..defs.len() {
+        let puts: Vec<usize> = edges[i].iter().filter_map(|&j| index.get(&format!("{}.put", defs[j].id)).copied()).filter(|&k| k != i).collect();
+        for k in puts {
+            if !edges[i].contains(&k) {
+                edges[i].push(k);
+            }
+        }
+        edges[i].sort();
     }
     // Blocked is transitive: calling a blocked definition blocks the caller (by the same items).
     loop {
@@ -2211,5 +2338,21 @@ mod tests {
         assert!(match_equations(&g, "f", "a.rs", &three).is_none());
         let h = def_of("fn f(ty: T) -> bool { matches!(ty, T::Int if true) }", &[("Ty", "adt(m.T, [])")]);
         assert!(match_equations(&h, "f", "a.rs", &three).is_none());
+    }
+}
+
+#[cfg(test)]
+mod mut_tests {
+    use super::*;
+
+    #[test]
+    fn finds_mut_referents() {
+        let t: syn::Type = syn::parse_str("Result<&'a mut ObjectTypeDef, String>").unwrap();
+        assert_eq!(mut_ref_in(&t).unwrap().to_token_stream().to_string(), "ObjectTypeDef");
+        let o: syn::Type = syn::parse_str("Option<&mut Collector>").unwrap();
+        assert!(option_of_mut(&o));
+        let s: syn::Type = syn::parse_str("Option<&Collector>").unwrap();
+        assert!(!option_of_mut(&s));
+        assert!(mut_ref_in(&s).is_none());
     }
 }

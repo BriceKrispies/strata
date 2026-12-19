@@ -44,6 +44,14 @@ def $TenantSchema.invitation :: arrow(adt(strata.types.TenantSchema, []), [], ar
 $TenantSchema.invitation(Self, Id) := hole(option(adt(strata.types.InvitationDef, [])), "crates/kernel/src/schema.rs:208").
 note $TenantSchema.invitation :: doc("rust crates/kernel/src/schema.rs:208-212 schema::TenantSchema::invitation [rules: extension-trait-as-functions]").
 
+def $TenantSchema.invitation_mut :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.InvitationId, []), [], option(adt(strata.types.InvitationDef, [])))).
+$TenantSchema.invitation_mut(Self, Id) := hole(option(adt(strata.types.InvitationDef, [])), "crates/kernel/src/schema.rs:214").
+note $TenantSchema.invitation_mut :: doc("rust crates/kernel/src/schema.rs:214-218 schema::TenantSchema::invitation_mut [rules: extension-trait-as-functions, mut-ref-as-value, mut-return-as-lens]").
+
+def $TenantSchema.invitation_mut.put :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.InvitationId, []), [], arrow(adt(strata.types.InvitationDef, []), [], adt(strata.types.TenantSchema, [])))).
+$TenantSchema.invitation_mut.put(Self, Id, Part) := hole(adt(strata.types.TenantSchema, []), "crates/kernel/src/schema.rs:214").
+note $TenantSchema.invitation_mut.put :: doc("rust crates/kernel/src/schema.rs:214-218 schema::TenantSchema::invitation_mut (write-back) [rules: mut-return-as-lens] -- Writes the part `invitation_mut` reads back into parameter 1 (the whole); a caller's assignment through the returned `&mut` is this call.").
+
 def $TenantSchema.problems :: arrow(adt(strata.types.TenantSchema, []), [], array(str)).
 $TenantSchema.problems(Self) := hole(array(str), "crates/kernel/src/schema.rs:251").
 note $TenantSchema.problems :: doc("rust crates/kernel/src/schema.rs:251-702 schema::TenantSchema::problems [rules: extension-trait-as-functions]").

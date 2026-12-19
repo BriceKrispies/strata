@@ -138,6 +138,14 @@ $is_object_meta(DefineSeparation(Value)) := lit(bool(false)).
 $is_object_meta(RemoveSeparation(Value)) := lit(bool(false)).
 note $is_object_meta :: doc("rust crates/kernel/src/object_meta.rs:41-56 object_meta::is_object_meta -- Whether `change` is one this module applies.").
 
+def $object :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], adt(strata.types.Result, [adt(strata.types.ObjectTypeDef, []), str]))).
+$object(Schema, Id) := hole(adt(strata.types.Result, [adt(strata.types.ObjectTypeDef, []), str]), "crates/kernel/src/object_meta.rs:30").
+note $object :: doc("rust crates/kernel/src/object_meta.rs:30-38 object_meta::object [rules: mut-ref-as-value, mut-return-as-lens] -- The object type `id` of a schema, to change it.").
+
+def $object.put :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], arrow(adt(strata.types.ObjectTypeDef, []), [], adt(strata.types.TenantSchema, [])))).
+$object.put(Schema, Id, Part) := hole(adt(strata.types.TenantSchema, []), "crates/kernel/src/object_meta.rs:30").
+note $object.put :: doc("rust crates/kernel/src/object_meta.rs:30-38 object_meta::object (write-back) [rules: mut-return-as-lens] -- Writes the part `object` reads back into parameter 1 (the whole); a caller's assignment through the returned `&mut` is this call.").
+
 def $problems :: arrow(adt(strata.types.TenantSchema, []), [], arrow(array(str), [], array(str))).
 $problems(Schema, Problems) := hole(array(str), "crates/kernel/src/object_meta.rs:155").
 note $problems :: doc("rust crates/kernel/src/object_meta.rs:155-217 object_meta::problems [rules: mut-threading] -- The problems of the declarations of the object types of a schema, pushed to `problems`. - Retention: at least one day; counted from a field, that field exists and is a timestamp. (That a type with a personal field declares retention is checked with the fields, D-6584.) - A personal field whose subject is another field names a field of the type, and that field holds text or a list of text (a principal id), not a reference. - Publication (D-6592): the state field is a field of the type and the type has a workflow on it, and every state the declaration names (draft, published, withdrawn, and, for a type marked for review, in-review and approved) is a state of that workflow; in-review and approved are given together; the time field is a timestamp field; the review workflow is a workflow or an automation of the schema; the review-run field is a field of the type. - Language (D-6593): the language field is a field of the type with the language type; a translation group is a field of the type and needs a language field.").

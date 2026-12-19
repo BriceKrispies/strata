@@ -40,54 +40,6 @@
     "reason": "the impl of the trait `TypeEnv`: dispatch over a trait needs a dictionary or a closed sum"
   },
   {
-    "class": "mut-ref-nested",
-    "construct": "fn",
-    "file": "crates/kernel/src/ledger.rs",
-    "item": "strata.kernel.ledger.declarations_mut",
-    "line": 1283,
-    "reason": "a `&mut` inside a type (only a parameter's outer `&mut` is threaded)"
-  },
-  {
-    "class": "mut-ref-nested",
-    "construct": "fn",
-    "file": "crates/kernel/src/object_meta.rs",
-    "item": "strata.kernel.object_meta.object",
-    "line": 30,
-    "reason": "a `&mut` inside a type (only a parameter's outer `&mut` is threaded)"
-  },
-  {
-    "class": "mut-ref-nested",
-    "construct": "type",
-    "file": "crates/kernel/src/query_plan.rs",
-    "item": "strata.kernel.query_plan.Reader",
-    "line": 1411,
-    "reason": "a `&mut` inside a type (only a parameter's outer `&mut` is threaded)"
-  },
-  {
-    "class": "refused-dependency",
-    "construct": "impl",
-    "file": "crates/kernel/src/query_plan.rs",
-    "item": "strata.kernel.query_plan.Reader",
-    "line": 1421,
-    "reason": "uses the refused type `strata.kernel.query_plan.Reader` (a `&mut` inside a type (only a parameter's outer `&mut` is threaded))"
-  },
-  {
-    "class": "mut-ref-nested",
-    "construct": "fn",
-    "file": "crates/kernel/src/query_plan.rs",
-    "item": "strata.kernel.query_plan.read_named_with",
-    "line": 1925,
-    "reason": "a `&mut` inside a type (only a parameter's outer `&mut` is threaded)"
-  },
-  {
-    "class": "mut-ref-nested",
-    "construct": "method",
-    "file": "crates/kernel/src/schema.rs",
-    "item": "strata.kernel.schema.TenantSchema.invitation_mut",
-    "line": 214,
-    "reason": "a `&mut` inside a type (only a parameter's outer `&mut` is threaded)"
-  },
-  {
     "class": "generic-trait-bound",
     "construct": "fn",
     "file": "crates/kernel/src/search.rs",
