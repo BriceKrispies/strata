@@ -9,7 +9,7 @@ $apply(Schema, Change) := hole(tuple(adt(strata.types.Result, [str, str]), adt(s
 note $apply :: doc("rust crates/kernel/src/templates.rs:63-106 templates::apply [rules: mut-threading] -- Apply one change of this module to a working copy and describe it.").
 
 def $is_name :: arrow(str, [], bool).
-$is_name(Name) := hole(bool, "crates/kernel/src/templates.rs:110").
+$is_name(Name) := ( prim(intLt, [lit(int(64)), prim(strByteLen, [Name])]) -> lit(bool(false)) ; ( prim(intLt, [app(ref(std.str.char_len), Name), lit(int(1))]) -> lit(bool(false)) ; ( app(ref(std.char.is_ascii_lower), app(app(ref(std.str.char_at), Name), lit(int(0)))) -> app(app(ref(std.str.all_chars), Name), fn(_, Ch, char, [], bool, ( app(ref(std.char.is_ascii_lower), Ch) -> lit(bool(true)) ; ( app(ref(std.char.is_ascii_digit), Ch) -> lit(bool(true)) ; prim(intEq, [app(ref(std.char.code), Ch), lit(int(95))]) ) ))) ; lit(bool(false)) ) ) ).
 note $is_name :: doc("rust crates/kernel/src/templates.rs:110-115 templates::is_name -- Whether `name` is a template id or a token name: lower-case letters, digits and underscores, beginning with a letter, at most 64 bytes (the pattern of the ids of a product, D-6582).").
 
 def $is_template_change :: arrow(adt(strata.types.SchemaChange, []), [], bool).

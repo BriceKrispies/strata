@@ -5,7 +5,7 @@ $CODE(Unit) := hole(str, "crates/kernel/src/append_only.rs:25").
 note $CODE :: doc("rust crates/kernel/src/append_only.rs:25-25 append_only::CODE [rules: const-as-unit-arrow] -- The code a restore refused for lack of append-only records carries.").
 
 def $declared :: arrow(adt(strata.types.TenantSchema, []), [], set(adt(strata.types.ObjectTypeId, []))).
-$declared(Schema) := hole(set(adt(strata.types.ObjectTypeId, [])), "crates/kernel/src/append_only.rs:36").
+$declared(Schema) := case(Schema, [[_, Objects, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _] => prim(arrFold(adt(strata.types.ObjectTypeDef, []), set(adt(strata.types.ObjectTypeId, []))), [app(ref(std.map.values, [adt(strata.types.ObjectTypeId, []), adt(strata.types.ObjectTypeDef, [])]), Objects), ref(std.set.empty, [adt(strata.types.ObjectTypeId, [])]), fn(_, Acc, set(adt(strata.types.ObjectTypeId, [])), [], arrow(adt(strata.types.ObjectTypeDef, []), [], set(adt(strata.types.ObjectTypeId, []))), fn(_, Def, adt(strata.types.ObjectTypeDef, []), [], set(adt(strata.types.ObjectTypeId, [])), case(Def, [[Id, _, _, _, _, _, _, _, _, _, AO] => case(AO, [[] => Acc, [B] => ( B -> app(app(app(ref(std.set.insert, [adt(strata.types.ObjectTypeId, [])]), cmp(adt(strata.types.ObjectTypeId, []))), Acc), Id) ; Acc )])]))) ])]).
 note $declared :: doc("rust crates/kernel/src/append_only.rs:36-43 append_only::declared -- The object types of `schema` declared append-only.").
 
 def $guard :: arrow(adt(strata.types.State, []), [], arrow(adt(strata.types.Intent, []), [], arrow(adt(strata.types.TransitionResult, []), [], adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])])))).
