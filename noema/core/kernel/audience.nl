@@ -11,7 +11,7 @@ type $Footprint :: Footprint(schema: adt(strata.types.TenantSchema, []), objects
 note $Footprint :: doc("rust crates/kernel/src/audience.rs:116 audience::Footprint -- Everything a result's content depends on, collected from the schema.").
 
 def $AudienceClass.is_shareable :: arrow(adt(strata.kernel.audience.AudienceClass, []), [], bool).
-$AudienceClass.is_shareable(Self) := hole(bool, "crates/kernel/src/audience.rs:76").
+$AudienceClass.is_shareable(Self) := case(Self, [[] => lit(bool(true)), [_] => lit(bool(true)), [_] => lit(bool(false))]).
 note $AudienceClass.is_shareable :: doc("rust crates/kernel/src/audience.rs:76-78 audience::AudienceClass::is_shareable -- Whether a result may be shared between the readers of the class and stored for them.").
 
 def $AudienceClass.key :: arrow(adt(strata.kernel.audience.AudienceClass, []), [], option(str)).

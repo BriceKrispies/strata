@@ -13,6 +13,6 @@ $is_active(Def) := hole(bool, "crates/kernel/src/activation.rs:28").
 note $is_active :: doc("rust crates/kernel/src/activation.rs:28-30 activation::is_active -- Whether the automation may start runs.").
 
 def $state_of :: arrow(adt(strata.types.AutomationDef, []), [], adt(strata.types.AutomationState, [])).
-$state_of(Def) := hole(adt(strata.types.AutomationState, []), "crates/kernel/src/activation.rs:20").
+$state_of(Def) := case(Def, [[_, _, _, _, _, _, _, _, Susp, St] => case(Susp, [[] => case(St, [[] => con(strata.types.AutomationState, [], 'Active', []), [S] => S]), [_] => con(strata.types.AutomationState, [], 'Suspended', [])])]).
 note $state_of :: doc("rust crates/kernel/src/activation.rs:20-25 activation::state_of -- The state of an automation: suspended when it has lost its definer's authority, else the state it was defined with, active when it names none.").
 

@@ -13,7 +13,7 @@ $automation_named(Id) := hole(option(str), "crates/kernel/src/automation.rs:40")
 note $automation_named :: doc("rust crates/kernel/src/automation.rs:40-42 automation::automation_named -- The automation a principal id names, when it starts with the reserved prefix.").
 
 def $automation_principal :: arrow(adt(strata.types.WorkflowId, []), [], adt(strata.types.PrincipalId, [])).
-$automation_principal(Automation) := hole(adt(strata.types.PrincipalId, []), "crates/kernel/src/automation.rs:34").
+$automation_principal(Automation) := con(strata.types.PrincipalId, [], 'PrincipalId', [prim(strAppend, [app(ref($AUTOMATION_PREFIX), lit(unit)), case(Automation, [[S] => S])])]).
 note $automation_principal :: doc("rust crates/kernel/src/automation.rs:34-37 automation::automation_principal -- The principal an automation acts as: `automation:<workflow-id>`.").
 
 def $automation_roles :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.PrincipalId, []), [], option(set(adt(strata.types.RoleId, []))))).

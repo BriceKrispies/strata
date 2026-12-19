@@ -155,13 +155,13 @@ $removals(Changes) := hole(array(tuple(adt(strata.types.ObjectTypeId, []), bool)
 note $removals :: doc("rust crates/kernel/src/object_meta.rs:302-310 object_meta::removals -- The object types a list of changes removes, each with whether the change says its records are deleted, in the order of the changes.").
 
 def $subject_holds_text :: arrow(adt(strata.types.FieldType, []), [], bool).
-$subject_holds_text(Str()) := hole(bool, "crates/kernel/src/object_meta.rs:222 Str").
-$subject_holds_text(Int()) := hole(bool, "crates/kernel/src/object_meta.rs:224 Int").
-$subject_holds_text(Bool()) := hole(bool, "crates/kernel/src/object_meta.rs:224 Bool").
-$subject_holds_text(Time()) := hole(bool, "crates/kernel/src/object_meta.rs:224 Time").
-$subject_holds_text(Ref(Target, OnDelete)) := hole(bool, "crates/kernel/src/object_meta.rs:224 Ref").
-$subject_holds_text(List(Value)) := hole(bool, "crates/kernel/src/object_meta.rs:223 List").
-$subject_holds_text(File(MediaTypes, MaxBytes, Renditions)) := hole(bool, "crates/kernel/src/object_meta.rs:224 File").
-$subject_holds_text(Language()) := hole(bool, "crates/kernel/src/object_meta.rs:224 Language").
+$subject_holds_text(Str()) := lit(bool(true)).
+$subject_holds_text(Int()) := lit(bool(false)).
+$subject_holds_text(Bool()) := lit(bool(false)).
+$subject_holds_text(Time()) := lit(bool(false)).
+$subject_holds_text(Ref(Target, OnDelete)) := lit(bool(false)).
+$subject_holds_text(List(Value)) := case(Value, [[] => lit(bool(true)), [] => lit(bool(false)), [] => lit(bool(false)), [] => lit(bool(false)), [_, _] => lit(bool(false)), [_] => lit(bool(false)), [_, _, _] => lit(bool(false)), [] => lit(bool(false))]).
+$subject_holds_text(File(MediaTypes, MaxBytes, Renditions)) := lit(bool(false)).
+$subject_holds_text(Language()) := lit(bool(false)).
 note $subject_holds_text :: doc("rust crates/kernel/src/object_meta.rs:220-226 object_meta::subject_holds_text -- A field that can hold the id of a principal: text, or a list of text.").
 
