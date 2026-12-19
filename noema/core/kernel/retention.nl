@@ -15,7 +15,7 @@ note $cutoff :: doc("rust crates/kernel/src/retention.rs:68-71 retention::cutoff
 
 def $decide :: arrow(adt(strata.kernel.rules.Lookup, []), [], arrow(adt(strata.types.Context, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], arrow(array(adt(strata.types.RecordId, [])), [], adt(strata.types.Result, [adt(strata.kernel.retention.Expiry, []), adt(strata.types.DomainError, [])]))))).
 $decide(Lookup, Ctx, Object, Ids) := hole(adt(strata.types.Result, [adt(strata.kernel.retention.Expiry, []), adt(strata.types.DomainError, [])]), "crates/kernel/src/retention.rs:234").
-note $decide :: doc("rust crates/kernel/src/retention.rs:234-332 retention::decide -- Delete the records of `ids` of `object` whose retention has ended and that nothing refers to. Only the system retention principal does it.").
+note $decide :: doc("rust crates/kernel/src/retention.rs:234-332 retention::decide [rules: loop-as-recursion] [loops: L274 for carries kept: ?, ops: ?, events: ?, deleted: ?; exits exhausted, ?, continue | L288 for (nested 1) carries referred_by: ?; exits exhausted, ?, break | L289 for (nested 2) carries referred_by: ?; exits exhausted, break] -- Delete the records of `ids` of `object` whose retention has ended and that nothing refers to. Only the system retention principal does it.").
 
 def $due_need :: arrow(adt(strata.types.ObjectTypeDef, []), [], arrow(adt(strata.types.Timestamp, []), [], arrow(option(adt(strata.types.IndexPosition, [])), [], option(adt(strata.types.StateNeed, []))))).
 $due_need(Object, Now, After) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/retention.rs:84").
@@ -31,7 +31,7 @@ note $ended :: doc("rust crates/kernel/src/retention.rs:75-80 retention::ended -
 
 def $needs :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.Intent, []), [], array(adt(strata.types.StateNeed, [])))).
 $needs(Schema, Intent) := hole(array(adt(strata.types.StateNeed, [])), "crates/kernel/src/retention.rs:189").
-note $needs :: doc("rust crates/kernel/src/retention.rs:189-208 retention::needs -- The state one decision of `intent` needs: each record named, and each record that refers to it.").
+note $needs :: doc("rust crates/kernel/src/retention.rs:189-208 retention::needs [rules: loop-as-recursion] [loops: L194 for carries out: ?; exits exhausted | L199 for (nested 1) carries out: ?; exits exhausted] -- The state one decision of `intent` needs: each record named, and each record that refers to it.").
 
 def $refuse :: arrow(adt(strata.types.ErrorKind, []), [], arrow(str, [], arrow(str, [], adt(strata.types.DomainError, [])))).
 $refuse(Kind, Rule, Message) := hole(adt(strata.types.DomainError, []), "crates/kernel/src/retention.rs:210").
@@ -43,5 +43,5 @@ note $start_of :: doc("rust crates/kernel/src/retention.rs:55-64 retention::star
 
 def $without_personal :: arrow(adt(strata.types.ObjectTypeDef, []), [], arrow(adt(strata.types.Record, []), [], adt(strata.types.Record, []))).
 $without_personal(Object, Record) := hole(adt(strata.types.Record, []), "crates/kernel/src/retention.rs:217").
-note $without_personal :: doc("rust crates/kernel/src/retention.rs:217-230 retention::without_personal -- The record as an event carries it after a retention: every personal field removed, and the link to the creator when a field is personal to the creator.").
+note $without_personal :: doc("rust crates/kernel/src/retention.rs:217-230 retention::without_personal [rules: loop-as-recursion] [loops: L220 for carries stripped: ?, creator: bool; exits exhausted] -- The record as an event carries it after a retention: every personal field removed, and the link to the creator when a field is personal to the creator.").
 

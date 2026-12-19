@@ -74,3 +74,38 @@ changes. The language: `../noema/docs/noema-lang.md` (the card) and
   spec's order: generate it from the spec's `type` line.
 - A Rust index that panics when out of range becomes `fail(T, "index out of bounds")` behind a guard.
 - A callee that is still a hole is fine to call: fill your own holes and leave the rest.
+
+## Loops (rule `loop-as-recursion`)
+
+Noema has no loop statement. A `fn` names itself (`fn(Self, X, Dom, [Eff], Cod, Body)`), so a loop
+is a self-recursive function whose argument is the state the loop carries. The note of a definition
+with loops lists each one: `[loops: L73 loop carries year: i64; exits return | L82 for (nested 1)
+carries first: i64; exits exhausted, return]`.
+
+- **The state** is the `carries` list. One variable: the `fn`'s argument. Several: curry them
+  (`fn(F, A, TA, [], arrow(TB, [], R), fn(G, B, TB, [], R, Body))`, applied `app(app(F, A0), B0)`) or
+  pass a tuple. A `?` type is one the generator could not read: take it from the Rust.
+- **An iteration** is the body. `continue` and the end of the body call `Self` with the new state;
+  `break v`, `return v` and a false `while` condition give the result without calling `Self`.
+- **A `for` loop** with no `break` or `return` is an `arrFold` over the collection, carrying the state
+  as the accumulator. With an early exit, recurse over an index (or `0..n`) instead.
+- **A `return` inside a nested loop** leaves the whole function: let the inner loop's result be the
+  outer loop's result in that branch.
+- **Parenthesise a `fn` body that has a let** (`X is V, Body`): `fn(Self, X, T, [], R, (Y is .., ..))`.
+  Without the parentheses, the let's commas read as more arguments of `fn`.
+
+Worked example, `summary_check.month_start` (Rust `summary_check.rs:71`): the outer `loop` carries
+`year` and walks it up or down; the inner `for m in 0..12` carries `first` and returns from the whole
+function. It is filled in `noema/core/kernel/summary_check.nl` and passes the agreement check.
+
+## Facts fillers looked up (wave 4)
+
+- Newtype patterns (`Pid(S)`) are accepted in an equation's head but not in a `case` alternative:
+  there, match the single field positionally, `case(Id, [[S] => ..])`.
+- `std.Result` order is `Ok` then `Err`. In an `arrFold` keeping the first `Some`, the `Some` arm
+  returns the accumulator itself, not its payload.
+- `std.set.diff(cmp, A, B)` is `A` minus `B`. `arrSlice(T)` takes a start and a length.
+- No `join` exists for string arrays: fold with an `option(str)` accumulator (`None`, then
+  `Some(A ++ sep ++ S)`), so an empty first piece still gets its separator.
+- `std.unicode.encode(array(int))` gives UTF-8 text from code points; `std.char.code(char)` gives a
+  code point.

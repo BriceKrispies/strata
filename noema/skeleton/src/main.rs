@@ -307,6 +307,10 @@ struct Hole {
     /// Refused items this definition reaches through its calls: it waits for their translation.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     blocked_by: Vec<String>,
+    /// Loops in the Rust body (rule `loop-as-recursion`): each becomes a self-recursive `fn` whose
+    /// argument is the loop's carried state.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    loops: Vec<LoopInfo>,
     rules: Vec<String>,
 }
 
@@ -1442,6 +1446,351 @@ fn extension_traits(modules: &[Module]) -> BTreeMap<String, (String, Vec<syn::Tr
 }
 
 // ------------------------------------------------------------------------------------------------
+// loops (rule loop-as-recursion)
+//
+// Noema has no loop statement, but a function value names itself (`fn(Self, X, ..)`), so a Rust
+// loop is a self-recursive function whose argument is the state the loop carries. The generator
+// does not translate bodies; it finds each loop and works out that state, so the filler's
+// translation is mechanical: the variables a loop assigns that were declared before it, with their
+// Noema types where the Rust says them, and how the loop is left.
+
+#[derive(Serialize, Clone, Debug, PartialEq)]
+struct Carried {
+    name: String,
+    /// The Noema type, or `?` where the Rust leaves it to inference.
+    ty: String,
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq)]
+struct LoopInfo {
+    line: usize,
+    /// `loop`, `while` or `for`.
+    kind: String,
+    /// How many loops enclose this one in the same function.
+    depth: usize,
+    carried: Vec<Carried>,
+    /// `return`, `break`, `break-value`, `continue`, `?`: the ways out of or around an iteration.
+    exits: Vec<String>,
+}
+
+const MUTATORS: &[&str] = &[
+    "push", "push_str", "insert", "remove", "pop", "extend", "clear", "truncate", "retain", "sort",
+    "sort_by", "sort_by_key", "dedup", "append", "drain", "entry", "get_mut", "push_back", "push_front",
+    "pop_front", "pop_back", "swap", "reverse", "or_insert", "or_default", "and_modify",
+];
+
+/// The local a place expression names at its root: `x`, `x.f`, `x[i]`, `*x`.
+fn place_root(e: &syn::Expr) -> Option<String> {
+    match e {
+        syn::Expr::Path(p) if p.qself.is_none() && p.path.segments.len() == 1 => Some(p.path.segments[0].ident.to_string()),
+        syn::Expr::Field(f) => place_root(&f.base),
+        syn::Expr::Index(i) => place_root(&i.expr),
+        syn::Expr::Unary(u) if matches!(u.op, syn::UnOp::Deref(_)) => place_root(&u.expr),
+        syn::Expr::Paren(p) => place_root(&p.expr),
+        syn::Expr::MethodCall(m) if m.method == "entry" || m.method == "get_mut" => place_root(&m.receiver),
+        _ => None,
+    }
+}
+
+fn pat_idents(p: &syn::Pat, out: &mut BTreeSet<String>) {
+    match p {
+        syn::Pat::Ident(i) => {
+            out.insert(i.ident.to_string());
+        }
+        syn::Pat::Type(t) => pat_idents(&t.pat, out),
+        syn::Pat::Tuple(t) => t.elems.iter().for_each(|p| pat_idents(p, out)),
+        syn::Pat::TupleStruct(t) => t.elems.iter().for_each(|p| pat_idents(p, out)),
+        syn::Pat::Struct(s) => s.fields.iter().for_each(|f| pat_idents(&f.pat, out)),
+        syn::Pat::Reference(r) => pat_idents(&r.pat, out),
+        syn::Pat::Slice(s) => s.elems.iter().for_each(|p| pat_idents(p, out)),
+        _ => {}
+    }
+}
+
+/// What one loop body assigns, declares and exits by. Nested loops are walked too (their writes
+/// are the outer loop's state as well) but closures are not (a closure's writes are its own).
+#[derive(Default)]
+struct LoopBody {
+    written: Vec<String>,
+    declared: BTreeSet<String>,
+    exits: BTreeSet<String>,
+    nested: usize,
+}
+
+impl<'ast> Visit<'ast> for LoopBody {
+    fn visit_expr_assign(&mut self, e: &'ast syn::ExprAssign) {
+        if let Some(r) = place_root(&e.left) {
+            self.written.push(r);
+        }
+        syn::visit::visit_expr_assign(self, e);
+    }
+    fn visit_expr_binary(&mut self, e: &'ast syn::ExprBinary) {
+        use syn::BinOp::*;
+        if matches!(e.op, AddAssign(_) | SubAssign(_) | MulAssign(_) | DivAssign(_) | RemAssign(_) | BitXorAssign(_) | BitAndAssign(_) | BitOrAssign(_) | ShlAssign(_) | ShrAssign(_)) {
+            if let Some(r) = place_root(&e.left) {
+                self.written.push(r);
+            }
+        }
+        syn::visit::visit_expr_binary(self, e);
+    }
+    fn visit_expr_method_call(&mut self, e: &'ast syn::ExprMethodCall) {
+        if MUTATORS.contains(&e.method.to_string().as_str()) {
+            if let Some(r) = place_root(&e.receiver) {
+                self.written.push(r);
+            }
+        }
+        syn::visit::visit_expr_method_call(self, e);
+    }
+    fn visit_local(&mut self, l: &'ast syn::Local) {
+        pat_idents(&l.pat, &mut self.declared);
+        syn::visit::visit_local(self, l);
+    }
+    fn visit_expr_return(&mut self, e: &'ast syn::ExprReturn) {
+        self.exits.insert("return".into());
+        syn::visit::visit_expr_return(self, e);
+    }
+    fn visit_expr_try(&mut self, e: &'ast syn::ExprTry) {
+        self.exits.insert("?".into());
+        syn::visit::visit_expr_try(self, e);
+    }
+    fn visit_expr_break(&mut self, e: &'ast syn::ExprBreak) {
+        if self.nested == 0 || e.label.is_some() {
+            self.exits.insert(if e.expr.is_some() { "break-value" } else { "break" }.into());
+        }
+        syn::visit::visit_expr_break(self, e);
+    }
+    fn visit_expr_continue(&mut self, e: &'ast syn::ExprContinue) {
+        if self.nested == 0 || e.label.is_some() {
+            self.exits.insert("continue".into());
+        }
+        syn::visit::visit_expr_continue(self, e);
+    }
+    fn visit_expr_loop(&mut self, e: &'ast syn::ExprLoop) {
+        self.nested += 1;
+        syn::visit::visit_expr_loop(self, e);
+        self.nested -= 1;
+    }
+    fn visit_expr_while(&mut self, e: &'ast syn::ExprWhile) {
+        self.nested += 1;
+        syn::visit::visit_expr_while(self, e);
+        self.nested -= 1;
+    }
+    fn visit_expr_for_loop(&mut self, e: &'ast syn::ExprForLoop) {
+        pat_idents(&e.pat, &mut self.declared);
+        self.nested += 1;
+        syn::visit::visit_expr_for_loop(self, e);
+        self.nested -= 1;
+    }
+    fn visit_expr_closure(&mut self, _: &'ast syn::ExprClosure) {}
+    fn visit_item(&mut self, _: &'ast syn::Item) {}
+}
+
+/// The function's locals in source order, with the type the Rust states or implies.
+struct Locals<'a> {
+    /// None in unit tests: typed `let`s then read as `?`.
+    ctx: Option<&'a Ctx<'a>>,
+    d: &'a Def,
+    /// name -> Noema type or `?`; later `let`s shadow earlier ones.
+    known: BTreeMap<String, String>,
+    /// Locals the function returns as its tail (`out`, `Ok(out)`, `Some(out)`): their type is the
+    /// return type's.
+    tail: BTreeMap<String, String>,
+    loops: Vec<LoopInfo>,
+    depth: usize,
+}
+
+/// The first type argument of `adt(strata.types.Result, [A, E])` or `option(A)`.
+fn wrapped(ty: &str) -> Option<String> {
+    if let Some(inner) = ty.strip_prefix("option(").and_then(|s| s.strip_suffix(')')) {
+        return Some(inner.to_string());
+    }
+    let rest = ty.strip_prefix("adt(strata.types.Result, [")?.strip_suffix("])")?;
+    split_top_level(rest, ',').first().map(|s| s.trim().to_string())
+}
+
+/// The locals a block returns as its value, with the type each then has.
+fn tail_locals(body: &syn::Block, ret: &str) -> BTreeMap<String, String> {
+    let mut out = BTreeMap::new();
+    let Some(syn::Stmt::Expr(e, None)) = body.stmts.last() else { return out };
+    let single = |e: &syn::Expr| match e {
+        syn::Expr::Path(p) if p.qself.is_none() && p.path.segments.len() == 1 => Some(p.path.segments[0].ident.to_string()),
+        _ => None,
+    };
+    if let Some(n) = single(e) {
+        out.insert(n, ret.to_string());
+    } else if let syn::Expr::Call(c) = e {
+        if let (syn::Expr::Path(f), 1) = (&*c.func, c.args.len()) {
+            let w = f.path.segments.last().map(|s| s.ident.to_string());
+            if matches!(w.as_deref(), Some("Ok" | "Some")) {
+                if let (Some(n), Some(t)) = (single(&c.args[0]), wrapped(ret)) {
+                    out.insert(n, t);
+                }
+            }
+        }
+    }
+    out
+}
+
+impl<'a> Locals<'a> {
+    fn param_ty(&self, name: &str) -> Option<String> {
+        let i = self.d.rust_params.iter().position(|p| p == name)?;
+        self.d.params.get(i).map(|p| p.1.clone())
+    }
+    fn ty_of_name(&self, name: &str) -> Option<String> {
+        self.known.get(name).cloned().or_else(|| self.param_ty(name))
+    }
+    /// The type an initialiser implies, where it is plain: a typed variable, arithmetic on one,
+    /// a suffixed literal, a string, a `bool`.
+    fn infer(&self, e: &syn::Expr) -> String {
+        match e {
+            syn::Expr::Path(p) if p.qself.is_none() && p.path.segments.len() == 1 => {
+                self.ty_of_name(&p.path.segments[0].ident.to_string()).unwrap_or_else(|| "?".into())
+            }
+            syn::Expr::Paren(p) => self.infer(&p.expr),
+            syn::Expr::Reference(r) => self.infer(&r.expr),
+            syn::Expr::Lit(l) => match &l.lit {
+                syn::Lit::Int(i) if !i.suffix().is_empty() => i.suffix().to_string(),
+                syn::Lit::Str(_) => "str".into(),
+                syn::Lit::Bool(_) => "bool".into(),
+                syn::Lit::Char(_) => "char".into(),
+                _ => "?".into(),
+            },
+            syn::Expr::Binary(b) => {
+                use syn::BinOp::*;
+                match b.op {
+                    Eq(_) | Ne(_) | Lt(_) | Le(_) | Gt(_) | Ge(_) | And(_) | Or(_) => "bool".into(),
+                    _ => {
+                        let l = self.infer(&b.left);
+                        if l != "?" { l } else { self.infer(&b.right) }
+                    }
+                }
+            }
+            syn::Expr::MethodCall(m) => match m.method.to_string().as_str() {
+                "to_string" | "to_owned" | "to_lowercase" | "to_uppercase" | "trim" if matches!(&*m.receiver, syn::Expr::Lit(_)) => "str".into(),
+                "to_string" => "str".into(),
+                "len" | "count" => "int".into(),
+                "clone" | "div_euclid" | "rem_euclid" | "abs" | "saturating_add" | "saturating_sub" | "wrapping_add" | "min" | "max" => self.infer(&m.receiver),
+                _ => "?".into(),
+            },
+            syn::Expr::Call(c) => match &*c.func {
+                syn::Expr::Path(p) => {
+                    let segs: Vec<String> = p.path.segments.iter().map(|s| s.ident.to_string()).collect();
+                    match segs.iter().map(|s| s.as_str()).collect::<Vec<_>>().as_slice() {
+                        ["String", "new"] => "str".into(),
+                        _ => "?".into(),
+                    }
+                }
+                _ => "?".into(),
+            },
+            syn::Expr::Macro(m) if m.mac.path.is_ident("format") => "str".into(),
+            _ => "?".into(),
+        }
+    }
+    fn record(&mut self, line: usize, kind: &str, body: &syn::Block, cond: Option<&syn::Expr>, pat: Option<&syn::Pat>) {
+        let mut lb = LoopBody::default();
+        if let Some(p) = pat {
+            pat_idents(p, &mut lb.declared);
+        }
+        if let Some(c) = cond {
+            lb.visit_expr(c);
+        }
+        lb.visit_block(body);
+        let mut seen = BTreeSet::new();
+        let carried: Vec<Carried> = lb
+            .written
+            .iter()
+            .filter(|n| !lb.declared.contains(*n) && n.as_str() != "self" && seen.insert((*n).clone()))
+            .filter(|n| self.known.contains_key(*n) || self.param_ty(n).is_some())
+            .map(|n| Carried { name: n.clone(), ty: self.ty_of_name(n).unwrap_or_else(|| "?".into()) })
+            .collect();
+        let mut exits: Vec<String> = lb.exits.into_iter().collect();
+        if kind == "while" {
+            exits.insert(0, "condition".into());
+        } else if kind == "for" {
+            exits.insert(0, "exhausted".into());
+        }
+        self.loops.push(LoopInfo { line, kind: kind.into(), depth: self.depth, carried, exits });
+    }
+}
+
+impl<'a, 'ast> Visit<'ast> for Locals<'a> {
+    fn visit_local(&mut self, l: &'ast syn::Local) {
+        if let Some(init) = &l.init {
+            self.visit_expr(&init.expr);
+        }
+        let ty = match &l.pat {
+            syn::Pat::Type(t) => {
+                let sc = Scope { module: &self.d.module, generics: BTreeMap::new(), fn_bounds: BTreeMap::new(), self_ty: None };
+                let mut rules = BTreeSet::new();
+                self.ctx.and_then(|c| c.map_ty_owned(&t.ty, &sc, &mut rules).ok()).unwrap_or_else(|| "?".into())
+            }
+            _ => l.init.as_ref().map(|i| self.infer(&i.expr)).unwrap_or_else(|| "?".into()),
+        };
+        let ty = if ty != "?" {
+            ty
+        } else {
+            match &l.pat {
+                syn::Pat::Ident(i) => self.tail.get(&i.ident.to_string()).cloned().unwrap_or(ty),
+                _ => ty,
+            }
+        };
+        let mut names = BTreeSet::new();
+        pat_idents(&l.pat, &mut names);
+        let single = names.len() == 1;
+        for n in names {
+            self.known.insert(n, if single { ty.clone() } else { "?".into() });
+        }
+    }
+    fn visit_expr_loop(&mut self, e: &'ast syn::ExprLoop) {
+        self.record(line_of(&e.loop_token), "loop", &e.body, None, None);
+        self.depth += 1;
+        syn::visit::visit_expr_loop(self, e);
+        self.depth -= 1;
+    }
+    fn visit_expr_while(&mut self, e: &'ast syn::ExprWhile) {
+        self.record(line_of(&e.while_token), "while", &e.body, Some(&e.cond), None);
+        self.depth += 1;
+        syn::visit::visit_expr_while(self, e);
+        self.depth -= 1;
+    }
+    fn visit_expr_for_loop(&mut self, e: &'ast syn::ExprForLoop) {
+        self.record(line_of(&e.for_token), "for", &e.body, None, Some(&e.pat));
+        self.depth += 1;
+        syn::visit::visit_expr_for_loop(self, e);
+        self.depth -= 1;
+    }
+    fn visit_expr_closure(&mut self, c: &'ast syn::ExprClosure) {
+        // A loop inside a closure is still a loop of this definition; the closure's own
+        // parameters shadow nothing the analysis tracks by type, so walk it.
+        syn::visit::visit_expr_closure(self, c);
+    }
+    fn visit_item(&mut self, _: &'ast syn::Item) {}
+}
+
+fn loops_of<'a>(ctx: Option<&'a Ctx<'a>>, d: &'a Def) -> Vec<LoopInfo> {
+    let Some(body) = &d.body else { return vec![] };
+    let mut l = Locals { ctx, d, known: BTreeMap::new(), tail: tail_locals(body, &d.ret), loops: vec![], depth: 0 };
+    l.visit_block(body);
+    l.loops
+}
+
+/// The loops as one line for the definition's note.
+fn loops_note(ls: &[LoopInfo]) -> String {
+    ls.iter()
+        .map(|l| {
+            let c = if l.carried.is_empty() {
+                "carries nothing".to_string()
+            } else {
+                format!("carries {}", l.carried.iter().map(|c| format!("{}: {}", c.name, c.ty)).collect::<Vec<_>>().join(", "))
+            };
+            let x = if l.exits.is_empty() { String::new() } else { format!("; exits {}", l.exits.join(", ")) };
+            format!("L{} {}{} {c}{x}", l.line, l.kind, if l.depth > 0 { format!(" (nested {})", l.depth) } else { String::new() })
+        })
+        .collect::<Vec<_>>()
+        .join(" | ")
+}
+
+// ------------------------------------------------------------------------------------------------
 // call graph
 
 #[derive(Default)]
@@ -2049,6 +2398,15 @@ fn main() {
         defs.retain(|d| !dup.contains(&d.id));
     }
 
+    // Loops (rule loop-as-recursion).
+    let loops: BTreeMap<String, Vec<LoopInfo>> =
+        defs.iter().map(|d| (d.id.clone(), loops_of(Some(&ctx), d))).filter(|(_, l)| !l.is_empty()).collect();
+    for d in defs.iter_mut() {
+        if loops.contains_key(&d.id) {
+            d.rules.insert("loop-as-recursion".into());
+        }
+    }
+
     // Call graph over defs.
     let index: BTreeMap<String, usize> = defs.iter().enumerate().map(|(i, d)| (d.id.clone(), i)).collect();
     let mut by_name: BTreeMap<String, Vec<usize>> = BTreeMap::new();
@@ -2281,7 +2639,8 @@ fn main() {
             }
             }
             let rules = if d.rules.is_empty() { String::new() } else { format!(" [rules: {}]", d.rules.iter().cloned().collect::<Vec<_>>().join(", ")) };
-            let doc = format!("rust {}{}:{}-{} {}{}{}", crate_prefix, d.file, d.line, d.end_line, d.rust, rules, if d.doc.is_empty() { String::new() } else { format!(" -- {}", d.doc) });
+            let lnote = loops.get(&d.id).map(|l| format!(" [loops: {}]", loops_note(l))).unwrap_or_default();
+            let doc = format!("rust {}{}:{}-{} {}{}{}{}", crate_prefix, d.file, d.line, d.end_line, d.rust, rules, lnote, if d.doc.is_empty() { String::new() } else { format!(" -- {}", d.doc) });
             let _ = writeln!(s, "note ${local} :: doc({}).\n", nl_str(&doc));
         }
         let fname = if mname.is_empty() { "lib.nl".to_string() } else { format!("{}.nl", mname.replace("::", ".")) };
@@ -2303,6 +2662,7 @@ fn main() {
             scc: comp[i],
             deps: edges[i].iter().map(|&j| defs[j].id.clone()).collect(),
             blocked_by: blocked_by[i].iter().cloned().collect(),
+            loops: loops.get(&d.id).cloned().unwrap_or_default(),
             rules: {
                 let mut r: Vec<String> = d.rules.iter().cloned().collect();
                 if split.contains(&d.id) {
@@ -2472,5 +2832,81 @@ mod const_tests {
         assert!(term("256", "u8").is_none());
         assert!(term("MAX_PAGE_SIZE", "int").is_none());
         assert_eq!(term("-1", "i128").unwrap(), format!("lit(i128({}, {}))", u64::MAX, u64::MAX));
+    }
+}
+
+#[cfg(test)]
+mod loop_tests {
+    use super::*;
+
+    fn def(src: &str, params: &[(&str, &str)], ret: &str) -> Def {
+        let f: syn::ItemFn = syn::parse_str(src).unwrap();
+        Def {
+            id: "m.f".into(),
+            module: "m".into(),
+            file: "m.rs".into(),
+            line: 1,
+            end_line: 1,
+            rust: "m::f".into(),
+            kind: "fn",
+            tvars: vec![],
+            params: params.iter().map(|(_, t)| ("X".to_string(), t.to_string())).collect(),
+            ret: ret.into(),
+            rules: BTreeSet::new(),
+            doc: String::new(),
+            body: Some(*f.block),
+            owner: None,
+            rust_name: "f".into(),
+            rust_params: params.iter().map(|(n, _)| n.to_string()).collect(),
+            rust_param_tys: vec![],
+        }
+    }
+
+    #[test]
+    fn a_loop_carries_what_it_assigns_and_was_declared_before_it() {
+        // summary_check::month_start, cut down.
+        let d = def(
+            "fn f(day: i64) -> i64 { let mut year = 1970 + day.div_euclid(366); loop { let start = 365 * (year - 1970); \
+             if day < start { year -= 1; } else { let mut first = start; for m in 0..12 { let len = g(year, m); \
+             if day < first + len { return first; } first += len; } unreachable!() } } }",
+            &[("day", "i64")],
+            "i64",
+        );
+        let ls = loops_of(None, &d);
+        assert_eq!(ls.len(), 2);
+        assert_eq!((ls[0].kind.as_str(), ls[0].depth), ("loop", 0));
+        assert_eq!(ls[0].carried, vec![Carried { name: "year".into(), ty: "i64".into() }]);
+        assert_eq!(ls[0].exits, vec!["return".to_string()]);
+        assert_eq!((ls[1].kind.as_str(), ls[1].depth), ("for", 1));
+        assert_eq!(ls[1].carried, vec![Carried { name: "first".into(), ty: "i64".into() }]);
+        assert_eq!(ls[1].exits, vec!["exhausted".to_string(), "return".to_string()]);
+    }
+
+    #[test]
+    fn a_returned_accumulator_takes_the_return_type() {
+        let d = def(
+            "fn f(xs: &[u8]) -> Result<Vec<String>, E> { let mut out = Vec::new(); for x in xs { if *x == 0 { break; } out.push(x.to_string()); } Ok(out) }",
+            &[("xs", "array(u8)")],
+            "adt(strata.types.Result, [array(str), adt(strata.types.E, [])])",
+        );
+        let ls = loops_of(None, &d);
+        assert_eq!(ls[0].carried, vec![Carried { name: "out".into(), ty: "array(str)".into() }]);
+        assert_eq!(ls[0].exits, vec!["exhausted".to_string(), "break".to_string()]);
+        assert_eq!(loops_note(&ls), "L1 for carries out: array(str); exits exhausted, break");
+    }
+
+    #[test]
+    fn a_while_loop_exits_by_its_condition_and_closures_keep_their_writes() {
+        let d = def(
+            "fn f(n: u32) -> u32 { let mut i: u32 = 0; let mut acc = n; while i < n { i += 1; let g = |mut k: u32| { k += 1; k }; acc = g(acc); } acc }",
+            &[("n", "u32")],
+            "u32",
+        );
+        let ls = loops_of(None, &d);
+        assert_eq!(ls[0].kind, "while");
+        let names: Vec<&str> = ls[0].carried.iter().map(|c| c.name.as_str()).collect();
+        assert_eq!(names, vec!["i", "acc"]);
+        assert_eq!(ls[0].carried[1].ty, "u32");
+        assert_eq!(ls[0].exits, vec!["condition".to_string()]);
     }
 }

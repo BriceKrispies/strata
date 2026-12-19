@@ -297,7 +297,7 @@ note $pending_for :: doc("rust crates/kernel/src/holds.rs:967-989 holds::pending
 
 def $problems :: arrow(adt(strata.types.TenantSchema, []), [], arrow(array(str), [], array(str))).
 $problems(Schema, Problems) := hole(array(str), "crates/kernel/src/holds.rs:907").
-note $problems :: doc("rust crates/kernel/src/holds.rs:907-962 holds::problems [rules: mut-threading] -- The problems of the hold rules a schema declares (D-8400): the key is the id, the label is there, the target exists, the condition checks as a truth value over the parameters of its target, and the approver is a capability that exists.").
+note $problems :: doc("rust crates/kernel/src/holds.rs:907-962 holds::problems [rules: loop-as-recursion, mut-threading] [loops: L920 for carries problems: array(str); exits exhausted] -- The problems of the hold rules a schema declares (D-8400): the key is the id, the label is there, the target exists, the condition checks as a truth value over the parameters of its target, and the approver is a capability that exists.").
 
 def $refuse :: arrow(array(adt(strata.types.Check, [])), [], arrow(adt(strata.types.ErrorKind, []), [], arrow(str, [], arrow(str, [], adt(strata.types.DomainError, []))))).
 $refuse(Evidence, Kind, Rule, Message) := hole(adt(strata.types.DomainError, []), "crates/kernel/src/holds.rs:71").

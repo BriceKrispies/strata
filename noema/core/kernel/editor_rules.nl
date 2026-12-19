@@ -2,7 +2,7 @@ module strata.kernel.editor_rules.
 
 def $readable_fields :: arrow(adt(strata.kernel.rules.Lookup, []), [], arrow(adt(strata.types.Principal, []), [], arrow(adt(strata.types.Timestamp, []), [], arrow(adt(strata.types.ObjectTypeDef, []), [], arrow(option(adt(strata.types.Record, [])), [], option(set(adt(strata.types.FieldId, [])))))))).
 $readable_fields(Lookup, Principal, Now, Object, Stored) := hole(option(set(adt(strata.types.FieldId, []))), "crates/kernel/src/editor_rules.rs:90").
-note $readable_fields :: doc("rust crates/kernel/src/editor_rules.rs:90-122 editor_rules::readable_fields -- The fields of `object` the reader may read, decided by the kernel's redaction. `None` when the decision needs a record the snapshot does not hold.").
+note $readable_fields :: doc("rust crates/kernel/src/editor_rules.rs:90-122 editor_rules::readable_fields [rules: loop-as-recursion] [loops: L109 for carries probe: ?; exits exhausted] -- The fields of `object` the reader may read, decided by the kernel's redaction. `None` when the decision needs a record the snapshot does not hold.").
 
 def $reads :: arrow(adt(strata.types.Expr, []), [], arrow(set(str), [], tuple(bool, set(str)))).
 $reads(Lit(Value), Out) := con(std.Tuple2, [bool, set(str)], 'Mk', [lit(bool(true)), Out]).

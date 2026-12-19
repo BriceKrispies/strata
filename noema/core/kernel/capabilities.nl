@@ -14,7 +14,7 @@ note $apply_remove :: doc("rust crates/kernel/src/capabilities.rs:125-134 capabi
 
 def $declaration_problems :: arrow(adt(strata.types.TenantSchema, []), [], arrow(array(str), [], array(str))).
 $declaration_problems(Schema, Problems) := hole(array(str), "crates/kernel/src/capabilities.rs:72").
-note $declaration_problems :: doc("rust crates/kernel/src/capabilities.rs:72-97 capabilities::declaration_problems [rules: mut-threading] -- The problems of the capabilities a schema declares (D-6590): at most the stated number; the id is a name of the product form, a namespace and a name of lower-case letters, digits and underscores, each starting with a letter; the key of the table is the id; a capability has a name.").
+note $declaration_problems :: doc("rust crates/kernel/src/capabilities.rs:72-97 capabilities::declaration_problems [rules: loop-as-recursion, mut-threading] [loops: L83 for carries problems: array(str); exits exhausted] -- The problems of the capabilities a schema declares (D-6590): at most the stated number; the id is a name of the product form, a namespace and a name of lower-case letters, digits and underscores, each starting with a letter; the key of the table is the id; a capability has a name.").
 
 def $grant_problem :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.RoleId, []), [], arrow(str, [], option(str)))).
 $grant_problem(Schema, Role, Name) := hole(option(str), "crates/kernel/src/capabilities.rs:51").

@@ -6,7 +6,7 @@ note $canonical_json :: doc("rust crates/kernel/src/canon.rs:11-16 canon::canoni
 
 def $hash_bytes :: arrow(array(u8), [], str).
 $hash_bytes(Bytes) := hole(str, "crates/kernel/src/canon.rs:56").
-note $hash_bytes :: doc("rust crates/kernel/src/canon.rs:56-64 canon::hash_bytes -- Lower-case hex SHA-256 of raw bytes. Implements: H-010").
+note $hash_bytes :: doc("rust crates/kernel/src/canon.rs:56-64 canon::hash_bytes [rules: loop-as-recursion] [loops: L59 for carries hex: str; exits exhausted] -- Lower-case hex SHA-256 of raw bytes. Implements: H-010").
 
 def $hash_of(TT) :: arrow(TT, [], str).
 $hash_of(Value) := hole(str, "crates/kernel/src/canon.rs:49").
@@ -19,5 +19,5 @@ $write_canonical(JNum(V), Out) := hole(str, "crates/kernel/src/canon.rs:20 JNum"
 $write_canonical(JStr(V), Out) := hole(str, "crates/kernel/src/canon.rs:20 JStr").
 $write_canonical(JList(V), Out) := hole(str, "crates/kernel/src/canon.rs:20 JList").
 $write_canonical(JObject(V), Out) := hole(str, "crates/kernel/src/canon.rs:20 JObject").
-note $write_canonical :: doc("rust crates/kernel/src/canon.rs:18-46 canon::write_canonical [rules: mut-threading]").
+note $write_canonical :: doc("rust crates/kernel/src/canon.rs:18-46 canon::write_canonical [rules: loop-as-recursion, mut-threading] [loops: L24 for carries out: str; exits exhausted | L36 for carries out: str; exits exhausted]").
 

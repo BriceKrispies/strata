@@ -10,7 +10,7 @@ note $NOTICE_KINDS :: doc("rust crates/kernel/src/ui.rs:44-44 ui::NOTICE_KINDS [
 
 def $action_problems :: arrow(adt(strata.types.TenantSchema, []), [], arrow(str, [], arrow(adt(strata.types.UiAction, []), [], arrow(map(str, adt(strata.types.UiScreen, [])), [], arrow(map(str, adt(strata.types.UiForm, [])), [], arrow(array(str), [], array(str))))))).
 $action_problems(Schema, Id, Action, Screens, Forms, Problems) := hole(array(str), "crates/kernel/src/ui.rs:307").
-note $action_problems :: doc("rust crates/kernel/src/ui.rs:307-412 ui::action_problems [rules: mut-threading]").
+note $action_problems :: doc("rust crates/kernel/src/ui.rs:307-412 ui::action_problems [rules: loop-as-recursion, mut-threading] [loops: L360 for carries problems: array(str); exits exhausted]").
 
 def $apply :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.SchemaChange, []), [], tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])))).
 $apply(Schema, Change) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/ui.rs:68").
@@ -30,7 +30,7 @@ note $elements :: doc("rust crates/kernel/src/ui.rs:58-60 ui::elements [rules: i
 
 def $form_problems :: arrow(adt(strata.types.TenantSchema, []), [], arrow(str, [], arrow(adt(strata.types.UiForm, []), [], arrow(map(str, adt(strata.types.UiScreen, [])), [], arrow(array(str), [], array(str)))))).
 $form_problems(Schema, Id, Form, Screens, Problems) := hole(array(str), "crates/kernel/src/ui.rs:229").
-note $form_problems :: doc("rust crates/kernel/src/ui.rs:229-286 ui::form_problems [rules: mut-threading]").
+note $form_problems :: doc("rust crates/kernel/src/ui.rs:229-286 ui::form_problems [rules: loop-as-recursion, mut-threading] [loops: L251 for carries problems: array(str), names: ?; exits exhausted]").
 
 def $forms :: arrow(adt(strata.types.TenantSchema, []), [], map(str, adt(strata.types.UiForm, []))).
 $forms(Schema) := hole(map(str, adt(strata.types.UiForm, [])), "crates/kernel/src/ui.rs:149").
@@ -111,11 +111,11 @@ note $line_problem :: doc("rust crates/kernel/src/ui.rs:103-113 ui::line_problem
 
 def $live_problems :: arrow(str, [], arrow(adt(strata.types.UiLiveBinding, []), [], arrow(map(str, adt(strata.types.UiScreen, [])), [], arrow(array(str), [], array(str))))).
 $live_problems(Id, Live, Screens, Problems) := hole(array(str), "crates/kernel/src/ui.rs:414").
-note $live_problems :: doc("rust crates/kernel/src/ui.rs:414-446 ui::live_problems [rules: mut-threading]").
+note $live_problems :: doc("rust crates/kernel/src/ui.rs:414-446 ui::live_problems [rules: loop-as-recursion, mut-threading] [loops: L429 for carries problems: array(str); exits exhausted]").
 
 def $message_problems :: arrow(adt(strata.types.TenantSchema, []), [], arrow(str, [], arrow(adt(strata.types.UiErrorMessage, []), [], arrow(array(str), [], array(str))))).
 $message_problems(Schema, Id, Message, Problems) := hole(array(str), "crates/kernel/src/ui.rs:561").
-note $message_problems :: doc("rust crates/kernel/src/ui.rs:561-582 ui::message_problems [rules: mut-threading]").
+note $message_problems :: doc("rust crates/kernel/src/ui.rs:561-582 ui::message_problems [rules: loop-as-recursion, mut-threading] [loops: L571 for carries problems: array(str); exits exhausted]").
 
 def $operation_inputs :: arrow(adt(strata.types.TenantSchema, []), [], arrow(str, [], option(set(str)))).
 $operation_inputs(Schema, Operation) := hole(option(set(str)), "crates/kernel/src/ui.rs:159").
@@ -127,7 +127,7 @@ note $outcome_problems :: doc("rust crates/kernel/src/ui.rs:168-188 ui::outcome_
 
 def $person_fields :: arrow(adt(strata.types.TenantSchema, []), [], map(adt(strata.types.ObjectTypeId, []), set(adt(strata.types.FieldId, [])))).
 $person_fields(Schema) := hole(map(adt(strata.types.ObjectTypeId, []), set(adt(strata.types.FieldId, []))), "crates/kernel/src/ui.rs:470").
-note $person_fields :: doc("rust crates/kernel/src/ui.rs:470-486 ui::person_fields -- The presentations of the schema by the object type they describe, and for each the fields that are drawn as a person. Read by the view path to decide which values are principals.").
+note $person_fields :: doc("rust crates/kernel/src/ui.rs:470-486 ui::person_fields [rules: loop-as-recursion] [loops: L474 for carries out: ?; exits exhausted | L476 for (nested 1) carries out: ?; exits exhausted] -- The presentations of the schema by the object type they describe, and for each the fields that are drawn as a person. Read by the view path to decide which values are principals.").
 
 def $presentation_of :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], option(adt(strata.types.UiPresentation, [])))).
 $presentation_of(Schema, Object) := hole(option(adt(strata.types.UiPresentation, [])), "crates/kernel/src/ui.rs:489").
@@ -135,15 +135,15 @@ note $presentation_of :: doc("rust crates/kernel/src/ui.rs:489-497 ui::presentat
 
 def $presentation_problems :: arrow(adt(strata.types.TenantSchema, []), [], arrow(str, [], arrow(adt(strata.types.UiPresentation, []), [], arrow(set(str), [], arrow(array(str), [], tuple(set(str), array(str))))))).
 $presentation_problems(Schema, Id, Presentation, Seen, Problems) := hole(tuple(set(str), array(str)), "crates/kernel/src/ui.rs:499").
-note $presentation_problems :: doc("rust crates/kernel/src/ui.rs:499-559 ui::presentation_problems [rules: mut-threading]").
+note $presentation_problems :: doc("rust crates/kernel/src/ui.rs:499-559 ui::presentation_problems [rules: loop-as-recursion, mut-threading] [loops: L533 for carries problems: array(str); exits exhausted, continue]").
 
 def $problems :: arrow(adt(strata.types.TenantSchema, []), [], arrow(array(str), [], array(str))).
 $problems(Schema, Problems) := hole(array(str), "crates/kernel/src/ui.rs:585").
-note $problems :: doc("rust crates/kernel/src/ui.rs:585-609 ui::problems [rules: mut-threading] -- Every problem of the interface elements of `schema`, appended to `problems`.").
+note $problems :: doc("rust crates/kernel/src/ui.rs:585-609 ui::problems [rules: loop-as-recursion, mut-threading] [loops: L590 for carries problems: array(str); exits exhausted] -- Every problem of the interface elements of `schema`, appended to `problems`.").
 
 def $route_params :: arrow(str, [], adt(strata.types.Result, [array(str), str])).
 $route_params(Route) := hole(adt(strata.types.Result, [array(str), str]), "crates/kernel/src/ui.rs:116").
-note $route_params :: doc("rust crates/kernel/src/ui.rs:116-136 ui::route_params -- The parameters of a route (`/a/:slug` has `slug`), or the reason it is not a route.").
+note $route_params :: doc("rust crates/kernel/src/ui.rs:116-136 ui::route_params [rules: loop-as-recursion] [loops: L124 for carries params: array(str); exits exhausted, return] -- The parameters of a route (`/a/:slug` has `slug`), or the reason it is not a route.").
 
 def $row_fields :: arrow(adt(strata.types.TenantSchema, []), [], arrow(option(adt(strata.types.UiScreen, [])), [], arrow(str, [], option(set(str))))).
 $row_fields(Schema, Screen, Section) := hole(option(set(str)), "crates/kernel/src/ui.rs:290").
@@ -151,7 +151,7 @@ note $row_fields :: doc("rust crates/kernel/src/ui.rs:290-305 ui::row_fields -- 
 
 def $screen_problems :: arrow(adt(strata.types.TenantSchema, []), [], arrow(str, [], arrow(adt(strata.types.UiScreen, []), [], arrow(map(str, str), [], arrow(array(str), [], tuple(map(str, str), array(str))))))).
 $screen_problems(Schema, Id, Screen, Routes, Problems) := hole(tuple(map(str, str), array(str)), "crates/kernel/src/ui.rs:190").
-note $screen_problems :: doc("rust crates/kernel/src/ui.rs:190-227 ui::screen_problems [rules: mut-threading]").
+note $screen_problems :: doc("rust crates/kernel/src/ui.rs:190-227 ui::screen_problems [rules: loop-as-recursion, mut-threading] [loops: L222 for carries problems: array(str); exits exhausted]").
 
 def $screens :: arrow(adt(strata.types.TenantSchema, []), [], map(str, adt(strata.types.UiScreen, []))).
 $screens(Schema) := hole(map(str, adt(strata.types.UiScreen, [])), "crates/kernel/src/ui.rs:139").

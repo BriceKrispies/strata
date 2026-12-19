@@ -87,11 +87,11 @@ note $list :: doc("rust crates/kernel/src/templates.rs:275-296 templates::list -
 
 def $problems :: arrow(adt(strata.types.TenantSchema, []), [], arrow(array(str), [], array(str))).
 $problems(Schema, Problems) := hole(array(str), "crates/kernel/src/templates.rs:175").
-note $problems :: doc("rust crates/kernel/src/templates.rs:175-260 templates::problems [rules: mut-threading] -- The problems of the templates and tokens of a schema (EML-012, NTF-1570, CTK-001, CTK-002): each is stored under its own id; a template id is not used by a mail template and a notice template both; a template has a one-line subject or title and a body that is JSON text; a token has a name and an expression that parses; and no automation step sends a notice template as mail or creates a notice from a mail template.").
+note $problems :: doc("rust crates/kernel/src/templates.rs:175-260 templates::problems [rules: loop-as-recursion, mut-threading] [loops: L176 for carries problems: array(str); exits exhausted | L196 for carries nothing; exits exhausted | L207 for carries problems: array(str); exits exhausted | L230 for carries problems: array(str); exits exhausted | L231 for (nested 1) carries problems: array(str); exits exhausted, continue] -- The problems of the templates and tokens of a schema (EML-012, NTF-1570, CTK-001, CTK-002): each is stored under its own id; a template id is not used by a mail template and a notice template both; a template has a one-line subject or title and a body that is JSON text; a token has a name and an expression that parses; and no automation step sends a notice template as mail or creates a notice from a mail template.").
 
 def $template_problems :: arrow(adt(strata.types.TenantSchema, []), [], arrow(str, [], arrow(adt(strata.types.TemplateId, []), [], arrow(adt(strata.types.TemplateId, []), [], arrow(tuple(str, str), [], arrow(str, [], arrow(array(str), [], array(str)))))))).
 $template_problems(Schema, Kind, Key, Id, Head, Body, Problems) := hole(array(str), "crates/kernel/src/templates.rs:130").
-note $template_problems :: doc("rust crates/kernel/src/templates.rs:130-168 templates::template_problems [rules: mut-threading]").
+note $template_problems :: doc("rust crates/kernel/src/templates.rs:130-168 templates::template_problems [rules: loop-as-recursion, mut-threading] [loops: L154 for carries problems: array(str); exits exhausted | L157 for carries problems: array(str); exits exhausted]").
 
 def $tokens :: arrow(adt(strata.types.TenantSchema, []), [], array(adt(strata.types.TokenDecl, []))).
 $tokens(Schema) := hole(array(adt(strata.types.TokenDecl, [])), "crates/kernel/src/templates.rs:299").

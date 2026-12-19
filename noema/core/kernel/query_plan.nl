@@ -54,11 +54,11 @@ note $COMMON_VALUES :: doc("rust crates/kernel/src/query_plan.rs:2115-2115 query
 
 def $Collector.new :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], arrow(adt(strata.types.Principal, []), [], arrow(set(adt(strata.types.RoleId, [])), [], arrow(option(adt(strata.types.Expr, [])), [], adt(strata.kernel.query_plan.Collector, [])))))).
 $Collector.new(Schema, Object, Principal, Roles, Filter) := hole(adt(strata.kernel.query_plan.Collector, []), "crates/kernel/src/query_plan.rs:1325").
-note $Collector.new :: doc("rust crates/kernel/src/query_plan.rs:1325-1381 query_plan::Collector::new").
+note $Collector.new :: doc("rust crates/kernel/src/query_plan.rs:1325-1381 query_plan::Collector::new [rules: loop-as-recursion] [loops: L1336 for carries nothing; exits exhausted | L1351 for carries nothing; exits exhausted | L1353 for (nested 1) carries nothing; exits exhausted | L1371 for carries nothing; exits exhausted]").
 
 def $Collector.note :: arrow(adt(strata.kernel.query_plan.Collector, []), [], arrow(adt(strata.kernel.rules.Lookup, []), [], arrow(adt(strata.types.Record, []), [], adt(strata.kernel.query_plan.Collector, [])))).
 $Collector.note(Self, Lookup, Record) := hole(adt(strata.kernel.query_plan.Collector, []), "crates/kernel/src/query_plan.rs:1384").
-note $Collector.note :: doc("rust crates/kernel/src/query_plan.rs:1384-1407 query_plan::Collector::note [rules: mut-threading] -- The records `record` refers to through the followed fields that the snapshot lacks.").
+note $Collector.note :: doc("rust crates/kernel/src/query_plan.rs:1384-1407 query_plan::Collector::note [rules: loop-as-recursion, mut-threading] [loops: L1388 for carries nothing; exits exhausted, continue] -- The records `record` refers to through the followed fields that the snapshot lacks.").
 
 def $INDEX_KEY_BYTES :: arrow(unit, [], int).
 $INDEX_KEY_BYTES(Unit) := lit(int(240)).
@@ -98,7 +98,7 @@ note $Reader.children :: doc("rust crates/kernel/src/query_plan.rs:1602-1629 que
 
 def $Reader.descendants :: arrow(adt(strata.kernel.query_plan.Reader, []), [], arrow(adt(strata.types.QueryDef, []), [], arrow(adt(strata.types.TreeDef, []), [], arrow(option(adt(strata.types.PageCursor, [])), [], arrow(u32, [], tuple(adt(strata.types.Result, [tuple(array(adt(strata.types.Record, [])), array(u32), option(adt(strata.types.PageCursor, []))), adt(strata.types.DomainError, [])]), adt(strata.kernel.query_plan.Reader, []))))))).
 $Reader.descendants(Self, Def, Tree, Cursor, Size) := hole(tuple(adt(strata.types.Result, [tuple(array(adt(strata.types.Record, [])), array(u32), option(adt(strata.types.PageCursor, []))), adt(strata.types.DomainError, [])]), adt(strata.kernel.query_plan.Reader, [])), "crates/kernel/src/query_plan.rs:1503").
-note $Reader.descendants :: doc("rust crates/kernel/src/query_plan.rs:1503-1598 query_plan::Reader::descendants [rules: mut-threading] -- The descendants of the record the root parameter names, level by level (WG-5510). Each level is the children of the level above, read through the pair index of the parent field. A record the reader may not read is not expanded, so nothing below it is returned; the rows are those the filter passes, the root excluded, in level order and then by child order. A tree deeper than the declared depth, a cycle, more than MAX_TREE_CHILDREN children of one record, or more than MAX_TREE_NODES records in all, is a refusal. The page is an offset into that whole answer.").
+note $Reader.descendants :: doc("rust crates/kernel/src/query_plan.rs:1503-1598 query_plan::Reader::descendants [rules: loop-as-recursion, mut-threading] [loops: L1539 for carries seen: ?, found: array(tuple(adt(strata.types.Record, []), u32)), frontier: ?; exits exhausted, ?, break, return | L1541 for (nested 1) carries seen: ?, found: array(tuple(adt(strata.types.Record, []), u32)), next: ?; exits exhausted, ?, return | L1542 for (nested 2) carries seen: ?, found: array(tuple(adt(strata.types.Record, []), u32)), next: ?; exits exhausted, ?, continue, return | L1574 for (nested 1) carries nothing; exits exhausted, ?, return] -- The descendants of the record the root parameter names, level by level (WG-5510). Each level is the children of the level above, read through the pair index of the parent field. A record the reader may not read is not expanded, so nothing below it is returned; the rows are those the filter passes, the root excluded, in level order and then by child order. A tree deeper than the declared depth, a cycle, more than MAX_TREE_CHILDREN children of one record, or more than MAX_TREE_NODES records in all, is a refusal. The page is an offset into that whole answer.").
 
 def $Reader.evaluate :: arrow(adt(strata.kernel.query_plan.Reader, []), [], arrow(option(adt(strata.types.Expr, [])), [], arrow(adt(strata.types.Record, []), [], adt(strata.types.Result, [bool, adt(strata.types.DomainError, [])])))).
 $Reader.evaluate(Self, Filter, Record) := hole(adt(strata.types.Result, [bool, adt(strata.types.DomainError, [])]), "crates/kernel/src/query_plan.rs:1469").
@@ -106,11 +106,11 @@ note $Reader.evaluate :: doc("rust crates/kernel/src/query_plan.rs:1469-1495 que
 
 def $Reader.index :: arrow(adt(strata.kernel.query_plan.Reader, []), [], arrow(adt(strata.types.QueryDef, []), [], arrow(adt(strata.types.QueryId, []), [], arrow(adt(strata.kernel.query_plan.IndexPlan, []), [], arrow(array(tuple(adt(strata.types.IndexBound, []), adt(strata.types.IndexBound, []))), [], arrow(adt(strata.kernel.query_plan.Start, []), [], arrow(u32, [], tuple(adt(strata.types.Result, [tuple(array(adt(strata.types.Record, [])), option(adt(strata.types.PageCursor, []))), adt(strata.types.DomainError, [])]), adt(strata.kernel.query_plan.Reader, []))))))))).
 $Reader.index(Self, Def, Query, Plan, Bounds, Start, Size) := hole(tuple(adt(strata.types.Result, [tuple(array(adt(strata.types.Record, [])), option(adt(strata.types.PageCursor, []))), adt(strata.types.DomainError, [])]), adt(strata.kernel.query_plan.Reader, [])), "crates/kernel/src/query_plan.rs:1783").
-note $Reader.index :: doc("rust crates/kernel/src/query_plan.rs:1783-1891 query_plan::Reader::index [rules: alias-expanded, mut-threading] -- A planned read (KRN-2520, KRN-2521): merge the streams of candidates in the plan's order, and keep each candidate the reader may see and the filter holds of, until the page is full, the candidates end or the bound is reached.").
+note $Reader.index :: doc("rust crates/kernel/src/query_plan.rs:1783-1891 query_plan::Reader::index [rules: alias-expanded, loop-as-recursion, mut-threading] [loops: L1811 loop carries examined: u32, last_examined: option(adt(strata.types.IndexPosition, [])), last_visible: option(adt(strata.types.IndexPosition, [])), rows: array(adt(strata.types.Record, [])), last_row: option(adt(strata.types.IndexPosition, [])); exits ?, break-value | L1812 for (nested 1) carries nothing; exits exhausted, ?] -- A planned read (KRN-2520, KRN-2521): merge the streams of candidates in the plan's order, and keep each candidate the reader may see and the filter holds of, until the page is full, the candidates end or the bound is reached.").
 
 def $Reader.keyed :: arrow(adt(strata.kernel.query_plan.Reader, []), [], arrow(adt(strata.types.QueryDef, []), [], arrow(adt(strata.types.QueryId, []), [], tuple(adt(strata.types.Result, [array(tuple(array(adt(strata.types.Value, [])), adt(strata.types.Record, []))), adt(strata.types.DomainError, [])]), adt(strata.kernel.query_plan.Reader, []))))).
 $Reader.keyed(Self, Def, Query) := hole(tuple(adt(strata.types.Result, [array(tuple(array(adt(strata.types.Value, [])), adt(strata.types.Record, []))), adt(strata.types.DomainError, [])]), adt(strata.kernel.query_plan.Reader, [])), "crates/kernel/src/query_plan.rs:1668").
-note $Reader.keyed :: doc("rust crates/kernel/src/query_plan.rs:1668-1726 query_plan::Reader::keyed [rules: mut-threading] -- Every row of the query, sorted: the scan (KRN-1287, KRN-1288). The filter and the order see each record as the reader receives it.").
+note $Reader.keyed :: doc("rust crates/kernel/src/query_plan.rs:1668-1726 query_plan::Reader::keyed [rules: loop-as-recursion, mut-threading] [loops: L1691 for carries keyed: ?; exits exhausted, ?, continue | L1700 for (nested 1) carries key: ?; exits exhausted, break | L1712 for carries nothing; exits exhausted, return] -- Every row of the query, sorted: the scan (KRN-1287, KRN-1288). The filter and the order see each record as the reader receives it.").
 
 def $Reader.passes :: arrow(adt(strata.kernel.query_plan.Reader, []), [], arrow(option(adt(strata.types.Expr, [])), [], arrow(adt(strata.types.Record, []), [], tuple(adt(strata.types.Result, [bool, adt(strata.types.DomainError, [])]), adt(strata.kernel.query_plan.Reader, []))))).
 $Reader.passes(Self, Filter, Record) := hole(tuple(adt(strata.types.Result, [bool, adt(strata.types.DomainError, [])]), adt(strata.kernel.query_plan.Reader, [])), "crates/kernel/src/query_plan.rs:1464").
@@ -134,7 +134,7 @@ note $Reader.visible :: doc("rust crates/kernel/src/query_plan.rs:1445-1448 quer
 
 def $Reader.window :: arrow(adt(strata.kernel.query_plan.Reader, []), [], arrow(adt(strata.types.QueryDef, []), [], arrow(option(adt(strata.types.RecordId, [])), [], arrow(u32, [], tuple(adt(strata.types.Result, [tuple(array(adt(strata.types.Record, [])), option(adt(strata.types.PageCursor, []))), adt(strata.types.DomainError, [])]), adt(strata.kernel.query_plan.Reader, [])))))).
 $Reader.window(Self, Def, After, Size) := hole(tuple(adt(strata.types.Result, [tuple(array(adt(strata.types.Record, [])), option(adt(strata.types.PageCursor, []))), adt(strata.types.DomainError, [])]), adt(strata.kernel.query_plan.Reader, [])), "crates/kernel/src/query_plan.rs:1632").
-note $Reader.window :: doc("rust crates/kernel/src/query_plan.rs:1632-1664 query_plan::Reader::window [rules: alias-expanded, mut-threading] -- A window of the object type in id order (KRN-1286).").
+note $Reader.window :: doc("rust crates/kernel/src/query_plan.rs:1632-1664 query_plan::Reader::window [rules: alias-expanded, loop-as-recursion, mut-threading] [loops: L1647 for carries seen: ?; exits exhausted, ?] -- A window of the object type in id order (KRN-1286).").
 
 def $atom_of :: arrow(adt(strata.types.Expr, []), [], arrow(adt(strata.types.QueryDef, []), [], option(tuple(str, adt(strata.kernel.query_plan.Atom, []))))).
 $atom_of(Lit(Value), Def) := hole(option(tuple(str, adt(strata.kernel.query_plan.Atom, []))), "crates/kernel/src/query_plan.rs:259 Lit").
@@ -199,7 +199,7 @@ $conjuncts(MsBetween(From, To), Out) := prim(arrPush(adt(strata.types.Expr, []))
 $conjuncts(Duration(Unit, Amount), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'Duration', [Unit, Amount])]).
 $conjuncts(Concat(Left, Right), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'Concat', [Left, Right])]).
 $conjuncts(Text(Value), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'Text', [Value])]).
-note $conjuncts :: doc("rust crates/kernel/src/query_plan.rs:188-197 query_plan::conjuncts [rules: mut-threading]").
+note $conjuncts :: doc("rust crates/kernel/src/query_plan.rs:188-197 query_plan::conjuncts [rules: loop-as-recursion, mut-threading] [loops: L191 for carries nothing; exits exhausted]").
 
 def $describe :: arrow(adt(strata.kernel.query_plan.QueryPlan, []), [], str).
 $describe(Window()) := hole(str, "crates/kernel/src/query_plan.rs:602 Window").
@@ -255,7 +255,7 @@ note $field_of :: doc("rust crates/kernel/src/query_plan.rs:199-204 query_plan::
 
 def $field_stats :: arrow(array(adt(strata.types.Record, [])), [], arrow(adt(strata.types.FieldId, []), [], adt(strata.kernel.query_plan.FieldStats, []))).
 $field_stats(Records, Field) := hole(adt(strata.kernel.query_plan.FieldStats, []), "crates/kernel/src/query_plan.rs:2176").
-note $field_stats :: doc("rust crates/kernel/src/query_plan.rs:2176-2193 query_plan::field_stats [rules: iterator-as-array] -- The statistics of `field` over `records`, counted exactly as a store keeps them.").
+note $field_stats :: doc("rust crates/kernel/src/query_plan.rs:2176-2193 query_plan::field_stats [rules: iterator-as-array, loop-as-recursion] [loops: L2182 for carries total: ?, present: ?, counts: map(str, u64); exits exhausted | L2186 for (nested 1) carries counts: map(str, u64); exits exhausted] -- The statistics of `field` over `records`, counted exactly as a store keeps them.").
 
 def $field_stats_of :: arrow(u64, [], arrow(u64, [], arrow(u64, [], arrow(array(tuple(str, u64)), [], adt(strata.kernel.query_plan.FieldStats, []))))).
 $field_stats_of(Records, Present, Distinct, Top) := hole(adt(strata.kernel.query_plan.FieldStats, []), "crates/kernel/src/query_plan.rs:2156").
@@ -263,7 +263,7 @@ note $field_stats_of :: doc("rust crates/kernel/src/query_plan.rs:2156-2173 quer
 
 def $filter_access :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.QueryDef, []), [], arrow(map(str, adt(strata.types.Value, [])), [], arrow(option(adt(strata.types.Principal, [])), [], adt(strata.kernel.query_plan.FilterAccess, []))))).
 $filter_access(Schema, Def, Params, Principal) := hole(adt(strata.kernel.query_plan.FilterAccess, []), "crates/kernel/src/query_plan.rs:440").
-note $filter_access :: doc("rust crates/kernel/src/query_plan.rs:440-490 query_plan::filter_access -- How the query filter of `def` reaches its records. An equality or a list of values on an indexable field at the top level of the filter is answered by the record index; the first such condition is used, equalities before lists. Anything else, or a value the index cannot hold, is [`FilterAccess::Scan`]. The whole filter is still evaluated on each record it returns.").
+note $filter_access :: doc("rust crates/kernel/src/query_plan.rs:440-490 query_plan::filter_access [rules: loop-as-recursion] [loops: L454 for carries nothing; exits exhausted, continue, return | L471 for (nested 1) carries values: ?; exits exhausted, return] -- How the query filter of `def` reaches its records. An equality or a list of values on an indexable field at the top level of the filter is answered by the record index; the first such condition is used, equalities before lists. Anything else, or a value the index cannot hold, is [`FilterAccess::Scan`]. The whole filter is still evaluated on each record it returns.").
 
 def $flip :: arrow(adt(strata.types.CmpOp, []), [], adt(strata.types.CmpOp, [])).
 $flip(Eq()) := con(strata.types.CmpOp, [], 'Eq', []).
@@ -302,7 +302,7 @@ $followed(MsBetween(From, To), Out) := (S1 is app(app(ref(strata.kernel.query_pl
 $followed(Duration(Unit, Amount), Out) := app(app(ref(strata.kernel.query_plan.followed), Amount), Out).
 $followed(Concat(Left, Right), Out) := (S1 is app(app(ref(strata.kernel.query_plan.followed), Left), Out), app(app(ref(strata.kernel.query_plan.followed), Right), S1)).
 $followed(Text(Value), Out) := app(app(ref(strata.kernel.query_plan.followed), Value), Out).
-note $followed :: doc("rust crates/kernel/src/query_plan.rs:1266-1313 query_plan::followed [rules: mut-threading] -- The reference fields an expression follows (`Expr::Through`), by name.").
+note $followed :: doc("rust crates/kernel/src/query_plan.rs:1266-1313 query_plan::followed [rules: loop-as-recursion, mut-threading] [loops: L1287 for carries nothing; exits exhausted] -- The reference fields an expression follows (`Expr::Through`), by name.").
 
 def $for_query :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.QueryDef, []), [], arrow(adt(strata.kernel.query_plan.TypeStats, []), [], adt(strata.kernel.query_plan.TypeStats, [])))).
 $for_query(Schema, Def, Stats) := hole(adt(strata.kernel.query_plan.TypeStats, []), "crates/kernel/src/query_plan.rs:2217").
@@ -343,7 +343,7 @@ note $lacks :: doc("rust crates/kernel/src/query_plan.rs:2100-2108 query_plan::l
 
 def $list_streams :: arrow(array(adt(strata.types.Value, [])), [], adt(strata.kernel.query_plan.Resolved, [])).
 $list_streams(Items) := hole(adt(strata.kernel.query_plan.Resolved, []), "crates/kernel/src/query_plan.rs:966").
-note $list_streams :: doc("rust crates/kernel/src/query_plan.rs:966-985 query_plan::list_streams -- `field in items`: one equality stream per distinct value. A `null` item matches nothing.").
+note $list_streams :: doc("rust crates/kernel/src/query_plan.rs:966-985 query_plan::list_streams [rules: loop-as-recursion] [loops: L968 for carries values: ?; exits exhausted, continue, return] -- `field in items`: one equality stream per distinct value. A `null` item matches nothing.").
 
 def $named_needs :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.QueryDef, []), [], arrow(map(str, adt(strata.types.Value, [])), [], arrow(option(u32), [], arrow(option(adt(strata.types.PageCursor, [])), [], arrow(option(adt(strata.kernel.query_plan.TypeStats, [])), [], array(adt(strata.types.StateNeed, [])))))))).
 $named_needs(Schema, Def, Params, Asked, Cursor, Stats) := hole(array(adt(strata.types.StateNeed, [])), "crates/kernel/src/query_plan.rs:1193").
@@ -401,11 +401,11 @@ note $pair_page :: doc("rust crates/kernel/src/query_plan.rs:834-854 query_plan:
 
 def $pair_plan :: arrow(adt(strata.types.ObjectTypeDef, []), [], arrow(array(tuple(str, adt(strata.kernel.query_plan.Atom, []))), [], arrow(adt(strata.types.OrderKey, []), [], adt(strata.types.Result, [adt(strata.kernel.query_plan.IndexPlan, []), str])))).
 $pair_plan(Object, Atoms, Key) := hole(adt(strata.types.Result, [adt(strata.kernel.query_plan.IndexPlan, []), str]), "crates/kernel/src/query_plan.rs:518").
-note $pair_plan :: doc("rust crates/kernel/src/query_plan.rs:518-567 query_plan::pair_plan -- The plan of an equality or a list of values on one field ordered by another attribute, or why there is none, as a clause.").
+note $pair_plan :: doc("rust crates/kernel/src/query_plan.rs:518-567 query_plan::pair_plan [rules: loop-as-recursion] [loops: L530 for carries nothing; exits exhausted, return | L531 for (nested 1) carries nothing; exits exhausted, continue, return] -- The plan of an equality or a list of values on one field ordered by another attribute, or why there is none, as a clause.").
 
 def $plan_hint :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.QueryDef, []), [], str)).
 $plan_hint(Schema, Def) := hole(str, "crates/kernel/src/query_plan.rs:617").
-note $plan_hint :: doc("rust crates/kernel/src/query_plan.rs:617-710 query_plan::plan_hint -- The one change that would let an index serve a query that is a scan (KRN-2923), found by planning the query with each candidate change: ordering by its first key alone, by the record id ascending, by `$created_at`, or the removal of one field's read condition. When none does, it names the pair index the planner could not derive and why.").
+note $plan_hint :: doc("rust crates/kernel/src/query_plan.rs:617-710 query_plan::plan_hint [rules: loop-as-recursion] [loops: L659 for carries nothing; exits exhausted, continue, return] -- The one change that would let an index serve a query that is a scan (KRN-2923), found by planning the query with each candidate change: ordering by its first key alone, by the record id ascending, by `$created_at`, or the removal of one field's read condition. When none does, it names the pair index the planner could not derive and why.").
 
 def $plan_name :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.QueryDef, []), [], arrow(option(adt(strata.kernel.query_plan.TypeStats, [])), [], str))).
 $plan_name(Schema, Def, Stats) := hole(str, "crates/kernel/src/query_plan.rs:2442").
@@ -413,7 +413,7 @@ note $plan_name :: doc("rust crates/kernel/src/query_plan.rs:2442-2444 query_pla
 
 def $plan_query :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.QueryDef, []), [], adt(strata.kernel.query_plan.QueryPlan, []))).
 $plan_query(Schema, Def) := hole(adt(strata.kernel.query_plan.QueryPlan, []), "crates/kernel/src/query_plan.rs:295").
-note $plan_query :: doc("rust crates/kernel/src/query_plan.rs:295-422 query_plan::plan_query -- The plan of a named query (KRN-2520). Pure: a function of the schema and the definition.").
+note $plan_query :: doc("rust crates/kernel/src/query_plan.rs:295-422 query_plan::plan_query [rules: loop-as-recursion] [loops: L369 for carries nothing; exits exhausted, return | L378 for carries nothing; exits exhausted, return] -- The plan of a named query (KRN-2520). Pure: a function of the schema and the definition.").
 
 def $plan_value :: arrow(adt(strata.kernel.query_plan.IndexPlan, []), [], arrow(adt(strata.types.Record, []), [], adt(strata.types.Value, []))).
 $plan_value(Plan, Record) := hole(adt(strata.types.Value, []), "crates/kernel/src/query_plan.rs:902").
@@ -421,7 +421,7 @@ note $plan_value :: doc("rust crates/kernel/src/query_plan.rs:902-907 query_plan
 
 def $plan_with_stats :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.QueryDef, []), [], arrow(map(adt(strata.types.FieldId, []), adt(strata.kernel.query_plan.FieldStats, [])), [], arrow(u64, [], adt(strata.kernel.query_plan.QueryPlan, []))))).
 $plan_with_stats(Schema, Def, Stats, Records) := hole(adt(strata.kernel.query_plan.QueryPlan, []), "crates/kernel/src/query_plan.rs:2335").
-note $plan_with_stats :: doc("rust crates/kernel/src/query_plan.rs:2335-2352 query_plan::plan_with_stats -- The plan the planner chooses with statistics: the sound plan with the fewest estimated candidates, [`plan_query`]'s on a tie. It chooses only among [`sound_plans`], so statistics change what a read costs and never its rows (D-8705, SCL-018).").
+note $plan_with_stats :: doc("rust crates/kernel/src/query_plan.rs:2335-2352 query_plan::plan_with_stats [rules: loop-as-recursion] [loops: L2344 for carries best: adt(strata.kernel.query_plan.QueryPlan, []), cost: ?; exits exhausted] -- The plan the planner chooses with statistics: the sound plan with the fewest estimated candidates, [`plan_query`]'s on a tie. It chooses only among [`sound_plans`], so statistics change what a read costs and never its rows (D-8705, SCL-018).").
 
 def $position :: arrow(adt(strata.kernel.query_plan.IndexPlan, []), [], arrow(adt(strata.types.Record, []), [], adt(strata.types.IndexPosition, []))).
 $position(Plan, Record) := hole(adt(strata.types.IndexPosition, []), "crates/kernel/src/query_plan.rs:909").
@@ -433,7 +433,7 @@ note $query_stats :: doc("rust crates/kernel/src/query_plan.rs:2234-2244 query_p
 
 def $range_streams :: arrow(array(tuple(adt(strata.types.CmpOp, []), adt(strata.kernel.query_plan.Operand, []))), [], arrow(map(str, adt(strata.types.Value, [])), [], arrow(option(adt(strata.types.Principal, [])), [], adt(strata.kernel.query_plan.Resolved, [])))).
 $range_streams(Bounds, Params, Principal) := hole(adt(strata.kernel.query_plan.Resolved, []), "crates/kernel/src/query_plan.rs:1017").
-note $range_streams :: doc("rust crates/kernel/src/query_plan.rs:1017-1067 query_plan::range_streams -- A range: an ordering comparison holds only between two integers, two times or two strings, so the stream is the values of the operand's kind between the tightest bounds.").
+note $range_streams :: doc("rust crates/kernel/src/query_plan.rs:1017-1067 query_plan::range_streams [rules: loop-as-recursion] [loops: L1024 for carries lower: ?, upper: ?; exits exhausted, return] -- A range: an ordering comparison holds only between two integers, two times or two strings, so the stream is the values of the operand's kind between the tightest bounds.").
 
 def $rangeable :: arrow(adt(strata.types.FieldType, []), [], bool).
 $rangeable(Str()) := lit(bool(false)).
@@ -452,7 +452,7 @@ note $read_missing :: doc("rust crates/kernel/src/query_plan.rs:2013-2015 query_
 
 def $read_missing_with_stats :: arrow(adt(strata.types.State, []), [], arrow(adt(strata.types.ReadRequest, []), [], arrow(adt(strata.types.Context, []), [], arrow(option(adt(strata.kernel.query_plan.TypeStats, [])), [], array(adt(strata.types.StateNeed, [])))))).
 $read_missing_with_stats(State, Request, Ctx, Stats) := hole(array(adt(strata.types.StateNeed, [])), "crates/kernel/src/query_plan.rs:2018").
-note $read_missing_with_stats :: doc("rust crates/kernel/src/query_plan.rs:2018-2097 query_plan::read_missing_with_stats -- [`read_missing`] for a read planned with the store's statistics ([`chosen_plan`]).").
+note $read_missing_with_stats :: doc("rust crates/kernel/src/query_plan.rs:2018-2097 query_plan::read_missing_with_stats [rules: loop-as-recursion] [loops: L2078 for carries found: set(adt(strata.types.StateNeed, [])); exits exhausted] -- [`read_missing`] for a read planned with the store's statistics ([`chosen_plan`]).").
 
 def $read_named :: arrow(adt(strata.kernel.rules.Lookup, []), [], arrow(adt(strata.types.QueryId, []), [], arrow(map(str, adt(strata.types.Value, [])), [], arrow(option(u32), [], arrow(option(adt(strata.types.PageCursor, [])), [], arrow(adt(strata.types.Context, []), [], arrow(option(adt(strata.kernel.query_plan.TypeStats, [])), [], adt(strata.types.Result, [adt(strata.types.ReadResult, []), adt(strata.types.DomainError, [])])))))))).
 $read_named(Lookup, Query, Params, Asked, Cursor, Ctx, Stats) := hole(adt(strata.types.Result, [adt(strata.types.ReadResult, []), adt(strata.types.DomainError, [])]), "crates/kernel/src/query_plan.rs:1895").
@@ -476,11 +476,11 @@ note $scalar :: doc("rust crates/kernel/src/query_plan.rs:207-209 query_plan::sc
 
 def $scan_warnings :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.TenantSchema, []), [], arrow(array(adt(strata.types.SchemaChange, [])), [], array(adt(strata.types.Check, []))))).
 $scan_warnings(Before, After, Changes) := hole(array(adt(strata.types.Check, [])), "crates/kernel/src/query_plan.rs:715").
-note $scan_warnings :: doc("rust crates/kernel/src/query_plan.rs:715-751 query_plan::scan_warnings -- The warnings of a schema change (KRN-2524): every query it defines that is a scan, and every query it turns from a planned one into a scan, each with the reason. Passed checks, so they never refuse the change.").
+note $scan_warnings :: doc("rust crates/kernel/src/query_plan.rs:715-751 query_plan::scan_warnings [rules: loop-as-recursion] [loops: L728 for carries warnings: array(adt(strata.types.Check, [])); exits exhausted, continue] -- The warnings of a schema change (KRN-2524): every query it defines that is a scan, and every query it turns from a planned one into a scan, each with the reason. Passed checks, so they never refuse the change.").
 
 def $sound_plans :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.QueryDef, []), [], array(adt(strata.kernel.query_plan.QueryPlan, [])))).
 $sound_plans(Schema, Def) := hole(array(adt(strata.kernel.query_plan.QueryPlan, [])), "crates/kernel/src/query_plan.rs:2262").
-note $sound_plans :: doc("rust crates/kernel/src/query_plan.rs:2262-2296 query_plan::sound_plans -- The plans proved to give the scan's rows for a query (`Strata.Query.Plan.plan_eq_scan`): [`plan_query`]'s first, then, for a query in record id order, an index plan for every other top-level equality or list on an indexable field. Each reads candidates its condition names and applies the whole filter to them, so each returns the scan's rows in the same order.").
+note $sound_plans :: doc("rust crates/kernel/src/query_plan.rs:2262-2296 query_plan::sound_plans [rules: loop-as-recursion] [loops: L2278 for carries plans: array(adt(strata.kernel.query_plan.QueryPlan, [])); exits exhausted, continue] -- The plans proved to give the scan's rows for a query (`Strata.Query.Plan.plan_eq_scan`): [`plan_query`]'s first, then, for a query in record id order, an index plan for every other top-level equality or list on an indexable field. Each reads candidates its condition names and applies the whole filter to them, so each returns the scan's rows in the same order.").
 
 def $start_of :: arrow(adt(strata.kernel.query_plan.PlanOrder, []), [], arrow(option(adt(strata.types.PageCursor, [])), [], option(adt(strata.kernel.query_plan.Start, [])))).
 $start_of(Order, Cursor) := hole(option(adt(strata.kernel.query_plan.Start, [])), "crates/kernel/src/query_plan.rs:1099").

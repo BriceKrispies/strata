@@ -9,6 +9,7 @@
     "fn-trait-as-arrow": 3,
     "into-string-as-str": 18,
     "iterator-as-array": 22,
+    "loop-as-recursion": 251,
     "match-as-equations": 83,
     "mut-ref-as-value": 4,
     "mut-return-as-lens": 6,

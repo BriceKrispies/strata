@@ -18,7 +18,7 @@ note $AGENT_PREFIX :: doc("rust crates/kernel/src/agents.rs:49-49 agents::AGENT_
 
 def $admin_powers :: arrow(map(adt(strata.types.PrincipalId, []), set(adt(strata.types.RoleId, []))), [], arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.PrincipalId, []), [], set(str)))).
 $admin_powers(Members, Schema, Principal) := hole(set(str), "crates/kernel/src/agents.rs:121").
-note $admin_powers :: doc("rust crates/kernel/src/agents.rs:121-148 agents::admin_powers -- The administration powers a principal holds, each as a short phrase: the owner role, a policy of one of its roles that manages members or the schema, and a capability of [`ADMIN_CAPABILITIES`] one of its roles names.").
+note $admin_powers :: doc("rust crates/kernel/src/agents.rs:121-148 agents::admin_powers [rules: loop-as-recursion] [loops: L131 for carries powers: set(str); exits exhausted | L132 for (nested 1) carries powers: set(str); exits exhausted | L138 for carries powers: set(str); exits exhausted] -- The administration powers a principal holds, each as a short phrase: the owner role, a policy of one of its roles that manages members or the schema, and a capability of [`ADMIN_CAPABILITIES`] one of its roles names.").
 
 def $admin_scope :: arrow(array(str), [], option(str)).
 $admin_scope(Scopes) := hole(option(str), "crates/kernel/src/agents.rs:93").
@@ -30,7 +30,7 @@ note $agent_named :: doc("rust crates/kernel/src/agents.rs:69-71 agents::agent_n
 
 def $agents_of :: arrow(map(adt(strata.types.PrincipalId, []), set(adt(strata.types.RoleId, []))), [], arrow(adt(strata.types.TenantSchema, []), [], set(adt(strata.types.PrincipalId, [])))).
 $agents_of(Members, Schema) := hole(set(adt(strata.types.PrincipalId, [])), "crates/kernel/src/agents.rs:152").
-note $agents_of :: doc("rust crates/kernel/src/agents.rs:152-165 agents::agents_of -- The principals that are agents among those that hold anything: members, team members and holders of a scoped role.").
+note $agents_of :: doc("rust crates/kernel/src/agents.rs:152-165 agents::agents_of [rules: loop-as-recursion] [loops: L157 for carries all: set(adt(strata.types.PrincipalId, [])); exits exhausted] -- The principals that are agents among those that hold anything: members, team members and holders of a scoped role.").
 
 def $approver_of :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.Context, []), [], arrow(adt(strata.types.HeldChange, []), [], adt(strata.types.CapabilityName, [])))).
 $approver_of(Tenant, Ctx, Change) := hole(adt(strata.types.CapabilityName, []), "crates/kernel/src/agents.rs:336").
@@ -46,7 +46,7 @@ note $gate :: doc("rust crates/kernel/src/agents.rs:343-444 agents::gate -- The 
 
 def $made_by :: arrow(tuple(map(adt(strata.types.PrincipalId, []), set(adt(strata.types.RoleId, []))), adt(strata.types.TenantSchema, [])), [], arrow(tuple(map(adt(strata.types.PrincipalId, []), set(adt(strata.types.RoleId, []))), adt(strata.types.TenantSchema, [])), [], option(str))).
 $made_by(Before, After) := hole(option(str), "crates/kernel/src/agents.rs:170").
-note $made_by :: doc("rust crates/kernel/src/agents.rs:170-186 agents::made_by -- The first administration power the state after a change gives an agent that the state before it did not, as a sentence, or `None` (ADM-1607). A power an agent already held is not made worse by an unrelated change; the gate refuses the agent's own calls while it holds one.").
+note $made_by :: doc("rust crates/kernel/src/agents.rs:170-186 agents::made_by [rules: loop-as-recursion] [loops: L174 for carries nothing; exits exhausted, return] -- The first administration power the state after a change gives an agent that the state before it did not, as a sentence, or `None` (ADM-1607). A power an agent already held is not made worse by an unrelated change; the gate refuses the agent's own calls while it holds one.").
 
 def $may_invoke :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.Principal, []), [], arrow(adt(strata.types.TenantOperationDef, []), [], bool))).
 $may_invoke(Tenant, Agent, Op) := hole(bool, "crates/kernel/src/agents.rs:238").

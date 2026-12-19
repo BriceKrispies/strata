@@ -26,7 +26,7 @@ note $Footprint.add_aggregate :: doc("rust crates/kernel/src/audience.rs:182-197
 
 def $Footprint.add_object :: arrow(adt(strata.kernel.audience.Footprint, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], arrow(adt(strata.kernel.audience.Fields, []), [], adt(strata.kernel.audience.Footprint, [])))).
 $Footprint.add_object(Self, Object, Fields) := hole(adt(strata.kernel.audience.Footprint, []), "crates/kernel/src/audience.rs:139").
-note $Footprint.add_object :: doc("rust crates/kernel/src/audience.rs:139-173 audience::Footprint::add_object [rules: mut-threading]").
+note $Footprint.add_object :: doc("rust crates/kernel/src/audience.rs:139-173 audience::Footprint::add_object [rules: loop-as-recursion, mut-threading] [loops: L146 for carries nothing; exits exhausted | L162 for carries nothing; exits exhausted]").
 
 def $Footprint.add_query :: arrow(adt(strata.kernel.audience.Footprint, []), [], arrow(adt(strata.types.QueryDef, []), [], arrow(adt(strata.kernel.audience.Fields, []), [], adt(strata.kernel.audience.Footprint, [])))).
 $Footprint.add_query(Self, Def, Fields) := hole(adt(strata.kernel.audience.Footprint, []), "crates/kernel/src/audience.rs:175").
@@ -34,7 +34,7 @@ note $Footprint.add_query :: doc("rust crates/kernel/src/audience.rs:175-180 aud
 
 def $Footprint.add_view :: arrow(adt(strata.kernel.audience.Footprint, []), [], arrow(adt(strata.types.ViewId, []), [], adt(strata.kernel.audience.Footprint, []))).
 $Footprint.add_view(Self, View) := hole(adt(strata.kernel.audience.Footprint, []), "crates/kernel/src/audience.rs:199").
-note $Footprint.add_view :: doc("rust crates/kernel/src/audience.rs:199-226 audience::Footprint::add_view [rules: mut-threading]").
+note $Footprint.add_view :: doc("rust crates/kernel/src/audience.rs:199-226 audience::Footprint::add_view [rules: loop-as-recursion, mut-threading] [loops: L205 for carries nothing; exits exhausted, continue | L219 for (nested 1) carries nothing; exits exhausted]").
 
 def $Footprint.new :: arrow(adt(strata.types.TenantSchema, []), [], adt(strata.kernel.audience.Footprint, [])).
 $Footprint.new(Schema) := hole(adt(strata.kernel.audience.Footprint, []), "crates/kernel/src/audience.rs:129").
@@ -42,7 +42,7 @@ note $Footprint.new :: doc("rust crates/kernel/src/audience.rs:129-137 audience:
 
 def $audience_class :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.kernel.audience.Reading, []), [], arrow(adt(strata.types.Principal, []), [], arrow(set(adt(strata.types.RoleId, [])), [], adt(strata.kernel.audience.AudienceClass, []))))).
 $audience_class(Schema, Reading, Principal, Roles) := hole(adt(strata.kernel.audience.AudienceClass, []), "crates/kernel/src/audience.rs:247").
-note $audience_class :: doc("rust crates/kernel/src/audience.rs:247-314 audience::audience_class -- The audience class of `principal`, who holds `roles`, for `reading` under `schema`. `roles` is what [`roles_of`] gives for the principal in the tenant; [`class_of`] takes it from the tenant.").
+note $audience_class :: doc("rust crates/kernel/src/audience.rs:247-314 audience::audience_class [rules: loop-as-recursion] [loops: L283 for carries nothing; exits exhausted, return | L288 for carries relevant: set(adt(strata.types.RoleId, [])); exits exhausted, return] -- The audience class of `principal`, who holds `roles`, for `reading` under `schema`. `roles` is what [`roles_of`] gives for the principal in the tenant; [`class_of`] takes it from the tenant.").
 
 def $class_of :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.kernel.audience.Reading, []), [], arrow(adt(strata.types.Principal, []), [], adt(strata.kernel.audience.AudienceClass, [])))).
 $class_of(Tenant, Reading, Principal) := hole(adt(strata.kernel.audience.AudienceClass, []), "crates/kernel/src/audience.rs:317").

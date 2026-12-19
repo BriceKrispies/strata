@@ -13,11 +13,11 @@ note $BATCH :: doc("rust crates/kernel/src/erasure.rs:62-62 erasure::BATCH [rule
 
 def $decide :: arrow(adt(strata.kernel.rules.Lookup, []), [], arrow(adt(strata.types.Context, []), [], arrow(adt(strata.types.PrincipalId, []), [], arrow(option(adt(strata.types.ObjectTypeId, [])), [], arrow(option(adt(strata.types.RecordId, [])), [], arrow(array(adt(strata.types.ObjectTypeId, [])), [], arrow(array(adt(strata.types.InvitationId, [])), [], adt(strata.types.Result, [adt(strata.kernel.erasure.Erasure, []), adt(strata.types.DomainError, [])])))))))).
 $decide(Lookup, Ctx, Subject, ResumeObject, ResumeAfter, HeldObjects, AddressedInvitations) := hole(adt(strata.types.Result, [adt(strata.kernel.erasure.Erasure, []), adt(strata.types.DomainError, [])]), "crates/kernel/src/erasure.rs:327").
-note $decide :: doc("rust crates/kernel/src/erasure.rs:327-626 erasure::decide -- Decide one batch of the erasure of `subject`.").
+note $decide :: doc("rust crates/kernel/src/erasure.rs:327-626 erasure::decide [rules: loop-as-recursion] [loops: L368 for carries changed_teams: ?; exits exhausted | L386 for carries touched_invitations: ?; exits exhausted | L415 for carries nothing; exits exhausted | L465 for carries events: ?; exits exhausted | L477 for carries not_erased: array(str); exits exhausted | L478 for (nested 1) carries not_erased: array(str); exits exhausted | L520 for carries nothing; exits exhausted, ? | L521 for (nested 1) carries nothing; exits exhausted, ? | L522 for (nested 2) carries nothing; exits exhausted | L551 while carries more: bool, next_object: ?, next_after: ?, cursor: ?; exits condition, ?, break | L558 for (nested 1) carries nothing; exits exhausted | L587 for carries changed: ?, ops: ?, events: ?; exits exhausted] -- Decide one batch of the erasure of `subject`.").
 
 def $declared :: arrow(adt(strata.types.TenantSchema, []), [], array(adt(strata.kernel.erasure.Declared, []))).
 $declared(Schema) := hole(array(adt(strata.kernel.erasure.Declared, [])), "crates/kernel/src/erasure.rs:84").
-note $declared :: doc("rust crates/kernel/src/erasure.rs:84-114 erasure::declared").
+note $declared :: doc("rust crates/kernel/src/erasure.rs:84-114 erasure::declared [rules: loop-as-recursion] [loops: L86 for carries out: array(adt(strata.kernel.erasure.Declared, [])); exits exhausted | L93 for (nested 1) carries found: ?; exits exhausted, continue]").
 
 def $empty_of :: arrow(adt(strata.types.FieldType, []), [], option(adt(strata.types.Value, []))).
 $empty_of(Str()) :=
@@ -44,7 +44,7 @@ note $erase_archived :: doc("rust crates/kernel/src/erasure.rs:294-303 erasure::
 
 def $erase_record :: arrow(adt(strata.types.ObjectTypeDef, []), [], arrow(adt(strata.types.Record, []), [], arrow(adt(strata.types.PrincipalId, []), [], arrow(adt(strata.types.Timestamp, []), [], tuple(option(adt(strata.kernel.erasure.Erased, [])), array(str)))))).
 $erase_record(Object, Record, Subject, Now) := hole(tuple(option(adt(strata.kernel.erasure.Erased, [])), array(str)), "crates/kernel/src/erasure.rs:226").
-note $erase_record :: doc("rust crates/kernel/src/erasure.rs:226-289 erasure::erase_record -- Erase the subject from one record. Returns the change, if the record holds anything of the subject that can be erased, and a note for each personal field that cannot be (a required reference or language has no empty value to put in its place).").
+note $erase_record :: doc("rust crates/kernel/src/erasure.rs:226-289 erasure::erase_record [rules: loop-as-recursion] [loops: L237 for carries creator_link: bool, after: adt(strata.types.Record, []), before: adt(strata.types.Record, []), fields: ?, notes: ?; exits exhausted, continue] -- Erase the subject from one record. Returns the change, if the record holds anything of the subject that can be erased, and a note for each personal field that cannot be (a required reference or language has no empty value to put in its place).").
 
 def $holds :: arrow(adt(strata.types.Value, []), [], arrow(adt(strata.types.PrincipalId, []), [], bool)).
 $holds(Null(), Subject) := lit(bool(false)).
@@ -81,11 +81,11 @@ note $is_subject_of :: doc("rust crates/kernel/src/erasure.rs:207-213 erasure::i
 
 def $needs :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.Intent, []), [], array(adt(strata.types.StateNeed, [])))).
 $needs(Schema, Intent) := hole(array(adt(strata.types.StateNeed, [])), "crates/kernel/src/erasure.rs:145").
-note $needs :: doc("rust crates/kernel/src/erasure.rs:145-184 erasure::needs -- The state one decision of `intent` is expected to need.").
+note $needs :: doc("rust crates/kernel/src/erasure.rs:145-184 erasure::needs [rules: loop-as-recursion] [loops: L157 for carries out: ?; exits exhausted | L158 for (nested 1) carries out: ?; exits exhausted | L176 for carries out: ?; exits exhausted] -- The state one decision of `intent` is expected to need.").
 
 def $owners :: arrow(map(adt(strata.types.PrincipalId, []), set(adt(strata.types.RoleId, []))), [], arrow(adt(strata.types.TenantSchema, []), [], set(adt(strata.types.PrincipalId, [])))).
 $owners(Members, Schema) := hole(set(adt(strata.types.PrincipalId, [])), "crates/kernel/src/erasure.rs:306").
-note $owners :: doc("rust crates/kernel/src/erasure.rs:306-319 erasure::owners -- The principals who hold `owner` in effect, directly or through a team.").
+note $owners :: doc("rust crates/kernel/src/erasure.rs:306-319 erasure::owners [rules: loop-as-recursion] [loops: L311 for carries candidates: set(adt(strata.types.PrincipalId, [])); exits exhausted] -- The principals who hold `owner` in effect, directly or through a team.").
 
 def $page_need :: arrow(adt(strata.types.ObjectTypeId, []), [], arrow(option(adt(strata.types.RecordId, [])), [], adt(strata.types.StateNeed, []))).
 $page_need(Object, After) := hole(adt(strata.types.StateNeed, []), "crates/kernel/src/erasure.rs:136").

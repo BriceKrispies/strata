@@ -6,7 +6,7 @@ note $VS16 :: doc("rust crates/kernel/src/normalise.rs:18-18 normalise::VS16 [ru
 
 def $emoji_form :: arrow(str, [], str).
 $emoji_form(Text) := hole(str, "crates/kernel/src/normalise.rs:46").
-note $emoji_form :: doc("rust crates/kernel/src/normalise.rs:46-67 normalise::emoji_form -- The VS16 form of a text when the text is one emoji once its text-default emoji characters take VS16; the text itself (in NFC) otherwise.").
+note $emoji_form :: doc("rust crates/kernel/src/normalise.rs:46-67 normalise::emoji_form [rules: loop-as-recursion] [loops: L49 for carries out: ?; exits exhausted, continue] -- The VS16 form of a text when the text is one emoji once its text-default emoji characters take VS16; the text itself (in NFC) otherwise.").
 
 def $is_skin_tone :: arrow(char, [], bool).
 $is_skin_tone(C) := (Cp is app(ref(std.char.code), C), prim(boolAnd, [prim(intLe, [lit(int(127995)), Cp]), prim(intLe, [Cp, lit(int(127999))])])).
@@ -14,7 +14,7 @@ note $is_skin_tone :: doc("rust crates/kernel/src/normalise.rs:70-72 normalise::
 
 def $normalise_fields :: arrow(adt(strata.types.ObjectTypeDef, []), [], arrow(map(adt(strata.types.FieldId, []), adt(strata.types.Value, [])), [], map(adt(strata.types.FieldId, []), adt(strata.types.Value, [])))).
 $normalise_fields(Object, Fields) := hole(map(adt(strata.types.FieldId, []), adt(strata.types.Value, [])), "crates/kernel/src/normalise.rs:30").
-note $normalise_fields :: doc("rust crates/kernel/src/normalise.rs:30-42 normalise::normalise_fields [rules: mut-threading] -- Stores every text value of `fields` in the form its field of `object` declares.").
+note $normalise_fields :: doc("rust crates/kernel/src/normalise.rs:30-42 normalise::normalise_fields [rules: loop-as-recursion, mut-threading] [loops: L31 for carries nothing; exits exhausted, continue] -- Stores every text value of `fields` in the form its field of `object` declares.").
 
 def $normalised :: arrow(adt(strata.types.Normalisation, []), [], arrow(str, [], str)).
 $normalised(Form, Text) := hole(str, "crates/kernel/src/normalise.rs:21").

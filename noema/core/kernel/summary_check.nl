@@ -14,7 +14,7 @@ note $DAY_MS :: doc("rust crates/kernel/src/summary_check.rs:17-17 summary_check
 
 def $Verify.add :: arrow(adt(strata.kernel.summary_check.Verify, []), [], arrow(array(adt(strata.types.Record, [])), [], adt(strata.kernel.summary_check.Verify, []))).
 $Verify.add(Self, Records) := hole(adt(strata.kernel.summary_check.Verify, []), "crates/kernel/src/summary_check.rs:191").
-note $Verify.add :: doc("rust crates/kernel/src/summary_check.rs:191-213 summary_check::Verify::add [rules: iterator-as-array, mut-threading] -- Count one page of records.").
+note $Verify.add :: doc("rust crates/kernel/src/summary_check.rs:191-213 summary_check::Verify::add [rules: iterator-as-array, loop-as-recursion, mut-threading] [loops: L192 for carries nothing; exits exhausted, continue | L197 for (nested 1) carries nothing; exits exhausted, continue] -- Count one page of records.").
 
 def $Verify.compare :: arrow(adt(strata.kernel.summary_check.Verify, []), [], arrow(option(adt(strata.types.SummaryState, [])), [], array(adt(strata.kernel.summary_check.Mismatch, [])))).
 $Verify.compare(Self, Held) := hole(array(adt(strata.kernel.summary_check.Mismatch, [])), "crates/kernel/src/summary_check.rs:251").
@@ -26,7 +26,7 @@ note $Verify.keys_of :: doc("rust crates/kernel/src/summary_check.rs:142-169 sum
 
 def $Verify.new :: arrow(adt(strata.types.TenantSchema, []), [], arrow(str, [], option(adt(strata.kernel.summary_check.Verify, [])))).
 $Verify.new(Schema, Key) := hole(option(adt(strata.kernel.summary_check.Verify, [])), "crates/kernel/src/summary_check.rs:113").
-note $Verify.new :: doc("rust crates/kernel/src/summary_check.rs:113-128 summary_check::Verify::new -- `None` when the schema declares no such maintained summary.").
+note $Verify.new :: doc("rust crates/kernel/src/summary_check.rs:113-128 summary_check::Verify::new [rules: loop-as-recursion] [loops: L114 for carries nothing; exits exhausted, return | L115 for (nested 1) carries nothing; exits exhausted, return] -- `None` when the schema declares no such maintained summary.").
 
 def $Verify.selects :: arrow(adt(strata.kernel.summary_check.Verify, []), [], arrow(adt(strata.types.Record, []), [], bool)).
 $Verify.selects(Self, Record) := hole(bool, "crates/kernel/src/summary_check.rs:171").
@@ -57,6 +57,6 @@ $month_days(Y, M) := ( prim(boolAnd, [prim(intEq, [M, lit(int(1))]), app(ref(str
 note $month_days :: doc("rust crates/kernel/src/summary_check.rs:55-62 summary_check::month_days [rules: usize-as-int]").
 
 def $month_start :: arrow(i64, [], i64).
-$month_start(Day) := hole(i64, "crates/kernel/src/summary_check.rs:71").
-note $month_start :: doc("rust crates/kernel/src/summary_check.rs:71-92 summary_check::month_start -- The day number of the first of the month a day falls in, by walking the calendar.").
+$month_start(Day) := app(fn(Walk, Year, i64, [], i64, (Start is prim(iBin(addChecked, i64), [prim(iBin(mulChecked, i64), [lit(i64(365)), prim(iBin(subChecked, i64), [Year, lit(i64(1970))])]), app(ref(strata.kernel.summary_check.leaps_before), Year)]), (Len is ( app(ref(strata.kernel.summary_check.is_leap), Year) -> lit(i64(366)) ; lit(i64(365)) ), ( prim(iCmp(lt, i64), [Day, Start]) -> app(Walk, prim(iBin(subChecked, i64), [Year, lit(i64(1))])) ; ( prim(iCmp(ge, i64), [Day, prim(iBin(addChecked, i64), [Start, Len])]) -> app(Walk, prim(iBin(addChecked, i64), [Year, lit(i64(1))])) ; app(app(fn(Month, M, int, [], arrow(i64, [], i64), fn(Next, First, i64, [], i64, ( prim(intEq, [M, lit(int(12))]) -> fail(i64, "a day falls in a month of its year") ; (Len2 is app(app(ref(strata.kernel.summary_check.month_days), Year), M), ( prim(iCmp(lt, i64), [Day, prim(iBin(addChecked, i64), [First, Len2])]) -> First ; app(app(Month, prim(intAdd, [M, lit(int(1))])), prim(iBin(addChecked, i64), [First, Len2])) )) ))), lit(int(0))), Start) ) )))), prim(iBin(addChecked, i64), [lit(i64(1970)), app(ref(strata.fn.floor_div), Day, lit(i64(366)))])).
+note $month_start :: doc("rust crates/kernel/src/summary_check.rs:71-92 summary_check::month_start [rules: loop-as-recursion] [loops: L73 loop carries year: i64; exits return | L82 for (nested 1) carries first: i64; exits exhausted, return] -- The day number of the first of the month a day falls in, by walking the calendar.").
 

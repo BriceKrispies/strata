@@ -34,7 +34,7 @@ note $permitted :: doc("rust crates/kernel/src/ledger_policy.rs:170-190 ledger_p
 
 def $policy_problems :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.PolicyDef, []), [], arrow(str, [], arrow(array(str), [], array(str))))).
 $policy_problems(Schema, Policy, At, Problems) := hole(array(str), "crates/kernel/src/ledger_policy.rs:80").
-note $policy_problems :: doc("rust crates/kernel/src/ledger_policy.rs:80-105 ledger_policy::policy_problems [rules: mut-threading] -- The problems of a policy over the ledger: it permits `read` and nothing else, and the unit it names is declared. Called by the check of a schema for every policy.").
+note $policy_problems :: doc("rust crates/kernel/src/ledger_policy.rs:80-105 ledger_policy::policy_problems [rules: loop-as-recursion, mut-threading] [loops: L89 for carries problems: array(str); exits exhausted] -- The problems of a policy over the ledger: it permits `read` and nothing else, and the unit it names is declared. Called by the check of a schema for every policy.").
 
 def $record_of :: arrow(option(adt(strata.types.LedgerOwner, [])), [], arrow(adt(strata.types.LedgerUnit, []), [], arrow(str, [], arrow(option(adt(strata.types.LedgerEntry, [])), [], adt(strata.types.Record, []))))).
 $record_of(Owner, Unit, Scope, Entry) := hole(adt(strata.types.Record, []), "crates/kernel/src/ledger_policy.rs:123").

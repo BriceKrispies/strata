@@ -19,7 +19,7 @@ note $Cx :: doc("rust crates/kernel/src/blocks.rs:481 blocks::Cx").
 
 def $Cx.block :: arrow(adt(strata.kernel.blocks.Cx, []), [], arrow(adt(strata.types.Json, []), [], adt(strata.types.Result, [adt(strata.types.Json, []), adt(strata.kernel.blocks.RenderError, [])]))).
 $Cx.block(Self, Node) := hole(adt(strata.types.Result, [adt(strata.types.Json, []), adt(strata.kernel.blocks.RenderError, [])]), "crates/kernel/src/blocks.rs:498").
-note $Cx.block :: doc("rust crates/kernel/src/blocks.rs:498-517 blocks::Cx::block").
+note $Cx.block :: doc("rust crates/kernel/src/blocks.rs:498-517 blocks::Cx::block [rules: loop-as-recursion] [loops: L510 for carries rendered: ?; exits exhausted, ?]").
 
 def $Cx.blocks :: arrow(adt(strata.kernel.blocks.Cx, []), [], arrow(array(adt(strata.types.Json, [])), [], adt(strata.types.Result, [array(adt(strata.types.Json, [])), adt(strata.kernel.blocks.RenderError, [])]))).
 $Cx.blocks(Self, List) := hole(adt(strata.types.Result, [array(adt(strata.types.Json, [])), adt(strata.kernel.blocks.RenderError, [])]), "crates/kernel/src/blocks.rs:494").
@@ -73,11 +73,11 @@ note $ValueType.parse :: doc("rust crates/kernel/src/blocks.rs:54-62 blocks::Val
 
 def $Walk.block :: arrow(adt(strata.kernel.blocks.Walk, []), [], arrow(adt(strata.types.Json, []), [], arrow(str, [], arrow(int, [], adt(strata.kernel.blocks.Walk, []))))).
 $Walk.block(Self, Node, At, QuoteDepth) := hole(adt(strata.kernel.blocks.Walk, []), "crates/kernel/src/blocks.rs:205").
-note $Walk.block :: doc("rust crates/kernel/src/blocks.rs:205-273 blocks::Walk::block [rules: mut-threading, usize-as-int]").
+note $Walk.block :: doc("rust crates/kernel/src/blocks.rs:205-273 blocks::Walk::block [rules: loop-as-recursion, mut-threading, usize-as-int] [loops: L242 for carries nothing; exits exhausted]").
 
 def $Walk.blocks :: arrow(adt(strata.kernel.blocks.Walk, []), [], arrow(array(adt(strata.types.Json, [])), [], arrow(str, [], arrow(int, [], adt(strata.kernel.blocks.Walk, []))))).
 $Walk.blocks(Self, List, At, QuoteDepth) := hole(adt(strata.kernel.blocks.Walk, []), "crates/kernel/src/blocks.rs:196").
-note $Walk.blocks :: doc("rust crates/kernel/src/blocks.rs:196-203 blocks::Walk::blocks [rules: mut-threading, usize-as-int]").
+note $Walk.blocks :: doc("rust crates/kernel/src/blocks.rs:196-203 blocks::Walk::blocks [rules: loop-as-recursion, mut-threading, usize-as-int] [loops: L197 for carries nothing; exits exhausted, return]").
 
 def $Walk.count :: arrow(adt(strata.kernel.blocks.Walk, []), [], arrow(str, [], tuple(bool, adt(strata.kernel.blocks.Walk, [])))).
 $Walk.count(Self, At) := hole(tuple(bool, adt(strata.kernel.blocks.Walk, [])), "crates/kernel/src/blocks.rs:139").
@@ -89,7 +89,7 @@ note $Walk.inline :: doc("rust crates/kernel/src/blocks.rs:284-366 blocks::Walk:
 
 def $Walk.inlines :: arrow(adt(strata.kernel.blocks.Walk, []), [], arrow(array(adt(strata.types.Json, [])), [], arrow(str, [], arrow(int, [], adt(strata.kernel.blocks.Walk, []))))).
 $Walk.inlines(Self, List, At, Depth) := hole(adt(strata.kernel.blocks.Walk, []), "crates/kernel/src/blocks.rs:275").
-note $Walk.inlines :: doc("rust crates/kernel/src/blocks.rs:275-282 blocks::Walk::inlines [rules: mut-threading, usize-as-int]").
+note $Walk.inlines :: doc("rust crates/kernel/src/blocks.rs:275-282 blocks::Walk::inlines [rules: loop-as-recursion, mut-threading, usize-as-int] [loops: L276 for carries nothing; exits exhausted, return]").
 
 def $Walk.list :: arrow(adt(strata.kernel.blocks.Walk, []), [], arrow(map(str, adt(strata.types.Json, [])), [], arrow(str, [], arrow(str, [], tuple(option(array(adt(strata.types.Json, []))), adt(strata.kernel.blocks.Walk, [])))))).
 $Walk.list(Self, Map, Key, At) := hole(tuple(option(array(adt(strata.types.Json, []))), adt(strata.kernel.blocks.Walk, [])), "crates/kernel/src/blocks.rs:177").
@@ -97,7 +97,7 @@ note $Walk.list :: doc("rust crates/kernel/src/blocks.rs:177-194 blocks::Walk::l
 
 def $Walk.only :: arrow(adt(strata.kernel.blocks.Walk, []), [], arrow(map(str, adt(strata.types.Json, [])), [], arrow(array(str), [], arrow(str, [], adt(strata.kernel.blocks.Walk, []))))).
 $Walk.only(Self, Map, Allowed, At) := hole(adt(strata.kernel.blocks.Walk, []), "crates/kernel/src/blocks.rs:152").
-note $Walk.only :: doc("rust crates/kernel/src/blocks.rs:152-161 blocks::Walk::only [rules: mut-threading] -- The members of `map` outside `allowed` are refused.").
+note $Walk.only :: doc("rust crates/kernel/src/blocks.rs:152-161 blocks::Walk::only [rules: loop-as-recursion, mut-threading] [loops: L153 for carries nothing; exits exhausted] -- The members of `map` outside `allowed` are refused.").
 
 def $Walk.problem :: arrow(adt(strata.kernel.blocks.Walk, []), [], arrow(str, [], arrow(str, [], adt(strata.kernel.blocks.Walk, [])))).
 $Walk.problem(Self, At, Text) := hole(adt(strata.kernel.blocks.Walk, []), "crates/kernel/src/blocks.rs:132").
@@ -133,7 +133,7 @@ note $is_name :: doc("rust crates/kernel/src/blocks.rs:98-103 blocks::is_name --
 
 def $render :: arrow(str, [], arrow(map(str, adt(strata.types.Value, [])), [], arrow(arrow(str, [], option(str)), [], adt(strata.types.Result, [adt(strata.kernel.blocks.Rendered, []), adt(strata.kernel.blocks.RenderError, [])])))).
 $render(Body, Values, Token) := hole(adt(strata.types.Result, [adt(strata.kernel.blocks.Rendered, []), adt(strata.kernel.blocks.RenderError, [])]), "crates/kernel/src/blocks.rs:444").
-note $render :: doc("rust crates/kernel/src/blocks.rs:444-479 blocks::render [rules: fn-trait-as-arrow] -- Render a body for a reader: pure and deterministic. `values` are the values the sender supplies, each of the type the body declares; `token` gives the text of a token for the reader (its fallback when the expression yields none, CTK-011, which is the caller's to decide) or `None` for a token it cannot resolve. A time is written as RFC 3339 in UTC, an integer in decimal, a boolean as `true` or `false`.").
+note $render :: doc("rust crates/kernel/src/blocks.rs:444-479 blocks::render [rules: fn-trait-as-arrow, loop-as-recursion] [loops: L453 for carries nothing; exits exhausted, return] -- Render a body for a reader: pure and deterministic. `values` are the values the sender supplies, each of the type the body declares; `token` gives the text of a token for the reader (its fallback when the expression yields none, CTK-011, which is the caller's to decide) or `None` for a token it cannot resolve. A time is written as RFC 3339 in UTC, an integer in decimal, a boolean as `true` or `false`.").
 
 def $rfc3339 :: arrow(i64, [], str).
 $rfc3339(Ms) := (Ms2 is prim(iToInt(i64), [Ms]), Secs is prim(intDiv, [Ms2, lit(int(1000))]), Days is prim(intDiv, [Secs, lit(int(86400))]), Rest is prim(intMod, [Secs, lit(int(86400))]), Z is prim(intAdd, [Days, lit(int(719468))]), Era is prim(intDiv, [Z, lit(int(146097))]), Doe is prim(intMod, [Z, lit(int(146097))]), Yoe is prim(intDiv, [prim(intSub, [prim(intAdd, [prim(intSub, [Doe, prim(intDiv, [Doe, lit(int(1460))])]), prim(intDiv, [Doe, lit(int(36524))])]), prim(intDiv, [Doe, lit(int(146096))])]), lit(int(365))]), Doy is prim(intSub, [Doe, prim(intSub, [prim(intAdd, [prim(intMul, [lit(int(365)), Yoe]), prim(intDiv, [Yoe, lit(int(4))])]), prim(intDiv, [Yoe, lit(int(100))])])]), Mp is prim(intDiv, [prim(intAdd, [prim(intMul, [lit(int(5)), Doy]), lit(int(2))]), lit(int(153))]), Da is prim(intAdd, [prim(intSub, [Doy, prim(intDiv, [prim(intAdd, [prim(intMul, [lit(int(153)), Mp]), lit(int(2))]), lit(int(5))])]), lit(int(1))]), Mo is ( prim(intLt, [Mp, lit(int(10))]) -> prim(intAdd, [Mp, lit(int(3))]) ; prim(intSub, [Mp, lit(int(9))]) ), Yr is prim(intAdd, [prim(intAdd, [Yoe, prim(intMul, [Era, lit(int(400))])]), ( prim(intLe, [Mo, lit(int(2))]) -> lit(int(1)) ; lit(int(0)) )]), Hh is prim(intDiv, [Rest, lit(int(3600))]), Mi is prim(intDiv, [prim(intMod, [Rest, lit(int(3600))]), lit(int(60))]), Ss is prim(intMod, [Rest, lit(int(60))]), NegYr is prim(intNeg, [Yr]), prim(strAppend, [prim(strAppend, [prim(strAppend, [prim(strAppend, [prim(strAppend, [prim(strAppend, [prim(strAppend, [prim(strAppend, [prim(strAppend, [prim(strAppend, [prim(strAppend, [( prim(intLt, [Yr, lit(int(0))]) -> prim(strAppend, [lit(str("-")), ( prim(intLt, [NegYr, lit(int(10))]) -> prim(strAppend, [lit(str("00")), prim(strOfInt, [NegYr])]) ; ( prim(intLt, [NegYr, lit(int(100))]) -> prim(strAppend, [lit(str("0")), prim(strOfInt, [NegYr])]) ; prim(strOfInt, [NegYr]) ) )]) ; ( prim(intLt, [Yr, lit(int(10))]) -> prim(strAppend, [lit(str("000")), prim(strOfInt, [Yr])]) ; ( prim(intLt, [Yr, lit(int(100))]) -> prim(strAppend, [lit(str("00")), prim(strOfInt, [Yr])]) ; ( prim(intLt, [Yr, lit(int(1000))]) -> prim(strAppend, [lit(str("0")), prim(strOfInt, [Yr])]) ; prim(strOfInt, [Yr]) ) ) ) ), lit(str("-"))]), ( prim(intLt, [Mo, lit(int(10))]) -> prim(strAppend, [lit(str("0")), prim(strOfInt, [Mo])]) ; prim(strOfInt, [Mo]) )]), lit(str("-"))]), ( prim(intLt, [Da, lit(int(10))]) -> prim(strAppend, [lit(str("0")), prim(strOfInt, [Da])]) ; prim(strOfInt, [Da]) )]), lit(str("T"))]), ( prim(intLt, [Hh, lit(int(10))]) -> prim(strAppend, [lit(str("0")), prim(strOfInt, [Hh])]) ; prim(strOfInt, [Hh]) )]), lit(str(":"))]), ( prim(intLt, [Mi, lit(int(10))]) -> prim(strAppend, [lit(str("0")), prim(strOfInt, [Mi])]) ; prim(strOfInt, [Mi]) )]), lit(str(":"))]), ( prim(intLt, [Ss, lit(int(10))]) -> prim(strAppend, [lit(str("0")), prim(strOfInt, [Ss])]) ; prim(strOfInt, [Ss]) )]), lit(str("Z"))])).
