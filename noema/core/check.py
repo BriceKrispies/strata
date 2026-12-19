@@ -4,7 +4,7 @@
     python3 noema/core/check.py kernel [--holes] [--module ledger] [--noema-lang PATH]
 
 1. Builds the specification store from noema/spec/*.nl (fragments committed in filename order),
-   cached under noema/core/.cache by the SHA-256 of the fragments and of the noema-lang binary.
+   cached under noema/core/.cache ($NOEMA_CORE_CACHE overrides it, to share one across worktrees) by the SHA-256 of the fragments and of the noema-lang binary.
 2. Reads every noema/core/<crate>/*.nl as one file (modules refer to each other's types) and runs
    `noema-lang check --db <a copy of the store>`: the kernel type-checks every definition.
 3. Passes when the kernel reports 0 problems. With --module, also lists the holes left in that
@@ -28,7 +28,7 @@ import tempfile
 HERE = pathlib.Path(__file__).resolve().parent
 STRATA = HERE.parents[1]
 SPEC = STRATA / "noema" / "spec"
-CACHE = HERE / ".cache"
+CACHE = pathlib.Path(os.environ["NOEMA_CORE_CACHE"]) if os.environ.get("NOEMA_CORE_CACHE") else HERE / ".cache"
 
 
 def noema_lang(explicit):
