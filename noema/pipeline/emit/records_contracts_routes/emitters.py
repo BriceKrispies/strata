@@ -1036,6 +1036,7 @@ def emit_records(spec, facts, rec_decls, rec_notes, refusals):
     if statics:
         head += ["use std::sync::LazyLock;", "", "use regex::Regex;", ""]
     head.append("use serde::{Deserialize, Serialize};")
+    head.append("")
     head.append("use crate::{prelude, types};")
     out = "\n".join(head) + "\n\n"
     if statics:
@@ -1482,7 +1483,7 @@ def emit_retentions(spec, facts, rec_decls, refusals):
         out.append("    pub fn anonymise(&mut self) {")
         out += stmts
         out.append("    }")
-        out.append("}")
+        out.append("}\n")
     return "\n".join(out) + "\n"
 
 
@@ -3459,7 +3460,7 @@ def emit_deps(spec):
         lines.append("}")
         items.append("\n".join(lines))
     head = "//! What each component's implementation may call: one typed client per component it calls, as the specification's `calls` relationships say, and nothing else.\n"
-    return head + "\n" + "\n\n".join(items) + "\n"
+    return head + "\n\n".join(items) + "\n"
 
 # ---------------------------------------------------------------------------
 # Census vs oracle (verification only; emission never reads these files).

@@ -826,7 +826,7 @@ impl RetryPolicy {
 
 """
     return (_header_text(spec_hash) + "\n//! How a contract call or an emitted event is repeated when an attempt fails.\n"
-            + body + "\n".join(consts)
+            + body + "\n".join(consts) + "\n"
             + f"/// Every retry policy, in declaration order.\npub const ALL: &[RetryPolicy] = &[{names}];\n\n"
             "/// The retry policy of a contract, by the contract's id.\n"
             "pub fn for_contract(contract: &str) -> Option<&'static RetryPolicy> {\n"
@@ -959,9 +959,9 @@ def emit_validations(dump, spec_hash=DEFAULT_SPEC_HASH):
             "    }\n"
             "}\n\n"
             "impl std::error::Error for ValidationError {}\n\n"
-            + "\n".join(consts)
+            + "\n".join(consts) + "\n"
             + f"/// Every validation, in declaration order.\npub const ALL: &[ValidationError] = &[{names}];\n\n"
-            + "\n".join(statics) + "\n".join(checks) + "\n".join(impls))
+            + "\n".join(statics) + "\n" + "\n".join(checks) + "\n" + "\n".join(impls))
 
 
 # ---------------------------------------------------------------------------

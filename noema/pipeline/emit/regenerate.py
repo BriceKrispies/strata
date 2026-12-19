@@ -146,6 +146,24 @@ def _load_sat_spec(spec_dir):
     return loader_sat_mod.NativeSpec(spec_dir)
 
 
+def rustfmt(text):
+    """`text` formatted by `rustfmt --edition 2021` from PATH, as specc does
+    (spec-compiler emit.rs `rustfmt`). Like specc, a missing or failing
+    rustfmt refuses the run rather than writing unformatted code."""
+    import subprocess
+    try:
+        p = subprocess.run(["rustfmt", "--edition", "2021", "--emit", "stdout"],
+                           input=text.encode("utf-8"), capture_output=True)
+    except OSError as e:
+        raise SystemExit(f"error: rustfmt could not be started ({e}); the generate "
+                         "area formats its output with the rustfmt on PATH (pass --no-format "
+                         "to write unformatted text, which is not the canonical output)")
+    if p.returncode != 0:
+        raise SystemExit("error: rustfmt refused an emitted module: "
+                         + p.stderr.decode("utf-8", "replace")[:2000])
+    return p.stdout.decode("utf-8")
+
+
 # --------------------------------------------------------------------------
 # commands: each returns (files {relpath: text}, refusals [(area, code, msg)])
 # --------------------------------------------------------------------------
@@ -187,7 +205,8 @@ def cmd_generate(args):
     spec = g3_mod.Spec(spec_dir, types_rs_text=types_text)
     machines_text, target_text, _gen, g3_refusals, _notes = g3_mod.generate_files(spec, spec_hash=args.spec_hash)
     if not args.no_format:
-        machines_text, target_text = g3_mod.maybe_rustfmt([machines_text, target_text])
+        # Formatted before the G5 area scans them (lib.rs crate refs).
+        machines_text, target_text = rustfmt(machines_text), rustfmt(target_text)
     files["crates/model/machines/src/machines.rs"] = machines_text
     files["crates/model/target-machines/src/target_machines.rs"] = target_text
     refusals += [("machines", r["id"], r["message"]) for r in g3_refusals]
@@ -210,6 +229,15 @@ def cmd_generate(args):
         spec_hash=args.spec_hash, use_rustfmt=not args.no_format)
     for dest, text in g5_files.items():
         files[f"crates/{dest}"] = text
+    if not args.no_format:
+        # specc formats every module it writes exactly once with rustfmt
+        # (spec-compiler emit.rs rust_file/rustfmt). rustfmt is not
+        # idempotent on every input, so each file is formatted once: the
+        # machines and G5 files above already were.
+        done = {"crates/model/machines/src/machines.rs",
+                "crates/model/target-machines/src/target_machines.rs"}
+        done |= {f"crates/{dest}" for dest in g5_files}
+        files = {rel: (text if rel in done else rustfmt(text)) for rel, text in files.items()}
     return files, refusals
 
 
