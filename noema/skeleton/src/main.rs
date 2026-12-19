@@ -25,6 +25,8 @@ use quote::ToTokens;
 use serde::Serialize;
 use syn::visit::Visit;
 
+mod instrument;
+
 // ------------------------------------------------------------------------------------------------
 // arguments
 
@@ -34,6 +36,7 @@ struct Args {
     prefix: String,
     out: PathBuf,
     crate_label: String,
+    instrument: Option<PathBuf>,
 }
 
 fn parse_args() -> Args {
@@ -42,6 +45,7 @@ fn parse_args() -> Args {
     let mut prefix = None;
     let mut out = None;
     let mut label = None;
+    let mut instrument = None;
     let mut it = std::env::args().skip(1);
     while let Some(a) = it.next() {
         let mut val = || it.next().unwrap_or_else(|| die(&format!("{a} needs a value")));
@@ -51,6 +55,7 @@ fn parse_args() -> Args {
             "--module-prefix" => prefix = Some(val()),
             "--out" => out = Some(PathBuf::from(val())),
             "--crate-label" => label = Some(val()),
+            "--instrument" => instrument = Some(PathBuf::from(val())),
             "-h" | "--help" => {
                 println!("strata-nl-skeleton --crate DIR --spec DIR --module-prefix PREFIX --out DIR [--crate-label NAME]");
                 std::process::exit(0);
@@ -68,10 +73,11 @@ fn parse_args() -> Args {
         prefix: prefix.unwrap_or_else(|| die("--module-prefix is required")),
         out: out.unwrap_or_else(|| die("--out is required")),
         crate_label,
+        instrument,
     }
 }
 
-fn die(msg: &str) -> ! {
+pub(crate) fn die(msg: &str) -> ! {
     eprintln!("strata-nl-skeleton: {msg}");
     std::process::exit(2)
 }
@@ -1766,4 +1772,13 @@ fn main() {
     fs::write(out_dir.join("refusals.json"), pretty(&serde_json::to_value(&refusals).unwrap())).unwrap();
     fs::write(out_dir.join("summary.json"), pretty(&summary)).unwrap();
     println!("{}", serde_json::to_string_pretty(&summary).unwrap());
+
+    if let Some(dir) = &args.instrument {
+        let ids: BTreeMap<(String, usize), String> =
+            defs.iter().filter(|d| d.kind == "fn" || d.kind == "method").map(|d| ((d.file.clone(), d.line), d.id.clone())).collect();
+        let (done, skipped) = instrument::instrument(&args.crate_dir, dir, &ids);
+        let report = serde_json::json!({ "instrumented": done, "skipped": skipped });
+        fs::write(out_dir.join("instrument.json"), pretty(&report)).unwrap();
+        eprintln!("instrumented {done} functions into {}; {} skipped (instrument.json)", dir.display(), skipped.len());
+    }
 }
