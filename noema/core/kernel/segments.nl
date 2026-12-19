@@ -89,9 +89,9 @@ $BATCH(Unit) := hole(int, "crates/kernel/src/segments.rs:70").
 note $BATCH :: doc("rust crates/kernel/src/segments.rs:70-70 segments::BATCH [rules: const-as-unit-arrow, usize-as-int] -- The most persons one transaction evaluates for one segment (SEG-028, D-5026).").
 
 def $BatchScope.key :: arrow(adt(strata.kernel.segments.BatchScope, []), [], str).
-$BatchScope.key(All()) := hole(str, "crates/kernel/src/segments.rs:173 All").
-$BatchScope.key(Referencing(Field, Record)) := hole(str, "crates/kernel/src/segments.rs:174 Referencing").
-$BatchScope.key(Due()) := hole(str, "crates/kernel/src/segments.rs:175 Due").
+$BatchScope.key(All()) := lit(str("all")).
+$BatchScope.key(Referencing(Field, Record)) := case(Field, [[FV] => case(Record, [[RV] => prim(strAppend, [prim(strAppend, [prim(strAppend, [lit(str("ref:")), FV]), lit(str(":"))]), prim(strOfInt, [prim(u64ToInt, [RV])])])])]).
+$BatchScope.key(Due()) := lit(str("due")).
 note $BatchScope.key :: doc("rust crates/kernel/src/segments.rs:171-177 segments::BatchScope::key -- The key of the continuation within its segment: one continuation a scope.").
 
 def $COUNT_SCAN_BOUND :: arrow(unit, [], int).
@@ -151,7 +151,7 @@ $Reads.field_names(Self, Subject) := hole(array(str), "crates/kernel/src/segment
 note $Reads.field_names :: doc("rust crates/kernel/src/segments.rs:620-635 segments::Reads::field_names -- Every (object type, field) it reads, as `object.field`.").
 
 def $Reads.objects :: arrow(adt(strata.kernel.segments.Reads, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], set(adt(strata.types.ObjectTypeId, [])))).
-$Reads.objects(Self, Subject) := hole(set(adt(strata.types.ObjectTypeId, [])), "crates/kernel/src/segments.rs:613").
+$Reads.objects(Self, Subject) := case(Self, [[_, _, Hops, _, _, _] => app(app(ref(std.set.of_array, [adt(strata.types.ObjectTypeId, [])]), cmp(adt(strata.types.ObjectTypeId, []))), app(app(ref(std.array.concat, [adt(strata.types.ObjectTypeId, [])]), prim(arrPush(adt(strata.types.ObjectTypeId, [])), [prim(arrEmpty(adt(strata.types.ObjectTypeId, [])), []), Subject])), prim(arrMap(adt(std.Tuple2, [adt(strata.types.ObjectTypeId, []), set(adt(strata.types.FieldId, []))]), adt(strata.types.ObjectTypeId, [])), [app(ref(std.map.values, [adt(strata.types.FieldId, []), adt(std.Tuple2, [adt(strata.types.ObjectTypeId, []), set(adt(strata.types.FieldId, []))])]), Hops), fn(_, P, adt(std.Tuple2, [adt(strata.types.ObjectTypeId, []), set(adt(strata.types.FieldId, []))]), [], adt(strata.types.ObjectTypeId, []), case(P, [[O, _] => O]))])))]).
 note $Reads.objects :: doc("rust crates/kernel/src/segments.rs:613-617 segments::Reads::objects -- Every object type it reads: the subject type and the types its references reach.").
 
 def $Referencing.need :: arrow(adt(strata.kernel.segments.Referencing, []), [], adt(strata.types.StateNeed, [])).
@@ -175,7 +175,7 @@ $SegmentTables.apply(Self, Write) := hole(tuple(adt(strata.types.Result, [unit, 
 note $SegmentTables.apply :: doc("rust crates/kernel/src/segments.rs:425-496 segments::SegmentTables::apply [rules: mut-threading] -- Apply a write the way every store applies it: refuse it whole on a conflict, otherwise apply every row and keep each segment's member count.").
 
 def $SegmentTables.catalog :: arrow(adt(strata.kernel.segments.SegmentTables, []), [], array(adt(strata.kernel.segments.Segment, []))).
-$SegmentTables.catalog(Self) := hole(array(adt(strata.kernel.segments.Segment, [])), "crates/kernel/src/segments.rs:359").
+$SegmentTables.catalog(Self) := case(Self, [[Segs, _, _, _, _, _, _] => app(ref(std.map.values, [adt(strata.types.SegmentId, []), adt(strata.kernel.segments.Segment, [])]), Segs)]).
 note $SegmentTables.catalog :: doc("rust crates/kernel/src/segments.rs:359-361 segments::SegmentTables::catalog -- The segments, in id order.").
 
 def $SegmentTables.check :: arrow(adt(strata.kernel.segments.SegmentTables, []), [], arrow(adt(strata.kernel.segments.SegmentWrite, []), [], adt(strata.types.Result, [unit, adt(strata.kernel.segments.WriteConflict, [])]))).
@@ -195,7 +195,7 @@ $SegmentTables.members_after(Self, Segment, After, Limit) := hole(array(adt(stra
 note $SegmentTables.members_after :: doc("rust crates/kernel/src/segments.rs:511-523 segments::SegmentTables::members_after [rules: usize-as-int] -- The memberships of one segment after `after`, in principal order.").
 
 def $SegmentTables.memberships_of :: arrow(adt(strata.kernel.segments.SegmentTables, []), [], arrow(adt(strata.types.PrincipalId, []), [], array(adt(strata.kernel.segments.Membership, [])))).
-$SegmentTables.memberships_of(Self, Person) := hole(array(adt(strata.kernel.segments.Membership, [])), "crates/kernel/src/segments.rs:526").
+$SegmentTables.memberships_of(Self, Person) := case(Self, [[_, Ms, _, _, _, _, _] => app(app(ref(std.array.filter, [adt(strata.kernel.segments.Membership, [])]), fn(_, M, adt(strata.kernel.segments.Membership, []), [], bool, case(M, [[_, P, _, _] => app(app(eq(adt(strata.types.PrincipalId, [])), P), Person)]))), app(ref(std.map.values, [adt(std.Tuple2, [adt(strata.types.SegmentId, []), adt(strata.types.PrincipalId, [])]), adt(strata.kernel.segments.Membership, [])]), Ms))]).
 note $SegmentTables.memberships_of :: doc("rust crates/kernel/src/segments.rs:526-532 segments::SegmentTables::memberships_of -- Every membership of one person.").
 
 def $SegmentTables.rows :: arrow(adt(strata.kernel.segments.SegmentTables, []), [], arrow(array(tuple(adt(strata.types.SegmentId, []), adt(strata.types.PrincipalId, []))), [], adt(strata.kernel.segments.Rows, []))).
@@ -241,7 +241,7 @@ $affine(Text(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 Text").
 note $affine :: doc("rust crates/kernel/src/segments.rs:680-689 segments::affine -- Whether an expression is `now` moved by an amount that does not read the time: `now`, `now + x`, `x + now` or `now - x`.").
 
 def $after_map :: arrow(array(tuple(option(adt(strata.types.Record, [])), option(adt(strata.types.Record, [])))), [], map(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.RecordId, [])), option(adt(strata.types.Record, [])))).
-$after_map(Changed) := hole(map(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.RecordId, [])), option(adt(strata.types.Record, []))), "crates/kernel/src/segments.rs:1982").
+$after_map(Changed) := prim(arrFold(adt(std.Tuple2, [option(adt(strata.types.Record, [])), option(adt(strata.types.Record, []))]), map(adt(std.Tuple2, [adt(strata.types.ObjectTypeId, []), adt(strata.types.RecordId, [])]), option(adt(strata.types.Record, [])))), [Changed, ref(std.map.empty, [adt(std.Tuple2, [adt(strata.types.ObjectTypeId, []), adt(strata.types.RecordId, [])]), option(adt(strata.types.Record, []))]), fn(_, Mi, map(adt(std.Tuple2, [adt(strata.types.ObjectTypeId, []), adt(strata.types.RecordId, [])]), option(adt(strata.types.Record, []))), [], arrow(adt(std.Tuple2, [option(adt(strata.types.Record, [])), option(adt(strata.types.Record, []))]), [], map(adt(std.Tuple2, [adt(strata.types.ObjectTypeId, []), adt(strata.types.RecordId, [])]), option(adt(strata.types.Record, [])))), fn(_, Ci, adt(std.Tuple2, [option(adt(strata.types.Record, [])), option(adt(strata.types.Record, []))]), [], map(adt(std.Tuple2, [adt(strata.types.ObjectTypeId, []), adt(strata.types.RecordId, [])]), option(adt(strata.types.Record, []))), case(Ci, [[Before, After] => (Tgt is case(After, [[] => Before, [_] => After]), case(Tgt, [[] => Mi, [R] => case(R, [[Id, Obj, _, _, _, _, _] => app(app(app(app(ref(std.map.insert, [adt(std.Tuple2, [adt(strata.types.ObjectTypeId, []), adt(strata.types.RecordId, [])]), option(adt(strata.types.Record, []))]), cmp(adt(std.Tuple2, [adt(strata.types.ObjectTypeId, []), adt(strata.types.RecordId, [])]))), Mi), con(std.Tuple2, [adt(strata.types.ObjectTypeId, []), adt(strata.types.RecordId, [])], 'Mk', [Obj, Id])), After)])]))])))]).
 note $after_map :: doc("rust crates/kernel/src/segments.rs:1982-1992 segments::after_map -- The records a transition changed, by object type and id, as they are after it (`None`: deleted).").
 
 def $analyze :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], arrow(adt(strata.types.Expr, []), [], adt(strata.types.Result, [adt(strata.kernel.segments.Analysis, []), array(str)])))).
@@ -249,7 +249,7 @@ $analyze(Schema, Subject, Predicate) := hole(adt(strata.types.Result, [adt(strat
 note $analyze :: doc("rust crates/kernel/src/segments.rs:806-893 segments::analyze -- Check a predicate against its subject type and derive what it reads (SEG-002 to SEG-004): it type-checks against the subject type and is a truth value; it reads only the person's record, the records its single reference fields reach, the principal, the roles and the time; it has at most [`MAX_PREDICATE_NODES`] nodes and follows at most [`MAX_HOPS`] references.").
 
 def $batch_current :: arrow(array(adt(strata.kernel.segments.Segment, [])), [], arrow(adt(strata.kernel.segments.Batch, []), [], bool)).
-$batch_current(Catalog, Batch) := hole(bool, "crates/kernel/src/segments.rs:2222").
+$batch_current(Catalog, Batch) := case(Batch, [[BSeg, _, BVer, _, _, _, _] => app(app(ref(std.array.any, [adt(strata.kernel.segments.Segment, [])]), fn(_, S, adt(strata.kernel.segments.Segment, []), [], bool, case(S, [[Id, _, _, _, Ver, _, _, _, _, _, _, _, _, _] => prim(boolAnd, [app(app(eq(adt(strata.types.SegmentId, [])), Id), BSeg), prim(u64Eq, [Ver, BVer])])]))), Catalog)]).
 note $batch_current :: doc("rust crates/kernel/src/segments.rs:2222-2226 segments::batch_current -- Whether a batch is of the current version of its segment: a batch of a superseded version writes nothing (SEG-025).").
 
 def $batch_load :: arrow(adt(strata.kernel.segments.Segment, []), [], arrow(adt(strata.kernel.segments.Batch, []), [], arrow(adt(strata.types.Timestamp, []), [], adt(strata.kernel.segments.BatchLoad, [])))).
@@ -261,11 +261,11 @@ $batch_targets(Catalog, Batch, Records, Due, Now) := hole(tuple(array(adt(strata
 note $batch_targets :: doc("rust crates/kernel/src/segments.rs:2256-2318 segments::batch_targets -- The persons of one batch (CT-297) from what [`batch_load`] loaded: at most [`BATCH`] subject records (or due wake rows), and the batch that follows it, or its removal when this is the last. A batch that is not current (see [`batch_current`]) evaluates nobody; its caller writes nothing for it (SEG-025), since the row of its scope belongs to the newer version.").
 
 def $changed_fields :: arrow(adt(strata.types.Record, []), [], arrow(adt(strata.types.Record, []), [], set(adt(strata.types.FieldId, [])))).
-$changed_fields(Before, After) := hole(set(adt(strata.types.FieldId, [])), "crates/kernel/src/segments.rs:1657").
+$changed_fields(Before, After) := case(Before, [[_, _, _, _, _, _, BF] => case(After, [[_, _, _, _, _, _, AF] => app(app(ref(std.set.of_array, [adt(strata.types.FieldId, [])]), cmp(adt(strata.types.FieldId, []))), app(app(ref(std.array.filter, [adt(strata.types.FieldId, [])]), fn(_, F, adt(strata.types.FieldId, []), [], bool, prim(boolNot, [app(app(eq(adt(strata.types.Value, [])), app(app(app(app(ref(std.map.get_or, [adt(strata.types.FieldId, []), adt(strata.types.Value, [])]), cmp(adt(strata.types.FieldId, []))), BF), F), con(strata.types.Value, [], 'Null', []))), app(app(app(app(ref(std.map.get_or, [adt(strata.types.FieldId, []), adt(strata.types.Value, [])]), cmp(adt(strata.types.FieldId, []))), AF), F), con(strata.types.Value, [], 'Null', [])))]))), app(app(ref(std.array.concat, [adt(strata.types.FieldId, [])]), app(ref(std.map.keys, [adt(strata.types.FieldId, []), adt(strata.types.Value, [])]), BF)), app(ref(std.map.keys, [adt(strata.types.FieldId, []), adt(strata.types.Value, [])]), AF))))])]).
 note $changed_fields :: doc("rust crates/kernel/src/segments.rs:1657-1665 segments::changed_fields").
 
 def $changes :: arrow(array(adt(strata.types.DomainEvent, [])), [], array(tuple(option(adt(strata.types.Record, [])), option(adt(strata.types.Record, []))))).
-$changes(Events) := hole(array(tuple(option(adt(strata.types.Record, [])), option(adt(strata.types.Record, [])))), "crates/kernel/src/segments.rs:1635").
+$changes(Events) := prim(arrFold(adt(strata.types.DomainEvent, []), array(adt(std.Tuple2, [option(adt(strata.types.Record, [])), option(adt(strata.types.Record, []))]))), [Events, prim(arrEmpty(adt(std.Tuple2, [option(adt(strata.types.Record, [])), option(adt(strata.types.Record, []))])), []), fn(_, Acc, array(adt(std.Tuple2, [option(adt(strata.types.Record, [])), option(adt(strata.types.Record, []))])), [], arrow(adt(strata.types.DomainEvent, []), [], array(adt(std.Tuple2, [option(adt(strata.types.Record, [])), option(adt(strata.types.Record, []))]))), fn(_, Ev, adt(strata.types.DomainEvent, []), [], array(adt(std.Tuple2, [option(adt(strata.types.Record, [])), option(adt(strata.types.Record, []))])), case(Ev, [[_, _, _, _, _, _, Body] => case(Body, [[_] => Acc, [_, _, _] => Acc, [_, _] => Acc, [R] => prim(arrPush(adt(std.Tuple2, [option(adt(strata.types.Record, [])), option(adt(strata.types.Record, []))])), [Acc, con(std.Tuple2, [option(adt(strata.types.Record, [])), option(adt(strata.types.Record, []))], 'Mk', [con(std.Option, [adt(strata.types.Record, [])], 'None', []), con(std.Option, [adt(strata.types.Record, [])], 'Some', [R])])]), [B, A, _] => prim(arrPush(adt(std.Tuple2, [option(adt(strata.types.Record, [])), option(adt(strata.types.Record, []))])), [Acc, con(std.Tuple2, [option(adt(strata.types.Record, [])), option(adt(strata.types.Record, []))], 'Mk', [con(std.Option, [adt(strata.types.Record, [])], 'Some', [B]), con(std.Option, [adt(strata.types.Record, [])], 'Some', [A])])]), [B] => prim(arrPush(adt(std.Tuple2, [option(adt(strata.types.Record, [])), option(adt(strata.types.Record, []))])), [Acc, con(std.Tuple2, [option(adt(strata.types.Record, [])), option(adt(strata.types.Record, []))], 'Mk', [con(std.Option, [adt(strata.types.Record, [])], 'Some', [B]), con(std.Option, [adt(strata.types.Record, [])], 'None', [])])]), [_, _, _] => Acc, [_, _, _] => Acc, [_, _, _, _, _, _, _, _, _] => Acc])])))]).
 note $changes :: doc("rust crates/kernel/src/segments.rs:1635-1647 segments::changes -- The records an accepted transition changed, as (before, after), from its events.").
 
 def $count :: arrow(adt(strata.types.State, []), [], arrow(adt(strata.types.Principal, []), [], arrow(adt(strata.kernel.segments.Segment, []), [], arrow(option(array(adt(strata.kernel.segments.Membership, []))), [], arrow(adt(strata.types.Timestamp, []), [], adt(strata.types.Result, [adt(strata.types.SegmentCount, []), adt(strata.types.DomainError, [])])))))).
@@ -421,37 +421,37 @@ $preview(State, Caller, DraftSegment, Records, Limit, Now) := hole(adt(strata.ty
 note $preview :: doc("rust crates/kernel/src/segments.rs:2751-2789 segments::preview -- Preview a draft predicate over at most [`MAX_PREVIEW`] persons after a cursor (CT-815, SEG-1542): no state changes; only subject records the caller may read are evaluated and counted; `records` is the page the store loaded (`StateNeed::PageOf` of `limit` + 1) and `state` covers the records its references reach. The next cursor is the last record examined when more follow.").
 
 def $principal_field_problems :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], arrow(adt(strata.types.FieldId, []), [], array(str)))).
-$principal_field_problems(Schema, Subject, Field) := hole(array(str), "crates/kernel/src/segments.rs:904").
+$principal_field_problems(Schema, Subject, Field) := case(Subject, [[SV] => case(Field, [[FV] => case(Schema, [[_, Objects, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _] => (Look is app(app(app(ref(std.map.get, [adt(strata.types.ObjectTypeId, []), adt(strata.types.ObjectTypeDef, [])]), cmp(adt(strata.types.ObjectTypeId, []))), Objects), Subject), case(Look, [[] => prim(arrPush(str), [prim(arrEmpty(str), []), prim(strAppend, [lit(str("unknown subject object type ")), SV])]), [Obj] => case(Obj, [[_, _, Fields, _, _, _, _, _, _, _, _] => (FLook is app(app(app(ref(std.map.get, [adt(strata.types.FieldId, []), adt(strata.types.FieldDef, [])]), cmp(adt(strata.types.FieldId, []))), Fields), Field), case(FLook, [[] => prim(arrPush(str), [prim(arrEmpty(str), []), prim(strAppend, [prim(strAppend, [prim(strAppend, [lit(str("unknown field ")), SV]), lit(str("."))]), FV])]), [Def] => case(Def, [[_, _, Ty, Req, Uniq, _, _, _, _, _] => ( prim(boolAnd, [app(app(eq(adt(strata.types.FieldType, [])), Ty), con(strata.types.FieldType, [], 'Str', [])), prim(boolAnd, [Req, Uniq])]) -> prim(arrEmpty(str), []) ; prim(arrPush(str), [prim(arrEmpty(str), []), prim(strAppend, [prim(strAppend, [prim(strAppend, [SV, lit(str("."))]), FV]), lit(str(" holds the principal of the person, so it must be a required unique string field (SEG-1548)"))])]) )])]))])]))])])]).
 note $principal_field_problems :: doc("rust crates/kernel/src/segments.rs:904-919 segments::principal_field_problems -- The problems of the principal field of a subject type (SEG-1548): a required unique string.").
 
 def $reads_now :: arrow(adt(strata.types.Expr, []), [], bool).
-$reads_now(Lit(Value)) := hole(bool, "crates/kernel/src/segments.rs:653 Lit").
-$reads_now(Var(Scope, Field)) := hole(bool, "crates/kernel/src/segments.rs:653 Var").
-$reads_now(Through(Scope, Reference, Field)) := hole(bool, "crates/kernel/src/segments.rs:653 Through").
-$reads_now(Param(Value)) := hole(bool, "crates/kernel/src/segments.rs:653 Param").
-$reads_now(Now()) := hole(bool, "crates/kernel/src/segments.rs:647 Now").
-$reads_now(Principal()) := hole(bool, "crates/kernel/src/segments.rs:653 Principal").
-$reads_now(HasRole(Value)) := hole(bool, "crates/kernel/src/segments.rs:653 HasRole").
-$reads_now(Not(Value)) := hole(bool, "crates/kernel/src/segments.rs:662 Not").
-$reads_now(And(Value)) := hole(bool, "crates/kernel/src/segments.rs:663 And").
-$reads_now(Or(Value)) := hole(bool, "crates/kernel/src/segments.rs:663 Or").
-$reads_now(Cmp(Op, Left, Right)) := hole(bool, "crates/kernel/src/segments.rs:673 Cmp").
-$reads_now(In(Item, List)) := hole(bool, "crates/kernel/src/segments.rs:673 In").
-$reads_now(IsNull(Value)) := hole(bool, "crates/kernel/src/segments.rs:662 IsNull").
-$reads_now(Len(Value)) := hole(bool, "crates/kernel/src/segments.rs:662 Len").
-$reads_now(Lower(Value)) := hole(bool, "crates/kernel/src/segments.rs:662 Lower").
-$reads_now(Contains(Haystack, Needle)) := hole(bool, "crates/kernel/src/segments.rs:673 Contains").
-$reads_now(StartsWith(Text, Prefix)) := hole(bool, "crates/kernel/src/segments.rs:673 StartsWith").
-$reads_now(IsSlug(Value)) := hole(bool, "crates/kernel/src/segments.rs:662 IsSlug").
-$reads_now(Graphemes(Value)) := hole(bool, "crates/kernel/src/segments.rs:662 Graphemes").
-$reads_now(IsEmoji(Value)) := hole(bool, "crates/kernel/src/segments.rs:662 IsEmoji").
-$reads_now(AncestorOf(X, Y, Object, Via)) := hole(bool, "crates/kernel/src/segments.rs:664 AncestorOf").
-$reads_now(If(Condition, Then, Else)) := hole(bool, "crates/kernel/src/segments.rs:674 If").
-$reads_now(Arith(Op, Left, Right)) := hole(bool, "crates/kernel/src/segments.rs:673 Arith").
-$reads_now(MsBetween(From, To)) := hole(bool, "crates/kernel/src/segments.rs:673 MsBetween").
-$reads_now(Duration(Unit, Amount)) := hole(bool, "crates/kernel/src/segments.rs:662 Duration").
-$reads_now(Concat(Left, Right)) := hole(bool, "crates/kernel/src/segments.rs:673 Concat").
-$reads_now(Text(Value)) := hole(bool, "crates/kernel/src/segments.rs:662 Text").
+$reads_now(Lit(Value)) := lit(bool(false)).
+$reads_now(Var(Scope, Field)) := lit(bool(false)).
+$reads_now(Through(Scope, Reference, Field)) := lit(bool(false)).
+$reads_now(Param(Value)) := lit(bool(false)).
+$reads_now(Now()) := lit(bool(true)).
+$reads_now(Principal()) := lit(bool(false)).
+$reads_now(HasRole(Value)) := lit(bool(false)).
+$reads_now(Not(Value)) := app(ref(strata.kernel.segments.reads_now), Value).
+$reads_now(And(Value)) := app(app(ref(std.array.any, [adt(strata.types.Expr, [])]), ref(strata.kernel.segments.reads_now)), Value).
+$reads_now(Or(Value)) := app(app(ref(std.array.any, [adt(strata.types.Expr, [])]), ref(strata.kernel.segments.reads_now)), Value).
+$reads_now(Cmp(Op, Left, Right)) := prim(boolOr, [app(ref(strata.kernel.segments.reads_now), Left), app(ref(strata.kernel.segments.reads_now), Right)]).
+$reads_now(In(Item, List)) := prim(boolOr, [app(ref(strata.kernel.segments.reads_now), Item), app(ref(strata.kernel.segments.reads_now), List)]).
+$reads_now(IsNull(Value)) := app(ref(strata.kernel.segments.reads_now), Value).
+$reads_now(Len(Value)) := app(ref(strata.kernel.segments.reads_now), Value).
+$reads_now(Lower(Value)) := app(ref(strata.kernel.segments.reads_now), Value).
+$reads_now(Contains(Haystack, Needle)) := prim(boolOr, [app(ref(strata.kernel.segments.reads_now), Haystack), app(ref(strata.kernel.segments.reads_now), Needle)]).
+$reads_now(StartsWith(Text, Prefix)) := prim(boolOr, [app(ref(strata.kernel.segments.reads_now), Text), app(ref(strata.kernel.segments.reads_now), Prefix)]).
+$reads_now(IsSlug(Value)) := app(ref(strata.kernel.segments.reads_now), Value).
+$reads_now(Graphemes(Value)) := app(ref(strata.kernel.segments.reads_now), Value).
+$reads_now(IsEmoji(Value)) := app(ref(strata.kernel.segments.reads_now), Value).
+$reads_now(AncestorOf(X, Y, Object, Via)) := prim(boolOr, [app(ref(strata.kernel.segments.reads_now), X), prim(boolOr, [app(ref(strata.kernel.segments.reads_now), Y), prim(boolOr, [app(ref(strata.kernel.segments.reads_now), Object), app(ref(strata.kernel.segments.reads_now), Via)])])]).
+$reads_now(If(Condition, Then, Else)) := prim(boolOr, [app(ref(strata.kernel.segments.reads_now), Condition), prim(boolOr, [app(ref(strata.kernel.segments.reads_now), Then), app(ref(strata.kernel.segments.reads_now), Else)])]).
+$reads_now(Arith(Op, Left, Right)) := prim(boolOr, [app(ref(strata.kernel.segments.reads_now), Left), app(ref(strata.kernel.segments.reads_now), Right)]).
+$reads_now(MsBetween(From, To)) := prim(boolOr, [app(ref(strata.kernel.segments.reads_now), From), app(ref(strata.kernel.segments.reads_now), To)]).
+$reads_now(Duration(Unit, Amount)) := app(ref(strata.kernel.segments.reads_now), Amount).
+$reads_now(Concat(Left, Right)) := prim(boolOr, [app(ref(strata.kernel.segments.reads_now), Left), app(ref(strata.kernel.segments.reads_now), Right)]).
+$reads_now(Text(Value)) := app(ref(strata.kernel.segments.reads_now), Value).
 note $reads_now :: doc("rust crates/kernel/src/segments.rs:645-676 segments::reads_now").
 
 def $reads_of :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.kernel.segments.Segment, []), [], adt(strata.kernel.segments.Reads, []))).
@@ -479,15 +479,15 @@ $segment_id_of(Bytes) := hole(adt(strata.types.SegmentId, []), "crates/kernel/sr
 note $segment_id_of :: doc("rust crates/kernel/src/segments.rs:575-587 segments::segment_id_of -- A segment-id from its sixteen bytes. The kernel has no uuid dependency of its own, so the id is written in its text form and decoded as the generated type decodes it.").
 
 def $skip_refresh :: arrow(adt(strata.kernel.segments.Segment, []), [], arrow(adt(strata.types.Timestamp, []), [], adt(strata.kernel.segments.SegmentWrite, []))).
-$skip_refresh(Segment, Now) := hole(adt(strata.kernel.segments.SegmentWrite, []), "crates/kernel/src/segments.rs:2352").
+$skip_refresh(Segment, Now) := case(Segment, [[Id, _, _, _, _, _, _, _, _, _, _, _, _, _] => con(strata.kernel.segments.SegmentWrite, [], 'SegmentWrite', [ref(std.map.empty, [adt(strata.types.SegmentId, []), option(u64)]), prim(arrEmpty(adt(strata.kernel.segments.Seen, [])), []), prim(arrEmpty(adt(strata.kernel.segments.SegmentEvent, [])), []), prim(arrEmpty(adt(strata.kernel.segments.Segment, [])), []), prim(arrEmpty(adt(strata.types.SegmentId, [])), []), prim(arrEmpty(adt(strata.kernel.segments.MembershipChange, [])), []), prim(arrEmpty(adt(strata.kernel.segments.WakeChange, [])), []), prim(arrEmpty(adt(strata.types.SegmentId, [])), []), prim(arrEmpty(adt(strata.kernel.segments.BatchChange, [])), []), prim(arrEmpty(adt(strata.types.PrincipalId, [])), []), prim(arrPush(adt(std.Tuple2, [adt(strata.types.SegmentId, []), adt(strata.types.Timestamp, [])])), [prim(arrEmpty(adt(std.Tuple2, [adt(strata.types.SegmentId, []), adt(strata.types.Timestamp, [])])), []), con(std.Tuple2, [adt(strata.types.SegmentId, []), adt(strata.types.Timestamp, [])], 'Mk', [Id, Now])]), con(std.Option, [adt(std.Tuple2, [u64, u64])], 'None', [])])]).
 note $skip_refresh :: doc("rust crates/kernel/src/segments.rs:2352-2357 segments::skip_refresh -- What a refresh for which the daily job quota has no room writes: the time it was skipped, on the segment, and nothing else; no commit is refused for it (SEG-1544).").
 
 def $stamp :: arrow(array(adt(strata.types.SegmentMembershipEvent, [])), [], arrow(adt(strata.types.Context, []), [], array(adt(strata.kernel.segments.SegmentEvent, [])))).
-$stamp(Events, Ctx) := hole(array(adt(strata.kernel.segments.SegmentEvent, [])), "crates/kernel/src/segments.rs:2162").
+$stamp(Events, Ctx) := case(Ctx, [[Tenant, Pr, _, Now, Corr, _, _, _, _, _] => prim(arrMap(adt(strata.types.SegmentMembershipEvent, []), adt(strata.kernel.segments.SegmentEvent, [])), [Events, fn(_, E, adt(strata.types.SegmentMembershipEvent, []), [], adt(strata.kernel.segments.SegmentEvent, []), con(strata.kernel.segments.SegmentEvent, [], 'SegmentEvent', [Tenant, Now, Pr, Corr, E]))])]).
 note $stamp :: doc("rust crates/kernel/src/segments.rs:2162-2173 segments::stamp -- The membership events as the log keeps them, stamped with the context of the decision (D-5023).").
 
 def $start_refresh :: arrow(adt(strata.kernel.segments.Segment, []), [], arrow(array(adt(strata.kernel.segments.Batch, [])), [], arrow(adt(strata.types.Timestamp, []), [], option(adt(strata.kernel.segments.Batch, []))))).
-$start_refresh(Segment, Pending, Now) := hole(option(adt(strata.kernel.segments.Batch, [])), "crates/kernel/src/segments.rs:2324").
+$start_refresh(Segment, Pending, Now) := case(Segment, [[Id, _, _, _, Ver, TimeDep, Indexable, _, _, _, _, _, _, _] => ( prim(boolNot, [TimeDep]) -> con(std.Option, [adt(strata.kernel.segments.Batch, [])], 'None', []) ; (Running is app(app(ref(std.array.any, [adt(strata.kernel.segments.Batch, [])]), fn(_, B, adt(strata.kernel.segments.Batch, []), [], bool, case(B, [[BSeg, BScope, BVer, _, _, _, _] => prim(boolAnd, [prim(boolAnd, [app(app(eq(adt(strata.types.SegmentId, [])), BSeg), Id), prim(u64Eq, [BVer, Ver])]), app(app(eq(adt(strata.kernel.segments.BatchScope, [])), BScope), con(strata.kernel.segments.BatchScope, [], 'All', []))])]))), Pending), ( Running -> con(std.Option, [adt(strata.kernel.segments.Batch, [])], 'None', []) ; con(std.Option, [adt(strata.kernel.segments.Batch, [])], 'Some', [con(strata.kernel.segments.Batch, [], 'Batch', [Id, ( Indexable -> con(strata.kernel.segments.BatchScope, [], 'Due', []) ; con(strata.kernel.segments.BatchScope, [], 'All', []) ), Ver, con(std.Option, [adt(strata.types.RecordId, [])], 'None', []), con(strata.types.SegmentReason, [], 'Refresh', []), lit(u64(0)), Now])]) ) ) ) ]).
 note $start_refresh :: doc("rust crates/kernel/src/segments.rs:2324-2348 segments::start_refresh -- The continuation a refresh job starts at `now` (SEG-018, SEG-019, SEG-1545): every person for a time-dependent predicate that is not indexable, the persons whose wake time has passed for one that is, and nothing for a predicate that does not read the time (SEG-020). A full refresh does not restart a continuation that already evaluates every person.").
 
 def $suspended :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.kernel.segments.Segment, []), [], bool)).
