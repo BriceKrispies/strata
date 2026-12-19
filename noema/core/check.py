@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Check a crate's Noema-language core against the native specification (WG-7256, step 1).
+
+    python3 noema/core/check.py kernel [--holes] [--module ledger] [--noema-lang PATH]
+
+1. Builds the specification store from noema/spec/*.nl (fragments committed in filename order),
+   cached under noema/core/.cache by the SHA-256 of the fragments and of the noema-lang binary.
+2. Reads every noema/core/<crate>/*.nl as one file (modules refer to each other's types) and runs
+   `noema-lang check --db <a copy of the store>`: the kernel type-checks every definition.
+3. Passes when the kernel reports 0 problems. With --module, also lists the holes left in that
+   module; with --holes, all holes.
+
+noema-lang comes from --noema-lang, $NOEMA_LANG, or ../noema/.lake/build/bin/noema-lang beside the
+Strata checkout. On Linux it needs a large stack; the script raises the soft limit itself.
+Standard library only.
+"""
+import argparse
+import hashlib
+import os
+import pathlib
+import re
+import resource
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = pathlib.Path(__file__).resolve().parent
+STRATA = HERE.parents[1]
+SPEC = STRATA / "noema" / "spec"
+CACHE = HERE / ".cache"
+
+
+def noema_lang(explicit):
+    for cand in (explicit, os.environ.get("NOEMA_LANG"),
+                 str(STRATA.parent / "noema" / ".lake" / "build" / "bin" / "noema-lang")):
+        if cand and pathlib.Path(cand).is_file():
+            return pathlib.Path(cand).resolve()
+    sys.exit("check: noema-lang not found; pass --noema-lang or set NOEMA_LANG")
+
+
+def raise_stack():
+    try:
+        soft, hard = resource.getrlimit(resource.RLIMIT_STACK)
+        resource.setrlimit(resource.RLIMIT_STACK, (hard, hard))
+    except (ValueError, OSError, AttributeError):
+        pass
+
+
+def run(nl, args):
+    return subprocess.run([str(nl), *args], capture_output=True, text=True, preexec_fn=raise_stack)
+
+
+def spec_store(nl):
+    h = hashlib.sha256()
+    h.update(nl.read_bytes())
+    fragments = sorted(SPEC.glob("*.nl"))
+    for f in fragments:
+        h.update(f.name.encode())
+        h.update(f.read_bytes())
+    key = h.hexdigest()[:16]
+    db = CACHE / f"spec-{key}.db"
+    if db.exists():
+        return db
+    CACHE.mkdir(parents=True, exist_ok=True)
+    tmp = CACHE / f"spec-{key}.db.partial"
+    if tmp.exists():
+        tmp.unlink()
+    for f in fragments:
+        r = run(nl, ["commit", "--in", str(f), "--db", str(tmp), "--author", "strata-spec"])
+        if r.returncode != 0:
+            sys.exit(f"check: the specification fragment {f.name} was refused:\n{r.stdout}{r.stderr}")
+        print(f"spec store: {f.name}: {r.stdout.strip().splitlines()[-1]}", file=sys.stderr)
+    tmp.rename(db)
+    return db
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("crate", help="the directory under noema/core, e.g. kernel")
+    ap.add_argument("--module", help="list the holes left in this Rust module (e.g. ledger)")
+    ap.add_argument("--holes", action="store_true", help="list every hole left")
+    ap.add_argument("--noema-lang", dest="nl")
+    args = ap.parse_args(argv)
+    nl = noema_lang(args.nl)
+    core = HERE / args.crate
+    files = sorted(core.glob("*.nl"))
+    if not files:
+        sys.exit(f"check: no .nl files in {core}")
+    db = spec_store(nl)
+    with tempfile.TemporaryDirectory() as td:
+        td = pathlib.Path(td)
+        combined = td / f"{args.crate}.nl"
+        combined.write_text("\n".join(f.read_text(encoding="utf-8") for f in files), encoding="utf-8")
+        work_db = td / "check.db"
+        shutil.copyfile(db, work_db)
+        r = run(nl, ["check", "--in", str(combined), "--db", str(work_db)])
+    out = r.stdout + r.stderr
+    m = re.search(r"kernel preview: (\d+) problems", out)
+    problems = int(m.group(1)) if m else None
+    holes = re.findall(r"([\w.]+) \[hole:([^\]]*)\]", out)
+    refused = [line for line in out.splitlines() if line.startswith("REFUSED")]
+    for line in refused:
+        print(line)
+    if problems is None:
+        # A read error (position and message) comes before any kernel check.
+        print(out.strip())
+    if args.holes or args.module:
+        prefix = f"strata.{args.crate}." + (args.module.replace("::", ".") + "." if args.module else "")
+        for d, where in holes:
+            if d.startswith(prefix):
+                print(f"hole {d} ({where})")
+    left = len(holes)
+    ok = r.returncode == 0 and problems == 0
+    print(f"check {args.crate}: {len(files)} files, {left} holes left, "
+          f"{'kernel problems ' + str(problems) if problems is not None else 'not read'}: {'PASS' if ok else 'FAIL'}")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

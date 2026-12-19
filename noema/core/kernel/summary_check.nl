@@ -1,0 +1,62 @@
+module strata.kernel.summary_check.
+
+type $Tally :: Tally(count: i128, valued: i128, sum: i128, least: option(adt(strata.types.Value, [])), most: option(adt(strata.types.Value, []))).
+note $Tally :: doc("rust crates/kernel/src/summary_check.rs:23 summary_check::Tally").
+type $Mismatch :: Mismatch(key: tuple(option(adt(strata.types.Value, [])), option(adt(strata.types.Value, []))), served: option(option(adt(strata.types.Value, []))), counted: option(adt(strata.types.Result, [option(adt(strata.types.Value, [])), unit]))).
+derive $Mismatch :: [eq].
+note $Mismatch :: doc("rust crates/kernel/src/summary_check.rs:36 summary_check::Mismatch -- One group on which the summary and the records disagree.").
+type $Verify :: Verify(query: adt(strata.types.QueryDef, []), agg: adt(strata.types.AggregateDef, []), schema: adt(strata.types.TenantSchema, []), key: str, tallies: map(tuple(option(adt(strata.types.Value, [])), option(adt(strata.types.Value, []))), adt(strata.kernel.summary_check.Tally, []))).
+note $Verify :: doc("rust crates/kernel/src/summary_check.rs:43 summary_check::Verify -- The independent recount of one summary, fed one page of records at a time.").
+
+def $DAY_MS :: arrow(unit, [], i64).
+$DAY_MS(Unit) := hole(i64, "crates/kernel/src/summary_check.rs:17").
+note $DAY_MS :: doc("rust crates/kernel/src/summary_check.rs:17-17 summary_check::DAY_MS [rules: const-as-unit-arrow]").
+
+def $Verify.add :: arrow(adt(strata.kernel.summary_check.Verify, []), [], arrow(array(adt(strata.types.Record, [])), [], adt(strata.kernel.summary_check.Verify, []))).
+$Verify.add(Self, Records) := hole(adt(strata.kernel.summary_check.Verify, []), "crates/kernel/src/summary_check.rs:191").
+note $Verify.add :: doc("rust crates/kernel/src/summary_check.rs:191-213 summary_check::Verify::add [rules: iterator-as-array, mut-threading] -- Count one page of records.").
+
+def $Verify.compare :: arrow(adt(strata.kernel.summary_check.Verify, []), [], arrow(option(adt(strata.types.SummaryState, [])), [], array(adt(strata.kernel.summary_check.Mismatch, [])))).
+$Verify.compare(Self, Held) := hole(array(adt(strata.kernel.summary_check.Mismatch, [])), "crates/kernel/src/summary_check.rs:251").
+note $Verify.compare :: doc("rust crates/kernel/src/summary_check.rs:251-281 summary_check::Verify::compare -- The groups on which what the summary serves differs from the records; every group when the summary is not ready. A refusal (a value that does not fit, too many groups) agrees with a recount that cannot be answered either.").
+
+def $Verify.keys_of :: arrow(adt(strata.kernel.summary_check.Verify, []), [], arrow(adt(strata.types.Record, []), [], array(tuple(option(adt(strata.types.Value, [])), option(adt(strata.types.Value, [])))))).
+$Verify.keys_of(Self, Record) := hole(array(tuple(option(adt(strata.types.Value, [])), option(adt(strata.types.Value, [])))), "crates/kernel/src/summary_check.rs:142").
+note $Verify.keys_of :: doc("rust crates/kernel/src/summary_check.rs:142-169 summary_check::Verify::keys_of [rules: alias-expanded]").
+
+def $Verify.new :: arrow(adt(strata.types.TenantSchema, []), [], arrow(str, [], option(adt(strata.kernel.summary_check.Verify, [])))).
+$Verify.new(Schema, Key) := hole(option(adt(strata.kernel.summary_check.Verify, [])), "crates/kernel/src/summary_check.rs:113").
+note $Verify.new :: doc("rust crates/kernel/src/summary_check.rs:113-128 summary_check::Verify::new -- `None` when the schema declares no such maintained summary.").
+
+def $Verify.selects :: arrow(adt(strata.kernel.summary_check.Verify, []), [], arrow(adt(strata.types.Record, []), [], bool)).
+$Verify.selects(Self, Record) := hole(bool, "crates/kernel/src/summary_check.rs:171").
+note $Verify.selects :: doc("rust crates/kernel/src/summary_check.rs:171-188 summary_check::Verify::selects").
+
+def $Verify.value :: arrow(adt(strata.kernel.summary_check.Verify, []), [], arrow(adt(strata.types.Record, []), [], arrow(adt(strata.types.FieldId, []), [], option(adt(strata.types.Value, []))))).
+$Verify.value(Self, Record, Field) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/summary_check.rs:130").
+note $Verify.value :: doc("rust crates/kernel/src/summary_check.rs:130-140 summary_check::Verify::value").
+
+def $Verify.values :: arrow(adt(strata.kernel.summary_check.Verify, []), [], map(tuple(option(adt(strata.types.Value, [])), option(adt(strata.types.Value, []))), adt(strata.types.Result, [option(adt(strata.types.Value, [])), unit]))).
+$Verify.values(Self) := hole(map(tuple(option(adt(strata.types.Value, [])), option(adt(strata.types.Value, []))), adt(strata.types.Result, [option(adt(strata.types.Value, [])), unit])), "crates/kernel/src/summary_check.rs:215").
+note $Verify.values :: doc("rust crates/kernel/src/summary_check.rs:215-246 summary_check::Verify::values [rules: alias-expanded]").
+
+def $bucket_of :: arrow(adt(strata.types.TimeBucket, []), [], arrow(i64, [], i64)).
+$bucket_of(Bucket, At) := hole(i64, "crates/kernel/src/summary_check.rs:95").
+note $bucket_of :: doc("rust crates/kernel/src/summary_check.rs:95-109 summary_check::bucket_of -- The start in UTC of the bucket a time falls in.").
+
+def $is_leap :: arrow(i64, [], bool).
+$is_leap(Y) := hole(bool, "crates/kernel/src/summary_check.rs:51").
+note $is_leap :: doc("rust crates/kernel/src/summary_check.rs:51-53 summary_check::is_leap").
+
+def $leaps_before :: arrow(i64, [], i64).
+$leaps_before(Y) := hole(i64, "crates/kernel/src/summary_check.rs:65").
+note $leaps_before :: doc("rust crates/kernel/src/summary_check.rs:65-68 summary_check::leaps_before -- Leap days in the years `1970..y` (negative before 1970).").
+
+def $month_days :: arrow(i64, [], arrow(int, [], i64)).
+$month_days(Y, M) := hole(i64, "crates/kernel/src/summary_check.rs:55").
+note $month_days :: doc("rust crates/kernel/src/summary_check.rs:55-62 summary_check::month_days [rules: usize-as-int]").
+
+def $month_start :: arrow(i64, [], i64).
+$month_start(Day) := hole(i64, "crates/kernel/src/summary_check.rs:71").
+note $month_start :: doc("rust crates/kernel/src/summary_check.rs:71-92 summary_check::month_start -- The day number of the first of the month a day falls in, by walking the calendar.").
+

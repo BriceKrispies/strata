@@ -1,0 +1,139 @@
+module strata.kernel.blocks.
+
+type $ValueType :: Str() | Int() | Bool() | Time().
+derive $ValueType :: [eq, cmp].
+note $ValueType :: doc("rust crates/kernel/src/blocks.rs:45 blocks::ValueType -- The type a template declares for a value it places (`template-value-type`).").
+type $Analysis :: Analysis(problems: array(str), tokens: set(str), values: map(str, adt(strata.kernel.blocks.ValueType, []))).
+derive $Analysis :: [eq].
+note $Analysis :: doc("rust crates/kernel/src/blocks.rs:87 blocks::Analysis -- What [`analyse`] found in a body.").
+type $Walk :: Walk(out: adt(strata.kernel.blocks.Analysis, []), nodes: int, over: bool).
+note $Walk :: doc("rust crates/kernel/src/blocks.rs:125 blocks::Walk").
+type $Rendered :: Rendered(blocks: adt(strata.types.Json, []), text: str).
+derive $Rendered :: [eq].
+note $Rendered :: doc("rust crates/kernel/src/blocks.rs:397 blocks::Rendered -- A body rendered for one reader.").
+type $RenderError :: Invalid(array(str)) | MissingValue(str) | WrongType(name: str, declared: adt(strata.kernel.blocks.ValueType, [])) | UnresolvedToken(str).
+derive $RenderError :: [eq].
+note $RenderError :: doc("rust crates/kernel/src/blocks.rs:409 blocks::RenderError -- Why a body was not rendered.").
+type $Cx :: Cx(values: map(str, adt(strata.types.Value, [])), token: arrow(str, [], option(str))).
+note $Cx :: doc("rust crates/kernel/src/blocks.rs:481 blocks::Cx").
+
+def $Cx.block :: arrow(adt(strata.kernel.blocks.Cx, []), [], arrow(adt(strata.types.Json, []), [], adt(strata.types.Result, [adt(strata.types.Json, []), adt(strata.kernel.blocks.RenderError, [])]))).
+$Cx.block(Self, Node) := hole(adt(strata.types.Result, [adt(strata.types.Json, []), adt(strata.kernel.blocks.RenderError, [])]), "crates/kernel/src/blocks.rs:498").
+note $Cx.block :: doc("rust crates/kernel/src/blocks.rs:498-517 blocks::Cx::block").
+
+def $Cx.blocks :: arrow(adt(strata.kernel.blocks.Cx, []), [], arrow(array(adt(strata.types.Json, [])), [], adt(strata.types.Result, [array(adt(strata.types.Json, [])), adt(strata.kernel.blocks.RenderError, [])]))).
+$Cx.blocks(Self, List) := hole(adt(strata.types.Result, [array(adt(strata.types.Json, [])), adt(strata.kernel.blocks.RenderError, [])]), "crates/kernel/src/blocks.rs:494").
+note $Cx.blocks :: doc("rust crates/kernel/src/blocks.rs:494-496 blocks::Cx::blocks").
+
+def $Cx.inline :: arrow(adt(strata.kernel.blocks.Cx, []), [], arrow(adt(strata.types.Json, []), [], adt(strata.types.Result, [adt(strata.types.Json, []), adt(strata.kernel.blocks.RenderError, [])]))).
+$Cx.inline(Self, Node) := hole(adt(strata.types.Result, [adt(strata.types.Json, []), adt(strata.kernel.blocks.RenderError, [])]), "crates/kernel/src/blocks.rs:523").
+note $Cx.inline :: doc("rust crates/kernel/src/blocks.rs:523-556 blocks::Cx::inline").
+
+def $Cx.inlines :: arrow(adt(strata.kernel.blocks.Cx, []), [], arrow(array(adt(strata.types.Json, [])), [], adt(strata.types.Result, [array(adt(strata.types.Json, [])), adt(strata.kernel.blocks.RenderError, [])]))).
+$Cx.inlines(Self, List) := hole(adt(strata.types.Result, [array(adt(strata.types.Json, [])), adt(strata.kernel.blocks.RenderError, [])]), "crates/kernel/src/blocks.rs:519").
+note $Cx.inlines :: doc("rust crates/kernel/src/blocks.rs:519-521 blocks::Cx::inlines").
+
+def $MAX_INLINE_DEPTH :: arrow(unit, [], int).
+$MAX_INLINE_DEPTH(Unit) := hole(int, "crates/kernel/src/blocks.rs:37").
+note $MAX_INLINE_DEPTH :: doc("rust crates/kernel/src/blocks.rs:37-37 blocks::MAX_INLINE_DEPTH [rules: const-as-unit-arrow, usize-as-int] -- The most inline elements inside inline elements, as the Markdown parser keeps them.").
+
+def $MAX_NODES :: arrow(unit, [], int).
+$MAX_NODES(Unit) := hole(int, "crates/kernel/src/blocks.rs:39").
+note $MAX_NODES :: doc("rust crates/kernel/src/blocks.rs:39-39 blocks::MAX_NODES [rules: const-as-unit-arrow, usize-as-int] -- The most nodes (blocks and inlines) one body holds.").
+
+def $MAX_PROBLEMS :: arrow(unit, [], int).
+$MAX_PROBLEMS(Unit) := hole(int, "crates/kernel/src/blocks.rs:41").
+note $MAX_PROBLEMS :: doc("rust crates/kernel/src/blocks.rs:41-41 blocks::MAX_PROBLEMS [rules: const-as-unit-arrow, usize-as-int] -- The most problems [`analyse`] reports; a body with more is refused all the same.").
+
+def $MAX_QUOTE_DEPTH :: arrow(unit, [], int).
+$MAX_QUOTE_DEPTH(Unit) := hole(int, "crates/kernel/src/blocks.rs:35").
+note $MAX_QUOTE_DEPTH :: doc("rust crates/kernel/src/blocks.rs:35-35 blocks::MAX_QUOTE_DEPTH [rules: const-as-unit-arrow, usize-as-int] -- The most quotes inside quotes, as the Markdown parser keeps them.").
+
+def $RenderError.display.fmt :: arrow(adt(strata.kernel.blocks.RenderError, []), [], str).
+$RenderError.display.fmt(Self_) := hole(str, "crates/kernel/src/blocks.rs:421").
+note $RenderError.display.fmt :: doc("rust crates/kernel/src/blocks.rs:421-434 blocks::RenderError::fmt [rules: display-as-str]").
+
+def $ValueType.as_str :: arrow(adt(strata.kernel.blocks.ValueType, []), [], str).
+$ValueType.as_str(Self) := hole(str, "crates/kernel/src/blocks.rs:65").
+note $ValueType.as_str :: doc("rust crates/kernel/src/blocks.rs:65-72 blocks::ValueType::as_str -- The type as a body writes it.").
+
+def $ValueType.holds :: arrow(adt(strata.kernel.blocks.ValueType, []), [], arrow(adt(strata.types.Value, []), [], bool)).
+$ValueType.holds(Self, Value) := hole(bool, "crates/kernel/src/blocks.rs:74").
+note $ValueType.holds :: doc("rust crates/kernel/src/blocks.rs:74-82 blocks::ValueType::holds").
+
+def $ValueType.parse :: arrow(str, [], option(adt(strata.kernel.blocks.ValueType, []))).
+$ValueType.parse(Text) := hole(option(adt(strata.kernel.blocks.ValueType, [])), "crates/kernel/src/blocks.rs:54").
+note $ValueType.parse :: doc("rust crates/kernel/src/blocks.rs:54-62 blocks::ValueType::parse -- The type a body writes as `str`, `int`, `bool` or `time`.").
+
+def $Walk.block :: arrow(adt(strata.kernel.blocks.Walk, []), [], arrow(adt(strata.types.Json, []), [], arrow(str, [], arrow(int, [], adt(strata.kernel.blocks.Walk, []))))).
+$Walk.block(Self, Node, At, QuoteDepth) := hole(adt(strata.kernel.blocks.Walk, []), "crates/kernel/src/blocks.rs:205").
+note $Walk.block :: doc("rust crates/kernel/src/blocks.rs:205-273 blocks::Walk::block [rules: mut-threading, usize-as-int]").
+
+def $Walk.blocks :: arrow(adt(strata.kernel.blocks.Walk, []), [], arrow(array(adt(strata.types.Json, [])), [], arrow(str, [], arrow(int, [], adt(strata.kernel.blocks.Walk, []))))).
+$Walk.blocks(Self, List, At, QuoteDepth) := hole(adt(strata.kernel.blocks.Walk, []), "crates/kernel/src/blocks.rs:196").
+note $Walk.blocks :: doc("rust crates/kernel/src/blocks.rs:196-203 blocks::Walk::blocks [rules: mut-threading, usize-as-int]").
+
+def $Walk.count :: arrow(adt(strata.kernel.blocks.Walk, []), [], arrow(str, [], tuple(bool, adt(strata.kernel.blocks.Walk, [])))).
+$Walk.count(Self, At) := hole(tuple(bool, adt(strata.kernel.blocks.Walk, [])), "crates/kernel/src/blocks.rs:139").
+note $Walk.count :: doc("rust crates/kernel/src/blocks.rs:139-149 blocks::Walk::count [rules: mut-threading] -- Count one node; false once the body holds more than [`MAX_NODES`].").
+
+def $Walk.inline :: arrow(adt(strata.kernel.blocks.Walk, []), [], arrow(adt(strata.types.Json, []), [], arrow(str, [], arrow(int, [], adt(strata.kernel.blocks.Walk, []))))).
+$Walk.inline(Self, Node, At, Depth) := hole(adt(strata.kernel.blocks.Walk, []), "crates/kernel/src/blocks.rs:284").
+note $Walk.inline :: doc("rust crates/kernel/src/blocks.rs:284-366 blocks::Walk::inline [rules: mut-threading, usize-as-int]").
+
+def $Walk.inlines :: arrow(adt(strata.kernel.blocks.Walk, []), [], arrow(array(adt(strata.types.Json, [])), [], arrow(str, [], arrow(int, [], adt(strata.kernel.blocks.Walk, []))))).
+$Walk.inlines(Self, List, At, Depth) := hole(adt(strata.kernel.blocks.Walk, []), "crates/kernel/src/blocks.rs:275").
+note $Walk.inlines :: doc("rust crates/kernel/src/blocks.rs:275-282 blocks::Walk::inlines [rules: mut-threading, usize-as-int]").
+
+def $Walk.list :: arrow(adt(strata.kernel.blocks.Walk, []), [], arrow(map(str, adt(strata.types.Json, [])), [], arrow(str, [], arrow(str, [], tuple(option(array(adt(strata.types.Json, []))), adt(strata.kernel.blocks.Walk, [])))))).
+$Walk.list(Self, Map, Key, At) := hole(tuple(option(array(adt(strata.types.Json, []))), adt(strata.kernel.blocks.Walk, [])), "crates/kernel/src/blocks.rs:177").
+note $Walk.list :: doc("rust crates/kernel/src/blocks.rs:177-194 blocks::Walk::list [rules: mut-threading]").
+
+def $Walk.only :: arrow(adt(strata.kernel.blocks.Walk, []), [], arrow(map(str, adt(strata.types.Json, [])), [], arrow(array(str), [], arrow(str, [], adt(strata.kernel.blocks.Walk, []))))).
+$Walk.only(Self, Map, Allowed, At) := hole(adt(strata.kernel.blocks.Walk, []), "crates/kernel/src/blocks.rs:152").
+note $Walk.only :: doc("rust crates/kernel/src/blocks.rs:152-161 blocks::Walk::only [rules: mut-threading] -- The members of `map` outside `allowed` are refused.").
+
+def $Walk.problem :: arrow(adt(strata.kernel.blocks.Walk, []), [], arrow(str, [], arrow(str, [], adt(strata.kernel.blocks.Walk, [])))).
+$Walk.problem(Self, At, Text) := hole(adt(strata.kernel.blocks.Walk, []), "crates/kernel/src/blocks.rs:132").
+note $Walk.problem :: doc("rust crates/kernel/src/blocks.rs:132-136 blocks::Walk::problem [rules: into-string-as-str, mut-threading]").
+
+def $Walk.string :: arrow(adt(strata.kernel.blocks.Walk, []), [], arrow(map(str, adt(strata.types.Json, [])), [], arrow(str, [], arrow(str, [], tuple(option(str), adt(strata.kernel.blocks.Walk, [])))))).
+$Walk.string(Self, Map, Key, At) := hole(tuple(option(str), adt(strata.kernel.blocks.Walk, [])), "crates/kernel/src/blocks.rs:163").
+note $Walk.string :: doc("rust crates/kernel/src/blocks.rs:163-175 blocks::Walk::string [rules: mut-threading]").
+
+def $allowed_href :: arrow(str, [], bool).
+$allowed_href(Href) := hole(bool, "crates/kernel/src/blocks.rs:107").
+note $allowed_href :: doc("rust crates/kernel/src/blocks.rs:107-115 blocks::allowed_href -- Whether a link target is one a body may carry (CMS-250): a web (`http`, `https`) or mail (`mailto`) address, a path of the site or a fragment, with no space or control character.").
+
+def $allowed_media_path :: arrow(str, [], bool).
+$allowed_media_path(Src) := hole(bool, "crates/kernel/src/blocks.rs:117").
+note $allowed_media_path :: doc("rust crates/kernel/src/blocks.rs:117-123 blocks::allowed_media_path").
+
+def $analyse :: arrow(str, [], adt(strata.kernel.blocks.Analysis, [])).
+$analyse(Body) := hole(adt(strata.kernel.blocks.Analysis, []), "crates/kernel/src/blocks.rs:372").
+note $analyse :: doc("rust crates/kernel/src/blocks.rs:372-393 blocks::analyse -- Check the body of a template: JSON text holding a list of blocks of the schema above. The tokens it places and the values it places with their types are reported whatever else is wrong with it.").
+
+def $block_text :: arrow(adt(strata.types.Json, []), [], str).
+$block_text(Block) := hole(str, "crates/kernel/src/blocks.rs:585").
+note $block_text :: doc("rust crates/kernel/src/blocks.rs:585-657 blocks::block_text").
+
+def $inline_text :: arrow(array(adt(strata.types.Json, [])), [], str).
+$inline_text(List) := hole(str, "crates/kernel/src/blocks.rs:559").
+note $inline_text :: doc("rust crates/kernel/src/blocks.rs:559-583 blocks::inline_text").
+
+def $is_name :: arrow(str, [], bool).
+$is_name(Name) := hole(bool, "crates/kernel/src/blocks.rs:98").
+note $is_name :: doc("rust crates/kernel/src/blocks.rs:98-103 blocks::is_name -- Whether `name` is the name of a token or of a value: lower-case letters, digits and underscores, beginning with a letter, at most 64 bytes (the pattern of a token name).").
+
+def $render :: arrow(str, [], arrow(map(str, adt(strata.types.Value, [])), [], arrow(arrow(str, [], option(str)), [], adt(strata.types.Result, [adt(strata.kernel.blocks.Rendered, []), adt(strata.kernel.blocks.RenderError, [])])))).
+$render(Body, Values, Token) := hole(adt(strata.types.Result, [adt(strata.kernel.blocks.Rendered, []), adt(strata.kernel.blocks.RenderError, [])]), "crates/kernel/src/blocks.rs:444").
+note $render :: doc("rust crates/kernel/src/blocks.rs:444-479 blocks::render [rules: fn-trait-as-arrow] -- Render a body for a reader: pure and deterministic. `values` are the values the sender supplies, each of the type the body declares; `token` gives the text of a token for the reader (its fallback when the expression yields none, CTK-011, which is the caller's to decide) or `None` for a token it cannot resolve. A time is written as RFC 3339 in UTC, an integer in decimal, a boolean as `true` or `false`.").
+
+def $rfc3339 :: arrow(i64, [], str).
+$rfc3339(Ms) := hole(str, "crates/kernel/src/blocks.rs:660").
+note $rfc3339 :: doc("rust crates/kernel/src/blocks.rs:660-685 blocks::rfc3339 -- A time in milliseconds since the epoch as RFC 3339 in UTC, to the second.").
+
+def $text_node :: arrow(str, [], adt(strata.types.Json, [])).
+$text_node(Text) := hole(adt(strata.types.Json, []), "crates/kernel/src/blocks.rs:486").
+note $text_node :: doc("rust crates/kernel/src/blocks.rs:486-491 blocks::text_node").
+

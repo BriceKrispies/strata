@@ -1,0 +1,26 @@
+module strata.kernel.normalise.
+
+def $VS16 :: arrow(unit, [], char).
+$VS16(Unit) := hole(char, "crates/kernel/src/normalise.rs:18").
+note $VS16 :: doc("rust crates/kernel/src/normalise.rs:18-18 normalise::VS16 [rules: const-as-unit-arrow]").
+
+def $emoji_form :: arrow(str, [], str).
+$emoji_form(Text) := hole(str, "crates/kernel/src/normalise.rs:46").
+note $emoji_form :: doc("rust crates/kernel/src/normalise.rs:46-67 normalise::emoji_form -- The VS16 form of a text when the text is one emoji once its text-default emoji characters take VS16; the text itself (in NFC) otherwise.").
+
+def $is_skin_tone :: arrow(char, [], bool).
+$is_skin_tone(C) := hole(bool, "crates/kernel/src/normalise.rs:70").
+note $is_skin_tone :: doc("rust crates/kernel/src/normalise.rs:70-72 normalise::is_skin_tone -- Emoji_Modifier=Yes: the skin tones U+1F3FB to U+1F3FF, the only scalars with that property.").
+
+def $normalise_fields :: arrow(adt(strata.types.ObjectTypeDef, []), [], arrow(map(adt(strata.types.FieldId, []), adt(strata.types.Value, [])), [], map(adt(strata.types.FieldId, []), adt(strata.types.Value, [])))).
+$normalise_fields(Object, Fields) := hole(map(adt(strata.types.FieldId, []), adt(strata.types.Value, [])), "crates/kernel/src/normalise.rs:30").
+note $normalise_fields :: doc("rust crates/kernel/src/normalise.rs:30-42 normalise::normalise_fields [rules: mut-threading] -- Stores every text value of `fields` in the form its field of `object` declares.").
+
+def $normalised :: arrow(adt(strata.types.Normalisation, []), [], arrow(str, [], str)).
+$normalised(Form, Text) := hole(str, "crates/kernel/src/normalise.rs:21").
+note $normalised :: doc("rust crates/kernel/src/normalise.rs:21-27 normalise::normalised -- The stored form of a text under a normalisation.").
+
+def $text_default_emoji :: arrow(char, [], bool).
+$text_default_emoji(C) := hole(bool, "crates/kernel/src/normalise.rs:75").
+note $text_default_emoji :: doc("rust crates/kernel/src/normalise.rs:75-82 normalise::text_default_emoji -- Emoji=Yes without Emoji_Presentation: an emoji only with VS16 (or a skin tone modifier) after it.").
+

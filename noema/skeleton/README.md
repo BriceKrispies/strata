@@ -1,0 +1,77 @@
+# The skeleton generator (WG-7251)
+
+`strata-nl-skeleton` reads one pure Strata crate's Rust source with syn (no build, no type
+checking) and writes its skeleton in the Noema language: every type, and every function, method and
+constant as a `def` with its real signature and a `hole`. It makes no judgement calls: what it cannot
+map is a named refusal. Running it twice gives the same bytes.
+
+```sh
+cargo build --release --manifest-path noema/skeleton/Cargo.toml
+noema/skeleton/target/release/strata-nl-skeleton --crate crates/kernel --spec noema/spec \
+  --module-prefix strata.kernel --out noema/core/kernel --crate-label crates/kernel
+python3 noema/core/check.py kernel        # every file passes noema-lang check against the spec store
+```
+
+The crate is outside Strata's workspace (it has its own `[workspace]` and is excluded from the
+root one).
+
+## Output (`noema/core/<crate>/`)
+
+- `<module>.nl`: one file per Rust module, `module strata.<crate>.<module>.`. Each `def` carries a
+  `doc` note `rust <file>:<first>-<last line> <rust path> [rules: ..] -- <rustdoc>`, and its hole's
+  reason is `<file>:<line>`, so a filler finds the original without a lookup.
+- `holes.json`: every hole with its call-graph dependencies, its strongly connected component and its
+  layer (one more than the deepest layer it calls), ordered by layer, module and id: a wave is a set
+  of holes of one layer, grouped by module.
+- `refusals.json`: file, line, item, construct, class, reason. Each class is one translation-rule
+  task.
+- `summary.json`: counts, refusals by class, holes by rule.
+
+## Translation rules
+
+A rule is written once here and in the generator, and named in the `doc` note of every def it
+applies to.
+
+| Rule | Rust | Noema |
+|---|---|---|
+| (native types) | a type `strata-model-core` generates | the spec's native type, `adt(strata.types.X, ..)` |
+| (local types) | a kernel struct or enum | `type $X :: X(field: Ty, ..)` (struct: one constructor named after it; tuple fields unnamed); `derive [eq]` for `PartialEq`, `[cmp]` for `PartialOrd`/`Ord` |
+| (containers) | `Vec`, `VecDeque`, slices, arrays; `Option`; `BTreeMap`; `BTreeSet`; tuples; `()`; `Result<T, E>` | `array`; `option`; `map`; `set`; `tuple` (2 to 8); `unit`; `adt(strata.types.Result, [T, E])` |
+| (indirection) | `&T`, `Box`, `Arc`, `Rc`, `Cow` | `T` (values; sharing is not observable in pure code) |
+| `usize-as-int` | `usize`, `isize` | `int` |
+| `hashmap-as-ordered-map` | `HashMap`, `HashSet` | `map`, `set` (ordered: iteration order becomes key order) |
+| `mut-threading` | a `&mut T` parameter (or `&mut self`) | the parameter is `T`, and the result carries its final value after the Rust result: `R`, then the threaded values, as one `tuple` (just the value when the Rust result is `()` and one value is threaded) |
+| `const-as-unit-arrow` | `const X: T` / `static X: T` | `def $X :: arrow(unit, [], T)`, `$X(Unit) := ..` |
+| `fn-trait-as-arrow` | `impl Fn(A) -> B`, `F: Fn(A) -> B`, `fn(A) -> B` | `arrow(A, [], B)` |
+| `iterator-as-array` | `impl Iterator<Item = T>`, `I: IntoIterator<Item = T>` | `array(T)` (materialised) |
+| `into-string-as-str` | `impl Into<String>`, `impl ToString`, `impl AsRef<str>` | `str` |
+| `alias-expanded` | a non-generic `type X = Y;` | `Y` |
+| `extension-trait-as-functions` | a trait implemented exactly once in the crate (the `...Ext` traits on model types) | its methods as defs `$<module>.<Type>.<method>`, the trait's default methods included |
+| `display-as-str` | `impl Display for T` | `def $<Type>.display.fmt :: arrow(T, [], str)` |
+| (std traits) | `Default`, `From<X>`, `TryFrom`, `FromStr`, `Ord`, `PartialOrd`, `PartialEq` impls | their methods as defs `$<Type>.<trait>[_<x>].<method>`; `Eq`, `Clone`, `Copy`, `Error` impls carry nothing |
+
+Multi-parameter functions are curried, `arrow(A, [], arrow(B, [], R))`, as in the native spec.
+Generic parameters with only marker bounds (`Clone`, `Debug`, `Serialize`, ..) become declaration
+type variables `T<Name>`.
+
+Names resolve through each module's `use` items, re-exports and renames
+(`pub use ...::TransitionResult as Transition`), as Rust resolves them.
+
+## Refusal classes (kernel, first measurement)
+
+| Class | Count | What it needs |
+|---|---|---|
+| `non-native-model-type` | 6 | The tenant rule language's `Shape` and `EvalError` are written by the lang emitter as fixed Rust text, not declared in the native spec. A spec gap: declare them natively. |
+| `mut-ref-nested` | 5 | A `&mut` returned or held in a type (`invitation_mut`, `declarations_mut`, the query plan `Reader`). Rule: a lens (getter + setter pair) or rewrite the callers. |
+| `trait-impl` | 3 | `expr.rs` implements the tenant rule language's `Record`, `Env` and `TypeEnv` traits: dispatch over a trait. Rule: the language's evaluator takes a record of functions (a dictionary). |
+| `generic-trait-bound` | 2 | `search::run` over `S: Source`: same dictionary rule. |
+| `generic-structural-bound` | 2 | `K: Ord` helpers: pass `cmp(K)` explicitly. |
+| `macro` | 2 | `declared!` (a local macro generating declarations) and a `thread_local!` (a cache; not pure). |
+| `associated-type`, `refused-dependency`, `fnmut`, `unknown-type` | 1 each | `SnapshotSource::Error`; the `Reader` type above; `aggregates::walk`'s FnMut visitor; `TenantState::records_of`'s concrete std iterator type. |
+
+## Call graph
+
+Edges come from call expressions and paths in bodies, resolved by owner type, module path and name.
+Method calls are resolved by name only (there are no types), and names the standard library also
+uses (`get`, `insert`, `len`, ..) are not linked; a missed edge shows up in the per-hole check,
+which refuses to emit a fill that still reaches a hole.

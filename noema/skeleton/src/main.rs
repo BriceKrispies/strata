@@ -1,0 +1,1769 @@
+//! WG-7251: the Noema-language skeleton of a pure Strata crate.
+//!
+//! Reads one crate's Rust source with syn (no build, no type checking) and writes, with no agent
+//! judgement in it:
+//!
+//! - every struct and enum as a Noema `type`, reusing the specification's native types where the
+//!   Rust type is one specc generated into `strata-model-core`;
+//! - every function, method and constant as a `def` with its real signature and a `hole`;
+//! - `holes.json`: every hole in call-graph dependency order (layers of strongly connected
+//!   components), grouped by module, so they can be handed out as waves;
+//! - `refusals.json`: everything it cannot map, as a named refusal (file, item, construct, class,
+//!   reason). Each class is one translation-rule task.
+//!
+//! The translation rules are listed in `noema/skeleton/README.md`. Running the generator twice gives
+//! the same bytes: every collection is ordered and no time, path or environment value is written.
+//!
+//! Usage: `strata-nl-skeleton --crate DIR --spec DIR --module-prefix strata.kernel --out DIR`
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use quote::ToTokens;
+use serde::Serialize;
+use syn::visit::Visit;
+
+// ------------------------------------------------------------------------------------------------
+// arguments
+
+struct Args {
+    crate_dir: PathBuf,
+    spec_dir: PathBuf,
+    prefix: String,
+    out: PathBuf,
+    crate_label: String,
+}
+
+fn parse_args() -> Args {
+    let mut crate_dir = None;
+    let mut spec_dir = None;
+    let mut prefix = None;
+    let mut out = None;
+    let mut label = None;
+    let mut it = std::env::args().skip(1);
+    while let Some(a) = it.next() {
+        let mut val = || it.next().unwrap_or_else(|| die(&format!("{a} needs a value")));
+        match a.as_str() {
+            "--crate" => crate_dir = Some(PathBuf::from(val())),
+            "--spec" => spec_dir = Some(PathBuf::from(val())),
+            "--module-prefix" => prefix = Some(val()),
+            "--out" => out = Some(PathBuf::from(val())),
+            "--crate-label" => label = Some(val()),
+            "-h" | "--help" => {
+                println!("strata-nl-skeleton --crate DIR --spec DIR --module-prefix PREFIX --out DIR [--crate-label NAME]");
+                std::process::exit(0);
+            }
+            other => die(&format!("unknown argument {other}")),
+        }
+    }
+    let crate_dir = crate_dir.unwrap_or_else(|| die("--crate is required"));
+    let crate_label = label.unwrap_or_else(|| {
+        crate_dir.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default()
+    });
+    Args {
+        crate_dir,
+        spec_dir: spec_dir.unwrap_or_else(|| die("--spec is required")),
+        prefix: prefix.unwrap_or_else(|| die("--module-prefix is required")),
+        out: out.unwrap_or_else(|| die("--out is required")),
+        crate_label,
+    }
+}
+
+fn die(msg: &str) -> ! {
+    eprintln!("strata-nl-skeleton: {msg}");
+    std::process::exit(2)
+}
+
+// ------------------------------------------------------------------------------------------------
+// the specification's native names
+
+/// Types and functions the native specification declares: Rust name -> Noema id.
+#[derive(Default)]
+struct SpecIndex {
+    types: BTreeMap<String, String>,
+    /// Number of type parameters of each spec type.
+    arity: BTreeMap<String, usize>,
+}
+
+fn load_spec(dir: &Path) -> SpecIndex {
+    let mut idx = SpecIndex::default();
+    let mut files: Vec<_> = fs::read_dir(dir)
+        .unwrap_or_else(|e| die(&format!("cannot read {}: {e}", dir.display())))
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.extension().is_some_and(|x| x == "nl"))
+        .collect();
+    files.sort();
+    for f in files {
+        let text = fs::read_to_string(&f).unwrap_or_default();
+        let mut module = String::new();
+        for line in text.lines() {
+            if let Some(m) = line.strip_prefix("module ") {
+                module = m.trim_end_matches('.').trim().to_string();
+            } else if let Some(rest) = line.strip_prefix("type $") {
+                let name: String = rest.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
+                let after = &rest[name.len()..];
+                let arity = if after.starts_with('(') {
+                    after[1..after.find(')').unwrap_or(1)].split(',').filter(|s| !s.trim().is_empty()).count()
+                } else {
+                    0
+                };
+                idx.types.entry(name.clone()).or_insert_with(|| format!("{module}.{name}"));
+                idx.arity.entry(name).or_insert(arity);
+            }
+        }
+    }
+    idx
+}
+
+// ------------------------------------------------------------------------------------------------
+// crate source
+
+struct Module {
+    /// Rust path below the crate root, e.g. `ledger` or `expr::eval`.
+    rust_path: String,
+    /// Source file relative to the crate directory.
+    file: String,
+    items: Vec<syn::Item>,
+}
+
+fn is_cfg_test(attrs: &[syn::Attribute]) -> bool {
+    attrs.iter().any(|a| {
+        a.path().is_ident("cfg") && {
+            let s = a.meta.to_token_stream().to_string();
+            s.contains("test") || s.contains("testkit") || s.contains("planted")
+        }
+    })
+}
+
+fn load_crate(crate_dir: &Path) -> Vec<Module> {
+    let mut out = Vec::new();
+    let root = crate_dir.join("src/lib.rs");
+    load_file(crate_dir, &root, "", &mut out);
+    out.sort_by(|a, b| a.rust_path.cmp(&b.rust_path));
+    out
+}
+
+fn load_file(crate_dir: &Path, file: &Path, rust_path: &str, out: &mut Vec<Module>) {
+    let text = fs::read_to_string(file).unwrap_or_else(|e| die(&format!("cannot read {}: {e}", file.display())));
+    let parsed = syn::parse_file(&text).unwrap_or_else(|e| die(&format!("cannot parse {}: {e}", file.display())));
+    let rel = file.strip_prefix(crate_dir).unwrap_or(file).to_string_lossy().replace('\\', "/");
+    let dir = if file.file_name().is_some_and(|n| n == "lib.rs" || n == "mod.rs") {
+        file.parent().unwrap().to_path_buf()
+    } else {
+        file.with_extension("")
+    };
+    collect_items(crate_dir, &dir, &rel, rust_path, parsed.items, out);
+}
+
+fn collect_items(
+    crate_dir: &Path,
+    dir: &Path,
+    rel: &str,
+    rust_path: &str,
+    items: Vec<syn::Item>,
+    out: &mut Vec<Module>,
+) {
+    let mut own = Vec::new();
+    for item in items {
+        match item {
+            syn::Item::Mod(m) if is_cfg_test(&m.attrs) => {}
+            syn::Item::Mod(m) => {
+                let name = m.ident.to_string();
+                let child = if rust_path.is_empty() { name.clone() } else { format!("{rust_path}::{name}") };
+                if let Some((_, inner)) = m.content {
+                    collect_items(crate_dir, &dir.join(&name), rel, &child, inner, out);
+                } else {
+                    let a = dir.join(format!("{name}.rs"));
+                    let b = dir.join(&name).join("mod.rs");
+                    let f = if a.exists() { a } else { b };
+                    load_file(crate_dir, &f, &child, out);
+                }
+            }
+            other => {
+                if !item_is_test(&other) {
+                    own.push(other)
+                }
+            }
+        }
+    }
+    out.push(Module { rust_path: rust_path.to_string(), file: rel.to_string(), items: own });
+}
+
+fn item_attrs(item: &syn::Item) -> &[syn::Attribute] {
+    match item {
+        syn::Item::Fn(x) => &x.attrs,
+        syn::Item::Struct(x) => &x.attrs,
+        syn::Item::Enum(x) => &x.attrs,
+        syn::Item::Impl(x) => &x.attrs,
+        syn::Item::Trait(x) => &x.attrs,
+        syn::Item::Const(x) => &x.attrs,
+        syn::Item::Static(x) => &x.attrs,
+        syn::Item::Type(x) => &x.attrs,
+        syn::Item::Use(x) => &x.attrs,
+        _ => &[],
+    }
+}
+
+fn item_is_test(item: &syn::Item) -> bool {
+    is_cfg_test(item_attrs(item))
+}
+
+// ------------------------------------------------------------------------------------------------
+// output records
+
+#[derive(Serialize, Clone, PartialEq, Eq, PartialOrd, Ord)]
+struct Refusal {
+    file: String,
+    line: usize,
+    item: String,
+    construct: String,
+    class: String,
+    reason: String,
+}
+
+#[derive(Serialize, Clone)]
+struct Hole {
+    id: String,
+    module: String,
+    file: String,
+    line: usize,
+    end_line: usize,
+    rust: String,
+    kind: String,
+    layer: usize,
+    scc: usize,
+    deps: Vec<String>,
+    rules: Vec<String>,
+}
+
+// ------------------------------------------------------------------------------------------------
+// names
+
+fn snake(s: &str) -> String {
+    let mut out = String::new();
+    for (i, c) in s.chars().enumerate() {
+        if c.is_uppercase() {
+            if i > 0 {
+                out.push('_');
+            }
+            out.extend(c.to_lowercase());
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
+/// A Rust identifier as a Noema variable: capitalised, never `_`-only.
+fn var_name(s: &str, used: &mut BTreeSet<String>) -> String {
+    let s = s.trim_start_matches("r#");
+    let mut base: String = s
+        .split('_')
+        .filter(|p| !p.is_empty())
+        .map(|p| {
+            let mut c = p.chars();
+            match c.next() {
+                Some(f) => f.to_uppercase().collect::<String>() + c.as_str(),
+                None => String::new(),
+            }
+        })
+        .collect();
+    if base.is_empty() || !base.chars().next().unwrap().is_alphabetic() {
+        base = format!("P{base}");
+    }
+    let mut name = base.clone();
+    let mut n = 1;
+    while used.contains(&name) {
+        n += 1;
+        name = format!("{base}{n}");
+    }
+    used.insert(name.clone());
+    name
+}
+
+fn nl_str(s: &str) -> String {
+    let mut out = String::from("\"");
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => {
+                let _ = write!(out, "\\u{{{:x}}}", c as u32);
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+fn doc_of(attrs: &[syn::Attribute]) -> String {
+    let mut lines = Vec::new();
+    for a in attrs {
+        if a.path().is_ident("doc") {
+            if let syn::Meta::NameValue(nv) = &a.meta {
+                if let syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(s), .. }) = &nv.value {
+                    lines.push(s.value().trim().to_string());
+                }
+            }
+        }
+    }
+    lines.join(" ").split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+fn line_of<T: syn::spanned::Spanned>(t: &T) -> usize {
+    t.span().start().line
+}
+
+fn end_line_of<T: syn::spanned::Spanned>(t: &T) -> usize {
+    t.span().end().line
+}
+
+// ------------------------------------------------------------------------------------------------
+// the local name table
+
+#[derive(Clone)]
+struct LocalType {
+    module: String,
+    id: String,
+    generics: Vec<String>,
+}
+
+struct Ctx<'a> {
+    spec: &'a SpecIndex,
+    /// Local struct/enum name -> the modules that declare it.
+    local_types: BTreeMap<String, Vec<LocalType>>,
+    /// Local type alias name -> (module, generics, aliased type).
+    aliases: BTreeMap<String, Vec<(String, Vec<String>, syn::Type)>>,
+    /// Types that are refused (by id), with the reason.
+    refused_types: BTreeMap<String, String>,
+    prefix: String,
+    /// Per module: imported name -> absolute path (`crate::..` or an external crate path).
+    imports: BTreeMap<String, BTreeMap<String, Vec<String>>>,
+    /// Per module: glob import paths.
+    globs: BTreeMap<String, Vec<Vec<String>>>,
+    /// Types declared per module: (module, name).
+    declared: BTreeSet<(String, String)>,
+}
+
+/// What a type name resolves to.
+enum Target {
+    Local(String, String),
+    Alias(String, String),
+    Spec(String),
+    External(Vec<String>),
+}
+
+/// The scope a type is read in.
+struct Scope<'s> {
+    module: &'s str,
+    /// Type parameters in scope: Rust name -> Noema variable.
+    generics: BTreeMap<String, String>,
+    /// Generic parameters bound by `Fn` traits: name -> the arrow they stand for.
+    fn_bounds: BTreeMap<String, String>,
+    self_ty: Option<String>,
+}
+
+#[derive(Debug)]
+struct Refuse {
+    class: &'static str,
+    reason: String,
+}
+
+fn refuse(class: &'static str, reason: impl Into<String>) -> Refuse {
+    Refuse { class, reason: reason.into() }
+}
+
+impl<'a> Ctx<'a> {
+    fn module_id(&self, module: &str) -> String {
+        if module.is_empty() {
+            self.prefix.clone()
+        } else {
+            format!("{}.{}", self.prefix, module.replace("::", "."))
+        }
+    }
+
+    /// The absolute form of a `use` path written in `module`.
+    fn absolute(&self, module: &str, segs: &[String]) -> Vec<String> {
+        let mut base: Vec<String> = if module.is_empty() { vec![] } else { module.split("::").map(String::from).collect() };
+        // A path through an imported name (`use x::y as language; language::Shape`).
+        if segs.len() > 1 {
+            if let Some(base_path) = self.imports.get(module).and_then(|m| m.get(&segs[0])) {
+                let mut out = base_path.clone();
+                out.extend(segs[1..].iter().cloned());
+                return out;
+            }
+        }
+        match segs.first().map(String::as_str) {
+            Some("crate") => segs.to_vec(),
+            Some("self") => {
+                let mut out = vec!["crate".to_string()];
+                out.extend(base);
+                out.extend(segs[1..].iter().cloned());
+                out
+            }
+            Some("super") => {
+                let mut rest = segs;
+                while rest.first().map(String::as_str) == Some("super") {
+                    base.pop();
+                    rest = &rest[1..];
+                }
+                let mut out = vec!["crate".to_string()];
+                out.extend(base);
+                out.extend(rest.iter().cloned());
+                out
+            }
+            Some(first) if self.is_module(&if module.is_empty() { first.to_string() } else { format!("{module}::{first}") }) => {
+                let mut out = vec!["crate".to_string()];
+                out.extend(base);
+                out.extend(segs.iter().cloned());
+                out
+            }
+            Some(first) if self.is_module(first) => {
+                let mut out = vec!["crate".to_string()];
+                out.extend(segs.iter().cloned());
+                out
+            }
+            _ => segs.to_vec(),
+        }
+    }
+
+    fn is_module(&self, m: &str) -> bool {
+        self.imports.contains_key(m)
+    }
+
+    /// Resolves the type name `name` as seen from `module`, following imports and re-exports.
+    fn resolve_name(&self, module: &str, name: &str, depth: usize) -> Option<Target> {
+        if depth > 16 {
+            return None;
+        }
+        if self.declared.contains(&(module.to_string(), name.to_string())) {
+            return Some(Target::Local(module.to_string(), name.to_string()));
+        }
+        if self.aliases.get(name).is_some_and(|c| c.iter().any(|a| a.0 == module)) {
+            return Some(Target::Alias(module.to_string(), name.to_string()));
+        }
+        if let Some(path) = self.imports.get(module).and_then(|m| m.get(name)) {
+            return self.resolve_path(path, depth + 1);
+        }
+        for g in self.globs.get(module).into_iter().flatten() {
+            if g.first().map(String::as_str) == Some("crate") {
+                let gm = g[1..].join("::");
+                if let Some(t) = self.resolve_name(&gm, name, depth + 1) {
+                    return Some(t);
+                }
+            } else if g.first().map(String::as_str) == Some("strata_model_core") && self.spec.types.contains_key(name) {
+                return Some(Target::Spec(name.to_string()));
+            }
+        }
+        None
+    }
+
+    fn resolve_path(&self, path: &[String], depth: usize) -> Option<Target> {
+        let last = path.last()?.clone();
+        match path.first().map(String::as_str) {
+            Some("crate") => self.resolve_name(&path[1..path.len() - 1].join("::"), &last, depth),
+            Some("strata_model_core") => Some(if self.spec.types.contains_key(&last) {
+                Target::Spec(last)
+            } else {
+                Target::External(path.to_vec())
+            }),
+            _ => Some(Target::External(path.to_vec())),
+        }
+    }
+
+    fn map_ty(&self, ty: &syn::Type, sc: &Scope, rules: &mut BTreeSet<String>) -> Result<String, Refuse> {
+        use syn::Type as T;
+        match ty {
+            T::Reference(r) => {
+                if r.mutability.is_some() {
+                    return Err(refuse("mut-ref-nested", "a `&mut` inside a type (only a parameter's outer `&mut` is threaded)"));
+                }
+                if let T::Slice(s) = &*r.elem {
+                    return Ok(format!("array({})", self.map_ty(&s.elem, sc, rules)?));
+                }
+                self.map_ty(&r.elem, sc, rules)
+            }
+            T::Paren(p) => self.map_ty(&p.elem, sc, rules),
+            T::Group(g) => self.map_ty(&g.elem, sc, rules),
+            T::Slice(s) => Ok(format!("array({})", self.map_ty(&s.elem, sc, rules)?)),
+            T::Array(a) => Ok(format!("array({})", self.map_ty(&a.elem, sc, rules)?)),
+            T::Tuple(t) => {
+                if t.elems.is_empty() {
+                    return Ok("unit".into());
+                }
+                if t.elems.len() > 8 {
+                    return Err(refuse("tuple-arity", format!("a tuple of {} elements (Noema tuples take 2 to 8)", t.elems.len())));
+                }
+                let parts: Result<Vec<_>, _> = t.elems.iter().map(|e| self.map_ty(e, sc, rules)).collect();
+                Ok(format!("tuple({})", parts?.join(", ")))
+            }
+            T::Never(_) => Err(refuse("never-type", "the never type `!`")),
+            T::ImplTrait(it) => self.map_bounds(&it.bounds, sc, rules, "impl-trait"),
+            T::TraitObject(to) => self.map_bounds(&to.bounds, sc, rules, "dyn-trait"),
+            T::BareFn(f) => {
+                let mut dom = Vec::new();
+                for i in &f.inputs {
+                    dom.push(self.map_ty(&i.ty, sc, rules)?);
+                }
+                let cod = match &f.output {
+                    syn::ReturnType::Default => "unit".to_string(),
+                    syn::ReturnType::Type(_, t) => self.map_ty(t, sc, rules)?,
+                };
+                Ok(curry(&dom, &cod))
+            }
+            T::Path(p) => {
+                if p.qself.is_some() {
+                    return Err(refuse("associated-type", format!("the qualified path `{}`", ty.to_token_stream())));
+                }
+                self.map_path(&p.path, sc, rules)
+            }
+            other => Err(refuse("type-form", format!("the type `{}`", other.to_token_stream()))),
+        }
+    }
+
+    fn map_bounds(
+        &self,
+        bounds: &syn::punctuated::Punctuated<syn::TypeParamBound, syn::Token![+]>,
+        sc: &Scope,
+        rules: &mut BTreeSet<String>,
+        what: &str,
+    ) -> Result<String, Refuse> {
+        for b in bounds {
+            if let syn::TypeParamBound::Trait(t) = b {
+                let last = t.path.segments.last().unwrap();
+                let name = last.ident.to_string();
+                match name.as_str() {
+                    "Fn" | "FnOnce" => {
+                        rules.insert("fn-trait-as-arrow".into());
+                        return self.fn_arrow(last, sc, rules);
+                    }
+                    "FnMut" => return Err(refuse("fnmut", format!("an `{what}` FnMut closure (mutable captured state)"))),
+                    "ToString" | "Display" => {
+                        rules.insert("into-string-as-str".into());
+                        return Ok("str".into());
+                    }
+                    "Into" | "AsRef"
+                        if matches!(&last.arguments, syn::PathArguments::AngleBracketed(a)
+                            if a.to_token_stream().to_string().replace(' ', "") == "<String>" || a.to_token_stream().to_string().replace(' ', "") == "<str>") =>
+                    {
+                        rules.insert("into-string-as-str".into());
+                        return Ok("str".into());
+                    }
+                    "Iterator" | "IntoIterator" | "DoubleEndedIterator" | "ExactSizeIterator" => {
+                        rules.insert("iterator-as-array".into());
+                        let item = assoc_arg(last, "Item")
+                            .ok_or_else(|| refuse("iterator-item", format!("an `{what}` {name} without `Item = ..`")))?;
+                        return Ok(format!("array({})", self.map_ty(item, sc, rules)?));
+                    }
+                    _ => {}
+                }
+            }
+        }
+        Err(refuse(
+            if what == "dyn-trait" { "trait-object" } else { "impl-trait" },
+            format!("the {what} `{}`", bounds.to_token_stream()),
+        ))
+    }
+
+    fn fn_arrow(&self, seg: &syn::PathSegment, sc: &Scope, rules: &mut BTreeSet<String>) -> Result<String, Refuse> {
+        if let syn::PathArguments::Parenthesized(p) = &seg.arguments {
+            let mut dom = Vec::new();
+            for i in &p.inputs {
+                dom.push(self.map_ty(i, sc, rules)?);
+            }
+            let cod = match &p.output {
+                syn::ReturnType::Default => "unit".to_string(),
+                syn::ReturnType::Type(_, t) => self.map_ty(t, sc, rules)?,
+            };
+            return Ok(curry(&dom, &cod));
+        }
+        Err(refuse("fn-trait", "a Fn bound without its signature"))
+    }
+
+    fn map_path(&self, path: &syn::Path, sc: &Scope, rules: &mut BTreeSet<String>) -> Result<String, Refuse> {
+        let segs: Vec<String> = path.segments.iter().map(|s| s.ident.to_string()).collect();
+        let last = path.segments.last().unwrap();
+        let name = last.ident.to_string();
+        let args: Vec<&syn::Type> = match &last.arguments {
+            syn::PathArguments::AngleBracketed(a) => a
+                .args
+                .iter()
+                .filter_map(|g| if let syn::GenericArgument::Type(t) = g { Some(t) } else { None })
+                .collect(),
+            _ => vec![],
+        };
+        let arg = |i: usize, rules: &mut BTreeSet<String>| -> Result<String, Refuse> {
+            let t = args.get(i).ok_or_else(|| refuse("type-args", format!("`{name}` without its type arguments")))?;
+            self.map_ty(t, sc, rules)
+        };
+        if segs.len() == 1 {
+            if let Some(v) = sc.generics.get(&name) {
+                return Ok(v.clone());
+            }
+            if let Some(a) = sc.fn_bounds.get(&name) {
+                return Ok(a.clone());
+            }
+        }
+        if name == "Self" && segs.len() == 1 {
+            return sc.self_ty.clone().ok_or_else(|| refuse("self-type", "`Self` outside an impl"));
+        }
+        if segs.first().is_some_and(|s| s == "Self") && segs.len() > 1 {
+            return Err(refuse("associated-type", format!("the associated type `{}`", path.to_token_stream())));
+        }
+        let prim = match name.as_str() {
+            "bool" | "char" | "u8" | "u16" | "u32" | "u64" | "u128" | "i8" | "i16" | "i32" | "i64" | "i128" | "f32" | "f64" => {
+                Some(name.clone())
+            }
+            "usize" | "isize" => {
+                rules.insert("usize-as-int".into());
+                Some("int".into())
+            }
+            "String" | "str" => Some("str".into()),
+            _ => None,
+        };
+        if let Some(p) = prim {
+            return Ok(p);
+        }
+        match name.as_str() {
+            "Box" | "Arc" | "Rc" => {
+                // Box<str>, Arc<str>, Arc<[T]> fall out of the inner mapping.
+                if let Some(syn::Type::Slice(s)) = args.first() {
+                    return Ok(format!("array({})", self.map_ty(&s.elem, sc, rules)?));
+                }
+                return arg(0, rules);
+            }
+            "Cow" => {
+                if let Some(syn::Type::Slice(s)) = args.first() {
+                    return Ok(format!("array({})", self.map_ty(&s.elem, sc, rules)?));
+                }
+                return arg(0, rules);
+            }
+            "Vec" | "VecDeque" => return Ok(format!("array({})", arg(0, rules)?)),
+            "Option" => return Ok(format!("option({})", arg(0, rules)?)),
+            "BTreeMap" | "HashMap" => {
+                if name == "HashMap" {
+                    rules.insert("hashmap-as-ordered-map".into());
+                }
+                return Ok(format!("map({}, {})", arg(0, rules)?, arg(1, rules)?));
+            }
+            "BTreeSet" | "HashSet" => {
+                if name == "HashSet" {
+                    rules.insert("hashmap-as-ordered-map".into());
+                }
+                return Ok(format!("set({})", arg(0, rules)?));
+            }
+            "Ordering" if segs.len() == 1 || segs.iter().any(|s| s == "cmp") => return Ok("ordering".into()),
+            "Result" if segs.len() == 1 || segs.iter().any(|s| s == "result") => {
+                if args.len() == 2 {
+                    let id = self.spec.types.get("Result").cloned().unwrap_or_else(|| "strata.types.Result".into());
+                    return Ok(format!("adt({id}, [{}, {}])", arg(0, rules)?, arg(1, rules)?));
+                }
+                return Err(refuse("result-alias", format!("the one-argument result alias `{}`", path.to_token_stream())));
+            }
+            "Value" if segs.iter().any(|s| s == "serde_json") => {
+                let id = self.spec.types.get("Json").cloned().unwrap_or_else(|| "strata.types.Json".into());
+                return Ok(format!("adt({id}, [])"));
+            }
+            "Map" if segs.iter().any(|s| s == "serde_json") => {
+                let id = self.spec.types.get("Json").cloned().unwrap_or_else(|| "strata.types.Json".into());
+                return Ok(format!("map(str, adt({id}, []))"));
+            }
+            _ => {}
+        }
+        if segs.iter().any(|s| s == "fmt") || matches!(name.as_str(), "Formatter") {
+            return Err(refuse("formatter", format!("the formatting type `{}`", path.to_token_stream())));
+        }
+        if segs.iter().any(|s| s == "sha2" || s == "digest") || matches!(name.as_str(), "Sha256" | "Digest") {
+            return Err(refuse("foreign-crate", format!("the sha2 type `{}`", path.to_token_stream())));
+        }
+        // Resolve the name through the module's imports and the crate's re-exports.
+        let target = if segs.len() == 1 {
+            self.resolve_name(sc.module, &name, 0)
+        } else {
+            let abs = self.absolute(sc.module, &segs);
+            self.resolve_path(&abs, 0)
+        };
+        let local_or_spec = match target {
+            Some(Target::Alias(m, n)) => {
+                let (_, gen, aliased) = self.aliases[&n].iter().find(|a| a.0 == m).unwrap();
+                if !gen.is_empty() {
+                    return Err(refuse("generic-alias", format!("the generic type alias `{name}`")));
+                }
+                rules.insert("alias-expanded".into());
+                let inner = Scope { module: &m, generics: BTreeMap::new(), fn_bounds: BTreeMap::new(), self_ty: None };
+                return self.map_ty(aliased, &inner, rules);
+            }
+            Some(Target::Local(m, n)) => {
+                let lt = self.local_types[&n].iter().find(|c| c.module == m).unwrap().clone();
+                if let Some(r) = self.refused_types.get(&lt.id) {
+                    return Err(refuse("refused-dependency", format!("uses the refused type `{}` ({r})", lt.id)));
+                }
+                let mut targs = Vec::new();
+                for i in 0..lt.generics.len() {
+                    targs.push(arg(i, rules)?);
+                }
+                return Ok(format!("adt({}, [{}])", lt.id, targs.join(", ")));
+            }
+            Some(Target::Spec(n)) => Some(n),
+            Some(Target::External(p)) => {
+                let last = p.last().cloned().unwrap_or_default();
+                if p.first().map(String::as_str) == Some("serde_json") && (last == "Map" || last == "Value") {
+                    let id = self.spec.types.get("Json").cloned().unwrap_or_else(|| "strata.types.Json".into());
+                    return Ok(if last == "Map" { format!("map(str, adt({id}, []))") } else { format!("adt({id}, [])") });
+                }
+                if p.first().map(String::as_str) == Some("strata_model_core") {
+                    return Err(refuse(
+                        "non-native-model-type",
+                        format!("`{}` is a model-core type the native specification does not declare", p.join("::")),
+                    ));
+                }
+                if p.first().map(String::as_str) == Some("std") && (last == "Ordering") {
+                    return Ok("ordering".into());
+                }
+                None
+            }
+            None => None,
+        };
+        if let Some(n) = local_or_spec.or_else(|| if segs.len() == 1 && self.spec.types.contains_key(&name) && !self.local_types.contains_key(&name) { Some(name.clone()) } else { None }) {
+            let id = self.spec.types[&n].clone();
+            let k = self.spec.arity.get(&n).copied().unwrap_or(0);
+            let mut targs = Vec::new();
+            for i in 0..k {
+                targs.push(arg(i, rules)?);
+            }
+            return Ok(format!("adt({id}, [{}])", targs.join(", ")));
+        }
+        if self.local_types.contains_key(&name) {
+            return Err(refuse("ambiguous-name", format!("the type `{name}` is declared in several modules and no import picks one")));
+        }
+        Err(refuse("unknown-type", format!("the type `{}` is neither local, native nor mapped", path.to_token_stream())))
+    }
+}
+
+/// The leaves of a `use` tree: (path, rename), where the rename `*` marks a glob.
+fn use_leaves(tree: &syn::UseTree, prefix: &mut Vec<String>, out: &mut Vec<(Vec<String>, Option<String>)>) {
+    match tree {
+        syn::UseTree::Path(p) => {
+            prefix.push(p.ident.to_string());
+            use_leaves(&p.tree, prefix, out);
+            prefix.pop();
+        }
+        syn::UseTree::Name(n) => {
+            let mut path = prefix.clone();
+            path.push(n.ident.to_string());
+            out.push((path, None));
+        }
+        syn::UseTree::Rename(r) => {
+            let mut path = prefix.clone();
+            path.push(r.ident.to_string());
+            out.push((path, Some(r.rename.to_string())));
+        }
+        syn::UseTree::Glob(_) => out.push((prefix.clone(), Some("*".into()))),
+        syn::UseTree::Group(g) => {
+            for t in &g.items {
+                use_leaves(t, prefix, out);
+            }
+        }
+    }
+}
+
+fn assoc_arg<'p>(seg: &'p syn::PathSegment, want: &str) -> Option<&'p syn::Type> {
+    if let syn::PathArguments::AngleBracketed(a) = &seg.arguments {
+        for g in &a.args {
+            if let syn::GenericArgument::AssocType(at) = g {
+                if at.ident == want {
+                    return Some(&at.ty);
+                }
+            }
+        }
+    }
+    None
+}
+
+fn curry(dom: &[String], cod: &str) -> String {
+    if dom.is_empty() {
+        return format!("arrow(unit, [], {cod})");
+    }
+    let mut out = cod.to_string();
+    for d in dom.iter().rev() {
+        out = format!("arrow({d}, [], {out})");
+    }
+    out
+}
+
+// ------------------------------------------------------------------------------------------------
+// generics of a function or impl
+
+/// Method names the standard library uses on the types the kernel's code calls them on most.
+const STD_METHOD_NAMES: &[&str] = &[
+    "add", "all", "any", "as_str", "check", "clone", "cmp", "contains", "count", "delete", "entry", "eq", "extend", "filter",
+    "find", "first", "fmt", "get", "hash", "insert", "into_iter", "is_empty", "iter", "key", "keys", "kind", "last", "len",
+    "map", "merge", "name", "new", "parse", "push", "read", "remove", "reverse", "take", "text", "to_string", "update",
+    "value", "values", "with",
+];
+
+const MARKER_BOUNDS: &[&str] = &["Clone", "Copy", "Debug", "Send", "Sync", "Sized", "Serialize", "Deserialize", "DeserializeOwned"];
+
+/// The generic parameters of `g`: plain ones become Noema type variables, `Fn` bounded ones become
+/// arrows. A bound that needs a dictionary or a trait is refused.
+fn read_generics(
+    ctx: &Ctx,
+    g: &syn::Generics,
+    sc: &mut Scope,
+    rules: &mut BTreeSet<String>,
+) -> Result<Vec<String>, Refuse> {
+    let mut bounds: BTreeMap<String, Vec<syn::TypeParamBound>> = BTreeMap::new();
+    let mut order = Vec::new();
+    for p in &g.params {
+        match p {
+            syn::GenericParam::Lifetime(_) => {}
+            syn::GenericParam::Const(c) => return Err(refuse("const-generic", format!("the const generic `{}`", c.ident))),
+            syn::GenericParam::Type(t) => {
+                order.push(t.ident.to_string());
+                bounds.entry(t.ident.to_string()).or_default().extend(t.bounds.iter().cloned());
+            }
+        }
+    }
+    if let Some(w) = &g.where_clause {
+        for pred in &w.predicates {
+            if let syn::WherePredicate::Type(pt) = pred {
+                let key = pt.bounded_ty.to_token_stream().to_string();
+                if !bounds.contains_key(&key) {
+                    return Err(refuse("where-clause", format!("the where-clause bound on `{key}`")));
+                }
+                bounds.get_mut(&key).unwrap().extend(pt.bounds.iter().cloned());
+            }
+        }
+    }
+    let mut vars = Vec::new();
+    for name in order {
+        let bs = &bounds[&name];
+        let mut fn_arrow = None;
+        for b in bs {
+            if let syn::TypeParamBound::Trait(t) = b {
+                let last = t.path.segments.last().unwrap();
+                let bn = last.ident.to_string();
+                if MARKER_BOUNDS.contains(&bn.as_str()) {
+                    continue;
+                }
+                if bn == "Fn" || bn == "FnOnce" {
+                    rules.insert("fn-trait-as-arrow".into());
+                    fn_arrow = Some(ctx.fn_arrow(last, sc, rules)?);
+                    continue;
+                }
+                if bn == "FnMut" {
+                    return Err(refuse("fnmut", format!("the FnMut parameter `{name}` (mutable captured state)")));
+                }
+                if matches!(bn.as_str(), "Ord" | "PartialOrd" | "Eq" | "PartialEq" | "Hash") {
+                    return Err(refuse("generic-structural-bound", format!("`{name}: {bn}` needs an eq/cmp dictionary argument")));
+                }
+                if matches!(bn.as_str(), "Iterator" | "IntoIterator") {
+                    rules.insert("iterator-as-array".into());
+                    let item = assoc_arg(last, "Item")
+                        .ok_or_else(|| refuse("iterator-item", format!("`{name}: {bn}` without `Item = ..`")))?;
+                    fn_arrow = Some(format!("array({})", ctx.map_ty(item, sc, rules)?));
+                    continue;
+                }
+                return Err(refuse("generic-trait-bound", format!("`{name}: {}` (a trait dictionary)", t.to_token_stream())));
+            }
+        }
+        if let Some(a) = fn_arrow {
+            sc.fn_bounds.insert(name, a);
+        } else {
+            let v = format!("T{}", name);
+            sc.generics.insert(name, v.clone());
+            vars.push(v);
+        }
+    }
+    Ok(vars)
+}
+
+// ------------------------------------------------------------------------------------------------
+// definitions
+
+struct Def {
+    id: String,
+    module: String,
+    file: String,
+    line: usize,
+    end_line: usize,
+    rust: String,
+    kind: &'static str,
+    /// Type variables of the declaration.
+    tvars: Vec<String>,
+    params: Vec<(String, String)>,
+    ret: String,
+    rules: BTreeSet<String>,
+    doc: String,
+    body: Option<syn::Block>,
+    /// The Rust receiver type name when a method, for call resolution.
+    owner: Option<String>,
+    rust_name: String,
+}
+
+struct Ty {
+    id: String,
+    module: String,
+    file: String,
+    line: usize,
+    rust: String,
+    tvars: Vec<String>,
+    ctors: Vec<(String, Vec<(Option<String>, String)>)>,
+    derives: Vec<&'static str>,
+    doc: String,
+}
+
+/// Reads a function signature into parameters and a result, threading `&mut` parameters.
+#[allow(clippy::too_many_arguments)]
+fn read_sig(
+    ctx: &Ctx,
+    sig: &syn::Signature,
+    sc: &mut Scope,
+    rules: &mut BTreeSet<String>,
+    self_ty: Option<&str>,
+) -> Result<(Vec<String>, Vec<(String, String)>, String), Refuse> {
+    if sig.asyncness.is_some() {
+        return Err(refuse("async", "an async function"));
+    }
+    if sig.unsafety.is_some() {
+        return Err(refuse("unsafe", "an unsafe function"));
+    }
+    if sig.variadic.is_some() {
+        return Err(refuse("variadic", "a variadic function"));
+    }
+    let tvars = read_generics(ctx, &sig.generics, sc, rules)?;
+    let mut used = BTreeSet::new();
+    let mut params = Vec::new();
+    let mut threaded = Vec::new();
+    for input in &sig.inputs {
+        match input {
+            syn::FnArg::Receiver(r) => {
+                let st = self_ty.ok_or_else(|| refuse("self-type", "a receiver outside an impl"))?;
+                let name = var_name("self", &mut used);
+                if r.reference.is_some() && r.mutability.is_some() {
+                    rules.insert("mut-threading".into());
+                    threaded.push(st.to_string());
+                }
+                params.push((name, st.to_string()));
+            }
+            syn::FnArg::Typed(pt) => {
+                let pname = match &*pt.pat {
+                    syn::Pat::Ident(i) => i.ident.to_string(),
+                    _ => "arg".to_string(),
+                };
+                let name = var_name(&pname, &mut used);
+                let (ty, is_mut) = match &*pt.ty {
+                    syn::Type::Reference(r) if r.mutability.is_some() => (&*r.elem, true),
+                    t => (t, false),
+                };
+                let mapped = ctx.map_ty(ty, sc, rules)?;
+                if is_mut {
+                    rules.insert("mut-threading".into());
+                    threaded.push(mapped.clone());
+                }
+                params.push((name, mapped));
+            }
+        }
+    }
+    let ret = match &sig.output {
+        syn::ReturnType::Default => "unit".to_string(),
+        syn::ReturnType::Type(_, t) => ctx.map_ty(t, sc, rules)?,
+    };
+    // `&mut` parameters are threaded: the result carries their final values after the Rust result.
+    let ret = if threaded.is_empty() {
+        ret
+    } else {
+        let mut parts = Vec::new();
+        if ret != "unit" {
+            parts.push(ret);
+        }
+        parts.extend(threaded);
+        if parts.len() == 1 {
+            parts.pop().unwrap()
+        } else if parts.len() <= 8 {
+            format!("tuple({})", parts.join(", "))
+        } else {
+            return Err(refuse("tuple-arity", "more than 8 threaded results"));
+        }
+    };
+    Ok((tvars, params, ret))
+}
+
+fn ty_render(params: &[(String, String)], ret: &str) -> String {
+    let dom: Vec<String> = params.iter().map(|p| p.1.clone()).collect();
+    curry(&dom, ret)
+}
+
+/// Names of traits that are only extension traits: declared here and implemented exactly once.
+fn extension_traits(modules: &[Module]) -> BTreeMap<String, (String, Vec<syn::TraitItem>)> {
+    let mut decls: BTreeMap<String, (String, Vec<syn::TraitItem>)> = BTreeMap::new();
+    let mut impls: BTreeMap<String, usize> = BTreeMap::new();
+    for m in modules {
+        for it in &m.items {
+            match it {
+                syn::Item::Trait(t) => {
+                    decls.insert(t.ident.to_string(), (m.rust_path.clone(), t.items.clone()));
+                }
+                syn::Item::Impl(i) => {
+                    if let Some((_, p, _)) = &i.trait_ {
+                        *impls.entry(p.segments.last().unwrap().ident.to_string()).or_default() += 1;
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    decls.into_iter().filter(|(n, _)| impls.get(n) == Some(&1)).collect()
+}
+
+// ------------------------------------------------------------------------------------------------
+// call graph
+
+#[derive(Default)]
+struct Calls {
+    paths: BTreeSet<Vec<String>>,
+    methods: BTreeSet<String>,
+}
+
+impl<'ast> Visit<'ast> for Calls {
+    fn visit_expr_call(&mut self, e: &'ast syn::ExprCall) {
+        if let syn::Expr::Path(p) = &*e.func {
+            self.paths.insert(p.path.segments.iter().map(|s| s.ident.to_string()).collect());
+        }
+        syn::visit::visit_expr_call(self, e);
+    }
+    fn visit_expr_method_call(&mut self, e: &'ast syn::ExprMethodCall) {
+        self.methods.insert(e.method.to_string());
+        syn::visit::visit_expr_method_call(self, e);
+    }
+    fn visit_expr_path(&mut self, e: &'ast syn::ExprPath) {
+        // A function passed as a value, or a constant read.
+        self.paths.insert(e.path.segments.iter().map(|s| s.ident.to_string()).collect());
+        syn::visit::visit_expr_path(self, e);
+    }
+}
+
+fn tarjan(n: usize, edges: &[Vec<usize>]) -> Vec<usize> {
+    struct St<'e> {
+        edges: &'e [Vec<usize>],
+        index: Vec<Option<usize>>,
+        low: Vec<usize>,
+        on: Vec<bool>,
+        stack: Vec<usize>,
+        next: usize,
+        comp: Vec<usize>,
+        ncomp: usize,
+    }
+    fn go(s: &mut St, v: usize) {
+        // Iterative to survive deep graphs.
+        let mut work: Vec<(usize, usize)> = vec![(v, 0)];
+        s.index[v] = Some(s.next);
+        s.low[v] = s.next;
+        s.next += 1;
+        s.stack.push(v);
+        s.on[v] = true;
+        while let Some(&mut (u, ref mut i)) = work.last_mut() {
+            if *i < s.edges[u].len() {
+                let w = s.edges[u][*i];
+                *i += 1;
+                if s.index[w].is_none() {
+                    s.index[w] = Some(s.next);
+                    s.low[w] = s.next;
+                    s.next += 1;
+                    s.stack.push(w);
+                    s.on[w] = true;
+                    work.push((w, 0));
+                } else if s.on[w] {
+                    s.low[u] = s.low[u].min(s.index[w].unwrap());
+                }
+            } else {
+                work.pop();
+                if let Some(&(p, _)) = work.last() {
+                    s.low[p] = s.low[p].min(s.low[u]);
+                }
+                if s.low[u] == s.index[u].unwrap() {
+                    loop {
+                        let w = s.stack.pop().unwrap();
+                        s.on[w] = false;
+                        s.comp[w] = s.ncomp;
+                        if w == u {
+                            break;
+                        }
+                    }
+                    s.ncomp += 1;
+                }
+            }
+        }
+    }
+    let mut s = St {
+        edges,
+        index: vec![None; n],
+        low: vec![0; n],
+        on: vec![false; n],
+        stack: vec![],
+        next: 0,
+        comp: vec![0; n],
+        ncomp: 0,
+    };
+    for v in 0..n {
+        if s.index[v].is_none() {
+            go(&mut s, v);
+        }
+    }
+    s.comp
+}
+
+// ------------------------------------------------------------------------------------------------
+// main
+
+fn main() {
+    let args = parse_args();
+    let spec = load_spec(&args.spec_dir);
+    let modules = load_crate(&args.crate_dir);
+    let crate_prefix = format!("{}/", args.crate_label);
+    let mut refusals: Vec<Refusal> = Vec::new();
+
+    let mut ctx = Ctx {
+        spec: &spec,
+        local_types: BTreeMap::new(),
+        aliases: BTreeMap::new(),
+        refused_types: BTreeMap::new(),
+        prefix: args.prefix.clone(),
+        imports: BTreeMap::new(),
+        globs: BTreeMap::new(),
+        declared: BTreeSet::new(),
+    };
+    for m in &modules {
+        ctx.imports.entry(m.rust_path.clone()).or_default();
+        ctx.globs.entry(m.rust_path.clone()).or_default();
+    }
+    for m in &modules {
+        for it in &m.items {
+            if let syn::Item::Use(u) = it {
+                let mut leaves = Vec::new();
+                use_leaves(&u.tree, &mut vec![], &mut leaves);
+                for (path, alias) in leaves {
+                    let abs = ctx.absolute(&m.rust_path, &path);
+                    match alias {
+                        Some(a) if a == "*" => ctx.globs.get_mut(&m.rust_path).unwrap().push(abs),
+                        Some(a) => {
+                            ctx.imports.get_mut(&m.rust_path).unwrap().insert(a, abs);
+                        }
+                        None => {
+                            let last = abs.last().cloned().unwrap_or_default();
+                            if last != "self" {
+                                ctx.imports.get_mut(&m.rust_path).unwrap().insert(last, abs);
+                            }
+                        }
+                    }
+                }
+            }
+            match it {
+                syn::Item::Struct(s) => {
+                    ctx.declared.insert((m.rust_path.clone(), s.ident.to_string()));
+                }
+                syn::Item::Enum(e) => {
+                    ctx.declared.insert((m.rust_path.clone(), e.ident.to_string()));
+                }
+                _ => {}
+            }
+        }
+    }
+
+    // Pass 1: the local name table.
+    for m in &modules {
+        for it in &m.items {
+            let (name, generics) = match it {
+                syn::Item::Struct(s) => (s.ident.to_string(), &s.generics),
+                syn::Item::Enum(e) => (e.ident.to_string(), &e.generics),
+                syn::Item::Type(t) => {
+                    let gen = t.generics.type_params().map(|p| p.ident.to_string()).collect();
+                    ctx.aliases.entry(t.ident.to_string()).or_default().push((m.rust_path.clone(), gen, (*t.ty).clone()));
+                    continue;
+                }
+                _ => continue,
+            };
+            let gen: Vec<String> = generics.type_params().map(|p| p.ident.to_string()).collect();
+            let id = format!("{}.{}", ctx.module_id(&m.rust_path), name);
+            ctx.local_types.entry(name).or_default().push(LocalType { module: m.rust_path.clone(), id, generics: gen });
+        }
+    }
+
+    // Pass 2: types, to a fixed point of refusals.
+    let mut types: Vec<Ty>;
+    loop {
+        types = Vec::new();
+        let mut newly = BTreeMap::new();
+        for m in &modules {
+            for it in &m.items {
+                let (ident, generics, attrs) = match it {
+                    syn::Item::Struct(s) => (&s.ident, &s.generics, &s.attrs),
+                    syn::Item::Enum(e) => (&e.ident, &e.generics, &e.attrs),
+                    _ => continue,
+                };
+                let name = ident.to_string();
+                let id = format!("{}.{}", ctx.module_id(&m.rust_path), name);
+                if ctx.refused_types.contains_key(&id) {
+                    continue;
+                }
+                let mut sc = Scope { module: &m.rust_path, generics: BTreeMap::new(), fn_bounds: BTreeMap::new(), self_ty: None };
+                let mut tvars = Vec::new();
+                for p in generics.type_params() {
+                    let v = format!("T{}", p.ident);
+                    sc.generics.insert(p.ident.to_string(), v.clone());
+                    tvars.push(v);
+                }
+                let mut rules = BTreeSet::new();
+                let mut fields_of = |fields: &syn::Fields| -> Result<Vec<(Option<String>, String)>, Refuse> {
+                    let mut out = Vec::new();
+                    for f in fields {
+                        let t = ctx.map_ty(&f.ty, &sc, &mut rules)?;
+                        out.push((f.ident.as_ref().map(|i| i.to_string().trim_start_matches("r#").to_string()), t));
+                    }
+                    Ok(out)
+                };
+                let ctors: Result<Vec<_>, Refuse> = match it {
+                    syn::Item::Struct(s) => fields_of(&s.fields).map(|f| vec![(name.clone(), f)]),
+                    syn::Item::Enum(e) => e.variants.iter().map(|v| Ok((v.ident.to_string(), fields_of(&v.fields)?))).collect(),
+                    _ => unreachable!(),
+                };
+                match ctors {
+                    Err(r) => {
+                        newly.insert(id.clone(), r.reason.clone());
+                        refusals.push(Refusal {
+                            file: format!("{crate_prefix}{}", m.file),
+                            line: line_of(ident),
+                            item: id,
+                            construct: "type".into(),
+                            class: r.class.into(),
+                            reason: r.reason,
+                        });
+                    }
+                    Ok(ctors) => {
+                        let derive_text: String = attrs
+                            .iter()
+                            .filter(|a| a.path().is_ident("derive"))
+                            .map(|a| a.meta.to_token_stream().to_string())
+                            .collect();
+                        let has = |w: &str| derive_text.split(|c: char| !c.is_alphanumeric()).any(|t| t == w);
+                        let mut derives = Vec::new();
+                        if has("PartialEq") {
+                            derives.push("eq");
+                        }
+                        if has("Ord") || has("PartialOrd") {
+                            derives.push("cmp");
+                        }
+                        types.push(Ty {
+                            id,
+                            module: m.rust_path.clone(),
+                            file: m.file.clone(),
+                            line: line_of(ident),
+                            rust: format!("{}::{}", m.rust_path, name),
+                            tvars,
+                            ctors,
+                            derives,
+                            doc: doc_of(attrs),
+                        });
+                    }
+                }
+            }
+        }
+        if newly.is_empty() {
+            break;
+        }
+        // A refused type refuses its dependants; drop the refusals recorded for this round's
+        // survivors' dependants and go again.
+        ctx.refused_types.extend(newly);
+        refusals.retain(|r| r.construct != "type" || ctx.refused_types.contains_key(&r.item));
+        refusals.sort();
+        refusals.dedup_by(|a, b| a.item == b.item && a.construct == b.construct);
+    }
+
+    // Pass 3: functions, methods and constants.
+    let ext = extension_traits(&modules);
+    let mut defs: Vec<Def> = Vec::new();
+    let mut push_refusal = |file: &str, line: usize, item: String, construct: &str, r: Refuse| {
+        refusals.push(Refusal {
+            file: format!("{crate_prefix}{file}"),
+            line,
+            item,
+            construct: construct.into(),
+            class: r.class.into(),
+            reason: r.reason,
+        });
+    };
+    for m in &modules {
+        let mid = ctx.module_id(&m.rust_path);
+        for it in &m.items {
+            match it {
+                syn::Item::Fn(f) => {
+                    let id = format!("{mid}.{}", f.sig.ident);
+                    let mut sc = Scope { module: &m.rust_path, generics: BTreeMap::new(), fn_bounds: BTreeMap::new(), self_ty: None };
+                    let mut rules = BTreeSet::new();
+                    match read_sig(&ctx, &f.sig, &mut sc, &mut rules, None) {
+                        Ok((tvars, params, ret)) => defs.push(Def {
+                            id,
+                            module: m.rust_path.clone(),
+                            file: m.file.clone(),
+                            line: line_of(&f.sig.ident),
+                            end_line: end_line_of(&f.block),
+                            rust: format!("{}::{}", m.rust_path, f.sig.ident),
+                            kind: "fn",
+                            tvars,
+                            params,
+                            ret,
+                            rules,
+                            doc: doc_of(&f.attrs),
+                            body: Some((*f.block).clone()),
+                            owner: None,
+                            rust_name: f.sig.ident.to_string(),
+                        }),
+                        Err(r) => push_refusal(&m.file, line_of(&f.sig.ident), id, "fn", r),
+                    }
+                }
+                _ => {}
+            }
+            // constants and statics
+            let konst = match it {
+                syn::Item::Const(c) => Some((&c.ident, &*c.ty, &c.attrs, &*c.expr, "const")),
+                syn::Item::Static(s) => {
+                    if s.mutability != syn::StaticMutability::None {
+                        push_refusal(&m.file, line_of(&s.ident), format!("{mid}.{}", s.ident), "static", refuse("mutable-static", "a mutable static (global state)"));
+                        None
+                    } else {
+                        Some((&s.ident, &*s.ty, &s.attrs, &*s.expr, "static"))
+                    }
+                }
+                _ => None,
+            };
+            if let Some((ident, ty, attrs, expr, kind)) = konst {
+                let id = format!("{mid}.{ident}");
+                let sc = Scope { module: &m.rust_path, generics: BTreeMap::new(), fn_bounds: BTreeMap::new(), self_ty: None };
+                let mut rules = BTreeSet::new();
+                rules.insert("const-as-unit-arrow".into());
+                match ctx.map_ty(ty, &sc, &mut rules) {
+                    Ok(t) => {
+                        let block: syn::Block = syn::parse_quote!({ #expr });
+                        defs.push(Def {
+                            id,
+                            module: m.rust_path.clone(),
+                            file: m.file.clone(),
+                            line: line_of(ident),
+                            end_line: end_line_of(expr),
+                            rust: format!("{}::{}", m.rust_path, ident),
+                            kind: if kind == "const" { "const" } else { "static" },
+                            tvars: vec![],
+                            params: vec![],
+                            ret: t,
+                            rules,
+                            doc: doc_of(attrs),
+                            body: Some(block),
+                            owner: None,
+                            rust_name: ident.to_string(),
+                        });
+                    }
+                    Err(r) => push_refusal(&m.file, line_of(ident), id, kind, r),
+                }
+            }
+            // impls
+            if let syn::Item::Impl(imp) = it {
+                let self_name = match &*imp.self_ty {
+                    syn::Type::Path(p) => p.path.segments.last().unwrap().ident.to_string(),
+                    other => {
+                        push_refusal(&m.file, line_of(&imp.impl_token), format!("{mid}.<impl {}>", other.to_token_stream()), "impl", refuse("impl-target", "an impl on a non-path type"));
+                        continue;
+                    }
+                };
+                let trait_name = imp.trait_.as_ref().map(|(_, p, _)| p.segments.last().unwrap().ident.to_string());
+                let mut sc = Scope { module: &m.rust_path, generics: BTreeMap::new(), fn_bounds: BTreeMap::new(), self_ty: None };
+                let mut base_rules = BTreeSet::new();
+                let impl_tvars = match read_generics(&ctx, &imp.generics, &mut sc, &mut base_rules) {
+                    Ok(v) => v,
+                    Err(r) => {
+                        push_refusal(&m.file, line_of(&imp.impl_token), format!("{mid}.{self_name}"), "impl", r);
+                        continue;
+                    }
+                };
+                let self_ty = match ctx.map_ty(&imp.self_ty, &sc, &mut base_rules) {
+                    Ok(t) => t,
+                    Err(r) => {
+                        push_refusal(&m.file, line_of(&imp.impl_token), format!("{mid}.{self_name}"), "impl", r);
+                        continue;
+                    }
+                };
+                sc.self_ty = Some(self_ty.clone());
+                // Which trait impls are kept, and under which method names.
+                let (kept, prefix_rule): (bool, Option<&str>) = match trait_name.as_deref() {
+                    None => (true, None),
+                    Some(t) if ext.contains_key(t) => (true, Some("extension-trait-as-functions")),
+                    Some("Display") => (true, Some("display-as-str")),
+                    Some("Default") | Some("From") | Some("TryFrom") | Some("FromStr") | Some("Ord") | Some("PartialOrd")
+                    | Some("PartialEq") => (true, Some("std-trait-as-functions")),
+                    Some("Error") | Some("Eq") | Some("Copy") | Some("Clone") => (false, None),
+                    Some(t) => {
+                        push_refusal(
+                            &m.file,
+                            line_of(&imp.impl_token),
+                            format!("{mid}.{self_name}.<{t}>"),
+                            "impl",
+                            refuse("trait-impl", format!("the impl of the trait `{t}`: dispatch over a trait needs a dictionary or a closed sum")),
+                        );
+                        (false, None)
+                    }
+                };
+                if !kept {
+                    continue;
+                }
+                let trait_tag = match trait_name.as_deref() {
+                    Some(t) if !ext.contains_key(t) => {
+                        // `From<X>` gets the source type in its name.
+                        let p = &imp.trait_.as_ref().unwrap().1;
+                        let mut tag = snake(t);
+                        if let syn::PathArguments::AngleBracketed(a) = &p.segments.last().unwrap().arguments {
+                            for g in &a.args {
+                                if let syn::GenericArgument::Type(syn::Type::Path(tp)) = g {
+                                    tag = format!("{tag}_{}", snake(&tp.path.segments.last().unwrap().ident.to_string()));
+                                }
+                            }
+                        }
+                        Some(tag)
+                    }
+                    _ => None,
+                };
+                // Methods: the impl's own, plus an extension trait's default methods it does not override.
+                let mut methods: Vec<(syn::Signature, Option<syn::Block>, Vec<syn::Attribute>)> = Vec::new();
+                for ii in &imp.items {
+                    match ii {
+                        syn::ImplItem::Fn(f) => methods.push((f.sig.clone(), Some(f.block.clone()), f.attrs.clone())),
+                        syn::ImplItem::Const(c) => push_refusal(
+                            &m.file,
+                            line_of(&c.ident),
+                            format!("{mid}.{self_name}.{}", c.ident),
+                            "assoc-const",
+                            refuse("associated-const", "an associated constant"),
+                        ),
+                        syn::ImplItem::Type(t) => {
+                            if trait_name.as_deref() != Some("FromStr") && trait_name.as_deref() != Some("TryFrom") {
+                                push_refusal(
+                                    &m.file,
+                                    line_of(&t.ident),
+                                    format!("{mid}.{self_name}.{}", t.ident),
+                                    "assoc-type",
+                                    refuse("associated-type", "an associated type"),
+                                )
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+                if let Some(t) = trait_name.as_deref() {
+                    if let Some((_, titems)) = ext.get(t) {
+                        let have: BTreeSet<String> = methods.iter().map(|m| m.0.ident.to_string()).collect();
+                        for ti in titems {
+                            if let syn::TraitItem::Fn(tf) = ti {
+                                if let Some(b) = &tf.default {
+                                    if !have.contains(&tf.sig.ident.to_string()) {
+                                        methods.push((tf.sig.clone(), Some(b.clone()), tf.attrs.clone()));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                for (sig, block, attrs) in methods {
+                    let mname = sig.ident.to_string();
+                    let id = match &trait_tag {
+                        Some(tag) => format!("{mid}.{self_name}.{tag}.{mname}"),
+                        None => format!("{mid}.{self_name}.{mname}"),
+                    };
+                    let mut msc = Scope {
+                        module: &m.rust_path,
+                        generics: sc.generics.clone(),
+                        fn_bounds: sc.fn_bounds.clone(),
+                        self_ty: sc.self_ty.clone(),
+                    };
+                    let mut rules = base_rules.clone();
+                    if let Some(r) = prefix_rule {
+                        rules.insert(r.into());
+                    }
+                    let sig_result = if trait_name.as_deref() == Some("Display") && mname == "fmt" {
+                        Ok((vec![], vec![("Self_".to_string(), self_ty.clone())], "str".to_string()))
+                    } else {
+                        read_sig(&ctx, &sig, &mut msc, &mut rules, Some(&self_ty))
+                    };
+                    match sig_result {
+                        Ok((tvars, params, ret)) => {
+                            let mut all_tvars = impl_tvars.clone();
+                            all_tvars.extend(tvars);
+                            defs.push(Def {
+                                id,
+                                module: m.rust_path.clone(),
+                                file: m.file.clone(),
+                                line: line_of(&sig.ident),
+                                end_line: block.as_ref().map(end_line_of).unwrap_or_else(|| line_of(&sig.ident)),
+                                rust: format!("{}::{}::{}", m.rust_path, self_name, mname),
+                                kind: "method",
+                                tvars: all_tvars,
+                                params,
+                                ret,
+                                rules,
+                                doc: doc_of(&attrs),
+                                body: block,
+                                owner: Some(self_name.clone()),
+                                rust_name: mname,
+                            })
+                        }
+                        Err(r) => push_refusal(&m.file, line_of(&sig.ident), id, "method", r),
+                    }
+                }
+            }
+            if let syn::Item::Trait(t) = it {
+                let tn = t.ident.to_string();
+                if !ext.contains_key(&tn) {
+                    push_refusal(
+                        &m.file,
+                        line_of(&t.ident),
+                        format!("{mid}.{tn}"),
+                        "trait",
+                        refuse("trait-polymorphism", "a trait with zero or several impls (needs a dictionary or a closed sum)"),
+                    );
+                }
+            }
+            if let syn::Item::Macro(mac) = it {
+                let name = mac.ident.as_ref().map(|i| i.to_string()).unwrap_or_else(|| mac.mac.path.to_token_stream().to_string());
+                push_refusal(&m.file, line_of(&mac.mac.path), format!("{mid}.{name}!"), "macro", refuse("macro", "a macro definition or invocation at item level"));
+            }
+        }
+    }
+
+    defs.sort_by(|a, b| a.id.cmp(&b.id));
+    // A refused type may still be named by a def that slipped through by alias; recheck ids.
+    let dup: BTreeSet<String> = {
+        let mut seen = BTreeSet::new();
+        let mut dup = BTreeSet::new();
+        for d in &defs {
+            if !seen.insert(d.id.clone()) {
+                dup.insert(d.id.clone());
+            }
+        }
+        dup
+    };
+    if !dup.is_empty() {
+        for d in defs.iter().filter(|d| dup.contains(&d.id)) {
+            refusals.push(Refusal {
+                file: format!("{crate_prefix}{}", d.file),
+                line: d.line,
+                item: d.id.clone(),
+                construct: d.kind.into(),
+                class: "name-clash".into(),
+                reason: "two items map to the same Noema id".into(),
+            });
+        }
+        defs.retain(|d| !dup.contains(&d.id));
+    }
+
+    // Call graph over defs.
+    let index: BTreeMap<String, usize> = defs.iter().enumerate().map(|(i, d)| (d.id.clone(), i)).collect();
+    let mut by_name: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+    let mut by_owner_name: BTreeMap<(String, String), Vec<usize>> = BTreeMap::new();
+    let mut methods_by_name: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+    for (i, d) in defs.iter().enumerate() {
+        match &d.owner {
+            None => by_name.entry(d.rust_name.clone()).or_default().push(i),
+            Some(o) => {
+                by_owner_name.entry((o.clone(), d.rust_name.clone())).or_default().push(i);
+                methods_by_name.entry(d.rust_name.clone()).or_default().push(i);
+            }
+        }
+    }
+    let mut edges: Vec<Vec<usize>> = vec![vec![]; defs.len()];
+    for (i, d) in defs.iter().enumerate() {
+        let Some(body) = &d.body else { continue };
+        let mut calls = Calls::default();
+        calls.visit_block(body);
+        let mut out = BTreeSet::new();
+        for p in &calls.paths {
+            let last = p.last().unwrap();
+            if p.len() >= 2 {
+                let owner = &p[p.len() - 2];
+                let owner = if owner == "Self" { d.owner.clone().unwrap_or_default() } else { owner.clone() };
+                if let Some(v) = by_owner_name.get(&(owner, last.clone())) {
+                    out.extend(v.iter().copied());
+                    continue;
+                }
+                // module::function
+                let modpath = p[..p.len() - 1].iter().filter(|s| *s != "crate" && *s != "self" && *s != "super").cloned().collect::<Vec<_>>().join(".");
+                let want = format!("{}.{}.{}", args.prefix, modpath, last);
+                if let Some(&j) = index.get(&want) {
+                    out.insert(j);
+                    continue;
+                }
+            }
+            if let Some(v) = by_name.get(last) {
+                let same: Vec<usize> = v.iter().copied().filter(|&j| defs[j].module == d.module).collect();
+                if !same.is_empty() {
+                    out.extend(same);
+                } else {
+                    out.extend(v.iter().copied());
+                }
+            }
+        }
+        for mname in &calls.methods {
+            // Without types the receiver of `x.get()` is unknown. A name the standard library also
+            // uses on its collections, options, results, strings and iterators is not linked: those
+            // calls are mostly std ones, and linking them to every local `get` fuses unrelated
+            // functions into one component. An edge missed here is found by the per-hole check,
+            // which refuses to emit a fill that still reaches a hole.
+            if STD_METHOD_NAMES.contains(&mname.as_str()) {
+                continue;
+            }
+            if let Some(v) = methods_by_name.get(mname) {
+                out.extend(v.iter().copied());
+            }
+        }
+        out.remove(&i);
+        edges[i] = out.into_iter().collect();
+    }
+    let comp = tarjan(defs.len(), &edges);
+    // Layers: a component's layer is one more than the deepest component it calls.
+    let ncomp = comp.iter().copied().max().map(|m| m + 1).unwrap_or(0);
+    let mut comp_edges: Vec<BTreeSet<usize>> = vec![BTreeSet::new(); ncomp];
+    for (i, es) in edges.iter().enumerate() {
+        for &j in es {
+            if comp[i] != comp[j] {
+                comp_edges[comp[i]].insert(comp[j]);
+            }
+        }
+    }
+    // Tarjan numbers components in reverse topological order: callees first.
+    let mut layer = vec![0usize; ncomp];
+    for c in 0..ncomp {
+        layer[c] = comp_edges[c].iter().map(|&d| layer[d] + 1).max().unwrap_or(0);
+    }
+
+    // Write the module files.
+    let out_dir = &args.out;
+    fs::create_dir_all(out_dir).unwrap_or_else(|e| die(&format!("cannot create {}: {e}", out_dir.display())));
+    let mut files: BTreeMap<String, String> = BTreeMap::new();
+    let mut module_names: BTreeSet<String> = BTreeSet::new();
+    for t in &types {
+        module_names.insert(t.module.clone());
+    }
+    for d in &defs {
+        module_names.insert(d.module.clone());
+    }
+    for mname in &module_names {
+        let mid = ctx.module_id(mname);
+        let mut s = String::new();
+        let _ = writeln!(s, "module {mid}.\n");
+        for t in types.iter().filter(|t| &t.module == mname) {
+            let local = &t.id[mid.len() + 1..];
+            let head = if t.tvars.is_empty() { format!("${local}") } else { format!("${local}({})", t.tvars.join(", ")) };
+            let ctors: Vec<String> = t
+                .ctors
+                .iter()
+                .map(|(c, fs)| {
+                    let fs: Vec<String> =
+                        fs.iter().map(|(n, ty)| match n { Some(n) => format!("{n}: {ty}"), None => ty.clone() }).collect();
+                    format!("{c}({})", fs.join(", "))
+                })
+                .collect();
+            if ctors.is_empty() {
+                let _ = writeln!(s, "type {head} :: .");
+            } else {
+                let _ = writeln!(s, "type {head} :: {}.", ctors.join(" | "));
+            }
+            if !t.derives.is_empty() {
+                let _ = writeln!(s, "derive ${local} :: [{}].", t.derives.join(", "));
+            }
+            let doc = format!("rust {}{}:{} {}{}", crate_prefix, t.file, t.line, t.rust, if t.doc.is_empty() { String::new() } else { format!(" -- {}", t.doc) });
+            let _ = writeln!(s, "note ${local} :: doc({}).", nl_str(&doc));
+        }
+        if types.iter().any(|t| &t.module == mname) {
+            s.push('\n');
+        }
+        for d in defs.iter().filter(|d| &d.module == mname) {
+            let local = &d.id[mid.len() + 1..];
+            let ty = ty_render(&d.params, &d.ret);
+            let dhead = if d.tvars.is_empty() { format!("${local}") } else { format!("${local}({})", d.tvars.join(", ")) };
+            let _ = writeln!(s, "def {dhead} :: {ty}.");
+            let reason = format!("{}{}:{}", crate_prefix, d.file, d.line);
+            let head = if d.params.is_empty() {
+                "(Unit)".to_string()
+            } else {
+                format!("({})", d.params.iter().map(|p| p.0.clone()).collect::<Vec<_>>().join(", "))
+            };
+            let _ = writeln!(s, "${local}{head} := hole({}, {}).", d.ret, nl_str(&reason));
+            let rules = if d.rules.is_empty() { String::new() } else { format!(" [rules: {}]", d.rules.iter().cloned().collect::<Vec<_>>().join(", ")) };
+            let doc = format!("rust {}{}:{}-{} {}{}{}", crate_prefix, d.file, d.line, d.end_line, d.rust, rules, if d.doc.is_empty() { String::new() } else { format!(" -- {}", d.doc) });
+            let _ = writeln!(s, "note ${local} :: doc({}).\n", nl_str(&doc));
+        }
+        let fname = if mname.is_empty() { "lib.nl".to_string() } else { format!("{}.nl", mname.replace("::", ".")) };
+        files.insert(fname, s);
+    }
+
+    let mut holes: Vec<Hole> = defs
+        .iter()
+        .enumerate()
+        .map(|(i, d)| Hole {
+            id: d.id.clone(),
+            module: d.module.clone(),
+            file: format!("{crate_prefix}{}", d.file),
+            line: d.line,
+            end_line: d.end_line,
+            rust: d.rust.clone(),
+            kind: d.kind.into(),
+            layer: layer[comp[i]],
+            scc: comp[i],
+            deps: edges[i].iter().map(|&j| defs[j].id.clone()).collect(),
+            rules: d.rules.iter().cloned().collect(),
+        })
+        .collect();
+    // Renumber components by first appearance so the output does not depend on Tarjan's numbering.
+    holes.sort_by(|a, b| (a.layer, &a.module, &a.id).cmp(&(b.layer, &b.module, &b.id)));
+    let mut renum: BTreeMap<usize, usize> = BTreeMap::new();
+    for h in &mut holes {
+        let n = renum.len();
+        h.scc = *renum.entry(h.scc).or_insert(n);
+    }
+    refusals.sort();
+    refusals.dedup();
+
+    // Summary.
+    let mut by_class: BTreeMap<String, usize> = BTreeMap::new();
+    for r in &refusals {
+        *by_class.entry(r.class.clone()).or_default() += 1;
+    }
+    let mut by_rule: BTreeMap<String, usize> = BTreeMap::new();
+    for h in &holes {
+        for r in &h.rules {
+            *by_rule.entry(r.clone()).or_default() += 1;
+        }
+    }
+    let max_layer = holes.iter().map(|h| h.layer).max().unwrap_or(0);
+    let summary = serde_json::json!({
+        "crate": args.crate_label,
+        "module_prefix": args.prefix,
+        "modules": module_names.len(),
+        "types": types.len(),
+        "holes": holes.len(),
+        "layers": if holes.is_empty() { 0 } else { max_layer + 1 },
+        "refusals": refusals.len(),
+        "refusals_by_class": by_class,
+        "holes_by_rule": by_rule,
+    });
+
+    for (name, text) in &files {
+        fs::write(out_dir.join(name), text).unwrap();
+    }
+    let pretty = |v: &serde_json::Value| serde_json::to_string_pretty(v).unwrap() + "\n";
+    fs::write(out_dir.join("holes.json"), pretty(&serde_json::to_value(&holes).unwrap())).unwrap();
+    fs::write(out_dir.join("refusals.json"), pretty(&serde_json::to_value(&refusals).unwrap())).unwrap();
+    fs::write(out_dir.join("summary.json"), pretty(&summary)).unwrap();
+    println!("{}", serde_json::to_string_pretty(&summary).unwrap());
+}

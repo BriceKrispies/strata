@@ -1,0 +1,214 @@
+module strata.kernel.summary.
+
+type $Declared :: Declared(query: adt(strata.types.QueryDef, []), agg: adt(strata.types.AggregateDef, []), decl: adt(strata.types.SummaryDecl, [])).
+note $Declared :: doc("rust crates/kernel/src/summary.rs:56 summary::Declared -- One maintained aggregate of a schema.").
+type $Acc :: Acc(count: i128, valued: i128, sum: i128, values: map(adt(strata.types.Value, []), i128)).
+derive $Acc :: [eq].
+note $Acc :: doc("rust crates/kernel/src/summary.rs:258 summary::Acc -- The exact state of one group while it is computed.").
+type $Recount :: Recount(d: adt(strata.kernel.summary.Declared, []), types: map(adt(strata.types.FieldId, []), adt(strata.types.FieldType, [])), groups: map(array(adt(strata.types.Value, [])), adt(strata.kernel.summary.Acc, [])), examined: u64, widest: int).
+note $Recount :: doc("rust crates/kernel/src/summary.rs:1018 summary::Recount -- The recount of a summary: the same aggregate computed again, without a bound, over every record of its object type, fed one page at a time.").
+
+def $Acc.add :: arrow(adt(strata.kernel.summary.Acc, []), [], arrow(adt(strata.kernel.summary.Acc, []), [], adt(strata.kernel.summary.Acc, []))).
+$Acc.add(Self, Other) := hole(adt(strata.kernel.summary.Acc, []), "crates/kernel/src/summary.rs:270").
+note $Acc.add :: doc("rust crates/kernel/src/summary.rs:270-281 summary::Acc::add [rules: mut-threading]").
+
+def $Acc.group :: arrow(adt(strata.kernel.summary.Acc, []), [], arrow(array(adt(strata.types.Value, [])), [], adt(strata.types.SummaryGroup, []))).
+$Acc.group(Self, Key) := hole(adt(strata.types.SummaryGroup, []), "crates/kernel/src/summary.rs:296").
+note $Acc.group :: doc("rust crates/kernel/src/summary.rs:296-312 summary::Acc::group").
+
+def $Acc.is_zero :: arrow(adt(strata.kernel.summary.Acc, []), [], bool).
+$Acc.is_zero(Self) := hole(bool, "crates/kernel/src/summary.rs:266").
+note $Acc.is_zero :: doc("rust crates/kernel/src/summary.rs:266-268 summary::Acc::is_zero").
+
+def $Acc.of :: arrow(adt(strata.types.SummaryGroup, []), [], adt(strata.kernel.summary.Acc, [])).
+$Acc.of(Group) := hole(adt(strata.kernel.summary.Acc, []), "crates/kernel/src/summary.rs:283").
+note $Acc.of :: doc("rust crates/kernel/src/summary.rs:283-294 summary::Acc::of").
+
+def $DAY_MS :: arrow(unit, [], i64).
+$DAY_MS(Unit) := hole(i64, "crates/kernel/src/summary.rs:47").
+note $DAY_MS :: doc("rust crates/kernel/src/summary.rs:47-47 summary::DAY_MS [rules: const-as-unit-arrow]").
+
+def $Declared.key :: arrow(adt(strata.kernel.summary.Declared, []), [], str).
+$Declared.key(Self) := hole(str, "crates/kernel/src/summary.rs:63").
+note $Declared.key :: doc("rust crates/kernel/src/summary.rs:63-65 summary::Declared::key").
+
+def $FAN_OUT_EXCEEDED :: arrow(unit, [], str).
+$FAN_OUT_EXCEEDED(Unit) := hole(str, "crates/kernel/src/summary.rs:43").
+note $FAN_OUT_EXCEEDED :: doc("rust crates/kernel/src/summary.rs:43-43 summary::FAN_OUT_EXCEEDED [rules: const-as-unit-arrow] -- The rule a write is refused with when a record would count toward more parents of a roll-up than the summary's fan-out cap (SCL-027).").
+
+def $NOT_ELIGIBLE :: arrow(unit, [], str).
+$NOT_ELIGIBLE(Unit) := hole(str, "crates/kernel/src/summary.rs:45").
+note $NOT_ELIGIBLE :: doc("rust crates/kernel/src/summary.rs:45-45 summary::NOT_ELIGIBLE [rules: const-as-unit-arrow] -- The rule a schema change is refused with when it declares a summary its audience cannot share.").
+
+def $Recount.add :: arrow(adt(strata.kernel.summary.Recount, []), [], arrow(array(adt(strata.types.Record, [])), [], adt(strata.kernel.summary.Recount, []))).
+$Recount.add(Self, Records) := hole(adt(strata.kernel.summary.Recount, []), "crates/kernel/src/summary.rs:1045").
+note $Recount.add :: doc("rust crates/kernel/src/summary.rs:1045-1055 summary::Recount::add [rules: iterator-as-array, mut-threading] -- Count one page of records. The fan-out cap is not applied: every record here was accepted.").
+
+def $Recount.finish :: arrow(adt(strata.kernel.summary.Recount, []), [], arrow(adt(strata.types.SchemaVersion, []), [], adt(strata.types.SummaryState, []))).
+$Recount.finish(Self, Version) := hole(adt(strata.types.SummaryState, []), "crates/kernel/src/summary.rs:1058").
+note $Recount.finish :: doc("rust crates/kernel/src/summary.rs:1058-1068 summary::Recount::finish -- The summary state the recount gives, at schema version `version`.").
+
+def $Recount.new :: arrow(adt(strata.types.TenantSchema, []), [], arrow(str, [], option(adt(strata.kernel.summary.Recount, [])))).
+$Recount.new(Schema, Key) := hole(option(adt(strata.kernel.summary.Recount, [])), "crates/kernel/src/summary.rs:1029").
+note $Recount.new :: doc("rust crates/kernel/src/summary.rs:1029-1038 summary::Recount::new").
+
+def $Recount.object :: arrow(adt(strata.kernel.summary.Recount, []), [], adt(strata.types.ObjectTypeId, [])).
+$Recount.object(Self) := hole(adt(strata.types.ObjectTypeId, []), "crates/kernel/src/summary.rs:1040").
+note $Recount.object :: doc("rust crates/kernel/src/summary.rs:1040-1042 summary::Recount::object").
+
+def $admitted :: arrow(adt(strata.types.Record, []), [], arrow(adt(strata.types.FieldId, []), [], arrow(map(adt(strata.types.FieldId, []), adt(strata.types.FieldType, [])), [], option(adt(strata.types.Value, []))))).
+$admitted(Record, Field, Types) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/summary.rs:158").
+note $admitted :: doc("rust crates/kernel/src/summary.rs:158-168 summary::admitted -- The value a record holds in a field when its declared type admits it, as [`crate::aggregates`] reads it.").
+
+def $answer :: arrow(adt(strata.types.State, []), [], arrow(adt(strata.types.AggregateRequest, []), [], arrow(adt(strata.types.Context, []), [], option(adt(strata.types.Result, [adt(strata.types.AggregateResult, []), adt(strata.types.DomainError, [])]))))).
+$answer(State, Request, Ctx) := hole(option(adt(strata.types.Result, [adt(strata.types.AggregateResult, []), adt(strata.types.DomainError, [])])), "crates/kernel/src/summary.rs:878").
+note $answer :: doc("rust crates/kernel/src/summary.rs:878-899 summary::answer -- The answer of a maintained aggregate from its summary, or `None` when it is not served from it: the request has parameters or a filter, the reader is not of its audience, the audience is no longer eligible, or the summary has no ready state. Refusals are those of [`crate::aggregates::run`] for the same records: a sum that does not fit, too many groups.").
+
+def $apply :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.SummaryDelta, []), [], arrow(adt(strata.types.SchemaVersion, []), [], adt(strata.types.TenantState, [])))).
+$apply(Tenant, Delta, InForce) := hole(adt(strata.types.TenantState, []), "crates/kernel/src/summary.rs:795").
+note $apply :: doc("rust crates/kernel/src/summary.rs:795-831 summary::apply [rules: mut-threading] -- Apply one summary change to a tenant state whose schema is at `in_force` (the version of the schema as the ops before it in the same delta left it). A change of groups computed under another version leaves the summary not ready (SCL-024).").
+
+def $bucket_start :: arrow(adt(strata.types.TimeBucket, []), [], arrow(i64, [], i64)).
+$bucket_start(Bucket, At) := hole(i64, "crates/kernel/src/summary.rs:115").
+note $bucket_start :: doc("rust crates/kernel/src/summary.rs:115-132 summary::bucket_start -- The start, in UTC milliseconds, of the bucket a time falls in.").
+
+def $build_in_commit :: arrow(adt(strata.kernel.rules.Lookup, []), [], arrow(adt(strata.types.TenantSchema, []), [], arrow(str, [], arrow(map(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.RecordId, [])), option(adt(strata.types.Record, []))), [], option(tuple(adt(strata.types.SummaryState, []), int)))))).
+$build_in_commit(Lookup, Schema, Key, Written) := hole(option(tuple(adt(strata.types.SummaryState, []), int)), "crates/kernel/src/summary.rs:605").
+note $build_in_commit :: doc("rust crates/kernel/src/summary.rs:605-624 summary::build_in_commit [rules: usize-as-int] -- The summary computed in a schema-change commit from the records of its type as the commit leaves them, with the widest fan-out of a record, or `None` when the snapshot does not hold the whole type.").
+
+def $civil_from_days :: arrow(i64, [], tuple(i64, i64)).
+$civil_from_days(Z) := hole(tuple(i64, i64), "crates/kernel/src/summary.rs:102").
+note $civil_from_days :: doc("rust crates/kernel/src/summary.rs:102-112 summary::civil_from_days -- The civil year and month of a day number.").
+
+def $contribute :: arrow(map(array(adt(strata.types.Value, [])), adt(strata.kernel.summary.Acc, [])), [], arrow(adt(strata.kernel.summary.Declared, []), [], arrow(map(adt(strata.types.FieldId, []), adt(strata.types.FieldType, [])), [], arrow(adt(strata.types.Record, []), [], arrow(i128, [], arrow(int, [], tuple(adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])]), map(array(adt(strata.types.Value, [])), adt(strata.kernel.summary.Acc, []))))))))).
+$contribute(Groups, D, Types, Record, Sign, Before) := hole(tuple(adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])]), map(array(adt(strata.types.Value, [])), adt(strata.kernel.summary.Acc, []))), "crates/kernel/src/summary.rs:330").
+note $contribute :: doc("rust crates/kernel/src/summary.rs:330-357 summary::contribute [rules: alias-expanded, mut-threading, usize-as-int] -- Add a record's contribution to `groups`, times `sign` (1 or -1). A record added over the fan-out cap is refused only when it counts toward more groups than it did `before`: an update that does not raise the fan-out, an erasure among them, is never blocked by the cap.").
+
+def $count_in :: arrow(map(array(adt(strata.types.Value, [])), adt(strata.kernel.summary.Acc, [])), [], arrow(adt(strata.types.AggregateDef, []), [], arrow(map(adt(strata.types.FieldId, []), adt(strata.types.FieldType, [])), [], arrow(adt(strata.types.Record, []), [], arrow(array(array(adt(strata.types.Value, []))), [], arrow(i128, [], map(array(adt(strata.types.Value, [])), adt(strata.kernel.summary.Acc, [])))))))).
+$count_in(Groups, Agg, Types, Record, Keys, Sign) := hole(map(array(adt(strata.types.Value, [])), adt(strata.kernel.summary.Acc, [])), "crates/kernel/src/summary.rs:360").
+note $count_in :: doc("rust crates/kernel/src/summary.rs:360-389 summary::count_in [rules: alias-expanded, mut-threading] -- Add a selected record's contribution under the given keys, times `sign`.").
+
+def $days_from_civil :: arrow(i64, [], arrow(i64, [], arrow(i64, [], i64))).
+$days_from_civil(Y, M, D) := hole(i64, "crates/kernel/src/summary.rs:91").
+note $days_from_civil :: doc("rust crates/kernel/src/summary.rs:91-99 summary::days_from_civil -- Days since 1970-01-01 of a civil date (Howard Hinnant's algorithm).").
+
+def $declared :: arrow(adt(strata.types.TenantSchema, []), [], map(str, adt(strata.kernel.summary.Declared, []))).
+$declared(Schema) := hole(map(str, adt(strata.kernel.summary.Declared, [])), "crates/kernel/src/summary.rs:69").
+note $declared :: doc("rust crates/kernel/src/summary.rs:69-80 summary::declared -- Every maintained aggregate of a schema, by key.").
+
+def $differences :: arrow(adt(strata.types.SummaryState, []), [], arrow(adt(strata.types.SummaryState, []), [], array(str))).
+$differences(A, B) := hole(array(str), "crates/kernel/src/summary.rs:1077").
+note $differences :: doc("rust crates/kernel/src/summary.rs:1077-1083 summary::differences -- The groups on which two states differ, by group id, for a report of a failed recount.").
+
+def $drop_op :: arrow(str, [], arrow(adt(strata.types.SchemaVersion, []), [], adt(strata.types.DeltaOp, []))).
+$drop_op(Key, Version) := hole(adt(strata.types.DeltaOp, []), "crates/kernel/src/summary.rs:784").
+note $drop_op :: doc("rust crates/kernel/src/summary.rs:784-790 summary::drop_op").
+
+def $eligibility :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.kernel.summary.Declared, []), [], adt(strata.types.Result, [unit, str]))).
+$eligibility(Schema, D) := hole(adt(strata.types.Result, [unit, str]), "crates/kernel/src/summary.rs:440").
+note $eligibility :: doc("rust crates/kernel/src/summary.rs:440-543 summary::eligibility -- Whether the summary may be held for its audience, and if not why (D-8708, SCL-049): its query filter is decided on the record alone, and each role of the audience reads every record of the object type through Read permissions or policies free of conditions, and every field the summary names (measure, groups, the filter's and the query's declared fields) has no read rule.").
+
+def $fan_out_of :: arrow(adt(strata.kernel.summary.Declared, []), [], arrow(map(adt(strata.types.FieldId, []), adt(strata.types.FieldType, [])), [], arrow(adt(strata.types.Record, []), [], int))).
+$fan_out_of(D, Types, Record) := hole(int, "crates/kernel/src/summary.rs:319").
+note $fan_out_of :: doc("rust crates/kernel/src/summary.rs:319-325 summary::fan_out_of [rules: usize-as-int] -- The groups a selected record counts toward; 0 for a record the query does not select.").
+
+def $fields_read :: arrow(adt(strata.types.Expr, []), [], arrow(set(str), [], set(str))).
+$fields_read(Expr, Out) := hole(set(str), "crates/kernel/src/summary.rs:428").
+note $fields_read :: doc("rust crates/kernel/src/summary.rs:428-434 summary::fields_read [rules: mut-threading] -- The fields of the record an expression reads.").
+
+def $fingerprint :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.kernel.summary.Declared, []), [], str)).
+$fingerprint(Schema, D) := hole(str, "crates/kernel/src/summary.rs:571").
+note $fingerprint :: doc("rust crates/kernel/src/summary.rs:571-583 summary::fingerprint -- A canonical text of what decides a summary's values: its query's object and filter, the aggregate without its audience, and the types of the fields it reads.").
+
+def $floor_div :: arrow(i64, [], arrow(i64, [], i64)).
+$floor_div(A, B) := hole(i64, "crates/kernel/src/summary.rs:86").
+note $floor_div :: doc("rust crates/kernel/src/summary.rs:86-88 summary::floor_div").
+
+def $group_id :: arrow(array(adt(strata.types.Value, [])), [], str).
+$group_id(Key) := hole(str, "crates/kernel/src/summary.rs:400").
+note $group_id :: doc("rust crates/kernel/src/summary.rs:400-402 summary::group_id -- The canonical text of a group key, the key a store keeps the group under.").
+
+def $group_keys :: arrow(adt(strata.types.Record, []), [], arrow(adt(strata.types.AggregateDef, []), [], arrow(map(adt(strata.types.FieldId, []), adt(strata.types.FieldType, [])), [], array(array(adt(strata.types.Value, [])))))).
+$group_keys(Record, Agg, Types) := hole(array(array(adt(strata.types.Value, []))), "crates/kernel/src/summary.rs:192").
+note $group_keys :: doc("rust crates/kernel/src/summary.rs:192-233 summary::group_keys -- The group keys of a record under an aggregate, a null standing for no value. One key, except for a roll-up grouped by a list of references, where each distinct reference is a key.").
+
+def $in_audience :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.SummaryDecl, []), [], arrow(adt(strata.types.Principal, []), [], bool))).
+$in_audience(Tenant, Decl, Principal) := hole(bool, "crates/kernel/src/summary.rs:547").
+note $in_audience :: doc("rust crates/kernel/src/summary.rs:547-550 summary::in_audience -- Whether a reader is one the summary is served to: the owner, or a holder of a role of its audience. The system reads records by the policies like any reader, so it is not served one.").
+
+def $key :: arrow(str, [], arrow(str, [], str)).
+$key(Query, Aggregate) := hole(str, "crates/kernel/src/summary.rs:50").
+note $key :: doc("rust crates/kernel/src/summary.rs:50-52 summary::key -- The key of a summary in the tenant state and in the stores: `query.aggregate`.").
+
+def $keyed_time :: arrow(i64, [], i64).
+$keyed_time(T) := hole(i64, "crates/kernel/src/summary.rs:182").
+note $keyed_time :: doc("rust crates/kernel/src/summary.rs:182-188 summary::keyed_time").
+
+def $maintain :: arrow(adt(strata.types.State, []), [], arrow(adt(strata.types.TransitionResult, []), [], tuple(adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])]), adt(strata.types.TransitionResult, [])))).
+$maintain(State, Transition) := hole(tuple(adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])]), adt(strata.types.TransitionResult, [])), "crates/kernel/src/summary.rs:632").
+note $maintain :: doc("rust crates/kernel/src/summary.rs:632-772 summary::maintain [rules: mut-threading] -- Add to an accepted transition the summary changes of its writes (D-8707). A commit that changes the schema resets each summary whose definition it changes, or whose object type it writes, drops each that is gone or whose audience is no longer eligible, and refuses a new or changed summary whose audience is not eligible. Any other commit adds, for each record it writes, the record's contribution after the commit less its contribution before.").
+
+def $may_see :: arrow(adt(strata.types.TenantState, []), [], arrow(str, [], arrow(adt(strata.types.Principal, []), [], adt(strata.types.Result, [unit, str])))).
+$may_see(Tenant, Key, Principal) := hole(adt(strata.types.Result, [unit, str]), "crates/kernel/src/summary.rs:554").
+note $may_see :: doc("rust crates/kernel/src/summary.rs:554-563 summary::may_see -- Whether a reader may see the state of a summary and recount it: only a reader it is served to, while its audience is eligible, so the reader may read every record the recount reads.").
+
+def $merge :: arrow(adt(strata.types.SummaryState, []), [], arrow(array(adt(strata.types.SummaryGroup, [])), [], adt(strata.types.SummaryState, []))).
+$merge(State, Groups) := hole(adt(strata.types.SummaryState, []), "crates/kernel/src/summary.rs:834").
+note $merge :: doc("rust crates/kernel/src/summary.rs:834-845 summary::merge [rules: mut-threading] -- Add group changes to a summary state.").
+
+def $merge_group :: arrow(option(adt(strata.types.SummaryGroup, [])), [], arrow(adt(strata.types.SummaryGroup, []), [], option(adt(strata.types.SummaryGroup, [])))).
+$merge_group(Held, Change) := hole(option(adt(strata.types.SummaryGroup, [])), "crates/kernel/src/summary.rs:849").
+note $merge_group :: doc("rust crates/kernel/src/summary.rs:849-853 summary::merge_group -- Merge one group change into a stored group, for a store that keeps groups one row each: `None` when the group is left empty and is removed.").
+
+def $non_local :: arrow(adt(strata.types.Expr, []), [], option(str)).
+$non_local(Expr) := hole(option(str), "crates/kernel/src/summary.rs:409").
+note $non_local :: doc("rust crates/kernel/src/summary.rs:409-425 summary::non_local -- Why an expression cannot be decided on the record alone, if it cannot.").
+
+def $plan :: arrow(adt(strata.types.State, []), [], arrow(adt(strata.types.AggregateRequest, []), [], arrow(adt(strata.types.Context, []), [], array(str)))).
+$plan(State, Request, Ctx) := hole(array(str), "crates/kernel/src/summary.rs:1097").
+note $plan :: doc("rust crates/kernel/src/summary.rs:1097-1159 summary::plan -- How an aggregate request is answered, one line per step: from the summary, or from the records and why not from the summary. A seam for explain-query (ST-4), which states the plan in full.").
+
+def $rebuild_op :: arrow(str, [], arrow(adt(strata.types.SummaryState, []), [], adt(strata.types.DeltaOp, []))).
+$rebuild_op(Key, State) := hole(adt(strata.types.DeltaOp, []), "crates/kernel/src/summary.rs:1087").
+note $rebuild_op :: doc("rust crates/kernel/src/summary.rs:1087-1093 summary::rebuild_op -- The change of a rebuild: the recount of the records as the commit leaves them replaces the summary, ready when computed under the schema in force.").
+
+def $result_of :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.kernel.summary.Declared, []), [], arrow(adt(strata.types.SummaryState, []), [], arrow(adt(strata.types.StateRevision, []), [], adt(strata.types.Result, [adt(strata.types.AggregateResult, []), adt(strata.types.DomainError, [])]))))).
+$result_of(Schema, D, Held, Revision) := hole(adt(strata.types.Result, [adt(strata.types.AggregateResult, []), adt(strata.types.DomainError, [])]), "crates/kernel/src/summary.rs:911").
+note $result_of :: doc("rust crates/kernel/src/summary.rs:911-985 summary::result_of").
+
+def $same_groups :: arrow(adt(strata.types.SummaryState, []), [], arrow(adt(strata.types.SummaryState, []), [], bool)).
+$same_groups(A, B) := hole(bool, "crates/kernel/src/summary.rs:1072").
+note $same_groups :: doc("rust crates/kernel/src/summary.rs:1072-1074 summary::same_groups -- Whether a maintained summary holds exactly the groups of a recount.").
+
+def $schema_change_needs :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.TenantSchema, []), [], arrow(set(adt(strata.types.StateNeed, [])), [], set(adt(strata.types.StateNeed, []))))).
+$schema_change_needs(Old, New, Out) := hole(set(adt(strata.types.StateNeed, [])), "crates/kernel/src/summary.rs:589").
+note $schema_change_needs :: doc("rust crates/kernel/src/summary.rs:589-600 summary::schema_change_needs [rules: mut-threading] -- The needs of a schema change for the summaries it declares: the whole object type of each new or changed summary, and of each that becomes eligible again, so the commit builds it (as a pair index is built in the change that defines it, D-7920); and the state of every summary, so the commit rebuilds one left not ready (SCL-024), asking for its type when it finds one.").
+
+def $selected :: arrow(adt(strata.types.QueryDef, []), [], arrow(adt(strata.types.Record, []), [], bool)).
+$selected(Def, Record) := hole(bool, "crates/kernel/src/summary.rs:237").
+note $selected :: doc("rust crates/kernel/src/summary.rs:237-254 summary::selected -- Whether a record is selected by the query of a maintained aggregate. The filter names only the record's own fields ([`eligibility`]), so it is decided on the record alone.").
+
+def $served_groups :: arrow(adt(strata.types.TenantSchema, []), [], arrow(str, [], arrow(adt(strata.types.SummaryState, []), [], option(adt(strata.types.Result, [array(adt(strata.types.AggregateGroup, [])), adt(strata.types.DomainError, [])]))))).
+$served_groups(Schema, Key, Held) := hole(option(adt(strata.types.Result, [array(adt(strata.types.AggregateGroup, [])), adt(strata.types.DomainError, [])])), "crates/kernel/src/summary.rs:902").
+note $served_groups :: doc("rust crates/kernel/src/summary.rs:902-909 summary::served_groups -- The groups a ready summary is served as, by key: what [`answer`] serves its audience.").
+
+def $served_key :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.AggregateRequest, []), [], option(str))).
+$served_key(Schema, Request) := hole(option(str), "crates/kernel/src/summary.rs:861").
+note $served_key :: doc("rust crates/kernel/src/summary.rs:861-872 summary::served_key -- The summary a request would be served from: a maintained aggregate asked with no parameters and no filter.").
+
+def $to_groups :: arrow(map(array(adt(strata.types.Value, [])), adt(strata.kernel.summary.Acc, [])), [], array(adt(strata.types.SummaryGroup, []))).
+$to_groups(Groups) := hole(array(adt(strata.types.SummaryGroup, [])), "crates/kernel/src/summary.rs:391").
+note $to_groups :: doc("rust crates/kernel/src/summary.rs:391-397 summary::to_groups [rules: alias-expanded]").
+
+def $types_of :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.QueryDef, []), [], arrow(adt(strata.types.AggregateDef, []), [], map(adt(strata.types.FieldId, []), adt(strata.types.FieldType, []))))).
+$types_of(Schema, Def, Agg) := hole(map(adt(strata.types.FieldId, []), adt(strata.types.FieldType, [])), "crates/kernel/src/summary.rs:135").
+note $types_of :: doc("rust crates/kernel/src/summary.rs:135-154 summary::types_of -- The types of the fields an aggregate names.").
+
+def $unready :: arrow(adt(strata.types.State, []), [], arrow(adt(strata.types.TenantState, []), [], arrow(str, [], bool))).
+$unready(State, Tenant, Key) := hole(bool, "crates/kernel/src/summary.rs:775").
+note $unready :: doc("rust crates/kernel/src/summary.rs:775-782 summary::unready -- Whether the commit's snapshot holds the summary `key` and it is not ready.").
+
+def $value_of :: arrow(adt(strata.types.AggregateKind, []), [], arrow(adt(strata.kernel.summary.Acc, []), [], adt(strata.types.Result, [option(adt(strata.types.Value, [])), adt(strata.types.DomainError, [])]))).
+$value_of(Kind, Acc) := hole(adt(strata.types.Result, [option(adt(strata.types.Value, [])), adt(strata.types.DomainError, [])]), "crates/kernel/src/summary.rs:988").
+note $value_of :: doc("rust crates/kernel/src/summary.rs:988-1014 summary::value_of -- The value of one group, narrowed as [`crate::aggregates`] narrows it.").
+

@@ -1,0 +1,48 @@
+module strata.kernel.world.
+
+type $World :: World(tenants: map(adt(strata.types.TenantId, []), adt(strata.types.TenantState, []))).
+derive $World :: [eq].
+note $World :: doc("rust crates/kernel/src/world.rs:16 world::World").
+type $SnapshotSource :: SnapshotSource(state: adt(strata.types.State, [])).
+note $SnapshotSource :: doc("rust crates/kernel/src/world.rs:80 world::SnapshotSource -- A snapshot of one tenant as the source of a search: the records of each object type are scanned for the index probes, and the snapshot holds every record, so it never asks for more state.").
+
+def $SnapshotSource.candidates :: arrow(adt(strata.kernel.world.SnapshotSource, []), [], arrow(adt(strata.kernel.search.Probe, []), [], tuple(adt(strata.types.Result, [array(adt(strata.kernel.search.Candidate, [])), adt(strata.types.DomainError, [])]), adt(strata.kernel.world.SnapshotSource, [])))).
+$SnapshotSource.candidates(Self, Probe) := hole(tuple(adt(strata.types.Result, [array(adt(strata.kernel.search.Candidate, [])), adt(strata.types.DomainError, [])]), adt(strata.kernel.world.SnapshotSource, [])), "crates/kernel/src/world.rs:91").
+note $SnapshotSource.candidates :: doc("rust crates/kernel/src/world.rs:91-103 world::SnapshotSource::candidates [rules: extension-trait-as-functions, mut-threading]").
+
+def $SnapshotSource.domain :: arrow(adt(strata.kernel.world.SnapshotSource, []), [], arrow(adt(strata.types.DomainError, []), [], adt(strata.types.DomainError, []))).
+$SnapshotSource.domain(Self, Error) := hole(adt(strata.types.DomainError, []), "crates/kernel/src/world.rs:87").
+note $SnapshotSource.domain :: doc("rust crates/kernel/src/world.rs:87-89 world::SnapshotSource::domain [rules: extension-trait-as-functions]").
+
+def $SnapshotSource.load :: arrow(adt(strata.kernel.world.SnapshotSource, []), [], arrow(array(adt(strata.types.StateNeed, [])), [], tuple(adt(strata.types.Result, [adt(strata.types.State, []), adt(strata.types.DomainError, [])]), adt(strata.kernel.world.SnapshotSource, [])))).
+$SnapshotSource.load(Self, Needs) := hole(tuple(adt(strata.types.Result, [adt(strata.types.State, []), adt(strata.types.DomainError, [])]), adt(strata.kernel.world.SnapshotSource, [])), "crates/kernel/src/world.rs:105").
+note $SnapshotSource.load :: doc("rust crates/kernel/src/world.rs:105-107 world::SnapshotSource::load [rules: extension-trait-as-functions, mut-threading]").
+
+def $World.aggregate :: arrow(adt(strata.kernel.world.World, []), [], arrow(adt(strata.types.AggregateRequest, []), [], arrow(adt(strata.types.Context, []), [], adt(strata.types.Result, [adt(strata.types.AggregateResult, []), adt(strata.types.DomainError, [])])))).
+$World.aggregate(Self, Request, Ctx) := hole(adt(strata.types.Result, [adt(strata.types.AggregateResult, []), adt(strata.types.DomainError, [])]), "crates/kernel/src/world.rs:59").
+note $World.aggregate :: doc("rust crates/kernel/src/world.rs:59-65 world::World::aggregate -- One aggregate of a named query of the tenant of `ctx`, over this world's records.").
+
+def $World.hash :: arrow(adt(strata.kernel.world.World, []), [], str).
+$World.hash(Self) := hole(str, "crates/kernel/src/world.rs:68").
+note $World.hash :: doc("rust crates/kernel/src/world.rs:68-70 world::World::hash -- Stable hash of the whole world.").
+
+def $World.read :: arrow(adt(strata.kernel.world.World, []), [], arrow(adt(strata.types.ReadRequest, []), [], arrow(adt(strata.types.Context, []), [], adt(strata.types.Result, [adt(strata.types.ReadResult, []), adt(strata.types.DomainError, [])])))).
+$World.read(Self, Request, Ctx) := hole(adt(strata.types.Result, [adt(strata.types.ReadResult, []), adt(strata.types.DomainError, [])]), "crates/kernel/src/world.rs:41").
+note $World.read :: doc("rust crates/kernel/src/world.rs:41-43 world::World::read").
+
+def $World.search :: arrow(adt(strata.kernel.world.World, []), [], arrow(adt(strata.kernel.search.SearchRequest, []), [], arrow(adt(strata.types.Context, []), [], adt(strata.types.Result, [adt(strata.kernel.search.SearchResult, []), adt(strata.types.DomainError, [])])))).
+$World.search(Self, Request, Ctx) := hole(adt(strata.types.Result, [adt(strata.kernel.search.SearchResult, []), adt(strata.types.DomainError, [])]), "crates/kernel/src/world.rs:47").
+note $World.search :: doc("rust crates/kernel/src/world.rs:47-56 world::World::search -- A search of the tenant of `ctx`, over this world's records: the index probes are answered by scanning the records of each object type (`search::candidates_in`).").
+
+def $World.state :: arrow(adt(strata.kernel.world.World, []), [], arrow(adt(strata.types.TenantId, []), [], adt(strata.types.State, []))).
+$World.state(Self, Tenant) := hole(adt(strata.types.State, []), "crates/kernel/src/world.rs:22").
+note $World.state :: doc("rust crates/kernel/src/world.rs:22-27 world::World::state -- The complete snapshot of one tenant, as `transition` wants it.").
+
+def $World.step :: arrow(adt(strata.kernel.world.World, []), [], arrow(adt(strata.types.Intent, []), [], arrow(adt(strata.types.Context, []), [], adt(strata.types.Result, [tuple(adt(strata.kernel.world.World, []), adt(strata.types.TransitionResult, [])), adt(strata.types.DomainError, [])])))).
+$World.step(Self, Intent, Ctx) := hole(adt(strata.types.Result, [tuple(adt(strata.kernel.world.World, []), adt(strata.types.TransitionResult, [])), adt(strata.types.DomainError, [])]), "crates/kernel/src/world.rs:30").
+note $World.step :: doc("rust crates/kernel/src/world.rs:30-39 world::World::step -- Run one intent and return the world after it. `self` is untouched.").
+
+def $World.tenant_hash :: arrow(adt(strata.kernel.world.World, []), [], arrow(adt(strata.types.TenantId, []), [], str)).
+$World.tenant_hash(Self, Tenant) := hole(str, "crates/kernel/src/world.rs:73").
+note $World.tenant_hash :: doc("rust crates/kernel/src/world.rs:73-75 world::World::tenant_hash -- Stable hash of one tenant, or of its absence.").
+

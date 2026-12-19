@@ -17,3 +17,5 @@ node_modules
 .terraform/
 .terraform.lock.hcl.bak
 *.tfvars
+/noema/skeleton/target
+/noema/core/.cache

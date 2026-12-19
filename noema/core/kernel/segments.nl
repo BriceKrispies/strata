@@ -1,0 +1,426 @@
+module strata.kernel.segments.
+
+type $Segment :: Segment(id: adt(strata.types.SegmentId, []), name: str, subject: adt(strata.types.ObjectTypeId, []), predicate: adt(strata.types.Expr, []), version: u64, time_dependent: bool, indexable: bool, refresh_seconds: option(u32), defined_by: option(adt(strata.types.PrincipalId, [])), principal_field: adt(strata.types.FieldId, []), visible_to_members: bool, schema_version: adt(strata.types.SchemaVersion, []), member_count: u64, refresh_skipped_at: option(adt(strata.types.Timestamp, []))).
+derive $Segment :: [eq].
+note $Segment :: doc("rust crates/kernel/src/segments.rs:103 segments::Segment -- A segment as the tenant holds it (record `rec-segment`).").
+type $Membership :: Membership(segment: adt(strata.types.SegmentId, []), person: adt(strata.types.PrincipalId, []), version: u64, since: adt(strata.types.Timestamp, [])).
+derive $Membership :: [eq, cmp].
+note $Membership :: doc("rust crates/kernel/src/segments.rs:139 segments::Membership -- One membership (record `rec-segment-membership`): the segment, the person, the version that decided it and the time of entry, and no field of the person (SEG-034).").
+type $Wake :: Wake(segment: adt(strata.types.SegmentId, []), person: adt(strata.types.PrincipalId, []), at: adt(strata.types.Timestamp, [])).
+derive $Wake :: [eq, cmp].
+note $Wake :: doc("rust crates/kernel/src/segments.rs:149 segments::Wake -- When a person must next be evaluated for an indexable time-dependent segment (record `rec-segment-wake`, SEG-1545).").
+type $BatchScope :: All() | Referencing(field: adt(strata.types.FieldId, []), record: adt(strata.types.RecordId, [])) | Due().
+derive $BatchScope :: [eq, cmp].
+note $BatchScope :: doc("rust crates/kernel/src/segments.rs:157 segments::BatchScope -- Which persons a continuation evaluates.").
+type $Batch :: Batch(segment: adt(strata.types.SegmentId, []), scope: adt(strata.kernel.segments.BatchScope, []), version: u64, after: option(adt(strata.types.RecordId, [])), reason: adt(strata.types.SegmentReason, []), hop: u64, at: adt(strata.types.Timestamp, [])).
+derive $Batch :: [eq, cmp].
+note $Batch :: doc("rust crates/kernel/src/segments.rs:184 segments::Batch -- A continuation of a segment (record `rec-segment-batch`): the version it evaluates under and the position it reached. It is the hand-off to the job worker, which runs it with [`batch_load`] and [`batch_targets`] in a transaction of its own (CT-297).").
+type $MembershipChange :: MembershipChange(segment: adt(strata.types.SegmentId, []), person: adt(strata.types.PrincipalId, []), before: option(adt(strata.kernel.segments.Membership, [])), after: option(adt(strata.kernel.segments.Membership, []))).
+derive $MembershipChange :: [eq].
+note $MembershipChange :: doc("rust crates/kernel/src/segments.rs:202 segments::MembershipChange -- One membership row a decision changes, with the row it saw. The store refuses the write as a conflict when the stored row is not `before`.").
+type $WakeChange :: Put(adt(strata.kernel.segments.Wake, [])) | Remove(segment: adt(strata.types.SegmentId, []), person: adt(strata.types.PrincipalId, [])).
+derive $WakeChange :: [eq].
+note $WakeChange :: doc("rust crates/kernel/src/segments.rs:210 segments::WakeChange").
+type $BatchChange :: Put(adt(strata.kernel.segments.Batch, [])) | Remove(segment: adt(strata.types.SegmentId, []), key: str).
+derive $BatchChange :: [eq].
+note $BatchChange :: doc("rust crates/kernel/src/segments.rs:219 segments::BatchChange").
+type $Seen :: Seen(segment: adt(strata.types.SegmentId, []), person: adt(strata.types.PrincipalId, []), membership: option(adt(strata.kernel.segments.Membership, [])), wake: option(adt(strata.types.Timestamp, []))).
+derive $Seen :: [eq].
+note $Seen :: doc("rust crates/kernel/src/segments.rs:228 segments::Seen -- The rows of one person in one segment that a decision rested on, changed or not. The store refuses the write as a conflict when either is no longer what the decision saw, so a decision never writes over, or keeps, a membership decided by a commit it did not see.").
+type $SegmentEvent :: SegmentEvent(tenant: adt(strata.types.TenantId, []), at: adt(strata.types.Timestamp, []), principal: adt(strata.types.Principal, []), correlation: str, event: adt(strata.types.SegmentMembershipEvent, [])).
+derive $SegmentEvent :: [eq].
+note $SegmentEvent :: doc("rust crates/kernel/src/segments.rs:243 segments::SegmentEvent -- An entry or exit event as the segment block keeps it: the body of D-5023 with who and when. The events are kept in the segment block's own ordered log, written in the transaction of the change, and not in the kernel's event sequence: segment definitions and batches are not transitions of the journal, so an event in the kernel's sequence would make a replay of the journal disagree with the live state (K-11). The log has the order and the published flag of an outbox, and the job worker reads it as the outbox of entry and exit events.").
+type $SegmentWrite :: SegmentWrite(expect: map(adt(strata.types.SegmentId, []), option(u64)), seen: array(adt(strata.kernel.segments.Seen, [])), events: array(adt(strata.kernel.segments.SegmentEvent, [])), put_segments: array(adt(strata.kernel.segments.Segment, [])), remove_segments: array(adt(strata.types.SegmentId, [])), memberships: array(adt(strata.kernel.segments.MembershipChange, [])), wakes: array(adt(strata.kernel.segments.WakeChange, [])), clear_batches: array(adt(strata.types.SegmentId, [])), batches: array(adt(strata.kernel.segments.BatchChange, [])), erased: array(adt(strata.types.PrincipalId, [])), refresh_skipped: array(tuple(adt(strata.types.SegmentId, []), adt(strata.types.Timestamp, []))), published: option(tuple(u64, u64))).
+derive $SegmentWrite :: [eq].
+note $SegmentWrite :: doc("rust crates/kernel/src/segments.rs:254 segments::SegmentWrite -- Everything a segment decision writes to the storage block, applied by the store in one transaction with the commit it belongs to, or alone.").
+type $Rows :: Rows(covered: set(tuple(adt(strata.types.SegmentId, []), adt(strata.types.PrincipalId, []))), memberships: map(tuple(adt(strata.types.SegmentId, []), adt(strata.types.PrincipalId, [])), adt(strata.kernel.segments.Membership, [])), wakes: map(tuple(adt(strata.types.SegmentId, []), adt(strata.types.PrincipalId, [])), adt(strata.types.Timestamp, [])), erased: set(adt(strata.types.PrincipalId, []))).
+derive $Rows :: [eq].
+note $Rows :: doc("rust crates/kernel/src/segments.rs:332 segments::Rows -- The rows a decision was given for the persons it decides: their memberships and wake rows in the segments concerned, and which of them are erased. Only the pairs in `covered` were loaded.").
+type $SegmentTables :: SegmentTables(segments: map(adt(strata.types.SegmentId, []), adt(strata.kernel.segments.Segment, [])), memberships: map(tuple(adt(strata.types.SegmentId, []), adt(strata.types.PrincipalId, [])), adt(strata.kernel.segments.Membership, [])), wakes: map(tuple(adt(strata.types.SegmentId, []), adt(strata.types.PrincipalId, [])), adt(strata.types.Timestamp, [])), batches: map(tuple(adt(strata.types.SegmentId, []), str), adt(strata.kernel.segments.Batch, [])), erased: set(adt(strata.types.PrincipalId, [])), events: array(adt(strata.kernel.segments.SegmentEvent, [])), published: u64).
+derive $SegmentTables :: [eq].
+note $SegmentTables :: doc("rust crates/kernel/src/segments.rs:341 segments::SegmentTables -- The whole storage block of one tenant, as the in-memory store and tests hold it.").
+type $WriteConflict :: WriteConflict(str).
+derive $WriteConflict :: [eq].
+note $WriteConflict :: doc("rust crates/kernel/src/segments.rs:355 segments::WriteConflict -- Why a store refused a write: what it expected and what it found.").
+type $Reads :: Reads(subject_fields: set(adt(strata.types.FieldId, [])), system_attributes: bool, hops: map(adt(strata.types.FieldId, []), tuple(adt(strata.types.ObjectTypeId, []), set(adt(strata.types.FieldId, [])))), time: bool, roles: bool, nodes: int).
+derive $Reads :: [eq].
+note $Reads :: doc("rust crates/kernel/src/segments.rs:595 segments::Reads -- What a predicate reads, derived when the segment is defined (D-5021, D-5025).").
+type $Analysis :: Analysis(reads: adt(strata.kernel.segments.Reads, []), indexable: bool).
+derive $Analysis :: [eq].
+note $Analysis :: doc("rust crates/kernel/src/segments.rs:640 segments::Analysis -- What [`analyze`] found.").
+type $Raw :: Raw(subject: set(str), system: bool, hops: map(str, set(str)), time: bool, roles: bool).
+note $Raw :: doc("rust crates/kernel/src/segments.rs:731 segments::Raw -- The names a predicate reads, before they are resolved against the schema, and what it reads that a segment may not (SEG-002, SEG-004).").
+type $Definition :: Definition(id: adt(strata.types.SegmentId, []), name: str, subject: adt(strata.types.ObjectTypeId, []), predicate: adt(strata.types.Expr, []), refresh_seconds: option(u32), principal_field: adt(strata.types.FieldId, []), visible_to_members: bool).
+derive $Definition :: [eq].
+note $Definition :: doc("rust crates/kernel/src/segments.rs:1029 segments::Definition -- What `define-segment` asks for (CT-290).").
+type $Defined :: Defined(segment: adt(strata.kernel.segments.Segment, []), write: adt(strata.kernel.segments.SegmentWrite, []), rebuild: bool, evidence: array(adt(strata.types.Check, []))).
+derive $Defined :: [eq].
+note $Defined :: doc("rust crates/kernel/src/segments.rs:1069 segments::Defined -- What [`define`] decided.").
+type $Evaluation :: Evaluation(member: bool, wake: option(adt(strata.types.Timestamp, [])), reads: array(adt(strata.types.RecordId, []))).
+derive $Evaluation :: [eq].
+note $Evaluation :: doc("rust crates/kernel/src/segments.rs:1412 segments::Evaluation -- The outcome of one evaluation (CT-294).").
+type $Locate :: Id(adt(strata.types.RecordId, [])) | Principal() | Gone().
+derive $Locate :: [eq, cmp].
+note $Locate :: doc("rust crates/kernel/src/segments.rs:1586 segments::Locate -- Where the subject record of a person to evaluate is found.").
+type $Target :: Target(segment: adt(strata.types.SegmentId, []), person: adt(strata.types.PrincipalId, []), locate: adt(strata.kernel.segments.Locate, [])).
+derive $Target :: [eq, cmp].
+note $Target :: doc("rust crates/kernel/src/segments.rs:1597 segments::Target -- One person to evaluate for one segment.").
+type $Referencing :: Referencing(segment: adt(strata.types.SegmentId, []), object: adt(strata.types.ObjectTypeId, []), field: adt(strata.types.FieldId, []), record: adt(strata.types.RecordId, [])).
+derive $Referencing :: [eq, cmp].
+note $Referencing :: doc("rust crates/kernel/src/segments.rs:1607 segments::Referencing -- The referrers of a changed record that a segment must evaluate: the subject records whose reference field holds it. They are found through the record index, at most [`BATCH`] + 1 at a time in record id order (`StateNeed::ByField` of `object`, `field`, `Value::Ref(record)`).").
+type $ChangePlan :: ChangePlan(direct: array(adt(strata.kernel.segments.Target, [])), referencing: array(adt(strata.kernel.segments.Referencing, []))).
+derive $ChangePlan :: [eq].
+note $ChangePlan :: doc("rust crates/kernel/src/segments.rs:1629 segments::ChangePlan -- What a change asks of the segments (CT-295): the persons whose subject record changed, and the referenced records whose referrers are found through the index.").
+type $Occasion :: Occasion(reason: adt(strata.types.SegmentReason, []), hop: u64, revision: adt(strata.types.StateRevision, []), now: adt(strata.types.Timestamp, [])).
+derive $Occasion :: [eq].
+note $Occasion :: doc("rust crates/kernel/src/segments.rs:2000 segments::Occasion -- What a decision about memberships is made for.").
+type $Decided :: Decided(write: adt(strata.kernel.segments.SegmentWrite, []), events: array(adt(strata.types.SegmentMembershipEvent, [])), failures: array(adt(strata.types.Check, []))).
+derive $Decided :: [eq].
+note $Decided :: doc("rust crates/kernel/src/segments.rs:2011 segments::Decided -- What [`decide_targets`] decided.").
+type $BatchLoad :: Page(object: adt(strata.types.ObjectTypeId, []), after: option(adt(strata.types.RecordId, [])), limit: u32) | Referencing(object: adt(strata.types.ObjectTypeId, []), field: adt(strata.types.FieldId, []), record: adt(strata.types.RecordId, []), after: option(adt(strata.types.RecordId, [])), limit: u32) | Due(segment: adt(strata.types.SegmentId, []), at: adt(strata.types.Timestamp, []), limit: u32).
+derive $BatchLoad :: [eq].
+note $BatchLoad :: doc("rust crates/kernel/src/segments.rs:2196 segments::BatchLoad -- What one batch needs loaded before [`batch_targets`] can name its persons.").
+type $CountPlan :: Kept() | Examine().
+derive $CountPlan :: [eq].
+note $CountPlan :: doc("rust crates/kernel/src/segments.rs:2535 segments::CountPlan -- How a count is answered (SEG-1541, D-6555).").
+
+def $BATCH :: arrow(unit, [], int).
+$BATCH(Unit) := hole(int, "crates/kernel/src/segments.rs:70").
+note $BATCH :: doc("rust crates/kernel/src/segments.rs:70-70 segments::BATCH [rules: const-as-unit-arrow, usize-as-int] -- The most persons one transaction evaluates for one segment (SEG-028, D-5026).").
+
+def $BatchScope.key :: arrow(adt(strata.kernel.segments.BatchScope, []), [], str).
+$BatchScope.key(Self) := hole(str, "crates/kernel/src/segments.rs:171").
+note $BatchScope.key :: doc("rust crates/kernel/src/segments.rs:171-177 segments::BatchScope::key -- The key of the continuation within its segment: one continuation a scope.").
+
+def $COUNT_SCAN_BOUND :: arrow(unit, [], int).
+$COUNT_SCAN_BOUND(Unit) := hole(int, "crates/kernel/src/segments.rs:87").
+note $COUNT_SCAN_BOUND :: doc("rust crates/kernel/src/segments.rs:87-87 segments::COUNT_SCAN_BOUND [rules: const-as-unit-arrow, usize-as-int] -- The most memberships a count examines when the kept count cannot answer (SEG-1541).").
+
+def $DEFAULT_MEMBERS_PAGE :: arrow(unit, [], u32).
+$DEFAULT_MEMBERS_PAGE(Unit) := hole(u32, "crates/kernel/src/segments.rs:93").
+note $DEFAULT_MEMBERS_PAGE :: doc("rust crates/kernel/src/segments.rs:93-93 segments::DEFAULT_MEMBERS_PAGE [rules: const-as-unit-arrow] -- The page of `list-segment-members` when the caller names none.").
+
+def $MAX_FULL_REFRESH_SEGMENTS :: arrow(unit, [], int).
+$MAX_FULL_REFRESH_SEGMENTS(Unit) := hole(int, "crates/kernel/src/segments.rs:76").
+note $MAX_FULL_REFRESH_SEGMENTS :: doc("rust crates/kernel/src/segments.rs:76-76 segments::MAX_FULL_REFRESH_SEGMENTS [rules: const-as-unit-arrow, usize-as-int] -- The most time-dependent segments that are not indexable (SEG-1547).").
+
+def $MAX_HOPS :: arrow(unit, [], int).
+$MAX_HOPS(Unit) := hole(int, "crates/kernel/src/segments.rs:80").
+note $MAX_HOPS :: doc("rust crates/kernel/src/segments.rs:80-80 segments::MAX_HOPS [rules: const-as-unit-arrow, usize-as-int] -- The most reference fields a predicate may follow from the subject record (SEG-004).").
+
+def $MAX_MEMBERS_PAGE :: arrow(unit, [], u32).
+$MAX_MEMBERS_PAGE(Unit) := hole(u32, "crates/kernel/src/segments.rs:91").
+note $MAX_MEMBERS_PAGE :: doc("rust crates/kernel/src/segments.rs:91-91 segments::MAX_MEMBERS_PAGE [rules: const-as-unit-arrow] -- The most members one page of `list-segment-members` names.").
+
+def $MAX_NAME_CHARS :: arrow(unit, [], int).
+$MAX_NAME_CHARS(Unit) := hole(int, "crates/kernel/src/segments.rs:95").
+note $MAX_NAME_CHARS :: doc("rust crates/kernel/src/segments.rs:95-95 segments::MAX_NAME_CHARS [rules: const-as-unit-arrow, usize-as-int] -- The longest segment name, in characters.").
+
+def $MAX_PREDICATE_NODES :: arrow(unit, [], int).
+$MAX_PREDICATE_NODES(Unit) := hole(int, "crates/kernel/src/segments.rs:78").
+note $MAX_PREDICATE_NODES :: doc("rust crates/kernel/src/segments.rs:78-78 segments::MAX_PREDICATE_NODES [rules: const-as-unit-arrow, usize-as-int] -- The most nodes of a predicate (SEG-004).").
+
+def $MAX_PREVIEW :: arrow(unit, [], u32).
+$MAX_PREVIEW(Unit) := hole(u32, "crates/kernel/src/segments.rs:89").
+note $MAX_PREVIEW :: doc("rust crates/kernel/src/segments.rs:89-89 segments::MAX_PREVIEW [rules: const-as-unit-arrow] -- The most persons one preview evaluates (SEG-1542).").
+
+def $MAX_REFRESH_SECONDS :: arrow(unit, [], u32).
+$MAX_REFRESH_SECONDS(Unit) := hole(u32, "crates/kernel/src/segments.rs:83").
+note $MAX_REFRESH_SECONDS :: doc("rust crates/kernel/src/segments.rs:83-83 segments::MAX_REFRESH_SECONDS [rules: const-as-unit-arrow]").
+
+def $MAX_SEGMENTS :: arrow(unit, [], int).
+$MAX_SEGMENTS(Unit) := hole(int, "crates/kernel/src/segments.rs:72").
+note $MAX_SEGMENTS :: doc("rust crates/kernel/src/segments.rs:72-72 segments::MAX_SEGMENTS [rules: const-as-unit-arrow, usize-as-int] -- The most segments a tenant holds (SEG-029).").
+
+def $MAX_SEGMENTS_PER_OBJECT :: arrow(unit, [], int).
+$MAX_SEGMENTS_PER_OBJECT(Unit) := hole(int, "crates/kernel/src/segments.rs:74").
+note $MAX_SEGMENTS_PER_OBJECT :: doc("rust crates/kernel/src/segments.rs:74-74 segments::MAX_SEGMENTS_PER_OBJECT [rules: const-as-unit-arrow, usize-as-int] -- The most segments whose predicates read any one object type (SEG-029).").
+
+def $MIN_FULL_REFRESH_SECONDS :: arrow(unit, [], u32).
+$MIN_FULL_REFRESH_SECONDS(Unit) := hole(u32, "crates/kernel/src/segments.rs:85").
+note $MIN_FULL_REFRESH_SECONDS :: doc("rust crates/kernel/src/segments.rs:85-85 segments::MIN_FULL_REFRESH_SECONDS [rules: const-as-unit-arrow] -- The shortest refresh interval of a time-dependent predicate that is not indexable (SEG-1546).").
+
+def $MIN_REFRESH_SECONDS :: arrow(unit, [], u32).
+$MIN_REFRESH_SECONDS(Unit) := hole(u32, "crates/kernel/src/segments.rs:82").
+note $MIN_REFRESH_SECONDS :: doc("rust crates/kernel/src/segments.rs:82-82 segments::MIN_REFRESH_SECONDS [rules: const-as-unit-arrow] -- The shortest and longest refresh interval of a time-dependent predicate (SEG-017).").
+
+def $Reads.field_names :: arrow(adt(strata.kernel.segments.Reads, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], array(str))).
+$Reads.field_names(Self, Subject) := hole(array(str), "crates/kernel/src/segments.rs:620").
+note $Reads.field_names :: doc("rust crates/kernel/src/segments.rs:620-635 segments::Reads::field_names -- Every (object type, field) it reads, as `object.field`.").
+
+def $Reads.objects :: arrow(adt(strata.kernel.segments.Reads, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], set(adt(strata.types.ObjectTypeId, [])))).
+$Reads.objects(Self, Subject) := hole(set(adt(strata.types.ObjectTypeId, [])), "crates/kernel/src/segments.rs:613").
+note $Reads.objects :: doc("rust crates/kernel/src/segments.rs:613-617 segments::Reads::objects -- Every object type it reads: the subject type and the types its references reach.").
+
+def $Referencing.need :: arrow(adt(strata.kernel.segments.Referencing, []), [], adt(strata.types.StateNeed, [])).
+$Referencing.need(Self) := hole(adt(strata.types.StateNeed, []), "crates/kernel/src/segments.rs:1617").
+note $Referencing.need :: doc("rust crates/kernel/src/segments.rs:1617-1623 segments::Referencing::need -- The need that names every referrer; a store answers it in record id order and may bound it to the first [`BATCH`] + 1.").
+
+def $SEGMENTS_DEFINE :: arrow(unit, [], str).
+$SEGMENTS_DEFINE(Unit) := hole(str, "crates/kernel/src/segments.rs:62").
+note $SEGMENTS_DEFINE :: doc("rust crates/kernel/src/segments.rs:62-62 segments::SEGMENTS_DEFINE [rules: const-as-unit-arrow] -- The capability that defining, changing, removing, testing and previewing a segment needs (SEG-007).").
+
+def $SEGMENTS_READ :: arrow(unit, [], str).
+$SEGMENTS_READ(Unit) := hole(str, "crates/kernel/src/segments.rs:64").
+note $SEGMENTS_READ :: doc("rust crates/kernel/src/segments.rs:64-64 segments::SEGMENTS_READ [rules: const-as-unit-arrow] -- The capability that listing and counting the members of a segment needs (SEG-033).").
+
+def $SEGMENTS_READ_OWN :: arrow(unit, [], str).
+$SEGMENTS_READ_OWN(Unit) := hole(str, "crates/kernel/src/segments.rs:67").
+note $SEGMENTS_READ_OWN :: doc("rust crates/kernel/src/segments.rs:67-67 segments::SEGMENTS_READ_OWN [rules: const-as-unit-arrow] -- The capability that listing one's own visible segments needs; every signed-in person holds it (SEG-1540, D-6555).").
+
+def $SegmentTables.apply :: arrow(adt(strata.kernel.segments.SegmentTables, []), [], arrow(adt(strata.kernel.segments.SegmentWrite, []), [], tuple(adt(strata.types.Result, [unit, adt(strata.kernel.segments.WriteConflict, [])]), adt(strata.kernel.segments.SegmentTables, [])))).
+$SegmentTables.apply(Self, Write) := hole(tuple(adt(strata.types.Result, [unit, adt(strata.kernel.segments.WriteConflict, [])]), adt(strata.kernel.segments.SegmentTables, [])), "crates/kernel/src/segments.rs:425").
+note $SegmentTables.apply :: doc("rust crates/kernel/src/segments.rs:425-496 segments::SegmentTables::apply [rules: mut-threading] -- Apply a write the way every store applies it: refuse it whole on a conflict, otherwise apply every row and keep each segment's member count.").
+
+def $SegmentTables.catalog :: arrow(adt(strata.kernel.segments.SegmentTables, []), [], array(adt(strata.kernel.segments.Segment, []))).
+$SegmentTables.catalog(Self) := hole(array(adt(strata.kernel.segments.Segment, [])), "crates/kernel/src/segments.rs:359").
+note $SegmentTables.catalog :: doc("rust crates/kernel/src/segments.rs:359-361 segments::SegmentTables::catalog -- The segments, in id order.").
+
+def $SegmentTables.check :: arrow(adt(strata.kernel.segments.SegmentTables, []), [], arrow(adt(strata.kernel.segments.SegmentWrite, []), [], adt(strata.types.Result, [unit, adt(strata.kernel.segments.WriteConflict, [])]))).
+$SegmentTables.check(Self, Write) := hole(adt(strata.types.Result, [unit, adt(strata.kernel.segments.WriteConflict, [])]), "crates/kernel/src/segments.rs:382").
+note $SegmentTables.check :: doc("rust crates/kernel/src/segments.rs:382-421 segments::SegmentTables::check -- Check that `write` rests on these tables, without changing them.").
+
+def $SegmentTables.due :: arrow(adt(strata.kernel.segments.SegmentTables, []), [], arrow(adt(strata.types.SegmentId, []), [], arrow(adt(strata.types.Timestamp, []), [], arrow(int, [], array(adt(strata.kernel.segments.Wake, [])))))).
+$SegmentTables.due(Self, Segment, At, Limit) := hole(array(adt(strata.kernel.segments.Wake, [])), "crates/kernel/src/segments.rs:535").
+note $SegmentTables.due :: doc("rust crates/kernel/src/segments.rs:535-549 segments::SegmentTables::due [rules: usize-as-int] -- The wake rows of one segment due at `at`, earliest first.").
+
+def $SegmentTables.events_after :: arrow(adt(strata.kernel.segments.SegmentTables, []), [], arrow(u64, [], arrow(int, [], array(tuple(u64, adt(strata.kernel.segments.SegmentEvent, [])))))).
+$SegmentTables.events_after(Self, After, Limit) := hole(array(tuple(u64, adt(strata.kernel.segments.SegmentEvent, []))), "crates/kernel/src/segments.rs:499").
+note $SegmentTables.events_after :: doc("rust crates/kernel/src/segments.rs:499-508 segments::SegmentTables::events_after [rules: usize-as-int] -- The events after position `after`, with their positions.").
+
+def $SegmentTables.members_after :: arrow(adt(strata.kernel.segments.SegmentTables, []), [], arrow(adt(strata.types.SegmentId, []), [], arrow(option(adt(strata.types.PrincipalId, [])), [], arrow(int, [], array(adt(strata.kernel.segments.Membership, [])))))).
+$SegmentTables.members_after(Self, Segment, After, Limit) := hole(array(adt(strata.kernel.segments.Membership, [])), "crates/kernel/src/segments.rs:511").
+note $SegmentTables.members_after :: doc("rust crates/kernel/src/segments.rs:511-523 segments::SegmentTables::members_after [rules: usize-as-int] -- The memberships of one segment after `after`, in principal order.").
+
+def $SegmentTables.memberships_of :: arrow(adt(strata.kernel.segments.SegmentTables, []), [], arrow(adt(strata.types.PrincipalId, []), [], array(adt(strata.kernel.segments.Membership, [])))).
+$SegmentTables.memberships_of(Self, Person) := hole(array(adt(strata.kernel.segments.Membership, [])), "crates/kernel/src/segments.rs:526").
+note $SegmentTables.memberships_of :: doc("rust crates/kernel/src/segments.rs:526-532 segments::SegmentTables::memberships_of -- Every membership of one person.").
+
+def $SegmentTables.rows :: arrow(adt(strata.kernel.segments.SegmentTables, []), [], arrow(array(tuple(adt(strata.types.SegmentId, []), adt(strata.types.PrincipalId, []))), [], adt(strata.kernel.segments.Rows, []))).
+$SegmentTables.rows(Self, Pairs) := hole(adt(strata.kernel.segments.Rows, []), "crates/kernel/src/segments.rs:364").
+note $SegmentTables.rows :: doc("rust crates/kernel/src/segments.rs:364-379 segments::SegmentTables::rows -- The rows of `pairs`.").
+
+def $SegmentWrite.is_empty :: arrow(adt(strata.kernel.segments.SegmentWrite, []), [], bool).
+$SegmentWrite.is_empty(Self) := hole(bool, "crates/kernel/src/segments.rs:295").
+note $SegmentWrite.is_empty :: doc("rust crates/kernel/src/segments.rs:295-306 segments::SegmentWrite::is_empty").
+
+def $SegmentWrite.merge :: arrow(adt(strata.kernel.segments.SegmentWrite, []), [], arrow(adt(strata.kernel.segments.SegmentWrite, []), [], adt(strata.kernel.segments.SegmentWrite, []))).
+$SegmentWrite.merge(Self, Other) := hole(adt(strata.kernel.segments.SegmentWrite, []), "crates/kernel/src/segments.rs:309").
+note $SegmentWrite.merge :: doc("rust crates/kernel/src/segments.rs:309-326 segments::SegmentWrite::merge [rules: mut-threading] -- Both writes, as one.").
+
+def $affine :: arrow(adt(strata.types.Expr, []), [], bool).
+$affine(Expr) := hole(bool, "crates/kernel/src/segments.rs:680").
+note $affine :: doc("rust crates/kernel/src/segments.rs:680-689 segments::affine -- Whether an expression is `now` moved by an amount that does not read the time: `now`, `now + x`, `x + now` or `now - x`.").
+
+def $after_map :: arrow(array(tuple(option(adt(strata.types.Record, [])), option(adt(strata.types.Record, [])))), [], map(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.RecordId, [])), option(adt(strata.types.Record, [])))).
+$after_map(Changed) := hole(map(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.RecordId, [])), option(adt(strata.types.Record, []))), "crates/kernel/src/segments.rs:1982").
+note $after_map :: doc("rust crates/kernel/src/segments.rs:1982-1992 segments::after_map -- The records a transition changed, by object type and id, as they are after it (`None`: deleted).").
+
+def $analyze :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], arrow(adt(strata.types.Expr, []), [], adt(strata.types.Result, [adt(strata.kernel.segments.Analysis, []), array(str)])))).
+$analyze(Schema, Subject, Predicate) := hole(adt(strata.types.Result, [adt(strata.kernel.segments.Analysis, []), array(str)]), "crates/kernel/src/segments.rs:806").
+note $analyze :: doc("rust crates/kernel/src/segments.rs:806-893 segments::analyze -- Check a predicate against its subject type and derive what it reads (SEG-002 to SEG-004): it type-checks against the subject type and is a truth value; it reads only the person's record, the records its single reference fields reach, the principal, the roles and the time; it has at most [`MAX_PREDICATE_NODES`] nodes and follows at most [`MAX_HOPS`] references.").
+
+def $batch_current :: arrow(array(adt(strata.kernel.segments.Segment, [])), [], arrow(adt(strata.kernel.segments.Batch, []), [], bool)).
+$batch_current(Catalog, Batch) := hole(bool, "crates/kernel/src/segments.rs:2222").
+note $batch_current :: doc("rust crates/kernel/src/segments.rs:2222-2226 segments::batch_current -- Whether a batch is of the current version of its segment: a batch of a superseded version writes nothing (SEG-025).").
+
+def $batch_load :: arrow(adt(strata.kernel.segments.Segment, []), [], arrow(adt(strata.kernel.segments.Batch, []), [], arrow(adt(strata.types.Timestamp, []), [], adt(strata.kernel.segments.BatchLoad, [])))).
+$batch_load(Segment, Batch, Now) := hole(adt(strata.kernel.segments.BatchLoad, []), "crates/kernel/src/segments.rs:2229").
+note $batch_load :: doc("rust crates/kernel/src/segments.rs:2229-2250 segments::batch_load -- What a batch loads: one more than a batch, so that it knows whether another follows.").
+
+def $batch_targets :: arrow(array(adt(strata.kernel.segments.Segment, [])), [], arrow(adt(strata.kernel.segments.Batch, []), [], arrow(array(adt(strata.types.Record, [])), [], arrow(array(adt(strata.kernel.segments.Wake, [])), [], arrow(adt(strata.types.Timestamp, []), [], tuple(array(adt(strata.kernel.segments.Target, [])), adt(strata.kernel.segments.BatchChange, []))))))).
+$batch_targets(Catalog, Batch, Records, Due, Now) := hole(tuple(array(adt(strata.kernel.segments.Target, [])), adt(strata.kernel.segments.BatchChange, [])), "crates/kernel/src/segments.rs:2256").
+note $batch_targets :: doc("rust crates/kernel/src/segments.rs:2256-2318 segments::batch_targets -- The persons of one batch (CT-297) from what [`batch_load`] loaded: at most [`BATCH`] subject records (or due wake rows), and the batch that follows it, or its removal when this is the last. A batch that is not current (see [`batch_current`]) evaluates nobody; its caller writes nothing for it (SEG-025), since the row of its scope belongs to the newer version.").
+
+def $changed_fields :: arrow(adt(strata.types.Record, []), [], arrow(adt(strata.types.Record, []), [], set(adt(strata.types.FieldId, [])))).
+$changed_fields(Before, After) := hole(set(adt(strata.types.FieldId, [])), "crates/kernel/src/segments.rs:1657").
+note $changed_fields :: doc("rust crates/kernel/src/segments.rs:1657-1665 segments::changed_fields").
+
+def $changes :: arrow(array(adt(strata.types.DomainEvent, [])), [], array(tuple(option(adt(strata.types.Record, [])), option(adt(strata.types.Record, []))))).
+$changes(Events) := hole(array(tuple(option(adt(strata.types.Record, [])), option(adt(strata.types.Record, [])))), "crates/kernel/src/segments.rs:1635").
+note $changes :: doc("rust crates/kernel/src/segments.rs:1635-1647 segments::changes -- The records an accepted transition changed, as (before, after), from its events.").
+
+def $count :: arrow(adt(strata.types.State, []), [], arrow(adt(strata.types.Principal, []), [], arrow(adt(strata.kernel.segments.Segment, []), [], arrow(option(array(adt(strata.kernel.segments.Membership, []))), [], arrow(adt(strata.types.Timestamp, []), [], adt(strata.types.Result, [adt(strata.types.SegmentCount, []), adt(strata.types.DomainError, [])])))))).
+$count(State, Reader, Segment, Rows, Now) := hole(adt(strata.types.Result, [adt(strata.types.SegmentCount, []), adt(strata.types.DomainError, [])]), "crates/kernel/src/segments.rs:2575").
+note $count :: doc("rust crates/kernel/src/segments.rs:2575-2630 segments::count -- Count the members of a segment a reader may read (CT-814, SEG-1541): the kept count when the reader reads every subject record; otherwise the visible members among `rows` (every membership, which the store returns up to one more than the bound), refused with `LimitExceeded` (`scan-bound-exceeded`) when there are more than [`COUNT_SCAN_BOUND`].").
+
+def $count_plan :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.Principal, []), [], arrow(adt(strata.kernel.segments.Segment, []), [], adt(strata.kernel.segments.CountPlan, [])))).
+$count_plan(Tenant, Reader, Segment) := hole(adt(strata.kernel.segments.CountPlan, []), "crates/kernel/src/segments.rs:2543").
+note $count_plan :: doc("rust crates/kernel/src/segments.rs:2543-2569 segments::count_plan -- How the members of a segment are counted for a reader, after [`may_read_members`].").
+
+def $cross :: arrow(adt(strata.types.Expr, []), [], arrow(adt(strata.types.Expr, []), [], arrow(adt(strata.kernel.expr.Env, []), [], arrow(adt(strata.kernel.expr.Env, []), [], arrow(array(i64), [], array(i64)))))).
+$cross(Moving, Fixed, Env, AtZero, Out) := hole(array(i64), "crates/kernel/src/segments.rs:1429").
+note $cross :: doc("rust crates/kernel/src/segments.rs:1429-1440 segments::cross [rules: mut-threading] -- The comparisons of `now` with a value that does not read it, and the instants at which each can change its value, collected into `out`.").
+
+def $decide_targets :: arrow(array(adt(strata.kernel.segments.Segment, [])), [], arrow(adt(strata.types.State, []), [], arrow(array(adt(strata.kernel.segments.Target, [])), [], arrow(adt(strata.kernel.segments.Rows, []), [], arrow(adt(strata.kernel.segments.Occasion, []), [], adt(strata.types.Result, [adt(strata.kernel.segments.Decided, []), adt(strata.types.DomainError, [])])))))).
+$decide_targets(Catalog, State, Targets, Rows, Occasion) := hole(adt(strata.types.Result, [adt(strata.kernel.segments.Decided, []), adt(strata.types.DomainError, [])]), "crates/kernel/src/segments.rs:2027").
+note $decide_targets :: doc("rust crates/kernel/src/segments.rs:2027-2158 segments::decide_targets -- Decide the memberships of `targets` on the state after a change (CT-296): one entry event for each person who starts to satisfy the predicate of a segment and one exit event for each who stops (SEG-008, SEG-009), nothing for a person whose membership is as it was (SEG-010), a membership row raised to the current version for a person who stays a member under a changed predicate, the wake row of an indexable predicate, and no entry for an erased person (SEG-037). An evaluation that fails leaves the person as they were and is reported (SEG-030). `rows` must cover every pair of the targets; a record the snapshot does not cover is `InsufficientState`.").
+
+def $decide_write :: arrow(array(adt(strata.kernel.segments.Segment, [])), [], arrow(adt(strata.types.State, []), [], arrow(array(adt(strata.kernel.segments.Target, [])), [], arrow(adt(strata.kernel.segments.Rows, []), [], arrow(adt(strata.kernel.segments.Occasion, []), [], arrow(adt(strata.types.Context, []), [], adt(strata.types.Result, [adt(strata.kernel.segments.Decided, []), adt(strata.types.DomainError, [])]))))))).
+$decide_write(Catalog, State, Targets, Rows, Occasion, Ctx) := hole(adt(strata.types.Result, [adt(strata.kernel.segments.Decided, []), adt(strata.types.DomainError, [])]), "crates/kernel/src/segments.rs:2177").
+note $decide_write :: doc("rust crates/kernel/src/segments.rs:2177-2188 segments::decide_write -- [`decide_targets`] with its events stamped into the write, which is then the whole of what the store applies.").
+
+def $define :: arrow(adt(strata.types.TenantState, []), [], arrow(array(adt(strata.kernel.segments.Segment, [])), [], arrow(adt(strata.kernel.segments.Definition, []), [], arrow(adt(strata.types.Context, []), [], adt(strata.types.Result, [adt(strata.kernel.segments.Defined, []), adt(strata.types.DomainError, [])]))))).
+$define(Tenant, Catalog, Def, Ctx) := hole(adt(strata.types.Result, [adt(strata.kernel.segments.Defined, []), adt(strata.types.DomainError, [])]), "crates/kernel/src/segments.rs:1129").
+note $define :: doc("rust crates/kernel/src/segments.rs:1129-1329 segments::define -- Decide a definition or a change of one (CT-290). The caller holds `segments-define` (SEG-007); the name is not empty and is not another segment's; the principal field is a required unique string field (SEG-1548); the predicate checks and reads only what SEG-002 allows (SEG-003, SEG-004) and only what the caller may read (SEG-005); a time-dependent predicate declares a refresh interval of one minute to one day, fifteen minutes at least when it is not indexable, and any other predicate declares none (SEG-017, SEG-020, SEG-1546); the tenant stays within one hundred segments, twenty-five reading any one object type and five full refreshes (SEG-029, SEG-1547). The subject type and the principal field of an existing segment do not change: a segment over other people is another segment. A new or changed predicate raises the version and starts the batches that evaluate every person under it (SEG-022, D-5027); a change of name or of visibility keeps the version.").
+
+def $definer_problems :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.Principal, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], arrow(adt(strata.types.FieldId, []), [], arrow(adt(strata.kernel.segments.Reads, []), [], array(str)))))).
+$definer_problems(Tenant, Definer, Subject, PrincipalField, Reads) := hole(array(str), "crates/kernel/src/segments.rs:927").
+note $definer_problems :: doc("rust crates/kernel/src/segments.rs:927-970 segments::definer_problems -- What the definer of a predicate may not read (SEG-005, D-5028), taking the strict reading: every object type the predicate reads must be readable by the definer without a condition, since a conditional read would let the members show records the definer cannot see; and no field the predicate names, nor the principal field the members are listed by, may carry a per-field read rule (D-6586), since whether it is visible depends on the reader and the record, which a definition cannot know.").
+
+def $derive_segment_id :: arrow(adt(strata.types.TenantId, []), [], arrow(adt(strata.types.SegmentKey, []), [], adt(strata.types.SegmentId, []))).
+$derive_segment_id(Tenant, Key) := hole(adt(strata.types.SegmentId, []), "crates/kernel/src/segments.rs:559").
+note $derive_segment_id :: doc("rust crates/kernel/src/segments.rs:559-571 segments::derive_segment_id -- The segment-id of a segment a bundle declares: derived from the tenant and the key, so an install gives the same id every time (D-6582). A name-based identifier of the SHA-256 of both, with the version bits of version 8 and the variant bits of RFC 9562.").
+
+def $draft :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.Principal, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], arrow(adt(strata.types.FieldId, []), [], arrow(adt(strata.types.Expr, []), [], adt(strata.types.Result, [tuple(adt(strata.kernel.segments.Segment, []), adt(strata.kernel.segments.Reads, [])), adt(strata.types.DomainError, [])])))))).
+$draft(Tenant, Caller, Subject, PrincipalField, Predicate) := hole(adt(strata.types.Result, [tuple(adt(strata.kernel.segments.Segment, []), adt(strata.kernel.segments.Reads, [])), adt(strata.types.DomainError, [])]), "crates/kernel/src/segments.rs:2664").
+note $draft :: doc("rust crates/kernel/src/segments.rs:2664-2702 segments::draft -- A draft predicate as test and preview take it (CT-293, CT-815), checked as a definition is (SEG-003 to SEG-005).").
+
+def $erase :: arrow(array(adt(strata.kernel.segments.Membership, [])), [], arrow(array(adt(strata.kernel.segments.Wake, [])), [], arrow(adt(strata.types.PrincipalId, []), [], arrow(adt(strata.types.PrincipalId, []), [], arrow(adt(strata.kernel.segments.Occasion, []), [], tuple(adt(strata.kernel.segments.SegmentWrite, []), array(adt(strata.types.SegmentMembershipEvent, [])))))))).
+$erase(Memberships, Wakes, Person, Sealed, Occasion) := hole(tuple(adt(strata.kernel.segments.SegmentWrite, []), array(adt(strata.types.SegmentMembershipEvent, []))), "crates/kernel/src/segments.rs:2363").
+note $erase :: doc("rust crates/kernel/src/segments.rs:2363-2397 segments::erase -- The erasure of a person (SEG-036 to SEG-038, D-5031): every membership of the person removed, with one exit event for each, reason erasure, naming the person in the sealed form the caller gives; the wake rows removed; and the person marked erased, so that no later decision enters them.").
+
+def $evaluate :: arrow(adt(strata.kernel.segments.Segment, []), [], arrow(adt(strata.types.State, []), [], arrow(adt(strata.types.Record, []), [], arrow(adt(strata.types.PrincipalId, []), [], arrow(adt(strata.types.Timestamp, []), [], adt(strata.types.Result, [adt(strata.kernel.segments.Evaluation, []), adt(strata.types.DomainError, [])])))))).
+$evaluate(Segment, State, Record, Person, Now) := hole(adt(strata.types.Result, [adt(strata.kernel.segments.Evaluation, []), adt(strata.types.DomainError, [])]), "crates/kernel/src/segments.rs:1514").
+note $evaluate :: doc("rust crates/kernel/src/segments.rs:1514-1578 segments::evaluate -- Evaluate the predicate of a segment for one person on their subject record, at the time given (CT-294, SEG-015, SEG-016): the principal is the person and the roles are theirs; a reference is followed only into a record the snapshot covers. A record it needs and the snapshot does not cover is `InsufficientState` naming it; any other failure, the step budget included, is an `Evaluation` error naming the person and the segment (SEG-030).").
+
+def $evaluate_all :: arrow(adt(strata.kernel.segments.Segment, []), [], arrow(adt(strata.types.State, []), [], arrow(adt(strata.types.Timestamp, []), [], arrow(set(adt(strata.types.PrincipalId, [])), [], set(adt(strata.types.PrincipalId, [])))))).
+$evaluate_all(Segment, State, Now, Erased) := hole(set(adt(strata.types.PrincipalId, [])), "crates/kernel/src/segments.rs:2809").
+note $evaluate_all :: doc("rust crates/kernel/src/segments.rs:2809-2835 segments::evaluate_all -- Every person of a subject type that satisfies a predicate, evaluated from scratch on a complete state: what membership must equal (SEG-011). For tests and replay.").
+
+def $from_decl :: arrow(adt(strata.types.TenantId, []), [], arrow(adt(strata.types.SegmentKey, []), [], arrow(adt(strata.types.SegmentDecl, []), [], arrow(option(adt(strata.types.FieldId, [])), [], arrow(bool, [], adt(strata.types.Result, [adt(strata.kernel.segments.Definition, []), str])))))).
+$from_decl(Tenant, Key, Decl, PrincipalField, VisibleToMembers) := hole(adt(strata.types.Result, [adt(strata.kernel.segments.Definition, []), str]), "crates/kernel/src/segments.rs:1044").
+note $from_decl :: doc("rust crates/kernel/src/segments.rs:1044-1065 segments::from_decl -- A definition from the declaration of a bundle (D-6580 to D-6582): the id derived from the tenant and the key, the predicate parsed from its text. The principal field is the one the declaration names, else the field `principal` of the subject type.").
+
+def $holds_capability :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.Principal, []), [], arrow(str, [], bool))).
+$holds_capability(Tenant, Principal, Name) := hole(bool, "crates/kernel/src/segments.rs:973").
+note $holds_capability :: doc("rust crates/kernel/src/segments.rs:973-979 segments::holds_capability -- Whether a principal holds a capability; the owner holds every one.").
+
+def $indexable :: arrow(adt(strata.types.Expr, []), [], bool).
+$indexable(Expr) := hole(bool, "crates/kernel/src/segments.rs:693").
+note $indexable :: doc("rust crates/kernel/src/segments.rs:693-726 segments::indexable -- Whether every read of the time is one side of a comparison whose other side does not read the time (D-6555), so that each evaluation also gives the next instant the value can change.").
+
+def $invalid :: arrow(str, [], arrow(array(adt(strata.types.Check, [])), [], adt(strata.types.DomainError, []))).
+$invalid(Message, Evidence) := hole(adt(strata.types.DomainError, []), "crates/kernel/src/segments.rs:1077").
+note $invalid :: doc("rust crates/kernel/src/segments.rs:1077-1079 segments::invalid [rules: into-string-as-str]").
+
+def $locate :: arrow(adt(strata.kernel.segments.Segment, []), [], arrow(adt(strata.kernel.rules.Lookup, []), [], arrow(adt(strata.kernel.segments.Target, []), [], adt(strata.types.Result, [option(adt(strata.types.Record, [])), adt(strata.types.DomainError, [])])))).
+$locate(Segment, Lookup, Target) := hole(adt(strata.types.Result, [option(adt(strata.types.Record, [])), adt(strata.types.DomainError, [])]), "crates/kernel/src/segments.rs:1917").
+note $locate :: doc("rust crates/kernel/src/segments.rs:1917-1935 segments::locate -- The subject record of a target, when the snapshot holds it and it still stands for the person.").
+
+def $may_read_members :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.Principal, []), [], arrow(adt(strata.kernel.segments.Segment, []), [], adt(strata.types.Result, [array(adt(strata.types.Check, [])), adt(strata.types.DomainError, [])])))).
+$may_read_members(Tenant, Reader, Segment) := hole(adt(strata.types.Result, [array(adt(strata.types.Check, [])), adt(strata.types.DomainError, [])]), "crates/kernel/src/segments.rs:2408").
+note $may_read_members :: doc("rust crates/kernel/src/segments.rs:2408-2453 segments::may_read_members -- Whether a reader may see the members of a segment at all (SEG-033, D-5029): the reader holds `segments-read`; the segment is not suspended; and the reader may read, without a condition, every object type the predicate reaches beyond the subject type, since the membership of a person shows what the predicate computes from those records. Readability of each subject record is decided per member by [`member_visible`].").
+
+def $member_visible :: arrow(adt(strata.kernel.rules.Lookup, []), [], arrow(adt(strata.types.Principal, []), [], arrow(adt(strata.kernel.segments.Segment, []), [], arrow(adt(strata.types.Record, []), [], arrow(adt(strata.types.Timestamp, []), [], adt(strata.types.Result, [bool, adt(strata.types.DomainError, [])])))))).
+$member_visible(Lookup, Reader, Segment, Record, Now) := hole(adt(strata.types.Result, [bool, adt(strata.types.DomainError, [])]), "crates/kernel/src/segments.rs:2459").
+note $member_visible :: doc("rust crates/kernel/src/segments.rs:2459-2483 segments::member_visible -- Whether a reader may be shown one member: the reader may read the person's subject record (KRN-004), and nothing the predicate names or the principal field carries a read rule, which [`definer_problems`] refused at definition and a schema change cannot add without changing the field's definition. A field rule added since is still honoured here: such a member is hidden.").
+
+def $members_page :: arrow(adt(strata.types.State, []), [], arrow(adt(strata.types.Principal, []), [], arrow(adt(strata.kernel.segments.Segment, []), [], arrow(array(adt(strata.kernel.segments.Membership, [])), [], arrow(int, [], arrow(adt(strata.types.Timestamp, []), [], adt(strata.types.Result, [tuple(array(adt(strata.types.SegmentMember, [])), option(adt(strata.types.PrincipalId, []))), adt(strata.types.DomainError, [])]))))))).
+$members_page(State, Reader, Segment, Rows, Limit, Now) := hole(adt(strata.types.Result, [tuple(array(adt(strata.types.SegmentMember, [])), option(adt(strata.types.PrincipalId, []))), adt(strata.types.DomainError, [])]), "crates/kernel/src/segments.rs:2489").
+note $members_page :: doc("rust crates/kernel/src/segments.rs:2489-2531 segments::members_page [rules: usize-as-int] -- One page of the members of a segment as a reader is shown it (CT-292): of `rows` (a page of memberships in principal order from the store), those whose subject records the reader may read; `state` covers the subject record of each (`StateNeed::ByField` of the principal field). The next cursor is the last person examined when the page was full.").
+
+def $my_segments :: arrow(array(adt(strata.kernel.segments.Segment, [])), [], arrow(adt(strata.types.Principal, []), [], arrow(array(adt(strata.kernel.segments.Membership, [])), [], adt(strata.types.Result, [array(adt(strata.types.SegmentSummary, [])), adt(strata.types.DomainError, [])])))).
+$my_segments(Catalog, Caller, Memberships) := hole(adt(strata.types.Result, [array(adt(strata.types.SegmentSummary, [])), adt(strata.types.DomainError, [])]), "crates/kernel/src/segments.rs:2635").
+note $my_segments :: doc("rust crates/kernel/src/segments.rs:2635-2660 segments::my_segments -- The segments marked visible to members that a signed-in person belongs to (CT-813, SEG-1540), from the person's memberships. Every signed-in person holds `segments-read-own` (D-6555); an anonymous caller is refused.").
+
+def $needs_for :: arrow(array(adt(strata.kernel.segments.Segment, [])), [], arrow(adt(strata.types.State, []), [], arrow(array(adt(strata.kernel.segments.Target, [])), [], array(adt(strata.types.StateNeed, []))))).
+$needs_for(Catalog, State, Targets) := hole(array(adt(strata.types.StateNeed, [])), "crates/kernel/src/segments.rs:1865").
+note $needs_for :: doc("rust crates/kernel/src/segments.rs:1865-1914 segments::needs_for -- The records a decision over `targets` still needs that `state` does not cover (CT-295, SEG-027): the subject record of each person, then the records its predicate reaches from it. Empty when the decision can be made. A predicate follows one reference, so a shell that loads what this names and asks again is done after two rounds.").
+
+def $next_wake :: arrow(adt(strata.types.Expr, []), [], arrow(adt(strata.kernel.expr.Env, []), [], option(adt(strata.types.Timestamp, [])))).
+$next_wake(Predicate, Env) := hole(option(adt(strata.types.Timestamp, [])), "crates/kernel/src/segments.rs:1489").
+note $next_wake :: doc("rust crates/kernel/src/segments.rs:1489-1507 segments::next_wake -- The next instant after `env.now` at which an indexable predicate can change its value for the person: the earliest instant at which one of its comparisons with the time can change. Each comparison `now + k <op> v` changes at `v - k` or one millisecond later; waking at either is never late, and an early wake evaluates, finds nothing changed and computes the next.").
+
+def $number :: arrow(adt(strata.types.Value, []), [], option(i64)).
+$number(Value) := hole(option(i64), "crates/kernel/src/segments.rs:1420").
+note $number :: doc("rust crates/kernel/src/segments.rs:1420-1425 segments::number").
+
+def $overlay :: arrow(adt(strata.types.State, []), [], arrow(array(tuple(option(adt(strata.types.Record, [])), option(adt(strata.types.Record, [])))), [], adt(strata.types.State, []))).
+$overlay(State, Changed) := hole(adt(strata.types.State, []), "crates/kernel/src/segments.rs:1939").
+note $overlay :: doc("rust crates/kernel/src/segments.rs:1939-1978 segments::overlay -- A snapshot with the changes of a transition laid over it: the state after the commit, as far as the snapshot reaches. Every changed record is covered, so a predicate reads its new value.").
+
+def $pairs :: arrow(array(adt(strata.kernel.segments.Target, [])), [], array(tuple(adt(strata.types.SegmentId, []), adt(strata.types.PrincipalId, [])))).
+$pairs(Targets) := hole(array(tuple(adt(strata.types.SegmentId, []), adt(strata.types.PrincipalId, []))), "crates/kernel/src/segments.rs:1853").
+note $pairs :: doc("rust crates/kernel/src/segments.rs:1853-1859 segments::pairs -- The pairs whose rows a decision over `targets` needs.").
+
+def $person_of :: arrow(adt(strata.types.Record, []), [], arrow(adt(strata.types.FieldId, []), [], option(adt(strata.types.PrincipalId, [])))).
+$person_of(Record, PrincipalField) := hole(option(adt(strata.types.PrincipalId, [])), "crates/kernel/src/segments.rs:1650").
+note $person_of :: doc("rust crates/kernel/src/segments.rs:1650-1655 segments::person_of -- The person a subject record stands for: the principal its principal field holds.").
+
+def $plan_change :: arrow(array(adt(strata.kernel.segments.Segment, [])), [], arrow(adt(strata.types.TenantSchema, []), [], arrow(array(adt(strata.types.DomainEvent, [])), [], adt(strata.kernel.segments.ChangePlan, [])))).
+$plan_change(Catalog, Schema, Events) := hole(adt(strata.kernel.segments.ChangePlan, []), "crates/kernel/src/segments.rs:1675").
+note $plan_change :: doc("rust crates/kernel/src/segments.rs:1675-1766 segments::plan_change -- Name, from the events of an accepted transition, what the segments must evaluate (CT-295, D-5025): for a segment over object type S, each person whose S record was created, deleted or changed in a field the predicate reads (its principal field, a field it names, a reference it follows, or any field when it reads a system attribute), under the principal before and after; for a record of a type the predicate reaches through reference field r, changed in a field the predicate reads there, the referrers of that record through r; and for a change of a person's roles, the person in every segment whose predicate reads roles. No subject type is scanned.").
+
+def $predicate_check :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.Principal, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], arrow(adt(strata.types.FieldId, []), [], arrow(adt(strata.types.Expr, []), [], arrow(array(adt(strata.types.Check, [])), [], tuple(adt(strata.types.Result, [adt(strata.kernel.segments.Analysis, []), adt(strata.types.DomainError, [])]), array(adt(strata.types.Check, []))))))))).
+$predicate_check(Tenant, Caller, Subject, PrincipalField, Predicate, Evidence) := hole(tuple(adt(strata.types.Result, [adt(strata.kernel.segments.Analysis, []), adt(strata.types.DomainError, [])]), array(adt(strata.types.Check, []))), "crates/kernel/src/segments.rs:1083").
+note $predicate_check :: doc("rust crates/kernel/src/segments.rs:1083-1115 segments::predicate_check [rules: mut-threading] -- The problems of a predicate that a definition, a test and a preview all refuse (SEG-003, SEG-004, SEG-005): what [`analyze`] finds, then what the caller may not read.").
+
+def $preview :: arrow(adt(strata.types.State, []), [], arrow(adt(strata.types.Principal, []), [], arrow(adt(strata.kernel.segments.Segment, []), [], arrow(array(adt(strata.types.Record, [])), [], arrow(u32, [], arrow(adt(strata.types.Timestamp, []), [], adt(strata.types.Result, [tuple(adt(strata.types.SegmentPreview, []), option(adt(strata.types.RecordId, []))), adt(strata.types.DomainError, [])]))))))).
+$preview(State, Caller, DraftSegment, Records, Limit, Now) := hole(adt(strata.types.Result, [tuple(adt(strata.types.SegmentPreview, []), option(adt(strata.types.RecordId, []))), adt(strata.types.DomainError, [])]), "crates/kernel/src/segments.rs:2751").
+note $preview :: doc("rust crates/kernel/src/segments.rs:2751-2789 segments::preview -- Preview a draft predicate over at most [`MAX_PREVIEW`] persons after a cursor (CT-815, SEG-1542): no state changes; only subject records the caller may read are evaluated and counted; `records` is the page the store loaded (`StateNeed::PageOf` of `limit` + 1) and `state` covers the records its references reach. The next cursor is the last record examined when more follow.").
+
+def $principal_field_problems :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], arrow(adt(strata.types.FieldId, []), [], array(str)))).
+$principal_field_problems(Schema, Subject, Field) := hole(array(str), "crates/kernel/src/segments.rs:904").
+note $principal_field_problems :: doc("rust crates/kernel/src/segments.rs:904-919 segments::principal_field_problems -- The problems of the principal field of a subject type (SEG-1548): a required unique string.").
+
+def $reads_now :: arrow(adt(strata.types.Expr, []), [], bool).
+$reads_now(Expr) := hole(bool, "crates/kernel/src/segments.rs:645").
+note $reads_now :: doc("rust crates/kernel/src/segments.rs:645-676 segments::reads_now").
+
+def $reads_of :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.kernel.segments.Segment, []), [], adt(strata.kernel.segments.Reads, []))).
+$reads_of(Schema, Segment) := hole(adt(strata.kernel.segments.Reads, []), "crates/kernel/src/segments.rs:897").
+note $reads_of :: doc("rust crates/kernel/src/segments.rs:897-901 segments::reads_of -- The reads of a stored segment against a schema. A segment whose predicate no longer checks reads nothing; [`schema_change_problems`] keeps a schema change from bringing that about.").
+
+def $record_needs :: arrow(adt(strata.kernel.segments.Segment, []), [], arrow(adt(strata.types.State, []), [], arrow(array(adt(strata.types.Record, [])), [], array(adt(strata.types.StateNeed, []))))).
+$record_needs(Segment, State, Records) := hole(array(adt(strata.types.StateNeed, [])), "crates/kernel/src/segments.rs:2793").
+note $record_needs :: doc("rust crates/kernel/src/segments.rs:2793-2805 segments::record_needs -- The hop targets every record of `records` needs for a draft or a batch: what [`needs_for`] names for targets located by id.").
+
+def $remove :: arrow(adt(strata.types.TenantState, []), [], arrow(array(adt(strata.kernel.segments.Segment, [])), [], arrow(adt(strata.types.SegmentId, []), [], arrow(adt(strata.types.Context, []), [], adt(strata.types.Result, [adt(strata.kernel.segments.SegmentWrite, []), adt(strata.types.DomainError, [])]))))).
+$remove(Tenant, Catalog, Id, Ctx) := hole(adt(strata.types.Result, [adt(strata.kernel.segments.SegmentWrite, []), adt(strata.types.DomainError, [])]), "crates/kernel/src/segments.rs:1334").
+note $remove :: doc("rust crates/kernel/src/segments.rs:1334-1352 segments::remove -- Decide the removal of a segment (CT-291): its memberships, wake rows and batches go with it and no exit event is written (SEG-026, D-5033). The schedule of a time-dependent segment is the refresh job's, which finds no segment and creates nothing.").
+
+def $require_capability :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.Principal, []), [], arrow(str, [], arrow(array(adt(strata.types.Check, [])), [], tuple(adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])]), array(adt(strata.types.Check, []))))))).
+$require_capability(Tenant, Principal, Name, Evidence) := hole(tuple(adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])]), array(adt(strata.types.Check, []))), "crates/kernel/src/segments.rs:981").
+note $require_capability :: doc("rust crates/kernel/src/segments.rs:981-999 segments::require_capability [rules: mut-threading]").
+
+def $schema_change_problems :: arrow(array(adt(strata.kernel.segments.Segment, [])), [], arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.TenantSchema, []), [], array(str)))).
+$schema_change_problems(Catalog, Old, New) := hole(array(str), "crates/kernel/src/segments.rs:1356").
+note $schema_change_problems :: doc("rust crates/kernel/src/segments.rs:1356-1404 segments::schema_change_problems -- The problems a schema change would give the segments of a tenant (SEG-006): a field a segment names, or the principal field it is listed by, that the new schema removes or retypes.").
+
+def $segment_id_of :: arrow(array(u8), [], adt(strata.types.SegmentId, [])).
+$segment_id_of(Bytes) := hole(adt(strata.types.SegmentId, []), "crates/kernel/src/segments.rs:575").
+note $segment_id_of :: doc("rust crates/kernel/src/segments.rs:575-587 segments::segment_id_of -- A segment-id from its sixteen bytes. The kernel has no uuid dependency of its own, so the id is written in its text form and decoded as the generated type decodes it.").
+
+def $skip_refresh :: arrow(adt(strata.kernel.segments.Segment, []), [], arrow(adt(strata.types.Timestamp, []), [], adt(strata.kernel.segments.SegmentWrite, []))).
+$skip_refresh(Segment, Now) := hole(adt(strata.kernel.segments.SegmentWrite, []), "crates/kernel/src/segments.rs:2352").
+note $skip_refresh :: doc("rust crates/kernel/src/segments.rs:2352-2357 segments::skip_refresh -- What a refresh for which the daily job quota has no room writes: the time it was skipped, on the segment, and nothing else; no commit is refused for it (SEG-1544).").
+
+def $stamp :: arrow(array(adt(strata.types.SegmentMembershipEvent, [])), [], arrow(adt(strata.types.Context, []), [], array(adt(strata.kernel.segments.SegmentEvent, [])))).
+$stamp(Events, Ctx) := hole(array(adt(strata.kernel.segments.SegmentEvent, [])), "crates/kernel/src/segments.rs:2162").
+note $stamp :: doc("rust crates/kernel/src/segments.rs:2162-2173 segments::stamp -- The membership events as the log keeps them, stamped with the context of the decision (D-5023).").
+
+def $start_refresh :: arrow(adt(strata.kernel.segments.Segment, []), [], arrow(array(adt(strata.kernel.segments.Batch, [])), [], arrow(adt(strata.types.Timestamp, []), [], option(adt(strata.kernel.segments.Batch, []))))).
+$start_refresh(Segment, Pending, Now) := hole(option(adt(strata.kernel.segments.Batch, [])), "crates/kernel/src/segments.rs:2324").
+note $start_refresh :: doc("rust crates/kernel/src/segments.rs:2324-2348 segments::start_refresh -- The continuation a refresh job starts at `now` (SEG-018, SEG-019, SEG-1545): every person for a time-dependent predicate that is not indexable, the persons whose wake time has passed for one that is, and nothing for a predicate that does not read the time (SEG-020). A full refresh does not restart a continuation that already evaluates every person.").
+
+def $suspended :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.kernel.segments.Segment, []), [], bool)).
+$suspended(Tenant, Segment) := hole(bool, "crates/kernel/src/segments.rs:1006").
+note $suspended :: doc("rust crates/kernel/src/segments.rs:1006-1021 segments::suspended -- Whether the definer of a segment still passes the checks of its definition. The question D-5028 leaves open, whether a later withdrawal of the definer's permission suspends the segment, is answered the strict way: while the definer would no longer be allowed to define it, nobody may read its members or count them. Its membership is still kept, so it equals the evaluation again the moment the permission returns.").
+
+def $targets :: arrow(adt(strata.kernel.segments.ChangePlan, []), [], arrow(array(adt(strata.kernel.segments.Segment, [])), [], arrow(array(tuple(adt(strata.kernel.segments.Referencing, []), array(adt(strata.types.Record, [])))), [], arrow(map(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.RecordId, [])), option(adt(strata.types.Record, []))), [], arrow(u64, [], arrow(adt(strata.types.Timestamp, []), [], tuple(array(adt(strata.kernel.segments.Target, [])), array(adt(strata.kernel.segments.Batch, []))))))))).
+$targets(Plan, Catalog, Referenced, After, Hop, Now) := hole(tuple(array(adt(strata.kernel.segments.Target, [])), array(adt(strata.kernel.segments.Batch, []))), "crates/kernel/src/segments.rs:1774").
+note $targets :: doc("rust crates/kernel/src/segments.rs:1774-1850 segments::targets -- Bound a plan to [`BATCH`] persons a segment (SEG-028): the persons whose subject record changed first, then the referrers the store found (in record id order, at most [`BATCH`] + 1 for each referenced record, taken as they are after the change: `after` holds the records the transition changed). What does not fit is left to a continuation in the same write: the remaining referrers of a record from the last one taken, or, when the changed subject records alone are more than a batch, every person of the subject type.").
+
+def $test_predicate :: arrow(adt(strata.types.State, []), [], arrow(adt(strata.types.Principal, []), [], arrow(adt(strata.kernel.segments.Segment, []), [], arrow(adt(strata.kernel.segments.Reads, []), [], arrow(adt(strata.types.PrincipalId, []), [], arrow(adt(strata.types.Timestamp, []), [], adt(strata.types.Result, [adt(strata.types.SegmentTestResult, []), adt(strata.types.DomainError, [])]))))))).
+$test_predicate(State, Caller, DraftSegment, Reads, Person, Now) := hole(adt(strata.types.Result, [adt(strata.types.SegmentTestResult, []), adt(strata.types.DomainError, [])]), "crates/kernel/src/segments.rs:2707").
+note $test_predicate :: doc("rust crates/kernel/src/segments.rs:2707-2744 segments::test_predicate -- Test a draft predicate against one person (CT-293, SEG-035): no state changes; the value and the names of the fields it read; only for a person whose subject record the caller may read, any other being `UnknownRecord`, as a person without one is.").
+
+def $thresholds :: arrow(adt(strata.types.Expr, []), [], arrow(adt(strata.kernel.expr.Env, []), [], arrow(adt(strata.kernel.expr.Env, []), [], arrow(array(i64), [], array(i64))))).
+$thresholds(Expr, Env, AtZero, Out) := hole(array(i64), "crates/kernel/src/segments.rs:1442").
+note $thresholds :: doc("rust crates/kernel/src/segments.rs:1442-1483 segments::thresholds [rules: mut-threading]").
+
+def $walk :: arrow(adt(strata.types.Expr, []), [], arrow(adt(strata.kernel.segments.Raw, []), [], arrow(array(str), [], tuple(adt(strata.kernel.segments.Raw, []), array(str))))).
+$walk(Expr, Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:739").
+note $walk :: doc("rust crates/kernel/src/segments.rs:739-800 segments::walk [rules: mut-threading]").
+
