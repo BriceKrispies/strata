@@ -749,6 +749,22 @@ impl<'a> Ctx<'a> {
         ))
     }
 
+    /// The argument types and the result type of a `Fn*(A..) -> R` bound.
+    fn fn_parts(&self, seg: &syn::PathSegment, sc: &Scope, rules: &mut BTreeSet<String>) -> Result<(Vec<String>, String), Refuse> {
+        if let syn::PathArguments::Parenthesized(p) = &seg.arguments {
+            let mut dom = Vec::new();
+            for i in &p.inputs {
+                dom.push(self.map_ty(i, sc, rules)?);
+            }
+            let cod = match &p.output {
+                syn::ReturnType::Default => "unit".to_string(),
+                syn::ReturnType::Type(_, t) => self.map_ty(t, sc, rules)?,
+            };
+            return Ok((dom, cod));
+        }
+        Err(refuse("fn-trait", "a Fn bound without its signature"))
+    }
+
     fn fn_arrow(&self, seg: &syn::PathSegment, sc: &Scope, rules: &mut BTreeSet<String>) -> Result<String, Refuse> {
         if let syn::PathArguments::Parenthesized(p) = &seg.arguments {
             let mut dom = Vec::new();
@@ -1319,7 +1335,7 @@ fn read_sig(
     if sig.variadic.is_some() {
         return Err(refuse("variadic", "a variadic function"));
     }
-    let tvars = read_generics(ctx, &sig.generics, sc, rules)?;
+    let mut tvars = read_generics(ctx, &sig.generics, sc, rules)?;
     let mut used = BTreeSet::new();
     let mut params = Vec::new();
     let mut threaded = Vec::new();
@@ -1340,6 +1356,22 @@ fn read_sig(
                     _ => "arg".to_string(),
                 };
                 let name = var_name(&pname, &mut used);
+                // A closure that mutates what it captures (`impl FnMut(A..)`, by value or `&mut`) is
+                // a fold step over a state the caller chooses: `arrow(S, [], arrow(A.., [], S))`, the
+                // state is passed after it and its final value returned (rule fnmut-as-state).
+                if let Some(seg) = fnmut_arg(&pt.ty) {
+                    let st = format!("T{}St", pascal(&pname));
+                    let (dom, cod) = ctx.fn_parts(seg, sc, rules)?;
+                    let step_cod = if cod == "unit" { st.clone() } else { format!("tuple({cod}, {st})") };
+                    let mut step_dom = vec![st.clone()];
+                    step_dom.extend(dom);
+                    rules.insert("fnmut-as-state".into());
+                    tvars.push(st.clone());
+                    params.push((name, curry(&step_dom, &step_cod)));
+                    params.push((var_name(&format!("{pname}_state"), &mut used), st.clone()));
+                    threaded.push(st);
+                    continue;
+                }
                 let (ty, is_mut) = match &*pt.ty {
                     syn::Type::Reference(r) if r.mutability.is_some() => (&*r.elem, true),
                     t => (t, option_of_mut(t)),
@@ -1486,6 +1518,27 @@ fn const_int(e: &syn::Expr) -> Option<i128> {
 
 /// Rule const-literal: the Noema term of a constant whose initializer is a literal of its mapped
 /// type (an integer expression of literals, a string, a bool, a char), or an array of such.
+/// The `FnMut(..)` bound of a parameter typed `impl FnMut(..)` or `&mut impl FnMut(..)`.
+fn fnmut_arg(ty: &syn::Type) -> Option<&syn::PathSegment> {
+    let ty = match ty {
+        syn::Type::Reference(r) if r.mutability.is_some() => &*r.elem,
+        t => t,
+    };
+    let syn::Type::ImplTrait(it) = ty else { return None };
+    it.bounds.iter().find_map(|b| match b {
+        syn::TypeParamBound::Trait(t) => t.path.segments.last().filter(|s| s.ident == "FnMut"),
+        _ => None,
+    })
+}
+
+/// `visit_node` -> `VisitNode`.
+fn pascal(s: &str) -> String {
+    s.split('_').filter(|w| !w.is_empty()).map(|w| {
+        let mut c = w.chars();
+        c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default()
+    }).collect()
+}
+
 fn const_term(e: &syn::Expr, ty: &str) -> Option<String> {
     let e = match e {
         syn::Expr::Paren(p) => &*p.expr,

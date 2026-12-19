@@ -47,6 +47,7 @@ applies to.
 | `usize-as-int` | `usize`, `isize` | `int` |
 | `hashmap-as-ordered-map` | `HashMap`, `HashSet` | `map`, `set` (ordered: iteration order becomes key order) |
 | `mut-threading` | a `&mut T` parameter (or `&mut self`) | the parameter is `T`, and the result carries its final value after the Rust result: `R`, then the threaded values, as one `tuple` (just the value when the Rust result is `()` and one value is threaded) |
+| `fnmut-as-state` | a parameter `impl FnMut(A..) -> R` or `&mut impl FnMut(..)` (a closure that changes what it captures) | a fold step over a state type the caller chooses: `arrow(S, [], arrow(A.., [], S))` (`tuple(R, S)` when `R` is not `()`), followed by a parameter for the state, whose final value the function returns. `aggregates::walk` is `$walk(TVisitSt) :: Expr -> step -> TVisitSt -> TVisitSt`; a caller passes what its closure captured as the state |
 | `single-impl-bound` | `fn f<S: Tr>(s: &mut S)` where the crate has exactly one `impl Tr for X` | `S` is `X`, and `S::Assoc` is that impl's associated type (`search::run` over `world::SnapshotSource`) |
 | `const-as-unit-arrow` | `const X: T` / `static X: T` | `def $X :: arrow(unit, [], T)`, `$X(Unit) := ..`. A value made only of literals (str, int, char, bool, and arrays and tuples of them, `&[..]` included) is written whole, e.g. `case_fold.SIMPLE_CASE_FOLD` |
 | `fn-trait-as-arrow` | `impl Fn(A) -> B`, `F: Fn(A) -> B`, `fn(A) -> B` | `arrow(A, [], B)` |

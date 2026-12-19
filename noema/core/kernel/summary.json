@@ -1,6 +1,6 @@
 {
   "crate": "crates/kernel",
-  "holes": 1039,
+  "holes": 1040,
   "holes_by_rule": {
     "alias-expanded": 22,
     "const-as-unit-arrow": 12,
@@ -8,6 +8,7 @@
     "dyn-trait-as-record": 29,
     "extension-trait-as-functions": 27,
     "fn-trait-as-arrow": 3,
+    "fnmut-as-state": 1,
     "formatter-as-str": 2,
     "into-string-as-str": 18,
     "iterator-as-array": 23,
@@ -23,11 +24,10 @@
   "layers": 26,
   "module_prefix": "strata.kernel",
   "modules": 58,
-  "refusals": 214,
+  "refusals": 213,
   "refusals_by_class": {
     "associated-type": 1,
     "const-generic": 1,
-    "fnmut": 1,
     "generic-structural-bound": 2,
     "macro": 2,
     "no-debug": 72,
