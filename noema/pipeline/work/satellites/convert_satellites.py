@@ -7,7 +7,9 @@ Sources (read-only inputs):
   - crates/spec-compiler/tests/fixtures/products/**/*.jsonc    (product fixtures)
   (all under STRATA_ROOT, resolved by strata_paths)
 
-Outputs: ../fragments/{16,17,18,19}-*.nl plus ../census/conversion-manifest.json.
+  - specifications/deploy.jsonc                                 (deployment profile, 20)
+
+Outputs: ../fragments/{16,17,18,19,20}-*.nl plus ../census/conversion-manifest.json.
 
 Conventions mirror noema/spec (12-boundarydata.nl instance style,
 10-scenario-types.nl step shapes, 13-remaining.nl f64 bit-pattern literals):
@@ -49,6 +51,7 @@ UI_CATALOGUE = STRATA / "specifications" / "ui-catalogue.jsonc"
 STEP_SPEC = STRATA / "tests" / "e2e" / "step-fixtures" / "spec.jsonc"
 CONF_SPEC = STRATA / "crates" / "bff" / "tests" / "conformance" / "fixtures" / "spec.jsonc"
 PRODUCTS = STRATA / "crates" / "spec-compiler" / "tests" / "fixtures" / "products"
+DEPLOY_PROFILE = STRATA / "specifications" / "deploy.jsonc"
 
 
 # --------------------------------------------------------------------------
@@ -1026,6 +1029,73 @@ def convert_products(stats):
                          "inventoryFiles": inventory, "expectedGolden": expected}
 
 
+# --------------------------------------------------------------------------
+# 20: deployment profile (specifications/deploy.jsonc, WG-7252)
+# --------------------------------------------------------------------------
+
+DEPLOY_TYPES = """type $SpecDeployUnitProfile :: SpecDeployUnitProfile(unit: str, target: option(str), port: option(u16), health: option(str), env: map(str, str), volumes: array(str), publish: array(str), share_network_with: option(str)).
+derive $SpecDeployUnitProfile :: [eq, cmp].
+note $SpecDeployUnitProfile :: doc("How one deployable unit (a component of category computational, storage, infrastructure or transport) is started: unit is the component id; target the build target (default: the unit id); port what the unit listens on (default 8080); health the HTTP path of its health check on its own port; env its environment, values as compose reads them (${NAME} and ${NAME:-default} are interpolated by compose when the stack starts); volumes its mounts as source:target (named sources are declared at the top level); publish the ports that reach the host, in compose syntax; share_network_with the unit whose network namespace it joins (its published ports are then published on that unit).").
+
+type $SpecDeployRollout :: SpecDeployRollout(progress_deadline_seconds: u32).
+derive $SpecDeployRollout :: [eq, cmp].
+note $SpecDeployRollout :: doc("How long a rollout may take to make its new instances healthy before it is reported failed and the version that was serving stays in place (DEP-012). Kubernetes reads it as progressDeadlineSeconds; a positive whole number of seconds (default 600, the Kubernetes default).").
+
+type $SpecDeployProfile :: SpecDeployProfile(containerfile: option(str), context: option(str), rollout: option(adt(strata.types.SpecDeployRollout, [])), units: array(adt(strata.types.SpecDeployUnitProfile, []))).
+derive $SpecDeployProfile :: [eq, cmp].
+note $SpecDeployProfile :: doc("The deployment profile: what the specification does not otherwise say about how the implemented components are started. containerfile is the Containerfile units are built from, relative to the build context (none: no build section); context the build context, relative to the deploy output directory (default ..); rollout the rollout deadline; units the units it configures. With a profile, the local stack starts only the implemented units the profile configures; the other implemented units are named in a comment.").
+"""
+
+
+def _jsonc_key_comments(text):
+    """{key: comment text} for every object key preceded by // comment lines."""
+    out = {}
+    pending = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("//"):
+            pending.append(stripped[2:].strip())
+            continue
+        m = re.match(r'"([^"]+)"\s*:', stripped)
+        if m and pending:
+            out[m.group(1)] = " ".join(pending)
+        if stripped:
+            pending = []
+    return out
+
+
+def convert_deploy(stats):
+    text = DEPLOY_PROFILE.read_text(encoding="utf-8")
+    data = load_jsonc(DEPLOY_PROFILE)
+    comments = _jsonc_key_comments(text)
+    unit_terms = []
+    for uid, entry in data.get("units", {}).items():
+        port = entry.get("port")
+        unit_terms.append(con("SpecDeployUnitProfile", "SpecDeployUnitProfile", [
+            lit_str(uid),
+            _opt_str(entry, "target"),
+            opt("u16", f"lit(u16({int(port)}))" if port is not None else None),
+            _opt_str(entry, "health"),
+            map_term("str", "str", [(lit_str(k), lit_str(v)) for k, v in entry.get("env", {}).items()]),
+            arr("str", [lit_str(v) for v in entry.get("volumes", [])]),
+            arr("str", [lit_str(v) for v in entry.get("publish", [])]),
+            _opt_str(entry, "shareNetworkWith")]))
+    rollout = None
+    if "rollout" in data:
+        rollout = con("SpecDeployRollout", "SpecDeployRollout",
+                      [f"lit(u32({int(data['rollout']['progressDeadlineSeconds'])}))"])
+    profile = con("SpecDeployProfile", "SpecDeployProfile", [
+        _opt_str(data, "containerfile"), _opt_str(data, "context"),
+        opt(adt("SpecDeployRollout"), rollout),
+        arr(adt("SpecDeployUnitProfile"), unit_terms)])
+    rationale = " ".join(f"{k}: {comments[k]}" for k in ["rollout"] + list(data.get("units", {})) if k in comments)
+    defs = [instance_def("spec_deploy_profile", "SpecDeployProfile", profile,
+                         "The deployment profile of the Strata stack (from specifications/deploy.jsonc). " + rationale)]
+    size = write_fragment(FRAGMENTS / "20-deploy.nl", [], [DEPLOY_TYPES], defs)
+    stats["deploy"] = {"source": str(DEPLOY_PROFILE), "fragment": "20-deploy.nl", "bytes": size,
+                       "converted": {"units": len(unit_terms)}}
+
+
 def main(which="all"):
     FRAGMENTS.mkdir(parents=True, exist_ok=True)
     CENSUS.mkdir(parents=True, exist_ok=True)
@@ -1038,6 +1108,8 @@ def main(which="all"):
         convert_conformance(stats)
     if which in ("all", "products"):
         convert_products(stats)
+    if which in ("all", "deploy"):
+        convert_deploy(stats)
     manifest_path = CENSUS / "conversion-manifest.json"
     if manifest_path.exists():
         existing = json.loads(manifest_path.read_text(encoding="utf-8"))

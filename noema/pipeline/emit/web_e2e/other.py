@@ -594,7 +594,6 @@ def deploy_plan(spec: NativeSpec):
             "shares_network_with": None, "configured": False,
         })
     unit_ids = {u["id"] for u in units}
-    component_ids = {spec.ev.fields_dict(c)["id"] for c in spec.boundary()["components"]}
     links = set()
     for con in spec.boundary()["relationships"]:
         d = spec.ev.fields_dict(con)
@@ -615,8 +614,58 @@ def deploy_plan(spec: NativeSpec):
             "boundary": d["boundary"] or None, "detail": d["boundary_detail"],
             "budget": parse_budget(d["statement"]),
         })
-    return {"system": system["id"], "units": units, "links": sorted(links), "budgets": budgets,
-            "profiled": False, "progress": DEFAULT_PROGRESS}
+    plan = {"system": system["id"], "units": units, "links": sorted(links), "budgets": budgets,
+            "containerfile": None, "context": "..", "profiled": False, "progress": DEFAULT_PROGRESS}
+    refusals = apply_deploy_profile(plan, spec.deploy_profile())
+    return plan, refusals
+
+
+def apply_deploy_profile(plan, profile):
+    """specc deploy.rs apply_profile over the native profile
+    (20-deploy.nl). Returns the refusals specc reports as
+    deploy.profile-shape / deploy.profile-unit-unknown diagnostics."""
+    if profile is None:
+        return []
+    refusals = []
+    plan["profiled"] = True
+    plan["containerfile"] = profile["containerfile"]
+    plan["context"] = profile["context"] if profile["context"] is not None else ".."
+    if profile["rollout"] is not None:
+        seconds = profile["rollout"]["progress_deadline_seconds"]
+        if isinstance(seconds, int) and 0 < seconds < 2 ** 32:
+            plan["progress"] = seconds
+        else:
+            refusals.append(("deploy.profile-shape",
+                             "rollout.progressDeadlineSeconds must be a positive whole number of seconds"))
+    ids = {u["id"] for u in plan["units"]}
+    for entry in profile["units"]:
+        uid = entry["unit"]
+        unit = next((u for u in plan["units"] if u["id"] == uid), None)
+        if unit is None:
+            refusals.append(("deploy.profile-unit-unknown",
+                             f"{uid}: the profile configures a unit that the specification does not deploy."))
+            continue
+        unit["configured"] = True
+        if entry["target"] is not None:
+            unit["target"] = entry["target"]
+        if entry["port"] is not None:
+            if 0 < entry["port"] < 65536:
+                unit["port"] = entry["port"]
+            else:
+                refusals.append(("deploy.profile-shape", f"\"{uid}\": port is not a port number"))
+        if entry["health"] is not None:
+            unit["health"] = entry["health"]
+        unit["env"].update(entry["env"])
+        unit["volumes"] = list(entry["volumes"])
+        unit["publish"] = list(entry["publish"])
+        other = entry["share_network_with"]
+        if other is not None:
+            if other == uid or other not in ids:
+                refusals.append(("deploy.profile-shape",
+                                 f"\"{uid}\": shareNetworkWith \"{other}\" is not another deployed unit"))
+            else:
+                unit["shares_network_with"] = other
+    return refusals
 
 
 def unbox_str(v):
@@ -638,7 +687,7 @@ def _namespace(zone):
 
 
 def _runnable(plan):
-    return [u for u in plan["units"] if u["implemented"]]
+    return [u for u in plan["units"] if u["implemented"] and (not plan["profiled"] or u["configured"])]
 
 
 def _networks_of(plan, unit, runnable_ids):
@@ -652,7 +701,11 @@ def _networks_of(plan, unit, runnable_ids):
 
 def _dependencies(plan, unit, runnable_ids):
     edges = [(f, t) for f, t in plan["links"] if f in runnable_ids and t in runnable_ids]
-    edges.sort()
+    for u in plan["units"]:
+        owner = u["shares_network_with"]
+        if owner is not None and u["id"] in runnable_ids and owner in runnable_ids:
+            edges.append((u["id"], owner))
+    edges = sorted(set(edges))
     kept = []
     for frm, to in edges:
         seen = set()
@@ -678,26 +731,63 @@ def deploy_compose(plan):
     unbuilt = [u["id"] for u in plan["units"] if not u["implemented"]]
     if unbuilt:
         out.append("# Not in this stack, because they are not implemented and have no image: " + ", ".join(unbuilt) + ".\n")
+    unstarted = [u["id"] for u in plan["units"] if u["implemented"] and u["id"] not in runnable_ids]
+    if unstarted:
+        out.append("# Not in this stack, because the deployment profile does not say how to start them: "
+                   + ", ".join(unstarted) + ".\n")
     out.append("services:\n")
     used = set()
+    volumes = set()
     for unit in units:
         networks = _networks_of(plan, unit, runnable_ids)
+        publish = [p for u in plan["units"]
+                   if u["id"] == unit["id"] or u["shares_network_with"] == unit["id"]
+                   for p in u["publish"]]
         out.append(f"  {unit['id']}:\n")
         out.append(f"    image: {_q(unit['image'])}\n")
         out.append(f"    container_name: {_q(plan['system'] + '-' + unit['id'])}\n")
-        out.append(f"    expose:\n      - \"{unit['port']}\"\n")
+        if plan["containerfile"] is not None:
+            out.append("    build:\n")
+            out.append(f"      context: {_q(plan['context'])}\n")
+            out.append(f"      dockerfile: {_q(plan['containerfile'])}\n")
+            out.append(f"      target: {_q(unit['target'])}\n")
+        if unit["shares_network_with"] is None:
+            out.append(f"    expose:\n      - \"{unit['port']}\"\n")
+        if publish:
+            out.append("    ports:\n")
+            for p in publish:
+                out.append(f"      - {_q(p)}\n")
+        if unit["env"]:
+            out.append("    environment:\n")
+            for k in sorted(unit["env"]):
+                out.append(f"      {k}: {_q(unit['env'][k])}\n")
+        if unit["volumes"]:
+            out.append("    volumes:\n")
+            for v in unit["volumes"]:
+                out.append(f"      - {_q(v)}\n")
+                source = v.split(":")[0]
+                if source and not source.startswith(("/", ".", "~")):
+                    volumes.add(source)
+        if unit["health"] is not None:
+            url = f"http://127.0.0.1:{unit['port']}{unit['health']}"
+            out.append(f"    healthcheck:\n      test: [\"CMD\", \"wget\", \"-q\", \"-O\", \"/dev/null\", {_q(url)}]\n")
+            out.append("      interval: 5s\n      timeout: 3s\n      retries: 24\n      start_period: 5s\n")
         waits = _dependencies(plan, unit, runnable_ids)
         if waits:
             out.append("    depends_on:\n")
             for dep in waits:
-                out.append(f"      {dep}:\n        condition: service_started\n")
+                healthy = any(u["id"] == dep and u["health"] is not None for u in plan["units"])
+                condition = "service_healthy" if healthy else "service_started"
+                out.append(f"      {dep}:\n        condition: {condition}\n")
         out.append("    labels:\n")
         out.append(f"      strata.trust-zone: {_q(unit['zone'])}\n")
-        if networks:
+        if unit["shares_network_with"] is not None:
+            out.append(f"    network_mode: {_q('service:' + unit['shares_network_with'])}\n")
+        elif networks:
             out.append("    networks:\n")
             for n in networks:
                 out.append(f"      - {n}\n")
-        else:
+        elif not publish:
             out.append("    network_mode: none\n")
         used.update(networks)
     if not used:
@@ -706,6 +796,10 @@ def deploy_compose(plan):
         out.append("networks:\n")
         for n in sorted(used):
             out.append(f"  {n}: {{}}\n")
+    if volumes:
+        out.append("volumes:\n")
+        for v in sorted(volumes):
+            out.append(f"  {v}: {{}}\n")
     return "".join(out)
 
 
@@ -832,7 +926,7 @@ def budget_expression(req):
 
 
 def emit_deploy(spec: NativeSpec, spec_hash=DEFAULT_SPEC_HASH):
-    plan = deploy_plan(spec)
+    plan, refusals = deploy_plan(spec)
     header = "# @generated by specc from specifications/spec.jsonc. Do not edit; change the specification and regenerate.\n"  # deploy: no --spec-hash in regenerate.mjs
     files = {
         "deploy/compose.yaml": header + deploy_compose(plan),
@@ -841,11 +935,13 @@ def emit_deploy(spec: NativeSpec, spec_hash=DEFAULT_SPEC_HASH):
     }
     for unit in plan["units"]:
         files[f"deploy/kubernetes/{unit['zone']}/{unit['id']}.yaml"] = header + deploy_unit_manifest(plan, unit)
-    refusals = [("DEPLOY-PROFILE", "deploy.jsonc profile facts are not carried by the native fragments: "
-                 "units.<id>.{port,health,env,volumes,publish,shareNetworkWith}, containerfile, context, "
-                 "rollout.progressDeadlineSeconds. Emitted with specc defaults (port 8080, image "
-                 "strata/<id>:dev, progressDeadlineSeconds 600, no build block).")]
-    return files, refusals
+    if spec.deploy_profile() is None:
+        refusals = refusals + [("DEPLOY-PROFILE", "noema/spec/20-deploy.nl is absent: the units are emitted "
+                                "with the defaults (port 8080, progressDeadlineSeconds 600, no build block).")]
+    if refusals:
+        # A refused profile writes nothing, as specc refuses the whole run.
+        return {}, refusals
+    return files, []
 
 
 # --------------------------------------------------------------------------
