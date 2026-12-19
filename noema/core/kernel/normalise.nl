@@ -9,7 +9,7 @@ $emoji_form(Text) := hole(str, "crates/kernel/src/normalise.rs:46").
 note $emoji_form :: doc("rust crates/kernel/src/normalise.rs:46-67 normalise::emoji_form -- The VS16 form of a text when the text is one emoji once its text-default emoji characters take VS16; the text itself (in NFC) otherwise.").
 
 def $is_skin_tone :: arrow(char, [], bool).
-$is_skin_tone(C) := hole(bool, "crates/kernel/src/normalise.rs:70").
+$is_skin_tone(C) := (Cp is app(ref(std.char.code), C), prim(boolAnd, [prim(intLe, [lit(int(127995)), Cp]), prim(intLe, [Cp, lit(int(127999))])])).
 note $is_skin_tone :: doc("rust crates/kernel/src/normalise.rs:70-72 normalise::is_skin_tone -- Emoji_Modifier=Yes: the skin tones U+1F3FB to U+1F3FF, the only scalars with that property.").
 
 def $normalise_fields :: arrow(adt(strata.types.ObjectTypeDef, []), [], arrow(map(adt(strata.types.FieldId, []), adt(strata.types.Value, [])), [], map(adt(strata.types.FieldId, []), adt(strata.types.Value, [])))).

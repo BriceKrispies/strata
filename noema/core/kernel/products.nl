@@ -98,7 +98,7 @@ $is_staging_role(Role) := hole(bool, "crates/kernel/src/products.rs:351").
 note $is_staging_role :: doc("rust crates/kernel/src/products.rs:351-353 products::is_staging_role -- Whether a role name is the reserved staging role of some product.").
 
 def $ledger_limit_id :: arrow(adt(strata.types.LedgerUnit, []), [], arrow(option(adt(strata.types.LedgerOwner, [])), [], arrow(option(adt(strata.types.LedgerScope, [])), [], str))).
-$ledger_limit_id(Unit, Owner, Scope) := hole(str, "crates/kernel/src/products.rs:171").
+$ledger_limit_id(Unit, Owner, Scope) := (OwnerText is case(Owner, [[] => lit(str("")), [O] => case(O, [[P] => prim(strAppend, [lit(str("principal:")), case(P, [[S] => S])]), [Pl] => prim(strAppend, [lit(str("pool:")), case(Pl, [[S] => S])])])]), (ScopeText is case(Scope, [[] => lit(str("")), [S] => case(S, [[V] => V])]), prim(strAppend, [prim(strAppend, [prim(strAppend, [prim(strAppend, [case(Unit, [[V] => V]), lit(str("#"))]), OwnerText]), lit(str("#"))]), ScopeText]))).
 note $ledger_limit_id :: doc("rust crates/kernel/src/products.rs:171-183 products::ledger_limit_id -- The id an ownership record gives a ledger limit, which has none of its own: its unit, then `#` and its owner (`principal:<id>`, `pool:<name>`, or nothing for the limit of every account), then `#` and its scope. It begins with the unit, so it is in the namespace of the product that declares the unit (D-6582).").
 
 def $ledger_limit_ref :: arrow(str, [], option(adt(strata.types.LedgerDefinitionRef, []))).

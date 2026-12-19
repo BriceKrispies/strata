@@ -178,7 +178,7 @@ $revoke_scoped_role(Draft, Principal, Role, Object) := hole(tuple(adt(strata.typ
 note $revoke_scoped_role :: doc("rust crates/kernel/src/transition.rs:1524-1544 transition::revoke_scoped_role [rules: mut-threading] -- ADM-1643: take away the one scoped assignment of `role` that `principal` holds on `object`. Asked as much of the acting principal as taking the role away (ADM-1080). The role a person holds directly, and the same role scoped to another object type, are untouched, and an assignment that does not exist is `InvalidIntent`, so a refusal never hides a typing mistake.").
 
 def $snake_case :: arrow(str, [], str).
-$snake_case(Name) := hole(str, "crates/kernel/src/transition.rs:3149").
+$snake_case(Name) := app(ref(std.unicode.encode), prim(arrFold(char, array(int)), [app(ref(std.str.chars), Name), prim(arrEmpty(int), []), fn(_, Acc, array(int), [], arrow(char, [], array(int)), fn(_, C, char, [], array(int), (Cp is app(ref(std.char.code), C), ( app(ref(std.char.is_ascii_upper), C) -> (Sep is ( prim(intEq, [prim(arrLen(int), [Acc]), lit(int(0))]) -> Acc ; prim(arrPush(int), [Acc, lit(int(95))]) ), prim(arrPush(int), [Sep, prim(intAdd, [Cp, lit(int(32))])])) ; prim(arrPush(int), [Acc, Cp]) ))))])).
 note $snake_case :: doc("rust crates/kernel/src/transition.rs:3149-3162 transition::snake_case -- `UnknownRecord` as `unknown_record`, for the rule name of a refusal.").
 
 def $stored :: arrow(adt(strata.kernel.transition.Draft, []), [], arrow(adt(strata.kernel.rules.Lookup, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], arrow(adt(strata.types.RecordId, []), [], arrow(adt(strata.types.Action, []), [], tuple(adt(strata.types.Result, [adt(strata.types.Record, []), adt(strata.types.DomainError, [])]), adt(strata.kernel.transition.Draft, []))))))).
@@ -194,7 +194,7 @@ $team_of(Draft, Team) := hole(adt(strata.types.Result, [adt(strata.types.TeamDef
 note $team_of :: doc("rust crates/kernel/src/transition.rs:1629-1635 transition::team_of").
 
 def $team_principal :: arrow(adt(strata.types.TeamId, []), [], adt(strata.types.PrincipalId, [])).
-$team_principal(Team) := hole(adt(strata.types.PrincipalId, []), "crates/kernel/src/transition.rs:1625").
+$team_principal(Team) := con(strata.types.PrincipalId, [], 'PrincipalId', [prim(strAppend, [lit(str("team:")), case(Team, [[V] => V])])]).
 note $team_principal :: doc("rust crates/kernel/src/transition.rs:1625-1627 transition::team_principal -- The id under which a team appears in events: a team is assigned roles like a principal.").
 
 def $team_role :: arrow(adt(strata.kernel.transition.Draft, []), [], arrow(adt(strata.types.TeamId, []), [], arrow(adt(strata.types.RoleId, []), [], arrow(bool, [], tuple(adt(strata.types.Result, [adt(strata.types.Output, []), adt(strata.types.DomainError, [])]), adt(strata.kernel.transition.Draft, [])))))).
