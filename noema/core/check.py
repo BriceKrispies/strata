@@ -93,6 +93,11 @@ def locate(out, combined, starts, crate):
     return re.sub(re.escape(combined) + r":(\d+):(\d+)", one, out)
 
 
+def diagnostics(out):
+    """The kernel's diagnostic lines: the indented lines of noema-lang's output that are not holes."""
+    return [line for line in out.splitlines() if line.startswith(" ") and "[hole:" not in line]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("crate", help="the directory under noema/core, e.g. kernel")
@@ -129,6 +134,11 @@ def main(argv=None):
     if problems is None:
         # A read error (position and message) comes before any kernel check.
         print(out.strip())
+    elif problems or refused:
+        # The kernel's diagnostics (which definition, expected and found types) are the indented
+        # lines that are not holes; print them so a type error names its cause.
+        for line in diagnostics(out):
+            print(line)
     if args.holes or args.module:
         prefix = f"strata.{args.crate}." + (args.module.replace("::", ".") + "." if args.module else "")
         for d, where in holes:
