@@ -25,7 +25,7 @@ $fields(Unit) := hole(map(adt(strata.types.FieldId, []), adt(strata.types.FieldD
 note $fields :: doc("rust crates/kernel/src/ledger_policy.rs:45-76 ledger_policy::fields -- The fields a condition of a ledger policy may read, for the check of the schema.").
 
 def $owns :: arrow(adt(strata.types.Principal, []), [], arrow(option(adt(strata.types.LedgerOwner, [])), [], bool)).
-$owns(Principal, Owner) := hole(bool, "crates/kernel/src/ledger_policy.rs:162").
+$owns(Principal, Owner) := case(Principal, [[] => lit(bool(false)), [] => lit(bool(false)), [Id] => case(Owner, [[] => lit(bool(false)), [O] => case(O, [[Owned] => app(app(eq(adt(strata.types.PrincipalId, [])), Id), Owned), [_] => lit(bool(false))])])]).
 note $owns :: doc("rust crates/kernel/src/ledger_policy.rs:162-167 ledger_policy::owns -- Whether `principal` owns the account of `owner`.").
 
 def $permitted :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.Principal, []), [], arrow(adt(strata.types.Timestamp, []), [], arrow(adt(strata.types.LedgerUnit, []), [], arrow(adt(strata.types.Record, []), [], bool))))).

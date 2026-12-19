@@ -21,7 +21,7 @@ $decide(State, Tx, Ctx) := hole(adt(strata.types.Result, [adt(strata.kernel.ledg
 note $decide :: doc("rust crates/kernel/src/ledger_transaction.rs:113-141 ledger_transaction::decide -- Decide the intent `PostLedgerTransaction`: the principal holds `ledger-post`, then [`post`].").
 
 def $leg_key :: arrow(str, [], arrow(int, [], str)).
-$leg_key(Key, N) := hole(str, "crates/kernel/src/ledger_transaction.rs:74").
+$leg_key(Key, N) := prim(strAppend, [Key, prim(strAppend, [lit(str(":")), prim(strOfInt, [N])])]).
 note $leg_key :: doc("rust crates/kernel/src/ledger_transaction.rs:74-76 ledger_transaction::leg_key [rules: usize-as-int] -- The idempotency key of the entry of leg `n` of the transaction keyed `key`.").
 
 def $leg_request :: arrow(adt(strata.types.LedgerTransaction, []), [], arrow(int, [], adt(strata.types.LedgerPostingRequest, []))).
