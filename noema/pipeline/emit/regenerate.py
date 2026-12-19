@@ -20,7 +20,8 @@ Commands:
     deploy        deploy/compose.yaml, deploy/kubernetes/**,
                   deploy/monitoring/budget-alerts.yaml.
     tokens        satellite design tokens (web/src/styles/generated/).
-    bundle        satellite product bundles (bundles/*.bundle.json).
+    bundle        the committed product bundles fragment 19 names
+                  (crates/spec-compiler/tests/fixtures/products/expected/).
     scenarios     expected-scenarios.rs from a trace input (--trace,
                   required; see below).
 
@@ -251,7 +252,25 @@ def cmd_conformance(args):
     fixture_files, fixture_refs = sat_run.run_conformance(args.spec_dir, spec_hash=args.spec_hash)
     files.update(fixture_files)
     refusals += fixture_refs
-    return files, refusals
+    return _formatted(files, refusals, args, "conformance")
+
+
+def _formatted(files, refusals, args, area):
+    """specc writes its Rust through rustfmt and refuses unformatted code;
+    so do these areas (--no-format writes the unformatted text)."""
+    if args.no_format:
+        return files, refusals
+    from .web_e2e.rustfmt import RustfmtRefusal, rustfmt
+    out = {}
+    for rel, text in files.items():
+        if not rel.endswith(".rs"):
+            out[rel] = text
+            continue
+        try:
+            out[rel] = rustfmt(text)
+        except RustfmtRefusal as r:
+            refusals = refusals + [(area, "RUSTFMT", f"{rel}: {r}")]
+    return out, refusals
 
 
 def cmd_deploy(args):

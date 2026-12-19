@@ -186,6 +186,23 @@ class NativeSpec:
         value = self.ev.eval_def("spec_system")
         return self.con_dict(value)
 
+    def deploy_profile(self):
+        """The deployment profile (20-deploy.nl, $spec_deploy_profile) as
+        a field dict with its units as field dicts, or None when the
+        fragment is absent. Parsed on demand: no other area reads it."""
+        path = self.dir / "20-deploy.nl"
+        if not path.exists():
+            return None
+        parsed = parse_file(path.read_text(encoding="utf-8"))
+        types = dict(self.type_fields)
+        types.update(parsed["types"])
+        ev = Evaluator(parsed["bodies"], types)
+        profile = ev.fields_dict(ev.eval_def("spec_deploy_profile"))
+        profile["units"] = [ev.fields_dict(u) for u in profile["units"]]
+        if profile["rollout"] is not None:
+            profile["rollout"] = ev.fields_dict(profile["rollout"])
+        return profile
+
     def telemetry_services(self):
         system = self.system()
         telemetry = self.con_dict(system["telemetry"])

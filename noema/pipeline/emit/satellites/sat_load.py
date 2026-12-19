@@ -105,6 +105,10 @@ class SatSpec:
         self.ev = BitsEvaluator(self.registry, self.type_fields)
         self.refusals = []
 
+    def source_path(self, defname):
+        """The header source path a fixture fragment states ($sat_*_source)."""
+        return self.ev.eval_def(defname)
+
     def bucket_named(self, typename):
         """[(defname, Con)] for one result type, in declaration order."""
         out = []
@@ -188,6 +192,7 @@ def load_tokens(fragment):
     catalogue = {
         "version": spec.eval_named("sat_ui_catalogue_version"),
         "defaultTheme": spec.eval_named("sat_ui_catalogue_default_theme"),
+        "source": spec.eval_named("sat_tokens_source"),
         "tokens": tokens,
         "contrastPairs": pairs,
         "themes": themes,
@@ -208,6 +213,9 @@ def load_tokens(fragment):
 
 class StepSpec(SatSpec):
     """Adapter exposing the g4_load.NativeSpec surface emit_e2e uses."""
+
+    def header_source(self):
+        return self.source_path("sat_step_source")
 
     def telemetry_services(self):
         system = self.bucket("SpecStepSystem")[0]
@@ -245,6 +253,9 @@ class StepSpec(SatSpec):
 class ConfSpec(SatSpec):
     def __init__(self, fragment_path):
         super().__init__(fragment_path, external_main_types=True)
+
+    def header_source(self):
+        return self.source_path("sat_conf_source")
 
     def generation(self):
         system = self.bucket("SpecFixtureSystem")[0]
@@ -353,3 +364,11 @@ def load_products(fragment):
         rel = m.group(1) if m else defname
         out.append((rel, {"product": header, "sections": sections}))
     return spec, out
+
+
+def load_bundle_files(fragment):
+    """[(product source relpath, committed bundle path)] from the
+    $SpecProductBundleFile entries of fragment 19, in declaration order."""
+    spec = SatSpec(fragment)
+    return [(spec.fields(con)["product"], spec.fields(con)["path"])
+            for _d, con in spec.bucket_named("SpecProductBundleFile")]

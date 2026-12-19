@@ -7,7 +7,9 @@ Sources (read-only inputs):
   - crates/spec-compiler/tests/fixtures/products/**/*.jsonc    (product fixtures)
   (all under STRATA_ROOT, resolved by strata_paths)
 
-Outputs: ../fragments/{16,17,18,19}-*.nl plus ../census/conversion-manifest.json.
+  - specifications/deploy.jsonc                                 (deployment profile, 20)
+
+Outputs: ../fragments/{16,17,18,19,20}-*.nl plus ../census/conversion-manifest.json.
 
 Conventions mirror noema/spec (12-boundarydata.nl instance style,
 10-scenario-types.nl step shapes, 13-remaining.nl f64 bit-pattern literals):
@@ -49,6 +51,7 @@ UI_CATALOGUE = STRATA / "specifications" / "ui-catalogue.jsonc"
 STEP_SPEC = STRATA / "tests" / "e2e" / "step-fixtures" / "spec.jsonc"
 CONF_SPEC = STRATA / "crates" / "bff" / "tests" / "conformance" / "fixtures" / "spec.jsonc"
 PRODUCTS = STRATA / "crates" / "spec-compiler" / "tests" / "fixtures" / "products"
+DEPLOY_PROFILE = STRATA / "specifications" / "deploy.jsonc"
 
 
 # --------------------------------------------------------------------------
@@ -259,6 +262,16 @@ def write_fragment(path, header_lines, type_lines, def_lines):
     return len(text.encode("utf-8"))
 
 
+def source_def(name, source):
+    """The specification path the generated files' headers name for this
+    fixture set (specc's --spec argument; the main spec's is
+    specifications/spec.jsonc), as a str-typed def (WG-7252)."""
+    rel = str(source.relative_to(STRATA)).replace("\\", "/")
+    return (f"def ${name} :: str.\n"
+            f"${name} := {lit_str(rel)}.\n"
+            f"note ${name} :: doc({nl_str('The specification path named in the header of every file generated from this fragment.')}).")
+
+
 def instance_def(name, type_name, term, note_text):
     return (f"def ${name} :: adt(strata.types.{type_name}, []).\n"
             f"${name} := {term}.\n"
@@ -380,6 +393,7 @@ def convert_tokens(stats):
     defs.append(f"def $sat_ui_catalogue_default_theme :: str.\n"
                 f"$sat_ui_catalogue_default_theme := {lit_str(data['defaultTheme'])}.\n"
                 f"note $sat_ui_catalogue_default_theme :: doc(\"ui-catalogue defaultTheme.\").")
+    defs.append(source_def("sat_tokens_source", UI_CATALOGUE))
     size = write_fragment(FRAGMENTS / "16-satellite-tokens.nl",
                           [f"// Design tokens from specifications/ui-catalogue.jsonc (WG-6923): token/theme types and evaluated instances.",
                            "// Source order preserved; bindings/templates ride the $SatJson fallback (tokens",
@@ -740,6 +754,7 @@ def convert_steps(stats):
                                      opt(adt("SpecUiViewport"), None)]),
                                  f"step-fixture uiScenario \"{sc['id']}\" (typed value of SpecStepFixtureScenario)."))
         c["uiScenarios"] += 1
+    defs.append(source_def("sat_step_source", STEP_SPEC))
     size = write_fragment(FRAGMENTS / "17-satellite-stepfixtures.nl",
                           ["// Step fixtures from tests/e2e/step-fixtures/spec.jsonc (WG-6923): the fixture",
                            "// system/events/screens/forms/actions/live bindings and the 99 pass-*/violates-*",
@@ -904,6 +919,7 @@ def convert_conformance(stats):
                                      arr("str", [lit_str(x) for x in ct["postconditions"]])]),
                                  f"conformance-fixtures contract \"{ct['id']}\" (typed value of SpecFixtureContract)."))
         c["contracts"] += 1
+    defs.append(source_def("sat_conf_source", CONF_SPEC))
     size = write_fragment(FRAGMENTS / "18-satellite-conformancefixtures.nl",
                           ["// Conformance fixtures from crates/bff/tests/conformance/fixtures/spec.jsonc (WG-6923):",
                            "// fixture system/roles/quotas/capabilities/component/contracts as evaluated",
@@ -947,6 +963,34 @@ note $SpecProduct :: doc("One product fixture file (20 bundle-accepted fixtures)
 # badges.jsonc (no version/platform in its header, so specc bundle refuses it
 # with bundle.version-missing; it is a layer-check fixture, inventoried in the
 # census but not converted as a product).
+BUNDLE_FILE_TYPE = """type $SpecProductBundleFile :: SpecProductBundleFile(product: str, path: str).
+derive $SpecProductBundleFile :: [eq, cmp].
+note $SpecProductBundleFile :: doc("A committed bundle file: the tenant bundle of the product fixture product (its path under crates/spec-compiler/tests/fixtures/products) is kept at path (relative to the repository root), where Strata's tests read it (crates/spec-compiler/tests/bundle.rs goldens, crates/substrate hot-reload and thread tests). Products with no such entry have no committed bundle; the bundle command writes exactly these files.").
+"""
+
+
+def bundle_files(products):
+    """[(product rel, committed bundle path)] for every committed bundle under
+    products/expected: expected/<id>.bundle.json is the root or bundle/
+    product with that header id; expected/hot-reload/<name>.bundle.json is
+    hot-reload/<name>.jsonc, else the hot-reload product with header id <name>."""
+    out = []
+    for golden in sorted((PRODUCTS / "expected").rglob("*.bundle.json")):
+        rel_golden = golden.relative_to(PRODUCTS / "expected")
+        name = golden.name[:-len(".bundle.json")]
+        if rel_golden.parent == pathlib.Path("hot-reload"):
+            pool = [(r, i) for r, i in products if r.startswith("hot-reload/")]
+            match = [r for r, _ in pool if r == f"hot-reload/{name}.jsonc"] or [r for r, i in pool if i == name]
+        else:
+            match = [r for r, i in products if not r.startswith("hot-reload/") and i == name]
+            if len(match) > 1:  # several fixtures share the id: the one named after it
+                match = [r for r in match if r.rsplit("/", 1)[-1] == f"{name}.jsonc"]
+        if len(match) != 1:
+            raise ValueError(f"{golden}: no single product fixture matches ({match})")
+        out.append((match[0], str(golden.relative_to(STRATA)).replace("\\", "/")))
+    return out
+
+
 PRODUCT_EXCLUDED = {"badges.jsonc": "no version/platform in header (bundle.version-missing by design); layer fixture"}
 
 
@@ -964,9 +1008,11 @@ def convert_products(stats):
     defs = []
     c = {"products": 0, "sections": 0, "items": 0}
     per_file = {}
+    product_ids = []
     for f in product_files():
         data = load_jsonc(f)
         rel = str(f.relative_to(PRODUCTS)).replace("\\", "/")
+        product_ids.append((rel, data["product"]["id"]))
         h = data["product"]
         platform = None
         if "platform" in h:
@@ -1006,13 +1052,18 @@ def convert_products(stats):
                                  con("SpecProduct", "SpecProduct", [
                                      header, arr(adt("SpecProductSection"), sections)]),
                                  f"product fixture \"{rel}\" (typed value of SpecProduct)."))
+    for i, (prod, path) in enumerate(bundle_files(product_ids)):
+        defs.append(instance_def(f"sat_bundle_file_{slug(path.split('/expected/', 1)[1][:-len('.bundle.json')])}",
+                                 "SpecProductBundleFile",
+                                 con("SpecProductBundleFile", "SpecProductBundleFile", [lit_str(prod), lit_str(path)]),
+                                 f"committed bundle of product fixture \"{prod}\"."))
     size = write_fragment(FRAGMENTS / "19-satellite-products.nl",
                           ["// Product fixtures from crates/spec-compiler/tests/fixtures/products (WG-6923):",
                            "// the 20 bundle-accepted product files (root, bundle/, hot-reload/) as typed",
                            "// headers plus sections of $SatJson items, in source order. The refused/ layers",
                            "// fixtures, bundle-refused/ fixtures, badges.jsonc (no version) and the expected/",
                            "// oracle bundles are inventoried in the census, not converted here."],
-                          [SATJSON_TYPE, PRODUCT_TYPES], defs)
+                          [SATJSON_TYPE, PRODUCT_TYPES, BUNDLE_FILE_TYPE], defs)
     inventory = []
     for sub in ("", "bundle", "hot-reload", "bundle-refused", "refused"):
         d = PRODUCTS / sub if sub else PRODUCTS
@@ -1024,6 +1075,73 @@ def convert_products(stats):
                          "bytes": size, "converted": c, "perFile": per_file,
                          "excluded": PRODUCT_EXCLUDED,
                          "inventoryFiles": inventory, "expectedGolden": expected}
+
+
+# --------------------------------------------------------------------------
+# 20: deployment profile (specifications/deploy.jsonc, WG-7252)
+# --------------------------------------------------------------------------
+
+DEPLOY_TYPES = """type $SpecDeployUnitProfile :: SpecDeployUnitProfile(unit: str, target: option(str), port: option(u16), health: option(str), env: map(str, str), volumes: array(str), publish: array(str), share_network_with: option(str)).
+derive $SpecDeployUnitProfile :: [eq, cmp].
+note $SpecDeployUnitProfile :: doc("How one deployable unit (a component of category computational, storage, infrastructure or transport) is started: unit is the component id; target the build target (default: the unit id); port what the unit listens on (default 8080); health the HTTP path of its health check on its own port; env its environment, values as compose reads them (${NAME} and ${NAME:-default} are interpolated by compose when the stack starts); volumes its mounts as source:target (named sources are declared at the top level); publish the ports that reach the host, in compose syntax; share_network_with the unit whose network namespace it joins (its published ports are then published on that unit).").
+
+type $SpecDeployRollout :: SpecDeployRollout(progress_deadline_seconds: u32).
+derive $SpecDeployRollout :: [eq, cmp].
+note $SpecDeployRollout :: doc("How long a rollout may take to make its new instances healthy before it is reported failed and the version that was serving stays in place (DEP-012). Kubernetes reads it as progressDeadlineSeconds; a positive whole number of seconds (default 600, the Kubernetes default).").
+
+type $SpecDeployProfile :: SpecDeployProfile(containerfile: option(str), context: option(str), rollout: option(adt(strata.types.SpecDeployRollout, [])), units: array(adt(strata.types.SpecDeployUnitProfile, []))).
+derive $SpecDeployProfile :: [eq, cmp].
+note $SpecDeployProfile :: doc("The deployment profile: what the specification does not otherwise say about how the implemented components are started. containerfile is the Containerfile units are built from, relative to the build context (none: no build section); context the build context, relative to the deploy output directory (default ..); rollout the rollout deadline; units the units it configures. With a profile, the local stack starts only the implemented units the profile configures; the other implemented units are named in a comment.").
+"""
+
+
+def _jsonc_key_comments(text):
+    """{key: comment text} for every object key preceded by // comment lines."""
+    out = {}
+    pending = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("//"):
+            pending.append(stripped[2:].strip())
+            continue
+        m = re.match(r'"([^"]+)"\s*:', stripped)
+        if m and pending:
+            out[m.group(1)] = " ".join(pending)
+        if stripped:
+            pending = []
+    return out
+
+
+def convert_deploy(stats):
+    text = DEPLOY_PROFILE.read_text(encoding="utf-8")
+    data = load_jsonc(DEPLOY_PROFILE)
+    comments = _jsonc_key_comments(text)
+    unit_terms = []
+    for uid, entry in data.get("units", {}).items():
+        port = entry.get("port")
+        unit_terms.append(con("SpecDeployUnitProfile", "SpecDeployUnitProfile", [
+            lit_str(uid),
+            _opt_str(entry, "target"),
+            opt("u16", f"lit(u16({int(port)}))" if port is not None else None),
+            _opt_str(entry, "health"),
+            map_term("str", "str", [(lit_str(k), lit_str(v)) for k, v in entry.get("env", {}).items()]),
+            arr("str", [lit_str(v) for v in entry.get("volumes", [])]),
+            arr("str", [lit_str(v) for v in entry.get("publish", [])]),
+            _opt_str(entry, "shareNetworkWith")]))
+    rollout = None
+    if "rollout" in data:
+        rollout = con("SpecDeployRollout", "SpecDeployRollout",
+                      [f"lit(u32({int(data['rollout']['progressDeadlineSeconds'])}))"])
+    profile = con("SpecDeployProfile", "SpecDeployProfile", [
+        _opt_str(data, "containerfile"), _opt_str(data, "context"),
+        opt(adt("SpecDeployRollout"), rollout),
+        arr(adt("SpecDeployUnitProfile"), unit_terms)])
+    rationale = " ".join(f"{k}: {comments[k]}" for k in ["rollout"] + list(data.get("units", {})) if k in comments)
+    defs = [instance_def("spec_deploy_profile", "SpecDeployProfile", profile,
+                         "The deployment profile of the Strata stack (from specifications/deploy.jsonc). " + rationale)]
+    size = write_fragment(FRAGMENTS / "20-deploy.nl", [], [DEPLOY_TYPES], defs)
+    stats["deploy"] = {"source": str(DEPLOY_PROFILE), "fragment": "20-deploy.nl", "bytes": size,
+                       "converted": {"units": len(unit_terms)}}
 
 
 def main(which="all"):
@@ -1038,6 +1156,8 @@ def main(which="all"):
         convert_conformance(stats)
     if which in ("all", "products"):
         convert_products(stats)
+    if which in ("all", "deploy"):
+        convert_deploy(stats)
     manifest_path = CENSUS / "conversion-manifest.json"
     if manifest_path.exists():
         existing = json.loads(manifest_path.read_text(encoding="utf-8"))

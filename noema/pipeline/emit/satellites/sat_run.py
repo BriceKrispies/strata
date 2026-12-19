@@ -67,24 +67,32 @@ def run_conformance(spec_dir, spec_hash=DEFAULT_SPEC_HASH):
 
 
 def run_bundles(spec_dir, spec_hash=DEFAULT_SPEC_HASH):
-    """Satellite products (19) -> (files, refusals) at
-    bundles/<slug>.bundle.json."""
+    """Satellite products (19) -> (files, refusals): the tenant bundle of
+    every product fixture fragment 19 names a committed bundle file for
+    ($SpecProductBundleFile), at that path. specc writes a bundle only
+    when asked for one product (`specc bundle --product`, run by
+    crates/spec-compiler/tests/bundle.rs and by hand per
+    web/test/fixtures/hot-reload/README.md); regenerate.mjs passes no
+    product (specifications/products does not exist), so the committed
+    bundles are these goldens and nothing else."""
     spec_dir = pathlib.Path(spec_dir)
-    spec, products = sat_load.load_products(spec_dir / "19-satellite-products.nl")
+    fragment = spec_dir / "19-satellite-products.nl"
+    _spec, products = sat_load.load_products(fragment)
+    by_rel = dict(products)
     out = {}
     refusals = []
-    for rel, product in products:
-        emitted_name = f"bundles/{slug(rel[:-6]) if rel.endswith('.jsonc') else slug(rel)}.bundle.json"
+    for rel, path in sat_load.load_bundle_files(fragment):
+        product = by_rel.get(rel)
+        if product is None:
+            refusals.append(("bundle", "BUNDLE-PRODUCT-UNKNOWN", f"{path}: no product fixture {rel} in fragment 19"))
+            continue
         try:
-            text = emit_bundle(product)
+            out[path] = emit_bundle(product)
         except BundleRefuse as r:
             for code, entity, message in r.diagnostics:
                 refusals.append((f"products/{rel}", code, f"{entity}: {message}" if entity else message))
-            continue
         except Refuse as r:
             refusals.append((f"products/{rel}", r.code, r.message))
-            continue
-        out[emitted_name] = text
     return out, refusals
 
 

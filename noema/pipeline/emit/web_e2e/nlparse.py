@@ -597,7 +597,7 @@ class Evaluator:
     def _eval_lit(self, inner):
         if inner[0] == "call":
             head, args = inner[1], inner[2]
-            if head in ("str", "u64", "i64", "int", "u32", "i32", "u8"):
+            if head in ("str", "u64", "i64", "int", "u32", "i32", "u16", "i16", "u8", "i8"):
                 v = self.eval(args[0])
                 return str(v) if head == "str" else int(v)
             if head == "f64":
