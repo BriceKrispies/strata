@@ -56,7 +56,7 @@ $needs(Schema, Request) := hole(array(adt(strata.types.StateNeed, [])), "crates/
 note $needs :: doc("rust crates/kernel/src/aggregates.rs:70-99 aggregates::needs -- The state an aggregate is expected to need: the records the record index holds for the values its filter names (AGG-2326), or else one window of the object type of the query, the same window a scan of a named query loads. A request the kernel will refuse needs nothing.").
 
 def $orderable :: arrow(adt(strata.types.FieldType, []), [], bool).
-$orderable(Ty) := case(Ty, [[] => lit(bool(true)), [] => lit(bool(false)), [] => lit(bool(true)), [] => lit(bool(true)), [_, _] => lit(bool(false)), [_] => lit(bool(false)), [_, _, _] => lit(bool(false)), [] => lit(bool(false))]).
+$orderable(Ty) := case(Ty, [[] => lit(bool(true)), [] => lit(bool(true)), [] => lit(bool(false)), [] => lit(bool(true)), [_, _] => lit(bool(false)), [_] => lit(bool(false)), [_, _, _] => lit(bool(false)), [] => lit(bool(false))]).
 note $orderable :: doc("rust crates/kernel/src/aggregates.rs:671-673 aggregates::orderable -- The type of a field is one a minimum, a maximum or a top list can order.").
 
 def $plain :: arrow(adt(strata.types.Value, []), [], adt(strata.types.Json, [])).
