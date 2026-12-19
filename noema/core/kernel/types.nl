@@ -1,11 +1,11 @@
 module strata.kernel.types.
 
 def $FieldType.admits :: arrow(adt(strata.types.FieldType, []), [], arrow(adt(strata.types.Value, []), [], bool)).
-$FieldType.admits(Self, Value) := hole(bool, "crates/kernel/src/types.rs:166").
+$FieldType.admits(Self, Value) := case(Self, [[] => case(Value, [[] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(true)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false))]), [] => case(Value, [[] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(true)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false))]), [] => case(Value, [[] => lit(bool(false)), [_] => lit(bool(true)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false))]), [] => case(Value, [[] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(true)), [_] => lit(bool(false)), [_] => lit(bool(false))]), [_, _] => case(Value, [[] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(true)), [_] => lit(bool(false))]), [Inner] => case(Value, [[] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [Items] => app(app(ref(std.array.all, [adt(strata.types.Value, [])]), app(ref(strata.kernel.types.FieldType.admits), Inner)), Items)]), [_, _, _] => case(Value, [[] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(true)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false))]), [] => case(Value, [[] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(true)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false))])]).
 note $FieldType.admits :: doc("rust crates/kernel/src/types.rs:166-180 types::FieldType::admits [rules: extension-trait-as-functions]").
 
 def $FieldType.name :: arrow(adt(strata.types.FieldType, []), [], str).
-$FieldType.name(Self) := hole(str, "crates/kernel/src/types.rs:182").
+$FieldType.name(Self) := case(Self, [[] => lit(str("string")), [] => lit(str("int")), [] => lit(str("bool")), [] => lit(str("timestamp")), [Target, _] => prim(strAppend, [prim(strAppend, [lit(str("reference<")), case(Target, [[Name] => Name])]), lit(str(">"))]), [Inner] => prim(strAppend, [prim(strAppend, [lit(str("list<")), app(ref(strata.kernel.types.FieldType.name), Inner)]), lit(str(">"))]), [_, _, _] => lit(str("file")), [] => lit(str("language"))]).
 note $FieldType.name :: doc("rust crates/kernel/src/types.rs:182-193 types::FieldType::name [rules: extension-trait-as-functions]").
 
 def $FieldType.ref_target :: arrow(adt(strata.types.FieldType, []), [], option(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool))).
@@ -17,7 +17,7 @@ $Value.as_str(Self) := hole(option(str), "crates/kernel/src/types.rs:134").
 note $Value.as_str :: doc("rust crates/kernel/src/types.rs:134-139 types::Value::as_str [rules: extension-trait-as-functions]").
 
 def $Value.is_null :: arrow(adt(strata.types.Value, []), [], bool).
-$Value.is_null(Self) := hole(bool, "crates/kernel/src/types.rs:130").
+$Value.is_null(Self) := case(Self, [[] => lit(bool(true)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false))]).
 note $Value.is_null :: doc("rust crates/kernel/src/types.rs:130-132 types::Value::is_null [rules: extension-trait-as-functions]").
 
 def $Value.kind :: arrow(adt(strata.types.Value, []), [], str).
@@ -25,14 +25,14 @@ $Value.kind(Self) := hole(str, "crates/kernel/src/types.rs:141").
 note $Value.kind :: doc("rust crates/kernel/src/types.rs:141-151 types::Value::kind [rules: extension-trait-as-functions]").
 
 def $owner_role :: arrow(unit, [], adt(strata.types.RoleId, [])).
-$owner_role(Unit) := hole(adt(strata.types.RoleId, []), "crates/kernel/src/types.rs:115").
+$owner_role(Unit) := con(strata.types.RoleId, [], 'RoleId', [lit(str("owner"))]).
 note $owner_role :: doc("rust crates/kernel/src/types.rs:115-117 types::owner_role -- The built-in role that may do anything inside its tenant.").
 
 def $public_role :: arrow(unit, [], adt(strata.types.RoleId, [])).
-$public_role(Unit) := hole(adt(strata.types.RoleId, []), "crates/kernel/src/types.rs:110").
+$public_role(Unit) := con(strata.types.RoleId, [], 'RoleId', [lit(str("public"))]).
 note $public_role :: doc("rust crates/kernel/src/types.rs:110-112 types::public_role -- The built-in role every principal holds, including anonymous ones.").
 
 def $refs_in :: arrow(adt(strata.types.Value, []), [], array(adt(strata.types.RecordId, []))).
-$refs_in(Value) := hole(array(adt(strata.types.RecordId, [])), "crates/kernel/src/types.rs:208").
+$refs_in(Value) := case(Value, [[] => prim(arrEmpty(adt(strata.types.RecordId, [])), []), [_] => prim(arrEmpty(adt(strata.types.RecordId, [])), []), [_] => prim(arrEmpty(adt(strata.types.RecordId, [])), []), [_] => prim(arrEmpty(adt(strata.types.RecordId, [])), []), [_] => prim(arrEmpty(adt(strata.types.RecordId, [])), []), [Id] => prim(arrPush(adt(strata.types.RecordId, [])), [prim(arrEmpty(adt(strata.types.RecordId, [])), []), Id]), [Items] => prim(arrFold(adt(strata.types.Value, []), array(adt(strata.types.RecordId, []))), [Items, prim(arrEmpty(adt(strata.types.RecordId, [])), []), fn(_, Acc, array(adt(strata.types.RecordId, [])), [], arrow(adt(strata.types.Value, []), [], array(adt(strata.types.RecordId, []))), fn(_, Item, adt(strata.types.Value, []), [], array(adt(strata.types.RecordId, [])), app(app(ref(std.array.concat, [adt(strata.types.RecordId, [])]), Acc), app(ref(strata.kernel.types.refs_in), Item))))])]).
 note $refs_in :: doc("rust crates/kernel/src/types.rs:208-214 types::refs_in -- The record ids a value refers to.").
 
