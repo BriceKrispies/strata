@@ -35,14 +35,14 @@ class SeededFacts(unittest.TestCase):
         self.assertEqual(parity.check(["deploy", "tokens"]), [])
 
     def test_deploy_port_change_fails(self):
-        spec = self.seeded("20-deploy.nl", "lit(u16(4101))", "lit(u16(4102))")
+        spec = self.seeded("21-deploy.nl", "lit(u16(4101))", "lit(u16(4102))")
         problems = [p for _a, p in parity.check(["deploy"], spec_dir=spec)]
         self.assertIn("differs: deploy/compose.yaml", problems)
         self.assertIn("differs: deploy/kubernetes/tenant/runtime.yaml", problems)
 
     def test_missing_deploy_fragment_fails(self):
-        spec = self.seeded("20-deploy.nl", "lit(u16(4101))", "lit(u16(4101))")
-        (spec / "20-deploy.nl").unlink()
+        spec = self.seeded("21-deploy.nl", "lit(u16(4101))", "lit(u16(4101))")
+        (spec / "21-deploy.nl").unlink()
         problems = [p for _a, p in parity.check(["deploy"], spec_dir=spec)]
         self.assertTrue(any(p.startswith("REFUSAL [deploy] DEPLOY-PROFILE") for p in problems), problems)
         self.assertIn("committed but not written: deploy/compose.yaml", problems)

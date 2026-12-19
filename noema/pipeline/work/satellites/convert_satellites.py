@@ -1139,8 +1139,8 @@ def convert_deploy(stats):
     rationale = " ".join(f"{k}: {comments[k]}" for k in ["rollout"] + list(data.get("units", {})) if k in comments)
     defs = [instance_def("spec_deploy_profile", "SpecDeployProfile", profile,
                          "The deployment profile of the Strata stack (from specifications/deploy.jsonc). " + rationale)]
-    size = write_fragment(FRAGMENTS / "20-deploy.nl", [], [DEPLOY_TYPES], defs)
-    stats["deploy"] = {"source": str(DEPLOY_PROFILE), "fragment": "20-deploy.nl", "bytes": size,
+    size = write_fragment(FRAGMENTS / "21-deploy.nl", [], [DEPLOY_TYPES], defs)
+    stats["deploy"] = {"source": str(DEPLOY_PROFILE), "fragment": "21-deploy.nl", "bytes": size,
                        "converted": {"units": len(unit_terms)}}
 
 

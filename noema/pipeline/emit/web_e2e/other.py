@@ -653,7 +653,7 @@ def deploy_plan(spec: NativeSpec):
 
 def apply_deploy_profile(plan, profile):
     """specc deploy.rs apply_profile over the native profile
-    (20-deploy.nl). Returns the refusals specc reports as
+    (21-deploy.nl). Returns the refusals specc reports as
     deploy.profile-shape / deploy.profile-unit-unknown diagnostics."""
     if profile is None:
         return []
@@ -967,7 +967,7 @@ def emit_deploy(spec: NativeSpec, spec_hash=DEFAULT_SPEC_HASH):
     for unit in plan["units"]:
         files[f"deploy/kubernetes/{unit['zone']}/{unit['id']}.yaml"] = header + deploy_unit_manifest(plan, unit)
     if spec.deploy_profile() is None:
-        refusals = refusals + [("DEPLOY-PROFILE", "noema/spec/20-deploy.nl is absent: the units are emitted "
+        refusals = refusals + [("DEPLOY-PROFILE", "noema/spec/21-deploy.nl is absent: the units are emitted "
                                 "with the defaults (port 8080, progressDeadlineSeconds 600, no build block).")]
     if refusals:
         # A refused profile writes nothing, as specc refuses the whole run.

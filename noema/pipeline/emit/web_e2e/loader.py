@@ -187,10 +187,10 @@ class NativeSpec:
         return self.con_dict(value)
 
     def deploy_profile(self):
-        """The deployment profile (20-deploy.nl, $spec_deploy_profile) as
+        """The deployment profile (21-deploy.nl, $spec_deploy_profile) as
         a field dict with its units as field dicts, or None when the
         fragment is absent. Parsed on demand: no other area reads it."""
-        path = self.dir / "20-deploy.nl"
+        path = self.dir / "21-deploy.nl"
         if not path.exists():
             return None
         parsed = parse_file(path.read_text(encoding="utf-8"))
