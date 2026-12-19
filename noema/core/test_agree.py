@@ -32,5 +32,12 @@ class IntLiterals(unittest.TestCase):
         self.assertEqual(lit("200", "u8"), "lit(u8(200))")
 
 
+class StringLiterals(unittest.TestCase):
+    def test_control_characters_use_noemas_escapes(self):
+        # Noema reads \" \\ \n \r \t \xHH and nothing else (Noema/Lang/Term.lean); a \u{..}
+        # escape made the whole agreement run unreadable in wave 4.
+        self.assertEqual(agree.nl_str("a\x01\r\x7f\"\\\n\t"), '"a\\x01\\r\\x7f\\"\\\\\\n\\t"')
+
+
 if __name__ == "__main__":
     unittest.main()

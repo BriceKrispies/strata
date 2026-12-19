@@ -412,8 +412,11 @@ def nl_str(s):
             out.append("\\n")
         elif c == "\t":
             out.append("\\t")
-        elif ord(c) < 0x20:
-            out.append("\\u{%x}" % ord(c))
+        elif c == "\r":
+            out.append("\\r")
+        elif ord(c) < 0x20 or ord(c) == 0x7F:
+            # Noema's string escapes are \" \\ \n \r \t \xHH (Noema/Lang/Term.lean).
+            out.append("\\x%02x" % ord(c))
         else:
             out.append(c)
     out.append('"')
