@@ -20,7 +20,7 @@ States: **done**, **started**, **not started**, **owner** (waiting on an owner d
 | WG-7256 per-hole check | done (steps 1–3) | `noema/core/check.py` runs `noema-lang check` over the crate. `noema/core/agree.py` compares a filled definition with recorded kernel calls. `noema/core/record.sh` instruments the crate and records the calls; the corpus is in `noema/core/kernel/corpus/`. A seeded wrong fill fails both checks. |
 | WG-7250 agent hierarchy | dry run done | Wave 1: 6 Haiku fillers, a stacked gate run and a bottleneck report (`noema/core/kernel/waves/wave-01.md`). The three roles ran in one session, because a subagent cannot start subagents. |
 | WG-7259 kernel waves and swap-in | filling done; swap-in not started | Eight waves (`noema/core/kernel/waves/wave-01.md` .. `wave-08.md`) filled 1,116 of 1,119 holes; 3 are left, each blocked by design: D2 float text, a generic decoder nothing reaches, and serde's derived `Deserialize` (a generator rule still to write). `check.py kernel` passes. Agreement with recorded Rust calls: no value disagrees, and the whole transition path (`transition`, `decide_intent`, `World.step`, `summary.maintain`) agrees on 16 of 16 calls each. Many fills are unreadable to the gate (closure-holding receivers) or reached by no test, so they are checked only through callers or by type. Nothing is swapped in: the Rust kernel is still what runs. |
-| WG-7260 other pure crates | started | Sized by the generator: storage-api 129 holes, substrate 197, projections 28, verification 258, simulation 22, protocol 12, corpus 58, machine-store 5. The blocker they share is kernel types and functions used by name (`World`, `Transition`, `strata_kernel::..`): the generator is gaining rule `dependency-crate`, which reads a dependency crate under its own prefix and writes nothing of it. Most of projections and storage-api is the SQLite shell (`Connection`), which stays Rust. |
+| WG-7260 other pure crates | started | Generator rule `dependency-crate` (`30b9a91`) reads the kernel, and storage-api or substrate where needed, as dependencies; every skeleton type-checks with them. Skeletons in `noema/core/<crate>/`: substrate 208 holes (202 unblocked), protocol 12, verification 283 (129 unblocked; 151 behind the generic fixture helper `lean::id`), storage-api 179, projections 29. Not generated: simulation, corpus and machine-store, which depend on backend, runtime, postgres or sqlite (shell crates). Wave 9 is filling substrate and protocol (10 fillers). Substrate's calls are recorded (148 definitions, 1,530 calls). |
 
 ## Noema changes made for this work
 
@@ -74,3 +74,18 @@ These are general Noema capabilities, not Strata-specific, so they go to Noema b
 The decisions listed in the plan are still open: D1 and D2, which checks and claims may be dropped,
 the `AGENTS.md` rewrite, fillers running the agreement check, and the generator's home. One more was
 found during the work: how spec ids are namespaced in Noema (see Findings).
+
+Found since:
+
+- **Whether verification is ported at all.** Verification is the Lean differential-test harness. Its
+  pure part, 151 holes, waits on one generic fixture helper (`lean::id<T: TryFrom<String>>`), and the
+  rest runs Lean processes. Porting it needs dictionary passing or monomorphisation in the generator.
+- **storage-api's boundary.** 144 of its refusals are functions over `dyn Store` (the database). The
+  plan keeps the database in the Rust shell. This needs confirming, so that those functions stay Rust and
+  only the 179 pure holes are filled.
+- **Unicode version.** Noema's tables are Unicode 18; the Rust crates (`unicode-segmentation`,
+  `unicode-properties`) use older data. The emoji and grapheme fills agree on every recorded call, but
+  newer code points can differ.
+- **D2 now blocks a kernel hole:** `json.of_std`'s float arm, the text of a float in parsed JSON.
+- **D1 is visible in fills:** u64 counters are written as wrapping adds in some places and checked adds
+  in others.
