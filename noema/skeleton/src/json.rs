@@ -1,0 +1,592 @@
+//! serde JSON, written whole (rule `serialize-as-generated`, WG-7251).
+//!
+//! The kernel hashes and measures values through `serde_json` (`canon::hash_of`, `canonical_json`,
+//! `limits::encoded_len`). serde's derived encoding is a Rust convention, so it is written here, next
+//! to the Rust it mirrors. For every type whose Rust declaration derives `Serialize`, this writes
+//! `strata.kernel.json.<scope>.<Name>`: a function to the JSON tree `serde_json::to_value(v)` gives, as
+//! the specification's `Json` (`JNull | JBool | JNum | JStr | JList | JObject`). A `T: Serialize`
+//! parameter is that tree (rule `serialize-as-json`), so `canon::hash_of(&x)` is
+//! `hash_of(json.<T>(x))`.
+//!
+//! The serde attributes the crates use are read: `rename` (fields and variants), `rename_all`
+//! (`kebab-case`, `snake_case`, `lowercase`, `UPPERCASE` on variants), `skip_serializing_if =
+//! "Option::is_none"`, `transparent`, `into = "String"` (a newtype of `String`, whose `into` is the
+//! inner text) and `tag` (internal tagging). Enums are otherwise externally tagged.
+//!
+//! - An object's keys are sorted, as `serde_json::Map` is without `preserve_order` (the workspace does
+//!   not enable it). `serde_json::to_string` of a struct writes its fields in declaration order; only
+//!   its length is read in the kernel, and the length does not depend on the order.
+//! - A map's keys are the text of a string key or the decimal of an integer key (`json.key`); any
+//!   other key fails, as `serde_json` does.
+//! - Floats (D2) and `bytes` are refused, and so is a type with an attribute not listed above.
+//!
+//! `json.text` is `serde_json`'s compact text of a tree: `"` and `\` escaped, `\b \f \n \r \t`, and
+//! the other controls as `\u00xx` in lowercase hex.
+
+use crate::debug::{split_top, NlType};
+use std::collections::BTreeMap;
+
+const J: &str = "strata.kernel.json";
+const JT: &str = "adt(strata.types.Json, [])";
+const UUID: &str = "strata.types.Uuid";
+const JSON: &str = "strata.types.Json";
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum SFields {
+    Unit,
+    Tuple(usize),
+    /// Per field: its JSON name and whether `None` is skipped.
+    Named(Vec<(String, bool)>),
+}
+
+#[derive(Clone, Debug)]
+pub struct SerdeShape {
+    pub serialize: bool,
+    /// Why the shape cannot be encoded, if an attribute is outside the subset.
+    pub unsupported: Option<String>,
+    /// `transparent` or `into = "String"`: the single field's encoding.
+    pub transparent: bool,
+    pub tag: Option<String>,
+    pub is_enum: bool,
+    /// Per variant (one for a struct): its JSON name and fields.
+    pub variants: Vec<(String, SFields)>,
+}
+
+#[derive(Default)]
+struct Attrs {
+    rename: Option<String>,
+    rename_all: Option<String>,
+    tag: Option<String>,
+    transparent: bool,
+    into_string: bool,
+    skip_none: bool,
+    unsupported: Vec<String>,
+}
+
+fn attrs(list: &[syn::Attribute]) -> Attrs {
+    let mut a = Attrs::default();
+    for at in list.iter().filter(|x| x.path().is_ident("serde")) {
+        let _ = at.parse_nested_meta(|m| {
+            let key = m.path.get_ident().map(|i| i.to_string()).unwrap_or_default();
+            let value = || -> Option<String> { m.value().ok()?.parse::<syn::LitStr>().ok().map(|s| s.value()) };
+            match key.as_str() {
+                "rename" => a.rename = value(),
+                "rename_all" => a.rename_all = value(),
+                "tag" => a.tag = value(),
+                "transparent" => a.transparent = true,
+                "into" => {
+                    if value().as_deref() == Some("String") {
+                        a.into_string = true
+                    } else {
+                        a.unsupported.push("into".into())
+                    }
+                }
+                "skip_serializing_if" => {
+                    if value().as_deref() == Some("Option::is_none") {
+                        a.skip_none = true
+                    } else {
+                        a.unsupported.push("skip_serializing_if".into())
+                    }
+                }
+                // Decoding only.
+                "default" | "deserialize_with" | "try_from" | "deny_unknown_fields" => {
+                    let _ = value();
+                }
+                other => {
+                    let _ = value();
+                    a.unsupported.push(other.to_string())
+                }
+            }
+            Ok(())
+        });
+    }
+    a
+}
+
+fn derives(list: &[syn::Attribute], name: &str) -> bool {
+    list.iter().any(|a| {
+        a.path().is_ident("derive") && {
+            let mut found = false;
+            let _ = a.parse_nested_meta(|m| {
+                if m.path.segments.last().is_some_and(|s| s.ident == name) {
+                    found = true;
+                }
+                Ok(())
+            });
+            found
+        }
+    })
+}
+
+fn rename_case(name: &str, rule: &str) -> Option<String> {
+    let words = || {
+        let mut w = String::new();
+        for (i, c) in name.chars().enumerate() {
+            if c.is_uppercase() && i > 0 {
+                w.push('\u{0}');
+            }
+            w.extend(c.to_lowercase());
+        }
+        w
+    };
+    Some(match rule {
+        "kebab-case" => words().replace('\u{0}', "-"),
+        "snake_case" => words().replace('\u{0}', "_"),
+        "lowercase" => name.to_lowercase(),
+        "UPPERCASE" => name.to_uppercase(),
+        _ => return None,
+    })
+}
+
+fn sfields(f: &syn::Fields, unsupported: &mut Vec<String>) -> SFields {
+    match f {
+        syn::Fields::Unit => SFields::Unit,
+        syn::Fields::Unnamed(u) => {
+            for fl in &u.unnamed {
+                unsupported.extend(attrs(&fl.attrs).unsupported);
+            }
+            SFields::Tuple(u.unnamed.len())
+        }
+        syn::Fields::Named(n) => SFields::Named(
+            n.named
+                .iter()
+                .map(|fl| {
+                    let a = attrs(&fl.attrs);
+                    unsupported.extend(a.unsupported.iter().cloned());
+                    (a.rename.unwrap_or_else(|| fl.ident.as_ref().unwrap().to_string()), a.skip_none)
+                })
+                .collect(),
+        ),
+    }
+}
+
+/// The serde shape of a struct or enum item.
+pub fn shape_of(item: &syn::Item) -> Option<(String, SerdeShape)> {
+    let mut unsupported = vec![];
+    let (name, ia, is_enum, variants) = match item {
+        syn::Item::Struct(s) => {
+            let ia = attrs(&s.attrs);
+            let f = sfields(&s.fields, &mut unsupported);
+            (s.ident.to_string(), ia, false, vec![(s.ident.to_string(), f)])
+        }
+        syn::Item::Enum(e) => {
+            let ia = attrs(&e.attrs);
+            let mut vs = vec![];
+            for v in &e.variants {
+                let va = attrs(&v.attrs);
+                unsupported.extend(va.unsupported.iter().cloned());
+                let base = v.ident.to_string();
+                let jname = match (&va.rename, &ia.rename_all) {
+                    (Some(r), _) => r.clone(),
+                    (None, Some(rule)) => rename_case(&base, rule).unwrap_or_else(|| {
+                        unsupported.push(format!("rename_all = {rule}"));
+                        base.clone()
+                    }),
+                    (None, None) => base.clone(),
+                };
+                vs.push((jname, sfields(&v.fields, &mut unsupported)));
+            }
+            (e.ident.to_string(), ia, true, vs)
+        }
+        _ => return None,
+    };
+    let attrs_item = match item {
+        syn::Item::Struct(s) => &s.attrs,
+        syn::Item::Enum(e) => &e.attrs,
+        _ => unreachable!(),
+    };
+    unsupported.extend(ia.unsupported.iter().cloned());
+    if !is_enum && ia.rename_all.is_some() {
+        unsupported.push("rename_all on a struct".into());
+    }
+    unsupported.sort();
+    unsupported.dedup();
+    Some((
+        name,
+        SerdeShape {
+            serialize: derives(attrs_item, "Serialize"),
+            unsupported: if unsupported.is_empty() { None } else { Some(unsupported.join(", ")) },
+            transparent: ia.transparent || ia.into_string,
+            tag: ia.tag,
+            is_enum,
+            variants,
+        },
+    ))
+}
+
+fn s(text: &str) -> String {
+    format!("lit(str(\"{}\"))", text.replace('\\', "\\\\").replace('"', "\\\""))
+}
+fn jcon(c: &str, args: &[String]) -> String {
+    format!("con({JSON}, [], '{c}', [{}])", args.join(", "))
+}
+fn empty_obj() -> String {
+    format!("ref(std.map.empty, [str, {JT}])")
+}
+fn insert(m: &str, k: &str, v: &str) -> String {
+    format!("app(app(app(app(ref(std.map.insert, [str, {JT}]), cmp(str)), {m}), {}), {v})", s(k))
+}
+fn list(items: &[String]) -> String {
+    let arr = items.iter().fold(format!("prim(arrEmpty({JT}), [])"), |acc, x| format!("prim(arrPush({JT}), [{acc}, {x}])"));
+    jcon("JList", &[arr])
+}
+
+pub fn fn_id(type_id: &str) -> String {
+    let rest = type_id.strip_prefix("strata.").unwrap_or(type_id);
+    let rest = rest.strip_prefix("kernel.").unwrap_or(rest);
+    format!("{J}.{rest}")
+}
+
+struct Gen<'a> {
+    known: &'a BTreeMap<String, usize>,
+}
+
+impl Gen<'_> {
+    /// The encoder of a Noema type, as a term of type `T -> Json`.
+    fn fun(&self, ty: &str, env: &BTreeMap<String, String>) -> Result<String, String> {
+        let ty = ty.trim();
+        if let Some(f) = env.get(ty) {
+            return Ok(f.clone());
+        }
+        let (head, args) = match ty.split_once('(') {
+            Some((h, a)) => (h, split_top(&a[..a.len() - 1], ',').into_iter().map(|x| x.trim().to_string()).collect::<Vec<_>>()),
+            None => (ty, vec![]),
+        };
+        let prim = |p: &str| format!("ref({J}.{p})");
+        Ok(match (head, args.as_slice()) {
+            ("str", []) => prim("str"),
+            ("char", []) => prim("char"),
+            ("bool", []) => prim("bool"),
+            ("unit", []) => prim("unit"),
+            ("int", []) => prim("int"),
+            (w @ ("u8" | "u16" | "u32" | "u64" | "u128" | "i8" | "i16" | "i32" | "i64" | "i128"), []) => format!("ref({J}.{w})"),
+            ("f32" | "f64", []) => return Err("a float (D2)".into()),
+            ("array", [t]) => format!("app(ref({J}.array, [{t}]), {})", self.fun(t, env)?),
+            ("option", [t]) => format!("app(ref({J}.option, [{t}]), {})", self.fun(t, env)?),
+            ("set", [t]) => format!("app(ref({J}.set, [{t}]), {})", self.fun(t, env)?),
+            ("map", [k, v]) => format!("app(app(ref({J}.map, [{k}, {v}]), {}), {})", self.fun(k, env)?, self.fun(v, env)?),
+            ("tuple", ts) if (2..=5).contains(&ts.len()) => {
+                let mut f = format!("ref({J}.tuple{}, [{}])", ts.len(), ts.join(", "));
+                for t in ts {
+                    f = format!("app({f}, {})", self.fun(t, env)?);
+                }
+                f
+            }
+            ("adt", [id, targs]) => {
+                let targs: Vec<String> = split_top(targs.trim().trim_start_matches('[').trim_end_matches(']'), ',').into_iter().map(|x| x.trim().to_string()).collect();
+                if id == JSON {
+                    return Ok(prim("identity"));
+                }
+                if self.known.get(id.as_str()) != Some(&targs.len()) {
+                    return Err(format!("{id} has no JSON encoder"));
+                }
+                let mut f = if targs.is_empty() { format!("ref({})", fn_id(id)) } else { format!("ref({}, [{}])", fn_id(id), targs.join(", ")) };
+                for t in &targs {
+                    f = format!("app({f}, {})", self.fun(t, env)?);
+                }
+                f
+            }
+            _ => return Err(format!("the type {ty}")),
+        })
+    }
+}
+
+/// An object from `fields` (name, skip-none, encoder, variable) on top of `base`. Each step is bound
+/// to a name (`O1`, `O2`, ..), so a skipped field's two arms share the object so far: written inline,
+/// the text would double with every `Option` field.
+fn object(base: String, fields: &[(String, bool, String, String)]) -> String {
+    let mut binds = vec![format!("O0 is {base}")];
+    for (i, (name, skip, enc, v)) in fields.iter().enumerate() {
+        let prev = format!("O{i}");
+        let step = if *skip {
+            format!("case({v}, [[] => {prev}, [X] => {}])", insert(&prev, name, &format!("app({enc}, X)")))
+        } else {
+            insert(&prev, name, &format!("app({enc}, {v})"))
+        };
+        binds.push(format!("O{} is {step}", i + 1));
+    }
+    format!("({}, {})", binds.join(", "), jcon("JObject", &[format!("O{}", fields.len())]))
+}
+
+fn type_fn(t: &NlType, r: &SerdeShape, known: &BTreeMap<String, usize>) -> Result<String, String> {
+    if !r.serialize {
+        return Err("its Rust declaration derives no Serialize".into());
+    }
+    if let Some(u) = &r.unsupported {
+        return Err(format!("the serde attributes {u}"));
+    }
+    if r.variants.len() != t.ctors.len() {
+        return Err(format!("{} Rust variants, {} Noema constructors", r.variants.len(), t.ctors.len()));
+    }
+    let full = format!("{}.{}", t.module, t.name);
+    let id = fn_id(&full);
+    let local = id.strip_prefix(&format!("{J}.")).unwrap();
+    let pvars: Vec<String> = t.params.iter().map(|p| format!("E{p}")).collect();
+    let env: BTreeMap<String, String> = t.params.iter().cloned().zip(pvars.iter().cloned()).collect();
+    let self_ty = format!("adt({full}, [{}])", t.params.join(", "));
+    let mut ty = format!("arrow({self_ty}, [], {JT})");
+    for p in t.params.iter().rev() {
+        ty = format!("arrow(arrow({p}, [], {JT}), [], {ty})");
+    }
+    let head = if t.params.is_empty() { format!("${local}") } else { format!("${local}({})", t.params.join(", ")) };
+    let mut out = format!("def {head} :: {ty}.\n");
+    let g = Gen { known };
+    for ((cname, ftys), (jname, fields)) in t.ctors.iter().zip(&r.variants) {
+        let fvars: Vec<String> = (1..=ftys.len()).map(|i| format!("F{i}")).collect();
+        // Per field: the encoder, of the option's element where `None` is skipped.
+        let mut encs = vec![];
+        let skips: Vec<bool> = match fields {
+            SFields::Named(ns) if ns.len() == ftys.len() => ns.iter().map(|n| n.1).collect(),
+            _ => vec![false; ftys.len()],
+        };
+        for (fty, skip) in ftys.iter().zip(&skips) {
+            let fty = fty.trim();
+            let enc_ty = if *skip {
+                fty.strip_prefix("option(").and_then(|x| x.strip_suffix(')')).ok_or_else(|| format!("a skipped field of type {fty}"))?
+            } else {
+                fty
+            };
+            encs.push(g.fun(enc_ty, &env)?);
+        }
+        let shown: Vec<String> = encs.iter().zip(&fvars).map(|(e, v)| format!("app({e}, {v})")).collect();
+        // The content of the variant (or the struct), as serde writes it untagged.
+        let content = match fields {
+            SFields::Unit if ftys.is_empty() => None,
+            SFields::Named(ns) if ns.is_empty() && ftys.is_empty() => Some(jcon("JObject", &[empty_obj()])),
+            SFields::Tuple(1) if ftys.len() == 1 => Some(shown[0].clone()),
+            SFields::Tuple(n) if *n == ftys.len() && *n > 1 => Some(list(&shown)),
+            SFields::Named(ns) if ns.len() == ftys.len() => {
+                let fs: Vec<(String, bool, String, String)> =
+                    ns.iter().zip(&encs).zip(&fvars).map(|(((n, sk), e), v)| (n.clone(), *sk, e.clone(), v.clone())).collect();
+                Some(object(empty_obj(), &fs))
+            }
+            other => return Err(format!("variant {jname} is {other:?} in Rust and has {} fields in Noema", ftys.len())),
+        };
+        let body = if r.transparent {
+            if ftys.len() != 1 {
+                return Err("a transparent type without exactly one field".into());
+            }
+            shown[0].clone()
+        } else if !r.is_enum {
+            content.unwrap_or_else(|| jcon("JNull", &[]))
+        } else if let Some(tag) = &r.tag {
+            match (fields, content) {
+                (_, None) => jcon("JObject", &[insert(&empty_obj(), tag, &jcon("JStr", &[s(jname)]))]),
+                (SFields::Named(ns), Some(_)) => {
+                    let fs: Vec<(String, bool, String, String)> =
+                        ns.iter().zip(&encs).zip(&fvars).map(|(((n, sk), e), v)| (n.clone(), *sk, e.clone(), v.clone())).collect();
+                    object(insert(&empty_obj(), tag, &jcon("JStr", &[s(jname)])), &fs)
+                }
+                (SFields::Tuple(1), Some(c)) => format!("app(app(app(ref({J}.tagged), {}), {}), {c})", s(tag), s(jname)),
+                _ => return Err(format!("the internally tagged tuple variant {jname}")),
+            }
+        } else {
+            match content {
+                None => jcon("JStr", &[s(jname)]),
+                Some(c) => jcon("JObject", &[insert(&empty_obj(), jname, &c)]),
+            }
+        };
+        let mut args: Vec<String> = pvars.clone();
+        args.push(format!("{cname}({})", fvars.join(", ")));
+        out += &format!("${local}({}) := {body}.\n", args.join(", "));
+    }
+    Ok(out)
+}
+
+fn helpers() -> String {
+    let num = |x: &str| jcon("JNum", &[format!("prim(strOfInt, [{x}])")]);
+    let mut o = String::new();
+    o += &format!("def $identity :: arrow({JT}, [], {JT}).\n$identity(V) := V.\n");
+    o += &format!("def $str :: arrow(str, [], {JT}).\n$str(S) := {}.\n", jcon("JStr", &["S".into()]));
+    o += &format!(
+        "def $char :: arrow(char, [], {JT}).\n$char(C) := {}.\n",
+        jcon("JStr", &["app(ref(std.unicode.encode), prim(arrPush(int), [prim(arrEmpty(int), []), app(ref(std.char.code), C)]))".into()])
+    );
+    o += &format!("def $bool :: arrow(bool, [], {JT}).\n$bool(B) := {}.\n", jcon("JBool", &["B".into()]));
+    o += &format!("def $unit :: arrow(unit, [], {JT}).\n$unit(U) := {}.\n", jcon("JNull", &[]));
+    o += &format!("def $int :: arrow(int, [], {JT}).\n$int(N) := {}.\n", num("N"));
+    for w in ["u8", "u16", "u32", "u64", "u128", "i8", "i16", "i32", "i64", "i128"] {
+        o += &format!("def ${w} :: arrow({w}, [], {JT}).\n${w}(N) := {}.\n", num(&format!("prim(iToInt({w}), [N])")));
+    }
+    o += &format!(
+        "def $array(A) :: arrow(arrow(A, [], {JT}), [], arrow(array(A), [], {JT})).\n$array(F, Xs) := {}.\n",
+        jcon("JList", &[format!("prim(arrMap(A, {JT}), [Xs, F])")])
+    );
+    o += &format!(
+        "def $set(A) :: arrow(arrow(A, [], {JT}), [], arrow(set(A), [], {JT})).\n$set(F, S) := {}.\n",
+        jcon("JList", &[format!("prim(arrMap(A, {JT}), [app(ref(std.set.elements, [A]), S), F])")])
+    );
+    o += &format!(
+        "def $option(A) :: arrow(arrow(A, [], {JT}), [], arrow(option(A), [], {JT})).\n$option(F, O) := case(O, [[] => {}, [X] => app(F, X)]).\n",
+        jcon("JNull", &[])
+    );
+    // A map key: the text of a string, the decimal of a number; serde_json refuses any other key.
+    o += &format!(
+        "def $key :: arrow({JT}, [], str).\n$key(J) := case(J, [[] => fail(str, \"key must be a string\"), [B] => fail(str, \"key must be a string\"), [N] => N, [S] => S, [L] => fail(str, \"key must be a string\"), [M] => fail(str, \"key must be a string\")]).\n"
+    );
+    o += &format!(
+        "def $map(K, V) :: arrow(arrow(K, [], {JT}), [], arrow(arrow(V, [], {JT}), [], arrow(map(K, V), [], {JT}))).\n$map(FK, FV, M) := {}.\n",
+        jcon(
+            "JObject",
+            &[format!(
+                "prim(arrFold(tuple(K, V), map(str, {JT})), [app(ref(std.map.entries, [K, V]), M), {}, fn(M1, Acc, map(str, {JT}), [], arrow(tuple(K, V), [], map(str, {JT})), fn(M2, E, tuple(K, V), [], map(str, {JT}), case(E, [[Q, W] => app(app(app(app(ref(std.map.insert, [str, {JT}]), cmp(str)), Acc), app(ref({J}.key), app(FK, Q))), app(FV, W))])))])",
+                empty_obj()
+            )]
+        )
+    );
+    for n in 2..=5usize {
+        let vs: Vec<String> = (1..=n).map(|i| format!("T{i}")).collect();
+        let fs: Vec<String> = (1..=n).map(|i| format!("G{i}")).collect();
+        let xs: Vec<String> = (1..=n).map(|i| format!("X{i}")).collect();
+        let mut ty = format!("arrow(tuple({}), [], {JT})", vs.join(", "));
+        for v in vs.iter().rev() {
+            ty = format!("arrow(arrow({v}, [], {JT}), [], {ty})");
+        }
+        let items: Vec<String> = (0..n).map(|i| format!("app({}, {})", fs[i], xs[i])).collect();
+        o += &format!("def $tuple{n}({}) :: {ty}.\n", vs.join(", "));
+        o += &format!("$tuple{n}({}, P) := case(P, [[{}] => {}]).\n", fs.join(", "), xs.join(", "), list(&items));
+    }
+    // An internally tagged newtype variant: the tag joins the inner object.
+    o += &format!(
+        "def $tagged :: arrow(str, [], arrow(str, [], arrow({JT}, [], {JT}))).\n$tagged(Tag, Name, J) := case(J, [[] => fail({JT}, \"cannot serialize tagged newtype variant containing null\"), [B] => fail({JT}, \"cannot serialize tagged newtype variant\"), [N] => fail({JT}, \"cannot serialize tagged newtype variant\"), [S] => fail({JT}, \"cannot serialize tagged newtype variant\"), [L] => fail({JT}, \"cannot serialize tagged newtype variant\"), [M] => {}]).\n",
+        jcon("JObject", &[format!("app(app(app(app(ref(std.map.insert, [str, {JT}]), cmp(str)), M), Tag), {})", jcon("JStr", &["Name".into()]))])
+    );
+    // serde_json's compact text.
+    let hex = "fn(Hex, N, int, [], str, ( prim(intLt, [N, lit(int(10))]) -> prim(strOfInt, [N]) ; app(ref(std.unicode.encode), prim(arrPush(int), [prim(arrEmpty(int), []), prim(intAdd, [N, lit(int(87))])])) ))";
+    o += "def $escape :: arrow(str, [], str).\n";
+    o += &format!(
+        "$escape(S) := prim(arrFold(char, str), [app(ref(std.str.chars), S), lit(str(\"\")), fn(S1, Acc, str, [], arrow(char, [], str), fn(S2, C, char, [], str, (K is app(ref(std.char.code), C), prim(strAppend, [Acc, ( prim(intEq, [K, lit(int(34))]) -> lit(str(\"\\\\\\\"\")) ; ( prim(intEq, [K, lit(int(92))]) -> lit(str(\"\\\\\\\\\")) ; ( prim(intEq, [K, lit(int(8))]) -> lit(str(\"\\\\b\")) ; ( prim(intEq, [K, lit(int(12))]) -> lit(str(\"\\\\f\")) ; ( prim(intEq, [K, lit(int(10))]) -> lit(str(\"\\\\n\")) ; ( prim(intEq, [K, lit(int(13))]) -> lit(str(\"\\\\r\")) ; ( prim(intEq, [K, lit(int(9))]) -> lit(str(\"\\\\t\")) ; ( prim(intLt, [K, lit(int(32))]) -> prim(strAppend, [prim(strAppend, [lit(str(\"\\\\u00\")), app({hex}, prim(intDiv, [K, lit(int(16))]))]), app({hex}, prim(intMod, [K, lit(int(16))]))]) ; app(ref(std.unicode.encode), prim(arrPush(int), [prim(arrEmpty(int), []), K])) ) ) ) ) ) ) ) )]))))]).\n"
+    );
+    let join = |xs: &str, elem: &str, f: &str| {
+        format!(
+            "case(prim(arrFold({elem}, option(str)), [{xs}, con(std.Option, [str], 'None', []), fn(J1, Acc, option(str), [], arrow({elem}, [], option(str)), fn(J2, X, {elem}, [], option(str), (Y is {f}, case(Acc, [[] => con(std.Option, [str], 'Some', [Y]), [A] => con(std.Option, [str], 'Some', [prim(strAppend, [prim(strAppend, [A, lit(str(\",\"))]), Y])])]))))]), [[] => lit(str(\"\")), [T] => T])"
+        )
+    };
+    o += &format!("def $text :: arrow({JT}, [], str).\n");
+    o += "$text(JNull()) := lit(str(\"null\")).\n";
+    o += "$text(JBool(B)) := ( B -> lit(str(\"true\")) ; lit(str(\"false\")) ).\n";
+    o += "$text(JNum(N)) := N.\n";
+    o += &format!("$text(JStr(S)) := prim(strAppend, [prim(strAppend, [lit(str(\"\\\"\")), app(ref({J}.escape), S)]), lit(str(\"\\\"\"))]).\n");
+    o += &format!(
+        "$text(JList(L)) := prim(strAppend, [prim(strAppend, [lit(str(\"[\")), {}]), lit(str(\"]\"))]).\n",
+        join("L", JT, &format!("app(ref({J}.text), X)"))
+    );
+    o += &format!(
+        "$text(JObject(M)) := prim(strAppend, [prim(strAppend, [lit(str(\"{{\")), {}]), lit(str(\"}}\"))]).\n",
+        join(
+            &format!("app(ref(std.map.entries, [str, {JT}]), M)"),
+            &format!("tuple(str, {JT})"),
+            &format!("case(X, [[Q, W] => prim(strAppend, [prim(strAppend, [app(ref({J}.text), app(ref({J}.str), Q)), lit(str(\":\"))]), app(ref({J}.text), W)])])")
+        )
+    );
+    o
+}
+
+/// The module's text and the types left without an encoder, with the reason.
+pub fn module(types: &[NlType], rust: &BTreeMap<String, SerdeShape>) -> (String, Vec<(String, String)>) {
+    let mut known: BTreeMap<String, usize> = types
+        .iter()
+        .filter(|t| rust.get(&format!("{}.{}", t.module, t.name)).is_some_and(|r| r.serialize))
+        .map(|t| (format!("{}.{}", t.module, t.name), t.params.len()))
+        .collect();
+    let uuid = types.iter().any(|t| t.module == "strata.types" && t.name == "Uuid");
+    if uuid {
+        known.insert(UUID.into(), 0);
+    }
+    let mut texts: BTreeMap<String, String> = BTreeMap::new();
+    let mut refused: BTreeMap<String, String> = BTreeMap::new();
+    loop {
+        texts.clear();
+        let mut dropped = false;
+        for t in types {
+            let full = format!("{}.{}", t.module, t.name);
+            if full == UUID || full == JSON {
+                continue;
+            }
+            let Some(r) = rust.get(&full) else { continue };
+            if !known.contains_key(&full) {
+                refused.entry(full).or_insert_with(|| "its Rust declaration derives no Serialize".into());
+                continue;
+            }
+            match type_fn(t, r, &known) {
+                Ok(text) => {
+                    texts.insert(full, text);
+                }
+                Err(e) => {
+                    known.remove(&full);
+                    refused.insert(full, e);
+                    dropped = true;
+                }
+            }
+        }
+        if !dropped {
+            break;
+        }
+    }
+    let mut out = format!("module {J}.\n\n");
+    out += &helpers();
+    out += "\n";
+    if uuid {
+        out += &format!("def $types.Uuid :: arrow(adt({UUID}, []), [], {JT}).\n$types.Uuid(Uuid(V)) := {}.\n\n", jcon("JStr", &["V".into()]));
+    }
+    for text in texts.values() {
+        out += text;
+        out += "\n";
+    }
+    let refused = refused.into_iter().filter(|(k, _)| !texts.contains_key(k)).collect();
+    (out, refused)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::debug::nl_types;
+
+    fn shapes(srcs: &[&str]) -> BTreeMap<String, SerdeShape> {
+        srcs.iter()
+            .map(|src| {
+                let (n, s) = shape_of(&syn::parse_str(src).unwrap()).unwrap();
+                (format!("strata.types.{n}"), s)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn attributes_choose_the_encoding() {
+        let text = "module strata.types.\ntype $Kind :: Load() | BulkDelete().\ntype $Row :: Row(id: str, note: option(str)).\ntype $Shape :: Circle(r: u32) | Dot().\n";
+        let rust = shapes(&[
+            "#[derive(Serialize)] #[serde(rename_all = \"kebab-case\")] enum Kind { Load, BulkDelete }",
+            "#[derive(Serialize)] struct Row { #[serde(rename = \"row-id\")] id: String, #[serde(default, skip_serializing_if = \"Option::is_none\")] note: Option<String> }",
+            "#[derive(Serialize)] #[serde(tag = \"type\")] enum Shape { Circle { r: u32 }, Dot }",
+        ]);
+        let (m, refused) = module(&nl_types(text), &rust);
+        assert!(refused.is_empty(), "{refused:?}");
+        assert!(m.contains("$types.Kind(BulkDelete()) := con(strata.types.Json, [], 'JStr', [lit(str(\"bulk-delete\"))])."));
+        assert!(m.contains("lit(str(\"row-id\"))"));
+        assert!(m.contains("case(F2, [[] => O1,"));
+        assert!(m.contains("lit(str(\"type\"))), con(strata.types.Json, [], 'JStr', [lit(str(\"Dot\"))])"));
+    }
+
+    #[test]
+    fn optional_fields_do_not_double_the_text() {
+        let n = 40;
+        let fields: Vec<String> = (0..n).map(|i| format!("f{i}: option(u8)")).collect();
+        let text = format!("module strata.types.\ntype $Wide :: Wide({}).\n", fields.join(", "));
+        let rust_fields: Vec<String> =
+            (0..n).map(|i| format!("#[serde(default, skip_serializing_if = \"Option::is_none\")] f{i}: Option<u8>")).collect();
+        let rust = shapes(&[&format!("#[derive(Serialize)] struct Wide {{ {} }}", rust_fields.join(", "))]);
+        let (m, refused) = module(&nl_types(&text), &rust);
+        assert!(refused.is_empty(), "{refused:?}");
+        // Linear in the fields: each adds a bounded amount of text.
+        assert!(m.len() < helpers().len() + 400 * n, "{} bytes", m.len());
+    }
+
+    #[test]
+    fn an_unknown_attribute_is_refused() {
+        let text = "module strata.types.\ntype $A :: A(x: u32).\n";
+        let rust = shapes(&["#[derive(Serialize)] #[serde(flatten)] struct A { x: u32 }"]);
+        let (_, refused) = module(&nl_types(text), &rust);
+        assert_eq!(refused.len(), 1);
+        assert!(refused[0].1.contains("flatten"), "{refused:?}");
+    }
+}

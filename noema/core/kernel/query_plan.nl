@@ -487,7 +487,7 @@ $start_of(Order, Cursor) := case(Cursor, [[] => con(std.Option, [adt(strata.kern
 note $start_of :: doc("rust crates/kernel/src/query_plan.rs:1099-1108 query_plan::start_of").
 
 def $stat_key :: arrow(adt(strata.types.Value, []), [], option(str)).
-$stat_key(Value) := (Key is app(ref(strata.kernel.canon.canonical_json, [adt(strata.types.Value, [])]), Value), ( prim(intLe, [prim(strByteLen, [Key]), app(ref(strata.kernel.query_plan.INDEX_KEY_BYTES), lit(unit))]) -> con(std.Option, [str], 'Some', [Key]) ; con(std.Option, [str], 'None', []) )).
+$stat_key(Value) := (Key is app(ref(strata.kernel.canon.canonical_json), app(ref(strata.kernel.json.types.Value), Value)), ( prim(intLe, [prim(strByteLen, [Key]), app(ref(strata.kernel.query_plan.INDEX_KEY_BYTES), lit(unit))]) -> con(std.Option, [str], 'Some', [Key]) ; con(std.Option, [str], 'None', []) )).
 note $stat_key :: doc("rust crates/kernel/src/query_plan.rs:2139-2142 query_plan::stat_key -- The key a value is counted under: its canonical JSON, or `None` when that is longer than the index key limit (such a value makes its record present but is no distinct value).").
 
 def $stat_values :: arrow(option(adt(strata.types.Value, [])), [], option(array(adt(strata.types.Value, [])))).

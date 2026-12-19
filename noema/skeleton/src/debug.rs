@@ -85,7 +85,7 @@ pub struct NlType {
 }
 
 /// Split at `sep` outside brackets and quotes.
-fn split_top(s: &str, sep: char) -> Vec<String> {
+pub fn split_top(s: &str, sep: char) -> Vec<String> {
     let (mut depth, mut quote, mut cur, mut out) = (0i32, false, String::new(), Vec::new());
     for c in s.chars() {
         match c {

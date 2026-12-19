@@ -10,6 +10,9 @@ its fresh output must be merged with the filled files, not written over them. Fo
   single `$f(..) := hole(..).` equation;
 - otherwise the new skeleton's equations are taken, so a new rule reaches every unfilled hole.
 
+A file whose new skeleton has no hole at all (`model.nl`, `debug.nl`, `json.nl`: written whole by the
+generator) is taken as it is: nothing in it was a hole, so nothing in it is a fill to keep.
+
 Types, derives, notes and signatures always come from the new skeleton, as do holes.json,
 refusals.json and summary.json. A definition the current files fill but the new skeleton does not
 declare is an error: nothing is written.
@@ -97,8 +100,12 @@ def main(argv=None):
     for f in sorted(src.glob("*.nl")):
         cur = dst / f.name
         old = cur.read_text(encoding="utf-8") if cur.exists() else ""
+        new = f.read_text(encoding="utf-8")
+        if ":= hole(" not in new:
+            results[f.name] = new
+            continue
         try:
-            text, k = merge(old, f.read_text(encoding="utf-8"))
+            text, k = merge(old, new)
         except ValueError as e:
             print(f"reskeleton {args.crate}: {f.name}: {e}", file=sys.stderr)
             return 1

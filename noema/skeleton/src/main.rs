@@ -28,6 +28,7 @@ use syn::visit::Visit;
 mod instrument;
 mod model;
 mod debug;
+mod json;
 
 // ------------------------------------------------------------------------------------------------
 // arguments
@@ -941,6 +942,9 @@ fn read_generics(
     for name in order {
         let bs = &bounds[&name];
         let mut fn_arrow = None;
+        let named = |n: &str| bs.iter().any(|b| matches!(b, syn::TypeParamBound::Trait(t) if t.path.segments.last().is_some_and(|s| s.ident == n)));
+        // A value the function only serialises is its JSON tree (rule serialize-as-json).
+        let as_json = named("Serialize") && !named("Deserialize") && !named("DeserializeOwned");
         for b in bs {
             if let syn::TypeParamBound::Trait(t) = b {
                 let last = t.path.segments.last().unwrap();
@@ -971,6 +975,9 @@ fn read_generics(
         }
         if let Some(a) = fn_arrow {
             sc.fn_bounds.insert(name, a);
+        } else if as_json {
+            rules.insert("serialize-as-json".into());
+            sc.fn_bounds.insert(name, "adt(strata.types.Json, [])".into());
         } else {
             let v = format!("T{}", name);
             sc.generics.insert(name, v.clone());
@@ -2678,6 +2685,18 @@ fn main() {
     // Rust `{:?}` text for every type that derives Debug (rule debug-as-generated).
     {
         let mut shapes: BTreeMap<String, debug::RustShape> = BTreeMap::new();
+        let mut serde_shapes: BTreeMap<String, json::SerdeShape> = BTreeMap::new();
+        serde_shapes.insert(
+            "strata.types.Result".into(),
+            json::SerdeShape {
+                serialize: true,
+                unsupported: None,
+                transparent: false,
+                tag: None,
+                is_enum: true,
+                variants: vec![("Ok".into(), json::SFields::Tuple(1)), ("Err".into(), json::SFields::Tuple(1))],
+            },
+        );
         // The specification's `Result` is Rust's.
         shapes.insert(
             "strata.types.Result".into(),
@@ -2694,6 +2713,9 @@ fn main() {
                 if let Some((name, shape)) = debug::shape_of(item) {
                     shapes.entry(format!("strata.types.{name}")).or_insert(shape);
                 }
+                if let Some((name, shape)) = json::shape_of(item) {
+                    serde_shapes.entry(format!("strata.types.{name}")).or_insert(shape);
+                }
             }
         }
         for m in &modules {
@@ -2701,6 +2723,9 @@ fn main() {
             for item in &m.items {
                 if let Some((name, shape)) = debug::shape_of(item) {
                     shapes.insert(format!("{mid}.{name}"), shape);
+                }
+                if let Some((name, shape)) = json::shape_of(item) {
+                    serde_shapes.insert(format!("{mid}.{name}"), shape);
                 }
             }
         }
@@ -2725,6 +2750,19 @@ fn main() {
             });
         }
         files.insert("debug.nl".into(), text);
+        // serde's JSON tree for every type that derives Serialize (rule serialize-as-generated).
+        let (text, refused) = json::module(&types, &serde_shapes);
+        for (name, reason) in refused {
+            refusals.push(Refusal {
+                file: "noema/spec".into(),
+                line: 0,
+                item: name,
+                construct: "Serialize".into(),
+                class: "no-json".into(),
+                reason,
+            });
+        }
+        files.insert("json.nl".into(), text);
     }
 
     let mut holes: Vec<Hole> = defs

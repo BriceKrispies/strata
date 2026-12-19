@@ -136,3 +136,22 @@ text for every type that has one, generated and checked against Rust (`noema/cor
 - `{x:?}` of a `String` is `app(ref(strata.kernel.debug.str), X)`: it adds the quotes and escapes.
 - A type listed in `refusals.json` with class `no-debug` has no printer (no `Debug` in Rust, a float
   field, `bytes`): leave that hole and name it.
+
+## JSON and hashing (rules `serialize-as-generated`, `serialize-as-json`)
+
+serde JSON and SHA-256 are no longer reasons to leave a hole. `noema/core/kernel/json.nl` holds serde's
+JSON tree (the specification's `Json`) for every type that derives `Serialize`, checked against Rust by
+`noema/core/check_json.py`; `canon` is filled over it, and SHA-256 is `std.crypto.sha256_hex`.
+
+- `canon::hash_of(&x)` / `canonical_json(&x)`: pass the tree,
+  `app(ref(strata.kernel.canon.hash_of), app(ref(strata.kernel.json.types.Value), X))`. A kernel type:
+  `strata.kernel.json.<module>.<Name>`. Tuples: `json.tuple2`..`tuple5` with one encoder per element,
+  like `debug.tuple*` (`hash_of(&("strata-ledger-genesis", account))` is a `tuple2` of `json.str` and the
+  account's encoder).
+- `json!({...})` builds a `Json` directly: `con(strata.types.Json, [], 'JObject', [M])` from
+  `std.map.insert` with `cmp(str)`; numbers are `JNum` with their decimal text.
+- `serde_json::to_string(&x)` is `app(ref(strata.kernel.json.text), <tree>)`; its length (`.len()`) is
+  `prim(strByteLen, [..])`.
+- Json constructors, in order: `JNull | JBool(bool) | JNum(str) | JStr(str) | JList(array(Json)) |
+  JObject(map(str, Json))`.
+- Parsing JSON text (`serde_json::from_str`) has no translation yet: leave those holes.

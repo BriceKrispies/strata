@@ -14,12 +14,13 @@
     "mut-ref-as-value": 4,
     "mut-return-as-lens": 6,
     "mut-threading": 191,
+    "serialize-as-json": 2,
     "usize-as-int": 23
   },
   "layers": 37,
   "module_prefix": "strata.kernel",
   "modules": 57,
-  "refusals": 83,
+  "refusals": 214,
   "refusals_by_class": {
     "associated-type": 1,
     "fnmut": 1,
@@ -27,6 +28,7 @@
     "generic-trait-bound": 2,
     "macro": 2,
     "no-debug": 71,
+    "no-json": 131,
     "trait-impl": 3,
     "unknown-type": 1
   },

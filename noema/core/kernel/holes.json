@@ -12507,7 +12507,9 @@
     "layer": 13,
     "line": 11,
     "module": "canon",
-    "rules": [],
+    "rules": [
+      "serialize-as-json"
+    ],
     "rust": "canon::canonical_json",
     "scc": 765
   },
@@ -13142,7 +13144,9 @@
     "layer": 14,
     "line": 49,
     "module": "canon",
-    "rules": [],
+    "rules": [
+      "serialize-as-json"
+    ],
     "rust": "canon::hash_of",
     "scc": 791
   },
