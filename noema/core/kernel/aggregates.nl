@@ -40,11 +40,11 @@ $group_value(Key, At) := hole(option(adt(strata.types.Value, [])), "crates/kerne
 note $group_value :: doc("rust crates/kernel/src/aggregates.rs:149-153 aggregates::group_value [rules: usize-as-int] -- The value of the group field at `at` in a group key, `None` when the records of the group have none there.").
 
 def $groupable :: arrow(adt(strata.types.FieldType, []), [], bool).
-$groupable(Ty) := hole(bool, "crates/kernel/src/aggregates.rs:676").
+$groupable(Ty) := case(Ty, [[] => lit(bool(true)), [] => lit(bool(true)), [] => lit(bool(true)), [] => lit(bool(true)), [_, _] => lit(bool(true)), [_] => lit(bool(false)), [_, _, _] => lit(bool(false)), [] => lit(bool(true))]).
 note $groupable :: doc("rust crates/kernel/src/aggregates.rs:676-686 aggregates::groupable -- The type of a field is one a group can be made of: a single scalar value.").
 
 def $matches :: arrow(adt(strata.types.Value, []), [], arrow(adt(strata.types.Value, []), [], bool)).
-$matches(Have, Want) := hole(bool, "crates/kernel/src/aggregates.rs:123").
+$matches(Have, Want) := WantList is case(Want, [[] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(true))]), ( WantList -> app(app(eq(adt(strata.types.Value, [])), Have), Want) ; case(Have, [[] => app(app(eq(adt(strata.types.Value, [])), Have), Want), [_] => app(app(eq(adt(strata.types.Value, [])), Have), Want), [_] => app(app(eq(adt(strata.types.Value, [])), Have), Want), [_] => app(app(eq(adt(strata.types.Value, [])), Have), Want), [_] => app(app(eq(adt(strata.types.Value, [])), Have), Want), [_] => app(app(eq(adt(strata.types.Value, [])), Have), Want), [Items] => app(app(ref(std.array.any, [adt(strata.types.Value, [])]), app(eq(adt(strata.types.Value, [])), Want)), Items)]) ).
 note $matches :: doc("rust crates/kernel/src/aggregates.rs:123-128 aggregates::matches -- Whether a record's value matches a request filter value: equal, or, for a list field, holding it (the lookup by field of the storage contract).").
 
 def $named_field :: arrow(array(str), [], arrow(str, [], arrow(array(adt(strata.types.FieldId, [])), [], arrow(adt(strata.types.ObjectTypeDef, []), [], arrow(str, [], arrow(adt(strata.types.FieldId, []), [], arrow(arrow(adt(strata.types.FieldType, []), [], bool), [], array(str)))))))).
@@ -56,11 +56,11 @@ $needs(Schema, Request) := hole(array(adt(strata.types.StateNeed, [])), "crates/
 note $needs :: doc("rust crates/kernel/src/aggregates.rs:70-99 aggregates::needs -- The state an aggregate is expected to need: the records the record index holds for the values its filter names (AGG-2326), or else one window of the object type of the query, the same window a scan of a named query loads. A request the kernel will refuse needs nothing.").
 
 def $orderable :: arrow(adt(strata.types.FieldType, []), [], bool).
-$orderable(Ty) := hole(bool, "crates/kernel/src/aggregates.rs:671").
+$orderable(Ty) := case(Ty, [[] => lit(bool(true)), [] => lit(bool(true)), [] => lit(bool(false)), [] => lit(bool(true)), [_, _] => lit(bool(false)), [_] => lit(bool(false)), [_, _, _] => lit(bool(false)), [] => lit(bool(false))]).
 note $orderable :: doc("rust crates/kernel/src/aggregates.rs:671-673 aggregates::orderable -- The type of a field is one a minimum, a maximum or a top list can order.").
 
 def $plain :: arrow(adt(strata.types.Value, []), [], adt(strata.types.Json, [])).
-$plain(Value) := hole(adt(strata.types.Json, []), "crates/kernel/src/aggregates.rs:131").
+$plain(Value) := case(Value, [[] => con(strata.types.Json, [], 'JNull', []), [B] => con(strata.types.Json, [], 'JBool', [B]), [I] => con(strata.types.Json, [], 'JNum', [prim(strOfInt, [prim(iToInt(i64), [I])])]), [S] => con(strata.types.Json, [], 'JStr', [S]), [Tm] => con(strata.types.Json, [], 'JNum', [prim(strOfInt, [prim(iToInt(i64), [Tm])])]), [Id] => case(Id, [[R] => con(strata.types.Json, [], 'JNum', [prim(strOfInt, [prim(u64ToInt, [R])])])]), [Items] => con(strata.types.Json, [], 'JList', [prim(arrMap(adt(strata.types.Value, []), adt(strata.types.Json, [])), [Items, ref(strata.kernel.aggregates.plain)])])]).
 note $plain :: doc("rust crates/kernel/src/aggregates.rs:131-141 aggregates::plain -- The value as plain JSON, for the rows of a top list.").
 
 def $problems :: arrow(adt(strata.types.TenantSchema, []), [], arrow(array(str), [], array(str))).
@@ -72,7 +72,7 @@ $refusal(Kind, Rule, Message) := hole(adt(strata.types.DomainError, []), "crates
 note $refusal :: doc("rust crates/kernel/src/aggregates.rs:101-103 aggregates::refusal").
 
 def $roll_up :: arrow(adt(strata.types.AggregateDef, []), [], bool).
-$roll_up(Agg) := hole(bool, "crates/kernel/src/aggregates.rs:666").
+$roll_up(Agg) := case(Agg, [[_, _, _, _, _, _, _, _, _, M] => case(M, [[] => lit(bool(false)), [D] => case(D, [[_, Fo] => case(Fo, [[] => lit(bool(false)), [_] => lit(bool(true))])])])]).
 note $roll_up :: doc("rust crates/kernel/src/aggregates.rs:666-668 aggregates::roll_up -- A maintained summary grouped by a list of references, one group per parent (SCL-027).").
 
 def $row_lookup_problems :: arrow(adt(strata.types.TenantSchema, []), [], arrow(str, [], arrow(adt(strata.types.ObjectTypeId, []), [], arrow(tuple(adt(strata.types.QueryId, []), adt(strata.types.AggregateId, []), str, option(map(str, adt(strata.types.ArgSource, [])))), [], arrow(bool, [], arrow(array(str), [], array(str))))))).
