@@ -41,7 +41,7 @@ $all_steps(Steps) := hole(array(adt(strata.types.TenantOperationStep, [])), "cra
 note $all_steps :: doc("rust crates/kernel/src/definitions.rs:379-392 definitions::all_steps -- Every step of a list in order, each branch's steps after the branch that holds them, to any depth: what a check or a count of the steps of an operation walks.").
 
 def $any_event_params :: arrow(unit, [], set(str)).
-$any_event_params(Unit) := hole(set(str), "crates/kernel/src/definitions.rs:193").
+$any_event_params(Unit) := app(app(ref(std.set.of_array, [str]), cmp(str)), prim(arrPush(str), [prim(arrPush(str), [prim(arrPush(str), [prim(arrPush(str), [prim(arrPush(str), [prim(arrPush(str), [prim(arrPush(str), [prim(arrPush(str), [prim(arrPush(str), [prim(arrPush(str), [prim(arrPush(str), [prim(arrPush(str), [prim(arrPush(str), [prim(arrPush(str), [prim(arrPush(str), [prim(arrPush(str), [prim(arrPush(str), [prim(arrPush(str), [prim(arrPush(str), [prim(arrPush(str), [prim(arrPush(str), [prim(arrPush(str), [prim(arrEmpty(str), []), lit(str("seq"))]), lit(str("at"))]), lit(str("hop"))]), lit(str("transition"))]), lit(str("person"))]), lit(str("segment"))]), lit(str("reason"))]), lit(str("owner"))]), lit(str("unit"))]), lit(str("amount"))]), lit(str("balance"))]), lit(str("balance_before"))]), lit(str("entry_sequence"))]), lit(str("setting"))]), lit(str("level"))]), lit(str("subject"))]), lit(str("schedule"))]), lit(str("due_at"))]), lit(str("endpoint"))]), lit(str("event_id"))]), lit(str("body"))]), lit(str("kind"))])).
 note $any_event_params :: doc("rust crates/kernel/src/definitions.rs:193-221 definitions::any_event_params -- Every parameter any event binds (D-6523): what an automation, which any trigger may start, can read of its starting event. A person who starts a run directly binds the same names.").
 
 def $automation_params :: arrow(adt(strata.types.AutomationDef, []), [], set(str)).
@@ -78,7 +78,33 @@ $event_reference_problems(Schema, DeclaredEvent(Kind), At, Problems) := hole(arr
 note $event_reference_problems :: doc("rust crates/kernel/src/definitions.rs:127-156 definitions::event_reference_problems [rules: mut-threading] -- The references a trigger's event makes to the settings of the schema and to what the kernel does not hold yet.").
 
 def $expr_nodes :: arrow(adt(strata.types.Expr, []), [], int).
-$expr_nodes(Expr) := hole(int, "crates/kernel/src/definitions.rs:294").
+$expr_nodes(Lit(_)) := lit(int(1)).
+$expr_nodes(Var(_, _)) := lit(int(1)).
+$expr_nodes(Through(_, _, _)) := lit(int(1)).
+$expr_nodes(Param(_)) := lit(int(1)).
+$expr_nodes(Now()) := lit(int(1)).
+$expr_nodes(Principal()) := lit(int(1)).
+$expr_nodes(HasRole(_)) := lit(int(1)).
+$expr_nodes(Not(A)) := prim(intAdd, [lit(int(1)), app(ref(strata.kernel.definitions.expr_nodes), A)]).
+$expr_nodes(And(Items)) := prim(intAdd, [lit(int(1)), prim(arrFold(adt(strata.types.Expr, []), int), [Items, lit(int(0)), fn(F, Acc, int, [], arrow(adt(strata.types.Expr, []), [], int), fn(G, X, adt(strata.types.Expr, []), [], int, prim(intAdd, [Acc, app(ref(strata.kernel.definitions.expr_nodes), X)])))])]).
+$expr_nodes(Or(Items)) := prim(intAdd, [lit(int(1)), prim(arrFold(adt(strata.types.Expr, []), int), [Items, lit(int(0)), fn(F, Acc, int, [], arrow(adt(strata.types.Expr, []), [], int), fn(G, X, adt(strata.types.Expr, []), [], int, prim(intAdd, [Acc, app(ref(strata.kernel.definitions.expr_nodes), X)])))])]).
+$expr_nodes(Cmp(_, A, B)) := prim(intAdd, [lit(int(1)), prim(intAdd, [app(ref(strata.kernel.definitions.expr_nodes), A), app(ref(strata.kernel.definitions.expr_nodes), B)])]).
+$expr_nodes(In(A, B)) := prim(intAdd, [lit(int(1)), prim(intAdd, [app(ref(strata.kernel.definitions.expr_nodes), A), app(ref(strata.kernel.definitions.expr_nodes), B)])]).
+$expr_nodes(IsNull(A)) := prim(intAdd, [lit(int(1)), app(ref(strata.kernel.definitions.expr_nodes), A)]).
+$expr_nodes(Len(A)) := prim(intAdd, [lit(int(1)), app(ref(strata.kernel.definitions.expr_nodes), A)]).
+$expr_nodes(Lower(A)) := prim(intAdd, [lit(int(1)), app(ref(strata.kernel.definitions.expr_nodes), A)]).
+$expr_nodes(Contains(A, B)) := prim(intAdd, [lit(int(1)), prim(intAdd, [app(ref(strata.kernel.definitions.expr_nodes), A), app(ref(strata.kernel.definitions.expr_nodes), B)])]).
+$expr_nodes(StartsWith(A, B)) := prim(intAdd, [lit(int(1)), prim(intAdd, [app(ref(strata.kernel.definitions.expr_nodes), A), app(ref(strata.kernel.definitions.expr_nodes), B)])]).
+$expr_nodes(IsSlug(A)) := prim(intAdd, [lit(int(1)), app(ref(strata.kernel.definitions.expr_nodes), A)]).
+$expr_nodes(Graphemes(A)) := prim(intAdd, [lit(int(1)), app(ref(strata.kernel.definitions.expr_nodes), A)]).
+$expr_nodes(IsEmoji(A)) := prim(intAdd, [lit(int(1)), app(ref(strata.kernel.definitions.expr_nodes), A)]).
+$expr_nodes(AncestorOf(A, B, C, D)) := prim(intAdd, [lit(int(1)), prim(intAdd, [prim(intAdd, [prim(intAdd, [app(ref(strata.kernel.definitions.expr_nodes), A), app(ref(strata.kernel.definitions.expr_nodes), B)]), app(ref(strata.kernel.definitions.expr_nodes), C)]), app(ref(strata.kernel.definitions.expr_nodes), D)])]).
+$expr_nodes(If(A, B, C)) := prim(intAdd, [lit(int(1)), prim(intAdd, [prim(intAdd, [app(ref(strata.kernel.definitions.expr_nodes), A), app(ref(strata.kernel.definitions.expr_nodes), B)]), app(ref(strata.kernel.definitions.expr_nodes), C)])]).
+$expr_nodes(Arith(_, A, B)) := prim(intAdd, [lit(int(1)), prim(intAdd, [app(ref(strata.kernel.definitions.expr_nodes), A), app(ref(strata.kernel.definitions.expr_nodes), B)])]).
+$expr_nodes(MsBetween(A, B)) := prim(intAdd, [lit(int(1)), prim(intAdd, [app(ref(strata.kernel.definitions.expr_nodes), A), app(ref(strata.kernel.definitions.expr_nodes), B)])]).
+$expr_nodes(Duration(_, A)) := prim(intAdd, [lit(int(1)), app(ref(strata.kernel.definitions.expr_nodes), A)]).
+$expr_nodes(Concat(A, B)) := prim(intAdd, [lit(int(1)), prim(intAdd, [app(ref(strata.kernel.definitions.expr_nodes), A), app(ref(strata.kernel.definitions.expr_nodes), B)])]).
+$expr_nodes(Text(A)) := prim(intAdd, [lit(int(1)), app(ref(strata.kernel.definitions.expr_nodes), A)]).
 note $expr_nodes :: doc("rust crates/kernel/src/definitions.rs:294-325 definitions::expr_nodes [rules: usize-as-int] -- The number of nodes of an expression, each operator and each operand one node.").
 
 def $find_problems :: arrow(adt(strata.types.TenantSchema, []), [], arrow(str, [], arrow(adt(strata.types.ObjectTypeId, []), [], arrow(adt(strata.types.Expr, []), [], arrow(str, [], arrow(set(str), [], arrow(set(adt(strata.types.RoleId, [])), [], arrow(array(str), [], array(str))))))))).
@@ -90,7 +116,7 @@ $invoke_operation_problems(Schema, Automation, At, Action, Env, Problems) := hol
 note $invoke_operation_problems :: doc("rust crates/kernel/src/definitions.rs:688-735 definitions::invoke_operation_problems [rules: mut-threading] -- The problems of an invoke-operation step at `at` (WFL-2685, D-7682): the operation exists, the run-as roles of the automation may invoke it (its invokers name a role of the run-as or every signed-in person), every input it gives is one the operation declares and its expression checks and has the shape of the input's type, and every required input is given. The operation's own definition bounds what the step can do: the kernel decides the invocation as the automation principal, whose powers are its run-as roles and never more than the operation's steps use.").
 
 def $is_param_name :: arrow(str, [], bool).
-$is_param_name(Name) := hole(bool, "crates/kernel/src/definitions.rs:396").
+$is_param_name(Name) := ( prim(intLt, [app(ref(std.str.char_len), Name), lit(int(1))]) -> lit(bool(false)) ; ( app(ref(std.char.is_ascii_lower), app(app(ref(std.str.char_at), Name), lit(int(0)))) -> app(app(ref(std.str.all_chars), Name), fn(_, Ch, char, [], bool, ( app(ref(std.char.is_ascii_lower), Ch) -> lit(bool(true)) ; ( app(ref(std.char.is_ascii_digit), Ch) -> lit(bool(true)) ; prim(intEq, [app(ref(std.char.code), Ch), lit(int(95))]) ) ))) ; lit(bool(false)) ) ).
 note $is_param_name :: doc("rust crates/kernel/src/definitions.rs:396-400 definitions::is_param_name -- Whether a name is one an input or a step id may take: `[a-z][a-z0-9_]*`, so that it can be read as `param.<name>`.").
 
 def $ledger_unit_reference :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.LedgerUnit, []), [], adt(strata.kernel.definitions.ReferenceCheck, []))).

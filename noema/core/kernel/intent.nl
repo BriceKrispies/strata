@@ -17,7 +17,7 @@ $DomainError.new(Kind, Message) := hole(adt(strata.types.DomainError, []), "crat
 note $DomainError.new :: doc("rust crates/kernel/src/intent.rs:88-95 intent::DomainError::new [rules: extension-trait-as-functions, into-string-as-str]").
 
 def $DomainError.with :: arrow(adt(strata.types.DomainError, []), [], arrow(array(adt(strata.types.Check, [])), [], adt(strata.types.DomainError, []))).
-$DomainError.with(Self, Evidence) := hole(adt(strata.types.DomainError, []), "crates/kernel/src/intent.rs:97").
+$DomainError.with(Self, Evidence) := case(Self, [[K, M, _, Mi] => con(strata.types.DomainError, [], 'DomainError', [K, M, Evidence, Mi])]).
 note $DomainError.with :: doc("rust crates/kernel/src/intent.rs:97-100 intent::DomainError::with [rules: extension-trait-as-functions]").
 
 def $Intent.name :: arrow(adt(strata.types.Intent, []), [], str).

@@ -240,7 +240,7 @@ $plan(Schema, Loaded, Operation, Inputs, Out) := hole(set(adt(strata.types.State
 note $plan :: doc("rust crates/kernel/src/operations.rs:2008-2137 operations::plan [rules: mut-threading]").
 
 def $posting_key :: arrow(adt(strata.types.TenantOperationId, []), [], arrow(adt(strata.types.PrincipalId, []), [], arrow(str, [], arrow(str, [], str)))).
-$posting_key(Operation, Invoker, Key, Step) := hole(str, "crates/kernel/src/operations.rs:88").
+$posting_key(Operation, Invoker, Key, Step) := prim(strAppend, [lit(str("op:")), prim(strAppend, [case(Operation, [[V] => V]), prim(strAppend, [lit(str(":")), prim(strAppend, [case(Invoker, [[V] => V]), prim(strAppend, [lit(str(":")), prim(strAppend, [Key, prim(strAppend, [lit(str(":")), Step])])])])])])]).
 note $posting_key :: doc("rust crates/kernel/src/operations.rs:88-95 operations::posting_key -- The idempotency key of the posting a step makes: `op:<operation>:<invoker>:<key>:<step>`, so a repeat cannot post twice even after the run record is gone (D-6548, OPR-1545, LDG-006).").
 
 def $posting_needs_of :: arrow(option(adt(strata.types.TenantState, [])), [], arrow(adt(strata.types.TenantOperationPostingOwner, []), [], arrow(adt(strata.types.LedgerUnit, []), [], arrow(option(adt(strata.types.Expr, [])), [], arrow(option(adt(strata.types.Record, [])), [], arrow(map(str, adt(strata.types.Value, [])), [], arrow(set(adt(strata.types.StateNeed, [])), [], set(adt(strata.types.StateNeed, []))))))))).
@@ -264,7 +264,7 @@ $reads_withheld(E, Env, Lookup, Ctx) := hole(bool, "crates/kernel/src/operations
 note $reads_withheld :: doc("rust crates/kernel/src/operations.rs:734-753 operations::reads_withheld -- Whether an expression reads a record or a field the viewer may not read: a field of the subject with a read rule the viewer fails, or a followed reference whose record is not visible to the viewer, or whose attribute has a read rule the viewer fails.").
 
 def $reference_key :: arrow(adt(strata.types.TenantOperationId, []), [], arrow(str, [], arrow(str, [], str))).
-$reference_key(Operation, Reference, Step) := hole(str, "crates/kernel/src/operations.rs:99").
+$reference_key(Operation, Reference, Step) := prim(strAppend, [lit(str("ref:")), prim(strAppend, [case(Operation, [[V] => V]), prim(strAppend, [lit(str(":")), prim(strAppend, [Reference, prim(strAppend, [lit(str(":")), Step])])])])]).
 note $reference_key :: doc("rust crates/kernel/src/operations.rs:99-101 operations::reference_key -- The idempotency key of a posting that names the record it is for (WG-5598): the operation, the reference and the posting step, so that a reversal in a later invocation finds the posting again.").
 
 def $refine_needs :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.TenantOperationId, []), [], arrow(map(str, adt(strata.types.Value, [])), [], array(adt(strata.types.StateNeed, []))))).
@@ -292,7 +292,7 @@ $result_of(HoldDecided(Hold, State, Revision2), Revision, Replayed) := hole(opti
 note $result_of :: doc("rust crates/kernel/src/operations.rs:113-136 operations::result_of -- The result of an accepted invocation as contract invoke-tenant-operation answers it, from the transition's output, the revision it was committed at and whether it is a repeat's recorded result. `None` for the output of any other intent.").
 
 def $reversal_key :: arrow(adt(strata.types.TenantOperationId, []), [], arrow(str, [], arrow(str, [], str))).
-$reversal_key(Operation, Reference, Posting) := hole(str, "crates/kernel/src/operations.rs:106").
+$reversal_key(Operation, Reference, Posting) := prim(strAppend, [lit(str("rev:")), prim(strAppend, [case(Operation, [[V] => V]), prim(strAppend, [lit(str(":")), prim(strAppend, [Reference, prim(strAppend, [lit(str(":")), Posting])])])])]).
 note $reversal_key :: doc("rust crates/kernel/src/operations.rs:106-108 operations::reversal_key -- The idempotency key of the reversal of a posting made under a reference (WG-5598). It names the posting step, not the reversal step, so that a second reversal of the posting is found whichever step makes it.").
 
 def $scope_record :: arrow(adt(strata.kernel.expr.Env, []), [], arrow(adt(strata.types.Scope, []), [], option(adt(strata.types.Record, [])))).
