@@ -28,7 +28,7 @@ $DependencyGraph.of(Schema) := hole(adt(strata.kernel.dependencies.DependencyGra
 note $DependencyGraph.of :: doc("rust crates/kernel/src/dependencies.rs:187-385 dependencies::DependencyGraph::of -- The graph of a schema.").
 
 def $DependencyGraph.readers_of :: arrow(adt(strata.kernel.dependencies.DependencyGraph, []), [], arrow(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, [])), [], set(adt(strata.kernel.dependencies.DependentId, [])))).
-$DependencyGraph.readers_of(Self, Cell) := hole(set(adt(strata.kernel.dependencies.DependentId, [])), "crates/kernel/src/dependencies.rs:388").
+$DependencyGraph.readers_of(DependencyGraph(R), Cell) := prim(arrFold(tuple(adt(strata.kernel.dependencies.DependentId, []), adt(strata.kernel.dependencies.Reads, [])), set(adt(strata.kernel.dependencies.DependentId, []))), [app(ref(std.map.entries, [adt(strata.kernel.dependencies.DependentId, []), adt(strata.kernel.dependencies.Reads, [])]), R), ref(std.set.empty, [adt(strata.kernel.dependencies.DependentId, [])]), fn(_, Acc, set(adt(strata.kernel.dependencies.DependentId, [])), [], arrow(tuple(adt(strata.kernel.dependencies.DependentId, []), adt(strata.kernel.dependencies.Reads, [])), [], set(adt(strata.kernel.dependencies.DependentId, []))), fn(_, E, tuple(adt(strata.kernel.dependencies.DependentId, []), adt(strata.kernel.dependencies.Reads, [])), [], set(adt(strata.kernel.dependencies.DependentId, [])), case(E, [[Id, Rd] => case(Rd, [[_, Cs, _] => ( app(app(app(ref(std.set.has, [tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, []))]), cmp(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, [])))), Cs), Cell) -> app(app(app(ref(std.set.insert, [adt(strata.kernel.dependencies.DependentId, [])]), cmp(adt(strata.kernel.dependencies.DependentId, []))), Acc), Id) ; Acc )]) ]))) ]).
 note $DependencyGraph.readers_of :: doc("rust crates/kernel/src/dependencies.rs:388-394 dependencies::DependencyGraph::readers_of [rules: alias-expanded] -- The dependents that read the cell directly.").
 
 def $DependentId.display.fmt :: arrow(adt(strata.kernel.dependencies.DependentId, []), [], str).
@@ -36,7 +36,7 @@ $DependentId.display.fmt(Self_) := hole(str, "crates/kernel/src/dependencies.rs:
 note $DependentId.display.fmt :: doc("rust crates/kernel/src/dependencies.rs:72-87 dependencies::DependentId::fmt [rules: display-as-str]").
 
 def $Reads.cell :: arrow(adt(strata.kernel.dependencies.Reads, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], arrow(str, [], adt(strata.kernel.dependencies.Reads, [])))).
-$Reads.cell(Self, Object, Field) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:106").
+$Reads.cell(Reads(O, Cs, U), Object, Field) := ( prim(intLt, [app(ref(std.str.char_len), Field), lit(int(1))]) -> con(strata.kernel.dependencies.Reads, [], 'Reads', [O, Cs, U]) ; ( prim(intLt, [lit(int(64)), app(ref(std.str.char_len), Field)]) -> con(strata.kernel.dependencies.Reads, [], 'Reads', [O, Cs, U]) ; ( app(ref(std.char.is_ascii_lower), app(app(ref(std.str.char_at), Field), lit(int(0)))) -> ( app(app(ref(std.str.all_chars), Field), fn(_, Ch, char, [], bool, ( app(ref(std.char.is_ascii_lower), Ch) -> lit(bool(true)) ; ( app(ref(std.char.is_ascii_digit), Ch) -> lit(bool(true)) ; prim(intEq, [app(ref(std.char.code), Ch), lit(int(95))]) ) ))) -> con(strata.kernel.dependencies.Reads, [], 'Reads', [O, app(app(app(ref(std.set.insert, [tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, []))]), cmp(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, [])))), Cs), con(std.Tuple2, [adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, [])], 'Mk', [Object, con(strata.types.FieldId, [], 'FieldId', [Field])])), U]) ; con(strata.kernel.dependencies.Reads, [], 'Reads', [O, Cs, U]) ) ; con(strata.kernel.dependencies.Reads, [], 'Reads', [O, Cs, U]) ) ) ).
 note $Reads.cell :: doc("rust crates/kernel/src/dependencies.rs:106-110 dependencies::Reads::cell [rules: mut-threading]").
 
 def $Reads.expr :: arrow(adt(strata.kernel.dependencies.Reads, []), [], arrow(adt(strata.types.TenantSchema, []), [], arrow(option(adt(strata.types.ObjectTypeId, [])), [], arrow(adt(strata.types.Expr, []), [], adt(strata.kernel.dependencies.Reads, []))))).
@@ -44,11 +44,11 @@ $Reads.expr(Self, Schema, Base, Expr) := hole(adt(strata.kernel.dependencies.Rea
 note $Reads.expr :: doc("rust crates/kernel/src/dependencies.rs:118-175 dependencies::Reads::expr [rules: mut-threading] -- The fields an expression reads, with `base` the object type of the record it is evaluated on (none where the site has no record: a default, an automation step outside a branch).").
 
 def $Reads.field :: arrow(adt(strata.kernel.dependencies.Reads, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], arrow(adt(strata.types.FieldId, []), [], adt(strata.kernel.dependencies.Reads, [])))).
-$Reads.field(Self, Object, Field) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:112").
+$Reads.field(Reads(O, Cs, U), Object, Field) := con(strata.kernel.dependencies.Reads, [], 'Reads', [O, app(app(app(ref(std.set.insert, [tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, []))]), cmp(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, [])))), Cs), con(std.Tuple2, [adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, [])], 'Mk', [Object, Field])), U]).
 note $Reads.field :: doc("rust crates/kernel/src/dependencies.rs:112-114 dependencies::Reads::field [rules: mut-threading]").
 
 def $Reads.object :: arrow(adt(strata.kernel.dependencies.Reads, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], adt(strata.kernel.dependencies.Reads, []))).
-$Reads.object(Self, Object) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:102").
+$Reads.object(Reads(O, Cs, U), Object) := con(strata.kernel.dependencies.Reads, [], 'Reads', [app(app(app(ref(std.set.insert, [adt(strata.types.ObjectTypeId, [])]), cmp(adt(strata.types.ObjectTypeId, []))), O), Object), Cs, U]).
 note $Reads.object :: doc("rust crates/kernel/src/dependencies.rs:102-104 dependencies::Reads::object [rules: mut-threading]").
 
 def $classify :: arrow(adt(strata.types.SchemaChange, []), [], arrow(adt(strata.types.TenantSchema, []), [], adt(strata.kernel.dependencies.ChangeClass, []))).
@@ -56,7 +56,68 @@ $classify(Change, Schema) := hole(adt(strata.kernel.dependencies.ChangeClass, []
 note $classify :: doc("rust crates/kernel/src/dependencies.rs:460-539 dependencies::classify -- The class of a change against the schema it is applied to. A removal is breaking. Defining a field that exists is breaking when the type is not the same or wider (narrowing, another reference target, a single value into a list, any other type), and compatible otherwise; whether the field is required or unique, its label, default and read rule are not read by a dependent, and the records that no longer conform are the existing-data checks of the change, not a break of a dependent. Defining anything else, or a setting of an object type, is compatible: what the new definition reads is checked with the whole schema.").
 
 def $entity_of :: arrow(adt(strata.types.SchemaChange, []), [], option(adt(strata.kernel.dependencies.DependentId, []))).
-$entity_of(Change) := hole(option(adt(strata.kernel.dependencies.DependentId, [])), "crates/kernel/src/dependencies.rs:558").
+$entity_of(DefineConstraint(O, ConstraintDef(Id, _, _))) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'Some', [con(strata.kernel.dependencies.DependentId, [], 'Constraint', [O, Id])]).
+$entity_of(RemoveConstraint(O, Id)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'Some', [con(strata.kernel.dependencies.DependentId, [], 'Constraint', [O, Id])]).
+$entity_of(DefineUnique(O, UniqueDef(Id, _, _))) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'Some', [con(strata.kernel.dependencies.DependentId, [], 'Unique', [O, Id])]).
+$entity_of(RemoveUnique(O, Id)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'Some', [con(strata.kernel.dependencies.DependentId, [], 'Unique', [O, Id])]).
+$entity_of(DefinePolicy(PolicyDef(Id, _, _, _, _))) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'Some', [con(strata.kernel.dependencies.DependentId, [], 'Policy', [Id])]).
+$entity_of(RemovePolicy(Id)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'Some', [con(strata.kernel.dependencies.DependentId, [], 'Policy', [Id])]).
+$entity_of(DefineWorkflow(WorkflowDef(Id, _, _, _, _))) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'Some', [con(strata.kernel.dependencies.DependentId, [], 'Workflow', [Id])]).
+$entity_of(RemoveWorkflow(Id)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'Some', [con(strata.kernel.dependencies.DependentId, [], 'Workflow', [Id])]).
+$entity_of(DefineQuery(QueryDef(Id, _, _, _, _, _, _, _, _))) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'Some', [con(strata.kernel.dependencies.DependentId, [], 'Query', [Id])]).
+$entity_of(RemoveQuery(Id)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'Some', [con(strata.kernel.dependencies.DependentId, [], 'Query', [Id])]).
+$entity_of(DefineView(ViewDef(Id, _, _, _))) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'Some', [con(strata.kernel.dependencies.DependentId, [], 'View', [Id])]).
+$entity_of(RemoveView(Id)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'Some', [con(strata.kernel.dependencies.DependentId, [], 'View', [Id])]).
+$entity_of(DefineTrigger(TriggerDef(Id, _, _, _, _, _, _))) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'Some', [con(strata.kernel.dependencies.DependentId, [], 'Trigger', [Id])]).
+$entity_of(RemoveTrigger(Id)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'Some', [con(strata.kernel.dependencies.DependentId, [], 'Trigger', [Id])]).
+$entity_of(DefineAutomation(AutomationDef(Id, _, _, _, _, _, _, _, _, _))) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'Some', [con(strata.kernel.dependencies.DependentId, [], 'Automation', [Id])]).
+$entity_of(RemoveAutomation(Id)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'Some', [con(strata.kernel.dependencies.DependentId, [], 'Automation', [Id])]).
+$entity_of(DefineObject(_, _)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(DefineField(_, _)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(DefineRelationship(_, _, _, _, _, _)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(RemoveField(_, _)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(DefineRole(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(DefineRolePermissions(_, _)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(DefineOperation(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(RemoveOperation(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(DefineSetting(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(RemoveSetting(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(DefineCapability(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(RemoveCapability(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(DeclareLedgerUnit(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(DeclareLedgerPool(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(SetLedgerLimit(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(RemoveLedgerDefinition(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(SetRetention(_, _)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(ClearRetention(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(SetPublication(_, _)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(ClearPublication(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(SetLanguageField(_, _)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(ClearLanguageField(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(SetTranslationGroup(_, _)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(ClearTranslationGroup(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(RemoveObject(_, _)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(RemoveRole(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(DefineMailTemplate(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(RemoveMailTemplate(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(DefineNoticeTemplate(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(RemoveNoticeTemplate(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(DefineToken(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(RemoveToken(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(RecordProduct(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(RemoveProduct(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(SetSearchable(_, _)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(ClearSearchable(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(SetAppendOnly(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(RenameField(_, _, _)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(MoveField(_, _, _, _)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(RetypeField(_, _, _, _, _, _)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(DefineUiElement(_, _)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(RemoveUiElement(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(DefineHoldRule(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(RemoveHoldRule(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(DefineSeparation(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
+$entity_of(RemoveSeparation(_)) := con(std.Option, [adt(strata.kernel.dependencies.DependentId, [])], 'None', []).
 note $entity_of :: doc("rust crates/kernel/src/dependencies.rs:558-583 dependencies::entity_of -- The dependent a change defines, replaces or removes, if it is one of the graph.").
 
 def $existing_field :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], arrow(adt(strata.types.FieldId, []), [], option(adt(strata.types.FieldDef, []))))).
@@ -80,6 +141,13 @@ $impact_between(Footprint, Before, After) := hole(set(adt(strata.kernel.dependen
 note $impact_between :: doc("rust crates/kernel/src/dependencies.rs:654-698 dependencies::impact_between -- The dependents a footprint reaches, directly or through other dependents, as the change leaves them (D-8212, D-8217). A dependent is reached only if it is in both graphs and its binding survives the change: it reads a touched cell, or is evaluated over a removed object type, in the schema before and in the schema after. A dependent that reads a name in both is bound to it in both, so a field that is removed and defined again by one change reaches every dependent that reads its name: the new field is another entity, and the dependent was not validated against it. A dependent the change itself removes or rewrites away, or defines for the first time, is not reached; it is not bound to anything the change takes from it. Dependents that use a reached dependent, or a dependent the change touches, are reached in turn.").
 
 def $same_or_wider :: arrow(adt(strata.types.FieldType, []), [], arrow(adt(strata.types.FieldType, []), [], bool)).
-$same_or_wider(Old, New) := hole(bool, "crates/kernel/src/dependencies.rs:427").
+$same_or_wider(Str(), New) := app(app(eq(adt(strata.types.FieldType, [])), con(strata.types.FieldType, [], 'Str', [])), New).
+$same_or_wider(Int(), New) := app(app(eq(adt(strata.types.FieldType, [])), con(strata.types.FieldType, [], 'Int', [])), New).
+$same_or_wider(Bool(), New) := app(app(eq(adt(strata.types.FieldType, [])), con(strata.types.FieldType, [], 'Bool', [])), New).
+$same_or_wider(Time(), New) := app(app(eq(adt(strata.types.FieldType, [])), con(strata.types.FieldType, [], 'Time', [])), New).
+$same_or_wider(Ref(A, _), New) := case(New, [[] => lit(bool(false)), [] => lit(bool(false)), [] => lit(bool(false)), [] => lit(bool(false)), [B, _] => app(app(eq(adt(strata.types.ObjectTypeId, [])), A), B), [C] => lit(bool(false)), [_, _, _] => lit(bool(false)), [] => lit(bool(false))]).
+$same_or_wider(List(A), New) := case(New, [[] => lit(bool(false)), [] => lit(bool(false)), [] => lit(bool(false)), [] => lit(bool(false)), [B, _] => lit(bool(false)), [C] => app(app(ref(strata.kernel.dependencies.same_or_wider), A), C), [_, _, _] => lit(bool(false)), [] => lit(bool(false))]).
+$same_or_wider(File(M, X, R), New) := app(app(eq(adt(strata.types.FieldType, [])), con(strata.types.FieldType, [], 'File', [M, X, R])), New).
+$same_or_wider(Language(), New) := case(New, [[] => lit(bool(true)), [] => lit(bool(false)), [] => lit(bool(false)), [] => lit(bool(false)), [B, _] => lit(bool(false)), [C] => lit(bool(false)), [_, _, _] => lit(bool(false)), [] => lit(bool(true))]).
 note $same_or_wider :: doc("rust crates/kernel/src/dependencies.rs:427-434 dependencies::same_or_wider -- Whether a field type may become another with every stored value still meaning the same and every dependent still reading it as before: the same type (a reference keeps its target; its deletion rule is not read by a dependent), or a language tag read as text.").
 
