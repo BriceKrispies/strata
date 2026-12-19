@@ -181,3 +181,22 @@ read with the kernel. The rule language is no longer a reason to leave a kernel 
 - Call the existing `as_str` definitions (`AggregateKind.as_str`, `EntityKind.as_str`) rather than
   inlining their text.
 - `Display` of an `Expr` is `model_core.tenant_rule_language.Expr.display.fmt`, not `strata.fn.lang_print`.
+
+## Decoding a JSON string (`json.decodes.*`)
+
+- `serde_json::from_value::<T>(Value::String(text)).is_ok()` is `app(ref(strata.kernel.json.decodes.types.T), Text)`
+  (generated; checked against Rust by `check_decodes.py`). `declared_types.decodes::<T>` in the
+  `declared!` table is that function for each `T`.
+- `serde_json::from_value(Value::String(hyphenated))` for a Uuid id built from hex digits the code
+  itself formats always succeeds: construct it directly, `con(strata.types.SegmentId, [], 'SegmentId',
+  [con(strata.types.Uuid, [], 'Uuid', [Text])])`.
+
+## Facts fillers looked up (wave 6)
+
+- `std.array.sort(Cmp, Arr)`: the comparator comes first. Ordering constructors are Lt, Eq, Gt.
+- u32 `Display`: `prim(strOfInt, [prim(iToInt(u32), [X])])`; comparison `prim(iCmp(gt, u32), [A, B])`.
+- `Principal` has no derived eq: test it with a case over its constructors.
+- `Value` derives eq and cmp in the specification, so `cmp(adt(strata.types.Value, []))` is Rust's Ord.
+- A case over `Value` lists all seven constructors in order (Null, Bool, Int, Str, Time, Ref, List).
+- A JSON encoder takes the element type as its type argument: `ref(strata.kernel.json.option, [T])`
+  applied to the encoder of `T`.

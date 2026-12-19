@@ -24,7 +24,7 @@
 //! the other controls as `\u00xx` in lowercase hex.
 
 use crate::debug::{split_top, NlType};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 const J: &str = "strata.kernel.json";
 const JT: &str = "adt(strata.types.Json, [])";
@@ -42,6 +42,9 @@ pub enum SFields {
 #[derive(Clone, Debug)]
 pub struct SerdeShape {
     pub serialize: bool,
+    pub deserialize: bool,
+    /// `try_from = "String"`: decoded by the type's `TryFrom<String>`.
+    pub try_from_string: bool,
     /// Why the shape cannot be encoded, if an attribute is outside the subset.
     pub unsupported: Option<String>,
     /// `transparent` or `into = "String"`: the single field's encoding.
@@ -59,6 +62,7 @@ struct Attrs {
     tag: Option<String>,
     transparent: bool,
     into_string: bool,
+    try_from_string: bool,
     skip_none: bool,
     unsupported: Vec<String>,
 }
@@ -89,7 +93,8 @@ fn attrs(list: &[syn::Attribute]) -> Attrs {
                     }
                 }
                 // Decoding only.
-                "default" | "deserialize_with" | "try_from" | "deny_unknown_fields" => {
+                "try_from" => a.try_from_string = value().as_deref() == Some("String"),
+                "default" | "deserialize_with" | "deny_unknown_fields" => {
                     let _ = value();
                 }
                 other => {
@@ -205,6 +210,8 @@ pub fn shape_of(item: &syn::Item) -> Option<(String, SerdeShape)> {
         name,
         SerdeShape {
             serialize: derives(attrs_item, "Serialize"),
+            deserialize: derives(attrs_item, "Deserialize"),
+            try_from_string: ia.try_from_string,
             unsupported: if unsupported.is_empty() { None } else { Some(unsupported.join(", ")) },
             transparent: ia.transparent || ia.into_string,
             tag: ia.tag,
@@ -483,7 +490,37 @@ fn helpers() -> String {
 }
 
 /// The module's text and the types left without an encoder, with the reason.
-pub fn module(types: &[NlType], rust: &BTreeMap<String, SerdeShape>) -> (String, Vec<(String, String)>) {
+/// Whether a JSON string decodes as the type (`serde_json::from_value::<T>(Value::String(text)).is_ok()`),
+/// for the shapes that read a string: an externally tagged enum (one of its unit variants' names), a
+/// `try_from = "String"` type with a model constructor (its `new` accepts the text), and a
+/// transparent newtype of `str` (always). `None` for any other shape.
+fn decodes_fn(t: &NlType, r: &SerdeShape, validators: &BTreeSet<String>) -> Option<String> {
+    let full = format!("{}.{}", t.module, t.name);
+    if !r.deserialize || r.unsupported.is_some() || !t.params.is_empty() {
+        return None;
+    }
+    let id = fn_id(&full).replacen(&format!("{J}."), "decodes.", 1);
+    let head = format!("def ${id} :: arrow(str, [], bool).\n");
+    let body = if r.is_enum && r.tag.is_none() {
+        let names: Vec<&String> = r.variants.iter().filter(|(_, f)| *f == SFields::Unit).map(|(n, _)| n).collect();
+        names.iter().fold("lit(bool(false))".to_string(), |acc, n| {
+            format!("(app(app(eq(str), Text), {}) -> lit(bool(true)) ; {acc})", s(n))
+        })
+    } else if !r.is_enum && r.try_from_string {
+        if !validators.contains(&t.name) {
+            return None;
+        }
+        let model = format!("strata.kernel.model.{}.new", t.name);
+        format!("case(app(ref({model}), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))])")
+    } else if !r.is_enum && r.transparent && t.ctors.len() == 1 && t.ctors[0].1.len() == 1 && t.ctors[0].1[0] == "str" {
+        "lit(bool(true))".to_string()
+    } else {
+        return None;
+    };
+    Some(format!("{head}${id}(Text) := {body}.\n"))
+}
+
+pub fn module(types: &[NlType], rust: &BTreeMap<String, SerdeShape>, validators: &BTreeSet<String>) -> (String, Vec<(String, String)>) {
     let mut known: BTreeMap<String, usize> = types
         .iter()
         .filter(|t| rust.get(&format!("{}.{}", t.module, t.name)).is_some_and(|r| r.serialize))
@@ -533,6 +570,13 @@ pub fn module(types: &[NlType], rust: &BTreeMap<String, SerdeShape>) -> (String,
         out += text;
         out += "\n";
     }
+    for t in types {
+        let full = format!("{}.{}", t.module, t.name);
+        if let Some(text) = rust.get(&full).and_then(|r| decodes_fn(t, r, validators)) {
+            out += &text;
+            out += "\n";
+        }
+    }
     let refused = refused.into_iter().filter(|(k, _)| !texts.contains_key(k)).collect();
     (out, refused)
 }
@@ -552,6 +596,23 @@ mod tests {
     }
 
     #[test]
+    fn a_string_decodes_by_the_types_shape() {
+        let text = "module strata.types.\ntype $Kind :: Load() | BulkDelete() | Other(n: u32).\ntype $Name :: Name(v: str).\ntype $TeamId :: TeamId(v: str).\ntype $Wire :: Wire(n: u32).\n";
+        let rust = shapes(&[
+            "#[derive(Serialize, Deserialize)] #[serde(rename_all = \"kebab-case\")] enum Kind { Load, BulkDelete, Other(u32) }",
+            "#[derive(Serialize, Deserialize)] #[serde(transparent)] struct Name(String);",
+            "#[derive(Serialize, Deserialize)] #[serde(try_from = \"String\", into = \"String\")] struct TeamId(String);",
+            "#[derive(Serialize, Deserialize)] struct Wire(u32);",
+        ]);
+        let validators: BTreeSet<String> = ["TeamId".to_string()].into();
+        let (m, _) = module(&nl_types(text), &rust, &validators);
+        assert!(m.contains("$decodes.types.Kind(Text) := (app(app(eq(str), Text), lit(str(\"bulk-delete\"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str(\"load\"))) -> lit(bool(true)) ; lit(bool(false))))."), "{m}");
+        assert!(m.contains("$decodes.types.Name(Text) := lit(bool(true))."), "{m}");
+        assert!(m.contains("$decodes.types.TeamId(Text) := case(app(ref(strata.kernel.model.TeamId.new), Text)"), "{m}");
+        assert!(!m.contains("$decodes.types.Wire"), "{m}");
+    }
+
+    #[test]
     fn attributes_choose_the_encoding() {
         let text = "module strata.types.\ntype $Kind :: Load() | BulkDelete().\ntype $Row :: Row(id: str, note: option(str)).\ntype $Shape :: Circle(r: u32) | Dot().\n";
         let rust = shapes(&[
@@ -559,7 +620,7 @@ mod tests {
             "#[derive(Serialize)] struct Row { #[serde(rename = \"row-id\")] id: String, #[serde(default, skip_serializing_if = \"Option::is_none\")] note: Option<String> }",
             "#[derive(Serialize)] #[serde(tag = \"type\")] enum Shape { Circle { r: u32 }, Dot }",
         ]);
-        let (m, refused) = module(&nl_types(text), &rust);
+        let (m, refused) = module(&nl_types(text), &rust, &BTreeSet::new());
         assert!(refused.is_empty(), "{refused:?}");
         assert!(m.contains("$types.Kind(BulkDelete()) := con(strata.types.Json, [], 'JStr', [lit(str(\"bulk-delete\"))])."));
         assert!(m.contains("lit(str(\"row-id\"))"));
@@ -575,7 +636,7 @@ mod tests {
         let rust_fields: Vec<String> =
             (0..n).map(|i| format!("#[serde(default, skip_serializing_if = \"Option::is_none\")] f{i}: Option<u8>")).collect();
         let rust = shapes(&[&format!("#[derive(Serialize)] struct Wide {{ {} }}", rust_fields.join(", "))]);
-        let (m, refused) = module(&nl_types(&text), &rust);
+        let (m, refused) = module(&nl_types(&text), &rust, &BTreeSet::new());
         assert!(refused.is_empty(), "{refused:?}");
         // Linear in the fields: each adds a bounded amount of text.
         assert!(m.len() < helpers().len() + 400 * n, "{} bytes", m.len());
@@ -585,7 +646,7 @@ mod tests {
     fn an_unknown_attribute_is_refused() {
         let text = "module strata.types.\ntype $A :: A(x: u32).\n";
         let rust = shapes(&["#[derive(Serialize)] #[serde(flatten)] struct A { x: u32 }"]);
-        let (_, refused) = module(&nl_types(text), &rust);
+        let (_, refused) = module(&nl_types(text), &rust, &BTreeSet::new());
         assert_eq!(refused.len(), 1);
         assert!(refused[0].1.contains("flatten"), "{refused:?}");
     }

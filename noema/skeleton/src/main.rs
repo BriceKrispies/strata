@@ -2900,6 +2900,8 @@ fn main() {
     }
 
     let spec_files_for_debug: Vec<(String, String)>;
+    // The types with a model constructor (`X.new`), for JSON-string decoding.
+    let validators: BTreeSet<String>;
     // The model-core constructors the kernel calls, from the specification's constraints
     // (rule constraint-as-validator).
     {
@@ -2922,6 +2924,10 @@ fn main() {
                 reason,
             });
         }
+        validators = text
+            .lines()
+            .filter_map(|l| l.strip_prefix("def $")?.split_once(".new ::").map(|(n, _)| n.to_string()))
+            .collect();
         files.insert("model.nl".into(), text);
     }
 
@@ -2933,6 +2939,8 @@ fn main() {
             "strata.types.Result".into(),
             json::SerdeShape {
                 serialize: true,
+                deserialize: false,
+                try_from_string: false,
                 unsupported: None,
                 transparent: false,
                 tag: None,
@@ -3002,7 +3010,7 @@ fn main() {
         }
         files.insert("debug.nl".into(), text);
         // serde's JSON tree for every type that derives Serialize (rule serialize-as-generated).
-        let (text, refused) = json::module(&types, &serde_shapes);
+        let (text, refused) = json::module(&types, &serde_shapes, &validators);
         for (name, reason) in refused {
             refusals.push(Refusal {
                 file: "noema/spec".into(),

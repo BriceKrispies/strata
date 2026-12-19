@@ -2371,3 +2371,579 @@ $types.WorkflowState(WorkflowState(F1)) := app(ref(strata.kernel.json.str), F1).
 def $types.WorkflowTransition :: arrow(adt(strata.types.WorkflowTransition, []), [], adt(strata.types.Json, [])).
 $types.WorkflowTransition(WorkflowTransition(F1, F2, F3, F4, F5)) := (O0 is ref(std.map.empty, [str, adt(strata.types.Json, [])]), O1 is app(app(app(app(ref(std.map.insert, [str, adt(strata.types.Json, [])]), cmp(str)), O0), lit(str("name"))), app(ref(strata.kernel.json.str), F1)), O2 is app(app(app(app(ref(std.map.insert, [str, adt(strata.types.Json, [])]), cmp(str)), O1), lit(str("from"))), app(ref(strata.kernel.json.str), F2)), O3 is app(app(app(app(ref(std.map.insert, [str, adt(strata.types.Json, [])]), cmp(str)), O2), lit(str("to"))), app(ref(strata.kernel.json.str), F3)), O4 is app(app(app(app(ref(std.map.insert, [str, adt(strata.types.Json, [])]), cmp(str)), O3), lit(str("guard"))), app(app(ref(strata.kernel.json.option, [adt(strata.types.Expr, [])]), ref(strata.kernel.json.types.Expr)), F4)), O5 is app(app(app(app(ref(std.map.insert, [str, adt(strata.types.Json, [])]), cmp(str)), O4), lit(str("set"))), app(app(app(ref(strata.kernel.json.map, [adt(strata.types.FieldId, []), adt(strata.types.Expr, [])]), ref(strata.kernel.json.types.FieldId)), ref(strata.kernel.json.types.Expr)), F5)), con(strata.types.Json, [], 'JObject', [O5])).
 
+def $decodes.types.TenantId :: arrow(str, [], bool).
+$decodes.types.TenantId(Text) := case(app(ref(strata.kernel.model.TenantId.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.PrincipalId :: arrow(str, [], bool).
+$decodes.types.PrincipalId(Text) := case(app(ref(strata.kernel.model.PrincipalId.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.SessionId :: arrow(str, [], bool).
+$decodes.types.SessionId(Text) := case(app(ref(strata.kernel.model.SessionId.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.ObjectTypeId :: arrow(str, [], bool).
+$decodes.types.ObjectTypeId(Text) := case(app(ref(strata.kernel.model.ObjectTypeId.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.WorkflowId :: arrow(str, [], bool).
+$decodes.types.WorkflowId(Text) := case(app(ref(strata.kernel.model.WorkflowId.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.ClusterId :: arrow(str, [], bool).
+$decodes.types.ClusterId(Text) := lit(bool(true)).
+
+def $decodes.types.CellId :: arrow(str, [], bool).
+$decodes.types.CellId(Text) := lit(bool(true)).
+
+def $decodes.types.RegionId :: arrow(str, [], bool).
+$decodes.types.RegionId(Text) := lit(bool(true)).
+
+def $decodes.types.DatabaseId :: arrow(str, [], bool).
+$decodes.types.DatabaseId(Text) := lit(bool(true)).
+
+def $decodes.types.PlanId :: arrow(str, [], bool).
+$decodes.types.PlanId(Text) := lit(bool(true)).
+
+def $decodes.types.FormId :: arrow(str, [], bool).
+$decodes.types.FormId(Text) := lit(bool(true)).
+
+def $decodes.types.TemplateId :: arrow(str, [], bool).
+$decodes.types.TemplateId(Text) := lit(bool(true)).
+
+def $decodes.types.EnvironmentId :: arrow(str, [], bool).
+$decodes.types.EnvironmentId(Text) := lit(bool(true)).
+
+def $decodes.types.ColourId :: arrow(str, [], bool).
+$decodes.types.ColourId(Text) := lit(bool(true)).
+
+def $decodes.types.MigrationId :: arrow(str, [], bool).
+$decodes.types.MigrationId(Text) := lit(bool(true)).
+
+def $decodes.types.Host :: arrow(str, [], bool).
+$decodes.types.Host(Text) := lit(bool(true)).
+
+def $decodes.types.DisplayName :: arrow(str, [], bool).
+$decodes.types.DisplayName(Text) := lit(bool(true)).
+
+def $decodes.types.EmailAddress :: arrow(str, [], bool).
+$decodes.types.EmailAddress(Text) := lit(bool(true)).
+
+def $decodes.types.Hash :: arrow(str, [], bool).
+$decodes.types.Hash(Text) := lit(bool(true)).
+
+def $decodes.types.ExternalSubject :: arrow(str, [], bool).
+$decodes.types.ExternalSubject(Text) := lit(bool(true)).
+
+def $decodes.types.Url :: arrow(str, [], bool).
+$decodes.types.Url(Text) := lit(bool(true)).
+
+def $decodes.types.Domain :: arrow(str, [], bool).
+$decodes.types.Domain(Text) := lit(bool(true)).
+
+def $decodes.types.IpAddress :: arrow(str, [], bool).
+$decodes.types.IpAddress(Text) := lit(bool(true)).
+
+def $decodes.types.AddressText :: arrow(str, [], bool).
+$decodes.types.AddressText(Text) := lit(bool(true)).
+
+def $decodes.types.Text :: arrow(str, [], bool).
+$decodes.types.Text(Text) := lit(bool(true)).
+
+def $decodes.types.Reference :: arrow(str, [], bool).
+$decodes.types.Reference(Text) := lit(bool(true)).
+
+def $decodes.types.Expression :: arrow(str, [], bool).
+$decodes.types.Expression(Text) := lit(bool(true)).
+
+def $decodes.types.ValueMap :: arrow(str, [], bool).
+$decodes.types.ValueMap(Text) := lit(bool(true)).
+
+def $decodes.types.ChangeSetText :: arrow(str, [], bool).
+$decodes.types.ChangeSetText(Text) := lit(bool(true)).
+
+def $decodes.types.StructuredBlocks :: arrow(str, [], bool).
+$decodes.types.StructuredBlocks(Text) := lit(bool(true)).
+
+def $decodes.types.Recurrence :: arrow(str, [], bool).
+$decodes.types.Recurrence(Text) := lit(bool(true)).
+
+def $decodes.types.TenantLifecycle :: arrow(str, [], bool).
+$decodes.types.TenantLifecycle(Text) := (app(app(eq(str), Text), lit(str("deleting"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("restoring"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("moving"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("suspended"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("active"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("provisioning"))) -> lit(bool(true)) ; lit(bool(false)))))))).
+
+def $decodes.types.PrincipalState :: arrow(str, [], bool).
+$decodes.types.PrincipalState(Text) := (app(app(eq(str), Text), lit(str("erased"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("suspended"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("active"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.types.CertificateState :: arrow(str, [], bool).
+$decodes.types.CertificateState(Text) := (app(app(eq(str), Text), lit(str("failed"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("expired"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("renewing"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("valid"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("pending"))) -> lit(bool(true)) ; lit(bool(false))))))).
+
+def $decodes.types.DomainState :: arrow(str, [], bool).
+$decodes.types.DomainState(Text) := (app(app(eq(str), Text), lit(str("proved"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("pending"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.JobState :: arrow(str, [], bool).
+$decodes.types.JobState(Text) := (app(app(eq(str), Text), lit(str("unscheduled"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("cancelled"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("failed"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("completed"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("leased"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("waiting"))) -> lit(bool(true)) ; lit(bool(false)))))))).
+
+def $decodes.types.RunState :: arrow(str, [], bool).
+$decodes.types.RunState(Text) := (app(app(eq(str), Text), lit(str("suspended"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("waiting"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("awaiting-approval"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("compensating"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("cancelled"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("failed"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("completed"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("running"))) -> lit(bool(true)) ; lit(bool(false)))))))))).
+
+def $decodes.types.ProposalState :: arrow(str, [], bool).
+$decodes.types.ProposalState(Text) := (app(app(eq(str), Text), lit(str("applied"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("rejected"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("cleared"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("awaiting-approval"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("projecting"))) -> lit(bool(true)) ; lit(bool(false))))))).
+
+def $decodes.types.MessageState :: arrow(str, [], bool).
+$decodes.types.MessageState(Text) := (app(app(eq(str), Text), lit(str("complained"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("bounced"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("delivered"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("suppressed"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("held"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("discarded"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("failed"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("sent"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("submitted"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("queued"))) -> lit(bool(true)) ; lit(bool(false)))))))))))).
+
+def $decodes.types.ReleaseState :: arrow(str, [], bool).
+$decodes.types.ReleaseState(Text) := (app(app(eq(str), Text), lit(str("rolled-back"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("live"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("staged"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("candidate"))) -> lit(bool(true)) ; lit(bool(false)))))).
+
+def $decodes.types.MigrationState :: arrow(str, [], bool).
+$decodes.types.MigrationState(Text) := (app(app(eq(str), Text), lit(str("complete"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("stopped"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("running"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("not-started"))) -> lit(bool(true)) ; lit(bool(false)))))).
+
+def $decodes.types.MoveState :: arrow(str, [], bool).
+$decodes.types.MoveState(Text) := (app(app(eq(str), Text), lit(str("target-serves"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("verified"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("frozen"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("copying"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("source-serves"))) -> lit(bool(true)) ; lit(bool(false))))))).
+
+def $decodes.types.PrincipalKind :: arrow(str, [], bool).
+$decodes.types.PrincipalKind(Text) := (app(app(eq(str), Text), lit(str("agent"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("service"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("person"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.types.CredentialKind :: arrow(str, [], bool).
+$decodes.types.CredentialKind(Text) := (app(app(eq(str), Text), lit(str("totp"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("passkey"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("password"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.types.ProviderProtocol :: arrow(str, [], bool).
+$decodes.types.ProviderProtocol(Text) := (app(app(eq(str), Text), lit(str("saml"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("oidc"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.ChallengeKind :: arrow(str, [], bool).
+$decodes.types.ChallengeKind(Text) := (app(app(eq(str), Text), lit(str("saml"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("oidc"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("link"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.types.ConversationState :: arrow(str, [], bool).
+$decodes.types.ConversationState(Text) := (app(app(eq(str), Text), lit(str("closed"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("open"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.TurnState :: arrow(str, [], bool).
+$decodes.types.TurnState(Text) := (app(app(eq(str), Text), lit(str("failed"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("interrupted"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("complete"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("streaming"))) -> lit(bool(true)) ; lit(bool(false)))))).
+
+def $decodes.types.PendingActionState :: arrow(str, [], bool).
+$decodes.types.PendingActionState(Text) := (app(app(eq(str), Text), lit(str("refused"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("cancelled"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("applied"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("confirmed"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("previewed"))) -> lit(bool(true)) ; lit(bool(false))))))).
+
+def $decodes.types.ConsentDecision :: arrow(str, [], bool).
+$decodes.types.ConsentDecision(Text) := (app(app(eq(str), Text), lit(str("withdrawn"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("refused"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("granted"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.types.SignalKind :: arrow(str, [], bool).
+$decodes.types.SignalKind(Text) := (app(app(eq(str), Text), lit(str("metric"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("span"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("log"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.types.JobAttemptOutcome :: arrow(str, [], bool).
+$decodes.types.JobAttemptOutcome(Text) := (app(app(eq(str), Text), lit(str("cancelled"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("failed"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("completed"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.types.SubjectKeyState :: arrow(str, [], bool).
+$decodes.types.SubjectKeyState(Text) := (app(app(eq(str), Text), lit(str("destroyed"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("live"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.SuppressionReason :: arrow(str, [], bool).
+$decodes.types.SuppressionReason(Text) := (app(app(eq(str), Text), lit(str("unsubscribe"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("complaint"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("bounce"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.types.RollbackClass :: arrow(str, [], bool).
+$decodes.types.RollbackClass(Text) := (app(app(eq(str), Text), lit(str("roll-forward-only"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("rollback-safe"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.EnvironmentKind :: arrow(str, [], bool).
+$decodes.types.EnvironmentKind(Text) := (app(app(eq(str), Text), lit(str("production"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("stage"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.ArchiveRef :: arrow(str, [], bool).
+$decodes.types.ArchiveRef(Text) := lit(bool(true)).
+
+def $decodes.types.ErrorCode :: arrow(str, [], bool).
+$decodes.types.ErrorCode(Text) := (app(app(eq(str), Text), lit(str("internal"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("unavailable"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("throttled"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("invalid"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("conflict"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("not_found"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("forbidden"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("unauthenticated"))) -> lit(bool(true)) ; lit(bool(false)))))))))).
+
+def $decodes.types.HtmlPage :: arrow(str, [], bool).
+$decodes.types.HtmlPage(Text) := lit(bool(true)).
+
+def $decodes.types.JobOutcome :: arrow(str, [], bool).
+$decodes.types.JobOutcome(Text) := (app(app(eq(str), Text), lit(str("failed"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("succeeded"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.SessionState :: arrow(str, [], bool).
+$decodes.types.SessionState(Text) := (app(app(eq(str), Text), lit(str("revoked"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("expired"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("active"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("anonymous"))) -> lit(bool(true)) ; lit(bool(false)))))).
+
+def $decodes.types.StoreErrorKind :: arrow(str, [], bool).
+$decodes.types.StoreErrorKind(Text) := (app(app(eq(str), Text), lit(str("corrupt"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("unavailable"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("invalid"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("not-found"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("conflict"))) -> lit(bool(true)) ; lit(bool(false))))))).
+
+def $decodes.types.StoreHandle :: arrow(str, [], bool).
+$decodes.types.StoreHandle(Text) := lit(bool(true)).
+
+def $decodes.types.SessionToken :: arrow(str, [], bool).
+$decodes.types.SessionToken(Text) := lit(bool(true)).
+
+def $decodes.types.FieldId :: arrow(str, [], bool).
+$decodes.types.FieldId(Text) := case(app(ref(strata.kernel.model.FieldId.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.RoleId :: arrow(str, [], bool).
+$decodes.types.RoleId(Text) := case(app(ref(strata.kernel.model.RoleId.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.PolicyId :: arrow(str, [], bool).
+$decodes.types.PolicyId(Text) := case(app(ref(strata.kernel.model.PolicyId.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.ConstraintId :: arrow(str, [], bool).
+$decodes.types.ConstraintId(Text) := case(app(ref(strata.kernel.model.ConstraintId.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.QueryId :: arrow(str, [], bool).
+$decodes.types.QueryId(Text) := case(app(ref(strata.kernel.model.QueryId.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.ViewId :: arrow(str, [], bool).
+$decodes.types.ViewId(Text) := case(app(ref(strata.kernel.model.ViewId.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.OnDelete :: arrow(str, [], bool).
+$decodes.types.OnDelete(Text) := (app(app(eq(str), Text), lit(str("SetNull"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Restrict"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.Value :: arrow(str, [], bool).
+$decodes.types.Value(Text) := (app(app(eq(str), Text), lit(str("Null"))) -> lit(bool(true)) ; lit(bool(false))).
+
+def $decodes.types.FieldType :: arrow(str, [], bool).
+$decodes.types.FieldType(Text) := (app(app(eq(str), Text), lit(str("Language"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Time"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Bool"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Int"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Str"))) -> lit(bool(true)) ; lit(bool(false))))))).
+
+def $decodes.types.Scope :: arrow(str, [], bool).
+$decodes.types.Scope(Text) := (app(app(eq(str), Text), lit(str("New"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Old"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Record"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.types.Normalisation :: arrow(str, [], bool).
+$decodes.types.Normalisation(Text) := (app(app(eq(str), Text), lit(str("Emoji"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Nfc"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.CmpOp :: arrow(str, [], bool).
+$decodes.types.CmpOp(Text) := (app(app(eq(str), Text), lit(str("Ge"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Gt"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Le"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Lt"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Ne"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Eq"))) -> lit(bool(true)) ; lit(bool(false)))))))).
+
+def $decodes.types.Expr :: arrow(str, [], bool).
+$decodes.types.Expr(Text) := (app(app(eq(str), Text), lit(str("Principal"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Now"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.Action :: arrow(str, [], bool).
+$decodes.types.Action(Text) := (app(app(eq(str), Text), lit(str("Manage"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Delete"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Update"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Create"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Read"))) -> lit(bool(true)) ; lit(bool(false))))))).
+
+def $decodes.types.Resource :: arrow(str, [], bool).
+$decodes.types.Resource(Text) := (app(app(eq(str), Text), lit(str("Members"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Schema"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("AnyObject"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.types.ArgSource :: arrow(str, [], bool).
+$decodes.types.ArgSource(Text) := (app(app(eq(str), Text), lit(str("Principal"))) -> lit(bool(true)) ; lit(bool(false))).
+
+def $decodes.types.Principal :: arrow(str, [], bool).
+$decodes.types.Principal(Text) := (app(app(eq(str), Text), lit(str("Anonymous"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("System"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.StateNeed :: arrow(str, [], bool).
+$decodes.types.StateNeed(Text) := lit(bool(false)).
+
+def $decodes.types.Coverage :: arrow(str, [], bool).
+$decodes.types.Coverage(Text) := (app(app(eq(str), Text), lit(str("Complete"))) -> lit(bool(true)) ; lit(bool(false))).
+
+def $decodes.types.AgentPolicy :: arrow(str, [], bool).
+$decodes.types.AgentPolicy(Text) := (app(app(eq(str), Text), lit(str("deny"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("approval"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("preview"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("direct"))) -> lit(bool(true)) ; lit(bool(false)))))).
+
+def $decodes.types.ExistingData :: arrow(str, [], bool).
+$decodes.types.ExistingData(Text) := (app(app(eq(str), Text), lit(str("Grandfather"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Reject"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.SchemaChange :: arrow(str, [], bool).
+$decodes.types.SchemaChange(Text) := lit(bool(false)).
+
+def $decodes.types.Intent :: arrow(str, [], bool).
+$decodes.types.Intent(Text) := lit(bool(false)).
+
+def $decodes.types.ErrorKind :: arrow(str, [], bool).
+$decodes.types.ErrorKind(Text) := (app(app(eq(str), Text), lit(str("AppendOnly"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("AgentAdminPower"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("AgentDenied"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("AgentCeilingDenies"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("StaleHold"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("HoldExpired"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("ApproverPermission"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("AudienceNotPermitted"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("ViewReadOnly"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("ScopeUnknownField"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("ConflictingRoles"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("LastOwner"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("SelfAction"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("IdempotencyMismatch"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("LimitExceeded"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("InvalidIntent"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Evaluation"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("InsufficientState"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("MigrationRejected"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("InvalidSchema"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("SchemaConflict"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("VersionConflict"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("WorkflowViolation"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("StillReferenced"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("DanglingReference"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("UniqueViolated"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("ConstraintViolated"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("MissingRequired"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("TypeMismatch"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("UnknownQuery"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("UnknownRole"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("UnknownRecord"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("UnknownField"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("UnknownObject"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Unauthorized"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("TenantNotFound"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("TenantExists"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("TenantMismatch"))) -> lit(bool(true)) ; lit(bool(false)))))))))))))))))))))))))))))))))))))))).
+
+def $decodes.types.DeltaOp :: arrow(str, [], bool).
+$decodes.types.DeltaOp(Text) := lit(bool(false)).
+
+def $decodes.types.EventBody :: arrow(str, [], bool).
+$decodes.types.EventBody(Text) := lit(bool(false)).
+
+def $decodes.types.Effect :: arrow(str, [], bool).
+$decodes.types.Effect(Text) := lit(bool(false)).
+
+def $decodes.types.Output :: arrow(str, [], bool).
+$decodes.types.Output(Text) := (app(app(eq(str), Text), lit(str("Member"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Tenant"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.ReadRequest :: arrow(str, [], bool).
+$decodes.types.ReadRequest(Text) := lit(bool(false)).
+
+def $decodes.types.TenantFileState :: arrow(str, [], bool).
+$decodes.types.TenantFileState(Text) := (app(app(eq(str), Text), lit(str("deleting"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("provisioning"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("active"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.types.JsonNumber :: arrow(str, [], bool).
+$decodes.types.JsonNumber(Text) := lit(bool(false)).
+
+def $decodes.types.PlainJson :: arrow(str, [], bool).
+$decodes.types.PlainJson(Text) := (app(app(eq(str), Text), lit(str("Null"))) -> lit(bool(true)) ; lit(bool(false))).
+
+def $decodes.types.RouteSegment :: arrow(str, [], bool).
+$decodes.types.RouteSegment(Text) := lit(bool(false)).
+
+def $decodes.types.TeamId :: arrow(str, [], bool).
+$decodes.types.TeamId(Text) := case(app(ref(strata.kernel.model.TeamId.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.InvitationId :: arrow(str, [], bool).
+$decodes.types.InvitationId(Text) := case(app(ref(strata.kernel.model.InvitationId.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.CapabilityName :: arrow(str, [], bool).
+$decodes.types.CapabilityName(Text) := lit(bool(true)).
+
+def $decodes.types.ObjectAction :: arrow(str, [], bool).
+$decodes.types.ObjectAction(Text) := (app(app(eq(str), Text), lit(str("delete"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("update"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("create"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("read"))) -> lit(bool(true)) ; lit(bool(false)))))).
+
+def $decodes.types.Permission :: arrow(str, [], bool).
+$decodes.types.Permission(Text) := lit(bool(false)).
+
+def $decodes.types.SeparationId :: arrow(str, [], bool).
+$decodes.types.SeparationId(Text) := case(app(ref(strata.kernel.model.SeparationId.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.HoldRuleId :: arrow(str, [], bool).
+$decodes.types.HoldRuleId(Text) := case(app(ref(strata.kernel.model.HoldRuleId.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.HeldOperationId :: arrow(str, [], bool).
+$decodes.types.HeldOperationId(Text) := case(app(ref(strata.kernel.model.HeldOperationId.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.HoldTarget :: arrow(str, [], bool).
+$decodes.types.HoldTarget(Text) := lit(bool(false)).
+
+def $decodes.types.HeldChange :: arrow(str, [], bool).
+$decodes.types.HeldChange(Text) := lit(bool(false)).
+
+def $decodes.types.HoldState :: arrow(str, [], bool).
+$decodes.types.HoldState(Text) := (app(app(eq(str), Text), lit(str("rejected"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("applied"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("pending"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.types.HoldDecision :: arrow(str, [], bool).
+$decodes.types.HoldDecision(Text) := (app(app(eq(str), Text), lit(str("reject"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("approve"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.LedgerUnit :: arrow(str, [], bool).
+$decodes.types.LedgerUnit(Text) := case(app(ref(strata.kernel.model.LedgerUnit.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.LedgerPoolName :: arrow(str, [], bool).
+$decodes.types.LedgerPoolName(Text) := case(app(ref(strata.kernel.model.LedgerPoolName.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.LedgerPeriod :: arrow(str, [], bool).
+$decodes.types.LedgerPeriod(Text) := (app(app(eq(str), Text), lit(str("month"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("week"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("day"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("hour"))) -> lit(bool(true)) ; lit(bool(false)))))).
+
+def $decodes.types.LedgerOwner :: arrow(str, [], bool).
+$decodes.types.LedgerOwner(Text) := lit(bool(false)).
+
+def $decodes.types.SegmentDirection :: arrow(str, [], bool).
+$decodes.types.SegmentDirection(Text) := (app(app(eq(str), Text), lit(str("exited"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("entered"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.SegmentReason :: arrow(str, [], bool).
+$decodes.types.SegmentReason(Text) := (app(app(eq(str), Text), lit(str("erasure"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("refresh"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("predicate-change"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("change"))) -> lit(bool(true)) ; lit(bool(false)))))).
+
+def $decodes.types.SettingId :: arrow(str, [], bool).
+$decodes.types.SettingId(Text) := case(app(ref(strata.kernel.model.SettingId.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.SettingLevel :: arrow(str, [], bool).
+$decodes.types.SettingLevel(Text) := (app(app(eq(str), Text), lit(str("person"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("team"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("tenant"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("platform"))) -> lit(bool(true)) ; lit(bool(false)))))).
+
+def $decodes.types.SettingSource :: arrow(str, [], bool).
+$decodes.types.SettingSource(Text) := (app(app(eq(str), Text), lit(str("person"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("team"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("tenant"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("platform"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("default"))) -> lit(bool(true)) ; lit(bool(false))))))).
+
+def $decodes.types.SettingType :: arrow(str, [], bool).
+$decodes.types.SettingType(Text) := case(app(ref(strata.kernel.model.SettingType.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.SettingAllowed :: arrow(str, [], bool).
+$decodes.types.SettingAllowed(Text) := lit(bool(false)).
+
+def $decodes.types.AggregateId :: arrow(str, [], bool).
+$decodes.types.AggregateId(Text) := case(app(ref(strata.kernel.model.AggregateId.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.AggregateKind :: arrow(str, [], bool).
+$decodes.types.AggregateKind(Text) := (app(app(eq(str), Text), lit(str("top"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("maximum"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("minimum"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("average"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("sum"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("count"))) -> lit(bool(true)) ; lit(bool(false)))))))).
+
+def $decodes.types.TimeBucketUnit :: arrow(str, [], bool).
+$decodes.types.TimeBucketUnit(Text) := (app(app(eq(str), Text), lit(str("month"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("week"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("day"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.types.SummaryChange :: arrow(str, [], bool).
+$decodes.types.SummaryChange(Text) := (app(app(eq(str), Text), lit(str("Drop"))) -> lit(bool(true)) ; lit(bool(false))).
+
+def $decodes.types.PageCursor :: arrow(str, [], bool).
+$decodes.types.PageCursor(Text) := lit(bool(false)).
+
+def $decodes.types.TenantSuspensionReason :: arrow(str, [], bool).
+$decodes.types.TenantSuspensionReason(Text) := (app(app(eq(str), Text), lit(str("security-incident"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("legal-order"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("abuse"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("owner-request"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("trial-ended"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("payment-overdue"))) -> lit(bool(true)) ; lit(bool(false)))))))).
+
+def $decodes.types.MessageCategoryId :: arrow(str, [], bool).
+$decodes.types.MessageCategoryId(Text) := case(app(ref(strata.kernel.model.MessageCategoryId.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.MessageCategoryPurpose :: arrow(str, [], bool).
+$decodes.types.MessageCategoryPurpose(Text) := (app(app(eq(str), Text), lit(str("promotional"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("transactional"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("required"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.types.AllowanceClass :: arrow(str, [], bool).
+$decodes.types.AllowanceClass(Text) := (app(app(eq(str), Text), lit(str("bulk"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("transactional"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("sign-in"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.types.SendChannel :: arrow(str, [], bool).
+$decodes.types.SendChannel(Text) := (app(app(eq(str), Text), lit(str("both"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("inbox"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("mail"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.types.SendState :: arrow(str, [], bool).
+$decodes.types.SendState(Text) := (app(app(eq(str), Text), lit(str("complete"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("sending"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("accepted"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.types.NoticeState :: arrow(str, [], bool).
+$decodes.types.NoticeState(Text) := (app(app(eq(str), Text), lit(str("read"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("unread"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.NotificationChannel :: arrow(str, [], bool).
+$decodes.types.NotificationChannel(Text) := (app(app(eq(str), Text), lit(str("inbox"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("mail"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.NotificationMode :: arrow(str, [], bool).
+$decodes.types.NotificationMode(Text) := (app(app(eq(str), Text), lit(str("digest"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("off"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("on"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.types.DigestPeriod :: arrow(str, [], bool).
+$decodes.types.DigestPeriod(Text) := (app(app(eq(str), Text), lit(str("weekly"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("daily"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.EventFieldType :: arrow(str, [], bool).
+$decodes.types.EventFieldType(Text) := (app(app(eq(str), Text), lit(str("record-id"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("principal-id"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("timestamp"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("bool"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("number"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("string"))) -> lit(bool(true)) ; lit(bool(false)))))))).
+
+def $decodes.types.SendZone :: arrow(str, [], bool).
+$decodes.types.SendZone(Text) := (app(app(eq(str), Text), lit(str("tenant"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("recipient"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.MailCountBy :: arrow(str, [], bool).
+$decodes.types.MailCountBy(Text) := (app(app(eq(str), Text), lit(str("template"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("category"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("reference"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.types.SendReference :: arrow(str, [], bool).
+$decodes.types.SendReference(Text) := case(app(ref(strata.kernel.model.SendReference.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.InboxTopic :: arrow(str, [], bool).
+$decodes.types.InboxTopic(Text) := case(app(ref(strata.kernel.model.InboxTopic.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.EventKind :: arrow(str, [], bool).
+$decodes.types.EventKind(Text) := case(app(ref(strata.kernel.model.EventKind.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.LocalTime :: arrow(str, [], bool).
+$decodes.types.LocalTime(Text) := case(app(ref(strata.kernel.model.LocalTime.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.SendRecipient :: arrow(str, [], bool).
+$decodes.types.SendRecipient(Text) := lit(bool(false)).
+
+def $decodes.types.ProductId :: arrow(str, [], bool).
+$decodes.types.ProductId(Text) := case(app(ref(strata.kernel.model.ProductId.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.EntityKind :: arrow(str, [], bool).
+$decodes.types.EntityKind(Text) := (app(app(eq(str), Text), lit(str("separation"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("hold-rule"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("ui-element"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("operation"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("automation"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("trigger"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("token"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("notice-template"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("mail-template"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("ledger-limit"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("ledger-pool"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("ledger-unit"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("setting"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("segment"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("view"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("query"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("workflow"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("policy"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("capability"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("role"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("object"))) -> lit(bool(true)) ; lit(bool(false))))))))))))))))))))))).
+
+def $decodes.types.UiElement :: arrow(str, [], bool).
+$decodes.types.UiElement(Text) := lit(bool(false)).
+
+def $decodes.types.UiScreenKind :: arrow(str, [], bool).
+$decodes.types.UiScreenKind(Text) := (app(app(eq(str), Text), lit(str("settings"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("editor"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("detail"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("list"))) -> lit(bool(true)) ; lit(bool(false)))))).
+
+def $decodes.types.UiAuth :: arrow(str, [], bool).
+$decodes.types.UiAuth(Text) := (app(app(eq(str), Text), lit(str("session"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("anyone"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.UiControl :: arrow(str, [], bool).
+$decodes.types.UiControl(Text) := (app(app(eq(str), Text), lit(str("number"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("date"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("radio"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("select"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("checkbox"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("password"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("textarea"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("text"))) -> lit(bool(true)) ; lit(bool(false)))))))))).
+
+def $decodes.types.UiErrorDisplay :: arrow(str, [], bool).
+$decodes.types.UiErrorDisplay(Text) := (app(app(eq(str), Text), lit(str("toast"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("inline"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.UiWhenRefused :: arrow(str, [], bool).
+$decodes.types.UiWhenRefused(Text) := (app(app(eq(str), Text), lit(str("disable"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("hide"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.UiLiveEvent :: arrow(str, [], bool).
+$decodes.types.UiLiveEvent(Text) := (app(app(eq(str), Text), lit(str("session-ended"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("notice"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.UiDisplayType :: arrow(str, [], bool).
+$decodes.types.UiDisplayType(Text) := (app(app(eq(str), Text), lit(str("code"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("email"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("url"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("media"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("language"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("tags"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("references"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("reference"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("person"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("choice"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("status"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("boolean"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("percent"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("money"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("number"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("count"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("duration"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("date"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("datetime"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("rich-text"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("text"))) -> lit(bool(true)) ; lit(bool(false))))))))))))))))))))))).
+
+def $decodes.types.UiErrorOn :: arrow(str, [], bool).
+$decodes.types.UiErrorOn(Text) := (app(app(eq(str), Text), lit(str("error"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("check"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.UiErrorField :: arrow(str, [], bool).
+$decodes.types.UiErrorField(Text) := (app(app(eq(str), Text), lit(str("prefix"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("name"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.SegmentKey :: arrow(str, [], bool).
+$decodes.types.SegmentKey(Text) := case(app(ref(strata.kernel.model.SegmentKey.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.PersonalKind :: arrow(str, [], bool).
+$decodes.types.PersonalKind(Text) := (app(app(eq(str), Text), lit(str("other"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("file"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("free-text"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("special-category"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("financial"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("location"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("date-of-birth"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("identifier"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("postal-address"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("phone-number"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("email-address"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("name"))) -> lit(bool(true)) ; lit(bool(false)))))))))))))).
+
+def $decodes.types.DataSubject :: arrow(str, [], bool).
+$decodes.types.DataSubject(Text) := (app(app(eq(str), Text), lit(str("Creator"))) -> lit(bool(true)) ; lit(bool(false))).
+
+def $decodes.types.RetentionStart :: arrow(str, [], bool).
+$decodes.types.RetentionStart(Text) := (app(app(eq(str), Text), lit(str("LastChanged"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Created"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.LanguageTag :: arrow(str, [], bool).
+$decodes.types.LanguageTag(Text) := case(app(ref(strata.kernel.model.LanguageTag.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.RegistrationMode :: arrow(str, [], bool).
+$decodes.types.RegistrationMode(Text) := (app(app(eq(str), Text), lit(str("closed"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("open"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.TenantOperationId :: arrow(str, [], bool).
+$decodes.types.TenantOperationId(Text) := case(app(ref(strata.kernel.model.TenantOperationId.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.TenantOperationPostingOwner :: arrow(str, [], bool).
+$decodes.types.TenantOperationPostingOwner(Text) := (app(app(eq(str), Text), lit(str("Invoker"))) -> lit(bool(true)) ; lit(bool(false))).
+
+def $decodes.types.TenantOperationStep :: arrow(str, [], bool).
+$decodes.types.TenantOperationStep(Text) := lit(bool(false)).
+
+def $decodes.types.BranchTest :: arrow(str, [], bool).
+$decodes.types.BranchTest(Text) := lit(bool(false)).
+
+def $decodes.types.OperationSettingLevel :: arrow(str, [], bool).
+$decodes.types.OperationSettingLevel(Text) := (app(app(eq(str), Text), lit(str("tenant"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("person"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.LedgerScope :: arrow(str, [], bool).
+$decodes.types.LedgerScope(Text) := case(app(ref(strata.kernel.model.LedgerScope.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.LedgerOrder :: arrow(str, [], bool).
+$decodes.types.LedgerOrder(Text) := (app(app(eq(str), Text), lit(str("least-first"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("greatest-first"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.LedgerDefinitionRef :: arrow(str, [], bool).
+$decodes.types.LedgerDefinitionRef(Text) := lit(bool(false)).
+
+def $decodes.types.TriggerId :: arrow(str, [], bool).
+$decodes.types.TriggerId(Text) := case(app(ref(strata.kernel.model.TriggerId.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.StepName :: arrow(str, [], bool).
+$decodes.types.StepName(Text) := case(app(ref(strata.kernel.model.StepName.new), Text), [[_] => lit(bool(true)), [_] => lit(bool(false))]).
+
+def $decodes.types.TriggerEvent :: arrow(str, [], bool).
+$decodes.types.TriggerEvent(Text) := lit(bool(false)).
+
+def $decodes.types.AutomationStep :: arrow(str, [], bool).
+$decodes.types.AutomationStep(Text) := (app(app(eq(str), Text), lit(str("End"))) -> lit(bool(true)) ; lit(bool(false))).
+
+def $decodes.types.AutomationStepResult :: arrow(str, [], bool).
+$decodes.types.AutomationStepResult(Text) := (app(app(eq(str), Text), lit(str("End"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("WaitUntil"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("WaitFor"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("DeleteRecord"))) -> lit(bool(true)) ; lit(bool(false)))))).
+
+def $decodes.types.AutomationState :: arrow(str, [], bool).
+$decodes.types.AutomationState(Text) := (app(app(eq(str), Text), lit(str("suspended"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("active"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("draft"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.types.StepRunState :: arrow(str, [], bool).
+$decodes.types.StepRunState(Text) := (app(app(eq(str), Text), lit(str("cancelled"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("compensated"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("failed"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("completed"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("waiting"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("leased"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("due"))) -> lit(bool(true)) ; lit(bool(false))))))))).
+
+def $decodes.types.AutomationExceptionKind :: arrow(str, [], bool).
+$decodes.types.AutomationExceptionKind(Text) := (app(app(eq(str), Text), lit(str("dead-lettered"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("parked"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("held"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("declined"))) -> lit(bool(true)) ; lit(bool(false)))))).
+
+def $decodes.types.AutomationExceptionReason :: arrow(str, [], bool).
+$decodes.types.AutomationExceptionReason(Text) := (app(app(eq(str), Text), lit(str("definition-changed"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("attempts-exhausted"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("event-parked"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("condition-failed"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("run-key-repeated"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("automation-removed"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("automation-inactive"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("run-as-suspended"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("job-quota"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("hop-limit"))) -> lit(bool(true)) ; lit(bool(false)))))))))))).
+
+def $decodes.types.ExceptionAction :: arrow(str, [], bool).
+$decodes.types.ExceptionAction(Text) := (app(app(eq(str), Text), lit(str("drop"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("release"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.ArithOp :: arrow(str, [], bool).
+$decodes.types.ArithOp(Text) := (app(app(eq(str), Text), lit(str("Mul"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Sub"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Add"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.types.DurationUnit :: arrow(str, [], bool).
+$decodes.types.DurationUnit(Text) := (app(app(eq(str), Text), lit(str("Minutes"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Hours"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("Days"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.types.LedgerNeed :: arrow(str, [], bool).
+$decodes.types.LedgerNeed(Text) := (app(app(eq(str), Text), lit(str("Limits"))) -> lit(bool(true)) ; lit(bool(false))).
+
+def $decodes.types.LedgerDelta :: arrow(str, [], bool).
+$decodes.types.LedgerDelta(Text) := lit(bool(false)).
+
+def $decodes.types.StorageBackend :: arrow(str, [], bool).
+$decodes.types.StorageBackend(Text) := (app(app(eq(str), Text), lit(str("postgresql"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("sqlite"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.CellState :: arrow(str, [], bool).
+$decodes.types.CellState(Text) := (app(app(eq(str), Text), lit(str("closed"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("draining"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("open"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.types.ExportProfile :: arrow(str, [], bool).
+$decodes.types.ExportProfile(Text) := (app(app(eq(str), Text), lit(str("transfer"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("owner"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.types.DomainBindingState :: arrow(str, [], bool).
+$decodes.types.DomainBindingState(Text) := (app(app(eq(str), Text), lit(str("removed"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("removing"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("expired"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("renewing"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("active"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("activating"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("issue-backoff"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("issuing"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("caa-blocked"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("verified"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("proof-failed"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("proof-pending"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("awaiting-approval"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("requested"))) -> lit(bool(true)) ; lit(bool(false)))))))))))))))).
+
+def $decodes.types.DomainProofMethod :: arrow(str, [], bool).
+$decodes.types.DomainProofMethod(Text) := (app(app(eq(str), Text), lit(str("cname"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("txt"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.bulk.BulkKind :: arrow(str, [], bool).
+$decodes.bulk.BulkKind(Text) := (app(app(eq(str), Text), lit(str("delete"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("update"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("load"))) -> lit(bool(true)) ; lit(bool(false))))).
+
+def $decodes.segments.BatchScope :: arrow(str, [], bool).
+$decodes.segments.BatchScope(Text) := (app(app(eq(str), Text), lit(str("Due"))) -> lit(bool(true)) ; (app(app(eq(str), Text), lit(str("All"))) -> lit(bool(true)) ; lit(bool(false)))).
+
+def $decodes.segments.WakeChange :: arrow(str, [], bool).
+$decodes.segments.WakeChange(Text) := lit(bool(false)).
+
+def $decodes.segments.BatchChange :: arrow(str, [], bool).
+$decodes.segments.BatchChange(Text) := lit(bool(false)).
+

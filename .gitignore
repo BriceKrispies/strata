@@ -19,3 +19,4 @@ node_modules
 *.tfvars
 /noema/skeleton/target
 /noema/core/.cache
+.scratch/
