@@ -7,11 +7,12 @@
   "layers": 20,
   "module_prefix": "strata.protocol",
   "modules": 4,
-  "refusals": 64,
+  "refusals": 69,
   "refusals_by_class": {
     "associated-const": 1,
     "generic-trait-bound": 1,
     "no-debug": 34,
+    "no-decoder": 5,
     "no-json": 18,
     "unknown-type": 10
   },

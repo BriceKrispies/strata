@@ -528,6 +528,22 @@
     "reason": "its Rust declaration derives no Serialize"
   },
   {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.projections.feed.FeedBody",
+    "line": 0,
+    "reason": "internal tagging"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.projections.feed.FeedRow",
+    "line": 0,
+    "reason": "strata.projections.feed.FeedBody has no JSON decoder"
+  },
+  {
     "class": "no-json",
     "construct": "Serialize",
     "file": "noema/spec",

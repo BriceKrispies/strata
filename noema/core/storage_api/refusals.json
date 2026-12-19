@@ -1696,6 +1696,14 @@
     "reason": "strata.storage_api.jobs.NewJob has no debug function"
   },
   {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.Commit",
+    "line": 0,
+    "reason": "strata.types.StateDelta has no JSON decoder"
+  },
+  {
     "class": "no-json",
     "construct": "Serialize",
     "file": "noema/spec",
@@ -1720,12 +1728,44 @@
     "reason": "its Rust declaration derives no Serialize"
   },
   {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.IdempotencyEntry",
+    "line": 0,
+    "reason": "the serde attributes default = path"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.IdempotentResult",
+    "line": 0,
+    "reason": "strata.types.TransitionResult has no JSON decoder"
+  },
+  {
     "class": "no-json",
     "construct": "Serialize",
     "file": "noema/spec",
     "item": "strata.storage_api.IdempotentResult",
     "line": 0,
     "reason": "strata.storage_api.Receipt has no JSON encoder"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.JournalEntry",
+    "line": 0,
+    "reason": "strata.types.Intent has no JSON decoder"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.OutboxEntry",
+    "line": 0,
+    "reason": "strata.types.DomainEvent has no JSON decoder"
   },
   {
     "class": "no-json",
@@ -1744,12 +1784,28 @@
     "reason": "its Rust declaration derives no Serialize"
   },
   {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.Receipt",
+    "line": 0,
+    "reason": "strata.storage_api.generation.Generation has no JSON decoder"
+  },
+  {
     "class": "no-json",
     "construct": "Serialize",
     "file": "noema/spec",
     "item": "strata.storage_api.Receipt",
     "line": 0,
     "reason": "strata.storage_api.generation.Generation has no JSON encoder"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.StoreError",
+    "line": 0,
+    "reason": "strata.storage_api.generation.Generation has no JSON decoder"
   },
   {
     "class": "no-json",
@@ -1936,6 +1992,14 @@
     "reason": "its Rust declaration derives no Serialize"
   },
   {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.generation.Generation",
+    "line": 0,
+    "reason": "the serde attributes with"
+  },
+  {
     "class": "no-json",
     "construct": "Serialize",
     "file": "noema/spec",
@@ -2016,6 +2080,14 @@
     "reason": "strata.storage_api.jobs.JobWork has no debug function"
   },
   {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.jobs.NewJob",
+    "line": 0,
+    "reason": "the default of a field of type adt(strata.storage_api.jobs.RetryPolicy, [])"
+  },
+  {
     "class": "no-debug",
     "construct": "Debug",
     "file": "noema/spec",
@@ -2030,6 +2102,14 @@
     "item": "strata.storage_api.jobs.Reported",
     "line": 0,
     "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.jobs.RunRecord",
+    "line": 0,
+    "reason": "strata.types.AutomationDef has no JSON decoder"
   },
   {
     "class": "no-json",
@@ -2054,6 +2134,14 @@
     "item": "strata.storage_api.jobs.WorkerWrites",
     "line": 0,
     "reason": "strata.storage_api.jobs.StepRecord has no debug function"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.jobs.WorkerWrites",
+    "line": 0,
+    "reason": "strata.storage_api.jobs.RunRecord has no JSON decoder"
   },
   {
     "class": "no-debug",
@@ -2216,6 +2304,14 @@
     "reason": "its Rust declaration derives no Serialize"
   },
   {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.scope.CommitScope",
+    "line": 0,
+    "reason": "strata.storage_api.generation.Generation has no JSON decoder"
+  },
+  {
     "class": "no-json",
     "construct": "Serialize",
     "file": "noema/spec",
@@ -2294,6 +2390,14 @@
     "item": "strata.storage_api.segments.SegmentCommit",
     "line": 0,
     "reason": "strata.storage_api.jobs.WorkerWrites has no debug function"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.storage_api.segments.SegmentCommit",
+    "line": 0,
+    "reason": "the default of a field of type adt(strata.storage_api.jobs.WorkerWrites, [])"
   },
   {
     "class": "no-json",
