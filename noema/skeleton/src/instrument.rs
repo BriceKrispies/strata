@@ -24,9 +24,9 @@
 //! The copy records only when `STRATA_RECORD_DIR` is set, at most `STRATA_RECORD_CAP` (default 64)
 //! distinct calls per function and none above `STRATA_RECORD_BYTES` (default 65536) bytes.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use proc_macro2::TokenStream;
 use quote::{quote, ToTokens};
@@ -111,7 +111,7 @@ pub fn record(id: &'static str, args: Vec<String>, post: Vec<String>, ret: Strin
     }
     *n += 1;
     if let Some(dir) = s.dir.clone() {
-        let path = dir.join(format!("calls-{}.jsonl", std::process::id()));
+        let path = dir.join(format!("calls-{}-{}.jsonl", module_path!().replace("::", "-"), std::process::id()));
         if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
             let _ = writeln!(f, "{line}");
         }
@@ -264,6 +264,19 @@ fn copy_dir(from: &Path, to: &Path) -> std::io::Result<()> {
 
 /// Writes the instrumented copy of `crate_dir` over `out` (which must be a copy target: its `src`
 /// is replaced). `ids` maps (source file relative to the crate, ident line) to the Noema id.
+/// A definition's file, relative to the crate: a file of the crate as is, and a file of another
+/// crate (read with `--with-module`, given relative to the working directory) as `../<crate>/..`.
+fn beside(crate_dir: &Path, rel: &str) -> String {
+    if crate_dir.join(rel).exists() {
+        return rel.to_string();
+    }
+    let (Ok(file), Ok(krate)) = (fs::canonicalize(rel), fs::canonicalize(crate_dir)) else { return rel.to_string() };
+    match (file.strip_prefix(krate.parent().unwrap_or(&krate)), krate.file_name()) {
+        (Ok(inner), Some(_)) => format!("../{}", inner.display()),
+        _ => rel.to_string(),
+    }
+}
+
 pub fn instrument(crate_dir: &Path, out: &Path, ids: &BTreeMap<(String, usize), String>) -> (usize, Skipped) {
     copy_dir(crate_dir, out).unwrap_or_else(|e| crate::die(&format!("cannot copy the crate: {e}")));
     let mut skipped = Skipped::new();
@@ -272,24 +285,32 @@ pub fn instrument(crate_dir: &Path, out: &Path, ids: &BTreeMap<(String, usize), 
     files.sort();
     files.dedup();
     for rel in files {
-        let path = out.join(&rel);
+        let path = out.join(beside(crate_dir, &rel));
         let text = fs::read_to_string(&path).unwrap_or_else(|e| crate::die(&format!("cannot read {}: {e}", path.display())));
         let mut file = syn::parse_file(&text).unwrap_or_else(|e| crate::die(&format!("cannot parse {}: {e}", path.display())));
         let mut rw = Rewriter { ids, file: rel.clone(), skipped: &mut skipped, done: 0 };
         rw.visit_file_mut(&mut file);
         done += rw.done;
-        let mut tokens = file.to_token_stream().to_string();
-        if rel == "src/lib.rs" {
-            tokens.push_str("\n#[doc(hidden)] pub mod __strata_rec;\n");
+        fs::write(&path, file.to_token_stream().to_string()).unwrap();
+    }
+    // Each crate a function was instrumented in gets the recorder: the crate read and any crate a
+    // module was read from (`--with-module`, a file `../<crate>/src/..` beside it).
+    let mut roots: BTreeSet<PathBuf> = BTreeSet::from([out.to_path_buf()]);
+    for rel in ids.keys().map(|k| beside(crate_dir, &k.0)) {
+        if let Some(rest) = rel.strip_prefix("../") {
+            if let Some((krate, _)) = rest.split_once('/') {
+                roots.insert(out.join("..").join(krate));
+            }
         }
-        fs::write(&path, tokens).unwrap();
     }
-    let lib = out.join("src/lib.rs");
-    let lib_text = fs::read_to_string(&lib).unwrap();
-    if !lib_text.contains("__strata_rec") {
-        let file = syn::parse_file(&lib_text).unwrap();
-        fs::write(&lib, file.to_token_stream().to_string() + "\n#[doc(hidden)] pub mod __strata_rec;\n").unwrap();
+    for root in roots {
+        let lib = root.join("src/lib.rs");
+        let lib_text = fs::read_to_string(&lib).unwrap();
+        if !lib_text.contains("mod __strata_rec") {
+            let file = syn::parse_file(&lib_text).unwrap();
+            fs::write(&lib, file.to_token_stream().to_string() + "\n#[doc(hidden)] pub mod __strata_rec;\n").unwrap();
+        }
+        fs::write(root.join("src/__strata_rec.rs"), REC_MODULE).unwrap();
     }
-    fs::write(out.join("src/__strata_rec.rs"), REC_MODULE).unwrap();
     (done, skipped)
 }

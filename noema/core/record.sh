@@ -16,9 +16,12 @@ root="$(cd "$(dirname "$0")/../.." && pwd)"
 work="$(mktemp -d)"; trap 'git -C "$root" worktree remove --force "$work/wt" >/dev/null 2>&1 || true; rm -rf "$work"' EXIT
 git -C "$root" worktree add -q --detach "$work/wt" HEAD
 cargo build -q --release --manifest-path "$root/noema/skeleton/Cargo.toml"
+# The skeleton's other arguments for this crate (noema/core/<crate>/skeleton.args), e.g. the modules of
+# other crates it reads (--with-module); paths in it are relative to the repository root.
+extra=(); [ -f "$root/noema/core/$crate/skeleton.args" ] && read -r -a extra < "$root/noema/core/$crate/skeleton.args"
 rm -rf "$work/wt/crates/$crate"
-"$root/noema/skeleton/target/release/strata-nl-skeleton" --crate "$root/crates/$crate" --spec "$root/noema/spec" \
-  --module-prefix "strata.$crate" --out "$work/skel" --crate-label "crates/$crate" --instrument "$work/wt/crates/$crate" >/dev/null
+(cd "$root" && "$root/noema/skeleton/target/release/strata-nl-skeleton" --crate "$root/crates/$crate" --spec "$root/noema/spec" \
+  --module-prefix "strata.$crate" --out "$work/skel" --crate-label "crates/$crate" --instrument "$work/wt/crates/$crate" "${extra[@]}" >/dev/null)
 mkdir -p "$work/rec"
 (cd "$work/wt" && STRATA_RECORD_DIR="$work/rec" cargo test -p "strata-$crate" --release "${tests[@]}")
 label="$(printf '%s' "${tests[*]}" | tr -c 'A-Za-z0-9_' '_' | sed 's/__*/_/g; s/^_//; s/_$//')"
