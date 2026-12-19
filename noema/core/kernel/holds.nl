@@ -17,68 +17,139 @@ $MAX_PENDING_HOLDS(Unit) := hole(int, "crates/kernel/src/holds.rs:67").
 note $MAX_PENDING_HOLDS :: doc("rust crates/kernel/src/holds.rs:67-67 holds::MAX_PENDING_HOLDS [rules: const-as-unit-arrow, usize-as-int] -- The most holds a tenant keeps waiting for a decision.").
 
 def $apply :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.SchemaChange, []), [], tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])))).
-$apply(Schema, DefineObject(Id, Label)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 DefineObject").
-$apply(Schema, DefineField(Object, Field)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 DefineField").
-$apply(Schema, DefineRelationship(Object, Field, Label, Target, OnDelete, Required)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 DefineRelationship").
-$apply(Schema, RemoveField(Object, Field)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RemoveField").
-$apply(Schema, DefineConstraint(Object, Constraint)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 DefineConstraint").
-$apply(Schema, RemoveConstraint(Object, Constraint)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RemoveConstraint").
-$apply(Schema, DefineRole(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 DefineRole").
-$apply(Schema, DefineRolePermissions(Role, Permissions)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 DefineRolePermissions").
-$apply(Schema, DefinePolicy(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 DefinePolicy").
-$apply(Schema, RemovePolicy(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RemovePolicy").
-$apply(Schema, DefineWorkflow(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 DefineWorkflow").
-$apply(Schema, RemoveWorkflow(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RemoveWorkflow").
-$apply(Schema, DefineQuery(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 DefineQuery").
-$apply(Schema, RemoveQuery(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RemoveQuery").
-$apply(Schema, DefineView(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 DefineView").
-$apply(Schema, RemoveView(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RemoveView").
-$apply(Schema, DefineTrigger(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 DefineTrigger").
-$apply(Schema, RemoveTrigger(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RemoveTrigger").
-$apply(Schema, DefineAutomation(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 DefineAutomation").
-$apply(Schema, RemoveAutomation(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RemoveAutomation").
-$apply(Schema, DefineOperation(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 DefineOperation").
-$apply(Schema, RemoveOperation(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RemoveOperation").
-$apply(Schema, DefineUnique(Object, Unique)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 DefineUnique").
-$apply(Schema, RemoveUnique(Object, Unique)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RemoveUnique").
-$apply(Schema, DefineSetting(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 DefineSetting").
-$apply(Schema, RemoveSetting(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RemoveSetting").
-$apply(Schema, DefineCapability(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 DefineCapability").
-$apply(Schema, RemoveCapability(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RemoveCapability").
-$apply(Schema, DeclareLedgerUnit(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 DeclareLedgerUnit").
-$apply(Schema, DeclareLedgerPool(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 DeclareLedgerPool").
-$apply(Schema, SetLedgerLimit(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 SetLedgerLimit").
-$apply(Schema, RemoveLedgerDefinition(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RemoveLedgerDefinition").
-$apply(Schema, SetRetention(Object, Retention)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 SetRetention").
-$apply(Schema, ClearRetention(Object)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 ClearRetention").
-$apply(Schema, SetPublication(Object, Publication)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 SetPublication").
-$apply(Schema, ClearPublication(Object)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 ClearPublication").
-$apply(Schema, SetLanguageField(Object, Field)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 SetLanguageField").
-$apply(Schema, ClearLanguageField(Object)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 ClearLanguageField").
-$apply(Schema, SetTranslationGroup(Object, Field)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 SetTranslationGroup").
-$apply(Schema, ClearTranslationGroup(Object)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 ClearTranslationGroup").
-$apply(Schema, RemoveObject(Id, DeleteRecords)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RemoveObject").
-$apply(Schema, RemoveRole(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RemoveRole").
-$apply(Schema, DefineMailTemplate(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 DefineMailTemplate").
-$apply(Schema, RemoveMailTemplate(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RemoveMailTemplate").
-$apply(Schema, DefineNoticeTemplate(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 DefineNoticeTemplate").
-$apply(Schema, RemoveNoticeTemplate(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RemoveNoticeTemplate").
-$apply(Schema, DefineToken(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 DefineToken").
-$apply(Schema, RemoveToken(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RemoveToken").
-$apply(Schema, RecordProduct(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RecordProduct").
-$apply(Schema, RemoveProduct(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RemoveProduct").
-$apply(Schema, SetSearchable(Object, Fields)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 SetSearchable").
-$apply(Schema, ClearSearchable(Object)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 ClearSearchable").
-$apply(Schema, SetAppendOnly(Object)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 SetAppendOnly").
-$apply(Schema, RenameField(Object, From, To)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RenameField").
-$apply(Schema, MoveField(Object, Field, Via, ToField)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 MoveField").
-$apply(Schema, RetypeField(Object, Field, Ty, Encode, Decode, DeprecationEnds)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RetypeField").
-$apply(Schema, DefineUiElement(Id, Element)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 DefineUiElement").
-$apply(Schema, RemoveUiElement(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RemoveUiElement").
-$apply(Schema, DefineHoldRule(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:838 DefineHoldRule").
-$apply(Schema, RemoveHoldRule(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:845 RemoveHoldRule").
-$apply(Schema, DefineSeparation(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 DefineSeparation").
-$apply(Schema, RemoveSeparation(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/holds.rs:858 RemoveSeparation").
+$apply(Schema, DefineObject(Id, Label)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, DefineField(Object, Field)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, DefineRelationship(Object, Field, Label, Target, OnDelete, Required)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RemoveField(Object, Field)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, DefineConstraint(Object, Constraint)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RemoveConstraint(Object, Constraint)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, DefineRole(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, DefineRolePermissions(Role, Permissions)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, DefinePolicy(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RemovePolicy(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, DefineWorkflow(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RemoveWorkflow(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, DefineQuery(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RemoveQuery(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, DefineView(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RemoveView(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, DefineTrigger(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RemoveTrigger(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, DefineAutomation(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RemoveAutomation(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, DefineOperation(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RemoveOperation(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, DefineUnique(Object, Unique)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RemoveUnique(Object, Unique)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, DefineSetting(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RemoveSetting(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, DefineCapability(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RemoveCapability(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, DeclareLedgerUnit(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, DeclareLedgerPool(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, SetLedgerLimit(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RemoveLedgerDefinition(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, SetRetention(Object, Retention)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, ClearRetention(Object)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, SetPublication(Object, Publication)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, ClearPublication(Object)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, SetLanguageField(Object, Field)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, ClearLanguageField(Object)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, SetTranslationGroup(Object, Field)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, ClearTranslationGroup(Object)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RemoveObject(Id, DeleteRecords)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RemoveRole(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, DefineMailTemplate(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RemoveMailTemplate(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, DefineNoticeTemplate(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RemoveNoticeTemplate(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, DefineToken(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RemoveToken(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RecordProduct(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RemoveProduct(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, SetSearchable(Object, Fields)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, ClearSearchable(Object)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, SetAppendOnly(Object)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RenameField(Object, From, To)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, MoveField(Object, Field, Via, ToField)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RetypeField(Object, Field, Ty, Encode, Decode, DeprecationEnds)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, DefineUiElement(Id, Element)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RemoveUiElement(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, DefineHoldRule(Value)) :=
+    Rules is case(Schema, [[_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, HoldR, _, _] => case(HoldR, [[] => ref(std.map.empty, [adt(strata.types.HoldRuleId, []), adt(strata.types.HoldRule, [])]), [M] => M])]),
+    Put is case(Value, [[RId, _, _, _, _] => app(app(app(app(ref(std.map.insert, [adt(strata.types.HoldRuleId, []), adt(strata.types.HoldRule, [])]), cmp(adt(strata.types.HoldRuleId, []))), Rules), RId), Value)]),
+    Text is case(Value, [[RId, _, _, _, _] => case(RId, [[S] => prim(strAppend, [lit(str("define hold rule ")), S])])]),
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Ok', [Text]), case(Schema, [[Ver, Objs, Roles, RolePerms, Teams, Invs, Pols, Wfs, Qs, Views, Trigs, Autos, Ops, Sets, Caps, Ledg, MailT, NoticeT, Toks, Prods, Ui, ScopedR, _, Holds, Seps] => con(strata.types.TenantSchema, [], 'TenantSchema', [Ver, Objs, Roles, RolePerms, Teams, Invs, Pols, Wfs, Qs, Views, Trigs, Autos, Ops, Sets, Caps, Ledg, MailT, NoticeT, Toks, Prods, Ui, ScopedR, con(std.Option, [map(adt(strata.types.HoldRuleId, []), adt(strata.types.HoldRule, []))], 'Some', [Put]), Holds, Seps])])]).
+$apply(Schema, RemoveHoldRule(Value)) :=
+    S is case(Value, [[X] => X]),
+    Msg is prim(strAppend, [lit(str("no hold rule ")), S]),
+    Hr is case(Schema, [[_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, HoldR, _, _] => HoldR]),
+    Known is case(Hr, [[] => lit(bool(false)), [M] => app(app(app(ref(std.map.has, [adt(strata.types.HoldRuleId, []), adt(strata.types.HoldRule, [])]), cmp(adt(strata.types.HoldRuleId, []))), M), Value)]),
+    Gone is case(Hr, [[] => ref(std.map.empty, [adt(strata.types.HoldRuleId, []), adt(strata.types.HoldRule, [])]), [M] => app(app(app(ref(std.map.remove, [adt(strata.types.HoldRuleId, []), adt(strata.types.HoldRule, [])]), cmp(adt(strata.types.HoldRuleId, []))), M), Value)]),
+    Kept is ( prim(intLt, [lit(int(0)), app(ref(std.map.size, [adt(strata.types.HoldRuleId, []), adt(strata.types.HoldRule, [])]), Gone)]) -> con(std.Option, [map(adt(strata.types.HoldRuleId, []), adt(strata.types.HoldRule, []))], 'Some', [Gone]) ; con(std.Option, [map(adt(strata.types.HoldRuleId, []), adt(strata.types.HoldRule, []))], 'None', []) ),
+    ( Known -> con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Ok', [prim(strAppend, [lit(str("remove hold rule ")), S])]), case(Schema, [[Ver, Objs, Roles, RolePerms, Teams, Invs, Pols, Wfs, Qs, Views, Trigs, Autos, Ops, Sets, Caps, Ledg, MailT, NoticeT, Toks, Prods, Ui, ScopedR, _, Holds, Seps] => con(strata.types.TenantSchema, [], 'TenantSchema', [Ver, Objs, Roles, RolePerms, Teams, Invs, Pols, Wfs, Qs, Views, Trigs, Autos, Ops, Sets, Caps, Ledg, MailT, NoticeT, Toks, Prods, Ui, ScopedR, Kept, Holds, Seps])])]) ; con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [Msg]), Schema]) ).
+$apply(Schema, DefineSeparation(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
+$apply(Schema, RemoveSeparation(Value)) :=
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [con(strata.types.Result, [str, str], 'Err', [lit(str("not a change of a hold rule"))]), Schema]).
 note $apply :: doc("rust crates/kernel/src/holds.rs:836-860 holds::apply [rules: mut-threading] -- Define (or replace) or remove a hold rule on a working copy of the schema, and describe it.").
 
 def $approver_problem :: arrow(adt(strata.types.TenantSchema, []), [], arrow(str, [], option(str))).
@@ -207,7 +278,13 @@ $needs_of(Schema, Hold) := hole(option(adt(strata.types.Intent, [])), "crates/ke
 note $needs_of :: doc("rust crates/kernel/src/holds.rs:815-821 holds::needs_of -- What an intent that `decide` or `file` runs needs loaded, besides what the hold's own change names: the records of the change it applies.").
 
 def $number_of :: arrow(adt(strata.types.HeldOperationId, []), [], u64).
-$number_of(Id) := hole(u64, "crates/kernel/src/holds.rs:406").
+$number_of(Id) :=
+    S is case(Id, [[X] => X]),
+    Rest is ( app(app(ref(std.str.starts_with), S), lit(str("h-"))) -> prim(strSlice, [S, lit(int(2)), prim(intSub, [prim(strByteLen, [S]), lit(int(2))])]) ; lit(str("")) ),
+    Digits is ( app(app(ref(std.str.starts_with), Rest), lit(str("+"))) -> prim(strSlice, [Rest, lit(int(1)), prim(intSub, [prim(strByteLen, [Rest]), lit(int(1))])]) ; Rest ),
+    Valid is ( prim(intLt, [lit(int(0)), app(ref(std.str.char_len), Digits)]) -> app(app(ref(std.str.all_chars), Digits), fn(_, Ch, char, [], bool, app(ref(std.char.is_ascii_digit), Ch))) ; lit(bool(false)) ),
+    Num is prim(arrFold(char, int), [app(ref(std.str.chars), Digits), lit(int(0)), fn(_, Acc, int, [], arrow(char, [], int), fn(_, Ch2, char, [], int, prim(intAdd, [prim(intMul, [Acc, lit(int(10))]), prim(intSub, [app(ref(std.char.code), Ch2), lit(int(48))])])))]),
+    ( Valid -> ( prim(intLe, [Num, lit(int(18446744073709551615))]) -> prim(u64OfInt, [Num]) ; prim(u64OfInt, [lit(int(0))]) ) ; prim(u64OfInt, [lit(int(0))]) ).
 note $number_of :: doc("rust crates/kernel/src/holds.rs:406-411 holds::number_of -- The number a hold id `h-<n>` carries.").
 
 def $params_of :: arrow(adt(strata.types.HeldChange, []), [], map(str, adt(strata.types.Value, []))).
@@ -227,15 +304,30 @@ $refuse(Evidence, Kind, Rule, Message) := hole(adt(strata.types.DomainError, [])
 note $refuse :: doc("rust crates/kernel/src/holds.rs:71-81 holds::refuse [rules: into-string-as-str] -- The error kind for each way a decision on a hold is refused is the one the requirement names; the rule of the failed check says which check.").
 
 def $roles_touched :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.HeldChange, []), [], set(adt(strata.types.RoleId, [])))).
-$roles_touched(Tenant, InvokeOperation(Operation, Inputs, IdempotencyKey)) := hole(set(adt(strata.types.RoleId, [])), "crates/kernel/src/holds.rs:292 InvokeOperation").
-$roles_touched(Tenant, AssignRole(Principal, Role)) := hole(set(adt(strata.types.RoleId, [])), "crates/kernel/src/holds.rs:281 AssignRole").
-$roles_touched(Tenant, RevokeRole(Principal, Role)) := hole(set(adt(strata.types.RoleId, [])), "crates/kernel/src/holds.rs:281 RevokeRole").
-$roles_touched(Tenant, AssignTeamRole(Team, Role)) := hole(set(adt(strata.types.RoleId, [])), "crates/kernel/src/holds.rs:281 AssignTeamRole").
-$roles_touched(Tenant, RevokeTeamRole(Team, Role)) := hole(set(adt(strata.types.RoleId, [])), "crates/kernel/src/holds.rs:281 RevokeTeamRole").
-$roles_touched(Tenant, AddTeamMember(Team, Principal)) := hole(set(adt(strata.types.RoleId, [])), "crates/kernel/src/holds.rs:282 AddTeamMember").
-$roles_touched(Tenant, RemoveTeamMember(Team, Principal)) := hole(set(adt(strata.types.RoleId, [])), "crates/kernel/src/holds.rs:282 RemoveTeamMember").
-$roles_touched(Tenant, CreateInvitation(Invitation, Address, Roles)) := hole(set(adt(strata.types.RoleId, [])), "crates/kernel/src/holds.rs:291 CreateInvitation").
-$roles_touched(Tenant, WriteSetting(Setting, Level, Team, Value, ExpectedRevision)) := hole(set(adt(strata.types.RoleId, [])), "crates/kernel/src/holds.rs:292 WriteSetting").
+$roles_touched(Tenant, InvokeOperation(Operation, Inputs, IdempotencyKey)) :=
+    ref(std.set.empty, [adt(strata.types.RoleId, [])]).
+$roles_touched(Tenant, AssignRole(Principal, Role)) :=
+    app(ref(std.set.singleton, [adt(strata.types.RoleId, [])]), Role).
+$roles_touched(Tenant, RevokeRole(Principal, Role)) :=
+    app(ref(std.set.singleton, [adt(strata.types.RoleId, [])]), Role).
+$roles_touched(Tenant, AssignTeamRole(Team, Role)) :=
+    app(ref(std.set.singleton, [adt(strata.types.RoleId, [])]), Role).
+$roles_touched(Tenant, RevokeTeamRole(Team, Role)) :=
+    app(ref(std.set.singleton, [adt(strata.types.RoleId, [])]), Role).
+$roles_touched(Tenant, AddTeamMember(Team, Principal)) :=
+    Sch is case(Tenant, [[_, _, _, _, _, S, _, _, _, _, _] => S]),
+    Teams is case(Sch, [[_, _, _, _, T, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _] => T]),
+    Found is case(Teams, [[] => con(std.Option, [adt(strata.types.TeamDef, [])], 'None', []), [M] => app(app(app(ref(std.map.get, [adt(strata.types.TeamId, []), adt(strata.types.TeamDef, [])]), cmp(adt(strata.types.TeamId, []))), M), Team)]),
+    case(Found, [[] => ref(std.set.empty, [adt(strata.types.RoleId, [])]), [D] => case(D, [[_, _, _, Rs] => Rs])]).
+$roles_touched(Tenant, RemoveTeamMember(Team, Principal)) :=
+    Sch is case(Tenant, [[_, _, _, _, _, S, _, _, _, _, _] => S]),
+    Teams is case(Sch, [[_, _, _, _, T, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _] => T]),
+    Found is case(Teams, [[] => con(std.Option, [adt(strata.types.TeamDef, [])], 'None', []), [M] => app(app(app(ref(std.map.get, [adt(strata.types.TeamId, []), adt(strata.types.TeamDef, [])]), cmp(adt(strata.types.TeamId, []))), M), Team)]),
+    case(Found, [[] => ref(std.set.empty, [adt(strata.types.RoleId, [])]), [D] => case(D, [[_, _, _, Rs] => Rs])]).
+$roles_touched(Tenant, CreateInvitation(Invitation, Address, Roles)) :=
+    Roles.
+$roles_touched(Tenant, WriteSetting(Setting, Level, Team, Value, ExpectedRevision)) :=
+    ref(std.set.empty, [adt(strata.types.RoleId, [])]).
 note $roles_touched :: doc("rust crates/kernel/src/holds.rs:276-294 holds::roles_touched -- The roles of the tenant a change confers or takes away: the one it names, the ones an invitation offers, and the ones of the team a person joins or leaves. A rule whose target is one of these roles holds the change.").
 
 def $rule_holding :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.Context, []), [], arrow(adt(strata.types.HeldChange, []), [], option(adt(strata.types.HoldRule, []))))).
@@ -247,7 +339,8 @@ $schema_transition(Tenant, Schema, Evidence, Output) := hole(adt(strata.types.Tr
 note $schema_transition :: doc("rust crates/kernel/src/holds.rs:414-434 holds::schema_transition -- A transition of the schema alone: one revision on, the schema replaced.").
 
 def $text :: arrow(str, [], adt(strata.types.Value, [])).
-$text(Value) := hole(adt(strata.types.Value, []), "crates/kernel/src/holds.rs:210").
+$text(Value) :=
+    con(strata.types.Value, [], 'Str', [Value]).
 note $text :: doc("rust crates/kernel/src/holds.rs:210-212 holds::text").
 
 def $witness :: arrow(adt(strata.kernel.rules.Lookup, []), [], arrow(adt(strata.types.HeldChange, []), [], adt(strata.types.Result, [adt(strata.types.Json, []), adt(strata.types.DomainError, [])]))).
