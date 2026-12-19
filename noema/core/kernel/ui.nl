@@ -21,7 +21,7 @@ $display_applies(Display, Ty) := hole(bool, "crates/kernel/src/ui.rs:449").
 note $display_applies :: doc("rust crates/kernel/src/ui.rs:449-466 ui::display_applies -- Whether a display type applies to a field of this type (docs/design-system.md, Display types).").
 
 def $element :: arrow(adt(strata.types.TenantSchema, []), [], arrow(str, [], option(adt(strata.types.UiElement, [])))).
-$element(Schema, Id) := hole(option(adt(strata.types.UiElement, [])), "crates/kernel/src/ui.rs:63").
+$element(Schema, Id) := case(Schema, [[_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, Ui, _, _, _, _] => case(Ui, [[] => con(std.Option, [adt(strata.types.UiElement, [])], 'None', []), [M] => app(app(app(ref(std.map.get, [str, adt(strata.types.UiElement, [])]), cmp(str)), M), Id)])]).
 note $element :: doc("rust crates/kernel/src/ui.rs:63-65 ui::element -- One element, by id.").
 
 def $elements :: arrow(adt(strata.types.TenantSchema, []), [], array(tuple(str, adt(strata.types.UiElement, [])))).
