@@ -24,13 +24,15 @@ States: **done**, **started**, **not started**, **owner** (waiting on an owner d
 
 ## Noema changes made for this work
 
-On Noema's branch `claude/upbeat-volta-kd10v4`, not yet merged into Noema's main:
+These are general Noema capabilities, not Strata-specific, so they go to Noema by pull request (BriceKrispies/noema#22, branch `claude/upbeat-volta-kd10v4`). They are not merged yet. Until they are, Strata's checks need a noema-lang built from that branch:
 
 - noema-lang builds and runs on Linux. Before this it was Windows-only: `windows.h`, the Windows
   link libraries and PE stack flags, and an `fcntl64` link error in sqlite. On Linux it needs
   `ulimit -s unlimited`.
 - New `noema-lang eval --in FILE --root ID [--fuel N]` command: evaluates closed definitions.
   `agree.py` uses it.
+- After merging Noema's master, no executable linked on Linux: the allocation `--wrap` targets were
+  defined only under `_WIN32`. Off Windows they now pass straight through.
 - The generated docs check named the program `noema-lang.exe`; it now uses the platform's executable name.
 
 ## Findings
