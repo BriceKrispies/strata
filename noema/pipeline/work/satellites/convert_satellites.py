@@ -262,6 +262,16 @@ def write_fragment(path, header_lines, type_lines, def_lines):
     return len(text.encode("utf-8"))
 
 
+def source_def(name, source):
+    """The specification path the generated files' headers name for this
+    fixture set (specc's --spec argument; the main spec's is
+    specifications/spec.jsonc), as a str-typed def (WG-7252)."""
+    rel = str(source.relative_to(STRATA)).replace("\\", "/")
+    return (f"def ${name} :: str.\n"
+            f"${name} := {lit_str(rel)}.\n"
+            f"note ${name} :: doc({nl_str('The specification path named in the header of every file generated from this fixture set.')}).")
+
+
 def instance_def(name, type_name, term, note_text):
     return (f"def ${name} :: adt(strata.types.{type_name}, []).\n"
             f"${name} := {term}.\n"
@@ -743,6 +753,7 @@ def convert_steps(stats):
                                      opt(adt("SpecUiViewport"), None)]),
                                  f"step-fixture uiScenario \"{sc['id']}\" (typed value of SpecStepFixtureScenario)."))
         c["uiScenarios"] += 1
+    defs.append(source_def("sat_step_source", STEP_SPEC))
     size = write_fragment(FRAGMENTS / "17-satellite-stepfixtures.nl",
                           ["// Step fixtures from tests/e2e/step-fixtures/spec.jsonc (WG-6923): the fixture",
                            "// system/events/screens/forms/actions/live bindings and the 99 pass-*/violates-*",
@@ -907,6 +918,7 @@ def convert_conformance(stats):
                                      arr("str", [lit_str(x) for x in ct["postconditions"]])]),
                                  f"conformance-fixtures contract \"{ct['id']}\" (typed value of SpecFixtureContract)."))
         c["contracts"] += 1
+    defs.append(source_def("sat_conf_source", CONF_SPEC))
     size = write_fragment(FRAGMENTS / "18-satellite-conformancefixtures.nl",
                           ["// Conformance fixtures from crates/bff/tests/conformance/fixtures/spec.jsonc (WG-6923):",
                            "// fixture system/roles/quotas/capabilities/component/contracts as evaluated",

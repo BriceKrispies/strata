@@ -478,7 +478,7 @@ def emit_conformance(spec: NativeSpec, expect_fail_prefix=None, contracts_subset
     lines.append(f"pub const SPEC: Spec = Spec {{ roles: ROLES, types: TYPES, error_status: ERROR_STATUS, error_body: Some({rs_str(error_body)}), skipped: SKIPPED }};\n\n")
     lines.append("/// The capabilities each role of the specification confers.\n")
     lines.append("pub const ROLES: &[(&str, &[&str])] = &[" + ", ".join(roles_entries) + "];\n\n")
-    lines.append("/// The HTTP status of each error kind (`system.generation.errorKinds`).\n")
+    lines.append("/// The HTTP status of each kind of error (`system.generation.errorKinds`).\n")
     lines.append("pub const ERROR_STATUS: &[(&str, u16)] = &[" + ", ".join(f"({rs_str(k)}, {v})" for k, v in error_kinds) + "];\n\n")
     lines.append("/// The declared types the replies reach, with their wire names.\n")
     lines.append("pub const TYPES: &[TypeDecl] = &[" + ", ".join(type_entries) + "];\n\n")

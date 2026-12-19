@@ -105,6 +105,10 @@ class SatSpec:
         self.ev = BitsEvaluator(self.registry, self.type_fields)
         self.refusals = []
 
+    def source_path(self, defname):
+        """The header source path a fixture fragment states ($sat_*_source)."""
+        return self.ev.eval_def(defname)
+
     def bucket_named(self, typename):
         """[(defname, Con)] for one result type, in declaration order."""
         out = []
@@ -209,6 +213,9 @@ def load_tokens(fragment):
 class StepSpec(SatSpec):
     """Adapter exposing the g4_load.NativeSpec surface emit_e2e uses."""
 
+    def header_source(self):
+        return self.source_path("sat_step_source")
+
     def telemetry_services(self):
         system = self.bucket("SpecStepSystem")[0]
         telemetry = self.fields(self.fields(system)["telemetry"])
@@ -245,6 +252,9 @@ class StepSpec(SatSpec):
 class ConfSpec(SatSpec):
     def __init__(self, fragment_path):
         super().__init__(fragment_path, external_main_types=True)
+
+    def header_source(self):
+        return self.source_path("sat_conf_source")
 
     def generation(self):
         system = self.bucket("SpecFixtureSystem")[0]
