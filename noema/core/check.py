@@ -15,6 +15,7 @@ Strata checkout. On Linux it needs a large stack; the script raises the soft lim
 Standard library only.
 """
 import argparse
+import fcntl
 import hashlib
 import os
 import pathlib
@@ -63,15 +64,23 @@ def spec_store(nl):
     if db.exists():
         return db
     CACHE.mkdir(parents=True, exist_ok=True)
-    tmp = CACHE / f"spec-{key}.db.partial"
-    if tmp.exists():
-        tmp.unlink()
-    for f in fragments:
-        r = run(nl, ["commit", "--in", str(f), "--db", str(tmp), "--author", "strata-spec"])
-        if r.returncode != 0:
-            sys.exit(f"check: the specification fragment {f.name} was refused:\n{r.stdout}{r.stderr}")
-        print(f"spec store: {f.name}: {r.stdout.strip().splitlines()[-1]}", file=sys.stderr)
-    tmp.rename(db)
+    # Many fillers share one cache (NOEMA_CORE_CACHE) and run checks at once. Without a lock, two
+    # builds of one key share the .partial file and delete each other's half-built store, so a
+    # fragment is refused for a type an earlier fragment declared. One builder per key; the others
+    # wait, then use its store.
+    with open(CACHE / f"spec-{key}.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if db.exists():
+            return db
+        tmp = CACHE / f"spec-{key}.db.partial"
+        if tmp.exists():
+            tmp.unlink()
+        for f in fragments:
+            r = run(nl, ["commit", "--in", str(f), "--db", str(tmp), "--author", "strata-spec"])
+            if r.returncode != 0:
+                sys.exit(f"check: the specification fragment {f.name} was refused:\n{r.stdout}{r.stderr}")
+            print(f"spec store: {f.name}: {r.stdout.strip().splitlines()[-1]}", file=sys.stderr)
+        tmp.rename(db)
     return db
 
 
