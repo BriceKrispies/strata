@@ -44,3 +44,17 @@ changes. The language: `../noema/docs/noema-lang.md` (the card) and
 - A Rust `panic!`/`unreachable!`/`expect` path is `fail(Ty, "message")`.
 - Do not invent a function: when the Rust calls a helper that is still a hole, call its def anyway
   (`app(ref(..), ..)`); the agreement check reports the hole by name if a recorded call reaches it.
+
+## Facts fillers looked up (waves 1 and 2)
+
+- `con(strata.types.Value, [], 'Null', [])`: `con` takes the bare type name; type arguments use
+  `adt(..)`, `option(..)` and the other type forms.
+- Options: `case(O, [[] => <None>, [X] => <Some X>])`, with `None` first.
+- `arrFold(T, S)` calls its function with the accumulator first, then the element. `arrMap(T, S)` maps
+  `T` to `S`. Closures (`fn`) may use the enclosing equation's variables.
+- `strSlice(S, Start, Length)` takes a start and a length, not an end. `std.str.starts_with(S, Prefix)`.
+- Struct patterns are positional, with every field: count the fields on the spec's `type` line
+  (TenantSchema has 25). A wrong count is a type error at that definition.
+- Rust `Debug` output (`{:?}`) has no Noema counterpart yet: leave such a hole and say so.
+- `check.py` names the definition with a type error, and gives a parse error's position as
+  `noema/core/<crate>/<file>.nl:LINE:COL`.
