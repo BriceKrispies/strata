@@ -1306,106 +1306,31 @@ def emit_errors(spec: NativeSpec, spec_hash=DEFAULT_SPEC_HASH):
         ond = subdict(d, "on_error") or {}
         owners[d["id"]] = {"object": records_object(d["contract"]),
                            "fields": [wire_name(spec.ev.fields_dict(f)["name"]) for f in d.get("fields") or []],
-                           "prefix": "", "announce": ond.get("announce") or ""}
+                           "prefix": ond.get("prefix") or "", "announce": ond.get("announce") or ""}
     for con in spec.boundary()["actions"]:
         d = spec.ev.fields_dict(con)
         ond = subdict(d, "on_error") or {}
         owners[d["id"]] = {"object": records_object(d["contract"]), "fields": [],
-                           "prefix": ond.get("prefix") or "", "announce": ""}
-    body = js_header(spec_hash)
-    body += "// The wording of refusals: the error messages, for a failed check of a kind\n"
-    body += "// or for an error code, for every form and action or those they apply to.\n\n"
-    body += "export const MESSAGES = " + js_val(messages) + ";\n\n"
-    body += "const OWNERS = " + js_val(owners) + ";\n\n"
-    body += """/**
- * The message for a kind on an owner: for the owner and the kind first,
- * then for the owner, then for the kind, then the default.
- * @param {string} owner @param {'check' | 'error'} on @param {string} kind
- * @returns {any}
- */
-function message(owner, on, kind) {
-  const of = MESSAGES.filter((m) => m.on === on);
-  /** @param {any} m */
-  const mine = (m) => m.appliesTo?.includes(owner) ?? false;
-  /** @param {any} m */
-  const kinds = (m) => m.kinds?.includes(kind) ?? false;
-  return (
-    of.find((m) => mine(m) && kinds(m)) ??
-    of.find((m) => mine(m) && m.kinds === null) ??
-    of.find((m) => m.appliesTo === null && kinds(m)) ??
-    of.find((m) => m.appliesTo === null && m.kinds === null) ??
-    null
-  );
-}
+                           "prefix": ond.get("prefix") or "", "announce": ond.get("announce") or ""}
+    from .codetext import js_string as sq
 
-/**
- * A message's text with its placeholders filled in, or its fallback when
- * that leaves nothing.
- * @param {any} m @param {Record<string, string>} values
- * @returns {string}
- */
-function fill(m, values) {
-  /** @param {string} text */
-  const filled = (text) => text.replace(/\\$\\{([^}]*)\\}/g, (_m, name) => values[name] ?? '');
-  const text = filled(m.text);
-  return text === '' && m.fallback !== null ? filled(m.fallback) : text;
-}
+    def jlist(items):
+        return "[" + ", ".join(sq(i) for i in items) + "]"
 
-/**
- * Which field of a form a failed check is about, and what to tell the
- * person: the check's rule names its kind and, after the colon, the
- * field (a records check names it `object.field`).
- * @param {string} owner
- * @param {{ rule: string, detail: string }} check
- * @returns {{ field: string | null, text: string }}
- */
-export function explain(owner, check) {
-  const rule = String(check?.rule ?? '');
-  const at = rule.indexOf(':');
-  const kind = at >= 0 ? rule.slice(0, at) : rule;
-  const rest = at >= 0 ? rule.slice(at + 1) : '';
-  const o = OWNERS[owner] ?? { object: '', fields: [], prefix: '', announce: '' };
-  const name = o.object && rest.startsWith(`${o.object}.`) ? rest.slice(o.object.length + 1) : rest;
-  const m = message(owner, 'check', kind);
-  if (!m) return { field: null, text: check?.detail ?? '' };
-  const detail = String(check?.detail ?? '');
-  const text = fill(m, { 'check.detail': detail, 'check.statement': detail.replace(/\\s*\\[.*\\]\\s*$/s, '') });
-  if (m.field === 'name') return { field: o.fields.includes(name) ? name : null, text };
-  if (m.field === 'prefix') {
-    const field = [...o.fields].sort((a, b) => b.length - a.length)
-      .find((f) => name === f || name.startsWith(`${f}_`));
-    return { field: field ?? null, text };
-  }
-  return { field: null, text };
-}
-
-/**
- * A refused call of a form or an action: each failing field's message,
- * the form's own message, what is announced, and the toast text (the
- * owner's prefix, then the first failed check's message or the form's).
- * @param {string} owner
- * @param {any} error
- * @returns {{ errors: Record<string, string>, formError: string, announce: string, text: string }}
- */
-export function refusal(owner, error) {
-  /** @type {Record<string, string>} */
-  const errors = {};
-  const general = [];
-  for (const check of error?.failed ?? []) {
-    const { field, text } = explain(owner, check);
-    if (field && !errors[field]) errors[field] = text;
-    else if (!field) general.push(text);
-  }
-  let formError = general[0] ?? '';
-  if (!Object.keys(errors).length && !formError) {
-    const m = message(owner, 'error', String(error?.code ?? ''));
-    formError = m ? fill(m, { 'error.message': String(error?.message ?? '') }) : String(error?.message ?? '');
-  }
-  const o = OWNERS[owner];
-  const first = error?.failed?.length ? explain(owner, error.failed[0]).text : formError;
-  return { errors, formError, announce: formError || o?.announce || '', text: `${o?.prefix ?? ''}${first}` };
-}
-"""
+    def jopt(v):
+        return "null" if v is None else sq(v)
+    message_lines = [
+        f"  {{ on: {sq(m['on'])}, kinds: {'null' if m['kinds'] is None else jlist(m['kinds'])}, "
+        f"text: {sq(m['text'])}, fallback: {jopt(m['fallback'])}, field: {jopt(m['field'])}, "
+        f"appliesTo: {'null' if m['appliesTo'] is None else jlist(m['appliesTo'])} }},"
+        for m in messages]
+    owner_lines = [
+        f"  {sq(oid)}: {{ object: {sq(o['object'])}, fields: {jlist(o['fields'])}, "
+        f"prefix: {sq(o['prefix'])}, announce: {sq(o['announce'])} }},"
+        for oid, o in owners.items()]
+    body = js_header(spec_hash) + (specc_texts.ERRORS_JS
+                                   .replace("@@messages@@", "\n".join(message_lines))
+                                   .replace("@@owners@@", "\n".join(owner_lines)))
     return ("web/src/generated/errors.js", body)
 
 def parse_title_parts(text):
@@ -1855,7 +1780,13 @@ def _screens_modules(spec: NativeSpec):
 def emit_web(spec: NativeSpec, spec_hash=DEFAULT_SPEC_HASH):
     files = {}
     refusals = []
-    for fn in (emit_routes, emit_contracts, emit_forms, emit_actions, emit_live,
+    from . import web_kernel
+    routes_js, route_refusals = web_kernel.routes([
+        {"id": s["id"], "route": s["route"], "query": s["query"], "auth": s["auth"],
+         "view_model": s["viewModel"], "kind": s["kind"]} for s in screen_rows(spec)])
+    files["web/src/generated/routes.js"] = js_header(spec_hash) + routes_js
+    refusals += route_refusals
+    for fn in (emit_contracts, emit_forms, emit_actions, emit_live,
                emit_errors):
         path, text = fn(spec, spec_hash=spec_hash)
         files[path] = text
