@@ -17,20 +17,22 @@ only by the census, never for emission):
   * `...\\06-contracts.nl` - contract def order; doc notes carry ref,
     auth scheme, idempotent, implementedBy, realisation, exposure,
     derivation, deployment, tenantScope, bffRoute, timeoutMs (parsed and
-    cross-checked; see REPORT.md for where the dump enriches them).
+    cross-checked against the typed contract values).
   * `...\\01-types.nl` - spec type decls and their enriched doc notes
     (kind/constraints per convert.py `_type_note`), for totality/Copy and
     constraint bases.
   * `...\\12-boundarydata.nl` - boundary-data def names (components,
     relationships, capabilities, quotas, plans, grants, delegations,
     token scopes, feature flags, retentions, retries, roles), counted
-    and cross-checked against the dump sections they encode.
-  * the spec dump `strata-spec-full.json` (the same source the converter
-    turned into the .nl fragments) for the structured facts the flattened
-    doc notes carry lossily: auth lists (roles/requires/...), error
-    conditions/kinds, field descriptions, personal-data classes, quotas,
-    retentions, the capability model, components/relationships, logged
-    events and `system.generation` (wire case, error kinds, error body).
+    and cross-checked against the typed values.
+  * the typed specification sections read by `native_spec.load` (12 and
+    08 for the boundary sections and the system, `20-spec-sections.nl` for
+    records, contracts and events, 01 for types, 15 for functions): the
+    structured facts the flattened doc notes carry lossily (auth lists,
+    error conditions/kinds, field descriptions, personal-data classes,
+    quotas, retentions, the capability model, components/relationships,
+    logged events and `system.generation`: wire case, error kinds, error
+    body). No JSON dump is read.
 
 The fixed authorizer template in routes.rs is ported from specc's
 generator source (`backend/routes.rs authorizer_items`, an algorithm, not
@@ -46,7 +48,6 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SPEC_DIR = None
-DEFAULT_DUMP = None
 ORACLE = {}  # census-only oracle paths are supplied by the driver's --oracle-dir when wanted
 
 
@@ -608,12 +609,14 @@ def duration_of(text, default_ns=10**6):
         return duration_tokens(default_ns)
 
 # ---------------------------------------------------------------------------
-# Spec data: the dump sections plus .nl orderings, cross-checked.
+# Spec data: the typed specification sections plus .nl orderings, cross-checked.
 # ---------------------------------------------------------------------------
 
 class Spec:
-    def __init__(self, dump_path):
-        self.dump = json.loads(Path(dump_path).read_text(encoding="utf-8"))
+    def __init__(self, model):
+        # `model`: the specification as native_spec.load(spec_dir) reads it
+        # from the noema/spec fragments (dump-shaped sections).
+        self.dump = model
         d = self.dump
         self.contracts = d.get("contracts") or []
         self.contract_by_id = {c["id"]: c for c in self.contracts}
@@ -3648,9 +3651,12 @@ def census_pair(name, ours, oracle_text):
 # Driver
 # ---------------------------------------------------------------------------
 
-def generate(spec_dir, dump_path, spec_hash=DEFAULT_SPEC_HASH):
+def generate(spec_dir, model=None, spec_hash=DEFAULT_SPEC_HASH):
     spec_dir = Path(spec_dir)
-    spec = Spec(dump_path)
+    if model is None:
+        from . import native_spec
+        model = native_spec.load(spec_dir)
+    spec = Spec(model)
     refusals = []
     checks = []
     _, type_decls, type_notes = parse_types_nl(spec_dir / "01-types.nl")
@@ -3730,13 +3736,12 @@ def generate(spec_dir, dump_path, spec_hash=DEFAULT_SPEC_HASH):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="G2 specc-shaped emitters (records/contracts/routes)")
-    ap.add_argument("--spec-dir", default=None)
-    ap.add_argument("--dump", default=None)
+    ap.add_argument("--spec-dir", default=str(HERE.parents[2] / "spec"))
     ap.add_argument("--out-dir", default=str(HERE))
     ap.add_argument("--spec-hash", default=DEFAULT_SPEC_HASH)
     ap.add_argument("--no-census", action="store_true", help="skip oracle diff census")
     args = ap.parse_args(argv)
-    files, refusals, checks = generate(args.spec_dir, args.dump, spec_hash=args.spec_hash)
+    files, refusals, checks = generate(args.spec_dir, spec_hash=args.spec_hash)
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():

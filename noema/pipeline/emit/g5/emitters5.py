@@ -21,13 +21,14 @@ backend/prelude.rs, backend/support.rs, backend/validations.rs,
 backend/retries.rs, backend/derived.rs, backend/handlers.rs,
 backend/audits.rs, backend/policies.rs, backend/types.rs Rest selection,
 backend/machines.rs registry_macros) — algorithm ports, not oracle text.
-Facts come from the native fragments (01-15) of noema/spec,
-cross-checked against the spec dump `strata-spec-full.json` (the source
-the fragments were converted from) and against the previous generations'
-emissions (G1c functions signatures, G2 contracts shapes, G3 machine
-inventory). Every dump/emission fact that the fragments do not carry
-cleanly is named in REPORT.md §1.3 with its provenance; the emitter
-cross-checks and refuses on disagreement (see FACTS_LOG in census.txt).
+Facts come from the native fragments of noema/spec alone: the typed
+sections as records_contracts_routes/native_spec.py reads them (the
+`model`, shaped like the specification's sections), the 05/06 notes, and
+the previous generations' emissions (G1c functions signatures, G2
+contracts shapes, G3 machine inventory). Where two fragments state the
+same fact (a 06 note and a typed contract, a 05 Event note and a 05 step
+note) the emitter cross-checks them and refuses on disagreement (see
+FACTS_LOG in census.txt).
 """
 
 import argparse
@@ -40,7 +41,6 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SPEC_DIR = None
-DUMP = None
 EMIT_DIR = HERE.parent
 FNSFIX_TXT = None
 G2_CONTRACTS_TXT = None
@@ -200,17 +200,6 @@ def field_type_text(field):
 # ---------------------------------------------------------------------------
 # Loading facts.
 # ---------------------------------------------------------------------------
-
-def load_dump(dump=None):
-    """The spec dump as a dict: supplied dict, supplied path, or the
-    module-global DUMP path (standalone use). The driver supplies a dict
-    or an explicit --dump path; no absolute default path is baked in."""
-    if isinstance(dump, dict):
-        return dump
-    if dump is not None:
-        return json.loads(Path(dump).read_text(encoding="utf-8"))
-    return json.loads(Path(DUMP).read_text(encoding="utf-8"))
-
 
 def nl_text(name, spec_dir=None):
     return (Path(spec_dir if spec_dir is not None else SPEC_DIR) / name).read_text(encoding="utf-8")
@@ -372,6 +361,84 @@ def parse_machines_05(text):
             if m:
                 names[m.group(1)] = m.group(2)
     return units, received, names, notes
+
+
+_TOKEN = r"[A-Za-z0-9_-]+"
+
+
+def _split_top(text, sep="; "):
+    """`text` split at `sep` outside braces, brackets and double quotes."""
+    out, depth, cur, i, quoted = [], 0, [], 0, False
+    while i < len(text):
+        c = text[i]
+        if c == '"' and (i == 0 or text[i - 1] != "\\"):
+            quoted = not quoted
+        elif not quoted and c in "{[":
+            depth += 1
+        elif not quoted and c in "}]":
+            depth -= 1
+        if not quoted and depth == 0 and text.startswith(sep, i):
+            out.append("".join(cur))
+            cur = []
+            i += len(sep)
+            continue
+        cur.append(c)
+        i += 1
+    out.append("".join(cur))
+    return out
+
+
+def behaviours_05(text):
+    """The transitions of every behaviour as its 05 step note states them
+    (`note strata.fn.machine_<b>`: one line per transition, `[n] id:
+    from -on->to [guard]; effects: e1; e2`), with the emit and timer
+    effects (`emit E to=R`, `timer N after=A emit E`), and the events each
+    state ignores (`ignores:` segment of the `<B>State` note). Returns
+    {behaviour id: {"class", "transitions": [{"on", "effects"}],
+    "states": [{"id", "ignores"}]}} in note order."""
+    notes = extract_notes(text)
+    out = {}
+    for name, doc in notes.items():
+        if not doc or not name.split(".")[-1].startswith("machine_"):
+            continue
+        m = re.match(r"behavior (\S+) '.*?' subject \S+ class (\S+);", doc)
+        if not m:
+            continue
+        transitions = []
+        body = doc.split("transitions:\n", 1)[1] if "transitions:\n" in doc else ""
+        for line in body.split("\n"):
+            lm = re.match(rf"\[\d+\] ({_TOKEN}): ({_TOKEN}) -({_TOKEN})->({_TOKEN})(?=[ ;]|$)", line)
+            if not lm:
+                continue
+            effects = []
+            if "; effects: " in line:
+                for eff in _split_top(line.split("; effects: ", 1)[1]):
+                    em = re.match(rf"emit ({_TOKEN})(?: to=({_TOKEN}))?(?: |$)", eff)
+                    tm = re.match(rf"timer ({_TOKEN}) .*?emit ({_TOKEN})(?: |$)", eff)
+                    if em:
+                        e = {"emit": em.group(1)}
+                        if em.group(2):
+                            e["to"] = em.group(2)
+                        effects.append(e)
+                    elif tm:
+                        effects.append({"timer": tm.group(1), "emit": tm.group(2)})
+            transitions.append({"on": lm.group(3), "effects": effects})
+        out[m.group(1)] = {"class": m.group(2), "transitions": transitions, "states": []}
+    for name, doc in notes.items():
+        if not doc or not name.endswith("State"):
+            continue
+        m = re.match(r"behavior (\S+) '.*?' subject .*?; states: ([^;]*)", doc, re.S)
+        if not m or m.group(1) not in out:
+            continue
+        ignores = {}
+        ignored = doc.split("; ignores: ", 1)[1] if "; ignores: " in doc else ""
+        for seg in ignored.split("; "):
+            im = re.match(rf"({_TOKEN}) ignores (.*)$", seg.strip())
+            if im:
+                ignores[im.group(1)] = [x.strip() for x in im.group(2).split(",") if x.strip()]
+        out[m.group(1)]["states"] = [{"id": sid.strip(), "ignores": ignores.get(sid.strip(), [])}
+                                     for sid in m.group(2).split(",") if sid.strip()]
+    return out
 
 
 _DURATION_UNITS = {"ns": 1, "us": 1_000, "ms": 1_000_000, "s": 1_000_000_000,
@@ -672,13 +739,13 @@ def emit_support(spec_hash=DEFAULT_SPEC_HASH):
             + SUPPORT_BODY)
 
 
-def emit_records_types(dump, spec_hash=DEFAULT_SPEC_HASH):
+def emit_records_types(model, spec_hash=DEFAULT_SPEC_HASH):
     # backend/types.rs Selection::Rest: is_core_type is `true` for every type
     # (types.rs:709-711), so the Rest selection is empty by construction and
     # only the re-export + doc remain. kinds names unions iff any declared
-    # type is a union (native 01 decls; cross-checked on the dump types).
-    has_union = any(t.get("kind") == "union" for t in dump["types"])
-    fact(f"records types.rs kinds: any-union={has_union} (dump types[{len(dump['types'])}]); "
+    # type is a union (native 01 decls; cross-checked on the model types).
+    has_union = any(t.get("kind") == "union" for t in model["types"])
+    fact(f"records types.rs kinds: any-union={has_union} (model types[{len(model['types'])}]); "
          "Selection::Rest is empty because backend/types.rs is_core_type()==true")
     kinds = ("identifiers, scalars, enumerations, structs and unions" if has_union
              else "identifiers, scalars, enumerations and structs")
@@ -701,11 +768,10 @@ def emit_policies_stub(spec_hash=DEFAULT_SPEC_HASH):
 # Retries and validations from 12-boundarydata.nl typed values.
 # ---------------------------------------------------------------------------
 
-def load_spec_retries(dump):
+def load_spec_retries():
     text = nl_text("12-boundarydata.nl")
     defs = load_boundary_defs(text, "spec_retry")
-    fact(f"retries: {len(defs)} $spec_retry_* def in 12-boundarydata.nl; "
-         f"dump retries={len(dump['retries'])}")
+    fact(f"retries: {len(defs)} $spec_retry_* def in 12-boundarydata.nl")
     out = []
     for name, value in defs.items():
         if con_ctor(value) != "SpecRetry":
@@ -719,19 +785,11 @@ def load_spec_retries(dump):
         out.append({"id": rid, "contract": contract, "attempts": attempts,
                     "backoff_kind": kind, "base": base, "cap": cap,
                     "idempotency_key": idem, "timeout": timeout})
-    # cross-check against dump
-    by_id = {r["id"]: r for r in dump["retries"]}
-    if set(by_id) != {r["id"] for r in out}:
-        raise Refuse("retry ids: native 12 defs disagree with dump retries section")
-    for r in out:
-        d = by_id[r["id"]]
-        if d.get("contract") != r["contract"] or d.get("attempts") != r["attempts"]:
-            raise Refuse(f"retry {r['id']}: native/dump mismatch")
     return out
 
 
-def emit_retries(dump, spec_hash=DEFAULT_SPEC_HASH):
-    retries = load_spec_retries(dump)
+def emit_retries(model, spec_hash=DEFAULT_SPEC_HASH):
+    retries = load_spec_retries()
     consts = []
     for r in retries:
         if not r["contract"]:
@@ -840,11 +898,10 @@ impl RetryPolicy {
             "}\n")
 
 
-def load_spec_validations(dump):
+def load_spec_validations():
     text = nl_text("12-boundarydata.nl")
     defs = load_boundary_defs(text, "spec_validation")
-    fact(f"validations: {len(defs)} $spec_validation_* def in 12-boundarydata.nl; "
-         f"dump validations={len(dump['validations'])}")
+    fact(f"validations: {len(defs)} $spec_validation_* def in 12-boundarydata.nl")
     out = []
     for name, value in defs.items():
         if con_ctor(value) != "SpecValidation":
@@ -857,22 +914,15 @@ def load_spec_validations(dump):
                     "rule": con_ctor(rule_v), "pattern": opt_val(pattern_v),
                     "message": message, "max_length": opt_val(maxlen_v),
                     "unit": opt_val(unit_v)})
-    by_id = {v["id"]: v for v in dump["validations"]}
-    if set(by_id) != {v["id"] for v in out}:
-        raise Refuse("validation ids: native 12 defs disagree with dump validations section")
-    for v in out:
-        d = by_id[v["id"]]
-        if (d.get("contract"), d.get("input"), d.get("message")) != (v["contract"], v["input"], v["message"]):
-            raise Refuse(f"validation {v['id']}: native/dump mismatch")
     return out
 
 
-def emit_validations(dump, spec_hash=DEFAULT_SPEC_HASH):
+def emit_validations(model, spec_hash=DEFAULT_SPEC_HASH):
     """backend/validations.rs port, subset the native SpecValidation type can
     state: contract-input targets only, rules pattern/required/maxLength on a
     text leaf. Other rules/targets are refused by name (none exist here)."""
-    validations = load_spec_validations(dump)
-    contracts = {c["id"]: c for c in dump["contracts"]}
+    validations = load_spec_validations()
+    contracts = {c["id"]: c for c in model["contracts"]}
     consts, statics, checks, owners = [], [], [], []  # owners: [(owner_key, owner_ty, [calls])]
     for v in validations:
         if v["contract"] not in contracts:
@@ -1036,15 +1086,15 @@ def parse_contract_enums(text):
 
 
 class DerivedPlanner:
-    def __init__(self, dump, notes06, fn_sigs, contract_enums):
-        self.dump = dump
-        self.contracts = {c["id"]: c for c in dump["contracts"]}
-        self.functions = {f["id"]: f for f in dump["functions"]}
-        self.types = {t["id"]: t for t in dump["types"]}
+    def __init__(self, model, notes06, fn_sigs, contract_enums):
+        self.model = model
+        self.contracts = {c["id"]: c for c in model["contracts"]}
+        self.functions = {f["id"]: f for f in model["functions"]}
+        self.types = {t["id"]: t for t in model["types"]}
         self.notes06 = {c["id"]: c for c in notes06}
         self.fn_sigs = fn_sigs
         self.contract_enums = contract_enums
-        self.components = {c["id"]: c for c in dump["components"]}
+        self.components = {c["id"]: c for c in model["components"]}
 
     def is_target(self, c):
         # G2 served rule port (ir.rs Contract.target): deployment target, or
@@ -1102,26 +1152,26 @@ class DerivedPlanner:
     def fn_shape(self, fid):
         f = self.functions.get(fid)
         if f is None:
-            raise Refuse(f"function {fid} not declared (dump)")
+            raise Refuse(f"function {fid} not declared (model)")
         sig = self.fn_sigs.get(snake(fid))
         if sig is None:
             raise Refuse(f"function {fid}: no signature in G1c emission")
         params = f.get("params") or []
         if len(params) != len(sig["params"]):
-            raise Refuse(f"function {fid}: param count dump={len(params)} vs G1c sig={len(sig['params'])}")
+            raise Refuse(f"function {fid}: param count model={len(params)} vs G1c sig={len(sig['params'])}")
         by_ref = [p[1] for p in sig["params"]]
         err = sig["err"]  # None | (kind, union_rust_name)
         union_id = None
         if err and err[1]:
-            # map Rust union name back to dump id via pascal(name)==rust
+            # map Rust union name back to model id via pascal(name)==rust
             union_id = next((tid for tid, t in self.types.items()
                              if pascal(t.get("name") or tid) == err[1] or pascal(tid) == err[1]), None)
             if union_id is None:
-                raise Refuse(f"function {fid}: error union {err[1]} not found in dump types")
+                raise Refuse(f"function {fid}: error union {err[1]} not found in model types")
             if f.get("errors") and f["errors"] != union_id:
-                raise Refuse(f"function {fid}: dump errors={f['errors']} vs G1c union {union_id}")
+                raise Refuse(f"function {fid}: model errors={f['errors']} vs G1c union {union_id}")
         elif err is None and f.get("errors"):
-            raise Refuse(f"function {fid}: dump declares errors {f['errors']} but G1c sig is plain")
+            raise Refuse(f"function {fid}: model declares errors {f['errors']} but G1c sig is plain")
         return {"params": [(p["name"], norm_type(p.get("type", "")), by_ref[i])
                             for i, p in enumerate(params)],
                 "returns": norm_type(f.get("returns", "")),
@@ -1318,12 +1368,12 @@ class DerivedPlanner:
         if note is None:
             raise Refuse(f"contract {contract['id']}: no 06 note")
         deriv = note["derivation"]
-        # cross-check derivation against dump
+        # cross-check derivation against model
         dd = contract.get("derivation") or {}
         for k, v in deriv.items():
             dv = dd.get(k)
             if dv is None or str(dv) != v:
-                raise Refuse(f"contract {contract['id']}: 06 derivation {k}={v} != dump {dv!r}")
+                raise Refuse(f"contract {contract['id']}: 06 derivation {k}={v} != model {dv!r}")
         inputs_scope = [(i["name"], field_type_text(i), ("input", i["name"]))
                         for i in contract.get("inputs") or []]
         kind = deriv.get("kind")
@@ -1551,19 +1601,19 @@ class Refusal_kind(Refuse):
         super().__init__(f"contract {contract['id']}: derivation kind {kind!r} refused")
 
 
-def emit_derived(dump, notes06, spec_hash=DEFAULT_SPEC_HASH, functions_text=None, contracts_text=None):
+def emit_derived(model, notes06, spec_hash=DEFAULT_SPEC_HASH, functions_text=None, contracts_text=None):
     fn_sigs = parse_fn_signatures(functions_text if functions_text is not None else Path(FNSFIX_TXT).read_text(encoding="utf-8"))
     fact(f"derived: function shapes (by-ref, ok/err wrapping) from G1c FIXED emission "
          f"signatures for {sum(1 for c in notes06 if c['realisation']=='derived')} derived contracts' "
-         "called functions; param names/types and error unions from dump functions/types")
+         "called functions; param names/types and error unions from model functions/types")
     contract_enums = parse_contract_enums(contracts_text if contracts_text is not None else Path(G2_CONTRACTS_TXT).read_text(encoding="utf-8"))
     fact("derived: contract error payload presence cross-checked against G2 contracts.rs.txt enums")
-    planner = DerivedPlanner(dump, notes06, fn_sigs, contract_enums)
-    derived = [c for c in dump["contracts"] if planner.is_derived(c)]
+    planner = DerivedPlanner(model, notes06, fn_sigs, contract_enums)
+    derived = [c for c in model["contracts"] if planner.is_derived(c)]
     native_ids = [c["id"] for c in notes06 if c["realisation"] == "derived"]
     if [c["id"] for c in derived] != native_ids:
-        raise Refuse(f"derived contract set: dump {[c['id'] for c in derived]} != 06 notes {native_ids}")
-    fact(f"derived: {len(derived)} derived (non-target) contracts, 06-note order == dump order")
+        raise Refuse(f"derived contract set: model {[c['id'] for c in derived]} != 06 notes {native_ids}")
+    fact(f"derived: {len(derived)} derived (non-target) contracts, 06-note order == model order")
     items, uses_types = [], False
     for c in derived:
         plan = planner.plan_contract(c)
@@ -1579,21 +1629,21 @@ def emit_derived(dump, notes06, spec_hash=DEFAULT_SPEC_HASH, functions_text=None
 # Handlers (backend/handlers.rs port).
 # ---------------------------------------------------------------------------
 
-def emit_handlers(dump, units, received_native, machine_names, spec_hash=DEFAULT_SPEC_HASH):
+def emit_handlers(model, units, received_native, machine_names, spec_hash=DEFAULT_SPEC_HASH):
     shipped = [(bid, modname) for (bid, cls, root, modname, _note) in units
                if cls == "impl-shipped-stored"]
     fact(f"handlers: {len(shipped)} shipped stored machines from 05 unit notes (class impl-shipped-stored)")
-    behaviours = {b["id"]: b for b in dump["behaviors"]}
-    contracts = {c["id"]: c for c in dump["contracts"]}
-    events = dump["events"]
+    behaviours = {b["id"]: b for b in model["behaviors"]}
+    contracts = {c["id"]: c for c in model["contracts"]}
+    events = model["events"]
     event_by_id = {e["id"]: e for e in events}
     event_order = {e["id"]: i for i, e in enumerate(events)}
-    records = {r["id"]: r for r in dump["records"]}
+    records = {r["id"]: r for r in model["records"]}
 
     def is_target_contract(c):
         return c.get("deployment") == "target"
 
-    def received_dump(b):
+    def received_steps(b):
         ids = set()
         for t in b.get("transitions") or []:
             ids.add(t["on"])
@@ -1610,7 +1660,7 @@ def emit_handlers(dump, units, received_native, machine_names, spec_hash=DEFAULT
 
     def publishers(bid, eid):
         out = []
-        for b in dump["behaviors"]:
+        for b in model["behaviors"]:
             if b["id"] not in {s for s, _m in shipped}:
                 continue
             for t in b.get("transitions") or []:
@@ -1643,18 +1693,18 @@ def emit_handlers(dump, units, received_native, machine_names, spec_hash=DEFAULT
     for bid, modname in shipped:
         b = behaviours.get(bid)
         if b is None:
-            raise Refuse(f"handlers: machine {bid} not in dump behaviours")
+            raise Refuse(f"handlers: machine {bid} not in model behaviours")
         native_recv = received_native.get(bid)
-        dump_recv = received_dump(b)
-        if native_recv is not None and native_recv != dump_recv:
-            raise Refuse(f"handlers: machine {bid} received mismatch native={native_recv} dump={dump_recv}")
+        step_recv = received_steps(b)
+        if native_recv is not None and native_recv != step_recv:
+            raise Refuse(f"handlers: machine {bid} received mismatch native={native_recv} model={step_recv}")
         machine = f"crate::machines::{modname}"
         machine_ty = pascal(bid)
         key_name, _key_ty = key_field(bid, unit_note.get(bid, ""))
         key_ident = snake(key_name) if key_name else ""
         lines, unstated, items = [], [], []
         publishers_seen = []
-        for eid in dump_recv:
+        for eid in step_recv:
             e = event_by_id[eid]
             ways = []
             if e.get("role") in (None, "request") and e.get("contract"):
@@ -1699,7 +1749,7 @@ def emit_handlers(dump, units, received_native, machine_names, spec_hash=DEFAULT
                     unstated.append(f"`{eid}`")
         for pub in publishers_seen:
             from_mod = snake(pub["id"])
-            pub_recv = set(dump_recv)
+            pub_recv = set(step_recv)
             published = [e for e in emitted_of(pub) if e["id"] in pub_recv
                          and any(p["id"] == pub["id"] for p in publishers(bid, e["id"]))]
             all_pub = len(published) == len(emitted_of(pub))
@@ -1729,9 +1779,9 @@ def emit_handlers(dump, units, received_native, machine_names, spec_hash=DEFAULT
         modules.append(doc_block(blocks) + f"pub mod {modname} {{\n{body.rstrip()}\n}}" if items
                          else doc_block(blocks) + f"pub mod {modname} {{}}\n")
     fact(f"handlers arrivals over {len(shipped)} shipped machines: {stats} "
-         "(timer/emit effects and ignores from dump behaviours[].transitions[].effects / "
+         "(timer/emit effects and ignores from model behaviours[].transitions[].effects / "
          "states[].ignores; received lists cross-checked against 05 Event notes; "
-         "contract/role from dump events)")
+         "contract/role from model events)")
     return (_header_text(spec_hash) + "\n//! How incoming requests and events reach the implementation-level machines: for each machine, the glue that turns a contract's request or another machine's emitted event into the machine's event and runs it through `strata_runtime::Host`.\n"
             "//!\n//! Events whose arrival the specification does not state get nothing, and are listed on their machine's module.\n"
             + "\n".join(modules) + "\n")
@@ -1817,12 +1867,12 @@ def area_lib(area_idx, modules, texts_by_module, system_name, system_id, crate_n
 ALL_MODULES = set(BACKEND_ORDER) | {"prelude"}
 
 
-def module_inventory(dump, units):
-    """BACKENDS wanted() ports over dump/native facts -> modules in lib order."""
+def module_inventory(model, units):
+    """BACKENDS wanted() ports over model/native facts -> modules in lib order."""
     shipped = [u for u in units if u[1] == "impl-shipped-stored"]
     target = [u for u in units if u[1] == "impl-target-stored"]
-    contracts = dump["contracts"]
-    components = {c["id"]: c for c in dump["components"]}
+    contracts = model["contracts"]
+    components = {c["id"]: c for c in model["components"]}
 
     def is_target(c):
         if c.get("deployment") == "target":
@@ -1845,22 +1895,22 @@ def module_inventory(dump, units):
         "routes": bool(served_list), "deps": bool(implementing),
         "handlers": bool(shipped),
         "derived": any(c.get("realisation") == "derived" and not is_target(c) for c in contracts),
-        "telemetry": bool((dump.get("system") or {}).get("telemetry", {}).get("services"))
-        or any(e.get("logging") for e in dump["events"]),
+        "telemetry": bool((model.get("system") or {}).get("telemetry", {}).get("services"))
+        or any(e.get("logging") for e in model["events"]),
     }
     fact(f"lib module inventory: wanted={ {k: v for k, v in wanted.items()} }; "
          f"served contracts={len(served_list)}, implementing components={len(implementing)} "
-         "(G2 served rule port over dump contracts/components)")
+         "(G2 served rule port over model contracts/components)")
     modules = ["prelude"] + [m for m in BACKEND_ORDER if wanted[m]]
     return modules, shipped, target
 
 
-def emit_core_lib(dump, spec_hash=DEFAULT_SPEC_HASH):
-    system = dump["system"]
-    languages = [snake(lang["id"]) for lang in dump.get("languages") or []]
-    fact(f"model-core lib: languages={languages} from dump languages[{len(dump.get('languages') or [])}]; "
-         "functions wanted iff dump functions non-empty (364)")
-    mods = ["prelude", "types"] + languages + (["functions"] if dump.get("functions") else [])
+def emit_core_lib(model, spec_hash=DEFAULT_SPEC_HASH):
+    system = model["system"]
+    languages = [snake(lang["id"]) for lang in model.get("languages") or []]
+    fact(f"model-core lib: languages={languages} from model languages[{len(model.get('languages') or [])}]; "
+         "functions wanted iff model functions non-empty (364)")
+    mods = ["prelude", "types"] + languages + (["functions"] if model.get("functions") else [])
     doc = (f"//! {system['name']}: the pure part of its specification's model, as Rust: the declared types, which reach no runtime type.\n//!\n"
            "//! It touches no file, network, clock, randomness or environment, and depends only on serde, serde_json, regex, the Unicode crates unicode-segmentation and unicode-properties (for graphemes and emoji), and (for uuid ids) uuid without its v4 feature, so a pure kernel can depend on it.\n//!\n"
            f"//! Generated by specc from system `{system['id']}`. Change the specification and regenerate; do not edit.\n")
@@ -1868,8 +1918,8 @@ def emit_core_lib(dump, spec_hash=DEFAULT_SPEC_HASH):
             + "".join(f"pub mod {m};\n\n" for m in mods)).rstrip() + "\n"
 
 
-def emit_facade_lib(dump, modules, shipped, target, spec_hash=DEFAULT_SPEC_HASH):
-    system = dump["system"]
+def emit_facade_lib(model, modules, shipped, target, spec_hash=DEFAULT_SPEC_HASH):
+    system = model["system"]
     parts = ("the declared types, records, contracts, cross-cutting constructs and implementation-level machines"
              if shipped else
              "the declared types, records, contracts and cross-cutting constructs")
@@ -1968,7 +2018,7 @@ def census(emitted, out_lines, oracle_root=None, texts=None):
         out_lines.append(f"- category: {cat}")
         if dest.endswith("validations.rs") and not same_tokens:
             out_lines.append("- SHAPE note: pattern static for val-accept-invitation-password-min differs; "
-                             "native 12-boundarydata.nl (and dump) carry [\\s\\S]{10}, the specc oracle "
+                             "native 12-boundarydata.nl (and model) carry [\\s\\S]{10}, the specc oracle "
                              "(specc input specifications/boundary.jsonc) carries [\\s\\S]{10,}. "
                              "Emitter follows the native fragment; see REPORT.md divergence V1.")
         if dest.endswith("derived.rs"):
@@ -2009,21 +2059,23 @@ def rustfmt(text):
     return p.stdout
 
 
-def generate(spec_dir, dump, previous_texts, functions_text, contracts_text, spec_hash=DEFAULT_SPEC_HASH, use_rustfmt=True):
+def generate(spec_dir, model, previous_texts, functions_text, contracts_text, spec_hash=DEFAULT_SPEC_HASH, use_rustfmt=True):
     """-> {crates-relative dest: text} for the 17 G5 files.
 
     Inputs the prototype read from sibling files next to it are injected:
     `previous_texts` (module -> text for records/contracts/machines/routes
     generations, used for the crate_refs lib scan), `functions_text` (the
     functions area's generated functions.rs) and `contracts_text` (the
-    records/contracts/routes area's generated contracts.rs). `dump` is the
-    spec-dump dict or path. FACTS_LOG is reset per call.
+    records/contracts/routes area's generated contracts.rs). `model` is the
+    native_spec.load(spec_dir) dict (read here when None). FACTS_LOG is reset per call.
     """
     FACTS_LOG.clear()
     global SPEC_DIR
     SPEC_DIR = Path(spec_dir)  # internal helpers (load_spec_*) read via nl_text()
-    dump = load_dump(dump)
-    system = dump["system"]
+    if model is None:
+        from ..records_contracts_routes import native_spec
+        model = native_spec.load(spec_dir)
+    system = model["system"]
     notes06 = parse_contract_notes_06(nl_text("06-contracts.nl", spec_dir))
     units, received_native, machine_names, _notes05 = parse_machines_05(nl_text("05-machines.nl", spec_dir))
     boundary = nl_text("12-boundarydata.nl", spec_dir)
@@ -2031,12 +2083,12 @@ def generate(spec_dir, dump, previous_texts, functions_text, contracts_text, spe
     # audits/policies emptiness proof (spec facts, not oracle text):
     audit_defs = re.findall(r"^def \$spec_audit", boundary, re.M)
     policy_defs = re.findall(r"^def \$spec_policy", boundary, re.M)
-    policy_defaults = [c["id"] for c in dump["contracts"] if c.get("policyDefault")]
+    policy_defaults = [c["id"] for c in model["contracts"] if c.get("policyDefault")]
     fact(f"audits: {len(audit_defs)} $spec_audit_* defs in 12-boundarydata.nl, "
-         f"dump has 'audits' section: {'audits' in dump} -> audits backend emit() with an empty "
+         f"model has 'audits' section: {'audits' in model} -> audits backend emit() with an empty "
          "list is the doc line only (backend/audits.rs emit)")
     fact(f"policies: {len(policy_defs)} $spec_policy_* defs in 12-boundarydata.nl, "
-         f"contracts with policyDefault in dump: {len(policy_defaults)} {policy_defaults} "
+         f"contracts with policyDefault in model: {len(policy_defaults)} {policy_defaults} "
          "-> policies backend governed() is empty, emit() is the doc line only (backend/policies.rs emit)")
     if audit_defs:
         raise Refuse("audits present in native spec; non-empty audits emission is refused by this prototype")
@@ -2047,20 +2099,20 @@ def generate(spec_dir, dump, previous_texts, functions_text, contracts_text, spe
     texts["model-core/src/prelude.rs"] = emit_prelude_core(spec_hash=spec_hash)
     texts["model/records/src/prelude.rs"] = emit_prelude_records(spec_hash=spec_hash)
     texts["model/records/src/support.rs"] = emit_support(spec_hash=spec_hash)
-    texts["model/records/src/types.rs"] = emit_records_types(dump, spec_hash=spec_hash)
+    texts["model/records/src/types.rs"] = emit_records_types(model, spec_hash=spec_hash)
     texts["model/records/src/audits.rs"] = emit_audits_stub(spec_hash=spec_hash)
     texts["model/records/src/policies.rs"] = emit_policies_stub(spec_hash=spec_hash)
-    texts["model/records/src/retries.rs"] = emit_retries(dump, spec_hash=spec_hash)
-    texts["model/contracts/src/validations.rs"] = emit_validations(dump, spec_hash=spec_hash)
-    texts["model/contracts/src/derived.rs"] = emit_derived(dump, notes06, spec_hash=spec_hash, functions_text=functions_text, contracts_text=contracts_text)
-    texts["model/machines/src/handlers.rs"] = emit_handlers(dump, units, received_native, machine_names, spec_hash=spec_hash)
+    texts["model/records/src/retries.rs"] = emit_retries(model, spec_hash=spec_hash)
+    texts["model/contracts/src/validations.rs"] = emit_validations(model, spec_hash=spec_hash)
+    texts["model/contracts/src/derived.rs"] = emit_derived(model, notes06, spec_hash=spec_hash, functions_text=functions_text, contracts_text=contracts_text)
+    texts["model/machines/src/handlers.rs"] = emit_handlers(model, units, received_native, machine_names, spec_hash=spec_hash)
 
-    modules, shipped, target = module_inventory(dump, units)
+    modules, shipped, target = module_inventory(model, units)
 
     # texts by module name for the crate_refs scan (previous generations + G5)
     by_module = {
         "prelude": texts["model/records/src/prelude.rs"],
-        "types": emit_records_types(dump, spec_hash=spec_hash),
+        "types": emit_records_types(model, spec_hash=spec_hash),
         "records": previous_texts["records"],
         "support": texts["model/records/src/support.rs"],
         "policies": texts["model/records/src/policies.rs"],
@@ -2094,8 +2146,8 @@ def generate(spec_dir, dump, previous_texts, functions_text, contracts_text, spe
             dest = "model/routes/src/lib.rs"
         texts[dest] = area_lib(aidx, mods, by_module, system["name"], system["id"], "strata-model", spec_hash=spec_hash)
         fact(f"area lib {dest}: modules={mods}; imports from crate_refs scan of assembled module texts")
-    texts["model-core/src/lib.rs"] = emit_core_lib(dump, spec_hash=spec_hash)
-    texts["model/src/lib.rs"] = emit_facade_lib(dump, modules, shipped, target, spec_hash=spec_hash)
+    texts["model-core/src/lib.rs"] = emit_core_lib(model, spec_hash=spec_hash)
+    texts["model/src/lib.rs"] = emit_facade_lib(model, modules, shipped, target, spec_hash=spec_hash)
 
     if use_rustfmt:
         texts = {dest: rustfmt(text) for dest, text in texts.items()}
@@ -2105,22 +2157,19 @@ def generate(spec_dir, dump, previous_texts, functions_text, contracts_text, spe
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--spec-dir", default=None)
-    ap.add_argument("--dump", default=None)
     ap.add_argument("--spec-hash", default=DEFAULT_SPEC_HASH)
     ap.add_argument("--no-format", action="store_true")
     ap.add_argument("--out-dir", default=".", help="root under which crates/<dest> files are written")
     args = ap.parse_args(argv)
     if args.spec_dir is None:
         args.spec_dir = str(Path(__file__).resolve().parents[3] / "spec")
-    if not args.dump:
-        ap.error("--dump is required (or use regenerate.py)")
     out_dir = Path(args.out_dir)
     def prev(mod):
         return (out_dir / "crates" / PREVIOUS_DESTS[mod]).read_text(encoding="utf-8")
     previous_texts = {mod: prev(mod) for mod in PREVIOUS_DESTS}
     functions_text = (out_dir / "crates/model-core/src/functions.rs").read_text(encoding="utf-8")
     contracts_text = previous_texts["contracts"]
-    texts = generate(args.spec_dir, args.dump, previous_texts, functions_text, contracts_text,
+    texts = generate(args.spec_dir, None, previous_texts, functions_text, contracts_text,
                      spec_hash=args.spec_hash, use_rustfmt=not args.no_format)
     for dest, text in sorted(texts.items()):
         path = out_dir / "crates" / dest
