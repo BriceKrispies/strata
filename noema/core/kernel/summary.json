@@ -1,9 +1,9 @@
 {
   "crate": "crates/kernel",
-  "holes": 1038,
+  "holes": 1037,
   "holes_by_rule": {
     "alias-expanded": 22,
-    "const-as-unit-arrow": 13,
+    "const-as-unit-arrow": 12,
     "display-as-str": 4,
     "dyn-trait-as-record": 29,
     "extension-trait-as-functions": 27,
@@ -34,6 +34,6 @@
     "no-json": 133,
     "unknown-type": 2
   },
-  "translated": 169,
+  "translated": 170,
   "types": 153
 }

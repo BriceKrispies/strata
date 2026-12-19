@@ -1488,6 +1488,15 @@ fn const_term(e: &syn::Expr, ty: &str) -> Option<String> {
         }
         return Some(acc);
     }
+    if let Some(inner) = ty.strip_prefix("tuple(").and_then(|s| s.strip_suffix(')')) {
+        let syn::Expr::Tuple(tu) = e else { return None };
+        let tys: Vec<String> = debug::split_top(inner, ',').into_iter().map(|s| s.trim().to_string()).collect();
+        if tys.len() != tu.elems.len() || !(2..=8).contains(&tys.len()) {
+            return None;
+        }
+        let parts = tu.elems.iter().zip(&tys).map(|(el, t)| const_term(el, t)).collect::<Option<Vec<_>>>()?;
+        return Some(format!("con(std.Tuple{}, [{}], 'Mk', [{}])", tys.len(), tys.join(", "), parts.join(", ")));
+    }
     match ty {
         "str" => match e {
             syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(s), .. }) => Some(format!("lit(str({}))", nl_str(&s.value()))),
@@ -3268,6 +3277,17 @@ mod loop_tests {
         assert_eq!(names, vec!["i", "acc"]);
         assert_eq!(ls[0].carried[1].ty, "u32");
         assert_eq!(ls[0].exits, vec!["condition".to_string()]);
+    }
+}
+
+#[cfg(test)]
+mod const_tuple_tests {
+    #[test]
+    fn a_table_of_tuples_is_written_whole() {
+        let e: syn::Expr = syn::parse_quote!(&[(0x41, 0x61), (0x42, 0x62)]);
+        let t = super::const_term(&e, "array(tuple(u32, u32))").expect("translated");
+        assert!(t.starts_with("prim(arrPush(tuple(u32, u32)), [prim(arrPush(tuple(u32, u32)), [prim(arrEmpty(tuple(u32, u32))"), "{t}");
+        assert!(t.contains("con(std.Tuple2, [u32, u32], 'Mk', [lit(u32(65)), lit(u32(97))])"), "{t}");
     }
 }
 

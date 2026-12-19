@@ -299,21 +299,6 @@
   },
   {
     "deps": [],
-    "end_line": 1491,
-    "file": "crates/kernel/src/case_fold.rs",
-    "id": "strata.kernel.case_fold.SIMPLE_CASE_FOLD",
-    "kind": "const",
-    "layer": 0,
-    "line": 6,
-    "module": "case_fold",
-    "rules": [
-      "const-as-unit-arrow"
-    ],
-    "rust": "case_fold::SIMPLE_CASE_FOLD",
-    "scc": 39
-  },
-  {
-    "deps": [],
     "end_line": 64,
     "file": "crates/kernel/src/composite.rs",
     "id": "strata.kernel.composite.escaped",
