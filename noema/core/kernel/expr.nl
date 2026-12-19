@@ -14,23 +14,23 @@ $ANCESTOR_REFUSAL(Unit) := lit(str("ancestor_of:")).
 note $ANCESTOR_REFUSAL :: doc("rust crates/kernel/src/expr.rs:115-115 expr::ANCESTOR_REFUSAL [rules: const-as-unit-arrow] -- The message prefix of an `ancestor_of` refusal: the walk is longer than its limit, returns to a record it visited, or is not the walk the kernel can make. A read that meets one fails with it, and a policy that meets one does not grant (WG-5510). It is never taken for an ordinary false.").
 
 def $Row.field :: arrow(adt(strata.kernel.expr.Row, []), [], arrow(str, [], adt(strata.types.Result, [adt(strata.types.Value, []), str]))).
-$Row.field(Self, Name) := hole(adt(strata.types.Result, [adt(strata.types.Value, []), str]), "crates/kernel/src/expr.rs:238").
+$Row.field(Self, Name) := case(Self, [[Rc] => case(app(ref(strata.kernel.model.FieldId.new), Name), [[IdV] => con(strata.types.Result, [adt(strata.types.Value, []), str], 'Ok', [app(app(ref(strata.kernel.state.Record.get), Rc), IdV)]), [EV] => con(strata.types.Result, [adt(strata.types.Value, []), str], 'Err', [app(ref(strata.kernel.model.TypeConstraintViolation.to_string), EV)])])]).
 note $Row.field :: doc("rust crates/kernel/src/expr.rs:238-241 expr::Row::field [rules: dyn-trait-as-record]").
 
 def $Row.system_attribute :: arrow(adt(strata.kernel.expr.Row, []), [], arrow(str, [], adt(strata.types.Value, []))).
-$Row.system_attribute(Self, Name) := hole(adt(strata.types.Value, []), "crates/kernel/src/expr.rs:234").
+$Row.system_attribute(Self, Name) := case(Self, [[Rc] => case(app(app(ref(strata.kernel.expr.system_attribute), Rc), Name), [[] => con(strata.types.Value, [], 'Null', []), [Vx] => Vx])]).
 note $Row.system_attribute :: doc("rust crates/kernel/src/expr.rs:234-236 expr::Row::system_attribute [rules: dyn-trait-as-record]").
 
 def $Scopes.ancestor_of :: arrow(adt(strata.kernel.expr.Scopes, []), [], arrow(str, [], arrow(str, [], arrow(adt(strata.types.RecordId, []), [], arrow(adt(strata.types.RecordId, []), [], adt(strata.types.Result, [bool, adt(strata.types.EvalError, [])])))))).
-$Scopes.ancestor_of(Self, Object, Field, Target, From) := hole(adt(strata.types.Result, [bool, adt(strata.types.EvalError, [])]), "crates/kernel/src/expr.rs:308").
+$Scopes.ancestor_of(Self, Object, Field, Target, From) := case(Self, [[Env, _, _, _] => case(Env, [[_, _, _, _, _, _, _, LkA] => case(LkA, [[] => con(strata.types.Result, [bool, adt(strata.types.EvalError, [])], 'Err', [con(strata.types.EvalError, [], 'EvalError', [prim(strAppend, [Field, lit(str(" cannot be walked here"))])])]), [Lk] => case(app(app(app(app(app(ref(strata.kernel.expr.ancestor_walk), Lk), Object), Field), Target), From), [[Bv] => con(strata.types.Result, [bool, adt(strata.types.EvalError, [])], 'Ok', [Bv]), [Ee] => con(strata.types.Result, [bool, adt(strata.types.EvalError, [])], 'Err', [con(strata.types.EvalError, [], 'EvalError', [case(Ee, [[_, Msg, _, _] => Msg])])])])])])]).
 note $Scopes.ancestor_of :: doc("rust crates/kernel/src/expr.rs:308-320 expr::Scopes::ancestor_of [rules: dyn-trait-as-record]").
 
 def $Scopes.follow :: arrow(adt(strata.kernel.expr.Scopes, []), [], arrow(adt(strata.types.Scope, []), [], arrow(str, [], arrow(adt(strata.types.RecordId, []), [], adt(strata.types.Result, [option(adt(strata.kernel.model_core.tenant_rule_language.Record, [])), adt(strata.types.EvalError, [])]))))).
-$Scopes.follow(Self, Scope, Field, Target) := hole(adt(strata.types.Result, [option(adt(strata.kernel.model_core.tenant_rule_language.Record, [])), adt(strata.types.EvalError, [])]), "crates/kernel/src/expr.rs:276").
+$Scopes.follow(Self, Scope, Field, Target) := case(Self, [[Env, _, _, _] => case(Env, [[_, _, _, _, _, _, _, LkF] => case(LkF, [[] => con(strata.types.Result, [option(adt(strata.kernel.model_core.tenant_rule_language.Record, [])), adt(strata.types.EvalError, [])], 'Err', [con(strata.types.EvalError, [], 'EvalError', [prim(strAppend, [Field, lit(str(" cannot be followed here"))])])]), [Lk] => case(app(app(ref(strata.kernel.expr.Scopes.row), Self), Scope), [[] => con(strata.types.Result, [option(adt(strata.kernel.model_core.tenant_rule_language.Record, [])), adt(strata.types.EvalError, [])], 'Ok', [con(std.Option, [adt(strata.kernel.model_core.tenant_rule_language.Record, [])], 'None', [])]), [RowX] => case(RowX, [[Rc] => case(app(ref(strata.kernel.model.FieldId.new), Field), [[IdF] => case(case(Rc, [[_, Ob1x, _, _, _, _, _] => app(app(app(ref(std.map.get, [adt(strata.types.ObjectTypeId, []), adt(strata.types.ObjectTypeDef, [])]), cmp(adt(strata.types.ObjectTypeId, []))), case(Lk, [[T0, _] => case(T0, [[_, _, _, _, _, S0, _, _, _, _, _] => case(S0, [[_, O0, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _] => O0])])])), Ob1x)]), [[] => con(strata.types.Result, [option(adt(strata.kernel.model_core.tenant_rule_language.Record, [])), adt(strata.types.EvalError, [])], 'Err', [con(strata.types.EvalError, [], 'EvalError', [prim(strAppend, [Field, lit(str(" is not a reference"))])])]), [Dd] => case(app(app(app(ref(std.map.get, [adt(strata.types.FieldId, []), adt(strata.types.FieldDef, [])]), cmp(adt(strata.types.FieldId, []))), case(Dd, [[_, _, Fs, _, _, _, _, _, _, _, _] => Fs])), IdF), [[] => con(strata.types.Result, [option(adt(strata.kernel.model_core.tenant_rule_language.Record, [])), adt(strata.types.EvalError, [])], 'Err', [con(strata.types.EvalError, [], 'EvalError', [prim(strAppend, [Field, lit(str(" is not a reference"))])])]), [Fd] => case(app(ref(strata.kernel.types.FieldType.ref_target), case(Fd, [[_, _, Ty0, _, _, _, _, _, _, _] => Ty0])), [[] => con(strata.types.Result, [option(adt(strata.kernel.model_core.tenant_rule_language.Record, [])), adt(strata.types.EvalError, [])], 'Err', [con(strata.types.EvalError, [], 'EvalError', [prim(strAppend, [Field, lit(str(" is not a reference"))])])]), [Tu] => case(Tu, [[Ob2, _, Single] => ( Single -> con(strata.types.Result, [option(adt(strata.kernel.model_core.tenant_rule_language.Record, [])), adt(strata.types.EvalError, [])], 'Err', [con(strata.types.EvalError, [], 'EvalError', [prim(strAppend, [Field, lit(str(" is not a reference"))])])]) ; case(app(app(app(ref(strata.kernel.rules.Lookup.record), Lk), Ob2), Target), [[Fnd] => case(Fnd, [[] => con(strata.types.Result, [option(adt(strata.kernel.model_core.tenant_rule_language.Record, [])), adt(strata.types.EvalError, [])], 'Ok', [con(std.Option, [adt(strata.kernel.model_core.tenant_rule_language.Record, [])], 'None', [])]), [Rr] => con(strata.types.Result, [option(adt(strata.kernel.model_core.tenant_rule_language.Record, [])), adt(strata.types.EvalError, [])], 'Ok', [con(std.Option, [adt(strata.kernel.model_core.tenant_rule_language.Record, [])], 'Some', [app(ref(strata.kernel.expr.Row.as_record), con(strata.kernel.expr.Row, [], 'Row', [Rr]))])])]), [Ee] => con(strata.types.Result, [option(adt(strata.kernel.model_core.tenant_rule_language.Record, [])), adt(strata.types.EvalError, [])], 'Err', [con(strata.types.EvalError, [], 'EvalError', [case(Ee, [[_, Msg, _, _] => Msg])])])]) )])])])]), [Ee2] => con(strata.types.Result, [option(adt(strata.kernel.model_core.tenant_rule_language.Record, [])), adt(strata.types.EvalError, [])], 'Err', [con(strata.types.EvalError, [], 'EvalError', [app(ref(strata.kernel.model.TypeConstraintViolation.to_string), Ee2)])])])])])])])]).
 note $Scopes.follow :: doc("rust crates/kernel/src/expr.rs:276-306 expr::Scopes::follow [rules: dyn-trait-as-record]").
 
 def $Scopes.has_role :: arrow(adt(strata.kernel.expr.Scopes, []), [], arrow(str, [], bool)).
-$Scopes.has_role(Self, Role) := hole(bool, "crates/kernel/src/expr.rs:337").
+$Scopes.has_role(Self, Role) := case(Self, [[Env, _, _, _] => case(Env, [[_, _, _, _, _, _, Rls, _] => app(app(ref(std.array.any, [adt(strata.types.RoleId, [])]), fn(_, Hh, adt(strata.types.RoleId, []), [], bool, prim(strEq, [case(Hh, [[Sx] => Sx]), Role]))), app(ref(std.set.elements, [adt(strata.types.RoleId, [])]), Rls))])]).
 note $Scopes.has_role :: doc("rust crates/kernel/src/expr.rs:337-339 expr::Scopes::has_role [rules: dyn-trait-as-record]").
 
 def $Scopes.new :: arrow(adt(strata.kernel.expr.Env, []), [], adt(strata.kernel.expr.Scopes, [])).
@@ -38,19 +38,19 @@ $Scopes.new(Env) := con(strata.kernel.expr.Scopes, [], 'Scopes', [Env, case(case
 note $Scopes.new :: doc("rust crates/kernel/src/expr.rs:253-260 expr::Scopes::new").
 
 def $Scopes.now :: arrow(adt(strata.kernel.expr.Scopes, []), [], i64).
-$Scopes.now(Self) := hole(i64, "crates/kernel/src/expr.rs:326").
+$Scopes.now(Self) := case(Self, [[Env, _, _, _] => case(Env, [[_, _, _, _, NowT, _, _, _] => case(NowT, [[Tv] => Tv])])]).
 note $Scopes.now :: doc("rust crates/kernel/src/expr.rs:326-328 expr::Scopes::now [rules: dyn-trait-as-record]").
 
 def $Scopes.param :: arrow(adt(strata.kernel.expr.Scopes, []), [], arrow(str, [], option(adt(strata.types.Value, [])))).
-$Scopes.param(Self, Name) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/expr.rs:322").
+$Scopes.param(Self, Name) := case(Self, [[Env, _, _, _] => case(Env, [[_, _, _, Ps, _, _, _, _] => app(app(app(ref(std.map.get, [str, adt(strata.types.Value, [])]), cmp(str)), Ps), Name)])]).
 note $Scopes.param :: doc("rust crates/kernel/src/expr.rs:322-324 expr::Scopes::param [rules: dyn-trait-as-record]").
 
 def $Scopes.principal :: arrow(adt(strata.kernel.expr.Scopes, []), [], option(str)).
-$Scopes.principal(Self) := hole(option(str), "crates/kernel/src/expr.rs:330").
+$Scopes.principal(Self) := case(Self, [[Env, _, _, _] => case(Env, [[_, _, _, _, _, PrinV, _, _] => case(PrinV, [[] => con(std.Option, [str], 'None', []), [] => con(std.Option, [str], 'None', []), [Pidv] => con(std.Option, [str], 'Some', [case(Pidv, [[Sx] => Sx])])])])]).
 note $Scopes.principal :: doc("rust crates/kernel/src/expr.rs:330-335 expr::Scopes::principal [rules: dyn-trait-as-record]").
 
 def $Scopes.record :: arrow(adt(strata.kernel.expr.Scopes, []), [], arrow(adt(strata.types.Scope, []), [], option(adt(strata.kernel.model_core.tenant_rule_language.Record, [])))).
-$Scopes.record(Self, Scope) := hole(option(adt(strata.kernel.model_core.tenant_rule_language.Record, [])), "crates/kernel/src/expr.rs:272").
+$Scopes.record(Self, Scope) := case(app(app(ref(strata.kernel.expr.Scopes.row), Self), Scope), [[] => con(std.Option, [adt(strata.kernel.model_core.tenant_rule_language.Record, [])], 'None', []), [Rw] => con(std.Option, [adt(strata.kernel.model_core.tenant_rule_language.Record, [])], 'Some', [app(ref(strata.kernel.expr.Row.as_record), Rw)])]).
 note $Scopes.record :: doc("rust crates/kernel/src/expr.rs:272-274 expr::Scopes::record [rules: dyn-trait-as-record]").
 
 def $Scopes.row :: arrow(adt(strata.kernel.expr.Scopes, []), [], arrow(adt(strata.types.Scope, []), [], option(adt(strata.kernel.expr.Row, [])))).
@@ -60,23 +60,23 @@ $Scopes.row(Self, New()) := case(Self, [[_, _, _, WJ] => WJ]).
 note $Scopes.row :: doc("rust crates/kernel/src/expr.rs:262-268 expr::Scopes::row").
 
 def $TypeEnv.ancestor_of :: arrow(adt(strata.kernel.expr.TypeEnv, []), [], arrow(str, [], arrow(str, [], adt(strata.types.Result, [unit, str])))).
-$TypeEnv.ancestor_of(Self, Object, Field) := hole(adt(strata.types.Result, [unit, str]), "crates/kernel/src/expr.rs:413").
+$TypeEnv.ancestor_of(Self, Object, Field) := case(Self, [[_, _, _, Objs] => case(app(ref(strata.kernel.model.ObjectTypeId.new), Object), [[ObjIdV] => case(app(app(app(ref(std.map.get, [adt(strata.types.ObjectTypeId, []), adt(strata.types.ObjectTypeDef, [])]), cmp(adt(strata.types.ObjectTypeId, []))), Objs), ObjIdV), [[] => con(strata.types.Result, [unit, str], 'Err', [prim(strAppend, [lit(str("unknown object type ")), Object])]), [Def] => case(app(ref(strata.kernel.model.FieldId.new), Field), [[FldV] => case(app(app(app(ref(std.map.get, [adt(strata.types.FieldId, []), adt(strata.types.FieldDef, [])]), cmp(adt(strata.types.FieldId, []))), case(Def, [[_, _, DFs, _, _, _, _, _, _, _, _] => DFs])), FldV), [[] => con(strata.types.Result, [unit, str], 'Err', [prim(strAppend, [prim(strAppend, [prim(strAppend, [lit(str("unknown field ")), Field]), lit(str(" of "))]), Object])]), [Fd] => case(app(ref(strata.kernel.types.FieldType.ref_target), case(Fd, [[_, _, Ty0, _, _, _, _, _, _, _] => Ty0])), [[] => con(strata.types.Result, [unit, str], 'Err', [prim(strAppend, [prim(strAppend, [Field, lit(str(" is not a single reference to "))]), Object])]), [Tu] => case(Tu, [[Tg, _, Single] => ( Single -> con(strata.types.Result, [unit, str], 'Err', [prim(strAppend, [prim(strAppend, [Field, lit(str(" is not a single reference to "))]), Object])]) ; ( app(app(eq(adt(strata.types.ObjectTypeId, [])), Tg), ObjIdV) -> con(strata.types.Result, [unit, str], 'Ok', [lit(unit)]) ; con(strata.types.Result, [unit, str], 'Err', [prim(strAppend, [prim(strAppend, [Field, lit(str(" is not a single reference to "))]), Object])]) ) )])])]), [EFv] => con(strata.types.Result, [unit, str], 'Err', [app(ref(strata.kernel.model.TypeConstraintViolation.to_string), EFv)])])]), [EOv] => con(strata.types.Result, [unit, str], 'Err', [app(ref(strata.kernel.model.TypeConstraintViolation.to_string), EOv)])])]).
 note $TypeEnv.ancestor_of :: doc("rust crates/kernel/src/expr.rs:413-428 expr::TypeEnv::ancestor_of [rules: dyn-trait-as-record]").
 
 def $TypeEnv.field_shape :: arrow(adt(strata.kernel.expr.TypeEnv, []), [], arrow(option(str), [], arrow(str, [], adt(strata.types.Result, [adt(strata.types.Shape, []), str])))).
-$TypeEnv.field_shape(Self, Through, Name) := hole(adt(strata.types.Result, [adt(strata.types.Shape, []), str]), "crates/kernel/src/expr.rs:397").
+$TypeEnv.field_shape(Self, Through, Name) := case(Self, [[Flds, _, _, _] => case(Through, [[] => case(app(ref(strata.kernel.model.FieldId.new), Name), [[IdF] => case(app(app(app(ref(std.map.get, [adt(strata.types.FieldId, []), adt(strata.types.FieldDef, [])]), cmp(adt(strata.types.FieldId, []))), Flds), IdF), [[] => con(strata.types.Result, [adt(strata.types.Shape, []), str], 'Err', [prim(strAppend, [lit(str("unknown field ")), Name])]), [Fd] => con(strata.types.Result, [adt(strata.types.Shape, []), str], 'Ok', [app(ref(strata.kernel.expr.shape_of_type), case(Fd, [[_, _, Ty0, _, _, _, _, _, _, _] => Ty0]))])]), [Ee] => con(strata.types.Result, [adt(strata.types.Shape, []), str], 'Err', [app(ref(strata.kernel.model.TypeConstraintViolation.to_string), Ee)])]), [Rf] => case(app(app(ref(strata.kernel.expr.TypeEnv.target), Self), Rf), [[Dd] => case(app(ref(strata.kernel.model.FieldId.new), Name), [[IdF] => case(app(app(app(ref(std.map.get, [adt(strata.types.FieldId, []), adt(strata.types.FieldDef, [])]), cmp(adt(strata.types.FieldId, []))), case(Dd, [[_, _, Fs, _, _, _, _, _, _, _, _] => Fs])), IdF), [[] => con(strata.types.Result, [adt(strata.types.Shape, []), str], 'Err', [prim(strAppend, [lit(str("unknown field ")), Name])]), [Fd] => con(strata.types.Result, [adt(strata.types.Shape, []), str], 'Ok', [app(ref(strata.kernel.expr.shape_of_type), case(Fd, [[_, _, Ty0, _, _, _, _, _, _, _] => Ty0]))])]), [Ee] => con(strata.types.Result, [adt(strata.types.Shape, []), str], 'Err', [app(ref(strata.kernel.model.TypeConstraintViolation.to_string), Ee)])]), [Ee] => con(strata.types.Result, [adt(strata.types.Shape, []), str], 'Err', [Ee])])])]).
 note $TypeEnv.field_shape :: doc("rust crates/kernel/src/expr.rs:397-407 expr::TypeEnv::field_shape [rules: dyn-trait-as-record]").
 
 def $TypeEnv.follow :: arrow(adt(strata.kernel.expr.TypeEnv, []), [], arrow(str, [], adt(strata.types.Result, [unit, str]))).
-$TypeEnv.follow(Self, Field) := hole(adt(strata.types.Result, [unit, str]), "crates/kernel/src/expr.rs:409").
+$TypeEnv.follow(Self, Field) := case(app(app(ref(strata.kernel.expr.TypeEnv.target), Self), Field), [[_] => con(strata.types.Result, [unit, str], 'Ok', [lit(unit)]), [Ee] => con(strata.types.Result, [unit, str], 'Err', [Ee])]).
 note $TypeEnv.follow :: doc("rust crates/kernel/src/expr.rs:409-411 expr::TypeEnv::follow [rules: dyn-trait-as-record]").
 
 def $TypeEnv.has_param :: arrow(adt(strata.kernel.expr.TypeEnv, []), [], arrow(str, [], bool)).
-$TypeEnv.has_param(Self, Name) := hole(bool, "crates/kernel/src/expr.rs:430").
+$TypeEnv.has_param(Self, Name) := case(Self, [[_, Ps, _, _] => app(app(app(ref(std.set.has, [str]), cmp(str)), Ps), Name)]).
 note $TypeEnv.has_param :: doc("rust crates/kernel/src/expr.rs:430-432 expr::TypeEnv::has_param [rules: dyn-trait-as-record]").
 
 def $TypeEnv.has_role :: arrow(adt(strata.kernel.expr.TypeEnv, []), [], arrow(str, [], bool)).
-$TypeEnv.has_role(Self, Role) := hole(bool, "crates/kernel/src/expr.rs:434").
+$TypeEnv.has_role(Self, Role) := case(Self, [[_, _, Rls, _] => app(app(ref(std.array.any, [adt(strata.types.RoleId, [])]), fn(_, Hh, adt(strata.types.RoleId, []), [], bool, prim(strEq, [case(Hh, [[Sx] => Sx]), Role]))), app(ref(std.set.elements, [adt(strata.types.RoleId, [])]), Rls))]).
 note $TypeEnv.has_role :: doc("rust crates/kernel/src/expr.rs:434-436 expr::TypeEnv::has_role [rules: dyn-trait-as-record]").
 
 def $TypeEnv.target :: arrow(adt(strata.kernel.expr.TypeEnv, []), [], arrow(str, [], adt(strata.types.Result, [adt(strata.types.ObjectTypeDef, []), str]))).
@@ -96,7 +96,7 @@ $attribute(Record, Name) := case(Record, [[] => con(strata.types.Result, [adt(st
 note $attribute :: doc("rust crates/kernel/src/expr.rs:217-228 expr::attribute -- A field or system attribute of a record. `null` when there is no record.").
 
 def $eval :: arrow(adt(strata.types.Expr, []), [], arrow(adt(strata.kernel.expr.Env, []), [], adt(strata.types.Result, [adt(strata.types.Value, []), adt(strata.types.EvalError, [])]))).
-$eval(Expr, Env) := hole(adt(strata.types.Result, [adt(strata.types.Value, []), adt(strata.types.EvalError, [])]), "crates/kernel/src/expr.rs:343").
+$eval(Expr, Env) := app(app(ref(strata.kernel.model_core.tenant_rule_language.eval), Expr), app(ref(strata.kernel.expr.Scopes.as_env), app(ref(strata.kernel.expr.Scopes.new), Env))).
 note $eval :: doc("rust crates/kernel/src/expr.rs:343-345 expr::eval -- Evaluate an expression.").
 
 def $first_missing :: arrow(adt(strata.types.Expr, []), [], arrow(adt(strata.kernel.expr.Env, []), [], arrow(adt(strata.kernel.rules.Lookup, []), [], option(adt(strata.types.StateNeed, []))))).
@@ -130,7 +130,7 @@ $first_missing(Text(Value), Env, Lookup) := app(app(app(ref($first_missing), Val
 note $first_missing :: doc("rust crates/kernel/src/expr.rs:52-110 expr::first_missing").
 
 def $holds :: arrow(adt(strata.types.Expr, []), [], arrow(adt(strata.kernel.expr.Env, []), [], adt(strata.types.Result, [bool, adt(strata.types.EvalError, [])]))).
-$holds(Expr, Env) := hole(adt(strata.types.Result, [bool, adt(strata.types.EvalError, [])]), "crates/kernel/src/expr.rs:348").
+$holds(Expr, Env) := app(app(ref(strata.kernel.model_core.tenant_rule_language.holds), Expr), app(ref(strata.kernel.expr.Scopes.as_env), app(ref(strata.kernel.expr.Scopes.new), Env))).
 note $holds :: doc("rust crates/kernel/src/expr.rs:348-350 expr::holds -- Evaluate to a definite truth value: only `true` passes.").
 
 def $missing :: arrow(adt(strata.types.Expr, []), [], arrow(adt(strata.kernel.expr.Env, []), [], option(adt(strata.types.StateNeed, [])))).

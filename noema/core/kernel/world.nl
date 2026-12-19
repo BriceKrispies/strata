@@ -23,7 +23,7 @@ $World.aggregate(Self, Request, Ctx) := case(Ctx, [[T, _, _, _, _, _, _, _, _, _
 note $World.aggregate :: doc("rust crates/kernel/src/world.rs:59-65 world::World::aggregate -- One aggregate of a named query of the tenant of `ctx`, over this world's records.").
 
 def $World.hash :: arrow(adt(strata.kernel.world.World, []), [], str).
-$World.hash(Self) := hole(str, "crates/kernel/src/world.rs:68").
+$World.hash(Self) := app(ref(strata.kernel.canon.hash_of), app(ref(strata.kernel.json.world.World), Self)).
 note $World.hash :: doc("rust crates/kernel/src/world.rs:68-70 world::World::hash -- Stable hash of the whole world.").
 
 def $World.read :: arrow(adt(strata.kernel.world.World, []), [], arrow(adt(strata.types.ReadRequest, []), [], arrow(adt(strata.types.Context, []), [], adt(strata.types.Result, [adt(strata.types.ReadResult, []), adt(strata.types.DomainError, [])])))).
@@ -43,6 +43,6 @@ $World.step(Self, Intent, Ctx) := hole(adt(strata.types.Result, [tuple(adt(strat
 note $World.step :: doc("rust crates/kernel/src/world.rs:30-39 world::World::step -- Run one intent and return the world after it. `self` is untouched.").
 
 def $World.tenant_hash :: arrow(adt(strata.kernel.world.World, []), [], arrow(adt(strata.types.TenantId, []), [], str)).
-$World.tenant_hash(Self, Tenant) := hole(str, "crates/kernel/src/world.rs:73").
+$World.tenant_hash(Self, Tenant) := app(ref(strata.kernel.canon.hash_of), app(app(ref(strata.kernel.json.option, [adt(strata.types.TenantState, [])]), ref(strata.kernel.json.types.TenantState)), case(Self, [[Ts] => app(app(app(ref(std.map.get, [adt(strata.types.TenantId, []), adt(strata.types.TenantState, [])]), cmp(adt(strata.types.TenantId, []))), Ts), Tenant)]))).
 note $World.tenant_hash :: doc("rust crates/kernel/src/world.rs:73-75 world::World::tenant_hash -- Stable hash of one tenant, or of its absence.").
 

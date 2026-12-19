@@ -16,7 +16,7 @@ note $AudienceClass.is_shareable :: doc("rust crates/kernel/src/audience.rs:76-7
 
 def $AudienceClass.key :: arrow(adt(strata.kernel.audience.AudienceClass, []), [], option(str)).
 $AudienceClass.key(System()) := con(std.Option, [str], 'Some', [lit(str("system"))]).
-$AudienceClass.key(Roles(F1)) := hole(option(str), "crates/kernel/src/audience.rs:86 Roles").
+$AudienceClass.key(Roles(F1)) := con(std.Option, [str], 'Some', [prim(strAppend, [lit(str("roles:")), app(ref(strata.kernel.json.text), app(app(ref(strata.kernel.json.set, [adt(strata.types.RoleId, [])]), ref(strata.kernel.json.types.RoleId)), F1))])]).
 $AudienceClass.key(Individual(F1)) := con(std.Option, [str], 'None', []).
 note $AudienceClass.key :: doc("rust crates/kernel/src/audience.rs:83-92 audience::AudienceClass::key -- The class as the part of a copy key that names it, or `None` for a class that is not shared: nothing is stored under it. Two classes have the same key exactly when they are equal.").
 

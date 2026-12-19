@@ -117,7 +117,7 @@ $fields_read(Expr, Out) := hole(set(str), "crates/kernel/src/summary.rs:428").
 note $fields_read :: doc("rust crates/kernel/src/summary.rs:428-434 summary::fields_read [rules: mut-threading] -- The fields of the record an expression reads.").
 
 def $fingerprint :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.kernel.summary.Declared, []), [], str)).
-$fingerprint(Schema, D) := hole(str, "crates/kernel/src/summary.rs:571").
+$fingerprint(Schema, D) := case(D, [[Q, A, _] => case(Q, [[Qid, Obj, Flt, _, _, _, _, _, _] => case(A, [[Aid, Kd, Fd, G1, G2, Nn, Desc, Scan, Bkt, Maint] => (AggOut is con(strata.types.AggregateDef, [], 'AggregateDef', [Aid, Kd, Fd, G1, G2, Nn, Desc, Scan, Bkt, case(Maint, [[] => con(std.Option, [adt(strata.types.SummaryDecl, [])], 'None', []), [Dc] => con(std.Option, [adt(strata.types.SummaryDecl, [])], 'Some', [case(Dc, [[_, Fo] => con(strata.types.SummaryDecl, [], 'SummaryDecl', [ref(std.set.empty, [adt(strata.types.RoleId, [])]), Fo])])])])]), Types is app(app(app(ref(strata.kernel.summary.types_of), Schema), Q), A), app(ref(strata.kernel.canon.canonical_json), app(app(app(app(app(ref(strata.kernel.json.tuple4, [adt(strata.types.ObjectTypeId, []), option(adt(strata.types.Expr, [])), adt(strata.types.AggregateDef, []), array(tuple(adt(strata.types.FieldId, []), adt(strata.types.FieldType, [])))]), ref(strata.kernel.json.types.ObjectTypeId)), app(ref(strata.kernel.json.option, [adt(strata.types.Expr, [])]), ref(strata.kernel.json.types.Expr))), ref(strata.kernel.json.types.AggregateDef)), app(ref(strata.kernel.json.array, [tuple(adt(strata.types.FieldId, []), adt(strata.types.FieldType, []))]), app(app(ref(strata.kernel.json.tuple2, [adt(strata.types.FieldId, []), adt(strata.types.FieldType, [])]), ref(strata.kernel.json.types.FieldId)), ref(strata.kernel.json.types.FieldType)))), con(std.Tuple4, [adt(strata.types.ObjectTypeId, []), option(adt(strata.types.Expr, [])), adt(strata.types.AggregateDef, []), array(tuple(adt(strata.types.FieldId, []), adt(strata.types.FieldType, [])))], 'Mk', [Obj, Flt, AggOut, app(ref(std.map.entries, [adt(strata.types.FieldId, []), adt(strata.types.FieldType, [])]), Types)]))))])])]).
 note $fingerprint :: doc("rust crates/kernel/src/summary.rs:571-583 summary::fingerprint -- A canonical text of what decides a summary's values: its query's object and filter, the aggregate without its audience, and the types of the fields it reads.").
 
 def $floor_div :: arrow(i64, [], arrow(i64, [], i64)).
@@ -125,7 +125,7 @@ $floor_div(A, B) := ( prim(iCmp(eq, i64), [B, lit(i64(0))]) -> fail(i64, "attemp
 note $floor_div :: doc("rust crates/kernel/src/summary.rs:86-88 summary::floor_div").
 
 def $group_id :: arrow(array(adt(strata.types.Value, [])), [], str).
-$group_id(Key) := hole(str, "crates/kernel/src/summary.rs:400").
+$group_id(Key) := app(ref(strata.kernel.canon.canonical_json), app(app(ref(strata.kernel.json.array, [adt(strata.types.Value, [])]), ref(strata.kernel.json.types.Value)), Key)).
 note $group_id :: doc("rust crates/kernel/src/summary.rs:400-402 summary::group_id -- The canonical text of a group key, the key a store keeps the group under.").
 
 def $group_keys :: arrow(adt(strata.types.Record, []), [], arrow(adt(strata.types.AggregateDef, []), [], arrow(map(adt(strata.types.FieldId, []), adt(strata.types.FieldType, [])), [], array(array(adt(strata.types.Value, [])))))).
