@@ -70,8 +70,8 @@ $constraint_breaks(Lookup, Object, Candidate, Principal, Now) := hole(adt(strata
 note $constraint_breaks :: doc("rust crates/kernel/src/rules.rs:1020-1052 rules::constraint_breaks -- Whether one constraint of `object` fails on `candidate`: a constraint that is `false` or cannot be evaluated (WG-5664). `null` and `true` do not fail. This is the test a delete applies to each record its clearing of a set-null reference rewrites: the delete is refused rather than leave a stored record violating a constraint. A missing record that the snapshot does not cover is the need it names, as in [`validate_record`].").
 
 def $describe_grant :: arrow(adt(strata.types.Grant, []), [], str).
-$describe_grant(Capability(Value)) := hole(str, "crates/kernel/src/rules.rs:231 Capability").
-$describe_grant(Object(Object, Action)) := hole(str, "crates/kernel/src/rules.rs:232 Object").
+$describe_grant(Capability(Value)) := prim(strAppend, [lit(str("capability ")), Value]).
+$describe_grant(Object(Object, Action)) := prim(strAppend, [case(Object, [[V] => V]), prim(strAppend, [lit(str(":")), case(Action, [[] => lit(str("read")), [] => lit(str("create")), [] => lit(str("update")), [] => lit(str("delete"))])])]).
 note $describe_grant :: doc("rust crates/kernel/src/rules.rs:229-237 rules::describe_grant -- A grant as a sentence fragment: `capability <name>` or `<object>:<verb>`.").
 
 def $describe_role_power :: arrow(adt(strata.kernel.rules.RolePower, []), [], str).
@@ -202,11 +202,11 @@ $powers_added(Schema, RemoveSeparation(Value)) := hole(array(tuple(adt(strata.ty
 note $powers_added :: doc("rust crates/kernel/src/rules.rs:377-418 rules::powers_added -- The powers a schema change adds to the roles it names, each with its role. A permission the role already grants, and a policy power the same policy already gives the same role, is not added again. A change that names no role adds nothing here.").
 
 def $resource_covers :: arrow(adt(strata.types.Resource, []), [], arrow(adt(strata.types.Resource, []), [], bool)).
-$resource_covers(Held, Wanted) := hole(bool, "crates/kernel/src/rules.rs:241").
+$resource_covers(Held, Wanted) := ( app(app(eq(adt(strata.types.Resource, [])), Held), Wanted) -> lit(bool(true)) ; case(Held, [[_] => lit(bool(false)), [] => case(Wanted, [[_] => lit(bool(true)), [] => lit(bool(true)), [] => lit(bool(false)), [] => lit(bool(false)), [_] => lit(bool(false))]), [] => lit(bool(false)), [] => lit(bool(false)), [_] => lit(bool(false))]) ).
 note $resource_covers :: doc("rust crates/kernel/src/rules.rs:241-246 rules::resource_covers -- Whether a policy resource `held` reaches `wanted`: the same resource, or `AnyObject` over an object type or over `AnyObject`.").
 
 def $role_capabilities :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.RoleId, []), [], set(str))).
-$role_capabilities(Schema, Role) := hole(set(str), "crates/kernel/src/rules.rs:461").
+$role_capabilities(Schema, Role) := app(app(ref(std.set.of_array, [str]), cmp(str)), prim(arrFold(adt(strata.types.Grant, []), array(str)), [app(ref(std.set.elements, [adt(strata.types.Grant, [])]), app(app(ref(strata.kernel.schema.TenantSchema.grants_of), Schema), Role)), prim(arrEmpty(str), []), fn(F, Acc, array(str), [], arrow(adt(strata.types.Grant, []), [], array(str)), fn(G, Gr, adt(strata.types.Grant, []), [], array(str), case(Gr, [[Name] => prim(arrPush(str), [Acc, Name]), [_, _] => Acc])))])).
 note $role_capabilities :: doc("rust crates/kernel/src/rules.rs:461-470 rules::role_capabilities -- The capabilities a role names among its permissions: its capability strings, and nothing of its object-type permissions.").
 
 def $roles_of :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.Principal, []), [], set(adt(strata.types.RoleId, [])))).
