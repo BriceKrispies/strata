@@ -50,14 +50,14 @@ $MAX_QUOTE_DEPTH(Unit) := lit(int(8)).
 note $MAX_QUOTE_DEPTH :: doc("rust crates/kernel/src/blocks.rs:35-35 blocks::MAX_QUOTE_DEPTH [rules: const-as-unit-arrow, usize-as-int] -- The most quotes inside quotes, as the Markdown parser keeps them.").
 
 def $RenderError.display.fmt :: arrow(adt(strata.kernel.blocks.RenderError, []), [], str).
-$RenderError.display.fmt(Self_) := hole(str, "crates/kernel/src/blocks.rs:421").
+$RenderError.display.fmt(Self_) := case(Self_, [[Ps] => prim(strAppend, [lit(str("the body is not blocks: ")), prim(arrFold(str, str), [Ps, lit(str("")), fn(_, Acc, str, [], arrow(str, [], str), fn(_, El, str, [], str, ( prim(strEq, [Acc, lit(str(""))]) -> El ; prim(strAppend, [Acc, prim(strAppend, [lit(str("; ")), El])]) )))])]), [Mv] => prim(strAppend, [lit(str("the value ")), prim(strAppend, [Mv, lit(str(" was not supplied"))])]), [WName, WDecl] => prim(strAppend, [lit(str("the value ")), prim(strAppend, [WName, prim(strAppend, [lit(str(" is not of its declared type ")), app(ref(strata.kernel.blocks.ValueType.as_str), WDecl)])])]), [Ut] => prim(strAppend, [lit(str("the token ")), prim(strAppend, [Ut, lit(str(" was not resolved"))])])]).
 note $RenderError.display.fmt :: doc("rust crates/kernel/src/blocks.rs:421-434 blocks::RenderError::fmt [rules: display-as-str]").
 
 def $ValueType.as_str :: arrow(adt(strata.kernel.blocks.ValueType, []), [], str).
-$ValueType.as_str(Str()) := hole(str, "crates/kernel/src/blocks.rs:67 Str").
-$ValueType.as_str(Int()) := hole(str, "crates/kernel/src/blocks.rs:68 Int").
-$ValueType.as_str(Bool()) := hole(str, "crates/kernel/src/blocks.rs:69 Bool").
-$ValueType.as_str(Time()) := hole(str, "crates/kernel/src/blocks.rs:70 Time").
+$ValueType.as_str(Str()) := lit(str("str")).
+$ValueType.as_str(Int()) := lit(str("int")).
+$ValueType.as_str(Bool()) := lit(str("bool")).
+$ValueType.as_str(Time()) := lit(str("time")).
 note $ValueType.as_str :: doc("rust crates/kernel/src/blocks.rs:65-72 blocks::ValueType::as_str -- The type as a body writes it.").
 
 def $ValueType.holds :: arrow(adt(strata.kernel.blocks.ValueType, []), [], arrow(adt(strata.types.Value, []), [], bool)).
@@ -76,11 +76,11 @@ $Walk.block(Self, Node, At, QuoteDepth) := hole(adt(strata.kernel.blocks.Walk, [
 note $Walk.block :: doc("rust crates/kernel/src/blocks.rs:205-273 blocks::Walk::block [rules: loop-as-recursion, mut-threading, usize-as-int] [loops: L242 for carries nothing; exits exhausted]").
 
 def $Walk.blocks :: arrow(adt(strata.kernel.blocks.Walk, []), [], arrow(array(adt(strata.types.Json, [])), [], arrow(str, [], arrow(int, [], adt(strata.kernel.blocks.Walk, []))))).
-$Walk.blocks(Self, List, At, QuoteDepth) := hole(adt(strata.kernel.blocks.Walk, []), "crates/kernel/src/blocks.rs:196").
+$Walk.blocks(Self, List, At, QuoteDepth) := case(prim(arrFold(adt(strata.types.Json, []), tuple(adt(strata.kernel.blocks.Walk, []), int)), [List, con(std.Tuple2, [adt(strata.kernel.blocks.Walk, []), int], 'Mk', [Self, lit(int(0))]), fn(_, Acc, tuple(adt(strata.kernel.blocks.Walk, []), int), [], arrow(adt(strata.types.Json, []), [], tuple(adt(strata.kernel.blocks.Walk, []), int)), fn(_, El, adt(strata.types.Json, []), [], tuple(adt(strata.kernel.blocks.Walk, []), int), case(Acc, [[W, I] => con(std.Tuple2, [adt(strata.kernel.blocks.Walk, []), int], 'Mk', [case(W, [[Out, N, Ov] => ( Ov -> W ; case(app(app(ref(strata.kernel.blocks.Walk.count), W), At), [[Cb, W2] => ( Cb -> app(app(app(app(ref(strata.kernel.blocks.Walk.block), W2), El), prim(strAppend, [At, prim(strAppend, [lit(str("[")), prim(strAppend, [prim(strOfInt, [I]), lit(str("]"))])])])), QuoteDepth) ; W2 ) ]) ) ]), prim(intAdd, [I, lit(int(1))])])])))]), [[Fw, Fi] => Fw]).
 note $Walk.blocks :: doc("rust crates/kernel/src/blocks.rs:196-203 blocks::Walk::blocks [rules: loop-as-recursion, mut-threading, usize-as-int] [loops: L197 for carries nothing; exits exhausted, return]").
 
 def $Walk.count :: arrow(adt(strata.kernel.blocks.Walk, []), [], arrow(str, [], tuple(bool, adt(strata.kernel.blocks.Walk, [])))).
-$Walk.count(Self, At) := hole(tuple(bool, adt(strata.kernel.blocks.Walk, [])), "crates/kernel/src/blocks.rs:139").
+$Walk.count(Self, At) := case(Self, [[Out, N, Ov] => (NN is prim(intAdd, [N, lit(int(1))]), ( prim(intLt, [app(ref(strata.kernel.blocks.MAX_NODES), lit(unit)), NN]) -> ( Ov -> con(std.Tuple2, [bool, adt(strata.kernel.blocks.Walk, [])], 'Mk', [lit(bool(false)), con(strata.kernel.blocks.Walk, [], 'Walk', [Out, NN, Ov])]) ; con(std.Tuple2, [bool, adt(strata.kernel.blocks.Walk, [])], 'Mk', [lit(bool(false)), app(app(app(ref(strata.kernel.blocks.Walk.problem), con(strata.kernel.blocks.Walk, [], 'Walk', [Out, NN, lit(bool(true))])), At), prim(strAppend, [lit(str("the body holds more than ")), prim(strAppend, [prim(strOfInt, [app(ref(strata.kernel.blocks.MAX_NODES), lit(unit))]), lit(str(" nodes"))])]))]) ) ; con(std.Tuple2, [bool, adt(strata.kernel.blocks.Walk, [])], 'Mk', [lit(bool(true)), con(strata.kernel.blocks.Walk, [], 'Walk', [Out, NN, Ov])]) ))]).
 note $Walk.count :: doc("rust crates/kernel/src/blocks.rs:139-149 blocks::Walk::count [rules: mut-threading] -- Count one node; false once the body holds more than [`MAX_NODES`].").
 
 def $Walk.inline :: arrow(adt(strata.kernel.blocks.Walk, []), [], arrow(adt(strata.types.Json, []), [], arrow(str, [], arrow(int, [], adt(strata.kernel.blocks.Walk, []))))).
@@ -88,7 +88,7 @@ $Walk.inline(Self, Node, At, Depth) := hole(adt(strata.kernel.blocks.Walk, []), 
 note $Walk.inline :: doc("rust crates/kernel/src/blocks.rs:284-366 blocks::Walk::inline [rules: mut-threading, usize-as-int]").
 
 def $Walk.inlines :: arrow(adt(strata.kernel.blocks.Walk, []), [], arrow(array(adt(strata.types.Json, [])), [], arrow(str, [], arrow(int, [], adt(strata.kernel.blocks.Walk, []))))).
-$Walk.inlines(Self, List, At, Depth) := hole(adt(strata.kernel.blocks.Walk, []), "crates/kernel/src/blocks.rs:275").
+$Walk.inlines(Self, List, At, Depth) := case(prim(arrFold(adt(strata.types.Json, []), tuple(adt(strata.kernel.blocks.Walk, []), int)), [List, con(std.Tuple2, [adt(strata.kernel.blocks.Walk, []), int], 'Mk', [Self, lit(int(0))]), fn(_, Acc, tuple(adt(strata.kernel.blocks.Walk, []), int), [], arrow(adt(strata.types.Json, []), [], tuple(adt(strata.kernel.blocks.Walk, []), int)), fn(_, El, adt(strata.types.Json, []), [], tuple(adt(strata.kernel.blocks.Walk, []), int), case(Acc, [[W, I] => con(std.Tuple2, [adt(strata.kernel.blocks.Walk, []), int], 'Mk', [case(W, [[Out, N, Ov] => ( Ov -> W ; case(app(app(ref(strata.kernel.blocks.Walk.count), W), At), [[Cb, W2] => ( Cb -> app(app(app(app(ref(strata.kernel.blocks.Walk.inline), W2), El), prim(strAppend, [At, prim(strAppend, [lit(str("[")), prim(strAppend, [prim(strOfInt, [I]), lit(str("]"))])])])), Depth) ; W2 ) ]) ) ]), prim(intAdd, [I, lit(int(1))])])])))]), [[Fw, Fi] => Fw]).
 note $Walk.inlines :: doc("rust crates/kernel/src/blocks.rs:275-282 blocks::Walk::inlines [rules: loop-as-recursion, mut-threading, usize-as-int] [loops: L276 for carries nothing; exits exhausted, return]").
 
 def $Walk.list :: arrow(adt(strata.kernel.blocks.Walk, []), [], arrow(map(str, adt(strata.types.Json, [])), [], arrow(str, [], arrow(str, [], tuple(option(array(adt(strata.types.Json, []))), adt(strata.kernel.blocks.Walk, [])))))).
@@ -100,7 +100,7 @@ $Walk.only(Self, Map, Allowed, At) := hole(adt(strata.kernel.blocks.Walk, []), "
 note $Walk.only :: doc("rust crates/kernel/src/blocks.rs:152-161 blocks::Walk::only [rules: loop-as-recursion, mut-threading] [loops: L153 for carries nothing; exits exhausted] -- The members of `map` outside `allowed` are refused.").
 
 def $Walk.problem :: arrow(adt(strata.kernel.blocks.Walk, []), [], arrow(str, [], arrow(str, [], adt(strata.kernel.blocks.Walk, [])))).
-$Walk.problem(Self, At, Text) := hole(adt(strata.kernel.blocks.Walk, []), "crates/kernel/src/blocks.rs:132").
+$Walk.problem(Self, At, Text) := case(Self, [[Out, N, Ov] => case(Out, [[P, Tk, Vl] => ( prim(intLt, [prim(arrLen(str), [P]), app(ref(strata.kernel.blocks.MAX_PROBLEMS), lit(unit))]) -> con(strata.kernel.blocks.Walk, [], 'Walk', [con(strata.kernel.blocks.Analysis, [], 'Analysis', [prim(arrPush(str), [P, prim(strAppend, [lit(str("at ")), prim(strAppend, [At, prim(strAppend, [lit(str(": ")), Text])])])]), Tk, Vl]), N, Ov]) ; Self ) ])]).
 note $Walk.problem :: doc("rust crates/kernel/src/blocks.rs:132-136 blocks::Walk::problem [rules: into-string-as-str, mut-threading]").
 
 def $Walk.string :: arrow(adt(strata.kernel.blocks.Walk, []), [], arrow(map(str, adt(strata.types.Json, [])), [], arrow(str, [], arrow(str, [], tuple(option(str), adt(strata.kernel.blocks.Walk, [])))))).

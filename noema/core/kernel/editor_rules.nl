@@ -1,7 +1,7 @@
 module strata.kernel.editor_rules.
 
 def $readable_fields :: arrow(adt(strata.kernel.rules.Lookup, []), [], arrow(adt(strata.types.Principal, []), [], arrow(adt(strata.types.Timestamp, []), [], arrow(adt(strata.types.ObjectTypeDef, []), [], arrow(option(adt(strata.types.Record, [])), [], option(set(adt(strata.types.FieldId, [])))))))).
-$readable_fields(Lookup, Principal, Now, Object, Stored) := hole(option(set(adt(strata.types.FieldId, []))), "crates/kernel/src/editor_rules.rs:90").
+$readable_fields(Lookup, Principal, Now, Object, Stored) := case(Object, [[_, _, Fs, _, _, _, _, _, _, _, _] => (Ruled is fn(_, Id, adt(strata.types.FieldId, []), [], bool, case(app(app(app(ref(std.map.get, [adt(strata.types.FieldId, []), adt(strata.types.FieldDef, [])]), cmp(adt(strata.types.FieldId, []))), Fs), Id), [[] => lit(bool(false)), [D] => case(D, [[_, _, _, _, _, _, Rd, _, _, _] => case(Rd, [[] => lit(bool(false)), [_] => lit(bool(true))])])])), Keys is app(ref(std.map.keys, [adt(strata.types.FieldId, []), adt(strata.types.FieldDef, [])]), Fs), case(Stored, [[] => con(std.Option, [set(adt(strata.types.FieldId, []))], 'Some', [app(app(ref(std.set.of_array, [adt(strata.types.FieldId, [])]), cmp(adt(strata.types.FieldId, []))), app(app(ref(std.array.filter, [adt(strata.types.FieldId, [])]), fn(_, Id, adt(strata.types.FieldId, []), [], bool, prim(boolNot, [app(Ruled, Id)]))), Keys))]), [Rec] => case(Rec, [[Rid, Ob, Ver, Cb, Ca, Ua, Rfs] => (ProbeFs is prim(arrFold(adt(strata.types.FieldDef, []), map(adt(strata.types.FieldId, []), adt(strata.types.Value, []))), [app(ref(std.map.values, [adt(strata.types.FieldId, []), adt(strata.types.FieldDef, [])]), Fs), Rfs, fn(_, Acc, map(adt(strata.types.FieldId, []), adt(strata.types.Value, [])), [], arrow(adt(strata.types.FieldDef, []), [], map(adt(strata.types.FieldId, []), adt(strata.types.Value, []))), fn(_, D, adt(strata.types.FieldDef, []), [], map(adt(strata.types.FieldId, []), adt(strata.types.Value, [])), case(D, [[Did, _, _, _, _, _, Rd, _, _, _] => case(Rd, [[] => Acc, [_] => ( app(app(app(ref(std.map.has, [adt(strata.types.FieldId, []), adt(strata.types.Value, [])]), cmp(adt(strata.types.FieldId, []))), Acc), Did) -> Acc ; app(app(app(app(ref(std.map.insert, [adt(strata.types.FieldId, []), adt(strata.types.Value, [])]), cmp(adt(strata.types.FieldId, []))), Acc), Did), con(strata.types.Value, [], 'Null', [])) )])])))]), Probe is con(strata.types.Record, [], 'Record', [Rid, Ob, Ver, Cb, Ca, Ua, ProbeFs]), Roles is case(Lookup, [[T, _] => app(app(ref(strata.kernel.rules.roles_of), T), Principal)]), Res is app(app(app(app(app(ref(strata.kernel.read.redact), Lookup), Principal), Roles), Now), Probe), case(Res, [[Shown] => case(Shown, [[_, _, _, _, _, _, ShFs] => con(std.Option, [set(adt(strata.types.FieldId, []))], 'Some', [app(app(ref(std.set.of_array, [adt(strata.types.FieldId, [])]), cmp(adt(strata.types.FieldId, []))), app(app(ref(std.array.filter, [adt(strata.types.FieldId, [])]), fn(_, Id, adt(strata.types.FieldId, []), [], bool, prim(boolOr, [prim(boolNot, [app(Ruled, Id)]), app(app(app(ref(std.map.has, [adt(strata.types.FieldId, []), adt(strata.types.Value, [])]), cmp(adt(strata.types.FieldId, []))), ShFs), Id)]))), Keys))])]), [_] => con(std.Option, [set(adt(strata.types.FieldId, []))], 'None', [])]))])]))]).
 note $readable_fields :: doc("rust crates/kernel/src/editor_rules.rs:90-122 editor_rules::readable_fields [rules: loop-as-recursion] [loops: L109 for carries probe: ?; exits exhausted] -- The fields of `object` the reader may read, decided by the kernel's redaction. `None` when the decision needs a record the snapshot does not hold.").
 
 def $reads :: arrow(adt(strata.types.Expr, []), [], arrow(set(str), [], tuple(bool, set(str)))).
@@ -39,17 +39,17 @@ $record_rules(Lookup, Principal, Now, Object, Stored) := hole(option(adt(strata.
 note $record_rules :: doc("rust crates/kernel/src/editor_rules.rs:127-226 editor_rules::record_rules -- The editor's metadata of one object type for one reader. `stored` is the record being edited, as the snapshot holds it (not as it was redacted), or `None` for a new record. `None` when the kernel cannot decide what the reader may read from this snapshot.").
 
 def $sendable :: arrow(adt(strata.types.Expr, []), [], arrow(set(adt(strata.types.FieldId, [])), [], bool)).
-$sendable(Expr, Readable) := hole(bool, "crates/kernel/src/editor_rules.rs:79").
+$sendable(Expr, Readable) := (Rd is app(app(ref(strata.kernel.editor_rules.reads), Expr), ref(std.set.empty, [str])), case(Rd, [[Ok, Names] => prim(boolAnd, [Ok, app(app(ref(std.array.all, [str]), fn(_, Name, str, [], bool, prim(boolOr, [app(app(ref(std.str.starts_with), Name), lit(str("$"))), prim(boolAnd, [( prim(intLt, [lit(int(64)), app(ref(std.str.char_len), Name)]) -> lit(bool(false)) ; ( prim(intLt, [app(ref(std.str.char_len), Name), lit(int(1))]) -> lit(bool(false)) ; ( app(ref(std.char.is_ascii_lower), app(app(ref(std.str.char_at), Name), lit(int(0)))) -> app(app(ref(std.str.all_chars), Name), fn(_, Ch, char, [], bool, ( app(ref(std.char.is_ascii_lower), Ch) -> lit(bool(true)) ; ( app(ref(std.char.is_ascii_digit), Ch) -> lit(bool(true)) ; prim(intEq, [app(ref(std.char.code), Ch), lit(int(95))]) ) ))) ; lit(bool(false)) ) ) ), app(app(app(ref(std.set.has, [adt(strata.types.FieldId, [])]), cmp(adt(strata.types.FieldId, []))), Readable), con(strata.types.FieldId, [], 'FieldId', [Name]))])]))), app(ref(std.set.elements, [str]), Names))])])).
 note $sendable :: doc("rust crates/kernel/src/editor_rules.rs:79-86 editor_rules::sendable -- Whether an expression may be sent: it follows no reference and reads only fields the reader may read (a system attribute, written `$name`, is not a field).").
 
 def $shape :: arrow(adt(strata.types.FieldType, []), [], str).
-$shape(Str()) := hole(str, "crates/kernel/src/editor_rules.rs:34 Str").
-$shape(Int()) := hole(str, "crates/kernel/src/editor_rules.rs:35 Int").
-$shape(Bool()) := hole(str, "crates/kernel/src/editor_rules.rs:36 Bool").
-$shape(Time()) := hole(str, "crates/kernel/src/editor_rules.rs:37 Time").
-$shape(Ref(Target, OnDelete)) := hole(str, "crates/kernel/src/editor_rules.rs:38 Ref").
-$shape(List(Value)) := hole(str, "crates/kernel/src/editor_rules.rs:39 List").
-$shape(File(MediaTypes, MaxBytes, Renditions)) := hole(str, "crates/kernel/src/editor_rules.rs:34 File").
-$shape(Language()) := hole(str, "crates/kernel/src/editor_rules.rs:34 Language").
+$shape(Str()) := lit(str("str")).
+$shape(Int()) := lit(str("int")).
+$shape(Bool()) := lit(str("bool")).
+$shape(Time()) := lit(str("time")).
+$shape(Ref(Target, OnDelete)) := lit(str("ref")).
+$shape(List(Value)) := lit(str("list")).
+$shape(File(MediaTypes, MaxBytes, Renditions)) := lit(str("str")).
+$shape(Language()) := lit(str("str")).
 note $shape :: doc("rust crates/kernel/src/editor_rules.rs:32-41 editor_rules::shape -- The shape of a field as the rule language's checker names it.").
 

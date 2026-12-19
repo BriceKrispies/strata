@@ -21,11 +21,11 @@ $Permission.grants(Object(O, Actions)) := prim(arrMap(adt(strata.types.ObjectAct
 note $Permission.grants :: doc("rust crates/kernel/src/schema.rs:59-67 schema::Permission::grants [rules: extension-trait-as-functions]").
 
 def $TenantSchema.all_invitations :: arrow(adt(strata.types.TenantSchema, []), [], array(adt(strata.types.InvitationDef, []))).
-$TenantSchema.all_invitations(Self) := hole(array(adt(strata.types.InvitationDef, [])), "crates/kernel/src/schema.rs:220").
+$TenantSchema.all_invitations(Self) := case(Self, [[_, _, _, _, _, Invs, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _] => case(Invs, [[] => prim(arrEmpty(adt(strata.types.InvitationDef, [])), []), [M] => app(ref(std.map.values, [adt(strata.types.InvitationId, []), adt(strata.types.InvitationDef, [])]), M)])]).
 note $TenantSchema.all_invitations :: doc("rust crates/kernel/src/schema.rs:220-222 schema::TenantSchema::all_invitations [rules: extension-trait-as-functions, iterator-as-array]").
 
 def $TenantSchema.all_teams :: arrow(adt(strata.types.TenantSchema, []), [], array(adt(strata.types.TeamDef, []))).
-$TenantSchema.all_teams(Self) := hole(array(adt(strata.types.TeamDef, [])), "crates/kernel/src/schema.rs:198").
+$TenantSchema.all_teams(Self) := case(Self, [[_, _, _, _, Teams, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _] => case(Teams, [[] => prim(arrEmpty(adt(strata.types.TeamDef, [])), []), [M] => app(ref(std.map.values, [adt(strata.types.TeamId, []), adt(strata.types.TeamDef, [])]), M)])]).
 note $TenantSchema.all_teams :: doc("rust crates/kernel/src/schema.rs:198-200 schema::TenantSchema::all_teams [rules: extension-trait-as-functions, iterator-as-array]").
 
 def $TenantSchema.genesis :: arrow(unit, [], adt(strata.types.TenantSchema, [])).
@@ -67,15 +67,15 @@ $TenantSchema.grants_of(TenantSchema(_, _, _, RolePerms, _, _, _, _, _, _, _, _,
 note $TenantSchema.grants_of :: doc("rust crates/kernel/src/schema.rs:174-182 schema::TenantSchema::grants_of [rules: extension-trait-as-functions]").
 
 def $TenantSchema.invitation :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.InvitationId, []), [], option(adt(strata.types.InvitationDef, [])))).
-$TenantSchema.invitation(Self, Id) := hole(option(adt(strata.types.InvitationDef, [])), "crates/kernel/src/schema.rs:208").
+$TenantSchema.invitation(Self, Id) := case(Self, [[_, _, _, _, _, Invs, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _] => case(Invs, [[] => con(std.Option, [adt(strata.types.InvitationDef, [])], 'None', []), [M] => app(app(app(ref(std.map.get, [adt(strata.types.InvitationId, []), adt(strata.types.InvitationDef, [])]), cmp(adt(strata.types.InvitationId, []))), M), Id)])]).
 note $TenantSchema.invitation :: doc("rust crates/kernel/src/schema.rs:208-212 schema::TenantSchema::invitation [rules: extension-trait-as-functions]").
 
 def $TenantSchema.invitation_mut :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.InvitationId, []), [], option(adt(strata.types.InvitationDef, [])))).
-$TenantSchema.invitation_mut(Self, Id) := hole(option(adt(strata.types.InvitationDef, [])), "crates/kernel/src/schema.rs:214").
+$TenantSchema.invitation_mut(Self, Id) := case(Self, [[_, _, _, _, _, Invs, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _] => case(Invs, [[] => con(std.Option, [adt(strata.types.InvitationDef, [])], 'None', []), [M] => app(app(app(ref(std.map.get, [adt(strata.types.InvitationId, []), adt(strata.types.InvitationDef, [])]), cmp(adt(strata.types.InvitationId, []))), M), Id)])]).
 note $TenantSchema.invitation_mut :: doc("rust crates/kernel/src/schema.rs:214-218 schema::TenantSchema::invitation_mut [rules: extension-trait-as-functions, mut-ref-as-value, mut-return-as-lens]").
 
 def $TenantSchema.invitation_mut.put :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.InvitationId, []), [], arrow(adt(strata.types.InvitationDef, []), [], adt(strata.types.TenantSchema, [])))).
-$TenantSchema.invitation_mut.put(Self, Id, Part) := hole(adt(strata.types.TenantSchema, []), "crates/kernel/src/schema.rs:214").
+$TenantSchema.invitation_mut.put(Self, Id, Part) := case(Self, [[Ver, Objs, Roles, RolePerms, Teams, Invs, Pols, Wfs, Qs, Views, Trigs, Autos, Ops, Sets, Caps, Ledg, MailT, NoticeT, Toks, Prods, Ui, ScopedR, HoldR, Holds, Seps] => case(Invs, [[] => Self, [M] => ( app(app(app(ref(std.map.has, [adt(strata.types.InvitationId, []), adt(strata.types.InvitationDef, [])]), cmp(adt(strata.types.InvitationId, []))), M), Id) -> con(strata.types.TenantSchema, [], 'TenantSchema', [Ver, Objs, Roles, RolePerms, Teams, con(std.Option, [map(adt(strata.types.InvitationId, []), adt(strata.types.InvitationDef, []))], 'Some', [app(app(app(app(ref(std.map.insert, [adt(strata.types.InvitationId, []), adt(strata.types.InvitationDef, [])]), cmp(adt(strata.types.InvitationId, []))), M), Id), Part)]), Pols, Wfs, Qs, Views, Trigs, Autos, Ops, Sets, Caps, Ledg, MailT, NoticeT, Toks, Prods, Ui, ScopedR, HoldR, Holds, Seps]) ; Self ) ])]).
 note $TenantSchema.invitation_mut.put :: doc("rust crates/kernel/src/schema.rs:214-218 schema::TenantSchema::invitation_mut (write-back) [rules: mut-return-as-lens] -- Writes the part `invitation_mut` reads back into parameter 1 (the whole); a caller's assignment through the returned `&mut` is this call.").
 
 def $TenantSchema.problems :: arrow(adt(strata.types.TenantSchema, []), [], array(str)).
@@ -97,7 +97,7 @@ $TenantSchema.put_team(TenantSchema(Ver, Objs, Roles, RolePerms, Teams, Invs, Po
 note $TenantSchema.put_team :: doc("rust crates/kernel/src/schema.rs:202-206 schema::TenantSchema::put_team [rules: extension-trait-as-functions, mut-threading]").
 
 def $TenantSchema.referrers :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], array(tuple(adt(strata.types.ObjectTypeDef, []), adt(strata.types.FieldDef, []), bool)))).
-$TenantSchema.referrers(Self, Target) := hole(array(tuple(adt(strata.types.ObjectTypeDef, []), adt(strata.types.FieldDef, []), bool)), "crates/kernel/src/schema.rs:237").
+$TenantSchema.referrers(Self, Target) := case(Self, [[Ver, Objs, Roles, RolePerms, Teams, Invs, Pols, Wfs, Qs, Views, Trigs, Autos, Ops, Sets, Caps, Ledg, MailT, NoticeT, Toks, Prods, Ui, ScopedR, HoldR, Holds, Seps] => prim(arrFold(adt(strata.types.ObjectTypeDef, []), array(tuple(adt(strata.types.ObjectTypeDef, []), adt(strata.types.FieldDef, []), bool))), [app(ref(std.map.values, [adt(strata.types.ObjectTypeId, []), adt(strata.types.ObjectTypeDef, [])]), Objs), prim(arrEmpty(tuple(adt(strata.types.ObjectTypeDef, []), adt(strata.types.FieldDef, []), bool)), []), fn(_, Acc0, array(tuple(adt(strata.types.ObjectTypeDef, []), adt(strata.types.FieldDef, []), bool)), [], arrow(adt(strata.types.ObjectTypeDef, []), [], array(tuple(adt(strata.types.ObjectTypeDef, []), adt(strata.types.FieldDef, []), bool))), fn(_, Obj, adt(strata.types.ObjectTypeDef, []), [], array(tuple(adt(strata.types.ObjectTypeDef, []), adt(strata.types.FieldDef, []), bool)), case(Obj, [[_, _, Fields, _, _, _, _, _, _, _, _] => prim(arrFold(adt(strata.types.FieldDef, []), array(tuple(adt(strata.types.ObjectTypeDef, []), adt(strata.types.FieldDef, []), bool))), [app(ref(std.map.values, [adt(strata.types.FieldId, []), adt(strata.types.FieldDef, [])]), Fields), Acc0, fn(_, Acc1, array(tuple(adt(strata.types.ObjectTypeDef, []), adt(strata.types.FieldDef, []), bool)), [], arrow(adt(strata.types.FieldDef, []), [], array(tuple(adt(strata.types.ObjectTypeDef, []), adt(strata.types.FieldDef, []), bool))), fn(_, F, adt(strata.types.FieldDef, []), [], array(tuple(adt(strata.types.ObjectTypeDef, []), adt(strata.types.FieldDef, []), bool)), case(F, [[_, _, Ty, _, _, _, _, _, _, _] => case(app(ref(strata.kernel.types.FieldType.ref_target), Ty), [[] => Acc1, [Hit] => case(Hit, [[To, _, IsList] => ( app(app(eq(adt(strata.types.ObjectTypeId, [])), To), Target) -> prim(arrPush(tuple(adt(strata.types.ObjectTypeDef, []), adt(strata.types.FieldDef, []), bool)), [Acc1, con(std.Tuple3, [adt(strata.types.ObjectTypeDef, []), adt(strata.types.FieldDef, []), bool], 'Mk', [Obj, F, IsList])]) ; Acc1 )]) ]) ])))])])))])]).
 note $TenantSchema.referrers :: doc("rust crates/kernel/src/schema.rs:237-249 schema::TenantSchema::referrers [rules: extension-trait-as-functions, loop-as-recursion] [loops: L239 for carries found: array(tuple(adt(strata.types.ObjectTypeDef, []), adt(strata.types.FieldDef, []), bool)); exits exhausted | L240 for (nested 1) carries found: array(tuple(adt(strata.types.ObjectTypeDef, []), adt(strata.types.FieldDef, []), bool)); exits exhausted]").
 
 def $TenantSchema.set_role_permissions :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.RoleId, []), [], arrow(array(adt(strata.types.Permission, [])), [], adt(strata.types.TenantSchema, [])))).
@@ -113,15 +113,15 @@ $TenantSchema.set_role_permissions(TenantSchema(Ver, Objs, Roles, RolePerms, Tea
 note $TenantSchema.set_role_permissions :: doc("rust crates/kernel/src/schema.rs:184-192 schema::TenantSchema::set_role_permissions [rules: extension-trait-as-functions, mut-threading]").
 
 def $TenantSchema.team :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.TeamId, []), [], option(adt(strata.types.TeamDef, [])))).
-$TenantSchema.team(Self, Id) := hole(option(adt(strata.types.TeamDef, [])), "crates/kernel/src/schema.rs:194").
+$TenantSchema.team(Self, Id) := case(Self, [[_, _, _, _, Teams, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _] => case(Teams, [[] => con(std.Option, [adt(strata.types.TeamDef, [])], 'None', []), [M] => app(app(app(ref(std.map.get, [adt(strata.types.TeamId, []), adt(strata.types.TeamDef, [])]), cmp(adt(strata.types.TeamId, []))), M), Id)])]).
 note $TenantSchema.team :: doc("rust crates/kernel/src/schema.rs:194-196 schema::TenantSchema::team [rules: extension-trait-as-functions]").
 
 def $TenantSchema.workflows_of :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], array(adt(strata.types.WorkflowDef, [])))).
-$TenantSchema.workflows_of(Self, Object) := hole(array(adt(strata.types.WorkflowDef, [])), "crates/kernel/src/schema.rs:230").
+$TenantSchema.workflows_of(Self, Object) := case(Self, [[Ver, Objs, Roles, RolePerms, Teams, Invs, Pols, Wfs, Qs, Views, Trigs, Autos, Ops, Sets, Caps, Ledg, MailT, NoticeT, Toks, Prods, Ui, ScopedR, HoldR, Holds, Seps] => app(app(ref(std.array.filter, [adt(strata.types.WorkflowDef, [])]), fn(_, W, adt(strata.types.WorkflowDef, []), [], bool, case(W, [[_, Obj, _, _, _] => app(app(eq(adt(strata.types.ObjectTypeId, [])), Obj), Object)]))), app(ref(std.map.values, [adt(strata.types.WorkflowId, []), adt(strata.types.WorkflowDef, [])]), Wfs))]).
 note $TenantSchema.workflows_of :: doc("rust crates/kernel/src/schema.rs:230-235 schema::TenantSchema::workflows_of [rules: extension-trait-as-functions, iterator-as-array]").
 
 def $WorkflowDef.states :: arrow(adt(strata.types.WorkflowDef, []), [], set(str)).
-$WorkflowDef.states(Self) := hole(set(str), "crates/kernel/src/schema.rs:82").
+$WorkflowDef.states(Self) := case(Self, [[_, _, _, Initial, Transitions] => prim(arrFold(adt(strata.types.WorkflowTransition, []), set(str)), [Transitions, Initial, fn(_, Acc, set(str), [], arrow(adt(strata.types.WorkflowTransition, []), [], set(str)), fn(_, T, adt(strata.types.WorkflowTransition, []), [], set(str), case(T, [[_, From, To, _, _] => app(app(app(ref(std.set.insert, [str]), cmp(str)), app(app(app(ref(std.set.insert, [str]), cmp(str)), Acc), From)), To)])))])]).
 note $WorkflowDef.states :: doc("rust crates/kernel/src/schema.rs:82-92 schema::WorkflowDef::states [rules: extension-trait-as-functions]").
 
 def $mentions_field :: arrow(adt(strata.types.Expr, []), [], bool).

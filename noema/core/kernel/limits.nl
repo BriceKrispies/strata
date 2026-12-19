@@ -161,7 +161,7 @@ $MAX_TOP_LEN(Unit) := lit(u32(100)).
 note $MAX_TOP_LEN :: doc("rust crates/kernel/src/limits.rs:66-66 limits::MAX_TOP_LEN [rules: const-as-unit-arrow] -- The most records a top aggregate may list (D-5060, AGG-2322).").
 
 def $MAX_TREE_CHILDREN :: arrow(unit, [], u32).
-$MAX_TREE_CHILDREN(Unit) := hole(u32, "crates/kernel/src/limits.rs:41").
+$MAX_TREE_CHILDREN(Unit) := app(ref(strata.kernel.limits.MAX_PAGE_SIZE), lit(unit)).
 note $MAX_TREE_CHILDREN :: doc("rust crates/kernel/src/limits.rs:41-41 limits::MAX_TREE_CHILDREN [rules: const-as-unit-arrow] -- The most children one record may have below it in a descendants read (the largest page, MAX_PAGE_SIZE).").
 
 def $MAX_TREE_DEPTH :: arrow(unit, [], u32).

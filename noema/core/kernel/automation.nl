@@ -5,7 +5,7 @@ $AUTOMATION_PREFIX(Unit) := lit(str("automation:")).
 note $AUTOMATION_PREFIX :: doc("rust crates/kernel/src/automation.rs:17-17 automation::AUTOMATION_PREFIX [rules: const-as-unit-arrow] -- The prefix of the principal an automation acts as.").
 
 def $RESERVED_PREFIXES :: arrow(unit, [], array(str)).
-$RESERVED_PREFIXES(Unit) := hole(array(str), "crates/kernel/src/automation.rs:24").
+$RESERVED_PREFIXES(Unit) := prim(arrPush(str), [prim(arrPush(str), [prim(arrEmpty(str), []), lit(str("team:"))]), app(ref(strata.kernel.automation.AUTOMATION_PREFIX), lit(unit))]).
 note $RESERVED_PREFIXES :: doc("rust crates/kernel/src/automation.rs:24-24 automation::RESERVED_PREFIXES [rules: const-as-unit-arrow] -- The prefixes no person's principal id may start with: `team:` stands for a team in events, and `automation:` for an automation (WFL-1527). Every place a person's id enters the tenant refuses them: the kernel for the owner of a new tenant, a role assignment, a team membership and a caller with a session ([`reserved_problem`]), and the backend for a session, a SCIM user, an identity from a provider and an invitation ([`reserved_prefix`]).").
 
 def $automation_named :: arrow(adt(strata.types.PrincipalId, []), [], option(str)).
@@ -21,7 +21,7 @@ $automation_roles(Schema, Id) := case(app(ref(strata.kernel.automation.automatio
 note $automation_roles :: doc("rust crates/kernel/src/automation.rs:47-62 automation::automation_roles -- The roles of an automation principal under `schema`: exactly the run-as roles of its automation, and none when the schema holds no such automation or the automation is suspended (WFL-1527, WFL-1529). `None` for any other principal.").
 
 def $reserved_prefix :: arrow(adt(strata.types.PrincipalId, []), [], option(str)).
-$reserved_prefix(Id) := hole(option(str), "crates/kernel/src/automation.rs:27").
+$reserved_prefix(Id) := (IdS is case(Id, [[S] => S]), prim(arrFold(str, option(str)), [app(ref(strata.kernel.automation.RESERVED_PREFIXES), lit(unit)), con(std.Option, [str], 'None', []), fn(_, Acc, option(str), [], arrow(str, [], option(str)), fn(_, P, str, [], option(str), case(Acc, [[] => ( app(app(ref(std.str.starts_with), IdS), P) -> con(std.Option, [str], 'Some', [P]) ; con(std.Option, [str], 'None', []) ), [_] => Acc])))])).
 note $reserved_prefix :: doc("rust crates/kernel/src/automation.rs:27-31 automation::reserved_prefix -- The reserved prefix a principal id starts with, if any.").
 
 def $reserved_problem :: arrow(option(adt(strata.types.PrincipalId, [])), [], arrow(adt(strata.types.Principal, []), [], arrow(bool, [], option(str)))).

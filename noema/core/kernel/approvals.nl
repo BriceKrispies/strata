@@ -5,15 +5,19 @@ derive $Refusal :: [eq].
 note $Refusal :: doc("rust crates/kernel/src/approvals.rs:34 approvals::Refusal -- Why a decision on an approval is refused.").
 
 def $Refusal.describe :: arrow(adt(strata.kernel.approvals.Refusal, []), [], str).
-$Refusal.describe(NotAPerson()) := hole(str, "crates/kernel/src/approvals.rs:51 NotAPerson").
-$Refusal.describe(MissingCapability()) := hole(str, "crates/kernel/src/approvals.rs:52 MissingCapability").
-$Refusal.describe(NotNamedByPolicy(Roles)) := hole(str, "crates/kernel/src/approvals.rs:55 NotNamedByPolicy").
-$Refusal.describe(SeparationOfDuties()) := hole(str, "crates/kernel/src/approvals.rs:62 SeparationOfDuties").
-$Refusal.describe(PastDeadline()) := hole(str, "crates/kernel/src/approvals.rs:65 PastDeadline").
+$Refusal.describe(NotAPerson()) := lit(str("only a signed-in person decides an approval")).
+$Refusal.describe(MissingCapability()) := prim(strAppend, [lit(str("deciding an approval needs the permission ")), app(ref($WORKFLOW_APPROVE), lit(unit))]).
+$Refusal.describe(NotNamedByPolicy(Roles)) := (Joined is prim(arrFold(adt(strata.types.RoleId, []), adt(std.Tuple2, [bool, str])), [app(ref(std.set.elements, [adt(strata.types.RoleId, [])]), Roles), con(std.Tuple2, [bool, str], 'Mk', [lit(bool(true)), lit(str(""))]), fn(_, Acc, adt(std.Tuple2, [bool, str]), [], arrow(adt(strata.types.RoleId, []), [], adt(std.Tuple2, [bool, str])), fn(_, R, adt(strata.types.RoleId, []), [], adt(std.Tuple2, [bool, str]), case(Acc, [[First, Text] => case(R, [[Name] => con(std.Tuple2, [bool, str], 'Mk', [lit(bool(false)), (First -> Name ; prim(strAppend, [prim(strAppend, [Text, lit(str(", "))]), Name]))])])])))]), case(Joined, [[_, Names] => prim(strAppend, [lit(str("the policy of this step names the role ")), prim(strAppend, [Names, lit(str(", which the caller does not hold"))])])])).
+$Refusal.describe(SeparationOfDuties()) := lit(str("the person who started the run may not approve it")).
+$Refusal.describe(PastDeadline()) := lit(str("the deadline of this approval has passed; the step takes its refused branch")).
 note $Refusal.describe :: doc("rust crates/kernel/src/approvals.rs:49-70 approvals::Refusal::describe -- The refusal as a sentence for the caller.").
 
 def $Refusal.forbidden :: arrow(adt(strata.kernel.approvals.Refusal, []), [], bool).
-$Refusal.forbidden(Self) := hole(bool, "crates/kernel/src/approvals.rs:74").
+$Refusal.forbidden(NotAPerson()) := lit(bool(true)).
+$Refusal.forbidden(MissingCapability()) := lit(bool(true)).
+$Refusal.forbidden(NotNamedByPolicy(_)) := lit(bool(true)).
+$Refusal.forbidden(SeparationOfDuties()) := lit(bool(true)).
+$Refusal.forbidden(PastDeadline()) := lit(bool(false)).
 note $Refusal.forbidden :: doc("rust crates/kernel/src/approvals.rs:74-76 approvals::Refusal::forbidden -- Whether the caller is refused for what they are (forbidden) and not for the state of the approval (a conflict).").
 
 def $WORKFLOW_APPROVE :: arrow(unit, [], str).
@@ -21,10 +25,10 @@ $WORKFLOW_APPROVE(Unit) := lit(str("workflow-approve")).
 note $WORKFLOW_APPROVE :: doc("rust crates/kernel/src/approvals.rs:30-30 approvals::WORKFLOW_APPROVE [rules: const-as-unit-arrow] -- The capability that approving a waiting step needs, besides the role the policy names.").
 
 def $decide :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.Principal, []), [], arrow(set(adt(strata.types.RoleId, [])), [], arrow(option(adt(strata.types.PrincipalId, [])), [], arrow(adt(strata.types.Timestamp, []), [], arrow(adt(strata.types.Timestamp, []), [], adt(strata.types.Result, [adt(strata.types.PrincipalId, []), adt(strata.kernel.approvals.Refusal, [])]))))))).
-$decide(Tenant, Approver, Roles, StartedBy, Deadline, Now) := hole(adt(strata.types.Result, [adt(strata.types.PrincipalId, []), adt(strata.kernel.approvals.Refusal, [])]), "crates/kernel/src/approvals.rs:90").
+$decide(Tenant, Approver, Roles, StartedBy, Deadline, Now) := case(Approver, [[] => con(strata.types.Result, [adt(strata.types.PrincipalId, []), adt(strata.kernel.approvals.Refusal, [])], 'Err', [con(strata.kernel.approvals.Refusal, [], 'NotAPerson', [])]), [] => con(strata.types.Result, [adt(strata.types.PrincipalId, []), adt(strata.kernel.approvals.Refusal, [])], 'Err', [con(strata.kernel.approvals.Refusal, [], 'NotAPerson', [])]), [Who] => case(app(ref(strata.kernel.automation.automation_named), Who), [[] => (Held is app(app(ref(strata.kernel.rules.roles_of), Tenant), Approver), Owner is app(app(app(ref(std.set.has, [adt(strata.types.RoleId, [])]), cmp(adt(strata.types.RoleId, []))), Held), app(ref(strata.kernel.types.owner_role), lit(unit))), Disjoint is prim(intEq, [app(ref(std.set.size, [adt(strata.types.RoleId, [])]), app(app(app(ref(std.set.inter, [adt(strata.types.RoleId, [])]), cmp(adt(strata.types.RoleId, []))), Held), Roles)), lit(int(0))]), ( prim(boolNot, [app(app(app(ref(strata.kernel.rules.holds_any), Tenant), Approver), app(ref(std.set.singleton, [adt(strata.types.Grant, [])]), con(strata.types.Grant, [], 'Capability', [app(ref($WORKFLOW_APPROVE), lit(unit))])))]) -> con(strata.types.Result, [adt(strata.types.PrincipalId, []), adt(strata.kernel.approvals.Refusal, [])], 'Err', [con(strata.kernel.approvals.Refusal, [], 'MissingCapability', [])]) ; ( prim(boolAnd, [prim(boolNot, [Owner]), Disjoint]) -> con(strata.types.Result, [adt(strata.types.PrincipalId, []), adt(strata.kernel.approvals.Refusal, [])], 'Err', [con(strata.kernel.approvals.Refusal, [], 'NotNamedByPolicy', [Roles])]) ; ( case(StartedBy, [[] => lit(bool(false)), [S] => app(app(eq(adt(strata.types.PrincipalId, [])), S), Who)]) -> con(strata.types.Result, [adt(strata.types.PrincipalId, []), adt(strata.kernel.approvals.Refusal, [])], 'Err', [con(strata.kernel.approvals.Refusal, [], 'SeparationOfDuties', [])]) ; ( case(Now, [[NV] => case(Deadline, [[DV] => prim(iCmp(gt, i64), [NV, DV])])]) -> con(strata.types.Result, [adt(strata.types.PrincipalId, []), adt(strata.kernel.approvals.Refusal, [])], 'Err', [con(strata.kernel.approvals.Refusal, [], 'PastDeadline', [])]) ; con(strata.types.Result, [adt(strata.types.PrincipalId, []), adt(strata.kernel.approvals.Refusal, [])], 'Ok', [Who]) ) ) ) )), [_] => con(strata.types.Result, [adt(strata.types.PrincipalId, []), adt(strata.kernel.approvals.Refusal, [])], 'Err', [con(strata.kernel.approvals.Refusal, [], 'NotAPerson', [])])])]).
 note $decide :: doc("rust crates/kernel/src/approvals.rs:90-122 approvals::decide -- Decide whether `approver` may decide an approval that names `roles`, was started by `started_by` and is due at `deadline`, at time `now`. The approver's id is returned for the record of the decision.").
 
 def $policy_roles :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.PolicyId, []), [], option(set(adt(strata.types.RoleId, []))))).
-$policy_roles(Schema, Policy) := hole(option(set(adt(strata.types.RoleId, []))), "crates/kernel/src/approvals.rs:80").
+$policy_roles(Schema, Policy) := (Hit is app(app(app(ref(std.map.get, [adt(strata.types.PolicyId, []), adt(strata.types.PolicyDef, [])]), cmp(adt(strata.types.PolicyId, []))), case(Schema, [[_, _, _, _, _, _, Ps, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _] => Ps])), Policy), case(Hit, [[] => con(std.Option, [set(adt(strata.types.RoleId, []))], 'None', []), [Def] => con(std.Option, [set(adt(strata.types.RoleId, []))], 'Some', [app(ref(std.set.singleton, [adt(strata.types.RoleId, [])]), case(Def, [[_, Role, _, _, _] => Role]))])])).
 note $policy_roles :: doc("rust crates/kernel/src/approvals.rs:80-85 approvals::policy_roles -- The roles whose holders the policy names, or `None` when the schema holds no such policy.").
 

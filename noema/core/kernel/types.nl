@@ -20,13 +20,13 @@ $FieldType.ref_target(Language()) := con(std.Option, [adt(std.Tuple3, [adt(strat
 note $FieldType.ref_target :: doc("rust crates/kernel/src/types.rs:195-204 types::FieldType::ref_target [rules: extension-trait-as-functions]").
 
 def $Value.as_str :: arrow(adt(strata.types.Value, []), [], option(str)).
-$Value.as_str(Null()) := hole(option(str), "crates/kernel/src/types.rs:137 Null").
-$Value.as_str(Bool(Value)) := hole(option(str), "crates/kernel/src/types.rs:137 Bool").
-$Value.as_str(Int(Value)) := hole(option(str), "crates/kernel/src/types.rs:137 Int").
-$Value.as_str(Str(Value)) := hole(option(str), "crates/kernel/src/types.rs:136 Str").
-$Value.as_str(Time(Value)) := hole(option(str), "crates/kernel/src/types.rs:137 Time").
-$Value.as_str(Ref(Value)) := hole(option(str), "crates/kernel/src/types.rs:137 Ref").
-$Value.as_str(List(Value)) := hole(option(str), "crates/kernel/src/types.rs:137 List").
+$Value.as_str(Null()) := con(std.Option, [str], 'None', []).
+$Value.as_str(Bool(Value)) := con(std.Option, [str], 'None', []).
+$Value.as_str(Int(Value)) := con(std.Option, [str], 'None', []).
+$Value.as_str(Str(Value)) := con(std.Option, [str], 'Some', [Value]).
+$Value.as_str(Time(Value)) := con(std.Option, [str], 'None', []).
+$Value.as_str(Ref(Value)) := con(std.Option, [str], 'None', []).
+$Value.as_str(List(Value)) := con(std.Option, [str], 'None', []).
 note $Value.as_str :: doc("rust crates/kernel/src/types.rs:134-139 types::Value::as_str [rules: extension-trait-as-functions]").
 
 def $Value.is_null :: arrow(adt(strata.types.Value, []), [], bool).
@@ -34,13 +34,13 @@ $Value.is_null(Self) := case(Self, [[] => lit(bool(true)), [_] => lit(bool(false
 note $Value.is_null :: doc("rust crates/kernel/src/types.rs:130-132 types::Value::is_null [rules: extension-trait-as-functions]").
 
 def $Value.kind :: arrow(adt(strata.types.Value, []), [], str).
-$Value.kind(Null()) := hole(str, "crates/kernel/src/types.rs:143 Null").
-$Value.kind(Bool(Value)) := hole(str, "crates/kernel/src/types.rs:144 Bool").
-$Value.kind(Int(Value)) := hole(str, "crates/kernel/src/types.rs:145 Int").
-$Value.kind(Str(Value)) := hole(str, "crates/kernel/src/types.rs:146 Str").
-$Value.kind(Time(Value)) := hole(str, "crates/kernel/src/types.rs:147 Time").
-$Value.kind(Ref(Value)) := hole(str, "crates/kernel/src/types.rs:148 Ref").
-$Value.kind(List(Value)) := hole(str, "crates/kernel/src/types.rs:149 List").
+$Value.kind(Null()) := lit(str("null")).
+$Value.kind(Bool(Value)) := lit(str("bool")).
+$Value.kind(Int(Value)) := lit(str("int")).
+$Value.kind(Str(Value)) := lit(str("string")).
+$Value.kind(Time(Value)) := lit(str("timestamp")).
+$Value.kind(Ref(Value)) := lit(str("reference")).
+$Value.kind(List(Value)) := lit(str("list")).
 note $Value.kind :: doc("rust crates/kernel/src/types.rs:141-151 types::Value::kind [rules: extension-trait-as-functions]").
 
 def $owner_role :: arrow(unit, [], adt(strata.types.RoleId, [])).

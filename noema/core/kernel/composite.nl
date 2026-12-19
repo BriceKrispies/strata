@@ -9,7 +9,7 @@ $check_fields(Fields) := (Len41 is prim(arrLen(adt(strata.types.FieldId, [])), [
 note $check_fields :: doc("rust crates/kernel/src/composite.rs:99-123 composite::check_fields -- A composite index declared by a query: its fields, leading equality fields first.").
 
 def $component :: arrow(adt(strata.types.Value, []), [], arrow(array(u8), [], array(u8))).
-$component(Value, Out) := hole(array(u8), "crates/kernel/src/composite.rs:70").
+$component(Value, Out) := (Pushed is prim(arrPush(u8), [Out, app(ref(strata.kernel.composite.rank), Value)]), case(Value, [[] => Pushed, [B] => ( B -> prim(arrPush(u8), [Pushed, lit(u8(1))]) ; prim(arrPush(u8), [Pushed, lit(u8(0))]) ), [N] => app(app(ref(strata.kernel.composite.signed), N), Pushed), [S] => app(app(ref(strata.kernel.composite.escaped), app(ref(std.str.bytes), app(ref(strata.kernel.composite.fold), S))), Pushed), [T] => app(app(ref(strata.kernel.composite.signed), T), Pushed), [Rid] => (V is case(Rid, [[N] => N]), prim(arrPush(u8), [prim(arrPush(u8), [prim(arrPush(u8), [prim(arrPush(u8), [prim(arrPush(u8), [prim(arrPush(u8), [prim(arrPush(u8), [prim(arrPush(u8), [Pushed, prim(iConv(u64, u8), [prim(iBin(shr, u64), [V, prim(iOfInt(u64), [lit(int(56))])])])]), prim(iConv(u64, u8), [prim(iBin(shr, u64), [V, prim(iOfInt(u64), [lit(int(48))])])])]), prim(iConv(u64, u8), [prim(iBin(shr, u64), [V, prim(iOfInt(u64), [lit(int(40))])])])]), prim(iConv(u64, u8), [prim(iBin(shr, u64), [V, prim(iOfInt(u64), [lit(int(32))])])])]), prim(iConv(u64, u8), [prim(iBin(shr, u64), [V, prim(iOfInt(u64), [lit(int(24))])])])]), prim(iConv(u64, u8), [prim(iBin(shr, u64), [V, prim(iOfInt(u64), [lit(int(16))])])])]), prim(iConv(u64, u8), [prim(iBin(shr, u64), [V, prim(iOfInt(u64), [lit(int(8))])])])]), prim(iConv(u64, u8), [prim(iBin(shr, u64), [V, prim(iOfInt(u64), [lit(int(0))])])])])), [Items] => (Folded is prim(arrFold(adt(strata.types.Value, []), array(u8)), [Items, Pushed, fn(_, Acc, array(u8), [], arrow(adt(strata.types.Value, []), [], array(u8)), fn(_, It, adt(strata.types.Value, []), [], array(u8), app(app(ref(strata.kernel.composite.component), It), prim(arrPush(u8), [Acc, lit(u8(1))]))))]), prim(arrPush(u8), [Folded, lit(u8(0))]))])).
 note $component :: doc("rust crates/kernel/src/composite.rs:70-86 composite::component [rules: loop-as-recursion, mut-threading] [loops: L79 for carries out: array(u8); exits exhausted]").
 
 def $escaped :: arrow(array(u8), [], arrow(array(u8), [], array(u8))).
@@ -17,7 +17,7 @@ $escaped(Bytes, Out) := (Folded is prim(arrFold(u8, array(u8)), [Bytes, Out, fn(
 note $escaped :: doc("rust crates/kernel/src/composite.rs:56-64 composite::escaped [rules: loop-as-recursion, mut-threading] [loops: L57 for carries out: array(u8); exits exhausted] -- Bytes with every 0x00 written as 0x00 0xFF and a 0x00 0x01 terminator, so that a shorter string orders before every longer one that extends it.").
 
 def $fold :: arrow(str, [], str).
-$fold(S) := hole(str, "crates/kernel/src/composite.rs:28").
+$fold(S) := app(ref(std.unicode.encode), prim(arrMap(char, int), [app(ref(std.str.chars), S), fn(_, C, char, [], int, app(ref(std.char.code), app(ref(strata.kernel.composite.fold_char), C)))])).
 note $fold :: doc("rust crates/kernel/src/composite.rs:28-30 composite::fold -- The folded form of a string: the Unicode 16.0 simple case fold of each character ([`crate::case_fold`], statuses C and S of `CaseFolding.txt`), one character for one. So `ſ` folds to `s`, `ς` and `Σ` to `σ`, `ẞ` to `ß` (never `ss`, a full fold), and `İ` stays `İ`: its only folds are full (`i̇`) and Turkic (`i`), neither simple. Pinned to a table, not to the platform's lowercase, so every store and every build fold alike.").
 
 def $fold_char :: arrow(char, [], char).
@@ -25,7 +25,7 @@ $fold_char(C) := (Code is prim(charToU32, [C]), prim(charOfU32, [prim(arrFold(ad
 note $fold_char :: doc("rust crates/kernel/src/composite.rs:33-39 composite::fold_char -- The simple case fold of one character.").
 
 def $key :: arrow(array(adt(strata.types.Value, [])), [], option(array(u8))).
-$key(Values) := hole(option(array(u8)), "crates/kernel/src/composite.rs:90").
+$key(Values) := (Out is prim(arrFold(adt(strata.types.Value, []), array(u8)), [Values, prim(arrEmpty(u8), []), fn(_, Acc, array(u8), [], arrow(adt(strata.types.Value, []), [], array(u8)), fn(_, V, adt(strata.types.Value, []), [], array(u8), app(app(ref(strata.kernel.composite.component), V), Acc)))]), ( prim(intLe, [prim(arrLen(u8), [Out]), app(ref(strata.kernel.query_plan.INDEX_KEY_BYTES), lit(unit))]) -> con(std.Option, [array(u8)], 'Some', [Out]) ; con(std.Option, [array(u8)], 'None', []) )).
 note $key :: doc("rust crates/kernel/src/composite.rs:90-96 composite::key [rules: loop-as-recursion] [loops: L92 for carries nothing; exits exhausted] -- The key of a tuple of values, or `None` when it is longer than the key limit after folding: such a record keeps a marker row and is answered from the record.").
 
 def $prefix_end :: arrow(array(u8), [], option(array(u8))).
@@ -47,6 +47,6 @@ $signed(N, Out) := (X is prim(iBin(xor, u64), [prim(iConv(i64, u64), [N]), prim(
 note $signed :: doc("rust crates/kernel/src/composite.rs:66-68 composite::signed [rules: mut-threading]").
 
 def $string_prefix :: arrow(array(adt(strata.types.Value, [])), [], arrow(str, [], option(array(u8)))).
-$string_prefix(Leading, Prefix) := hole(option(array(u8)), "crates/kernel/src/composite.rs:140").
+$string_prefix(Leading, Prefix) := case(app(ref(strata.kernel.composite.key), Leading), [[] => con(std.Option, [array(u8)], 'None', []), [K0] => (Pushed is prim(arrPush(u8), [K0, app(ref(strata.kernel.composite.rank), con(strata.types.Value, [], 'Str', [lit(str(""))]))]), (Out is prim(arrFold(u8, array(u8)), [app(ref(std.str.bytes), app(ref(strata.kernel.composite.fold), Prefix)), Pushed, fn(_, Acc, array(u8), [], arrow(u8, [], array(u8)), fn(_, B, u8, [], array(u8), ( prim(iCmp(eq, u8), [B, lit(u8(0))]) -> prim(arrPush(u8), [prim(arrPush(u8), [Acc, B]), lit(u8(255))]) ; prim(arrPush(u8), [Acc, B]) )))]), ( prim(intLe, [prim(arrLen(u8), [Out]), app(ref(strata.kernel.query_plan.INDEX_KEY_BYTES), lit(unit))]) -> con(std.Option, [array(u8)], 'Some', [Out]) ; con(std.Option, [array(u8)], 'None', []) )))]).
 note $string_prefix :: doc("rust crates/kernel/src/composite.rs:140-150 composite::string_prefix [rules: loop-as-recursion] [loops: L143 for carries out: ?; exits exhausted] -- The key prefix of a folded string prefix in a component position: the kind byte and the escaped bytes of the folded prefix, without the terminator.").
 

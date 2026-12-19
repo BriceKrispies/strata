@@ -130,7 +130,7 @@ $list(Schema) := case(Schema, [[_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, 
 note $list :: doc("rust crates/kernel/src/products.rs:53-60 products::list -- The installed products of a schema, in product-id order.").
 
 def $owner_of :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.EntityKind, []), [], arrow(str, [], option(adt(strata.types.ProductId, []))))).
-$owner_of(Schema, Kind, Id) := hole(option(adt(strata.types.ProductId, [])), "crates/kernel/src/products.rs:71").
+$owner_of(Schema, Kind, Id) := prim(arrFold(adt(strata.types.InstalledProduct, []), option(adt(strata.types.ProductId, []))), [app(ref(strata.kernel.products.list), Schema), con(std.Option, [adt(strata.types.ProductId, [])], 'None', []), fn(_, Acc, option(adt(strata.types.ProductId, [])), [], arrow(adt(strata.types.InstalledProduct, []), [], option(adt(strata.types.ProductId, []))), fn(_, Pr, adt(strata.types.InstalledProduct, []), [], option(adt(strata.types.ProductId, [])), case(Pr, [[PId, _, _, OwnsV, _] => case(Acc, [[] => ( app(app(ref(std.array.any, [adt(strata.types.EntityRef, [])]), fn(_, E, adt(strata.types.EntityRef, []), [], bool, case(E, [[EK2, EI] => prim(boolAnd, [app(app(eq(adt(strata.types.EntityKind, [])), EK2), Kind), prim(strEq, [EI, Id])])]))), OwnsV) -> con(std.Option, [adt(strata.types.ProductId, [])], 'Some', [PId]) ; con(std.Option, [adt(strata.types.ProductId, [])], 'None', []) ), [X] => Acc])])))]).
 note $owner_of :: doc("rust crates/kernel/src/products.rs:71-76 products::owner_of -- The product that owns an entity, if one does.").
 
 def $problems :: arrow(adt(strata.types.TenantSchema, []), [], arrow(array(str), [], array(str))).
