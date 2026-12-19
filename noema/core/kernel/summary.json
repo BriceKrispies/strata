@@ -24,13 +24,14 @@
   "layers": 25,
   "module_prefix": "strata.kernel",
   "modules": 58,
-  "refusals": 213,
+  "refusals": 259,
   "refusals_by_class": {
     "associated-type": 1,
     "const-generic": 1,
     "generic-structural-bound": 2,
     "macro": 2,
     "no-debug": 72,
+    "no-decoder": 46,
     "no-json": 133,
     "unknown-type": 2
   },

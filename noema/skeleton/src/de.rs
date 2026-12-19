@@ -1,0 +1,831 @@
+//! serde JSON decoding, written whole (rule `deserialize-as-generated`, WG-7251).
+//!
+//! For every type whose Rust declaration derives `Deserialize`, this writes `<json module>.de.<rest>`:
+//! `serde_json::from_value::<T>(v)` as a function from the specification's `Json` to
+//! `Result(T, str)`, the error as serde_json's `Display` text. A type parameter's decoder is an
+//! argument, as the encoder's is.
+//!
+//! The derived visitors are followed as serde 1 and serde_json 1.0.154 run them, read from their
+//! sources and checked against them (`noema/core/check_de.py`):
+//!
+//! - A named struct reads an object or an array. From an object, the present keys are visited in
+//!   order (`serde_json::Map` is sorted): the first key whose value fails, or that is unknown under
+//!   `deny_unknown_fields`, is the error. Then the fields are checked in declaration order: a missing
+//!   `Option` field is `None`, a missing `#[serde(default)]` field its type's default, any other
+//!   missing field `missing field `name``. From an array, field `i` is element `i`; a missing element
+//!   is the field's default, or `invalid length i, expected struct S with n elements`; extra elements
+//!   are `invalid length len, expected fewer elements in array`.
+//! - A tuple struct reads an array the same way; a newtype struct and a `transparent` type read as
+//!   their field; a unit struct reads `null`.
+//! - An externally tagged enum reads a string (a unit variant) or a one-key object (any variant).
+//! - `try_from = "String"` reads a string and calls the model constructor, its error the violation's
+//!   `Display`.
+//! - A map with integer keys parses each key as serde_json does; a key it would read with a position
+//!   in the error, other than an out-of-range integer, is refused at run time (`refused(json-key)`).
+//! - A JSON number that is not an integer is refused at run time (decision D2, float text).
+//!
+//! Refused when written: internal tagging, `default = path`, `deserialize_with`, floats, `uuid::Uuid`
+//! (its parser's error text is not written here), and a type whose field has no decoder.
+//!
+//! `usize` is Noema's `int` (rule usize-as-int); its decoder's expected text is `usize`. The
+//! workspace has no `isize` field that is decoded.
+
+use crate::debug::{split_top, NlType};
+use crate::json::{fn_id, is_own, own_module, SFields, SerdeShape, EXTERNAL};
+use std::collections::BTreeMap;
+
+const J: &str = "strata.kernel.json";
+const JT: &str = "adt(strata.types.Json, [])";
+const JSON: &str = "strata.types.Json";
+const DEBUG_STR: &str = "strata.kernel.debug.str";
+
+fn r(t: &str) -> String {
+    format!("adt(strata.types.Result, [{t}, str])")
+}
+fn ok(t: &str, x: &str) -> String {
+    format!("con(strata.types.Result, [{t}, str], 'Ok', [{x}])")
+}
+fn err(t: &str, m: &str) -> String {
+    format!("con(strata.types.Result, [{t}, str], 'Err', [{m}])")
+}
+fn s(text: &str) -> String {
+    format!("lit(str(\"{}\"))", text.replace('\\', "\\\\").replace('"', "\\\""))
+}
+fn int(n: &str) -> String {
+    format!("lit(int({n}))")
+}
+/// `a ++ b ++ ..`.
+fn cat(parts: &[String]) -> String {
+    let mut it = parts.iter();
+    let first = it.next().cloned().unwrap_or_else(|| s(""));
+    it.fold(first, |acc, p| format!("prim(strAppend, [{acc}, {p}])"))
+}
+fn some(t: &str, x: &str) -> String {
+    format!("con(std.Option, [{t}], 'Some', [{x}])")
+}
+fn none(t: &str) -> String {
+    format!("con(std.Option, [{t}], 'None', [])")
+}
+fn app(f: &str, args: &[String]) -> String {
+    args.iter().fold(f.to_string(), |acc, a| format!("app({acc}, {a})"))
+}
+/// A case over a `Json` value: null, bool `B`, number `N`, string `S`, list `L`, object `M`.
+fn jcase(j: &str, arms: [String; 6], v: &str) -> String {
+    format!(
+        "case({j}, [[] => {}, [B{v}] => {}, [N{v}] => {}, [S{v}] => {}, [L{v}] => {}, [M{v}] => {}])",
+        arms[0], arms[1], arms[2], arms[3], arms[4], arms[5]
+    )
+}
+/// `invalid type: <unexpected>, expected <what>` as a `Result(t, str)`.
+fn invalid(t: &str, j: &str, what: &str) -> String {
+    app(&format!("ref({J}.de.invalid, [{t}])"), &[j.to_string(), s(what)])
+}
+/// serde's list of names in `unknown field` and `unknown variant`.
+fn one_of(names: &[String]) -> String {
+    let q: Vec<String> = names.iter().map(|n| format!("`{n}`")).collect();
+    match q.len() {
+        0 => "there are no fields".into(),
+        1 => format!("expected {}", q[0]),
+        2 => format!("expected {} or {}", q[0], q[1]),
+        _ => format!("expected one of {}", q.join(", ")),
+    }
+}
+
+const WIDTHS: [(&str, &str, &str); 10] = [
+    ("u8", "0", "255"),
+    ("u16", "0", "65535"),
+    ("u32", "0", "4294967295"),
+    ("u64", "0", "18446744073709551615"),
+    ("u128", "0", "340282366920938463463374607431768211455"),
+    ("i8", "-128", "127"),
+    ("i16", "-32768", "32767"),
+    ("i32", "-2147483648", "2147483647"),
+    ("i64", "-9223372036854775808", "9223372036854775807"),
+    ("i128", "-170141183460469231731687303715884105728", "170141183460469231731687303715884105727"),
+];
+
+/// The helpers every decoder uses, written once, in the kernel's json module.
+pub fn helpers() -> String {
+    let mut o = String::new();
+    let all = |x: &str| -> [String; 6] { std::array::from_fn(|_| x.to_string()) };
+    // serde's `Unexpected` text for a serde_json value.
+    o += &format!("def $de.unexpected :: arrow({JT}, [], str).\n");
+    o += &format!(
+        "$de.unexpected(J) := {}.\n",
+        jcase(
+            "J",
+            [
+                s("null"),
+                format!("( B1 -> {} ; {} )", s("boolean `true`"), s("boolean `false`")),
+                cat(&[s("integer `"), "N1".into(), s("`")]),
+                cat(&[s("string "), format!("app(ref({DEBUG_STR}), S1)")]),
+                s("sequence"),
+                s("map"),
+            ],
+            "1"
+        )
+    );
+    o += &format!("def $de.invalid(T) :: arrow({JT}, [], arrow(str, [], {})).\n", r("T"));
+    o += &format!(
+        "$de.invalid(J, X) := {}.\n",
+        err("T", &cat(&[s("invalid type: "), format!("app(ref({J}.de.unexpected), J)"), s(", expected "), "X".into()]))
+    );
+    // The integer a decimal text names: `-?[0-9]+`.
+    let digit = format!(
+        "fn(D1, Acc, option(int), [], arrow(char, [], option(int)), fn(D2, C, char, [], option(int), (K is app(ref(std.char.code), C), case(Acc, [[] => {n}, [X] => ( prim(intLt, [K, {z}]) -> {n} ; ( prim(intLt, [{nine}, K]) -> {n} ; {sm} ) )]))))",
+        n = none("int"),
+        z = int("48"),
+        nine = int("57"),
+        sm = some("int", &format!("prim(intAdd, [prim(intMul, [X, {}]), prim(intSub, [K, {}])])", int("10"), int("48")))
+    );
+    o += "def $de.digits :: arrow(str, [], option(int)).\n";
+    o += &format!(
+        "$de.digits(S) := (Neg is app(app(ref(std.str.starts_with), S), {dash}), B is ( Neg -> prim(strSlice, [S, {one}, prim(intSub, [prim(strByteLen, [S]), {one}])]) ; S ), V is prim(arrFold(char, option(int)), [app(ref(std.str.chars), B), {zero}, {digit}]), ( prim(intEq, [prim(strByteLen, [B]), {z}]) -> {n} ; case(V, [[] => {n}, [X] => {sx}]) )).\n",
+        dash = s("-"),
+        one = int("1"),
+        zero = some("int", &int("0")),
+        z = int("0"),
+        n = none("int"),
+        sx = some("int", "( Neg -> prim(intNeg, [X]) ; X )")
+    );
+    // An integer of a range, `Name` its Rust type.
+    let inv = invalid("int", "J", "X").replace("lit(str(\"X\"))", "X");
+    let bad = err("int", &cat(&[s("invalid value: integer `"), "N1".into(), s("`, expected "), "X".into()]));
+    let num = format!(
+        "case(app(ref({J}.de.digits), N1), [[] => refused({}, \"float-d2\"), [V] => ( prim(intLt, [V, Lo]) -> {bad} ; ( prim(intLt, [Hi, V]) -> {bad} ; {} ) )])",
+        r("int"),
+        ok("int", "V")
+    );
+    o += &format!("def $de.int_in :: arrow({JT}, [], arrow(str, [], arrow(int, [], arrow(int, [], {})))).\n", r("int"));
+    let mut arms = all(&inv);
+    arms[2] = num;
+    o += &format!("$de.int_in(J, X, Lo, Hi) := {}.\n", jcase("J", arms, "1"));
+    o += &format!("def $de.int :: arrow({JT}, [], {}).\n", r("int"));
+    o += &format!("$de.int(J) := {}.\n", app(&format!("ref({J}.de.int_in)"), &["J".into(), s("usize"), int("0"), int("18446744073709551615")]));
+    for (w, lo, hi) in WIDTHS {
+        o += &format!("def $de.{w} :: arrow({JT}, [], {}).\n", r(w));
+        o += &format!(
+            "$de.{w}(J) := case({}, [[V] => {}, [E] => {}]).\n",
+            app(&format!("ref({J}.de.int_in)"), &["J".into(), s(w), int(lo), int(hi)]),
+            ok(w, &format!("prim(iOfInt({w}), [V])")),
+            err(w, "E")
+        );
+    }
+    // A map key read as an integer: serde_json parses the key's text as a number.
+    let quotes = err("int", &s("invalid value: expected key to be a number in quotes"));
+    o += &format!("def $de.key_number :: arrow(str, [], arrow(str, [], arrow(int, [], arrow(int, [], {})))).\n", r("int"));
+    o += &format!(
+        "$de.key_number(S, X, Lo, Hi) := ( prim(intEq, [prim(strByteLen, [S]), {z}]) -> {quotes} ; (F is prim(strByteAt, [S, {z}]), ( prim(intEq, [prim(iToInt(u8), [F]), {minus}]) -> R ; ( prim(intLt, [prim(iToInt(u8), [F]), {d0}]) -> {quotes} ; ( prim(intLt, [{d9}, prim(iToInt(u8), [F])]) -> {quotes} ; R ) ) ))).\n",
+        z = int("0"),
+        minus = int("45"),
+        d0 = int("48"),
+        d9 = int("57"),
+    )
+    .replace(
+        " R ",
+        &format!(
+            " case(app(ref({J}.de.digits), S), [[] => refused({rt}, \"json-key\"), [V] => ( prim(strEq, [prim(strOfInt, [V]), S]) -> ( prim(intLt, [V, Lo]) -> {range} ; ( prim(intLt, [Hi, V]) -> {range} ; {okv} ) ) ; refused({rt}, \"json-key\") )]) ",
+            rt = r("int"),
+            range = err("int", &cat(&[s("invalid value: integer `"), "S".into(), s("`, expected "), "X".into(), s(" at line 1 column "), "prim(strOfInt, [prim(strByteLen, [S])])".into()])),
+            okv = ok("int", "V")
+        ),
+    );
+    o += &format!("def $de.key_str :: arrow(str, [], {}).\n$de.key_str(S) := {}.\n", r("str"), ok("str", "S"));
+    for (w, lo, hi) in WIDTHS.iter().copied().chain([("int", "0", "18446744073709551615")]) {
+        let name = if w == "int" { "usize" } else { w };
+        let conv = if w == "int" { "V".to_string() } else { format!("prim(iOfInt({w}), [V])") };
+        o += &format!("def $de.key_{w} :: arrow(str, [], {}).\n", r(w));
+        o += &format!(
+            "$de.key_{w}(S) := case({}, [[V] => {}, [E] => {}]).\n",
+            app(&format!("ref({J}.de.key_number)"), &["S".into(), s(name), int(lo), int(hi)]),
+            ok(w, &conv),
+            err(w, "E")
+        );
+    }
+    // A key of a type read from a string: the type's decoder of that string.
+    o += &format!(
+        "def $de.key(K) :: arrow(arrow({JT}, [], {}), [], arrow(str, [], {})).\n$de.key(D, S) := app(D, con({JSON}, [], 'JStr', [S])).\n",
+        r("K"),
+        r("K")
+    );
+    let simple = |name: &str, ty: &str, what: &str, pos: usize, body: &str| -> String {
+        let inv = invalid(ty, "J", what);
+        let mut arms = all(&inv);
+        arms[pos] = body.to_string();
+        format!("def $de.{name} :: arrow({JT}, [], {}).\n$de.{name}(J) := {}.\n", r(ty), jcase("J", arms, "1"))
+    };
+    o += &simple("str", "str", "a string", 3, &ok("str", "S1"));
+    o += &simple("bool", "bool", "a boolean", 1, &ok("bool", "B1"));
+    o += &simple("unit", "unit", "unit", 0, &ok("unit", "lit(unit)"));
+    o += &simple(
+        "char",
+        "char",
+        "a character",
+        3,
+        &format!(
+            "( prim(intEq, [app(ref(std.str.char_len), S1), {}]) -> {} ; {} )",
+            int("1"),
+            ok("char", &format!("prim(arrGet(char), [app(ref(std.str.chars), S1), {}])", int("0"))),
+            err("char", &cat(&[s("invalid value: string "), format!("app(ref({DEBUG_STR}), S1)"), s(", expected a character")]))
+        ),
+    );
+    o += &format!("def $de.identity :: arrow({JT}, [], {}).\n$de.identity(J) := {}.\n", r(JT), ok(JT, "J"));
+    // uuid 1.29.3's Deserialize: a string in one of four forms, case-insensitive, read as the lowercase
+    // hyphenated text. STOPGAP (labelled): a string in none of the forms is refused at run time
+    // (`refused(uuid-text)`) instead of giving uuid's parse-error text, which reports the first bad
+    // character's index by its own rules; recorded in noema-migration-status.md.
+    let hexat = |i: &str| format!("app(ref({J}.de.hex), prim(strByteAt, [S, {i}]))");
+    o += "def $de.hex :: arrow(u8, [], bool).\n";
+    o += &format!(
+        "$de.hex(B) := (K is prim(iToInt(u8), [B]), ( prim(intLt, [K, {a}]) -> lit(bool(false)) ; ( prim(intLe, [K, {b}]) -> lit(bool(true)) ; ( prim(intLt, [K, {c}]) -> lit(bool(false)) ; ( prim(intLe, [K, {d}]) -> lit(bool(true)) ; ( prim(intLt, [K, {e}]) -> lit(bool(false)) ; prim(intLe, [K, {f}]) ) ) ) ) )).\n",
+        a = int("48"), b = int("57"), c = int("65"), d = int("70"), e = int("97"), f = int("102")
+    );
+    // Whether the bytes of S from Lo (inclusive) to Hi (exclusive) are hex digits.
+    o += "def $de.hex_run :: arrow(str, [], arrow(int, [], arrow(int, [], bool))).\n";
+    o += &format!(
+        "$de.hex_run(S, Lo, Hi) := prim(arrFold(int, bool), [app(app(ref(std.array.range), Lo), Hi), lit(bool(true)), fn(H1, Acc, bool, [], arrow(int, [], bool), fn(H2, I, int, [], bool, ( Acc -> {} ; lit(bool(false)) )))]).\n",
+        hexat("I")
+    );
+    let run = |lo: &str, hi: &str| app(&format!("ref({J}.de.hex_run)"), &["S".into(), int(lo), int(hi)]);
+    let dash = |i: &str| format!("prim(intEq, [prim(iToInt(u8), [prim(strByteAt, [S, {}])]), {}])", int(i), int("45"));
+    let and = |xs: Vec<String>| xs.into_iter().rev().fold("lit(bool(true))".to_string(), |acc, x| format!("( {x} -> {acc} ; lit(bool(false)) )"));
+    o += "def $de.uuid36 :: arrow(str, [], option(str)).\n";
+    o += &format!(
+        "$de.uuid36(S) := ( {} -> {} ; {} ).\n",
+        and(vec![
+            format!("prim(intEq, [prim(strByteLen, [S]), {}])", int("36")),
+            dash("8"), dash("13"), dash("18"), dash("23"),
+            run("0", "8"), run("9", "13"), run("14", "18"), run("19", "23"), run("24", "36"),
+        ]),
+        some("str", "app(ref(std.str.lower_ascii), S)"),
+        none("str")
+    );
+    let sl = |off: &str, len: &str| format!("prim(strSlice, [S, {}, {}])", int(off), int(len));
+    o += "def $de.uuid_text :: arrow(str, [], option(str)).\n";
+    o += &format!(
+        "$de.uuid_text(S) := (L is prim(strByteLen, [S]), ( prim(intEq, [L, {n36}]) -> app(ref({J}.de.uuid36), S) ; ( prim(intEq, [L, {n32}]) -> ( {r32} -> app(ref({J}.de.uuid36), {joined}) ; {none} ) ; ( prim(intEq, [L, {n38}]) -> ( {braces} -> app(ref({J}.de.uuid36), {mid}) ; {none} ) ; ( prim(intEq, [L, {n45}]) -> ( prim(strEq, [{urn}, {urnlit}]) -> app(ref({J}.de.uuid36), {rest}) ; {none} ) ; {none} ) ) ) )).\n",
+        n36 = int("36"), n32 = int("32"), n38 = int("38"), n45 = int("45"),
+        r32 = run("0", "32"),
+        joined = cat(&[sl("0", "8"), s("-"), sl("8", "4"), s("-"), sl("12", "4"), s("-"), sl("16", "4"), s("-"), sl("20", "12")]),
+        braces = and(vec![
+            format!("prim(intEq, [prim(iToInt(u8), [prim(strByteAt, [S, {}])]), {}])", int("0"), int("123")),
+            format!("prim(intEq, [prim(iToInt(u8), [prim(strByteAt, [S, {}])]), {}])", int("37"), int("125")),
+        ]),
+        mid = sl("1", "36"),
+        urn = sl("0", "9"),
+        urnlit = s("urn:uuid:"),
+        rest = sl("9", "36"),
+        none = none("str")
+    );
+    let ut = "adt(strata.types.Uuid, [])";
+    let mut arms = all(&invalid(ut, "J", "a formatted UUID string"));
+    arms[3] = format!(
+        "case(app(ref({J}.de.uuid_text), S1), [[] => refused({}, \"uuid-text\"), [U] => {}])",
+        r(ut),
+        ok(ut, "con(strata.types.Uuid, [], 'Uuid', [U])")
+    );
+    o += &format!("def $de.types.Uuid :: arrow({JT}, [], {}).\n$de.types.Uuid(J) := {}.\n", r(ut), jcase("J", arms, "1"));
+
+    // Option: null is None; anything else is the inner type's.
+    let somearm = format!("case(app(D, J), [[V] => {}, [E] => {}])", ok("option(A)", &some("A", "V")), err("option(A)", "E"));
+    let mut arms = all(&somearm);
+    arms[0] = ok("option(A)", &none("A"));
+    o += &format!("def $de.option(A) :: arrow(arrow({JT}, [], {}), [], arrow({JT}, [], {})).\n", r("A"), r("option(A)"));
+    o += &format!("$de.option(D, J) := {}.\n", jcase("J", arms, "1"));
+    // Vec: each element in order; the first failure is the error.
+    let ra = r("array(A)");
+    let fold = format!(
+        "prim(arrFold({JT}, {ra}), [L1, {}, fn(A1, Acc, {ra}, [], arrow({JT}, [], {ra}), fn(A2, X, {JT}, [], {ra}, case(Acc, [[Xs] => case(app(D, X), [[V] => {}, [E] => {}]), [E] => {}])))])",
+        ok("array(A)", "prim(arrEmpty(A), [])"),
+        ok("array(A)", "prim(arrPush(A), [Xs, V])"),
+        err("array(A)", "E"),
+        err("array(A)", "E")
+    );
+    let mut arms = all(&invalid("array(A)", "J", "a sequence"));
+    arms[4] = fold;
+    o += &format!("def $de.array(A) :: arrow(arrow({JT}, [], {}), [], arrow({JT}, [], {ra})).\n", r("A"));
+    o += &format!("$de.array(D, J) := {}.\n", jcase("J", arms, "1"));
+    let cmp = |a: &str| format!("arrow({a}, [], arrow({a}, [], ordering))");
+    o += &format!("def $de.set(A) :: arrow({}, [], arrow(arrow({JT}, [], {}), [], arrow({JT}, [], {}))).\n", cmp("A"), r("A"), r("set(A)"));
+    o += &format!(
+        "$de.set(C, D, J) := case(app(app(ref({J}.de.array, [A]), D), J), [[Xs] => {}, [E] => {}]).\n",
+        ok("set(A)", "app(app(ref(std.set.of_array, [A]), C), Xs)"),
+        err("set(A)", "E")
+    );
+    // Map: each entry in key order, the key before the value.
+    let rm = r("map(K, V)");
+    let fold = format!(
+        "prim(arrFold(tuple(str, {JT}), {rm}), [app(ref(std.map.entries, [str, {JT}]), M1), {}, fn(A1, Acc, {rm}, [], arrow(tuple(str, {JT}), [], {rm}), fn(A2, P, tuple(str, {JT}), [], {rm}, case(Acc, [[Mm] => case(P, [[Q, W] => case(app(DK, Q), [[Kv] => case(app(DV, W), [[Vv] => {}, [E] => {}]), [E] => {}])]), [E] => {}])))])",
+        ok("map(K, V)", "ref(std.map.empty, [K, V])"),
+        ok("map(K, V)", "app(app(app(app(ref(std.map.insert, [K, V]), C), Mm), Kv), Vv)"),
+        err("map(K, V)", "E"),
+        err("map(K, V)", "E"),
+        err("map(K, V)", "E")
+    );
+    let mut arms = all(&invalid("map(K, V)", "J", "a map"));
+    arms[5] = fold;
+    o += &format!(
+        "def $de.map(K, V) :: arrow({}, [], arrow(arrow(str, [], {}), [], arrow(arrow({JT}, [], {}), [], arrow({JT}, [], {rm})))).\n",
+        cmp("K"),
+        r("K"),
+        r("V")
+    );
+    o += &format!("$de.map(C, DK, DV, J) := {}.\n", jcase("J", arms, "1"));
+    // Tuples: an array of exactly n elements.
+    for n in 2..=5usize {
+        let ts: Vec<String> = (1..=n).map(|i| format!("T{i}")).collect();
+        let tt = format!("tuple({})", ts.join(", "));
+        let mut ty = format!("arrow({JT}, [], {})", r(&tt));
+        for t in ts.iter().rev() {
+            ty = format!("arrow(arrow({JT}, [], {}), [], {ty})", r(t));
+        }
+        let fields: Vec<Field> = ts.iter().enumerate().map(|(i, t)| Field { dec: format!("G{}", i + 1), ty: t.clone(), default: None, json: String::new(), option: false }).collect();
+        let build = ok(&tt, &format!("con(std.Tuple{n}, [{}], 'Mk', [{}])", ts.join(", "), (1..=n).map(|i| format!("V{i}")).collect::<Vec<_>>().join(", ")));
+        let seq = seq_form("L1", &tt, &fields, &format!("a tuple of size {n}"), &build);
+        let mut arms = all(&invalid(&tt, "J", &format!("a tuple of size {n}")));
+        arms[4] = seq;
+        o += &format!("def $de.tuple{n}({}) :: {ty}.\n", ts.join(", "));
+        o += &format!("$de.tuple{n}({}, J) := {}.\n", (1..=n).map(|i| format!("G{i}")).collect::<Vec<_>>().join(", "), jcase("J", arms, "1"));
+    }
+    o
+}
+
+/// A field to decode: its decoder term, Noema type, default (if `#[serde(default)]`), JSON name and
+/// whether it is an `Option` (missing is `None`).
+struct Field {
+    dec: String,
+    ty: String,
+    default: Option<String>,
+    json: String,
+    option: bool,
+}
+
+/// The fields from the array `l`, then `build` (which names them `V1`, `V2`, ..).
+fn seq_form(l: &str, t: &str, fields: &[Field], expecting: &str, build: &str) -> String {
+    let n = fields.len();
+    let mut body = format!(
+        "( prim(intLt, [{}, SeqLen_]) -> {} ; {build} )",
+        int(&n.to_string()),
+        err(t, &cat(&[s("invalid length "), "prim(strOfInt, [SeqLen_])".into(), s(", expected fewer elements in array")]))
+    );
+    for (i, f) in fields.iter().enumerate().rev() {
+        let missing = match &f.default {
+            Some(d) => ok(&f.ty, d),
+            None => err(&f.ty, &s(&format!("invalid length {i}, expected {expecting}"))),
+        };
+        body = format!(
+            "(W{k} is ( prim(intLt, [{i}, SeqLen_]) -> app({}, prim(arrGet({JT}), [{l}, {i}])) ; {missing} ), case(W{k}, [[V{k}] => {body}, [E] => {}]))",
+            f.dec,
+            err(t, "E"),
+            k = i + 1,
+            i = int(&i.to_string())
+        );
+    }
+    format!("(SeqLen_ is prim(arrLen({JT}), [{l}]), {body})")
+}
+
+/// The fields from the object `m`, then `build`.
+fn object_form(m: &str, t: &str, fields: &[Field], deny_unknown: bool, build: &str) -> String {
+    let lookup = |name: &str| format!("app(app(app(ref(std.map.get, [str, {JT}]), cmp(str)), {m}), {})", s(name));
+    let mut binds = vec![];
+    for (i, f) in fields.iter().enumerate() {
+        binds.push(format!(
+            "R{k} is case({}, [[] => {}, [X] => {}])",
+            lookup(&f.json),
+            none(&r(&f.ty)),
+            some(&r(&f.ty), &format!("app({}, X)", f.dec)),
+            k = i + 1
+        ));
+    }
+    // The errors of present keys (and unknown keys, if refused), as (key, message); the least key is
+    // the one serde meets first.
+    let pt = "tuple(str, str)";
+    // The errors of present keys (and unknown keys, if refused), as (key, message), bound step by
+    // step; the least key is the one serde meets first.
+    let mut steps = vec![format!("Q0 is prim(arrEmpty({pt}), [])")];
+    for (i, f) in fields.iter().enumerate() {
+        steps.push(format!(
+            "Q{k} is case(R{k}, [[] => Q{i}, [X] => case(X, [[_] => Q{i}, [E] => prim(arrPush({pt}), [Q{i}, con(std.Tuple2, [str, str], 'Mk', [{}, E])])])])",
+            s(&f.json),
+            k = i + 1
+        ));
+    }
+    let nq = fields.len();
+    let mut all_errs = format!("Q{nq}");
+    if deny_unknown {
+        let names: Vec<String> = fields.iter().map(|f| f.json.clone()).collect();
+        let known = names.iter().fold("lit(bool(false))".to_string(), |acc, n| format!("( prim(strEq, [U, {}]) -> lit(bool(true)) ; {acc} )", s(n)));
+        steps.push(format!(
+            "QU is prim(arrFold(str, array({pt})), [app(ref(std.map.keys, [str, {JT}]), {m}), Q{nq}, fn(U1, Acc, array({pt}), [], arrow(str, [], array({pt})), fn(U2, U, str, [], array({pt}), ( {known} -> Acc ; prim(arrPush({pt}), [Acc, con(std.Tuple2, [str, str], 'Mk', [U, {}])]) )))])",
+            cat(&[s("unknown field `"), "U".into(), s(&format!("`, {}", one_of(&names)))])
+        ));
+        all_errs = "QU".into();
+    }
+    let least = format!(
+        "prim(arrFold({pt}, option({pt})), [{all_errs}, {}, fn(Fl1, Acc, option({pt}), [], arrow({pt}, [], option({pt})), fn(Fl2, P, {pt}, [], option({pt}), case(Acc, [[] => {}, [Pr] => case(Pr, [[Ka, _] => case(P, [[Kb, _] => ( prim(strLt, [Kb, Ka]) -> {} ; Acc )])])])))])",
+        none(pt),
+        some(pt, "P"),
+        some(pt, "P")
+    );
+    // Then each field in declaration order: present (decoded above), or missing.
+    let mut body = build.to_string();
+    for (i, f) in fields.iter().enumerate().rev() {
+        let missing = if let Some(d) = &f.default {
+            ok(&f.ty, d)
+        } else if f.option {
+            ok(&f.ty, &none(f.ty.strip_prefix("option(").and_then(|x| x.strip_suffix(')')).unwrap_or(&f.ty)))
+        } else {
+            err(&f.ty, &s(&format!("missing field `{}`", f.json)))
+        };
+        body = format!(
+            "case(case(R{k}, [[] => {missing}, [X] => X]), [[V{k}] => {body}, [E] => {}])",
+            err(t, "E"),
+            k = i + 1
+        );
+    }
+    format!(
+        "({}, {}, case({least}, [[] => {body}, [P] => case(P, [[_, Msg] => {}])]))",
+        if binds.is_empty() { "Z0 is lit(unit)".to_string() } else { binds.join(", ") },
+        steps.join(", "),
+        err(t, "Msg")
+    )
+}
+
+/// The default of a field type (`#[serde(default)]`), for the types the workspace defaults.
+fn default_of(ty: &str) -> Option<String> {
+    let ty = ty.trim();
+    let (head, args) = match ty.split_once('(') {
+        Some((h, a)) => (h, split_top(&a[..a.len() - 1], ',').into_iter().map(|x| x.trim().to_string()).collect::<Vec<_>>()),
+        None => (ty, vec![]),
+    };
+    Some(match (head, args.as_slice()) {
+        ("str", []) => s(""),
+        ("bool", []) => "lit(bool(false))".into(),
+        ("int", []) => int("0"),
+        (w @ ("u8" | "u16" | "u32" | "u64" | "u128" | "i8" | "i16" | "i32" | "i64" | "i128"), []) => format!("prim(iOfInt({w}), [{}])", int("0")),
+        ("option", [t]) => none(t),
+        ("array", [t]) => format!("prim(arrEmpty({t}), [])"),
+        ("set", [t]) => format!("ref(std.set.empty, [{t}])"),
+        ("map", [k, v]) => format!("ref(std.map.empty, [{k}, {v}])"),
+        _ => return None,
+    })
+}
+
+/// A decoder's id: the encoder's, below `.de`.
+pub fn de_id(type_id: &str) -> String {
+    let f = fn_id(type_id);
+    let m = if f.starts_with(&format!("{J}.")) { J.to_string() } else { f.split(".json.").next().unwrap_or("").to_string() + ".json" };
+    format!("{m}.de.{}", &f[m.len() + 1..])
+}
+
+struct Gen<'a> {
+    known: &'a BTreeMap<String, usize>,
+}
+
+impl Gen<'_> {
+    /// The decoder of a Noema type, a term of type `Json -> Result(T, str)`.
+    fn de(&self, ty: &str, env: &BTreeMap<String, String>) -> Result<String, String> {
+        let ty = ty.trim();
+        if let Some(f) = env.get(ty) {
+            return Ok(f.clone());
+        }
+        let (head, args) = split_ty(ty);
+        let h = |p: &str| format!("ref({J}.de.{p})");
+        Ok(match (head.as_str(), args.as_slice()) {
+            ("str" | "char" | "bool" | "unit" | "int", []) => h(&head),
+            (w @ ("u8" | "u16" | "u32" | "u64" | "u128" | "i8" | "i16" | "i32" | "i64" | "i128"), []) => h(w),
+            ("f32" | "f64", []) => return Err("a float (D2)".into()),
+            ("array", [t]) => format!("app(ref({J}.de.array, [{t}]), {})", self.de(t, env)?),
+            ("option", [t]) => format!("app(ref({J}.de.option, [{t}]), {})", self.de(t, env)?),
+            ("set", [t]) => {
+                closed(t, env)?;
+                format!("app(app(ref({J}.de.set, [{t}]), cmp({t})), {})", self.de(t, env)?)
+            }
+            ("map", [k, v]) => {
+                closed(k, env)?;
+                format!("app(app(app(ref({J}.de.map, [{k}, {v}]), cmp({k})), {}), {})", self.key(k, env)?, self.de(v, env)?)
+            }
+            ("tuple", ts) if (2..=5).contains(&ts.len()) => {
+                let mut f = format!("ref({J}.de.tuple{}, [{}])", ts.len(), ts.join(", "));
+                for t in ts {
+                    f = format!("app({f}, {})", self.de(t, env)?);
+                }
+                f
+            }
+            ("adt", [id, targs]) => {
+                if id == JSON {
+                    return Ok(h("identity"));
+                }
+                let targs = targ_list(targs);
+                if self.known.get(id.as_str()) != Some(&targs.len()) {
+                    return Err(format!("{id} has no JSON decoder"));
+                }
+                let mut f = if targs.is_empty() { format!("ref({})", de_id(id)) } else { format!("ref({}, [{}])", de_id(id), targs.join(", ")) };
+                for t in &targs {
+                    f = format!("app({f}, {})", self.de(t, env)?);
+                }
+                f
+            }
+            _ => return Err(format!("the type {ty}")),
+        })
+    }
+
+    /// A map key's decoder, from the key's text.
+    fn key(&self, ty: &str, env: &BTreeMap<String, String>) -> Result<String, String> {
+        let (head, args) = split_ty(ty.trim());
+        Ok(match (head.as_str(), args.as_slice()) {
+            ("str", []) => format!("ref({J}.de.key_str)"),
+            (w @ ("int" | "u8" | "u16" | "u32" | "u64" | "u128" | "i8" | "i16" | "i32" | "i64" | "i128"), []) => format!("ref({J}.de.key_{w})"),
+            ("adt", [_, _]) => format!("app(ref({J}.de.key, [{ty}]), {})", self.de(ty, env)?),
+            _ => return Err(format!("a map key of type {ty}")),
+        })
+    }
+}
+
+fn split_ty(ty: &str) -> (String, Vec<String>) {
+    match ty.split_once('(') {
+        Some((h, a)) => (h.to_string(), split_top(&a[..a.len() - 1], ',').into_iter().map(|x| x.trim().to_string()).collect()),
+        None => (ty.to_string(), vec![]),
+    }
+}
+fn targ_list(t: &str) -> Vec<String> {
+    let inner = t.trim().trim_start_matches('[').trim_end_matches(']');
+    if inner.trim().is_empty() {
+        return vec![];
+    }
+    split_top(inner, ',').into_iter().map(|x| x.trim().to_string()).collect()
+}
+/// `cmp(T)` needs a closed type: no parameter of the type being decoded.
+fn closed(t: &str, env: &BTreeMap<String, String>) -> Result<(), String> {
+    for p in env.keys() {
+        if t.split(|c: char| !c.is_alphanumeric() && c != '_').any(|w| w == p) {
+            return Err(format!("a set or map keyed by the parameter {p}"));
+        }
+    }
+    Ok(())
+}
+
+fn type_fn(t: &NlType, sh: &SerdeShape, known: &BTreeMap<String, usize>) -> Result<String, String> {
+    if !sh.deserialize {
+        return Err("its Rust declaration derives no Deserialize".into());
+    }
+    if let Some(u) = &sh.unsupported {
+        return Err(format!("the serde attributes {u}"));
+    }
+    if let Some(u) = &sh.de_unsupported {
+        return Err(format!("the serde attributes {u}"));
+    }
+    if sh.tag.is_some() {
+        return Err("internal tagging".into());
+    }
+    if sh.variants.len() != t.ctors.len() {
+        return Err(format!("{} Rust variants, {} Noema constructors", sh.variants.len(), t.ctors.len()));
+    }
+    let full = format!("{}.{}", t.module, t.name);
+    let id = de_id(&full);
+    let local = id.strip_prefix(&format!("{}.", own_module())).unwrap_or(&id).to_string();
+    let pvars: Vec<String> = t.params.iter().map(|p| format!("D{p}")).collect();
+    let env: BTreeMap<String, String> = t.params.iter().cloned().zip(pvars.iter().cloned()).collect();
+    let self_ty = format!("adt({full}, [{}])", t.params.join(", "));
+    let mut ty = format!("arrow({JT}, [], {})", r(&self_ty));
+    for p in t.params.iter().rev() {
+        ty = format!("arrow(arrow({JT}, [], {}), [], {ty})", r(p));
+    }
+    let head = if t.params.is_empty() { format!("${local}") } else { format!("${local}({})", t.params.join(", ")) };
+    let g = Gen { known };
+    let con = |cname: &str, n: usize| format!("con({full}, [{}], '{cname}', [{}])", t.params.join(", "), (1..=n).map(|i| format!("V{i}")).collect::<Vec<_>>().join(", "));
+    let fields_of = |vi: usize, ftys: &[String], f: &SFields| -> Result<Vec<Field>, String> {
+        let defaults = sh.defaults.get(vi).cloned().unwrap_or_default();
+        let mut out = vec![];
+        for (i, fty) in ftys.iter().enumerate() {
+            let fty = fty.trim().to_string();
+            let default = if defaults.get(i).copied().unwrap_or(false) {
+                Some(default_of(&fty).ok_or_else(|| format!("the default of a field of type {fty}"))?)
+            } else {
+                None
+            };
+            let json = match f {
+                SFields::Named(ns) => ns.get(i).map(|n| n.0.clone()).unwrap_or_default(),
+                _ => String::new(),
+            };
+            out.push(Field { dec: g.de(&fty, &env)?, option: fty.starts_with("option("), ty: fty, default, json });
+        }
+        Ok(out)
+    };
+    let all = |x: &str| -> [String; 6] { std::array::from_fn(|_| x.to_string()) };
+    let body = if sh.try_from_string {
+        // `try_from = "String"`: a string, then the model constructor.
+        if t.ctors.len() != 1 {
+            return Err("try_from on an enum".into());
+        }
+        let model = format!("strata.kernel.model.{}.new", t.name);
+        format!(
+            "case(app(ref({J}.de.str), J), [[S] => case(app(ref({model}), S), [[V] => {}, [Vi] => case(Vi, [[Ty, Cn] => {}])]), [E] => {}])",
+            ok(&self_ty, "V"),
+            err(&self_ty, &cat(&[s("a value of type "), "Ty".into(), s(" breaks its "), "Cn".into(), s(" constraint")])),
+            err(&self_ty, "E")
+        )
+    } else if sh.transparent || (!sh.is_enum && matches!(sh.variants[0].1, SFields::Tuple(1))) {
+        // `transparent`, `into = "String"` with a derived Deserialize, or a newtype struct: the field.
+        let (cname, ftys) = &t.ctors[0];
+        if ftys.len() != 1 {
+            return Err("a transparent type without exactly one field".into());
+        }
+        format!("case(app({}, J), [[V1] => {}, [E] => {}])", g.de(&ftys[0], &env)?, ok(&self_ty, &con(cname, 1)), err(&self_ty, "E"))
+    } else if !sh.is_enum {
+        let (cname, ftys) = &t.ctors[0];
+        let name = &t.name;
+        match &sh.variants[0].1 {
+            SFields::Unit => {
+                let mut arms = all(&invalid(&self_ty, "J", &format!("unit struct {name}")));
+                arms[0] = ok(&self_ty, &con(cname, 0));
+                jcase("J", arms, "0")
+            }
+            SFields::Tuple(n) => {
+                if *n != ftys.len() || *n == 0 {
+                    return Err(format!("tuple struct of {n} fields"));
+                }
+                let fs = fields_of(0, ftys, &sh.variants[0].1)?;
+                let build = ok(&self_ty, &con(cname, *n));
+                let mut arms = all(&invalid(&self_ty, "J", &format!("tuple struct {name}")));
+                arms[4] = seq_form("L0", &self_ty, &fs, &format!("tuple struct {name} with {n} element{}", if *n == 1 { "" } else { "s" }), &build);
+                jcase("J", arms, "0")
+            }
+            SFields::Named(ns) => {
+                if ns.len() != ftys.len() {
+                    return Err("field count".into());
+                }
+                let fs = fields_of(0, ftys, &sh.variants[0].1)?;
+                let n = fs.len();
+                let build = ok(&self_ty, &con(cname, n));
+                let mut arms = all(&invalid(&self_ty, "J", &format!("struct {name}")));
+                arms[4] = seq_form("L0", &self_ty, &fs, &format!("struct {name} with {n} element{}", if n == 1 { "" } else { "s" }), &build);
+                arms[5] = object_form("M0", &self_ty, &fs, sh.deny_unknown, &build);
+                jcase("J", arms, "0")
+            }
+        }
+    } else {
+        // Externally tagged: a string names a unit variant; a one-key object any variant.
+        let names: Vec<String> = sh.variants.iter().map(|v| v.0.clone()).collect();
+        let unknown = err(&self_ty, &cat(&[s("unknown variant `"), "Key_".into(), s(&format!("`, {}", one_of(&names).replace("there are no fields", "there are no variants")))]));
+        let mut by_string = unknown.clone();
+        let mut by_object = unknown;
+        for (vi, ((cname, ftys), (jname, f))) in t.ctors.iter().zip(&sh.variants).enumerate().rev() {
+            let what = match f {
+                SFields::Unit => None,
+                SFields::Tuple(1) => Some("newtype variant"),
+                SFields::Tuple(_) => Some("tuple variant"),
+                SFields::Named(_) => Some("struct variant"),
+            };
+            let from_string = match what {
+                None => ok(&self_ty, &con(cname, 0)),
+                Some(w) => err(&self_ty, &s(&format!("invalid type: unit variant, expected {w}"))),
+            };
+            let vname = format!("{}::{}", t.name, cname);
+            let unit_value = |w: &str| err(&self_ty, &s(&format!("invalid type: null, expected {w} {vname}")));
+            let content = match f {
+                SFields::Unit => {
+                    let mut arms = all(&invalid(&self_ty, "Content_", "unit"));
+                    arms[0] = ok(&self_ty, &con(cname, 0));
+                    jcase("Content_", arms, "2")
+                }
+                SFields::Tuple(1) => {
+                    if ftys.len() != 1 {
+                        return Err(format!("variant {jname}: field count"));
+                    }
+                    format!("case(app({}, Content_), [[V1] => {}, [E] => {}])", g.de(&ftys[0], &env)?, ok(&self_ty, &con(cname, 1)), err(&self_ty, "E"))
+                }
+                SFields::Tuple(n) => {
+                    if *n != ftys.len() {
+                        return Err(format!("variant {jname}: field count"));
+                    }
+                    let fs = fields_of(vi, ftys, f)?;
+                    let build = ok(&self_ty, &con(cname, *n));
+                    let mut arms = all(&invalid(&self_ty, "Content_", "tuple variant"));
+                    arms[4] = format!(
+                        "( prim(intEq, [prim(arrLen({JT}), [L2]), {}]) -> {} ; {} )",
+                        int("0"),
+                        unit_value("tuple variant"),
+                        seq_form("L2", &self_ty, &fs, &format!("tuple variant {vname} with {n} elements"), &build)
+                    );
+                    jcase("Content_", arms, "2")
+                }
+                SFields::Named(ns) => {
+                    if ns.len() != ftys.len() {
+                        return Err(format!("variant {jname}: field count"));
+                    }
+                    let fs = fields_of(vi, ftys, f)?;
+                    let n = fs.len();
+                    let build = ok(&self_ty, &con(cname, n));
+                    let mut arms = all(&invalid(&self_ty, "Content_", "struct variant"));
+                    arms[4] = format!(
+                        "( prim(intEq, [prim(arrLen({JT}), [L2]), {}]) -> {} ; {} )",
+                        int("0"),
+                        unit_value("struct variant"),
+                        seq_form("L2", &self_ty, &fs, &format!("struct variant {vname} with {n} element{}", if n == 1 { "" } else { "s" }), &build)
+                    );
+                    arms[5] = object_form("M2", &self_ty, &fs, sh.deny_unknown, &build);
+                    jcase("Content_", arms, "2")
+                }
+            };
+            by_string = format!("( prim(strEq, [Key_, {}]) -> {from_string} ; {by_string} )", s(jname));
+            by_object = format!("( prim(strEq, [Key_, {}]) -> {content} ; {by_object} )", s(jname));
+        }
+        let mut arms = all(&invalid(&self_ty, "J", "string or map"));
+        arms[3] = format!("(Key_ is S0, {by_string})");
+        arms[5] = format!(
+            "( prim(intEq, [app(ref(std.map.size, [str, {JT}]), M0), {}]) -> case(prim(arrGet(tuple(str, {JT})), [app(ref(std.map.entries, [str, {JT}]), M0), {}]), [[Key_, Content_] => {by_object}]) ; {} )",
+            int("1"),
+            int("0"),
+            err(&self_ty, &s("invalid value: map, expected map with a single key"))
+        );
+        jcase("J", arms, "0")
+    };
+    let mut args = pvars.clone();
+    args.push("J".into());
+    Ok(format!("def {head} :: {ty}.\n{head_eq}({}) := {body}.\n", args.join(", "), head_eq = format!("${local}")))
+}
+
+/// The decoders of the types this run writes, the types refused a decoder with the reason, and the
+/// serde shape of each type given a decoder (`de_shapes.json`, read by `noema/core/check_de.py` to
+/// build its samples).
+pub fn module(types: &[NlType], rust: &BTreeMap<String, SerdeShape>) -> (String, Vec<(String, String)>, serde_json::Value) {
+    let mut known: BTreeMap<String, usize> = types
+        .iter()
+        .filter(|t| rust.get(&format!("{}.{}", t.module, t.name)).is_some_and(|r| r.deserialize))
+        .filter(|t| {
+            let full = format!("{}.{}", t.module, t.name);
+            is_own(&full) || EXTERNAL.get().is_some_and(|e| e.contains(&de_id(&full)))
+        })
+        .map(|t| (format!("{}.{}", t.module, t.name), t.params.len()))
+        .collect();
+    // `uuid::Uuid`'s decoder is a helper (written with the kernel's).
+    if types.iter().any(|t| t.module == "strata.types" && t.name == "Uuid") {
+        known.insert("strata.types.Uuid".into(), 0);
+    }
+    let mut texts: BTreeMap<String, String> = BTreeMap::new();
+    let mut refused: BTreeMap<String, String> = BTreeMap::new();
+    loop {
+        texts.clear();
+        let mut dropped = false;
+        for t in types {
+            let full = format!("{}.{}", t.module, t.name);
+            if full == JSON || full == "strata.types.Uuid" || !known.contains_key(&full) {
+                continue;
+            }
+            let Some(sh) = rust.get(&full) else { continue };
+            match type_fn(t, sh, &known) {
+                Ok(text) => {
+                    texts.insert(full, text);
+                }
+                Err(e) => {
+                    known.remove(&full);
+                    refused.insert(full, e);
+                    dropped = true;
+                }
+            }
+        }
+        if !dropped {
+            break;
+        }
+    }
+    let mut out = String::new();
+    for (full, text) in &texts {
+        if is_own(full) {
+            out += text;
+            out += "\n";
+        }
+    }
+    let refused = refused.into_iter().filter(|(k, _)| is_own(k) && !texts.contains_key(k)).collect();
+    let mut shapes = serde_json::Map::new();
+    for t in types {
+        let full = format!("{}.{}", t.module, t.name);
+        let (Some(sh), true) = (rust.get(&full), texts.contains_key(&full) && is_own(&full)) else { continue };
+        let variants: Vec<serde_json::Value> = t
+            .ctors
+            .iter()
+            .zip(&sh.variants)
+            .enumerate()
+            .map(|(vi, ((cname, ftys), (jname, f)))| {
+                let (kind, names): (&str, Vec<String>) = match f {
+                    SFields::Unit => ("unit", vec![]),
+                    SFields::Tuple(_) => ("tuple", vec![]),
+                    SFields::Named(ns) => ("named", ns.iter().map(|n| n.0.clone()).collect()),
+                };
+                serde_json::json!({
+                    "ctor": cname, "json": jname, "kind": kind, "names": names, "types": ftys,
+                    "defaults": sh.defaults.get(vi).cloned().unwrap_or_default(),
+                })
+            })
+            .collect();
+        shapes.insert(
+            full,
+            serde_json::json!({
+                "decoder": de_id(&format!("{}.{}", t.module, t.name)), "name": t.name, "params": t.params,
+                "enum": sh.is_enum, "transparent": sh.transparent, "try_from_string": sh.try_from_string,
+                "deny_unknown": sh.deny_unknown, "serialize": sh.serialize, "variants": variants,
+            }),
+        );
+    }
+    (out, refused, serde_json::Value::Object(shapes))
+}

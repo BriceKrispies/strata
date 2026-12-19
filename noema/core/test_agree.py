@@ -41,3 +41,17 @@ class StringLiterals(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class JsonDebug(unittest.TestCase):
+    """serde_json::Value's Debug: `Array [..]` and `Object {"k": v}`, nested in each other and in a struct."""
+
+    def test_an_array_inside_an_object_and_a_struct(self):
+        v = agree.DebugParser('X { f: Array [Object {"id": String("x")}], g: Object {} }').parse()
+        self.assertEqual(v[0], "struct")
+        f = dict(v[2])["f"]
+        self.assertEqual(f[:2], ("named", "Array"))
+        self.assertEqual(f[2][0][0], "list")
+
+    def test_an_empty_array(self):
+        self.assertEqual(agree.DebugParser("Array []").parse(), ("named", "Array", [("list", [])]))

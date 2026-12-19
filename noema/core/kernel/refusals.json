@@ -1384,12 +1384,44 @@
     "reason": "its Rust declaration derives no Serialize"
   },
   {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.kernel.world.World",
+    "line": 0,
+    "reason": "strata.types.TenantState has no JSON decoder"
+  },
+  {
     "class": "no-debug",
     "construct": "Debug",
     "file": "noema/spec",
     "item": "strata.types.AboutPageData",
     "line": 0,
     "reason": "strata.types.PublicationRow has no debug function"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.AcceptedIntent",
+    "line": 0,
+    "reason": "strata.types.Intent has no JSON decoder"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.AggregateDef",
+    "line": 0,
+    "reason": "strata.types.SummaryDecl has no JSON decoder"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.AggregateResult",
+    "line": 0,
+    "reason": "the serde attributes deserialize_with"
   },
   {
     "class": "no-debug",
@@ -1424,6 +1456,22 @@
     "reason": "strata.types.PublicationRow has no debug function"
   },
   {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.AutomationDef",
+    "line": 0,
+    "reason": "strata.types.RunAs has no JSON decoder"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.BundleSections",
+    "line": 0,
+    "reason": "strata.types.Permission has no JSON decoder"
+  },
+  {
     "class": "no-debug",
     "construct": "Debug",
     "file": "noema/spec",
@@ -1432,12 +1480,44 @@
     "reason": "strata.types.Json has no debug function"
   },
   {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.Commit",
+    "line": 0,
+    "reason": "strata.types.StateDelta has no JSON decoder"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.Coverage",
+    "line": 0,
+    "reason": "the serde attributes deserialize_with"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.DeltaOp",
+    "line": 0,
+    "reason": "the serde attributes deserialize_with"
+  },
+  {
     "class": "no-debug",
     "construct": "Debug",
     "file": "noema/spec",
     "item": "strata.types.DeskPageData",
     "line": 0,
     "reason": "strata.types.PublicationRow has no debug function"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.DomainEvent",
+    "line": 0,
+    "reason": "strata.types.EventBody has no JSON decoder"
   },
   {
     "class": "no-debug",
@@ -1456,6 +1536,14 @@
     "reason": "its Rust declaration derives no Serialize"
   },
   {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.EventBody",
+    "line": 0,
+    "reason": "the serde attributes deserialize_with"
+  },
+  {
     "class": "no-debug",
     "construct": "Debug",
     "file": "noema/spec",
@@ -1464,6 +1552,22 @@
     "reason": "strata.types.PublicationRow has no debug function"
   },
   {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.HeldChange",
+    "line": 0,
+    "reason": "the serde attributes deserialize_with"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.HeldOperation",
+    "line": 0,
+    "reason": "strata.types.HeldChange has no JSON decoder"
+  },
+  {
     "class": "no-debug",
     "construct": "Debug",
     "file": "noema/spec",
@@ -1480,8 +1584,40 @@
     "reason": "the type bytes"
   },
   {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.Intent",
+    "line": 0,
+    "reason": "the serde attributes deserialize_with"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.InvitationDef",
+    "line": 0,
+    "reason": "the serde attributes deserialize_with"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.JournalEntry",
+    "line": 0,
+    "reason": "strata.types.Intent has no JSON decoder"
+  },
+  {
     "class": "no-debug",
     "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.JsonNumber",
+    "line": 0,
+    "reason": "a float (D2)"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
     "file": "noema/spec",
     "item": "strata.types.JsonNumber",
     "line": 0,
@@ -1526,6 +1662,14 @@
     "item": "strata.types.MarkdownSummary",
     "line": 0,
     "reason": "strata.types.PlainJson has no JSON encoder"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.MigrationPlan",
+    "line": 0,
+    "reason": "strata.types.TenantSchema has no JSON decoder"
   },
   {
     "class": "no-debug",
@@ -1534,6 +1678,14 @@
     "item": "strata.types.Mutation",
     "line": 0,
     "reason": "strata.types.PlainJson has no debug function"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.Mutation",
+    "line": 0,
+    "reason": "internal tagging"
   },
   {
     "class": "no-json",
@@ -1552,12 +1704,36 @@
     "reason": "strata.types.PublicationRow has no debug function"
   },
   {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.OutboxEntry",
+    "line": 0,
+    "reason": "strata.types.DomainEvent has no JSON decoder"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.Permission",
+    "line": 0,
+    "reason": "the serde attributes deserialize_with"
+  },
+  {
     "class": "no-debug",
     "construct": "Debug",
     "file": "noema/spec",
     "item": "strata.types.PlainJson",
     "line": 0,
     "reason": "strata.types.JsonNumber has no debug function"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.PlainJson",
+    "line": 0,
+    "reason": "strata.types.JsonNumber has no JSON decoder"
   },
   {
     "class": "no-json",
@@ -1568,6 +1744,14 @@
     "reason": "strata.types.JsonNumber has no JSON encoder"
   },
   {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.PolicyDef",
+    "line": 0,
+    "reason": "the serde attributes deserialize_with"
+  },
+  {
     "class": "no-debug",
     "construct": "Debug",
     "file": "noema/spec",
@@ -1576,12 +1760,52 @@
     "reason": "strata.types.Json has no debug function"
   },
   {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.Projection",
+    "line": 0,
+    "reason": "strata.types.ProjectionProposal has no JSON decoder"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.ProjectionProposal",
+    "line": 0,
+    "reason": "strata.types.SchemaChange has no JSON decoder"
+  },
+  {
     "class": "no-debug",
     "construct": "Debug",
     "file": "noema/spec",
     "item": "strata.types.PublicationRow",
     "line": 0,
     "reason": "strata.types.Json has no debug function"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.QueryDef",
+    "line": 0,
+    "reason": "the serde attributes deserialize_with"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.RunAs",
+    "line": 0,
+    "reason": "the serde attributes deserialize_with"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.SchemaChange",
+    "line": 0,
+    "reason": "strata.types.QueryDef has no JSON decoder"
   },
   {
     "class": "no-debug",
@@ -1600,6 +1824,14 @@
     "reason": "the type bytes"
   },
   {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.Secret",
+    "line": 0,
+    "reason": "the type bytes"
+  },
+  {
     "class": "no-json",
     "construct": "Serialize",
     "file": "noema/spec",
@@ -1608,12 +1840,28 @@
     "reason": "the type bytes"
   },
   {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.SectionData",
+    "line": 0,
+    "reason": "strata.types.AggregateResult has no JSON decoder"
+  },
+  {
     "class": "no-debug",
     "construct": "Debug",
     "file": "noema/spec",
     "item": "strata.types.SessionRecord",
     "line": 0,
     "reason": "strata.types.Secret has no debug function"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.SessionRecord",
+    "line": 0,
+    "reason": "strata.types.Secret has no JSON decoder"
   },
   {
     "class": "no-json",
@@ -1632,12 +1880,28 @@
     "reason": "strata.types.Secret has no debug function"
   },
   {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.SessionView",
+    "line": 0,
+    "reason": "strata.types.Secret has no JSON decoder"
+  },
+  {
     "class": "no-json",
     "construct": "Serialize",
     "file": "noema/spec",
     "item": "strata.types.SessionView",
     "line": 0,
     "reason": "strata.types.Secret has no JSON encoder"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.SettingDef",
+    "line": 0,
+    "reason": "the serde attributes deserialize_with"
   },
   {
     "class": "no-json",
@@ -1672,6 +1936,78 @@
     "reason": "a float (D2)"
   },
   {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.State",
+    "line": 0,
+    "reason": "strata.types.TenantState has no JSON decoder"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.StateDelta",
+    "line": 0,
+    "reason": "strata.types.DeltaOp has no JSON decoder"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.SummaryDecl",
+    "line": 0,
+    "reason": "the serde attributes deserialize_with"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.TeamDef",
+    "line": 0,
+    "reason": "the serde attributes deserialize_with"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.TenantBundle",
+    "line": 0,
+    "reason": "strata.types.BundleSections has no JSON decoder"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.TenantOperationDef",
+    "line": 0,
+    "reason": "strata.types.TenantOperationInvokers has no JSON decoder"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.TenantOperationInvokers",
+    "line": 0,
+    "reason": "the serde attributes deserialize_with"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.TenantSchema",
+    "line": 0,
+    "reason": "strata.types.PolicyDef has no JSON decoder"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.TenantState",
+    "line": 0,
+    "reason": "the serde attributes deserialize_with"
+  },
+  {
     "class": "no-debug",
     "construct": "Debug",
     "file": "noema/spec",
@@ -1688,8 +2024,40 @@
     "reason": "strata.types.PublicationRow has no debug function"
   },
   {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.TransitionResult",
+    "line": 0,
+    "reason": "strata.types.StateDelta has no JSON decoder"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.ViewData",
+    "line": 0,
+    "reason": "the serde attributes deserialize_with"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
+    "file": "noema/spec",
+    "item": "strata.types.WorkflowDef",
+    "line": 0,
+    "reason": "the serde attributes deserialize_with"
+  },
+  {
     "class": "no-debug",
     "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.WrappedSecret",
+    "line": 0,
+    "reason": "the type bytes"
+  },
+  {
+    "class": "no-decoder",
+    "construct": "Deserialize",
     "file": "noema/spec",
     "item": "strata.types.WrappedSecret",
     "line": 0,

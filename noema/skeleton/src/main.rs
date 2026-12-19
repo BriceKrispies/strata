@@ -27,6 +27,7 @@ use syn::visit::Visit;
 
 mod instrument;
 mod model;
+mod de;
 mod debug;
 mod json;
 
@@ -3149,6 +3150,9 @@ fn main() {
                 tag: None,
                 is_enum: true,
                 variants: vec![("Ok".into(), json::SFields::Tuple(1)), ("Err".into(), json::SFields::Tuple(1))],
+                defaults: vec![vec![false], vec![false]],
+                deny_unknown: false,
+                de_unsupported: None,
             },
         );
         // The specification's `Result` is Rust's.
@@ -3232,7 +3236,7 @@ fn main() {
         }
         files.insert("debug.nl".into(), text);
         // serde's JSON tree for every type that derives Serialize (rule serialize-as-generated).
-        let (text, refused) = json::module(&types, &serde_shapes, &validators);
+        let (text, refused, de_refused, de_shapes) = json::module(&types, &serde_shapes, &validators);
         for (name, reason) in refused {
             refusals.push(Refusal {
                 file: "noema/spec".into(),
@@ -3243,7 +3247,19 @@ fn main() {
                 reason,
             });
         }
+        for (name, reason) in de_refused {
+            refusals.push(Refusal {
+                file: "noema/spec".into(),
+                line: 0,
+                item: name,
+                construct: "Deserialize".into(),
+                class: "no-decoder".into(),
+                reason,
+            });
+        }
         files.insert("json.nl".into(), text);
+        fs::create_dir_all(&args.out).unwrap();
+        fs::write(args.out.join("de_shapes.json"), serde_json::to_string_pretty(&de_shapes).unwrap() + "\n").unwrap();
     }
 
     let mut holes: Vec<Hole> = defs

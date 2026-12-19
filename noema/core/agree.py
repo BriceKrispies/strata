@@ -273,8 +273,7 @@ class DebugParser:
                     name != "Object" and re.compile(r"\{\s*\}").match(self.s, self.i)):
                 return ("struct", name, self.fields())
             return ("named", name, [self.braces()])
-        if self.peek(" [") and name == "Array":
-            self.ws()
+        if name == "Array" and self.peek("["):
             return ("named", name, [("list", self.seq("[", "]"))])
         if self.s.startswith("(", self.i):
             return ("named", name, self.seq("(", ")"))
@@ -575,6 +574,8 @@ class Builder:
 
 def read(text, ty, builder):
     if text.startswith("\u0001opaque"):
+        if ty and ty[0] == "arrow":
+            raise Unreadable("a function argument: a closure is not recorded, so the call cannot be replayed")
         raise Unreadable("the value's type has no Debug")
     try:
         v = DebugParser(text).parse()

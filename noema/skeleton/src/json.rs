@@ -53,6 +53,11 @@ pub struct SerdeShape {
     pub is_enum: bool,
     /// Per variant (one for a struct): its JSON name and fields.
     pub variants: Vec<(String, SFields)>,
+    /// Decoding (rule deserialize-as-generated): per variant, per field, `#[serde(default)]`; whether
+    /// unknown fields are refused; attributes the decoder cannot follow.
+    pub defaults: Vec<Vec<bool>>,
+    pub deny_unknown: bool,
+    pub de_unsupported: Option<String>,
 }
 
 #[derive(Default)]
@@ -65,6 +70,10 @@ struct Attrs {
     try_from_string: bool,
     skip_none: bool,
     unsupported: Vec<String>,
+    /// Decoding: `#[serde(default)]` (the type's `Default`), and attributes the decoder cannot follow.
+    default: bool,
+    de_unsupported: Vec<String>,
+    deny_unknown: bool,
 }
 
 fn attrs(list: &[syn::Attribute]) -> Attrs {
@@ -94,9 +103,15 @@ fn attrs(list: &[syn::Attribute]) -> Attrs {
                 }
                 // Decoding only.
                 "try_from" => a.try_from_string = value().as_deref() == Some("String"),
-                "default" | "deserialize_with" | "deny_unknown_fields" => {
+                "default" => match value() {
+                    None => a.default = true,
+                    Some(_) => a.de_unsupported.push("default = path".into()),
+                },
+                "deserialize_with" => {
                     let _ = value();
+                    a.de_unsupported.push("deserialize_with".into());
                 }
+                "deny_unknown_fields" => a.deny_unknown = true,
                 other => {
                     let _ = value();
                     a.unsupported.push(other.to_string())
@@ -143,6 +158,17 @@ fn rename_case(name: &str, rule: &str) -> Option<String> {
     })
 }
 
+/// Per field, whether it is `#[serde(default)]`, and the decoding attributes outside the subset.
+fn field_defaults(f: &syn::Fields, de_unsupported: &mut Vec<String>) -> Vec<bool> {
+    f.iter()
+        .map(|fl| {
+            let a = attrs(&fl.attrs);
+            de_unsupported.extend(a.de_unsupported.iter().cloned());
+            a.default
+        })
+        .collect()
+}
+
 fn sfields(f: &syn::Fields, unsupported: &mut Vec<String>) -> SFields {
     match f {
         syn::Fields::Unit => SFields::Unit,
@@ -168,10 +194,13 @@ fn sfields(f: &syn::Fields, unsupported: &mut Vec<String>) -> SFields {
 /// The serde shape of a struct or enum item.
 pub fn shape_of(item: &syn::Item) -> Option<(String, SerdeShape)> {
     let mut unsupported = vec![];
+    let mut de_unsupported = vec![];
+    let mut defaults = vec![];
     let (name, ia, is_enum, variants) = match item {
         syn::Item::Struct(s) => {
             let ia = attrs(&s.attrs);
             let f = sfields(&s.fields, &mut unsupported);
+            defaults.push(field_defaults(&s.fields, &mut de_unsupported));
             (s.ident.to_string(), ia, false, vec![(s.ident.to_string(), f)])
         }
         syn::Item::Enum(e) => {
@@ -189,6 +218,11 @@ pub fn shape_of(item: &syn::Item) -> Option<(String, SerdeShape)> {
                     }),
                     (None, None) => base.clone(),
                 };
+                de_unsupported.extend(va.de_unsupported.iter().cloned());
+                if va.default {
+                    de_unsupported.push("default on a variant".into());
+                }
+                defaults.push(field_defaults(&v.fields, &mut de_unsupported));
                 vs.push((jname, sfields(&v.fields, &mut unsupported)));
             }
             (e.ident.to_string(), ia, true, vs)
@@ -201,6 +235,12 @@ pub fn shape_of(item: &syn::Item) -> Option<(String, SerdeShape)> {
         _ => unreachable!(),
     };
     unsupported.extend(ia.unsupported.iter().cloned());
+    de_unsupported.extend(ia.de_unsupported.iter().cloned());
+    if ia.default {
+        de_unsupported.push("default on the container".into());
+    }
+    de_unsupported.sort();
+    de_unsupported.dedup();
     if !is_enum && ia.rename_all.is_some() {
         unsupported.push("rename_all on a struct".into());
     }
@@ -217,6 +257,9 @@ pub fn shape_of(item: &syn::Item) -> Option<(String, SerdeShape)> {
             tag: ia.tag,
             is_enum,
             variants,
+            defaults,
+            deny_unknown: ia.deny_unknown,
+            de_unsupported: if de_unsupported.is_empty() { None } else { Some(de_unsupported.join(", ")) },
         },
     ))
 }
@@ -249,7 +292,7 @@ static DEPS: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
 
 /// In a dependent crate's run, the functions the dependency's `json.nl` defines (`$`-ids below
 /// `strata.kernel.json`): a type of the dependency has a function only if it is one of these.
-static EXTERNAL: std::sync::OnceLock<std::collections::BTreeSet<String>> = std::sync::OnceLock::new();
+pub(crate) static EXTERNAL: std::sync::OnceLock<std::collections::BTreeSet<String>> = std::sync::OnceLock::new();
 
 /// Sets the dependent crate's prefix and each dependency's prefix and `json.nl` text (once, before
 /// `module`).
@@ -269,12 +312,12 @@ pub fn set_own(prefix: &str, dependencies: &[(String, String)]) {
 }
 
 /// The module this run writes.
-fn own_module() -> String {
+pub(crate) fn own_module() -> String {
     OWN.get().map(|p| format!("{p}.json")).unwrap_or_else(|| J.to_string())
 }
 
 /// Whether a type's function is written by this run.
-fn is_own(type_id: &str) -> bool {
+pub(crate) fn is_own(type_id: &str) -> bool {
     OWN.get().is_none_or(|p| type_id.starts_with(&format!("{p}.")))
 }
 
@@ -580,7 +623,7 @@ fn decodes_fn(t: &NlType, r: &SerdeShape, validators: &BTreeSet<String>) -> Opti
     Some(format!("{head}${id}(Text_) := {body}.\n"))
 }
 
-pub fn module(types: &[NlType], rust: &BTreeMap<String, SerdeShape>, validators: &BTreeSet<String>) -> (String, Vec<(String, String)>) {
+pub fn module(types: &[NlType], rust: &BTreeMap<String, SerdeShape>, validators: &BTreeSet<String>) -> (String, Vec<(String, String)>, Vec<(String, String)>, serde_json::Value) {
     let mut known: BTreeMap<String, usize> = types
         .iter()
         .filter(|t| rust.get(&format!("{}.{}", t.module, t.name)).is_some_and(|r| r.serialize))
@@ -627,6 +670,8 @@ pub fn module(types: &[NlType], rust: &BTreeMap<String, SerdeShape>, validators:
     if OWN.get().is_none() {
         out += &helpers();
         out += "\n";
+        out += &crate::de::helpers();
+        out += "\n";
     }
     if uuid {
         out += &format!("def $types.Uuid :: arrow(adt({UUID}, []), [], {JT}).\n$types.Uuid(Uuid(V)) := {}.\n\n", jcon("JStr", &["V".into()]));
@@ -637,6 +682,9 @@ pub fn module(types: &[NlType], rust: &BTreeMap<String, SerdeShape>, validators:
             out += "\n";
         }
     }
+    // serde's decoding (rule deserialize-as-generated).
+    let (de_text, de_refused, de_shapes) = crate::de::module(types, rust);
+    out += &de_text;
     for t in types {
         let full = format!("{}.{}", t.module, t.name);
         if !is_own(&full) {
@@ -648,7 +696,7 @@ pub fn module(types: &[NlType], rust: &BTreeMap<String, SerdeShape>, validators:
         }
     }
     let refused = refused.into_iter().filter(|(k, _)| !texts.contains_key(k)).collect();
-    (out, refused)
+    (out, refused, de_refused, de_shapes)
 }
 
 #[cfg(test)]
@@ -675,7 +723,7 @@ mod tests {
             "#[derive(Serialize, Deserialize)] struct Wire(u32);",
         ]);
         let validators: BTreeSet<String> = ["TeamId".to_string()].into();
-        let (m, _) = module(&nl_types(text), &rust, &validators);
+        let (m, _, _, _) = module(&nl_types(text), &rust, &validators);
         assert!(m.contains("$decodes.types.Kind(Text_) := (app(app(eq(str), Text_), lit(str(\"bulk-delete\"))) -> lit(bool(true)) ; (app(app(eq(str), Text_), lit(str(\"load\"))) -> lit(bool(true)) ; lit(bool(false))))."), "{m}");
         assert!(m.contains("$decodes.types.Name(Text_) := lit(bool(true))."), "{m}");
         assert!(m.contains("$decodes.types.TeamId(Text_) := case(app(ref(strata.kernel.model.TeamId.new), Text_)"), "{m}");
@@ -690,7 +738,7 @@ mod tests {
             "#[derive(Serialize)] struct Row { #[serde(rename = \"row-id\")] id: String, #[serde(default, skip_serializing_if = \"Option::is_none\")] note: Option<String> }",
             "#[derive(Serialize)] #[serde(tag = \"type\")] enum Shape { Circle { r: u32 }, Dot }",
         ]);
-        let (m, refused) = module(&nl_types(text), &rust, &BTreeSet::new());
+        let (m, refused, _, _) = module(&nl_types(text), &rust, &BTreeSet::new());
         assert!(refused.is_empty(), "{refused:?}");
         assert!(m.contains("$types.Kind(BulkDelete()) := con(strata.types.Json, [], 'JStr', [lit(str(\"bulk-delete\"))])."));
         assert!(m.contains("lit(str(\"row-id\"))"));
@@ -706,17 +754,17 @@ mod tests {
         let rust_fields: Vec<String> =
             (0..n).map(|i| format!("#[serde(default, skip_serializing_if = \"Option::is_none\")] f{i}: Option<u8>")).collect();
         let rust = shapes(&[&format!("#[derive(Serialize)] struct Wide {{ {} }}", rust_fields.join(", "))]);
-        let (m, refused) = module(&nl_types(&text), &rust, &BTreeSet::new());
+        let (m, refused, _, _) = module(&nl_types(&text), &rust, &BTreeSet::new());
         assert!(refused.is_empty(), "{refused:?}");
         // Linear in the fields: each adds a bounded amount of text.
-        assert!(m.len() < helpers().len() + 400 * n, "{} bytes", m.len());
+        assert!(m.len() < helpers().len() + crate::de::helpers().len() + 400 * n, "{} bytes", m.len());
     }
 
     #[test]
     fn an_unknown_attribute_is_refused() {
         let text = "module strata.types.\ntype $A :: A(x: u32).\n";
         let rust = shapes(&["#[derive(Serialize)] #[serde(flatten)] struct A { x: u32 }"]);
-        let (_, refused) = module(&nl_types(text), &rust, &BTreeSet::new());
+        let (_, refused, _, _) = module(&nl_types(text), &rust, &BTreeSet::new());
         assert_eq!(refused.len(), 1);
         assert!(refused[0].1.contains("flatten"), "{refused:?}");
     }
