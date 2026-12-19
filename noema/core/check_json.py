@@ -57,6 +57,25 @@ CASES = {
     "uuid_newtype": (canon(f"ref({J}.types.SegmentId)", f"con(strata.types.SegmentId, [], 'SegmentId', [con(strata.types.Uuid, [], 'Uuid', [{s('67e55044-10b1-426f-9247-bb680e5fe0c8')}])])"), '"67e55044-10b1-426f-9247-bb680e5fe0c8"'),
 }
 
+# serde_json::from_str::<Value> (json.from_str): "ok " and the compact text of what it read, or "err "
+# and serde_json's error Display. Printed by serde_json 1.0.154 (`to_string(&from_str(input)?)`).
+FROM_STR = [
+    ('[{"type":"paragraph","children":[{"text":"hi"}]},{"type":"x","n":-3,"big":18446744073709551615}]',
+     'ok [{"children":[{"text":"hi"}],"type":"paragraph"},{"big":18446744073709551615,"n":-3,"type":"x"}]'),
+    (' { "b" : [ true , false , null ] , "a" : "\\u00e9\\n" } ', 'ok {"a":"é\\n","b":[true,false,null]}'),
+    ("[1, 2,]", "err trailing comma at line 1 column 7"),
+    ('{"a":1}\n x', "err trailing characters at line 2 column 2"),
+    ("", "err EOF while parsing a value at line 1 column 0"),
+    ('["\\ud800"]', "err unexpected end of hex escape at line 1 column 9"),
+]
+JT = "adt(strata.types.Json, [])"
+for i, (text, want) in enumerate(FROM_STR):
+    CASES[f"from_str_{i}"] = (
+        f"case(app(ref({J}.from_str), {s(text)}), [[V] => prim(strAppend, [{s('ok ')}, app(ref({J}.text), V)]), "
+        f"[E] => prim(strAppend, [{s('err ')}, E])])",
+        want,
+    )
+
 
 def main():
     lines = ["module strata.kernel.jsoncheck."]

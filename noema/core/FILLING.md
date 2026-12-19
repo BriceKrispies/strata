@@ -154,7 +154,11 @@ JSON tree (the specification's `Json`) for every type that derives `Serialize`, 
   `prim(strByteLen, [..])`.
 - Json constructors, in order: `JNull | JBool(bool) | JNum(str) | JStr(str) | JList(array(Json)) |
   JObject(map(str, Json))`.
-- Parsing JSON text (`serde_json::from_str`) has no translation yet: leave those holes.
+- **Parsing JSON text:** `serde_json::from_str::<Value>(s)` is `app(ref(strata.kernel.json.from_str), S)`.
+  - It returns `Result(Json, str)`, Ok first. The `Err` holds serde_json's error Display text, so
+    `format!("...{e}")` uses it as it is.
+  - `check_json.py` compares it with serde_json.
+  - A float in the input reaches a hole: serde_json's float text is decision D2.
 
 ## The rule language (rules `extern-module`, `dyn-trait-as-record`, `formatter-as-str`)
 

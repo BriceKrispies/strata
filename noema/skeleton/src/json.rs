@@ -486,6 +486,20 @@ fn helpers() -> String {
             &format!("case(X, [[Q, W] => prim(strAppend, [prim(strAppend, [app(ref({J}.text), app(ref({J}.str), Q)), lit(str(\":\"))]), app(ref({J}.text), W)])])")
         )
     );
+    // serde_json::from_str::<Value>: noema-lang's std.json.parse (serde_json's own parser, step for
+    // step) read into the specification's Json. An integer's text is its decimal, as serde_json's
+    // Number prints it. A float's text is serde_json's float printing, which is decision D2 (not
+    // decided), so that arm stays a hole: only a body that holds a float reaches it.
+    let sv = "adt(std.json.Value, [])";
+    o += &format!("def $of_std :: arrow({sv}, [], {JT}).\n");
+    o += &format!(
+        "$of_std(V) := case(V, [[] => con(strata.types.Json, [], 'JNull', []), [B] => con(strata.types.Json, [], 'JBool', [B]), [N] => case(N, [[U, _] => con(strata.types.Json, [], 'JNum', [prim(strOfInt, [prim(iToInt(u64), [U])])]), [I, _] => con(strata.types.Json, [], 'JNum', [prim(strOfInt, [prim(iToInt(i64), [I])])]), [_, _] => hole({JT}, \"serde_json prints a float with ryu: decision D2 (float text) is open\")]), [S] => con(strata.types.Json, [], 'JStr', [S]), [L] => con(strata.types.Json, [], 'JList', [prim(arrMap({sv}, {JT}), [L, ref({J}.of_std)])]), [M] => con(strata.types.Json, [], 'JObject', [prim(arrFold(tuple(str, {sv}), map(str, {JT})), [app(ref(std.map.entries, [str, {sv}]), M), ref(std.map.empty, [str, {JT}]), fn(F1, Acc, map(str, {JT}), [], arrow(tuple(str, {sv}), [], map(str, {JT})), fn(F2, E, tuple(str, {sv}), [], map(str, {JT}), case(E, [[Q, W] => app(app(app(app(ref(std.map.insert, [str, {JT}]), cmp(str)), Acc), Q), app(ref({J}.of_std), W))])))])])]).\n"
+    );
+    // serde_json::from_str::<Value>(text), the error as its Display text.
+    o += &format!("def $from_str :: arrow(str, [], adt(strata.types.Result, [{JT}, str])).\n");
+    o += &format!(
+        "$from_str(Text) := case(app(ref(std.json.parse), Text), [[V] => con(strata.types.Result, [{JT}, str], 'Ok', [app(ref({J}.of_std), V)]), [E] => con(strata.types.Result, [{JT}, str], 'Err', [app(ref(std.json.error_text), E)])]).\n"
+    );
     o
 }
 
