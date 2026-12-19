@@ -109,3 +109,14 @@ function. It is filled in `noema/core/kernel/summary_check.nl` and passes the ag
   `Some(A ++ sep ++ S)`), so an empty first piece still gets its separator.
 - `std.unicode.encode(array(int))` gives UTF-8 text from code points; `std.char.code(char)` gives a
   code point.
+
+## Model-core constructors (rule `constraint-as-validator`)
+
+`FieldId::new(x)`, `PrincipalId::new(x)`, `ObjectTypeId::new(x)`, `SettingId::new(x)`, `LedgerUnit::new(x)` and
+every other constrained identifier are generated in `noema/core/kernel/model.nl`:
+`app(ref(strata.kernel.model.FieldId.new), X)` gives `Result(FieldId, TypeConstraintViolation)` exactly as
+the Rust does. Call it; never skip the check or build the id with `con` when the Rust calls `::new`.
+
+- `.ok()`: `case(R, [[V] => Some(V), [_] => None])`. `.is_err()`, `.expect(..)` (a `fail` on `Err`) likewise.
+- `.map_err(|e| e.to_string())`: `app(ref(strata.kernel.model.TypeConstraintViolation.to_string), E)`.
+- `.as_str()`, `String::from(id)`, `Display`: the inner string, `case(Id, [[S] => S])`.

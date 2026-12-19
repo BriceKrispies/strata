@@ -26,6 +26,7 @@ use serde::Serialize;
 use syn::visit::Visit;
 
 mod instrument;
+mod model;
 
 // ------------------------------------------------------------------------------------------------
 // arguments
@@ -2645,6 +2646,30 @@ fn main() {
         }
         let fname = if mname.is_empty() { "lib.nl".to_string() } else { format!("{}.nl", mname.replace("::", ".")) };
         files.insert(fname, s);
+    }
+
+    // The model-core constructors the kernel calls, from the specification's constraints
+    // (rule constraint-as-validator).
+    {
+        let mut spec_files: Vec<(String, String)> = fs::read_dir(&args.spec_dir)
+            .map(|rd| rd.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x == "nl")).collect::<Vec<_>>())
+            .unwrap_or_default()
+            .into_iter()
+            .map(|p| (p.display().to_string(), fs::read_to_string(&p).unwrap_or_default()))
+            .collect();
+        spec_files.sort();
+        let (text, refused) = model::module(&args.prefix, &model::constrained(&spec_files));
+        for (name, reason) in refused {
+            refusals.push(Refusal {
+                file: "noema/spec".into(),
+                line: 0,
+                item: format!("{}.model.{name}.new", args.prefix),
+                construct: "constraint".into(),
+                class: "pattern-outside-subset".into(),
+                reason,
+            });
+        }
+        files.insert("model.nl".into(), text);
     }
 
     let mut holes: Vec<Hole> = defs
