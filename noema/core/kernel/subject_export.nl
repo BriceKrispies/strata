@@ -11,7 +11,13 @@ derive $ExportPage :: [eq].
 note $ExportPage :: doc("rust crates/kernel/src/subject_export.rs:59 subject_export::ExportPage -- One step of an export.").
 
 def $collect :: arrow(adt(strata.types.Value, []), [], arrow(set(adt(strata.types.PrincipalId, [])), [], set(adt(strata.types.PrincipalId, [])))).
-$collect(Value, Into) := hole(set(adt(strata.types.PrincipalId, [])), "crates/kernel/src/subject_export.rs:260").
+$collect(Null(), Into) := hole(set(adt(strata.types.PrincipalId, [])), "crates/kernel/src/subject_export.rs:272 Null").
+$collect(Bool(Value2), Into) := hole(set(adt(strata.types.PrincipalId, [])), "crates/kernel/src/subject_export.rs:272 Bool").
+$collect(Int(Value2), Into) := hole(set(adt(strata.types.PrincipalId, [])), "crates/kernel/src/subject_export.rs:272 Int").
+$collect(Str(Value2), Into) := hole(set(adt(strata.types.PrincipalId, [])), "crates/kernel/src/subject_export.rs:262 Str").
+$collect(Time(Value2), Into) := hole(set(adt(strata.types.PrincipalId, [])), "crates/kernel/src/subject_export.rs:272 Time").
+$collect(Ref(Value2), Into) := hole(set(adt(strata.types.PrincipalId, [])), "crates/kernel/src/subject_export.rs:272 Ref").
+$collect(List(Value2), Into) := hole(set(adt(strata.types.PrincipalId, [])), "crates/kernel/src/subject_export.rs:267 List").
 note $collect :: doc("rust crates/kernel/src/subject_export.rs:260-274 subject_export::collect [rules: mut-threading]").
 
 def $export_archived :: arrow(adt(strata.types.ObjectTypeDef, []), [], arrow(adt(strata.types.Record, []), [], arrow(adt(strata.types.PrincipalId, []), [], option(adt(strata.kernel.subject_export.ExportedRecord, []))))).

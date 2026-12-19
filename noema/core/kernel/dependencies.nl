@@ -20,7 +20,9 @@ derive $Assessment :: [eq].
 note $Assessment :: doc("rust crates/kernel/src/dependencies.rs:708 dependencies::Assessment -- The class and impact of one change of a list, as it is applied.").
 
 def $ChangeClass.name :: arrow(adt(strata.kernel.dependencies.ChangeClass, []), [], str).
-$ChangeClass.name(Self) := hole(str, "crates/kernel/src/dependencies.rs:415").
+$ChangeClass.name(Compatible()) := hole(str, "crates/kernel/src/dependencies.rs:417 Compatible").
+$ChangeClass.name(Adaptable()) := hole(str, "crates/kernel/src/dependencies.rs:418 Adaptable").
+$ChangeClass.name(Breaking()) := hole(str, "crates/kernel/src/dependencies.rs:419 Breaking").
 note $ChangeClass.name :: doc("rust crates/kernel/src/dependencies.rs:415-421 dependencies::ChangeClass::name -- The word the evidence and the preview use.").
 
 def $DependencyGraph.of :: arrow(adt(strata.types.TenantSchema, []), [], adt(strata.kernel.dependencies.DependencyGraph, [])).
@@ -40,7 +42,33 @@ $Reads.cell(Reads(O, Cs, U), Object, Field) := ( prim(intLt, [app(ref(std.str.ch
 note $Reads.cell :: doc("rust crates/kernel/src/dependencies.rs:106-110 dependencies::Reads::cell [rules: mut-threading]").
 
 def $Reads.expr :: arrow(adt(strata.kernel.dependencies.Reads, []), [], arrow(adt(strata.types.TenantSchema, []), [], arrow(option(adt(strata.types.ObjectTypeId, [])), [], arrow(adt(strata.types.Expr, []), [], adt(strata.kernel.dependencies.Reads, []))))).
-$Reads.expr(Self, Schema, Base, Expr) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:118").
+$Reads.expr(Self, Schema, Base, Lit(Value)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:138 Lit").
+$Reads.expr(Self, Schema, Base, Var(Scope, Field)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:120 Var").
+$Reads.expr(Self, Schema, Base, Through(Scope, Reference, Field)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:125 Through").
+$Reads.expr(Self, Schema, Base, Param(Value)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:138 Param").
+$Reads.expr(Self, Schema, Base, Now()) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:138 Now").
+$Reads.expr(Self, Schema, Base, Principal()) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:138 Principal").
+$Reads.expr(Self, Schema, Base, HasRole(Value)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:138 HasRole").
+$Reads.expr(Self, Schema, Base, Not(Value)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:147 Not").
+$Reads.expr(Self, Schema, Base, And(Value)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:148 And").
+$Reads.expr(Self, Schema, Base, Or(Value)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:148 Or").
+$Reads.expr(Self, Schema, Base, Cmp(Op, Left, Right)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:165 Cmp").
+$Reads.expr(Self, Schema, Base, In(Item, List)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:165 In").
+$Reads.expr(Self, Schema, Base, IsNull(Value)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:147 IsNull").
+$Reads.expr(Self, Schema, Base, Len(Value)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:147 Len").
+$Reads.expr(Self, Schema, Base, Lower(Value)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:147 Lower").
+$Reads.expr(Self, Schema, Base, Contains(Haystack, Needle)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:165 Contains").
+$Reads.expr(Self, Schema, Base, StartsWith(Text, Prefix)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:165 StartsWith").
+$Reads.expr(Self, Schema, Base, IsSlug(Value)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:147 IsSlug").
+$Reads.expr(Self, Schema, Base, Graphemes(Value)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:147 Graphemes").
+$Reads.expr(Self, Schema, Base, IsEmoji(Value)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:147 IsEmoji").
+$Reads.expr(Self, Schema, Base, AncestorOf(X, Y, Object, Via)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:153 AncestorOf").
+$Reads.expr(Self, Schema, Base, If(Condition, Then, Else)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:169 If").
+$Reads.expr(Self, Schema, Base, Arith(Op, Left, Right)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:165 Arith").
+$Reads.expr(Self, Schema, Base, MsBetween(From, To)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:165 MsBetween").
+$Reads.expr(Self, Schema, Base, Duration(Unit, Amount)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:147 Duration").
+$Reads.expr(Self, Schema, Base, Concat(Left, Right)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:165 Concat").
+$Reads.expr(Self, Schema, Base, Text(Value)) := hole(adt(strata.kernel.dependencies.Reads, []), "crates/kernel/src/dependencies.rs:147 Text").
 note $Reads.expr :: doc("rust crates/kernel/src/dependencies.rs:118-175 dependencies::Reads::expr [rules: mut-threading] -- The fields an expression reads, with `base` the object type of the record it is evaluated on (none where the site has no record: a default, an automation step outside a branch).").
 
 def $Reads.field :: arrow(adt(strata.kernel.dependencies.Reads, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], arrow(adt(strata.types.FieldId, []), [], adt(strata.kernel.dependencies.Reads, [])))).

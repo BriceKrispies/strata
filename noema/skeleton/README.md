@@ -26,6 +26,9 @@ root one).
 - `refusals.json`: file, line, item, construct, class, reason. Each class is one translation-rule
   task.
 - `summary.json`: counts, refusals by class, holes by rule.
+- After the files hold fills, regenerate into a scratch directory and merge with
+  `python3 noema/core/reskeleton.py <crate> --from DIR`. A definition the files have filled is kept;
+  an unfilled single hole takes the new skeleton's equations.
 
 ## Translation rules
 
@@ -48,6 +51,7 @@ applies to.
 | `alias-expanded` | a non-generic `type X = Y;` | `Y` |
 | `extension-trait-as-functions` | a trait implemented exactly once in the crate (the `...Ext` traits on model types) | its methods as defs `$<module>.<Type>.<method>`, the trait's default methods included |
 | `display-as-str` | `impl Display for T` | `def $<Type>.display.fmt :: arrow(T, [], str)` |
+| `match-as-equations` | a body that is one guard-free `match x {..}` or `matches!(x, ..)` on a parameter of enum (or `Option`) type | one equation per constructor in the type's declaration order, with the constructor named and its fields bound. `matches!` is translated whole (`lit(bool(..))`) and is no longer a hole; a `match` keeps one hole per constructor whose reason is `<file>:<line of the arm> <Constructor>`. Added after wave 1, where the one wrong fill came from constructor order. |
 | (std traits) | `Default`, `From<X>`, `TryFrom`, `FromStr`, `Ord`, `PartialOrd`, `PartialEq` impls | their methods as defs `$<Type>.<trait>[_<x>].<method>`; `Eq`, `Clone`, `Copy`, `Error` impls carry nothing |
 
 Multi-parameter functions are curried, `arrow(A, [], arrow(B, [], R))`, as in the native spec.

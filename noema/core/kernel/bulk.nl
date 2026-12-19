@@ -8,7 +8,9 @@ derive $BatchSpec :: [eq].
 note $BatchSpec :: doc("rust crates/kernel/src/bulk.rs:58 bulk::BatchSpec -- What a job declares about each of its batches.").
 
 def $BulkKind.name :: arrow(adt(strata.kernel.bulk.BulkKind, []), [], str).
-$BulkKind.name(Self) := hole(str, "crates/kernel/src/bulk.rs:37").
+$BulkKind.name(Load()) := hole(str, "crates/kernel/src/bulk.rs:39 Load").
+$BulkKind.name(Update()) := hole(str, "crates/kernel/src/bulk.rs:40 Update").
+$BulkKind.name(Delete()) := hole(str, "crates/kernel/src/bulk.rs:41 Delete").
 note $BulkKind.name :: doc("rust crates/kernel/src/bulk.rs:37-43 bulk::BulkKind::name").
 
 def $BulkKind.object_of :: arrow(adt(strata.kernel.bulk.BulkKind, []), [], arrow(adt(strata.types.Intent, []), [], option(adt(strata.types.ObjectTypeId, [])))).

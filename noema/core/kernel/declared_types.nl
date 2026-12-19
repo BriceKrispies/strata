@@ -15,7 +15,9 @@ $TYPES(Unit) := hole(array(adt(strata.kernel.declared_types.DeclaredType, [])), 
 note $TYPES :: doc("rust crates/kernel/src/declared_types.rs:75-103 declared_types::TYPES [rules: const-as-unit-arrow] -- The declared types, in name order.").
 
 def $TypeKind.as_str :: arrow(adt(strata.kernel.declared_types.TypeKind, []), [], str).
-$TypeKind.as_str(Self) := hole(str, "crates/kernel/src/declared_types.rs:35").
+$TypeKind.as_str(Enum()) := hole(str, "crates/kernel/src/declared_types.rs:37 Enum").
+$TypeKind.as_str(Id()) := hole(str, "crates/kernel/src/declared_types.rs:38 Id").
+$TypeKind.as_str(Scalar()) := hole(str, "crates/kernel/src/declared_types.rs:39 Scalar").
 note $TypeKind.as_str :: doc("rust crates/kernel/src/declared_types.rs:35-41 declared_types::TypeKind::as_str").
 
 def $decodes(TT) :: arrow(str, [], bool).

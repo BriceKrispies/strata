@@ -54,7 +54,10 @@ $RenderError.display.fmt(Self_) := hole(str, "crates/kernel/src/blocks.rs:421").
 note $RenderError.display.fmt :: doc("rust crates/kernel/src/blocks.rs:421-434 blocks::RenderError::fmt [rules: display-as-str]").
 
 def $ValueType.as_str :: arrow(adt(strata.kernel.blocks.ValueType, []), [], str).
-$ValueType.as_str(Self) := hole(str, "crates/kernel/src/blocks.rs:65").
+$ValueType.as_str(Str()) := hole(str, "crates/kernel/src/blocks.rs:67 Str").
+$ValueType.as_str(Int()) := hole(str, "crates/kernel/src/blocks.rs:68 Int").
+$ValueType.as_str(Bool()) := hole(str, "crates/kernel/src/blocks.rs:69 Bool").
+$ValueType.as_str(Time()) := hole(str, "crates/kernel/src/blocks.rs:70 Time").
 note $ValueType.as_str :: doc("rust crates/kernel/src/blocks.rs:65-72 blocks::ValueType::as_str -- The type as a body writes it.").
 
 def $ValueType.holds :: arrow(adt(strata.kernel.blocks.ValueType, []), [], arrow(adt(strata.types.Value, []), [], bool)).

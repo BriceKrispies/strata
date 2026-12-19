@@ -13,6 +13,11 @@ $hash_of(Value) := hole(str, "crates/kernel/src/canon.rs:49").
 note $hash_of :: doc("rust crates/kernel/src/canon.rs:49-51 canon::hash_of -- Lower-case hex SHA-256 of the canonical form.").
 
 def $write_canonical :: arrow(adt(strata.types.Json, []), [], arrow(str, [], str)).
-$write_canonical(Value, Out) := hole(str, "crates/kernel/src/canon.rs:18").
+$write_canonical(JNull(), Out) := hole(str, "crates/kernel/src/canon.rs:20 JNull").
+$write_canonical(JBool(V), Out) := hole(str, "crates/kernel/src/canon.rs:20 JBool").
+$write_canonical(JNum(V), Out) := hole(str, "crates/kernel/src/canon.rs:20 JNum").
+$write_canonical(JStr(V), Out) := hole(str, "crates/kernel/src/canon.rs:20 JStr").
+$write_canonical(JList(V), Out) := hole(str, "crates/kernel/src/canon.rs:20 JList").
+$write_canonical(JObject(V), Out) := hole(str, "crates/kernel/src/canon.rs:20 JObject").
 note $write_canonical :: doc("rust crates/kernel/src/canon.rs:18-46 canon::write_canonical [rules: mut-threading]").
 

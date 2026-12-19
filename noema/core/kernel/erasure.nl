@@ -20,7 +20,14 @@ $declared(Schema) := hole(array(adt(strata.kernel.erasure.Declared, [])), "crate
 note $declared :: doc("rust crates/kernel/src/erasure.rs:84-114 erasure::declared").
 
 def $empty_of :: arrow(adt(strata.types.FieldType, []), [], option(adt(strata.types.Value, []))).
-$empty_of(Ty) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/erasure.rs:195").
+$empty_of(Str()) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/erasure.rs:197 Str").
+$empty_of(Int()) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/erasure.rs:198 Int").
+$empty_of(Bool()) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/erasure.rs:199 Bool").
+$empty_of(Time()) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/erasure.rs:200 Time").
+$empty_of(Ref(Target, OnDelete)) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/erasure.rs:202 Ref").
+$empty_of(List(Value)) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/erasure.rs:201 List").
+$empty_of(File(MediaTypes, MaxBytes, Renditions)) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/erasure.rs:197 File").
+$empty_of(Language()) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/erasure.rs:202 Language").
 note $empty_of :: doc("rust crates/kernel/src/erasure.rs:195-204 erasure::empty_of -- The value a required personal field takes when it is erased, or `None` when its type has none.").
 
 def $erase_archived :: arrow(adt(strata.types.ObjectTypeDef, []), [], arrow(adt(strata.types.Record, []), [], arrow(adt(strata.types.PrincipalId, []), [], arrow(adt(strata.types.Timestamp, []), [], option(adt(strata.types.Record, [])))))).
@@ -32,11 +39,24 @@ $erase_record(Object, Record, Subject, Now) := hole(tuple(option(adt(strata.kern
 note $erase_record :: doc("rust crates/kernel/src/erasure.rs:226-289 erasure::erase_record -- Erase the subject from one record. Returns the change, if the record holds anything of the subject that can be erased, and a note for each personal field that cannot be (a required reference or language has no empty value to put in its place).").
 
 def $holds :: arrow(adt(strata.types.Value, []), [], arrow(adt(strata.types.PrincipalId, []), [], bool)).
-$holds(Value, Subject) := hole(bool, "crates/kernel/src/erasure.rs:186").
+$holds(Null(), Subject) := hole(bool, "crates/kernel/src/erasure.rs:190 Null").
+$holds(Bool(Value2), Subject) := hole(bool, "crates/kernel/src/erasure.rs:190 Bool").
+$holds(Int(Value2), Subject) := hole(bool, "crates/kernel/src/erasure.rs:190 Int").
+$holds(Str(Value2), Subject) := hole(bool, "crates/kernel/src/erasure.rs:188 Str").
+$holds(Time(Value2), Subject) := hole(bool, "crates/kernel/src/erasure.rs:190 Time").
+$holds(Ref(Value2), Subject) := hole(bool, "crates/kernel/src/erasure.rs:190 Ref").
+$holds(List(Value2), Subject) := hole(bool, "crates/kernel/src/erasure.rs:189 List").
 note $holds :: doc("rust crates/kernel/src/erasure.rs:186-192 erasure::holds").
 
 def $holds_text :: arrow(adt(strata.types.FieldType, []), [], bool).
-$holds_text(Ty) := hole(bool, "crates/kernel/src/erasure.rs:117").
+$holds_text(Str()) := hole(bool, "crates/kernel/src/erasure.rs:119 Str").
+$holds_text(Int()) := hole(bool, "crates/kernel/src/erasure.rs:121 Int").
+$holds_text(Bool()) := hole(bool, "crates/kernel/src/erasure.rs:121 Bool").
+$holds_text(Time()) := hole(bool, "crates/kernel/src/erasure.rs:121 Time").
+$holds_text(Ref(Target, OnDelete)) := hole(bool, "crates/kernel/src/erasure.rs:121 Ref").
+$holds_text(List(Value)) := hole(bool, "crates/kernel/src/erasure.rs:120 List").
+$holds_text(File(MediaTypes, MaxBytes, Renditions)) := hole(bool, "crates/kernel/src/erasure.rs:121 File").
+$holds_text(Language()) := hole(bool, "crates/kernel/src/erasure.rs:121 Language").
 note $holds_text :: doc("rust crates/kernel/src/erasure.rs:117-123 erasure::holds_text -- A field that holds a principal id: text, or a list of text.").
 
 def $is_subject_of :: arrow(adt(strata.types.FieldDef, []), [], arrow(adt(strata.types.Record, []), [], arrow(adt(strata.types.PrincipalId, []), [], bool))).

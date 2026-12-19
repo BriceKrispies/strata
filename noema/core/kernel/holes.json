@@ -92,7 +92,9 @@
     "layer": 0,
     "line": 190,
     "module": "agents",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "agents::policy_of",
     "scc": 6
   },
@@ -169,19 +171,6 @@
   },
   {
     "deps": [],
-    "end_line": 686,
-    "file": "crates/kernel/src/aggregates.rs",
-    "id": "strata.kernel.aggregates.groupable",
-    "kind": "fn",
-    "layer": 0,
-    "line": 676,
-    "module": "aggregates",
-    "rules": [],
-    "rust": "aggregates::groupable",
-    "scc": 12
-  },
-  {
-    "deps": [],
     "end_line": 128,
     "file": "crates/kernel/src/aggregates.rs",
     "id": "strata.kernel.aggregates.matches",
@@ -195,19 +184,6 @@
   },
   {
     "deps": [],
-    "end_line": 673,
-    "file": "crates/kernel/src/aggregates.rs",
-    "id": "strata.kernel.aggregates.orderable",
-    "kind": "fn",
-    "layer": 0,
-    "line": 671,
-    "module": "aggregates",
-    "rules": [],
-    "rust": "aggregates::orderable",
-    "scc": 14
-  },
-  {
-    "deps": [],
     "end_line": 141,
     "file": "crates/kernel/src/aggregates.rs",
     "id": "strata.kernel.aggregates.plain",
@@ -215,7 +191,9 @@
     "layer": 0,
     "line": 131,
     "module": "aggregates",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "aggregates::plain",
     "scc": 15
   },
@@ -297,7 +275,9 @@
     "layer": 0,
     "line": 49,
     "module": "approvals",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "approvals::Refusal::describe",
     "scc": 21
   },
@@ -364,7 +344,9 @@
     "layer": 0,
     "line": 83,
     "module": "audience",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "audience::AudienceClass::key",
     "scc": 26
   },
@@ -497,7 +479,9 @@
     "layer": 0,
     "line": 65,
     "module": "blocks",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "blocks::ValueType::as_str",
     "scc": 35
   },
@@ -575,7 +559,9 @@
     "layer": 0,
     "line": 37,
     "module": "bulk",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "bulk::BulkKind::name",
     "scc": 41
   },
@@ -718,7 +704,9 @@
     "layer": 0,
     "line": 42,
     "module": "composite",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "composite::rank",
     "scc": 51
   },
@@ -774,7 +762,9 @@
     "layer": 0,
     "line": 35,
     "module": "declared_types",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "declared_types::TypeKind::as_str",
     "scc": 55
   },
@@ -925,7 +915,9 @@
     "layer": 0,
     "line": 1295,
     "module": "definitions",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "definitions::step_id",
     "scc": 66
   },
@@ -938,7 +930,9 @@
     "layer": 0,
     "line": 224,
     "module": "definitions",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "definitions::step_outputs",
     "scc": 67
   },
@@ -977,7 +971,9 @@
     "layer": 0,
     "line": 415,
     "module": "dependencies",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "dependencies::ChangeClass::name",
     "scc": 70
   },
@@ -1128,19 +1124,6 @@
   },
   {
     "deps": [],
-    "end_line": 88,
-    "file": "crates/kernel/src/duties.rs",
-    "id": "strata.kernel.duties.is_separation_change",
-    "kind": "fn",
-    "layer": 0,
-    "line": 83,
-    "module": "duties",
-    "rules": [],
-    "rust": "duties::is_separation_change",
-    "scc": 81
-  },
-  {
-    "deps": [],
     "end_line": 75,
     "file": "crates/kernel/src/editor_rules.rs",
     "id": "strata.kernel.editor_rules.reads",
@@ -1149,6 +1132,7 @@
     "line": 45,
     "module": "editor_rules",
     "rules": [
+      "match-as-equations",
       "mut-threading"
     ],
     "rust": "editor_rules::reads",
@@ -1163,7 +1147,9 @@
     "layer": 0,
     "line": 32,
     "module": "editor_rules",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "editor_rules::shape",
     "scc": 83
   },
@@ -1192,7 +1178,9 @@
     "layer": 0,
     "line": 195,
     "module": "erasure",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "erasure::empty_of",
     "scc": 85
   },
@@ -1205,7 +1193,9 @@
     "layer": 0,
     "line": 117,
     "module": "erasure",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "erasure::holds_text",
     "scc": 86
   },
@@ -1268,19 +1258,6 @@
   },
   {
     "deps": [],
-    "end_line": 137,
-    "file": "crates/kernel/src/evolution.rs",
-    "id": "strata.kernel.evolution.has_left_inverse",
-    "kind": "fn",
-    "layer": 0,
-    "line": 130,
-    "module": "evolution",
-    "rules": [],
-    "rust": "evolution::has_left_inverse",
-    "scc": 91
-  },
-  {
-    "deps": [],
     "end_line": 166,
     "file": "crates/kernel/src/evolution.rs",
     "id": "strata.kernel.evolution.recode",
@@ -1329,7 +1306,9 @@
     "layer": 0,
     "line": 262,
     "module": "expr",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "expr::Scopes::row",
     "scc": 95
   },
@@ -1417,6 +1396,7 @@
     "line": 836,
     "module": "holds",
     "rules": [
+      "match-as-equations",
       "mut-threading"
     ],
     "rust": "holds::apply",
@@ -1431,22 +1411,11 @@
     "layer": 0,
     "line": 568,
     "module": "holds",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "holds::intent_name",
     "scc": 102
-  },
-  {
-    "deps": [],
-    "end_line": 833,
-    "file": "crates/kernel/src/holds.rs",
-    "id": "strata.kernel.holds.is_hold_change",
-    "kind": "fn",
-    "layer": 0,
-    "line": 828,
-    "module": "holds",
-    "rules": [],
-    "rust": "holds::is_hold_change",
-    "scc": 103
   },
   {
     "deps": [],
@@ -1470,7 +1439,9 @@
     "layer": 0,
     "line": 276,
     "module": "holds",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "holds::roles_touched",
     "scc": 105
   },
@@ -1556,7 +1527,8 @@
     "line": 17,
     "module": "intent",
     "rules": [
-      "extension-trait-as-functions"
+      "extension-trait-as-functions",
+      "match-as-equations"
     ],
     "rust": "intent::Intent::name",
     "scc": 111
@@ -1877,19 +1849,6 @@
     "rules": [],
     "rust": "ledger::empty_state",
     "scc": 133
-  },
-  {
-    "deps": [],
-    "end_line": 1279,
-    "file": "crates/kernel/src/ledger.rs",
-    "id": "strata.kernel.ledger.is_ledger_change",
-    "kind": "fn",
-    "layer": 0,
-    "line": 1271,
-    "module": "ledger",
-    "rules": [],
-    "rust": "ledger::is_ledger_change",
-    "scc": 134
   },
   {
     "deps": [],
@@ -3154,19 +3113,6 @@
   },
   {
     "deps": [],
-    "end_line": 56,
-    "file": "crates/kernel/src/object_meta.rs",
-    "id": "strata.kernel.object_meta.is_object_meta",
-    "kind": "fn",
-    "layer": 0,
-    "line": 41,
-    "module": "object_meta",
-    "rules": [],
-    "rust": "object_meta::is_object_meta",
-    "scc": 219
-  },
-  {
-    "deps": [],
     "end_line": 226,
     "file": "crates/kernel/src/object_meta.rs",
     "id": "strata.kernel.object_meta.subject_holds_text",
@@ -3174,7 +3120,9 @@
     "layer": 0,
     "line": 220,
     "module": "object_meta",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "object_meta::subject_holds_text",
     "scc": 220
   },
@@ -3343,7 +3291,9 @@
     "layer": 0,
     "line": 637,
     "module": "operations",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "operations::children",
     "scc": 232
   },
@@ -3356,7 +3306,9 @@
     "layer": 0,
     "line": 1936,
     "module": "operations",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "operations::known",
     "scc": 233
   },
@@ -3408,7 +3360,9 @@
     "layer": 0,
     "line": 113,
     "module": "operations",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "operations::result_of",
     "scc": 237
   },
@@ -3434,7 +3388,9 @@
     "layer": 0,
     "line": 669,
     "module": "operations",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "operations::scope_record",
     "scc": 239
   },
@@ -3510,19 +3466,6 @@
     "rules": [],
     "rust": "products::get",
     "scc": 244
-  },
-  {
-    "deps": [],
-    "end_line": 256,
-    "file": "crates/kernel/src/products.rs",
-    "id": "strata.kernel.products.is_product_change",
-    "kind": "fn",
-    "layer": 0,
-    "line": 251,
-    "module": "products",
-    "rules": [],
-    "rust": "products::is_product_change",
-    "scc": 245
   },
   {
     "deps": [],
@@ -3607,22 +3550,11 @@
     "layer": 0,
     "line": 135,
     "module": "query_plan",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "query_plan::PlanOrder::descending",
     "scc": 251
-  },
-  {
-    "deps": [],
-    "end_line": 174,
-    "file": "crates/kernel/src/query_plan.rs",
-    "id": "strata.kernel.query_plan.QueryPlan.is_scan",
-    "kind": "method",
-    "layer": 0,
-    "line": 172,
-    "module": "query_plan",
-    "rules": [],
-    "rust": "query_plan::QueryPlan::is_scan",
-    "scc": 252
   },
   {
     "deps": [],
@@ -3634,6 +3566,7 @@
     "line": 188,
     "module": "query_plan",
     "rules": [
+      "match-as-equations",
       "mut-threading"
     ],
     "rust": "query_plan::conjuncts",
@@ -3661,7 +3594,9 @@
     "layer": 0,
     "line": 199,
     "module": "query_plan",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "query_plan::field_of",
     "scc": 255
   },
@@ -3674,7 +3609,9 @@
     "layer": 0,
     "line": 221,
     "module": "query_plan",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "query_plan::flip",
     "scc": 256
   },
@@ -3688,6 +3625,7 @@
     "line": 1266,
     "module": "query_plan",
     "rules": [
+      "match-as-equations",
       "mut-threading"
     ],
     "rust": "query_plan::followed",
@@ -3721,19 +3659,6 @@
   },
   {
     "deps": [],
-    "end_line": 2108,
-    "file": "crates/kernel/src/query_plan.rs",
-    "id": "strata.kernel.query_plan.lacks",
-    "kind": "fn",
-    "layer": 0,
-    "line": 2100,
-    "module": "query_plan",
-    "rules": [],
-    "rust": "query_plan::lacks",
-    "scc": 260
-  },
-  {
-    "deps": [],
     "end_line": 946,
     "file": "crates/kernel/src/query_plan.rs",
     "id": "strata.kernel.query_plan.operand_value",
@@ -3760,19 +3685,6 @@
   },
   {
     "deps": [],
-    "end_line": 292,
-    "file": "crates/kernel/src/query_plan.rs",
-    "id": "strata.kernel.query_plan.rangeable",
-    "kind": "fn",
-    "layer": 0,
-    "line": 290,
-    "module": "query_plan",
-    "rules": [],
-    "rust": "query_plan::rangeable",
-    "scc": 263
-  },
-  {
-    "deps": [],
     "end_line": 209,
     "file": "crates/kernel/src/query_plan.rs",
     "id": "strata.kernel.query_plan.scalar",
@@ -3793,7 +3705,9 @@
     "layer": 0,
     "line": 2146,
     "module": "query_plan",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "query_plan::stat_values",
     "scc": 265
   },
@@ -3806,7 +3720,9 @@
     "layer": 0,
     "line": 987,
     "module": "query_plan",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "query_plan::tighter_lower",
     "scc": 266
   },
@@ -3819,7 +3735,9 @@
     "layer": 0,
     "line": 1001,
     "module": "query_plan",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "query_plan::tighter_upper",
     "scc": 267
   },
@@ -3918,19 +3836,6 @@
   },
   {
     "deps": [],
-    "end_line": 58,
-    "file": "crates/kernel/src/rewrite.rs",
-    "id": "strata.kernel.rewrite.is_rewriting",
-    "kind": "fn",
-    "layer": 0,
-    "line": 53,
-    "module": "rewrite",
-    "rules": [],
-    "rust": "rewrite::is_rewriting",
-    "scc": 275
-  },
-  {
-    "deps": [],
     "end_line": 197,
     "file": "crates/kernel/src/rewrite.rs",
     "id": "strata.kernel.rewrite.moved_def",
@@ -3977,7 +3882,9 @@
     "layer": 0,
     "line": 229,
     "module": "rules",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "rules::describe_grant",
     "scc": 279
   },
@@ -4004,7 +3911,8 @@
     "line": 32,
     "module": "schema",
     "rules": [
-      "extension-trait-as-functions"
+      "extension-trait-as-functions",
+      "match-as-equations"
     ],
     "rust": "schema::ObjectAction::action",
     "scc": 281
@@ -4019,7 +3927,8 @@
     "line": 41,
     "module": "schema",
     "rules": [
-      "extension-trait-as-functions"
+      "extension-trait-as-functions",
+      "match-as-equations"
     ],
     "rust": "schema::ObjectAction::of",
     "scc": 282
@@ -4034,7 +3943,8 @@
     "line": 59,
     "module": "schema",
     "rules": [
-      "extension-trait-as-functions"
+      "extension-trait-as-functions",
+      "match-as-equations"
     ],
     "rust": "schema::Permission::grants",
     "scc": 283
@@ -4172,7 +4082,9 @@
     "layer": 0,
     "line": 705,
     "module": "schema",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "schema::mentions_field",
     "scc": 292
   },
@@ -4357,19 +4269,6 @@
   },
   {
     "deps": [],
-    "end_line": 126,
-    "file": "crates/kernel/src/search.rs",
-    "id": "strata.kernel.search.is_search",
-    "kind": "fn",
-    "layer": 0,
-    "line": 121,
-    "module": "search",
-    "rules": [],
-    "rust": "search::is_search",
-    "scc": 305
-  },
-  {
-    "deps": [],
     "end_line": 606,
     "file": "crates/kernel/src/search.rs",
     "id": "strata.kernel.search.position",
@@ -4390,7 +4289,9 @@
     "layer": 0,
     "line": 92,
     "module": "search",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "search::text_like",
     "scc": 307
   },
@@ -4487,7 +4388,9 @@
     "layer": 0,
     "line": 171,
     "module": "segments",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "segments::BatchScope::key",
     "scc": 314
   },
@@ -4922,7 +4825,9 @@
     "layer": 0,
     "line": 1420,
     "module": "segments",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "segments::number",
     "scc": 344
   },
@@ -4948,7 +4853,9 @@
     "layer": 0,
     "line": 645,
     "module": "segments",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "segments::reads_now",
     "scc": 346
   },
@@ -5156,19 +5063,6 @@
   },
   {
     "deps": [],
-    "end_line": 784,
-    "file": "crates/kernel/src/settings.rs",
-    "id": "strata.kernel.settings.is_setting_change",
-    "kind": "fn",
-    "layer": 0,
-    "line": 779,
-    "module": "settings",
-    "rules": [],
-    "rust": "settings::is_setting_change",
-    "scc": 361
-  },
-  {
-    "deps": [],
     "end_line": 210,
     "file": "crates/kernel/src/settings.rs",
     "id": "strata.kernel.settings.override_key",
@@ -5202,7 +5096,9 @@
     "layer": 0,
     "line": 137,
     "module": "settings",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "settings::rank",
     "scc": 364
   },
@@ -5229,7 +5125,8 @@
     "line": 69,
     "module": "state",
     "rules": [
-      "extension-trait-as-functions"
+      "extension-trait-as-functions",
+      "match-as-equations"
     ],
     "rust": "state::Coverage::covers",
     "scc": 366
@@ -5558,19 +5455,6 @@
   },
   {
     "deps": [],
-    "end_line": 49,
-    "file": "crates/kernel/src/templates.rs",
-    "id": "strata.kernel.templates.is_template_change",
-    "kind": "fn",
-    "layer": 0,
-    "line": 39,
-    "module": "templates",
-    "rules": [],
-    "rust": "templates::is_template_change",
-    "scc": 390
-  },
-  {
-    "deps": [],
     "end_line": 296,
     "file": "crates/kernel/src/templates.rs",
     "id": "strata.kernel.templates.list",
@@ -5720,6 +5604,7 @@
     "line": 301,
     "module": "triggers",
     "rules": [
+      "match-as-equations",
       "mut-threading"
     ],
     "rust": "triggers::reads",
@@ -5750,7 +5635,8 @@
     "line": 182,
     "module": "types",
     "rules": [
-      "extension-trait-as-functions"
+      "extension-trait-as-functions",
+      "match-as-equations"
     ],
     "rust": "types::FieldType::name",
     "scc": 403
@@ -5765,7 +5651,8 @@
     "line": 195,
     "module": "types",
     "rules": [
-      "extension-trait-as-functions"
+      "extension-trait-as-functions",
+      "match-as-equations"
     ],
     "rust": "types::FieldType::ref_target",
     "scc": 404
@@ -5780,25 +5667,11 @@
     "line": 134,
     "module": "types",
     "rules": [
-      "extension-trait-as-functions"
+      "extension-trait-as-functions",
+      "match-as-equations"
     ],
     "rust": "types::Value::as_str",
     "scc": 405
-  },
-  {
-    "deps": [],
-    "end_line": 132,
-    "file": "crates/kernel/src/types.rs",
-    "id": "strata.kernel.types.Value.is_null",
-    "kind": "method",
-    "layer": 0,
-    "line": 130,
-    "module": "types",
-    "rules": [
-      "extension-trait-as-functions"
-    ],
-    "rust": "types::Value::is_null",
-    "scc": 406
   },
   {
     "deps": [],
@@ -5810,7 +5683,8 @@
     "line": 141,
     "module": "types",
     "rules": [
-      "extension-trait-as-functions"
+      "extension-trait-as-functions",
+      "match-as-equations"
     ],
     "rust": "types::Value::kind",
     "scc": 407
@@ -5850,7 +5724,9 @@
     "layer": 0,
     "line": 208,
     "module": "types",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "types::refs_in",
     "scc": 410
   },
@@ -5938,19 +5814,6 @@
     "rules": [],
     "rust": "ui::is_name",
     "scc": 416
-  },
-  {
-    "deps": [],
-    "end_line": 55,
-    "file": "crates/kernel/src/ui.rs",
-    "id": "strata.kernel.ui.is_ui_change",
-    "kind": "fn",
-    "layer": 0,
-    "line": 50,
-    "module": "ui",
-    "rules": [],
-    "rust": "ui::is_ui_change",
-    "scc": 417
   },
   {
     "deps": [],
@@ -6076,7 +5939,9 @@
     "layer": 1,
     "line": 227,
     "module": "agents",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "agents::setting_capability",
     "scc": 425
   },
@@ -6575,7 +6440,9 @@
     "layer": 1,
     "line": 186,
     "module": "erasure",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "erasure::holds",
     "scc": 457
   },
@@ -6852,7 +6719,9 @@
     "layer": 1,
     "line": 70,
     "module": "ledger_expiry",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "ledger_expiry::shift_periods",
     "scc": 474
   },
@@ -6953,6 +6822,7 @@
     "line": 61,
     "module": "object_meta",
     "rules": [
+      "match-as-equations",
       "mut-threading"
     ],
     "rust": "object_meta::apply",
@@ -7379,7 +7249,9 @@
     "layer": 1,
     "line": 447,
     "module": "rules",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "rules::describe_role_power",
     "scc": 507
   },
@@ -7411,7 +7283,9 @@
     "layer": 1,
     "line": 377,
     "module": "rules",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "rules::powers_added",
     "scc": 509
   },
@@ -7509,6 +7383,7 @@
     "line": 132,
     "module": "search",
     "rules": [
+      "match-as-equations",
       "mut-threading"
     ],
     "rust": "search::apply",
@@ -7623,7 +7498,9 @@
     "layer": 1,
     "line": 680,
     "module": "segments",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "segments::affine",
     "scc": 522
   },
@@ -7796,7 +7673,9 @@
     "layer": 1,
     "line": 393,
     "module": "settings",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "settings::write_capability",
     "scc": 533
   },
@@ -7829,6 +7708,7 @@
     "line": 260,
     "module": "subject_export",
     "rules": [
+      "match-as-equations",
       "mut-threading"
     ],
     "rust": "subject_export::collect",
@@ -8546,6 +8426,7 @@
     "line": 92,
     "module": "duties",
     "rules": [
+      "match-as-equations",
       "mut-threading"
     ],
     "rust": "duties::apply",
@@ -9052,7 +8933,9 @@
     "layer": 2,
     "line": 231,
     "module": "query_plan",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "query_plan::atom_of",
     "scc": 609
   },
@@ -9134,7 +9017,9 @@
     "layer": 2,
     "line": 122,
     "module": "rewrite",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "rewrite::check",
     "scc": 614
   },
@@ -9150,7 +9035,8 @@
     "line": 62,
     "module": "rewrite",
     "rules": [
-      "alias-expanded"
+      "alias-expanded",
+      "match-as-equations"
     ],
     "rust": "rewrite::new_cells",
     "scc": 615
@@ -9184,7 +9070,9 @@
     "layer": 2,
     "line": 234,
     "module": "search",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "search::field_tokens",
     "scc": 617
   },
@@ -9200,7 +9088,9 @@
     "layer": 2,
     "line": 693,
     "module": "segments",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "segments::indexable",
     "scc": 618
   },
@@ -9249,7 +9139,9 @@
     "layer": 2,
     "line": 126,
     "module": "settings",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "settings::platform_value_problem",
     "scc": 621
   },
@@ -9925,6 +9817,7 @@
     "line": 118,
     "module": "dependencies",
     "rules": [
+      "match-as-equations",
       "mut-threading"
     ],
     "rust": "dependencies::Reads::expr",
@@ -10561,7 +10454,9 @@
     "layer": 7,
     "line": 52,
     "module": "expr",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "expr::first_missing",
     "scc": 691
   },
@@ -11072,6 +10967,7 @@
     "line": 18,
     "module": "canon",
     "rules": [
+      "match-as-equations",
       "mut-threading"
     ],
     "rust": "canon::write_canonical",
@@ -11618,7 +11514,9 @@
     "layer": 13,
     "line": 181,
     "module": "rules",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "rules::roles_of",
     "scc": 745
   },
@@ -13027,7 +12925,9 @@
     "layer": 17,
     "line": 423,
     "module": "rules",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "rules::holds_role_power",
     "scc": 819
   },
@@ -13090,7 +12990,9 @@
     "layer": 17,
     "line": 721,
     "module": "settings",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "settings::allowed_problem",
     "scc": 822
   },
@@ -14082,7 +13984,9 @@
     "layer": 21,
     "line": 150,
     "module": "holds",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "holds::intent_of",
     "scc": 866
   },
@@ -15263,6 +15167,7 @@
     "line": 739,
     "module": "segments",
     "rules": [
+      "match-as-equations",
       "mut-threading"
     ],
     "rust": "segments::walk",
@@ -16030,6 +15935,7 @@
     "line": 663,
     "module": "settings",
     "rules": [
+      "match-as-equations",
       "mut-threading"
     ],
     "rust": "settings::allowed_definition_problems",
@@ -16209,6 +16115,7 @@
     "line": 539,
     "module": "definitions",
     "rules": [
+      "match-as-equations",
       "mut-threading"
     ],
     "rust": "definitions::action_problems",
@@ -16241,6 +16148,7 @@
     "line": 127,
     "module": "definitions",
     "rules": [
+      "match-as-equations",
       "mut-threading"
     ],
     "rust": "definitions::event_reference_problems",
@@ -17497,7 +17405,9 @@
     "layer": 28,
     "line": 600,
     "module": "query_plan",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "query_plan::describe",
     "scc": 982
   },
@@ -17922,7 +17832,9 @@
     "layer": 30,
     "line": 1112,
     "module": "query_plan",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "query_plan::stream_start",
     "scc": 1003
   },
@@ -18042,7 +17954,9 @@
     "layer": 31,
     "line": 2248,
     "module": "query_plan",
-    "rules": [],
+    "rules": [
+      "match-as-equations"
+    ],
     "rust": "query_plan::chosen_plan",
     "scc": 1010
   },
@@ -18670,6 +18584,7 @@
     "line": 902,
     "module": "operations",
     "rules": [
+      "match-as-equations",
       "mut-threading"
     ],
     "rust": "operations::Run::step",

@@ -53,7 +53,33 @@ $matches(On, Body) := hole(bool, "crates/kernel/src/triggers.rs:147").
 note $matches :: doc("rust crates/kernel/src/triggers.rs:147-172 triggers::matches -- Whether a trigger's event matches a domain event (D-6522, D-7200): the kind and the object type and, for record-updated naming a transition, a transition the update fired (D-7203). The other trigger events come from engines outside the kernel and match no kernel event; a ledger-posted trigger matches the entry posted to a ledger unit it names (D-6523).").
 
 def $reads :: arrow(adt(strata.types.Expr, []), [], arrow(array(adt(strata.kernel.triggers.Reads, [])), [], array(adt(strata.kernel.triggers.Reads, [])))).
-$reads(Expr, Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:301").
+$reads(Lit(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:307 Lit").
+$reads(Var(Scope, Field), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:303 Var").
+$reads(Through(Scope, Reference, Field), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:304 Through").
+$reads(Param(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:307 Param").
+$reads(Now(), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:307 Now").
+$reads(Principal(), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:307 Principal").
+$reads(HasRole(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:307 HasRole").
+$reads(Not(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:316 Not").
+$reads(And(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:317 And").
+$reads(Or(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:317 Or").
+$reads(Cmp(Op, Left, Right), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:334 Cmp").
+$reads(In(Item, List), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:334 In").
+$reads(IsNull(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:316 IsNull").
+$reads(Len(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:316 Len").
+$reads(Lower(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:316 Lower").
+$reads(Contains(Haystack, Needle), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:334 Contains").
+$reads(StartsWith(Text, Prefix), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:334 StartsWith").
+$reads(IsSlug(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:316 IsSlug").
+$reads(Graphemes(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:316 Graphemes").
+$reads(IsEmoji(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:316 IsEmoji").
+$reads(AncestorOf(X, Y, Object, Via), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:322 AncestorOf").
+$reads(If(Condition, Then, Else), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:338 If").
+$reads(Arith(Op, Left, Right), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:334 Arith").
+$reads(MsBetween(From, To), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:334 MsBetween").
+$reads(Duration(Unit, Amount), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:316 Duration").
+$reads(Concat(Left, Right), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:334 Concat").
+$reads(Text(Value), Out) := hole(array(adt(strata.kernel.triggers.Reads, [])), "crates/kernel/src/triggers.rs:316 Text").
 note $reads :: doc("rust crates/kernel/src/triggers.rs:301-344 triggers::reads [rules: mut-threading] -- Every field an expression reads, in the order it is written.").
 
 def $scopes :: arrow(adt(strata.kernel.rules.Lookup, []), [], arrow(adt(strata.types.Principal, []), [], arrow(adt(strata.types.Timestamp, []), [], arrow(adt(strata.types.EventBody, []), [], adt(strata.types.Result, [option(adt(strata.kernel.triggers.Scopes, [])), adt(strata.types.DomainError, [])]))))).

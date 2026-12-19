@@ -73,6 +73,9 @@ $refuse_with(Kind, Rule, Message) := hole(adt(strata.types.DomainError, []), "cr
 note $refuse_with :: doc("rust crates/kernel/src/ledger_expiry.rs:202-205 ledger_expiry::refuse_with [rules: into-string-as-str]").
 
 def $shift_periods :: arrow(adt(strata.types.LedgerPeriod, []), [], arrow(adt(strata.types.Timestamp, []), [], arrow(i64, [], adt(strata.types.Timestamp, [])))).
-$shift_periods(Period, Start, N) := hole(adt(strata.types.Timestamp, []), "crates/kernel/src/ledger_expiry.rs:70").
+$shift_periods(Hour(), Start, N) := hole(adt(strata.types.Timestamp, []), "crates/kernel/src/ledger_expiry.rs:72 Hour").
+$shift_periods(Day(), Start, N) := hole(adt(strata.types.Timestamp, []), "crates/kernel/src/ledger_expiry.rs:73 Day").
+$shift_periods(Week(), Start, N) := hole(adt(strata.types.Timestamp, []), "crates/kernel/src/ledger_expiry.rs:74 Week").
+$shift_periods(Month(), Start, N) := hole(adt(strata.types.Timestamp, []), "crates/kernel/src/ledger_expiry.rs:75 Month").
 note $shift_periods :: doc("rust crates/kernel/src/ledger_expiry.rs:70-83 ledger_expiry::shift_periods -- The start of the period that lies `n` periods from the period that starts at `start`; `n` may be negative. Weeks start on Monday and months are calendar months, in UTC.").
 

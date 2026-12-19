@@ -33,6 +33,9 @@ changes. The language: `../noema/docs/noema-lang.md` (the card) and
   wave 1's one wrong fill swapped `Str` and `Int` this way. Prefer one equation per constructor,
   which names each one. A `_` alternative cannot be mixed with constructor patterns
   (`pattern_shape`), so every constructor is listed.
+- A hole whose Rust body is a `match` on a parameter is already split into one equation per
+  constructor (rule `match-as-equations`): fill each right-hand side from the Rust arm its reason
+  names, and keep the equation heads as they are.
 - 128-bit literals take two 64-bit words, low word first: `lit(i128(Lo, Hi))`. For a small value,
   `prim(iOfInt(i128), [lit(int(N))])` also works.
 - Equality and order of any closed type: `app(app(eq(T), A), B)`, `app(app(cmp(T), A), B)`.

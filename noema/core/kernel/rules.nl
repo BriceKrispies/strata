@@ -70,11 +70,13 @@ $constraint_breaks(Lookup, Object, Candidate, Principal, Now) := hole(adt(strata
 note $constraint_breaks :: doc("rust crates/kernel/src/rules.rs:1020-1052 rules::constraint_breaks -- Whether one constraint of `object` fails on `candidate`: a constraint that is `false` or cannot be evaluated (WG-5664). `null` and `true` do not fail. This is the test a delete applies to each record its clearing of a set-null reference rewrites: the delete is refused rather than leave a stored record violating a constraint. A missing record that the snapshot does not cover is the need it names, as in [`validate_record`].").
 
 def $describe_grant :: arrow(adt(strata.types.Grant, []), [], str).
-$describe_grant(Grant) := hole(str, "crates/kernel/src/rules.rs:229").
+$describe_grant(Capability(Value)) := hole(str, "crates/kernel/src/rules.rs:231 Capability").
+$describe_grant(Object(Object, Action)) := hole(str, "crates/kernel/src/rules.rs:232 Object").
 note $describe_grant :: doc("rust crates/kernel/src/rules.rs:229-237 rules::describe_grant -- A grant as a sentence fragment: `capability <name>` or `<object>:<verb>`.").
 
 def $describe_role_power :: arrow(adt(strata.kernel.rules.RolePower, []), [], str).
-$describe_role_power(Power) := hole(str, "crates/kernel/src/rules.rs:447").
+$describe_role_power(Grant(F1)) := hole(str, "crates/kernel/src/rules.rs:449 Grant").
+$describe_role_power(Policy(Policy, Action, Resource, Condition)) := hole(str, "crates/kernel/src/rules.rs:455 Policy").
 note $describe_role_power :: doc("rust crates/kernel/src/rules.rs:447-457 rules::describe_role_power -- A role power as a sentence fragment: `capability <name>`, `<object>:<verb>`, or the policy that gives it with its action and resource.").
 
 def $effective_permissions :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.Principal, []), [], set(adt(strata.types.Grant, [])))).
@@ -98,7 +100,8 @@ $holds_power(Tenant, Principal, Action, Resource) := hole(bool, "crates/kernel/s
 note $holds_power :: doc("rust crates/kernel/src/rules.rs:281-288 rules::holds_power -- Whether `principal` holds `action` on `resource` without a condition: the owner does, a role permission on the object type gives it, and so does a policy of one of its roles that names the action, reaches the resource and has no condition. What a tenant operation's steps use must be held this way by its definer (D-6547).").
 
 def $holds_role_power :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.Principal, []), [], arrow(adt(strata.kernel.rules.RolePower, []), [], bool))).
-$holds_role_power(Tenant, Principal, Power) := hole(bool, "crates/kernel/src/rules.rs:423").
+$holds_role_power(Tenant, Principal, Grant(F1)) := hole(bool, "crates/kernel/src/rules.rs:425 Grant").
+$holds_role_power(Tenant, Principal, Policy(Policy, Action, Resource, Condition)) := hole(bool, "crates/kernel/src/rules.rs:441 Policy").
 note $holds_role_power :: doc("rust crates/kernel/src/rules.rs:423-443 rules::holds_role_power -- Whether `principal` holds one power: a capability or an object permission, as a role grants it (through its permissions, or through a policy without a condition), or a policy power under its condition. The owner holds every power.").
 
 def $insufficient :: arrow(adt(strata.types.StateNeed, []), [], adt(strata.types.DomainError, [])).
@@ -134,7 +137,68 @@ $owners_of(Tenant) := hole(set(adt(strata.types.PrincipalId, [])), "crates/kerne
 note $owners_of :: doc("rust crates/kernel/src/rules.rs:166-176 rules::owners_of -- The principals who hold the `owner` role in effect, directly or through a team (ADM-1081, ADM-1624): what a path that disables an owner outside the kernel counts.").
 
 def $powers_added :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.SchemaChange, []), [], array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))))).
-$powers_added(Schema, Change) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:377").
+$powers_added(Schema, DefineObject(Id, Label)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 DefineObject").
+$powers_added(Schema, DefineField(Object, Field)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 DefineField").
+$powers_added(Schema, DefineRelationship(Object, Field, Label, Target, OnDelete, Required)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 DefineRelationship").
+$powers_added(Schema, RemoveField(Object, Field)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RemoveField").
+$powers_added(Schema, DefineConstraint(Object, Constraint)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 DefineConstraint").
+$powers_added(Schema, RemoveConstraint(Object, Constraint)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RemoveConstraint").
+$powers_added(Schema, DefineRole(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 DefineRole").
+$powers_added(Schema, DefineRolePermissions(Role, Permissions)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:379 DefineRolePermissions").
+$powers_added(Schema, DefinePolicy(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:391 DefinePolicy").
+$powers_added(Schema, RemovePolicy(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RemovePolicy").
+$powers_added(Schema, DefineWorkflow(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 DefineWorkflow").
+$powers_added(Schema, RemoveWorkflow(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RemoveWorkflow").
+$powers_added(Schema, DefineQuery(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 DefineQuery").
+$powers_added(Schema, RemoveQuery(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RemoveQuery").
+$powers_added(Schema, DefineView(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 DefineView").
+$powers_added(Schema, RemoveView(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RemoveView").
+$powers_added(Schema, DefineTrigger(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 DefineTrigger").
+$powers_added(Schema, RemoveTrigger(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RemoveTrigger").
+$powers_added(Schema, DefineAutomation(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 DefineAutomation").
+$powers_added(Schema, RemoveAutomation(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RemoveAutomation").
+$powers_added(Schema, DefineOperation(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 DefineOperation").
+$powers_added(Schema, RemoveOperation(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RemoveOperation").
+$powers_added(Schema, DefineUnique(Object, Unique)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 DefineUnique").
+$powers_added(Schema, RemoveUnique(Object, Unique)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RemoveUnique").
+$powers_added(Schema, DefineSetting(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 DefineSetting").
+$powers_added(Schema, RemoveSetting(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RemoveSetting").
+$powers_added(Schema, DefineCapability(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 DefineCapability").
+$powers_added(Schema, RemoveCapability(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RemoveCapability").
+$powers_added(Schema, DeclareLedgerUnit(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 DeclareLedgerUnit").
+$powers_added(Schema, DeclareLedgerPool(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 DeclareLedgerPool").
+$powers_added(Schema, SetLedgerLimit(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 SetLedgerLimit").
+$powers_added(Schema, RemoveLedgerDefinition(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RemoveLedgerDefinition").
+$powers_added(Schema, SetRetention(Object, Retention)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 SetRetention").
+$powers_added(Schema, ClearRetention(Object)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 ClearRetention").
+$powers_added(Schema, SetPublication(Object, Publication)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 SetPublication").
+$powers_added(Schema, ClearPublication(Object)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 ClearPublication").
+$powers_added(Schema, SetLanguageField(Object, Field)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 SetLanguageField").
+$powers_added(Schema, ClearLanguageField(Object)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 ClearLanguageField").
+$powers_added(Schema, SetTranslationGroup(Object, Field)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 SetTranslationGroup").
+$powers_added(Schema, ClearTranslationGroup(Object)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 ClearTranslationGroup").
+$powers_added(Schema, RemoveObject(Id, DeleteRecords)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RemoveObject").
+$powers_added(Schema, RemoveRole(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RemoveRole").
+$powers_added(Schema, DefineMailTemplate(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 DefineMailTemplate").
+$powers_added(Schema, RemoveMailTemplate(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RemoveMailTemplate").
+$powers_added(Schema, DefineNoticeTemplate(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 DefineNoticeTemplate").
+$powers_added(Schema, RemoveNoticeTemplate(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RemoveNoticeTemplate").
+$powers_added(Schema, DefineToken(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 DefineToken").
+$powers_added(Schema, RemoveToken(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RemoveToken").
+$powers_added(Schema, RecordProduct(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RecordProduct").
+$powers_added(Schema, RemoveProduct(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RemoveProduct").
+$powers_added(Schema, SetSearchable(Object, Fields)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 SetSearchable").
+$powers_added(Schema, ClearSearchable(Object)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 ClearSearchable").
+$powers_added(Schema, SetAppendOnly(Object)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 SetAppendOnly").
+$powers_added(Schema, RenameField(Object, From, To)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RenameField").
+$powers_added(Schema, MoveField(Object, Field, Via, ToField)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 MoveField").
+$powers_added(Schema, RetypeField(Object, Field, Ty, Encode, Decode, DeprecationEnds)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RetypeField").
+$powers_added(Schema, DefineUiElement(Id, Element)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 DefineUiElement").
+$powers_added(Schema, RemoveUiElement(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RemoveUiElement").
+$powers_added(Schema, DefineHoldRule(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 DefineHoldRule").
+$powers_added(Schema, RemoveHoldRule(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RemoveHoldRule").
+$powers_added(Schema, DefineSeparation(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 DefineSeparation").
+$powers_added(Schema, RemoveSeparation(Value)) := hole(array(tuple(adt(strata.types.RoleId, []), adt(strata.kernel.rules.RolePower, []))), "crates/kernel/src/rules.rs:416 RemoveSeparation").
 note $powers_added :: doc("rust crates/kernel/src/rules.rs:377-418 rules::powers_added -- The powers a schema change adds to the roles it names, each with its role. A permission the role already grants, and a policy power the same policy already gives the same role, is not added again. A change that names no role adds nothing here.").
 
 def $resource_covers :: arrow(adt(strata.types.Resource, []), [], arrow(adt(strata.types.Resource, []), [], bool)).
@@ -146,7 +210,9 @@ $role_capabilities(Schema, Role) := hole(set(str), "crates/kernel/src/rules.rs:4
 note $role_capabilities :: doc("rust crates/kernel/src/rules.rs:461-470 rules::role_capabilities -- The capabilities a role names among its permissions: its capability strings, and nothing of its object-type permissions.").
 
 def $roles_of :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.Principal, []), [], set(adt(strata.types.RoleId, [])))).
-$roles_of(Tenant, Principal) := hole(set(adt(strata.types.RoleId, [])), "crates/kernel/src/rules.rs:181").
+$roles_of(Tenant, System()) := hole(set(adt(strata.types.RoleId, [])), "crates/kernel/src/rules.rs:183 System").
+$roles_of(Tenant, Anonymous()) := hole(set(adt(strata.types.RoleId, [])), "crates/kernel/src/rules.rs:184 Anonymous").
+$roles_of(Tenant, User(Value)) := hole(set(adt(strata.types.RoleId, [])), "crates/kernel/src/rules.rs:185 User").
 note $roles_of :: doc("rust crates/kernel/src/rules.rs:181-195 rules::roles_of -- The roles a principal holds in a tenant, directly or through a team. Everyone but the system holds `public`, except an automation principal, which holds the run-as roles of its automation and no other ([`crate::automation`]).").
 
 def $validate_record :: arrow(adt(strata.kernel.rules.Lookup, []), [], arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.ObjectTypeDef, []), [], arrow(adt(strata.types.Record, []), [], arrow(option(adt(strata.types.Record, [])), [], arrow(adt(strata.types.Principal, []), [], arrow(adt(strata.types.Timestamp, []), [], adt(strata.types.Result, [adt(strata.kernel.rules.Validation, []), adt(strata.types.DomainError, [])])))))))).

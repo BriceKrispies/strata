@@ -19,7 +19,21 @@ $LEDGER_POST(Unit) := hole(str, "crates/kernel/src/definitions.rs:39").
 note $LEDGER_POST :: doc("rust crates/kernel/src/definitions.rs:39-39 definitions::LEDGER_POST [rules: const-as-unit-arrow] -- The capability that a posting step of a tenant operation needs of its definer (D-6547).").
 
 def $action_problems :: arrow(adt(strata.types.TenantSchema, []), [], arrow(str, [], arrow(adt(strata.types.AutomationStep, []), [], arrow(adt(strata.kernel.expr.TypeEnv, []), [], arrow(array(str), [], array(str)))))).
-$action_problems(Schema, At, Action, Env, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:539").
+$action_problems(Schema, At, CreateRecord(Object, Fields), Env, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:547 CreateRecord").
+$action_problems(Schema, At, UpdateRecord(Object, Record, Fields), Env, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:554 UpdateRecord").
+$action_problems(Schema, At, DeleteRecord(Object, Record), Env, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:558 DeleteRecord").
+$action_problems(Schema, At, PostLedger(Owner, Unit, Amount, Reason), Env, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:567 PostLedger").
+$action_problems(Schema, At, SendMail(Template, To, Address, Segment, Category), Env, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:578 SendMail").
+$action_problems(Schema, At, CreateNotice(Template, To, Segment, Record), Env, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:604 CreateNotice").
+$action_problems(Schema, At, SendDigest(Category, Template, Since, Until, Recipient, Reference, IdempotencyKey), Env, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:596 SendDigest").
+$action_problems(Schema, At, CallWebhook(Subscription, Body), Env, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:622 CallWebhook").
+$action_problems(Schema, At, WaitFor(Duration), Env, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:627 WaitFor").
+$action_problems(Schema, At, WaitUntil(At2), Env, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:632 WaitUntil").
+$action_problems(Schema, At, Branch(Condition, Object, Record, Then, Else), Env, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:638 Branch").
+$action_problems(Schema, At, FanOut(Segment, Batch, Each), Env, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:665 FanOut").
+$action_problems(Schema, At, RequestApproval(Policy, Timeout, Approved, Refused), Env, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:671 RequestApproval").
+$action_problems(Schema, At, End(), Env, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:678 End").
+$action_problems(Schema, At, InvokeOperation(Operation, Inputs), Env, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:677 InvokeOperation").
 note $action_problems :: doc("rust crates/kernel/src/definitions.rs:539-680 definitions::action_problems [rules: mut-threading] -- The problems of one step's action at `at`, its expressions checked against `env` (no record fields) and, for a branch that names an object type, that type's fields.").
 
 def $all_steps :: arrow(array(adt(strata.types.TenantOperationStep, [])), [], array(adt(strata.types.TenantOperationStep, []))).
@@ -51,7 +65,16 @@ $event_params(Event) := hole(set(str), "crates/kernel/src/definitions.rs:163").
 note $event_params :: doc("rust crates/kernel/src/definitions.rs:163-189 definitions::event_params -- The parameters an event of this kind binds for a trigger condition (D-6523), beyond the record scopes a record event binds.").
 
 def $event_reference_problems :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.TriggerEvent, []), [], arrow(str, [], arrow(array(str), [], array(str))))).
-$event_reference_problems(Schema, Event, At, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:127").
+$event_reference_problems(Schema, RecordCreated(Object), At, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:151 RecordCreated").
+$event_reference_problems(Schema, RecordUpdated(Object, Transition), At, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:151 RecordUpdated").
+$event_reference_problems(Schema, RecordDeleted(Object), At, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:151 RecordDeleted").
+$event_reference_problems(Schema, SegmentEntered(Segment), At, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:139 SegmentEntered").
+$event_reference_problems(Schema, SegmentExited(Segment), At, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:139 SegmentExited").
+$event_reference_problems(Schema, LedgerPosted(Unit), At, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:142 LedgerPosted").
+$event_reference_problems(Schema, SettingChanged(Setting), At, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:134 SettingChanged").
+$event_reference_problems(Schema, ScheduleDue(Schedule), At, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:145 ScheduleDue").
+$event_reference_problems(Schema, InboundWebhook(Endpoint), At, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:151 InboundWebhook").
+$event_reference_problems(Schema, DeclaredEvent(Kind), At, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:154 DeclaredEvent").
 note $event_reference_problems :: doc("rust crates/kernel/src/definitions.rs:127-156 definitions::event_reference_problems [rules: mut-threading] -- The references a trigger's event makes to the settings of the schema and to what the kernel does not hold yet.").
 
 def $expr_nodes :: arrow(adt(strata.types.Expr, []), [], int).
@@ -119,11 +142,34 @@ $setting_write_problems(Schema, Sat, Setting, Level, Problems) := hole(array(str
 note $setting_write_problems :: doc("rust crates/kernel/src/definitions.rs:1235-1256 definitions::setting_write_problems [rules: mut-threading] -- The problems of a write-setting step (WG-5606): the setting is one the tenant defines, and the level the step writes at is one its definition allows, as the settings route reads the definition.").
 
 def $step_id :: arrow(adt(strata.types.TenantOperationStep, []), [], str).
-$step_id(Step) := hole(str, "crates/kernel/src/definitions.rs:1295").
+$step_id(CreateRecord(Id, Object, Fields)) := hole(str, "crates/kernel/src/definitions.rs:1306 CreateRecord").
+$step_id(UpdateRecord(Id, Object, Record, Fields)) := hole(str, "crates/kernel/src/definitions.rs:1306 UpdateRecord").
+$step_id(DeleteRecord(Id, Object, Record)) := hole(str, "crates/kernel/src/definitions.rs:1306 DeleteRecord").
+$step_id(PostLedger(Id, Owner, Unit, Scope, Amount, Reason, Reference)) := hole(str, "crates/kernel/src/definitions.rs:1306 PostLedger").
+$step_id(ReverseLedger(Id, Posting, Reference, Reason)) := hole(str, "crates/kernel/src/definitions.rs:1306 ReverseLedger").
+$step_id(PostLedgerTransaction(Id, Legs, Reason, Reference)) := hole(str, "crates/kernel/src/definitions.rs:1306 PostLedgerTransaction").
+$step_id(ReverseLedgerTransaction(Id, Transaction, Reference, Reason)) := hole(str, "crates/kernel/src/definitions.rs:1306 ReverseLedgerTransaction").
+$step_id(FindRecord(Id, Object, Predicate, Error)) := hole(str, "crates/kernel/src/definitions.rs:1306 FindRecord").
+$step_id(Branch(Id, Test, Matched, Unmatched)) := hole(str, "crates/kernel/src/definitions.rs:1306 Branch").
+$step_id(WriteSetting(Id, Setting, Level, Value)) := hole(str, "crates/kernel/src/definitions.rs:1306 WriteSetting").
 note $step_id :: doc("rust crates/kernel/src/definitions.rs:1295-1308 definitions::step_id -- The id of a step of a tenant operation.").
 
 def $step_outputs :: arrow(adt(strata.types.AutomationStep, []), [], array(str)).
-$step_outputs(Action) := hole(array(str), "crates/kernel/src/definitions.rs:224").
+$step_outputs(CreateRecord(Object, Fields)) := hole(array(str), "crates/kernel/src/definitions.rs:226 CreateRecord").
+$step_outputs(UpdateRecord(Object, Record, Fields)) := hole(array(str), "crates/kernel/src/definitions.rs:227 UpdateRecord").
+$step_outputs(DeleteRecord(Object, Record)) := hole(array(str), "crates/kernel/src/definitions.rs:228 DeleteRecord").
+$step_outputs(PostLedger(Owner, Unit, Amount, Reason)) := hole(array(str), "crates/kernel/src/definitions.rs:229 PostLedger").
+$step_outputs(SendMail(Template, To, Address, Segment, Category)) := hole(array(str), "crates/kernel/src/definitions.rs:230 SendMail").
+$step_outputs(CreateNotice(Template, To, Segment, Record)) := hole(array(str), "crates/kernel/src/definitions.rs:231 CreateNotice").
+$step_outputs(SendDigest(Category, Template, Since, Until, Recipient, Reference, IdempotencyKey)) := hole(array(str), "crates/kernel/src/definitions.rs:232 SendDigest").
+$step_outputs(CallWebhook(Subscription, Body)) := hole(array(str), "crates/kernel/src/definitions.rs:233 CallWebhook").
+$step_outputs(WaitFor(Duration)) := hole(array(str), "crates/kernel/src/definitions.rs:234 WaitFor").
+$step_outputs(WaitUntil(At)) := hole(array(str), "crates/kernel/src/definitions.rs:234 WaitUntil").
+$step_outputs(Branch(Condition, Object, Record, Then, Else)) := hole(array(str), "crates/kernel/src/definitions.rs:235 Branch").
+$step_outputs(FanOut(Segment, Batch, Each)) := hole(array(str), "crates/kernel/src/definitions.rs:236 FanOut").
+$step_outputs(RequestApproval(Policy, Timeout, Approved, Refused)) := hole(array(str), "crates/kernel/src/definitions.rs:237 RequestApproval").
+$step_outputs(End()) := hole(array(str), "crates/kernel/src/definitions.rs:239 End").
+$step_outputs(InvokeOperation(Operation, Inputs)) := hole(array(str), "crates/kernel/src/definitions.rs:238 InvokeOperation").
 note $step_outputs :: doc("rust crates/kernel/src/definitions.rs:224-241 definitions::step_outputs -- The output fields of a completed step of this kind (automation-step-result, WFL-1523).").
 
 def $steps_problems :: arrow(adt(strata.kernel.definitions.StepCheck, []), [], arrow(array(adt(strata.types.TenantOperationStep, [])), [], arrow(set(str), [], arrow(set(str), [], arrow(array(str), [], tuple(set(str), set(str), array(str))))))).

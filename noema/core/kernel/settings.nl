@@ -66,11 +66,15 @@ $all_definitions(Schema) := hole(array(adt(strata.types.SettingDef, [])), "crate
 note $all_definitions :: doc("rust crates/kernel/src/settings.rs:101-110 settings::all_definitions -- Every definition the tenant has, its own and the platform's that it does not shadow, in the order of the setting ids (WG-5600).").
 
 def $allowed_definition_problems :: arrow(str, [], arrow(adt(strata.types.SettingDef, []), [], arrow(adt(strata.types.SettingAllowed, []), [], arrow(array(str), [], array(str))))).
-$allowed_definition_problems(At, Def, Allowed, Problems) := hole(array(str), "crates/kernel/src/settings.rs:663").
+$allowed_definition_problems(At, Def, Closed(Values), Problems) := hole(array(str), "crates/kernel/src/settings.rs:670 Closed").
+$allowed_definition_problems(At, Def, Range(Min, Max), Problems) := hole(array(str), "crates/kernel/src/settings.rs:685 Range").
+$allowed_definition_problems(At, Def, Reference(Object), Problems) := hole(array(str), "crates/kernel/src/settings.rs:705 Reference").
 note $allowed_definition_problems :: doc("rust crates/kernel/src/settings.rs:663-714 settings::allowed_definition_problems [rules: mut-threading] -- The problems of the allowed values of a definition (WG-5600): a closed list holds values of the type and the default is one of them, a range is of whole numbers and holds the default, and a reference is of a whole-number type.").
 
 def $allowed_problem :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.Context, []), [], arrow(adt(strata.types.SettingAllowed, []), [], arrow(adt(strata.types.Value, []), [], option(tuple(adt(strata.types.ErrorKind, []), str, str)))))).
-$allowed_problem(Tenant, Ctx, Allowed, Value) := hole(option(tuple(adt(strata.types.ErrorKind, []), str, str)), "crates/kernel/src/settings.rs:721").
+$allowed_problem(Tenant, Ctx, Closed(Values), Value) := hole(option(tuple(adt(strata.types.ErrorKind, []), str, str)), "crates/kernel/src/settings.rs:728 Closed").
+$allowed_problem(Tenant, Ctx, Range(Min, Max), Value) := hole(option(tuple(adt(strata.types.ErrorKind, []), str, str)), "crates/kernel/src/settings.rs:735 Range").
+$allowed_problem(Tenant, Ctx, Reference(Object), Value) := hole(option(tuple(adt(strata.types.ErrorKind, []), str, str)), "crates/kernel/src/settings.rs:743 Reference").
 note $allowed_problem :: doc("rust crates/kernel/src/settings.rs:721-776 settings::allowed_problem -- Why a value is outside the values a setting allows, with the rule that refuses it and the message, or `None` (WG-5600). A closed list refuses a value that is not in it (`InvalidIntent`), a range one outside its bounds (`LimitExceeded`), and a reference one that names no record of the object type which the writer may read (`UnknownRecord`: a record that is missing and one that is hidden are refused alike, so the refusal reveals nothing).").
 
 def $apply_define :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.SettingDef, []), [], tuple(str, adt(strata.types.TenantSchema, [])))).
@@ -218,7 +222,13 @@ $platform_definitions(Unit) := prim(arrPush(adt(strata.types.SettingDef, [])), [
 note $platform_definitions :: doc("rust crates/kernel/src/settings.rs:77-97 settings::platform_definitions -- The definitions the platform owns (SET-005, WG-5600): every tenant has them whatever its own schema holds, a tenant's value at their levels is an override like any other, and a tenant cannot define a setting of the same name (SET-003).").
 
 def $platform_value_problem :: arrow(adt(strata.types.Value, []), [], option(str)).
-$platform_value_problem(Value) := hole(option(str), "crates/kernel/src/settings.rs:126").
+$platform_value_problem(Null()) := hole(option(str), "crates/kernel/src/settings.rs:129 Null").
+$platform_value_problem(Bool(Value2)) := hole(option(str), "crates/kernel/src/settings.rs:128 Bool").
+$platform_value_problem(Int(Value2)) := hole(option(str), "crates/kernel/src/settings.rs:128 Int").
+$platform_value_problem(Str(Value2)) := hole(option(str), "crates/kernel/src/settings.rs:128 Str").
+$platform_value_problem(Time(Value2)) := hole(option(str), "crates/kernel/src/settings.rs:129 Time").
+$platform_value_problem(Ref(Value2)) := hole(option(str), "crates/kernel/src/settings.rs:129 Ref").
+$platform_value_problem(List(Value2)) := hole(option(str), "crates/kernel/src/settings.rs:129 List").
 note $platform_value_problem :: doc("rust crates/kernel/src/settings.rs:126-134 settings::platform_value_problem -- Why a value may not be the platform level of a setting, or `None`: the platform's value is a flag, a whole number or text, and within the limits of a value (SET-021). Whether it is of the type of a tenant's definition is decided where the tenant's definition is read.").
 
 def $rank :: arrow(adt(strata.types.SettingLevel, []), [], u8).
@@ -290,7 +300,10 @@ $views_for(Tenant, Principal, Platform) := hole(array(adt(strata.kernel.settings
 note $views_for :: doc("rust crates/kernel/src/settings.rs:436-484 settings::views_for [rules: alias-expanded] -- Every setting the principal may see, with what the principal reads and may write (WG-5600). Only a signed-in person writes, and a level is writable when the definition opens it, it is not the platform's, and the principal holds its write capability.").
 
 def $write_capability :: arrow(adt(strata.types.SettingLevel, []), [], option(str)).
-$write_capability(Level) := hole(option(str), "crates/kernel/src/settings.rs:393").
+$write_capability(Platform()) := hole(option(str), "crates/kernel/src/settings.rs:395 Platform").
+$write_capability(Tenant()) := hole(option(str), "crates/kernel/src/settings.rs:396 Tenant").
+$write_capability(Team()) := hole(option(str), "crates/kernel/src/settings.rs:397 Team").
+$write_capability(Person()) := hole(option(str), "crates/kernel/src/settings.rs:398 Person").
 note $write_capability :: doc("rust crates/kernel/src/settings.rs:393-400 settings::write_capability -- The capability that writes at a level. The platform level has none: the control plane writes it (SET-030).").
 
 def $write_setting :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.Context, []), [], arrow(adt(strata.types.SettingId, []), [], arrow(adt(strata.types.SettingLevel, []), [], arrow(option(adt(strata.types.TeamId, [])), [], arrow(option(adt(strata.types.Value, [])), [], arrow(u64, [], adt(strata.types.Result, [adt(strata.kernel.settings.SettingDecision, []), adt(strata.types.DomainError, [])])))))))).

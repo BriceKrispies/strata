@@ -89,7 +89,9 @@ $BATCH(Unit) := hole(int, "crates/kernel/src/segments.rs:70").
 note $BATCH :: doc("rust crates/kernel/src/segments.rs:70-70 segments::BATCH [rules: const-as-unit-arrow, usize-as-int] -- The most persons one transaction evaluates for one segment (SEG-028, D-5026).").
 
 def $BatchScope.key :: arrow(adt(strata.kernel.segments.BatchScope, []), [], str).
-$BatchScope.key(Self) := hole(str, "crates/kernel/src/segments.rs:171").
+$BatchScope.key(All()) := hole(str, "crates/kernel/src/segments.rs:173 All").
+$BatchScope.key(Referencing(Field, Record)) := hole(str, "crates/kernel/src/segments.rs:174 Referencing").
+$BatchScope.key(Due()) := hole(str, "crates/kernel/src/segments.rs:175 Due").
 note $BatchScope.key :: doc("rust crates/kernel/src/segments.rs:171-177 segments::BatchScope::key -- The key of the continuation within its segment: one continuation a scope.").
 
 def $COUNT_SCAN_BOUND :: arrow(unit, [], int).
@@ -209,7 +211,33 @@ $SegmentWrite.merge(Self, Other) := hole(adt(strata.kernel.segments.SegmentWrite
 note $SegmentWrite.merge :: doc("rust crates/kernel/src/segments.rs:309-326 segments::SegmentWrite::merge [rules: mut-threading] -- Both writes, as one.").
 
 def $affine :: arrow(adt(strata.types.Expr, []), [], bool).
-$affine(Expr) := hole(bool, "crates/kernel/src/segments.rs:680").
+$affine(Lit(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 Lit").
+$affine(Var(Scope, Field)) := hole(bool, "crates/kernel/src/segments.rs:687 Var").
+$affine(Through(Scope, Reference, Field)) := hole(bool, "crates/kernel/src/segments.rs:687 Through").
+$affine(Param(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 Param").
+$affine(Now()) := hole(bool, "crates/kernel/src/segments.rs:682 Now").
+$affine(Principal()) := hole(bool, "crates/kernel/src/segments.rs:687 Principal").
+$affine(HasRole(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 HasRole").
+$affine(Not(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 Not").
+$affine(And(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 And").
+$affine(Or(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 Or").
+$affine(Cmp(Op, Left, Right)) := hole(bool, "crates/kernel/src/segments.rs:687 Cmp").
+$affine(In(Item, List)) := hole(bool, "crates/kernel/src/segments.rs:687 In").
+$affine(IsNull(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 IsNull").
+$affine(Len(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 Len").
+$affine(Lower(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 Lower").
+$affine(Contains(Haystack, Needle)) := hole(bool, "crates/kernel/src/segments.rs:687 Contains").
+$affine(StartsWith(Text, Prefix)) := hole(bool, "crates/kernel/src/segments.rs:687 StartsWith").
+$affine(IsSlug(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 IsSlug").
+$affine(Graphemes(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 Graphemes").
+$affine(IsEmoji(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 IsEmoji").
+$affine(AncestorOf(X, Y, Object, Via)) := hole(bool, "crates/kernel/src/segments.rs:687 AncestorOf").
+$affine(If(Condition, Then, Else)) := hole(bool, "crates/kernel/src/segments.rs:687 If").
+$affine(Arith(Op, Left, Right)) := hole(bool, "crates/kernel/src/segments.rs:683 Arith").
+$affine(MsBetween(From, To)) := hole(bool, "crates/kernel/src/segments.rs:687 MsBetween").
+$affine(Duration(Unit, Amount)) := hole(bool, "crates/kernel/src/segments.rs:687 Duration").
+$affine(Concat(Left, Right)) := hole(bool, "crates/kernel/src/segments.rs:687 Concat").
+$affine(Text(Value)) := hole(bool, "crates/kernel/src/segments.rs:687 Text").
 note $affine :: doc("rust crates/kernel/src/segments.rs:680-689 segments::affine -- Whether an expression is `now` moved by an amount that does not read the time: `now`, `now + x`, `x + now` or `now - x`.").
 
 def $after_map :: arrow(array(tuple(option(adt(strata.types.Record, [])), option(adt(strata.types.Record, [])))), [], map(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.RecordId, [])), option(adt(strata.types.Record, [])))).
@@ -297,7 +325,33 @@ $holds_capability(Tenant, Principal, Name) := hole(bool, "crates/kernel/src/segm
 note $holds_capability :: doc("rust crates/kernel/src/segments.rs:973-979 segments::holds_capability -- Whether a principal holds a capability; the owner holds every one.").
 
 def $indexable :: arrow(adt(strata.types.Expr, []), [], bool).
-$indexable(Expr) := hole(bool, "crates/kernel/src/segments.rs:693").
+$indexable(Lit(Value)) := hole(bool, "crates/kernel/src/segments.rs:706 Lit").
+$indexable(Var(Scope, Field)) := hole(bool, "crates/kernel/src/segments.rs:706 Var").
+$indexable(Through(Scope, Reference, Field)) := hole(bool, "crates/kernel/src/segments.rs:706 Through").
+$indexable(Param(Value)) := hole(bool, "crates/kernel/src/segments.rs:706 Param").
+$indexable(Now()) := hole(bool, "crates/kernel/src/segments.rs:695 Now").
+$indexable(Principal()) := hole(bool, "crates/kernel/src/segments.rs:706 Principal").
+$indexable(HasRole(Value)) := hole(bool, "crates/kernel/src/segments.rs:706 HasRole").
+$indexable(Not(Value)) := hole(bool, "crates/kernel/src/segments.rs:715 Not").
+$indexable(And(Value)) := hole(bool, "crates/kernel/src/segments.rs:716 And").
+$indexable(Or(Value)) := hole(bool, "crates/kernel/src/segments.rs:716 Or").
+$indexable(Cmp(Op, Left, Right)) := hole(bool, "crates/kernel/src/segments.rs:696 Cmp").
+$indexable(In(Item, List)) := hole(bool, "crates/kernel/src/segments.rs:723 In").
+$indexable(IsNull(Value)) := hole(bool, "crates/kernel/src/segments.rs:715 IsNull").
+$indexable(Len(Value)) := hole(bool, "crates/kernel/src/segments.rs:715 Len").
+$indexable(Lower(Value)) := hole(bool, "crates/kernel/src/segments.rs:715 Lower").
+$indexable(Contains(Haystack, Needle)) := hole(bool, "crates/kernel/src/segments.rs:723 Contains").
+$indexable(StartsWith(Text, Prefix)) := hole(bool, "crates/kernel/src/segments.rs:723 StartsWith").
+$indexable(IsSlug(Value)) := hole(bool, "crates/kernel/src/segments.rs:715 IsSlug").
+$indexable(Graphemes(Value)) := hole(bool, "crates/kernel/src/segments.rs:715 Graphemes").
+$indexable(IsEmoji(Value)) := hole(bool, "crates/kernel/src/segments.rs:715 IsEmoji").
+$indexable(AncestorOf(X, Y, Object, Via)) := hole(bool, "crates/kernel/src/segments.rs:717 AncestorOf").
+$indexable(If(Condition, Then, Else)) := hole(bool, "crates/kernel/src/segments.rs:724 If").
+$indexable(Arith(Op, Left, Right)) := hole(bool, "crates/kernel/src/segments.rs:723 Arith").
+$indexable(MsBetween(From, To)) := hole(bool, "crates/kernel/src/segments.rs:723 MsBetween").
+$indexable(Duration(Unit, Amount)) := hole(bool, "crates/kernel/src/segments.rs:715 Duration").
+$indexable(Concat(Left, Right)) := hole(bool, "crates/kernel/src/segments.rs:723 Concat").
+$indexable(Text(Value)) := hole(bool, "crates/kernel/src/segments.rs:715 Text").
 note $indexable :: doc("rust crates/kernel/src/segments.rs:693-726 segments::indexable -- Whether every read of the time is one side of a comparison whose other side does not read the time (D-6555), so that each evaluation also gives the next instant the value can change.").
 
 def $invalid :: arrow(str, [], arrow(array(adt(strata.types.Check, [])), [], adt(strata.types.DomainError, []))).
@@ -333,7 +387,13 @@ $next_wake(Predicate, Env) := hole(option(adt(strata.types.Timestamp, [])), "cra
 note $next_wake :: doc("rust crates/kernel/src/segments.rs:1489-1507 segments::next_wake -- The next instant after `env.now` at which an indexable predicate can change its value for the person: the earliest instant at which one of its comparisons with the time can change. Each comparison `now + k <op> v` changes at `v - k` or one millisecond later; waking at either is never late, and an early wake evaluates, finds nothing changed and computes the next.").
 
 def $number :: arrow(adt(strata.types.Value, []), [], option(i64)).
-$number(Value) := hole(option(i64), "crates/kernel/src/segments.rs:1420").
+$number(Null()) := hole(option(i64), "crates/kernel/src/segments.rs:1423 Null").
+$number(Bool(Value2)) := hole(option(i64), "crates/kernel/src/segments.rs:1423 Bool").
+$number(Int(Value2)) := hole(option(i64), "crates/kernel/src/segments.rs:1422 Int").
+$number(Str(Value2)) := hole(option(i64), "crates/kernel/src/segments.rs:1423 Str").
+$number(Time(Value2)) := hole(option(i64), "crates/kernel/src/segments.rs:1422 Time").
+$number(Ref(Value2)) := hole(option(i64), "crates/kernel/src/segments.rs:1423 Ref").
+$number(List(Value2)) := hole(option(i64), "crates/kernel/src/segments.rs:1423 List").
 note $number :: doc("rust crates/kernel/src/segments.rs:1420-1425 segments::number").
 
 def $overlay :: arrow(adt(strata.types.State, []), [], arrow(array(tuple(option(adt(strata.types.Record, [])), option(adt(strata.types.Record, [])))), [], adt(strata.types.State, []))).
@@ -365,7 +425,33 @@ $principal_field_problems(Schema, Subject, Field) := hole(array(str), "crates/ke
 note $principal_field_problems :: doc("rust crates/kernel/src/segments.rs:904-919 segments::principal_field_problems -- The problems of the principal field of a subject type (SEG-1548): a required unique string.").
 
 def $reads_now :: arrow(adt(strata.types.Expr, []), [], bool).
-$reads_now(Expr) := hole(bool, "crates/kernel/src/segments.rs:645").
+$reads_now(Lit(Value)) := hole(bool, "crates/kernel/src/segments.rs:653 Lit").
+$reads_now(Var(Scope, Field)) := hole(bool, "crates/kernel/src/segments.rs:653 Var").
+$reads_now(Through(Scope, Reference, Field)) := hole(bool, "crates/kernel/src/segments.rs:653 Through").
+$reads_now(Param(Value)) := hole(bool, "crates/kernel/src/segments.rs:653 Param").
+$reads_now(Now()) := hole(bool, "crates/kernel/src/segments.rs:647 Now").
+$reads_now(Principal()) := hole(bool, "crates/kernel/src/segments.rs:653 Principal").
+$reads_now(HasRole(Value)) := hole(bool, "crates/kernel/src/segments.rs:653 HasRole").
+$reads_now(Not(Value)) := hole(bool, "crates/kernel/src/segments.rs:662 Not").
+$reads_now(And(Value)) := hole(bool, "crates/kernel/src/segments.rs:663 And").
+$reads_now(Or(Value)) := hole(bool, "crates/kernel/src/segments.rs:663 Or").
+$reads_now(Cmp(Op, Left, Right)) := hole(bool, "crates/kernel/src/segments.rs:673 Cmp").
+$reads_now(In(Item, List)) := hole(bool, "crates/kernel/src/segments.rs:673 In").
+$reads_now(IsNull(Value)) := hole(bool, "crates/kernel/src/segments.rs:662 IsNull").
+$reads_now(Len(Value)) := hole(bool, "crates/kernel/src/segments.rs:662 Len").
+$reads_now(Lower(Value)) := hole(bool, "crates/kernel/src/segments.rs:662 Lower").
+$reads_now(Contains(Haystack, Needle)) := hole(bool, "crates/kernel/src/segments.rs:673 Contains").
+$reads_now(StartsWith(Text, Prefix)) := hole(bool, "crates/kernel/src/segments.rs:673 StartsWith").
+$reads_now(IsSlug(Value)) := hole(bool, "crates/kernel/src/segments.rs:662 IsSlug").
+$reads_now(Graphemes(Value)) := hole(bool, "crates/kernel/src/segments.rs:662 Graphemes").
+$reads_now(IsEmoji(Value)) := hole(bool, "crates/kernel/src/segments.rs:662 IsEmoji").
+$reads_now(AncestorOf(X, Y, Object, Via)) := hole(bool, "crates/kernel/src/segments.rs:664 AncestorOf").
+$reads_now(If(Condition, Then, Else)) := hole(bool, "crates/kernel/src/segments.rs:674 If").
+$reads_now(Arith(Op, Left, Right)) := hole(bool, "crates/kernel/src/segments.rs:673 Arith").
+$reads_now(MsBetween(From, To)) := hole(bool, "crates/kernel/src/segments.rs:673 MsBetween").
+$reads_now(Duration(Unit, Amount)) := hole(bool, "crates/kernel/src/segments.rs:662 Duration").
+$reads_now(Concat(Left, Right)) := hole(bool, "crates/kernel/src/segments.rs:673 Concat").
+$reads_now(Text(Value)) := hole(bool, "crates/kernel/src/segments.rs:662 Text").
 note $reads_now :: doc("rust crates/kernel/src/segments.rs:645-676 segments::reads_now").
 
 def $reads_of :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.kernel.segments.Segment, []), [], adt(strata.kernel.segments.Reads, []))).
@@ -421,6 +507,32 @@ $thresholds(Expr, Env, AtZero, Out) := hole(array(i64), "crates/kernel/src/segme
 note $thresholds :: doc("rust crates/kernel/src/segments.rs:1442-1483 segments::thresholds [rules: mut-threading]").
 
 def $walk :: arrow(adt(strata.types.Expr, []), [], arrow(adt(strata.kernel.segments.Raw, []), [], arrow(array(str), [], tuple(adt(strata.kernel.segments.Raw, []), array(str))))).
-$walk(Expr, Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:739").
+$walk(Lit(Value), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:741 Lit").
+$walk(Var(Scope, Field), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:742 Var").
+$walk(Through(Scope, Reference, Field), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:749 Through").
+$walk(Param(Value), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:759 Param").
+$walk(Now(), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:762 Now").
+$walk(Principal(), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:763 Principal").
+$walk(HasRole(Value), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:763 HasRole").
+$walk(Not(Value), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:772 Not").
+$walk(And(Value), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:773 And").
+$walk(Or(Value), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:773 Or").
+$walk(Cmp(Op, Left, Right), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:790 Cmp").
+$walk(In(Item, List), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:790 In").
+$walk(IsNull(Value), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:772 IsNull").
+$walk(Len(Value), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:772 Len").
+$walk(Lower(Value), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:772 Lower").
+$walk(Contains(Haystack, Needle), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:790 Contains").
+$walk(StartsWith(Text, Prefix), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:790 StartsWith").
+$walk(IsSlug(Value), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:772 IsSlug").
+$walk(Graphemes(Value), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:772 Graphemes").
+$walk(IsEmoji(Value), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:772 IsEmoji").
+$walk(AncestorOf(X, Y, Object, Via), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:778 AncestorOf").
+$walk(If(Condition, Then, Else), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:794 If").
+$walk(Arith(Op, Left, Right), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:790 Arith").
+$walk(MsBetween(From, To), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:790 MsBetween").
+$walk(Duration(Unit, Amount), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:772 Duration").
+$walk(Concat(Left, Right), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:790 Concat").
+$walk(Text(Value), Raw, Problems) := hole(tuple(adt(strata.kernel.segments.Raw, []), array(str)), "crates/kernel/src/segments.rs:772 Text").
 note $walk :: doc("rust crates/kernel/src/segments.rs:739-800 segments::walk [rules: mut-threading]").
 

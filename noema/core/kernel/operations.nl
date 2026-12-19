@@ -127,7 +127,16 @@ $Run.reverse_transaction(Self, Step, Transaction, Reference, Reason) := hole(tup
 note $Run.reverse_transaction :: doc("rust crates/kernel/src/operations.rs:1744-1800 operations::Run::reverse_transaction [rules: mut-threading] -- A reverse-ledger-transaction step (D-8437): the reversal of the whole transaction of the post-ledger-transaction step `transaction` of this operation, made under the reference. The accounts are the ones its legs name; the reversal is one new transaction keyed by the reference of the reversed one, refused when that transaction was never posted or was already reversed.").
 
 def $Run.step :: arrow(adt(strata.kernel.operations.Run, []), [], arrow(adt(strata.types.TenantOperationStep, []), [], tuple(adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])]), adt(strata.kernel.operations.Run, [])))).
-$Run.step(Self, Step) := hole(tuple(adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])]), adt(strata.kernel.operations.Run, [])), "crates/kernel/src/operations.rs:902").
+$Run.step(Self, CreateRecord(Id, Object, Fields)) := hole(tuple(adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])]), adt(strata.kernel.operations.Run, [])), "crates/kernel/src/operations.rs:904 CreateRecord").
+$Run.step(Self, UpdateRecord(Id, Object, Record, Fields)) := hole(tuple(adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])]), adt(strata.kernel.operations.Run, [])), "crates/kernel/src/operations.rs:912 UpdateRecord").
+$Run.step(Self, DeleteRecord(Id, Object, Record)) := hole(tuple(adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])]), adt(strata.kernel.operations.Run, [])), "crates/kernel/src/operations.rs:913 DeleteRecord").
+$Run.step(Self, PostLedger(Id, Owner, Unit, Scope, Amount, Reason, Reference)) := hole(tuple(adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])]), adt(strata.kernel.operations.Run, [])), "crates/kernel/src/operations.rs:924 PostLedger").
+$Run.step(Self, ReverseLedger(Id, Posting, Reference, Reason)) := hole(tuple(adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])]), adt(strata.kernel.operations.Run, [])), "crates/kernel/src/operations.rs:938 ReverseLedger").
+$Run.step(Self, PostLedgerTransaction(Id, Legs, Reason, Reference)) := hole(tuple(adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])]), adt(strata.kernel.operations.Run, [])), "crates/kernel/src/operations.rs:944 PostLedgerTransaction").
+$Run.step(Self, ReverseLedgerTransaction(Id, Transaction, Reference, Reason)) := hole(tuple(adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])]), adt(strata.kernel.operations.Run, [])), "crates/kernel/src/operations.rs:950 ReverseLedgerTransaction").
+$Run.step(Self, FindRecord(Id, Object, Predicate, Error)) := hole(tuple(adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])]), adt(strata.kernel.operations.Run, [])), "crates/kernel/src/operations.rs:956 FindRecord").
+$Run.step(Self, Branch(Id, Test, Matched, Unmatched)) := hole(tuple(adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])]), adt(strata.kernel.operations.Run, [])), "crates/kernel/src/operations.rs:962 Branch").
+$Run.step(Self, WriteSetting(Id, Setting, Level, Value)) := hole(tuple(adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])]), adt(strata.kernel.operations.Run, [])), "crates/kernel/src/operations.rs:968 WriteSetting").
 note $Run.step :: doc("rust crates/kernel/src/operations.rs:902-970 operations::Run::step [rules: mut-threading]").
 
 def $Run.target :: arrow(adt(strata.kernel.operations.Run, []), [], arrow(str, [], arrow(adt(strata.types.Expr, []), [], adt(strata.types.Result, [adt(strata.types.RecordId, []), adt(strata.types.DomainError, [])])))).
@@ -147,7 +156,33 @@ $answer_refusal(Op, Error) := hole(adt(strata.kernel.operations.Preflight, []), 
 note $answer_refusal :: doc("rust crates/kernel/src/operations.rs:370-392 operations::answer_refusal -- The preflight answer of a refusal by one of the stages: a snapshot that falls short is `unknown`, every other refusal is `refused` with its code.").
 
 def $children :: arrow(adt(strata.types.Expr, []), [], array(adt(strata.types.Expr, []))).
-$children(E) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:637").
+$children(Lit(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:645 Lit").
+$children(Var(Scope, Field)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:645 Var").
+$children(Through(Scope, Reference, Field)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:645 Through").
+$children(Param(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:645 Param").
+$children(Now()) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:645 Now").
+$children(Principal()) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:645 Principal").
+$children(HasRole(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:645 HasRole").
+$children(Not(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:654 Not").
+$children(And(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:655 And").
+$children(Or(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:655 Or").
+$children(Cmp(Op, Left, Right)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:663 Cmp").
+$children(In(Item, List)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:663 In").
+$children(IsNull(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:654 IsNull").
+$children(Len(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:654 Len").
+$children(Lower(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:654 Lower").
+$children(Contains(Haystack, Needle)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:663 Contains").
+$children(StartsWith(Text, Prefix)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:663 StartsWith").
+$children(IsSlug(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:654 IsSlug").
+$children(Graphemes(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:654 Graphemes").
+$children(IsEmoji(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:654 IsEmoji").
+$children(AncestorOf(X, Y, Object, Via)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:656 AncestorOf").
+$children(If(Condition, Then, Else)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:664 If").
+$children(Arith(Op, Left, Right)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:663 Arith").
+$children(MsBetween(From, To)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:663 MsBetween").
+$children(Duration(Unit, Amount)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:654 Duration").
+$children(Concat(Left, Right)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:663 Concat").
+$children(Text(Value)) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/operations.rs:654 Text").
 note $children :: doc("rust crates/kernel/src/operations.rs:637-666 operations::children -- The direct sub-expressions of an expression.").
 
 def $field_withheld :: arrow(adt(strata.kernel.rules.Lookup, []), [], arrow(adt(strata.kernel.expr.Env, []), [], arrow(adt(strata.types.Record, []), [], arrow(str, [], bool)))).
@@ -159,7 +194,33 @@ $invoke(Tenant, Coverage, Ctx, Operation, Inputs, IdempotencyKey) := hole(adt(st
 note $invoke :: doc("rust crates/kernel/src/operations.rs:155-213 operations::invoke -- Decide an invocation of `operation` against a snapshot of `tenant` that covers `coverage`. The tenant and the context have already been matched by `transition`. The four stages below are shared with [`preflight`], which runs the same functions on the inputs a row supplies: a stage's answer is the same whichever of the two asks it.").
 
 def $known :: arrow(adt(strata.types.Expr, []), [], arrow(option(adt(strata.types.Record, [])), [], arrow(map(str, adt(strata.types.Value, [])), [], option(adt(strata.types.Value, []))))).
-$known(E, Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1936").
+$known(Lit(Value), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1938 Lit").
+$known(Var(Scope, Field), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1940 Var").
+$known(Through(Scope, Reference, Field), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 Through").
+$known(Param(Value), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1939 Param").
+$known(Now(), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 Now").
+$known(Principal(), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 Principal").
+$known(HasRole(Value), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 HasRole").
+$known(Not(Value), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 Not").
+$known(And(Value), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 And").
+$known(Or(Value), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 Or").
+$known(Cmp(Op, Left, Right), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 Cmp").
+$known(In(Item, List), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 In").
+$known(IsNull(Value), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 IsNull").
+$known(Len(Value), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 Len").
+$known(Lower(Value), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 Lower").
+$known(Contains(Haystack, Needle), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 Contains").
+$known(StartsWith(Text, Prefix), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 StartsWith").
+$known(IsSlug(Value), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 IsSlug").
+$known(Graphemes(Value), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 Graphemes").
+$known(IsEmoji(Value), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 IsEmoji").
+$known(AncestorOf(X, Y, Object, Via), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 AncestorOf").
+$known(If(Condition, Then, Else), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 If").
+$known(Arith(Op, Left, Right), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 Arith").
+$known(MsBetween(From, To), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 MsBetween").
+$known(Duration(Unit, Amount), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 Duration").
+$known(Concat(Left, Right), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 Concat").
+$known(Text(Value), Subject, Inputs) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/operations.rs:1941 Text").
 note $known :: doc("rust crates/kernel/src/operations.rs:1936-1943 operations::known -- The value of a step expression when it can be known before the invocation runs: a literal, an input, or a field of the subject when the snapshot holds it.").
 
 def $known_fields :: arrow(map(adt(strata.types.FieldId, []), adt(strata.types.Expr, [])), [], arrow(option(adt(strata.types.Record, [])), [], arrow(map(str, adt(strata.types.Value, [])), [], map(adt(strata.types.FieldId, []), adt(strata.types.Value, []))))).
@@ -215,7 +276,19 @@ $refusal(Evidence, Kind, Rule, Detail) := hole(adt(strata.types.DomainError, [])
 note $refusal :: doc("rust crates/kernel/src/operations.rs:139-143 operations::refusal -- A refusal of `kind` whose failed check is `rule`, after the checks made so far.").
 
 def $result_of :: arrow(adt(strata.types.Output, []), [], arrow(adt(strata.types.StateRevision, []), [], arrow(bool, [], option(adt(strata.types.TenantOperationResult, []))))).
-$result_of(Output, Revision, Replayed) := hole(option(adt(strata.types.TenantOperationResult, [])), "crates/kernel/src/operations.rs:113").
+$result_of(Tenant(), Revision, Replayed) := hole(option(adt(strata.types.TenantOperationResult, [])), "crates/kernel/src/operations.rs:134 Tenant").
+$result_of(Schema(Version), Revision, Replayed) := hole(option(adt(strata.types.TenantOperationResult, [])), "crates/kernel/src/operations.rs:134 Schema").
+$result_of(Member(), Revision, Replayed) := hole(option(adt(strata.types.TenantOperationResult, [])), "crates/kernel/src/operations.rs:134 Member").
+$result_of(Record(Object, Id, Version), Revision, Replayed) := hole(option(adt(strata.types.TenantOperationResult, [])), "crates/kernel/src/operations.rs:134 Record").
+$result_of(Deleted(Object, Id), Revision, Replayed) := hole(option(adt(strata.types.TenantOperationResult, [])), "crates/kernel/src/operations.rs:134 Deleted").
+$result_of(Erased(Changed, MemberRemoved, Teams, Invitations, NotErased, More, NextObject, NextAfter), Revision, Replayed) := hole(option(adt(strata.types.TenantOperationResult, [])), "crates/kernel/src/operations.rs:134 Erased").
+$result_of(Refreshed(Changed, More, NextAfter), Revision, Replayed) := hole(option(adt(strata.types.TenantOperationResult, [])), "crates/kernel/src/operations.rs:134 Refreshed").
+$result_of(Setting(Setting, Revision2), Revision, Replayed) := hole(option(adt(strata.types.TenantOperationResult, [])), "crates/kernel/src/operations.rs:134 Setting").
+$result_of(Operation(Operation, Created, Changed, Deleted, Entries), Revision, Replayed) := hole(option(adt(strata.types.TenantOperationResult, [])), "crates/kernel/src/operations.rs:125 Operation").
+$result_of(LedgerPosted(Results), Revision, Replayed) := hole(option(adt(strata.types.TenantOperationResult, [])), "crates/kernel/src/operations.rs:134 LedgerPosted").
+$result_of(Expired(Object, Deleted, Kept), Revision, Replayed) := hole(option(adt(strata.types.TenantOperationResult, [])), "crates/kernel/src/operations.rs:134 Expired").
+$result_of(Held(Hold, Approver, ExpiresAt), Revision, Replayed) := hole(option(adt(strata.types.TenantOperationResult, [])), "crates/kernel/src/operations.rs:134 Held").
+$result_of(HoldDecided(Hold, State, Revision2), Revision, Replayed) := hole(option(adt(strata.types.TenantOperationResult, [])), "crates/kernel/src/operations.rs:134 HoldDecided").
 note $result_of :: doc("rust crates/kernel/src/operations.rs:113-136 operations::result_of -- The result of an accepted invocation as contract invoke-tenant-operation answers it, from the transition's output, the revision it was committed at and whether it is a repeat's recorded result. `None` for the output of any other intent.").
 
 def $reversal_key :: arrow(adt(strata.types.TenantOperationId, []), [], arrow(str, [], arrow(str, [], str))).
@@ -223,7 +296,9 @@ $reversal_key(Operation, Reference, Posting) := hole(str, "crates/kernel/src/ope
 note $reversal_key :: doc("rust crates/kernel/src/operations.rs:106-108 operations::reversal_key -- The idempotency key of the reversal of a posting made under a reference (WG-5598). It names the posting step, not the reversal step, so that a second reversal of the posting is found whichever step makes it.").
 
 def $scope_record :: arrow(adt(strata.kernel.expr.Env, []), [], arrow(adt(strata.types.Scope, []), [], option(adt(strata.types.Record, [])))).
-$scope_record(Env, Scope) := hole(option(adt(strata.types.Record, [])), "crates/kernel/src/operations.rs:669").
+$scope_record(Env, Record()) := hole(option(adt(strata.types.Record, [])), "crates/kernel/src/operations.rs:671 Record").
+$scope_record(Env, Old()) := hole(option(adt(strata.types.Record, [])), "crates/kernel/src/operations.rs:672 Old").
+$scope_record(Env, New()) := hole(option(adt(strata.types.Record, [])), "crates/kernel/src/operations.rs:673 New").
 note $scope_record :: doc("rust crates/kernel/src/operations.rs:669-675 operations::scope_record -- The record a scope names in an environment.").
 
 def $stage_conditions :: arrow(adt(strata.kernel.rules.Lookup, []), [], arrow(adt(strata.types.Context, []), [], arrow(adt(strata.types.TenantOperationId, []), [], arrow(adt(strata.types.TenantOperationDef, []), [], arrow(set(adt(strata.types.RoleId, [])), [], arrow(map(str, adt(strata.types.Value, [])), [], arrow(option(adt(strata.types.Record, [])), [], arrow(array(adt(strata.types.Check, [])), [], tuple(adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])]), array(adt(strata.types.Check, []))))))))))).

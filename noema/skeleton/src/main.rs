@@ -91,6 +91,65 @@ struct SpecIndex {
     types: BTreeMap<String, String>,
     /// Number of type parameters of each spec type.
     arity: BTreeMap<String, usize>,
+    /// Constructors of each spec type, by Noema id: name and field names (None when positional).
+    ctors: BTreeMap<String, Vec<(String, Vec<Option<String>>)>>,
+}
+
+/// Split at `sep` outside brackets and quotes.
+fn split_top_level(s: &str, sep: char) -> Vec<String> {
+    let (mut depth, mut quote, mut cur, mut out) = (0i32, false, String::new(), Vec::new());
+    let mut prev = ' ';
+    for c in s.chars() {
+        if quote {
+            if c == '"' && prev != '\\' {
+                quote = false;
+            }
+        } else if c == '"' {
+            quote = true;
+        } else if c == '(' || c == '[' {
+            depth += 1;
+        } else if c == ')' || c == ']' {
+            depth -= 1;
+        } else if c == sep && depth == 0 {
+            out.push(std::mem::take(&mut cur));
+            prev = c;
+            continue;
+        }
+        cur.push(c);
+        prev = c;
+    }
+    out.push(cur);
+    out
+}
+
+/// The constructors of a `type $X :: A(f: T) | B() .` line's right-hand side.
+fn parse_ctors(rhs: &str) -> Vec<(String, Vec<Option<String>>)> {
+    let rhs = rhs.trim().trim_end_matches('.').trim();
+    if rhs.is_empty() {
+        return vec![];
+    }
+    split_top_level(rhs, '|')
+        .iter()
+        .filter_map(|alt| {
+            let alt = alt.trim();
+            let Some(open) = alt.find('(') else {
+                // A constructor with no fields may be written without parentheses (`JNull`).
+                return (!alt.is_empty()).then(|| (alt.to_string(), vec![]));
+            };
+            let name = alt[..open].trim().to_string();
+            let inner = &alt[open + 1..alt.rfind(')')?];
+            let fields = split_top_level(inner, ',')
+                .iter()
+                .filter(|f| !f.trim().is_empty())
+                .map(|f| {
+                    let f = f.trim();
+                    let n: String = f.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
+                    if !n.is_empty() && f[n.len()..].trim_start().starts_with(':') { Some(n) } else { None }
+                })
+                .collect();
+            Some((name, fields))
+        })
+        .collect()
 }
 
 fn load_spec(dir: &Path) -> SpecIndex {
@@ -115,7 +174,11 @@ fn load_spec(dir: &Path) -> SpecIndex {
                 } else {
                     0
                 };
-                idx.types.entry(name.clone()).or_insert_with(|| format!("{module}.{name}"));
+                let full = format!("{module}.{name}");
+                if let Some(rhs) = after.split_once("::").map(|x| x.1) {
+                    idx.ctors.entry(full.clone()).or_insert_with(|| parse_ctors(rhs));
+                }
+                idx.types.entry(name.clone()).or_insert_with(|| full);
                 idx.arity.entry(name).or_insert(arity);
             }
         }
@@ -910,6 +973,143 @@ struct Def {
     /// The Rust receiver type name when a method, for call resolution.
     owner: Option<String>,
     rust_name: String,
+    /// The Rust parameter names, `self` for a receiver, in the order of `params`.
+    rust_params: Vec<String>,
+}
+
+type Ctors = Vec<(String, Vec<Option<String>>)>;
+
+/// The Noema id of an `adt(id, ..)` or `option(..)` type.
+fn adt_id(ty: &str) -> Option<String> {
+    if ty.starts_with("option(") {
+        return Some("std.Option".into());
+    }
+    let rest = ty.strip_prefix("adt(")?;
+    Some(rest[..rest.find(',')?].trim().to_string())
+}
+
+/// The parameter a body matches on, possibly behind `*`, `&` or parentheses.
+fn scrutinee_param(e: &syn::Expr) -> Option<String> {
+    match e {
+        syn::Expr::Path(p) if p.qself.is_none() && p.path.segments.len() == 1 => Some(p.path.segments[0].ident.to_string()),
+        syn::Expr::Unary(u) if matches!(u.op, syn::UnOp::Deref(_)) => scrutinee_param(&u.expr),
+        syn::Expr::Reference(r) => scrutinee_param(&r.expr),
+        syn::Expr::Paren(p) => scrutinee_param(&p.expr),
+        _ => None,
+    }
+}
+
+/// Adds the constructors a pattern covers to `out`; false when it covers every constructor
+/// (`_`, a binding) or cannot be read.
+fn pat_ctors(p: &syn::Pat, ctors: &Ctors, out: &mut BTreeSet<String>) -> bool {
+    let known = |path: &syn::Path, out: &mut BTreeSet<String>| match path.segments.last() {
+        Some(s) if ctors.iter().any(|c| s.ident == c.0) => {
+            out.insert(s.ident.to_string());
+            true
+        }
+        _ => false,
+    };
+    match p {
+        syn::Pat::Ident(i) if i.subpat.is_none() && ctors.iter().any(|c| i.ident == c.0) => {
+            out.insert(i.ident.to_string());
+            true
+        }
+        syn::Pat::Path(pp) => known(&pp.path, out),
+        syn::Pat::TupleStruct(ts) => known(&ts.path, out),
+        syn::Pat::Struct(s) => known(&s.path, out),
+        syn::Pat::Reference(r) => pat_ctors(&r.pat, ctors, out),
+        syn::Pat::Paren(pp) => pat_ctors(&pp.pat, ctors, out),
+        syn::Pat::Or(o) => o.cases.iter().all(|c| pat_ctors(c, ctors, out)),
+        _ => false,
+    }
+}
+
+/// Rule match-as-equations. A body that is one guard-free `match` or `matches!` on a parameter of
+/// enum type becomes one equation per constructor, in declaration order, with the constructor named
+/// and its fields bound. `matches!` is translated whole; a `match` keeps one hole per constructor,
+/// whose reason points at the Rust arm that handles it.
+fn match_equations(d: &Def, local: &str, file: &str, ctors_of: &dyn Fn(&str) -> Option<Ctors>) -> Option<Vec<String>> {
+    enum Arms {
+        Match(Vec<(syn::Pat, usize)>),
+        Matches(syn::Pat),
+    }
+    let body = d.body.as_ref()?;
+    if body.stmts.len() != 1 || d.rust_params.len() != d.params.len() {
+        return None;
+    }
+    let syn::Stmt::Expr(expr, None) = &body.stmts[0] else { return None };
+    let (scrut, arms) = match expr {
+        syn::Expr::Match(m) if m.arms.iter().all(|a| a.guard.is_none()) => {
+            (scrutinee_param(&m.expr)?, Arms::Match(m.arms.iter().map(|a| (a.pat.clone(), line_of(&a.body))).collect()))
+        }
+        syn::Expr::Macro(mm) if mm.mac.path.is_ident("matches") => {
+            let parser = |input: syn::parse::ParseStream| -> syn::Result<(syn::Expr, syn::Pat, bool)> {
+                let e: syn::Expr = input.parse()?;
+                let _: syn::Token![,] = input.parse()?;
+                let p = syn::Pat::parse_multi_with_leading_vert(input)?;
+                Ok((e, p, !input.is_empty()))
+            };
+            let (e, p, guard) = syn::parse::Parser::parse2(parser, mm.mac.tokens.clone()).ok()?;
+            if guard {
+                return None;
+            }
+            (scrutinee_param(&e)?, Arms::Matches(p))
+        }
+        _ => return None,
+    };
+    let idx = d.rust_params.iter().position(|r| *r == scrut)?;
+    let ctors = ctors_of(&d.params[idx].1)?;
+    if ctors.len() < 2 {
+        return None;
+    }
+    // Per arm: the constructors it covers (None: all that are left) and the line of its body.
+    let covered: Vec<(Option<BTreeSet<String>>, usize)> = match &arms {
+        Arms::Matches(p) => {
+            let mut set = BTreeSet::new();
+            if !pat_ctors(p, &ctors, &mut set) {
+                return None;
+            }
+            vec![(Some(set), 0)]
+        }
+        Arms::Match(list) => list
+            .iter()
+            .map(|(p, l)| {
+                let mut set = BTreeSet::new();
+                (pat_ctors(p, &ctors, &mut set).then_some(set), *l)
+            })
+            .collect(),
+    };
+    let mut out = Vec::new();
+    for (c, fields) in &ctors {
+        let mut used: BTreeSet<String> = d.params.iter().map(|p| p.0.clone()).collect();
+        let fvars: Vec<String> =
+            fields.iter().enumerate().map(|(i, f)| var_name(f.as_deref().unwrap_or(&format!("f{}", i + 1)), &mut used)).collect();
+        let pat = format!("{c}({})", fvars.join(", "));
+        let args: Vec<String> =
+            d.params.iter().enumerate().map(|(i, p)| if i == idx { pat.clone() } else { p.0.clone() }).collect();
+        let rhs = match &arms {
+            Arms::Matches(_) => format!("lit(bool({}))", covered[0].0.as_ref().is_some_and(|s| s.contains(c))),
+            Arms::Match(_) => {
+                let line = covered.iter().find(|(s, _)| s.as_ref().map_or(true, |s| s.contains(c)))?.1;
+                format!("hole({}, {})", d.ret, nl_str(&format!("{file}:{line} {c}")))
+            }
+        };
+        out.push(format!("${local}({}) := {rhs}.", args.join(", ")));
+    }
+    Some(out)
+}
+
+fn rust_param_names(sig: &syn::Signature) -> Vec<String> {
+    sig.inputs
+        .iter()
+        .map(|i| match i {
+            syn::FnArg::Receiver(_) => "self".to_string(),
+            syn::FnArg::Typed(pt) => match &*pt.pat {
+                syn::Pat::Ident(i) => i.ident.to_string(),
+                _ => "arg".to_string(),
+            },
+        })
+        .collect()
 }
 
 struct Ty {
@@ -1328,6 +1528,7 @@ fn main() {
                             body: Some((*f.block).clone()),
                             owner: None,
                             rust_name: f.sig.ident.to_string(),
+                            rust_params: rust_param_names(&f.sig),
                         }),
                         Err(r) => push_refusal(&m.file, line_of(&f.sig.ident), id, "fn", r),
                     }
@@ -1371,6 +1572,7 @@ fn main() {
                             body: Some(block),
                             owner: None,
                             rust_name: ident.to_string(),
+                            rust_params: vec![],
                         });
                     }
                     Err(r) => push_refusal(&m.file, line_of(ident), id, kind, r),
@@ -1522,6 +1724,7 @@ fn main() {
                                 body: block,
                                 owner: Some(self_name.clone()),
                                 rust_name: mname,
+                                rust_params: rust_param_names(&sig),
                             })
                         }
                         Err(r) => push_refusal(&m.file, line_of(&sig.ident), id, "method", r),
@@ -1663,6 +1866,9 @@ fn main() {
     for d in &defs {
         module_names.insert(d.module.clone());
     }
+    // Defs the match-as-equations rule split into per-constructor holes, or translated whole.
+    let mut split: BTreeSet<String> = BTreeSet::new();
+    let mut translated: BTreeSet<String> = BTreeSet::new();
     for mname in &module_names {
         let mid = ctx.module_id(mname);
         let mut s = String::new();
@@ -1704,7 +1910,31 @@ fn main() {
             } else {
                 format!("({})", d.params.iter().map(|p| p.0.clone()).collect::<Vec<_>>().join(", "))
             };
-            let _ = writeln!(s, "${local}{head} := hole({}, {}).", d.ret, nl_str(&reason));
+            let ctors_of = |ty: &str| -> Option<Ctors> {
+                let id = adt_id(ty)?;
+                if id == "std.Option" {
+                    return Some(vec![("None".into(), vec![]), ("Some".into(), vec![None])]);
+                }
+                if let Some(c) = ctx.spec.ctors.get(&id) {
+                    return Some(c.clone());
+                }
+                types.iter().find(|t| t.id == id).map(|t| t.ctors.iter().map(|(c, fs)| (c.clone(), fs.iter().map(|f| f.0.clone()).collect())).collect())
+            };
+            match match_equations(d, local, &format!("{crate_prefix}{}", d.file), &ctors_of) {
+                Some(eqs) => {
+                    for e in &eqs {
+                        let _ = writeln!(s, "{e}");
+                    }
+                    if eqs.iter().any(|e| e.contains(":= hole(")) {
+                        split.insert(d.id.clone());
+                    } else {
+                        translated.insert(d.id.clone());
+                    }
+                }
+                None => {
+                    let _ = writeln!(s, "${local}{head} := hole({}, {}).", d.ret, nl_str(&reason));
+                }
+            }
             let rules = if d.rules.is_empty() { String::new() } else { format!(" [rules: {}]", d.rules.iter().cloned().collect::<Vec<_>>().join(", ")) };
             let doc = format!("rust {}{}:{}-{} {}{}{}", crate_prefix, d.file, d.line, d.end_line, d.rust, rules, if d.doc.is_empty() { String::new() } else { format!(" -- {}", d.doc) });
             let _ = writeln!(s, "note ${local} :: doc({}).\n", nl_str(&doc));
@@ -1727,7 +1957,14 @@ fn main() {
             layer: layer[comp[i]],
             scc: comp[i],
             deps: edges[i].iter().map(|&j| defs[j].id.clone()).collect(),
-            rules: d.rules.iter().cloned().collect(),
+            rules: {
+                let mut r: Vec<String> = d.rules.iter().cloned().collect();
+                if split.contains(&d.id) {
+                    r.push("match-as-equations".into());
+                    r.sort();
+                }
+                r
+            },
         })
         .collect();
     // Renumber components by first appearance so the output does not depend on Tarjan's numbering.
@@ -1737,6 +1974,8 @@ fn main() {
         let n = renum.len();
         h.scc = *renum.entry(h.scc).or_insert(n);
     }
+    // A definition translated whole is not a hole; its dependents still list it in `deps`.
+    holes.retain(|h| !translated.contains(&h.id));
     refusals.sort();
     refusals.dedup();
 
@@ -1753,6 +1992,7 @@ fn main() {
     }
     let max_layer = holes.iter().map(|h| h.layer).max().unwrap_or(0);
     let summary = serde_json::json!({
+        "translated": translated.len(),
         "crate": args.crate_label,
         "module_prefix": args.prefix,
         "modules": module_names.len(),
@@ -1780,5 +2020,72 @@ fn main() {
         let report = serde_json::json!({ "instrumented": done, "skipped": skipped });
         fs::write(out_dir.join("instrument.json"), pretty(&report)).unwrap();
         eprintln!("instrumented {done} functions into {}; {} skipped (instrument.json)", dir.display(), skipped.len());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn constructors_with_and_without_fields() {
+        let c = parse_ctors(" JNull | JBool(v: bool) | JList(v: array(adt($Json, []))) | Pair(int, str).");
+        let names: Vec<&str> = c.iter().map(|x| x.0.as_str()).collect();
+        assert_eq!(names, ["JNull", "JBool", "JList", "Pair"]);
+        assert_eq!(c[1].1, vec![Some("v".to_string())]);
+        assert_eq!(c[3].1, vec![None, None]);
+    }
+
+    fn def_of(src: &str, params: &[(&str, &str)]) -> Def {
+        let f: syn::ItemFn = syn::parse_str(src).unwrap();
+        Def {
+            id: "m.f".into(),
+            module: "m".into(),
+            file: "a.rs".into(),
+            line: 1,
+            end_line: 1,
+            rust: "m::f".into(),
+            kind: "fn",
+            tvars: vec![],
+            params: params.iter().map(|(n, t)| (n.to_string(), t.to_string())).collect(),
+            ret: "bool".into(),
+            rules: BTreeSet::new(),
+            doc: String::new(),
+            body: Some((*f.block).clone()),
+            owner: None,
+            rust_name: "f".into(),
+            rust_params: rust_param_names(&f.sig),
+        }
+    }
+
+    fn three(_: &str) -> Option<Ctors> {
+        Some(vec![("Str".into(), vec![]), ("Int".into(), vec![]), ("Ref".into(), vec![Some("target".into())])])
+    }
+
+    #[test]
+    fn matches_is_translated_in_declaration_order() {
+        // The Rust names Int before Str; the equations follow the type's order.
+        let d = def_of("fn f(ty: &T) -> bool { matches!(ty, T::Int | T::Str) }", &[("Ty", "adt(m.T, [])")]);
+        let eqs = match_equations(&d, "f", "a.rs", &three).unwrap();
+        assert_eq!(
+            eqs,
+            [
+                "$f(Str()) := lit(bool(true)).",
+                "$f(Int()) := lit(bool(true)).",
+                "$f(Ref(Target)) := lit(bool(false)).",
+            ]
+        );
+    }
+
+    #[test]
+    fn match_keeps_one_hole_per_constructor_and_guards_are_left_alone() {
+        let d = def_of("fn f(x: bool, ty: T) -> bool {\n match ty {\n T::Ref { .. } => x,\n _ => false,\n }\n}", &[("X", "bool"), ("Ty", "adt(m.T, [])")]);
+        let eqs = match_equations(&d, "f", "a.rs", &three).unwrap();
+        assert_eq!(eqs[0], "$f(X, Str()) := hole(bool, \"a.rs:4 Str\").");
+        assert_eq!(eqs[2], "$f(X, Ref(Target)) := hole(bool, \"a.rs:3 Ref\").");
+        let g = def_of("fn f(ty: T) -> bool { match ty { T::Int if true => true, _ => false } }", &[("Ty", "adt(m.T, [])")]);
+        assert!(match_equations(&g, "f", "a.rs", &three).is_none());
+        let h = def_of("fn f(ty: T) -> bool { matches!(ty, T::Int if true) }", &[("Ty", "adt(m.T, [])")]);
+        assert!(match_equations(&h, "f", "a.rs", &three).is_none());
     }
 }

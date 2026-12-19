@@ -33,7 +33,13 @@ $prefix_end(Prefix) := hole(option(array(u8)), "crates/kernel/src/composite.rs:1
 note $prefix_end :: doc("rust crates/kernel/src/composite.rs:127-136 composite::prefix_end -- The keys from `lower` to just past every key that starts with `prefix`: the run a prefix of the key (an equality on the leading fields, or a folded string prefix) is answered from.").
 
 def $rank :: arrow(adt(strata.types.Value, []), [], u8).
-$rank(Value) := hole(u8, "crates/kernel/src/composite.rs:42").
+$rank(Null()) := hole(u8, "crates/kernel/src/composite.rs:44 Null").
+$rank(Bool(Value2)) := hole(u8, "crates/kernel/src/composite.rs:45 Bool").
+$rank(Int(Value2)) := hole(u8, "crates/kernel/src/composite.rs:46 Int").
+$rank(Str(Value2)) := hole(u8, "crates/kernel/src/composite.rs:47 Str").
+$rank(Time(Value2)) := hole(u8, "crates/kernel/src/composite.rs:48 Time").
+$rank(Ref(Value2)) := hole(u8, "crates/kernel/src/composite.rs:49 Ref").
+$rank(List(Value2)) := hole(u8, "crates/kernel/src/composite.rs:50 List").
 note $rank :: doc("rust crates/kernel/src/composite.rs:42-52 composite::rank -- The order rank of a value's kind, as `Value`'s derived order ranks its variants.").
 
 def $signed :: arrow(i64, [], arrow(array(u8), [], array(u8))).

@@ -70,7 +70,68 @@ $all_match(Query, FieldTokens) := hole(bool, "crates/kernel/src/search.rs:264").
 note $all_match :: doc("rust crates/kernel/src/search.rs:264-268 search::all_match -- Whether every query token is the start of a token in `field_tokens`.").
 
 def $apply :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.SchemaChange, []), [], tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])))).
-$apply(Schema, Change) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:132").
+$apply(Schema, DefineObject(Id, Label)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DefineObject").
+$apply(Schema, DefineField(Object, Field)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DefineField").
+$apply(Schema, DefineRelationship(Object, Field, Label, Target, OnDelete, Required)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DefineRelationship").
+$apply(Schema, RemoveField(Object, Field)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RemoveField").
+$apply(Schema, DefineConstraint(Object, Constraint)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DefineConstraint").
+$apply(Schema, RemoveConstraint(Object, Constraint)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RemoveConstraint").
+$apply(Schema, DefineRole(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DefineRole").
+$apply(Schema, DefineRolePermissions(Role, Permissions)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DefineRolePermissions").
+$apply(Schema, DefinePolicy(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DefinePolicy").
+$apply(Schema, RemovePolicy(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RemovePolicy").
+$apply(Schema, DefineWorkflow(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DefineWorkflow").
+$apply(Schema, RemoveWorkflow(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RemoveWorkflow").
+$apply(Schema, DefineQuery(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DefineQuery").
+$apply(Schema, RemoveQuery(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RemoveQuery").
+$apply(Schema, DefineView(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DefineView").
+$apply(Schema, RemoveView(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RemoveView").
+$apply(Schema, DefineTrigger(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DefineTrigger").
+$apply(Schema, RemoveTrigger(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RemoveTrigger").
+$apply(Schema, DefineAutomation(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DefineAutomation").
+$apply(Schema, RemoveAutomation(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RemoveAutomation").
+$apply(Schema, DefineOperation(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DefineOperation").
+$apply(Schema, RemoveOperation(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RemoveOperation").
+$apply(Schema, DefineUnique(Object, Unique)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DefineUnique").
+$apply(Schema, RemoveUnique(Object, Unique)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RemoveUnique").
+$apply(Schema, DefineSetting(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DefineSetting").
+$apply(Schema, RemoveSetting(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RemoveSetting").
+$apply(Schema, DefineCapability(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DefineCapability").
+$apply(Schema, RemoveCapability(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RemoveCapability").
+$apply(Schema, DeclareLedgerUnit(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DeclareLedgerUnit").
+$apply(Schema, DeclareLedgerPool(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DeclareLedgerPool").
+$apply(Schema, SetLedgerLimit(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 SetLedgerLimit").
+$apply(Schema, RemoveLedgerDefinition(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RemoveLedgerDefinition").
+$apply(Schema, SetRetention(Object, Retention)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 SetRetention").
+$apply(Schema, ClearRetention(Object)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 ClearRetention").
+$apply(Schema, SetPublication(Object, Publication)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 SetPublication").
+$apply(Schema, ClearPublication(Object)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 ClearPublication").
+$apply(Schema, SetLanguageField(Object, Field)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 SetLanguageField").
+$apply(Schema, ClearLanguageField(Object)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 ClearLanguageField").
+$apply(Schema, SetTranslationGroup(Object, Field)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 SetTranslationGroup").
+$apply(Schema, ClearTranslationGroup(Object)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 ClearTranslationGroup").
+$apply(Schema, RemoveObject(Id, DeleteRecords)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RemoveObject").
+$apply(Schema, RemoveRole(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RemoveRole").
+$apply(Schema, DefineMailTemplate(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DefineMailTemplate").
+$apply(Schema, RemoveMailTemplate(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RemoveMailTemplate").
+$apply(Schema, DefineNoticeTemplate(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DefineNoticeTemplate").
+$apply(Schema, RemoveNoticeTemplate(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RemoveNoticeTemplate").
+$apply(Schema, DefineToken(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DefineToken").
+$apply(Schema, RemoveToken(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RemoveToken").
+$apply(Schema, RecordProduct(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RecordProduct").
+$apply(Schema, RemoveProduct(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RemoveProduct").
+$apply(Schema, SetSearchable(Object, Fields)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:134 SetSearchable").
+$apply(Schema, ClearSearchable(Object)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:147 ClearSearchable").
+$apply(Schema, SetAppendOnly(Object)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 SetAppendOnly").
+$apply(Schema, RenameField(Object, From, To)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RenameField").
+$apply(Schema, MoveField(Object, Field, Via, ToField)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 MoveField").
+$apply(Schema, RetypeField(Object, Field, Ty, Encode, Decode, DeprecationEnds)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RetypeField").
+$apply(Schema, DefineUiElement(Id, Element)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DefineUiElement").
+$apply(Schema, RemoveUiElement(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RemoveUiElement").
+$apply(Schema, DefineHoldRule(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DefineHoldRule").
+$apply(Schema, RemoveHoldRule(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RemoveHoldRule").
+$apply(Schema, DefineSeparation(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 DefineSeparation").
+$apply(Schema, RemoveSeparation(Value)) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/search.rs:157 RemoveSeparation").
 note $apply :: doc("rust crates/kernel/src/search.rs:132-159 search::apply [rules: mut-threading] -- Apply [`SchemaChange::SetSearchable`] or [`SchemaChange::ClearSearchable`] to a working copy and describe it. Setting replaces the declaration there; clearing one that is not declared, and changing an object type that does not exist, is refused. What the declaration names is checked with the whole schema ([`problems`]).").
 
 def $candidates_in :: arrow(array(adt(strata.types.Record, [])), [], arrow(adt(strata.types.ObjectTypeDef, []), [], arrow(adt(strata.kernel.search.Probe, []), [], array(adt(strata.kernel.search.Candidate, []))))).
@@ -86,7 +147,13 @@ $entries_of(Def, Record) := hole(array(tuple(adt(strata.types.FieldId, []), arra
 note $entries_of :: doc("rust crates/kernel/src/search.rs:253-261 search::entries_of -- The index entries of a record: for each indexed field of its type that holds tokens, the field and its tokens, in field order. This is what a store writes in the commit of the record.").
 
 def $field_tokens :: arrow(adt(strata.types.Value, []), [], array(str)).
-$field_tokens(Value) := hole(array(str), "crates/kernel/src/search.rs:234").
+$field_tokens(Null()) := hole(array(str), "crates/kernel/src/search.rs:247 Null").
+$field_tokens(Bool(Value2)) := hole(array(str), "crates/kernel/src/search.rs:247 Bool").
+$field_tokens(Int(Value2)) := hole(array(str), "crates/kernel/src/search.rs:247 Int").
+$field_tokens(Str(Value2)) := hole(array(str), "crates/kernel/src/search.rs:236 Str").
+$field_tokens(Time(Value2)) := hole(array(str), "crates/kernel/src/search.rs:247 Time").
+$field_tokens(Ref(Value2)) := hole(array(str), "crates/kernel/src/search.rs:247 Ref").
+$field_tokens(List(Value2)) := hole(array(str), "crates/kernel/src/search.rs:237 List").
 note $field_tokens :: doc("rust crates/kernel/src/search.rs:234-249 search::field_tokens -- The tokens of the value of a field: those of a string, those of the items of a list of strings, and none for a value of another type.").
 
 def $indexed_fields :: arrow(adt(strata.types.ObjectTypeDef, []), [], set(adt(strata.types.FieldId, []))).
@@ -94,7 +161,68 @@ $indexed_fields(Def) := hole(set(adt(strata.types.FieldId, [])), "crates/kernel/
 note $indexed_fields :: doc("rust crates/kernel/src/search.rs:103-118 search::indexed_fields -- The fields of an object type that the search index holds: those it lists as searchable, that exist, have a text type and are not personal unless their personal declaration says `searchable` (D-6585).").
 
 def $is_search :: arrow(adt(strata.types.SchemaChange, []), [], bool).
-$is_search(Change) := hole(bool, "crates/kernel/src/search.rs:121").
+$is_search(DefineObject(Id, Label)) := lit(bool(false)).
+$is_search(DefineField(Object, Field)) := lit(bool(false)).
+$is_search(DefineRelationship(Object, Field, Label, Target, OnDelete, Required)) := lit(bool(false)).
+$is_search(RemoveField(Object, Field)) := lit(bool(false)).
+$is_search(DefineConstraint(Object, Constraint)) := lit(bool(false)).
+$is_search(RemoveConstraint(Object, Constraint)) := lit(bool(false)).
+$is_search(DefineRole(Value)) := lit(bool(false)).
+$is_search(DefineRolePermissions(Role, Permissions)) := lit(bool(false)).
+$is_search(DefinePolicy(Value)) := lit(bool(false)).
+$is_search(RemovePolicy(Value)) := lit(bool(false)).
+$is_search(DefineWorkflow(Value)) := lit(bool(false)).
+$is_search(RemoveWorkflow(Value)) := lit(bool(false)).
+$is_search(DefineQuery(Value)) := lit(bool(false)).
+$is_search(RemoveQuery(Value)) := lit(bool(false)).
+$is_search(DefineView(Value)) := lit(bool(false)).
+$is_search(RemoveView(Value)) := lit(bool(false)).
+$is_search(DefineTrigger(Value)) := lit(bool(false)).
+$is_search(RemoveTrigger(Value)) := lit(bool(false)).
+$is_search(DefineAutomation(Value)) := lit(bool(false)).
+$is_search(RemoveAutomation(Value)) := lit(bool(false)).
+$is_search(DefineOperation(Value)) := lit(bool(false)).
+$is_search(RemoveOperation(Value)) := lit(bool(false)).
+$is_search(DefineUnique(Object, Unique)) := lit(bool(false)).
+$is_search(RemoveUnique(Object, Unique)) := lit(bool(false)).
+$is_search(DefineSetting(Value)) := lit(bool(false)).
+$is_search(RemoveSetting(Value)) := lit(bool(false)).
+$is_search(DefineCapability(Value)) := lit(bool(false)).
+$is_search(RemoveCapability(Value)) := lit(bool(false)).
+$is_search(DeclareLedgerUnit(Value)) := lit(bool(false)).
+$is_search(DeclareLedgerPool(Value)) := lit(bool(false)).
+$is_search(SetLedgerLimit(Value)) := lit(bool(false)).
+$is_search(RemoveLedgerDefinition(Value)) := lit(bool(false)).
+$is_search(SetRetention(Object, Retention)) := lit(bool(false)).
+$is_search(ClearRetention(Object)) := lit(bool(false)).
+$is_search(SetPublication(Object, Publication)) := lit(bool(false)).
+$is_search(ClearPublication(Object)) := lit(bool(false)).
+$is_search(SetLanguageField(Object, Field)) := lit(bool(false)).
+$is_search(ClearLanguageField(Object)) := lit(bool(false)).
+$is_search(SetTranslationGroup(Object, Field)) := lit(bool(false)).
+$is_search(ClearTranslationGroup(Object)) := lit(bool(false)).
+$is_search(RemoveObject(Id, DeleteRecords)) := lit(bool(false)).
+$is_search(RemoveRole(Value)) := lit(bool(false)).
+$is_search(DefineMailTemplate(Value)) := lit(bool(false)).
+$is_search(RemoveMailTemplate(Value)) := lit(bool(false)).
+$is_search(DefineNoticeTemplate(Value)) := lit(bool(false)).
+$is_search(RemoveNoticeTemplate(Value)) := lit(bool(false)).
+$is_search(DefineToken(Value)) := lit(bool(false)).
+$is_search(RemoveToken(Value)) := lit(bool(false)).
+$is_search(RecordProduct(Value)) := lit(bool(false)).
+$is_search(RemoveProduct(Value)) := lit(bool(false)).
+$is_search(SetSearchable(Object, Fields)) := lit(bool(true)).
+$is_search(ClearSearchable(Object)) := lit(bool(true)).
+$is_search(SetAppendOnly(Object)) := lit(bool(false)).
+$is_search(RenameField(Object, From, To)) := lit(bool(false)).
+$is_search(MoveField(Object, Field, Via, ToField)) := lit(bool(false)).
+$is_search(RetypeField(Object, Field, Ty, Encode, Decode, DeprecationEnds)) := lit(bool(false)).
+$is_search(DefineUiElement(Id, Element)) := lit(bool(false)).
+$is_search(RemoveUiElement(Value)) := lit(bool(false)).
+$is_search(DefineHoldRule(Value)) := lit(bool(false)).
+$is_search(RemoveHoldRule(Value)) := lit(bool(false)).
+$is_search(DefineSeparation(Value)) := lit(bool(false)).
+$is_search(RemoveSeparation(Value)) := lit(bool(false)).
 note $is_search :: doc("rust crates/kernel/src/search.rs:121-126 search::is_search -- Whether `change` is one this module applies.").
 
 def $matching_fields :: arrow(adt(strata.types.ObjectTypeDef, []), [], arrow(adt(strata.types.Record, []), [], arrow(array(adt(strata.types.FieldId, [])), [], arrow(array(str), [], array(adt(strata.types.FieldId, [])))))).
@@ -122,7 +250,14 @@ $refuse(Message) := hole(adt(strata.types.DomainError, []), "crates/kernel/src/s
 note $refuse :: doc("rust crates/kernel/src/search.rs:378-380 search::refuse [rules: into-string-as-str]").
 
 def $text_like :: arrow(adt(strata.types.FieldType, []), [], bool).
-$text_like(Ty) := hole(bool, "crates/kernel/src/search.rs:92").
+$text_like(Str()) := hole(bool, "crates/kernel/src/search.rs:94 Str").
+$text_like(Int()) := hole(bool, "crates/kernel/src/search.rs:96 Int").
+$text_like(Bool()) := hole(bool, "crates/kernel/src/search.rs:96 Bool").
+$text_like(Time()) := hole(bool, "crates/kernel/src/search.rs:96 Time").
+$text_like(Ref(Target, OnDelete)) := hole(bool, "crates/kernel/src/search.rs:96 Ref").
+$text_like(List(Value)) := hole(bool, "crates/kernel/src/search.rs:95 List").
+$text_like(File(MediaTypes, MaxBytes, Renditions)) := hole(bool, "crates/kernel/src/search.rs:96 File").
+$text_like(Language()) := hole(bool, "crates/kernel/src/search.rs:96 Language").
 note $text_like :: doc("rust crates/kernel/src/search.rs:92-98 search::text_like -- The type of a field is one that has text to search: a string or a list of strings.").
 
 def $tokens_of :: arrow(str, [], array(str)).

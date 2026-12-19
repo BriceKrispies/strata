@@ -15,7 +15,9 @@ $AudienceClass.is_shareable(Self) := hole(bool, "crates/kernel/src/audience.rs:7
 note $AudienceClass.is_shareable :: doc("rust crates/kernel/src/audience.rs:76-78 audience::AudienceClass::is_shareable -- Whether a result may be shared between the readers of the class and stored for them.").
 
 def $AudienceClass.key :: arrow(adt(strata.kernel.audience.AudienceClass, []), [], option(str)).
-$AudienceClass.key(Self) := hole(option(str), "crates/kernel/src/audience.rs:83").
+$AudienceClass.key(System()) := hole(option(str), "crates/kernel/src/audience.rs:85 System").
+$AudienceClass.key(Roles(F1)) := hole(option(str), "crates/kernel/src/audience.rs:86 Roles").
+$AudienceClass.key(Individual(F1)) := hole(option(str), "crates/kernel/src/audience.rs:90 Individual").
 note $AudienceClass.key :: doc("rust crates/kernel/src/audience.rs:83-92 audience::AudienceClass::key -- The class as the part of a copy key that names it, or `None` for a class that is not shared: nothing is stored under it. Two classes have the same key exactly when they are equal.").
 
 def $Footprint.add_aggregate :: arrow(adt(strata.kernel.audience.Footprint, []), [], arrow(adt(strata.types.QueryId, []), [], arrow(adt(strata.types.AggregateId, []), [], adt(strata.kernel.audience.Footprint, [])))).

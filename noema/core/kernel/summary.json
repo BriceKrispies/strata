@@ -1,14 +1,15 @@
 {
   "crate": "crates/kernel",
-  "holes": 1119,
+  "holes": 1102,
   "holes_by_rule": {
     "alias-expanded": 18,
     "const-as-unit-arrow": 163,
     "display-as-str": 2,
-    "extension-trait-as-functions": 37,
+    "extension-trait-as-functions": 36,
     "fn-trait-as-arrow": 2,
     "into-string-as-str": 18,
     "iterator-as-array": 22,
+    "match-as-equations": 82,
     "mut-threading": 180,
     "usize-as-int": 88
   },
@@ -28,5 +29,6 @@
     "trait-impl": 3,
     "unknown-type": 1
   },
+  "translated": 17,
   "types": 140
 }

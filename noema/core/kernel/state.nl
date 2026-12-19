@@ -1,7 +1,8 @@
 module strata.kernel.state.
 
 def $Coverage.covers :: arrow(adt(strata.types.Coverage, []), [], arrow(adt(strata.types.StateNeed, []), [], bool)).
-$Coverage.covers(Self, Need) := hole(bool, "crates/kernel/src/state.rs:69").
+$Coverage.covers(Complete(), Need) := hole(bool, "crates/kernel/src/state.rs:71 Complete").
+$Coverage.covers(Partial(Value), Need) := hole(bool, "crates/kernel/src/state.rs:72 Partial").
 note $Coverage.covers :: doc("rust crates/kernel/src/state.rs:69-87 state::Coverage::covers [rules: extension-trait-as-functions]").
 
 def $NULL :: arrow(unit, [], adt(strata.types.Value, [])).

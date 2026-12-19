@@ -18,7 +18,9 @@ $Scopes.new(Env) := hole(adt(strata.kernel.expr.Scopes, []), "crates/kernel/src/
 note $Scopes.new :: doc("rust crates/kernel/src/expr.rs:253-260 expr::Scopes::new").
 
 def $Scopes.row :: arrow(adt(strata.kernel.expr.Scopes, []), [], arrow(adt(strata.types.Scope, []), [], option(adt(strata.kernel.expr.Row, [])))).
-$Scopes.row(Self, Scope) := hole(option(adt(strata.kernel.expr.Row, [])), "crates/kernel/src/expr.rs:262").
+$Scopes.row(Self, Record()) := hole(option(adt(strata.kernel.expr.Row, [])), "crates/kernel/src/expr.rs:264 Record").
+$Scopes.row(Self, Old()) := hole(option(adt(strata.kernel.expr.Row, [])), "crates/kernel/src/expr.rs:265 Old").
+$Scopes.row(Self, New()) := hole(option(adt(strata.kernel.expr.Row, [])), "crates/kernel/src/expr.rs:266 New").
 note $Scopes.row :: doc("rust crates/kernel/src/expr.rs:262-268 expr::Scopes::row").
 
 def $TypeEnv.target :: arrow(adt(strata.kernel.expr.TypeEnv, []), [], arrow(str, [], adt(strata.types.Result, [adt(strata.types.ObjectTypeDef, []), str]))).
@@ -34,7 +36,33 @@ $ancestor_walk(Lookup, Object, Field, Target, From) := hole(adt(strata.types.Res
 note $ancestor_walk :: doc("rust crates/kernel/src/expr.rs:122-164 expr::ancestor_walk -- The walk of `ancestor_of` (WG-5510): whether `target` is `from` or one of its ancestors through the single reference field `field` of the object type `object`. The walk reads one record per hop from the lookup, so it never loads more than `limits::MAX_ANCESTOR_HOPS` records. A record the snapshot does not cover is an error that names it; a covered record that is absent, or a null reference, ends the walk with false. A walk longer than the limit, or one that returns to a record it has visited (a cycle), is an error.").
 
 def $first_missing :: arrow(adt(strata.types.Expr, []), [], arrow(adt(strata.kernel.expr.Env, []), [], arrow(adt(strata.kernel.rules.Lookup, []), [], option(adt(strata.types.StateNeed, []))))).
-$first_missing(Expr, Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:52").
+$first_missing(Lit(Value), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:84 Lit").
+$first_missing(Var(Scope, Field), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:84 Var").
+$first_missing(Through(Scope, Reference, Field), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:54 Through").
+$first_missing(Param(Value), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:84 Param").
+$first_missing(Now(), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:84 Now").
+$first_missing(Principal(), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:84 Principal").
+$first_missing(HasRole(Value), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:84 HasRole").
+$first_missing(Not(Value), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:93 Not").
+$first_missing(And(Value), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:94 And").
+$first_missing(Or(Value), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:94 Or").
+$first_missing(Cmp(Op, Left, Right), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:103 Cmp").
+$first_missing(In(Item, List), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:103 In").
+$first_missing(IsNull(Value), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:93 IsNull").
+$first_missing(Len(Value), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:93 Len").
+$first_missing(Lower(Value), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:93 Lower").
+$first_missing(Contains(Haystack, Needle), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:103 Contains").
+$first_missing(StartsWith(Text, Prefix), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:103 StartsWith").
+$first_missing(IsSlug(Value), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:93 IsSlug").
+$first_missing(Graphemes(Value), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:93 Graphemes").
+$first_missing(IsEmoji(Value), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:93 IsEmoji").
+$first_missing(AncestorOf(X, Y, Object, Via), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:76 AncestorOf").
+$first_missing(If(Condition, Then, Else), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:106 If").
+$first_missing(Arith(Op, Left, Right), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:103 Arith").
+$first_missing(MsBetween(From, To), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:103 MsBetween").
+$first_missing(Duration(Unit, Amount), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:93 Duration").
+$first_missing(Concat(Left, Right), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:103 Concat").
+$first_missing(Text(Value), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:93 Text").
 note $first_missing :: doc("rust crates/kernel/src/expr.rs:52-110 expr::first_missing").
 
 def $missing :: arrow(adt(strata.types.Expr, []), [], arrow(adt(strata.kernel.expr.Env, []), [], option(adt(strata.types.StateNeed, [])))).

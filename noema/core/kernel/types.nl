@@ -9,11 +9,24 @@ $FieldType.name(Self) := case(Self, [[] => lit(str("string")), [] => lit(str("in
 note $FieldType.name :: doc("rust crates/kernel/src/types.rs:182-193 types::FieldType::name [rules: extension-trait-as-functions]").
 
 def $FieldType.ref_target :: arrow(adt(strata.types.FieldType, []), [], option(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool))).
-$FieldType.ref_target(Self) := hole(option(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool)), "crates/kernel/src/types.rs:195").
+$FieldType.ref_target(Str()) := hole(option(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool)), "crates/kernel/src/types.rs:202 Str").
+$FieldType.ref_target(Int()) := hole(option(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool)), "crates/kernel/src/types.rs:202 Int").
+$FieldType.ref_target(Bool()) := hole(option(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool)), "crates/kernel/src/types.rs:202 Bool").
+$FieldType.ref_target(Time()) := hole(option(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool)), "crates/kernel/src/types.rs:202 Time").
+$FieldType.ref_target(Ref(Target, OnDelete)) := hole(option(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool)), "crates/kernel/src/types.rs:197 Ref").
+$FieldType.ref_target(List(Value)) := hole(option(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool)), "crates/kernel/src/types.rs:198 List").
+$FieldType.ref_target(File(MediaTypes, MaxBytes, Renditions)) := hole(option(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool)), "crates/kernel/src/types.rs:202 File").
+$FieldType.ref_target(Language()) := hole(option(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.OnDelete, []), bool)), "crates/kernel/src/types.rs:202 Language").
 note $FieldType.ref_target :: doc("rust crates/kernel/src/types.rs:195-204 types::FieldType::ref_target [rules: extension-trait-as-functions]").
 
 def $Value.as_str :: arrow(adt(strata.types.Value, []), [], option(str)).
-$Value.as_str(Self) := hole(option(str), "crates/kernel/src/types.rs:134").
+$Value.as_str(Null()) := hole(option(str), "crates/kernel/src/types.rs:137 Null").
+$Value.as_str(Bool(Value)) := hole(option(str), "crates/kernel/src/types.rs:137 Bool").
+$Value.as_str(Int(Value)) := hole(option(str), "crates/kernel/src/types.rs:137 Int").
+$Value.as_str(Str(Value)) := hole(option(str), "crates/kernel/src/types.rs:136 Str").
+$Value.as_str(Time(Value)) := hole(option(str), "crates/kernel/src/types.rs:137 Time").
+$Value.as_str(Ref(Value)) := hole(option(str), "crates/kernel/src/types.rs:137 Ref").
+$Value.as_str(List(Value)) := hole(option(str), "crates/kernel/src/types.rs:137 List").
 note $Value.as_str :: doc("rust crates/kernel/src/types.rs:134-139 types::Value::as_str [rules: extension-trait-as-functions]").
 
 def $Value.is_null :: arrow(adt(strata.types.Value, []), [], bool).
@@ -21,7 +34,13 @@ $Value.is_null(Self) := case(Self, [[] => lit(bool(true)), [_] => lit(bool(false
 note $Value.is_null :: doc("rust crates/kernel/src/types.rs:130-132 types::Value::is_null [rules: extension-trait-as-functions]").
 
 def $Value.kind :: arrow(adt(strata.types.Value, []), [], str).
-$Value.kind(Self) := hole(str, "crates/kernel/src/types.rs:141").
+$Value.kind(Null()) := hole(str, "crates/kernel/src/types.rs:143 Null").
+$Value.kind(Bool(Value)) := hole(str, "crates/kernel/src/types.rs:144 Bool").
+$Value.kind(Int(Value)) := hole(str, "crates/kernel/src/types.rs:145 Int").
+$Value.kind(Str(Value)) := hole(str, "crates/kernel/src/types.rs:146 Str").
+$Value.kind(Time(Value)) := hole(str, "crates/kernel/src/types.rs:147 Time").
+$Value.kind(Ref(Value)) := hole(str, "crates/kernel/src/types.rs:148 Ref").
+$Value.kind(List(Value)) := hole(str, "crates/kernel/src/types.rs:149 List").
 note $Value.kind :: doc("rust crates/kernel/src/types.rs:141-151 types::Value::kind [rules: extension-trait-as-functions]").
 
 def $owner_role :: arrow(unit, [], adt(strata.types.RoleId, [])).

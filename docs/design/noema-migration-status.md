@@ -16,10 +16,10 @@ States: **done**, **started**, **not started**, **owner** (waiting on an owner d
 | WG-7254 D1 fault channel, D2 float format | owner | Not decided. |
 | WG-7258 specc deleted | not started | Depends on 7252, 7253, 7254 and 7255. |
 | WG-7257 generator home | owner | The skeleton generator stays in Strata for now (`noema/skeleton`); the plan recommends a Strata plugin in Noema. |
-| WG-7251 skeleton generator | done (kernel) | `noema/skeleton` (Rust, syn) writes `noema/core/kernel/`: 57 modules, 140 types, 1,119 holes, 41 layers, 24 refusals by name. Output is deterministic. |
+| WG-7251 skeleton generator | done (kernel) | `noema/skeleton` (Rust, syn) writes `noema/core/kernel/`: 57 modules, 140 types, 1,119 holes, 41 layers, 24 refusals by name. Output is deterministic. Since wave 1, rule `match-as-equations` translates 17 definitions whole and splits 82 by constructor, and `noema/core/reskeleton.py` merges a new skeleton without losing fills. |
 | WG-7256 per-hole check | done (steps 1–3) | `noema/core/check.py` runs `noema-lang check` over the crate. `noema/core/agree.py` compares a filled definition with recorded kernel calls. `noema/core/record.sh` instruments the crate and records the calls; the corpus is in `noema/core/kernel/corpus/`. A seeded wrong fill fails both checks. |
 | WG-7250 agent hierarchy | dry run done | Wave 1: 6 Haiku fillers, a stacked gate run and a bottleneck report (`noema/core/kernel/waves/wave-01.md`). The three roles ran in one session, because a subagent cannot start subagents. |
-| WG-7259 kernel waves and swap-in | started | Wave 1 filled 40 holes and all 40 pass the stacked gate; 1,079 holes are left. Nothing is swapped in. |
+| WG-7259 kernel waves and swap-in | started | Wave 1 filled 40 holes and all 40 pass the stacked gate. 1,066 holes are left after the new skeleton rule. Nothing is swapped in. |
 | WG-7260 other pure crates | not started | |
 
 ## Noema changes made for this work

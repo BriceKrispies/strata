@@ -5,7 +5,11 @@ derive $Refusal :: [eq].
 note $Refusal :: doc("rust crates/kernel/src/approvals.rs:34 approvals::Refusal -- Why a decision on an approval is refused.").
 
 def $Refusal.describe :: arrow(adt(strata.kernel.approvals.Refusal, []), [], str).
-$Refusal.describe(Self) := hole(str, "crates/kernel/src/approvals.rs:49").
+$Refusal.describe(NotAPerson()) := hole(str, "crates/kernel/src/approvals.rs:51 NotAPerson").
+$Refusal.describe(MissingCapability()) := hole(str, "crates/kernel/src/approvals.rs:52 MissingCapability").
+$Refusal.describe(NotNamedByPolicy(Roles)) := hole(str, "crates/kernel/src/approvals.rs:55 NotNamedByPolicy").
+$Refusal.describe(SeparationOfDuties()) := hole(str, "crates/kernel/src/approvals.rs:62 SeparationOfDuties").
+$Refusal.describe(PastDeadline()) := hole(str, "crates/kernel/src/approvals.rs:65 PastDeadline").
 note $Refusal.describe :: doc("rust crates/kernel/src/approvals.rs:49-70 approvals::Refusal::describe -- The refusal as a sentence for the caller.").
 
 def $Refusal.forbidden :: arrow(adt(strata.kernel.approvals.Refusal, []), [], bool).

@@ -76,11 +76,13 @@ Taken:
 
 Proposed (not done):
 
-- **The skeleton should write the match.** For a hole whose Rust body is a `match` or `matches!` over
-  an enum, the generator can emit one equation per constructor with the constructor named and its
-  fields bound, leaving only the right-hand sides as holes. That removes both the order mistake and
-  the constructor lookups. This belongs in the skeleton generator (WG-7251), and it is the general
-  fix that makes the `FILLING.md` advice unnecessary.
+- **The skeleton writes the match (done after the wave).** The generator's new rule
+  `match-as-equations` writes one equation per constructor, in declaration order, with the
+  constructor named and its fields bound. A guard-free `matches!` is translated whole: 17 kernel
+  definitions, `orderable` among them, are no longer holes, and the 11 with recorded calls agree.
+  A `match` keeps one hole per constructor, pointing at its Rust arm: 82 holes are split this way.
+  `noema/core/reskeleton.py` merges a new skeleton into the filled files, keeping all 40 wave-1 fills.
+  After the merge, the kernel has 1,066 holes and passes `check.py`.
 - **Noema: a default alternative.** A `_` arm after constructor arms would shorten the 62-arm
   matches. This is a language change, for the owner.
 - **Gate cost.** Fillers could run `agree.py --def` on their own holes in about 20 s, which would
@@ -90,5 +92,5 @@ Proposed (not done):
 ## Next wave
 
 Layer 0 still has holes with recorded calls in other modules, and layer 1 opens up where its callees
-are now filled. The next wave should first add the generated match equations (above), then take a
-larger assignment (about 10 fillers) to measure whether the lookup cost falls.
+are now filled. The next wave should take a larger assignment (about 10 fillers),
+including split `match` holes, to measure whether the lookup cost falls.
