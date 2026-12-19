@@ -32,14 +32,6 @@ Common arguments (accepted before or after the subcommand):
     --spec-hash HASH      semantic hash written into specc contract
                           headers (default 03cb6e2626266d).
     --out-dir DIR         output root mirroring the strata tree (required).
-    --dump PATH           strata-spec-full.json dump (records/contracts/
-                          routes and G5 areas). Default: searched beside
-                          the spec dir (strata-spec-full.json).
-    --oracle-functions P  specc oracle functions.rs, read only for the
-                          functions area's function order. Default:
-                          <repo>/crates/model-core/src/functions.rs when
-                          present; otherwise the functions area runs
-                          without an oracle (native order).
     --no-format           skip rustfmt for the machines/G5 areas. The
                           canonical outputs are rustfmt-formatted; with
                           this flag they differ in formatting only. When
@@ -84,49 +76,21 @@ def _types_text(spec_dir, spec_hash):
     fragments). Byte-identical in compat/fallback modes when notes are
     present (probed)."""
     from .type_decls import types_emitter as types_mod
+    from .type_decls import boundary as boundary_mod
     text = (pathlib.Path(spec_dir) / "01-types.nl").read_text(encoding="utf-8")
     order, decls, notes = types_mod.parse_native(text)
-    emitter = types_mod.Emitter(decls, use_compat=False, notes=notes, spec_hash=spec_hash)
+    emitter = types_mod.Emitter(decls, use_compat=False, notes=notes, spec_hash=spec_hash,
+                                boundary=boundary_mod.boundary_types(spec_dir))
     return emitter.emit(order)
 
 
-def _resolve_dump(spec_dir, dump):
-    if dump:
-        return pathlib.Path(dump)
-    spec_dir = pathlib.Path(spec_dir)
-    for cand in (spec_dir / "strata-spec-full.json",
-                 spec_dir.parent / "strata-spec-full.json",
-                 HERE.parent / "reference" / "strata-spec-full.json",
-                 HERE / "strata-spec-full.json"):
-        if cand.exists():
-            return cand
-    raise SystemExit(
-        "error: --dump not given and no strata-spec-full.json found beside "
-        f"the spec dir ({spec_dir}) or in pipeline/reference; pass --dump PATH")
-
-
-def _resolve_oracle_functions(explicit):
-    candidates = []
-    if explicit:
-        candidates.append(pathlib.Path(explicit))
-    else:
-        candidates.append(HERE.parents[2] / "crates/model-core/src/functions.rs")
-        candidates.append(HERE.parents[1] / "crates/model-core/src/functions.rs")
-    for cand in candidates:
-        if cand.exists():
-            return cand.read_text(encoding="utf-8")
-    print("warning: no oracle functions.rs found; functions area uses native order",
-          file=sys.stderr)
-    return None
-
-
-def _functions_text(spec_dir, types_text, spec_hash, oracle_text):
+def _functions_text(spec_dir, types_text, spec_hash):
     from .fns import functions_emitter as fns_mod
     spec_dir = pathlib.Path(spec_dir)
     prog = fns_mod.Programme(
         (spec_dir / "15-functions.nl").read_text(encoding="utf-8"),
         (spec_dir / "01-types.nl").read_text(encoding="utf-8"),
-        types_text, oracle_text)
+        types_text)
     text, refusals, _emitted = fns_mod.emit_functions(prog, spec_hash=spec_hash)
     text = text.replace("__SUPPORT_BRIDGES__", fns_mod.SUPPORT_BRIDGES_TEXT.strip("\n"))
     return text, refusals
@@ -147,6 +111,24 @@ def _load_sat_spec(spec_dir):
     return loader_sat_mod.NativeSpec(spec_dir)
 
 
+def rustfmt(text):
+    """`text` formatted by `rustfmt --edition 2021` from PATH, as specc does
+    (spec-compiler emit.rs `rustfmt`). Like specc, a missing or failing
+    rustfmt refuses the run rather than writing unformatted code."""
+    import subprocess
+    try:
+        p = subprocess.run(["rustfmt", "--edition", "2021", "--emit", "stdout"],
+                           input=text.encode("utf-8"), capture_output=True)
+    except OSError as e:
+        raise SystemExit(f"error: rustfmt could not be started ({e}); the generate "
+                         "area formats its output with the rustfmt on PATH (pass --no-format "
+                         "to write unformatted text, which is not the canonical output)")
+    if p.returncode != 0:
+        raise SystemExit("error: rustfmt refused an emitted module: "
+                         + p.stderr.decode("utf-8", "replace")[:2000])
+    return p.stdout.decode("utf-8")
+
+
 # --------------------------------------------------------------------------
 # commands: each returns (files {relpath: text}, refusals [(area, code, msg)])
 # --------------------------------------------------------------------------
@@ -155,15 +137,15 @@ def cmd_generate(args):
     from .machines import machines_emitter as g3_mod
     from .g5 import emitters5 as g5_mod
     spec_dir = pathlib.Path(args.spec_dir)
-    dump_path = _resolve_dump(spec_dir, args.dump)
+    from .records_contracts_routes import native_spec
+    model = native_spec.load(spec_dir)
     files = {}
     refusals = []
 
     types_text = _types_text(spec_dir, args.spec_hash)
     files["crates/model-core/src/types.rs"] = types_text
 
-    oracle_text = _resolve_oracle_functions(args.oracle_functions)
-    functions_text, f_refusals = _functions_text(spec_dir, types_text, args.spec_hash, oracle_text)
+    functions_text, f_refusals = _functions_text(spec_dir, types_text, args.spec_hash)
     files["crates/model-core/src/functions.rs"] = functions_text
     refusals += [("functions", name, reason) for name, reason in sorted(f_refusals.items())]
 
@@ -171,7 +153,7 @@ def cmd_generate(args):
     files["crates/model-core/src/tenant_rule_language.rs"] = rust_text
     refusals += [("lang-rs", name, reason) for name, reason in sorted(rust_refusals.items())]
 
-    g2_files, g2_refusals, _checks = g2_mod.generate(spec_dir, dump_path, spec_hash=args.spec_hash)
+    g2_files, g2_refusals, _checks = g2_mod.generate(spec_dir, model, spec_hash=args.spec_hash)
     g2_dest = {
         "records.rs": "crates/model/records/src/records.rs",
         "quotas.rs": "crates/model/records/src/quotas.rs",
@@ -188,7 +170,8 @@ def cmd_generate(args):
     spec = g3_mod.Spec(spec_dir, types_rs_text=types_text)
     machines_text, target_text, _gen, g3_refusals, _notes = g3_mod.generate_files(spec, spec_hash=args.spec_hash)
     if not args.no_format:
-        machines_text, target_text = g3_mod.maybe_rustfmt([machines_text, target_text])
+        # Formatted before the G5 area scans them (lib.rs crate refs).
+        machines_text, target_text = rustfmt(machines_text), rustfmt(target_text)
     files["crates/model/machines/src/machines.rs"] = machines_text
     files["crates/model/target-machines/src/target_machines.rs"] = target_text
     refusals += [("machines", r["id"], r["message"]) for r in g3_refusals]
@@ -206,11 +189,20 @@ def cmd_generate(args):
         "deps": g2_files["deps.rs"],
     }
     g5_files = g5_mod.generate(
-        spec_dir, dump_path, previous_texts,
+        spec_dir, model, previous_texts,
         functions_text=functions_text, contracts_text=g2_files["contracts.rs"],
         spec_hash=args.spec_hash, use_rustfmt=not args.no_format)
     for dest, text in g5_files.items():
         files[f"crates/{dest}"] = text
+    if not args.no_format:
+        # specc formats every module it writes exactly once with rustfmt
+        # (spec-compiler emit.rs rust_file/rustfmt). rustfmt is not
+        # idempotent on every input, so each file is formatted once: the
+        # machines and G5 files above already were.
+        done = {"crates/model/machines/src/machines.rs",
+                "crates/model/target-machines/src/target_machines.rs"}
+        done |= {f"crates/{dest}" for dest in g5_files}
+        files = {rel: (text if rel in done else rustfmt(text)) for rel, text in files.items()}
     return files, refusals
 
 
@@ -333,8 +325,6 @@ def build_parser():
     common.add_argument("--spec-dir", default=argparse.SUPPRESS)
     common.add_argument("--spec-hash", default=argparse.SUPPRESS)
     common.add_argument("--out-dir", default=argparse.SUPPRESS)
-    common.add_argument("--dump", default=argparse.SUPPRESS)
-    common.add_argument("--oracle-functions", default=argparse.SUPPRESS)
     common.add_argument("--no-format", action="store_true", default=argparse.SUPPRESS)
 
     ap = argparse.ArgumentParser(prog="regenerate.py", parents=[common],
@@ -355,8 +345,6 @@ def main(argv=None):
     args = ap.parse_args(argv)
     args.spec_dir = getattr(args, "spec_dir", None) or _default_spec_dir()
     args.spec_hash = getattr(args, "spec_hash", None) or DEFAULT_SPEC_HASH
-    args.dump = getattr(args, "dump", None)
-    args.oracle_functions = getattr(args, "oracle_functions", None)
     args.no_format = bool(getattr(args, "no_format", False))
     out_dir = getattr(args, "out_dir", None)
     if not out_dir:

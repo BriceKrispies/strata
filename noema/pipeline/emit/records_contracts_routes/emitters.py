@@ -17,20 +17,22 @@ only by the census, never for emission):
   * `...\\06-contracts.nl` - contract def order; doc notes carry ref,
     auth scheme, idempotent, implementedBy, realisation, exposure,
     derivation, deployment, tenantScope, bffRoute, timeoutMs (parsed and
-    cross-checked; see REPORT.md for where the dump enriches them).
+    cross-checked against the typed contract values).
   * `...\\01-types.nl` - spec type decls and their enriched doc notes
     (kind/constraints per convert.py `_type_note`), for totality/Copy and
     constraint bases.
   * `...\\12-boundarydata.nl` - boundary-data def names (components,
     relationships, capabilities, quotas, plans, grants, delegations,
     token scopes, feature flags, retentions, retries, roles), counted
-    and cross-checked against the dump sections they encode.
-  * the spec dump `strata-spec-full.json` (the same source the converter
-    turned into the .nl fragments) for the structured facts the flattened
-    doc notes carry lossily: auth lists (roles/requires/...), error
-    conditions/kinds, field descriptions, personal-data classes, quotas,
-    retentions, the capability model, components/relationships, logged
-    events and `system.generation` (wire case, error kinds, error body).
+    and cross-checked against the typed values.
+  * the typed specification sections read by `native_spec.load` (12 and
+    08 for the boundary sections and the system, `20-spec-sections.nl` for
+    records, contracts and events, 01 for types, 15 for functions): the
+    structured facts the flattened doc notes carry lossily (auth lists,
+    error conditions/kinds, field descriptions, personal-data classes,
+    quotas, retentions, the capability model, components/relationships,
+    logged events and `system.generation`: wire case, error kinds, error
+    body). No JSON dump is read.
 
 The fixed authorizer template in routes.rs is ported from specc's
 generator source (`backend/routes.rs authorizer_items`, an algorithm, not
@@ -46,7 +48,6 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SPEC_DIR = None
-DEFAULT_DUMP = None
 ORACLE = {}  # census-only oracle paths are supplied by the driver's --oracle-dir when wanted
 
 
@@ -608,12 +609,14 @@ def duration_of(text, default_ns=10**6):
         return duration_tokens(default_ns)
 
 # ---------------------------------------------------------------------------
-# Spec data: the dump sections plus .nl orderings, cross-checked.
+# Spec data: the typed specification sections plus .nl orderings, cross-checked.
 # ---------------------------------------------------------------------------
 
 class Spec:
-    def __init__(self, dump_path):
-        self.dump = json.loads(Path(dump_path).read_text(encoding="utf-8"))
+    def __init__(self, model):
+        # `model`: the specification as native_spec.load(spec_dir) reads it
+        # from the noema/spec fragments (dump-shaped sections).
+        self.dump = model
         d = self.dump
         self.contracts = d.get("contracts") or []
         self.contract_by_id = {c["id"]: c for c in self.contracts}
@@ -1036,6 +1039,7 @@ def emit_records(spec, facts, rec_decls, rec_notes, refusals):
     if statics:
         head += ["use std::sync::LazyLock;", "", "use regex::Regex;", ""]
     head.append("use serde::{Deserialize, Serialize};")
+    head.append("")
     head.append("use crate::{prelude, types};")
     out = "\n".join(head) + "\n\n"
     if statics:
@@ -1482,7 +1486,7 @@ def emit_retentions(spec, facts, rec_decls, refusals):
         out.append("    pub fn anonymise(&mut self) {")
         out += stmts
         out.append("    }")
-        out.append("}")
+        out.append("}\n")
     return "\n".join(out) + "\n"
 
 
@@ -2239,7 +2243,11 @@ async fn authorize_access<H: AuthHoles>(
                         ..strata_runtime::Principal::default()
                     })
                 }
-                _ => return Err(unauthenticated("the service credential is missing or wrong")),
+                _ => {
+                    return Err(unauthenticated(
+                        "the service credential is missing or wrong",
+                    ));
+                }
             }
         }
         Scheme::ProvisioningToken => {
@@ -2570,6 +2578,7 @@ fn listed(table: &'static [(&'static str, &'static [&'static str])], key: &str) 
 /// tenant only in that tenant).
 pub fn held(asker: Asker<'_>, tenant: Option<&str>, now_ms: i64) -> std::collections::BTreeSet<String> {
     let mut out = std::collections::BTreeSet::new();
+
     fn fixed(list: &[&str], out: &mut std::collections::BTreeSet<String>) {
         out.extend(list.iter().map(|c| c.to_string()));
     }
@@ -2712,6 +2721,7 @@ def emit_capability_tables(spec):
             lines.append("];")
         else:
             lines.append(f"pub const {const_name}: {ty} = &[];")
+        lines.append("")
 
     lines.append("")
     pair_table("", "Each plan and the capabilities it entitles beyond the core ones.",
@@ -2721,11 +2731,14 @@ def emit_capability_tables(spec):
     lines.append("/// What an anonymous caller, or the bearer of a signed address, holds: the capabilities")
     lines.append("/// of the platform roles anonymous callers hold.")
     lines.append(f"pub const ANONYMOUS_CAPABILITIES: &[&str] = {strs(held_by('anonymous'))};")
+    lines.append("")
     lines.append("/// What a platform service holds: the capabilities of the platform roles services hold.")
     lines.append(f"pub const SERVICE_CAPABILITIES: &[&str] = {strs(held_by('service'))};")
+    lines.append("")
     lines.append("/// What a party proved by signature or provisioning token holds: the capabilities of the")
     lines.append("/// platform roles external parties hold.")
     lines.append(f"pub const EXTERNAL_CAPABILITIES: &[&str] = {strs(held_by('external'))};")
+    lines.append("")
     lines.append("/// The grants of the specification.")
     grants = d.get("grants") or []
     if grants:
@@ -2740,6 +2753,7 @@ def emit_capability_tables(spec):
         lines.append("];")
     else:
         lines.append("pub const GRANTS: &[GrantSpec] = &[];")
+    lines.append("")
     pair_table("", "Each token scope, by the name a token carries it under, and the capabilities it allows.",
                [(s.get("name") or s["id"], s.get("capabilities") or []) for s in d.get("tokenScopes") or []], "TOKEN_SCOPES")
     pair_table("", "Each delegation and the capabilities it passes on.",
@@ -2788,7 +2802,7 @@ pub const OPERATIONS: &[Operation] = &[''')
     for c in ops:
         ref = c.get("ref") or c["id"]
         access_txt, _ = access_tokens(spec, c)
-        access_ind = "\n".join(("        " + ln) if ln else ln for ln in access_txt.splitlines())
+        access_ind = "\n".join(("    " + ln) if ln else ln for ln in access_txt.splitlines())
         # access first line needs the field indent handled by prefix below
         entry = []
         entry.append("    Operation {")
@@ -2957,6 +2971,7 @@ def emit_body_items(spec, names):
     lines.append("pub trait BodyError: Sized {")
     lines.append("    /// The body this error is answered with, before the correlation id is set.")
     lines.append(f"    fn body(&self) -> {ty};")
+    lines.append("")
     lines.append("    /// The error a body stands for, when it is one of this contract's: the only error of")
     lines.append("    /// the body's kind, with no payload or the body as its payload.")
     lines.append(f"    fn from_body(body: {ty}) -> Option<Self>;")
@@ -3202,7 +3217,9 @@ def emit_contract_route(spec, facts, rnd, c, used):
     lines.append(f"/// What the route of contract `{c['id']}` needs from the deployment beyond its handler.")
     if hook_methods:
         lines.append(f"pub trait {ident_str(base)}Hooks: {super_txt} {{")
-        for doc, sig in hook_methods:
+        for i, (doc, sig) in enumerate(hook_methods):
+            if i:
+                lines.append("")
             lines.append(f"    /// {doc}")
             lines.append(f"    {sig}")
         lines.append("}")
@@ -3240,14 +3257,39 @@ def emit_contract_route(spec, facts, rnd, c, used):
     lines.append(f"    S: {ident_str(base)}Handler,")
     lines.append(f"    H: {ident_str(base)}Hooks,")
     lines.append("{")
-    lines.append(f"    routes.serve_checked::<{ident_str(base)}, _, _>(")
-    lines.append(f"        move |caller: strata_runtime::Caller, request: {req}| {{")
-    lines.append("            let (handler, hooks) = (handler.clone(), hooks.clone());")
-    lines.append(f"            async move {{ answer_{snake(c['id'])}(&*handler, &*hooks, caller, request).await }}")
-    lines.append("        },")
-    lines.append("    )")
+    closure = f"        move |caller: strata_runtime::Caller, request: {req}| {{"
+    answer = f"answer_{snake(c['id'])}(&*handler, &*hooks, caller, request)"
+    if len(closure) <= RUSTFMT_MAX_WIDTH:
+        lines.append(f"    routes.serve_checked::<{ident_str(base)}, _, _>(")
+        lines.append(closure)
+        lines.append("            let (handler, hooks) = (handler.clone(), hooks.clone());")
+        lines.append(f"            async move {{ {answer}.await }}")
+        lines.append("        },")
+        lines.append("    )")
+    else:
+        # The closure head does not fit rustfmt's width: this is the shape
+        # rustfmt gives specc's prettyplease text, which rustfmt does not
+        # reach from the short shape above (it leaves an over-long line).
+        lines.append("    routes")
+        lines.append("        .serve_checked::<")
+        lines.append(f"            {ident_str(base)},")
+        lines.append("            _,")
+        lines.append("            _,")
+        lines.append("        >(move |")
+        lines.append("            caller: strata_runtime::Caller,")
+        lines.append(f"            request: {req}|")
+        lines.append("        {")
+        lines.append("            let (handler, hooks) = (handler.clone(), hooks.clone());")
+        lines.append("            async move {")
+        lines.append(f"                {answer}")
+        lines.append("                    .await")
+        lines.append("            }")
+        lines.append("        })")
     lines.append("}")
     return "\n".join(lines)
+
+
+RUSTFMT_MAX_WIDTH = 100
 
 
 def emit_component_items(spec, comp, used):
@@ -3349,6 +3391,7 @@ def emit_routes(spec, facts, refusals):
         fixed.append("    ) -> impl std::future::Future<Output = Result<crate::quotas::QuotaOutcome, String>> + Send;")
         fixed.append("}")
     if used["wait"]:
+        fixed.append("")
         fixed.append("/// Holding calls, shared by the hooks of every contract with a queueing or throttling")
         fixed.append("/// quota.")
         fixed.append("pub trait QuotaWait: Send + Sync + 'static {")
@@ -3459,7 +3502,7 @@ def emit_deps(spec):
         lines.append("}")
         items.append("\n".join(lines))
     head = "//! What each component's implementation may call: one typed client per component it calls, as the specification's `calls` relationships say, and nothing else.\n"
-    return head + "\n" + "\n\n".join(items) + "\n"
+    return head + "\n\n".join(items) + "\n"
 
 # ---------------------------------------------------------------------------
 # Census vs oracle (verification only; emission never reads these files).
@@ -3608,9 +3651,12 @@ def census_pair(name, ours, oracle_text):
 # Driver
 # ---------------------------------------------------------------------------
 
-def generate(spec_dir, dump_path, spec_hash=DEFAULT_SPEC_HASH):
+def generate(spec_dir, model=None, spec_hash=DEFAULT_SPEC_HASH):
     spec_dir = Path(spec_dir)
-    spec = Spec(dump_path)
+    if model is None:
+        from . import native_spec
+        model = native_spec.load(spec_dir)
+    spec = Spec(model)
     refusals = []
     checks = []
     _, type_decls, type_notes = parse_types_nl(spec_dir / "01-types.nl")
@@ -3690,13 +3736,12 @@ def generate(spec_dir, dump_path, spec_hash=DEFAULT_SPEC_HASH):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="G2 specc-shaped emitters (records/contracts/routes)")
-    ap.add_argument("--spec-dir", default=None)
-    ap.add_argument("--dump", default=None)
+    ap.add_argument("--spec-dir", default=str(HERE.parents[2] / "spec"))
     ap.add_argument("--out-dir", default=str(HERE))
     ap.add_argument("--spec-hash", default=DEFAULT_SPEC_HASH)
     ap.add_argument("--no-census", action="store_true", help="skip oracle diff census")
     args = ap.parse_args(argv)
-    files, refusals, checks = generate(args.spec_dir, args.dump, spec_hash=args.spec_hash)
+    files, refusals, checks = generate(args.spec_dir, spec_hash=args.spec_hash)
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():

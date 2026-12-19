@@ -407,8 +407,12 @@ def contract_header_no_hash():
 
 
 class Emitter:
-    def __init__(self, decls, use_compat, notes=None, spec_hash=DEFAULT_SPEC_HASH):
+    def __init__(self, decls, use_compat, notes=None, spec_hash=DEFAULT_SPEC_HASH, boundary=None):
         self.spec_hash = spec_hash
+        # Declared types read from outside the process (boundary.py; specc
+        # boundary.rs). None: every type reads (specc without a boundary).
+        self.boundary = boundary
+        self._reading = True
         self.decls = decls
         self.notes = notes or {}
         self.use_compat = use_compat and COMPAT is not None
@@ -536,6 +540,14 @@ class Emitter:
         return False  # struct
 
     def derives(self, name):
+        text = self._derives(name)
+        if self.boundary is not None and name not in self.boundary:
+            # specc boundary::strip_deserialize: only types something reads
+            # from the wire, storage or another machine derive Deserialize.
+            text = text.replace(", Deserialize", "")
+        return text
+
+    def _derives(self, name):
         total = self.total_decl(name)
         copy = self.copy_decl(name)
         if copy and total:
@@ -701,7 +713,8 @@ class Emitter:
     def decoder_for(self, effective_tree):
         """Register (if needed) the decoder for a field type; returns its
         name or None. Mirrors specc Decoders::decoder."""
-        if not self.has_set(effective_tree):
+        if not self._reading or not self.has_set(effective_tree):
+            # A type nothing reads needs no decoder (specc emit_with).
             return None
         nm = self.decoder_name(effective_tree)
         if nm not in self.decoders:
@@ -789,7 +802,6 @@ class Emitter:
             "                Ok(DistinctSet(items))\n"
             "            }\n"
             "        }\n"
-            "\n"
             "        d.deserialize_seq(Items(std::marker::PhantomData))\n"
             "    }\n"
             "}\n"
@@ -1232,6 +1244,7 @@ class Emitter:
                 continue
             rust_name = ident_str(pascal(name))
             kind = self.kind[name]
+            self._reading = self.boundary is None or name in self.boundary
             blocks = []
             if kind == "newtype" and self.is_constrained(name):
                 constrained_any = True
@@ -1249,7 +1262,8 @@ class Emitter:
             if kind == "newtype":
                 field = self.decls[name][0]["fields"][0]
                 blocks += self.value_methods(rust_name, field["type"])
-            items.append("\n\n".join(blocks))
+            items.append(separate_wrapped_derive("\n\n".join(blocks)))
+        self._reading = True
         # renderers above already ran; decoders were collected during item
         # rendering, in declaration order of first use.
         text_items = "\n\n".join(items)
@@ -1273,6 +1287,27 @@ class Emitter:
         if dec:
             sections.append(dec)
         return "\n\n".join(s.rstrip() for s in sections) + "\n"
+
+
+# prettyplease (specc's printer) breaks an attribute longer than its margin
+# over several lines; specc's separate_items then puts a blank line between
+# the closing `)]` and the item that follows, and rustfmt, joining the
+# attribute again, keeps that blank line (spec-compiler emit.rs
+# separate_items). Only the longest derive list exceeds the margin.
+PRETTYPLEASE_MARGIN = 89
+
+
+def separate_wrapped_derive(text):
+    out = []
+    lines = text.split("\n")
+    for i, line in enumerate(lines):
+        out.append(line)
+        nxt = lines[i + 1] if i + 1 < len(lines) else None
+        if (line.startswith("#[derive(") and len(line) > PRETTYPLEASE_MARGIN
+                and nxt is not None and not nxt.lstrip().startswith(("#[", "///"))
+                and nxt.strip()):
+            out.append("")
+    return "\n".join(out)
 
 
 def main(argv=None):
