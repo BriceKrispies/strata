@@ -1,0 +1,9 @@
+{
+  "instrumented": 24,
+  "skipped": {
+    "strata.projections.feed.FeedRow.subjects": "result holds a reference or lifetime",
+    "strata.projections.projection.BuildStatus.as_str": "result holds a reference or lifetime",
+    "strata.projections.projection.fixed_columns": "result holds a reference or lifetime",
+    "strata.projections.report.op_sql": "result holds a reference or lifetime"
+  }
+}
