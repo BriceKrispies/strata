@@ -45,11 +45,11 @@ $bucket_of(Bucket, At) := hole(i64, "crates/kernel/src/summary_check.rs:95").
 note $bucket_of :: doc("rust crates/kernel/src/summary_check.rs:95-109 summary_check::bucket_of -- The start in UTC of the bucket a time falls in.").
 
 def $is_leap :: arrow(i64, [], bool).
-$is_leap(Y) := hole(bool, "crates/kernel/src/summary_check.rs:51").
+$is_leap(Y) := prim(boolOr, [prim(boolAnd, [prim(iCmp(eq, i64), [prim(iBin(rem, i64), [Y, lit(i64(4))]), lit(i64(0))]), prim(boolNot, [prim(iCmp(eq, i64), [prim(iBin(rem, i64), [Y, lit(i64(100))]), lit(i64(0))])])]), prim(iCmp(eq, i64), [prim(iBin(rem, i64), [Y, lit(i64(400))]), lit(i64(0))])]).
 note $is_leap :: doc("rust crates/kernel/src/summary_check.rs:51-53 summary_check::is_leap").
 
 def $leaps_before :: arrow(i64, [], i64).
-$leaps_before(Y) := hole(i64, "crates/kernel/src/summary_check.rs:65").
+$leaps_before(Y) := Y1 is prim(iBin(subChecked, i64), [Y, lit(i64(1))]), prim(iBin(subChecked, i64), [prim(iBin(addChecked, i64), [prim(iBin(subChecked, i64), [app(ref(strata.fn.floor_div), Y1, lit(i64(4))), app(ref(strata.fn.floor_div), Y1, lit(i64(100)))]), app(ref(strata.fn.floor_div), Y1, lit(i64(400)))]), prim(iBin(addChecked, i64), [prim(iBin(subChecked, i64), [app(ref(strata.fn.floor_div), lit(i64(1969)), lit(i64(4))), app(ref(strata.fn.floor_div), lit(i64(1969)), lit(i64(100)))]), app(ref(strata.fn.floor_div), lit(i64(1969)), lit(i64(400)))])]).
 note $leaps_before :: doc("rust crates/kernel/src/summary_check.rs:65-68 summary_check::leaps_before -- Leap days in the years `1970..y` (negative before 1970).").
 
 def $month_days :: arrow(i64, [], arrow(int, [], i64)).
