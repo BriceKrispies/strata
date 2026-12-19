@@ -155,3 +155,19 @@ JSON tree (the specification's `Json`) for every type that derives `Serialize`, 
 - Json constructors, in order: `JNull | JBool(bool) | JNum(str) | JStr(str) | JList(array(Json)) |
   JObject(map(str, Json))`.
 - Parsing JSON text (`serde_json::from_str`) has no translation yet: leave those holes.
+
+## The rule language (rules `extern-module`, `dyn-trait-as-record`, `formatter-as-str`)
+
+`model_core.tenant_rule_language.nl` is model-core's rule language (parser, printer, checker, evaluator),
+read with the kernel. The rule language is no longer a reason to leave a kernel hole:
+
+- `language::eval(expr, &Scopes::new(env))` is
+  `app(app(ref(strata.kernel.model_core.tenant_rule_language.eval), E), app(ref(strata.kernel.expr.Scopes.as_env), app(ref(strata.kernel.expr.Scopes.new), Env)))`.
+  `language::holds` and `language::check` (with `TypeEnv.as_type_env`) likewise.
+- A trait object is a record of functions: call a method by taking its field,
+  `case(R, [[Record_, Follow, Ancestor, Param, Now, Principal, HasRole] => app(Param, Name)])`; a method of
+  no argument takes `lit(unit)`: `app(Now, lit(unit))`.
+- `Expr`'s `Display` (`{expr}`, `.to_string()`) is
+  `strata.kernel.model_core.tenant_rule_language.Expr.display.fmt`, not the specification's `lang_print`.
+- A `&mut fmt::Formatter` parameter is the text so far, threaded like `&mut String`: `write!(f, ..)`
+  appends to it.

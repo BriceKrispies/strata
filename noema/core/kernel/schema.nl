@@ -1,5 +1,10 @@
 module strata.kernel.schema.
 
+type $PermissionExt :: PermissionExt(grants: arrow(unit, [], array(adt(strata.types.Grant, [])))).
+note $PermissionExt :: doc("rust crates/kernel/src/schema.rs:53 schema::PermissionExt -- What the kernel asks of a [`Permission`]: the indivisible grants it stands for.").
+type $WorkflowDefExt :: WorkflowDefExt(states: arrow(unit, [], set(str))).
+note $WorkflowDefExt :: doc("rust crates/kernel/src/schema.rs:76 schema::WorkflowDefExt -- What the kernel asks of a [`WorkflowDef`].").
+
 def $ObjectAction.action :: arrow(adt(strata.types.ObjectAction, []), [], adt(strata.types.Action, [])).
 $ObjectAction.action(Read()) := con(strata.types.Action, [], 'Read', []).
 $ObjectAction.action(Create()) := con(strata.types.Action, [], 'Create', []).
@@ -18,7 +23,7 @@ note $ObjectAction.of :: doc("rust crates/kernel/src/schema.rs:41-49 schema::Obj
 def $Permission.grants :: arrow(adt(strata.types.Permission, []), [], array(adt(strata.types.Grant, []))).
 $Permission.grants(Capability(Name)) := prim(arrPush(adt(strata.types.Grant, [])), [prim(arrEmpty(adt(strata.types.Grant, [])), []), con(strata.types.Grant, [], 'Capability', [Name])]).
 $Permission.grants(Object(O, Actions)) := prim(arrMap(adt(strata.types.ObjectAction, []), adt(strata.types.Grant, [])), [app(ref(std.set.elements, [adt(strata.types.ObjectAction, [])]), Actions), fn(F, V, adt(strata.types.ObjectAction, []), [], adt(strata.types.Grant, []), con(strata.types.Grant, [], 'Object', [O, V]))]).
-note $Permission.grants :: doc("rust crates/kernel/src/schema.rs:59-67 schema::Permission::grants [rules: extension-trait-as-functions]").
+note $Permission.grants :: doc("rust crates/kernel/src/schema.rs:59-67 schema::Permission::grants [rules: dyn-trait-as-record]").
 
 def $TenantSchema.all_invitations :: arrow(adt(strata.types.TenantSchema, []), [], array(adt(strata.types.InvitationDef, []))).
 $TenantSchema.all_invitations(Self) := case(Self, [[_, _, _, _, _, Invs, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _] => case(Invs, [[] => prim(arrEmpty(adt(strata.types.InvitationDef, [])), []), [M] => app(ref(std.map.values, [adt(strata.types.InvitationId, []), adt(strata.types.InvitationDef, [])]), M)])]).
@@ -122,7 +127,7 @@ note $TenantSchema.workflows_of :: doc("rust crates/kernel/src/schema.rs:230-235
 
 def $WorkflowDef.states :: arrow(adt(strata.types.WorkflowDef, []), [], set(str)).
 $WorkflowDef.states(Self) := case(Self, [[_, _, _, Initial, Transitions] => prim(arrFold(adt(strata.types.WorkflowTransition, []), set(str)), [Transitions, Initial, fn(_, Acc, set(str), [], arrow(adt(strata.types.WorkflowTransition, []), [], set(str)), fn(_, T, adt(strata.types.WorkflowTransition, []), [], set(str), case(T, [[_, From, To, _, _] => app(app(app(ref(std.set.insert, [str]), cmp(str)), app(app(app(ref(std.set.insert, [str]), cmp(str)), Acc), From)), To)])))])]).
-note $WorkflowDef.states :: doc("rust crates/kernel/src/schema.rs:82-92 schema::WorkflowDef::states [rules: extension-trait-as-functions]").
+note $WorkflowDef.states :: doc("rust crates/kernel/src/schema.rs:82-92 schema::WorkflowDef::states [rules: dyn-trait-as-record]").
 
 def $mentions_field :: arrow(adt(strata.types.Expr, []), [], bool).
 $mentions_field(Lit(_)) := lit(bool(false)).
@@ -157,4 +162,12 @@ note $mentions_field :: doc("rust crates/kernel/src/schema.rs:705-732 schema::me
 def $normalise_address :: arrow(str, [], str).
 $normalise_address(Address) := app(ref(std.str.lower_ascii), app(ref(std.str.trim), Address)).
 note $normalise_address :: doc("rust crates/kernel/src/schema.rs:71-73 schema::normalise_address -- The form in which an address is compared.").
+
+def $Permission.as_permission_ext :: arrow(adt(strata.types.Permission, []), [], adt(strata.kernel.schema.PermissionExt, [])).
+$Permission.as_permission_ext(S) := con(strata.kernel.schema.PermissionExt, [], 'PermissionExt', [fn(_, U, unit, [], array(adt(strata.types.Grant, [])), app(ref(strata.kernel.schema.Permission.grants), S))]).
+note $Permission.as_permission_ext :: doc("rule dyn-trait-as-record: the impl of strata.kernel.schema.PermissionExt for Permission as the record of its methods").
+
+def $WorkflowDef.as_workflow_def_ext :: arrow(adt(strata.types.WorkflowDef, []), [], adt(strata.kernel.schema.WorkflowDefExt, [])).
+$WorkflowDef.as_workflow_def_ext(S) := con(strata.kernel.schema.WorkflowDefExt, [], 'WorkflowDefExt', [fn(_, U, unit, [], set(str), app(ref(strata.kernel.schema.WorkflowDef.states), S))]).
+note $WorkflowDef.as_workflow_def_ext :: doc("rule dyn-trait-as-record: the impl of strata.kernel.schema.WorkflowDefExt for WorkflowDef as the record of its methods").
 

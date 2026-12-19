@@ -1,5 +1,8 @@
 module strata.kernel.intent.
 
+type $IntentExt :: IntentExt(name: arrow(unit, [], str)).
+note $IntentExt :: doc("rust crates/kernel/src/intent.rs:11 intent::IntentExt -- What the kernel asks of an [`Intent`].").
+
 def $Check.fail :: arrow(str, [], arrow(str, [], adt(strata.types.Check, []))).
 $Check.fail(Rule, Detail) := con(strata.types.Check, [], 'Check', [Rule, lit(bool(false)), Detail]).
 note $Check.fail :: doc("rust crates/kernel/src/intent.rs:68-74 intent::Check::fail [rules: extension-trait-as-functions, into-string-as-str]").
@@ -48,5 +51,9 @@ $Intent.name(RefreshComputed(Object, After)) := lit(str("refresh_computed")).
 $Intent.name(FileHold(Change, Approver, OnBehalfOf)) := lit(str("file_hold")).
 $Intent.name(DecideHold(Hold, Decision, ReadRevision, Reason)) := lit(str("decide_hold")).
 $Intent.name(RevokeScopedRole(Principal, Role, Object)) := lit(str("revoke_scoped_role")).
-note $Intent.name :: doc("rust crates/kernel/src/intent.rs:17-47 intent::Intent::name [rules: extension-trait-as-functions]").
+note $Intent.name :: doc("rust crates/kernel/src/intent.rs:17-47 intent::Intent::name [rules: dyn-trait-as-record]").
+
+def $Intent.as_intent_ext :: arrow(adt(strata.types.Intent, []), [], adt(strata.kernel.intent.IntentExt, [])).
+$Intent.as_intent_ext(S) := con(strata.kernel.intent.IntentExt, [], 'IntentExt', [fn(_, U, unit, [], str, app(ref(strata.kernel.intent.Intent.name), S))]).
+note $Intent.as_intent_ext :: doc("rule dyn-trait-as-record: the impl of strata.kernel.intent.IntentExt for Intent as the record of its methods").
 

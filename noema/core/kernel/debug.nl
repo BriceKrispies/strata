@@ -173,6 +173,12 @@ $ledger_chain.Break(Break(F1, F2, F3)) := prim(strAppend, [prim(strAppend, [prim
 def $ledger_chain.Refusal :: arrow(adt(strata.kernel.ledger_chain.Refusal, []), [], str).
 $ledger_chain.Refusal(Refusal(F1, F2)) := prim(strAppend, [prim(strAppend, [prim(strAppend, [prim(strAppend, [prim(strAppend, [lit(str("Refusal { ")), lit(str("code: "))]), app(ref(strata.kernel.debug.str), F1)]), lit(str(", message: "))]), app(ref(strata.kernel.debug.str), F2)]), lit(str(" }"))]).
 
+def $model_core.tenant_rule_language.Token :: arrow(adt(strata.kernel.model_core.tenant_rule_language.Token, []), [], str).
+$model_core.tenant_rule_language.Token(Ident(F1)) := prim(strAppend, [prim(strAppend, [lit(str("Ident(")), app(ref(strata.kernel.debug.str), F1)]), lit(str(")"))]).
+$model_core.tenant_rule_language.Token(Int(F1)) := prim(strAppend, [prim(strAppend, [lit(str("Int(")), app(ref(strata.kernel.debug.i64), F1)]), lit(str(")"))]).
+$model_core.tenant_rule_language.Token(Str(F1)) := prim(strAppend, [prim(strAppend, [lit(str("Str(")), app(ref(strata.kernel.debug.str), F1)]), lit(str(")"))]).
+$model_core.tenant_rule_language.Token(Sym(F1)) := prim(strAppend, [prim(strAppend, [lit(str("Sym(")), app(ref(strata.kernel.debug.str), F1)]), lit(str(")"))]).
+
 def $operations.Preflight :: arrow(adt(strata.kernel.operations.Preflight, []), [], str).
 $operations.Preflight(Allowed()) := lit(str("Allowed")).
 $operations.Preflight(Refused(F1, F2)) := prim(strAppend, [prim(strAppend, [prim(strAppend, [prim(strAppend, [prim(strAppend, [lit(str("Refused { ")), lit(str("code: "))]), app(ref(strata.kernel.debug.str), F1)]), lit(str(", detail: "))]), app(ref(strata.kernel.debug.str), F2)]), lit(str(" }"))]).

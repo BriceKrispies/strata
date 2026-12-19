@@ -16,30 +16,6 @@
     "reason": "a macro definition or invocation at item level"
   },
   {
-    "class": "trait-impl",
-    "construct": "impl",
-    "file": "crates/kernel/src/expr.rs",
-    "item": "strata.kernel.expr.Row.<Record>",
-    "line": 233,
-    "reason": "the impl of the trait `Record`: dispatch over a trait needs a dictionary or a closed sum"
-  },
-  {
-    "class": "trait-impl",
-    "construct": "impl",
-    "file": "crates/kernel/src/expr.rs",
-    "item": "strata.kernel.expr.Scopes.<Env>",
-    "line": 271,
-    "reason": "the impl of the trait `Env`: dispatch over a trait needs a dictionary or a closed sum"
-  },
-  {
-    "class": "trait-impl",
-    "construct": "impl",
-    "file": "crates/kernel/src/expr.rs",
-    "item": "strata.kernel.expr.TypeEnv.<TypeEnv>",
-    "line": 396,
-    "reason": "the impl of the trait `TypeEnv`: dispatch over a trait needs a dictionary or a closed sum"
-  },
-  {
     "class": "generic-trait-bound",
     "construct": "fn",
     "file": "crates/kernel/src/search.rs",
@@ -54,6 +30,14 @@
     "item": "strata.kernel.search.run",
     "line": 661,
     "reason": "`S: Source` (a trait dictionary)"
+  },
+  {
+    "class": "unknown-type",
+    "construct": "type",
+    "file": "crates/kernel/src/state.rs",
+    "item": "strata.kernel.state.TenantStateExt",
+    "line": 33,
+    "reason": "the type `std :: iter :: Flatten < std :: option :: IntoIter < std :: collections :: btree_map :: Values < 'a , RecordId , Arc < Record > > > , >` is neither local, native nor mapped"
   },
   {
     "class": "unknown-type",
@@ -94,6 +78,14 @@
     "item": "strata.kernel.world.SnapshotSource.Error",
     "line": 85,
     "reason": "an associated type"
+  },
+  {
+    "class": "const-generic",
+    "construct": "method",
+    "file": "crates/model-core/src/tenant_rule_language.rs",
+    "item": "strata.kernel.model_core.tenant_rule_language.Parser.args",
+    "line": 295,
+    "reason": "the const generic `N`"
   },
   {
     "class": "no-json",
@@ -628,6 +620,30 @@
     "construct": "Serialize",
     "file": "noema/spec",
     "item": "strata.kernel.ledger_chain.Refusal",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.kernel.model_core.tenant_rule_language.Parser",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.kernel.model_core.tenant_rule_language.Parser",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.kernel.model_core.tenant_rule_language.Token",
     "line": 0,
     "reason": "its Rust declaration derives no Serialize"
   },

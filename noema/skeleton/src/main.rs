@@ -40,6 +40,8 @@ struct Args {
     out: PathBuf,
     crate_label: String,
     instrument: Option<PathBuf>,
+    /// Modules of other crates read with this one (`--with-module strata_model_core::x=FILE`).
+    with_modules: Vec<(String, PathBuf)>,
 }
 
 fn parse_args() -> Args {
@@ -49,6 +51,7 @@ fn parse_args() -> Args {
     let mut out = None;
     let mut label = None;
     let mut instrument = None;
+    let mut with_modules = Vec::new();
     let mut it = std::env::args().skip(1);
     while let Some(a) = it.next() {
         let mut val = || it.next().unwrap_or_else(|| die(&format!("{a} needs a value")));
@@ -59,6 +62,11 @@ fn parse_args() -> Args {
             "--out" => out = Some(PathBuf::from(val())),
             "--crate-label" => label = Some(val()),
             "--instrument" => instrument = Some(PathBuf::from(val())),
+            "--with-module" => {
+                let v = val();
+                let (path, file) = v.split_once('=').unwrap_or_else(|| die("--with-module takes CRATE::MODULE=FILE"));
+                with_modules.push((path.to_string(), PathBuf::from(file)));
+            }
             "-h" | "--help" => {
                 println!("strata-nl-skeleton --crate DIR --spec DIR --module-prefix PREFIX --out DIR [--crate-label NAME]");
                 std::process::exit(0);
@@ -77,6 +85,7 @@ fn parse_args() -> Args {
         out: out.unwrap_or_else(|| die("--out is required")),
         crate_label,
         instrument,
+        with_modules,
     }
 }
 
@@ -215,6 +224,35 @@ fn load_crate(crate_dir: &Path) -> Vec<Module> {
     load_file(crate_dir, &root, "", &mut out);
     out.sort_by(|a, b| a.rust_path.cmp(&b.rust_path));
     out
+}
+
+/// A trait read as a record of functions (rule dyn-trait-as-record): no generics, no associated items,
+/// and every method takes `&self` and has no generics of its own.
+fn record_trait(tr: &syn::ItemTrait) -> bool {
+    tr.generics.params.iter().all(|p| matches!(p, syn::GenericParam::Lifetime(_)))
+        && !tr.items.is_empty()
+        && tr.items.iter().all(|i| match i {
+            syn::TraitItem::Fn(f) => {
+                f.sig.generics.params.iter().all(|p| matches!(p, syn::GenericParam::Lifetime(_)))
+                    && matches!(f.sig.inputs.first(), Some(syn::FnArg::Receiver(r)) if r.reference.is_some() && r.mutability.is_none())
+            }
+            _ => false,
+        })
+}
+
+/// A source file's label: the crate label and the file below the crate, `x/../` folded away (a module
+/// of another crate is `../model-core/src/..` below this one).
+fn lbl(prefix: &str, file: &str) -> String {
+    let mut out: Vec<&str> = Vec::new();
+    let joined = format!("{prefix}{file}");
+    for seg in joined.split('/') {
+        if seg == ".." && out.last().is_some_and(|l| *l != "..") {
+            out.pop();
+        } else {
+            out.push(seg);
+        }
+    }
+    out.join("/")
 }
 
 fn load_file(crate_dir: &Path, file: &Path, rust_path: &str, out: &mut Vec<Module>) {
@@ -429,6 +467,11 @@ struct Ctx<'a> {
     declared: BTreeSet<(String, String)>,
     /// Set while `map_ty_owned` maps a type: a `&mut T` at any depth reads as `T`.
     mut_ok: std::cell::Cell<bool>,
+    /// Modules of other crates read with this one: external path (`strata_model_core::tenant_rule_language`)
+    /// -> the local module it is read as (`model_core::tenant_rule_language`).
+    extern_mods: BTreeMap<String, String>,
+    /// Traits read as records of functions (rule dyn-trait-as-record): id -> method names, in order.
+    record_traits: BTreeMap<String, Vec<(String, usize)>>,
 }
 
 /// What a type name resolves to.
@@ -468,8 +511,33 @@ impl<'a> Ctx<'a> {
         }
     }
 
-    /// The absolute form of a `use` path written in `module`.
+    /// The absolute form of a `use` path written in `module`, with paths into another crate's module
+    /// read here (rule `extern-module`) turned into local ones, and that module's own `crate::` paths
+    /// into its crate's.
     fn absolute(&self, module: &str, segs: &[String]) -> Vec<String> {
+        let mut p = self.absolute_raw(module, segs);
+        if p.first().map(String::as_str) == Some("crate") {
+            for (ext, local) in &self.extern_mods {
+                if module == local || module.starts_with(&format!("{local}::")) {
+                    let krate = ext.split("::").next().unwrap().to_string();
+                    p[0] = krate;
+                    break;
+                }
+            }
+        }
+        for (ext, local) in &self.extern_mods {
+            let e: Vec<&str> = ext.split("::").collect();
+            if p.len() >= e.len() && p.iter().zip(&e).all(|(a, b)| a == b) {
+                let mut out = vec!["crate".to_string()];
+                out.extend(local.split("::").map(String::from));
+                out.extend(p[e.len()..].iter().cloned());
+                return out;
+            }
+        }
+        p
+    }
+
+    fn absolute_raw(&self, module: &str, segs: &[String]) -> Vec<String> {
         let mut base: Vec<String> = if module.is_empty() { vec![] } else { module.split("::").map(String::from).collect() };
         // A path through an imported name (`use x::y as language; language::Shape`).
         if segs.len() > 1 {
@@ -635,6 +703,16 @@ impl<'a> Ctx<'a> {
             if let syn::TypeParamBound::Trait(t) = b {
                 let last = t.path.segments.last().unwrap();
                 let name = last.ident.to_string();
+                // A trait of the crate read as a record of functions (rule dyn-trait-as-record).
+                let as_ty = syn::Type::Path(syn::TypePath { qself: None, path: t.path.clone() });
+                if let Ok(mapped) = self.map_ty(&as_ty, sc, &mut BTreeSet::new()) {
+                    if let Some(id) = mapped.strip_prefix("adt(").and_then(|x| x.split(',').next()) {
+                        if self.record_traits.contains_key(id) {
+                            rules.insert("dyn-trait-as-record".into());
+                            return Ok(mapped);
+                        }
+                    }
+                }
                 match name.as_str() {
                     "Fn" | "FnOnce" => {
                         rules.insert("fn-trait-as-arrow".into());
@@ -772,6 +850,16 @@ impl<'a> Ctx<'a> {
                 return Ok(format!("map(str, adt({id}, []))"));
             }
             _ => {}
+        }
+        // A formatter is the text written so far (threaded as `&mut String` is), and formatting into
+        // text cannot fail, so `fmt::Result` is `unit` (rule formatter-as-str).
+        if name == "Formatter" {
+            rules.insert("formatter-as-str".into());
+            return Ok("str".into());
+        }
+        if name == "Result" && segs.len() == 2 && segs[0] == "fmt" {
+            rules.insert("formatter-as-str".into());
+            return Ok("unit".into());
         }
         if segs.iter().any(|s| s == "fmt") || matches!(name.as_str(), "Formatter") {
             return Err(refuse("formatter", format!("the formatting type `{}`", path.to_token_stream())));
@@ -989,6 +1077,16 @@ fn read_generics(
 
 // ------------------------------------------------------------------------------------------------
 // definitions
+
+/// An impl of a trait read as a record: written as `$Self.as_<trait>`, the record of its methods.
+struct RecordImpl {
+    module: String,
+    self_name: String,
+    self_ty: String,
+    generic: bool,
+    trait_id: String,
+    tag: String,
+}
 
 struct Def {
     id: String,
@@ -1947,7 +2045,34 @@ fn tarjan(n: usize, edges: &[Vec<usize>]) -> Vec<usize> {
 fn main() {
     let args = parse_args();
     let spec = load_spec(&args.spec_dir);
-    let modules = load_crate(&args.crate_dir);
+    let mut modules = load_crate(&args.crate_dir);
+    // Modules of other crates the crate calls into, read as local modules (rule extern-module). A type
+    // the specification declares is the specification's: the module's own declaration is set aside
+    // (its shape still feeds debug.nl and json.nl).
+    let mut extern_mods: BTreeMap<String, String> = BTreeMap::new();
+    let mut set_aside: Vec<syn::Item> = Vec::new();
+    for (path, file) in &args.with_modules {
+        // `strata_model_core::tenant_rule_language` is read as `model_core::tenant_rule_language`.
+        let local = path.strip_prefix("strata_").unwrap_or(path).to_string();
+        extern_mods.insert(path.clone(), local.clone());
+        // Below the crate directory through `..`, so its label is the file's own path.
+        let file = match args.crate_dir.parent().and_then(|par| file.strip_prefix(par).ok()) {
+            Some(r) if !file.starts_with(&args.crate_dir) => args.crate_dir.join("..").join(r),
+            _ => file.clone(),
+        };
+        let mut loaded = Vec::new();
+        load_file(&args.crate_dir, &file, &local, &mut loaded);
+        for mut m in loaded {
+            let (keep, aside): (Vec<_>, Vec<_>) = m.items.into_iter().partition(|it| match it {
+                syn::Item::Struct(s) => !spec.types.contains_key(&s.ident.to_string()),
+                syn::Item::Enum(e) => !spec.types.contains_key(&e.ident.to_string()),
+                _ => true,
+            });
+            m.items = keep;
+            set_aside.extend(aside);
+            modules.push(m);
+        }
+    }
     let crate_prefix = format!("{}/", args.crate_label);
     let mut refusals: Vec<Refusal> = Vec::new();
 
@@ -1961,6 +2086,8 @@ fn main() {
         globs: BTreeMap::new(),
         declared: BTreeSet::new(),
         mut_ok: std::cell::Cell::new(false),
+        extern_mods: extern_mods.clone(),
+        record_traits: BTreeMap::new(),
     };
     for m in &modules {
         ctx.imports.entry(m.rust_path.clone()).or_default();
@@ -1994,6 +2121,9 @@ fn main() {
                 syn::Item::Enum(e) => {
                     ctx.declared.insert((m.rust_path.clone(), e.ident.to_string()));
                 }
+                syn::Item::Trait(tr) if record_trait(tr) => {
+                    ctx.declared.insert((m.rust_path.clone(), tr.ident.to_string()));
+                }
                 _ => {}
             }
         }
@@ -2009,6 +2139,12 @@ fn main() {
                     let gen = t.generics.type_params().map(|p| p.ident.to_string()).collect();
                     ctx.aliases.entry(t.ident.to_string()).or_default().push((m.rust_path.clone(), gen, (*t.ty).clone()));
                     continue;
+                }
+                syn::Item::Trait(tr) if record_trait(tr) => {
+                    let id = format!("{}.{}", ctx.module_id(&m.rust_path), tr.ident);
+                    let methods = tr.items.iter().filter_map(|i| if let syn::TraitItem::Fn(f) = i { Some((f.sig.ident.to_string(), f.sig.inputs.len() - 1)) } else { None }).collect();
+                    ctx.record_traits.insert(id, methods);
+                    (tr.ident.to_string(), &tr.generics)
                 }
                 _ => continue,
             };
@@ -2028,6 +2164,7 @@ fn main() {
                 let (ident, generics, attrs) = match it {
                     syn::Item::Struct(s) => (&s.ident, &s.generics, &s.attrs),
                     syn::Item::Enum(e) => (&e.ident, &e.generics, &e.attrs),
+                    syn::Item::Trait(tr) if record_trait(tr) => (&tr.ident, &tr.generics, &tr.attrs),
                     _ => continue,
                 };
                 let name = ident.to_string();
@@ -2054,13 +2191,53 @@ fn main() {
                 let ctors: Result<Vec<_>, Refuse> = match it {
                     syn::Item::Struct(s) => fields_of(&s.fields).map(|f| vec![(name.clone(), f)]),
                     syn::Item::Enum(e) => e.variants.iter().map(|v| Ok((v.ident.to_string(), fields_of(&v.fields)?))).collect(),
+                    // One field per method: its arrow without the receiver (a method of no other
+                    // argument takes `unit`, so the record stays lazy as the trait object is).
+                    syn::Item::Trait(tr) => {
+                        rules.insert("dyn-trait-as-record".into());
+                        let mut fs = Vec::new();
+                        let mut err = None;
+                        for i in &tr.items {
+                            if let syn::TraitItem::Fn(f) = i {
+                                let mut args = Vec::new();
+                                for a in f.sig.inputs.iter().skip(1) {
+                                    if let syn::FnArg::Typed(pt) = a {
+                                        match ctx.map_ty(&pt.ty, &sc, &mut rules) {
+                                            Ok(t) => args.push(t),
+                                            Err(e) => err = err.or(Some(e)),
+                                        }
+                                    }
+                                }
+                                let ret = match &f.sig.output {
+                                    syn::ReturnType::Default => Ok("unit".to_string()),
+                                    syn::ReturnType::Type(_, ty) => ctx.map_ty(ty, &sc, &mut rules),
+                                };
+                                match ret {
+                                    Ok(mut ty) => {
+                                        if args.is_empty() {
+                                            args.push("unit".into());
+                                        }
+                                        for a in args.iter().rev() {
+                                            ty = format!("arrow({a}, [], {ty})");
+                                        }
+                                        fs.push((Some(f.sig.ident.to_string()), ty));
+                                    }
+                                    Err(e) => err = err.or(Some(e)),
+                                }
+                            }
+                        }
+                        match err {
+                            Some(e) => Err(e),
+                            None => Ok(vec![(name.clone(), fs)]),
+                        }
+                    }
                     _ => unreachable!(),
                 };
                 match ctors {
                     Err(r) => {
                         newly.insert(id.clone(), r.reason.clone());
                         refusals.push(Refusal {
-                            file: format!("{crate_prefix}{}", m.file),
+                            file: lbl(&crate_prefix, &m.file),
                             line: line_of(ident),
                             item: id,
                             construct: "type".into(),
@@ -2110,10 +2287,11 @@ fn main() {
 
     // Pass 3: functions, methods and constants.
     let ext = extension_traits(&modules);
+    let mut record_impls: Vec<RecordImpl> = Vec::new();
     let mut defs: Vec<Def> = Vec::new();
     let mut push_refusal = |file: &str, line: usize, item: String, construct: &str, r: Refuse| {
         refusals.push(Refusal {
-            file: format!("{crate_prefix}{file}"),
+            file: lbl(&crate_prefix, file),
             line,
             item,
             construct: construct.into(),
@@ -2231,9 +2409,27 @@ fn main() {
                     }
                 };
                 sc.self_ty = Some(self_ty.clone());
+                // The impl of a trait read as a record (rule dyn-trait-as-record).
+                let record_id = imp.trait_.as_ref().and_then(|(_, p, _)| {
+                    let as_ty = syn::Type::Path(syn::TypePath { qself: None, path: p.clone() });
+                    let mapped = ctx.map_ty(&as_ty, &sc, &mut BTreeSet::new()).ok()?;
+                    let id = mapped.strip_prefix("adt(")?.split(',').next()?.to_string();
+                    ctx.record_traits.contains_key(&id).then_some(id)
+                });
+                if let Some(rid) = &record_id {
+                    record_impls.push(RecordImpl {
+                        module: m.rust_path.clone(),
+                        self_name: self_name.clone(),
+                        self_ty: self_ty.clone(),
+                        generic: !impl_tvars.is_empty(),
+                        trait_id: rid.clone(),
+                        tag: snake(trait_name.as_deref().unwrap_or_default()),
+                    });
+                }
                 // Which trait impls are kept, and under which method names.
                 let (kept, prefix_rule): (bool, Option<&str>) = match trait_name.as_deref() {
                     None => (true, None),
+                    Some(_) if record_id.is_some() => (true, Some("dyn-trait-as-record")),
                     Some(t) if ext.contains_key(t) => (true, Some("extension-trait-as-functions")),
                     Some("Display") => (true, Some("display-as-str")),
                     Some("Default") | Some("From") | Some("TryFrom") | Some("FromStr") | Some("Ord") | Some("PartialOrd")
@@ -2396,7 +2592,7 @@ fn main() {
     if !dup.is_empty() {
         for d in defs.iter().filter(|d| dup.contains(&d.id)) {
             refusals.push(Refusal {
-                file: format!("{crate_prefix}{}", d.file),
+                file: lbl(&crate_prefix, &d.file),
                 line: d.line,
                 item: d.id.clone(),
                 construct: d.kind.into(),
@@ -2593,7 +2789,7 @@ fn main() {
             if !t.derives.is_empty() {
                 let _ = writeln!(s, "derive ${local} :: [{}].", t.derives.join(", "));
             }
-            let doc = format!("rust {}{}:{} {}{}", crate_prefix, t.file, t.line, t.rust, if t.doc.is_empty() { String::new() } else { format!(" -- {}", t.doc) });
+            let doc = format!("rust {}{}:{} {}{}", "", lbl(&crate_prefix, &t.file), t.line, t.rust, if t.doc.is_empty() { String::new() } else { format!(" -- {}", t.doc) });
             let _ = writeln!(s, "note ${local} :: doc({}).", nl_str(&doc));
         }
         if types.iter().any(|t| &t.module == mname) {
@@ -2604,7 +2800,7 @@ fn main() {
             let ty = ty_render(&d.params, &d.ret);
             let dhead = if d.tvars.is_empty() { format!("${local}") } else { format!("${local}({})", d.tvars.join(", ")) };
             let _ = writeln!(s, "def {dhead} :: {ty}.");
-            let reason = format!("{}{}:{}", crate_prefix, d.file, d.line);
+            let reason = format!("{}:{}", lbl(&crate_prefix, &d.file), d.line);
             let head = if d.params.is_empty() {
                 "(Unit)".to_string()
             } else {
@@ -2631,7 +2827,7 @@ fn main() {
                 let _ = writeln!(s, "${local}(Unit) := {term}.");
                 translated.insert(d.id.clone());
             } else {
-            match match_equations(d, local, &format!("{crate_prefix}{}", d.file), &ctors_of) {
+            match match_equations(d, local, &lbl(&crate_prefix, &d.file), &ctors_of) {
                 Some(eqs) => {
                     for e in &eqs {
                         let _ = writeln!(s, "{e}");
@@ -2649,7 +2845,45 @@ fn main() {
             }
             let rules = if d.rules.is_empty() { String::new() } else { format!(" [rules: {}]", d.rules.iter().cloned().collect::<Vec<_>>().join(", ")) };
             let lnote = loops.get(&d.id).map(|l| format!(" [loops: {}]", loops_note(l))).unwrap_or_default();
-            let doc = format!("rust {}{}:{}-{} {}{}{}{}", crate_prefix, d.file, d.line, d.end_line, d.rust, rules, lnote, if d.doc.is_empty() { String::new() } else { format!(" -- {}", d.doc) });
+            let doc = format!("rust {}{}:{}-{} {}{}{}{}", "", lbl(&crate_prefix, &d.file), d.line, d.end_line, d.rust, rules, lnote, if d.doc.is_empty() { String::new() } else { format!(" -- {}", d.doc) });
+            let _ = writeln!(s, "note ${local} :: doc({}).\n", nl_str(&doc));
+        }
+        for ri in record_impls.iter().filter(|r| &r.module == mname) {
+            let Some(methods) = ctx.record_traits.get(&ri.trait_id) else { continue };
+            let Some(tty) = types.iter().find(|t| t.id == ri.trait_id) else { continue };
+            let tname = ri.trait_id.rsplit('.').next().unwrap();
+            let local = format!("{}.as_{}", ri.self_name, ri.tag);
+            let _ = writeln!(s, "def ${local} :: arrow({}, [], adt({}, [])).", ri.self_ty, ri.trait_id);
+            // A method's id is `Self.m`, or `Self.<trait>.m` where the impl's methods are tagged.
+            let ids: Vec<String> = methods
+                .iter()
+                .map(|(n, _)| {
+                    let plain = format!("{mid}.{}.{n}", ri.self_name);
+                    if defs.iter().any(|d| d.id == plain) { plain } else { format!("{mid}.{}.{}.{n}", ri.self_name, ri.tag) }
+                })
+                .collect();
+            let missing: Vec<&String> = ids.iter().filter(|id| !defs.iter().any(|d| &d.id == *id)).collect();
+            if ri.generic || !missing.is_empty() {
+                let why = if ri.generic { "a generic impl".to_string() } else { format!("{} is not translated", missing[0]) };
+                let _ = writeln!(s, "${local}(S) := hole(adt({}, []), {}).", ri.trait_id, nl_str(&format!("{}: {why}", ri.trait_id)));
+            } else {
+                let fields: Vec<String> = methods
+                    .iter()
+                    .zip(&ids)
+                    .zip(&tty.ctors[0].1)
+                    .map(|(((_, arity), id), (_, fty))| {
+                        if *arity == 0 {
+                            // `arrow(unit, [], R)`: a closure that calls the method when asked.
+                            let cod = fty.strip_prefix("arrow(unit, [], ").and_then(|x| x.strip_suffix(')')).unwrap_or("unit");
+                            format!("fn(_, U, unit, [], {cod}, app(ref({id}), S))")
+                        } else {
+                            format!("app(ref({id}), S)")
+                        }
+                    })
+                    .collect();
+                let _ = writeln!(s, "${local}(S) := con({}, [], '{tname}', [{}]).", ri.trait_id, fields.join(", "));
+            }
+            let doc = format!("rule dyn-trait-as-record: the impl of {} for {} as the record of its methods", ri.trait_id, ri.self_name);
             let _ = writeln!(s, "note ${local} :: doc({}).\n", nl_str(&doc));
         }
         let fname = if mname.is_empty() { "lib.nl".to_string() } else { format!("{}.nl", mname.replace("::", ".")) };
@@ -2718,6 +2952,14 @@ fn main() {
                 }
             }
         }
+        for item in &set_aside {
+            if let Some((name, shape)) = debug::shape_of(item) {
+                shapes.entry(format!("strata.types.{name}")).or_insert(shape);
+            }
+            if let Some((name, shape)) = json::shape_of(item) {
+                serde_shapes.entry(format!("strata.types.{name}")).or_insert(shape);
+            }
+        }
         for m in &modules {
             let mid = if m.rust_path.is_empty() { args.prefix.clone() } else { format!("{}.{}", args.prefix, m.rust_path.replace("::", ".")) };
             for item in &m.items {
@@ -2771,7 +3013,7 @@ fn main() {
         .map(|(i, d)| Hole {
             id: d.id.clone(),
             module: d.module.clone(),
-            file: format!("{crate_prefix}{}", d.file),
+            file: lbl(&crate_prefix, &d.file),
             line: d.line,
             end_line: d.end_line,
             rust: d.rust.clone(),
@@ -3026,5 +3268,28 @@ mod loop_tests {
         assert_eq!(names, vec!["i", "acc"]);
         assert_eq!(ls[0].carried[1].ty, "u32");
         assert_eq!(ls[0].exits, vec!["condition".to_string()]);
+    }
+}
+
+#[cfg(test)]
+mod record_trait_tests {
+    use super::*;
+
+    #[test]
+    fn an_object_safe_trait_is_a_record_and_others_are_not() {
+        let env: syn::ItemTrait = syn::parse_str("pub trait Env { fn now(&self) -> i64; fn param(&self, name: &str) -> Option<Value>; }").unwrap();
+        let generic: syn::ItemTrait = syn::parse_str("pub trait G { fn get<T>(&self) -> T; }").unwrap();
+        let by_value: syn::ItemTrait = syn::parse_str("pub trait V { fn take(self) -> i64; }").unwrap();
+        let mutating: syn::ItemTrait = syn::parse_str("pub trait M { fn set(&mut self, x: i64); }").unwrap();
+        assert!(record_trait(&env));
+        assert!(!record_trait(&generic));
+        assert!(!record_trait(&by_value));
+        assert!(!record_trait(&mutating));
+    }
+
+    #[test]
+    fn labels_fold_a_path_into_another_crate() {
+        assert_eq!(lbl("crates/kernel/", "../model-core/src/tenant_rule_language.rs"), "crates/model-core/src/tenant_rule_language.rs");
+        assert_eq!(lbl("crates/kernel/", "src/expr.rs"), "crates/kernel/src/expr.rs");
     }
 }
