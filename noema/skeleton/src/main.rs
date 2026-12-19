@@ -304,6 +304,9 @@ struct Hole {
     layer: usize,
     scc: usize,
     deps: Vec<String>,
+    /// Refused items this definition reaches through its calls: it waits for their translation.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    blocked_by: Vec<String>,
     rules: Vec<String>,
 }
 
@@ -975,6 +978,27 @@ struct Def {
     rust_name: String,
     /// The Rust parameter names, `self` for a receiver, in the order of `params`.
     rust_params: Vec<String>,
+    /// The last path segment of each Rust parameter's type (references stripped), for resolving
+    /// method calls on parameters; empty when not a plain path.
+    rust_param_tys: Vec<String>,
+}
+
+fn rust_param_tys(sig: &syn::Signature) -> Vec<String> {
+    fn name(t: &syn::Type) -> String {
+        match t {
+            syn::Type::Reference(r) => name(&r.elem),
+            syn::Type::Paren(p) => name(&p.elem),
+            syn::Type::Path(p) if p.qself.is_none() => p.path.segments.last().map(|s| s.ident.to_string()).unwrap_or_default(),
+            _ => String::new(),
+        }
+    }
+    sig.inputs
+        .iter()
+        .map(|i| match i {
+            syn::FnArg::Receiver(_) => "Self".to_string(),
+            syn::FnArg::Typed(pt) => name(&pt.ty),
+        })
+        .collect()
 }
 
 type Ctors = Vec<(String, Vec<Option<String>>)>;
@@ -1233,7 +1257,28 @@ fn extension_traits(modules: &[Module]) -> BTreeMap<String, (String, Vec<syn::Tr
 #[derive(Default)]
 struct Calls {
     paths: BTreeSet<Vec<String>>,
-    methods: BTreeSet<String>,
+    /// Method calls: the receiver when it is a plain variable or `self`, and the method name.
+    methods: BTreeSet<(Option<String>, String)>,
+}
+
+/// The identifiers a format string captures inline: `{NAME}`, `{NAME:..}`.
+fn format_captures(s: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut it = s.char_indices().peekable();
+    while let Some((i, c)) = it.next() {
+        if c == '{' {
+            if it.peek().map(|x| x.1) == Some('{') {
+                it.next();
+                continue;
+            }
+            let rest = &s[i + 1..];
+            let name: String = rest.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
+            if !name.is_empty() && !name.chars().next().unwrap().is_ascii_digit() {
+                out.push(name);
+            }
+        }
+    }
+    out
 }
 
 impl<'ast> Visit<'ast> for Calls {
@@ -1244,8 +1289,32 @@ impl<'ast> Visit<'ast> for Calls {
         syn::visit::visit_expr_call(self, e);
     }
     fn visit_expr_method_call(&mut self, e: &'ast syn::ExprMethodCall) {
-        self.methods.insert(e.method.to_string());
+        let mut recv = &*e.receiver;
+        while let syn::Expr::Reference(r) = recv {
+            recv = &r.expr;
+        }
+        let recv = match recv {
+            syn::Expr::Path(p) if p.qself.is_none() && p.path.segments.len() == 1 => Some(p.path.segments[0].ident.to_string()),
+            _ => None,
+        };
+        self.methods.insert((recv, e.method.to_string()));
         syn::visit::visit_expr_method_call(self, e);
+    }
+    fn visit_macro(&mut self, m: &'ast syn::Macro) {
+        // Macro arguments are tokens to syn. Read them as comma-separated expressions where they
+        // parse (`format!`, `vec!`, `assert!`, `write!`, ..), and take a format string's inline
+        // captures as reads: a call or constant used only inside a macro is still an edge.
+        use syn::punctuated::Punctuated;
+        if let Ok(args) = syn::parse::Parser::parse2(Punctuated::<syn::Expr, syn::Token![,]>::parse_terminated, m.tokens.clone()) {
+            for a in &args {
+                if let syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(s), .. }) = a {
+                    for n in format_captures(&s.value()) {
+                        self.paths.insert(vec![n]);
+                    }
+                }
+                self.visit_expr(a);
+            }
+        }
     }
     fn visit_expr_path(&mut self, e: &'ast syn::ExprPath) {
         // A function passed as a value, or a constant read.
@@ -1529,6 +1598,7 @@ fn main() {
                             owner: None,
                             rust_name: f.sig.ident.to_string(),
                             rust_params: rust_param_names(&f.sig),
+                            rust_param_tys: rust_param_tys(&f.sig),
                         }),
                         Err(r) => push_refusal(&m.file, line_of(&f.sig.ident), id, "fn", r),
                     }
@@ -1573,6 +1643,7 @@ fn main() {
                             owner: None,
                             rust_name: ident.to_string(),
                             rust_params: vec![],
+                            rust_param_tys: vec![],
                         });
                     }
                     Err(r) => push_refusal(&m.file, line_of(ident), id, kind, r),
@@ -1725,6 +1796,7 @@ fn main() {
                                 owner: Some(self_name.clone()),
                                 rust_name: mname,
                                 rust_params: rust_param_names(&sig),
+                                rust_param_tys: rust_param_tys(&sig),
                             })
                         }
                         Err(r) => push_refusal(&m.file, line_of(&sig.ident), id, "method", r),
@@ -1791,8 +1863,16 @@ fn main() {
         }
     }
     let mut edges: Vec<Vec<usize>> = vec![vec![]; defs.len()];
+    // Refused items a definition calls: it cannot be filled faithfully until they are translated.
+    let refused_ids: BTreeSet<String> = refusals.iter().map(|r| r.item.clone()).collect();
+    let mut blocked_by: Vec<BTreeSet<String>> = vec![BTreeSet::new(); defs.len()];
     for (i, d) in defs.iter().enumerate() {
         let Some(body) = &d.body else { continue };
+        let dmod = d.id[..d.id.len() - d.rust_name.len() - 1].to_string();
+        let dmod = match &d.owner {
+            Some(o) => dmod.strip_suffix(&format!(".{o}")).unwrap_or(&dmod).to_string(),
+            None => dmod,
+        };
         let mut calls = Calls::default();
         calls.visit_block(body);
         let mut out = BTreeSet::new();
@@ -1801,7 +1881,7 @@ fn main() {
             if p.len() >= 2 {
                 let owner = &p[p.len() - 2];
                 let owner = if owner == "Self" { d.owner.clone().unwrap_or_default() } else { owner.clone() };
-                if let Some(v) = by_owner_name.get(&(owner, last.clone())) {
+                if let Some(v) = by_owner_name.get(&(owner.clone(), last.clone())) {
                     out.extend(v.iter().copied());
                     continue;
                 }
@@ -1812,6 +1892,18 @@ fn main() {
                     out.insert(j);
                     continue;
                 }
+                if refused_ids.contains(&want) {
+                    blocked_by[i].insert(want);
+                    continue;
+                }
+                let owned = format!("{dmod}.{owner}.{last}");
+                if refused_ids.contains(&owned) {
+                    blocked_by[i].insert(owned);
+                    continue;
+                }
+            } else if !by_name.contains_key(last) && refused_ids.contains(&format!("{dmod}.{last}")) {
+                blocked_by[i].insert(format!("{dmod}.{last}"));
+                continue;
             }
             if let Some(v) = by_name.get(last) {
                 let same: Vec<usize> = v.iter().copied().filter(|&j| defs[j].module == d.module).collect();
@@ -1822,7 +1914,24 @@ fn main() {
                 }
             }
         }
-        for mname in &calls.methods {
+        for (recv, mname) in &calls.methods {
+            // A receiver that is a parameter of a known type resolves exactly, std names included.
+            let recv_ty = recv.as_ref().and_then(|r| {
+                let k = d.rust_params.iter().position(|p| p == r)?;
+                let ty = d.rust_param_tys.get(k)?;
+                Some(if ty == "Self" { d.owner.clone().unwrap_or_default() } else { ty.clone() })
+            });
+            if let Some(ty) = &recv_ty {
+                if let Some(v) = by_owner_name.get(&(ty.clone(), mname.clone())) {
+                    out.extend(v.iter().copied());
+                    continue;
+                }
+                let owned = format!("{dmod}.{ty}.{mname}");
+                if refused_ids.contains(&owned) {
+                    blocked_by[i].insert(owned);
+                    continue;
+                }
+            }
             // Without types the receiver of `x.get()` is unknown. A name the standard library also
             // uses on its collections, options, results, strings and iterators is not linked: those
             // calls are mostly std ones, and linking them to every local `get` fuses unrelated
@@ -1837,6 +1946,19 @@ fn main() {
         }
         out.remove(&i);
         edges[i] = out.into_iter().collect();
+    }
+    // Blocked is transitive: calling a blocked definition blocks the caller (by the same items).
+    loop {
+        let mut changed = false;
+        for i in 0..defs.len() {
+            let inherited: BTreeSet<String> = edges[i].iter().flat_map(|&j| blocked_by[j].iter().cloned()).collect();
+            let before = blocked_by[i].len();
+            blocked_by[i].extend(inherited);
+            changed |= blocked_by[i].len() != before;
+        }
+        if !changed {
+            break;
+        }
     }
     let comp = tarjan(defs.len(), &edges);
     // Layers: a component's layer is one more than the deepest component it calls.
@@ -1957,6 +2079,7 @@ fn main() {
             layer: layer[comp[i]],
             scc: comp[i],
             deps: edges[i].iter().map(|&j| defs[j].id.clone()).collect(),
+            blocked_by: blocked_by[i].iter().cloned().collect(),
             rules: {
                 let mut r: Vec<String> = d.rules.iter().cloned().collect();
                 if split.contains(&d.id) {
@@ -2055,6 +2178,7 @@ mod tests {
             owner: None,
             rust_name: "f".into(),
             rust_params: rust_param_names(&f.sig),
+            rust_param_tys: rust_param_tys(&f.sig),
         }
     }
 

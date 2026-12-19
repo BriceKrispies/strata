@@ -75,6 +75,15 @@ def spec_store(nl):
     return db
 
 
+def locate(out, combined, starts, crate):
+    """Rewrite `<combined file>:LINE:COL` positions as `noema/core/<crate>/<file>.nl:LINE:COL`."""
+    def one(m):
+        n = int(m.group(1))
+        first, name = max((s for s in starts if s[0] <= n), default=(1, "?"))
+        return f"noema/core/{crate}/{name}:{n - first + 1}:{m.group(2)}"
+    return re.sub(re.escape(combined) + r":(\d+):(\d+)", one, out)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("crate", help="the directory under noema/core, e.g. kernel")
@@ -91,11 +100,17 @@ def main(argv=None):
     with tempfile.TemporaryDirectory() as td:
         td = pathlib.Path(td)
         combined = td / f"{args.crate}.nl"
-        combined.write_text("\n".join(f.read_text(encoding="utf-8") for f in files), encoding="utf-8")
+        texts = [f.read_text(encoding="utf-8") for f in files]
+        combined.write_text("\n".join(texts), encoding="utf-8")
+        # Line where each file starts in the combined text, to report positions in the source file.
+        starts, line = [], 1
+        for f, text in zip(files, texts):
+            starts.append((line, f.name))
+            line += text.count("\n") + 1
         work_db = td / "check.db"
         shutil.copyfile(db, work_db)
         r = run(nl, ["check", "--in", str(combined), "--db", str(work_db)])
-    out = r.stdout + r.stderr
+    out = locate(r.stdout + r.stderr, str(combined), starts, args.crate)
     m = re.search(r"kernel preview: (\d+) problems", out)
     problems = int(m.group(1)) if m else None
     holes = re.findall(r"([\w.]+) \[hole:([^\]]*)\]", out)

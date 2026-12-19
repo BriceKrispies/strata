@@ -79,3 +79,11 @@ Edges come from call expressions and paths in bodies, resolved by owner type, mo
 Method calls are resolved by name only (there are no types), and names the standard library also
 uses (`get`, `insert`, `len`, ..) are not linked; a missed edge shows up in the per-hole check,
 which refuses to emit a fill that still reaches a hole.
+
+Edges come from calls, function and constant reads (also inside macro arguments and format-string
+captures such as `{NAME}`), and method calls. A method call whose receiver is a parameter of a known
+type resolves to that type's method exactly; other method calls fall back to name matching, minus
+the names the standard library uses. A call to a refused item is not an edge: the caller's
+`blocked_by` in `holes.json` names it, transitively, and a wave must not assign a blocked hole.
+Wave 2 found the earlier graph missing all three (refused callees, constants read in `format!`,
+and `record.get()` on a parameter): those holes looked ready and their fills could not pass.
