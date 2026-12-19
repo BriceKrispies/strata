@@ -9,7 +9,7 @@ type $Recount :: Recount(d: adt(strata.kernel.summary.Declared, []), types: map(
 note $Recount :: doc("rust crates/kernel/src/summary.rs:1018 summary::Recount -- The recount of a summary: the same aggregate computed again, without a bound, over every record of its object type, fed one page at a time.").
 
 def $Acc.add :: arrow(adt(strata.kernel.summary.Acc, []), [], arrow(adt(strata.kernel.summary.Acc, []), [], adt(strata.kernel.summary.Acc, []))).
-$Acc.add(Self, Other) := hole(adt(strata.kernel.summary.Acc, []), "crates/kernel/src/summary.rs:270").
+$Acc.add(Self, Other) := case(Self, [[C1, V1, S1, M1] => case(Other, [[C2, V2, S2, M2] => con(strata.kernel.summary.Acc, [], 'Acc', [prim(iBin(addChecked, i128), [C1, C2]), prim(iBin(addChecked, i128), [V1, V2]), prim(iBin(addChecked, i128), [S1, S2]), prim(arrFold(adt(std.Tuple2, [adt(strata.types.Value, []), i128]), map(adt(strata.types.Value, []), i128)), [app(ref(std.map.entries, [adt(strata.types.Value, []), i128]), M2), M1, fn(_, Mx, map(adt(strata.types.Value, []), i128), [], arrow(adt(std.Tuple2, [adt(strata.types.Value, []), i128]), [], map(adt(strata.types.Value, []), i128)), fn(_, Ex, adt(std.Tuple2, [adt(strata.types.Value, []), i128]), [], map(adt(strata.types.Value, []), i128), case(Ex, [[Kx, Nx] => (Ox is case(app(app(app(ref(std.map.get, [adt(strata.types.Value, []), i128]), cmp(adt(strata.types.Value, []))), Mx), Kx), [[] => prim(iOfInt(i128), [lit(int(0))]), [Vx] => Vx]), (Sx is prim(iBin(addChecked, i128), [Ox, Nx]), ( prim(iCmp(eq, i128), [Sx, prim(iOfInt(i128), [lit(int(0))])]) -> app(app(app(ref(std.map.remove, [adt(strata.types.Value, []), i128]), cmp(adt(strata.types.Value, []))), Mx), Kx) ; app(app(app(app(ref(std.map.insert, [adt(strata.types.Value, []), i128]), cmp(adt(strata.types.Value, []))), Mx), Kx), Sx) )))])))])])])]).
 note $Acc.add :: doc("rust crates/kernel/src/summary.rs:270-281 summary::Acc::add [rules: mut-threading]").
 
 def $Acc.group :: arrow(adt(strata.kernel.summary.Acc, []), [], arrow(array(adt(strata.types.Value, [])), [], adt(strata.types.SummaryGroup, []))).
@@ -17,11 +17,11 @@ $Acc.group(Self, Key) := hole(adt(strata.types.SummaryGroup, []), "crates/kernel
 note $Acc.group :: doc("rust crates/kernel/src/summary.rs:296-312 summary::Acc::group").
 
 def $Acc.is_zero :: arrow(adt(strata.kernel.summary.Acc, []), [], bool).
-$Acc.is_zero(Self) := hole(bool, "crates/kernel/src/summary.rs:266").
+$Acc.is_zero(Self) := case(Self, [[Count, Valued, Sum, Values] => prim(boolAnd, [prim(iCmp(eq, i128), [Count, prim(iOfInt(i128), [lit(int(0))])]), prim(boolAnd, [prim(iCmp(eq, i128), [Valued, prim(iOfInt(i128), [lit(int(0))])]), prim(boolAnd, [prim(iCmp(eq, i128), [Sum, prim(iOfInt(i128), [lit(int(0))])]), prim(intEq, [app(ref(std.map.size, [adt(strata.types.Value, []), i128]), Values), lit(int(0))])])])])]).
 note $Acc.is_zero :: doc("rust crates/kernel/src/summary.rs:266-268 summary::Acc::is_zero").
 
 def $Acc.of :: arrow(adt(strata.types.SummaryGroup, []), [], adt(strata.kernel.summary.Acc, [])).
-$Acc.of(Group) := hole(adt(strata.kernel.summary.Acc, []), "crates/kernel/src/summary.rs:283").
+$Acc.of(Group) := case(Group, [[_, Count, Valued, Sum, Values] => (SumI is case(prim(arrFold(u8, adt(std.Tuple3, [int, int, int])), [app(ref(std.str.bytes, []), Sum), con(std.Tuple3, [int, int, int], 'Mk', [lit(int(0)), lit(int(0)), lit(int(0))]), fn(_, St0, adt(std.Tuple3, [int, int, int]), [], arrow(u8, [], adt(std.Tuple3, [int, int, int])), fn(_, Byte0, u8, [], adt(std.Tuple3, [int, int, int]), (C is prim(iToInt(u8), [Byte0]), (D is prim(intSub, [C, lit(int(48))]), case(St0, [[M1, N1, S1] => ( prim(intEq, [S1, lit(int(3))]) -> con(std.Tuple3, [int, int, int], 'Mk', [M1, N1, lit(int(3))]) ; ( prim(boolAnd, [prim(intLe, [lit(int(48)), C]), prim(intLe, [C, lit(int(57))])]) -> con(std.Tuple3, [int, int, int], 'Mk', [prim(intAdd, [prim(intMul, [M1, lit(int(10))]), D]), N1, lit(int(2))]) ; ( prim(boolAnd, [prim(intEq, [S1, lit(int(0))]), prim(boolOr, [prim(intEq, [C, lit(int(43))]), prim(intEq, [C, lit(int(45))])])]) -> con(std.Tuple3, [int, int, int], 'Mk', [M1, ( prim(intEq, [C, lit(int(45))]) -> lit(int(1)) ; N1 ), lit(int(1))]) ; con(std.Tuple3, [int, int, int], 'Mk', [M1, N1, lit(int(3))]) ) ) )])))))]), [[Mf, Nf, Sf] => ( prim(boolAnd, [prim(intEq, [Sf, lit(int(2))]), prim(intLe, [Mf, ( prim(intEq, [Nf, lit(int(1))]) -> lit(int(170141183460469231731687303715884105728)) ; lit(int(170141183460469231731687303715884105727)) )])]) -> prim(iOfInt(i128), [( prim(intEq, [Nf, lit(int(1))]) -> prim(intNeg, [Mf]) ; Mf )]) ; prim(iOfInt(i128), [lit(int(0))]) )]), (ValMap is prim(arrFold(adt(strata.types.SummaryCount, []), map(adt(strata.types.Value, []), i128)), [Values, ref(std.map.empty, [adt(strata.types.Value, []), i128]), fn(_, Mi, map(adt(strata.types.Value, []), i128), [], arrow(adt(strata.types.SummaryCount, []), [], map(adt(strata.types.Value, []), i128)), fn(_, Ci, adt(strata.types.SummaryCount, []), [], map(adt(strata.types.Value, []), i128), case(Ci, [[Vc, Nc] => app(app(app(app(ref(std.map.insert, [adt(strata.types.Value, []), i128]), cmp(adt(strata.types.Value, []))), Mi), Vc), prim(iConv(i64, i128), [Nc]))])))]), con(strata.kernel.summary.Acc, [], 'Acc', [prim(iConv(i64, i128), [Count]), prim(iConv(i64, i128), [Valued]), SumI, ValMap])))]).
 note $Acc.of :: doc("rust crates/kernel/src/summary.rs:283-294 summary::Acc::of").
 
 def $DAY_MS :: arrow(unit, [], i64).
@@ -121,7 +121,7 @@ $fingerprint(Schema, D) := hole(str, "crates/kernel/src/summary.rs:571").
 note $fingerprint :: doc("rust crates/kernel/src/summary.rs:571-583 summary::fingerprint -- A canonical text of what decides a summary's values: its query's object and filter, the aggregate without its audience, and the types of the fields it reads.").
 
 def $floor_div :: arrow(i64, [], arrow(i64, [], i64)).
-$floor_div(A, B) := hole(i64, "crates/kernel/src/summary.rs:86").
+$floor_div(A, B) := ( prim(iCmp(eq, i64), [B, lit(i64(0))]) -> fail(i64, "attempt to divide by zero") ; ( Q is app(app(ref(std.int.div_euclid, []), prim(iToInt(i64), [A])), prim(iToInt(i64), [B])), ( prim(intLe, [Q, lit(int(9223372036854775807))]) -> prim(iOfInt(i64), [Q]) ; fail(i64, "attempt to divide with overflow") ) ) ).
 note $floor_div :: doc("rust crates/kernel/src/summary.rs:86-88 summary::floor_div").
 
 def $group_id :: arrow(array(adt(strata.types.Value, [])), [], str).
@@ -137,7 +137,7 @@ $in_audience(Tenant, Decl, Principal) := hole(bool, "crates/kernel/src/summary.r
 note $in_audience :: doc("rust crates/kernel/src/summary.rs:547-550 summary::in_audience -- Whether a reader is one the summary is served to: the owner, or a holder of a role of its audience. The system reads records by the policies like any reader, so it is not served one.").
 
 def $key :: arrow(str, [], arrow(str, [], str)).
-$key(Query, Aggregate) := hole(str, "crates/kernel/src/summary.rs:50").
+$key(Query, Aggregate) := prim(strAppend, [prim(strAppend, [Query, lit(str("."))]), Aggregate]).
 note $key :: doc("rust crates/kernel/src/summary.rs:50-52 summary::key -- The key of a summary in the tenant state and in the stores: `query.aggregate`.").
 
 def $keyed_time :: arrow(i64, [], i64).
@@ -177,7 +177,7 @@ $result_of(Schema, D, Held, Revision) := hole(adt(strata.types.Result, [adt(stra
 note $result_of :: doc("rust crates/kernel/src/summary.rs:911-985 summary::result_of").
 
 def $same_groups :: arrow(adt(strata.types.SummaryState, []), [], arrow(adt(strata.types.SummaryState, []), [], bool)).
-$same_groups(A, B) := hole(bool, "crates/kernel/src/summary.rs:1072").
+$same_groups(A, B) := case(A, [[_, _, GA] => case(B, [[_, _, GB] => app(app(eq(map(str, adt(strata.types.SummaryGroup, []))), GA), GB)])]).
 note $same_groups :: doc("rust crates/kernel/src/summary.rs:1072-1074 summary::same_groups -- Whether a maintained summary holds exactly the groups of a recount.").
 
 def $schema_change_needs :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.TenantSchema, []), [], arrow(set(adt(strata.types.StateNeed, [])), [], set(adt(strata.types.StateNeed, []))))).
@@ -201,7 +201,7 @@ $to_groups(Groups) := hole(array(adt(strata.types.SummaryGroup, [])), "crates/ke
 note $to_groups :: doc("rust crates/kernel/src/summary.rs:391-397 summary::to_groups [rules: alias-expanded]").
 
 def $types_of :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.QueryDef, []), [], arrow(adt(strata.types.AggregateDef, []), [], map(adt(strata.types.FieldId, []), adt(strata.types.FieldType, []))))).
-$types_of(Schema, Def, Agg) := hole(map(adt(strata.types.FieldId, []), adt(strata.types.FieldType, [])), "crates/kernel/src/summary.rs:135").
+$types_of(Schema, Def, Agg) := case(Schema, [[_, Objects, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _] => case(Def, [[_, ObjId, _, _, _, _, _, _, _] => case(Agg, [[_, _, F1, G1, G2, _, _, _, _, _] => (O is app(app(app(ref(std.map.get, [adt(strata.types.ObjectTypeId, []), adt(strata.types.ObjectTypeDef, [])]), cmp(adt(strata.types.ObjectTypeId, []))), Objects), ObjId), case(O, [[] => ref(std.map.empty, [adt(strata.types.FieldId, []), adt(strata.types.FieldType, [])]), [Obj] => case(Obj, [[_, _, Fields, _, _, _, _, _, _, _, _] => (Items is prim(arrPush(option(adt(strata.types.FieldId, []))), [prim(arrPush(option(adt(strata.types.FieldId, []))), [prim(arrPush(option(adt(strata.types.FieldId, []))), [prim(arrEmpty(option(adt(strata.types.FieldId, []))), []), F1]), G1]), G2]), prim(arrFold(option(adt(strata.types.FieldId, [])), map(adt(strata.types.FieldId, []), adt(strata.types.FieldType, []))), [Items, ref(std.map.empty, [adt(strata.types.FieldId, []), adt(strata.types.FieldType, [])]), fn(_, Mo, map(adt(strata.types.FieldId, []), adt(strata.types.FieldType, [])), [], arrow(option(adt(strata.types.FieldId, [])), [], map(adt(strata.types.FieldId, []), adt(strata.types.FieldType, []))), fn(_, Io, option(adt(strata.types.FieldId, [])), [], map(adt(strata.types.FieldId, []), adt(strata.types.FieldType, [])), case(Io, [[] => Mo, [Fi] => case(app(app(app(ref(std.map.get, [adt(strata.types.FieldId, []), adt(strata.types.FieldDef, [])]), cmp(adt(strata.types.FieldId, []))), Fields), Fi), [[] => Mo, [Fd] => case(Fd, [[_, _, Ty, _, _, _, _, _, _, _] => app(app(app(app(ref(std.map.insert, [adt(strata.types.FieldId, []), adt(strata.types.FieldType, [])]), cmp(adt(strata.types.FieldId, []))), Mo), Fi), Ty)])])])))]))])]))])])]).
 note $types_of :: doc("rust crates/kernel/src/summary.rs:135-154 summary::types_of -- The types of the fields an aggregate names.").
 
 def $unready :: arrow(adt(strata.types.State, []), [], arrow(adt(strata.types.TenantState, []), [], arrow(str, [], bool))).
