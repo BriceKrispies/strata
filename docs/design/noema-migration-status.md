@@ -1,0 +1,61 @@
+# Strata on Noema: status
+
+This file records progress on the plan in `noema-migration.md` (WG-7248). Plain files take the
+place of Workgraph tasks: this file holds each task's state, findings and pending owner decisions,
+and each wave report lives in `noema/core/kernel/waves/`.
+
+States: **done**, **started**, **not started**, **owner** (waiting on an owner decision).
+
+## Tasks
+
+| Task | State | What exists |
+| --- | --- | --- |
+| WG-7252 emitters read only `noema/spec` | started | The generate area reads only the native spec (fragment `20-spec-sections.nl`, `native_spec.py`); the specc dump and oracle inputs are removed. `check_parity.py`: 25 of 29 files identical; 4 are listed in `KNOWN_DIVERGENT` (functions.rs, tenant_rule_language.rs, machines.rs, target_machines.rs). The surfaces areas (fragment `21-deploy.nl`, `check_parity_surfaces.py`): deploy, catalogue, conformance, tokens and bundle are identical; web differs in 8 files and e2e in 149. |
+| WG-7255 `.nl` becomes the authority | not started | Blocker found: the doc notes in fragments 02/04/05/06 repeat typed values from fragments 20 and 12 and lose information. They must be retired before the `.nl` can be the authority. |
+| WG-7253 gate stops running specc | owner | Needs the owner to say which specc checks and Exegra claims may be dropped. |
+| WG-7254 D1 fault channel, D2 float format | owner | Not decided. |
+| WG-7258 specc deleted | not started | Depends on 7252, 7253, 7254 and 7255. |
+| WG-7257 generator home | owner | The skeleton generator stays in Strata for now (`noema/skeleton`); the plan recommends a Strata plugin in Noema. |
+| WG-7251 skeleton generator | done (kernel) | `noema/skeleton` (Rust, syn) writes `noema/core/kernel/`: 57 modules, 140 types, 1,119 holes, 41 layers, 24 refusals by name. Output is deterministic. |
+| WG-7256 per-hole check | done (steps 1–3) | `noema/core/check.py` runs `noema-lang check` over the crate. `noema/core/agree.py` compares a filled definition with recorded kernel calls. `noema/core/record.sh` instruments the crate and records the calls; the corpus is in `noema/core/kernel/corpus/`. A seeded wrong fill fails both checks. |
+| WG-7250 agent hierarchy | started | The wave-1 dry run (6 Haiku fillers) is reported in `noema/core/kernel/waves/wave-01.md`. |
+| WG-7259 kernel waves and swap-in | started | Wave 1 has run. Nothing is swapped in. |
+| WG-7260 other pure crates | not started | |
+
+## Noema changes made for this work
+
+On Noema's branch `claude/upbeat-volta-kd10v4`, not yet merged into Noema's main:
+
+- noema-lang builds and runs on Linux. Before this it was Windows-only: `windows.h`, the Windows
+  link libraries and PE stack flags, and an `fcntl64` link error in sqlite. On Linux it needs
+  `ulimit -s unlimited`.
+- New `noema-lang eval --in FILE --root ID [--fuel N]` command: evaluates closed definitions.
+  `agree.py` uses it.
+- The generated docs check named the program `noema-lang.exe`; it now uses the platform's executable name.
+
+## Findings
+
+- **Spec ids are hard-wired to Eidovra.** `Noema/Lang/Elab.lean` accepts only the `eid.spec.` and
+  `eid.claim.` ids, so a Strata `contract AC-…` reference is refused as `lang.dangling_id`. Strata
+  cannot cite its own requirements from `.nl` until spec ids are namespaced per project. This is a
+  Noema design question for the owner.
+- **Kernel types missing from the native spec.** `Shape` and `EvalError` are not native spec types.
+  6 kernel definitions are refused because of them (`noema/core/kernel/refusals.json`).
+- **The old emitters were rewrites, not ports.** Their earlier "identical" counts were measured against
+  prototype output, not against specc's output. Closing web and e2e needs ports of specc's spec-expr
+  rendering (about 2,000 lines) and of `e2e.rs` (about 3,500 lines). Closing the 4 divergent generate
+  files needs a port of specc's machines, function and language rendering.
+- **Emitters read keys the spec data does not have:** `events[].role`, `events[].contract` and
+  `contracts[].errors[].status`.
+- **Parity depends on the rustfmt version.** It was measured with rustfmt 1.9.0.
+- **The recorded calls cover only part of the kernel.** The kernel tests reach 670 of 1,119 holes, and
+  490 of those have a recorded call that can be read back. Most of the rest fail because a value's type
+  has no `Debug` (generic `impl Into<String>` parameters, types without Debug). A hole the tests never
+  reach has nothing to agree with: it needs a new test, or the owner's agreement that the type check
+  alone is enough.
+
+## Owner decisions pending
+
+The decisions listed in the plan are still open: D1 and D2, which checks and claims may be dropped,
+the `AGENTS.md` rewrite, fillers running the agreement check, and the generator's home. One more was
+found during the work: how spec ids are namespaced in Noema (see Findings).
