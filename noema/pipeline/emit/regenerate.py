@@ -82,7 +82,7 @@ def _types_text(spec_dir, spec_hash):
     (notes + decls, compat table only as fallback for note-less
     fragments). Byte-identical in compat/fallback modes when notes are
     present (probed)."""
-    from .types import types_emitter as types_mod
+    from .type_decls import types_emitter as types_mod
     text = (pathlib.Path(spec_dir) / "01-types.nl").read_text(encoding="utf-8")
     order, decls, notes = types_mod.parse_native(text)
     emitter = types_mod.Emitter(decls, use_compat=False, notes=notes, spec_hash=spec_hash)

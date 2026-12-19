@@ -57,7 +57,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-from ..types import types_emitter as TE          # noqa: E402
+from ..type_decls import types_emitter as TE          # noqa: E402
 from ..fns import functions_emitter as FE      # noqa: E402
 from . import dispatch_emitter as DE       # noqa: E402
 
