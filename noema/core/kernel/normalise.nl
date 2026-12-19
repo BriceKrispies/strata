@@ -1,7 +1,7 @@
 module strata.kernel.normalise.
 
 def $VS16 :: arrow(unit, [], char).
-$VS16(Unit) := hole(char, "crates/kernel/src/normalise.rs:18").
+$VS16(Unit) := lit(char(65039)).
 note $VS16 :: doc("rust crates/kernel/src/normalise.rs:18-18 normalise::VS16 [rules: const-as-unit-arrow]").
 
 def $emoji_form :: arrow(str, [], str).

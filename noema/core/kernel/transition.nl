@@ -26,11 +26,11 @@ $Draft.require(Self, Action, Resource, Subject) := hole(tuple(adt(strata.types.R
 note $Draft.require :: doc("rust crates/kernel/src/transition.rs:725-754 transition::Draft::require [rules: mut-threading]").
 
 def $INVITATION_LIFETIME_MS :: arrow(unit, [], i64).
-$INVITATION_LIFETIME_MS(Unit) := hole(i64, "crates/kernel/src/transition.rs:1813").
+$INVITATION_LIFETIME_MS(Unit) := lit(i64(1209600000)).
 note $INVITATION_LIFETIME_MS :: doc("rust crates/kernel/src/transition.rs:1813-1813 transition::INVITATION_LIFETIME_MS [rules: const-as-unit-arrow] -- How long an invitation stays redeemable after it is issued, in milliseconds: fourteen days (ADM-1082).").
 
 def $TEAM_PREFIX :: arrow(unit, [], str).
-$TEAM_PREFIX(Unit) := hole(str, "crates/kernel/src/transition.rs:378").
+$TEAM_PREFIX(Unit) := lit(str("team:")).
 note $TEAM_PREFIX :: doc("rust crates/kernel/src/transition.rs:378-378 transition::TEAM_PREFIX [rules: const-as-unit-arrow] -- The prefix of the principal that stands for a team in events. A person may not hold an id that starts with it, or a change to a team would reach that person's sessions and notices.").
 
 def $apply_change :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.SchemaChange, []), [], tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])))).

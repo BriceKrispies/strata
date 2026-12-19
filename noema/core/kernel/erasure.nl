@@ -8,7 +8,7 @@ type $Erased :: Erased(after: adt(strata.types.Record, []), before: adt(strata.t
 note $Erased :: doc("rust crates/kernel/src/erasure.rs:217 erasure::Erased -- The images of a record whose subject's data was erased: the stored record after, and the event image before (the erased fields and `created-by` removed).").
 
 def $BATCH :: arrow(unit, [], int).
-$BATCH(Unit) := hole(int, "crates/kernel/src/erasure.rs:62").
+$BATCH(Unit) := lit(int(100)).
 note $BATCH :: doc("rust crates/kernel/src/erasure.rs:62-62 erasure::BATCH [rules: const-as-unit-arrow, usize-as-int] -- The most records one decision changes, and the most one page of a creator scan holds.").
 
 def $decide :: arrow(adt(strata.kernel.rules.Lookup, []), [], arrow(adt(strata.types.Context, []), [], arrow(adt(strata.types.PrincipalId, []), [], arrow(option(adt(strata.types.ObjectTypeId, [])), [], arrow(option(adt(strata.types.RecordId, [])), [], arrow(array(adt(strata.types.ObjectTypeId, [])), [], arrow(array(adt(strata.types.InvitationId, [])), [], adt(strata.types.Result, [adt(strata.kernel.erasure.Erasure, []), adt(strata.types.DomainError, [])])))))))).

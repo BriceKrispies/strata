@@ -34,19 +34,19 @@ $Cx.inlines(Self, List) := hole(adt(strata.types.Result, [array(adt(strata.types
 note $Cx.inlines :: doc("rust crates/kernel/src/blocks.rs:519-521 blocks::Cx::inlines").
 
 def $MAX_INLINE_DEPTH :: arrow(unit, [], int).
-$MAX_INLINE_DEPTH(Unit) := hole(int, "crates/kernel/src/blocks.rs:37").
+$MAX_INLINE_DEPTH(Unit) := lit(int(8)).
 note $MAX_INLINE_DEPTH :: doc("rust crates/kernel/src/blocks.rs:37-37 blocks::MAX_INLINE_DEPTH [rules: const-as-unit-arrow, usize-as-int] -- The most inline elements inside inline elements, as the Markdown parser keeps them.").
 
 def $MAX_NODES :: arrow(unit, [], int).
-$MAX_NODES(Unit) := hole(int, "crates/kernel/src/blocks.rs:39").
+$MAX_NODES(Unit) := lit(int(5000)).
 note $MAX_NODES :: doc("rust crates/kernel/src/blocks.rs:39-39 blocks::MAX_NODES [rules: const-as-unit-arrow, usize-as-int] -- The most nodes (blocks and inlines) one body holds.").
 
 def $MAX_PROBLEMS :: arrow(unit, [], int).
-$MAX_PROBLEMS(Unit) := hole(int, "crates/kernel/src/blocks.rs:41").
+$MAX_PROBLEMS(Unit) := lit(int(20)).
 note $MAX_PROBLEMS :: doc("rust crates/kernel/src/blocks.rs:41-41 blocks::MAX_PROBLEMS [rules: const-as-unit-arrow, usize-as-int] -- The most problems [`analyse`] reports; a body with more is refused all the same.").
 
 def $MAX_QUOTE_DEPTH :: arrow(unit, [], int).
-$MAX_QUOTE_DEPTH(Unit) := hole(int, "crates/kernel/src/blocks.rs:35").
+$MAX_QUOTE_DEPTH(Unit) := lit(int(8)).
 note $MAX_QUOTE_DEPTH :: doc("rust crates/kernel/src/blocks.rs:35-35 blocks::MAX_QUOTE_DEPTH [rules: const-as-unit-arrow, usize-as-int] -- The most quotes inside quotes, as the Markdown parser keeps them.").
 
 def $RenderError.display.fmt :: arrow(adt(strata.kernel.blocks.RenderError, []), [], str).

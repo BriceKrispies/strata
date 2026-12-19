@@ -85,7 +85,7 @@ derive $CountPlan :: [eq].
 note $CountPlan :: doc("rust crates/kernel/src/segments.rs:2535 segments::CountPlan -- How a count is answered (SEG-1541, D-6555).").
 
 def $BATCH :: arrow(unit, [], int).
-$BATCH(Unit) := hole(int, "crates/kernel/src/segments.rs:70").
+$BATCH(Unit) := lit(int(100)).
 note $BATCH :: doc("rust crates/kernel/src/segments.rs:70-70 segments::BATCH [rules: const-as-unit-arrow, usize-as-int] -- The most persons one transaction evaluates for one segment (SEG-028, D-5026).").
 
 def $BatchScope.key :: arrow(adt(strata.kernel.segments.BatchScope, []), [], str).
@@ -95,55 +95,55 @@ $BatchScope.key(Due()) := lit(str("due")).
 note $BatchScope.key :: doc("rust crates/kernel/src/segments.rs:171-177 segments::BatchScope::key -- The key of the continuation within its segment: one continuation a scope.").
 
 def $COUNT_SCAN_BOUND :: arrow(unit, [], int).
-$COUNT_SCAN_BOUND(Unit) := hole(int, "crates/kernel/src/segments.rs:87").
+$COUNT_SCAN_BOUND(Unit) := lit(int(10000)).
 note $COUNT_SCAN_BOUND :: doc("rust crates/kernel/src/segments.rs:87-87 segments::COUNT_SCAN_BOUND [rules: const-as-unit-arrow, usize-as-int] -- The most memberships a count examines when the kept count cannot answer (SEG-1541).").
 
 def $DEFAULT_MEMBERS_PAGE :: arrow(unit, [], u32).
-$DEFAULT_MEMBERS_PAGE(Unit) := hole(u32, "crates/kernel/src/segments.rs:93").
+$DEFAULT_MEMBERS_PAGE(Unit) := lit(u32(50)).
 note $DEFAULT_MEMBERS_PAGE :: doc("rust crates/kernel/src/segments.rs:93-93 segments::DEFAULT_MEMBERS_PAGE [rules: const-as-unit-arrow] -- The page of `list-segment-members` when the caller names none.").
 
 def $MAX_FULL_REFRESH_SEGMENTS :: arrow(unit, [], int).
-$MAX_FULL_REFRESH_SEGMENTS(Unit) := hole(int, "crates/kernel/src/segments.rs:76").
+$MAX_FULL_REFRESH_SEGMENTS(Unit) := lit(int(5)).
 note $MAX_FULL_REFRESH_SEGMENTS :: doc("rust crates/kernel/src/segments.rs:76-76 segments::MAX_FULL_REFRESH_SEGMENTS [rules: const-as-unit-arrow, usize-as-int] -- The most time-dependent segments that are not indexable (SEG-1547).").
 
 def $MAX_HOPS :: arrow(unit, [], int).
-$MAX_HOPS(Unit) := hole(int, "crates/kernel/src/segments.rs:80").
+$MAX_HOPS(Unit) := lit(int(2)).
 note $MAX_HOPS :: doc("rust crates/kernel/src/segments.rs:80-80 segments::MAX_HOPS [rules: const-as-unit-arrow, usize-as-int] -- The most reference fields a predicate may follow from the subject record (SEG-004).").
 
 def $MAX_MEMBERS_PAGE :: arrow(unit, [], u32).
-$MAX_MEMBERS_PAGE(Unit) := hole(u32, "crates/kernel/src/segments.rs:91").
+$MAX_MEMBERS_PAGE(Unit) := lit(u32(100)).
 note $MAX_MEMBERS_PAGE :: doc("rust crates/kernel/src/segments.rs:91-91 segments::MAX_MEMBERS_PAGE [rules: const-as-unit-arrow] -- The most members one page of `list-segment-members` names.").
 
 def $MAX_NAME_CHARS :: arrow(unit, [], int).
-$MAX_NAME_CHARS(Unit) := hole(int, "crates/kernel/src/segments.rs:95").
+$MAX_NAME_CHARS(Unit) := lit(int(120)).
 note $MAX_NAME_CHARS :: doc("rust crates/kernel/src/segments.rs:95-95 segments::MAX_NAME_CHARS [rules: const-as-unit-arrow, usize-as-int] -- The longest segment name, in characters.").
 
 def $MAX_PREDICATE_NODES :: arrow(unit, [], int).
-$MAX_PREDICATE_NODES(Unit) := hole(int, "crates/kernel/src/segments.rs:78").
+$MAX_PREDICATE_NODES(Unit) := lit(int(200)).
 note $MAX_PREDICATE_NODES :: doc("rust crates/kernel/src/segments.rs:78-78 segments::MAX_PREDICATE_NODES [rules: const-as-unit-arrow, usize-as-int] -- The most nodes of a predicate (SEG-004).").
 
 def $MAX_PREVIEW :: arrow(unit, [], u32).
-$MAX_PREVIEW(Unit) := hole(u32, "crates/kernel/src/segments.rs:89").
+$MAX_PREVIEW(Unit) := lit(u32(1000)).
 note $MAX_PREVIEW :: doc("rust crates/kernel/src/segments.rs:89-89 segments::MAX_PREVIEW [rules: const-as-unit-arrow] -- The most persons one preview evaluates (SEG-1542).").
 
 def $MAX_REFRESH_SECONDS :: arrow(unit, [], u32).
-$MAX_REFRESH_SECONDS(Unit) := hole(u32, "crates/kernel/src/segments.rs:83").
+$MAX_REFRESH_SECONDS(Unit) := lit(u32(86400)).
 note $MAX_REFRESH_SECONDS :: doc("rust crates/kernel/src/segments.rs:83-83 segments::MAX_REFRESH_SECONDS [rules: const-as-unit-arrow]").
 
 def $MAX_SEGMENTS :: arrow(unit, [], int).
-$MAX_SEGMENTS(Unit) := hole(int, "crates/kernel/src/segments.rs:72").
+$MAX_SEGMENTS(Unit) := lit(int(100)).
 note $MAX_SEGMENTS :: doc("rust crates/kernel/src/segments.rs:72-72 segments::MAX_SEGMENTS [rules: const-as-unit-arrow, usize-as-int] -- The most segments a tenant holds (SEG-029).").
 
 def $MAX_SEGMENTS_PER_OBJECT :: arrow(unit, [], int).
-$MAX_SEGMENTS_PER_OBJECT(Unit) := hole(int, "crates/kernel/src/segments.rs:74").
+$MAX_SEGMENTS_PER_OBJECT(Unit) := lit(int(25)).
 note $MAX_SEGMENTS_PER_OBJECT :: doc("rust crates/kernel/src/segments.rs:74-74 segments::MAX_SEGMENTS_PER_OBJECT [rules: const-as-unit-arrow, usize-as-int] -- The most segments whose predicates read any one object type (SEG-029).").
 
 def $MIN_FULL_REFRESH_SECONDS :: arrow(unit, [], u32).
-$MIN_FULL_REFRESH_SECONDS(Unit) := hole(u32, "crates/kernel/src/segments.rs:85").
+$MIN_FULL_REFRESH_SECONDS(Unit) := lit(u32(900)).
 note $MIN_FULL_REFRESH_SECONDS :: doc("rust crates/kernel/src/segments.rs:85-85 segments::MIN_FULL_REFRESH_SECONDS [rules: const-as-unit-arrow] -- The shortest refresh interval of a time-dependent predicate that is not indexable (SEG-1546).").
 
 def $MIN_REFRESH_SECONDS :: arrow(unit, [], u32).
-$MIN_REFRESH_SECONDS(Unit) := hole(u32, "crates/kernel/src/segments.rs:82").
+$MIN_REFRESH_SECONDS(Unit) := lit(u32(60)).
 note $MIN_REFRESH_SECONDS :: doc("rust crates/kernel/src/segments.rs:82-82 segments::MIN_REFRESH_SECONDS [rules: const-as-unit-arrow] -- The shortest and longest refresh interval of a time-dependent predicate (SEG-017).").
 
 def $Reads.field_names :: arrow(adt(strata.kernel.segments.Reads, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], array(str))).
@@ -159,15 +159,15 @@ $Referencing.need(Self) := hole(adt(strata.types.StateNeed, []), "crates/kernel/
 note $Referencing.need :: doc("rust crates/kernel/src/segments.rs:1617-1623 segments::Referencing::need -- The need that names every referrer; a store answers it in record id order and may bound it to the first [`BATCH`] + 1.").
 
 def $SEGMENTS_DEFINE :: arrow(unit, [], str).
-$SEGMENTS_DEFINE(Unit) := hole(str, "crates/kernel/src/segments.rs:62").
+$SEGMENTS_DEFINE(Unit) := lit(str("segments-define")).
 note $SEGMENTS_DEFINE :: doc("rust crates/kernel/src/segments.rs:62-62 segments::SEGMENTS_DEFINE [rules: const-as-unit-arrow] -- The capability that defining, changing, removing, testing and previewing a segment needs (SEG-007).").
 
 def $SEGMENTS_READ :: arrow(unit, [], str).
-$SEGMENTS_READ(Unit) := hole(str, "crates/kernel/src/segments.rs:64").
+$SEGMENTS_READ(Unit) := lit(str("segments-read")).
 note $SEGMENTS_READ :: doc("rust crates/kernel/src/segments.rs:64-64 segments::SEGMENTS_READ [rules: const-as-unit-arrow] -- The capability that listing and counting the members of a segment needs (SEG-033).").
 
 def $SEGMENTS_READ_OWN :: arrow(unit, [], str).
-$SEGMENTS_READ_OWN(Unit) := hole(str, "crates/kernel/src/segments.rs:67").
+$SEGMENTS_READ_OWN(Unit) := lit(str("segments-read-own")).
 note $SEGMENTS_READ_OWN :: doc("rust crates/kernel/src/segments.rs:67-67 segments::SEGMENTS_READ_OWN [rules: const-as-unit-arrow] -- The capability that listing one's own visible segments needs; every signed-in person holds it (SEG-1540, D-6555).").
 
 def $SegmentTables.apply :: arrow(adt(strata.kernel.segments.SegmentTables, []), [], arrow(adt(strata.kernel.segments.SegmentWrite, []), [], tuple(adt(strata.types.Result, [unit, adt(strata.kernel.segments.WriteConflict, [])]), adt(strata.kernel.segments.SegmentTables, [])))).

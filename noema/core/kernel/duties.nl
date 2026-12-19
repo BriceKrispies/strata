@@ -4,7 +4,7 @@ type $Separation :: Separation(id: str, left_duty: str, left: str, right_duty: s
 note $Separation :: doc("rust crates/kernel/src/duties.rs:31 duties::Separation -- One separation of duties of the platform: two capabilities no principal holds together.").
 
 def $MAX_SEPARATIONS :: arrow(unit, [], int).
-$MAX_SEPARATIONS(Unit) := hole(int, "crates/kernel/src/duties.rs:55").
+$MAX_SEPARATIONS(Unit) := lit(int(200)).
 note $MAX_SEPARATIONS :: doc("rust crates/kernel/src/duties.rs:55-55 duties::MAX_SEPARATIONS [rules: const-as-unit-arrow, usize-as-int] -- The most separations a tenant declares.").
 
 def $SEPARATIONS :: arrow(unit, [], array(adt(strata.kernel.duties.Separation, []))).
@@ -12,7 +12,7 @@ $SEPARATIONS(Unit) := hole(array(adt(strata.kernel.duties.Separation, [])), "cra
 note $SEPARATIONS :: doc("rust crates/kernel/src/duties.rs:46-52 duties::SEPARATIONS [rules: const-as-unit-arrow] -- The platform's separations (D-8426): the capability that posts to the ledger is never held with the capability that reads every account of it. This is the default of every tenant.").
 
 def $SEPARATIONS_DEFINE :: arrow(unit, [], str).
-$SEPARATIONS_DEFINE(Unit) := hole(str, "crates/kernel/src/duties.rs:28").
+$SEPARATIONS_DEFINE(Unit) := lit(str("separations-define")).
 note $SEPARATIONS_DEFINE :: doc("rust crates/kernel/src/duties.rs:28-28 duties::SEPARATIONS_DEFINE [rules: const-as-unit-arrow] -- The capability that defines and removes the separations of a tenant (ADM-1642).").
 
 def $apply :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.SchemaChange, []), [], tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])))).

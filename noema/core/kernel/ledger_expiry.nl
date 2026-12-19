@@ -1,27 +1,27 @@
 module strata.kernel.ledger_expiry.
 
 def $DAY_MS :: arrow(unit, [], i64).
-$DAY_MS(Unit) := hole(i64, "crates/kernel/src/ledger_expiry.rs:52").
+$DAY_MS(Unit) := lit(i64(86400000)).
 note $DAY_MS :: doc("rust crates/kernel/src/ledger_expiry.rs:52-52 ledger_expiry::DAY_MS [rules: const-as-unit-arrow]").
 
 def $EXPIRY_BATCH :: arrow(unit, [], u32).
-$EXPIRY_BATCH(Unit) := hole(u32, "crates/kernel/src/ledger_expiry.rs:43").
+$EXPIRY_BATCH(Unit) := lit(u32(100)).
 note $EXPIRY_BATCH :: doc("rust crates/kernel/src/ledger_expiry.rs:43-43 ledger_expiry::EXPIRY_BATCH [rules: const-as-unit-arrow] -- The most accounts one expiry transaction handles (LDG-1547).").
 
 def $EXPIRY_KEY_PREFIX :: arrow(unit, [], str).
-$EXPIRY_KEY_PREFIX(Unit) := hole(str, "crates/kernel/src/ledger_expiry.rs:49").
+$EXPIRY_KEY_PREFIX(Unit) := lit(str("expiry:")).
 note $EXPIRY_KEY_PREFIX :: doc("rust crates/kernel/src/ledger_expiry.rs:49-49 ledger_expiry::EXPIRY_KEY_PREFIX [rules: const-as-unit-arrow] -- The prefix of the key of an expiry entry; the rest is the start of the bucket in milliseconds.").
 
 def $EXPIRY_REASON :: arrow(unit, [], str).
-$EXPIRY_REASON(Unit) := hole(str, "crates/kernel/src/ledger_expiry.rs:47").
+$EXPIRY_REASON(Unit) := lit(str("expiry")).
 note $EXPIRY_REASON :: doc("rust crates/kernel/src/ledger_expiry.rs:47-47 ledger_expiry::EXPIRY_REASON [rules: const-as-unit-arrow] -- The reason of an expiry entry.").
 
 def $HOUR_MS :: arrow(unit, [], i64).
-$HOUR_MS(Unit) := hole(i64, "crates/kernel/src/ledger_expiry.rs:51").
+$HOUR_MS(Unit) := lit(i64(3600000)).
 note $HOUR_MS :: doc("rust crates/kernel/src/ledger_expiry.rs:51-51 ledger_expiry::HOUR_MS [rules: const-as-unit-arrow]").
 
 def $MAX_BUCKETS :: arrow(unit, [], int).
-$MAX_BUCKETS(Unit) := hole(int, "crates/kernel/src/ledger_expiry.rs:45").
+$MAX_BUCKETS(Unit) := lit(int(36)).
 note $MAX_BUCKETS :: doc("rust crates/kernel/src/ledger_expiry.rs:45-45 ledger_expiry::MAX_BUCKETS [rules: const-as-unit-arrow, usize-as-int] -- The most buckets an account header keeps (D-6553).").
 
 def $apply_entry :: arrow(array(adt(strata.types.LedgerBucket, [])), [], arrow(i64, [], arrow(i64, [], arrow(adt(strata.types.Timestamp, []), [], arrow(adt(strata.types.LedgerExpiry, []), [], array(adt(strata.types.LedgerBucket, []))))))).

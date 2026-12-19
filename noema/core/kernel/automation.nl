@@ -1,7 +1,7 @@
 module strata.kernel.automation.
 
 def $AUTOMATION_PREFIX :: arrow(unit, [], str).
-$AUTOMATION_PREFIX(Unit) := hole(str, "crates/kernel/src/automation.rs:17").
+$AUTOMATION_PREFIX(Unit) := lit(str("automation:")).
 note $AUTOMATION_PREFIX :: doc("rust crates/kernel/src/automation.rs:17-17 automation::AUTOMATION_PREFIX [rules: const-as-unit-arrow] -- The prefix of the principal an automation acts as.").
 
 def $RESERVED_PREFIXES :: arrow(unit, [], array(str)).

@@ -4,15 +4,15 @@ type $Row :: Row(id: adt(strata.types.RecordId, []), keys: array(array(tuple(u8,
 note $Row :: doc("rust crates/kernel/src/aggregates.rs:156 aggregates::Row -- What one selected record contributes to an aggregate.").
 
 def $GROUP_BOUND_EXCEEDED :: arrow(unit, [], str).
-$GROUP_BOUND_EXCEEDED(Unit) := hole(str, "crates/kernel/src/aggregates.rs:55").
+$GROUP_BOUND_EXCEEDED(Unit) := lit(str("group-bound-exceeded")).
 note $GROUP_BOUND_EXCEEDED :: doc("rust crates/kernel/src/aggregates.rs:55-55 aggregates::GROUP_BOUND_EXCEEDED [rules: const-as-unit-arrow] -- The rule a refusal names when an aggregate has more groups than the maximum (AGG-2323).").
 
 def $SCAN_BOUND_EXCEEDED :: arrow(unit, [], str).
-$SCAN_BOUND_EXCEEDED(Unit) := hole(str, "crates/kernel/src/aggregates.rs:51").
+$SCAN_BOUND_EXCEEDED(Unit) := lit(str("scan-bound-exceeded")).
 note $SCAN_BOUND_EXCEEDED :: doc("rust crates/kernel/src/aggregates.rs:51-51 aggregates::SCAN_BOUND_EXCEEDED [rules: const-as-unit-arrow] -- The rule a refusal names when an aggregate would examine more records than its bound (AGG-020).").
 
 def $SUM_OVERFLOW :: arrow(unit, [], str).
-$SUM_OVERFLOW(Unit) := hole(str, "crates/kernel/src/aggregates.rs:53").
+$SUM_OVERFLOW(Unit) := lit(str("sum-overflow")).
 note $SUM_OVERFLOW :: doc("rust crates/kernel/src/aggregates.rs:53-53 aggregates::SUM_OVERFLOW [rules: const-as-unit-arrow] -- The rule a refusal names when a sum does not fit the type of its field (AGG-022).").
 
 def $aggregates_of :: arrow(adt(strata.types.QueryDef, []), [], array(adt(strata.types.AggregateDef, []))).

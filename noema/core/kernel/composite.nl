@@ -1,7 +1,7 @@
 module strata.kernel.composite.
 
 def $MAX_COMPOSITE_FIELDS :: arrow(unit, [], int).
-$MAX_COMPOSITE_FIELDS(Unit) := hole(int, "crates/kernel/src/composite.rs:21").
+$MAX_COMPOSITE_FIELDS(Unit) := lit(int(4)).
 note $MAX_COMPOSITE_FIELDS :: doc("rust crates/kernel/src/composite.rs:21-21 composite::MAX_COMPOSITE_FIELDS [rules: const-as-unit-arrow, usize-as-int] -- The most fields a composite index holds.").
 
 def $check_fields :: arrow(array(adt(strata.types.FieldId, [])), [], adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])])).

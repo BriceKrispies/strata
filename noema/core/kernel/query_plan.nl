@@ -49,7 +49,7 @@ derive $Explain :: [eq].
 note $Explain :: doc("rust crates/kernel/src/query_plan.rs:2365 query_plan::Explain -- What explain-query answers (D-8703, SCL-011): the plan the statistics choose, the plan that serves the query without them, every sound plan with its estimate, why a scan is a scan and the one change that would plan it, and the statistics.").
 
 def $COMMON_VALUES :: arrow(unit, [], int).
-$COMMON_VALUES(Unit) := hole(int, "crates/kernel/src/query_plan.rs:2115").
+$COMMON_VALUES(Unit) := lit(int(8)).
 note $COMMON_VALUES :: doc("rust crates/kernel/src/query_plan.rs:2115-2115 query_plan::COMMON_VALUES [rules: const-as-unit-arrow, usize-as-int] -- The most common values a field's statistics keep.").
 
 def $Collector.new :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], arrow(adt(strata.types.Principal, []), [], arrow(set(adt(strata.types.RoleId, [])), [], arrow(option(adt(strata.types.Expr, [])), [], adt(strata.kernel.query_plan.Collector, [])))))).
@@ -61,7 +61,7 @@ $Collector.note(Self, Lookup, Record) := hole(adt(strata.kernel.query_plan.Colle
 note $Collector.note :: doc("rust crates/kernel/src/query_plan.rs:1384-1407 query_plan::Collector::note [rules: mut-threading] -- The records `record` refers to through the followed fields that the snapshot lacks.").
 
 def $INDEX_KEY_BYTES :: arrow(unit, [], int).
-$INDEX_KEY_BYTES(Unit) := hole(int, "crates/kernel/src/query_plan.rs:87").
+$INDEX_KEY_BYTES(Unit) := lit(int(240)).
 note $INDEX_KEY_BYTES :: doc("rust crates/kernel/src/query_plan.rs:87-87 query_plan::INDEX_KEY_BYTES [rules: const-as-unit-arrow, usize-as-int] -- The longest canonical JSON of a value the store's record index holds a key for, in bytes. A value longer than this has no index entry. The SQLite adapter's cut-off is this constant.").
 
 def $INDEX_PAGE :: arrow(unit, [], u32).
@@ -69,7 +69,7 @@ $INDEX_PAGE(Unit) := hole(u32, "crates/kernel/src/query_plan.rs:90").
 note $INDEX_PAGE :: doc("rust crates/kernel/src/query_plan.rs:90-90 query_plan::INDEX_PAGE [rules: const-as-unit-arrow] -- The candidates one `StateNeed::IndexPage` asks for.").
 
 def $MAX_IN_VALUES :: arrow(unit, [], int).
-$MAX_IN_VALUES(Unit) := hole(int, "crates/kernel/src/query_plan.rs:96").
+$MAX_IN_VALUES(Unit) := lit(int(16)).
 note $MAX_IN_VALUES :: doc("rust crates/kernel/src/query_plan.rs:96-96 query_plan::MAX_IN_VALUES [rules: const-as-unit-arrow, usize-as-int] -- The most values of a `field in list` probe; a longer list is answered by a scan.").
 
 def $MAX_PLAN_CANDIDATES :: arrow(unit, [], u32).

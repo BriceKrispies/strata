@@ -9,11 +9,11 @@ type $Reads :: Field(adt(strata.types.Scope, []), str) | Through(adt(strata.type
 note $Reads :: doc("rust crates/kernel/src/triggers.rs:295 triggers::Reads -- A field an expression reads: of a scope's record, or of the record a reference field of the scope's record points at.").
 
 def $HOP_LIMIT :: arrow(unit, [], u32).
-$HOP_LIMIT(Unit) := hole(u32, "crates/kernel/src/triggers.rs:59").
+$HOP_LIMIT(Unit) := lit(u32(8)).
 note $HOP_LIMIT :: doc("rust crates/kernel/src/triggers.rs:59-59 triggers::HOP_LIMIT [rules: const-as-unit-arrow] -- The hop limit of D-700: a trigger starts a run for an event whose hop count is at most eight, and declines with `hop-limit` past it (SCH-300, SCH-1532, D-7202).").
 
 def $MAX_DETAIL :: arrow(unit, [], int).
-$MAX_DETAIL(Unit) := hole(int, "crates/kernel/src/triggers.rs:66").
+$MAX_DETAIL(Unit) := lit(int(256)).
 note $MAX_DETAIL :: doc("rust crates/kernel/src/triggers.rs:66-66 triggers::MAX_DETAIL [rules: const-as-unit-arrow, usize-as-int] -- The longest detail a declined exception carries (rec-automation-exception.detail).").
 
 def $after_decision :: arrow(adt(strata.kernel.rules.Lookup, []), [], arrow(adt(strata.types.Context, []), [], arrow(adt(strata.types.TransitionResult, []), [], adt(strata.types.Result, [adt(strata.types.TransitionResult, []), adt(strata.types.DomainError, [])])))).

@@ -25,7 +25,7 @@ $Acc.of(Group) := case(Group, [[_, Count, Valued, Sum, Values] => (SumI is case(
 note $Acc.of :: doc("rust crates/kernel/src/summary.rs:283-294 summary::Acc::of").
 
 def $DAY_MS :: arrow(unit, [], i64).
-$DAY_MS(Unit) := hole(i64, "crates/kernel/src/summary.rs:47").
+$DAY_MS(Unit) := lit(i64(86400000)).
 note $DAY_MS :: doc("rust crates/kernel/src/summary.rs:47-47 summary::DAY_MS [rules: const-as-unit-arrow]").
 
 def $Declared.key :: arrow(adt(strata.kernel.summary.Declared, []), [], str).
@@ -33,11 +33,11 @@ $Declared.key(Self) := hole(str, "crates/kernel/src/summary.rs:63").
 note $Declared.key :: doc("rust crates/kernel/src/summary.rs:63-65 summary::Declared::key").
 
 def $FAN_OUT_EXCEEDED :: arrow(unit, [], str).
-$FAN_OUT_EXCEEDED(Unit) := hole(str, "crates/kernel/src/summary.rs:43").
+$FAN_OUT_EXCEEDED(Unit) := lit(str("summary-fan-out-exceeded")).
 note $FAN_OUT_EXCEEDED :: doc("rust crates/kernel/src/summary.rs:43-43 summary::FAN_OUT_EXCEEDED [rules: const-as-unit-arrow] -- The rule a write is refused with when a record would count toward more parents of a roll-up than the summary's fan-out cap (SCL-027).").
 
 def $NOT_ELIGIBLE :: arrow(unit, [], str).
-$NOT_ELIGIBLE(Unit) := hole(str, "crates/kernel/src/summary.rs:45").
+$NOT_ELIGIBLE(Unit) := lit(str("summary-not-eligible")).
 note $NOT_ELIGIBLE :: doc("rust crates/kernel/src/summary.rs:45-45 summary::NOT_ELIGIBLE [rules: const-as-unit-arrow] -- The rule a schema change is refused with when it declares a summary its audience cannot share.").
 
 def $Recount.add :: arrow(adt(strata.kernel.summary.Recount, []), [], arrow(array(adt(strata.types.Record, [])), [], adt(strata.kernel.summary.Recount, []))).

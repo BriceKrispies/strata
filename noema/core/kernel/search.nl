@@ -34,27 +34,27 @@ $MAX_CANDIDATES(Unit) := hole(u32, "crates/kernel/src/search.rs:83").
 note $MAX_CANDIDATES :: doc("rust crates/kernel/src/search.rs:83-83 search::MAX_CANDIDATES [rules: const-as-unit-arrow] -- The most candidates one request examines, whatever the reader may read of them.").
 
 def $MAX_FIELD_TOKENS :: arrow(unit, [], int).
-$MAX_FIELD_TOKENS(Unit) := hole(int, "crates/kernel/src/search.rs:73").
+$MAX_FIELD_TOKENS(Unit) := lit(int(1000)).
 note $MAX_FIELD_TOKENS :: doc("rust crates/kernel/src/search.rs:73-73 search::MAX_FIELD_TOKENS [rules: const-as-unit-arrow, usize-as-int] -- The most distinct tokens one field holds in the index: the first in reading order.").
 
 def $MAX_QUERY_BYTES :: arrow(unit, [], int).
-$MAX_QUERY_BYTES(Unit) := hole(int, "crates/kernel/src/search.rs:77").
+$MAX_QUERY_BYTES(Unit) := lit(int(200)).
 note $MAX_QUERY_BYTES :: doc("rust crates/kernel/src/search.rs:77-77 search::MAX_QUERY_BYTES [rules: const-as-unit-arrow, usize-as-int] -- The longest query, in bytes.").
 
 def $MAX_QUERY_TOKENS :: arrow(unit, [], int).
-$MAX_QUERY_TOKENS(Unit) := hole(int, "crates/kernel/src/search.rs:79").
+$MAX_QUERY_TOKENS(Unit) := lit(int(8)).
 note $MAX_QUERY_TOKENS :: doc("rust crates/kernel/src/search.rs:79-79 search::MAX_QUERY_TOKENS [rules: const-as-unit-arrow, usize-as-int] -- The most distinct tokens in a query.").
 
 def $MAX_ROUNDS :: arrow(unit, [], int).
-$MAX_ROUNDS(Unit) := hole(int, "crates/kernel/src/search.rs:85").
+$MAX_ROUNDS(Unit) := lit(int(8)).
 note $MAX_ROUNDS :: doc("rust crates/kernel/src/search.rs:85-85 search::MAX_ROUNDS [rules: const-as-unit-arrow, usize-as-int] -- How many times a decision may ask for more state before it is given up.").
 
 def $MAX_SEARCHABLE_FIELDS :: arrow(unit, [], int).
-$MAX_SEARCHABLE_FIELDS(Unit) := hole(int, "crates/kernel/src/search.rs:75").
+$MAX_SEARCHABLE_FIELDS(Unit) := lit(int(20)).
 note $MAX_SEARCHABLE_FIELDS :: doc("rust crates/kernel/src/search.rs:75-75 search::MAX_SEARCHABLE_FIELDS [rules: const-as-unit-arrow, usize-as-int] -- The most fields one record type declares searchable.").
 
 def $MAX_TOKEN_CHARS :: arrow(unit, [], int).
-$MAX_TOKEN_CHARS(Unit) := hole(int, "crates/kernel/src/search.rs:71").
+$MAX_TOKEN_CHARS(Unit) := lit(int(64)).
 note $MAX_TOKEN_CHARS :: doc("rust crates/kernel/src/search.rs:71-71 search::MAX_TOKEN_CHARS [rules: const-as-unit-arrow, usize-as-int] -- The longest token, in characters; a longer word is cut.").
 
 def $SearchCursor.decode :: arrow(str, [], option(adt(strata.kernel.search.SearchCursor, []))).

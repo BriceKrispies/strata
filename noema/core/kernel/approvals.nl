@@ -17,7 +17,7 @@ $Refusal.forbidden(Self) := hole(bool, "crates/kernel/src/approvals.rs:74").
 note $Refusal.forbidden :: doc("rust crates/kernel/src/approvals.rs:74-76 approvals::Refusal::forbidden -- Whether the caller is refused for what they are (forbidden) and not for the state of the approval (a conflict).").
 
 def $WORKFLOW_APPROVE :: arrow(unit, [], str).
-$WORKFLOW_APPROVE(Unit) := hole(str, "crates/kernel/src/approvals.rs:30").
+$WORKFLOW_APPROVE(Unit) := lit(str("workflow-approve")).
 note $WORKFLOW_APPROVE :: doc("rust crates/kernel/src/approvals.rs:30-30 approvals::WORKFLOW_APPROVE [rules: const-as-unit-arrow] -- The capability that approving a waiting step needs, besides the role the policy names.").
 
 def $decide :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.Principal, []), [], arrow(set(adt(strata.types.RoleId, [])), [], arrow(option(adt(strata.types.PrincipalId, [])), [], arrow(adt(strata.types.Timestamp, []), [], arrow(adt(strata.types.Timestamp, []), [], adt(strata.types.Result, [adt(strata.types.PrincipalId, []), adt(strata.kernel.approvals.Refusal, [])]))))))).

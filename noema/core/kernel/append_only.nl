@@ -1,7 +1,7 @@
 module strata.kernel.append_only.
 
 def $CODE :: arrow(unit, [], str).
-$CODE(Unit) := hole(str, "crates/kernel/src/append_only.rs:25").
+$CODE(Unit) := lit(str("AppendOnly")).
 note $CODE :: doc("rust crates/kernel/src/append_only.rs:25-25 append_only::CODE [rules: const-as-unit-arrow] -- The code a restore refused for lack of append-only records carries.").
 
 def $declared :: arrow(adt(strata.types.TenantSchema, []), [], set(adt(strata.types.ObjectTypeId, []))).

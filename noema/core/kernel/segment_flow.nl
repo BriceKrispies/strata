@@ -1,7 +1,7 @@
 module strata.kernel.segment_flow.
 
 def $MAX_DETAIL :: arrow(unit, [], int).
-$MAX_DETAIL(Unit) := hole(int, "crates/kernel/src/segment_flow.rs:37").
+$MAX_DETAIL(Unit) := lit(int(256)).
 note $MAX_DETAIL :: doc("rust crates/kernel/src/segment_flow.rs:37-37 segment_flow::MAX_DETAIL [rules: const-as-unit-arrow, usize-as-int] -- The longest detail a declined exception carries (rec-automation-exception.detail).").
 
 def $decide :: arrow(adt(strata.kernel.rules.Lookup, []), [], arrow(adt(strata.types.Context, []), [], arrow(u64, [], arrow(adt(strata.kernel.segments.SegmentEvent, []), [], arrow(option(adt(strata.types.Record, [])), [], arrow(adt(strata.types.TriggerDef, []), [], adt(strata.types.Result, [option(adt(strata.types.Effect, [])), adt(strata.types.DomainError, [])]))))))).

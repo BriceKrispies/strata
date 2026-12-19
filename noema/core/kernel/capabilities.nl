@@ -1,7 +1,7 @@
 module strata.kernel.capabilities.
 
 def $NAMESPACE_SEPARATOR :: arrow(unit, [], str).
-$NAMESPACE_SEPARATOR(Unit) := hole(str, "crates/kernel/src/capabilities.rs:25").
+$NAMESPACE_SEPARATOR(Unit) := lit(str("__")).
 note $NAMESPACE_SEPARATOR :: doc("rust crates/kernel/src/capabilities.rs:25-25 capabilities::NAMESPACE_SEPARATOR [rules: const-as-unit-arrow] -- What separates the namespace of a product from the name of its entity (D-6582).").
 
 def $apply_define :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.CapabilityDef, []), [], tuple(str, adt(strata.types.TenantSchema, [])))).

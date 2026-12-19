@@ -1,11 +1,11 @@
 module strata.kernel.ui.
 
 def $MAX_TEXT :: arrow(unit, [], int).
-$MAX_TEXT(Unit) := hole(int, "crates/kernel/src/ui.rs:47").
+$MAX_TEXT(Unit) := lit(int(200)).
 note $MAX_TEXT :: doc("rust crates/kernel/src/ui.rs:47-47 ui::MAX_TEXT [rules: const-as-unit-arrow, usize-as-int] -- The longest title or label an element may carry, in bytes.").
 
 def $NOTICE_KINDS :: arrow(unit, [], array(str)).
-$NOTICE_KINDS(Unit) := hole(array(str), "crates/kernel/src/ui.rs:44").
+$NOTICE_KINDS(Unit) := prim(arrPush(str), [prim(arrPush(str), [prim(arrPush(str), [prim(arrPush(str), [prim(arrEmpty(str), []), lit(str("upsert"))]), lit(str("remove"))]), lit(str("schema"))]), lit(str("membership"))]).
 note $NOTICE_KINDS :: doc("rust crates/kernel/src/ui.rs:44-44 ui::NOTICE_KINDS [rules: const-as-unit-arrow] -- The notice kinds of the live protocol a binding may listen to (docs/protocol.md).").
 
 def $action_problems :: arrow(adt(strata.types.TenantSchema, []), [], arrow(str, [], arrow(adt(strata.types.UiAction, []), [], arrow(map(str, adt(strata.types.UiScreen, [])), [], arrow(map(str, adt(strata.types.UiForm, [])), [], arrow(array(str), [], array(str))))))).

@@ -18,7 +18,7 @@ $BulkKind.object_of(Self, Intent) := hole(option(adt(strata.types.ObjectTypeId, 
 note $BulkKind.object_of :: doc("rust crates/kernel/src/bulk.rs:46-53 bulk::BulkKind::object_of -- The object type of `intent` when it is an intent of this kind.").
 
 def $MAX_BATCH_CHANGES :: arrow(unit, [], u32).
-$MAX_BATCH_CHANGES(Unit) := hole(u32, "crates/kernel/src/bulk.rs:22").
+$MAX_BATCH_CHANGES(Unit) := lit(u32(1000)).
 note $MAX_BATCH_CHANGES :: doc("rust crates/kernel/src/bulk.rs:22-22 bulk::MAX_BATCH_CHANGES [rules: const-as-unit-arrow] -- The most changes one batch may carry, whatever bound its job declares.").
 
 def $advance :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.TransitionResult, []), [], tuple(adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])]), adt(strata.types.TenantState, [])))).

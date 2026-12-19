@@ -1,11 +1,11 @@
 module strata.kernel.products.
 
 def $BUNDLE_INSTALL :: arrow(unit, [], str).
-$BUNDLE_INSTALL(Unit) := hole(str, "crates/kernel/src/products.rs:248").
+$BUNDLE_INSTALL(Unit) := lit(str("bundle-install")).
 note $BUNDLE_INSTALL :: doc("rust crates/kernel/src/products.rs:248-248 products::BUNDLE_INSTALL [rules: const-as-unit-arrow] -- The capability a change needs when it carries a product record (CT-236, CT-836). The owner holds it; a principal that only manages the schema does not, so such a principal cannot make a change look like the install, upgrade or removal of a product.").
 
 def $STAGING_ROLE_SUFFIX :: arrow(unit, [], str).
-$STAGING_ROLE_SUFFIX(Unit) := hole(str, "crates/kernel/src/products.rs:348").
+$STAGING_ROLE_SUFFIX(Unit) := lit(str("__staging")).
 note $STAGING_ROLE_SUFFIX :: doc("rust crates/kernel/src/products.rs:348-348 products::STAGING_ROLE_SUFFIX [rules: const-as-unit-arrow] -- The suffix of the reserved role a product's staged upgrade defines, `<product>__staging` (D-DS-16, WG-5472). It holds no permission and nobody holds it; `assign-role` refuses it.").
 
 def $apply :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.SchemaChange, []), [], tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])))).

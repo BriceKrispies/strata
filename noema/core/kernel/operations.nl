@@ -15,7 +15,7 @@ type $Run :: Run(ctx: adt(strata.types.Context, []), op: adt(strata.types.Tenant
 note $Run :: doc("rust crates/kernel/src/operations.rs:757 operations::Run -- One invocation in progress: the working copy of the state its steps change, and what they changed so far.").
 
 def $MAX_KEY_BYTES :: arrow(unit, [], int).
-$MAX_KEY_BYTES(Unit) := hole(int, "crates/kernel/src/operations.rs:70").
+$MAX_KEY_BYTES(Unit) := lit(int(128)).
 note $MAX_KEY_BYTES :: doc("rust crates/kernel/src/operations.rs:70-70 operations::MAX_KEY_BYTES [rules: const-as-unit-arrow, usize-as-int] -- The longest idempotency key of an invocation, in bytes (D-6595; `rec-tenant-operation-run` keeps it in at most 128).").
 
 def $PreflightBudget.new :: arrow(u32, [], adt(strata.kernel.operations.PreflightBudget, [])).

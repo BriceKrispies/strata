@@ -8,19 +8,19 @@ derive $Refusal :: [eq].
 note $Refusal :: doc("rust crates/kernel/src/ledger_chain.rs:167 ledger_chain::Refusal -- A restore refused, with its code and why.").
 
 def $BALANCE_DRIFT :: arrow(unit, [], str).
-$BALANCE_DRIFT(Unit) := hole(str, "crates/kernel/src/ledger_chain.rs:20").
+$BALANCE_DRIFT(Unit) := lit(str("balance-drift")).
 note $BALANCE_DRIFT :: doc("rust crates/kernel/src/ledger_chain.rs:20-20 ledger_chain::BALANCE_DRIFT [rules: const-as-unit-arrow] -- The code of a journal whose stored balance is not the sum of its entries (LDG-020).").
 
 def $CHAIN_BROKEN :: arrow(unit, [], str).
-$CHAIN_BROKEN(Unit) := hole(str, "crates/kernel/src/ledger_chain.rs:18").
+$CHAIN_BROKEN(Unit) := lit(str("chain-broken")).
 note $CHAIN_BROKEN :: doc("rust crates/kernel/src/ledger_chain.rs:18-18 ledger_chain::CHAIN_BROKEN [rules: const-as-unit-arrow] -- The code of a journal whose chain does not hold (LDG-2922).").
 
 def $HEAD_BEHIND_ANCHOR :: arrow(unit, [], str).
-$HEAD_BEHIND_ANCHOR(Unit) := hole(str, "crates/kernel/src/ledger_chain.rs:24").
+$HEAD_BEHIND_ANCHOR(Unit) := lit(str("head-behind-anchor")).
 note $HEAD_BEHIND_ANCHOR :: doc("rust crates/kernel/src/ledger_chain.rs:24-24 ledger_chain::HEAD_BEHIND_ANCHOR [rules: const-as-unit-arrow] -- The code of a restore or an import whose head is older than the last anchor (LDG-2924).").
 
 def $RESTORE_DROPS_ENTRIES :: arrow(unit, [], str).
-$RESTORE_DROPS_ENTRIES(Unit) := hole(str, "crates/kernel/src/ledger_chain.rs:22").
+$RESTORE_DROPS_ENTRIES(Unit) := lit(str("restore-drops-entries")).
 note $RESTORE_DROPS_ENTRIES :: doc("rust crates/kernel/src/ledger_chain.rs:22-22 ledger_chain::RESTORE_DROPS_ENTRIES [rules: const-as-unit-arrow] -- The code of a restore that would drop an entry the journal holds (LDG-2911).").
 
 def $anchor_refusal :: arrow(map(str, tuple(u64, str)), [], arrow(adt(strata.types.LedgerState, []), [], option(adt(strata.kernel.ledger_chain.Refusal, [])))).

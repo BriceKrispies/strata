@@ -10,7 +10,7 @@ type $TypeEnv :: TypeEnv(fields: map(adt(strata.types.FieldId, []), adt(strata.t
 note $TypeEnv :: doc("rust crates/kernel/src/expr.rs:371 expr::TypeEnv -- What an expression may refer to at its definition site. [`check`] takes it as the generated language's `TypeEnv`.").
 
 def $ANCESTOR_REFUSAL :: arrow(unit, [], str).
-$ANCESTOR_REFUSAL(Unit) := hole(str, "crates/kernel/src/expr.rs:115").
+$ANCESTOR_REFUSAL(Unit) := lit(str("ancestor_of:")).
 note $ANCESTOR_REFUSAL :: doc("rust crates/kernel/src/expr.rs:115-115 expr::ANCESTOR_REFUSAL [rules: const-as-unit-arrow] -- The message prefix of an `ancestor_of` refusal: the walk is longer than its limit, returns to a record it visited, or is not the walk the kernel can make. A read that meets one fails with it, and a policy that meets one does not grant (WG-5510). It is never taken for an ordinary false.").
 
 def $Scopes.new :: arrow(adt(strata.kernel.expr.Env, []), [], adt(strata.kernel.expr.Scopes, [])).

@@ -1,7 +1,7 @@
 module strata.kernel.ledger_policy.
 
 def $RECORD_TYPE :: arrow(unit, [], str).
-$RECORD_TYPE(Unit) := hole(str, "crates/kernel/src/ledger_policy.rs:42").
+$RECORD_TYPE(Unit) := lit(str("ledger")).
 note $RECORD_TYPE :: doc("rust crates/kernel/src/ledger_policy.rs:42-42 ledger_policy::RECORD_TYPE [rules: const-as-unit-arrow] -- The name of the record type a ledger account and entry stand for in a condition.").
 
 def $account_permitted :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.Principal, []), [], arrow(adt(strata.types.Timestamp, []), [], arrow(option(adt(strata.types.LedgerOwner, [])), [], arrow(adt(strata.types.LedgerUnit, []), [], arrow(str, [], bool)))))).

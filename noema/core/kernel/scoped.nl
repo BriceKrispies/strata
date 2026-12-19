@@ -1,7 +1,7 @@
 module strata.kernel.scoped.
 
 def $MAX_SCOPED_ROLES :: arrow(unit, [], int).
-$MAX_SCOPED_ROLES(Unit) := hole(int, "crates/kernel/src/scoped.rs:29").
+$MAX_SCOPED_ROLES(Unit) := lit(int(10000)).
 note $MAX_SCOPED_ROLES :: doc("rust crates/kernel/src/scoped.rs:29-29 scoped::MAX_SCOPED_ROLES [rules: const-as-unit-arrow, usize-as-int] -- The most scoped assignments a tenant holds.").
 
 def $of :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.PrincipalId, []), [], array(adt(strata.types.ScopedRole, [])))).

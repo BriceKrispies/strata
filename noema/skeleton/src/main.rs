@@ -1330,6 +1330,90 @@ fn lens_put(d: &Def, l: &Lens) -> Def {
     }
 }
 
+/// An integer constant expression of literals (`+ - *`, unary `-`, parentheses), folded exactly.
+fn const_int(e: &syn::Expr) -> Option<i128> {
+    match e {
+        syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Int(i), .. }) => i.base10_parse::<i128>().ok(),
+        syn::Expr::Paren(p) => const_int(&p.expr),
+        syn::Expr::Group(g) => const_int(&g.expr),
+        syn::Expr::Unary(u) if matches!(u.op, syn::UnOp::Neg(_)) => const_int(&u.expr)?.checked_neg(),
+        syn::Expr::Binary(b) => {
+            let (l, r) = (const_int(&b.left)?, const_int(&b.right)?);
+            match b.op {
+                syn::BinOp::Add(_) => l.checked_add(r),
+                syn::BinOp::Sub(_) => l.checked_sub(r),
+                syn::BinOp::Mul(_) => l.checked_mul(r),
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
+
+/// Rule const-literal: the Noema term of a constant whose initializer is a literal of its mapped
+/// type (an integer expression of literals, a string, a bool, a char), or an array of such.
+fn const_term(e: &syn::Expr, ty: &str) -> Option<String> {
+    let e = match e {
+        syn::Expr::Paren(p) => &*p.expr,
+        syn::Expr::Group(g) => &*g.expr,
+        syn::Expr::Reference(r) if r.mutability.is_none() => &*r.expr,
+        e => e,
+    };
+    let bits = |k: &str| -> Option<u32> {
+        Some(match k {
+            "u8" | "i8" => 8,
+            "u16" | "i16" => 16,
+            "u32" | "i32" => 32,
+            "u64" | "i64" => 64,
+            "u128" | "i128" => 128,
+            _ => return None,
+        })
+    };
+    if let Some(inner) = ty.strip_prefix("array(").and_then(|s| s.strip_suffix(')')) {
+        let syn::Expr::Array(a) = e else { return None };
+        let mut acc = format!("prim(arrEmpty({inner}), [])");
+        for el in &a.elems {
+            acc = format!("prim(arrPush({inner}), [{acc}, {}])", const_term(el, inner)?);
+        }
+        return Some(acc);
+    }
+    match ty {
+        "str" => match e {
+            syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(s), .. }) => Some(format!("lit(str({}))", nl_str(&s.value()))),
+            _ => None,
+        },
+        "bool" => match e {
+            syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Bool(b), .. }) => Some(format!("lit(bool({}))", b.value)),
+            _ => None,
+        },
+        "char" => match e {
+            syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Char(c), .. }) => Some(format!("lit(char({}))", c.value() as u32)),
+            _ => None,
+        },
+        "int" => Some(format!("lit(int({}))", const_int(e)?)),
+        k => {
+            let w = bits(k)?;
+            let n = const_int(e)?;
+            let signed = k.starts_with('i');
+            let in_range = match (signed, w) {
+                (true, 128) => true,
+                (true, w) => n >= -(1i128 << (w - 1)) && n < (1i128 << (w - 1)),
+                (false, 128) => n >= 0,
+                (false, w) => n >= 0 && n < (1i128 << w),
+            };
+            if !in_range {
+                return None;
+            }
+            let u: u128 = if n < 0 { (n as u128) & if w == 128 { u128::MAX } else { (1u128 << w) - 1 } } else { n as u128 };
+            Some(if w == 128 {
+                format!("lit({k}({}, {}))", u & u64::MAX as u128, u >> 64)
+            } else {
+                format!("lit({k}({u}))")
+            })
+        }
+    }
+}
+
 fn ty_render(params: &[(String, String)], ret: &str) -> String {
     let dom: Vec<String> = params.iter().map(|p| p.1.clone()).collect();
     curry(&dom, ret)
@@ -2169,6 +2253,17 @@ fn main() {
                 }
                 types.iter().find(|t| t.id == id).map(|t| t.ctors.iter().map(|(c, fs)| (c.clone(), fs.iter().map(|f| f.0.clone()).collect())).collect())
             };
+            let literal = match (&d.body, d.kind) {
+                (Some(b), "const" | "static") => match b.stmts.as_slice() {
+                    [syn::Stmt::Expr(e, None)] => const_term(e, &d.ret),
+                    _ => None,
+                },
+                _ => None,
+            };
+            if let Some(term) = literal {
+                let _ = writeln!(s, "${local}(Unit) := {term}.");
+                translated.insert(d.id.clone());
+            } else {
             match match_equations(d, local, &format!("{crate_prefix}{}", d.file), &ctors_of) {
                 Some(eqs) => {
                     for e in &eqs {
@@ -2183,6 +2278,7 @@ fn main() {
                 None => {
                     let _ = writeln!(s, "${local}{head} := hole({}, {}).", d.ret, nl_str(&reason));
                 }
+            }
             }
             let rules = if d.rules.is_empty() { String::new() } else { format!(" [rules: {}]", d.rules.iter().cloned().collect::<Vec<_>>().join(", ")) };
             let doc = format!("rust {}{}:{}-{} {}{}{}", crate_prefix, d.file, d.line, d.end_line, d.rust, rules, if d.doc.is_empty() { String::new() } else { format!(" -- {}", d.doc) });
@@ -2354,5 +2450,27 @@ mod mut_tests {
         let s: syn::Type = syn::parse_str("Option<&Collector>").unwrap();
         assert!(!option_of_mut(&s));
         assert!(mut_ref_in(&s).is_none());
+    }
+}
+
+#[cfg(test)]
+mod const_tests {
+    use super::*;
+
+    fn term(src: &str, ty: &str) -> Option<String> {
+        const_term(&syn::parse_str::<syn::Expr>(src).unwrap(), ty)
+    }
+
+    #[test]
+    fn literal_constants() {
+        assert_eq!(term("90 * 24 * 60 * 60 * 1000", "u64").unwrap(), "lit(u64(7776000000))");
+        assert_eq!(term("-1", "i64").unwrap(), format!("lit(i64({}))", u64::MAX));
+        assert_eq!(term("64", "int").unwrap(), "lit(int(64))");
+        assert_eq!(term("\"automation:\"", "str").unwrap(), "lit(str(\"automation:\"))");
+        assert_eq!(term("'\\u{FE0F}'", "char").unwrap(), "lit(char(65039))");
+        assert_eq!(term("&[\"a\", \"b\"]", "array(str)").unwrap(), "prim(arrPush(str), [prim(arrPush(str), [prim(arrEmpty(str), []), lit(str(\"a\"))]), lit(str(\"b\"))])");
+        assert!(term("256", "u8").is_none());
+        assert!(term("MAX_PAGE_SIZE", "int").is_none());
+        assert_eq!(term("-1", "i128").unwrap(), format!("lit(i128({}, {}))", u64::MAX, u64::MAX));
     }
 }

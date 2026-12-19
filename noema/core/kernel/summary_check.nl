@@ -9,7 +9,7 @@ type $Verify :: Verify(query: adt(strata.types.QueryDef, []), agg: adt(strata.ty
 note $Verify :: doc("rust crates/kernel/src/summary_check.rs:43 summary_check::Verify -- The independent recount of one summary, fed one page of records at a time.").
 
 def $DAY_MS :: arrow(unit, [], i64).
-$DAY_MS(Unit) := hole(i64, "crates/kernel/src/summary_check.rs:17").
+$DAY_MS(Unit) := lit(i64(86400000)).
 note $DAY_MS :: doc("rust crates/kernel/src/summary_check.rs:17-17 summary_check::DAY_MS [rules: const-as-unit-arrow]").
 
 def $Verify.add :: arrow(adt(strata.kernel.summary_check.Verify, []), [], arrow(array(adt(strata.types.Record, [])), [], adt(strata.kernel.summary_check.Verify, []))).

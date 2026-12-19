@@ -26,7 +26,7 @@ $CopyDependency.key_part(CopyDependency(Setting, PlatRev, TenRev, _)) :=
 note $CopyDependency.key_part :: doc("rust crates/kernel/src/settings.rs:545-550 settings::CopyDependency::key_part -- The part of a copy key this dependency makes: the setting and both revisions.").
 
 def $MEMBER_NAMES :: arrow(unit, [], str).
-$MEMBER_NAMES(Unit) := hole(str, "crates/kernel/src/settings.rs:72").
+$MEMBER_NAMES(Unit) := lit(str("member_names")).
 note $MEMBER_NAMES :: doc("rust crates/kernel/src/settings.rs:72-72 settings::MEMBER_NAMES [rules: const-as-unit-arrow] -- The setting that says who may see the display names of the members a view names (WG-5600).").
 
 def $PLATFORM_SETTINGS :: arrow(unit, [], array(str)).
@@ -34,31 +34,31 @@ $PLATFORM_SETTINGS(Unit) := hole(array(str), "crates/kernel/src/settings.rs:69")
 note $PLATFORM_SETTINGS :: doc("rust crates/kernel/src/settings.rs:69-69 settings::PLATFORM_SETTINGS [rules: const-as-unit-arrow] -- The names of the setting definitions the platform releases (SET-003, SET-005). The platform's definitions come with a release and none ships yet, so no name is taken; a release that adds one lists it here, and the tenants that already define the name are refused at their next schema change.").
 
 def $SETTING_DEFINE :: arrow(unit, [], str).
-$SETTING_DEFINE(Unit) := hole(str, "crates/kernel/src/settings.rs:53").
+$SETTING_DEFINE(Unit) := lit(str("setting-define")).
 note $SETTING_DEFINE :: doc("rust crates/kernel/src/settings.rs:53-53 settings::SETTING_DEFINE [rules: const-as-unit-arrow] -- Defining, changing and locking the settings of the tenant (SET-001).").
 
 def $SETTING_READ :: arrow(unit, [], str).
-$SETTING_READ(Unit) := hole(str, "crates/kernel/src/settings.rs:51").
+$SETTING_READ(Unit) := lit(str("setting-read")).
 note $SETTING_READ :: doc("rust crates/kernel/src/settings.rs:51-51 settings::SETTING_READ [rules: const-as-unit-arrow] -- Reading the resolved value of the settings for oneself (SET-010).").
 
 def $SETTING_RESOLVE_FOR :: arrow(unit, [], str).
-$SETTING_RESOLVE_FOR(Unit) := hole(str, "crates/kernel/src/settings.rs:63").
+$SETTING_RESOLVE_FOR(Unit) := lit(str("setting-resolve-for")).
 note $SETTING_RESOLVE_FOR :: doc("rust crates/kernel/src/settings.rs:63-63 settings::SETTING_RESOLVE_FOR [rules: const-as-unit-arrow] -- Resolving the setting of another principal, which only the platform's services hold (SET-1541).").
 
 def $SETTING_WRITE_PERSON :: arrow(unit, [], str).
-$SETTING_WRITE_PERSON(Unit) := hole(str, "crates/kernel/src/settings.rs:61").
+$SETTING_WRITE_PERSON(Unit) := lit(str("setting-write-person")).
 note $SETTING_WRITE_PERSON :: doc("rust crates/kernel/src/settings.rs:61-61 settings::SETTING_WRITE_PERSON [rules: const-as-unit-arrow] -- Setting and removing one's own person level (SET-033, SET-034).").
 
 def $SETTING_WRITE_PLATFORM :: arrow(unit, [], str).
-$SETTING_WRITE_PLATFORM(Unit) := hole(str, "crates/kernel/src/settings.rs:55").
+$SETTING_WRITE_PLATFORM(Unit) := lit(str("setting-write-platform")).
 note $SETTING_WRITE_PLATFORM :: doc("rust crates/kernel/src/settings.rs:55-55 settings::SETTING_WRITE_PLATFORM [rules: const-as-unit-arrow] -- Setting and removing the platform level (SET-030).").
 
 def $SETTING_WRITE_TEAM :: arrow(unit, [], str).
-$SETTING_WRITE_TEAM(Unit) := hole(str, "crates/kernel/src/settings.rs:59").
+$SETTING_WRITE_TEAM(Unit) := lit(str("setting-write-team")).
 note $SETTING_WRITE_TEAM :: doc("rust crates/kernel/src/settings.rs:59-59 settings::SETTING_WRITE_TEAM [rules: const-as-unit-arrow] -- Setting and removing the team level (SET-032).").
 
 def $SETTING_WRITE_TENANT :: arrow(unit, [], str).
-$SETTING_WRITE_TENANT(Unit) := hole(str, "crates/kernel/src/settings.rs:57").
+$SETTING_WRITE_TENANT(Unit) := lit(str("setting-write-tenant")).
 note $SETTING_WRITE_TENANT :: doc("rust crates/kernel/src/settings.rs:57-57 settings::SETTING_WRITE_TENANT [rules: const-as-unit-arrow] -- Setting and removing the tenant level (SET-031).").
 
 def $all_definitions :: arrow(adt(strata.types.TenantSchema, []), [], array(adt(strata.types.SettingDef, []))).

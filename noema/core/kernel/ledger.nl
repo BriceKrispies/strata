@@ -19,47 +19,47 @@ derive $Replay :: [eq].
 note $Replay :: doc("rust crates/kernel/src/ledger.rs:2372 ledger::Replay -- The replay of the journal of one account, fed page by page, so that an operator can compare a stored balance with the sum of its entries without holding the journal (CT-287, LDG-019, LDG-020).").
 
 def $DAY_MS :: arrow(unit, [], i64).
-$DAY_MS(Unit) := hole(i64, "crates/kernel/src/ledger.rs:71").
+$DAY_MS(Unit) := lit(i64(86400000)).
 note $DAY_MS :: doc("rust crates/kernel/src/ledger.rs:71-71 ledger::DAY_MS [rules: const-as-unit-arrow]").
 
 def $DEFAULT_ENTRY_PAGE :: arrow(unit, [], u32).
-$DEFAULT_ENTRY_PAGE(Unit) := hole(u32, "crates/kernel/src/ledger.rs:2016").
+$DEFAULT_ENTRY_PAGE(Unit) := lit(u32(50)).
 note $DEFAULT_ENTRY_PAGE :: doc("rust crates/kernel/src/ledger.rs:2016-2016 ledger::DEFAULT_ENTRY_PAGE [rules: const-as-unit-arrow] -- The page size of an entry listing that names none, and the largest it may name (CT-283).").
 
 def $DEFAULT_RANK_PAGE :: arrow(unit, [], u32).
-$DEFAULT_RANK_PAGE(Unit) := hole(u32, "crates/kernel/src/ledger.rs:2019").
+$DEFAULT_RANK_PAGE(Unit) := lit(u32(20)).
 note $DEFAULT_RANK_PAGE :: doc("rust crates/kernel/src/ledger.rs:2019-2019 ledger::DEFAULT_RANK_PAGE [rules: const-as-unit-arrow] -- The page size of a ranked listing that names none, and the largest it may name (CT-809).").
 
 def $HOUR_MS :: arrow(unit, [], i64).
-$HOUR_MS(Unit) := hole(i64, "crates/kernel/src/ledger.rs:70").
+$HOUR_MS(Unit) := lit(i64(3600000)).
 note $HOUR_MS :: doc("rust crates/kernel/src/ledger.rs:70-70 ledger::HOUR_MS [rules: const-as-unit-arrow]").
 
 def $LEDGER_CONFIGURE :: arrow(unit, [], str).
-$LEDGER_CONFIGURE(Unit) := hole(str, "crates/kernel/src/ledger.rs:60").
+$LEDGER_CONFIGURE(Unit) := lit(str("ledger-configure")).
 note $LEDGER_CONFIGURE :: doc("rust crates/kernel/src/ledger.rs:60-60 ledger::LEDGER_CONFIGURE [rules: const-as-unit-arrow] -- The capability of declaring units, pools and limits (CT-284 to CT-286, CT-811).").
 
 def $LEDGER_POST :: arrow(unit, [], str).
-$LEDGER_POST(Unit) := hole(str, "crates/kernel/src/ledger.rs:53").
+$LEDGER_POST(Unit) := lit(str("ledger-post")).
 note $LEDGER_POST :: doc("rust crates/kernel/src/ledger.rs:53-53 ledger::LEDGER_POST [rules: const-as-unit-arrow] -- The capability of a direct posting (CT-281).").
 
 def $LEDGER_READ :: arrow(unit, [], str).
-$LEDGER_READ(Unit) := hole(str, "crates/kernel/src/ledger.rs:55").
+$LEDGER_READ(Unit) := lit(str("ledger-read")).
 note $LEDGER_READ :: doc("rust crates/kernel/src/ledger.rs:55-55 ledger::LEDGER_READ [rules: const-as-unit-arrow] -- The capability of reading any account and the definitions (CT-282, CT-283, CT-809, CT-810).").
 
 def $LEDGER_READ_OWN :: arrow(unit, [], str).
-$LEDGER_READ_OWN(Unit) := hole(str, "crates/kernel/src/ledger.rs:58").
+$LEDGER_READ_OWN(Unit) := lit(str("ledger-read-own")).
 note $LEDGER_READ_OWN :: doc("rust crates/kernel/src/ledger.rs:58-58 ledger::LEDGER_READ_OWN [rules: const-as-unit-arrow] -- The capability of reading one's own accounts (CT-807, CT-808); every signed-in person holds it (D-6550).").
 
 def $MAX_ENTRY_PAGE :: arrow(unit, [], u32).
-$MAX_ENTRY_PAGE(Unit) := hole(u32, "crates/kernel/src/ledger.rs:2017").
+$MAX_ENTRY_PAGE(Unit) := lit(u32(100)).
 note $MAX_ENTRY_PAGE :: doc("rust crates/kernel/src/ledger.rs:2017-2017 ledger::MAX_ENTRY_PAGE [rules: const-as-unit-arrow]").
 
 def $MAX_POOL_DEPTH :: arrow(unit, [], int).
-$MAX_POOL_DEPTH(Unit) := hole(int, "crates/kernel/src/ledger.rs:1460").
+$MAX_POOL_DEPTH(Unit) := lit(int(8)).
 note $MAX_POOL_DEPTH :: doc("rust crates/kernel/src/ledger.rs:1460-1460 ledger::MAX_POOL_DEPTH [rules: const-as-unit-arrow, usize-as-int] -- The most pools in one chain of parents, the pool itself included (LDG-2909).").
 
 def $MAX_RANK_PAGE :: arrow(unit, [], u32).
-$MAX_RANK_PAGE(Unit) := hole(u32, "crates/kernel/src/ledger.rs:2020").
+$MAX_RANK_PAGE(Unit) := lit(u32(100)).
 note $MAX_RANK_PAGE :: doc("rust crates/kernel/src/ledger.rs:2020-2020 ledger::MAX_RANK_PAGE [rules: const-as-unit-arrow]").
 
 def $PERIODS :: arrow(unit, [], array(adt(strata.types.LedgerPeriod, []))).

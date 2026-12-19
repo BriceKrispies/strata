@@ -9,11 +9,11 @@ $ADMIN_CAPABILITIES(Unit) := hole(array(str), "crates/kernel/src/agents.rs:57").
 note $ADMIN_CAPABILITIES :: doc("rust crates/kernel/src/agents.rs:57-66 agents::ADMIN_CAPABILITIES [rules: const-as-unit-arrow] -- The capabilities that are administration powers, which no agent holds (D-8424): defining holds, settings, automations, segments, ledger declarations and products, and deciding what is held.").
 
 def $AGENT_APPROVE :: arrow(unit, [], str).
-$AGENT_APPROVE(Unit) := hole(str, "crates/kernel/src/agents.rs:53").
+$AGENT_APPROVE(Unit) := lit(str("agent-approve")).
 note $AGENT_APPROVE :: doc("rust crates/kernel/src/agents.rs:53-53 agents::AGENT_APPROVE [rules: const-as-unit-arrow] -- The capability whose holder decides the held operation of an agent's call when no hold rule names another approver (ADM-1606).").
 
 def $AGENT_PREFIX :: arrow(unit, [], str).
-$AGENT_PREFIX(Unit) := hole(str, "crates/kernel/src/agents.rs:49").
+$AGENT_PREFIX(Unit) := lit(str("agent:")).
 note $AGENT_PREFIX :: doc("rust crates/kernel/src/agents.rs:49-49 agents::AGENT_PREFIX [rules: const-as-unit-arrow] -- The prefix of the principal that stands for an agent. A person never holds an id that starts with it, and a principal that does is held to the rules of this module wherever it is found.").
 
 def $admin_powers :: arrow(map(adt(strata.types.PrincipalId, []), set(adt(strata.types.RoleId, []))), [], arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.PrincipalId, []), [], set(str)))).

@@ -1,15 +1,15 @@
 module strata.kernel.ledger_transaction.
 
 def $MAX_LEGS_SETTING :: arrow(unit, [], str).
-$MAX_LEGS_SETTING(Unit) := hole(str, "crates/kernel/src/ledger_transaction.rs:43").
+$MAX_LEGS_SETTING(Unit) := lit(str("ledger_max_transaction_legs")).
 note $MAX_LEGS_SETTING :: doc("rust crates/kernel/src/ledger_transaction.rs:43-43 ledger_transaction::MAX_LEGS_SETTING [rules: const-as-unit-arrow] -- The setting in which a tenant declares the most entries of one transaction (LDG-2914), a whole number up to [`limits::MAX_LEDGER_TRANSACTION_LEGS`].").
 
 def $MAX_OPERATION_BYTES :: arrow(unit, [], int).
-$MAX_OPERATION_BYTES(Unit) := hole(int, "crates/kernel/src/ledger_transaction.rs:45").
+$MAX_OPERATION_BYTES(Unit) := lit(int(128)).
 note $MAX_OPERATION_BYTES :: doc("rust crates/kernel/src/ledger_transaction.rs:45-45 ledger_transaction::MAX_OPERATION_BYTES [rules: const-as-unit-arrow, usize-as-int] -- The longest operation name a header records.").
 
 def $TRANSFER_REASON :: arrow(unit, [], str).
-$TRANSFER_REASON(Unit) := hole(str, "crates/kernel/src/ledger_transaction.rs:39").
+$TRANSFER_REASON(Unit) := lit(str("transfer")).
 note $TRANSFER_REASON :: doc("rust crates/kernel/src/ledger_transaction.rs:39-39 ledger_transaction::TRANSFER_REASON [rules: const-as-unit-arrow] -- The reason of a transfer (LDG-2916, LDG-2917): a transaction of two entries, a debit of the sender and a credit of the recipient, whose amount the programme's declaration of the unit bounds.").
 
 def $approval_refusal :: arrow(adt(strata.types.Principal, []), [], arrow(adt(strata.types.PrincipalId, []), [], arrow(option(adt(strata.types.PrincipalId, [])), [], option(adt(strata.types.DomainError, []))))).

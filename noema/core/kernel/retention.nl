@@ -6,7 +6,7 @@ type $DuePage :: DuePage(due: array(adt(strata.types.Record, [])), last: option(
 note $DuePage :: doc("rust crates/kernel/src/retention.rs:115 retention::DuePage -- One batch of candidates.").
 
 def $DAY_MS :: arrow(unit, [], i64).
-$DAY_MS(Unit) := hole(i64, "crates/kernel/src/retention.rs:43").
+$DAY_MS(Unit) := lit(i64(86400000)).
 note $DAY_MS :: doc("rust crates/kernel/src/retention.rs:43-43 retention::DAY_MS [rules: const-as-unit-arrow] -- Milliseconds in a day.").
 
 def $cutoff :: arrow(adt(strata.types.RetentionRule, []), [], arrow(adt(strata.types.Timestamp, []), [], i64)).

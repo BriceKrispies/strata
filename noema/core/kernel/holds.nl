@@ -1,19 +1,19 @@
 module strata.kernel.holds.
 
 def $DECIDED_RETENTION_MS :: arrow(unit, [], i64).
-$DECIDED_RETENTION_MS(Unit) := hole(i64, "crates/kernel/src/holds.rs:64").
+$DECIDED_RETENTION_MS(Unit) := lit(i64(7776000000)).
 note $DECIDED_RETENTION_MS :: doc("rust crates/kernel/src/holds.rs:64-64 holds::DECIDED_RETENTION_MS [rules: const-as-unit-arrow] -- How long a decided hold is kept, in milliseconds: ninety days. The audit log keeps what it said; the tenant keeps the record to show an approver what was decided.").
 
 def $HOLDS_DEFINE :: arrow(unit, [], str).
-$HOLDS_DEFINE(Unit) := hole(str, "crates/kernel/src/holds.rs:57").
+$HOLDS_DEFINE(Unit) := lit(str("holds-define")).
 note $HOLDS_DEFINE :: doc("rust crates/kernel/src/holds.rs:57-57 holds::HOLDS_DEFINE [rules: const-as-unit-arrow] -- The capability that defines and removes hold rules (D-8400).").
 
 def $HOLD_LIFETIME_MS :: arrow(unit, [], i64).
-$HOLD_LIFETIME_MS(Unit) := hole(i64, "crates/kernel/src/holds.rs:60").
+$HOLD_LIFETIME_MS(Unit) := lit(i64(604800000)).
 note $HOLD_LIFETIME_MS :: doc("rust crates/kernel/src/holds.rs:60-60 holds::HOLD_LIFETIME_MS [rules: const-as-unit-arrow] -- How long a hold waits for its decision, in milliseconds: seven days (ADM-1603).").
 
 def $MAX_PENDING_HOLDS :: arrow(unit, [], int).
-$MAX_PENDING_HOLDS(Unit) := hole(int, "crates/kernel/src/holds.rs:67").
+$MAX_PENDING_HOLDS(Unit) := lit(int(1000)).
 note $MAX_PENDING_HOLDS :: doc("rust crates/kernel/src/holds.rs:67-67 holds::MAX_PENDING_HOLDS [rules: const-as-unit-arrow, usize-as-int] -- The most holds a tenant keeps waiting for a decision.").
 
 def $apply :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.SchemaChange, []), [], tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])))).

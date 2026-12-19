@@ -7,15 +7,15 @@ type $StepCheck :: StepCheck(schema: adt(strata.types.TenantSchema, []), roles: 
 note $StepCheck :: doc("rust crates/kernel/src/definitions.rs:1041 definitions::StepCheck -- What the steps of one tenant operation are checked against: the schema, the roles, the fields of the subject, the name of the operation for the messages, and its inputs.").
 
 def $AUTOMATIONS_DEFINE :: arrow(unit, [], str).
-$AUTOMATIONS_DEFINE(Unit) := hole(str, "crates/kernel/src/definitions.rs:36").
+$AUTOMATIONS_DEFINE(Unit) := lit(str("automations-define")).
 note $AUTOMATIONS_DEFINE :: doc("rust crates/kernel/src/definitions.rs:36-36 definitions::AUTOMATIONS_DEFINE [rules: const-as-unit-arrow] -- The capability that defining or removing a trigger or an automation needs (WFL-1520).").
 
 def $COMMON_PARAMS :: arrow(unit, [], array(str)).
-$COMMON_PARAMS(Unit) := hole(array(str), "crates/kernel/src/definitions.rs:159").
+$COMMON_PARAMS(Unit) := prim(arrPush(str), [prim(arrPush(str), [prim(arrPush(str), [prim(arrEmpty(str), []), lit(str("seq"))]), lit(str("at"))]), lit(str("hop"))]).
 note $COMMON_PARAMS :: doc("rust crates/kernel/src/definitions.rs:159-159 definitions::COMMON_PARAMS [rules: const-as-unit-arrow] -- The parameters every event binds (D-6523).").
 
 def $LEDGER_POST :: arrow(unit, [], str).
-$LEDGER_POST(Unit) := hole(str, "crates/kernel/src/definitions.rs:39").
+$LEDGER_POST(Unit) := lit(str("ledger-post")).
 note $LEDGER_POST :: doc("rust crates/kernel/src/definitions.rs:39-39 definitions::LEDGER_POST [rules: const-as-unit-arrow] -- The capability that a posting step of a tenant operation needs of its definer (D-6547).").
 
 def $action_problems :: arrow(adt(strata.types.TenantSchema, []), [], arrow(str, [], arrow(adt(strata.types.AutomationStep, []), [], arrow(adt(strata.kernel.expr.TypeEnv, []), [], arrow(array(str), [], array(str)))))).

@@ -1,9 +1,9 @@
 {
   "crate": "crates/kernel",
-  "holes": 1127,
+  "holes": 977,
   "holes_by_rule": {
     "alias-expanded": 22,
-    "const-as-unit-arrow": 163,
+    "const-as-unit-arrow": 13,
     "display-as-str": 2,
     "extension-trait-as-functions": 37,
     "fn-trait-as-arrow": 3,
@@ -13,7 +13,7 @@
     "mut-ref-as-value": 4,
     "mut-return-as-lens": 6,
     "mut-threading": 191,
-    "usize-as-int": 89
+    "usize-as-int": 23
   },
   "layers": 37,
   "module_prefix": "strata.kernel",
@@ -28,6 +28,6 @@
     "trait-impl": 3,
     "unknown-type": 1
   },
-  "translated": 17,
+  "translated": 167,
   "types": 141
 }
