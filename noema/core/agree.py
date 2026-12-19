@@ -436,6 +436,9 @@ class Builder:
             n = int(self.num(v))
             if k.startswith("i") and n < 0:
                 n += 1 << INT_BITS[k]
+            if INT_BITS[k] == 128:
+                # 128-bit literals are written as two 64-bit words, low word first.
+                return f"lit({k}({n & ((1 << 64) - 1)}, {n >> 64}))"
             return f"lit({k}({n}))"
         if k in ("f32", "f64"):
             raise Unreadable("a float (its bits are not in Debug text)")

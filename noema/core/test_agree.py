@@ -1,0 +1,36 @@
+"""Tests for agree.py's literal writing (WG-7256).
+
+The wave-1 gate first wrote 128-bit literals with one argument, so every case
+file that touched an i128 was refused and a whole module read as failing.
+The kernel's 128-bit literal takes two 64-bit words, low word first.
+
+Run: python3 -m unittest noema/core/test_agree.py
+"""
+
+import pathlib
+import sys
+import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import agree  # noqa: E402
+
+
+def lit(text, ty):
+    return agree.read(text, agree.parse_ty(ty), agree.Builder(agree.Types([])))
+
+
+class IntLiterals(unittest.TestCase):
+    def test_128_bit_literals_are_two_words_low_first(self):
+        self.assertEqual(lit("7", "u128"), "lit(u128(7, 0))")
+        self.assertEqual(lit(str(1 << 64), "u128"), "lit(u128(0, 1))")
+        m = (1 << 64) - 1
+        self.assertEqual(lit("-5", "i128"), f"lit(i128({m - 4}, {m}))")
+        self.assertEqual(lit(str((1 << 127) - 1), "i128"), f"lit(i128({m}, {(1 << 63) - 1}))")
+
+    def test_narrow_literals_are_one_twos_complement_word(self):
+        self.assertEqual(lit("-1", "i64"), f"lit(i64({(1 << 64) - 1}))")
+        self.assertEqual(lit("200", "u8"), "lit(u8(200))")
+
+
+if __name__ == "__main__":
+    unittest.main()

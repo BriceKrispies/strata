@@ -18,8 +18,8 @@ States: **done**, **started**, **not started**, **owner** (waiting on an owner d
 | WG-7257 generator home | owner | The skeleton generator stays in Strata for now (`noema/skeleton`); the plan recommends a Strata plugin in Noema. |
 | WG-7251 skeleton generator | done (kernel) | `noema/skeleton` (Rust, syn) writes `noema/core/kernel/`: 57 modules, 140 types, 1,119 holes, 41 layers, 24 refusals by name. Output is deterministic. |
 | WG-7256 per-hole check | done (steps 1–3) | `noema/core/check.py` runs `noema-lang check` over the crate. `noema/core/agree.py` compares a filled definition with recorded kernel calls. `noema/core/record.sh` instruments the crate and records the calls; the corpus is in `noema/core/kernel/corpus/`. A seeded wrong fill fails both checks. |
-| WG-7250 agent hierarchy | started | The wave-1 dry run (6 Haiku fillers) is reported in `noema/core/kernel/waves/wave-01.md`. |
-| WG-7259 kernel waves and swap-in | started | Wave 1 has run. Nothing is swapped in. |
+| WG-7250 agent hierarchy | dry run done | Wave 1: 6 Haiku fillers, a stacked gate run and a bottleneck report (`noema/core/kernel/waves/wave-01.md`). The three roles ran in one session, because a subagent cannot start subagents. |
+| WG-7259 kernel waves and swap-in | started | Wave 1 filled 40 holes and all 40 pass the stacked gate; 1,079 holes are left. Nothing is swapped in. |
 | WG-7260 other pure crates | not started | |
 
 ## Noema changes made for this work
@@ -53,6 +53,11 @@ On Noema's branch `claude/upbeat-volta-kd10v4`, not yet merged into Noema's main
   has no `Debug` (generic `impl Into<String>` parameters, types without Debug). A hole the tests never
   reach has nothing to agree with: it needs a new test, or the owner's agreement that the type check
   alone is enough.
+
+- **Noema's reference card does not give a 128-bit literal's arity.** It takes two 64-bit words, low
+  word first. The gap caused a defect in `agree.py` (now fixed and tested) and cost a filler a check run.
+- **A `case` alternative names no constructor, and `_` cannot follow constructor patterns.** Wave 1's
+  one wrong fill came from this, and so did most of its lookup cost. See the wave-1 report.
 
 ## Owner decisions pending
 

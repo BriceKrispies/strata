@@ -28,7 +28,13 @@ changes. The language: `../noema/docs/noema-lang.md` (the card) and
 - Structs are one constructor named after the type with the fields in Rust order: read a field by
   matching the whole constructor in the head, `$f(Point(X, Y)) := ..`, or with
   `case(P, [[X, Y] => ..])`. An enum is matched with one equation per constructor, or a `case` with
-  one alternative per constructor in declaration order.
+  one alternative per constructor in declaration order. A `case` alternative names no constructor,
+  so take the order from the spec's `type` line (`noema/spec/01-types.nl`), not from the Rust match:
+  wave 1's one wrong fill swapped `Str` and `Int` this way. Prefer one equation per constructor,
+  which names each one. A `_` alternative cannot be mixed with constructor patterns
+  (`pattern_shape`), so every constructor is listed.
+- 128-bit literals take two 64-bit words, low word first: `lit(i128(Lo, Hi))`. For a small value,
+  `prim(iOfInt(i128), [lit(int(N))])` also works.
 - Equality and order of any closed type: `app(app(eq(T), A), B)`, `app(app(cmp(T), A), B)`.
 - Rust integer arithmetic that can overflow (`+` on `u64`) is not `int` arithmetic: use the fixed-width
   primitives of the reference for `u64`/`i64` values, and keep `int` for `usize`.
