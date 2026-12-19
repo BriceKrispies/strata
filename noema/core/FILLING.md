@@ -45,7 +45,7 @@ changes. The language: `../noema/docs/noema-lang.md` (the card) and
 - Do not invent a function: when the Rust calls a helper that is still a hole, call its def anyway
   (`app(ref(..), ..)`); the agreement check reports the hole by name if a recorded call reaches it.
 
-## Facts fillers looked up (waves 1 and 2)
+## Facts fillers looked up (waves 1 to 3)
 
 - `con(strata.types.Value, [], 'Null', [])`: `con` takes the bare type name; type arguments use
   `adt(..)`, `option(..)` and the other type forms.
@@ -56,5 +56,21 @@ changes. The language: `../noema/docs/noema-lang.md` (the card) and
 - Struct patterns are positional, with every field: count the fields on the spec's `type` line
   (TenantSchema has 25). A wrong count is a type error at that definition.
 - Rust `Debug` output (`{:?}`) has no Noema counterpart yet: leave such a hole and say so.
-- `check.py` names the definition with a type error, and gives a parse error's position as
-  `noema/core/<crate>/<file>.nl:LINE:COL`.
+- `check.py` usually names the definition with a type error (not always: a bare `typeErrors` means
+  read your own changes), and gives a parse error's position as `noema/core/<crate>/<file>.nl:LINE:COL`.
+  It reports only the first parse error, so build long expressions from named pieces, or generate
+  them with a script in your worktree's `.scratch/` and check bracket balance before you run it.
+- `arrFold(T, S)`: `S` is the accumulator type, e.g. `arrFold(elem, array(elem))` for an array result.
+- Rust `find`/`find_map`: an `arrFold` with an `option(..)` accumulator that keeps the first match.
+- Tuples: build `con(std.Tuple2, [A, B], 'Mk', [X, Y])`; take apart with `case(P, [[X, Y] => ..])`.
+- Newtype ids (`PrincipalId(v)`, `WorkflowId(v)`) match in a head or a case as `PrincipalId(S)`;
+  their `Display` is the inner string.
+- A method is a definition named `Type.method` with `self` first: `app(ref(strata.kernel.summary.Acc.is_zero), A)`.
+- `strSlice` counts bytes; `std.str.prefix_chars` counts chars (Rust `chars().take(n)`).
+- Saturating `i64` arithmetic: compute in `int` and clamp to the `i64` range. `std.int.div_euclid`
+  and `std.int.rem_euclid` work on `int`.
+- Sorted, deduplicated output (Rust `BTreeSet` collect): `std.set.of_array` then `std.set.elements`.
+- A large `case` (SchemaChange has 62 constructors, Expr 27) must list every constructor in the
+  spec's order: generate it from the spec's `type` line.
+- A Rust index that panics when out of range becomes `fail(T, "index out of bounds")` behind a guard.
+- A callee that is still a hole is fine to call: fill your own holes and leave the rest.
