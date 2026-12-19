@@ -364,3 +364,11 @@ def load_products(fragment):
         rel = m.group(1) if m else defname
         out.append((rel, {"product": header, "sections": sections}))
     return spec, out
+
+
+def load_bundle_files(fragment):
+    """[(product source relpath, committed bundle path)] from the
+    $SpecProductBundleFile entries of fragment 19, in declaration order."""
+    spec = SatSpec(fragment)
+    return [(spec.fields(con)["product"], spec.fields(con)["path"])
+            for _d, con in spec.bucket_named("SpecProductBundleFile")]

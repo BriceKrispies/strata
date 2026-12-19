@@ -963,6 +963,34 @@ note $SpecProduct :: doc("One product fixture file (20 bundle-accepted fixtures)
 # badges.jsonc (no version/platform in its header, so specc bundle refuses it
 # with bundle.version-missing; it is a layer-check fixture, inventoried in the
 # census but not converted as a product).
+BUNDLE_FILE_TYPE = """type $SpecProductBundleFile :: SpecProductBundleFile(product: str, path: str).
+derive $SpecProductBundleFile :: [eq, cmp].
+note $SpecProductBundleFile :: doc("A committed bundle file: the tenant bundle of the product fixture product (its path under crates/spec-compiler/tests/fixtures/products) is kept at path (relative to the repository root), where Strata's tests read it (crates/spec-compiler/tests/bundle.rs goldens, crates/substrate hot-reload and thread tests). Products with no such entry have no committed bundle; the bundle command writes exactly these files.").
+"""
+
+
+def bundle_files(products):
+    """[(product rel, committed bundle path)] for every committed bundle under
+    products/expected: expected/<id>.bundle.json is the root or bundle/
+    product with that header id; expected/hot-reload/<name>.bundle.json is
+    hot-reload/<name>.jsonc, else the hot-reload product with header id <name>."""
+    out = []
+    for golden in sorted((PRODUCTS / "expected").rglob("*.bundle.json")):
+        rel_golden = golden.relative_to(PRODUCTS / "expected")
+        name = golden.name[:-len(".bundle.json")]
+        if rel_golden.parent == pathlib.Path("hot-reload"):
+            pool = [(r, i) for r, i in products if r.startswith("hot-reload/")]
+            match = [r for r, _ in pool if r == f"hot-reload/{name}.jsonc"] or [r for r, i in pool if i == name]
+        else:
+            match = [r for r, i in products if not r.startswith("hot-reload/") and i == name]
+            if len(match) > 1:  # several fixtures share the id: the one named after it
+                match = [r for r in match if r.rsplit("/", 1)[-1] == f"{name}.jsonc"]
+        if len(match) != 1:
+            raise ValueError(f"{golden}: no single product fixture matches ({match})")
+        out.append((match[0], str(golden.relative_to(STRATA)).replace("\\", "/")))
+    return out
+
+
 PRODUCT_EXCLUDED = {"badges.jsonc": "no version/platform in header (bundle.version-missing by design); layer fixture"}
 
 
@@ -980,9 +1008,11 @@ def convert_products(stats):
     defs = []
     c = {"products": 0, "sections": 0, "items": 0}
     per_file = {}
+    product_ids = []
     for f in product_files():
         data = load_jsonc(f)
         rel = str(f.relative_to(PRODUCTS)).replace("\\", "/")
+        product_ids.append((rel, data["product"]["id"]))
         h = data["product"]
         platform = None
         if "platform" in h:
@@ -1022,13 +1052,18 @@ def convert_products(stats):
                                  con("SpecProduct", "SpecProduct", [
                                      header, arr(adt("SpecProductSection"), sections)]),
                                  f"product fixture \"{rel}\" (typed value of SpecProduct)."))
+    for i, (prod, path) in enumerate(bundle_files(product_ids)):
+        defs.append(instance_def(f"sat_bundle_file_{slug(path.split('/expected/', 1)[1][:-len('.bundle.json')])}",
+                                 "SpecProductBundleFile",
+                                 con("SpecProductBundleFile", "SpecProductBundleFile", [lit_str(prod), lit_str(path)]),
+                                 f"committed bundle of product fixture \"{prod}\"."))
     size = write_fragment(FRAGMENTS / "19-satellite-products.nl",
                           ["// Product fixtures from crates/spec-compiler/tests/fixtures/products (WG-6923):",
                            "// the 20 bundle-accepted product files (root, bundle/, hot-reload/) as typed",
                            "// headers plus sections of $SatJson items, in source order. The refused/ layers",
                            "// fixtures, bundle-refused/ fixtures, badges.jsonc (no version) and the expected/",
                            "// oracle bundles are inventoried in the census, not converted here."],
-                          [SATJSON_TYPE, PRODUCT_TYPES], defs)
+                          [SATJSON_TYPE, PRODUCT_TYPES, BUNDLE_FILE_TYPE], defs)
     inventory = []
     for sub in ("", "bundle", "hot-reload", "bundle-refused", "refused"):
         d = PRODUCTS / sub if sub else PRODUCTS

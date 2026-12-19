@@ -20,7 +20,8 @@ Commands:
     deploy        deploy/compose.yaml, deploy/kubernetes/**,
                   deploy/monitoring/budget-alerts.yaml.
     tokens        satellite design tokens (web/src/styles/generated/).
-    bundle        satellite product bundles (bundles/*.bundle.json).
+    bundle        the committed product bundles fragment 19 names
+                  (crates/spec-compiler/tests/fixtures/products/expected/).
     scenarios     expected-scenarios.rs from a trace input (--trace,
                   required; see below).
 
