@@ -58,50 +58,87 @@ def _or_dash(s):
     return s if s else "-"
 
 
+def _type_note(spec: NativeSpec, typename):
+    """The parsed `type <id>; kind ...` note of a 01-types declaration, or
+    None for a declaration the specification does not declare (the
+    native-only prelude: Timestamp, DurationMs, Uuid, Json, Result)."""
+    from ..type_decls.types_emitter import parse_note
+    raw = spec.notes.get(typename, "")
+    if not raw.startswith("type "):
+        return None
+    return parse_note(raw)
+
+
+def _spec_type_text(node, shared=(), path=()):
+    """A native type node as the specification writes it: option<>,
+    list<>, set<>, map<> and shared<> spelled out (shared paths in the
+    01 notes' vocabulary: top / option / list / set / map_key / map_value)."""
+    inner = _spec_type_text_bare(node, shared, path)
+    return f"shared<{inner}>" if tuple(path) in shared else inner
+
+
+def _spec_type_text_bare(node, shared, path):
+    if node[0] == "call":
+        head, args = node[1], node[2]
+        if head == "option":
+            return f"option<{_spec_type_text(args[0], shared, path + ('option',))}>"
+        if head == "array":
+            return f"list<{_spec_type_text(args[0], shared, path + ('list',))}>"
+        if head == "set":
+            return f"set<{_spec_type_text(args[0], shared, path + ('set',))}>"
+        if head == "map":
+            return (f"map<{_spec_type_text(args[0], shared, path + ('map_key',))}, "
+                    f"{_spec_type_text(args[1], shared, path + ('map_value',))}>")
+    return ty_text(node)
+
+
+def _spec_field(note, key, field_name, node):
+    """`name?:type` of one declared field: an option(...) field is the
+    specification's optional field unless the note's optfields say the
+    option is the declared type itself (`required`: option<T> and not
+    optional; `double`: option<T> and optional)."""
+    name = (note.get("fields") or {}).get(key, field_name)
+    shared = tuple((note.get("shared") or {}).get(key, ()))
+    mode = (note.get("optfields") or {}).get(key)
+    is_option = node[0] == "call" and node[1] == "option"
+    if is_option and mode is None:
+        optional, text = True, _spec_type_text(node[2][0], shared, ("option",))
+    else:
+        optional, text = mode == "double", _spec_type_text(node, shared)
+    return f"{md_escape(name)}{'?' if optional else ''}:{md_escape(text)}"
+
+
 def _type_shape(spec: NativeSpec, typename):
-    """One-line shape of a declared type from its native decl (catalogue shape())."""
+    """One-line shape of a declared type (specc catalogue.rs shape()),
+    from its native declaration and its 01 note."""
     variants = spec.type_fields.get(typename)
-    if not variants:
+    note = _type_note(spec, typename)
+    if not variants or note is None:
         return "?"
-    note = spec.notes.get(typename, "")
-    # kind from the 01 note when stated ("kind enum" / "kind id" / ...)
-    m = re.search(r"kind (\w+)", note)
-    kind = m.group(1) if m else None
+    kind = note.get("kind")
     if kind in ("id", "scalar"):
-        m2 = re.search(r"repr[: ]+([a-z0-9]+)", note)
-        if m2:
-            return f"{kind} {m2.group(1)}"
-        # repr from the single field's type when it is a builtin
-        if len(variants) == 1:
-            fields = next(iter(variants.values()))
-            if len(fields) == 1:
-                ft = ty_text(fields[0][1])
-                return f"{kind} {ft if ft in ('string', 'u64', 'i64', 'bool', 'f64', 'uuid') else 'string'}"
-        return f"{kind} ?"
-    if kind == "enum" or (len(variants) > 1 and all(not fs for fs in variants.values())):
-        vals = [kebab(v) for v in variants.keys()]
-        return "|".join(md_escape(v) for v in vals)
-    if len(variants) == 1:
         fields = next(iter(variants.values()))
-        if len(fields) == 1 and kind in ("id", "scalar", None):
-            # a newtype wrapper reads as its representation type here
-            return f"{kind or 'scalar'} {md_escape(ty_text(fields[0][1]))}"
-        fl = ", ".join(
-            f"{md_escape(fn.replace('_', '-'))}{'?' if ft[0] == 'call' and ft[1] == 'option' else ''}:{md_escape(ty_text(ft))}"
-            for fn, ft in fields)
-        return "{" + fl + "}"
-    # union
-    parts = []
-    for ctor, fields in variants.items():
-        name = md_escape(kebab(ctor))
-        if not fields:
-            parts.append(name)
-        elif len(fields) == 1 and fields[0][0] in ("v", "value"):
-            parts.append(f"{name}({md_escape(ty_text(fields[0][1]))})")
-        else:
-            fl = ", ".join(f"{md_escape(fn.replace('_', '-'))}:{md_escape(ty_text(ft))}" for fn, ft in fields)
-            parts.append(f"{name}{{{fl}}}")
-    return "|".join(parts)
+        return f"{kind} {md_escape(_spec_type_text(fields[0][1]))}"
+    if kind == "enum":
+        values = note.get("values") or [kebab(v) for v in variants]
+        return "|".join(md_escape(v) for v in values)
+    if kind == "struct":
+        fields = next(iter(variants.values()))
+        return "{" + ", ".join(_spec_field(note, fn, fn, ft) for fn, ft in fields) + "}"
+    return "|".join(_variant_text(note, ctor, fields) for ctor, fields in variants.items())
+
+
+def _variant_text(note, ctor, fields):
+    """One union variant (catalogue.rs variant()): `name`, `name(type)`
+    for a newtype, or `name{fields}`; names and shapes from the 01 note."""
+    shape, orig = (note.get("shapes") or {}).get(ctor, ("unit" if not fields else "struct", kebab(ctor)))
+    name = md_escape(orig or kebab(ctor))
+    if not fields:
+        return name
+    if shape == "newtype":
+        shared = tuple((note.get("shared") or {}).get(f"{ctor}.{fields[0][0]}", ()))
+        return f"{name}({md_escape(_spec_type_text(fields[0][1], shared))})"
+    return name + "{" + ", ".join(_spec_field(note, f"{ctor}.{fn}", fn, ft) for fn, ft in fields) + "}"
 
 
 def emit_catalogue(spec: NativeSpec, spec_hash=DEFAULT_SPEC_HASH):
@@ -121,9 +158,14 @@ def emit_catalogue(spec: NativeSpec, spec_hash=DEFAULT_SPEC_HASH):
             return "unknown"
         return "NOT IMPLEMENTED" if kebab(str(name)) == "not-implemented" else md_escape(kebab(str(name)) if isinstance(name, str) else name)
 
-    declared = set()
+    # The ids the specification declares (a `type <id>;` note in 01);
+    # the native-only prelude types are not catalogue types.
+    by_kebab = {}
     for tname in spec.type_fields:
-        declared.add(kebab(tname))
+        tnote = _type_note(spec, tname)
+        if tnote is not None:
+            by_kebab[tnote["id"]] = tname
+    declared = set(by_kebab)
 
     used = set()
 
@@ -171,16 +213,7 @@ def emit_catalogue(spec: NativeSpec, spec_hash=DEFAULT_SPEC_HASH):
             for ctor, fields in spec.type_fields[pascal].items():
                 for _fn, ft in fields:
                     note_types([ty_text(ft)])
-                vname = md_escape(kebab(ctor))
-                if not fields:
-                    text = vname
-                elif len(fields) == 1 and fields[0][0] in ("v", "value"):
-                    text = f"{vname}({md_escape(ty_text(fields[0][1]))})"
-                else:
-                    fl = ", ".join(
-                        f"{md_escape(fn.replace('_', '-'))}{'?' if ft[0] == 'call' and ft[1] == 'option' else ''}:{md_escape(ty_text(ft))}"
-                        for fn, ft in fields)
-                    text = f"{vname}{{{fl}}}"
+                text = _variant_text(_type_note(spec, pascal) or {}, ctor, fields)
                 out.append(f"- {md_escape(tid)} {text}\n")
 
     holders = {}
@@ -214,8 +247,6 @@ def emit_catalogue(spec: NativeSpec, spec_hash=DEFAULT_SPEC_HASH):
         out.append(f"- {md_escape(d['id'])}: {md_escape(d.get('description') or '')}{suffix}\n")
 
     out.append("\n## Types\n\n")
-    # Map kebab id -> Pascal typename for used types.
-    by_kebab = {kebab(t): t for t in spec.type_fields}
     for tid in sorted(used):
         pascal = by_kebab.get(tid)
         if pascal:
