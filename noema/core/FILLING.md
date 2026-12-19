@@ -254,3 +254,46 @@ read with the kernel. The rule language is no longer a reason to leave a kernel 
   - `FieldType.ref_target` returns `option(tuple(ObjectTypeId, OnDelete, bool))`.
 - **Long functions:** build the body in a script, one function per Rust block, and check each piece's
   brackets before you splice it in.
+
+## Decoding JSON into a type (rule `deserialize-as-generated`, `json.de.*`)
+
+Every type that derives `Deserialize` has a decoder, generated and checked against serde on every
+kernel type (`check_de.py`): `<json module>.de.<module>.<Name>` of type
+`Json -> Result(T, str)`, the error serde's `Display` text exactly (`missing field `x``,
+`unknown variant ...`, `invalid type: ...`). The json module is the type's crate's:
+`strata.kernel.json.de.types.Permission`, `strata.kernel.json.de.query_plan.IndexPosition`,
+`strata.substrate.json.de.bundle.Bundle`. A generic type's decoder takes its parameters' decoders
+first. Helpers in `strata.kernel.json.de`: `str`, `bool`, `char`, `unit`, `u8`..`i128`, `int`
+(`usize`), `option(A)`, `array(A)`, `set(A)` (cmp, decoder), `map(K, V)` (cmp, key decoder,
+value decoder), `tuple2`..`tuple5`, `identity` (Json itself), `types.Uuid`.
+
+- `serde_json::from_value::<T>(v)`: the decoder applied to `v`; `e.to_string()` is the `Err` text.
+- `serde_json::from_value::<T>(...).ok()` / `.is_ok()`: case on the decoder's result.
+- `serde_json::from_str::<T>(text)`: `strata.kernel.json.from_str` (exact, its syntax errors carry
+  serde_json's line and column), then the decoder. When the *decoder* fails, serde_json appends
+  ` at line L column C` of where its parser stood, which a decoded tree cannot give: write that
+  branch as `refused(<the result type>, "serde-position")` and say so in your report. (Whether the
+  text is part of the contract is the owner's open decision.) If the Rust discards the error
+  (`.ok()`, `.is_err()`, `Err(_)`), use the decoder's result directly: it is exact.
+- `serde_json::from_slice(bytes)`: the bytes' text (`strOfBytes`), then as `from_str`.
+- `serde_json::to_value(&x)`: the encoder `strata.<crate>.json.<module>.<Name>(x)`; it does not fail
+  for these types, so `to_value(..)?` is `Ok` of it.
+
+## Facts fillers looked up (wave 9)
+
+- `con` takes the bare type name for every type, the crate's own included:
+  `con(strata.substrate.ui.ManifestEntry, [], 'ManifestEntry', [..])`. A generic type's
+  constructor takes its type arguments: `con(strata.types.Result, [unit, str], 'Ok', [lit(unit)])`.
+- A tuple value is `con(std.Tuple2, [A, B], 'Mk', [X, Y])` (`Tuple3`..`Tuple8` likewise).
+- An ordering is matched with three `[]` alternatives (Lt, Eq, Gt); `con(std.Ordering, [], 'Lt', [])`.
+- `std.array.sort` is stable; `std.array.range(a, b)` is half-open; `std.str.find` gives a byte
+  index, or -1.
+- `std.map.get`, `std.map.has`, `std.map.get_or` and `std.map.remove` take the cmp first, then the
+  map, then the key. `std.str.ends_with(S, Suffix)` takes the string first.
+- `lit(u8(N))`, `lit(bool(true))`, `lit(char(34))` are literals; `app(F, A, B)` with several
+  arguments is accepted.
+- substrate's `SectionData` has 10 fields (substrate project.nl), not the kernel's 5.
+- `TypeConstraintViolation`'s derived Debug text is
+  `TypeConstraintViolation { type_id: "..", constraint: ".." }` (no printer is generated for it:
+  model-core's own type); its Display is `a value of type {type_id} breaks its {constraint}
+  constraint`.
