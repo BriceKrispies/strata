@@ -16,22 +16,6 @@
     "reason": "a macro definition or invocation at item level"
   },
   {
-    "class": "generic-trait-bound",
-    "construct": "fn",
-    "file": "crates/kernel/src/search.rs",
-    "item": "strata.kernel.search.decide_loaded",
-    "line": 610,
-    "reason": "`S: Source` (a trait dictionary)"
-  },
-  {
-    "class": "generic-trait-bound",
-    "construct": "fn",
-    "file": "crates/kernel/src/search.rs",
-    "item": "strata.kernel.search.run",
-    "line": 661,
-    "reason": "`S: Source` (a trait dictionary)"
-  },
-  {
     "class": "unknown-type",
     "construct": "type",
     "file": "crates/kernel/src/state.rs",

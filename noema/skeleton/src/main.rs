@@ -472,6 +472,9 @@ struct Ctx<'a> {
     extern_mods: BTreeMap<String, String>,
     /// Traits read as records of functions (rule dyn-trait-as-record): id -> method names, in order.
     record_traits: BTreeMap<String, Vec<(String, usize)>>,
+    /// Per trait name: its impls in the crate (module, self type, associated types), for rule
+    /// single-impl-bound.
+    trait_impls: BTreeMap<String, Vec<(String, syn::Type, Vec<(String, syn::Type)>)>>,
 }
 
 /// What a type name resolves to.
@@ -788,6 +791,11 @@ impl<'a> Ctx<'a> {
         if name == "Self" && segs.len() == 1 {
             return sc.self_ty.clone().ok_or_else(|| refuse("self-type", "`Self` outside an impl"));
         }
+        if segs.len() == 2 {
+            if let Some(a) = sc.fn_bounds.get(&format!("{}::{}", segs[0], segs[1])) {
+                return Ok(a.clone());
+            }
+        }
         if segs.first().is_some_and(|s| s == "Self") && segs.len() > 1 {
             return Err(refuse("associated-type", format!("the associated type `{}`", path.to_token_stream())));
         }
@@ -1057,6 +1065,21 @@ fn read_generics(
                         .ok_or_else(|| refuse("iterator-item", format!("`{name}: {bn}` without `Item = ..`")))?;
                     fn_arrow = Some(format!("array({})", ctx.map_ty(item, sc, rules)?));
                     continue;
+                }
+                // A trait with exactly one impl in the crate: the parameter is that type, and its
+                // associated types are the impl's (rule single-impl-bound).
+                if let Some([(module, self_ty, assoc)]) = ctx.trait_impls.get(&bn).map(|v| v.as_slice()) {
+                    if fn_arrow.is_none() {
+                        let isc = Scope { module, generics: BTreeMap::new(), fn_bounds: BTreeMap::new(), self_ty: None };
+                        let mapped = ctx.map_ty(self_ty, &isc, rules)?;
+                        for (an, at) in assoc {
+                            let a = ctx.map_ty(at, &isc, rules)?;
+                            sc.fn_bounds.insert(format!("{name}::{an}"), a);
+                        }
+                        rules.insert("single-impl-bound".into());
+                        fn_arrow = Some(mapped);
+                        continue;
+                    }
                 }
                 return Err(refuse("generic-trait-bound", format!("`{name}: {}` (a trait dictionary)", t.to_token_stream())));
             }
@@ -2097,6 +2120,7 @@ fn main() {
         mut_ok: std::cell::Cell::new(false),
         extern_mods: extern_mods.clone(),
         record_traits: BTreeMap::new(),
+        trait_impls: BTreeMap::new(),
     };
     for m in &modules {
         ctx.imports.entry(m.rust_path.clone()).or_default();
@@ -2132,6 +2156,20 @@ fn main() {
                 }
                 syn::Item::Trait(tr) if record_trait(tr) => {
                     ctx.declared.insert((m.rust_path.clone(), tr.ident.to_string()));
+                }
+                syn::Item::Impl(imp) if imp.generics.params.is_empty() => {
+                    if let Some((_, tp, _)) = &imp.trait_ {
+                        let assoc = imp
+                            .items
+                            .iter()
+                            .filter_map(|i| match i {
+                                syn::ImplItem::Type(t) => Some((t.ident.to_string(), t.ty.clone())),
+                                _ => None,
+                            })
+                            .collect();
+                        let tn = tp.segments.last().unwrap().ident.to_string();
+                        ctx.trait_impls.entry(tn).or_default().push((m.rust_path.clone(), (*imp.self_ty).clone(), assoc));
+                    }
                 }
                 _ => {}
             }
