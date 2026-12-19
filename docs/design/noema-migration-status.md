@@ -20,7 +20,7 @@ States: **done**, **started**, **not started**, **owner** (waiting on an owner d
 | WG-7256 per-hole check | done (steps 1–3) | `noema/core/check.py` runs `noema-lang check` over the crate. `noema/core/agree.py` compares a filled definition with recorded kernel calls. `noema/core/record.sh` instruments the crate and records the calls; the corpus is in `noema/core/kernel/corpus/`. A seeded wrong fill fails both checks. |
 | WG-7250 agent hierarchy | dry run done | Wave 1: 6 Haiku fillers, a stacked gate run and a bottleneck report (`noema/core/kernel/waves/wave-01.md`). The three roles ran in one session, because a subagent cannot start subagents. |
 | WG-7259 kernel waves and swap-in | filling done; swap-in not started | Eight waves (`noema/core/kernel/waves/wave-01.md` .. `wave-08.md`) filled 1,116 of 1,119 holes; 3 are left, each blocked by design: D2 float text, a generic decoder nothing reaches, and serde's derived `Deserialize` (a generator rule still to write). `check.py kernel` passes. Agreement with recorded Rust calls: no value disagrees, and the whole transition path (`transition`, `decide_intent`, `World.step`, `summary.maintain`) agrees on 16 of 16 calls each. Many fills are unreadable to the gate (closure-holding receivers) or reached by no test, so they are checked only through callers or by type. Nothing is swapped in: the Rust kernel is still what runs. |
-| WG-7260 other pure crates | started | Generator rule `dependency-crate` (`30b9a91`) reads the kernel, and storage-api or substrate where needed, as dependencies; every skeleton type-checks with them. Skeletons in `noema/core/<crate>/`: substrate 208 holes (202 unblocked), protocol 12, verification 283 (129 unblocked; 151 behind the generic fixture helper `lean::id`), storage-api 179, projections 29. Not generated: simulation, corpus and machine-store, which depend on backend, runtime, postgres or sqlite (shell crates). Wave 9 is filling substrate and protocol (10 fillers). Substrate's calls are recorded (148 definitions, 1,530 calls). |
+| WG-7260 other pure crates | filling | Generator rule `dependency-crate` (`30b9a91`) reads the kernel, and storage-api or substrate where needed, as dependencies; every skeleton type-checks with them. Not generated: simulation, corpus and machine-store, which depend on backend, runtime, postgres or sqlite (shell crates). Wave 9 (`d4ff165`, 10 fillers) filled substrate to 12 holes and protocol to 8; both type-check. Agreement on substrate: 99 of 203 definitions agree with recorded Rust calls and none disagrees; the rest are reached by no test (56), take a type with no `Debug` in Rust (36: `Viewer`, `Narrow`, `ProductTarget`, `People`, `SectionData`), call a hole (6) or a definition the gate cannot resolve (3), take a closure (2), or are generic (1). Generator rule `deserialize-as-generated` (`884c92c`, `a17e235`) writes serde decoders; `check_de.py` compares them with `serde_json::from_value` on 367 kernel types and 6,726 samples: all agree. Wave 10 (10 fillers) is filling storage-api (179), projections (29) and the 12 serde-blocked holes. |
 
 ## Noema changes made for this work
 
@@ -66,6 +66,22 @@ These are general Noema capabilities, not Strata-specific, so they go to Noema b
 
 - **The spec's `ErrorKind` has 20 variants and the code's has 40.** Found in wave 2
   (`intent.DomainError.describe`). This is a spec/code divergence.
+- **Raw identifiers were mis-named in the JSON encoders (fixed).** A field written `r#type` kept its
+  `r#` as its JSON key, so five spec types (`AutomationStep`, `EditorFieldRule`, `EventFieldDef`,
+  `PublicKey` and one more) were hashed and measured differently from Rust. `check_json.py` did not
+  catch it, because none of its cases held such a field; the decoder check (`check_de.py`) did, and
+  a generator test now refuses it.
+- **The agreement gate could not read serde_json arrays (fixed).** Its `Array [..]` check skipped
+  whitespace before testing for a space, so it never matched; every value holding a JSON array was
+  unreadable. Test added in `test_agree.py`.
+- **Substrate types without `Debug` hide fills from the gate.** 36 substrate definitions take a type
+  that does not derive `Debug` in Rust, so their recorded calls cannot be read back. Deriving `Debug`
+  on those types would let the gate check them; that is a change to Strata's Rust.
+- **Labelled stopgaps in the decoders.** A JSON number that is not an integer (D2) and an integer map
+  key in a form serde_json reports with a position (`"05"`, `"-0"`, `"1a"`) are refused at run time
+  instead of giving Rust's error text. A typed decode through `serde_json::from_str` that fails adds
+  ` at line L column C` to serde's text, which a decoded tree cannot give; fills write that branch as
+  `refused(.., "serde-position")` until the owner decides whether serde's error text is contract.
 - **Kernel behaviour with no Noema counterpart:** Rust `Debug` text in error messages, SHA-256, serde
   JSON length, and Unicode emoji properties (wave 2).
 
@@ -87,5 +103,9 @@ Found since:
   `unicode-properties`) use older data. The emoji and grapheme fills agree on every recorded call, but
   newer code points can differ.
 - **D2 now blocks a kernel hole:** `json.of_std`'s float arm, the text of a float in parsed JSON.
+- **Whether serde's error text is part of the contract.** Bundle, product and protocol messages
+  surface `serde_json::from_str`'s error text, position included (see Findings: labelled stopgaps).
+- **The protocol logger is shell.** `log.rs` writes to stdout and reads the clock; its 7 holes stay
+  holes unless the owner wants an effect for them.
 - **D1 is visible in fills:** u64 counters are written as wrapping adds in some places and checked adds
   in others.
