@@ -506,4 +506,4 @@ note $sat_ui_scenario_violates_expectnoevent :: doc("step-fixture uiScenario \"v
 
 def $sat_step_source :: str.
 $sat_step_source := lit(str("tests/e2e/step-fixtures/spec.jsonc")).
-note $sat_step_source :: doc("The specification path named in the header of every file generated from this fixture set.").
+note $sat_step_source :: doc("The specification path named in the header of every file generated from this fragment.").

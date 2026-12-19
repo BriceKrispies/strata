@@ -431,3 +431,7 @@ note $sat_ui_catalogue_version :: doc("ui-catalogue version (1).").
 def $sat_ui_catalogue_default_theme :: str.
 $sat_ui_catalogue_default_theme := lit(str("fieldnotes")).
 note $sat_ui_catalogue_default_theme :: doc("ui-catalogue defaultTheme.").
+
+def $sat_tokens_source :: str.
+$sat_tokens_source := lit(str("specifications/ui-catalogue.jsonc")).
+note $sat_tokens_source :: doc("The specification path named in the header of every file generated from this fragment.").

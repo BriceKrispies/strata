@@ -162,4 +162,4 @@ note $sat_conf_contract_unshipped_note :: doc("conformance-fixtures contract \"u
 
 def $sat_conf_source :: str.
 $sat_conf_source := lit(str("crates/bff/tests/conformance/fixtures/spec.jsonc")).
-note $sat_conf_source :: doc("The specification path named in the header of every file generated from this fixture set.").
+note $sat_conf_source :: doc("The specification path named in the header of every file generated from this fragment.").

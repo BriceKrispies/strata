@@ -269,7 +269,7 @@ def source_def(name, source):
     rel = str(source.relative_to(STRATA)).replace("\\", "/")
     return (f"def ${name} :: str.\n"
             f"${name} := {lit_str(rel)}.\n"
-            f"note ${name} :: doc({nl_str('The specification path named in the header of every file generated from this fixture set.')}).")
+            f"note ${name} :: doc({nl_str('The specification path named in the header of every file generated from this fragment.')}).")
 
 
 def instance_def(name, type_name, term, note_text):
@@ -393,6 +393,7 @@ def convert_tokens(stats):
     defs.append(f"def $sat_ui_catalogue_default_theme :: str.\n"
                 f"$sat_ui_catalogue_default_theme := {lit_str(data['defaultTheme'])}.\n"
                 f"note $sat_ui_catalogue_default_theme :: doc(\"ui-catalogue defaultTheme.\").")
+    defs.append(source_def("sat_tokens_source", UI_CATALOGUE))
     size = write_fragment(FRAGMENTS / "16-satellite-tokens.nl",
                           [f"// Design tokens from specifications/ui-catalogue.jsonc (WG-6923): token/theme types and evaluated instances.",
                            "// Source order preserved; bindings/templates ride the $SatJson fallback (tokens",

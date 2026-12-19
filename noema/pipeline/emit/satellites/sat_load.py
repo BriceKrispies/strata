@@ -192,6 +192,7 @@ def load_tokens(fragment):
     catalogue = {
         "version": spec.eval_named("sat_ui_catalogue_version"),
         "defaultTheme": spec.eval_named("sat_ui_catalogue_default_theme"),
+        "source": spec.eval_named("sat_tokens_source"),
         "tokens": tokens,
         "contrastPairs": pairs,
         "themes": themes,
