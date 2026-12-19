@@ -1,0 +1,5380 @@
+[
+  {
+    "deps": [],
+    "end_line": 113,
+    "file": "crates/substrate/src/affordance.rs",
+    "id": "strata.substrate.affordance.reason_name",
+    "kind": "fn",
+    "layer": 0,
+    "line": 106,
+    "module": "affordance",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "affordance::reason_name",
+    "scc": 2
+  },
+  {
+    "deps": [],
+    "end_line": 299,
+    "file": "crates/substrate/src/bundle.rs",
+    "id": "strata.substrate.bundle.AggregateSpec.def",
+    "kind": "method",
+    "layer": 0,
+    "line": 286,
+    "module": "bundle",
+    "rules": [],
+    "rust": "bundle::AggregateSpec::def",
+    "scc": 3
+  },
+  {
+    "deps": [],
+    "end_line": 805,
+    "file": "crates/substrate/src/bundle.rs",
+    "id": "strata.substrate.bundle.InstallError.display.fmt",
+    "kind": "method",
+    "layer": 0,
+    "line": 800,
+    "module": "bundle",
+    "rules": [
+      "display-as-str"
+    ],
+    "rust": "bundle::InstallError::fmt",
+    "scc": 4
+  },
+  {
+    "deps": [],
+    "end_line": 222,
+    "file": "crates/substrate/src/markdown.rs",
+    "id": "strata.substrate.markdown.bullet_item",
+    "kind": "fn",
+    "layer": 0,
+    "line": 220,
+    "module": "markdown",
+    "rules": [],
+    "rust": "markdown::bullet_item",
+    "scc": 8
+  },
+  {
+    "deps": [],
+    "end_line": 100,
+    "file": "crates/substrate/src/markdown.rs",
+    "id": "strata.substrate.markdown.find_close",
+    "kind": "fn",
+    "layer": 0,
+    "line": 87,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "i",
+            "ty": "int"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "condition",
+          "continue",
+          "return"
+        ],
+        "kind": "while",
+        "line": 89
+      }
+    ],
+    "module": "markdown",
+    "rules": [
+      "loop-as-recursion",
+      "usize-as-int"
+    ],
+    "rust": "markdown::find_close",
+    "scc": 9
+  },
+  {
+    "deps": [],
+    "end_line": 218,
+    "file": "crates/substrate/src/markdown.rs",
+    "id": "strata.substrate.markdown.ordered_item",
+    "kind": "fn",
+    "layer": 0,
+    "line": 212,
+    "module": "markdown",
+    "rules": [],
+    "rust": "markdown::ordered_item",
+    "scc": 10
+  },
+  {
+    "deps": [],
+    "end_line": 76,
+    "file": "crates/substrate/src/markdown.rs",
+    "id": "strata.substrate.markdown.safe_href",
+    "kind": "fn",
+    "layer": 0,
+    "line": 69,
+    "module": "markdown",
+    "rules": [],
+    "rust": "markdown::safe_href",
+    "scc": 11
+  },
+  {
+    "deps": [],
+    "end_line": 17,
+    "file": "crates/substrate/src/plain.rs",
+    "id": "strata.substrate.plain.days_from_civil",
+    "kind": "fn",
+    "layer": 0,
+    "line": 10,
+    "module": "plain",
+    "rules": [],
+    "rust": "plain::days_from_civil",
+    "scc": 12
+  },
+  {
+    "deps": [],
+    "end_line": 129,
+    "file": "crates/substrate/src/plain.rs",
+    "id": "strata.substrate.plain.to_plain",
+    "kind": "fn",
+    "layer": 0,
+    "line": 119,
+    "module": "plain",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "plain::to_plain",
+    "scc": 13
+  },
+  {
+    "deps": [],
+    "end_line": 137,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.BundleError.conflict",
+    "kind": "method",
+    "layer": 0,
+    "line": 132,
+    "module": "product",
+    "rules": [
+      "into-string-as-str"
+    ],
+    "rust": "product::BundleError::conflict",
+    "scc": 16
+  },
+  {
+    "deps": [],
+    "end_line": 150,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.BundleError.display.fmt",
+    "kind": "method",
+    "layer": 0,
+    "line": 148,
+    "module": "product",
+    "rules": [
+      "display-as-str"
+    ],
+    "rust": "product::BundleError::fmt",
+    "scc": 17
+  },
+  {
+    "deps": [],
+    "end_line": 130,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.BundleError.invalid",
+    "kind": "method",
+    "layer": 0,
+    "line": 125,
+    "module": "product",
+    "rules": [
+      "into-string-as-str"
+    ],
+    "rust": "product::BundleError::invalid",
+    "scc": 18
+  },
+  {
+    "deps": [],
+    "end_line": 123,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.BundleError.invalid_bundle",
+    "kind": "method",
+    "layer": 0,
+    "line": 118,
+    "module": "product",
+    "rules": [
+      "into-string-as-str"
+    ],
+    "rust": "product::BundleError::invalid_bundle",
+    "scc": 19
+  },
+  {
+    "deps": [],
+    "end_line": 144,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.BundleError.not_found",
+    "kind": "method",
+    "layer": 0,
+    "line": 139,
+    "module": "product",
+    "rules": [
+      "into-string-as-str"
+    ],
+    "rust": "product::BundleError::not_found",
+    "scc": 20
+  },
+  {
+    "deps": [],
+    "end_line": 287,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.InstalledRecord.to_json",
+    "kind": "method",
+    "layer": 0,
+    "line": 285,
+    "module": "product",
+    "rules": [],
+    "rust": "product::InstalledRecord::to_json",
+    "scc": 23
+  },
+  {
+    "deps": [],
+    "end_line": 260,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.OwnedEntity.key",
+    "kind": "method",
+    "layer": 0,
+    "line": 258,
+    "module": "product",
+    "rules": [],
+    "rust": "product::OwnedEntity::key",
+    "scc": 24
+  },
+  {
+    "deps": [],
+    "end_line": 1062,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.ProductBundle.namespace",
+    "kind": "method",
+    "layer": 0,
+    "line": 1058,
+    "module": "product",
+    "rules": [],
+    "rust": "product::ProductBundle::namespace",
+    "scc": 25
+  },
+  {
+    "deps": [],
+    "end_line": 1150,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.ProductBundle.permissions_of",
+    "kind": "method",
+    "layer": 0,
+    "line": 1148,
+    "module": "product",
+    "rules": [],
+    "rust": "product::ProductBundle::permissions_of",
+    "scc": 26
+  },
+  {
+    "deps": [],
+    "end_line": 2306,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.ProductChange.intent",
+    "kind": "method",
+    "layer": 0,
+    "line": 2300,
+    "module": "product",
+    "rules": [],
+    "rust": "product::ProductChange::intent",
+    "scc": 27
+  },
+  {
+    "deps": [],
+    "end_line": 1869,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.ProductInstallError.display.fmt",
+    "kind": "method",
+    "layer": 0,
+    "line": 1864,
+    "module": "product",
+    "rules": [
+      "display-as-str"
+    ],
+    "rust": "product::ProductInstallError::fmt",
+    "scc": 28
+  },
+  {
+    "deps": [],
+    "end_line": 1860,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.ProductInstallError.from_bundle_error.from",
+    "kind": "method",
+    "layer": 0,
+    "line": 1858,
+    "module": "product",
+    "rules": [
+      "std-trait-as-functions"
+    ],
+    "rust": "product::ProductInstallError::from",
+    "scc": 29
+  },
+  {
+    "deps": [],
+    "end_line": 1770,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.SegmentChanges.is_empty",
+    "kind": "method",
+    "layer": 0,
+    "line": 1768,
+    "module": "product",
+    "rules": [],
+    "rust": "product::SegmentChanges::is_empty",
+    "scc": 30
+  },
+  {
+    "deps": [],
+    "end_line": 1718,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.cmp_pre_identifier",
+    "kind": "fn",
+    "layer": 0,
+    "line": 1708,
+    "module": "product",
+    "rules": [],
+    "rust": "product::cmp_pre_identifier",
+    "scc": 31
+  },
+  {
+    "blocked_by": [
+      "strata.substrate.product.parse_list"
+    ],
+    "deps": [],
+    "end_line": 799,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.read_settings",
+    "kind": "fn",
+    "layer": 0,
+    "line": 792,
+    "module": "product",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "product::read_settings",
+    "scc": 32
+  },
+  {
+    "deps": [],
+    "end_line": 1642,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.release_parts",
+    "kind": "fn",
+    "layer": 0,
+    "line": 1631,
+    "module": "product",
+    "rules": [],
+    "rust": "product::release_parts",
+    "scc": 33
+  },
+  {
+    "deps": [],
+    "end_line": 668,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.People.handle",
+    "kind": "method",
+    "layer": 0,
+    "line": 653,
+    "module": "project",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "project::People::handle",
+    "scc": 37
+  },
+  {
+    "deps": [],
+    "end_line": 651,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.People.new",
+    "kind": "method",
+    "layer": 0,
+    "line": 644,
+    "module": "project",
+    "rules": [],
+    "rust": "project::People::new",
+    "scc": 38
+  },
+  {
+    "deps": [],
+    "end_line": 263,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.groups_by_row",
+    "kind": "fn",
+    "layer": 0,
+    "line": 257,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "by_row",
+            "ty": "map(adt(strata.types.RecordId, []), array(adt(strata.substrate.project.RowGroup, [])))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 259
+      }
+    ],
+    "module": "project",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "project::groups_by_row",
+    "scc": 39
+  },
+  {
+    "deps": [],
+    "end_line": 234,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.lookup_groups",
+    "kind": "fn",
+    "layer": 0,
+    "line": 219,
+    "module": "project",
+    "rules": [],
+    "rust": "project::lookup_groups",
+    "scc": 40
+  },
+  {
+    "deps": [],
+    "end_line": 53,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.match_route",
+    "kind": "fn",
+    "layer": 0,
+    "line": 22,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "best",
+            "ty": "option(tuple(int, adt(strata.types.ViewDef, []), map(str, str)))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 28
+      }
+    ],
+    "module": "project",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "project::match_route",
+    "scc": 41
+  },
+  {
+    "deps": [],
+    "end_line": 109,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.name_for_reader",
+    "kind": "fn",
+    "layer": 0,
+    "line": 96,
+    "module": "project",
+    "rules": [],
+    "rust": "project::name_for_reader",
+    "scc": 42
+  },
+  {
+    "deps": [],
+    "end_line": 332,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.principal_value",
+    "kind": "fn",
+    "layer": 0,
+    "line": 327,
+    "module": "project",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "project::principal_value",
+    "scc": 43
+  },
+  {
+    "deps": [],
+    "end_line": 608,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.project_aggregate",
+    "kind": "fn",
+    "layer": 0,
+    "line": 577,
+    "module": "project",
+    "rules": [],
+    "rust": "project::project_aggregate",
+    "scc": 44
+  },
+  {
+    "deps": [],
+    "end_line": 323,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.section_order",
+    "kind": "fn",
+    "layer": 0,
+    "line": 307,
+    "module": "project",
+    "rules": [],
+    "rust": "project::section_order",
+    "scc": 45
+  },
+  {
+    "deps": [],
+    "end_line": 412,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.view_reads_reader",
+    "kind": "fn",
+    "layer": 0,
+    "line": 403,
+    "module": "project",
+    "rules": [],
+    "rust": "project::view_reads_reader",
+    "scc": 46
+  },
+  {
+    "deps": [],
+    "end_line": 465,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.with_page",
+    "kind": "fn",
+    "layer": 0,
+    "line": 451,
+    "module": "project",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "project::with_page",
+    "scc": 47
+  },
+  {
+    "deps": [],
+    "end_line": 117,
+    "file": "crates/substrate/src/staged.rs",
+    "id": "strata.substrate.staged.StagedError.bundle_error",
+    "kind": "method",
+    "layer": 0,
+    "line": 105,
+    "module": "staged",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "staged::StagedError::bundle_error",
+    "scc": 49
+  },
+  {
+    "deps": [],
+    "end_line": 563,
+    "file": "crates/substrate/src/staged.rs",
+    "id": "strata.substrate.staged.expire",
+    "kind": "fn",
+    "layer": 0,
+    "line": 561,
+    "module": "staged",
+    "rules": [],
+    "rust": "staged::expire",
+    "scc": 50
+  },
+  {
+    "deps": [],
+    "end_line": 581,
+    "file": "crates/substrate/src/staged.rs",
+    "id": "strata.substrate.staged.mark_abandoned",
+    "kind": "fn",
+    "layer": 0,
+    "line": 566,
+    "module": "staged",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "staged::mark_abandoned",
+    "scc": 51
+  },
+  {
+    "deps": [],
+    "end_line": 558,
+    "file": "crates/substrate/src/staged.rs",
+    "id": "strata.substrate.staged.pre_authorised_abandon",
+    "kind": "fn",
+    "layer": 0,
+    "line": 550,
+    "module": "staged",
+    "rules": [],
+    "rust": "staged::pre_authorised_abandon",
+    "scc": 52
+  },
+  {
+    "deps": [],
+    "end_line": 158,
+    "file": "crates/substrate/src/staged.rs",
+    "id": "strata.substrate.staged.refuse_while_staging",
+    "kind": "fn",
+    "layer": 0,
+    "line": 148,
+    "module": "staged",
+    "rules": [],
+    "rust": "staged::refuse_while_staging",
+    "scc": 53
+  },
+  {
+    "deps": [],
+    "end_line": 267,
+    "file": "crates/substrate/src/staged.rs",
+    "id": "strata.substrate.staged.resume",
+    "kind": "fn",
+    "layer": 0,
+    "line": 239,
+    "module": "staged",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "staged::resume",
+    "scc": 54
+  },
+  {
+    "deps": [],
+    "end_line": 402,
+    "file": "crates/substrate/src/stages.rs",
+    "id": "strata.substrate.stages.collect_strings",
+    "kind": "fn",
+    "layer": 0,
+    "line": 393,
+    "module": "stages",
+    "rules": [
+      "match-as-equations",
+      "mut-threading"
+    ],
+    "rust": "stages::collect_strings",
+    "scc": 55
+  },
+  {
+    "deps": [],
+    "end_line": 426,
+    "file": "crates/substrate/src/stages.rs",
+    "id": "strata.substrate.stages.invalid_bundle",
+    "kind": "fn",
+    "layer": 0,
+    "line": 421,
+    "module": "stages",
+    "rules": [
+      "into-string-as-str"
+    ],
+    "rust": "stages::invalid_bundle",
+    "scc": 56
+  },
+  {
+    "deps": [],
+    "end_line": 123,
+    "file": "crates/substrate/src/subscribe.rs",
+    "id": "strata.substrate.subscribe.Selector.all",
+    "kind": "method",
+    "layer": 0,
+    "line": 115,
+    "module": "subscribe",
+    "rules": [
+      "extension-trait-as-functions"
+    ],
+    "rust": "subscribe::Selector::all",
+    "scc": 458
+  },
+  {
+    "deps": [],
+    "end_line": 65,
+    "file": "crates/substrate/src/subscribe.rs",
+    "id": "strata.substrate.subscribe.kebab",
+    "kind": "fn",
+    "layer": 0,
+    "line": 52,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "str"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 54
+      }
+    ],
+    "module": "subscribe",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "subscribe::kebab",
+    "scc": 459
+  },
+  {
+    "deps": [],
+    "end_line": 90,
+    "file": "crates/substrate/src/theme.rs",
+    "id": "strata.substrate.theme.pick",
+    "kind": "fn",
+    "layer": 0,
+    "line": 87,
+    "module": "theme",
+    "rules": [],
+    "rust": "theme::pick",
+    "scc": 464
+  },
+  {
+    "deps": [],
+    "end_line": 106,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.Definition.part",
+    "kind": "method",
+    "layer": 0,
+    "line": 104,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::Definition::part",
+    "scc": 465
+  },
+  {
+    "deps": [],
+    "end_line": 238,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.Viewer.may_open",
+    "kind": "method",
+    "layer": 0,
+    "line": 233,
+    "module": "ui",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "ui::Viewer::may_open",
+    "scc": 469
+  },
+  {
+    "deps": [],
+    "end_line": 123,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.text_of",
+    "kind": "fn",
+    "layer": 0,
+    "line": 119,
+    "module": "ui",
+    "rules": [
+      "serialize-as-json"
+    ],
+    "rust": "ui::text_of",
+    "scc": 470
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text"
+    ],
+    "end_line": 467,
+    "file": "crates/substrate/src/bundle.rs",
+    "id": "strata.substrate.bundle.Bundle.from_json",
+    "kind": "method",
+    "layer": 1,
+    "line": 465,
+    "module": "bundle",
+    "rules": [],
+    "rust": "bundle::Bundle::from_json",
+    "scc": 471
+  },
+  {
+    "deps": [
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put"
+    ],
+    "end_line": 101,
+    "file": "crates/substrate/src/bundle.rs",
+    "id": "strata.substrate.bundle.PermissionSpec.permission",
+    "kind": "method",
+    "layer": 1,
+    "line": 93,
+    "module": "bundle",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "bundle::PermissionSpec::permission",
+    "scc": 472
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text"
+    ],
+    "end_line": 426,
+    "file": "crates/substrate/src/bundle.rs",
+    "id": "strata.substrate.bundle.parse_action",
+    "kind": "fn",
+    "layer": 1,
+    "line": 417,
+    "module": "bundle",
+    "rules": [],
+    "rust": "bundle::parse_action",
+    "scc": 473
+  },
+  {
+    "deps": [
+      "strata.substrate.markdown.MAX_SOURCE_BYTES"
+    ],
+    "end_line": 28,
+    "file": "crates/substrate/src/markdown.rs",
+    "id": "strata.substrate.markdown.bounded",
+    "kind": "fn",
+    "layer": 1,
+    "line": 19,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "end",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "condition"
+        ],
+        "kind": "while",
+        "line": 24
+      }
+    ],
+    "module": "markdown",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "markdown::bounded",
+    "scc": 474
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text"
+    ],
+    "end_line": 84,
+    "file": "crates/substrate/src/markdown.rs",
+    "id": "strata.substrate.markdown.push_text",
+    "kind": "fn",
+    "layer": 1,
+    "line": 78,
+    "module": "markdown",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "markdown::push_text",
+    "scc": 475
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text"
+    ],
+    "end_line": 380,
+    "file": "crates/substrate/src/markdown.rs",
+    "id": "strata.substrate.markdown.words",
+    "kind": "fn",
+    "layer": 1,
+    "line": 376,
+    "module": "markdown",
+    "rules": [
+      "usize-as-int"
+    ],
+    "rust": "markdown::words",
+    "scc": 476
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.kernel.segments.number",
+      "strata.substrate.plain.days_from_civil"
+    ],
+    "end_line": 53,
+    "file": "crates/substrate/src/plain.rs",
+    "id": "strata.substrate.plain.parse_time",
+    "kind": "fn",
+    "layer": 1,
+    "line": 20,
+    "module": "plain",
+    "rules": [],
+    "rust": "plain::parse_time",
+    "scc": 477
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text"
+    ],
+    "end_line": 292,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.InstalledRecord.from_json",
+    "kind": "method",
+    "layer": 1,
+    "line": 290,
+    "module": "product",
+    "rules": [],
+    "rust": "product::InstalledRecord::from_json",
+    "scc": 478
+  },
+  {
+    "deps": [
+      "strata.kernel.products.get"
+    ],
+    "end_line": 318,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.InstalledRecord.of",
+    "kind": "method",
+    "layer": 1,
+    "line": 295,
+    "module": "product",
+    "rules": [],
+    "rust": "product::InstalledRecord::of",
+    "scc": 479
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.kind"
+    ],
+    "end_line": 248,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.OwnedEntity.entity_ref",
+    "kind": "method",
+    "layer": 1,
+    "line": 241,
+    "module": "product",
+    "rules": [],
+    "rust": "product::OwnedEntity::entity_ref",
+    "scc": 480
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.kind"
+    ],
+    "end_line": 238,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.OwnedEntity.of",
+    "kind": "method",
+    "layer": 1,
+    "line": 233,
+    "module": "product",
+    "rules": [
+      "into-string-as-str"
+    ],
+    "rust": "product::OwnedEntity::of",
+    "scc": 481
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.next",
+      "strata.substrate.product.cmp_pre_identifier"
+    ],
+    "end_line": 1706,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.cmp_pre_release",
+    "kind": "fn",
+    "layer": 1,
+    "line": 1692,
+    "loops": [
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "return"
+        ],
+        "kind": "loop",
+        "line": 1695
+      }
+    ],
+    "module": "product",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "product::cmp_pre_release",
+    "scc": 482
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.next"
+    ],
+    "end_line": 356,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.is_product_id",
+    "kind": "fn",
+    "layer": 1,
+    "line": 350,
+    "module": "product",
+    "rules": [],
+    "rust": "product::is_product_id",
+    "scc": 483
+  },
+  {
+    "blocked_by": [
+      "strata.substrate.product.parse_list"
+    ],
+    "deps": [
+      "strata.kernel.products.ledger_limit_id",
+      "strata.substrate.product.read_settings"
+    ],
+    "end_line": 850,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.read_declarations",
+    "kind": "fn",
+    "layer": 1,
+    "line": 812,
+    "module": "product",
+    "rules": [
+      "alias-expanded",
+      "mut-threading"
+    ],
+    "rust": "product::read_declarations",
+    "scc": 484
+  },
+  {
+    "deps": [
+      "strata.substrate.product.release_parts"
+    ],
+    "end_line": 1657,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.release_cmp",
+    "kind": "fn",
+    "layer": 1,
+    "line": 1646,
+    "loops": [
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "return"
+        ],
+        "kind": "for",
+        "line": 1648
+      }
+    ],
+    "module": "product",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "product::release_cmp",
+    "scc": 485
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.kind"
+    ],
+    "end_line": 2004,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.removal_rank",
+    "kind": "fn",
+    "layer": 1,
+    "line": 1981,
+    "module": "product",
+    "rules": [],
+    "rust": "product::removal_rank",
+    "scc": 486
+  },
+  {
+    "deps": [
+      "strata.kernel.segments.changes"
+    ],
+    "end_line": 2115,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.residue_changes",
+    "kind": "fn",
+    "layer": 1,
+    "line": 2064,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "changes",
+            "ty": "array(adt(strata.types.SchemaChange, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 2070
+      },
+      {
+        "carried": [
+          {
+            "name": "changes",
+            "ty": "array(adt(strata.types.SchemaChange, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 2076
+      },
+      {
+        "carried": [
+          {
+            "name": "changes",
+            "ty": "array(adt(strata.types.SchemaChange, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 2091
+      }
+    ],
+    "module": "product",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "product::residue_changes",
+    "scc": 487
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.next"
+    ],
+    "end_line": 1687,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.split_product_version",
+    "kind": "fn",
+    "layer": 1,
+    "line": 1681,
+    "module": "product",
+    "rules": [],
+    "rust": "product::split_product_version",
+    "scc": 488
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.substrate.project.MAX_POSITION_CURSOR"
+    ],
+    "end_line": 517,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.decode_cursor",
+    "kind": "fn",
+    "layer": 1,
+    "line": 491,
+    "module": "project",
+    "rules": [],
+    "rust": "project::decode_cursor",
+    "scc": 489
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.next"
+    ],
+    "end_line": 69,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.view_capability",
+    "kind": "fn",
+    "layer": 1,
+    "line": 58,
+    "module": "project",
+    "rules": [],
+    "rust": "project::view_capability",
+    "scc": 490
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text"
+    ],
+    "end_line": 60,
+    "file": "crates/substrate/src/proposal.rs",
+    "id": "strata.substrate.proposal.field_type",
+    "kind": "fn",
+    "layer": 1,
+    "line": 48,
+    "module": "proposal",
+    "rules": [],
+    "rust": "proposal::field_type",
+    "scc": 491
+  },
+  {
+    "deps": [
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put"
+    ],
+    "end_line": 36,
+    "file": "crates/substrate/src/proposal.rs",
+    "id": "strata.substrate.proposal.target",
+    "kind": "fn",
+    "layer": 1,
+    "line": 23,
+    "module": "proposal",
+    "rules": [],
+    "rust": "proposal::target",
+    "scc": 492
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.kind"
+    ],
+    "end_line": 417,
+    "file": "crates/substrate/src/staged.rs",
+    "id": "strata.substrate.staged.removal_rank",
+    "kind": "fn",
+    "layer": 1,
+    "line": 407,
+    "module": "staged",
+    "rules": [],
+    "rust": "staged::removal_rank",
+    "scc": 493
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.kernel.segments.changes"
+    ],
+    "end_line": 419,
+    "file": "crates/substrate/src/stages.rs",
+    "id": "strata.substrate.stages.counts_of",
+    "kind": "fn",
+    "layer": 1,
+    "line": 405,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "kinds",
+            "ty": "map(str, int)"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 407
+      }
+    ],
+    "module": "stages",
+    "rules": [
+      "loop-as-recursion",
+      "usize-as-int"
+    ],
+    "rust": "stages::counts_of",
+    "scc": 494
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.kind"
+    ],
+    "end_line": 305,
+    "file": "crates/substrate/src/stages.rs",
+    "id": "strata.substrate.stages.entity",
+    "kind": "fn",
+    "layer": 1,
+    "line": 300,
+    "module": "stages",
+    "rules": [
+      "into-string-as-str"
+    ],
+    "rust": "stages::entity",
+    "scc": 495
+  },
+  {
+    "deps": [
+      "strata.kernel.limits.MAX_SCHEMA_CHANGES",
+      "strata.kernel.model_core.tenant_rule_language.kind"
+    ],
+    "end_line": 78,
+    "file": "crates/substrate/src/stages.rs",
+    "id": "strata.substrate.stages.final_stage_too_large",
+    "kind": "fn",
+    "layer": 1,
+    "line": 66,
+    "module": "stages",
+    "rules": [],
+    "rust": "stages::final_stage_too_large",
+    "scc": 496
+  },
+  {
+    "deps": [
+      "strata.substrate.stages.collect_strings",
+      "strata.substrate.stages.invalid_bundle"
+    ],
+    "end_line": 391,
+    "file": "crates/substrate/src/stages.rs",
+    "id": "strata.substrate.stages.mentioned_strings",
+    "kind": "fn",
+    "layer": 1,
+    "line": 385,
+    "module": "stages",
+    "rules": [],
+    "rust": "stages::mentioned_strings",
+    "scc": 497
+  },
+  {
+    "deps": [
+      "strata.kernel.products.STAGING_ROLE_SUFFIX"
+    ],
+    "end_line": 36,
+    "file": "crates/substrate/src/stages.rs",
+    "id": "strata.substrate.stages.staging_role",
+    "kind": "fn",
+    "layer": 1,
+    "line": 34,
+    "module": "stages",
+    "rules": [],
+    "rust": "stages::staging_role",
+    "scc": 498
+  },
+  {
+    "deps": [
+      "strata.substrate.subscribe.kebab"
+    ],
+    "end_line": 83,
+    "file": "crates/substrate/src/subscribe.rs",
+    "id": "strata.substrate.subscribe.kind_of",
+    "kind": "fn",
+    "layer": 1,
+    "line": 71,
+    "module": "subscribe",
+    "rules": [],
+    "rust": "subscribe::kind_of",
+    "scc": 639
+  },
+  {
+    "deps": [
+      "strata.substrate.theme.ACCENTS",
+      "strata.substrate.theme.PAPERS",
+      "strata.substrate.theme.THEMES"
+    ],
+    "end_line": 84,
+    "file": "crates/substrate/src/theme.rs",
+    "id": "strata.substrate.theme.Theme.default.default",
+    "kind": "method",
+    "layer": 1,
+    "line": 78,
+    "module": "theme",
+    "rules": [
+      "std-trait-as-functions"
+    ],
+    "rust": "theme::Theme::default",
+    "scc": 640
+  },
+  {
+    "deps": [
+      "strata.substrate.theme.THEMES"
+    ],
+    "end_line": 75,
+    "file": "crates/substrate/src/theme.rs",
+    "id": "strata.substrate.theme.is_default_theme",
+    "kind": "fn",
+    "layer": 1,
+    "line": 73,
+    "module": "theme",
+    "rules": [],
+    "rust": "theme::is_default_theme",
+    "scc": 641
+  },
+  {
+    "deps": [
+      "strata.substrate.theme.THEMES"
+    ],
+    "end_line": 60,
+    "file": "crates/substrate/src/theme.rs",
+    "id": "strata.substrate.theme.known_theme",
+    "kind": "fn",
+    "layer": 1,
+    "line": 58,
+    "module": "theme",
+    "rules": [],
+    "rust": "theme::known_theme",
+    "scc": 642
+  },
+  {
+    "deps": [
+      "strata.substrate.theme.THEMES",
+      "strata.substrate.theme.THEME_SETTING"
+    ],
+    "end_line": 41,
+    "file": "crates/substrate/src/theme.rs",
+    "id": "strata.substrate.theme.setting_def",
+    "kind": "fn",
+    "layer": 1,
+    "line": 25,
+    "module": "theme",
+    "rules": [],
+    "rust": "theme::setting_def",
+    "scc": 643
+  },
+  {
+    "deps": [
+      "strata.substrate.ui.SCREEN_PART"
+    ],
+    "end_line": 115,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.Manifest.screen_of_view",
+    "kind": "method",
+    "layer": 1,
+    "line": 111,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::Manifest::screen_of_view",
+    "scc": 644
+  },
+  {
+    "deps": [
+      "strata.substrate.theme.pick"
+    ],
+    "end_line": 314,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.Narrow.keeps",
+    "kind": "method",
+    "layer": 1,
+    "line": 310,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::Narrow::keeps",
+    "scc": 645
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.next",
+      "strata.kernel.model_core.tenant_rule_language.kind"
+    ],
+    "end_line": 371,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.kind_object",
+    "kind": "fn",
+    "layer": 1,
+    "line": 368,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::kind_object",
+    "scc": 646
+  },
+  {
+    "deps": [
+      "strata.kernel.ui.element"
+    ],
+    "end_line": 600,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.live_of",
+    "kind": "fn",
+    "layer": 1,
+    "line": 590,
+    "module": "ui",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "ui::live_of",
+    "scc": 647
+  },
+  {
+    "deps": [
+      "strata.kernel.ui.element",
+      "strata.kernel.ui.elements",
+      "strata.substrate.theme.pick"
+    ],
+    "end_line": 138,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.on_screen",
+    "kind": "fn",
+    "layer": 1,
+    "line": 126,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::on_screen",
+    "scc": 648
+  },
+  {
+    "deps": [
+      "strata.kernel.editor_rules.shape",
+      "strata.kernel.ui.element"
+    ],
+    "end_line": 552,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.with_shape",
+    "kind": "fn",
+    "layer": 1,
+    "line": 544,
+    "module": "ui",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "ui::with_shape",
+    "scc": 649
+  },
+  {
+    "deps": [
+      "strata.kernel.ui.element",
+      "strata.kernel.ui.elements",
+      "strata.kernel.ui.screens"
+    ],
+    "end_line": 80,
+    "file": "crates/substrate/src/affordance.rs",
+    "id": "strata.substrate.affordance.row_actions",
+    "kind": "fn",
+    "layer": 2,
+    "line": 59,
+    "module": "affordance",
+    "rules": [],
+    "rust": "affordance::row_actions",
+    "scc": 650
+  },
+  {
+    "deps": [
+      "strata.kernel.state.Record.get"
+    ],
+    "end_line": 104,
+    "file": "crates/substrate/src/affordance.rs",
+    "id": "strata.substrate.affordance.row_inputs",
+    "kind": "fn",
+    "layer": 2,
+    "line": 85,
+    "module": "affordance",
+    "rules": [],
+    "rust": "affordance::row_inputs",
+    "scc": 651
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.substrate.proposal.target"
+    ],
+    "end_line": 415,
+    "file": "crates/substrate/src/bundle.rs",
+    "id": "strata.substrate.bundle.parse_type",
+    "kind": "fn",
+    "layer": 2,
+    "line": 396,
+    "module": "bundle",
+    "rules": [],
+    "rust": "bundle::parse_type",
+    "scc": 652
+  },
+  {
+    "deps": [
+      "strata.kernel.aggregates.plain",
+      "strata.substrate.proposal.target"
+    ],
+    "end_line": 243,
+    "file": "crates/substrate/src/markdown.rs",
+    "id": "strata.substrate.markdown.figure",
+    "kind": "fn",
+    "layer": 2,
+    "line": 225,
+    "module": "markdown",
+    "rules": [],
+    "rust": "markdown::figure",
+    "scc": 653
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.kernel.operations.children",
+      "strata.substrate.markdown.MAX_INLINE_DEPTH",
+      "strata.substrate.markdown.find_close",
+      "strata.substrate.markdown.push_text",
+      "strata.substrate.markdown.safe_href"
+    ],
+    "end_line": 210,
+    "file": "crates/substrate/src/markdown.rs",
+    "id": "strata.substrate.markdown.inlines",
+    "kind": "fn",
+    "layer": 2,
+    "line": 108,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "text",
+            "ty": "str"
+          },
+          {
+            "name": "i",
+            "ty": "?"
+          },
+          {
+            "name": "out",
+            "ty": "array(adt(strata.substrate.markdown.Inline, []))"
+          },
+          {
+            "name": "no_more_links",
+            "ty": "bool"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "condition"
+        ],
+        "kind": "while",
+        "line": 123
+      }
+    ],
+    "module": "markdown",
+    "rules": [
+      "loop-as-recursion",
+      "usize-as-int"
+    ],
+    "rust": "markdown::inlines",
+    "scc": 654
+  },
+  {
+    "deps": [
+      "strata.kernel.products.list",
+      "strata.substrate.product.InstalledRecord.of"
+    ],
+    "end_line": 326,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.InstalledRecord.all",
+    "kind": "method",
+    "layer": 2,
+    "line": 321,
+    "module": "product",
+    "rules": [],
+    "rust": "product::InstalledRecord::all",
+    "scc": 655
+  },
+  {
+    "deps": [
+      "strata.kernel.ledger_policy.owns",
+      "strata.substrate.product.OwnedEntity.entity_ref"
+    ],
+    "end_line": 346,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.InstalledRecord.to_kernel",
+    "kind": "method",
+    "layer": 2,
+    "line": 329,
+    "module": "product",
+    "rules": [],
+    "rust": "product::InstalledRecord::to_kernel",
+    "scc": 656
+  },
+  {
+    "deps": [
+      "strata.substrate.product.release_cmp"
+    ],
+    "end_line": 1728,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.PlatformRange.admits",
+    "kind": "method",
+    "layer": 2,
+    "line": 1722,
+    "module": "product",
+    "rules": [],
+    "rust": "product::PlatformRange::admits",
+    "scc": 657
+  },
+  {
+    "deps": [
+      "strata.substrate.product.InstalledRecord.of",
+      "strata.substrate.proposal.target"
+    ],
+    "end_line": 1879,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.installed_of",
+    "kind": "fn",
+    "layer": 2,
+    "line": 1873,
+    "module": "product",
+    "rules": [],
+    "rust": "product::installed_of",
+    "scc": 658
+  },
+  {
+    "deps": [
+      "strata.substrate.bundle.PermissionSpec.permission"
+    ],
+    "end_line": 756,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.permission_from_json",
+    "kind": "fn",
+    "layer": 2,
+    "line": 751,
+    "module": "product",
+    "rules": [],
+    "rust": "product::permission_from_json",
+    "scc": 659
+  },
+  {
+    "deps": [
+      "strata.substrate.product.cmp_pre_release",
+      "strata.substrate.product.release_cmp",
+      "strata.substrate.product.split_product_version"
+    ],
+    "end_line": 1677,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.product_version_cmp",
+    "kind": "fn",
+    "layer": 2,
+    "line": 1664,
+    "module": "product",
+    "rules": [],
+    "rust": "product::product_version_cmp",
+    "scc": 660
+  },
+  {
+    "deps": [
+      "strata.kernel.products.entity",
+      "strata.kernel.products.ledger_limit_ref",
+      "strata.substrate.stages.entity"
+    ],
+    "end_line": 2046,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.removal_change",
+    "kind": "fn",
+    "layer": 2,
+    "line": 2007,
+    "module": "product",
+    "rules": [],
+    "rust": "product::removal_change",
+    "scc": 661
+  },
+  {
+    "deps": [
+      "strata.kernel.append_only.declared",
+      "strata.kernel.erasure.declared",
+      "strata.kernel.summary.declared"
+    ],
+    "end_line": 134,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.title_field",
+    "kind": "fn",
+    "layer": 2,
+    "line": 114,
+    "module": "project",
+    "rules": [],
+    "rust": "project::title_field",
+    "scc": 662
+  },
+  {
+    "deps": [
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.substrate.proposal.target"
+    ],
+    "end_line": 46,
+    "file": "crates/substrate/src/proposal.rs",
+    "id": "strata.substrate.proposal.existing_field",
+    "kind": "fn",
+    "layer": 2,
+    "line": 38,
+    "module": "proposal",
+    "rules": [],
+    "rust": "proposal::existing_field",
+    "scc": 663
+  },
+  {
+    "deps": [
+      "strata.kernel.products.entity",
+      "strata.substrate.stages.entity"
+    ],
+    "end_line": 404,
+    "file": "crates/substrate/src/staged.rs",
+    "id": "strata.substrate.staged.removal_of",
+    "kind": "fn",
+    "layer": 2,
+    "line": 381,
+    "module": "staged",
+    "rules": [],
+    "rust": "staged::removal_of",
+    "scc": 664
+  },
+  {
+    "deps": [
+      "strata.kernel.composite.rank",
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.settings.rank",
+      "strata.substrate.stages.entity"
+    ],
+    "end_line": 381,
+    "file": "crates/substrate/src/stages.rs",
+    "id": "strata.substrate.stages.candidate",
+    "kind": "fn",
+    "layer": 2,
+    "line": 309,
+    "module": "stages",
+    "rules": [
+      "usize-as-int"
+    ],
+    "rust": "stages::candidate",
+    "scc": 665
+  },
+  {
+    "deps": [
+      "strata.substrate.ui.Narrow.keeps"
+    ],
+    "end_line": 337,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.Narrow.outcome",
+    "kind": "method",
+    "layer": 2,
+    "line": 329,
+    "module": "ui",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "ui::Narrow::outcome",
+    "scc": 739
+  },
+  {
+    "deps": [
+      "strata.kernel.aggregates.section_aggregate",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put"
+    ],
+    "end_line": 469,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.lookup_shape",
+    "kind": "fn",
+    "layer": 2,
+    "line": 445,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::lookup_shape",
+    "scc": 740
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.kernel.operations.children",
+      "strata.substrate.markdown.inlines",
+      "strata.substrate.markdown.words"
+    ],
+    "end_line": 392,
+    "file": "crates/substrate/src/markdown.rs",
+    "id": "strata.substrate.markdown.inline_words",
+    "kind": "fn",
+    "layer": 3,
+    "line": 382,
+    "module": "markdown",
+    "rules": [
+      "usize-as-int"
+    ],
+    "rust": "markdown::inline_words",
+    "scc": 741
+  },
+  {
+    "deps": [
+      "strata.substrate.markdown.bounded",
+      "strata.substrate.markdown.inlines"
+    ],
+    "end_line": 106,
+    "file": "crates/substrate/src/markdown.rs",
+    "id": "strata.substrate.markdown.parse_inlines",
+    "kind": "fn",
+    "layer": 3,
+    "line": 103,
+    "module": "markdown",
+    "rules": [],
+    "rust": "markdown::parse_inlines",
+    "scc": 742
+  },
+  {
+    "deps": [
+      "strata.kernel.products.entity",
+      "strata.kernel.products.exists",
+      "strata.substrate.product.OwnedEntity.entity_ref",
+      "strata.substrate.stages.entity"
+    ],
+    "end_line": 256,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.OwnedEntity.exists_in",
+    "kind": "method",
+    "layer": 3,
+    "line": 251,
+    "module": "product",
+    "rules": [],
+    "rust": "product::OwnedEntity::exists_in",
+    "scc": 743
+  },
+  {
+    "deps": [
+      "strata.kernel.ledger_policy.fields",
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.substrate.product.BundleError.invalid_bundle",
+      "strata.substrate.product.DECLARED_KIND_PREFIX"
+    ],
+    "end_line": 890,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.read_event_kinds",
+    "kind": "fn",
+    "layer": 3,
+    "line": 858,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "kinds",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?",
+          "return"
+        ],
+        "kind": "for",
+        "line": 868
+      }
+    ],
+    "module": "product",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "product::read_event_kinds",
+    "scc": 744
+  },
+  {
+    "deps": [
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.types.FieldType.ref_target",
+      "strata.kernel.types.refs_in",
+      "strata.substrate.proposal.target"
+    ],
+    "end_line": 632,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.included_refs",
+    "kind": "fn",
+    "layer": 3,
+    "line": 611,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "map(adt(strata.types.FieldId, []), tuple(adt(strata.types.ObjectTypeId, []), array(adt(strata.types.RecordId, []))))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 621
+      }
+    ],
+    "module": "project",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "project::included_refs",
+    "scc": 745
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.kernel.state.Record.get",
+      "strata.substrate.project.title_field"
+    ],
+    "end_line": 146,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.title_of",
+    "kind": "fn",
+    "layer": 3,
+    "line": 137,
+    "module": "project",
+    "rules": [],
+    "rust": "project::title_of",
+    "scc": 746
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.kernel.segments.changes",
+      "strata.kernel.segments.number",
+      "strata.substrate.proposal.parse_line"
+    ],
+    "end_line": 173,
+    "file": "crates/substrate/src/proposal.rs",
+    "id": "strata.substrate.proposal.parse",
+    "kind": "fn",
+    "layer": 3,
+    "line": 154,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "changes",
+            "ty": "array(adt(strata.types.SchemaChange, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 156
+      }
+    ],
+    "module": "proposal",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "proposal::parse",
+    "scc": 747
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.substrate.proposal.existing_field",
+      "strata.substrate.proposal.field_type",
+      "strata.substrate.proposal.parse",
+      "strata.substrate.proposal.target"
+    ],
+    "end_line": 150,
+    "file": "crates/substrate/src/proposal.rs",
+    "id": "strata.substrate.proposal.parse_line",
+    "kind": "fn",
+    "layer": 3,
+    "line": 62,
+    "module": "proposal",
+    "rules": [],
+    "rust": "proposal::parse_line",
+    "scc": 747
+  },
+  {
+    "deps": [
+      "strata.kernel.ledger_policy.fields",
+      "strata.substrate.theme.THEMES",
+      "strata.substrate.theme.pick"
+    ],
+    "end_line": 55,
+    "file": "crates/substrate/src/theme.rs",
+    "id": "strata.substrate.theme.record_theme",
+    "kind": "fn",
+    "layer": 3,
+    "line": 52,
+    "module": "theme",
+    "rules": [],
+    "rust": "theme::record_theme",
+    "scc": 800
+  },
+  {
+    "deps": [
+      "strata.kernel.ledger_policy.fields",
+      "strata.kernel.types.Value.is_null",
+      "strata.substrate.theme.ACCENTS",
+      "strata.substrate.theme.PAPERS",
+      "strata.substrate.theme.THEMES",
+      "strata.substrate.theme.pick"
+    ],
+    "end_line": 113,
+    "file": "crates/substrate/src/theme.rs",
+    "id": "strata.substrate.theme.resolve",
+    "kind": "fn",
+    "layer": 3,
+    "line": 94,
+    "module": "theme",
+    "rules": [],
+    "rust": "theme::resolve",
+    "scc": 801
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.substrate.markdown.inline_words",
+      "strata.substrate.markdown.inlines",
+      "strata.substrate.markdown.words"
+    ],
+    "end_line": 406,
+    "file": "crates/substrate/src/markdown.rs",
+    "id": "strata.substrate.markdown.word_count",
+    "kind": "fn",
+    "layer": 4,
+    "line": 395,
+    "module": "markdown",
+    "rules": [
+      "usize-as-int"
+    ],
+    "rust": "markdown::word_count",
+    "scc": 802
+  },
+  {
+    "deps": [
+      "strata.kernel.products.entity",
+      "strata.substrate.product.BundleError.invalid_bundle",
+      "strata.substrate.product.OwnedEntity.exists_in",
+      "strata.substrate.product.removal_change",
+      "strata.substrate.product.removal_rank",
+      "strata.substrate.stages.entity"
+    ],
+    "end_line": 2060,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.removals",
+    "kind": "fn",
+    "layer": 4,
+    "line": 2050,
+    "module": "product",
+    "rules": [],
+    "rust": "product::removals",
+    "scc": 803
+  },
+  {
+    "deps": [
+      "strata.kernel.aggregates.refusal",
+      "strata.kernel.append_only.refusal",
+      "strata.kernel.operations.refusal",
+      "strata.substrate.subscribe.kebab"
+    ],
+    "end_line": 49,
+    "file": "crates/substrate/src/subscribe.rs",
+    "id": "strata.substrate.subscribe.emitted_kinds",
+    "kind": "fn",
+    "layer": 4,
+    "line": 33,
+    "module": "subscribe",
+    "rules": [],
+    "rust": "subscribe::emitted_kinds",
+    "scc": 838
+  },
+  {
+    "deps": [
+      "strata.kernel.segments.changes",
+      "strata.substrate.product.BundleError.invalid_bundle",
+      "strata.substrate.product.OwnedEntity.exists_in",
+      "strata.substrate.product.installed_of",
+      "strata.substrate.product.removals",
+      "strata.substrate.proposal.target"
+    ],
+    "end_line": 2296,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.plan_remove",
+    "kind": "fn",
+    "layer": 5,
+    "line": 2256,
+    "module": "product",
+    "rules": [],
+    "rust": "product::plan_remove",
+    "scc": 839
+  },
+  {
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.computed.values",
+      "strata.kernel.ledger_policy.fields",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.products.entity",
+      "strata.kernel.segments.changes",
+      "strata.kernel.summary.key",
+      "strata.kernel.ui.element",
+      "strata.substrate.product.ProductBundle.permissions_of",
+      "strata.substrate.stages.entity"
+    ],
+    "end_line": 1345,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.ProductBundle.definition_changes",
+    "kind": "method",
+    "layer": 9,
+    "line": 1153,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "changes",
+            "ty": "array(adt(strata.types.SchemaChange, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 1158
+      },
+      {
+        "carried": [
+          {
+            "name": "changes",
+            "ty": "array(adt(strata.types.SchemaChange, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 1170
+      },
+      {
+        "carried": [
+          {
+            "name": "changes",
+            "ty": "array(adt(strata.types.SchemaChange, []))"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 1175
+      },
+      {
+        "carried": [
+          {
+            "name": "changes",
+            "ty": "array(adt(strata.types.SchemaChange, []))"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 1181
+      },
+      {
+        "carried": [
+          {
+            "name": "changes",
+            "ty": "array(adt(strata.types.SchemaChange, []))"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 1187
+      }
+    ],
+    "module": "product",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "product::ProductBundle::definition_changes",
+    "scc": 886
+  },
+  {
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.summary.key",
+      "strata.substrate.product.OwnedEntity.of"
+    ],
+    "end_line": 1145,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.ProductBundle.entities",
+    "kind": "method",
+    "layer": 9,
+    "line": 1069,
+    "module": "product",
+    "rules": [],
+    "rust": "product::ProductBundle::entities",
+    "scc": 887
+  },
+  {
+    "deps": [
+      "strata.kernel.append_only.declared",
+      "strata.kernel.composite.key",
+      "strata.kernel.erasure.declared",
+      "strata.kernel.products.entity",
+      "strata.kernel.products.ledger_limit_id",
+      "strata.kernel.summary.declared",
+      "strata.kernel.summary.key",
+      "strata.kernel.ui.element",
+      "strata.substrate.product.ProductBundle.permissions_of",
+      "strata.substrate.stages.entity"
+    ],
+    "end_line": 1519,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.ProductBundle.same_in",
+    "kind": "method",
+    "layer": 9,
+    "line": 1350,
+    "module": "product",
+    "rules": [],
+    "rust": "product::ProductBundle::same_in",
+    "scc": 888
+  },
+  {
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.summary.key"
+    ],
+    "end_line": 387,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.snake_keys",
+    "kind": "fn",
+    "layer": 9,
+    "line": 364,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "renamed",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 369
+      }
+    ],
+    "module": "product",
+    "rules": [
+      "loop-as-recursion",
+      "match-as-equations",
+      "mut-threading"
+    ],
+    "rust": "product::snake_keys",
+    "scc": 889
+  },
+  {
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.summary.key"
+    ],
+    "end_line": 214,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.lookup_request",
+    "kind": "fn",
+    "layer": 9,
+    "line": 197,
+    "module": "project",
+    "rules": [],
+    "rust": "project::lookup_request",
+    "scc": 890
+  },
+  {
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.limits.MAX_SCHEMA_CHANGES",
+      "strata.kernel.object_meta.removals",
+      "strata.kernel.products.entity",
+      "strata.kernel.segments.changes",
+      "strata.kernel.summary.key",
+      "strata.substrate.product.InstalledRecord.to_kernel",
+      "strata.substrate.product.removals",
+      "strata.substrate.proposal.target",
+      "strata.substrate.staged.removal_of",
+      "strata.substrate.staged.removal_rank",
+      "strata.substrate.stages.entity",
+      "strata.substrate.stages.staging_role"
+    ],
+    "end_line": 379,
+    "file": "crates/substrate/src/staged.rs",
+    "id": "strata.substrate.staged.abandon_plan",
+    "kind": "fn",
+    "layer": 9,
+    "line": 284,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "removals",
+            "ty": "array(tuple(str, adt(strata.types.SchemaChange, [])))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 314
+      },
+      {
+        "carried": [
+          {
+            "name": "owned",
+            "ty": "array(adt(strata.substrate.product.OwnedEntity, []))"
+          },
+          {
+            "name": "commits",
+            "ty": "array(array(adt(strata.types.SchemaChange, [])))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 347
+      }
+    ],
+    "module": "staged",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "staged::abandon_plan",
+    "scc": 891
+  },
+  {
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.limits.MAX_SCHEMA_CHANGES",
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.kernel.model_core.tenant_rule_language.order",
+      "strata.kernel.products.touched",
+      "strata.kernel.segments.changes",
+      "strata.kernel.segments.number",
+      "strata.kernel.summary.key",
+      "strata.substrate.product.InstalledRecord.to_kernel",
+      "strata.substrate.proposal.target",
+      "strata.substrate.stages.candidate",
+      "strata.substrate.stages.counts_of",
+      "strata.substrate.stages.entity",
+      "strata.substrate.stages.final_stage_too_large",
+      "strata.substrate.stages.invalid_bundle",
+      "strata.substrate.stages.mentioned_strings",
+      "strata.substrate.stages.staging_role"
+    ],
+    "end_line": 289,
+    "file": "crates/substrate/src/stages.rs",
+    "id": "strata.substrate.stages.plan_stages",
+    "kind": "fn",
+    "layer": 9,
+    "line": 82,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "candidates",
+            "ty": "array(adt(strata.substrate.stages.Candidate, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 125
+      },
+      {
+        "carried": [
+          {
+            "name": "created_by_id",
+            "ty": "map(str, array(tuple(str, str)))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 135
+      },
+      {
+        "carried": [
+          {
+            "name": "early",
+            "ty": "array(bool)"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "break"
+        ],
+        "kind": "loop",
+        "line": 146
+      },
+      {
+        "carried": [
+          {
+            "name": "early",
+            "ty": "array(bool)"
+          },
+          {
+            "name": "changed",
+            "ty": "bool"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 155
+      },
+      {
+        "carried": [
+          {
+            "name": "last",
+            "ty": "array(adt(strata.types.SchemaChange, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 188
+      },
+      {
+        "carried": [
+          {
+            "name": "groups",
+            "ty": "array(array(adt(strata.substrate.stages.Candidate, [])))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 212
+      },
+      {
+        "carried": [
+          {
+            "name": "owned",
+            "ty": "set(adt(strata.substrate.product.OwnedEntity, []))"
+          },
+          {
+            "name": "stages",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 228
+      },
+      {
+        "carried": [
+          {
+            "name": "changes",
+            "ty": "?"
+          },
+          {
+            "name": "owned",
+            "ty": "set(adt(strata.substrate.product.OwnedEntity, []))"
+          },
+          {
+            "name": "made",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 244
+      }
+    ],
+    "module": "stages",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "stages::plan_stages",
+    "scc": 892
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.kernel.triggers.fired",
+      "strata.substrate.subscribe.kind_of"
+    ],
+    "end_line": 254,
+    "file": "crates/substrate/src/subscribe.rs",
+    "id": "strata.substrate.subscribe.Selector.admits",
+    "kind": "method",
+    "layer": 9,
+    "line": 222,
+    "module": "subscribe",
+    "rules": [
+      "extension-trait-as-functions"
+    ],
+    "rust": "subscribe::Selector::admits",
+    "scc": 928
+  },
+  {
+    "deps": [
+      "strata.kernel.products.entity",
+      "strata.substrate.product.BundleError.invalid",
+      "strata.substrate.product.BundleError.invalid_bundle",
+      "strata.substrate.product.ProductBundle.entities",
+      "strata.substrate.product.ProductBundle.namespace",
+      "strata.substrate.stages.entity"
+    ],
+    "end_line": 1556,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.ProductBundle.check_installable",
+    "kind": "method",
+    "layer": 10,
+    "line": 1532,
+    "loops": [
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "return"
+        ],
+        "kind": "for",
+        "line": 1546
+      }
+    ],
+    "module": "product",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "product::ProductBundle::check_installable",
+    "scc": 929
+  },
+  {
+    "deps": [
+      "strata.kernel.products.entity",
+      "strata.substrate.product.ProductBundle.definition_changes",
+      "strata.substrate.product.ProductBundle.entities",
+      "strata.substrate.stages.entity"
+    ],
+    "end_line": 1528,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.ProductBundle.schema_changes",
+    "kind": "method",
+    "layer": 10,
+    "line": 1523,
+    "module": "product",
+    "rules": [],
+    "rust": "product::ProductBundle::schema_changes",
+    "scc": 930
+  },
+  {
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.segments.derive_segment_id",
+      "strata.kernel.summary.key"
+    ],
+    "end_line": 1799,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.SegmentChanges.removals",
+    "kind": "method",
+    "layer": 10,
+    "line": 1794,
+    "module": "product",
+    "rules": [],
+    "rust": "product::SegmentChanges::removals",
+    "scc": 931
+  },
+  {
+    "deps": [
+      "strata.substrate.product.ProductBundle.entities"
+    ],
+    "end_line": 1907,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.record_of",
+    "kind": "fn",
+    "layer": 10,
+    "line": 1899,
+    "module": "product",
+    "rules": [],
+    "rust": "product::record_of",
+    "scc": 932
+  },
+  {
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.summary.key",
+      "strata.substrate.project.LOOKUP_BATCH",
+      "strata.substrate.project.lookup_groups",
+      "strata.substrate.project.lookup_request"
+    ],
+    "end_line": 254,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.lookup_by_rows",
+    "kind": "fn",
+    "layer": 10,
+    "line": 240,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "found",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 249
+      }
+    ],
+    "module": "project",
+    "rules": [
+      "fnmut-as-state",
+      "loop-as-recursion"
+    ],
+    "rust": "project::lookup_by_rows",
+    "scc": 933
+  },
+  {
+    "deps": [
+      "strata.kernel.types.FieldType.admits",
+      "strata.substrate.product.BundleError.invalid",
+      "strata.substrate.product.PlatformRange.admits",
+      "strata.substrate.subscribe.Selector.admits"
+    ],
+    "end_line": 1896,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.check_platform",
+    "kind": "fn",
+    "layer": 11,
+    "line": 1881,
+    "module": "product",
+    "rules": [],
+    "rust": "product::check_platform",
+    "scc": 945
+  },
+  {
+    "deps": [
+      "strata.kernel.expr.holds",
+      "strata.kernel.holds.text",
+      "strata.kernel.rules.roles_of"
+    ],
+    "end_line": 231,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.Viewer.may_read_field",
+    "kind": "method",
+    "layer": 11,
+    "line": 207,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::Viewer::may_read_field",
+    "scc": 965
+  },
+  {
+    "deps": [
+      "strata.substrate.ui.Viewer.may_read_field"
+    ],
+    "end_line": 326,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.Narrow.may_read_field",
+    "kind": "method",
+    "layer": 12,
+    "line": 324,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::Narrow::may_read_field",
+    "scc": 991
+  },
+  {
+    "deps": [
+      "strata.kernel.canon.hash_of",
+      "strata.kernel.editor_rules.shape",
+      "strata.kernel.summary.fingerprint"
+    ],
+    "end_line": 395,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.fingerprinted",
+    "kind": "fn",
+    "layer": 12,
+    "line": 391,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::fingerprinted",
+    "scc": 992
+  },
+  {
+    "deps": [
+      "strata.kernel.intent.DomainError.new",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.operations.known",
+      "strata.kernel.rules.may_attempt"
+    ],
+    "end_line": 381,
+    "file": "crates/substrate/src/subscribe.rs",
+    "id": "strata.substrate.subscribe.admit",
+    "kind": "fn",
+    "layer": 13,
+    "line": 359,
+    "loops": [
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "return"
+        ],
+        "kind": "for",
+        "line": 364
+      }
+    ],
+    "module": "subscribe",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "subscribe::admit",
+    "scc": 1017
+  },
+  {
+    "deps": [
+      "strata.kernel.agents.visible_operations",
+      "strata.kernel.rules.roles_of"
+    ],
+    "end_line": 202,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.Viewer.may_invoke",
+    "kind": "method",
+    "layer": 13,
+    "line": 178,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::Viewer::may_invoke",
+    "scc": 1018
+  },
+  {
+    "deps": [
+      "strata.kernel.editor_rules.reads",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.rules.may_attempt",
+      "strata.kernel.triggers.reads"
+    ],
+    "end_line": 165,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.Viewer.may_read",
+    "kind": "method",
+    "layer": 13,
+    "line": 152,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::Viewer::may_read",
+    "scc": 1019
+  },
+  {
+    "deps": [
+      "strata.kernel.editor_rules.shape",
+      "strata.substrate.ui.fingerprinted"
+    ],
+    "end_line": 541,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.operation_shape",
+    "kind": "fn",
+    "layer": 13,
+    "line": 517,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::operation_shape",
+    "scc": 1020
+  },
+  {
+    "deps": [
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.substrate.ui.Viewer.may_read"
+    ],
+    "end_line": 318,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.Narrow.may_read",
+    "kind": "method",
+    "layer": 14,
+    "line": 316,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::Narrow::may_read",
+    "scc": 1045
+  },
+  {
+    "deps": [
+      "strata.substrate.ui.Viewer.may_read"
+    ],
+    "end_line": 174,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.Viewer.may_query",
+    "kind": "method",
+    "layer": 14,
+    "line": 168,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::Viewer::may_query",
+    "scc": 1046
+  },
+  {
+    "deps": [
+      "strata.kernel.editor_rules.shape",
+      "strata.kernel.ui.element",
+      "strata.substrate.ui.Narrow.keeps",
+      "strata.substrate.ui.Narrow.outcome",
+      "strata.substrate.ui.operation_shape",
+      "strata.substrate.ui.with_shape"
+    ],
+    "end_line": 588,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.action_of",
+    "kind": "fn",
+    "layer": 14,
+    "line": 572,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::action_of",
+    "scc": 1047
+  },
+  {
+    "deps": [
+      "strata.kernel.editor_rules.shape",
+      "strata.kernel.ui.element",
+      "strata.substrate.ui.Narrow.keeps",
+      "strata.substrate.ui.Narrow.outcome",
+      "strata.substrate.ui.operation_shape",
+      "strata.substrate.ui.with_shape"
+    ],
+    "end_line": 570,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.form_of",
+    "kind": "fn",
+    "layer": 14,
+    "line": 554,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::form_of",
+    "scc": 1048
+  },
+  {
+    "deps": [
+      "strata.kernel.summary.selected"
+    ],
+    "end_line": 529,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.select_fields",
+    "kind": "fn",
+    "layer": 15,
+    "line": 522,
+    "module": "project",
+    "rules": [],
+    "rust": "project::select_fields",
+    "scc": 1049
+  },
+  {
+    "deps": [
+      "strata.substrate.ui.Viewer.may_query"
+    ],
+    "end_line": 322,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.Narrow.may_query",
+    "kind": "method",
+    "layer": 15,
+    "line": 320,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::Narrow::may_query",
+    "scc": 1067
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.substrate.ui.Narrow.keeps",
+      "strata.substrate.ui.Narrow.may_read",
+      "strata.substrate.ui.kind_object"
+    ],
+    "end_line": 364,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.Narrow.message",
+    "kind": "method",
+    "layer": 15,
+    "line": 342,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::Narrow::message",
+    "scc": 1068
+  },
+  {
+    "deps": [
+      "strata.kernel.ui.element",
+      "strata.kernel.ui.elements",
+      "strata.kernel.ui.forms",
+      "strata.kernel.ui.screens",
+      "strata.substrate.ui.Viewer.may_invoke",
+      "strata.substrate.ui.Viewer.may_open",
+      "strata.substrate.ui.Viewer.may_query"
+    ],
+    "end_line": 293,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.Viewer.kept",
+    "kind": "method",
+    "layer": 15,
+    "line": 241,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "screens",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 262
+      },
+      {
+        "carried": [
+          {
+            "name": "had",
+            "ty": "?"
+          },
+          {
+            "name": "keeps",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 272
+      }
+    ],
+    "module": "ui",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "ui::Viewer::kept",
+    "scc": 1069
+  },
+  {
+    "deps": [
+      "strata.substrate.proposal.target",
+      "strata.substrate.ui.Narrow.may_read"
+    ],
+    "end_line": 388,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.type_name",
+    "kind": "fn",
+    "layer": 15,
+    "line": 376,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::type_name",
+    "scc": 1070
+  },
+  {
+    "deps": [
+      "strata.kernel.canon.hash_of",
+      "strata.kernel.ui.element",
+      "strata.kernel.ui.elements",
+      "strata.substrate.ui.ERRORS_ID",
+      "strata.substrate.ui.ERRORS_PART",
+      "strata.substrate.ui.Narrow.keeps",
+      "strata.substrate.ui.Narrow.message",
+      "strata.substrate.ui.SCREEN_PART",
+      "strata.substrate.ui.text_of"
+    ],
+    "end_line": 721,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.build",
+    "kind": "fn",
+    "layer": 16,
+    "line": 656,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "entries",
+            "ty": "?"
+          },
+          {
+            "name": "parts",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 659
+      }
+    ],
+    "module": "ui",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "ui::build",
+    "scc": 1082
+  },
+  {
+    "deps": [
+      "strata.kernel.editor_rules.shape",
+      "strata.kernel.ledger_policy.fields",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.ui.presentation_of",
+      "strata.substrate.project.title_field",
+      "strata.substrate.ui.Narrow.may_read_field",
+      "strata.substrate.ui.type_name"
+    ],
+    "end_line": 440,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.object_shape",
+    "kind": "fn",
+    "layer": 16,
+    "line": 400,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::object_shape",
+    "scc": 1083
+  },
+  {
+    "deps": [
+      "strata.kernel.ui.element",
+      "strata.kernel.ui.elements",
+      "strata.substrate.ui.Viewer.kept",
+      "strata.substrate.ui.Viewer.may_query"
+    ],
+    "end_line": 654,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.screen_view_access",
+    "kind": "fn",
+    "layer": 16,
+    "line": 630,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::screen_view_access",
+    "scc": 1084
+  },
+  {
+    "deps": [
+      "strata.kernel.operations.operation_of",
+      "strata.kernel.operations.preflight",
+      "strata.kernel.operations.reads_individual",
+      "strata.kernel.segment_flow.detail",
+      "strata.kernel.summary.answer",
+      "strata.kernel.triggers.detail",
+      "strata.substrate.affordance.PREFLIGHT_KEY",
+      "strata.substrate.affordance.reason_name",
+      "strata.substrate.affordance.row_actions",
+      "strata.substrate.affordance.row_inputs"
+    ],
+    "end_line": 170,
+    "file": "crates/substrate/src/affordance.rs",
+    "id": "strata.substrate.affordance.row_affordances",
+    "kind": "fn",
+    "layer": 17,
+    "line": 119,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "individual",
+            "ty": "bool"
+          },
+          {
+            "name": "out",
+            "ty": "map(str, map(str, map(str, adt(strata.substrate.affordance.RowAffordance, []))))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 129
+      },
+      {
+        "carried": [
+          {
+            "name": "individual",
+            "ty": "bool"
+          },
+          {
+            "name": "out",
+            "ty": "map(str, map(str, map(str, adt(strata.substrate.affordance.RowAffordance, []))))"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 135
+      }
+    ],
+    "module": "affordance",
+    "rules": [
+      "alias-expanded",
+      "loop-as-recursion"
+    ],
+    "rust": "affordance::row_affordances",
+    "scc": 1085
+  },
+  {
+    "deps": [
+      "strata.substrate.ui.build"
+    ],
+    "end_line": 612,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.definition",
+    "kind": "fn",
+    "layer": 17,
+    "line": 604,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::definition",
+    "scc": 1089
+  },
+  {
+    "deps": [
+      "strata.substrate.ui.Viewer.kept",
+      "strata.substrate.ui.build"
+    ],
+    "end_line": 625,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.definition_for",
+    "kind": "fn",
+    "layer": 17,
+    "line": 616,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::definition_for",
+    "scc": 1090
+  },
+  {
+    "deps": [
+      "strata.kernel.editor_rules.shape",
+      "strata.substrate.ui.Narrow.may_query",
+      "strata.substrate.ui.lookup_shape",
+      "strata.substrate.ui.object_shape"
+    ],
+    "end_line": 513,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.section_shapes",
+    "kind": "fn",
+    "layer": 17,
+    "line": 472,
+    "module": "ui",
+    "rules": [],
+    "rust": "ui::section_shapes",
+    "scc": 1091
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.substrate.markdown.bounded",
+      "strata.substrate.markdown.parse_at"
+    ],
+    "end_line": 254,
+    "file": "crates/substrate/src/markdown.rs",
+    "id": "strata.substrate.markdown.parse",
+    "kind": "fn",
+    "layer": 18,
+    "line": 252,
+    "module": "markdown",
+    "rules": [],
+    "rust": "markdown::parse",
+    "scc": 1092
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.kernel.normalise.normalised",
+      "strata.substrate.markdown.MAX_QUOTE_DEPTH",
+      "strata.substrate.markdown.bullet_item",
+      "strata.substrate.markdown.figure",
+      "strata.substrate.markdown.ordered_item",
+      "strata.substrate.markdown.parse_inlines",
+      "strata.substrate.staged.start"
+    ],
+    "end_line": 373,
+    "file": "crates/substrate/src/markdown.rs",
+    "id": "strata.substrate.markdown.parse_at",
+    "kind": "fn",
+    "layer": 18,
+    "line": 256,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "i",
+            "ty": "?"
+          },
+          {
+            "name": "blocks",
+            "ty": "array(adt(strata.substrate.markdown.Block, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "condition"
+        ],
+        "kind": "while",
+        "line": 261
+      },
+      {
+        "carried": [
+          {
+            "name": "text",
+            "ty": "?"
+          },
+          {
+            "name": "i",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "condition"
+        ],
+        "kind": "while",
+        "line": 269
+      },
+      {
+        "carried": [
+          {
+            "name": "inner",
+            "ty": "?"
+          },
+          {
+            "name": "i",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "condition"
+        ],
+        "kind": "while",
+        "line": 298
+      },
+      {
+        "carried": [
+          {
+            "name": "items",
+            "ty": "array(str)"
+          },
+          {
+            "name": "i",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "condition",
+          "break"
+        ],
+        "kind": "while",
+        "line": 319
+      },
+      {
+        "carried": [
+          {
+            "name": "text",
+            "ty": "str"
+          },
+          {
+            "name": "i",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "condition",
+          "break"
+        ],
+        "kind": "while",
+        "line": 349
+      }
+    ],
+    "module": "markdown",
+    "rules": [
+      "loop-as-recursion",
+      "usize-as-int"
+    ],
+    "rust": "markdown::parse_at",
+    "scc": 1092
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.operations.plan",
+      "strata.kernel.search.plan",
+      "strata.kernel.summary.plan"
+    ],
+    "end_line": 144,
+    "file": "crates/substrate/src/staged.rs",
+    "id": "strata.substrate.staged.start",
+    "kind": "fn",
+    "layer": 18,
+    "line": 128,
+    "module": "staged",
+    "rules": [],
+    "rust": "staged::start",
+    "scc": 1092
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.substrate.subscribe.notice_with"
+    ],
+    "end_line": 406,
+    "file": "crates/substrate/src/subscribe.rs",
+    "id": "strata.substrate.subscribe.notice",
+    "kind": "fn",
+    "layer": 18,
+    "line": 388,
+    "module": "subscribe",
+    "rules": [],
+    "rust": "subscribe::notice",
+    "scc": 1092
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.declared_types.lookup",
+      "strata.kernel.ledger.may_hear",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.read.visible_in",
+      "strata.kernel.rule_reads.setting",
+      "strata.kernel.schema.TenantSchema.team",
+      "strata.substrate.subscribe.Selector.admits"
+    ],
+    "end_line": 550,
+    "file": "crates/substrate/src/subscribe.rs",
+    "id": "strata.substrate.subscribe.notice_with",
+    "kind": "fn",
+    "layer": 18,
+    "line": 430,
+    "module": "subscribe",
+    "rules": [],
+    "rust": "subscribe::notice_with",
+    "scc": 1092
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.substrate.bundle.install"
+    ],
+    "deps": [
+      "strata.kernel.operations.Run.step",
+      "strata.kernel.world.World.step"
+    ],
+    "end_line": 1000,
+    "file": "crates/substrate/src/bundle.rs",
+    "id": "strata.substrate.bundle.install_into",
+    "kind": "fn",
+    "layer": 19,
+    "line": 992,
+    "module": "bundle",
+    "rules": [],
+    "rust": "bundle::install_into",
+    "scc": 1093
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.parse",
+      "strata.substrate.markdown.parse",
+      "strata.substrate.proposal.parse"
+    ],
+    "end_line": 430,
+    "file": "crates/substrate/src/bundle.rs",
+    "id": "strata.substrate.bundle.optional",
+    "kind": "fn",
+    "layer": 19,
+    "line": 428,
+    "module": "bundle",
+    "rules": [],
+    "rust": "bundle::optional",
+    "scc": 1094
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.expr.attribute",
+      "strata.kernel.holds.text",
+      "strata.kernel.model_core.tenant_rule_language.attribute",
+      "strata.kernel.model_core.tenant_rule_language.parse",
+      "strata.substrate.markdown.parse",
+      "strata.substrate.proposal.parse"
+    ],
+    "end_line": 459,
+    "file": "crates/substrate/src/bundle.rs",
+    "id": "strata.substrate.bundle.parse_arg",
+    "kind": "fn",
+    "layer": 19,
+    "line": 432,
+    "module": "bundle",
+    "rules": [],
+    "rust": "bundle::parse_arg",
+    "scc": 1095
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.query_plan.resolve",
+      "strata.kernel.settings.resolve",
+      "strata.kernel.summary.key",
+      "strata.kernel.types.FieldType.name",
+      "strata.substrate.plain.parse_time",
+      "strata.substrate.theme.resolve"
+    ],
+    "end_line": 94,
+    "file": "crates/substrate/src/plain.rs",
+    "id": "strata.substrate.plain.coerce",
+    "kind": "fn",
+    "layer": 19,
+    "line": 59,
+    "module": "plain",
+    "rules": [
+      "fn-trait-as-arrow"
+    ],
+    "rust": "plain::coerce",
+    "scc": 1096
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.append_only.declared",
+      "strata.kernel.blocks.analyse",
+      "strata.kernel.erasure.declared",
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.kernel.summary.declared",
+      "strata.kernel.templates.tokens",
+      "strata.substrate.product.BundleError.invalid_bundle"
+    ],
+    "end_line": 1625,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.ProductBundle.check_templates",
+    "kind": "method",
+    "layer": 19,
+    "line": 1562,
+    "loops": [
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "return"
+        ],
+        "kind": "for",
+        "line": 1574
+      },
+      {
+        "carried": [],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "return"
+        ],
+        "kind": "for",
+        "line": 1581
+      },
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "return"
+        ],
+        "kind": "for",
+        "line": 1594
+      },
+      {
+        "carried": [],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "continue",
+          "return"
+        ],
+        "kind": "for",
+        "line": 1595
+      }
+    ],
+    "module": "product",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "product::ProductBundle::check_templates",
+    "scc": 1097
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.products.list",
+      "strata.kernel.templates.list",
+      "strata.substrate.product.BundleError.invalid_bundle",
+      "strata.substrate.product.permission_from_json"
+    ],
+    "end_line": 787,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.parse_role_permissions",
+    "kind": "fn",
+    "layer": 19,
+    "line": 758,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?",
+          "return"
+        ],
+        "kind": "for",
+        "line": 774
+      }
+    ],
+    "module": "product",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "product::parse_role_permissions",
+    "scc": 1098
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.kernel.model_core.tenant_rule_language.parse",
+      "strata.substrate.markdown.parse",
+      "strata.substrate.proposal.parse"
+    ],
+    "end_line": 403,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.text_to_ast",
+    "kind": "fn",
+    "layer": 19,
+    "line": 391,
+    "module": "product",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "product::text_to_ast",
+    "scc": 1099
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.expr.attribute",
+      "strata.kernel.holds.text",
+      "strata.kernel.rule_reads.setting",
+      "strata.kernel.summary.key"
+    ],
+    "end_line": 368,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.argument_values",
+    "kind": "fn",
+    "layer": 19,
+    "line": 337,
+    "module": "project",
+    "rules": [],
+    "rust": "project::argument_values",
+    "scc": 1100
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.kernel.query_plan.position",
+      "strata.kernel.search.position"
+    ],
+    "end_line": 484,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.encode_cursor",
+    "kind": "fn",
+    "layer": 19,
+    "line": 470,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 478
+      }
+    ],
+    "module": "project",
+    "rules": [
+      "loop-as-recursion",
+      "match-as-equations"
+    ],
+    "rust": "project::encode_cursor",
+    "scc": 1101
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.rule_reads.setting"
+    ],
+    "end_line": 399,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.view_settings",
+    "kind": "fn",
+    "layer": 19,
+    "line": 390,
+    "module": "project",
+    "rules": [],
+    "rust": "project::view_settings",
+    "scc": 1102
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.declared_types.names",
+      "strata.kernel.holds.names",
+      "strata.kernel.ledger.tidy",
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.substrate.subscribe.emitted_kinds"
+    ],
+    "end_line": 220,
+    "file": "crates/substrate/src/subscribe.rs",
+    "id": "strata.substrate.subscribe.Selector.from_request",
+    "kind": "method",
+    "layer": 19,
+    "line": 125,
+    "module": "subscribe",
+    "rules": [
+      "extension-trait-as-functions"
+    ],
+    "rust": "subscribe::Selector::from_request",
+    "scc": 1149
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.substrate.subscribe.notice_with"
+    ],
+    "end_line": 428,
+    "file": "crates/substrate/src/subscribe.rs",
+    "id": "strata.substrate.subscribe.notice_in",
+    "kind": "fn",
+    "layer": 19,
+    "line": 412,
+    "module": "subscribe",
+    "rules": [],
+    "rust": "subscribe::notice_in",
+    "scc": 1150
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.declared_types.lookup",
+      "strata.kernel.query_plan.position",
+      "strata.kernel.search.position",
+      "strata.kernel.segment_flow.subject_of",
+      "strata.kernel.segments.may_read_members",
+      "strata.kernel.segments.member_visible"
+    ],
+    "end_line": 347,
+    "file": "crates/substrate/src/subscribe.rs",
+    "id": "strata.substrate.subscribe.segment_notice",
+    "kind": "fn",
+    "layer": 19,
+    "line": 309,
+    "module": "subscribe",
+    "rules": [],
+    "rust": "subscribe::segment_notice",
+    "scc": 1151
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.settings.resolve",
+      "strata.substrate.theme.THEMES",
+      "strata.substrate.theme.THEME_SETTING",
+      "strata.substrate.theme.pick"
+    ],
+    "end_line": 49,
+    "file": "crates/substrate/src/theme.rs",
+    "id": "strata.substrate.theme.tenant_theme",
+    "kind": "fn",
+    "layer": 19,
+    "line": 45,
+    "module": "theme",
+    "rules": [],
+    "rust": "theme::tenant_theme",
+    "scc": 1152
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.holds.text",
+      "strata.kernel.segments.number",
+      "strata.kernel.summary.key",
+      "strata.substrate.staged.start"
+    ],
+    "end_line": 744,
+    "file": "crates/substrate/src/ui.rs",
+    "id": "strata.substrate.ui.title_text",
+    "kind": "fn",
+    "layer": 19,
+    "line": 726,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "str"
+          },
+          {
+            "name": "rest",
+            "ty": "str"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "condition",
+          "break"
+        ],
+        "kind": "while",
+        "line": 729
+      }
+    ],
+    "module": "ui",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "ui::title_text",
+    "scc": 1153
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.ledger_policy.fields",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.query_plan.resolve",
+      "strata.kernel.settings.resolve",
+      "strata.substrate.plain.coerce",
+      "strata.substrate.theme.resolve"
+    ],
+    "end_line": 116,
+    "file": "crates/substrate/src/plain.rs",
+    "id": "strata.substrate.plain.coerce_fields",
+    "kind": "fn",
+    "layer": 20,
+    "line": 98,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "map(adt(strata.types.FieldId, []), adt(strata.types.Value, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 104
+      }
+    ],
+    "module": "plain",
+    "rules": [
+      "fn-trait-as-arrow",
+      "loop-as-recursion"
+    ],
+    "rust": "plain::coerce_fields",
+    "scc": 1154
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.segments.from_decl",
+      "strata.kernel.summary.key",
+      "strata.substrate.product.BundleError.invalid_bundle"
+    ],
+    "end_line": 1791,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.SegmentChanges.definitions",
+    "kind": "method",
+    "layer": 20,
+    "line": 1774,
+    "module": "product",
+    "rules": [],
+    "rust": "product::SegmentChanges::definitions",
+    "scc": 1155
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.summary.key",
+      "strata.substrate.product.text_to_ast"
+    ],
+    "end_line": 411,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.expr_at",
+    "kind": "fn",
+    "layer": 20,
+    "line": 406,
+    "module": "product",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "product::expr_at",
+    "scc": 1156
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.substrate.product.text_to_ast"
+    ],
+    "end_line": 632,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.expressions_of_hold",
+    "kind": "fn",
+    "layer": 20,
+    "line": 627,
+    "module": "product",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "product::expressions_of_hold",
+    "scc": 1157
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.ledger_policy.fields",
+      "strata.kernel.summary.key",
+      "strata.substrate.product.text_to_ast"
+    ],
+    "end_line": 443,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.expressions_of_object",
+    "kind": "fn",
+    "layer": 20,
+    "line": 425,
+    "loops": [
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 427
+      },
+      {
+        "carried": [],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 428
+      },
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 436
+      }
+    ],
+    "module": "product",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "product::expressions_of_object",
+    "scc": 1158
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.substrate.product.text_to_ast"
+    ],
+    "end_line": 451,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.expressions_of_policy",
+    "kind": "fn",
+    "layer": 20,
+    "line": 446,
+    "module": "product",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "product::expressions_of_policy",
+    "scc": 1159
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.substrate.product.text_to_ast"
+    ],
+    "end_line": 459,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.expressions_of_query",
+    "kind": "fn",
+    "layer": 20,
+    "line": 454,
+    "module": "product",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "product::expressions_of_query",
+    "scc": 1160
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.substrate.product.text_to_ast"
+    ],
+    "end_line": 490,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.expressions_of_trigger",
+    "kind": "fn",
+    "layer": 20,
+    "line": 485,
+    "module": "product",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "product::expressions_of_trigger",
+    "scc": 1161
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.transition.transition",
+      "strata.substrate.product.text_to_ast"
+    ],
+    "end_line": 482,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.expressions_of_workflow",
+    "kind": "fn",
+    "layer": 20,
+    "line": 462,
+    "loops": [
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 466
+      },
+      {
+        "carried": [],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 476
+      }
+    ],
+    "module": "product",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "product::expressions_of_workflow",
+    "scc": 1162
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.summary.key",
+      "strata.substrate.product.text_to_ast"
+    ],
+    "end_line": 421,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.exprs_at",
+    "kind": "fn",
+    "layer": 20,
+    "line": 414,
+    "loops": [
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 416
+      }
+    ],
+    "module": "product",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "product::exprs_at",
+    "scc": 1163
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.products.entity",
+      "strata.kernel.segments.changes",
+      "strata.kernel.summary.key",
+      "strata.substrate.product.BundleError.conflict",
+      "strata.substrate.product.BundleError.invalid_bundle",
+      "strata.substrate.product.InstalledRecord.to_kernel",
+      "strata.substrate.product.OwnedEntity.exists_in",
+      "strata.substrate.product.ProductBundle.check_installable",
+      "strata.substrate.product.ProductBundle.check_templates",
+      "strata.substrate.product.ProductBundle.entities",
+      "strata.substrate.product.ProductBundle.schema_changes",
+      "strata.substrate.product.check_platform",
+      "strata.substrate.product.installed_of",
+      "strata.substrate.product.record_of",
+      "strata.substrate.proposal.target",
+      "strata.substrate.stages.entity"
+    ],
+    "end_line": 1976,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.plan_install",
+    "kind": "fn",
+    "layer": 20,
+    "line": 1914,
+    "loops": [
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "return"
+        ],
+        "kind": "for",
+        "line": 1939
+      }
+    ],
+    "module": "product",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "product::plan_install",
+    "scc": 1164
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.append_only.declared",
+      "strata.kernel.composite.key",
+      "strata.kernel.erasure.declared",
+      "strata.kernel.operations.known",
+      "strata.kernel.products.entity",
+      "strata.kernel.segments.changes",
+      "strata.kernel.summary.declared",
+      "strata.kernel.summary.key",
+      "strata.substrate.product.BundleError.conflict",
+      "strata.substrate.product.BundleError.invalid",
+      "strata.substrate.product.BundleError.invalid_bundle",
+      "strata.substrate.product.BundleError.not_found",
+      "strata.substrate.product.InstalledRecord.to_kernel",
+      "strata.substrate.product.OwnedEntity.exists_in",
+      "strata.substrate.product.OwnedEntity.key",
+      "strata.substrate.product.ProductBundle.check_installable",
+      "strata.substrate.product.ProductBundle.check_templates",
+      "strata.substrate.product.ProductBundle.definition_changes",
+      "strata.substrate.product.ProductBundle.entities",
+      "strata.substrate.product.ProductBundle.permissions_of",
+      "strata.substrate.product.ProductBundle.same_in",
+      "strata.substrate.product.check_platform",
+      "strata.substrate.product.installed_of",
+      "strata.substrate.product.product_version_cmp",
+      "strata.substrate.product.record_of",
+      "strata.substrate.product.removals",
+      "strata.substrate.product.residue_changes",
+      "strata.substrate.proposal.target",
+      "strata.substrate.stages.entity"
+    ],
+    "end_line": 2250,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.plan_upgrade",
+    "kind": "fn",
+    "layer": 20,
+    "line": 2124,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "created",
+            "ty": "?"
+          },
+          {
+            "name": "changed",
+            "ty": "?"
+          },
+          {
+            "name": "changes",
+            "ty": "?"
+          },
+          {
+            "name": "residue",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "continue",
+          "return"
+        ],
+        "kind": "for",
+        "line": 2156
+      }
+    ],
+    "module": "product",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "product::plan_upgrade",
+    "scc": 1165
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.segments.targets"
+    ],
+    "end_line": 682,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.ref_value",
+    "kind": "fn",
+    "layer": 20,
+    "line": 673,
+    "module": "project",
+    "rules": [],
+    "rust": "project::ref_value",
+    "scc": 1166
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.rule_reads.setting",
+      "strata.kernel.settings.resolve",
+      "strata.substrate.project.view_settings"
+    ],
+    "end_line": 429,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.resolved_settings",
+    "kind": "fn",
+    "layer": 20,
+    "line": 417,
+    "module": "project",
+    "rules": [],
+    "rust": "project::resolved_settings",
+    "scc": 1167
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.substrate.project.argument_values"
+    ],
+    "end_line": 447,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.section_request_with",
+    "kind": "fn",
+    "layer": 20,
+    "line": 433,
+    "module": "project",
+    "rules": [],
+    "rust": "project::section_request_with",
+    "scc": 1168
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.ledger_policy.fields",
+      "strata.kernel.summary.key",
+      "strata.substrate.product.expr_at",
+      "strata.substrate.product.exprs_at"
+    ],
+    "end_line": 588,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.expressions_of_action",
+    "kind": "fn",
+    "layer": 21,
+    "line": 496,
+    "loops": [
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 500
+      },
+      {
+        "carried": [],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "?",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 518
+      },
+      {
+        "carried": [
+          {
+            "name": "fields",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 544
+      },
+      {
+        "carried": [],
+        "depth": 2,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 546
+      },
+      {
+        "carried": [
+          {
+            "name": "fields",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "?",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 571
+      },
+      {
+        "carried": [],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 583
+      }
+    ],
+    "module": "product",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "product::expressions_of_action",
+    "scc": 1187
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.substrate.project.section_request_with"
+    ],
+    "end_line": 572,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.aggregate_request_with",
+    "kind": "fn",
+    "layer": 21,
+    "line": 553,
+    "module": "project",
+    "rules": [],
+    "rust": "project::aggregate_request_with",
+    "scc": 1188
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.aggregates.plain",
+      "strata.kernel.append_only.declared",
+      "strata.kernel.erasure.declared",
+      "strata.kernel.ledger_policy.fields",
+      "strata.kernel.segments.targets",
+      "strata.kernel.summary.declared",
+      "strata.substrate.plain.to_plain",
+      "strata.substrate.project.ref_value",
+      "strata.substrate.proposal.target"
+    ],
+    "end_line": 731,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.project_record",
+    "kind": "fn",
+    "layer": 21,
+    "line": 684,
+    "module": "project",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "project::project_record",
+    "scc": 1189
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.substrate.project.section_request_with"
+    ],
+    "end_line": 387,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.section_request",
+    "kind": "fn",
+    "layer": 21,
+    "line": 373,
+    "module": "project",
+    "rules": [],
+    "rust": "project::section_request",
+    "scc": 1190
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.query_plan.read_missing",
+      "strata.kernel.read.read"
+    ],
+    "end_line": 106,
+    "file": "crates/substrate/src/view_needs.rs",
+    "id": "strata.substrate.view_needs.read_asking",
+    "kind": "fn",
+    "layer": 21,
+    "line": 92,
+    "module": "view_needs",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "view_needs::read_asking",
+    "scc": 1199
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.substrate.product.expressions_of_action",
+      "strata.substrate.product.text_to_ast"
+    ],
+    "end_line": 603,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.expressions_of_automation",
+    "kind": "fn",
+    "layer": 22,
+    "line": 591,
+    "loops": [
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 596
+      }
+    ],
+    "module": "product",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "product::expressions_of_automation",
+    "scc": 1200
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.substrate.product.expressions_of_action",
+      "strata.substrate.product.text_to_ast"
+    ],
+    "end_line": 624,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.expressions_of_operation",
+    "kind": "fn",
+    "layer": 22,
+    "line": 606,
+    "loops": [
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 608
+      },
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 619
+      }
+    ],
+    "module": "product",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "product::expressions_of_operation",
+    "scc": 1201
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.substrate.project.aggregate_request_with"
+    ],
+    "end_line": 549,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.aggregate_request",
+    "kind": "fn",
+    "layer": 22,
+    "line": 533,
+    "module": "project",
+    "rules": [],
+    "rust": "project::aggregate_request",
+    "scc": 1202
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.kernel.query_plan.resolve",
+      "strata.kernel.settings.resolve",
+      "strata.kernel.state.Record.get",
+      "strata.substrate.markdown.parse",
+      "strata.substrate.markdown.word_count",
+      "strata.substrate.markdown.words",
+      "strata.substrate.project.project_record",
+      "strata.substrate.theme.resolve"
+    ],
+    "end_line": 817,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.project_row",
+    "kind": "fn",
+    "layer": 22,
+    "line": 733,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "refs",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 744
+      },
+      {
+        "carried": [
+          {
+            "name": "words",
+            "ty": "?"
+          },
+          {
+            "name": "blocks",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 801
+      }
+    ],
+    "module": "project",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "project::project_row",
+    "scc": 1203
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.read.read_needs"
+    ],
+    "end_line": 37,
+    "file": "crates/substrate/src/view_needs.rs",
+    "id": "strata.substrate.view_needs.initial_needs",
+    "kind": "fn",
+    "layer": 22,
+    "line": 27,
+    "module": "view_needs",
+    "rules": [
+      "alias-expanded",
+      "fn-trait-as-arrow"
+    ],
+    "rust": "view_needs::initial_needs",
+    "scc": 1206
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.expr.missing",
+      "strata.kernel.read.read_needs",
+      "strata.kernel.state.Coverage.covers",
+      "strata.substrate.project.included_refs",
+      "strata.substrate.project.section_order",
+      "strata.substrate.proposal.target",
+      "strata.substrate.view_needs.read_asking"
+    ],
+    "end_line": 87,
+    "file": "crates/substrate/src/view_needs.rs",
+    "id": "strata.substrate.view_needs.view_reads",
+    "kind": "fn",
+    "layer": 22,
+    "line": 42,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "done",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?",
+          "return"
+        ],
+        "kind": "for",
+        "line": 63
+      },
+      {
+        "carried": [],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "?",
+          "return"
+        ],
+        "kind": "for",
+        "line": 71
+      }
+    ],
+    "module": "view_needs",
+    "rules": [
+      "alias-expanded",
+      "fn-trait-as-arrow",
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "view_needs::view_reads",
+    "scc": 1207
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.substrate.product.parse_list"
+    ],
+    "deps": [
+      "strata.substrate.product.expressions_of_automation",
+      "strata.substrate.product.expressions_of_operation",
+      "strata.substrate.product.expressions_of_trigger"
+    ],
+    "end_line": 747,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.read_definitions",
+    "kind": "fn",
+    "layer": 23,
+    "line": 722,
+    "module": "product",
+    "rules": [
+      "alias-expanded",
+      "mut-threading"
+    ],
+    "rust": "product::read_definitions",
+    "scc": 1208
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.rule_reads.setting",
+      "strata.substrate.project.People.new",
+      "strata.substrate.project.project_aggregate",
+      "strata.substrate.project.project_row"
+    ],
+    "end_line": 895,
+    "file": "crates/substrate/src/project.rs",
+    "id": "strata.substrate.project.project",
+    "kind": "fn",
+    "layer": 23,
+    "line": 826,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "sections",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 829
+      }
+    ],
+    "module": "project",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "project::project",
+    "scc": 1209
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.substrate.product.parse_list"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.declared_types.lookup",
+      "strata.kernel.model_core.tenant_rule_language.parse",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.segments.changes",
+      "strata.kernel.summary.key",
+      "strata.substrate.bundle.AggregateSpec.def",
+      "strata.substrate.bundle.PermissionSpec.permission",
+      "strata.substrate.bundle.optional",
+      "strata.substrate.bundle.parse_action",
+      "strata.substrate.bundle.parse_arg",
+      "strata.substrate.bundle.parse_type",
+      "strata.substrate.markdown.parse",
+      "strata.substrate.product.read_definitions",
+      "strata.substrate.product.read_settings",
+      "strata.substrate.proposal.parse",
+      "strata.substrate.theme.setting_def"
+    ],
+    "end_line": 787,
+    "file": "crates/substrate/src/bundle.rs",
+    "id": "strata.substrate.bundle.Bundle.schema_changes",
+    "kind": "method",
+    "layer": 24,
+    "line": 470,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "changes",
+            "ty": "array(adt(strata.types.SchemaChange, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 472
+      },
+      {
+        "carried": [
+          {
+            "name": "changes",
+            "ty": "array(adt(strata.types.SchemaChange, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 488
+      },
+      {
+        "carried": [
+          {
+            "name": "changes",
+            "ty": "array(adt(strata.types.SchemaChange, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?",
+          "return"
+        ],
+        "kind": "for",
+        "line": 494
+      },
+      {
+        "carried": [
+          {
+            "name": "changes",
+            "ty": "array(adt(strata.types.SchemaChange, []))"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "?",
+          "return"
+        ],
+        "kind": "for",
+        "line": 495
+      },
+      {
+        "carried": [
+          {
+            "name": "changes",
+            "ty": "array(adt(strata.types.SchemaChange, []))"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 525
+      },
+      {
+        "carried": [
+          {
+            "name": "changes",
+            "ty": "array(adt(strata.types.SchemaChange, []))"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 536
+      },
+      {
+        "carried": [
+          {
+            "name": "changes",
+            "ty": "array(adt(strata.types.SchemaChange, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 582
+      },
+      {
+        "carried": [
+          {
+            "name": "transitions",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 584
+      },
+      {
+        "carried": [
+          {
+            "name": "set",
+            "ty": "?"
+          }
+        ],
+        "depth": 2,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 587
+      },
+      {
+        "carried": [
+          {
+            "name": "changes",
+            "ty": "array(adt(strata.types.SchemaChange, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 609
+      },
+      {
+        "carried": [
+          {
+            "name": "changes",
+            "ty": "array(adt(strata.types.SchemaChange, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 640
+      },
+      {
+        "carried": [
+          {
+            "name": "changes",
+            "ty": "array(adt(strata.types.SchemaChange, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 675
+      },
+      {
+        "carried": [
+          {
+            "name": "sections",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 677
+      },
+      {
+        "carried": [
+          {
+            "name": "args",
+            "ty": "?"
+          }
+        ],
+        "depth": 2,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 679
+      },
+      {
+        "carried": [
+          {
+            "name": "params",
+            "ty": "?"
+          }
+        ],
+        "depth": 2,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 691
+      }
+    ],
+    "module": "bundle",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "bundle::Bundle::schema_changes",
+    "scc": 1211
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.substrate.product.parse_list",
+      "strata.substrate.product.parse_map"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.erasure.holds",
+      "strata.kernel.expr.holds",
+      "strata.kernel.holds.text",
+      "strata.kernel.ledger.holds",
+      "strata.kernel.model_core.tenant_rule_language.holds",
+      "strata.kernel.model_core.tenant_rule_language.parse",
+      "strata.kernel.operations.known",
+      "strata.kernel.summary.key",
+      "strata.kernel.templates.tokens",
+      "strata.substrate.markdown.parse",
+      "strata.substrate.product.BUILT_SECTIONS",
+      "strata.substrate.product.BUNDLE_MEMBERS",
+      "strata.substrate.product.BundleError.invalid_bundle",
+      "strata.substrate.product.expressions_of_hold",
+      "strata.substrate.product.expressions_of_object",
+      "strata.substrate.product.expressions_of_policy",
+      "strata.substrate.product.expressions_of_query",
+      "strata.substrate.product.expressions_of_workflow",
+      "strata.substrate.product.is_product_id",
+      "strata.substrate.product.parse_role_permissions",
+      "strata.substrate.product.read_declarations",
+      "strata.substrate.product.read_definitions",
+      "strata.substrate.product.read_event_kinds",
+      "strata.substrate.proposal.parse"
+    ],
+    "end_line": 1054,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.ProductBundle.from_json",
+    "kind": "method",
+    "layer": 24,
+    "line": 899,
+    "loops": [
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "return"
+        ],
+        "kind": "for",
+        "line": 906
+      },
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "return"
+        ],
+        "kind": "for",
+        "line": 939
+      },
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "return"
+        ],
+        "kind": "for",
+        "line": 994
+      }
+    ],
+    "module": "product",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "product::ProductBundle::from_json",
+    "scc": 1212
+  }
+]

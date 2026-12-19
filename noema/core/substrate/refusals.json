@@ -1,0 +1,922 @@
+[
+  {
+    "class": "fnmut",
+    "construct": "fn",
+    "file": "crates/substrate/src/bundle.rs",
+    "item": "strata.substrate.bundle.install",
+    "line": 810,
+    "reason": "an `dyn-trait` FnMut closure (mutable captured state)"
+  },
+  {
+    "class": "generic-structural-bound",
+    "construct": "fn",
+    "file": "crates/substrate/src/product.rs",
+    "item": "strata.substrate.product.parse_map",
+    "line": 637,
+    "reason": "`K: Ord` needs an eq/cmp dictionary argument"
+  },
+  {
+    "class": "generic-structural-bound",
+    "construct": "fn",
+    "file": "crates/substrate/src/product.rs",
+    "item": "strata.substrate.product.parse_list",
+    "line": 673,
+    "reason": "`K: Ord` needs an eq/cmp dictionary argument"
+  },
+  {
+    "class": "fnmut",
+    "construct": "fn",
+    "file": "crates/substrate/src/product.rs",
+    "item": "strata.substrate.product.run_planned",
+    "line": 2311,
+    "reason": "an `dyn-trait` FnMut closure (mutable captured state)"
+  },
+  {
+    "class": "fnmut",
+    "construct": "fn",
+    "file": "crates/substrate/src/product.rs",
+    "item": "strata.substrate.product.install_product",
+    "line": 2364,
+    "reason": "an `dyn-trait` FnMut closure (mutable captured state)"
+  },
+  {
+    "class": "fnmut",
+    "construct": "fn",
+    "file": "crates/substrate/src/product.rs",
+    "item": "strata.substrate.product.upgrade_product",
+    "line": 2375,
+    "reason": "an `dyn-trait` FnMut closure (mutable captured state)"
+  },
+  {
+    "class": "fnmut",
+    "construct": "fn",
+    "file": "crates/substrate/src/product.rs",
+    "item": "strata.substrate.product.remove_product",
+    "line": 2385,
+    "reason": "an `dyn-trait` FnMut closure (mutable captured state)"
+  },
+  {
+    "class": "fnmut",
+    "construct": "fn",
+    "file": "crates/substrate/src/staged.rs",
+    "item": "strata.substrate.staged.run",
+    "line": 164,
+    "reason": "an `dyn-trait` FnMut closure (mutable captured state)"
+  },
+  {
+    "class": "fnmut",
+    "construct": "fn",
+    "file": "crates/substrate/src/staged.rs",
+    "item": "strata.substrate.staged.check_remaining",
+    "line": 212,
+    "reason": "an `dyn-trait` FnMut closure (mutable captured state)"
+  },
+  {
+    "class": "generic-trait-bound",
+    "construct": "fn",
+    "file": "crates/substrate/src/staged.rs",
+    "item": "strata.substrate.staged.run_planned_staged",
+    "line": 428,
+    "reason": "`E: std :: fmt :: Display` (a trait dictionary)"
+  },
+  {
+    "class": "generic-structural-bound",
+    "construct": "fn",
+    "file": "crates/substrate/src/subscribe.rs",
+    "item": "strata.substrate.subscribe.tidy",
+    "line": 108,
+    "reason": "`T: Ord` needs an eq/cmp dictionary argument"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.affordance.RowAction",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.AggregateSpec",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.Bundle",
+    "line": 0,
+    "reason": "strata.types.Json has no debug function"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.Bundle",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.ConstraintSpec",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.FieldSpec",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.FollowUp",
+    "line": 0,
+    "reason": "strata.types.Json has no debug function"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.FollowUp",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.InstallError",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.MemberSpec",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.ObjectSpec",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.PermissionSpec",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.PolicySpec",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.QuerySpec",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.RecordSpec",
+    "line": 0,
+    "reason": "strata.types.Json has no debug function"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.RecordSpec",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.RoleSpec",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.RowLookupSpec",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.SectionSpec",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.TeamSpec",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.TransitionSpec",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.TreeSpec",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.UniqueSpec",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.ViewSpec",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.bundle.WorkflowSpec",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.product.BundleError",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.product.BundleErrorKind",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.product.Planned",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.product.ProductBundle",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.product.ProductChange",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.product.ProductInstall",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.product.ProductInstallError",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.substrate.product.ProductTarget",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.product.ProductTarget",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.product.SegmentChanges",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.product.Unbuilt",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.substrate.project.People",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.project.People",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.project.PersonInfo",
+    "line": 0,
+    "reason": "the serde attributes skip_serializing_if"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.project.SectionData",
+    "line": 0,
+    "reason": "the serde attributes skip_serializing_if"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.substrate.project.ViewData",
+    "line": 0,
+    "reason": "strata.types.Json has no debug function"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.project.ViewData",
+    "line": 0,
+    "reason": "the serde attributes skip_serializing_if"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.staged.AbandonBy",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.staged.Approval",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.staged.Authority",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.staged.JobState",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.staged.Notice",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.staged.StagedError",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.staged.StagedJob",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.staged.StagingPolicy",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.staged.StepFailure",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.substrate.stages.Candidate",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.stages.Candidate",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.stages.Stage",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.stages.StageCounts",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.stages.StagePlan",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.theme.Theme",
+    "line": 0,
+    "reason": "the serde attributes skip_serializing_if"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.substrate.ui.Definition",
+    "line": 0,
+    "reason": "strata.types.Json has no debug function"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.substrate.ui.Kept",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.ui.Kept",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.substrate.ui.Narrow",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.ui.Narrow",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.substrate.ui.Viewer",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.substrate.ui.Viewer",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.AboutPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.ArticlePageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.AuthorPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.AuthorRow",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.AuthorsPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.CategoryRow",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.DeskPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.EditArticlePageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.EvalError",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.FrontPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.IdentityAssertion",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.IdentityAssertion",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.JsonNumber",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.JsonNumber",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.MarkdownFold",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.MarkdownFold",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.MarkdownSummary",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.MarkdownSummary",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.Mutation",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.Mutation",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.NewArticlePageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.PlainJson",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.PlainJson",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.PostRow",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.PublicationRow",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.SearchPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.Secret",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.Secret",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.SessionRecord",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.SessionRecord",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.SessionView",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.SessionView",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.Shape",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.SitePageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.SpendEntry",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.SpendEntry",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.TopicPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.TopicsPageData",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-debug",
+    "construct": "Debug",
+    "file": "noema/spec",
+    "item": "strata.types.WrappedSecret",
+    "line": 0,
+    "reason": "its Rust declaration derives no Debug"
+  },
+  {
+    "class": "no-json",
+    "construct": "Serialize",
+    "file": "noema/spec",
+    "item": "strata.types.WrappedSecret",
+    "line": 0,
+    "reason": "its Rust declaration derives no Serialize"
+  }
+]

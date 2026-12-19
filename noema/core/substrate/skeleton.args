@@ -1,0 +1,1 @@
+--with-crate strata_kernel=crates/kernel=strata.kernel=noema/core/kernel --with-module strata_model_core::tenant_rule_language=crates/model-core/src/tenant_rule_language.rs@strata_kernel

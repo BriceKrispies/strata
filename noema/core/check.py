@@ -85,11 +85,12 @@ def spec_store(nl):
 
 
 def locate(out, combined, starts, crate):
-    """Rewrite `<combined file>:LINE:COL` positions as `noema/core/<crate>/<file>.nl:LINE:COL`."""
+    """Rewrite `<combined file>:LINE:COL` positions as `noema/core/<crate>/<file>.nl:LINE:COL` (a
+    dependency's file under its own crate's directory)."""
     def one(m):
         n = int(m.group(1))
         first, name = max((s for s in starts if s[0] <= n), default=(1, "?"))
-        return f"noema/core/{crate}/{name}:{n - first + 1}:{m.group(2)}"
+        return f"noema/core/{name}:{n - first + 1}:{m.group(2)}"
     return re.sub(re.escape(combined) + r":(\d+):(\d+)", one, out)
 
 
@@ -125,6 +126,27 @@ def quoted_variables(name, text):
     return found
 
 
+def dependency_files(crate):
+    """The `.nl` files of the crates `crate` depends on (rule dependency-crate): each
+    `--with-crate NAME=DIR=PREFIX=NLDIR` in `noema/core/<crate>/skeleton.args`, NLDIR relative to the
+    repository root. A dependent crate is checked and evaluated together with them."""
+    args = HERE / crate / "skeleton.args"
+    if not args.exists():
+        return []
+    words = args.read_text(encoding="utf-8").split()
+    out = []
+    for i, w in enumerate(words[:-1]):
+        if w == "--with-crate":
+            nl_dir = HERE.parent.parent / words[i + 1].split("=")[3]
+            out += sorted(nl_dir.glob("*.nl"))
+    return out
+
+
+def own_prefix(crate):
+    """The prefix of a crate's own definitions: `strata.<crate>.`."""
+    return f"strata.{crate}."
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("crate", help="the directory under noema/core, e.g. kernel")
@@ -134,9 +156,10 @@ def main(argv=None):
     args = ap.parse_args(argv)
     nl = noema_lang(args.nl)
     core = HERE / args.crate
-    files = sorted(core.glob("*.nl"))
-    if not files:
+    own_files = sorted(core.glob("*.nl"))
+    if not own_files:
         sys.exit(f"check: no .nl files in {core}")
+    files = dependency_files(args.crate) + own_files
     db = spec_store(nl)
     with tempfile.TemporaryDirectory() as td:
         td = pathlib.Path(td)
@@ -146,7 +169,7 @@ def main(argv=None):
         # Line where each file starts in the combined text, to report positions in the source file.
         starts, line = [], 1
         for f, text in zip(files, texts):
-            starts.append((line, f.name))
+            starts.append((line, f.relative_to(HERE).as_posix()))
             line += text.count("\n") + 1
         work_db = td / "check.db"
         shutil.copyfile(db, work_db)
@@ -154,9 +177,10 @@ def main(argv=None):
     out = locate(r.stdout + r.stderr, str(combined), starts, args.crate)
     m = re.search(r"kernel preview: (\d+) problems", out)
     problems = int(m.group(1)) if m else None
-    holes = re.findall(r"([\w.]+) \[hole:([^\]]*)\]", out)
+    # A dependency's holes are its own crate's to fill.
+    holes = [h for h in re.findall(r"([\w.]+) \[hole:([^\]]*)\]", out) if h[0].startswith(own_prefix(args.crate))]
     refused = [line for line in out.splitlines() if line.startswith("REFUSED")]
-    quoted = [q for f, text in zip(files, texts) for q in quoted_variables(f.name, text)]
+    quoted = [q for f, text in zip(files, texts) if f in own_files for q in quoted_variables(f.name, text)]
     for line in quoted:
         print(line)
     for line in refused:
@@ -176,7 +200,7 @@ def main(argv=None):
                 print(f"hole {d} ({where})")
     left = len(holes)
     ok = r.returncode == 0 and problems == 0 and not quoted
-    print(f"check {args.crate}: {len(files)} files, {left} holes left, "
+    print(f"check {args.crate}: {len(own_files)} files, {left} holes left, "
           f"{'kernel problems ' + str(problems) if problems is not None else 'not read'}: {'PASS' if ok else 'FAIL'}")
     return 0 if ok else 1
 

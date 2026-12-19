@@ -1,0 +1,14 @@
+module strata.substrate.view_needs.
+
+def $initial_needs :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.ViewDef, []), [], arrow(arrow(adt(strata.types.ViewSection, []), [], arrow(map(str, option(adt(strata.types.Record, []))), [], adt(strata.types.ReadRequest, []))), [], array(adt(strata.types.StateNeed, []))))).
+$initial_needs(Schema, Def, RequestOf) := hole(array(adt(strata.types.StateNeed, [])), "crates/substrate/src/view_needs.rs:27").
+note $initial_needs :: doc("rust crates/substrate/src/view_needs.rs:27-37 view_needs::initial_needs [rules: alias-expanded, fn-trait-as-arrow] -- What the sections ask for before anything is read: each section's request with no earlier rows.").
+
+def $read_asking :: arrow(adt(strata.types.State, []), [], arrow(adt(strata.types.ReadRequest, []), [], arrow(adt(strata.types.Context, []), [], arrow(array(adt(strata.types.StateNeed, [])), [], tuple(adt(strata.types.Result, [adt(strata.types.ReadResult, []), adt(strata.types.DomainError, [])]), array(adt(strata.types.StateNeed, []))))))).
+$read_asking(State, Request, Ctx, Asked) := hole(tuple(adt(strata.types.Result, [adt(strata.types.ReadResult, []), adt(strata.types.DomainError, [])]), array(adt(strata.types.StateNeed, []))), "crates/substrate/src/view_needs.rs:92").
+note $read_asking :: doc("rust crates/substrate/src/view_needs.rs:92-106 view_needs::read_asking [rules: mut-threading] -- A read of the view; when the snapshot lacks state, every need the kernel can name at once (each record the examined rows refer to, and the page the read stopped at) goes to `asked`, so the store loop loads exactly those records and not their object type (KRN-2922).").
+
+def $view_reads :: arrow(adt(strata.types.State, []), [], arrow(adt(strata.types.Context, []), [], arrow(adt(strata.types.ViewDef, []), [], arrow(arrow(adt(strata.types.ViewSection, []), [], arrow(map(str, option(adt(strata.types.Record, []))), [], adt(strata.types.ReadRequest, []))), [], arrow(array(adt(strata.types.StateNeed, [])), [], tuple(adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])]), array(adt(strata.types.StateNeed, [])))))))).
+$view_reads(State, Ctx, Def, RequestOf, Asked) := hole(tuple(adt(strata.types.Result, [unit, adt(strata.types.DomainError, [])]), array(adt(strata.types.StateNeed, []))), "crates/substrate/src/view_needs.rs:42").
+note $view_reads :: doc("rust crates/substrate/src/view_needs.rs:42-87 view_needs::view_reads [rules: alias-expanded, fn-trait-as-arrow, loop-as-recursion, mut-threading] [loops: L63 for carries done: ?; exits exhausted, ?, return | L71 for (nested 1) carries nothing; exits exhausted, ?, return] -- Run every read of the view against `state`, as the view handler does. When a read needs state the snapshot does not cover, its needs go to `asked` and the run stops there; a read the kernel refuses is the error.").
+

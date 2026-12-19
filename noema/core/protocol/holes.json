@@ -1,0 +1,219 @@
+[
+  {
+    "deps": [],
+    "end_line": 82,
+    "file": "crates/protocol/src/api.rs",
+    "id": "strata.protocol.api.ErrorCode.status",
+    "kind": "method",
+    "layer": 0,
+    "line": 71,
+    "module": "api",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "api::ErrorCode::status",
+    "scc": 0
+  },
+  {
+    "deps": [],
+    "end_line": 54,
+    "file": "crates/protocol/src/api.rs",
+    "id": "strata.protocol.api.valid_correlation",
+    "kind": "fn",
+    "layer": 0,
+    "line": 48,
+    "module": "api",
+    "rules": [],
+    "rust": "api::valid_correlation",
+    "scc": 11
+  },
+  {
+    "deps": [],
+    "end_line": 99,
+    "file": "crates/protocol/src/log.rs",
+    "id": "strata.protocol.log.Level.name",
+    "kind": "method",
+    "layer": 0,
+    "line": 92,
+    "module": "log",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "log::Level::name",
+    "scc": 12
+  },
+  {
+    "deps": [],
+    "end_line": 106,
+    "file": "crates/protocol/src/log.rs",
+    "id": "strata.protocol.log.now_ms",
+    "kind": "fn",
+    "layer": 0,
+    "line": 102,
+    "module": "log",
+    "rules": [],
+    "rust": "log::now_ms",
+    "scc": 13
+  },
+  {
+    "blocked_by": [
+      "strata.protocol.log.STDOUT_SERVICE"
+    ],
+    "deps": [],
+    "end_line": 25,
+    "file": "crates/protocol/src/log.rs",
+    "id": "strata.protocol.log.use_stdout",
+    "kind": "fn",
+    "layer": 0,
+    "line": 23,
+    "module": "log",
+    "rules": [],
+    "rust": "log::use_stdout",
+    "scc": 14
+  },
+  {
+    "blocked_by": [
+      "strata.protocol.log.STDOUT_SERVICE",
+      "strata.protocol.log.write_stdout_line"
+    ],
+    "deps": [
+      "strata.kernel.world.SnapshotSource.load"
+    ],
+    "end_line": 46,
+    "file": "crates/protocol/src/log.rs",
+    "id": "strata.protocol.log.emit_line",
+    "kind": "fn",
+    "layer": 1,
+    "line": 37,
+    "module": "log",
+    "rules": [],
+    "rust": "log::emit_line",
+    "scc": 492
+  },
+  {
+    "blocked_by": [
+      "strata.protocol.log.STDOUT_SERVICE",
+      "strata.protocol.log.write_stdout_line"
+    ],
+    "deps": [
+      "strata.kernel.ledger_policy.fields",
+      "strata.protocol.log.Level.name",
+      "strata.protocol.log.emit_line",
+      "strata.protocol.log.now_ms"
+    ],
+    "end_line": 129,
+    "file": "crates/protocol/src/log.rs",
+    "id": "strata.protocol.log.Logger.log",
+    "kind": "method",
+    "layer": 3,
+    "line": 116,
+    "module": "log",
+    "rules": [],
+    "rust": "log::Logger::log",
+    "scc": 763
+  },
+  {
+    "blocked_by": [
+      "strata.protocol.log.STDOUT_SERVICE",
+      "strata.protocol.log.write_stdout_line"
+    ],
+    "deps": [
+      "strata.kernel.ledger_policy.fields",
+      "strata.protocol.log.Logger.log"
+    ],
+    "end_line": 141,
+    "file": "crates/protocol/src/log.rs",
+    "id": "strata.protocol.log.Logger.error",
+    "kind": "method",
+    "layer": 4,
+    "line": 139,
+    "module": "log",
+    "rules": [],
+    "rust": "log::Logger::error",
+    "scc": 825
+  },
+  {
+    "blocked_by": [
+      "strata.protocol.log.STDOUT_SERVICE",
+      "strata.protocol.log.write_stdout_line"
+    ],
+    "deps": [
+      "strata.kernel.ledger_policy.fields",
+      "strata.protocol.log.Logger.log"
+    ],
+    "end_line": 133,
+    "file": "crates/protocol/src/log.rs",
+    "id": "strata.protocol.log.Logger.info",
+    "kind": "method",
+    "layer": 4,
+    "line": 131,
+    "module": "log",
+    "rules": [],
+    "rust": "log::Logger::info",
+    "scc": 826
+  },
+  {
+    "blocked_by": [
+      "strata.protocol.log.STDOUT_SERVICE",
+      "strata.protocol.log.write_stdout_line"
+    ],
+    "deps": [
+      "strata.kernel.ledger_policy.fields",
+      "strata.protocol.log.Logger.log"
+    ],
+    "end_line": 137,
+    "file": "crates/protocol/src/log.rs",
+    "id": "strata.protocol.log.Logger.warn",
+    "kind": "method",
+    "layer": 4,
+    "line": 135,
+    "module": "log",
+    "rules": [],
+    "rust": "log::Logger::warn",
+    "scc": 827
+  },
+  {
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.summary.key",
+      "strata.protocol.api.MAX_IDEMPOTENCY_KEY"
+    ],
+    "end_line": 44,
+    "file": "crates/protocol/src/api.rs",
+    "id": "strata.protocol.api.valid_idempotency_key",
+    "kind": "fn",
+    "layer": 9,
+    "line": 40,
+    "module": "api",
+    "rules": [],
+    "rust": "api::valid_idempotency_key",
+    "scc": 912
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from"
+    ],
+    "deps": [
+      "strata.kernel.aggregates.run",
+      "strata.kernel.declared_types.names",
+      "strata.kernel.holds.names",
+      "strata.kernel.search.run",
+      "strata.kernel.segment_flow.detail",
+      "strata.kernel.triggers.detail",
+      "strata.protocol.ws.MAX_FRAME"
+    ],
+    "end_line": 206,
+    "file": "crates/protocol/src/ws.rs",
+    "id": "strata.protocol.ws.parse_client",
+    "kind": "fn",
+    "layer": 19,
+    "line": 162,
+    "module": "ws",
+    "rules": [],
+    "rust": "ws::parse_client",
+    "scc": 1181
+  }
+]

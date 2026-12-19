@@ -40,8 +40,22 @@ struct Args {
     out: PathBuf,
     crate_label: String,
     instrument: Option<PathBuf>,
-    /// Modules of other crates read with this one (`--with-module strata_model_core::x=FILE`).
-    with_modules: Vec<(String, PathBuf)>,
+    /// Modules of other crates read with this one (`--with-module strata_model_core::x=FILE`), and the
+    /// dependency crate that reads them (`=FILE@strata_kernel`), if it is not this one.
+    with_modules: Vec<(String, PathBuf, Option<String>)>,
+    /// Dependency crates (rule `dependency-crate`): `--with-crate NAME=DIR=PREFIX=NLDIR`. Their types and
+    /// functions are resolved as the dependency's own translation names them (`PREFIX.<module>.<item>`),
+    /// and nothing of theirs is written. NLDIR holds the dependency's generated `.nl` files (its
+    /// Debug and JSON printers are called, not written again).
+    with_crates: Vec<WithCrate>,
+}
+
+#[derive(Clone)]
+struct WithCrate {
+    name: String,
+    dir: PathBuf,
+    prefix: String,
+    nl_dir: PathBuf,
 }
 
 fn parse_args() -> Args {
@@ -52,6 +66,7 @@ fn parse_args() -> Args {
     let mut label = None;
     let mut instrument = None;
     let mut with_modules = Vec::new();
+    let mut with_crates = Vec::new();
     let mut it = std::env::args().skip(1);
     while let Some(a) = it.next() {
         let mut val = || it.next().unwrap_or_else(|| die(&format!("{a} needs a value")));
@@ -64,8 +79,20 @@ fn parse_args() -> Args {
             "--instrument" => instrument = Some(PathBuf::from(val())),
             "--with-module" => {
                 let v = val();
-                let (path, file) = v.split_once('=').unwrap_or_else(|| die("--with-module takes CRATE::MODULE=FILE"));
-                with_modules.push((path.to_string(), PathBuf::from(file)));
+                let (path, file) = v.split_once('=').unwrap_or_else(|| die("--with-module takes CRATE::MODULE=FILE[@DEPENDENCY]"));
+                let (file, owner) = match file.split_once('@') {
+                    Some((f, o)) => (f, Some(o.to_string())),
+                    None => (file, None),
+                };
+                with_modules.push((path.to_string(), PathBuf::from(file), owner));
+            }
+            "--with-crate" => {
+                let v = val();
+                let parts: Vec<&str> = v.split('=').collect();
+                let [name, dir, prefix, nl_dir] = parts[..] else {
+                    die("--with-crate takes NAME=DIR=PREFIX=NLDIR (e.g. strata_kernel=crates/kernel=strata.kernel=noema/core/kernel)")
+                };
+                with_crates.push(WithCrate { name: name.into(), dir: dir.into(), prefix: prefix.into(), nl_dir: nl_dir.into() });
             }
             "-h" | "--help" => {
                 println!("strata-nl-skeleton --crate DIR --spec DIR --module-prefix PREFIX --out DIR [--crate-label NAME]");
@@ -86,6 +113,7 @@ fn parse_args() -> Args {
         crate_label,
         instrument,
         with_modules,
+        with_crates,
     }
 }
 
@@ -475,6 +503,16 @@ struct Ctx<'a> {
     /// Per trait name: its impls in the crate (module, self type, associated types), for rule
     /// single-impl-bound.
     trait_impls: BTreeMap<String, Vec<(String, syn::Type, Vec<(String, syn::Type)>)>>,
+    /// Dependency crates (rule dependency-crate): the local root their modules are read under (the
+    /// crate's name, `strata_kernel`) -> the prefix of their own translation (`strata.kernel`).
+    foreign: BTreeMap<String, String>,
+}
+
+impl Ctx<'_> {
+    /// The dependency crate a module of this run belongs to, if any: (local root, its prefix).
+    fn foreign_of(&self, module: &str) -> Option<(&String, &String)> {
+        self.foreign.iter().find(|(root, _)| module == root.as_str() || module.starts_with(&format!("{root}::")))
+    }
 }
 
 /// What a type name resolves to.
@@ -507,6 +545,10 @@ fn refuse(class: &'static str, reason: impl Into<String>) -> Refuse {
 
 impl<'a> Ctx<'a> {
     fn module_id(&self, module: &str) -> String {
+        if let Some((root, prefix)) = self.foreign_of(module) {
+            let rest = &module[root.len()..];
+            return format!("{prefix}{}", rest.replace("::", "."));
+        }
         if module.is_empty() {
             self.prefix.clone()
         } else {
@@ -519,23 +561,34 @@ impl<'a> Ctx<'a> {
     /// into its crate's.
     fn absolute(&self, module: &str, segs: &[String]) -> Vec<String> {
         let mut p = self.absolute_raw(module, segs);
-        if p.first().map(String::as_str) == Some("crate") {
-            for (ext, local) in &self.extern_mods {
-                if module == local || module.starts_with(&format!("{local}::")) {
-                    let krate = ext.split("::").next().unwrap().to_string();
-                    p[0] = krate;
-                    break;
-                }
+        // Only a `crate::` the source wrote names the other crate's root; a relative path
+        // (`self::x`, `state::Record`) is already resolved below the module's local path.
+        if segs.first().map(String::as_str) == Some("crate") {
+            // The innermost module read from another crate that holds `module` (a dependency crate
+            // holds the modules it reads in turn: `strata_kernel::model_core::tenant_rule_language`).
+            let owner = self
+                .extern_mods
+                .iter()
+                .filter(|(_, local)| module == local.as_str() || module.starts_with(&format!("{local}::")))
+                .max_by_key(|(_, local)| local.len());
+            if let Some((ext, _)) = owner {
+                p[0] = ext.split("::").next().unwrap().to_string();
             }
         }
-        for (ext, local) in &self.extern_mods {
-            let e: Vec<&str> = ext.split("::").collect();
-            if p.len() >= e.len() && p.iter().zip(&e).all(|(a, b)| a == b) {
-                let mut out = vec!["crate".to_string()];
-                out.extend(local.split("::").map(String::from));
-                out.extend(p[e.len()..].iter().cloned());
-                return out;
-            }
+        let hit = self
+            .extern_mods
+            .iter()
+            .filter(|(ext, _)| {
+                let e: Vec<&str> = ext.split("::").collect();
+                p.len() >= e.len() && p.iter().zip(&e).all(|(a, b)| a == b)
+            })
+            .max_by_key(|(ext, _)| ext.len());
+        if let Some((ext, local)) = hit {
+            let n = ext.split("::").count();
+            let mut out = vec!["crate".to_string()];
+            out.extend(local.split("::").map(String::from));
+            out.extend(p[n..].iter().cloned());
+            return out;
         }
         p
     }
@@ -2136,9 +2189,29 @@ fn main() {
     // (its shape still feeds debug.nl and json.nl).
     let mut extern_mods: BTreeMap<String, String> = BTreeMap::new();
     let mut set_aside: Vec<syn::Item> = Vec::new();
-    for (path, file) in &args.with_modules {
-        // `strata_model_core::tenant_rule_language` is read as `model_core::tenant_rule_language`.
-        let local = path.strip_prefix("strata_").unwrap_or(path).to_string();
+    // Dependency crates (rule dependency-crate): read whole under their name, so that their types and
+    // functions resolve; `module_id` gives them their own translation's prefix, and nothing of theirs
+    // is written.
+    let mut foreign: BTreeMap<String, String> = BTreeMap::new();
+    for w in &args.with_crates {
+        extern_mods.insert(w.name.clone(), w.name.clone());
+        foreign.insert(w.name.clone(), w.prefix.clone());
+        let mut loaded = Vec::new();
+        let root = w.dir.join("src/lib.rs");
+        load_file(&w.dir, &root, &w.name, &mut loaded);
+        for mut m in loaded {
+            m.file = format!("../{}/{}", w.dir.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default(), m.file);
+            modules.push(m);
+        }
+    }
+    for (path, file, owner) in &args.with_modules {
+        // `strata_model_core::tenant_rule_language` is read as `model_core::tenant_rule_language`, or,
+        // for a dependency crate that reads it, below that crate (`strata_kernel::model_core::..`).
+        let own = path.strip_prefix("strata_").unwrap_or(path).to_string();
+        let local = match owner {
+            Some(o) => format!("{o}::{own}"),
+            None => own,
+        };
         extern_mods.insert(path.clone(), local.clone());
         // Below the crate directory through `..`, so its label is the file's own path.
         let file = match args.crate_dir.parent().and_then(|par| file.strip_prefix(par).ok()) {
@@ -2174,6 +2247,7 @@ fn main() {
         extern_mods: extern_mods.clone(),
         record_traits: BTreeMap::new(),
         trait_impls: BTreeMap::new(),
+        foreign: foreign.clone(),
     };
     for m in &modules {
         ctx.imports.entry(m.rust_path.clone()).or_default();
@@ -2749,7 +2823,15 @@ fn main() {
                     out.extend(v.iter().copied());
                     continue;
                 }
-                // module::function
+                // module::function, resolved as a `use` path is (a dependency crate's module included).
+                let abs = ctx.absolute(&d.module, &p[..p.len() - 1]);
+                if abs.first().map(String::as_str) == Some("crate") {
+                    let want = format!("{}.{}", ctx.module_id(&abs[1..].join("::")), last);
+                    if let Some(&j) = index.get(&want) {
+                        out.insert(j);
+                        continue;
+                    }
+                }
                 let modpath = p[..p.len() - 1].iter().filter(|s| *s != "crate" && *s != "self" && *s != "super").cloned().collect::<Vec<_>>().join(".");
                 let want = format!("{}.{}.{}", args.prefix, modpath, last);
                 if let Some(&j) = index.get(&want) {
@@ -2765,6 +2847,16 @@ fn main() {
                     blocked_by[i].insert(owned);
                     continue;
                 }
+            } else if let Some(j) = ctx
+                .imports
+                .get(&d.module)
+                .and_then(|m| m.get(last))
+                .filter(|path| path.first().map(String::as_str) == Some("crate") && path.len() >= 2)
+                .and_then(|path| index.get(&format!("{}.{}", ctx.module_id(&path[1..path.len() - 1].join("::")), last)))
+            {
+                // A function imported by name (`use strata_kernel::transition::transition;`).
+                out.insert(*j);
+                continue;
             } else if !by_name.contains_key(last) && refused_ids.contains(&format!("{dmod}.{last}")) {
                 blocked_by[i].insert(format!("{dmod}.{last}"));
                 continue;
@@ -2856,11 +2948,16 @@ fn main() {
     fs::create_dir_all(out_dir).unwrap_or_else(|e| die(&format!("cannot create {}: {e}", out_dir.display())));
     let mut files: BTreeMap<String, String> = BTreeMap::new();
     let mut module_names: BTreeSet<String> = BTreeSet::new();
+    // A dependency crate's modules are read, never written (rule dependency-crate).
     for t in &types {
-        module_names.insert(t.module.clone());
+        if ctx.foreign_of(&t.module).is_none() {
+            module_names.insert(t.module.clone());
+        }
     }
     for d in &defs {
-        module_names.insert(d.module.clone());
+        if ctx.foreign_of(&d.module).is_none() {
+            module_names.insert(d.module.clone());
+        }
     }
     // Defs the match-as-equations rule split into per-constructor holes, or translated whole.
     let mut split: BTreeSet<String> = BTreeSet::new();
@@ -3004,7 +3101,12 @@ fn main() {
             .collect();
         spec_files.sort();
         spec_files_for_debug = spec_files.clone();
-        let (text, refused) = model::module(&args.prefix, &model::constrained(&spec_files));
+        // A dependent crate calls its dependency's model constructors (rule dependency-crate).
+        let dependency_model = args.with_crates.first().and_then(|w| fs::read_to_string(w.nl_dir.join("model.nl")).ok());
+        let (text, refused) = match &dependency_model {
+            Some(text) => (text.clone(), vec![]),
+            None => model::module(&args.prefix, &model::constrained(&spec_files)),
+        };
         for (name, reason) in refused {
             refusals.push(Refusal {
                 file: "noema/spec".into(),
@@ -3019,7 +3121,9 @@ fn main() {
             .lines()
             .filter_map(|l| l.strip_prefix("def $")?.split_once(".new ::").map(|(n, _)| n.to_string()))
             .collect();
-        files.insert("model.nl".into(), text);
+        if dependency_model.is_none() {
+            files.insert("model.nl".into(), text);
+        }
     }
 
     // Rust `{:?}` text for every type that derives Debug (rule debug-as-generated).
@@ -3069,7 +3173,7 @@ fn main() {
             }
         }
         for m in &modules {
-            let mid = if m.rust_path.is_empty() { args.prefix.clone() } else { format!("{}.{}", args.prefix, m.rust_path.replace("::", ".")) };
+            let mid = ctx.module_id(&m.rust_path);
             for item in &m.items {
                 if let Some((name, shape)) = debug::shape_of(item) {
                     shapes.insert(format!("{mid}.{name}"), shape);
@@ -3082,6 +3186,25 @@ fn main() {
         let mut types = vec![];
         for (_, text) in &spec_files_for_debug {
             types.extend(debug::nl_types(text));
+        }
+        // A dependent crate prints its own types under its prefix and calls the dependency's
+        // functions for the dependency's and the specification's types (rule dependency-crate).
+        if !args.with_crates.is_empty() {
+            let read = |w: &WithCrate, n: &str| fs::read_to_string(w.nl_dir.join(n)).unwrap_or_else(|e| die(&format!("cannot read {}: {e}", w.nl_dir.join(n).display())));
+            let texts = |n: &str| args.with_crates.iter().map(|w| (w.prefix.clone(), read(w, n))).collect::<Vec<_>>();
+            debug::set_own(&args.prefix, &texts("debug.nl"));
+            json::set_own(&args.prefix, &texts("json.nl"));
+        }
+        for w in &args.with_crates {
+            let mut dep_files: Vec<PathBuf> = fs::read_dir(&w.nl_dir)
+                .map(|rd| rd.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x == "nl")).collect())
+                .unwrap_or_default();
+            dep_files.sort();
+            for f in dep_files {
+                if !matches!(f.file_name().and_then(|n| n.to_str()), Some("model.nl" | "debug.nl" | "json.nl")) {
+                    types.extend(debug::nl_types(&fs::read_to_string(&f).unwrap_or_default()));
+                }
+            }
         }
         for (name, text) in &files {
             if name != "model.nl" {
@@ -3150,6 +3273,10 @@ fn main() {
     }
     // A definition translated whole is not a hole; its dependents still list it in `deps`.
     holes.retain(|h| !translated.contains(&h.id));
+    // A dependency crate's holes and refusals are its own translation's (rule dependency-crate).
+    let foreign_prefixes: Vec<String> = ctx.foreign.values().map(|p| format!("{p}.")).collect();
+    holes.retain(|h| ctx.foreign_of(&h.module).is_none());
+    refusals.retain(|r| !foreign_prefixes.iter().any(|p| r.item.starts_with(p)));
     refusals.sort();
     refusals.dedup();
 

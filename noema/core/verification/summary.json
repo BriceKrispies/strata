@@ -1,0 +1,33 @@
+{
+  "crate": "crates/verification",
+  "holes": 283,
+  "holes_by_rule": {
+    "alias-expanded": 19,
+    "const-as-unit-arrow": 1,
+    "extension-trait-as-functions": 5,
+    "fnmut-as-state": 2,
+    "loop-as-recursion": 55,
+    "match-as-equations": 16,
+    "mut-ref-as-value": 1,
+    "mut-return-as-lens": 2,
+    "mut-threading": 81,
+    "std-trait-as-functions": 1,
+    "usize-as-int": 12
+  },
+  "layers": 27,
+  "module_prefix": "strata.verification",
+  "modules": 6,
+  "refusals": 91,
+  "refusals_by_class": {
+    "fnmut": 1,
+    "generic-trait-bound": 8,
+    "no-debug": 36,
+    "no-json": 28,
+    "refused-dependency": 2,
+    "trait-object": 2,
+    "unknown-type": 13,
+    "where-clause": 1
+  },
+  "translated": 33,
+  "types": 174
+}

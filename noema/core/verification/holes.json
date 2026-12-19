@@ -1,0 +1,7685 @@
+[
+  {
+    "deps": [],
+    "end_line": 68,
+    "file": "crates/verification/src/drt.rs",
+    "id": "strata.verification.drt.operations",
+    "kind": "fn",
+    "layer": 0,
+    "line": 66,
+    "module": "drt",
+    "rules": [
+      "usize-as-int"
+    ],
+    "rust": "drt::operations",
+    "scc": 4
+  },
+  {
+    "deps": [],
+    "end_line": 64,
+    "file": "crates/verification/src/drt.rs",
+    "id": "strata.verification.drt.render_cases",
+    "kind": "fn",
+    "layer": 0,
+    "line": 53,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "str"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 55
+      },
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "str"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 57
+      }
+    ],
+    "module": "drt",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "drt::render_cases",
+    "scc": 5
+  },
+  {
+    "deps": [],
+    "end_line": 35,
+    "file": "crates/verification/src/evidence.rs",
+    "id": "strata.verification.evidence.Class.label",
+    "kind": "method",
+    "layer": 0,
+    "line": 27,
+    "module": "evidence",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "evidence::Class::label",
+    "scc": 6
+  },
+  {
+    "deps": [],
+    "end_line": 53,
+    "file": "crates/verification/src/evidence.rs",
+    "id": "strata.verification.evidence.Class.meaning",
+    "kind": "method",
+    "layer": 0,
+    "line": 37,
+    "module": "evidence",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "evidence::Class::meaning",
+    "scc": 7
+  },
+  {
+    "deps": [],
+    "end_line": 66,
+    "file": "crates/verification/src/evidence.rs",
+    "id": "strata.verification.evidence.unmodelled",
+    "kind": "fn",
+    "layer": 0,
+    "line": 57,
+    "module": "evidence",
+    "rules": [],
+    "rust": "evidence::unmodelled",
+    "scc": 8
+  },
+  {
+    "deps": [],
+    "end_line": 36,
+    "file": "crates/verification/src/invariants.rs",
+    "id": "strata.verification.invariants.result",
+    "kind": "fn",
+    "layer": 0,
+    "line": 25,
+    "module": "invariants",
+    "rules": [],
+    "rust": "invariants::result",
+    "scc": 9
+  },
+  {
+    "deps": [],
+    "end_line": 2724,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.KernelRecords.read",
+    "kind": "method",
+    "layer": 0,
+    "line": 2722,
+    "module": "lean",
+    "rules": [
+      "extension-trait-as-functions",
+      "mut-threading"
+    ],
+    "rust": "lean::KernelRecords::read",
+    "scc": 12
+  },
+  {
+    "deps": [],
+    "end_line": 2734,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.KernelRecords.tenant",
+    "kind": "method",
+    "layer": 0,
+    "line": 2732,
+    "module": "lean",
+    "rules": [
+      "extension-trait-as-functions",
+      "mut-threading"
+    ],
+    "rust": "lean::KernelRecords::tenant",
+    "scc": 13
+  },
+  {
+    "deps": [],
+    "end_line": 145,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.Lcg.below",
+    "kind": "method",
+    "layer": 0,
+    "line": 139,
+    "module": "lean",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean::Lcg::below",
+    "scc": 14
+  },
+  {
+    "deps": [],
+    "end_line": 271,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.ScenarioStream.with_generator",
+    "kind": "method",
+    "layer": 0,
+    "line": 264,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::ScenarioStream::with_generator",
+    "scc": 18
+  },
+  {
+    "deps": [],
+    "end_line": 4267,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.cmp_text",
+    "kind": "fn",
+    "layer": 0,
+    "line": 4257,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::cmp_text",
+    "scc": 19
+  },
+  {
+    "deps": [],
+    "end_line": 4275,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.dir_text",
+    "kind": "fn",
+    "layer": 0,
+    "line": 4269,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::dir_text",
+    "scc": 20
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [],
+    "end_line": 379,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.field_id",
+    "kind": "fn",
+    "layer": 0,
+    "line": 377,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::field_id",
+    "scc": 21
+  },
+  {
+    "deps": [],
+    "end_line": 4214,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.fill_token",
+    "kind": "fn",
+    "layer": 0,
+    "line": 4201,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::fill_token",
+    "scc": 22
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [],
+    "end_line": 311,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.item",
+    "kind": "fn",
+    "layer": 0,
+    "line": 309,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::item",
+    "scc": 23
+  },
+  {
+    "deps": [],
+    "end_line": 426,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.item_default",
+    "kind": "fn",
+    "layer": 0,
+    "line": 420,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::item_default",
+    "scc": 24
+  },
+  {
+    "deps": [],
+    "end_line": 544,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.item_read",
+    "kind": "fn",
+    "layer": 0,
+    "line": 536,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::item_read",
+    "scc": 25
+  },
+  {
+    "deps": [],
+    "end_line": 1652,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.ledger_pool",
+    "kind": "fn",
+    "layer": 0,
+    "line": 1650,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::ledger_pool",
+    "scc": 26
+  },
+  {
+    "deps": [],
+    "end_line": 1647,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.ledger_unit",
+    "kind": "fn",
+    "layer": 0,
+    "line": 1645,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::ledger_unit",
+    "scc": 27
+  },
+  {
+    "deps": [],
+    "end_line": 4197,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.nat_token",
+    "kind": "fn",
+    "layer": 0,
+    "line": 4192,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::nat_token",
+    "scc": 28
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [],
+    "end_line": 1981,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.operation_def",
+    "kind": "fn",
+    "layer": 0,
+    "line": 1963,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::operation_def",
+    "scc": 29
+  },
+  {
+    "deps": [],
+    "end_line": 1960,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.operation_input",
+    "kind": "fn",
+    "layer": 0,
+    "line": 1953,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::operation_input",
+    "scc": 30
+  },
+  {
+    "deps": [],
+    "end_line": 4136,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_ids",
+    "kind": "fn",
+    "layer": 0,
+    "line": 4128,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::parse_ids",
+    "scc": 31
+  },
+  {
+    "deps": [],
+    "end_line": 1753,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_ledger_now",
+    "kind": "fn",
+    "layer": 0,
+    "line": 1751,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::parse_ledger_now",
+    "scc": 32
+  },
+  {
+    "deps": [],
+    "end_line": 1471,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_now",
+    "kind": "fn",
+    "layer": 0,
+    "line": 1466,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::parse_now",
+    "scc": 33
+  },
+  {
+    "deps": [],
+    "end_line": 1549,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_setting_level",
+    "kind": "fn",
+    "layer": 0,
+    "line": 1541,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::parse_setting_level",
+    "scc": 34
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [],
+    "end_line": 317,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.part",
+    "kind": "fn",
+    "layer": 0,
+    "line": 315,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::part",
+    "scc": 35
+  },
+  {
+    "deps": [],
+    "end_line": 517,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.part_default",
+    "kind": "fn",
+    "layer": 0,
+    "line": 509,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::part_default",
+    "scc": 36
+  },
+  {
+    "deps": [],
+    "end_line": 555,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.part_read",
+    "kind": "fn",
+    "layer": 0,
+    "line": 547,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::part_read",
+    "scc": 37
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [],
+    "end_line": 336,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.profile",
+    "kind": "fn",
+    "layer": 0,
+    "line": 334,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::profile",
+    "scc": 38
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [],
+    "end_line": 1405,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.role_id",
+    "kind": "fn",
+    "layer": 0,
+    "line": 1397,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::role_id",
+    "scc": 39
+  },
+  {
+    "deps": [],
+    "end_line": 1451,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.show_numbers",
+    "kind": "fn",
+    "layer": 0,
+    "line": 1440,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::show_numbers",
+    "scc": 40
+  },
+  {
+    "deps": [],
+    "end_line": 3677,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.source_text",
+    "kind": "fn",
+    "layer": 0,
+    "line": 3669,
+    "module": "lean",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "lean::source_text",
+    "scc": 41
+  },
+  {
+    "deps": [],
+    "end_line": 3613,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.subject_text",
+    "kind": "fn",
+    "layer": 0,
+    "line": 3608,
+    "module": "lean",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "lean::subject_text",
+    "scc": 42
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [],
+    "end_line": 1126,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.ticket",
+    "kind": "fn",
+    "layer": 0,
+    "line": 1124,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::ticket",
+    "scc": 43
+  },
+  {
+    "deps": [],
+    "end_line": 1140,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.ticket_default",
+    "kind": "fn",
+    "layer": 0,
+    "line": 1138,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::ticket_default",
+    "scc": 44
+  },
+  {
+    "deps": [],
+    "end_line": 1135,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.ticket_field_type",
+    "kind": "fn",
+    "layer": 0,
+    "line": 1129,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::ticket_field_type",
+    "scc": 45
+  },
+  {
+    "deps": [],
+    "end_line": 567,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.ticket_read",
+    "kind": "fn",
+    "layer": 0,
+    "line": 559,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::ticket_read",
+    "scc": 46
+  },
+  {
+    "deps": [],
+    "end_line": 190,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.CURSOR_RECORD",
+    "kind": "const",
+    "layer": 0,
+    "line": 190,
+    "module": "lean_diff",
+    "rules": [
+      "const-as-unit-arrow"
+    ],
+    "rust": "lean_diff::CURSOR_RECORD",
+    "scc": 50
+  },
+  {
+    "deps": [],
+    "end_line": 88,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.Caller.token",
+    "kind": "method",
+    "layer": 0,
+    "line": 82,
+    "module": "lean_diff",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "lean_diff::Caller::token",
+    "scc": 51
+  },
+  {
+    "deps": [],
+    "end_line": 406,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.Lcg.below",
+    "kind": "method",
+    "layer": 0,
+    "line": 400,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::Lcg::below",
+    "scc": 61
+  },
+  {
+    "deps": [],
+    "end_line": 4011,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.case_seed",
+    "kind": "fn",
+    "layer": 0,
+    "line": 4009,
+    "module": "lean_diff",
+    "rules": [
+      "usize-as-int"
+    ],
+    "rust": "lean_diff::case_seed",
+    "scc": 74
+  },
+  {
+    "deps": [],
+    "end_line": 4066,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.chunks",
+    "kind": "fn",
+    "layer": 0,
+    "line": 4055,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "array(array(str))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 4057
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "lean_diff::chunks",
+    "scc": 75
+  },
+  {
+    "deps": [],
+    "end_line": 202,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.expected_text",
+    "kind": "fn",
+    "layer": 0,
+    "line": 200,
+    "module": "lean_diff",
+    "rules": [],
+    "rust": "lean_diff::expected_text",
+    "scc": 76
+  },
+  {
+    "deps": [],
+    "end_line": 4301,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.fields_mut.put",
+    "kind": "lens-put",
+    "layer": 0,
+    "line": 4267,
+    "module": "lean_diff",
+    "rules": [
+      "mut-return-as-lens"
+    ],
+    "rust": "lean_diff::fields_mut (write-back)",
+    "scc": 77
+  },
+  {
+    "deps": [],
+    "end_line": 777,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.home_of",
+    "kind": "fn",
+    "layer": 0,
+    "line": 771,
+    "module": "lean_diff",
+    "rules": [],
+    "rust": "lean_diff::home_of",
+    "scc": 78
+  },
+  {
+    "deps": [],
+    "end_line": 803,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.role_order",
+    "kind": "fn",
+    "layer": 0,
+    "line": 795,
+    "module": "lean_diff",
+    "rules": [],
+    "rust": "lean_diff::role_order",
+    "scc": 79
+  },
+  {
+    "deps": [],
+    "end_line": 118,
+    "file": "crates/verification/src/obligations.rs",
+    "id": "strata.verification.obligations.assumptions",
+    "kind": "fn",
+    "layer": 0,
+    "line": 110,
+    "module": "obligations",
+    "rules": [],
+    "rust": "obligations::assumptions",
+    "scc": 80
+  },
+  {
+    "deps": [],
+    "end_line": 39,
+    "file": "crates/verification/src/obligations.rs",
+    "id": "strata.verification.obligations.obligation",
+    "kind": "fn",
+    "layer": 0,
+    "line": 22,
+    "module": "obligations",
+    "rules": [],
+    "rust": "obligations::obligation",
+    "scc": 81
+  },
+  {
+    "deps": [
+      "strata.verification.lean_diff.chunks"
+    ],
+    "end_line": 122,
+    "file": "crates/verification/src/drt.rs",
+    "id": "strata.verification.drt.ddmin",
+    "kind": "fn",
+    "layer": 1,
+    "line": 74,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "current",
+            "ty": "?"
+          },
+          {
+            "name": "granularity",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "condition",
+          "?",
+          "break"
+        ],
+        "kind": "while",
+        "line": 83
+      },
+      {
+        "carried": [
+          {
+            "name": "next",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "?",
+          "break"
+        ],
+        "kind": "for",
+        "line": 91
+      },
+      {
+        "carried": [
+          {
+            "name": "next",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "?",
+          "break"
+        ],
+        "kind": "for",
+        "line": 100
+      }
+    ],
+    "module": "drt",
+    "rules": [
+      "fnmut-as-state",
+      "loop-as-recursion"
+    ],
+    "rust": "drt::ddmin",
+    "scc": 471
+  },
+  {
+    "deps": [
+      "strata.kernel.templates.tokens"
+    ],
+    "end_line": 416,
+    "file": "crates/verification/src/drt.rs",
+    "id": "strata.verification.drt.intent_of",
+    "kind": "fn",
+    "layer": 1,
+    "line": 365,
+    "module": "drt",
+    "rules": [],
+    "rust": "drt::intent_of",
+    "scc": 472
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.part"
+    ],
+    "end_line": 163,
+    "file": "crates/verification/src/drt.rs",
+    "id": "strata.verification.drt.outputs_by_scenario",
+    "kind": "fn",
+    "layer": 1,
+    "line": 152,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "parts",
+            "ty": "array(array(str))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 154
+      }
+    ],
+    "module": "drt",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "drt::outputs_by_scenario",
+    "scc": 473
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text"
+    ],
+    "end_line": 50,
+    "file": "crates/verification/src/drt.rs",
+    "id": "strata.verification.drt.parse_cases",
+    "kind": "fn",
+    "layer": 1,
+    "line": 35,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "cases",
+            "ty": "array(adt(strata.verification.drt.Case, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 37
+      }
+    ],
+    "module": "drt",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "drt::parse_cases",
+    "scc": 474
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below"
+    ],
+    "end_line": 149,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.Lcg.pick",
+    "kind": "method",
+    "layer": 1,
+    "line": 147,
+    "module": "lean",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean::Lcg::pick",
+    "scc": 475
+  },
+  {
+    "deps": [
+      "strata.verification.lean.ScenarioStream.with_generator"
+    ],
+    "end_line": 262,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.ScenarioStream.full",
+    "kind": "method",
+    "layer": 1,
+    "line": 260,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::ScenarioStream::full",
+    "scc": 476
+  },
+  {
+    "deps": [
+      "strata.verification.lean.ScenarioStream.with_generator"
+    ],
+    "end_line": 257,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.ScenarioStream.new",
+    "kind": "method",
+    "layer": 1,
+    "line": 255,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::ScenarioStream::new",
+    "scc": 477
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.verification.lean.field_id"
+    ],
+    "end_line": 4125,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.current_field",
+    "kind": "fn",
+    "layer": 1,
+    "line": 4111,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::current_field",
+    "scc": 478
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.field_id"
+    ],
+    "end_line": 1228,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.fallback_field",
+    "kind": "fn",
+    "layer": 1,
+    "line": 1215,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::fallback_field",
+    "scc": 479
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.item",
+      "strata.verification.lean.part"
+    ],
+    "end_line": 416,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.field_type",
+    "kind": "fn",
+    "layer": 1,
+    "line": 388,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::field_type",
+    "scc": 480
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.verification.lean.item",
+      "strata.verification.lean.part",
+      "strata.verification.lean.ticket"
+    ],
+    "end_line": 372,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.fixture_fields",
+    "kind": "fn",
+    "layer": 1,
+    "line": 360,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::fixture_fields",
+    "scc": 481
+  },
+  {
+    "deps": [
+      "strata.verification.lean.ledger_pool",
+      "strata.verification.lean.ledger_unit"
+    ],
+    "end_line": 1950,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.fixture_ledger_decls",
+    "kind": "fn",
+    "layer": 1,
+    "line": 1901,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::fixture_ledger_decls",
+    "scc": 482
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.item"
+    ],
+    "end_line": 455,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.item_constraints",
+    "kind": "fn",
+    "layer": 1,
+    "line": 430,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::item_constraints",
+    "scc": 483
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text"
+    ],
+    "end_line": 1702,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.ledger_scope",
+    "kind": "fn",
+    "layer": 1,
+    "line": 1700,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::ledger_scope",
+    "scc": 484
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text"
+    ],
+    "end_line": 1697,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.ledger_text",
+    "kind": "fn",
+    "layer": 1,
+    "line": 1691,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::ledger_text",
+    "scc": 485
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.item",
+      "strata.verification.lean.part",
+      "strata.verification.lean.profile",
+      "strata.verification.lean.ticket"
+    ],
+    "end_line": 329,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.object_of",
+    "kind": "fn",
+    "layer": 1,
+    "line": 321,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::object_of",
+    "scc": 486
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text"
+    ],
+    "end_line": 4107,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.outcome_lines",
+    "kind": "fn",
+    "layer": 1,
+    "line": 4094,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::outcome_lines",
+    "scc": 487
+  },
+  {
+    "deps": [
+      "strata.verification.lean.STANDARD_AXIOMS"
+    ],
+    "end_line": 5100,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_audit",
+    "kind": "fn",
+    "layer": 1,
+    "line": 5072,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::parse_audit",
+    "scc": 488
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.role_id"
+    ],
+    "end_line": 1463,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_roles",
+    "kind": "fn",
+    "layer": 1,
+    "line": 1455,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::parse_roles",
+    "scc": 489
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text"
+    ],
+    "end_line": 1432,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_text",
+    "kind": "fn",
+    "layer": 1,
+    "line": 1430,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::parse_text",
+    "scc": 490
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.part"
+    ],
+    "end_line": 473,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.part_constraints",
+    "kind": "fn",
+    "layer": 1,
+    "line": 461,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::part_constraints",
+    "scc": 491
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.item"
+    ],
+    "end_line": 505,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.part_field_type",
+    "kind": "fn",
+    "layer": 1,
+    "line": 493,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::part_field_type",
+    "scc": 492
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.RESERVED_FROM"
+    ],
+    "end_line": 1389,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.principal_id",
+    "kind": "fn",
+    "layer": 1,
+    "line": 1383,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::principal_id",
+    "scc": 493
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.field_id"
+    ],
+    "end_line": 357,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.profile_field_def",
+    "kind": "fn",
+    "layer": 1,
+    "line": 340,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::profile_field_def",
+    "scc": 494
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.next",
+      "strata.kernel.templates.tokens"
+    ],
+    "end_line": 4189,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.quiet_op",
+    "kind": "fn",
+    "layer": 1,
+    "line": 4181,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::quiet_op",
+    "scc": 495
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text"
+    ],
+    "end_line": 3062,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.segment_literal",
+    "kind": "fn",
+    "layer": 1,
+    "line": 3047,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::segment_literal",
+    "scc": 496
+  },
+  {
+    "deps": [
+      "strata.verification.lean.SEGMENT_NUMBERS"
+    ],
+    "end_line": 2330,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.segment_slot",
+    "kind": "fn",
+    "layer": 1,
+    "line": 2327,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::segment_slot",
+    "scc": 497
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.kind"
+    ],
+    "end_line": 3510,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.show_error",
+    "kind": "fn",
+    "layer": 1,
+    "line": 3484,
+    "module": "lean",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "lean::show_error",
+    "scc": 498
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.next"
+    ],
+    "end_line": 3462,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.show_str",
+    "kind": "fn",
+    "layer": 1,
+    "line": 3454,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::show_str",
+    "scc": 499
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text"
+    ],
+    "end_line": 1437,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.show_text",
+    "kind": "fn",
+    "layer": 1,
+    "line": 1435,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::show_text",
+    "scc": 500
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.field_id",
+      "strata.verification.lean.ticket_default",
+      "strata.verification.lean.ticket_field_type",
+      "strata.verification.lean.ticket_read"
+    ],
+    "end_line": 1155,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.ticket_field_def",
+    "kind": "fn",
+    "layer": 1,
+    "line": 1142,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::ticket_field_def",
+    "scc": 501
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.field_id",
+      "strata.verification.lean.ticket"
+    ],
+    "end_line": 1210,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.ticket_workflow",
+    "kind": "fn",
+    "layer": 1,
+    "line": 1161,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::ticket_workflow",
+    "scc": 502
+  },
+  {
+    "deps": [
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.segments.number"
+    ],
+    "end_line": 4444,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.type_number",
+    "kind": "fn",
+    "layer": 1,
+    "line": 4433,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::type_number",
+    "scc": 503
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below"
+    ],
+    "end_line": 409,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.Lcg.pick",
+    "kind": "method",
+    "layer": 1,
+    "line": 407,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::Lcg::pick",
+    "scc": 504
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below"
+    ],
+    "end_line": 622,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.aimed_target",
+    "kind": "fn",
+    "layer": 1,
+    "line": 616,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::aimed_target",
+    "scc": 505
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below"
+    ],
+    "end_line": 601,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.composite_fields",
+    "kind": "fn",
+    "layer": 1,
+    "line": 590,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::composite_fields",
+    "scc": 506
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below"
+    ],
+    "end_line": 757,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.expected_version",
+    "kind": "fn",
+    "layer": 1,
+    "line": 749,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::expected_version",
+    "scc": 507
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.kind"
+    ],
+    "end_line": 4301,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.fields_mut",
+    "kind": "fn",
+    "layer": 1,
+    "line": 4267,
+    "module": "lean_diff",
+    "rules": [
+      "match-as-equations",
+      "mut-ref-as-value",
+      "mut-return-as-lens"
+    ],
+    "rust": "lean_diff::fields_mut",
+    "scc": 508
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below"
+    ],
+    "end_line": 3534,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.hop_token",
+    "kind": "fn",
+    "layer": 1,
+    "line": 3527,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::hop_token",
+    "scc": 509
+  },
+  {
+    "deps": [
+      "strata.verification.lean_diff.CURSOR_RECORD"
+    ],
+    "end_line": 198,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.id_text",
+    "kind": "fn",
+    "layer": 1,
+    "line": 192,
+    "module": "lean_diff",
+    "rules": [],
+    "rust": "lean_diff::id_text",
+    "scc": 510
+  },
+  {
+    "deps": [
+      "strata.kernel.holds.text"
+    ],
+    "end_line": 4150,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.intent_name",
+    "kind": "fn",
+    "layer": 1,
+    "line": 4103,
+    "module": "lean_diff",
+    "rules": [],
+    "rust": "lean_diff::intent_name",
+    "scc": 511
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below"
+    ],
+    "end_line": 863,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.invite_address",
+    "kind": "fn",
+    "layer": 1,
+    "line": 853,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::invite_address",
+    "scc": 512
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below"
+    ],
+    "end_line": 2955,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.ledger_owner_token",
+    "kind": "fn",
+    "layer": 1,
+    "line": 2945,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::ledger_owner_token",
+    "scc": 513
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below"
+    ],
+    "end_line": 3263,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.ledger_repeat",
+    "kind": "fn",
+    "layer": 1,
+    "line": 3241,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::ledger_repeat",
+    "scc": 514
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.LEDGER_MONTHS",
+      "strata.verification.lean_diff.Lcg.below"
+    ],
+    "end_line": 2941,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.ledger_time",
+    "kind": "fn",
+    "layer": 1,
+    "line": 2939,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::ledger_time",
+    "scc": 515
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below"
+    ],
+    "end_line": 457,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.loose_ref",
+    "kind": "fn",
+    "layer": 1,
+    "line": 451,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::loose_ref",
+    "scc": 516
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.RESERVED_USER"
+    ],
+    "end_line": 850,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.member_caller",
+    "kind": "fn",
+    "layer": 1,
+    "line": 839,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::member_caller",
+    "scc": 517
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below"
+    ],
+    "end_line": 834,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.member_role",
+    "kind": "fn",
+    "layer": 1,
+    "line": 826,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::member_role",
+    "scc": 518
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.RESERVED_USER"
+    ],
+    "end_line": 823,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.member_user",
+    "kind": "fn",
+    "layer": 1,
+    "line": 812,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::member_user",
+    "scc": 519
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below"
+    ],
+    "end_line": 2609,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.read_caller",
+    "kind": "fn",
+    "layer": 1,
+    "line": 2598,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::read_caller",
+    "scc": 520
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.FORTNIGHT_MS",
+      "strata.verification.lean_diff.Lcg.below"
+    ],
+    "end_line": 899,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.redeem_time",
+    "kind": "fn",
+    "layer": 1,
+    "line": 891,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::redeem_time",
+    "scc": 521
+  },
+  {
+    "deps": [
+      "strata.verification.lean_diff.home_of"
+    ],
+    "end_line": 1606,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.schema_guess",
+    "kind": "fn",
+    "layer": 1,
+    "line": 1585,
+    "module": "lean_diff",
+    "rules": [],
+    "rust": "lean_diff::schema_guess",
+    "scc": 522
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below"
+    ],
+    "end_line": 2737,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.setting_level",
+    "kind": "fn",
+    "layer": 1,
+    "line": 2730,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::setting_level",
+    "scc": 523
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below"
+    ],
+    "end_line": 2726,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.setting_name",
+    "kind": "fn",
+    "layer": 1,
+    "line": 2716,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::setting_name",
+    "scc": 524
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.home_of"
+    ],
+    "end_line": 2886,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.setting_team_setup",
+    "kind": "fn",
+    "layer": 1,
+    "line": 2865,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::setting_team_setup",
+    "scc": 525
+  },
+  {
+    "deps": [
+      "strata.verification.lean_diff.role_order"
+    ],
+    "end_line": 809,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.sorted_roles",
+    "kind": "fn",
+    "layer": 1,
+    "line": 805,
+    "module": "lean_diff",
+    "rules": [],
+    "rust": "lean_diff::sorted_roles",
+    "scc": 526
+  },
+  {
+    "deps": [
+      "strata.verification.lean_diff.BY_DESIGN"
+    ],
+    "end_line": 4090,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.unexplained",
+    "kind": "fn",
+    "layer": 1,
+    "line": 4079,
+    "loops": [
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "return"
+        ],
+        "kind": "for",
+        "line": 4080
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "loop-as-recursion",
+      "usize-as-int"
+    ],
+    "rust": "lean_diff::unexplained",
+    "scc": 527
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below"
+    ],
+    "end_line": 874,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.verified_address",
+    "kind": "fn",
+    "layer": 1,
+    "line": 866,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::verified_address",
+    "scc": 528
+  },
+  {
+    "deps": [
+      "strata.verification.obligations.obligation"
+    ],
+    "end_line": 107,
+    "file": "crates/verification/src/obligations.rs",
+    "id": "strata.verification.obligations.all",
+    "kind": "fn",
+    "layer": 1,
+    "line": 42,
+    "module": "obligations",
+    "rules": [],
+    "rust": "obligations::all",
+    "scc": 529
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.editor_rules.shape",
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.verification.drt.intent_of",
+      "strata.verification.lean.part"
+    ],
+    "end_line": 454,
+    "file": "crates/verification/src/drt.rs",
+    "id": "strata.verification.drt.count_outcomes",
+    "kind": "fn",
+    "layer": 2,
+    "line": 419,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "coverage",
+            "ty": "map(str, int)"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 424
+      },
+      {
+        "carried": [
+          {
+            "name": "coverage",
+            "ty": "map(str, int)"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 426
+      },
+      {
+        "carried": [
+          {
+            "name": "coverage",
+            "ty": "map(str, int)"
+          }
+        ],
+        "depth": 2,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 447
+      }
+    ],
+    "module": "drt",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading",
+      "usize-as-int"
+    ],
+    "rust": "drt::count_outcomes",
+    "scc": 678
+  },
+  {
+    "deps": [
+      "strata.verification.drt.ddmin",
+      "strata.verification.drt.operations"
+    ],
+    "end_line": 149,
+    "file": "crates/verification/src/drt.rs",
+    "id": "strata.verification.drt.minimise",
+    "kind": "fn",
+    "layer": 2,
+    "line": 128,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "current",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "?",
+          "return"
+        ],
+        "kind": "loop",
+        "line": 133
+      },
+      {
+        "carried": [
+          {
+            "name": "current",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 136
+      }
+    ],
+    "module": "drt",
+    "rules": [
+      "fnmut-as-state",
+      "loop-as-recursion"
+    ],
+    "rust": "drt::minimise",
+    "scc": 679
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect"
+    ],
+    "end_line": 2123,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.automation_number",
+    "kind": "fn",
+    "layer": 2,
+    "line": 2119,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::automation_number",
+    "scc": 680
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.field_id",
+      "strata.verification.lean.field_type",
+      "strata.verification.lean.item_default",
+      "strata.verification.lean.item_read"
+    ],
+    "end_line": 489,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.field_def",
+    "kind": "fn",
+    "layer": 2,
+    "line": 475,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::field_def",
+    "scc": 681
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect"
+    ],
+    "end_line": 386,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.field_number",
+    "kind": "fn",
+    "layer": 2,
+    "line": 382,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::field_number",
+    "scc": 682
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.verification.lean.principal_id",
+      "strata.verification.lean.role_id"
+    ],
+    "end_line": 2165,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.fixture_automation",
+    "kind": "fn",
+    "layer": 2,
+    "line": 2134,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::fixture_automation",
+    "scc": 683
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.verification.lean.principal_id"
+    ],
+    "end_line": 2185,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.fixture_trigger",
+    "kind": "fn",
+    "layer": 2,
+    "line": 2168,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::fixture_trigger",
+    "scc": 684
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put"
+    ],
+    "end_line": 3897,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.object_number",
+    "kind": "fn",
+    "layer": 2,
+    "line": 3886,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::object_number",
+    "scc": 685
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.object_of"
+    ],
+    "end_line": 1256,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_field_type",
+    "kind": "fn",
+    "layer": 2,
+    "line": 1232,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::parse_field_type",
+    "scc": 686
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.segments.number",
+      "strata.verification.lean.ledger_pool",
+      "strata.verification.lean.principal_id"
+    ],
+    "end_line": 1680,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_ledger_owner",
+    "kind": "fn",
+    "layer": 2,
+    "line": 1671,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::parse_ledger_owner",
+    "scc": 687
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.segments.number",
+      "strata.verification.lean.parse_now",
+      "strata.verification.lean.parse_roles",
+      "strata.verification.lean.parse_text",
+      "strata.verification.lean.principal_id",
+      "strata.verification.lean.role_id"
+    ],
+    "end_line": 1536,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_member_op",
+    "kind": "fn",
+    "layer": 2,
+    "line": 1475,
+    "module": "lean",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean::parse_member_op",
+    "scc": 688
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.templates.tokens",
+      "strata.verification.lean.field_id",
+      "strata.verification.lean.segment_literal"
+    ],
+    "end_line": 3113,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_segment_expr",
+    "kind": "fn",
+    "layer": 2,
+    "line": 3067,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::parse_segment_expr",
+    "scc": 689
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.field_id",
+      "strata.verification.lean.part_default",
+      "strata.verification.lean.part_field_type",
+      "strata.verification.lean.part_read"
+    ],
+    "end_line": 532,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.part_field_def",
+    "kind": "fn",
+    "layer": 2,
+    "line": 519,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::part_field_def",
+    "scc": 690
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect"
+    ],
+    "end_line": 1668,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.pool_number",
+    "kind": "fn",
+    "layer": 2,
+    "line": 1663,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::pool_number",
+    "scc": 691
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.principal_id"
+    ],
+    "end_line": 1393,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.principal",
+    "kind": "fn",
+    "layer": 2,
+    "line": 1391,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::principal",
+    "scc": 692
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect"
+    ],
+    "end_line": 1418,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.role_number",
+    "kind": "fn",
+    "layer": 2,
+    "line": 1408,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::role_number",
+    "scc": 693
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.verification.lean.fixture_ledger_decls"
+    ],
+    "end_line": 2116,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.set_fixture_ledger",
+    "kind": "fn",
+    "layer": 2,
+    "line": 2109,
+    "module": "lean",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean::set_fixture_ledger",
+    "scc": 694
+  },
+  {
+    "deps": [
+      "strata.verification.lean.show_str"
+    ],
+    "end_line": 3482,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.show_value",
+    "kind": "fn",
+    "layer": 2,
+    "line": 3464,
+    "module": "lean",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "lean::show_value",
+    "scc": 695
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.kernel.templates.tokens"
+    ],
+    "end_line": 3451,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.split_expected_version",
+    "kind": "fn",
+    "layer": 2,
+    "line": 3443,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::split_expected_version",
+    "scc": 696
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect"
+    ],
+    "end_line": 2130,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.trigger_number",
+    "kind": "fn",
+    "layer": 2,
+    "line": 2126,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::trigger_number",
+    "scc": 697
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect"
+    ],
+    "end_line": 1660,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.unit_number",
+    "kind": "fn",
+    "layer": 2,
+    "line": 1655,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::unit_number",
+    "scc": 698
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect"
+    ],
+    "end_line": 1427,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.user_number",
+    "kind": "fn",
+    "layer": 2,
+    "line": 1421,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::user_number",
+    "scc": 699
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.Lcg.pick",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.Lcg.pick"
+    ],
+    "end_line": 167,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.value_token",
+    "kind": "fn",
+    "layer": 2,
+    "line": 152,
+    "module": "lean",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean::value_token",
+    "scc": 700
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.append_only.declared",
+      "strata.kernel.erasure.declared",
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.kernel.summary.declared",
+      "strata.verification.lean.field_id"
+    ],
+    "end_line": 1120,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.with_aggregates",
+    "kind": "fn",
+    "layer": 2,
+    "line": 933,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::with_aggregates",
+    "scc": 701
+  },
+  {
+    "deps": [
+      "strata.kernel.composite.rank",
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.kernel.settings.rank",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.Lcg.pick",
+      "strata.verification.lean_diff.LONG_NAMES",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.Lcg.pick",
+      "strata.verification.lean_diff.home_of"
+    ],
+    "end_line": 2240,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.between_pages",
+    "kind": "fn",
+    "layer": 2,
+    "line": 2214,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::between_pages",
+    "scc": 702
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.Lcg.pick",
+      "strata.verification.lean_diff.ADDED_FIELDS",
+      "strata.verification.lean_diff.FREE_ITEM_FIELDS",
+      "strata.verification.lean_diff.FREE_PART_FIELD",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.Lcg.pick",
+      "strata.verification.lean_diff.NEW_TYPES"
+    ],
+    "end_line": 1518,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.change_target",
+    "kind": "fn",
+    "layer": 2,
+    "line": 1509,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::change_target",
+    "scc": 703
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.sorted_roles"
+    ],
+    "end_line": 888,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.invite_roles",
+    "kind": "fn",
+    "layer": 2,
+    "line": 877,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::invite_roles",
+    "scc": 704
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.ledger_owner_token"
+    ],
+    "end_line": 3056,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.ledger_leg",
+    "kind": "fn",
+    "layer": 2,
+    "line": 3044,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::ledger_leg",
+    "scc": 705
+  },
+  {
+    "deps": [
+      "strata.kernel.ledger.header",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below"
+    ],
+    "end_line": 3170,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.ledger_tx_repeat",
+    "kind": "fn",
+    "layer": 2,
+    "line": 3147,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::ledger_tx_repeat",
+    "scc": 706
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.Lcg.pick",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.Lcg.pick",
+      "strata.verification.lean_diff.UNDECLARED_FIELD"
+    ],
+    "end_line": 612,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.require_field",
+    "kind": "fn",
+    "layer": 2,
+    "line": 605,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::require_field",
+    "scc": 707
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.Lcg.pick",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.Lcg.pick"
+    ],
+    "end_line": 1472,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.type_token",
+    "kind": "fn",
+    "layer": 2,
+    "line": 1457,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::type_token",
+    "scc": 708
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.Lcg.pick",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.Lcg.pick",
+      "strata.verification.lean_diff.UNDECLARED_FIELD"
+    ],
+    "end_line": 586,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.unique_field",
+    "kind": "fn",
+    "layer": 2,
+    "line": 579,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::unique_field",
+    "scc": 709
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.pick",
+      "strata.verification.lean_diff.Lcg.pick"
+    ],
+    "end_line": 447,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.word",
+    "kind": "fn",
+    "layer": 2,
+    "line": 429,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::word",
+    "scc": 710
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.kernel.segments.number",
+      "strata.verification.lean.pool_number",
+      "strata.verification.lean.principal",
+      "strata.verification.lean.unit_number",
+      "strata.verification.lean.user_number"
+    ],
+    "end_line": 3826,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.account_rank",
+    "kind": "fn",
+    "layer": 3,
+    "line": 3814,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::account_rank",
+    "scc": 797
+  },
+  {
+    "deps": [
+      "strata.verification.lean.show_value"
+    ],
+    "end_line": 4163,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.cursor_text",
+    "kind": "fn",
+    "layer": 3,
+    "line": 4156,
+    "module": "lean",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "lean::cursor_text",
+    "scc": 798
+  },
+  {
+    "deps": [
+      "strata.verification.lean.automation_number",
+      "strata.verification.lean.trigger_number"
+    ],
+    "end_line": 4587,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.decline_text",
+    "kind": "fn",
+    "layer": 3,
+    "line": 4578,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::decline_text",
+    "scc": 799
+  },
+  {
+    "deps": [
+      "strata.kernel.templates.tokens",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.value_token",
+      "strata.verification.lean_diff.Lcg.below"
+    ],
+    "end_line": 186,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.field_tokens",
+    "kind": "fn",
+    "layer": 3,
+    "line": 169,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "tokens",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 171
+      }
+    ],
+    "module": "lean",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "lean::field_tokens",
+    "scc": 800
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.fixture_automation"
+    ],
+    "end_line": 2218,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.fixture_automation_changes",
+    "kind": "fn",
+    "layer": 3,
+    "line": 2191,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::fixture_automation_changes",
+    "scc": 801
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.ledger_policy.fields",
+      "strata.verification.lean.field_id",
+      "strata.verification.lean.item",
+      "strata.verification.lean.ledger_unit",
+      "strata.verification.lean.operation_def",
+      "strata.verification.lean.operation_input",
+      "strata.verification.lean.role_id"
+    ],
+    "end_line": 2105,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.fixture_operations",
+    "kind": "fn",
+    "layer": 3,
+    "line": 1988,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::fixture_operations",
+    "scc": 802
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.pool_number",
+      "strata.verification.lean.principal",
+      "strata.verification.lean.user_number"
+    ],
+    "end_line": 1688,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.ledger_owner_text",
+    "kind": "fn",
+    "layer": 3,
+    "line": 1683,
+    "module": "lean",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "lean::ledger_owner_text",
+    "scc": 803
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.segments.number",
+      "strata.verification.lean.principal",
+      "strata.verification.lean.user_number"
+    ],
+    "end_line": 3938,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.member_text",
+    "kind": "fn",
+    "layer": 3,
+    "line": 3933,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::member_text",
+    "scc": 804
+  },
+  {
+    "deps": [
+      "strata.verification.lean.show_value"
+    ],
+    "end_line": 4255,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.operand_text",
+    "kind": "fn",
+    "layer": 3,
+    "line": 4248,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::operand_text",
+    "scc": 805
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.kernel.templates.tokens",
+      "strata.verification.lean.ledger_unit",
+      "strata.verification.lean.parse_ledger_owner"
+    ],
+    "end_line": 1883,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_ledger_read",
+    "kind": "fn",
+    "layer": 3,
+    "line": 1865,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "scope",
+            "ty": "str"
+          },
+          {
+            "name": "own",
+            "ty": "bool"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "return"
+        ],
+        "kind": "for",
+        "line": 1873
+      }
+    ],
+    "module": "lean",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "lean::parse_ledger_read",
+    "scc": 806
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.templates.tokens",
+      "strata.verification.lean.ledger_scope",
+      "strata.verification.lean.ledger_unit",
+      "strata.verification.lean.parse_ledger_owner"
+    ],
+    "end_line": 1773,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_leg",
+    "kind": "fn",
+    "layer": 3,
+    "line": 1756,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "scope",
+            "ty": "str"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 1764
+      }
+    ],
+    "module": "lean",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "lean::parse_leg",
+    "scc": 807
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.kernel.segments.number",
+      "strata.verification.lean.principal"
+    ],
+    "end_line": 1641,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_principal",
+    "kind": "fn",
+    "layer": 3,
+    "line": 1635,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::parse_principal",
+    "scc": 808
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.query_plan.page_size",
+      "strata.kernel.segments.number",
+      "strata.kernel.templates.tokens",
+      "strata.verification.lean.object_of"
+    ],
+    "end_line": 4402,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_search",
+    "kind": "fn",
+    "layer": 3,
+    "line": 4383,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::parse_search",
+    "scc": 809
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.segments.number",
+      "strata.kernel.templates.tokens",
+      "strata.verification.lean.parse_segment_expr"
+    ],
+    "end_line": 3143,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_segment_op",
+    "kind": "fn",
+    "layer": 3,
+    "line": 3118,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::parse_segment_op",
+    "scc": 810
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.principal",
+      "strata.verification.lean.user_number"
+    ],
+    "end_line": 3929,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.principal_text",
+    "kind": "fn",
+    "layer": 3,
+    "line": 3923,
+    "module": "lean",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "lean::principal_text",
+    "scc": 811
+  },
+  {
+    "deps": [
+      "strata.kernel.ledger_policy.fields",
+      "strata.verification.lean.field_number",
+      "strata.verification.lean.show_value"
+    ],
+    "end_line": 3920,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.record_text",
+    "kind": "fn",
+    "layer": 3,
+    "line": 3901,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::record_text",
+    "scc": 812
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.ledger_policy.fields",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.segments.changes",
+      "strata.verification.lean.field_number",
+      "strata.verification.lean.object_number"
+    ],
+    "end_line": 3983,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.schema_summary",
+    "kind": "fn",
+    "layer": 3,
+    "line": 3943,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::schema_summary",
+    "scc": 813
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.kernel.segments.number",
+      "strata.verification.lean.show_value"
+    ],
+    "end_line": 4505,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.top_row_text",
+    "kind": "fn",
+    "layer": 3,
+    "line": 4494,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::top_row_text",
+    "scc": 814
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.principal",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.home_of",
+      "strata.verification.lean_diff.read_caller"
+    ],
+    "end_line": 2693,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.aggregate_op",
+    "kind": "fn",
+    "layer": 3,
+    "line": 2657,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::aggregate_op",
+    "scc": 815
+  },
+  {
+    "deps": [
+      "strata.kernel.ledger_policy.fields",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.aimed_target"
+    ],
+    "end_line": 655,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.aimed_refs",
+    "kind": "fn",
+    "layer": 3,
+    "line": 627,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "referred",
+            "ty": "array(u64)"
+          },
+          {
+            "name": "fields",
+            "ty": "array(tuple(u64, str))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 634
+      },
+      {
+        "carried": [
+          {
+            "name": "referred",
+            "ty": "array(u64)"
+          },
+          {
+            "name": "fields",
+            "ty": "array(tuple(u64, str))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 642
+      },
+      {
+        "carried": [
+          {
+            "name": "referred",
+            "ty": "array(u64)"
+          },
+          {
+            "name": "items",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 647
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "lean_diff::aimed_refs",
+    "scc": 816
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.word"
+    ],
+    "end_line": 1490,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.default_token",
+    "kind": "fn",
+    "layer": 3,
+    "line": 1475,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::default_token",
+    "scc": 817
+  },
+  {
+    "deps": [
+      "strata.kernel.ledger_policy.fields"
+    ],
+    "end_line": 186,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.fields_text",
+    "kind": "fn",
+    "layer": 3,
+    "line": 181,
+    "module": "lean_diff",
+    "rules": [],
+    "rust": "lean_diff::fields_text",
+    "scc": 818
+  },
+  {
+    "deps": [
+      "strata.kernel.templates.tokens",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.home_of",
+      "strata.verification.lean_diff.word"
+    ],
+    "end_line": 2100,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.fill_op",
+    "kind": "fn",
+    "layer": 3,
+    "line": 2075,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::fill_op",
+    "scc": 819
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.word"
+    ],
+    "end_line": 3328,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.invoke_value",
+    "kind": "fn",
+    "layer": 3,
+    "line": 3298,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::invoke_value",
+    "scc": 820
+  },
+  {
+    "deps": [
+      "strata.verification.lean_diff.word"
+    ],
+    "end_line": 4052,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.lean_intents",
+    "kind": "fn",
+    "layer": 3,
+    "line": 4016,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "kinds",
+            "ty": "array(str)"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?",
+          "break",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 4025
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "lean_diff::lean_intents",
+    "scc": 821
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.principal",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.home_of",
+      "strata.verification.lean_diff.ledger_owner_token"
+    ],
+    "end_line": 3236,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.ledger_read_op",
+    "kind": "fn",
+    "layer": 3,
+    "line": 3204,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::ledger_read_op",
+    "scc": 822
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.item",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.word"
+    ],
+    "end_line": 2027,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.list_param",
+    "kind": "fn",
+    "layer": 3,
+    "line": 1994,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::list_param",
+    "scc": 823
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.Lcg.pick",
+      "strata.verification.lean.principal",
+      "strata.verification.lean_diff.FORTNIGHT_MS",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.Lcg.pick",
+      "strata.verification.lean_diff.RESERVED_USER",
+      "strata.verification.lean_diff.home_of",
+      "strata.verification.lean_diff.invite_address",
+      "strata.verification.lean_diff.invite_roles",
+      "strata.verification.lean_diff.member_caller",
+      "strata.verification.lean_diff.member_role",
+      "strata.verification.lean_diff.member_user",
+      "strata.verification.lean_diff.redeem_time",
+      "strata.verification.lean_diff.sorted_roles",
+      "strata.verification.lean_diff.verified_address"
+    ],
+    "end_line": 1098,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.member_ops",
+    "kind": "fn",
+    "layer": 3,
+    "line": 904,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::member_ops",
+    "scc": 824
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.segments.changes",
+      "strata.verification.lean.principal"
+    ],
+    "end_line": 1581,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.schema_op",
+    "kind": "fn",
+    "layer": 3,
+    "line": 1567,
+    "module": "lean_diff",
+    "rules": [],
+    "rust": "lean_diff::schema_op",
+    "scc": 825
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.Lcg.pick",
+      "strata.verification.lean.principal",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.Lcg.pick",
+      "strata.verification.lean_diff.home_of",
+      "strata.verification.lean_diff.read_caller"
+    ],
+    "end_line": 2653,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.search_op",
+    "kind": "fn",
+    "layer": 3,
+    "line": 2613,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::search_op",
+    "scc": 826
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.principal",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.home_of",
+      "strata.verification.lean_diff.read_caller",
+      "strata.verification.lean_diff.setting_name"
+    ],
+    "end_line": 2861,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.setting_read_op",
+    "kind": "fn",
+    "layer": 3,
+    "line": 2847,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::setting_read_op",
+    "scc": 827
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.principal",
+      "strata.verification.lean_diff.Caller.token"
+    ],
+    "end_line": 2776,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.setting_subject",
+    "kind": "fn",
+    "layer": 3,
+    "line": 2769,
+    "module": "lean_diff",
+    "rules": [],
+    "rust": "lean_diff::setting_subject",
+    "scc": 828
+  },
+  {
+    "deps": [
+      "strata.kernel.ledger_policy.fields",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.Lcg.pick",
+      "strata.verification.lean_diff.LIST_LIMIT",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.Lcg.pick",
+      "strata.verification.lean_diff.STRING_LIMIT"
+    ],
+    "end_line": 745,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.straddle",
+    "kind": "fn",
+    "layer": 3,
+    "line": 670,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::straddle",
+    "scc": 829
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.ledger_policy.fields",
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.principal",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.expected_version",
+      "strata.verification.lean_diff.home_of"
+    ],
+    "end_line": 1173,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.ticket_op",
+    "kind": "fn",
+    "layer": 3,
+    "line": 1105,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::ticket_op",
+    "scc": 830
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.principal",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.home_of",
+      "strata.verification.lean_diff.ledger_time",
+      "strata.verification.lean_diff.word"
+    ],
+    "end_line": 3622,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.trigger_script",
+    "kind": "fn",
+    "layer": 3,
+    "line": 3539,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::trigger_script",
+    "scc": 831
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean_diff.list_token"
+    ],
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.loose_ref",
+      "strata.verification.lean_diff.word"
+    ],
+    "end_line": 518,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.value_token",
+    "kind": "fn",
+    "layer": 3,
+    "line": 490,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::value_token",
+    "scc": 832
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.Lcg.pick",
+      "strata.verification.lean_diff.CURSOR_RECORD",
+      "strata.verification.lean_diff.LONG_NAMES",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.Lcg.pick",
+      "strata.verification.lean_diff.word"
+    ],
+    "end_line": 2422,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.with_cursor_moves",
+    "kind": "fn",
+    "layer": 3,
+    "line": 2325,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "added",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 2394
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "alias-expanded",
+      "loop-as-recursion"
+    ],
+    "rust": "lean_diff::with_cursor_moves",
+    "scc": 833
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.Lcg.pick",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.Lcg.pick",
+      "strata.verification.lean_diff.read_caller",
+      "strata.verification.lean_diff.word"
+    ],
+    "end_line": 2482,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.with_mine_aggregates",
+    "kind": "fn",
+    "layer": 3,
+    "line": 2427,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "added",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 2444
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "alias-expanded",
+      "loop-as-recursion"
+    ],
+    "rust": "lean_diff::with_mine_aggregates",
+    "scc": 834
+  },
+  {
+    "deps": [
+      "strata.kernel.composite.rank",
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.kernel.segments.changes",
+      "strata.kernel.settings.rank",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.Lcg.pick",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.Lcg.pick",
+      "strata.verification.lean_diff.PAIR_QUERIES",
+      "strata.verification.lean_diff.word"
+    ],
+    "end_line": 2319,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.with_query_changes",
+    "kind": "fn",
+    "layer": 3,
+    "line": 2248,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "added",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 2278
+      },
+      {
+        "carried": [
+          {
+            "name": "added",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 2308
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "alias-expanded",
+      "loop-as-recursion"
+    ],
+    "rust": "lean_diff::with_query_changes",
+    "scc": 835
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.word"
+    ],
+    "end_line": 467,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.wrong_elem",
+    "kind": "fn",
+    "layer": 3,
+    "line": 460,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::wrong_elem",
+    "scc": 836
+  },
+  {
+    "deps": [
+      "strata.verification.invariants.result",
+      "strata.verification.lean.field_number",
+      "strata.verification.lean.record_text",
+      "strata.verification.lean.show_error",
+      "strata.verification.lean.type_number"
+    ],
+    "end_line": 4478,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.search_lines",
+    "kind": "fn",
+    "layer": 4,
+    "line": 4448,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "lines",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 4461
+      }
+    ],
+    "module": "lean",
+    "rules": [
+      "loop-as-recursion",
+      "match-as-equations"
+    ],
+    "rust": "lean::search_lines",
+    "scc": 898
+  },
+  {
+    "deps": [
+      "strata.kernel.templates.tokens",
+      "strata.verification.lean.cursor_text"
+    ],
+    "end_line": 4178,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.with_next",
+    "kind": "fn",
+    "layer": 4,
+    "line": 4167,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::with_next",
+    "scc": 899
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.field_tokens",
+      "strata.verification.lean.principal",
+      "strata.verification.lean_diff.Lcg.below"
+    ],
+    "end_line": 229,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.write_scenario",
+    "kind": "fn",
+    "layer": 4,
+    "line": 189,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "str"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 191
+      }
+    ],
+    "module": "lean",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading",
+      "usize-as-int"
+    ],
+    "rust": "lean::write_scenario",
+    "scc": 900
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean_diff.list_token"
+    ],
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.UNDECLARED_FIELD",
+      "strata.verification.lean_diff.value_token"
+    ],
+    "end_line": 550,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.field_list",
+    "kind": "fn",
+    "layer": 4,
+    "line": 520,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "tuple(array(tuple(u64, str)), adt(strata.verification.lean_diff.Lcg, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 522
+      },
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "tuple(array(tuple(u64, str)), adt(strata.verification.lean_diff.Lcg, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 533
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "lean_diff::field_list",
+    "scc": 901
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.default_token"
+    ],
+    "end_line": 1505,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.field_options",
+    "kind": "fn",
+    "layer": 4,
+    "line": 1493,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::field_options",
+    "scc": 902
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.ledger_expiry.cutoff",
+      "strata.kernel.retention.cutoff",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.principal",
+      "strata.verification.lean_diff.LEDGER_MONTHS",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.home_of",
+      "strata.verification.lean_diff.ledger_time"
+    ],
+    "end_line": 3200,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.ledger_expire_op",
+    "kind": "fn",
+    "layer": 4,
+    "line": 3174,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::ledger_expire_op",
+    "scc": 903
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean_diff.list_token"
+    ],
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.UNDECLARED_FIELD",
+      "strata.verification.lean_diff.value_token"
+    ],
+    "end_line": 575,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.patch_fields",
+    "kind": "fn",
+    "layer": 4,
+    "line": 556,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "array(tuple(u64, str))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 558
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "lean_diff::patch_fields",
+    "scc": 904
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.Lcg.pick",
+      "strata.verification.lean_diff.LONG_NAMES",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.Lcg.pick",
+      "strata.verification.lean_diff.list_param",
+      "strata.verification.lean_diff.word"
+    ],
+    "end_line": 1990,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.plan_param",
+    "kind": "fn",
+    "layer": 4,
+    "line": 1974,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::plan_param",
+    "scc": 905
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.ledger_policy.fields",
+      "strata.kernel.model_core.tenant_rule_language.expect",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.segments.changes",
+      "strata.kernel.segments.invalid",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.Lcg.pick",
+      "strata.verification.lean.item",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.Lcg.pick",
+      "strata.verification.lean_diff.NEW_TYPES",
+      "strata.verification.lean_diff.home_of",
+      "strata.verification.lean_diff.schema_op",
+      "strata.verification.lean_diff.word"
+    ],
+    "end_line": 1829,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.schema_script",
+    "kind": "fn",
+    "layer": 4,
+    "line": 1643,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "ops",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 1675
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "lean_diff::schema_script",
+    "scc": 906
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.hop_token",
+      "strata.verification.lean_diff.trigger_script"
+    ],
+    "end_line": 3651,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.with_triggers",
+    "kind": "fn",
+    "layer": 4,
+    "line": 3626,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "ops",
+            "ty": "array(adt(strata.verification.lean_diff.Op, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 3628
+      },
+      {
+        "carried": [
+          {
+            "name": "ops",
+            "ty": "array(adt(strata.verification.lean_diff.Op, []))"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 3638
+      },
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 3645
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "alias-expanded",
+      "loop-as-recursion"
+    ],
+    "rust": "lean_diff::with_triggers",
+    "scc": 907
+  },
+  {
+    "deps": [
+      "strata.kernel.segments.changes",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.Lcg.pick",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.Lcg.pick",
+      "strata.verification.lean_diff.NEW_TYPES",
+      "strata.verification.lean_diff.change_target",
+      "strata.verification.lean_diff.field_options",
+      "strata.verification.lean_diff.type_token"
+    ],
+    "end_line": 1564,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.change_list",
+    "kind": "fn",
+    "layer": 5,
+    "line": 1524,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "removed",
+            "ty": "array(u64)"
+          },
+          {
+            "name": "mentioned",
+            "ty": "array(u64)"
+          },
+          {
+            "name": "changes",
+            "ty": "array(str)"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 1528
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "lean_diff::change_list",
+    "scc": 944
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.composite.rank",
+      "strata.kernel.ledger.page",
+      "strata.kernel.settings.rank",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.Lcg.pick",
+      "strata.verification.lean.principal",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.Lcg.pick",
+      "strata.verification.lean_diff.word"
+    ],
+    "end_line": 2594,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.in_merge",
+    "kind": "fn",
+    "layer": 5,
+    "line": 2498,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "added",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 2522
+      },
+      {
+        "carried": [
+          {
+            "name": "added",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 2577
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "alias-expanded",
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "lean_diff::in_merge",
+    "scc": 945
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.principal",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.PLAN_QUERIES",
+      "strata.verification.lean_diff.plan_param"
+    ],
+    "end_line": 2071,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.plan_read",
+    "kind": "fn",
+    "layer": 5,
+    "line": 2031,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "args",
+            "ty": "array(str)"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 2043
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "lean_diff::plan_read",
+    "scc": 946
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.segments.changes",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.principal",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.change_list",
+      "strata.verification.lean_diff.home_of",
+      "strata.verification.lean_diff.schema_guess",
+      "strata.verification.lean_diff.schema_op"
+    ],
+    "end_line": 1637,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.random_schema_op",
+    "kind": "fn",
+    "layer": 6,
+    "line": 1610,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::random_schema_op",
+    "scc": 967
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.principal",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.home_of",
+      "strata.verification.lean_diff.plan_read"
+    ],
+    "end_line": 1942,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.read_op",
+    "kind": "fn",
+    "layer": 6,
+    "line": 1868,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::read_op",
+    "scc": 968
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.random_schema_op",
+      "strata.verification.lean_diff.schema_script"
+    ],
+    "end_line": 1858,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.with_schema",
+    "kind": "fn",
+    "layer": 7,
+    "line": 1834,
+    "loops": [
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 1836
+      },
+      {
+        "carried": [
+          {
+            "name": "ops",
+            "ty": "array(adt(strata.verification.lean_diff.Op, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 1845
+      },
+      {
+        "carried": [
+          {
+            "name": "ops",
+            "ty": "array(adt(strata.verification.lean_diff.Op, []))"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 1853
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "alias-expanded",
+      "loop-as-recursion"
+    ],
+    "rust": "lean_diff::with_schema",
+    "scc": 977
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.check",
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.kernel.rewrite.check",
+      "strata.verification.lean.show_error"
+    ],
+    "end_line": 4491,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.aggregate_error_line",
+    "kind": "fn",
+    "layer": 8,
+    "line": 4482,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::aggregate_error_line",
+    "scc": 985
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.computed.values",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.Lcg.pick",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.Lcg.pick"
+    ],
+    "end_line": 2766,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.setting_value",
+    "kind": "fn",
+    "layer": 8,
+    "line": 2741,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::setting_value",
+    "scc": 986
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.invariants.result",
+      "strata.verification.lean.aggregate_error_line",
+      "strata.verification.lean.show_value",
+      "strata.verification.lean.top_row_text"
+    ],
+    "end_line": 4530,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.aggregate_lines",
+    "kind": "fn",
+    "layer": 9,
+    "line": 4509,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "lines",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 4515
+      },
+      {
+        "carried": [
+          {
+            "name": "lines",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 4521
+      }
+    ],
+    "module": "lean",
+    "rules": [
+      "loop-as-recursion",
+      "match-as-equations"
+    ],
+    "rust": "lean::aggregate_lines",
+    "scc": 1006
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.holds.text",
+      "strata.kernel.model_core.tenant_rule_language.order",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.segments.changes",
+      "strata.kernel.summary.key",
+      "strata.verification.lean.item",
+      "strata.verification.lean.part",
+      "strata.verification.lean.ticket",
+      "strata.verification.lean.with_aggregates"
+    ],
+    "end_line": 852,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.fixture_queries",
+    "kind": "fn",
+    "layer": 9,
+    "line": 572,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::fixture_queries",
+    "scc": 1007
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.ledger.account_key",
+      "strata.kernel.products.list",
+      "strata.kernel.summary.key",
+      "strata.kernel.templates.list",
+      "strata.verification.lean.account_rank",
+      "strata.verification.lean.ledger_owner_text",
+      "strata.verification.lean.ledger_text",
+      "strata.verification.lean.unit_number",
+      "strata.verification.lean.user_number"
+    ],
+    "end_line": 3882,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.ledger_lines",
+    "kind": "fn",
+    "layer": 9,
+    "line": 3830,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "array(str)"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 3837
+      },
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "array(str)"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 3858
+      }
+    ],
+    "module": "lean",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "lean::ledger_lines",
+    "scc": 1008
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.kernel.schema.TenantSchema.all_invitations",
+      "strata.kernel.schema.TenantSchema.all_teams",
+      "strata.verification.lean.role_number",
+      "strata.verification.lean.show_numbers",
+      "strata.verification.lean.show_text",
+      "strata.verification.lean.user_number"
+    ],
+    "end_line": 3591,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.membership_lines",
+    "kind": "fn",
+    "layer": 9,
+    "line": 3514,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::membership_lines",
+    "scc": 1009
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.holds.text",
+      "strata.kernel.summary.key",
+      "strata.kernel.templates.tokens",
+      "strata.verification.lean.ledger_scope",
+      "strata.verification.lean.ledger_unit",
+      "strata.verification.lean.parse_ledger_owner"
+    ],
+    "end_line": 1739,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_posting",
+    "kind": "fn",
+    "layer": 9,
+    "line": 1706,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "key",
+            "ty": "option(str)"
+          },
+          {
+            "name": "reason",
+            "ty": "str"
+          },
+          {
+            "name": "corrects",
+            "ty": "option(u64)"
+          },
+          {
+            "name": "scope",
+            "ty": "str"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "return"
+        ],
+        "kind": "for",
+        "line": 1717
+      }
+    ],
+    "module": "lean",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "lean::parse_posting",
+    "scc": 1010
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.holds.text",
+      "strata.kernel.ledger.header",
+      "strata.kernel.ledger_expiry.cutoff",
+      "strata.kernel.retention.cutoff",
+      "strata.kernel.segments.changes",
+      "strata.kernel.summary.key",
+      "strata.kernel.templates.tokens",
+      "strata.verification.lean_diff.Caller.token",
+      "strata.verification.lean_diff.expected_text",
+      "strata.verification.lean_diff.fields_text",
+      "strata.verification.lean_diff.id_text",
+      "strata.verification.lean_diff.word"
+    ],
+    "end_line": 380,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.Op.render",
+    "kind": "method",
+    "layer": 9,
+    "line": 205,
+    "module": "lean_diff",
+    "rules": [],
+    "rust": "lean_diff::Op::render",
+    "scc": 1011
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.append_only.declared",
+      "strata.kernel.composite.key",
+      "strata.kernel.erasure.declared",
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.kernel.summary.declared",
+      "strata.kernel.summary.key",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.principal",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.home_of",
+      "strata.verification.lean_diff.invoke_value",
+      "strata.verification.lean_diff.ledger_time"
+    ],
+    "end_line": 3386,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.invoke_op",
+    "kind": "fn",
+    "layer": 9,
+    "line": 3335,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::invoke_op",
+    "scc": 1012
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.summary.key",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.ledger_owner_token"
+    ],
+    "end_line": 3006,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.ledger_posting",
+    "kind": "fn",
+    "layer": 9,
+    "line": 2963,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::ledger_posting",
+    "scc": 1013
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.summary.key",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.principal",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.home_of",
+      "strata.verification.lean_diff.setting_level",
+      "strata.verification.lean_diff.setting_name",
+      "strata.verification.lean_diff.setting_subject",
+      "strata.verification.lean_diff.setting_value"
+    ],
+    "end_line": 2844,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.setting_write_op",
+    "kind": "fn",
+    "layer": 9,
+    "line": 2792,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::setting_write_op",
+    "scc": 1014
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.kernel.segments.derive_segment_id",
+      "strata.verification.lean.SEGMENT_NUMBERS",
+      "strata.verification.lean.segment_slot"
+    ],
+    "end_line": 2349,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.numbered_segment_ids",
+    "kind": "fn",
+    "layer": 10,
+    "line": 2335,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::numbered_segment_ids",
+    "scc": 1053
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.templates.tokens",
+      "strata.verification.lean.parse_posting"
+    ],
+    "end_line": 1748,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_postings",
+    "kind": "fn",
+    "layer": 10,
+    "line": 1743,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::parse_postings",
+    "scc": 1054
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.summary.key",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.invoke_op"
+    ],
+    "end_line": 3416,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.with_invokes",
+    "kind": "fn",
+    "layer": 10,
+    "line": 3391,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "ops",
+            "ty": "array(adt(strata.verification.lean_diff.Op, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 3393
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "alias-expanded",
+      "loop-as-recursion"
+    ],
+    "rust": "lean_diff::with_invokes",
+    "scc": 1055
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.setting_read_op",
+      "strata.verification.lean_diff.setting_team_setup",
+      "strata.verification.lean_diff.setting_write_op"
+    ],
+    "end_line": 2914,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.with_settings",
+    "kind": "fn",
+    "layer": 10,
+    "line": 2891,
+    "loops": [
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 2893
+      },
+      {
+        "carried": [
+          {
+            "name": "ops",
+            "ty": "array(adt(strata.verification.lean_diff.Op, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 2898
+      },
+      {
+        "carried": [
+          {
+            "name": "ops",
+            "ty": "array(adt(strata.verification.lean_diff.Op, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 2903
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "alias-expanded",
+      "loop-as-recursion"
+    ],
+    "rust": "lean_diff::with_settings",
+    "scc": 1056
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.ledger_expiry.cutoff",
+      "strata.kernel.retention.cutoff",
+      "strata.kernel.summary.key",
+      "strata.kernel.templates.tokens",
+      "strata.verification.lean.ledger_unit",
+      "strata.verification.lean.parse_ledger_now",
+      "strata.verification.lean.parse_leg",
+      "strata.verification.lean.parse_postings"
+    ],
+    "end_line": 1826,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_ledger_op",
+    "kind": "fn",
+    "layer": 11,
+    "line": 1778,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::parse_ledger_op",
+    "scc": 1069
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.numbered_segment_ids"
+    ],
+    "end_line": 2369,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.segment_ids",
+    "kind": "fn",
+    "layer": 11,
+    "line": 2352,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::segment_ids",
+    "scc": 1070
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.segment_ids"
+    ],
+    "end_line": 2375,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.segment_id",
+    "kind": "fn",
+    "layer": 12,
+    "line": 2372,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::segment_id",
+    "scc": 1087
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.segment_ids"
+    ],
+    "end_line": 2383,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.segment_number",
+    "kind": "fn",
+    "layer": 12,
+    "line": 2378,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::segment_number",
+    "scc": 1088
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.kernel.segments.number",
+      "strata.verification.lean.automation_number",
+      "strata.verification.lean.segment_ids",
+      "strata.verification.lean.show_value",
+      "strata.verification.lean.trigger_number"
+    ],
+    "end_line": 4574,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.start_text",
+    "kind": "fn",
+    "layer": 12,
+    "line": 4536,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::start_text",
+    "scc": 1089
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.decline_text",
+      "strata.verification.lean.start_text"
+    ],
+    "end_line": 4598,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.effect_text",
+    "kind": "fn",
+    "layer": 13,
+    "line": 4591,
+    "module": "lean",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "lean::effect_text",
+    "scc": 1113
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.verification.lean.field_id",
+      "strata.verification.lean.fixture_trigger",
+      "strata.verification.lean.item",
+      "strata.verification.lean.ledger_unit",
+      "strata.verification.lean.part",
+      "strata.verification.lean.segment_id",
+      "strata.verification.lean.ticket"
+    ],
+    "end_line": 2321,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.fixture_trigger_changes",
+    "kind": "fn",
+    "layer": 13,
+    "line": 2223,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::fixture_trigger_changes",
+    "scc": 1114
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.rule_reads.balance",
+      "strata.verification.invariants.result",
+      "strata.verification.lean.show_error"
+    ],
+    "end_line": 1896,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.ledger_read_lines",
+    "kind": "fn",
+    "layer": 15,
+    "line": 1887,
+    "module": "lean",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "lean::ledger_read_lines",
+    "scc": 1165
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.operations.Run.step",
+      "strata.kernel.world.World.step"
+    ],
+    "end_line": 2721,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.KernelRecords.step",
+    "kind": "method",
+    "layer": 18,
+    "line": 2718,
+    "module": "lean",
+    "rules": [
+      "extension-trait-as-functions",
+      "mut-threading"
+    ],
+    "rust": "lean::KernelRecords::step",
+    "scc": 1209
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.transition.transition",
+      "strata.kernel.triggers.fired"
+    ],
+    "end_line": 3996,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.fired_text",
+    "kind": "fn",
+    "layer": 19,
+    "line": 3987,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::fired_text",
+    "scc": 1210
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.holds.file"
+    ],
+    "end_line": 5292,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.hand_written",
+    "kind": "fn",
+    "layer": 19,
+    "line": 5287,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::hand_written",
+    "scc": 1211
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.kernel.segments.count"
+    ],
+    "end_line": 3408,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_elem",
+    "kind": "fn",
+    "layer": 19,
+    "line": 3395,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::parse_elem",
+    "scc": 1212
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.computed.values",
+      "strata.kernel.expr.attribute",
+      "strata.kernel.model_core.tenant_rule_language.attribute",
+      "strata.kernel.model_core.tenant_rule_language.order",
+      "strata.kernel.operations.plan",
+      "strata.kernel.query_plan.plan_query",
+      "strata.kernel.search.plan",
+      "strata.kernel.summary.plan",
+      "strata.verification.lean.cmp_text",
+      "strata.verification.lean.dir_text",
+      "strata.verification.lean.field_number",
+      "strata.verification.lean.operand_text"
+    ],
+    "end_line": 4322,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.plan_text",
+    "kind": "fn",
+    "layer": 19,
+    "line": 4283,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::plan_text",
+    "scc": 1213
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.read.read",
+      "strata.verification.invariants.result",
+      "strata.verification.lean.cursor_text",
+      "strata.verification.lean.record_text",
+      "strata.verification.lean.show_error"
+    ],
+    "end_line": 4379,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.read_lines",
+    "kind": "fn",
+    "layer": 19,
+    "line": 4365,
+    "module": "lean",
+    "rules": [
+      "match-as-equations"
+    ],
+    "rust": "lean::read_lines",
+    "scc": 1214
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.kernel.query_plan.position",
+      "strata.kernel.search.position",
+      "strata.kernel.segments.number",
+      "strata.verification.lean.principal_text",
+      "strata.verification.lean.segment_number"
+    ],
+    "end_line": 3265,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.segment_event_line",
+    "kind": "fn",
+    "layer": 19,
+    "line": 3251,
+    "module": "lean",
+    "rules": [
+      "usize-as-int"
+    ],
+    "rust": "lean::segment_event_line",
+    "scc": 1215
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.kernel.segments.count"
+    ],
+    "end_line": 1578,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.setting_elem",
+    "kind": "fn",
+    "layer": 19,
+    "line": 1554,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::setting_elem",
+    "scc": 1216
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.computed.values",
+      "strata.kernel.rule_reads.setting",
+      "strata.verification.lean.show_value",
+      "strata.verification.lean.subject_text"
+    ],
+    "end_line": 3666,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.setting_lines",
+    "kind": "fn",
+    "layer": 19,
+    "line": 3620,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::setting_lines",
+    "scc": 1217
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.rule_reads.setting",
+      "strata.kernel.settings.resolve",
+      "strata.verification.lean.show_error",
+      "strata.verification.lean.show_value",
+      "strata.verification.lean.source_text"
+    ],
+    "end_line": 3709,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.setting_read_lines",
+    "kind": "fn",
+    "layer": 19,
+    "line": 3682,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::setting_read_lines",
+    "scc": 1218
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.declared_types.names",
+      "strata.kernel.holds.names"
+    ],
+    "end_line": 4407,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.lean_error_names",
+    "kind": "fn",
+    "layer": 19,
+    "line": 4390,
+    "module": "lean_diff",
+    "rules": [],
+    "rust": "lean_diff::lean_error_names",
+    "scc": 1219
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.segments.count",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.principal",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.home_of",
+      "strata.verification.lean_diff.ledger_posting",
+      "strata.verification.lean_diff.ledger_time"
+    ],
+    "end_line": 3040,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.ledger_post_op",
+    "kind": "fn",
+    "layer": 19,
+    "line": 3010,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::ledger_post_op",
+    "scc": 1220
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.segments.count",
+      "strata.kernel.summary.key",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.principal",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.home_of",
+      "strata.verification.lean_diff.ledger_leg",
+      "strata.verification.lean_diff.ledger_time"
+    ],
+    "end_line": 3142,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.ledger_tx_op",
+    "kind": "fn",
+    "layer": 19,
+    "line": 3061,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "legs",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 3123
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "lean_diff::ledger_tx_op",
+    "scc": 1221
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.segments.changes",
+      "strata.kernel.segments.count",
+      "strata.verification.lean_diff.fields_mut",
+      "strata.verification.lean_diff.fields_mut.put"
+    ],
+    "end_line": 4362,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.reductions",
+    "kind": "fn",
+    "layer": 19,
+    "line": 4305,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "array(array(adt(strata.verification.lean_diff.Op, [])))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 4307
+      },
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "array(array(adt(strata.verification.lean_diff.Op, [])))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 4312
+      },
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "array(array(adt(strata.verification.lean_diff.Op, [])))"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 4315
+      },
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "array(array(adt(strata.verification.lean_diff.Op, [])))"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 4323
+      },
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "array(array(adt(strata.verification.lean_diff.Op, [])))"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 4333
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "alias-expanded",
+      "loop-as-recursion"
+    ],
+    "rust": "lean_diff::reductions",
+    "scc": 1222
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.kernel.ledger_policy.fields",
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.segments.count",
+      "strata.kernel.segments.number",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.Lcg.pick",
+      "strata.verification.lean.principal",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.Lcg.pick",
+      "strata.verification.lean_diff.SEGMENT_PREDICATE_PAIRS",
+      "strata.verification.lean_diff.SEGMENT_REFUSALS",
+      "strata.verification.lean_diff.home_of"
+    ],
+    "end_line": 3888,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.segment_script",
+    "kind": "fn",
+    "layer": 19,
+    "line": 3712,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::segment_script",
+    "scc": 1223
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.read.read",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.aggregate_op",
+      "strata.verification.lean_diff.search_op"
+    ],
+    "end_line": 2712,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.with_queries",
+    "kind": "fn",
+    "layer": 19,
+    "line": 2696,
+    "loops": [
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 2698
+      },
+      {
+        "carried": [
+          {
+            "name": "ops",
+            "ty": "array(adt(strata.verification.lean_diff.Op, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 2701
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "alias-expanded",
+      "loop-as-recursion"
+    ],
+    "rust": "lean_diff::with_queries",
+    "scc": 1224
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.next",
+      "strata.kernel.read.read",
+      "strata.kernel.templates.tokens",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.Lcg.pick",
+      "strata.verification.lean.principal",
+      "strata.verification.lean_diff.LONG_NAMES",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.Lcg.pick",
+      "strata.verification.lean_diff.PLAN_QUERIES",
+      "strata.verification.lean_diff.between_pages",
+      "strata.verification.lean_diff.fill_op",
+      "strata.verification.lean_diff.home_of",
+      "strata.verification.lean_diff.in_merge",
+      "strata.verification.lean_diff.plan_param",
+      "strata.verification.lean_diff.read_op",
+      "strata.verification.lean_diff.word"
+    ],
+    "end_line": 2205,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.with_reads",
+    "kind": "fn",
+    "layer": 19,
+    "line": 2104,
+    "loops": [
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 2106
+      },
+      {
+        "carried": [
+          {
+            "name": "ops",
+            "ty": "array(adt(strata.verification.lean_diff.Op, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 2109
+      },
+      {
+        "carried": [
+          {
+            "name": "ops",
+            "ty": "array(adt(strata.verification.lean_diff.Op, []))"
+          },
+          {
+            "name": "at",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 2179
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "alias-expanded",
+      "loop-as-recursion"
+    ],
+    "rust": "lean_diff::with_reads",
+    "scc": 1225
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.approvals.Refusal.describe",
+      "strata.kernel.declared_types.lookup",
+      "strata.kernel.editor_rules.shape",
+      "strata.kernel.intent.DomainError.describe",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.rules.validate_record",
+      "strata.kernel.schema.TenantSchema.problems",
+      "strata.kernel.types.owner_role",
+      "strata.verification.invariants.result",
+      "strata.verification.lean.principal"
+    ],
+    "end_line": 129,
+    "file": "crates/verification/src/invariants.rs",
+    "id": "strata.verification.invariants.check_tenant",
+    "kind": "fn",
+    "layer": 20,
+    "line": 39,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "placement",
+            "ty": "?"
+          },
+          {
+            "name": "shape",
+            "ty": "?"
+          },
+          {
+            "name": "unique",
+            "ty": "?"
+          },
+          {
+            "name": "refs",
+            "ty": "?"
+          },
+          {
+            "name": "workflow",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 48
+      },
+      {
+        "carried": [
+          {
+            "name": "placement",
+            "ty": "?"
+          },
+          {
+            "name": "shape",
+            "ty": "?"
+          },
+          {
+            "name": "unique",
+            "ty": "?"
+          },
+          {
+            "name": "refs",
+            "ty": "?"
+          },
+          {
+            "name": "workflow",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 56
+      },
+      {
+        "carried": [
+          {
+            "name": "unique",
+            "ty": "?"
+          },
+          {
+            "name": "refs",
+            "ty": "?"
+          },
+          {
+            "name": "workflow",
+            "ty": "?"
+          },
+          {
+            "name": "shape",
+            "ty": "?"
+          }
+        ],
+        "depth": 2,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 84
+      },
+      {
+        "carried": [
+          {
+            "name": "membership",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 104
+      },
+      {
+        "carried": [
+          {
+            "name": "membership",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 108
+      }
+    ],
+    "module": "invariants",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "invariants::check_tenant",
+    "scc": 1266
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.world.World.aggregate"
+    ],
+    "end_line": 2731,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.KernelRecords.aggregate",
+    "kind": "method",
+    "layer": 20,
+    "line": 2725,
+    "module": "lean",
+    "rules": [
+      "extension-trait-as-functions",
+      "mut-threading"
+    ],
+    "rust": "lean::KernelRecords::aggregate",
+    "scc": 1267
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.rule_reads.balance",
+      "strata.kernel.rule_reads.setting",
+      "strata.kernel.segments.changes",
+      "strata.verification.lean.automation_number",
+      "strata.verification.lean.fired_text",
+      "strata.verification.lean.ledger_owner_text",
+      "strata.verification.lean.ledger_text",
+      "strata.verification.lean.member_text",
+      "strata.verification.lean.object_number",
+      "strata.verification.lean.principal",
+      "strata.verification.lean.principal_text",
+      "strata.verification.lean.record_text",
+      "strata.verification.lean.role_number",
+      "strata.verification.lean.schema_summary",
+      "strata.verification.lean.show_numbers",
+      "strata.verification.lean.subject_text",
+      "strata.verification.lean.unit_number",
+      "strata.verification.lean.user_number"
+    ],
+    "end_line": 4090,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.event_text",
+    "kind": "fn",
+    "layer": 20,
+    "line": 4001,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::event_text",
+    "scc": 1268
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.kernel.segments.define"
+    ],
+    "end_line": 928,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.fixture_settings",
+    "kind": "fn",
+    "layer": 20,
+    "line": 858,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::fixture_settings",
+    "scc": 1269
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.kernel.segments.SegmentTables.apply",
+      "strata.kernel.segments.define",
+      "strata.kernel.settings.definition",
+      "strata.verification.lean.field_id",
+      "strata.verification.lean.principal",
+      "strata.verification.lean.profile",
+      "strata.verification.lean.segment_id"
+    ],
+    "end_line": 3030,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.initial_segments",
+    "kind": "fn",
+    "layer": 20,
+    "line": 2987,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "tables",
+            "ty": "map(adt(strata.types.TenantId, []), adt(strata.kernel.segments.SegmentTables, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 2989
+      }
+    ],
+    "module": "lean",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "lean::initial_segments",
+    "scc": 1270
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.segments.count",
+      "strata.verification.lean.setting_elem"
+    ],
+    "end_line": 1597,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_setting_value",
+    "kind": "fn",
+    "layer": 20,
+    "line": 1583,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::parse_setting_value",
+    "scc": 1271
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.kernel.segments.count",
+      "strata.verification.lean.parse_elem"
+    ],
+    "end_line": 3427,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_value",
+    "kind": "fn",
+    "layer": 20,
+    "line": 3412,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::parse_value",
+    "scc": 1272
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.plan_text"
+    ],
+    "end_line": 4280,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.plan_line",
+    "kind": "fn",
+    "layer": 20,
+    "line": 4278,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::plan_line",
+    "scc": 1273
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean_diff.INVOKE_KINDS",
+      "strata.verification.lean_diff.LEDGER_KINDS",
+      "strata.verification.lean_diff.MIN_OUTCOME_COUNT",
+      "strata.verification.lean_diff.REQUIRED_PER_INTENT",
+      "strata.verification.lean_diff.SEGMENT_KINDS",
+      "strata.verification.lean_diff.TRIGGER_KINDS",
+      "strata.verification.lean_diff.lean_error_names"
+    ],
+    "end_line": 4539,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.check_coverage",
+    "kind": "fn",
+    "layer": 20,
+    "line": 4509,
+    "module": "lean_diff",
+    "rules": [
+      "alias-expanded",
+      "usize-as-int"
+    ],
+    "rust": "lean_diff::check_coverage",
+    "scc": 1274
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id",
+      "strata.verification.lean_diff.list_token"
+    ],
+    "deps": [
+      "strata.kernel.ledger_policy.fields",
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean.principal",
+      "strata.verification.lean_diff.LIST_LIMIT",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.STRING_LIMIT",
+      "strata.verification.lean_diff.aimed_refs",
+      "strata.verification.lean_diff.composite_fields",
+      "strata.verification.lean_diff.expected_version",
+      "strata.verification.lean_diff.field_list",
+      "strata.verification.lean_diff.home_of",
+      "strata.verification.lean_diff.member_ops",
+      "strata.verification.lean_diff.patch_fields",
+      "strata.verification.lean_diff.require_field",
+      "strata.verification.lean_diff.straddle",
+      "strata.verification.lean_diff.ticket_op",
+      "strata.verification.lean_diff.unique_field",
+      "strata.verification.lean_diff.with_reads",
+      "strata.verification.lean_diff.with_schema",
+      "strata.verification.lean_diff.word"
+    ],
+    "end_line": 1429,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.generate",
+    "kind": "fn",
+    "layer": 20,
+    "line": 1175,
+    "loops": [
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 1178
+      },
+      {
+        "carried": [
+          {
+            "name": "ops",
+            "ty": "?"
+          },
+          {
+            "name": "created",
+            "ty": "?"
+          },
+          {
+            "name": "versions",
+            "ty": "array(array(u64))"
+          },
+          {
+            "name": "referred",
+            "ty": "array(array(u64))"
+          },
+          {
+            "name": "big",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 1192
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "alias-expanded",
+      "loop-as-recursion"
+    ],
+    "rust": "lean_diff::generate",
+    "scc": 1275
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.ledger.header",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.ledger_expire_op",
+      "strata.verification.lean_diff.ledger_post_op",
+      "strata.verification.lean_diff.ledger_read_op",
+      "strata.verification.lean_diff.ledger_repeat",
+      "strata.verification.lean_diff.ledger_tx_op",
+      "strata.verification.lean_diff.ledger_tx_repeat"
+    ],
+    "end_line": 3293,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.with_ledger",
+    "kind": "fn",
+    "layer": 20,
+    "line": 3267,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "ops",
+            "ty": "array(adt(strata.verification.lean_diff.Op, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 3269
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "alias-expanded",
+      "loop-as-recursion"
+    ],
+    "rust": "lean_diff::with_ledger",
+    "scc": 1276
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.segment_script"
+    ],
+    "end_line": 3914,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.with_segments",
+    "kind": "fn",
+    "layer": 20,
+    "line": 3893,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "ops",
+            "ty": "array(adt(strata.verification.lean_diff.Op, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 3895
+      },
+      {
+        "carried": [
+          {
+            "name": "ops",
+            "ty": "array(adt(strata.verification.lean_diff.Op, []))"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 3906
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "alias-expanded",
+      "loop-as-recursion"
+    ],
+    "rust": "lean_diff::with_segments",
+    "scc": 1277
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.invariants.check_tenant",
+      "strata.verification.invariants.result"
+    ],
+    "end_line": 161,
+    "file": "crates/verification/src/invariants.rs",
+    "id": "strata.verification.invariants.check_world",
+    "kind": "fn",
+    "layer": 21,
+    "line": 132,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "keys",
+            "ty": "?"
+          },
+          {
+            "name": "merged",
+            "ty": "array(adt(strata.verification.invariants.InvariantResult, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 135
+      },
+      {
+        "carried": [
+          {
+            "name": "merged",
+            "ty": "array(adt(strata.verification.invariants.InvariantResult, []))"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 139
+      }
+    ],
+    "module": "invariants",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "invariants::check_world",
+    "scc": 1294
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.aggregates.run",
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.operations.Run.step",
+      "strata.kernel.search.run",
+      "strata.kernel.segments.SEGMENTS_DEFINE",
+      "strata.kernel.segments.changes",
+      "strata.kernel.world.World.step",
+      "strata.verification.lean.KernelRecords.step",
+      "strata.verification.lean.field_def",
+      "strata.verification.lean.field_id",
+      "strata.verification.lean.fixture_automation_changes",
+      "strata.verification.lean.fixture_operations",
+      "strata.verification.lean.fixture_queries",
+      "strata.verification.lean.fixture_settings",
+      "strata.verification.lean.fixture_trigger_changes",
+      "strata.verification.lean.item",
+      "strata.verification.lean.item_constraints",
+      "strata.verification.lean.part",
+      "strata.verification.lean.part_constraints",
+      "strata.verification.lean.part_field_def",
+      "strata.verification.lean.principal",
+      "strata.verification.lean.profile",
+      "strata.verification.lean.profile_field_def",
+      "strata.verification.lean.set_fixture_ledger",
+      "strata.verification.lean.ticket",
+      "strata.verification.lean.ticket_field_def",
+      "strata.verification.lean.ticket_workflow"
+    ],
+    "end_line": 2667,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.fixture_world",
+    "kind": "fn",
+    "layer": 21,
+    "line": 2393,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "world",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 2397
+      },
+      {
+        "carried": [
+          {
+            "name": "world",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 2648
+      }
+    ],
+    "module": "lean",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "lean::fixture_world",
+    "scc": 1295
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.segments.number",
+      "strata.kernel.summary.key",
+      "strata.kernel.templates.tokens",
+      "strata.verification.lean.field_id",
+      "strata.verification.lean.parse_value"
+    ],
+    "end_line": 4430,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_aggregate",
+    "kind": "fn",
+    "layer": 21,
+    "line": 4407,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "filter",
+            "ty": "?"
+          },
+          {
+            "name": "params",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 4413
+      }
+    ],
+    "module": "lean",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "lean::parse_aggregate",
+    "scc": 1296
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.parse_value"
+    ],
+    "end_line": 4153,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_cursor",
+    "kind": "fn",
+    "layer": 21,
+    "line": 4140,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::parse_cursor",
+    "scc": 1297
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.kernel.templates.tokens",
+      "strata.verification.lean.field_id",
+      "strata.verification.lean.parse_value"
+    ],
+    "end_line": 3440,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_fields",
+    "kind": "fn",
+    "layer": 21,
+    "line": 3429,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::parse_fields",
+    "scc": 1298
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.computed.written",
+      "strata.kernel.summary.key",
+      "strata.kernel.templates.tokens",
+      "strata.verification.lean.parse_ledger_now",
+      "strata.verification.lean.parse_value"
+    ],
+    "end_line": 1861,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_invoke_op",
+    "kind": "fn",
+    "layer": 21,
+    "line": 1832,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "inputs",
+            "ty": "map(str, adt(strata.types.Value, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "continue",
+          "return"
+        ],
+        "kind": "for",
+        "line": 1840
+      }
+    ],
+    "module": "lean",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "lean::parse_invoke_op",
+    "scc": 1299
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.templates.tokens",
+      "strata.verification.lean.parse_setting_level",
+      "strata.verification.lean.parse_setting_value"
+    ],
+    "end_line": 1633,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_setting_op",
+    "kind": "fn",
+    "layer": 21,
+    "line": 1602,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::parse_setting_op",
+    "scc": 1300
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.declared_types.lookup",
+      "strata.kernel.holds.text",
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.kernel.query_plan.position",
+      "strata.kernel.search.position",
+      "strata.kernel.segment_flow.decide",
+      "strata.kernel.segment_flow.matches",
+      "strata.kernel.segment_flow.subject_of",
+      "strata.kernel.segments.SegmentTables.catalog",
+      "strata.kernel.transition.stored",
+      "strata.kernel.world.World.state",
+      "strata.verification.lean.effect_text",
+      "strata.verification.lean.segment_event_line",
+      "strata.verification.lean.trigger_number",
+      "strata.verification.obligations.all"
+    ],
+    "end_line": 3328,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.segment_report",
+    "kind": "fn",
+    "layer": 21,
+    "line": 3270,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "effects",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 3301
+      },
+      {
+        "carried": [
+          {
+            "name": "effects",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 3306
+      }
+    ],
+    "module": "lean",
+    "rules": [
+      "loop-as-recursion",
+      "usize-as-int"
+    ],
+    "rust": "lean::segment_report",
+    "scc": 1301
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id",
+      "strata.verification.lean_diff.list_token"
+    ],
+    "deps": [
+      "strata.verification.lean_diff.generate",
+      "strata.verification.lean_diff.with_invokes",
+      "strata.verification.lean_diff.with_ledger",
+      "strata.verification.lean_diff.with_queries",
+      "strata.verification.lean_diff.with_segments",
+      "strata.verification.lean_diff.with_settings",
+      "strata.verification.lean_diff.with_triggers"
+    ],
+    "end_line": 4006,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.generate_reads",
+    "kind": "fn",
+    "layer": 21,
+    "line": 3992,
+    "module": "lean_diff",
+    "rules": [
+      "alias-expanded"
+    ],
+    "rust": "lean_diff::generate_reads",
+    "scc": 1302
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.fixture_world"
+    ],
+    "end_line": 2705,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.KernelRecords.new",
+    "kind": "method",
+    "layer": 22,
+    "line": 2701,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::KernelRecords::new",
+    "scc": 1309
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.fixture_world"
+    ],
+    "end_line": 2717,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.KernelRecords.reset",
+    "kind": "method",
+    "layer": 22,
+    "line": 2715,
+    "module": "lean",
+    "rules": [
+      "extension-trait-as-functions",
+      "mut-threading"
+    ],
+    "rust": "lean::KernelRecords::reset",
+    "scc": 1310
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.kernel.segments.SegmentTables.apply",
+      "strata.kernel.segments.SegmentTables.catalog",
+      "strata.kernel.segments.SegmentTables.check",
+      "strata.kernel.segments.SegmentTables.rows",
+      "strata.kernel.segments.decide_write",
+      "strata.kernel.segments.pairs",
+      "strata.kernel.segments.targets",
+      "strata.kernel.world.World.state"
+    ],
+    "end_line": 3186,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.decide_segments",
+    "kind": "fn",
+    "layer": 22,
+    "line": 3148,
+    "module": "lean",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean::decide_segments",
+    "scc": 1311
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.fixture_world"
+    ],
+    "end_line": 1272,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.fixture_query",
+    "kind": "fn",
+    "layer": 22,
+    "line": 1259,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::fixture_query",
+    "scc": 1312
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.fixture_world"
+    ],
+    "end_line": 2388,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.initial_world",
+    "kind": "fn",
+    "layer": 22,
+    "line": 2386,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::initial_world",
+    "scc": 1313
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.query_plan.page_size",
+      "strata.kernel.summary.key",
+      "strata.kernel.templates.tokens",
+      "strata.verification.lean.object_of",
+      "strata.verification.lean.parse_cursor",
+      "strata.verification.lean.parse_ids",
+      "strata.verification.lean.parse_value",
+      "strata.verification.obligations.all"
+    ],
+    "end_line": 4361,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_read",
+    "kind": "fn",
+    "layer": 22,
+    "line": 4326,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "all",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 4330
+      },
+      {
+        "carried": [
+          {
+            "name": "page_size",
+            "ty": "?"
+          },
+          {
+            "name": "cursor",
+            "ty": "?"
+          },
+          {
+            "name": "params",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 4342
+      }
+    ],
+    "module": "lean",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "lean::parse_read",
+    "scc": 1314
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.fixture_world"
+    ],
+    "end_line": 2693,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.record_fixture",
+    "kind": "fn",
+    "layer": 22,
+    "line": 2691,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::record_fixture",
+    "scc": 1315
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id",
+      "strata.verification.lean_diff.list_token"
+    ],
+    "deps": [
+      "strata.verification.lean_diff.Op.render",
+      "strata.verification.lean_diff.case_seed",
+      "strata.verification.lean_diff.generate_reads"
+    ],
+    "end_line": 295,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.write_full_scenario",
+    "kind": "fn",
+    "layer": 22,
+    "line": 288,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "str"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 290
+      }
+    ],
+    "module": "lean",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading",
+      "usize-as-int"
+    ],
+    "rust": "lean::write_full_scenario",
+    "scc": 1316
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id",
+      "strata.verification.lean_diff.list_token"
+    ],
+    "deps": [
+      "strata.verification.lean_diff.generate_reads",
+      "strata.verification.lean_diff.with_cursor_moves",
+      "strata.verification.lean_diff.with_mine_aggregates",
+      "strata.verification.lean_diff.with_query_changes"
+    ],
+    "end_line": 2491,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.generate_store_reads",
+    "kind": "fn",
+    "layer": 22,
+    "line": 2486,
+    "module": "lean_diff",
+    "rules": [
+      "alias-expanded"
+    ],
+    "rust": "lean_diff::generate_store_reads",
+    "scc": 1317
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.KernelRecords.new"
+    ],
+    "end_line": 2711,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.KernelRecords.default.default",
+    "kind": "method",
+    "layer": 23,
+    "line": 2709,
+    "module": "lean",
+    "rules": [
+      "std-trait-as-functions"
+    ],
+    "rust": "lean::KernelRecords::default",
+    "scc": 1319
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id",
+      "strata.verification.lean_diff.list_token"
+    ],
+    "deps": [
+      "strata.kernel.segments.count",
+      "strata.verification.lean.write_full_scenario",
+      "strata.verification.lean.write_scenario"
+    ],
+    "end_line": 284,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.ScenarioStream.batch",
+    "kind": "method",
+    "layer": 23,
+    "line": 274,
+    "loops": [
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 276
+      }
+    ],
+    "module": "lean",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading",
+      "usize-as-int"
+    ],
+    "rust": "lean::ScenarioStream::batch",
+    "scc": 1320
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.initial_world",
+      "strata.verification.lean.membership_lines"
+    ],
+    "end_line": 3604,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.initial_membership",
+    "kind": "fn",
+    "layer": 23,
+    "line": 3595,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::initial_membership",
+    "scc": 1321
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.segments.person_of",
+      "strata.kernel.segments.targets",
+      "strata.verification.lean.decide_segments"
+    ],
+    "end_line": 3246,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.segment_rebuild_pass",
+    "kind": "fn",
+    "layer": 23,
+    "line": 3219,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "seen",
+            "ty": "?"
+          },
+          {
+            "name": "targets",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 3233
+      }
+    ],
+    "module": "lean",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "lean::segment_rebuild_pass",
+    "scc": 1322
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.operations.plan",
+      "strata.kernel.search.plan",
+      "strata.kernel.segments.SegmentTables.catalog",
+      "strata.kernel.segments.after_map",
+      "strata.kernel.segments.changes",
+      "strata.kernel.segments.plan_change",
+      "strata.kernel.segments.targets",
+      "strata.kernel.summary.plan",
+      "strata.verification.lean.decide_segments"
+    ],
+    "end_line": 3214,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.segment_record_pass",
+    "kind": "fn",
+    "layer": 23,
+    "line": 3190,
+    "module": "lean",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean::segment_record_pass",
+    "scc": 1323
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.fixture_query",
+      "strata.verification.lean.with_aggregates"
+    ],
+    "end_line": 1287,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.store_query",
+    "kind": "fn",
+    "layer": 23,
+    "line": 1277,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::store_query",
+    "scc": 1324
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.templates.tokens",
+      "strata.verification.lean.field_id",
+      "strata.verification.lean.fixture_query",
+      "strata.verification.lean.object_of",
+      "strata.verification.lean.parse_field_type",
+      "strata.verification.lean.parse_value",
+      "strata.verification.lean.store_query"
+    ],
+    "end_line": 1352,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_schema_change",
+    "kind": "fn",
+    "layer": 24,
+    "line": 1292,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "def",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 1308
+      }
+    ],
+    "module": "lean",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "lean::parse_schema_change",
+    "scc": 1326
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.kernel.segments.SegmentTables.apply",
+      "strata.kernel.segments.SegmentTables.catalog",
+      "strata.kernel.segments.define",
+      "strata.kernel.segments.number",
+      "strata.kernel.segments.remove",
+      "strata.kernel.settings.definition",
+      "strata.kernel.transition.stored",
+      "strata.verification.lean.field_id",
+      "strata.verification.lean.object_of",
+      "strata.verification.lean.segment_id",
+      "strata.verification.lean.segment_rebuild_pass",
+      "strata.verification.lean.segment_report",
+      "strata.verification.lean.show_error"
+    ],
+    "end_line": 3391,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.run_segment_op",
+    "kind": "fn",
+    "layer": 24,
+    "line": 3332,
+    "module": "lean",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean::run_segment_op",
+    "scc": 1327
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id",
+      "strata.verification.lean_diff.list_token"
+    ],
+    "deps": [
+      "strata.kernel.segments.count",
+      "strata.verification.lean.ScenarioStream.batch",
+      "strata.verification.lean.ScenarioStream.new"
+    ],
+    "end_line": 300,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.scenarios",
+    "kind": "fn",
+    "layer": 24,
+    "line": 298,
+    "module": "lean",
+    "rules": [
+      "usize-as-int"
+    ],
+    "rust": "lean::scenarios",
+    "scc": 1328
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.kernel.model_core.tenant_rule_language.Parser.next",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.segments.number",
+      "strata.kernel.settings.definition",
+      "strata.verification.lean.field_number",
+      "strata.verification.lean.initial_membership",
+      "strata.verification.lean.item",
+      "strata.verification.lean.ledger_lines",
+      "strata.verification.lean.membership_lines",
+      "strata.verification.lean.object_number",
+      "strata.verification.lean.part",
+      "strata.verification.lean.record_text",
+      "strata.verification.lean.segment_number",
+      "strata.verification.lean.setting_lines",
+      "strata.verification.lean.ticket"
+    ],
+    "end_line": 3811,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.show_world",
+    "kind": "fn",
+    "layer": 24,
+    "line": 3711,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "array(str)"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 3714
+      },
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "array(str)"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 3744
+      },
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "array(str)"
+          }
+        ],
+        "depth": 2,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 3755
+      },
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "array(str)"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 3777
+      },
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "array(str)"
+          }
+        ],
+        "depth": 2,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 3779
+      },
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "array(str)"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 3799
+      }
+    ],
+    "module": "lean",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "lean::show_world",
+    "scc": 1329
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id",
+      "strata.verification.lean_diff.list_token"
+    ],
+    "deps": [
+      "strata.verification.lean.scenarios"
+    ],
+    "end_line": 5264,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.compare_outputs",
+    "kind": "fn",
+    "layer": 25,
+    "line": 5241,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::compare_outputs",
+    "scc": 1331
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id",
+      "strata.verification.lean_diff.list_token"
+    ],
+    "deps": [
+      "strata.kernel.templates.tokens",
+      "strata.verification.lean.fill_token",
+      "strata.verification.lean.nat_token",
+      "strata.verification.lean.scenarios"
+    ],
+    "end_line": 4246,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.expand_fills",
+    "kind": "fn",
+    "layer": 25,
+    "line": 4218,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "str"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 4220
+      },
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "str"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 4229
+      }
+    ],
+    "module": "lean",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "lean::expand_fills",
+    "scc": 1332
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.segments.changes",
+      "strata.kernel.templates.tokens",
+      "strata.verification.lean.parse_schema_change",
+      "strata.verification.lean.split_expected_version"
+    ],
+    "end_line": 1375,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.parse_schema_op",
+    "kind": "fn",
+    "layer": 25,
+    "line": 1356,
+    "module": "lean",
+    "rules": [],
+    "rust": "lean::parse_schema_op",
+    "scc": 1333
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id",
+      "strata.verification.lean.op_outcomes",
+      "strata.verification.lean_diff.ledger_shapes",
+      "strata.verification.lean_diff.list_token",
+      "strata.verification.lean_diff.segment_shapes",
+      "strata.verification.lean_diff.setting_shapes",
+      "strata.verification.lean_diff.trigger_shapes"
+    ],
+    "deps": [
+      "strata.kernel.editor_rules.shape",
+      "strata.verification.lean.scenarios",
+      "strata.verification.lean_diff.Op.render",
+      "strata.verification.lean_diff.intent_name"
+    ],
+    "end_line": 4176,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.count_outcomes",
+    "kind": "fn",
+    "layer": 25,
+    "line": 4152,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "counts",
+            "ty": "map(str, int)"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 4154
+      },
+      {
+        "carried": [
+          {
+            "name": "counts",
+            "ty": "map(str, int)"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 4156
+      },
+      {
+        "carried": [
+          {
+            "name": "counts",
+            "ty": "map(str, int)"
+          }
+        ],
+        "depth": 2,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 4168
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "alias-expanded",
+      "loop-as-recursion",
+      "usize-as-int"
+    ],
+    "rust": "lean_diff::count_outcomes",
+    "scc": 1334
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id",
+      "strata.verification.lean_diff.list_token"
+    ],
+    "deps": [
+      "strata.verification.lean.scenarios",
+      "strata.verification.lean_diff.Op.render"
+    ],
+    "end_line": 395,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.render",
+    "kind": "fn",
+    "layer": 25,
+    "line": 384,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "str"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 386
+      },
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "str"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 388
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "alias-expanded",
+      "loop-as-recursion"
+    ],
+    "rust": "lean_diff::render",
+    "scc": 1335
+  },
+  {
+    "blocked_by": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.args",
+      "strata.kernel.rules.missing_error",
+      "strata.kernel.templates.remove_from",
+      "strata.kernel.transition.remove_from",
+      "strata.verification.lean.id",
+      "strata.verification.lean_diff.list_token"
+    ],
+    "deps": [
+      "strata.kernel.holds.text",
+      "strata.kernel.ledger.read_balance",
+      "strata.kernel.ledger_policy.fields",
+      "strata.kernel.model_core.tenant_rule_language.Parser.expect",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.operations.Run.step",
+      "strata.kernel.segments.changes",
+      "strata.kernel.templates.tokens",
+      "strata.kernel.transition.transition",
+      "strata.kernel.world.World.aggregate",
+      "strata.kernel.world.World.search",
+      "strata.kernel.world.World.state",
+      "strata.kernel.world.World.step",
+      "strata.verification.invariants.result",
+      "strata.verification.lean.KernelRecords.aggregate",
+      "strata.verification.lean.KernelRecords.step",
+      "strata.verification.lean.aggregate_lines",
+      "strata.verification.lean.current_field",
+      "strata.verification.lean.effect_text",
+      "strata.verification.lean.event_text",
+      "strata.verification.lean.expand_fills",
+      "strata.verification.lean.fallback_field",
+      "strata.verification.lean.field_id",
+      "strata.verification.lean.fixture_fields",
+      "strata.verification.lean.initial_segments",
+      "strata.verification.lean.initial_world",
+      "strata.verification.lean.item",
+      "strata.verification.lean.ledger_read_lines",
+      "strata.verification.lean.object_of",
+      "strata.verification.lean.parse_aggregate",
+      "strata.verification.lean.parse_fields",
+      "strata.verification.lean.parse_invoke_op",
+      "strata.verification.lean.parse_ledger_op",
+      "strata.verification.lean.parse_ledger_read",
+      "strata.verification.lean.parse_member_op",
+      "strata.verification.lean.parse_principal",
+      "strata.verification.lean.parse_read",
+      "strata.verification.lean.parse_schema_op",
+      "strata.verification.lean.parse_search",
+      "strata.verification.lean.parse_segment_op",
+      "strata.verification.lean.parse_setting_op",
+      "strata.verification.lean.plan_line",
+      "strata.verification.lean.quiet_op",
+      "strata.verification.lean.read_lines",
+      "strata.verification.lean.run_segment_op",
+      "strata.verification.lean.scenarios",
+      "strata.verification.lean.search_lines",
+      "strata.verification.lean.segment_record_pass",
+      "strata.verification.lean.segment_report",
+      "strata.verification.lean.setting_read_lines",
+      "strata.verification.lean.show_error",
+      "strata.verification.lean.show_world",
+      "strata.verification.lean.split_expected_version",
+      "strata.verification.lean.with_next",
+      "strata.verification.lean_diff.expected_version",
+      "strata.verification.obligations.all"
+    ],
+    "end_line": 4967,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.kernel_output",
+    "kind": "fn",
+    "layer": 26,
+    "line": 4601,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "filled",
+            "ty": "u64"
+          },
+          {
+            "name": "out",
+            "ty": "?"
+          },
+          {
+            "name": "quiet_from",
+            "ty": "option(int)"
+          },
+          {
+            "name": "world",
+            "ty": "?"
+          },
+          {
+            "name": "tables",
+            "ty": "?"
+          },
+          {
+            "name": "last_next",
+            "ty": "option(adt(strata.types.PageCursor, []))"
+          },
+          {
+            "name": "at",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 4615
+      }
+    ],
+    "module": "lean",
+    "rules": [
+      "loop-as-recursion"
+    ],
+    "rust": "lean::kernel_output",
+    "scc": 1336
+  }
+]

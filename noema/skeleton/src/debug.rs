@@ -154,7 +154,52 @@ fn cat(parts: Vec<String>) -> String {
 }
 
 /// The debug function's id for a declared type id (`strata.types.Value` -> `strata.kernel.debug.types.Value`).
+/// Set in a dependent crate's run (rule dependency-crate): its own prefix. Its types' functions are
+/// written under `<prefix>.debug`; every other type's function is the dependency's
+/// (`strata.kernel.debug`), called and not written again.
+static OWN: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+
+/// The prefixes of the dependency crates other than the kernel, whose types' functions are in
+/// `<prefix>.debug` (the kernel's, and the specification's, are in `{D}`).
+static DEPS: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
+
+/// In a dependent crate's run, the functions the dependency's `debug.nl` defines (`$`-ids below
+/// `strata.kernel.debug`): a type of the dependency has a function only if it is one of these.
+static EXTERNAL: std::sync::OnceLock<std::collections::BTreeSet<String>> = std::sync::OnceLock::new();
+
+/// Sets the dependent crate's prefix and each dependency's prefix and `debug.nl` text (once, before
+/// `module`).
+pub fn set_own(prefix: &str, dependencies: &[(String, String)]) {
+    let _ = OWN.set(prefix.to_string());
+    let _ = DEPS.set(dependencies.iter().map(|(p, _)| p.clone()).filter(|p| p != "strata.kernel").collect());
+    let mut defined = std::collections::BTreeSet::new();
+    for (p, text) in dependencies {
+        let module = if p == "strata.kernel" { D.to_string() } else { format!("{p}.debug") };
+        for l in text.lines() {
+            if let Some(n) = l.strip_prefix("def $").and_then(|l| l.split([' ', '(']).next()) {
+                defined.insert(format!("{module}.{n}"));
+            }
+        }
+    }
+    let _ = EXTERNAL.set(defined);
+}
+
+/// The module this run writes.
+fn own_module() -> String {
+    OWN.get().map(|p| format!("{p}.debug")).unwrap_or_else(|| D.to_string())
+}
+
+/// Whether a type's function is written by this run.
+fn is_own(type_id: &str) -> bool {
+    OWN.get().is_none_or(|p| type_id.starts_with(&format!("{p}.")))
+}
+
 fn fn_id(type_id: &str) -> String {
+    for p in OWN.get().into_iter().chain(DEPS.get().into_iter().flatten()) {
+        if let Some(rest) = type_id.strip_prefix(&format!("{p}.")) {
+            return format!("{p}.debug.{rest}");
+        }
+    }
     let rest = type_id.strip_prefix("strata.").unwrap_or(type_id);
     let rest = rest.strip_prefix("kernel.").unwrap_or(rest);
     format!("{D}.{rest}")
@@ -227,7 +272,8 @@ fn type_fn(t: &NlType, r: &RustShape, known: &BTreeMap<String, usize>) -> Result
     }
     let full = format!("{}.{}", t.module, t.name);
     let id = fn_id(&full);
-    let local = id.strip_prefix(&format!("{D}.")).unwrap();
+    // A dependency's type is checked here too (its users need it known) but written by the dependency.
+    let local = id.strip_prefix(&format!("{}.", own_module())).unwrap_or(&id);
     let pvars: Vec<String> = t.params.iter().map(|p| format!("D{p}")).collect();
     let env: BTreeMap<String, String> = t.params.iter().cloned().zip(pvars.iter().cloned()).collect();
     let self_ty = format!("adt({full}, [{}])", t.params.join(", "));
@@ -344,6 +390,7 @@ pub fn module(types: &[NlType], rust: &BTreeMap<String, RustShape>) -> (String, 
     let mut known: BTreeMap<String, usize> = types
         .iter()
         .filter(|t| rust.get(&format!("{}.{}", t.module, t.name)).is_some_and(|r| r.debug))
+        .filter(|t| is_own(&format!("{}.{}", t.module, t.name)) || EXTERNAL.get().is_some_and(|e| e.contains(&fn_id(&format!("{}.{}", t.module, t.name)))))
         .map(|t| (format!("{}.{}", t.module, t.name), t.params.len()))
         .collect();
     // `uuid::Uuid` prints its hyphenated text bare, which `Uuid(v)` holds.
@@ -382,15 +429,21 @@ pub fn module(types: &[NlType], rust: &BTreeMap<String, RustShape>) -> (String, 
             break;
         }
     }
-    let mut out = format!("module {D}.\n\n");
-    out += &helpers();
-    out += "\n";
+    let mut out = format!("module {}.\n\n", own_module());
+    // A dependent crate calls the dependency's helpers and Uuid function.
+    let uuid = uuid && OWN.get().is_none();
+    if OWN.get().is_none() {
+        out += &helpers();
+        out += "\n";
+    }
     if uuid {
         out += &format!("def $types.Uuid :: arrow(adt({UUID}, []), [], str).\n$types.Uuid(Uuid(V)) := V.\n\n");
     }
-    for text in texts.values() {
-        out += text;
-        out += "\n";
+    for (full, text) in &texts {
+        if is_own(full) {
+            out += text;
+            out += "\n";
+        }
     }
     let refused: Vec<(String, String)> = refused.into_iter().filter(|(k, _)| !texts.contains_key(k)).collect();
     (out, refused)

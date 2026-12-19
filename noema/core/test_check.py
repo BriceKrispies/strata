@@ -44,5 +44,16 @@ class QuotedVariables(unittest.TestCase):
                "$f(X) := case(X, [[] => con(strata.types.Uuid, [], 'Uuid', [lit(str(\"Uuid\"))])]).\n"
         self.assertEqual(check.quoted_variables("debug.nl", text), [])
 
+
+class Dependencies(unittest.TestCase):
+    def test_a_dependent_crate_is_checked_with_its_dependencies(self):
+        files = check.dependency_files("protocol")
+        dirs = {f.parent.name for f in files}
+        self.assertEqual(dirs, {"kernel", "substrate"})
+        self.assertIn("transition.nl", {f.name for f in files})
+
+    def test_the_kernel_has_no_dependency(self):
+        self.assertEqual(check.dependency_files("kernel"), [])
+
 if __name__ == "__main__":
     unittest.main()

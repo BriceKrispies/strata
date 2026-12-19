@@ -646,7 +646,8 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     crate_dir = HERE / args.crate
-    files = sorted(crate_dir.glob("*.nl"))
+    # A dependent crate is evaluated with its dependencies' definitions (rule dependency-crate).
+    files = checkmod.dependency_files(args.crate) + sorted(crate_dir.glob("*.nl"))
     types = Types(sorted(checkmod.SPEC.glob("*.nl")) + files)
     builder = Builder(types)
     corpus = load_corpus(crate_dir)
