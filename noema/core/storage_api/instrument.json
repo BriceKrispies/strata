@@ -1,0 +1,13 @@
+{
+  "instrumented": 169,
+  "skipped": {
+    "strata.storage_api.jobs.ExceptionKind.as_str": "result holds a reference or lifetime",
+    "strata.storage_api.jobs.JobState.as_str": "result holds a reference or lifetime",
+    "strata.storage_api.jobs.RunState.as_str": "result holds a reference or lifetime",
+    "strata.storage_api.memory.Inner.job_mut": "result holds a reference or lifetime",
+    "strata.storage_api.need_by_scan": "result holds a reference or lifetime",
+    "strata.storage_api.sealed.Plan.declaration": "result holds a reference or lifetime",
+    "strata.storage_api.sealed.Token.blind_hashes": "result is impl Trait",
+    "strata.storage_api.sealed.parse_token": "result holds a reference or lifetime"
+  }
+}

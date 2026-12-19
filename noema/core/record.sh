@@ -24,6 +24,9 @@ extra=(); [ -f "$root/noema/core/$nl/skeleton.args" ] && read -r -a extra < "$ro
 rm -rf "$work/wt/crates/$crate"
 (cd "$root" && "$root/noema/skeleton/target/release/strata-nl-skeleton" --crate "$root/crates/$crate" --spec "$root/noema/spec" \
   --module-prefix "strata.$nl" --out "$work/skel" --crate-label "crates/$crate" --instrument "$work/wt/crates/$crate" "${extra[@]}" >/dev/null)
+# The instrumented sources are written as one line a file; tests that read a source file as text
+# (storage-api's conformance reads the Store trait out of lib.rs) need its usual layout back.
+find "$work/wt/crates/$crate/src" -name '*.rs' -print0 | xargs -0 rustfmt --edition 2021 >/dev/null 2>&1 || true
 mkdir -p "$work/rec"
 (cd "$work/wt" && STRATA_RECORD_DIR="$work/rec" cargo test -p "strata-$crate" --release "${tests[@]}")
 label="$(printf '%s' "${tests[*]}" | tr -c 'A-Za-z0-9_' '_' | sed 's/__*/_/g; s/^_//; s/_$//')"
