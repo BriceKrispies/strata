@@ -1,8 +1,8 @@
 module strata.kernel.state.
 
 def $Coverage.covers :: arrow(adt(strata.types.Coverage, []), [], arrow(adt(strata.types.StateNeed, []), [], bool)).
-$Coverage.covers(Complete(), Need) := hole(bool, "crates/kernel/src/state.rs:71 Complete").
-$Coverage.covers(Partial(Value), Need) := hole(bool, "crates/kernel/src/state.rs:72 Partial").
+$Coverage.covers(Complete(), Need) := lit(bool(true)).
+$Coverage.covers(Partial(Value), Need) := ( app(app(app(ref(std.set.has, [adt(strata.types.StateNeed, [])]), cmp(adt(strata.types.StateNeed, []))), Value), Need) -> lit(bool(true)) ; case(Need, [[Object, _] => app(app(app(ref(std.set.has, [adt(strata.types.StateNeed, [])]), cmp(adt(strata.types.StateNeed, []))), Value), con(strata.types.StateNeed, [], 'AllOf', [Object])), [Object, _, _] => app(app(app(ref(std.set.has, [adt(strata.types.StateNeed, [])]), cmp(adt(strata.types.StateNeed, []))), Value), con(strata.types.StateNeed, [], 'AllOf', [Object])), [_] => lit(bool(false)), [Object, _, _] => app(app(app(ref(std.set.has, [adt(strata.types.StateNeed, [])]), cmp(adt(strata.types.StateNeed, []))), Value), con(strata.types.StateNeed, [], 'AllOf', [Object])), [Object, _] => app(app(app(ref(std.set.has, [adt(strata.types.StateNeed, [])]), cmp(adt(strata.types.StateNeed, []))), Value), con(strata.types.StateNeed, [], 'AllOf', [Object])), [_] => lit(bool(false)), [Object, _, _, _, _, _, _] => app(app(app(ref(std.set.has, [adt(strata.types.StateNeed, [])]), cmp(adt(strata.types.StateNeed, []))), Value), con(strata.types.StateNeed, [], 'AllOf', [Object])), [Object, _, _, _, _, _, _] => app(app(app(ref(std.set.has, [adt(strata.types.StateNeed, [])]), cmp(adt(strata.types.StateNeed, []))), Value), con(strata.types.StateNeed, [], 'AllOf', [Object])), [_] => lit(bool(false))]) ).
 note $Coverage.covers :: doc("rust crates/kernel/src/state.rs:69-87 state::Coverage::covers [rules: extension-trait-as-functions]").
 
 def $NULL :: arrow(unit, [], adt(strata.types.Value, [])).
@@ -14,11 +14,11 @@ $Record.get(Self, Field) := hole(adt(strata.types.Value, []), "crates/kernel/src
 note $Record.get :: doc("rust crates/kernel/src/state.rs:27-29 state::Record::get [rules: extension-trait-as-functions]").
 
 def $State.absent :: arrow(adt(strata.types.TenantId, []), [], adt(strata.types.State, [])).
-$State.absent(TenantId) := hole(adt(strata.types.State, []), "crates/kernel/src/state.rs:108").
+$State.absent(TenantId) := con(strata.types.State, [], 'State', [TenantId, con(std.Option, [adt(strata.types.TenantState, [])], 'None', []), con(strata.types.Coverage, [], 'Complete', [])]).
 note $State.absent :: doc("rust crates/kernel/src/state.rs:108-114 state::State::absent [rules: extension-trait-as-functions]").
 
 def $State.complete :: arrow(adt(strata.types.TenantState, []), [], adt(strata.types.State, [])).
-$State.complete(Tenant) := hole(adt(strata.types.State, []), "crates/kernel/src/state.rs:100").
+$State.complete(Tenant) := (TenantIdOf is case(Tenant, [[Id, _, _, _, _, _, _, _, _, _, _] => Id]), con(strata.types.State, [], 'State', [TenantIdOf, con(std.Option, [adt(strata.types.TenantState, [])], 'Some', [Tenant]), con(strata.types.Coverage, [], 'Complete', [])])).
 note $State.complete :: doc("rust crates/kernel/src/state.rs:100-106 state::State::complete [rules: extension-trait-as-functions]").
 
 def $TenantState.record :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], arrow(adt(strata.types.RecordId, []), [], option(adt(strata.types.Record, []))))).
