@@ -61,7 +61,10 @@ $ValueType.as_str(Time()) := hole(str, "crates/kernel/src/blocks.rs:70 Time").
 note $ValueType.as_str :: doc("rust crates/kernel/src/blocks.rs:65-72 blocks::ValueType::as_str -- The type as a body writes it.").
 
 def $ValueType.holds :: arrow(adt(strata.kernel.blocks.ValueType, []), [], arrow(adt(strata.types.Value, []), [], bool)).
-$ValueType.holds(Self, Value) := hole(bool, "crates/kernel/src/blocks.rs:74").
+$ValueType.holds(Str(), Value) := case(Value, [[] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(true)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false))]).
+$ValueType.holds(Int(), Value) := case(Value, [[] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(true)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false))]).
+$ValueType.holds(Bool(), Value) := case(Value, [[] => lit(bool(false)), [_] => lit(bool(true)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false))]).
+$ValueType.holds(Time(), Value) := case(Value, [[] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(false)), [_] => lit(bool(true)), [_] => lit(bool(false)), [_] => lit(bool(false))]).
 note $ValueType.holds :: doc("rust crates/kernel/src/blocks.rs:74-82 blocks::ValueType::holds").
 
 def $ValueType.parse :: arrow(str, [], option(adt(strata.kernel.blocks.ValueType, []))).
@@ -105,11 +108,11 @@ $Walk.string(Self, Map, Key, At) := hole(tuple(option(str), adt(strata.kernel.bl
 note $Walk.string :: doc("rust crates/kernel/src/blocks.rs:163-175 blocks::Walk::string [rules: mut-threading]").
 
 def $allowed_href :: arrow(str, [], bool).
-$allowed_href(Href) := hole(bool, "crates/kernel/src/blocks.rs:107").
+$allowed_href(Href) := (Lower is app(ref(std.str.lower_ascii), Href), prim(boolAnd, [ prim(boolOr, [ prim(boolAnd, [app(app(ref(std.str.starts_with), Href), lit(str("/"))), prim(boolNot, [app(app(ref(std.str.starts_with), Href), lit(str("//")))])]), prim(boolOr, [app(app(ref(std.str.starts_with), Href), lit(str("#"))), prim(boolOr, [app(app(ref(std.str.starts_with), Lower), lit(str("https://"))), prim(boolOr, [app(app(ref(std.str.starts_with), Lower), lit(str("http://"))), app(app(ref(std.str.starts_with), Lower), lit(str("mailto:")))])])]) ]), prim(boolNot, [app(app(ref(std.str.any_chars), Href), fn(_, C, char, [], bool, ( app(ref(std.char.is_control), C) -> lit(bool(true)) ; app(ref(std.char.is_whitespace), C) )))]) ])).
 note $allowed_href :: doc("rust crates/kernel/src/blocks.rs:107-115 blocks::allowed_href -- Whether a link target is one a body may carry (CMS-250): a web (`http`, `https`) or mail (`mailto`) address, a path of the site or a fragment, with no space or control character.").
 
 def $allowed_media_path :: arrow(str, [], bool).
-$allowed_media_path(Src) := hole(bool, "crates/kernel/src/blocks.rs:117").
+$allowed_media_path(Src) := prim(boolAnd, [app(app(ref(std.str.starts_with), Src), lit(str("/media/"))), prim(boolAnd, [prim(boolNot, [app(app(ref(std.str.contains), Src), lit(str("..")))]), app(app(ref(std.str.all_chars), Src), fn(_, C, char, [], bool, ( app(ref(std.char.is_ascii_alnum), C) -> lit(bool(true)) ; ( prim(intEq, [app(ref(std.char.code), C), lit(int(47))]) -> lit(bool(true)) ; ( prim(intEq, [app(ref(std.char.code), C), lit(int(45))]) -> lit(bool(true)) ; ( prim(intEq, [app(ref(std.char.code), C), lit(int(95))]) -> lit(bool(true)) ; prim(intEq, [app(ref(std.char.code), C), lit(int(46))]) ) ) ) ))) ])]).
 note $allowed_media_path :: doc("rust crates/kernel/src/blocks.rs:117-123 blocks::allowed_media_path").
 
 def $analyse :: arrow(str, [], adt(strata.kernel.blocks.Analysis, [])).
@@ -125,7 +128,7 @@ $inline_text(List) := hole(str, "crates/kernel/src/blocks.rs:559").
 note $inline_text :: doc("rust crates/kernel/src/blocks.rs:559-583 blocks::inline_text").
 
 def $is_name :: arrow(str, [], bool).
-$is_name(Name) := hole(bool, "crates/kernel/src/blocks.rs:98").
+$is_name(Name) := ( prim(intLe, [prim(strByteLen, [Name]), lit(int(64))]) -> ( prim(intLt, [lit(int(0)), app(ref(std.str.char_len), Name)]) -> ( app(ref(std.char.is_ascii_lower), app(app(ref(std.str.char_at), Name), lit(int(0)))) -> app(app(ref(std.str.all_chars), Name), fn(_, Ch, char, [], bool, ( app(ref(std.char.is_ascii_lower), Ch) -> lit(bool(true)) ; ( app(ref(std.char.is_ascii_digit), Ch) -> lit(bool(true)) ; prim(intEq, [app(ref(std.char.code), Ch), lit(int(95))]) ) ))) ; lit(bool(false)) ) ; lit(bool(false)) ) ; lit(bool(false)) ).
 note $is_name :: doc("rust crates/kernel/src/blocks.rs:98-103 blocks::is_name -- Whether `name` is the name of a token or of a value: lower-case letters, digits and underscores, beginning with a letter, at most 64 bytes (the pattern of a token name).").
 
 def $render :: arrow(str, [], arrow(map(str, adt(strata.types.Value, [])), [], arrow(arrow(str, [], option(str)), [], adt(strata.types.Result, [adt(strata.kernel.blocks.Rendered, []), adt(strata.kernel.blocks.RenderError, [])])))).
