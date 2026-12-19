@@ -3364,9 +3364,9 @@ def emit_functions(prog, spec_hash=DEFAULT_SPEC_HASH):
     needed_helpers, templ_helpers = reachable_helpers(prog)
     refusals = {}
     chunks = [_header_text(spec_hash)]
-    # translated functions in oracle order, then native order for any extras
-    order = [n for n in prog.oracle_order if n in prog.translated]
-    order += [n for n in prog.translated if n not in order]
+    # The specification's declaration order: the order of the function
+    # definitions in 15-functions.nl. The oracle is never read for it.
+    order = list(prog.translated)
     emitted = []
     for name in order:
         try:
@@ -3866,7 +3866,7 @@ def main(argv=None):
     ap.add_argument("--fns", default=None)
     ap.add_argument("--types-nl", default=None)
     ap.add_argument("--types-rs", default=None)
-    ap.add_argument("--oracle", default=None, help="specc oracle functions.rs, used only for function order/census; may be omitted")
+    ap.add_argument("--oracle", default=None, help="specc functions.rs, read only by the census report; may be omitted")
     ap.add_argument("--spec-hash", default=DEFAULT_SPEC_HASH)
     ap.add_argument("--out", default=str(HERE / "functions.rs.txt"))
     ap.add_argument("--diff-out", default=str(HERE / "fns-diff.txt"))
