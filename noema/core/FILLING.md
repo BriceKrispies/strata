@@ -200,3 +200,27 @@ read with the kernel. The rule language is no longer a reason to leave a kernel 
 - A case over `Value` lists all seven constructors in order (Null, Bool, Int, Str, Time, Ref, List).
 - A JSON encoder takes the element type as its type argument: `ref(strata.kernel.json.option, [T])`
   applied to the encoder of `T`.
+
+## Facts fillers looked up (wave 7)
+
+- **Variables start with an uppercase letter.** Never write a variable's name as text: `lit(str("Step"))` is
+  the string "Step", not the variable `Step`. `check.py` refuses a definition that does both.
+- **Matching an enum:** `case` over an enum lists one alternative per constructor, in the specification's
+  order, with no default arm. Write `_` for each field of a constructor you ignore.
+- **Errors in a loop's result:** in a loop whose result is `Result(T, E)`, an `Err` arm is built with the
+  payload type `T` (`con(strata.types.Result, [T, E], 'Err', [..])`), not with `Result(T, E)`. Getting it
+  wrong is reported as a "case alternative" mismatch.
+- **Kernel-only types:** types that are not in the specification (`Validation`, `Failure`, `Draft`,
+  `Recomputed`) have field counts you must read from the kernel's `.nl`. They cannot be looked up by
+  specification arity.
+- **Map and set functions:**
+  - `std.map.size` takes `[K, V]` and then the map.
+  - `std.set.elements` returns a sorted array.
+  - `ref(std.map.empty, [K, V])` and `ref(std.set.empty, [A])` are values; do not apply them.
+  - `std.set.has` and `std.set.insert` take `cmp(A)` first.
+- **Identifiers:** `model.FieldId.new` returns `Result(FieldId, TypeConstraintViolation)`.
+- **Integer conversion:** `prim(iToInt, [X])` turns a `u32` into an `int`.
+- **Unicode and JSON** are in noema-lang's standard library (PR #22):
+  - `std.char.is_alphabetic`, `is_numeric`, `is_alphanumeric` and the emoji predicates.
+  - `std.str.to_lowercase`, `std.str.graphemes` and `grapheme_count`.
+  - The `std.json` parser.
