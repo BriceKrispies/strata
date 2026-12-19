@@ -153,7 +153,7 @@ $existing_field(Schema, Object, Field) := hole(option(adt(strata.types.FieldDef,
 note $existing_field :: doc("rust crates/kernel/src/dependencies.rs:444-450 dependencies::existing_field").
 
 def $field_class :: arrow(option(adt(strata.types.FieldDef, [])), [], arrow(adt(strata.types.FieldType, []), [], adt(strata.kernel.dependencies.ChangeClass, []))).
-$field_class(Existing, Ty) := hole(adt(strata.kernel.dependencies.ChangeClass, []), "crates/kernel/src/dependencies.rs:437").
+$field_class(Existing, Ty) := case(Existing, [[] => con(strata.kernel.dependencies.ChangeClass, [], 'Compatible', []), [Old] => case(Old, [[_, _, OldTy, _, _, _, _, _, _, _] => ( app(app(ref(strata.kernel.dependencies.same_or_wider), OldTy), Ty) -> con(strata.kernel.dependencies.ChangeClass, [], 'Compatible', []) ; con(strata.kernel.dependencies.ChangeClass, [], 'Breaking', []) )])]).
 note $field_class :: doc("rust crates/kernel/src/dependencies.rs:437-442 dependencies::field_class -- The class of defining a field with type `ty` where `existing` is the field it replaces.").
 
 def $footprint :: arrow(adt(strata.types.SchemaChange, []), [], arrow(adt(strata.types.TenantSchema, []), [], adt(strata.kernel.dependencies.Footprint, []))).

@@ -250,14 +250,14 @@ $refuse(Message) := hole(adt(strata.types.DomainError, []), "crates/kernel/src/s
 note $refuse :: doc("rust crates/kernel/src/search.rs:378-380 search::refuse [rules: into-string-as-str]").
 
 def $text_like :: arrow(adt(strata.types.FieldType, []), [], bool).
-$text_like(Str()) := hole(bool, "crates/kernel/src/search.rs:94 Str").
-$text_like(Int()) := hole(bool, "crates/kernel/src/search.rs:96 Int").
-$text_like(Bool()) := hole(bool, "crates/kernel/src/search.rs:96 Bool").
-$text_like(Time()) := hole(bool, "crates/kernel/src/search.rs:96 Time").
-$text_like(Ref(Target, OnDelete)) := hole(bool, "crates/kernel/src/search.rs:96 Ref").
-$text_like(List(Value)) := hole(bool, "crates/kernel/src/search.rs:95 List").
-$text_like(File(MediaTypes, MaxBytes, Renditions)) := hole(bool, "crates/kernel/src/search.rs:96 File").
-$text_like(Language()) := hole(bool, "crates/kernel/src/search.rs:96 Language").
+$text_like(Str()) := lit(bool(true)).
+$text_like(Int()) := lit(bool(false)).
+$text_like(Bool()) := lit(bool(false)).
+$text_like(Time()) := lit(bool(false)).
+$text_like(Ref(Target, OnDelete)) := lit(bool(false)).
+$text_like(List(Value)) := case(Value, [[] => lit(bool(true)), [] => lit(bool(false)), [] => lit(bool(false)), [] => lit(bool(false)), [_, _] => lit(bool(false)), [_] => lit(bool(false)), [_, _, _] => lit(bool(false)), [] => lit(bool(false))]).
+$text_like(File(MediaTypes, MaxBytes, Renditions)) := lit(bool(false)).
+$text_like(Language()) := lit(bool(false)).
 note $text_like :: doc("rust crates/kernel/src/search.rs:92-98 search::text_like -- The type of a field is one that has text to search: a string or a list of strings.").
 
 def $tokens_of :: arrow(str, [], array(str)).

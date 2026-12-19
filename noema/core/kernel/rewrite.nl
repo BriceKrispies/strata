@@ -189,7 +189,7 @@ $is_rewriting(RemoveSeparation(Value)) := lit(bool(false)).
 note $is_rewriting :: doc("rust crates/kernel/src/rewrite.rs:53-58 rewrite::is_rewriting -- Whether the change is applied together with a rewrite of its dependents (Lean `isRewriting`).").
 
 def $moved_def :: arrow(adt(strata.types.FieldDef, []), [], arrow(adt(strata.types.FieldId, []), [], adt(strata.types.FieldDef, []))).
-$moved_def(Def, Name) := hole(adt(strata.types.FieldDef, []), "crates/kernel/src/rewrite.rs:192").
+$moved_def(Def, Name) := case(Def, [[_, Label, Ty, Required, Unique, Default, Read, Personal, Normalise, Computed] => con(strata.types.FieldDef, [], 'FieldDef', [Name, Label, Ty, Required, Unique, Default, Read, Personal, Normalise, Computed])]).
 note $moved_def :: doc("rust crates/kernel/src/rewrite.rs:192-197 rewrite::moved_def -- The field definition after the change, in its new place: renamed, or moved to the object type the reference points at.").
 
 def $new_cells :: arrow(adt(strata.types.SchemaChange, []), [], arrow(adt(strata.types.TenantSchema, []), [], array(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, []))))).
