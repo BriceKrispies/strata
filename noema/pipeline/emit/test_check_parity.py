@@ -24,6 +24,11 @@ GATE = HERE / "check_parity.py"
 
 # (fragment, fact as written, seeded fact, committed file it must break)
 SEEDS = [
+    # a type another generated module declares (the rule language's Shape) must stay out of types.rs
+    ("01-types.nl",
+     "kind union; declared-by language tenant-rule-language; name: Shape;",
+     "kind union; name: Shape;",
+     "crates/model-core/src/types.rs"),
     # a validation message in the typed boundary data
     ("12-boundarydata.nl",
      'lit(str("Enter your name and password."))',

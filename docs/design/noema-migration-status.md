@@ -19,7 +19,7 @@ States: **done**, **started**, **not started**, **owner** (waiting on an owner d
 | WG-7251 skeleton generator | done (kernel) | `noema/skeleton` (Rust, syn) writes `noema/core/kernel/`: 57 modules, 140 types, 1,119 holes, 41 layers, 24 refusals by name. Output is deterministic. Since wave 1, rule `match-as-equations` translates 17 definitions whole and splits 82 by constructor, and `noema/core/reskeleton.py` merges a new skeleton without losing fills. |
 | WG-7256 per-hole check | done (steps 1–3) | `noema/core/check.py` runs `noema-lang check` over the crate. `noema/core/agree.py` compares a filled definition with recorded kernel calls. `noema/core/record.sh` instruments the crate and records the calls; the corpus is in `noema/core/kernel/corpus/`. A seeded wrong fill fails both checks. |
 | WG-7250 agent hierarchy | dry run done | Wave 1: 6 Haiku fillers, a stacked gate run and a bottleneck report (`noema/core/kernel/waves/wave-01.md`). The three roles ran in one session, because a subagent cannot start subagents. |
-| WG-7259 kernel waves and swap-in | started | Wave 1 filled 40 holes (40/40 pass). Wave 2 (10 fillers) filled 104 of 112: 101 pass, 3 wait on unfilled callees, no value disagreed; 8 are left with stated reasons (`waves/wave-02.md`). 962 holes are left, and 445 are blocked by refused items, 429 of them by `expr::eval` (`EvalError` and `Shape` are not native types). Nothing is swapped in. |
+| WG-7259 kernel waves and swap-in | started | Wave 1 filled 40 holes (40/40 pass). Wave 2 (10 fillers) filled 104 of 112: 101 pass, 3 wait on unfilled callees, no value disagreed; 8 are left with stated reasons (`waves/wave-02.md`). After wave 2, `Shape` and `EvalError` were added to the native spec (`01-types.nl`, marked `declared-by language tenant-rule-language`, so model-core's `types.rs` does not emit them). That cut refusals from 24 to 18 and blocked holes from 445 to 197. 968 holes are left; the largest blocker is now `object_meta.object` (a nested `&mut`, 195 holes). Nothing is swapped in. |
 | WG-7260 other pure crates | not started | |
 
 ## Noema changes made for this work
@@ -41,8 +41,11 @@ These are general Noema capabilities, not Strata-specific, so they go to Noema b
   `eid.claim.` ids, so a Strata `contract AC-…` reference is refused as `lang.dangling_id`. Strata
   cannot cite its own requirements from `.nl` until spec ids are namespaced per project. This is a
   Noema design question for the owner.
-- **Kernel types missing from the native spec.** `Shape` and `EvalError` are not native spec types.
-  6 kernel definitions are refused because of them (`noema/core/kernel/refusals.json`).
+- **Kernel types missing from the native spec (fixed).** `Shape` and `EvalError`, which the rule
+  language's generated module declares, were not native spec types. They refused 6 kernel definitions
+  and blocked 429 holes behind them. Both are now declared in the native spec. The note grammar gained a
+  `declared-by` segment, so the type emitter leaves them to their module, and a seeded case in
+  `test_check_parity.py` refuses dropping it.
 - **The old emitters were rewrites, not ports.** Their earlier "identical" counts were measured against
   prototype output, not against specc's output. Closing web and e2e needs ports of specc's spec-expr
   rendering (about 2,000 lines) and of `e2e.rs` (about 3,500 lines). Closing the 4 divergent generate

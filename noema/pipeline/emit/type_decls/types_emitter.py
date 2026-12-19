@@ -258,7 +258,7 @@ def _nl_unescape(s):
 
 
 _NOTE_MARKERS = [
-    "; kind ", "; constraints ", "; encoding ", "; wire ", "; values ",
+    "; kind ", "; declared-by ", "; constraints ", "; encoding ", "; wire ", "; values ",
     "; shapes ", "; fields ", "; optfields ", "; shared ", "; name: ",
     "; description: ",
 ]
@@ -283,6 +283,10 @@ def parse_note(payload):
     note = {"id": segs["type"].strip()}
     if "kind" in segs:
         note["kind"] = segs["kind"].strip()
+    if "declared-by" in segs:
+        # The generated module that declares the type instead of model-core's types.rs, such as
+        # `language tenant-rule-language` for the rule language's Shape and EvalError.
+        note["declared_by"] = segs["declared-by"].strip()
     if "constraints" in segs:
         cons = {"pattern": None, "minLength": None, "maxLength": None}
         for tok in segs["constraints"].split(" "):
@@ -1240,7 +1244,7 @@ class Emitter:
         patterns_any = False
         prelude_used = False
         for name in order:
-            if name in PSEUDO:
+            if name in PSEUDO or self.notes.get(name, {}).get("declared_by"):
                 continue
             rust_name = ident_str(pascal(name))
             kind = self.kind[name]

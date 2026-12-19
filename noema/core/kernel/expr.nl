@@ -35,6 +35,14 @@ def $ancestor_walk :: arrow(adt(strata.kernel.rules.Lookup, []), [], arrow(str, 
 $ancestor_walk(Lookup, Object, Field, Target, From) := hole(adt(strata.types.Result, [bool, adt(strata.types.DomainError, [])]), "crates/kernel/src/expr.rs:122").
 note $ancestor_walk :: doc("rust crates/kernel/src/expr.rs:122-164 expr::ancestor_walk -- The walk of `ancestor_of` (WG-5510): whether `target` is `from` or one of its ancestors through the single reference field `field` of the object type `object`. The walk reads one record per hop from the lookup, so it never loads more than `limits::MAX_ANCESTOR_HOPS` records. A record the snapshot does not cover is an error that names it; a covered record that is absent, or a null reference, ends the walk with false. A walk longer than the limit, or one that returns to a record it has visited (a cycle), is an error.").
 
+def $attribute :: arrow(option(adt(strata.types.Record, [])), [], arrow(str, [], adt(strata.types.Result, [adt(strata.types.Value, []), adt(strata.types.EvalError, [])]))).
+$attribute(Record, Name) := hole(adt(strata.types.Result, [adt(strata.types.Value, []), adt(strata.types.EvalError, [])]), "crates/kernel/src/expr.rs:217").
+note $attribute :: doc("rust crates/kernel/src/expr.rs:217-228 expr::attribute -- A field or system attribute of a record. `null` when there is no record.").
+
+def $eval :: arrow(adt(strata.types.Expr, []), [], arrow(adt(strata.kernel.expr.Env, []), [], adt(strata.types.Result, [adt(strata.types.Value, []), adt(strata.types.EvalError, [])]))).
+$eval(Expr, Env) := hole(adt(strata.types.Result, [adt(strata.types.Value, []), adt(strata.types.EvalError, [])]), "crates/kernel/src/expr.rs:343").
+note $eval :: doc("rust crates/kernel/src/expr.rs:343-345 expr::eval -- Evaluate an expression.").
+
 def $first_missing :: arrow(adt(strata.types.Expr, []), [], arrow(adt(strata.kernel.expr.Env, []), [], arrow(adt(strata.kernel.rules.Lookup, []), [], option(adt(strata.types.StateNeed, []))))).
 $first_missing(Lit(Value), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:84 Lit").
 $first_missing(Var(Scope, Field), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:84 Var").
@@ -65,9 +73,24 @@ $first_missing(Concat(Left, Right), Env, Lookup) := hole(option(adt(strata.types
 $first_missing(Text(Value), Env, Lookup) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:93 Text").
 note $first_missing :: doc("rust crates/kernel/src/expr.rs:52-110 expr::first_missing").
 
+def $holds :: arrow(adt(strata.types.Expr, []), [], arrow(adt(strata.kernel.expr.Env, []), [], adt(strata.types.Result, [bool, adt(strata.types.EvalError, [])]))).
+$holds(Expr, Env) := hole(adt(strata.types.Result, [bool, adt(strata.types.EvalError, [])]), "crates/kernel/src/expr.rs:348").
+note $holds :: doc("rust crates/kernel/src/expr.rs:348-350 expr::holds -- Evaluate to a definite truth value: only `true` passes.").
+
 def $missing :: arrow(adt(strata.types.Expr, []), [], arrow(adt(strata.kernel.expr.Env, []), [], option(adt(strata.types.StateNeed, [])))).
 $missing(Expr, Env) := hole(option(adt(strata.types.StateNeed, [])), "crates/kernel/src/expr.rs:47").
 note $missing :: doc("rust crates/kernel/src/expr.rs:47-50 expr::missing -- The first record a reference in `expr` points at that the snapshot does not cover, in the order the expression is written, or `None` when every reference it can follow is covered. The generated evaluator reports a failed lookup as a bare message, so a caller whose evaluation failed asks this, a pure function of the expression and its environment, whether the failure was a record that was merely not loaded: it then answers `InsufficientState` naming the record, and the shell loads it and asks again. A reference is followed exactly as [`eval`] follows it: from a single reference field of the scope's record, through the environment's [`Lookup`]. Where [`eval`] could not follow it (no lookup, no record in the scope, a null or non-reference value, a field that is not a single reference) there is no need to name.").
+
+def $shape_of_type :: arrow(adt(strata.types.FieldType, []), [], adt(strata.types.Shape, [])).
+$shape_of_type(Str()) := hole(adt(strata.types.Shape, []), "crates/kernel/src/expr.rs:358 Str").
+$shape_of_type(Int()) := hole(adt(strata.types.Shape, []), "crates/kernel/src/expr.rs:359 Int").
+$shape_of_type(Bool()) := hole(adt(strata.types.Shape, []), "crates/kernel/src/expr.rs:360 Bool").
+$shape_of_type(Time()) := hole(adt(strata.types.Shape, []), "crates/kernel/src/expr.rs:361 Time").
+$shape_of_type(Ref(Target, OnDelete)) := hole(adt(strata.types.Shape, []), "crates/kernel/src/expr.rs:362 Ref").
+$shape_of_type(List(Value)) := hole(adt(strata.types.Shape, []), "crates/kernel/src/expr.rs:363 List").
+$shape_of_type(File(MediaTypes, MaxBytes, Renditions)) := hole(adt(strata.types.Shape, []), "crates/kernel/src/expr.rs:365 File").
+$shape_of_type(Language()) := hole(adt(strata.types.Shape, []), "crates/kernel/src/expr.rs:365 Language").
+note $shape_of_type :: doc("rust crates/kernel/src/expr.rs:356-367 expr::shape_of_type").
 
 def $system_attribute :: arrow(adt(strata.types.Record, []), [], arrow(str, [], option(adt(strata.types.Value, [])))).
 $system_attribute(Record, Name) := case(Record, [[Id, _, Version, CreatedBy, CreatedAt, UpdatedAt, _] => ( prim(strEq, [Name, lit(str("$id"))]) -> con(std.Option, [adt(strata.types.Value, [])], 'Some', [con(strata.types.Value, [], 'Ref', [Id])]) ; ( prim(strEq, [Name, lit(str("$version"))]) -> con(std.Option, [adt(strata.types.Value, [])], 'Some', [con(strata.types.Value, [], 'Int', [prim(iConv(u64, i64), [Version])])]) ; ( prim(strEq, [Name, lit(str("$created_at"))]) -> con(std.Option, [adt(strata.types.Value, [])], 'Some', [case(CreatedAt, [[T] => con(strata.types.Value, [], 'Time', [T])])]) ; ( prim(strEq, [Name, lit(str("$updated_at"))]) -> con(std.Option, [adt(strata.types.Value, [])], 'Some', [case(UpdatedAt, [[T] => con(strata.types.Value, [], 'Time', [T])])]) ; ( prim(strEq, [Name, lit(str("$created_by"))]) -> con(std.Option, [adt(strata.types.Value, [])], 'Some', [case(CreatedBy, [[] => con(strata.types.Value, [], 'Null', []), [P] => con(strata.types.Value, [], 'Str', [case(P, [[S] => S])])])]) ; con(std.Option, [adt(strata.types.Value, [])], 'None', []) ) ) ) ) )]).

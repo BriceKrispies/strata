@@ -8,36 +8,12 @@
     "reason": "an `impl-trait` FnMut closure (mutable captured state)"
   },
   {
-    "class": "non-native-model-type",
-    "construct": "fn",
-    "file": "crates/kernel/src/computed.rs",
-    "item": "strata.kernel.computed.fits",
-    "line": 88,
-    "reason": "`strata_model_core::tenant_rule_language::Shape` is a model-core type the native specification does not declare"
-  },
-  {
     "class": "macro",
     "construct": "macro",
     "file": "crates/kernel/src/declared_types.rs",
     "item": "strata.kernel.declared_types.declared!",
     "line": 64,
     "reason": "a macro definition or invocation at item level"
-  },
-  {
-    "class": "non-native-model-type",
-    "construct": "fn",
-    "file": "crates/kernel/src/definitions.rs",
-    "item": "strata.kernel.definitions.shape_fits",
-    "line": 740,
-    "reason": "`strata_model_core::tenant_rule_language::Shape` is a model-core type the native specification does not declare"
-  },
-  {
-    "class": "non-native-model-type",
-    "construct": "fn",
-    "file": "crates/kernel/src/expr.rs",
-    "item": "strata.kernel.expr.attribute",
-    "line": 217,
-    "reason": "`strata_model_core::tenant_rule_language::EvalError` is a model-core type the native specification does not declare"
   },
   {
     "class": "trait-impl",
@@ -54,30 +30,6 @@
     "item": "strata.kernel.expr.Scopes.<Env>",
     "line": 271,
     "reason": "the impl of the trait `Env`: dispatch over a trait needs a dictionary or a closed sum"
-  },
-  {
-    "class": "non-native-model-type",
-    "construct": "fn",
-    "file": "crates/kernel/src/expr.rs",
-    "item": "strata.kernel.expr.eval",
-    "line": 343,
-    "reason": "`strata_model_core::tenant_rule_language::EvalError` is a model-core type the native specification does not declare"
-  },
-  {
-    "class": "non-native-model-type",
-    "construct": "fn",
-    "file": "crates/kernel/src/expr.rs",
-    "item": "strata.kernel.expr.holds",
-    "line": 348,
-    "reason": "`strata_model_core::tenant_rule_language::EvalError` is a model-core type the native specification does not declare"
-  },
-  {
-    "class": "non-native-model-type",
-    "construct": "fn",
-    "file": "crates/kernel/src/expr.rs",
-    "item": "strata.kernel.expr.shape_of_type",
-    "line": 356,
-    "reason": "`strata_model_core::tenant_rule_language::Shape` is a model-core type the native specification does not declare"
   },
   {
     "class": "trait-impl",

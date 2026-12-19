@@ -167,6 +167,10 @@ def $setting_write_problems :: arrow(adt(strata.types.TenantSchema, []), [], arr
 $setting_write_problems(Schema, Sat, Setting, Level, Problems) := hole(array(str), "crates/kernel/src/definitions.rs:1235").
 note $setting_write_problems :: doc("rust crates/kernel/src/definitions.rs:1235-1256 definitions::setting_write_problems [rules: mut-threading] -- The problems of a write-setting step (WG-5606): the setting is one the tenant defines, and the level the step writes at is one its definition allows, as the settings route reads the definition.").
 
+def $shape_fits :: arrow(adt(strata.types.Shape, []), [], arrow(adt(strata.types.FieldType, []), [], bool)).
+$shape_fits(Shape, Ty) := hole(bool, "crates/kernel/src/definitions.rs:740").
+note $shape_fits :: doc("rust crates/kernel/src/definitions.rs:740-757 definitions::shape_fits -- Whether an expression of this shape can give a value of `ty`: a shape the check cannot pin down fits any type, a whole number fits a time and a reference (as a record id does), and a file or a language is text.").
+
 def $step_id :: arrow(adt(strata.types.TenantOperationStep, []), [], str).
 $step_id(CreateRecord(Id, Object, Fields)) := hole(str, "crates/kernel/src/definitions.rs:1306 CreateRecord").
 $step_id(UpdateRecord(Id, Object, Record, Fields)) := hole(str, "crates/kernel/src/definitions.rs:1306 UpdateRecord").

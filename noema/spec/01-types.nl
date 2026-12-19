@@ -1625,3 +1625,9 @@ derive $DomainProofMethod :: [eq, cmp].
 type $SigninMode :: TenantHost() | PlatformDomain().
 note $SigninMode :: doc("type signin-mode; kind enum; values tenant-host,platform-domain; name: signin-mode; description: Where people sign in: on the tenant's own host, or on the one neutral sign-in domain of the platform (D-9401).").
 derive $SigninMode :: [eq, cmp].
+type $Shape :: Bool() | Int() | Str() | Time() | Ref() | List() | Any().
+note $Shape :: doc("type shape; kind union; declared-by language tenant-rule-language; name: Shape; description: strata_model_core::tenant_rule_language::Shape, the statically known shape of a tenant-rule-language expression. Declared by the tenant rule language (language tenant-rule-language): specc writes it into the generated language module, and the kernel's evaluator and checker (crates/kernel/src/expr.rs, computed.rs, definitions.rs) take and return it. Constructor order is the Rust declaration order; Any is null and what the check cannot pin down.").
+derive $Shape :: [eq].
+type $EvalError :: EvalError(v: str).
+note $EvalError :: doc("type eval-error; kind id; declared-by language tenant-rule-language; name: EvalError; description: strata_model_core::tenant_rule_language::EvalError, an evaluation error of the tenant rule language: a type error, or a read the environment refused, never a silent false. Its Display is the message. Declared by the tenant rule language (language tenant-rule-language) and returned by the kernel's evaluator (crates/kernel/src/expr.rs eval, attribute, holds).").
+derive $EvalError :: [eq].

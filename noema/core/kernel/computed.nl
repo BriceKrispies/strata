@@ -15,6 +15,10 @@ def $dependents :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strat
 $dependents(Schema, Target) := hole(array(adt(strata.kernel.computed.Dependent, [])), "crates/kernel/src/computed.rs:339").
 note $dependents :: doc("rust crates/kernel/src/computed.rs:339-365 computed::dependents -- The reference fields, of any object type, that the computed fields of the type follow to `target`, with the fields of `target` they read. A record of `target` changed by a write changes the referring records computed from it, and those are the ones a write must find.").
 
+def $fits :: arrow(adt(strata.types.Shape, []), [], arrow(adt(strata.types.FieldType, []), [], bool)).
+$fits(Shape, Ty) := hole(bool, "crates/kernel/src/computed.rs:88").
+note $fits :: doc("rust crates/kernel/src/computed.rs:88-98 computed::fits -- Whether a computed field holds a value of the shape its type takes.").
+
 def $nodes :: arrow(adt(strata.types.Expr, []), [], array(adt(strata.types.Expr, []))).
 $nodes(Expr) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/computed.rs:58").
 note $nodes :: doc("rust crates/kernel/src/computed.rs:58-64 computed::nodes -- Every node of an expression, the expression itself first.").

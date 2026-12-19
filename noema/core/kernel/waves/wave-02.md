@@ -93,8 +93,9 @@ Taken:
 
 Proposed:
 
-- **Native spec types `Shape` and `EvalError`** (the owner asked for this after wave 2). This
-  unblocks up to 429 holes.
+- **Native spec types `Shape` and `EvalError`** (the owner asked for this after wave 2). **Done:**
+  blocked holes fell from 445 to 197, and the next blocker is `object_meta.object`, a nested `&mut`
+  (rule `mut-ref-nested`), with 195 holes behind it.
 - **A generated `Debug` text function per type.** The skeleton knows each type's Rust shape, and
   derived `Debug` output is deterministic, so the generator can write `$<Type>.debug` and the error
   arms can be filled. This is a skeleton capability (WG-7251), not a filler task.
