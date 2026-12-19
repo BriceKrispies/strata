@@ -75,9 +75,9 @@ $MAX_PLAN_CANDIDATES(Unit) := hole(u32, "crates/kernel/src/query_plan.rs:93").
 note $MAX_PLAN_CANDIDATES :: doc("rust crates/kernel/src/query_plan.rs:93-93 query_plan::MAX_PLAN_CANDIDATES [rules: const-as-unit-arrow] -- The most candidates one planned read examines (KRN-2521): eight pages of candidates.").
 
 def $PlanOrder.descending :: arrow(adt(strata.kernel.query_plan.PlanOrder, []), [], bool).
-$PlanOrder.descending(Id()) := hole(bool, "crates/kernel/src/query_plan.rs:137 Id").
-$PlanOrder.descending(Field(Descending)) := hole(bool, "crates/kernel/src/query_plan.rs:138 Field").
-$PlanOrder.descending(By(Attribute, Descending)) := hole(bool, "crates/kernel/src/query_plan.rs:138 By").
+$PlanOrder.descending(Id()) := lit(bool(false)).
+$PlanOrder.descending(Field(Descending)) := Descending.
+$PlanOrder.descending(By(Attribute, Descending)) := Descending.
 note $PlanOrder.descending :: doc("rust crates/kernel/src/query_plan.rs:135-140 query_plan::PlanOrder::descending -- Whether the plan's values come in descending order.").
 
 def $QueryPlan.is_scan :: arrow(adt(strata.kernel.query_plan.QueryPlan, []), [], bool).
@@ -122,33 +122,33 @@ $chosen_plan(Schema, Def, Some(F1)) := hole(adt(strata.kernel.query_plan.QueryPl
 note $chosen_plan :: doc("rust crates/kernel/src/query_plan.rs:2248-2256 query_plan::chosen_plan -- The plan that serves a read of a query: the choice of [`plan_with_stats`] among the sound plans when the store keeps statistics, [`plan_query`]'s otherwise (SCL-012).").
 
 def $conjuncts :: arrow(adt(strata.types.Expr, []), [], arrow(array(adt(strata.types.Expr, [])), [], array(adt(strata.types.Expr, [])))).
-$conjuncts(Lit(Value), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 Lit").
-$conjuncts(Var(Scope, Field), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 Var").
-$conjuncts(Through(Scope, Reference, Field), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 Through").
-$conjuncts(Param(Value), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 Param").
-$conjuncts(Now(), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 Now").
-$conjuncts(Principal(), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 Principal").
-$conjuncts(HasRole(Value), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 HasRole").
-$conjuncts(Not(Value), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 Not").
-$conjuncts(And(Value), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:190 And").
-$conjuncts(Or(Value), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 Or").
-$conjuncts(Cmp(Op, Left, Right), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 Cmp").
-$conjuncts(In(Item, List), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 In").
-$conjuncts(IsNull(Value), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 IsNull").
-$conjuncts(Len(Value), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 Len").
-$conjuncts(Lower(Value), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 Lower").
-$conjuncts(Contains(Haystack, Needle), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 Contains").
-$conjuncts(StartsWith(Text, Prefix), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 StartsWith").
-$conjuncts(IsSlug(Value), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 IsSlug").
-$conjuncts(Graphemes(Value), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 Graphemes").
-$conjuncts(IsEmoji(Value), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 IsEmoji").
-$conjuncts(AncestorOf(X, Y, Object, Via), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 AncestorOf").
-$conjuncts(If(Condition, Then, Else), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 If").
-$conjuncts(Arith(Op, Left, Right), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 Arith").
-$conjuncts(MsBetween(From, To), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 MsBetween").
-$conjuncts(Duration(Unit, Amount), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 Duration").
-$conjuncts(Concat(Left, Right), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 Concat").
-$conjuncts(Text(Value), Out) := hole(array(adt(strata.types.Expr, [])), "crates/kernel/src/query_plan.rs:195 Text").
+$conjuncts(Lit(Value), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'Lit', [Value])]).
+$conjuncts(Var(Scope, Field), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'Var', [Scope, Field])]).
+$conjuncts(Through(Scope, Reference, Field), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'Through', [Scope, Reference, Field])]).
+$conjuncts(Param(Value), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'Param', [Value])]).
+$conjuncts(Now(), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'Now', [])]).
+$conjuncts(Principal(), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'Principal', [])]).
+$conjuncts(HasRole(Value), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'HasRole', [Value])]).
+$conjuncts(Not(Value), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'Not', [Value])]).
+$conjuncts(And(Value), Out) := prim(arrFold(adt(strata.types.Expr, []), array(adt(strata.types.Expr, []))), [Value, Out, fn(_, Acc, array(adt(strata.types.Expr, [])), [], arrow(adt(strata.types.Expr, []), [], array(adt(strata.types.Expr, []))), fn(_, Item, adt(strata.types.Expr, []), [], array(adt(strata.types.Expr, [])), app(app(ref(strata.kernel.query_plan.conjuncts), Item), Acc)))]).
+$conjuncts(Or(Value), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'Or', [Value])]).
+$conjuncts(Cmp(Op, Left, Right), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'Cmp', [Op, Left, Right])]).
+$conjuncts(In(Item, List), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'In', [Item, List])]).
+$conjuncts(IsNull(Value), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'IsNull', [Value])]).
+$conjuncts(Len(Value), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'Len', [Value])]).
+$conjuncts(Lower(Value), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'Lower', [Value])]).
+$conjuncts(Contains(Haystack, Needle), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'Contains', [Haystack, Needle])]).
+$conjuncts(StartsWith(Text, Prefix), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'StartsWith', [Text, Prefix])]).
+$conjuncts(IsSlug(Value), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'IsSlug', [Value])]).
+$conjuncts(Graphemes(Value), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'Graphemes', [Value])]).
+$conjuncts(IsEmoji(Value), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'IsEmoji', [Value])]).
+$conjuncts(AncestorOf(X, Y, Object, Via), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'AncestorOf', [X, Y, Object, Via])]).
+$conjuncts(If(Condition, Then, Else), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'If', [Condition, Then, Else])]).
+$conjuncts(Arith(Op, Left, Right), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'Arith', [Op, Left, Right])]).
+$conjuncts(MsBetween(From, To), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'MsBetween', [From, To])]).
+$conjuncts(Duration(Unit, Amount), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'Duration', [Unit, Amount])]).
+$conjuncts(Concat(Left, Right), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'Concat', [Left, Right])]).
+$conjuncts(Text(Value), Out) := prim(arrPush(adt(strata.types.Expr, [])), [Out, con(strata.types.Expr, [], 'Text', [Value])]).
 note $conjuncts :: doc("rust crates/kernel/src/query_plan.rs:188-197 query_plan::conjuncts [rules: mut-threading]").
 
 def $describe :: arrow(adt(strata.kernel.query_plan.QueryPlan, []), [], str).
@@ -162,7 +162,7 @@ $estimate(Plan, Stats, Records) := hole(u64, "crates/kernel/src/query_plan.rs:23
 note $estimate :: doc("rust crates/kernel/src/query_plan.rs:2300-2330 query_plan::estimate -- The candidates a plan is estimated to examine, from the statistics of its field; the type's record count for a window or a scan, or when there are no statistics.").
 
 def $exactly :: arrow(adt(strata.types.Value, []), [], tuple(adt(strata.types.IndexBound, []), adt(strata.types.IndexBound, []))).
-$exactly(Value) := hole(tuple(adt(strata.types.IndexBound, []), adt(strata.types.IndexBound, [])), "crates/kernel/src/query_plan.rs:952").
+$exactly(Value) := con(std.Tuple2, [adt(strata.types.IndexBound, []), adt(strata.types.IndexBound, [])], 'Mk', [con(strata.types.IndexBound, [], 'IndexBound', [Value, lit(bool(true))]), con(strata.types.IndexBound, [], 'IndexBound', [Value, lit(bool(true))])]).
 note $exactly :: doc("rust crates/kernel/src/query_plan.rs:952-963 query_plan::exactly").
 
 def $explain_query :: arrow(adt(strata.types.State, []), [], arrow(adt(strata.types.QueryId, []), [], arrow(adt(strata.types.Principal, []), [], arrow(option(adt(strata.kernel.query_plan.TypeStats, [])), [], adt(strata.types.Result, [adt(strata.kernel.query_plan.Explain, []), adt(strata.types.DomainError, [])]))))).
@@ -216,42 +216,42 @@ $filter_access(Schema, Def, Params, Principal) := hole(adt(strata.kernel.query_p
 note $filter_access :: doc("rust crates/kernel/src/query_plan.rs:440-490 query_plan::filter_access -- How the query filter of `def` reaches its records. An equality or a list of values on an indexable field at the top level of the filter is answered by the record index; the first such condition is used, equalities before lists. Anything else, or a value the index cannot hold, is [`FilterAccess::Scan`]. The whole filter is still evaluated on each record it returns.").
 
 def $flip :: arrow(adt(strata.types.CmpOp, []), [], adt(strata.types.CmpOp, [])).
-$flip(Eq()) := hole(adt(strata.types.CmpOp, []), "crates/kernel/src/query_plan.rs:227 Eq").
-$flip(Ne()) := hole(adt(strata.types.CmpOp, []), "crates/kernel/src/query_plan.rs:227 Ne").
-$flip(Lt()) := hole(adt(strata.types.CmpOp, []), "crates/kernel/src/query_plan.rs:223 Lt").
-$flip(Le()) := hole(adt(strata.types.CmpOp, []), "crates/kernel/src/query_plan.rs:224 Le").
-$flip(Gt()) := hole(adt(strata.types.CmpOp, []), "crates/kernel/src/query_plan.rs:225 Gt").
-$flip(Ge()) := hole(adt(strata.types.CmpOp, []), "crates/kernel/src/query_plan.rs:226 Ge").
+$flip(Eq()) := con(strata.types.CmpOp, [], 'Eq', []).
+$flip(Ne()) := con(strata.types.CmpOp, [], 'Ne', []).
+$flip(Lt()) := con(strata.types.CmpOp, [], 'Gt', []).
+$flip(Le()) := con(strata.types.CmpOp, [], 'Ge', []).
+$flip(Gt()) := con(strata.types.CmpOp, [], 'Lt', []).
+$flip(Ge()) := con(strata.types.CmpOp, [], 'Le', []).
 note $flip :: doc("rust crates/kernel/src/query_plan.rs:221-229 query_plan::flip -- The comparison with its sides swapped: `a < b` is `b > a`.").
 
 def $followed :: arrow(adt(strata.types.Expr, []), [], arrow(set(str), [], set(str))).
-$followed(Lit(Value), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1276 Lit").
-$followed(Var(Scope, Field), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1276 Var").
-$followed(Through(Scope, Reference, Field), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1268 Through").
-$followed(Param(Value), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1276 Param").
-$followed(Now(), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1276 Now").
-$followed(Principal(), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1276 Principal").
-$followed(HasRole(Value), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1276 HasRole").
-$followed(Not(Value), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1285 Not").
-$followed(And(Value), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1286 And").
-$followed(Or(Value), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1286 Or").
-$followed(Cmp(Op, Left, Right), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1303 Cmp").
-$followed(In(Item, List), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1303 In").
-$followed(IsNull(Value), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1285 IsNull").
-$followed(Len(Value), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1285 Len").
-$followed(Lower(Value), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1285 Lower").
-$followed(Contains(Haystack, Needle), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1303 Contains").
-$followed(StartsWith(Text, Prefix), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1303 StartsWith").
-$followed(IsSlug(Value), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1285 IsSlug").
-$followed(Graphemes(Value), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1285 Graphemes").
-$followed(IsEmoji(Value), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1285 IsEmoji").
-$followed(AncestorOf(X, Y, Object, Via), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1291 AncestorOf").
-$followed(If(Condition, Then, Else), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1307 If").
-$followed(Arith(Op, Left, Right), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1303 Arith").
-$followed(MsBetween(From, To), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1303 MsBetween").
-$followed(Duration(Unit, Amount), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1285 Duration").
-$followed(Concat(Left, Right), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1303 Concat").
-$followed(Text(Value), Out) := hole(set(str), "crates/kernel/src/query_plan.rs:1285 Text").
+$followed(Lit(Value), Out) := Out.
+$followed(Var(Scope, Field), Out) := Out.
+$followed(Through(Scope, Reference, Field), Out) := app(app(app(ref(std.set.insert, [str]), cmp(str)), Out), Reference).
+$followed(Param(Value), Out) := Out.
+$followed(Now(), Out) := Out.
+$followed(Principal(), Out) := Out.
+$followed(HasRole(Value), Out) := Out.
+$followed(Not(Value), Out) := app(app(ref(strata.kernel.query_plan.followed), Value), Out).
+$followed(And(Value), Out) := prim(arrFold(adt(strata.types.Expr, []), set(str)), [Value, Out, fn(_, Acc, set(str), [], arrow(adt(strata.types.Expr, []), [], set(str)), fn(_, Item, adt(strata.types.Expr, []), [], set(str), app(app(ref(strata.kernel.query_plan.followed), Item), Acc)))]).
+$followed(Or(Value), Out) := prim(arrFold(adt(strata.types.Expr, []), set(str)), [Value, Out, fn(_, Acc, set(str), [], arrow(adt(strata.types.Expr, []), [], set(str)), fn(_, Item, adt(strata.types.Expr, []), [], set(str), app(app(ref(strata.kernel.query_plan.followed), Item), Acc)))]).
+$followed(Cmp(Op, Left, Right), Out) := (S1 is app(app(ref(strata.kernel.query_plan.followed), Left), Out), app(app(ref(strata.kernel.query_plan.followed), Right), S1)).
+$followed(In(Item, List), Out) := (S1 is app(app(ref(strata.kernel.query_plan.followed), Item), Out), app(app(ref(strata.kernel.query_plan.followed), List), S1)).
+$followed(IsNull(Value), Out) := app(app(ref(strata.kernel.query_plan.followed), Value), Out).
+$followed(Len(Value), Out) := app(app(ref(strata.kernel.query_plan.followed), Value), Out).
+$followed(Lower(Value), Out) := app(app(ref(strata.kernel.query_plan.followed), Value), Out).
+$followed(Contains(Haystack, Needle), Out) := (S1 is app(app(ref(strata.kernel.query_plan.followed), Haystack), Out), app(app(ref(strata.kernel.query_plan.followed), Needle), S1)).
+$followed(StartsWith(Text, Prefix), Out) := (S1 is app(app(ref(strata.kernel.query_plan.followed), Text), Out), app(app(ref(strata.kernel.query_plan.followed), Prefix), S1)).
+$followed(IsSlug(Value), Out) := app(app(ref(strata.kernel.query_plan.followed), Value), Out).
+$followed(Graphemes(Value), Out) := app(app(ref(strata.kernel.query_plan.followed), Value), Out).
+$followed(IsEmoji(Value), Out) := app(app(ref(strata.kernel.query_plan.followed), Value), Out).
+$followed(AncestorOf(X, Y, Object, Via), Out) := (S1 is app(app(ref(strata.kernel.query_plan.followed), X), Out), S2 is app(app(ref(strata.kernel.query_plan.followed), Y), S1), S3 is app(app(ref(strata.kernel.query_plan.followed), Object), S2), app(app(ref(strata.kernel.query_plan.followed), Via), S3)).
+$followed(If(Condition, Then, Else), Out) := (S1 is app(app(ref(strata.kernel.query_plan.followed), Condition), Out), S2 is app(app(ref(strata.kernel.query_plan.followed), Then), S1), app(app(ref(strata.kernel.query_plan.followed), Else), S2)).
+$followed(Arith(Op, Left, Right), Out) := (S1 is app(app(ref(strata.kernel.query_plan.followed), Left), Out), app(app(ref(strata.kernel.query_plan.followed), Right), S1)).
+$followed(MsBetween(From, To), Out) := (S1 is app(app(ref(strata.kernel.query_plan.followed), From), Out), app(app(ref(strata.kernel.query_plan.followed), To), S1)).
+$followed(Duration(Unit, Amount), Out) := app(app(ref(strata.kernel.query_plan.followed), Amount), Out).
+$followed(Concat(Left, Right), Out) := (S1 is app(app(ref(strata.kernel.query_plan.followed), Left), Out), app(app(ref(strata.kernel.query_plan.followed), Right), S1)).
+$followed(Text(Value), Out) := app(app(ref(strata.kernel.query_plan.followed), Value), Out).
 note $followed :: doc("rust crates/kernel/src/query_plan.rs:1266-1313 query_plan::followed [rules: mut-threading] -- The reference fields an expression follows (`Expr::Through`), by name.").
 
 def $for_query :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.QueryDef, []), [], arrow(adt(strata.kernel.query_plan.TypeStats, []), [], adt(strata.kernel.query_plan.TypeStats, [])))).
@@ -259,7 +259,7 @@ $for_query(Schema, Def, Stats) := hole(adt(strata.kernel.query_plan.TypeStats, [
 note $for_query :: doc("rust crates/kernel/src/query_plan.rs:2217-2230 query_plan::for_query -- The statistics of a type kept to the fields a query's plans can read: its indexable fields.").
 
 def $index_cmp :: arrow(adt(strata.types.Value, []), [], arrow(adt(strata.types.RecordId, []), [], arrow(adt(strata.types.Value, []), [], arrow(adt(strata.types.RecordId, []), [], arrow(bool, [], ordering))))).
-$index_cmp(A, AId, B, BId, Descending) := hole(ordering, "crates/kernel/src/query_plan.rs:774").
+$index_cmp(A, AId, B, BId, Descending) := (V is app(app(cmp(adt(strata.types.Value, [])), A), B), R is ( Descending -> case(V, [[] => con(std.Ordering, [], 'Gt', []), [] => con(std.Ordering, [], 'Eq', []), [] => con(std.Ordering, [], 'Lt', [])]) ; V ), case(R, [[] => R, [] => app(app(cmp(adt(strata.types.RecordId, [])), AId), BId), [] => R])).
 note $index_cmp :: doc("rust crates/kernel/src/query_plan.rs:774-788 query_plan::index_cmp -- The order of an index page: the value (reversed when descending), then the record id ascending, the tie order of every named query.").
 
 def $index_need :: arrow(adt(strata.types.QueryDef, []), [], arrow(adt(strata.kernel.query_plan.IndexPlan, []), [], arrow(adt(strata.types.IndexBound, []), [], arrow(adt(strata.types.IndexBound, []), [], arrow(option(adt(strata.types.IndexPosition, [])), [], adt(strata.types.StateNeed, [])))))).
@@ -304,7 +304,7 @@ $operand_of(Expr, Def) := hole(option(adt(strata.kernel.query_plan.Operand, []))
 note $operand_of :: doc("rust crates/kernel/src/query_plan.rs:211-218 query_plan::operand_of").
 
 def $operand_value :: arrow(adt(strata.kernel.query_plan.Operand, []), [], arrow(map(str, adt(strata.types.Value, [])), [], arrow(option(adt(strata.types.Principal, [])), [], option(adt(strata.types.Value, []))))).
-$operand_value(Operand, Params, Principal) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/query_plan.rs:933").
+$operand_value(Operand, Params, Principal) := case(Operand, [[V] => con(std.Option, [adt(strata.types.Value, [])], 'Some', [V]), [Name] => (Got is app(app(app(ref(std.map.get, [str, adt(strata.types.Value, [])]), cmp(str)), Params), Name), con(std.Option, [adt(strata.types.Value, [])], 'Some', [case(Got, [[] => con(strata.types.Value, [], 'Null', []), [G] => G])])), [] => case(Principal, [[] => con(std.Option, [adt(strata.types.Value, [])], 'None', []), [P] => case(P, [[] => con(std.Option, [adt(strata.types.Value, [])], 'Some', [con(strata.types.Value, [], 'Null', [])]), [] => con(std.Option, [adt(strata.types.Value, [])], 'Some', [con(strata.types.Value, [], 'Null', [])]), [Id] => case(Id, [[S] => con(std.Option, [adt(strata.types.Value, [])], 'Some', [con(strata.types.Value, [], 'Str', [S])])])])])]).
 note $operand_value :: doc("rust crates/kernel/src/query_plan.rs:933-946 query_plan::operand_value").
 
 def $order_value :: arrow(adt(strata.types.Record, []), [], arrow(str, [], adt(strata.types.Value, []))).
@@ -391,7 +391,7 @@ $resolve(Plan, Params, Principal) := hole(adt(strata.kernel.query_plan.Resolved,
 note $resolve :: doc("rust crates/kernel/src/query_plan.rs:1069-1090 query_plan::resolve").
 
 def $scalar :: arrow(adt(strata.types.Value, []), [], bool).
-$scalar(Value) := hole(bool, "crates/kernel/src/query_plan.rs:207").
+$scalar(Value) := case(Value, [[] => lit(bool(false)), [_] => lit(bool(true)), [_] => lit(bool(true)), [_] => lit(bool(true)), [_] => lit(bool(true)), [_] => lit(bool(true)), [_] => lit(bool(false))]).
 note $scalar :: doc("rust crates/kernel/src/query_plan.rs:207-209 query_plan::scalar -- A value an index holds one key for: not `null` and not a list.").
 
 def $scan_warnings :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.TenantSchema, []), [], arrow(array(adt(strata.types.SchemaChange, [])), [], array(adt(strata.types.Check, []))))).
@@ -422,13 +422,13 @@ $stream_start(At(F1), Lower) := hole(option(adt(strata.types.IndexPosition, []))
 note $stream_start :: doc("rust crates/kernel/src/query_plan.rs:1112-1121 query_plan::stream_start -- Where one stream starts. In id order every stream holds one value, so \"after id n\" is the position (that value, n) of the stream.").
 
 def $tighter_lower :: arrow(option(adt(strata.types.IndexBound, [])), [], arrow(adt(strata.types.IndexBound, []), [], adt(strata.types.IndexBound, []))).
-$tighter_lower(None(), New) := hole(adt(strata.types.IndexBound, []), "crates/kernel/src/query_plan.rs:989 None").
-$tighter_lower(Some(F1), New) := hole(adt(strata.types.IndexBound, []), "crates/kernel/src/query_plan.rs:990 Some").
+$tighter_lower(None(), New) := New.
+$tighter_lower(Some(F1), New) := case(New, [[NV, NI] => case(F1, [[CV, CI] => (Ord is app(app(cmp(adt(strata.types.Value, [])), NV), CV), case(Ord, [[] => F1, [] => con(strata.types.IndexBound, [], 'IndexBound', [CV, prim(boolAnd, [CI, NI])]), [] => New]))])]).
 note $tighter_lower :: doc("rust crates/kernel/src/query_plan.rs:987-999 query_plan::tighter_lower").
 
 def $tighter_upper :: arrow(option(adt(strata.types.IndexBound, [])), [], arrow(adt(strata.types.IndexBound, []), [], adt(strata.types.IndexBound, []))).
-$tighter_upper(None(), New) := hole(adt(strata.types.IndexBound, []), "crates/kernel/src/query_plan.rs:1003 None").
-$tighter_upper(Some(F1), New) := hole(adt(strata.types.IndexBound, []), "crates/kernel/src/query_plan.rs:1004 Some").
+$tighter_upper(None(), New) := New.
+$tighter_upper(Some(F1), New) := case(New, [[NV, NI] => case(F1, [[CV, CI] => (Ord is app(app(cmp(adt(strata.types.Value, [])), NV), CV), case(Ord, [[] => New, [] => con(strata.types.IndexBound, [], 'IndexBound', [CV, prim(boolAnd, [CI, NI])]), [] => F1]))])]).
 note $tighter_upper :: doc("rust crates/kernel/src/query_plan.rs:1001-1013 query_plan::tighter_upper").
 
 def $type_stats :: arrow(array(adt(strata.types.Record, [])), [], adt(strata.kernel.query_plan.TypeStats, [])).
@@ -436,7 +436,7 @@ $type_stats(Records) := hole(adt(strata.kernel.query_plan.TypeStats, []), "crate
 note $type_stats :: doc("rust crates/kernel/src/query_plan.rs:2197-2214 query_plan::type_stats [rules: iterator-as-array] -- The statistics of every field the records of a type hold, counted exactly: what a store's maintained statistics must equal.").
 
 def $within :: arrow(adt(strata.types.Value, []), [], arrow(adt(strata.types.IndexBound, []), [], arrow(adt(strata.types.IndexBound, []), [], bool))).
-$within(Value, Lower, Upper) := hole(bool, "crates/kernel/src/query_plan.rs:758").
+$within(Value, Lower, Upper) := case(Lower, [[LV, LI] => case(Upper, [[UV, UI] => (Above is case(app(app(cmp(adt(strata.types.Value, [])), Value), LV), [[] => lit(bool(false)), [] => LI, [] => lit(bool(true))]), Below is case(app(app(cmp(adt(strata.types.Value, [])), Value), UV), [[] => lit(bool(true)), [] => UI, [] => lit(bool(false))]), prim(boolAnd, [Above, Below]))])]).
 note $within :: doc("rust crates/kernel/src/query_plan.rs:758-770 query_plan::within -- Whether `value` lies between the bounds, in `Value`'s order.").
 
 def $wrong_cursor :: arrow(unit, [], adt(strata.types.DomainError, [])).
