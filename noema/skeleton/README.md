@@ -8,8 +8,11 @@ map is a named refusal. Running it twice gives the same bytes.
 ```sh
 cargo build --release --manifest-path noema/skeleton/Cargo.toml
 noema/skeleton/target/release/strata-nl-skeleton --crate crates/kernel --spec noema/spec \
-  --module-prefix strata.kernel --out noema/core/kernel --crate-label crates/kernel
+  --module-prefix strata.kernel --out NEW --crate-label crates/kernel \
+  --with-module strata_model_core::tenant_rule_language=crates/model-core/src/tenant_rule_language.rs
+python3 noema/core/reskeleton.py kernel --from NEW   # keeps every filled definition
 python3 noema/core/check.py kernel        # every file passes noema-lang check against the spec store
+python3 noema/core/check_debug.py && python3 noema/core/check_json.py   # generated text agrees with Rust
 ```
 
 The crate is outside Strata's workspace (it has its own `[workspace]` and is excluded from the
