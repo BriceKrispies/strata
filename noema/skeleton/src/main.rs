@@ -3316,7 +3316,12 @@ fn main() {
 
     if let Some(dir) = &args.instrument {
         let ids: BTreeMap<(String, usize), String> =
-            defs.iter().filter(|d| d.kind == "fn" || d.kind == "method").map(|d| ((d.file.clone(), d.line), d.id.clone())).collect();
+            defs.iter()
+                .filter(|d| d.kind == "fn" || d.kind == "method")
+                // A dependency crate's functions are recorded by that crate's own run.
+                .filter(|d| ctx.foreign_of(&d.module).is_none())
+                .map(|d| ((d.file.clone(), d.line), d.id.clone()))
+                .collect();
         let (done, skipped) = instrument::instrument(&args.crate_dir, dir, &ids);
         let report = serde_json::json!({ "instrumented": done, "skipped": skipped });
         fs::write(out_dir.join("instrument.json"), pretty(&report)).unwrap();
