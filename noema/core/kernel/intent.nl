@@ -12,7 +12,7 @@ $Check.pass(Rule, Detail) := con(strata.types.Check, [], 'Check', [Rule, lit(boo
 note $Check.pass :: doc("rust crates/kernel/src/intent.rs:60-66 intent::Check::pass [rules: extension-trait-as-functions, into-string-as-str]").
 
 def $DomainError.describe :: arrow(adt(strata.types.DomainError, []), [], str).
-$DomainError.describe(Self) := hole(str, "crates/kernel/src/intent.rs:102").
+$DomainError.describe(Self) := case(Self, [[K, M, _, _] => prim(strAppend, [prim(strAppend, [app(ref(strata.kernel.debug.types.ErrorKind), K), lit(str(": "))]), M])]).
 note $DomainError.describe :: doc("rust crates/kernel/src/intent.rs:102-104 intent::DomainError::describe [rules: extension-trait-as-functions]").
 
 def $DomainError.new :: arrow(adt(strata.types.ErrorKind, []), [], arrow(str, [], adt(strata.types.DomainError, []))).
