@@ -642,6 +642,7 @@ def main(argv=None):
     ap.add_argument("--fuel", type=int, default=50_000_000)
     ap.add_argument("--noema-lang", dest="nl")
     ap.add_argument("--keep", help="write the generated case file here")
+    ap.add_argument("--dump", help="write each disagreeing case's value and Rust's record to this directory")
     args = ap.parse_args(argv)
 
     crate_dir = HERE / args.crate
@@ -688,6 +689,7 @@ def main(argv=None):
     lines = [f"module strata.{args.crate}.agree."]
     roots = {}
     report = {}
+    shown = {}
     for did in chosen:
         d = types.defs.get(did)
         recs = corpus.get(did, [])
@@ -718,6 +720,11 @@ def main(argv=None):
             lines.append(f"def ${cid} :: arrow(unit, [], bool).")
             lines.append(f"${cid}(U) := app(app(eq({show_ty(res)}), {call}), {expected}).")
             roots[f"strata.{args.crate}.agree.{cid}"] = did
+            # The call alone, evaluated only when the case disagrees, so the report can show the
+            # value the definition gave beside the value Rust recorded.
+            lines.append(f"def ${cid}v :: arrow(unit, [], {show_ty(res)}).")
+            lines.append(f"${cid}v(U) := {call}.")
+            shown[f"strata.{args.crate}.agree.{cid}"] = (r.get("ret", ""), f"strata.{args.crate}.agree.{cid}v")
             n_ok += 1
         report[did] = f"{n_ok} cases" + (f", {len(unread)} unreadable ({unread[0]})" if unread else "")
     results = {did: [] for did in chosen}
@@ -736,10 +743,34 @@ def main(argv=None):
             # eval writes nothing to the store; the cached store is read only.
             r = checkmod.run(nl, cmd)
             out = r.stdout + r.stderr
-        for line in out.splitlines():
-            m = re.match(r"^(strata\.[\w.]+\.agree\.c\d+)\s+(.*)$", line)
-            if m and m.group(1) in roots:
-                results[roots[m.group(1)]].append(m.group(2))
+            verdict = {}
+            for line in out.splitlines():
+                m = re.match(r"^(strata\.[\w.]+\.agree\.c\d+)\s+(.*)$", line)
+                if m and m.group(1) in roots:
+                    verdict[m.group(1)] = m.group(2)
+            # Second pass: the value each disagreeing case gave (not a hole or a fault, which
+            # already say why).
+            wrong = [c for c, v in verdict.items() if v.strip() == "= Noema.Lit.bool false"]
+            gave = {}
+            if wrong:
+                cmd2 = ["eval", "--in", str(combined), "--db", str(db), "--fuel", str(args.fuel)]
+                for c in wrong:
+                    cmd2 += ["--root", shown[c][1]]
+                out2 = checkmod.run(nl, cmd2)
+                text2 = out2.stdout + out2.stderr
+                for c in wrong:
+                    m = re.search(r"^" + re.escape(shown[c][1]) + r"\s+(.*?)(?=^strata\.[\w.]+\.agree\.c\d+v\s|\Z)", text2, re.M | re.S)
+                    gave[c] = " ".join(m.group(1).split()) if m else "?"
+        if args.dump and gave:
+            dd = pathlib.Path(args.dump)
+            dd.mkdir(parents=True, exist_ok=True)
+            for c in gave:
+                (dd / f"{roots[c]}.{c}.gave.txt").write_text(gave[c] + "\n", encoding="utf-8")
+                (dd / f"{roots[c]}.{c}.rust.txt").write_text(str(shown[c][0]) + "\n", encoding="utf-8")
+        for c, v in verdict.items():
+            if c in gave:
+                v = f"gave {gave[c][:300]} ; Rust recorded {' '.join(str(shown[c][0]).split())[:300]}"
+            results[roots[c]].append(v)
         if not any(results.values()):
             print(out.strip()[:4000])
     failed = 0

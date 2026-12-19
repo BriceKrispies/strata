@@ -26,5 +26,23 @@ class Diagnostics(unittest.TestCase):
         self.assertFalse(any("[hole:" in line for line in d))
 
 
+
+
+class QuotedVariables(unittest.TestCase):
+    def test_a_variable_written_as_text_is_refused(self):
+        text = '$reverse(Self, Step) := prim(strAppend, [lit(str("step ")), lit(str("Step"))]).\n'
+        found = check.quoted_variables("operations.nl", text)
+        self.assertEqual(len(found), 1)
+        self.assertIn('"Step"', found[0])
+
+    def test_the_variable_itself_passes(self):
+        text = '$reverse(Self, Step) := prim(strAppend, [lit(str("step ")), Step]).\n'
+        self.assertEqual(check.quoted_variables("operations.nl", text), [])
+
+    def test_constructor_names_and_paths_are_not_variables(self):
+        text = "$agents.Gate(Pass()) := lit(str(\"Pass\")).\n" \
+               "$f(X) := case(X, [[] => con(strata.types.Uuid, [], 'Uuid', [lit(str(\"Uuid\"))])]).\n"
+        self.assertEqual(check.quoted_variables("debug.nl", text), [])
+
 if __name__ == "__main__":
     unittest.main()

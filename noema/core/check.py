@@ -98,6 +98,33 @@ def diagnostics(out):
     return [line for line in out.splitlines() if line.startswith(" ") and "[hole:" not in line]
 
 
+_STRING = re.compile(r'"(?:[^"\\]|\\.)*"|\'[^\']*\'')
+_QUOTED = re.compile(r'lit\(str\("([A-Z][A-Za-z0-9_]*)"\)\)')
+_VARIABLE = re.compile(r'(?<![.\w])([A-Z][A-Za-z0-9_]*)\b(?!\()')
+
+
+def quoted_variables(name, text):
+    """Definitions that write one of their own variables' names as a string literal.
+
+    A filler that means the variable `Step` and writes `lit(str("Step"))` makes a definition that
+    type-checks and gives the wrong text (`"step Step reverses ..."`). A variable is a capitalised
+    name outside quotes that is not a constructor pattern (`Pass()`) or part of a path; a
+    definition may not also hold that name as a string, so rename the variable when the text is
+    meant (`rfc3339`'s `"Z"`)."""
+    found = []
+    for n, line in enumerate(text.splitlines(), 1):
+        if not line.startswith("$"):
+            continue
+        quoted = set(_QUOTED.findall(line))
+        if not quoted:
+            continue
+        both = quoted & set(_VARIABLE.findall(_STRING.sub('""', line)))
+        if both:
+            found.append(f"QUOTED VARIABLE {name}:{n}: {line.split('(')[0]} writes "
+                         + ", ".join(f'"{v}"' for v in sorted(both)) + " as text and as a variable")
+    return found
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("crate", help="the directory under noema/core, e.g. kernel")
@@ -129,6 +156,9 @@ def main(argv=None):
     problems = int(m.group(1)) if m else None
     holes = re.findall(r"([\w.]+) \[hole:([^\]]*)\]", out)
     refused = [line for line in out.splitlines() if line.startswith("REFUSED")]
+    quoted = [q for f, text in zip(files, texts) for q in quoted_variables(f.name, text)]
+    for line in quoted:
+        print(line)
     for line in refused:
         print(line)
     if problems is None:
@@ -145,7 +175,7 @@ def main(argv=None):
             if d.startswith(prefix):
                 print(f"hole {d} ({where})")
     left = len(holes)
-    ok = r.returncode == 0 and problems == 0
+    ok = r.returncode == 0 and problems == 0 and not quoted
     print(f"check {args.crate}: {len(files)} files, {left} holes left, "
           f"{'kernel problems ' + str(problems) if problems is not None else 'not read'}: {'PASS' if ok else 'FAIL'}")
     return 0 if ok else 1
