@@ -2240,7 +2240,11 @@ async fn authorize_access<H: AuthHoles>(
                         ..strata_runtime::Principal::default()
                     })
                 }
-                _ => return Err(unauthenticated("the service credential is missing or wrong")),
+                _ => {
+                    return Err(unauthenticated(
+                        "the service credential is missing or wrong",
+                    ));
+                }
             }
         }
         Scheme::ProvisioningToken => {
@@ -2571,6 +2575,7 @@ fn listed(table: &'static [(&'static str, &'static [&'static str])], key: &str) 
 /// tenant only in that tenant).
 pub fn held(asker: Asker<'_>, tenant: Option<&str>, now_ms: i64) -> std::collections::BTreeSet<String> {
     let mut out = std::collections::BTreeSet::new();
+
     fn fixed(list: &[&str], out: &mut std::collections::BTreeSet<String>) {
         out.extend(list.iter().map(|c| c.to_string()));
     }
@@ -2713,6 +2718,7 @@ def emit_capability_tables(spec):
             lines.append("];")
         else:
             lines.append(f"pub const {const_name}: {ty} = &[];")
+        lines.append("")
 
     lines.append("")
     pair_table("", "Each plan and the capabilities it entitles beyond the core ones.",
@@ -2722,11 +2728,14 @@ def emit_capability_tables(spec):
     lines.append("/// What an anonymous caller, or the bearer of a signed address, holds: the capabilities")
     lines.append("/// of the platform roles anonymous callers hold.")
     lines.append(f"pub const ANONYMOUS_CAPABILITIES: &[&str] = {strs(held_by('anonymous'))};")
+    lines.append("")
     lines.append("/// What a platform service holds: the capabilities of the platform roles services hold.")
     lines.append(f"pub const SERVICE_CAPABILITIES: &[&str] = {strs(held_by('service'))};")
+    lines.append("")
     lines.append("/// What a party proved by signature or provisioning token holds: the capabilities of the")
     lines.append("/// platform roles external parties hold.")
     lines.append(f"pub const EXTERNAL_CAPABILITIES: &[&str] = {strs(held_by('external'))};")
+    lines.append("")
     lines.append("/// The grants of the specification.")
     grants = d.get("grants") or []
     if grants:
@@ -2741,6 +2750,7 @@ def emit_capability_tables(spec):
         lines.append("];")
     else:
         lines.append("pub const GRANTS: &[GrantSpec] = &[];")
+    lines.append("")
     pair_table("", "Each token scope, by the name a token carries it under, and the capabilities it allows.",
                [(s.get("name") or s["id"], s.get("capabilities") or []) for s in d.get("tokenScopes") or []], "TOKEN_SCOPES")
     pair_table("", "Each delegation and the capabilities it passes on.",
@@ -2789,7 +2799,7 @@ pub const OPERATIONS: &[Operation] = &[''')
     for c in ops:
         ref = c.get("ref") or c["id"]
         access_txt, _ = access_tokens(spec, c)
-        access_ind = "\n".join(("        " + ln) if ln else ln for ln in access_txt.splitlines())
+        access_ind = "\n".join(("    " + ln) if ln else ln for ln in access_txt.splitlines())
         # access first line needs the field indent handled by prefix below
         entry = []
         entry.append("    Operation {")
@@ -2958,6 +2968,7 @@ def emit_body_items(spec, names):
     lines.append("pub trait BodyError: Sized {")
     lines.append("    /// The body this error is answered with, before the correlation id is set.")
     lines.append(f"    fn body(&self) -> {ty};")
+    lines.append("")
     lines.append("    /// The error a body stands for, when it is one of this contract's: the only error of")
     lines.append("    /// the body's kind, with no payload or the body as its payload.")
     lines.append(f"    fn from_body(body: {ty}) -> Option<Self>;")
@@ -3203,7 +3214,9 @@ def emit_contract_route(spec, facts, rnd, c, used):
     lines.append(f"/// What the route of contract `{c['id']}` needs from the deployment beyond its handler.")
     if hook_methods:
         lines.append(f"pub trait {ident_str(base)}Hooks: {super_txt} {{")
-        for doc, sig in hook_methods:
+        for i, (doc, sig) in enumerate(hook_methods):
+            if i:
+                lines.append("")
             lines.append(f"    /// {doc}")
             lines.append(f"    {sig}")
         lines.append("}")
@@ -3241,14 +3254,39 @@ def emit_contract_route(spec, facts, rnd, c, used):
     lines.append(f"    S: {ident_str(base)}Handler,")
     lines.append(f"    H: {ident_str(base)}Hooks,")
     lines.append("{")
-    lines.append(f"    routes.serve_checked::<{ident_str(base)}, _, _>(")
-    lines.append(f"        move |caller: strata_runtime::Caller, request: {req}| {{")
-    lines.append("            let (handler, hooks) = (handler.clone(), hooks.clone());")
-    lines.append(f"            async move {{ answer_{snake(c['id'])}(&*handler, &*hooks, caller, request).await }}")
-    lines.append("        },")
-    lines.append("    )")
+    closure = f"        move |caller: strata_runtime::Caller, request: {req}| {{"
+    answer = f"answer_{snake(c['id'])}(&*handler, &*hooks, caller, request)"
+    if len(closure) <= RUSTFMT_MAX_WIDTH:
+        lines.append(f"    routes.serve_checked::<{ident_str(base)}, _, _>(")
+        lines.append(closure)
+        lines.append("            let (handler, hooks) = (handler.clone(), hooks.clone());")
+        lines.append(f"            async move {{ {answer}.await }}")
+        lines.append("        },")
+        lines.append("    )")
+    else:
+        # The closure head does not fit rustfmt's width: this is the shape
+        # rustfmt gives specc's prettyplease text, which rustfmt does not
+        # reach from the short shape above (it leaves an over-long line).
+        lines.append("    routes")
+        lines.append("        .serve_checked::<")
+        lines.append(f"            {ident_str(base)},")
+        lines.append("            _,")
+        lines.append("            _,")
+        lines.append("        >(move |")
+        lines.append("            caller: strata_runtime::Caller,")
+        lines.append(f"            request: {req}|")
+        lines.append("        {")
+        lines.append("            let (handler, hooks) = (handler.clone(), hooks.clone());")
+        lines.append("            async move {")
+        lines.append(f"                {answer}")
+        lines.append("                    .await")
+        lines.append("            }")
+        lines.append("        })")
     lines.append("}")
     return "\n".join(lines)
+
+
+RUSTFMT_MAX_WIDTH = 100
 
 
 def emit_component_items(spec, comp, used):
@@ -3350,6 +3388,7 @@ def emit_routes(spec, facts, refusals):
         fixed.append("    ) -> impl std::future::Future<Output = Result<crate::quotas::QuotaOutcome, String>> + Send;")
         fixed.append("}")
     if used["wait"]:
+        fixed.append("")
         fixed.append("/// Holding calls, shared by the hooks of every contract with a queueing or throttling")
         fixed.append("/// quota.")
         fixed.append("pub trait QuotaWait: Send + Sync + 'static {")
