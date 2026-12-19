@@ -7,10 +7,10 @@ type $Logger :: Logger(service: str).
 note $Logger :: doc("rust crates/protocol/src/log.rs:110 log::Logger -- A logger bound to one service name.").
 
 def $Level.name :: arrow(adt(strata.protocol.log.Level, []), [], str).
-$Level.name(Debug()) := hole(str, "crates/protocol/src/log.rs:94 Debug").
-$Level.name(Info()) := hole(str, "crates/protocol/src/log.rs:95 Info").
-$Level.name(Warn()) := hole(str, "crates/protocol/src/log.rs:96 Warn").
-$Level.name(Error()) := hole(str, "crates/protocol/src/log.rs:97 Error").
+$Level.name(Debug()) := lit(str("debug")).
+$Level.name(Info()) := lit(str("info")).
+$Level.name(Warn()) := lit(str("warn")).
+$Level.name(Error()) := lit(str("error")).
 note $Level.name :: doc("rust crates/protocol/src/log.rs:92-99 log::Level::name").
 
 def $Logger.error :: arrow(adt(strata.protocol.log.Logger, []), [], arrow(str, [], arrow(str, [], arrow(adt(strata.types.Json, []), [], unit)))).
