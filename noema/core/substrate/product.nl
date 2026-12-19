@@ -78,7 +78,7 @@ $InstalledRecord.all(Schema) := prim(arrFold(adt(strata.types.InstalledProduct, 
 note $InstalledRecord.all :: doc("rust crates/substrate/src/product.rs:321-326 product::InstalledRecord::all -- Every product the tenant schema holds a record of, in product-id order.").
 
 def $InstalledRecord.from_json :: arrow(str, [], adt(strata.types.Result, [adt(strata.substrate.product.InstalledRecord, []), str])).
-$InstalledRecord.from_json(Text) := hole(adt(strata.types.Result, [adt(strata.substrate.product.InstalledRecord, []), str]), "crates/substrate/src/product.rs:290").
+$InstalledRecord.from_json(Text) := case(app(ref(strata.kernel.json.from_str), Text), [[Doc] => case(app(ref(strata.substrate.json.de.product.InstalledRecord), Doc), [[Rec] => con(strata.types.Result, [adt(strata.substrate.product.InstalledRecord, []), str], 'Ok', [Rec]), [_] => refused(adt(strata.types.Result, [adt(strata.substrate.product.InstalledRecord, []), str]), "serde-position")]), [Se] => con(strata.types.Result, [adt(strata.substrate.product.InstalledRecord, []), str], 'Err', [prim(strAppend, [lit(str("installed product: ")), Se])])]).
 note $InstalledRecord.from_json :: doc("rust crates/substrate/src/product.rs:290-292 product::InstalledRecord::from_json -- Reads the text written by [`InstalledRecord::to_json`].").
 
 def $InstalledRecord.of :: arrow(adt(strata.types.TenantSchema, []), [], arrow(str, [], option(adt(strata.substrate.product.InstalledRecord, [])))).

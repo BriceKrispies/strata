@@ -1,18 +1,18 @@
 module strata.storage_api.conformance.statistics.
 
 def $create :: arrow(adt(strata.types.Expr, []), [], adt(strata.types.TenantOperationStep, [])).
-$create(Slug) := hole(adt(strata.types.TenantOperationStep, []), "crates/storage-api/src/conformance/statistics.rs:217").
+$create(Slug) := con(strata.types.TenantOperationStep, [], 'CreateRecord', [lit(str("made")), case(app(ref(strata.kernel.model.ObjectTypeId.new), lit(str("note"))), [[Ok19] => Ok19, [_] => fail(adt(strata.types.ObjectTypeId, []), "object id")]), app(app(app(app(ref(std.map.insert, [adt(strata.types.FieldId, []), adt(strata.types.Expr, [])]), cmp(adt(strata.types.FieldId, []))), app(app(app(app(ref(std.map.insert, [adt(strata.types.FieldId, []), adt(strata.types.Expr, [])]), cmp(adt(strata.types.FieldId, []))), ref(std.map.empty, [adt(strata.types.FieldId, []), adt(strata.types.Expr, [])])), case(app(ref(strata.kernel.model.FieldId.new), lit(str("title"))), [[Ok17] => Ok17, [_] => fail(adt(strata.types.FieldId, []), "field id")])), con(strata.types.Expr, [], 'Lit', [con(strata.types.Value, [], 'Str', [lit(str("Made"))])]))), case(app(ref(strata.kernel.model.FieldId.new), lit(str("slug"))), [[Ok18] => Ok18, [_] => fail(adt(strata.types.FieldId, []), "field id")])), Slug)]).
 note $create :: doc("rust crates/storage-api/src/conformance/statistics.rs:217-223 conformance::statistics::create").
 
 def $delete :: arrow(str, [], adt(strata.types.TenantOperationStep, [])).
-$delete(Record) := hole(adt(strata.types.TenantOperationStep, []), "crates/storage-api/src/conformance/statistics.rs:234").
+$delete(Record) := con(strata.types.TenantOperationStep, [], 'DeleteRecord', [lit(str("gone")), case(app(ref(strata.kernel.model.ObjectTypeId.new), lit(str("note"))), [[Ok20] => Ok20, [_] => fail(adt(strata.types.ObjectTypeId, []), "object id")]), con(strata.types.Expr, [], 'Param', [Record])]).
 note $delete :: doc("rust crates/storage-api/src/conformance/statistics.rs:234-240 conformance::statistics::delete").
 
 def $operation :: arrow(str, [], arrow(tuple(str, adt(strata.types.FieldType, [])), [], arrow(array(adt(strata.types.TenantOperationStep, [])), [], adt(strata.types.SchemaChange, [])))).
-$operation(Id, Input, Steps) := hole(adt(strata.types.SchemaChange, []), "crates/storage-api/src/conformance/statistics.rs:196").
+$operation(Id, Input, Steps) := case(Input, [[InN21, InT22] => con(strata.types.SchemaChange, [], 'DefineOperation', [con(strata.types.TenantOperationDef, [], 'TenantOperationDef', [case(app(ref(strata.kernel.model.TenantOperationId.new), Id), [[Ok23] => Ok23, [_] => fail(adt(strata.types.TenantOperationId, []), "tenant operation id")]), Id, prim(arrPush(adt(strata.types.TenantOperationInput, [])), [prim(arrEmpty(adt(strata.types.TenantOperationInput, [])), []), con(strata.types.TenantOperationInput, [], 'TenantOperationInput', [InN21, InT22, lit(bool(true)), con(std.Option, [str], 'None', [])])]), con(strata.types.TenantOperationInvokers, [], 'TenantOperationInvokers', [lit(bool(true)), ref(std.set.empty, [adt(strata.types.RoleId, [])])]), con(std.Option, [adt(strata.types.TenantOperationSubject, [])], 'None', []), prim(arrEmpty(adt(strata.types.TenantOperationCondition, [])), []), Steps, con(std.Option, [adt(strata.types.AgentPolicy, [])], 'None', [])])])]).
 note $operation :: doc("rust crates/storage-api/src/conformance/statistics.rs:196-215 conformance::statistics::operation").
 
 def $update :: arrow(str, [], arrow(str, [], arrow(i64, [], adt(strata.types.TenantOperationStep, [])))).
-$update(Step, Record, Rank) := hole(adt(strata.types.TenantOperationStep, []), "crates/storage-api/src/conformance/statistics.rs:225").
+$update(Step, Record, Rank) := con(strata.types.TenantOperationStep, [], 'UpdateRecord', [Step, case(app(ref(strata.kernel.model.ObjectTypeId.new), lit(str("note"))), [[Ok25] => Ok25, [_] => fail(adt(strata.types.ObjectTypeId, []), "object id")]), con(strata.types.Expr, [], 'Param', [Record]), app(app(app(app(ref(std.map.insert, [adt(strata.types.FieldId, []), adt(strata.types.Expr, [])]), cmp(adt(strata.types.FieldId, []))), ref(std.map.empty, [adt(strata.types.FieldId, []), adt(strata.types.Expr, [])])), case(app(ref(strata.kernel.model.FieldId.new), lit(str("rank"))), [[Ok24] => Ok24, [_] => fail(adt(strata.types.FieldId, []), "field id")])), con(strata.types.Expr, [], 'Lit', [con(strata.types.Value, [], 'Int', [Rank])]))]).
 note $update :: doc("rust crates/storage-api/src/conformance/statistics.rs:225-232 conformance::statistics::update").
 

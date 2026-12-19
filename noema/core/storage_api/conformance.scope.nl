@@ -4,18 +4,18 @@ type $Pending :: Pending(intent: adt(strata.types.Intent, []), context: adt(stra
 note $Pending :: doc("rust crates/storage-api/src/conformance/scope.rs:14 conformance::scope::Pending -- A decision made on the view the store holds now, to be committed later.").
 
 def $new_person :: arrow(str, [], adt(strata.types.Intent, [])).
-$new_person(Name) := hole(adt(strata.types.Intent, []), "crates/storage-api/src/conformance/scope.rs:67").
+$new_person(Name) := con(strata.types.Intent, [], 'CreateRecord', [case(app(ref(strata.kernel.model.ObjectTypeId.new), lit(str("person"))), [[Ok26] => Ok26, [_] => fail(adt(strata.types.ObjectTypeId, []), "object id")]), app(app(app(app(ref(std.map.insert, [adt(strata.types.FieldId, []), adt(strata.types.Value, [])]), cmp(adt(strata.types.FieldId, []))), ref(std.map.empty, [adt(strata.types.FieldId, []), adt(strata.types.Value, [])])), case(app(ref(strata.kernel.model.FieldId.new), lit(str("name"))), [[Ok27] => Ok27, [_] => fail(adt(strata.types.FieldId, []), "field id")])), con(strata.types.Value, [], 'Str', [Name]))]).
 note $new_person :: doc("rust crates/storage-api/src/conformance/scope.rs:67-72 conformance::scope::new_person").
 
 def $note_by :: arrow(str, [], arrow(str, [], arrow(adt(strata.types.RecordId, []), [], adt(strata.types.Intent, [])))).
-$note_by(Title, Slug, Author) := hole(adt(strata.types.Intent, []), "crates/storage-api/src/conformance/scope.rs:211").
+$note_by(Title, Slug, Author) := con(strata.types.Intent, [], 'CreateRecord', [case(app(ref(strata.kernel.model.ObjectTypeId.new), lit(str("note"))), [[Ok28] => Ok28, [_] => fail(adt(strata.types.ObjectTypeId, []), "object id")]), app(app(app(app(ref(std.map.insert, [adt(strata.types.FieldId, []), adt(strata.types.Value, [])]), cmp(adt(strata.types.FieldId, []))), app(app(app(app(ref(std.map.insert, [adt(strata.types.FieldId, []), adt(strata.types.Value, [])]), cmp(adt(strata.types.FieldId, []))), app(app(app(app(ref(std.map.insert, [adt(strata.types.FieldId, []), adt(strata.types.Value, [])]), cmp(adt(strata.types.FieldId, []))), ref(std.map.empty, [adt(strata.types.FieldId, []), adt(strata.types.Value, [])])), case(app(ref(strata.kernel.model.FieldId.new), lit(str("title"))), [[Ok29] => Ok29, [_] => fail(adt(strata.types.FieldId, []), "field id")])), con(strata.types.Value, [], 'Str', [Title]))), case(app(ref(strata.kernel.model.FieldId.new), lit(str("slug"))), [[Ok30] => Ok30, [_] => fail(adt(strata.types.FieldId, []), "field id")])), con(strata.types.Value, [], 'Str', [Slug]))), case(app(ref(strata.kernel.model.FieldId.new), lit(str("author"))), [[Ok31] => Ok31, [_] => fail(adt(strata.types.FieldId, []), "field id")])), con(strata.types.Value, [], 'Ref', [Author]))]).
 note $note_by :: doc("rust crates/storage-api/src/conformance/scope.rs:211-220 conformance::scope::note_by").
 
 def $person_id :: arrow(adt(strata.types.TransitionResult, []), [], adt(strata.types.RecordId, [])).
-$person_id(Transition) := hole(adt(strata.types.RecordId, []), "crates/storage-api/src/conformance/scope.rs:204").
+$person_id(Transition) := case(Transition, [[_, _, _, _, Out] => case(Out, [[] => fail(adt(strata.types.RecordId, []), "unexpected output"), [_] => fail(adt(strata.types.RecordId, []), "unexpected output"), [] => fail(adt(strata.types.RecordId, []), "unexpected output"), [_, Rid, _] => Rid, [_, _] => fail(adt(strata.types.RecordId, []), "unexpected output"), [_, _, _, _, _, _, _, _] => fail(adt(strata.types.RecordId, []), "unexpected output"), [_, _, _] => fail(adt(strata.types.RecordId, []), "unexpected output"), [_, _] => fail(adt(strata.types.RecordId, []), "unexpected output"), [_, _, _, _, _] => fail(adt(strata.types.RecordId, []), "unexpected output"), [_] => fail(adt(strata.types.RecordId, []), "unexpected output"), [_, _, _] => fail(adt(strata.types.RecordId, []), "unexpected output"), [_, _, _] => fail(adt(strata.types.RecordId, []), "unexpected output"), [_, _, _] => fail(adt(strata.types.RecordId, []), "unexpected output")])]).
 note $person_id :: doc("rust crates/storage-api/src/conformance/scope.rs:204-209 conformance::scope::person_id").
 
 def $written_of :: arrow(adt(strata.storage_api.conformance.scope.Pending, []), [], set(str)).
-$written_of(Pending) := hole(set(str), "crates/storage-api/src/conformance/scope.rs:259").
+$written_of(Pending) := case(Pending, [[_, _, _, _, C] => app(ref(strata.storage_api.scope.commit_written_keys), C)]).
 note $written_of :: doc("rust crates/storage-api/src/conformance/scope.rs:259-261 conformance::scope::written_of").
 

@@ -33,15 +33,15 @@ $BUILD_PAGE(Unit) := lit(u32(200)).
 note $BUILD_PAGE :: doc("rust crates/projections/src/projection.rs:38-38 projection::BUILD_PAGE [rules: const-as-unit-arrow] -- Records per page of a build, the store's page bound.").
 
 def $Build.table :: arrow(adt(strata.projections.projection.Build, []), [], str).
-$Build.table(Self) := hole(str, "crates/projections/src/projection.rs:131").
+$Build.table(Self) := case(Self, [[Id, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _] => prim(strAppend, [lit(str("pt_")), prim(strOfInt, [prim(iToInt(i64), [Id])])])]).
 note $Build.table :: doc("rust crates/projections/src/projection.rs:131-133 projection::Build::table").
 
 def $BuildStatus.as_str :: arrow(adt(strata.projections.projection.BuildStatus, []), [], str).
-$BuildStatus.as_str(Building()) := hole(str, "crates/projections/src/projection.rs:85 Building").
-$BuildStatus.as_str(Ready()) := hole(str, "crates/projections/src/projection.rs:86 Ready").
-$BuildStatus.as_str(Stale()) := hole(str, "crates/projections/src/projection.rs:87 Stale").
-$BuildStatus.as_str(Retired()) := hole(str, "crates/projections/src/projection.rs:88 Retired").
-$BuildStatus.as_str(Abandoned()) := hole(str, "crates/projections/src/projection.rs:89 Abandoned").
+$BuildStatus.as_str(Building()) := lit(str("building")).
+$BuildStatus.as_str(Ready()) := lit(str("ready")).
+$BuildStatus.as_str(Stale()) := lit(str("stale")).
+$BuildStatus.as_str(Retired()) := lit(str("retired")).
+$BuildStatus.as_str(Abandoned()) := lit(str("abandoned")).
 note $BuildStatus.as_str :: doc("rust crates/projections/src/projection.rs:83-91 projection::BuildStatus::as_str").
 
 def $CATCH_UP_BATCH :: arrow(unit, [], int).
@@ -57,10 +57,10 @@ $MAX_INDEX_FIELDS(Unit) := lit(int(2)).
 note $MAX_INDEX_FIELDS :: doc("rust crates/projections/src/projection.rs:61-61 projection::MAX_INDEX_FIELDS [rules: const-as-unit-arrow, usize-as-int] -- The most fields an index of a projection has until composite indexes land.").
 
 def $NULL_KEY :: arrow(unit, [], i64).
-$NULL_KEY(Unit) := hole(i64, "crates/projections/src/projection.rs:205").
+$NULL_KEY(Unit) := prim(iOfInt(i64), [prim(intNeg, [lit(int(9223372036854775808))])]).
 note $NULL_KEY :: doc("rust crates/projections/src/projection.rs:205-205 projection::NULL_KEY [rules: const-as-unit-arrow] -- The key an order column sorts by: `null` first, as the pair index orders it.").
 
 def $fixed_columns :: arrow(unit, [], array(str)).
-$fixed_columns(Unit) := hole(array(str), "crates/projections/src/projection.rs:1196").
+$fixed_columns(Unit) := app(ref(strata.projections.typed.FIXED), lit(unit)).
 note $fixed_columns :: doc("rust crates/projections/src/projection.rs:1196-1198 projection::fixed_columns -- The fixed column names, for callers that print rows.").
 
