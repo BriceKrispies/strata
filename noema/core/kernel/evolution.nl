@@ -21,7 +21,8 @@ $PinBook.behind(Self, Dependent) := hole(map(tuple(adt(strata.types.ObjectTypeId
 note $PinBook.behind :: doc("rust crates/kernel/src/evolution.rs:110-123 evolution::PinBook::behind [rules: alias-expanded] -- The cells a pinned dependent reads at an earlier version than the one in force.").
 
 def $PinBook.is_pinned :: arrow(adt(strata.kernel.evolution.PinBook, []), [], arrow(adt(strata.kernel.dependencies.DependentId, []), [], bool)).
-$PinBook.is_pinned(Self, Dependent) := hole(bool, "crates/kernel/src/evolution.rs:105").
+$PinBook.is_pinned(Self, Dependent) :=
+    case(Self, [[_, Pins, _] => app(app(app(ref(std.map.has, [adt(strata.kernel.dependencies.DependentId, []), map(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, [])), u64)]), cmp(adt(strata.kernel.dependencies.DependentId, []))), Pins), Dependent)]).
 note $PinBook.is_pinned :: doc("rust crates/kernel/src/evolution.rs:105-107 evolution::PinBook::is_pinned -- Whether the dependent is pinned.").
 
 def $PinBook.pin :: arrow(adt(strata.kernel.evolution.PinBook, []), [], arrow(adt(strata.kernel.dependencies.DependentId, []), [], arrow(adt(strata.types.TenantSchema, []), [], adt(strata.kernel.evolution.PinBook, [])))).
@@ -33,7 +34,8 @@ $PinBook.pin_at(Self, Dependent, Versions) := hole(adt(strata.kernel.evolution.P
 note $PinBook.pin_at :: doc("rust crates/kernel/src/evolution.rs:100-102 evolution::PinBook::pin_at [rules: alias-expanded, mut-threading] -- Pin a dependent to given versions of given cells.").
 
 def $PinBook.version :: arrow(adt(strata.kernel.evolution.PinBook, []), [], arrow(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, [])), [], u64)).
-$PinBook.version(Self, Cell) := hole(u64, "crates/kernel/src/evolution.rs:77").
+$PinBook.version(Self, Cell) :=
+    case(Self, [[Versions, _, _] => app(app(app(app(ref(std.map.get_or, [tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, [])), u64]), cmp(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, [])))), Versions), Cell), prim(u64OfInt, [lit(int(1))]))]).
 note $PinBook.version :: doc("rust crates/kernel/src/evolution.rs:77-79 evolution::PinBook::version [rules: alias-expanded] -- The structural version of a cell.").
 
 def $Touch.of :: arrow(array(adt(strata.kernel.dependencies.Assessment, [])), [], arrow(adt(strata.kernel.dependencies.DependencyGraph, []), [], adt(strata.kernel.evolution.Touch, []))).
@@ -41,7 +43,8 @@ $Touch.of(Assessments, After) := hole(adt(strata.kernel.evolution.Touch, []), "c
 note $Touch.of :: doc("rust crates/kernel/src/evolution.rs:429-444 evolution::Touch::of").
 
 def $Touch.overlaps :: arrow(adt(strata.kernel.evolution.Touch, []), [], arrow(adt(strata.kernel.evolution.Touch, []), [], bool)).
-$Touch.overlaps(Self, Other) := hole(bool, "crates/kernel/src/evolution.rs:447").
+$Touch.overlaps(Self, Other) :=
+    case(Self, [[SC, SO, SD, SR] => case(Other, [[OC, OO, OD, OR] => ( prim(intLt, [lit(int(0)), app(ref(std.set.size, [tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, []))]), app(app(app(ref(std.set.inter, [tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, []))]), cmp(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, [])))), SC), OC)) ]) -> lit(bool(true)) ; ( prim(intLt, [lit(int(0)), app(ref(std.set.size, [tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, []))]), app(app(app(ref(std.set.inter, [tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, []))]), cmp(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, [])))), SC), OR)) ]) -> lit(bool(true)) ; ( prim(intLt, [lit(int(0)), app(ref(std.set.size, [tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, []))]), app(app(app(ref(std.set.inter, [tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, []))]), cmp(tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, [])))), SR), OC)) ]) -> lit(bool(true)) ; ( prim(intLt, [lit(int(0)), app(ref(std.set.size, [adt(strata.types.ObjectTypeId, [])]), app(app(app(ref(std.set.inter, [adt(strata.types.ObjectTypeId, [])]), cmp(adt(strata.types.ObjectTypeId, []))), SO), OO)) ]) -> lit(bool(true)) ; ( prim(intLt, [lit(int(0)), app(ref(std.set.size, [adt(strata.kernel.dependencies.DependentId, [])]), app(app(app(ref(std.set.inter, [adt(strata.kernel.dependencies.DependentId, [])]), cmp(adt(strata.kernel.dependencies.DependentId, []))), SD), OD)) ]) -> lit(bool(true)) ; ( app(app(ref(std.array.any, [tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, []))]), fn(_, Cl, tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, [])), [], bool, case(Cl, [[Ca, _] => app(app(app(ref(std.set.has, [adt(strata.types.ObjectTypeId, [])]), cmp(adt(strata.types.ObjectTypeId, []))), SO), Ca)]))), app(ref(std.set.elements, [tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, []))]), OC)) -> lit(bool(true)) ; ( app(app(ref(std.array.any, [tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, []))]), fn(_, Cl, tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, [])), [], bool, case(Cl, [[Ca, _] => app(app(app(ref(std.set.has, [adt(strata.types.ObjectTypeId, [])]), cmp(adt(strata.types.ObjectTypeId, []))), OO), Ca)]))), app(ref(std.set.elements, [tuple(adt(strata.types.ObjectTypeId, []), adt(strata.types.FieldId, []))]), SC)) -> lit(bool(true)) ; lit(bool(false)) ) ) ) ) ) ) )])]).
 note $Touch.overlaps :: doc("rust crates/kernel/src/evolution.rs:447-462 evolution::Touch::overlaps -- Whether the two have anything in common (Lean `¬ Disjoint`).").
 
 def $advance :: arrow(adt(strata.kernel.evolution.PinBook, []), [], arrow(array(adt(strata.types.SchemaChange, [])), [], arrow(array(adt(strata.kernel.dependencies.Assessment, [])), [], adt(strata.kernel.evolution.PinBook, [])))).

@@ -20,14 +20,22 @@ $declared(Schema) := hole(array(adt(strata.kernel.erasure.Declared, [])), "crate
 note $declared :: doc("rust crates/kernel/src/erasure.rs:84-114 erasure::declared").
 
 def $empty_of :: arrow(adt(strata.types.FieldType, []), [], option(adt(strata.types.Value, []))).
-$empty_of(Str()) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/erasure.rs:197 Str").
-$empty_of(Int()) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/erasure.rs:198 Int").
-$empty_of(Bool()) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/erasure.rs:199 Bool").
-$empty_of(Time()) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/erasure.rs:200 Time").
-$empty_of(Ref(Target, OnDelete)) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/erasure.rs:202 Ref").
-$empty_of(List(Value)) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/erasure.rs:201 List").
-$empty_of(File(MediaTypes, MaxBytes, Renditions)) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/erasure.rs:197 File").
-$empty_of(Language()) := hole(option(adt(strata.types.Value, [])), "crates/kernel/src/erasure.rs:202 Language").
+$empty_of(Str()) :=
+    con(std.Option, [adt(strata.types.Value, [])], 'Some', [con(strata.types.Value, [], 'Str', [lit(str(""))])]).
+$empty_of(Int()) :=
+    con(std.Option, [adt(strata.types.Value, [])], 'Some', [con(strata.types.Value, [], 'Int', [lit(i64(0))])]).
+$empty_of(Bool()) :=
+    con(std.Option, [adt(strata.types.Value, [])], 'Some', [con(strata.types.Value, [], 'Bool', [lit(bool(false))])]).
+$empty_of(Time()) :=
+    con(std.Option, [adt(strata.types.Value, [])], 'Some', [con(strata.types.Value, [], 'Time', [lit(i64(0))])]).
+$empty_of(Ref(Target, OnDelete)) :=
+    con(std.Option, [adt(strata.types.Value, [])], 'None', []).
+$empty_of(List(Value)) :=
+    con(std.Option, [adt(strata.types.Value, [])], 'Some', [con(strata.types.Value, [], 'List', [prim(arrEmpty(adt(strata.types.Value, [])), [])])]).
+$empty_of(File(MediaTypes, MaxBytes, Renditions)) :=
+    con(std.Option, [adt(strata.types.Value, [])], 'Some', [con(strata.types.Value, [], 'Str', [lit(str(""))])]).
+$empty_of(Language()) :=
+    con(std.Option, [adt(strata.types.Value, [])], 'None', []).
 note $empty_of :: doc("rust crates/kernel/src/erasure.rs:195-204 erasure::empty_of -- The value a required personal field takes when it is erased, or `None` when its type has none.").
 
 def $erase_archived :: arrow(adt(strata.types.ObjectTypeDef, []), [], arrow(adt(strata.types.Record, []), [], arrow(adt(strata.types.PrincipalId, []), [], arrow(adt(strata.types.Timestamp, []), [], option(adt(strata.types.Record, [])))))).
@@ -49,14 +57,22 @@ $holds(List(Value2), Subject) := hole(bool, "crates/kernel/src/erasure.rs:189 Li
 note $holds :: doc("rust crates/kernel/src/erasure.rs:186-192 erasure::holds").
 
 def $holds_text :: arrow(adt(strata.types.FieldType, []), [], bool).
-$holds_text(Str()) := hole(bool, "crates/kernel/src/erasure.rs:119 Str").
-$holds_text(Int()) := hole(bool, "crates/kernel/src/erasure.rs:121 Int").
-$holds_text(Bool()) := hole(bool, "crates/kernel/src/erasure.rs:121 Bool").
-$holds_text(Time()) := hole(bool, "crates/kernel/src/erasure.rs:121 Time").
-$holds_text(Ref(Target, OnDelete)) := hole(bool, "crates/kernel/src/erasure.rs:121 Ref").
-$holds_text(List(Value)) := hole(bool, "crates/kernel/src/erasure.rs:120 List").
-$holds_text(File(MediaTypes, MaxBytes, Renditions)) := hole(bool, "crates/kernel/src/erasure.rs:121 File").
-$holds_text(Language()) := hole(bool, "crates/kernel/src/erasure.rs:121 Language").
+$holds_text(Str()) :=
+    lit(bool(true)).
+$holds_text(Int()) :=
+    lit(bool(false)).
+$holds_text(Bool()) :=
+    lit(bool(false)).
+$holds_text(Time()) :=
+    lit(bool(false)).
+$holds_text(Ref(Target, OnDelete)) :=
+    lit(bool(false)).
+$holds_text(List(Value)) :=
+    case(Value, [[] => lit(bool(true)), [] => lit(bool(false)), [] => lit(bool(false)), [] => lit(bool(false)), [_, _] => lit(bool(false)), [_] => lit(bool(false)), [_, _, _] => lit(bool(false)), [] => lit(bool(false))]).
+$holds_text(File(MediaTypes, MaxBytes, Renditions)) :=
+    lit(bool(false)).
+$holds_text(Language()) :=
+    lit(bool(false)).
 note $holds_text :: doc("rust crates/kernel/src/erasure.rs:117-123 erasure::holds_text -- A field that holds a principal id: text, or a list of text.").
 
 def $is_subject_of :: arrow(adt(strata.types.FieldDef, []), [], arrow(adt(strata.types.Record, []), [], arrow(adt(strata.types.PrincipalId, []), [], bool))).
