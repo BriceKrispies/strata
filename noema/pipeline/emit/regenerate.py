@@ -83,9 +83,11 @@ def _types_text(spec_dir, spec_hash):
     fragments). Byte-identical in compat/fallback modes when notes are
     present (probed)."""
     from .type_decls import types_emitter as types_mod
+    from .type_decls import boundary as boundary_mod
     text = (pathlib.Path(spec_dir) / "01-types.nl").read_text(encoding="utf-8")
     order, decls, notes = types_mod.parse_native(text)
-    emitter = types_mod.Emitter(decls, use_compat=False, notes=notes, spec_hash=spec_hash)
+    emitter = types_mod.Emitter(decls, use_compat=False, notes=notes, spec_hash=spec_hash,
+                                boundary=boundary_mod.boundary_types(spec_dir))
     return emitter.emit(order)
 
 
