@@ -228,3 +228,29 @@ read with the kernel. The rule language is no longer a reason to leave a kernel 
   - `std.char.is_alphabetic`, `is_numeric`, `is_alphanumeric` and the emoji predicates.
   - `std.str.to_lowercase`, `std.str.graphemes` and `grapheme_count`.
   - The `std.json` parser.
+
+## Facts fillers looked up (wave 8)
+
+- **Where some ids live:**
+  - `DomainError.new`, `DomainError.with` and `Check.fail` are in module `intent`:
+    `strata.kernel.intent.DomainError.new`.
+  - `Coverage.covers` is `strata.kernel.state.Coverage.covers`.
+  - `insufficient` is `strata.kernel.rules.insufficient`.
+- **Folding over a map in key order:** use `std.map.entries` with `[K, V]`; it returns an array of key and
+  value tuples, sorted by key.
+- **Numbers:**
+  - The i128 value -1 is `prim(iUn(neg, i128), [prim(iOfInt(i128), [lit(int(1))])])`.
+  - An `int` becomes an `i64` with `prim(iOfInt(i64), [X])`.
+- **Characters:**
+  - A character as a string: `app(ref(std.unicode.encode), prim(arrPush(int), [prim(arrEmpty(int), []), app(ref(std.char.code), C)]))`.
+  - Character equality: `prim(charCmp(eq), [A, B])`.
+- **Splitting a string:** there is no split primitive. Fold over the characters with a
+  `(parts, current)` accumulator. Rust's `split` keeps empty parts.
+- **Arrays:**
+  - A middle slice: `prim(arrSlice(T), [A, Start, Length])`.
+  - Indexes: `app(app(ref(std.array.range), lit(int(0))), N)`.
+- **Layouts:**
+  - `TenantSchema`: objects at index 1, policies at 6, scoped_roles at 21.
+  - `FieldType.ref_target` returns `option(tuple(ObjectTypeId, OnDelete, bool))`.
+- **Long functions:** build the body in a script, one function per Rust block, and check each piece's
+  brackets before you splice it in.
