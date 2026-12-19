@@ -1,15 +1,23 @@
 module strata.kernel.schema.
 
 def $ObjectAction.action :: arrow(adt(strata.types.ObjectAction, []), [], adt(strata.types.Action, [])).
-$ObjectAction.action(Self) := hole(adt(strata.types.Action, []), "crates/kernel/src/schema.rs:32").
+$ObjectAction.action(Read()) := con(strata.types.Action, [], 'Read', []).
+$ObjectAction.action(Create()) := con(strata.types.Action, [], 'Create', []).
+$ObjectAction.action(Update()) := con(strata.types.Action, [], 'Update', []).
+$ObjectAction.action(Delete()) := con(strata.types.Action, [], 'Delete', []).
 note $ObjectAction.action :: doc("rust crates/kernel/src/schema.rs:32-39 schema::ObjectAction::action [rules: extension-trait-as-functions]").
 
 def $ObjectAction.of :: arrow(adt(strata.types.Action, []), [], option(adt(strata.types.ObjectAction, []))).
-$ObjectAction.of(Action) := hole(option(adt(strata.types.ObjectAction, [])), "crates/kernel/src/schema.rs:41").
+$ObjectAction.of(Read()) := con(std.Option, [adt(strata.types.ObjectAction, [])], 'Some', [con(strata.types.ObjectAction, [], 'Read', [])]).
+$ObjectAction.of(Create()) := con(std.Option, [adt(strata.types.ObjectAction, [])], 'Some', [con(strata.types.ObjectAction, [], 'Create', [])]).
+$ObjectAction.of(Update()) := con(std.Option, [adt(strata.types.ObjectAction, [])], 'Some', [con(strata.types.ObjectAction, [], 'Update', [])]).
+$ObjectAction.of(Delete()) := con(std.Option, [adt(strata.types.ObjectAction, [])], 'Some', [con(strata.types.ObjectAction, [], 'Delete', [])]).
+$ObjectAction.of(Manage()) := con(std.Option, [adt(strata.types.ObjectAction, [])], 'None', []).
 note $ObjectAction.of :: doc("rust crates/kernel/src/schema.rs:41-49 schema::ObjectAction::of [rules: extension-trait-as-functions]").
 
 def $Permission.grants :: arrow(adt(strata.types.Permission, []), [], array(adt(strata.types.Grant, []))).
-$Permission.grants(Self) := hole(array(adt(strata.types.Grant, [])), "crates/kernel/src/schema.rs:59").
+$Permission.grants(Capability(Name)) := prim(arrPush(adt(strata.types.Grant, [])), [prim(arrEmpty(adt(strata.types.Grant, [])), []), con(strata.types.Grant, [], 'Capability', [Name])]).
+$Permission.grants(Object(O, Actions)) := prim(arrMap(adt(strata.types.ObjectAction, []), adt(strata.types.Grant, [])), [app(ref(std.set.elements, [adt(strata.types.ObjectAction, [])]), Actions), fn(F, V, adt(strata.types.ObjectAction, []), [], adt(strata.types.Grant, []), con(strata.types.Grant, [], 'Object', [O, V]))]).
 note $Permission.grants :: doc("rust crates/kernel/src/schema.rs:59-67 schema::Permission::grants [rules: extension-trait-as-functions]").
 
 def $TenantSchema.all_invitations :: arrow(adt(strata.types.TenantSchema, []), [], array(adt(strata.types.InvitationDef, []))).
@@ -25,7 +33,11 @@ $TenantSchema.genesis(Unit) := hole(adt(strata.types.TenantSchema, []), "crates/
 note $TenantSchema.genesis :: doc("rust crates/kernel/src/schema.rs:132-172 schema::TenantSchema::genesis [rules: extension-trait-as-functions]").
 
 def $TenantSchema.grants_of :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.RoleId, []), [], set(adt(strata.types.Grant, [])))).
-$TenantSchema.grants_of(Self, Role) := hole(set(adt(strata.types.Grant, [])), "crates/kernel/src/schema.rs:174").
+$TenantSchema.grants_of(TenantSchema(_, _, _, RolePerms, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _), Role) :=
+    Found is case(RolePerms, [[] => con(std.Option, [array(adt(strata.types.Permission, []))], 'None', []), [Table] => app(app(app(ref(std.map.get, [adt(strata.types.RoleId, []), array(adt(strata.types.Permission, []))]), cmp(adt(strata.types.RoleId, []))), Table), Role)]),
+    Perms is case(Found, [[] => prim(arrEmpty(adt(strata.types.Permission, [])), []), [Ps] => Ps]),
+    Grants is prim(arrFold(adt(strata.types.Permission, []), array(adt(strata.types.Grant, []))), [Perms, prim(arrEmpty(adt(strata.types.Grant, [])), []), fn(F, Acc, array(adt(strata.types.Grant, [])), [], arrow(adt(strata.types.Permission, []), [], array(adt(strata.types.Grant, []))), fn(G, P, adt(strata.types.Permission, []), [], array(adt(strata.types.Grant, [])), app(app(ref(std.array.concat, [adt(strata.types.Grant, [])]), Acc), app(ref($Permission.grants), P))))]),
+    app(app(ref(std.set.of_array, [adt(strata.types.Grant, [])]), cmp(adt(strata.types.Grant, []))), Grants).
 note $TenantSchema.grants_of :: doc("rust crates/kernel/src/schema.rs:174-182 schema::TenantSchema::grants_of [rules: extension-trait-as-functions]").
 
 def $TenantSchema.invitation :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.InvitationId, []), [], option(adt(strata.types.InvitationDef, [])))).
@@ -37,11 +49,17 @@ $TenantSchema.problems(Self) := hole(array(str), "crates/kernel/src/schema.rs:25
 note $TenantSchema.problems :: doc("rust crates/kernel/src/schema.rs:251-702 schema::TenantSchema::problems [rules: extension-trait-as-functions]").
 
 def $TenantSchema.put_invitation :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.InvitationDef, []), [], adt(strata.types.TenantSchema, []))).
-$TenantSchema.put_invitation(Self, Invitation) := hole(adt(strata.types.TenantSchema, []), "crates/kernel/src/schema.rs:224").
+$TenantSchema.put_invitation(TenantSchema(Ver, Objs, Roles, RolePerms, Teams, Invs, Pols, Wfs, Qs, Views, Trigs, Autos, Ops, Sets, Caps, Ledg, MailT, NoticeT, Toks, Prods, Ui, ScopedR, HoldR, Holds, Seps), Invitation) :=
+    Map0 is case(Invs, [[] => ref(std.map.empty, [adt(strata.types.InvitationId, []), adt(strata.types.InvitationDef, [])]), [M] => M]),
+    Map1 is case(Invitation, [[IId, _, _, _, _, _, _] => app(app(app(app(ref(std.map.insert, [adt(strata.types.InvitationId, []), adt(strata.types.InvitationDef, [])]), cmp(adt(strata.types.InvitationId, []))), Map0), IId), Invitation)]),
+    con(strata.types.TenantSchema, [], 'TenantSchema', [Ver, Objs, Roles, RolePerms, Teams, con(std.Option, [map(adt(strata.types.InvitationId, []), adt(strata.types.InvitationDef, []))], 'Some', [Map1]), Pols, Wfs, Qs, Views, Trigs, Autos, Ops, Sets, Caps, Ledg, MailT, NoticeT, Toks, Prods, Ui, ScopedR, HoldR, Holds, Seps]).
 note $TenantSchema.put_invitation :: doc("rust crates/kernel/src/schema.rs:224-228 schema::TenantSchema::put_invitation [rules: extension-trait-as-functions, mut-threading]").
 
 def $TenantSchema.put_team :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.TeamDef, []), [], adt(strata.types.TenantSchema, []))).
-$TenantSchema.put_team(Self, Team) := hole(adt(strata.types.TenantSchema, []), "crates/kernel/src/schema.rs:202").
+$TenantSchema.put_team(TenantSchema(Ver, Objs, Roles, RolePerms, Teams, Invs, Pols, Wfs, Qs, Views, Trigs, Autos, Ops, Sets, Caps, Ledg, MailT, NoticeT, Toks, Prods, Ui, ScopedR, HoldR, Holds, Seps), Team) :=
+    Map0 is case(Teams, [[] => ref(std.map.empty, [adt(strata.types.TeamId, []), adt(strata.types.TeamDef, [])]), [M] => M]),
+    Map1 is case(Team, [[TId, _, _, _] => app(app(app(app(ref(std.map.insert, [adt(strata.types.TeamId, []), adt(strata.types.TeamDef, [])]), cmp(adt(strata.types.TeamId, []))), Map0), TId), Team)]),
+    con(strata.types.TenantSchema, [], 'TenantSchema', [Ver, Objs, Roles, RolePerms, con(std.Option, [map(adt(strata.types.TeamId, []), adt(strata.types.TeamDef, []))], 'Some', [Map1]), Invs, Pols, Wfs, Qs, Views, Trigs, Autos, Ops, Sets, Caps, Ledg, MailT, NoticeT, Toks, Prods, Ui, ScopedR, HoldR, Holds, Seps]).
 note $TenantSchema.put_team :: doc("rust crates/kernel/src/schema.rs:202-206 schema::TenantSchema::put_team [rules: extension-trait-as-functions, mut-threading]").
 
 def $TenantSchema.referrers :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.ObjectTypeId, []), [], array(tuple(adt(strata.types.ObjectTypeDef, []), adt(strata.types.FieldDef, []), bool)))).
@@ -49,7 +67,15 @@ $TenantSchema.referrers(Self, Target) := hole(array(tuple(adt(strata.types.Objec
 note $TenantSchema.referrers :: doc("rust crates/kernel/src/schema.rs:237-249 schema::TenantSchema::referrers [rules: extension-trait-as-functions]").
 
 def $TenantSchema.set_role_permissions :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.RoleId, []), [], arrow(array(adt(strata.types.Permission, [])), [], adt(strata.types.TenantSchema, [])))).
-$TenantSchema.set_role_permissions(Self, Role, Permissions) := hole(adt(strata.types.TenantSchema, []), "crates/kernel/src/schema.rs:184").
+$TenantSchema.set_role_permissions(TenantSchema(Ver, Objs, Roles, RolePerms, Teams, Invs, Pols, Wfs, Qs, Views, Trigs, Autos, Ops, Sets, Caps, Ledg, MailT, NoticeT, Toks, Prods, Ui, ScopedR, HoldR, Holds, Seps), Role, Permissions) :=
+    Table is case(RolePerms, [[] => ref(std.map.empty, [adt(strata.types.RoleId, []), array(adt(strata.types.Permission, []))]), [M] => M]),
+    Updated is ( prim(intEq, [prim(arrLen(adt(strata.types.Permission, [])), [Permissions]), lit(int(0))])
+        -> app(app(app(ref(std.map.remove, [adt(strata.types.RoleId, []), array(adt(strata.types.Permission, []))]), cmp(adt(strata.types.RoleId, []))), Table), Role)
+        ;  app(app(app(app(ref(std.map.insert, [adt(strata.types.RoleId, []), array(adt(strata.types.Permission, []))]), cmp(adt(strata.types.RoleId, []))), Table), Role), Permissions) ),
+    NewRolePerms is ( prim(intEq, [app(ref(std.map.size, [adt(strata.types.RoleId, []), array(adt(strata.types.Permission, []))]), Updated), lit(int(0))])
+        -> con(std.Option, [map(adt(strata.types.RoleId, []), array(adt(strata.types.Permission, [])))], 'None', [])
+        ;  con(std.Option, [map(adt(strata.types.RoleId, []), array(adt(strata.types.Permission, [])))], 'Some', [Updated]) ),
+    con(strata.types.TenantSchema, [], 'TenantSchema', [Ver, Objs, Roles, NewRolePerms, Teams, Invs, Pols, Wfs, Qs, Views, Trigs, Autos, Ops, Sets, Caps, Ledg, MailT, NoticeT, Toks, Prods, Ui, ScopedR, HoldR, Holds, Seps]).
 note $TenantSchema.set_role_permissions :: doc("rust crates/kernel/src/schema.rs:184-192 schema::TenantSchema::set_role_permissions [rules: extension-trait-as-functions, mut-threading]").
 
 def $TenantSchema.team :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.TeamId, []), [], option(adt(strata.types.TeamDef, [])))).
@@ -65,10 +91,36 @@ $WorkflowDef.states(Self) := hole(set(str), "crates/kernel/src/schema.rs:82").
 note $WorkflowDef.states :: doc("rust crates/kernel/src/schema.rs:82-92 schema::WorkflowDef::states [rules: extension-trait-as-functions]").
 
 def $mentions_field :: arrow(adt(strata.types.Expr, []), [], bool).
-$mentions_field(Expr) := hole(bool, "crates/kernel/src/schema.rs:705").
+$mentions_field(Lit(_)) := lit(bool(false)).
+$mentions_field(Var(_, Name)) := prim(boolNot, [app(app(ref(std.str.starts_with), Name), lit(str("$")))]).
+$mentions_field(Through(_, _, _)) := lit(bool(true)).
+$mentions_field(Param(_)) := lit(bool(false)).
+$mentions_field(Now()) := lit(bool(false)).
+$mentions_field(Principal()) := lit(bool(false)).
+$mentions_field(HasRole(_)) := lit(bool(false)).
+$mentions_field(Not(A)) := app(ref($mentions_field), A).
+$mentions_field(IsNull(A)) := app(ref($mentions_field), A).
+$mentions_field(Len(A)) := app(ref($mentions_field), A).
+$mentions_field(Lower(A)) := app(ref($mentions_field), A).
+$mentions_field(IsSlug(A)) := app(ref($mentions_field), A).
+$mentions_field(Graphemes(A)) := app(ref($mentions_field), A).
+$mentions_field(IsEmoji(A)) := app(ref($mentions_field), A).
+$mentions_field(Duration(_, A)) := app(ref($mentions_field), A).
+$mentions_field(Text(A)) := app(ref($mentions_field), A).
+$mentions_field(And(Items)) := app(app(ref(std.array.any, [adt(strata.types.Expr, [])]), ref($mentions_field)), Items).
+$mentions_field(Or(Items)) := app(app(ref(std.array.any, [adt(strata.types.Expr, [])]), ref($mentions_field)), Items).
+$mentions_field(AncestorOf(X, Y, Obj, Via)) := prim(boolOr, [app(ref($mentions_field), X), prim(boolOr, [app(ref($mentions_field), Y), prim(boolOr, [app(ref($mentions_field), Obj), app(ref($mentions_field), Via)])])]).
+$mentions_field(Cmp(_, A, B)) := prim(boolOr, [app(ref($mentions_field), A), app(ref($mentions_field), B)]).
+$mentions_field(In(A, B)) := prim(boolOr, [app(ref($mentions_field), A), app(ref($mentions_field), B)]).
+$mentions_field(Contains(A, B)) := prim(boolOr, [app(ref($mentions_field), A), app(ref($mentions_field), B)]).
+$mentions_field(StartsWith(A, B)) := prim(boolOr, [app(ref($mentions_field), A), app(ref($mentions_field), B)]).
+$mentions_field(Arith(_, A, B)) := prim(boolOr, [app(ref($mentions_field), A), app(ref($mentions_field), B)]).
+$mentions_field(MsBetween(A, B)) := prim(boolOr, [app(ref($mentions_field), A), app(ref($mentions_field), B)]).
+$mentions_field(Concat(A, B)) := prim(boolOr, [app(ref($mentions_field), A), app(ref($mentions_field), B)]).
+$mentions_field(If(C, T, E)) := prim(boolOr, [app(ref($mentions_field), C), prim(boolOr, [app(ref($mentions_field), T), app(ref($mentions_field), E)])]).
 note $mentions_field :: doc("rust crates/kernel/src/schema.rs:705-732 schema::mentions_field").
 
 def $normalise_address :: arrow(str, [], str).
-$normalise_address(Address) := hole(str, "crates/kernel/src/schema.rs:71").
+$normalise_address(Address) := app(ref(std.str.lower_ascii), app(ref(std.str.trim), Address)).
 note $normalise_address :: doc("rust crates/kernel/src/schema.rs:71-73 schema::normalise_address -- The form in which an address is compared.").
 
