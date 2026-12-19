@@ -20,7 +20,9 @@ derive $SettingDecision :: [eq].
 note $SettingDecision :: doc("rust crates/kernel/src/settings.rs:887 settings::SettingDecision -- What an accepted write of an override changes and says.").
 
 def $CopyDependency.key_part :: arrow(adt(strata.kernel.settings.CopyDependency, []), [], str).
-$CopyDependency.key_part(Self) := hole(str, "crates/kernel/src/settings.rs:545").
+$CopyDependency.key_part(CopyDependency(Setting, PlatRev, TenRev, _)) :=
+    S is case(Setting, [[V] => V]),
+    prim(strAppend, [S, prim(strAppend, [lit(str("@")), prim(strAppend, [prim(strOfInt, [prim(u64ToInt, [PlatRev])]), prim(strAppend, [lit(str(".")), prim(strOfInt, [prim(u64ToInt, [TenRev])])])])])]).
 note $CopyDependency.key_part :: doc("rust crates/kernel/src/settings.rs:545-550 settings::CopyDependency::key_part -- The part of a copy key this dependency makes: the setting and both revisions.").
 
 def $MEMBER_NAMES :: arrow(unit, [], str).
@@ -72,7 +74,13 @@ $allowed_problem(Tenant, Ctx, Allowed, Value) := hole(option(tuple(adt(strata.ty
 note $allowed_problem :: doc("rust crates/kernel/src/settings.rs:721-776 settings::allowed_problem -- Why a value is outside the values a setting allows, with the rule that refuses it and the message, or `None` (WG-5600). A closed list refuses a value that is not in it (`InvalidIntent`), a range one outside its bounds (`LimitExceeded`), and a reference one that names no record of the object type which the writer may read (`UnknownRecord`: a record that is missing and one that is hidden are refused alike, so the refusal reveals nothing).").
 
 def $apply_define :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.SettingDef, []), [], tuple(str, adt(strata.types.TenantSchema, [])))).
-$apply_define(Schema, Def) := hole(tuple(str, adt(strata.types.TenantSchema, [])), "crates/kernel/src/settings.rs:787").
+$apply_define(TenantSchema(Ver, Objs, Roles, RolePerms, Teams, Invs, Pols, Wfs, Qs, Views, Trigs, Autos, Ops, Sets, Caps, Ledger, MailT, NoticeT, Toks, Prods, Ui, Scoped, HoldRules, Holds, Seps), Def) :=
+    Key is case(Def, [[Id, _, _, _, _, _, _, _, _] => Id]),
+    Base is case(Sets, [[] => ref(std.map.empty, [adt(strata.types.SettingId, []), adt(strata.types.SettingDef, [])]), [M] => M]),
+    Put is app(app(app(app(ref(std.map.insert, [adt(strata.types.SettingId, []), adt(strata.types.SettingDef, [])]), cmp(adt(strata.types.SettingId, []))), Base), Key), Def),
+    NewSets is con(std.Option, [map(adt(strata.types.SettingId, []), adt(strata.types.SettingDef, []))], 'Some', [Put]),
+    Text is prim(strAppend, [lit(str("define setting ")), case(Key, [[S] => S])]),
+    con(std.Tuple2, [str, adt(strata.types.TenantSchema, [])], 'Mk', [Text, con(strata.types.TenantSchema, [], 'TenantSchema', [Ver, Objs, Roles, RolePerms, Teams, Invs, Pols, Wfs, Qs, Views, Trigs, Autos, Ops, NewSets, Caps, Ledger, MailT, NoticeT, Toks, Prods, Ui, Scoped, HoldRules, Holds, Seps])]).
 note $apply_define :: doc("rust crates/kernel/src/settings.rs:787-793 settings::apply_define [rules: mut-threading] -- Define or replace a setting definition in a working copy of a schema.").
 
 def $apply_op :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.DeltaOp, []), [], adt(strata.types.TenantState, []))).
@@ -80,7 +88,15 @@ $apply_op(Next, Op) := hole(adt(strata.types.TenantState, []), "crates/kernel/sr
 note $apply_op :: doc("rust crates/kernel/src/settings.rs:1140-1180 settings::apply_op [rules: mut-threading] -- Apply one of the delta operations on overrides to a tenant state. Any other operation is left alone. A state with no override and no revision holds no table of them, so it hashes as a state that never had a setting.").
 
 def $apply_remove :: arrow(adt(strata.types.TenantSchema, []), [], arrow(adt(strata.types.SettingId, []), [], tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])))).
-$apply_remove(Schema, Id) := hole(tuple(adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])), "crates/kernel/src/settings.rs:797").
+$apply_remove(TenantSchema(Ver, Objs, Roles, RolePerms, Teams, Invs, Pols, Wfs, Qs, Views, Trigs, Autos, Ops, Sets, Caps, Ledger, MailT, NoticeT, Toks, Prods, Ui, Scoped, HoldRules, Holds, Seps), Id) :=
+    Defs is case(Sets, [[] => ref(std.map.empty, [adt(strata.types.SettingId, []), adt(strata.types.SettingDef, [])]), [M] => M]),
+    Found is app(app(app(ref(std.map.has, [adt(strata.types.SettingId, []), adt(strata.types.SettingDef, [])]), cmp(adt(strata.types.SettingId, []))), Defs), Id),
+    Gone is app(app(app(ref(std.map.remove, [adt(strata.types.SettingId, []), adt(strata.types.SettingDef, [])]), cmp(adt(strata.types.SettingId, []))), Defs), Id),
+    Kept is prim(intLt, [lit(int(0)), app(ref(std.map.size, [adt(strata.types.SettingId, []), adt(strata.types.SettingDef, [])]), Gone)]),
+    NewSets is ( Kept -> con(std.Option, [map(adt(strata.types.SettingId, []), adt(strata.types.SettingDef, []))], 'Some', [Gone]) ; con(std.Option, [map(adt(strata.types.SettingId, []), adt(strata.types.SettingDef, []))], 'None', []) ),
+    Name is case(Id, [[S] => S]),
+    Res is ( Found -> con(strata.types.Result, [str, str], 'Ok', [prim(strAppend, [lit(str("remove setting ")), Name])]) ; con(strata.types.Result, [str, str], 'Err', [prim(strAppend, [lit(str("no setting ")), Name])]) ),
+    con(std.Tuple2, [adt(strata.types.Result, [str, str]), adt(strata.types.TenantSchema, [])], 'Mk', [Res, con(strata.types.TenantSchema, [], 'TenantSchema', [Ver, Objs, Roles, RolePerms, Teams, Invs, Pols, Wfs, Qs, Views, Trigs, Autos, Ops, NewSets, Caps, Ledger, MailT, NoticeT, Toks, Prods, Ui, Scoped, HoldRules, Holds, Seps])]).
 note $apply_remove :: doc("rust crates/kernel/src/settings.rs:797-806 settings::apply_remove [rules: mut-threading] -- Remove a setting definition from a working copy of a schema. Removing one that is not defined is refused. A table left empty is dropped, so a schema that defines nothing holds no table.").
 
 def $copy_dependencies :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.Principal, []), [], arrow(set(adt(strata.types.SettingId, [])), [], array(adt(strata.kernel.settings.CopyDependency, []))))).
@@ -108,7 +124,70 @@ $is_open(Def, Level) := hole(bool, "crates/kernel/src/settings.rs:149").
 note $is_open :: doc("rust crates/kernel/src/settings.rs:149-151 settings::is_open -- Whether the definition lets a level hold an override that is read: the definition allows the level and no lock closes it. A lock of the platform leaves the platform level and a lock of the tenant leaves the platform and tenant levels (D-5043).").
 
 def $is_setting_change :: arrow(adt(strata.types.SchemaChange, []), [], bool).
-$is_setting_change(Change) := hole(bool, "crates/kernel/src/settings.rs:779").
+$is_setting_change(Change) := case(Change, [
+    [_, _] => lit(bool(false)),
+    [_, _] => lit(bool(false)),
+    [_, _, _, _, _, _] => lit(bool(false)),
+    [_, _] => lit(bool(false)),
+    [_, _] => lit(bool(false)),
+    [_, _] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_, _] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_, _] => lit(bool(false)),
+    [_, _] => lit(bool(false)),
+    [_] => lit(bool(true)),
+    [_] => lit(bool(true)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_, _] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_, _] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_, _] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_, _] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_, _] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_, _] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_, _, _] => lit(bool(false)),
+    [_, _, _, _] => lit(bool(false)),
+    [_, _, _, _, _, _] => lit(bool(false)),
+    [_, _] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false)),
+    [_] => lit(bool(false))
+]).
 note $is_setting_change :: doc("rust crates/kernel/src/settings.rs:779-784 settings::is_setting_change -- Whether a schema change edits a setting definition.").
 
 def $may_read :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.Principal, []), [], bool)).
@@ -120,7 +199,10 @@ $open_levels(Def) := hole(set(adt(strata.types.SettingLevel, [])), "crates/kerne
 note $open_levels :: doc("rust crates/kernel/src/settings.rs:154-160 settings::open_levels -- The levels of a definition that are open (SET-014).").
 
 def $override_key :: arrow(adt(strata.types.SettingId, []), [], arrow(adt(strata.types.SettingLevel, []), [], arrow(str, [], str))).
-$override_key(Setting, Level, Subject) := hole(str, "crates/kernel/src/settings.rs:208").
+$override_key(Setting, Level, Subject) :=
+    S is case(Setting, [[V] => V]),
+    L is case(Level, [[] => lit(str("platform")), [] => lit(str("tenant")), [] => lit(str("team")), [] => lit(str("person"))]),
+    prim(strAppend, [S, prim(strAppend, [lit(str("/")), prim(strAppend, [L, prim(strAppend, [lit(str("/")), Subject])])])]).
 note $override_key :: doc("rust crates/kernel/src/settings.rs:208-210 settings::override_key -- The key of an override in [`SettingValues::overrides`].").
 
 def $override_of :: arrow(adt(strata.types.TenantState, []), [], arrow(adt(strata.types.SettingId, []), [], arrow(adt(strata.types.SettingLevel, []), [], arrow(str, [], option(adt(strata.types.SettingOverride, [])))))).
@@ -132,7 +214,7 @@ $overrides_of(Tenant, Setting) := hole(array(adt(strata.types.SettingOverride, [
 note $overrides_of :: doc("rust crates/kernel/src/settings.rs:268-277 settings::overrides_of [rules: iterator-as-array] -- Every override of a setting, in the order of their keys.").
 
 def $platform_definitions :: arrow(unit, [], array(adt(strata.types.SettingDef, []))).
-$platform_definitions(Unit) := hole(array(adt(strata.types.SettingDef, [])), "crates/kernel/src/settings.rs:77").
+$platform_definitions(Unit) := prim(arrPush(adt(strata.types.SettingDef, [])), [prim(arrEmpty(adt(strata.types.SettingDef, [])), []), con(strata.types.SettingDef, [], 'SettingDef', [con(strata.types.SettingId, [], 'SettingId', [lit(str("member_names"))]), lit(str("Who sees member names")), con(strata.types.SettingType, [], 'SettingType', [lit(str("string"))]), con(strata.types.Value, [], 'Str', [lit(str("members"))]), app(ref(std.set.singleton, [adt(strata.types.SettingLevel, [])]), con(strata.types.SettingLevel, [], 'Tenant', [])), con(std.Option, [adt(strata.types.SettingLevel, [])], 'None', []), con(std.Option, [adt(strata.types.ProductId, [])], 'None', []), con(std.Option, [str], 'Some', [lit(str("Who may see the display names of the members a view names: members (signed-in readers, the default), everyone (anonymous readers too) or nobody. A reader always sees their own name."))]), con(std.Option, [adt(strata.types.SettingAllowed, [])], 'Some', [con(strata.types.SettingAllowed, [], 'Closed', [prim(arrPush(adt(strata.types.Value, [])), [prim(arrPush(adt(strata.types.Value, [])), [prim(arrPush(adt(strata.types.Value, [])), [prim(arrEmpty(adt(strata.types.Value, [])), []), con(strata.types.Value, [], 'Str', [lit(str("members"))])]), con(strata.types.Value, [], 'Str', [lit(str("everyone"))])]), con(strata.types.Value, [], 'Str', [lit(str("nobody"))])])])])])]).
 note $platform_definitions :: doc("rust crates/kernel/src/settings.rs:77-97 settings::platform_definitions -- The definitions the platform owns (SET-005, WG-5600): every tenant has them whatever its own schema holds, a tenant's value at their levels is an override like any other, and a tenant cannot define a setting of the same name (SET-003).").
 
 def $platform_value_problem :: arrow(adt(strata.types.Value, []), [], option(str)).
@@ -140,7 +222,7 @@ $platform_value_problem(Value) := hole(option(str), "crates/kernel/src/settings.
 note $platform_value_problem :: doc("rust crates/kernel/src/settings.rs:126-134 settings::platform_value_problem -- Why a value may not be the platform level of a setting, or `None`: the platform's value is a flag, a whole number or text, and within the limits of a value (SET-021). Whether it is of the type of a tenant's definition is decided where the tenant's definition is read.").
 
 def $rank :: arrow(adt(strata.types.SettingLevel, []), [], u8).
-$rank(Level) := hole(u8, "crates/kernel/src/settings.rs:137").
+$rank(Level) := case(Level, [[] => lit(u8(0)), [] => lit(u8(1)), [] => lit(u8(2)), [] => lit(u8(3))]).
 note $rank :: doc("rust crates/kernel/src/settings.rs:137-144 settings::rank -- The place of a level from the least to the most specific.").
 
 def $refuse :: arrow(array(adt(strata.types.Check, [])), [], arrow(adt(strata.types.ErrorKind, []), [], arrow(str, [], arrow(str, [], adt(strata.types.DomainError, []))))).
