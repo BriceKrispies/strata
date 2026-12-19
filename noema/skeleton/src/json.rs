@@ -184,7 +184,7 @@ fn sfields(f: &syn::Fields, unsupported: &mut Vec<String>) -> SFields {
                 .map(|fl| {
                     let a = attrs(&fl.attrs);
                     unsupported.extend(a.unsupported.iter().cloned());
-                    (a.rename.unwrap_or_else(|| fl.ident.as_ref().unwrap().to_string()), a.skip_none)
+                    (a.rename.unwrap_or_else(|| fl.ident.as_ref().unwrap().to_string().trim_start_matches("r#").to_string()), a.skip_none)
                 })
                 .collect(),
         ),
@@ -728,6 +728,18 @@ mod tests {
         assert!(m.contains("$decodes.types.Name(Text_) := lit(bool(true))."), "{m}");
         assert!(m.contains("$decodes.types.TeamId(Text_) := case(app(ref(strata.kernel.model.TeamId.new), Text_)"), "{m}");
         assert!(!m.contains("$decodes.types.Wire"), "{m}");
+    }
+
+    /// A raw identifier (`r#type`) is the JSON key `type`, as serde writes and reads it: the generator
+    /// once kept the `r#`, so five types hashed differently from Rust.
+    #[test]
+    fn a_raw_identifier_is_named_without_its_prefix() {
+        let text = "module strata.types.\ntype $Field :: Field(name: str, type: str).\n";
+        let rust = shapes(&["#[derive(Serialize, Deserialize)] struct Field { name: String, r#type: String }"]);
+        let (m, refused, de_refused, _) = module(&nl_types(text), &rust, &BTreeSet::new());
+        assert!(refused.is_empty() && de_refused.is_empty(), "{refused:?} {de_refused:?}");
+        assert!(m.contains("lit(str(\"type\"))"), "{m}");
+        assert!(!m.contains("r#"), "{m}");
     }
 
     #[test]

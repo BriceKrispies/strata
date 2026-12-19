@@ -135,6 +135,16 @@ class Samples:
         sh = self.S[tid]
         adt = f"adt({tid}, [])"
         out = [None, True, 5, -5, "zz", [], {}]
+        if self.valid(adt) == UUID:
+            # uuid's parse_str forms and the errors InvalidUuid::into_err reports.
+            out += ["", "{}", "!", "zz", "6A0F3C1E228040008000000000000001", "6A0F3C1E22804000800000000000000",
+                    "{6a0f3c1e-2280-4000-8000-000000000001}", "URN:UUID:6a0f3c1e-2280-4000-8000-000000000001",
+                    "urn:uuid:6a0f3c1e-2280-4000-8000-00000000000g", "F9168C5E-CEB2-4faa-B6BF-329BF39FA1E45",
+                    "F9168C5E-CEB2-4faa-BBF-329BF39FA1E4", "F9168C5E-CEB2-4faa-BGBF-329BF39FA1E4",
+                    "F9168C5E-CEB2F4faaFB6BFF329BF39FA1E4", "F9168C5E-CEB2-4faaFB6BFF329BF39FA1E4",
+                    "F9168C5E-CEB2-4faa-B6BFF329BF39FA1E4", "F9168C5E-CEB2-4faa", "F9168C5E-CEB2-4faaXB6BFF329BF39FA1E4",
+                    "{F9168C5E-CEB2-4faa9B6BFF329BF39FA1E41", "6a0f3c1e-2280-4000-8000-00000000000\u00e9",
+                    "{6a0f3c1e-2280-4000-8000-00000000000}", "6a0f3c1e+2280-4000-8000-000000000001", "x" * 46]
         if not sh["enum"]:
             out.append(self.valid(adt))
             v = sh["variants"][0]

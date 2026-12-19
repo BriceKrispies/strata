@@ -23,9 +23,9 @@
 //! - A map with integer keys parses each key as serde_json does; a key it would read with a position
 //!   in the error, other than an out-of-range integer, is refused at run time (`refused(json-key)`).
 //! - A JSON number that is not an integer is refused at run time (decision D2, float text).
+//! - `uuid::Uuid` reads `Uuid::parse_str`'s forms, its error `InvalidUuid::into_err`'s text.
 //!
-//! Refused when written: internal tagging, `default = path`, `deserialize_with`, floats, `uuid::Uuid`
-//! (its parser's error text is not written here), and a type whose field has no decoder.
+//! Refused when written: internal tagging, `default = path`, `deserialize_with`, floats, and a type whose field has no decoder.
 //!
 //! `usize` is Noema's `int` (rule usize-as-int); its decoder's expected text is `usize`. The
 //! workspace has no `isize` field that is decoded.
@@ -230,25 +230,35 @@ pub fn helpers() -> String {
         ),
     );
     o += &format!("def $de.identity :: arrow({JT}, [], {}).\n$de.identity(J) := {}.\n", r(JT), ok(JT, "J"));
-    // uuid 1.29.3's Deserialize: a string in one of four forms, case-insensitive, read as the lowercase
-    // hyphenated text. STOPGAP (labelled): a string in none of the forms is refused at run time
-    // (`refused(uuid-text)`) instead of giving uuid's parse-error text, which reports the first bad
-    // character's index by its own rules; recorded in noema-migration-status.md.
-    let hexat = |i: &str| format!("app(ref({J}.de.hex), prim(strByteAt, [S, {i}]))");
+    // uuid 1.29.3's Deserialize: `Uuid::parse_str` of a string (four forms; the `urn:uuid:` prefix
+    // in any case), read as the lowercase hyphenated text; a failure is `UUID parsing failed: ` and
+    // the text `InvalidUuid::into_err` gives (uuid's src/error.rs), written out below.
+    let byte = |i: &str| format!("prim(iToInt(u8), [prim(strByteAt, [S, {i}])])");
+    let hexk = |k: &str| format!("( prim(intLt, [{k}, {a}]) -> lit(bool(false)) ; ( prim(intLe, [{k}, {b}]) -> lit(bool(true)) ; ( prim(intLt, [{k}, {c}]) -> lit(bool(false)) ; ( prim(intLe, [{k}, {d}]) -> lit(bool(true)) ; ( prim(intLt, [{k}, {e}]) -> lit(bool(false)) ; prim(intLe, [{k}, {f}]) ) ) ) ) )",
+        a = int("48"), b = int("57"), c = int("65"), d = int("70"), e = int("97"), f = int("102"));
     o += "def $de.hex :: arrow(u8, [], bool).\n";
-    o += &format!(
-        "$de.hex(B) := (K is prim(iToInt(u8), [B]), ( prim(intLt, [K, {a}]) -> lit(bool(false)) ; ( prim(intLe, [K, {b}]) -> lit(bool(true)) ; ( prim(intLt, [K, {c}]) -> lit(bool(false)) ; ( prim(intLe, [K, {d}]) -> lit(bool(true)) ; ( prim(intLt, [K, {e}]) -> lit(bool(false)) ; prim(intLe, [K, {f}]) ) ) ) ) )).\n",
-        a = int("48"), b = int("57"), c = int("65"), d = int("70"), e = int("97"), f = int("102")
-    );
-    // Whether the bytes of S from Lo (inclusive) to Hi (exclusive) are hex digits.
+    o += &format!("$de.hex(B) := (K is prim(iToInt(u8), [B]), {}).\n", hexk("K"));
     o += "def $de.hex_run :: arrow(str, [], arrow(int, [], arrow(int, [], bool))).\n";
     o += &format!(
-        "$de.hex_run(S, Lo, Hi) := prim(arrFold(int, bool), [app(app(ref(std.array.range), Lo), Hi), lit(bool(true)), fn(H1, Acc, bool, [], arrow(int, [], bool), fn(H2, I, int, [], bool, ( Acc -> {} ; lit(bool(false)) )))]).\n",
-        hexat("I")
+        "$de.hex_run(S, Lo, Hi) := prim(arrFold(int, bool), [app(app(ref(std.array.range), Lo), Hi), lit(bool(true)), fn(H1, Acc, bool, [], arrow(int, [], bool), fn(H2, I, int, [], bool, ( Acc -> app(ref({J}.de.hex), prim(strByteAt, [S, I])) ; lit(bool(false)) )))]).\n"
     );
     let run = |lo: &str, hi: &str| app(&format!("ref({J}.de.hex_run)"), &["S".into(), int(lo), int(hi)]);
-    let dash = |i: &str| format!("prim(intEq, [prim(iToInt(u8), [prim(strByteAt, [S, {}])]), {}])", int(i), int("45"));
+    let dash = |i: &str| format!("prim(intEq, [{}, {}])", byte(&int(i)), int("45"));
     let and = |xs: Vec<String>| xs.into_iter().rev().fold("lit(bool(true))".to_string(), |acc, x| format!("( {x} -> {acc} ; lit(bool(false)) )"));
+    // The `urn:uuid:` prefix, ASCII case ignored (S has at least 9 bytes).
+    let urn = [117, 114, 110, 58, 117, 117, 105, 100, 58];
+    o += "def $de.urn_prefix :: arrow(str, [], bool).\n";
+    o += &format!(
+        "$de.urn_prefix(S) := {}.\n",
+        and(urn
+            .iter()
+            .enumerate()
+            .map(|(i, c)| {
+                let b = byte(&int(&i.to_string()));
+                format!("prim(intEq, [( prim(intLe, [{}, {b}]) -> ( prim(intLe, [{b}, {}]) -> prim(intAdd, [{b}, {}]) ; {b} ) ; {b} ), {}])", int("65"), int("90"), int("32"), int(&c.to_string()))
+            })
+            .collect())
+    );
     o += "def $de.uuid36 :: arrow(str, [], option(str)).\n";
     o += &format!(
         "$de.uuid36(S) := ( {} -> {} ; {} ).\n",
@@ -261,27 +271,76 @@ pub fn helpers() -> String {
         none("str")
     );
     let sl = |off: &str, len: &str| format!("prim(strSlice, [S, {}, {}])", int(off), int(len));
+    let braces = and(vec![
+        format!("prim(intEq, [{}, {}])", byte(&int("0")), int("123")),
+        format!("prim(intEq, [{}, {}])", byte(&int("37")), int("125")),
+    ]);
+    // `try_parse`'s shapes: the text to parse as hyphenated (or simple), and the format requested.
+    o += "def $de.uuid_shape :: arrow(str, [], tuple(str, int)).\n";
+    let mk = |x: &str, r: &str| format!("con(std.Tuple2, [str, int], 'Mk', [{x}, {}])", int(r));
+    o += &format!(
+        "$de.uuid_shape(S) := (L is prim(strByteLen, [S]), ( prim(intEq, [L, {n36}]) -> {h} ; ( prim(intEq, [L, {n38}]) -> ( {braces} -> {mid} ; {any} ) ; ( prim(intEq, [L, {n45}]) -> ( app(ref({J}.de.urn_prefix), S) -> {rest} ; {any} ) ; {any} ) ) )).\n",
+        n36 = int("36"), n38 = int("38"), n45 = int("45"),
+        h = mk("S", "2"),
+        mid = mk(&sl("1", "36"), "2"),
+        rest = mk(&sl("9", "36"), "2"),
+        any = mk("S", "0"),
+    );
     o += "def $de.uuid_text :: arrow(str, [], option(str)).\n";
     o += &format!(
-        "$de.uuid_text(S) := (L is prim(strByteLen, [S]), ( prim(intEq, [L, {n36}]) -> app(ref({J}.de.uuid36), S) ; ( prim(intEq, [L, {n32}]) -> ( {r32} -> app(ref({J}.de.uuid36), {joined}) ; {none} ) ; ( prim(intEq, [L, {n38}]) -> ( {braces} -> app(ref({J}.de.uuid36), {mid}) ; {none} ) ; ( prim(intEq, [L, {n45}]) -> ( prim(strEq, [{urn}, {urnlit}]) -> app(ref({J}.de.uuid36), {rest}) ; {none} ) ; {none} ) ) ) )).\n",
-        n36 = int("36"), n32 = int("32"), n38 = int("38"), n45 = int("45"),
+        "$de.uuid_text(S) := ( prim(intEq, [prim(strByteLen, [S]), {n32}]) -> ( {r32} -> (T is {joined}, app(ref({J}.de.uuid36), T)) ; {none} ) ; case(app(ref({J}.de.uuid_shape), S), [[X, R] => ( prim(intEq, [R, {two}]) -> app(ref({J}.de.uuid36), X) ; {none} )]) ).\n",
+        n32 = int("32"),
+        two = int("2"),
         r32 = run("0", "32"),
         joined = cat(&[sl("0", "8"), s("-"), sl("8", "4"), s("-"), sl("12", "4"), s("-"), sl("16", "4"), s("-"), sl("20", "12")]),
-        braces = and(vec![
-            format!("prim(intEq, [prim(iToInt(u8), [prim(strByteAt, [S, {}])]), {}])", int("0"), int("123")),
-            format!("prim(intEq, [prim(iToInt(u8), [prim(strByteAt, [S, {}])]), {}])", int("37"), int("125")),
-        ]),
-        mid = sl("1", "36"),
-        urn = sl("0", "9"),
-        urnlit = s("urn:uuid:"),
-        rest = sl("9", "36"),
         none = none("str")
+    );
+    // `InvalidUuid::into_err(bytes, requested)`; requested 0 any, 1 braced, 2 hyphenated, 3 urn.
+    let st = "tuple(int, int, array(int), option(str), int)";
+    let mk5 = |f: &str, h: &str, g: &str, e: &str, i: &str| format!("con(std.Tuple5, [int, int, array(int), option(str), int], 'Mk', [{f}, {h}, {g}, {e}, {i}])");
+    let lenmsg = cat(&[s("invalid length: found "), "prim(strOfInt, [N])".into()]);
+    let blen = format!("( prim(intLt, [K, {}]) -> {} ; ( prim(intLt, [K, {}]) -> {} ; ( prim(intLt, [K, {}]) -> {} ; {} ) ) )", int("128"), int("1"), int("2048"), int("2"), int("65536"), int("3"), int("4"));
+    let charmsg = cat(&[s("invalid character: found `"), format!("app(ref(std.unicode.encode), prim(arrPush(int), [prim(arrEmpty(int), []), K]))"), s("` at "), "prim(strOfInt, [prim(intAdd, [Ix, Start])])".into()]);
+    let step = format!(
+        "fn(U1, Acc, {st}, [], arrow(char, [], {st}), fn(U2, C, char, [], {st}, case(Acc, [[Fm, Hc, Gb, Er, Ix] => case(Er, [[] => (K is app(ref(std.char.code), C), Nx is prim(intAdd, [Ix, {blen}]), ( {hx} -> {keep} ; ( prim(intEq, [K, {d}]) -> {hy} ; {bad} ) )), [_] => Acc])])))",
+        hx = hexk("K"),
+        d = int("45"),
+        keep = mk5("Fm", "Hc", "Gb", &none("str"), "Nx"),
+        hy = mk5(&format!("( prim(intEq, [Fm, {}]) -> {} ; Fm )", int("0"), int("2")), &format!("prim(intAdd, [Hc, {}])", int("1")), &format!("( prim(intLt, [Hc, {}]) -> prim(arrPush(int), [Gb, Ix]) ; Gb )", int("4")), &none("str"), "Nx"),
+        bad = mk5("Fm", "Hc", "Gb", &some("str", &charmsg), "Nx"),
+    );
+    let g = |i: usize| format!("prim(arrGet(int), [Gb, {}])", int(&i.to_string()));
+    let glen = |i: usize, e: &str, l: String| cat(&[s(&format!("invalid group length in group {i}: expected {e}, found ")), format!("prim(strOfInt, [{l}])")]);
+    let groups = format!(
+        "( prim(intEq, [{g0}, {e8}]) -> ( prim(intEq, [{g1}, {e13}]) -> ( prim(intEq, [{g2}, {e18}]) -> ( prim(intEq, [{g3}, {e23}]) -> {last} ; {l3} ) ; {l2} ) ; {l1} ) ; {l0} )",
+        g0 = g(0), g1 = g(1), g2 = g(2), g3 = g(3),
+        e8 = int("8"), e13 = int("13"), e18 = int("18"), e23 = int("23"),
+        l0 = glen(0, "8", g(0)),
+        l1 = glen(1, "4", format!("prim(intSub, [{}, {}])", g(1), int("9"))),
+        l2 = glen(2, "4", format!("prim(intSub, [{}, {}])", g(2), int("14"))),
+        l3 = glen(3, "4", format!("prim(intSub, [{}, {}])", g(3), int("19"))),
+        last = glen(4, "12", format!("prim(intSub, [prim(intSub, [Stop, Start]), {}])", int("24"))),
+    );
+    let fin = format!(
+        "( prim(intEq, [Fm, {z}]) -> {lenmsg} ; ( prim(intEq, [Hc, {four}]) -> {groups} ; {cnt} ) )",
+        z = int("0"),
+        four = int("4"),
+        cnt = cat(&[s("invalid group count: expected 5, found "), format!("prim(strOfInt, [prim(intAdd, [Hc, {}])])", int("1"))]),
+    );
+    o += "def $de.uuid_err :: arrow(str, [], arrow(int, [], str)).\n";
+    o += &format!(
+        "$de.uuid_err(S, Req) := (N is prim(strByteLen, [S]), ( prim(intEq, [N, {z}]) -> {lenmsg} ; ( prim(intLt, [{n45}, N]) -> {lenmsg} ; (Br is ( prim(intEq, [Req, {z}]) -> ( prim(intLe, [{two}, N]) -> ( prim(intEq, [{b0}, {lb}]) -> prim(intEq, [{bl}, {rb}]) ; lit(bool(false)) ) ; lit(bool(false)) ) ; lit(bool(false)) ), Ur is ( Br -> lit(bool(false)) ; ( prim(intEq, [Req, {z}]) -> ( prim(intLe, [{nine}, N]) -> app(ref({J}.de.urn_prefix), S) ; lit(bool(false)) ) ; lit(bool(false)) ) ), Start is ( Br -> {one} ; ( Ur -> {nine} ; {z} ) ), Stop is ( Br -> prim(intSub, [N, {one}]) ; N ), F0 is ( Br -> {one} ; ( Ur -> {three} ; Req ) ), T is prim(strSlice, [S, Start, prim(intSub, [Stop, Start])]), St is prim(arrFold(char, {st}), [app(ref(std.str.chars), T), {init}, {step}]), case(St, [[Fm, Hc, Gb, Er, _] => case(Er, [[] => {fin}, [M] => M])])) ) )).\n",
+        z = int("0"), one = int("1"), two = int("2"), three = int("3"), nine = int("9"), n45 = int("45"),
+        b0 = byte(&int("0")),
+        bl = byte(&format!("prim(intSub, [N, {}])", int("1"))),
+        lb = int("123"), rb = int("125"),
+        init = mk5("F0", &int("0"), "prim(arrEmpty(int), [])", &none("str"), &int("0")),
     );
     let ut = "adt(strata.types.Uuid, [])";
     let mut arms = all(&invalid(ut, "J", "a formatted UUID string"));
     arms[3] = format!(
-        "case(app(ref({J}.de.uuid_text), S1), [[] => refused({}, \"uuid-text\"), [U] => {}])",
-        r(ut),
+        "case(app(ref({J}.de.uuid_text), S1), [[] => {}, [U] => {}])",
+        err(ut, &cat(&[s("UUID parsing failed: "), format!("case(app(ref({J}.de.uuid_shape), S1), [[X, R] => (S is X, ( prim(intEq, [prim(strByteLen, [S1]), {}]) -> app(app(ref({J}.de.uuid_err), S1), {}) ; app(app(ref({J}.de.uuid_err), X), R) ))])", int("32"), int("0"))])),
         ok(ut, "con(strata.types.Uuid, [], 'Uuid', [U])")
     );
     o += &format!("def $de.types.Uuid :: arrow({JT}, [], {}).\n$de.types.Uuid(J) := {}.\n", r(ut), jcase("J", arms, "1"));
@@ -718,12 +777,6 @@ fn type_fn(t: &NlType, sh: &SerdeShape, known: &BTreeMap<String, usize>) -> Resu
                     let n = fs.len();
                     let build = ok(&self_ty, &con(cname, n));
                     let mut arms = all(&invalid(&self_ty, "Content_", "struct variant"));
-                    arms[4] = format!(
-                        "( prim(intEq, [prim(arrLen({JT}), [L2]), {}]) -> {} ; {} )",
-                        int("0"),
-                        unit_value("struct variant"),
-                        seq_form("L2", &self_ty, &fs, &format!("struct variant {vname} with {n} element{}", if n == 1 { "" } else { "s" }), &build)
-                    );
                     arms[5] = object_form("M2", &self_ty, &fs, sh.deny_unknown, &build);
                     jcase("Content_", arms, "2")
                 }
