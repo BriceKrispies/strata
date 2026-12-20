@@ -813,11 +813,9 @@ pub(crate) fn decide(
 /// What an intent that `decide` or `file` runs needs loaded, besides what the hold's own change
 /// names: the records of the change it applies.
 pub fn needs_of(schema: &TenantSchema, hold: &HeldOperationId) -> Option<Intent> {
-    schema
-        .holds
-        .as_ref()
-        .and_then(|holds| holds.get(hold))
-        .map(|held| intent_of(&held.change))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_holds__needs_of(crate::nm_bridge::to(schema), crate::nm_bridge::to(hold))
+    }))
 }
 
 // ---------------------------------------------------------------------------------------------

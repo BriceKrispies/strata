@@ -38,13 +38,12 @@
 use crate::definitions::expr_nodes;
 use crate::expr::{self, Env, Shape, TypeEnv};
 use crate::intent::{Check, CheckExt, Context, DomainError, DomainErrorExt, ErrorKind};
-use crate::read::visible_in;
-use crate::rules::{holds_any, holds_power, insufficient, roles_of, Lookup};
-use crate::schema::{Action, FieldType, Grant, Resource, TenantSchema};
+use crate::rules::{insufficient, roles_of, Lookup};
+use crate::schema::TenantSchema;
 use crate::state::{Principal, Record, RecordExt, State, StateNeed, TenantState};
 use crate::types::{
-    ArithOp, DomainEvent, EventBody, Expr, FieldId, FieldTypeExt, ObjectTypeId, PrincipalId,
-    RecordId, RoleId, SchemaVersion, Scope, StateRevision, TenantId, Timestamp, Value,
+    ArithOp, DomainEvent, Expr, FieldId, FieldTypeExt, ObjectTypeId, PrincipalId, RecordId, RoleId,
+    SchemaVersion, Scope, StateRevision, TenantId, Timestamp, Value,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -444,17 +443,9 @@ pub fn derive_segment_id(tenant: &TenantId, key: &SegmentKey) -> SegmentId {
 /// A segment-id from its sixteen bytes. The kernel has no uuid dependency of its own, so the id
 /// is written in its text form and decoded as the generated type decodes it.
 pub fn segment_id_of(bytes: [u8; 16]) -> SegmentId {
-    let hex: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
-    let text = format!(
-        "{}-{}-{}-{}-{}",
-        &hex[0..8],
-        &hex[8..12],
-        &hex[12..16],
-        &hex[16..20],
-        &hex[20..32]
-    );
-    serde_json::from_value(serde_json::Value::String(text))
-        .expect("a hyphenated hex text of sixteen bytes is a uuid")
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__segment_id_of(crate::nm_bridge::to(&bytes))
+    }))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -482,27 +473,22 @@ pub struct Reads {
 impl Reads {
     /// Every object type it reads: the subject type and the types its references reach.
     pub fn objects(&self, subject: &ObjectTypeId) -> BTreeSet<ObjectTypeId> {
-        let mut out = BTreeSet::from([subject.clone()]);
-        out.extend(self.hops.values().map(|(object, _)| object.clone()));
-        out
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_segments__Reads__objects(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(subject),
+            )
+        }))
     }
 
     /// Every (object type, field) it reads, as `object.field`.
     pub fn field_names(&self, subject: &ObjectTypeId) -> Vec<String> {
-        let mut out: Vec<String> = self
-            .subject_fields
-            .iter()
-            .map(|f| format!("{subject}.{f}"))
-            .collect();
-        for (reference, (object, fields)) in &self.hops {
-            if !self.subject_fields.contains(reference) {
-                out.push(format!("{subject}.{reference}"));
-            }
-            out.extend(fields.iter().map(|f| format!("{object}.{f}")));
-        }
-        out.sort();
-        out.dedup();
-        out
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_segments__Reads__field_names(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(subject),
+            )
+        }))
     }
 }
 
@@ -777,16 +763,13 @@ pub fn principal_field_problems(
     subject: &ObjectTypeId,
     field: &FieldId,
 ) -> Vec<String> {
-    let Some(object) = schema.objects.get(subject) else {
-        return vec![format!("unknown subject object type {subject}")];
-    };
-    match object.fields.get(field) {
-        None => vec![format!("unknown field {subject}.{field}")],
-        Some(def) if def.ty == FieldType::Str && def.required && def.unique => Vec::new(),
-        Some(_) => vec![format!(
-            "{subject}.{field} holds the principal of the person, so it must be a required unique string field (SEG-1548)"
-        )],
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__principal_field_problems(
+            crate::nm_bridge::to(schema),
+            crate::nm_bridge::to(subject),
+            crate::nm_bridge::to(field),
+        )
+    }))
 }
 
 /// What the definer of a predicate may not read (SEG-005, D-5028), taking the strict reading:
@@ -802,71 +785,26 @@ pub fn definer_problems(
     principal_field: &FieldId,
     reads: &Reads,
 ) -> Vec<String> {
-    let mut problems = Vec::new();
-    for object in reads.objects(subject) {
-        if !holds_power(
-            tenant,
-            definer,
-            Action::Read,
-            &Resource::Object(object.clone()),
-        ) {
-            problems.push(format!(
-                "the definer may not read every record of {object}, which the predicate reads (SEG-005)"
-            ));
-        }
-    }
-    let mut named: Vec<(ObjectTypeId, FieldId)> = reads
-        .subject_fields
-        .iter()
-        .map(|f| (subject.clone(), f.clone()))
-        .collect();
-    named.push((subject.clone(), principal_field.clone()));
-    for (object, fields) in reads.hops.values() {
-        named.extend(fields.iter().map(|f| (object.clone(), f.clone())));
-    }
-    for (object, field) in named {
-        let hidden = tenant
-            .schema
-            .objects
-            .get(&object)
-            .and_then(|o| o.fields.get(&field))
-            .is_some_and(|def| def.read.is_some());
-        if hidden {
-            problems.push(format!(
-                "{object}.{field} has a read rule, so who may see it depends on the reader; a segment may not name it (SEG-005)"
-            ));
-        }
-    }
-    problems
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__definer_problems(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(definer),
+            crate::nm_bridge::to(subject),
+            crate::nm_bridge::to(principal_field),
+            crate::nm_bridge::to(reads),
+        )
+    }))
 }
 
 /// Whether a principal holds a capability; the owner holds every one.
 pub fn holds_capability(tenant: &TenantState, principal: &Principal, name: &str) -> bool {
-    holds_any(
-        tenant,
-        principal,
-        &BTreeSet::from([Grant::Capability(name.to_string())]),
-    )
-}
-
-fn require_capability(
-    tenant: &TenantState,
-    principal: &Principal,
-    name: &str,
-    evidence: &mut Vec<Check>,
-) -> Result<(), DomainError> {
-    let rule = format!("permission:capability:{name}");
-    if holds_capability(tenant, principal, name) {
-        evidence.push(Check::pass(rule, format!("holds {name}")));
-        Ok(())
-    } else {
-        evidence.push(Check::fail(rule, format!("does not hold {name}")));
-        Err(DomainError::new(
-            ErrorKind::Unauthorized,
-            format!("this needs the capability {name}"),
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__holds_capability(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(principal),
+            crate::nm_bridge::to(name),
         )
-        .with(evidence.clone()))
-    }
+    }))
 }
 
 /// Whether the definer of a segment still passes the checks of its definition. The question
@@ -875,20 +813,12 @@ fn require_capability(
 /// it, nobody may read its members or count them. Its membership is still kept, so it equals
 /// the evaluation again the moment the permission returns.
 pub fn suspended(tenant: &TenantState, segment: &Segment) -> bool {
-    let Some(definer) = &segment.defined_by else {
-        return true;
-    };
-    let definer = Principal::User(definer.clone());
-    let reads = reads_of(&tenant.schema, segment);
-    !holds_capability(tenant, &definer, SEGMENTS_DEFINE)
-        || !definer_problems(
-            tenant,
-            &definer,
-            &segment.subject,
-            &segment.principal_field,
-            &reads,
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__suspended(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(segment),
         )
-        .is_empty()
+    }))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -938,46 +868,6 @@ pub struct Defined {
     /// Whether the predicate is new or changed, so that batches evaluate every person under it.
     pub rebuild: bool,
     pub evidence: Vec<Check>,
-}
-
-fn invalid(message: impl Into<String>, evidence: &[Check]) -> DomainError {
-    DomainError::new(ErrorKind::InvalidIntent, message).with(evidence.to_vec())
-}
-
-/// The problems of a predicate that a definition, a test and a preview all refuse (SEG-003,
-/// SEG-004, SEG-005): what [`analyze`] finds, then what the caller may not read.
-fn predicate_check(
-    tenant: &TenantState,
-    caller: &Principal,
-    subject: &ObjectTypeId,
-    principal_field: &FieldId,
-    predicate: &Expr,
-    evidence: &mut Vec<Check>,
-) -> Result<Analysis, DomainError> {
-    let analysis = analyze(&tenant.schema, subject, predicate).map_err(|problems| {
-        for problem in &problems {
-            evidence.push(Check::fail("segment:predicate", problem.clone()));
-        }
-        invalid(problems.join("; "), evidence)
-    })?;
-    evidence.push(Check::pass(
-        "segment:predicate",
-        format!(
-            "{} nodes, reads {}",
-            analysis.reads.nodes,
-            analysis.reads.field_names(subject).join(", ")
-        ),
-    ));
-    let forbidden = definer_problems(tenant, caller, subject, principal_field, &analysis.reads);
-    if !forbidden.is_empty() {
-        for problem in &forbidden {
-            evidence.push(Check::fail("segment:field-forbidden", problem.clone()));
-        }
-        return Err(
-            DomainError::new(ErrorKind::Unauthorized, forbidden.join("; ")).with(evidence.clone()),
-        );
-    }
-    Ok(analysis)
 }
 
 /// Decide a definition or a change of one (CT-290). The caller holds `segments-define`
@@ -1271,17 +1161,9 @@ pub struct ChangePlan {
 
 /// The records an accepted transition changed, as (before, after), from its events.
 pub fn changes(events: &[DomainEvent]) -> Vec<(Option<Arc<Record>>, Option<Arc<Record>>)> {
-    events
-        .iter()
-        .filter_map(|event| match &event.body {
-            EventBody::RecordCreated { record } => Some((None, Some(record.clone()))),
-            EventBody::RecordUpdated { before, after, .. } => {
-                Some((Some(before.clone()), Some(after.clone())))
-            }
-            EventBody::RecordDeleted { before } => Some((Some(before.clone()), None)),
-            _ => None,
-        })
-        .collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__changes(crate::nm_bridge::to(events))
+    }))
 }
 
 /// The person a subject record stands for: the principal its principal field holds.
@@ -1619,46 +1501,13 @@ pub fn may_read_members(
     reader: &Principal,
     segment: &Segment,
 ) -> Result<Vec<Check>, DomainError> {
-    let mut evidence = Vec::new();
-    require_capability(tenant, reader, SEGMENTS_READ, &mut evidence)?;
-    if suspended(tenant, segment) {
-        evidence.push(Check::fail(
-            "segment:suspended",
-            "the definer may no longer define this segment",
-        ));
-        return Err(DomainError::new(
-            ErrorKind::Unauthorized,
-            format!(
-                "segment {} is suspended: its definer may no longer read what it names (D-5028)",
-                segment.name
-            ),
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__may_read_members(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(reader),
+            crate::nm_bridge::to(segment),
         )
-        .with(evidence));
-    }
-    let reads = reads_of(&tenant.schema, segment);
-    for (object, _) in reads.hops.values() {
-        if !holds_power(
-            tenant,
-            reader,
-            Action::Read,
-            &Resource::Object(object.clone()),
-        ) {
-            evidence.push(Check::fail(
-                "segment:reach",
-                format!("may not read every record of {object}"),
-            ));
-            return Err(DomainError::new(
-                ErrorKind::Unauthorized,
-                format!(
-                    "the members of {} show what its predicate reads of {object}, which the reader may not read in full",
-                    segment.name
-                ),
-            )
-            .with(evidence));
-        }
-    }
-    evidence.push(Check::pass("segment:read", "may read the members"));
-    Ok(evidence)
+    }))
 }
 
 /// Whether a reader may be shown one member: the reader may read the person's subject record
@@ -1672,23 +1521,15 @@ pub fn member_visible(
     record: &Record,
     now: Timestamp,
 ) -> Result<bool, DomainError> {
-    if !visible_in(lookup, reader, record, now)? {
-        return Ok(false);
-    }
-    let schema = &lookup.tenant.schema;
-    let reads = reads_of(schema, segment);
-    let hidden = reads
-        .subject_fields
-        .iter()
-        .chain(std::iter::once(&segment.principal_field))
-        .any(|f| {
-            schema
-                .objects
-                .get(&segment.subject)
-                .and_then(|o| o.fields.get(f))
-                .is_some_and(|def| def.read.is_some())
-        });
-    Ok(!hidden)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__member_visible(
+            crate::nm_bridge::to(&lookup),
+            crate::nm_bridge::to(reader),
+            crate::nm_bridge::to(segment),
+            crate::nm_bridge::to(record),
+            crate::nm_bridge::to(&now),
+        )
+    }))
 }
 
 /// One page of the members of a segment as a reader is shown it (CT-292): of `rows` (a page of
@@ -1726,31 +1567,13 @@ pub enum CountPlan {
 
 /// How the members of a segment are counted for a reader, after [`may_read_members`].
 pub fn count_plan(tenant: &TenantState, reader: &Principal, segment: &Segment) -> CountPlan {
-    let reads = reads_of(&tenant.schema, segment);
-    let hidden_field = reads
-        .subject_fields
-        .iter()
-        .chain(std::iter::once(&segment.principal_field))
-        .any(|f| {
-            tenant
-                .schema
-                .objects
-                .get(&segment.subject)
-                .and_then(|o| o.fields.get(f))
-                .is_some_and(|def| def.read.is_some())
-        });
-    if !hidden_field
-        && holds_power(
-            tenant,
-            reader,
-            Action::Read,
-            &Resource::Object(segment.subject.clone()),
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__count_plan(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(reader),
+            crate::nm_bridge::to(segment),
         )
-    {
-        CountPlan::Kept
-    } else {
-        CountPlan::Examine
-    }
+    }))
 }
 
 /// Count the members of a segment a reader may read (CT-814, SEG-1541): the kept count when the
@@ -1764,54 +1587,15 @@ pub fn count(
     rows: Option<&[Membership]>,
     now: Timestamp,
 ) -> Result<SegmentCount, DomainError> {
-    let tenant = state
-        .tenant
-        .as_deref()
-        .ok_or_else(|| DomainError::new(ErrorKind::TenantNotFound, "no such tenant"))?;
-    may_read_members(tenant, reader, segment)?;
-    if count_plan(tenant, reader, segment) == CountPlan::Kept {
-        return Ok(SegmentCount {
-            segment: segment.id,
-            count: segment.member_count,
-            examined: 0,
-        });
-    }
-    let rows = rows.unwrap_or(&[]);
-    if rows.len() > COUNT_SCAN_BOUND {
-        return Err(DomainError::new(
-            ErrorKind::LimitExceeded,
-            format!(
-                "scan-bound-exceeded: counting {} for this reader examines more than {COUNT_SCAN_BOUND} memberships",
-                segment.name
-            ),
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__count(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(reader),
+            crate::nm_bridge::to(segment),
+            crate::nm_bridge::to(&rows),
+            crate::nm_bridge::to(&now),
         )
-        .with(vec![Check::fail(
-            format!("scan-bound:segment:{}", segment.id),
-            "the reader may not read every subject record",
-        )]));
-    }
-    let lookup = Lookup {
-        tenant,
-        coverage: &state.coverage,
-    };
-    let mut visible = 0u64;
-    for m in rows {
-        let target = Target {
-            segment: segment.id,
-            person: m.person.clone(),
-            locate: Locate::Principal,
-        };
-        if let Some(record) = locate(segment, &lookup, &target)? {
-            if member_visible(lookup, reader, segment, record, now)? {
-                visible += 1;
-            }
-        }
-    }
-    Ok(SegmentCount {
-        segment: segment.id,
-        count: visible,
-        examined: rows.len() as u32,
-    })
+    }))
 }
 
 /// The segments marked visible to members that a signed-in person belongs to (CT-813,
@@ -1840,37 +1624,15 @@ pub fn draft(
     principal_field: &FieldId,
     predicate: &Expr,
 ) -> Result<(Segment, Reads), DomainError> {
-    let mut evidence = Vec::new();
-    require_capability(tenant, caller, SEGMENTS_DEFINE, &mut evidence)?;
-    let problems = principal_field_problems(&tenant.schema, subject, principal_field);
-    if !problems.is_empty() {
-        return Err(invalid(problems.join("; "), &evidence));
-    }
-    let analysis = predicate_check(
-        tenant,
-        caller,
-        subject,
-        principal_field,
-        predicate,
-        &mut evidence,
-    )?;
-    let segment = Segment {
-        id: segment_id_of([0; 16]),
-        name: "draft".to_string(),
-        subject: subject.clone(),
-        predicate: predicate.clone(),
-        version: 0,
-        time_dependent: analysis.reads.time,
-        indexable: analysis.indexable,
-        refresh_seconds: None,
-        defined_by: None,
-        principal_field: principal_field.clone(),
-        visible_to_members: false,
-        schema_version: tenant.schema.version,
-        member_count: 0,
-        refresh_skipped_at: None,
-    };
-    Ok((segment, analysis.reads))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__draft(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(caller),
+            crate::nm_bridge::to(subject),
+            crate::nm_bridge::to(principal_field),
+            crate::nm_bridge::to(predicate),
+        )
+    }))
 }
 
 /// Test a draft predicate against one person (CT-293, SEG-035): no state changes; the value and

@@ -5,8 +5,6 @@ use nmkp_rt::*;
 use nmkp_std::*;
 use nmkp_std_array::*;
 use nmkp_std_char_cyc_1::*;
-use nmkp_std_char_cyc_3::*;
-use nmkp_std_char_cyc_4::*;
 use nmkp_std_cmp::*;
 use nmkp_std_eq::*;
 use nmkp_std_f64::*;

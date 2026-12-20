@@ -25,6 +25,7 @@ nmk_std_utf8 = { path = "../nmk_std_utf8" }
 nmk_strata_kernel_agents_cyc_1 = { path = "../nmk_strata_kernel_agents_cyc_1" }
 nmk_strata_kernel_automation = { path = "../nmk_strata_kernel_automation" }
 nmk_strata_kernel_debug_cyc_1 = { path = "../nmk_strata_kernel_debug_cyc_1" }
+nmk_strata_kernel_intent = { path = "../nmk_strata_kernel_intent" }
 nmk_strata_kernel_model = { path = "../nmk_strata_kernel_model" }
 nmk_strata_kernel_products = { path = "../nmk_strata_kernel_products" }
 nmk_strata_kernel_state = { path = "../nmk_strata_kernel_state" }

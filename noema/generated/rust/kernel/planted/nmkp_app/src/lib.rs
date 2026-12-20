@@ -59,6 +59,10 @@ pub use nmkp_strata_types_1::*;
 pub use nmkp_strata_types_2::*;
 pub use nmkp_strata_types_3::*;
 
+pub fn nm_export_aggregates__run(mut a0: Tstrata_types_State, mut a1: Tstrata_types_AggregateRequest, mut a2: Tstrata_types_Context) -> Tstrata_types_Result_3a3c1d24 {
+return k_strata_kernel_aggregates_run_aae142fb_u(a0, a1, a2);
+}
+
 pub fn nm_export_bulk__decide_batch(mut a0: Tstrata_types_State, mut a1: Tstrata_types_Context, mut a2: Tstrata_kernel_bulk_BatchSpec, mut a3: Arc<Vec<Tstrata_types_Intent>>) -> Tstrata_types_Result_fc8d3ee0 {
 return k_strata_kernel_bulk_decide_batch_3c887d13_u(a0, a1, a2, a3);
 }

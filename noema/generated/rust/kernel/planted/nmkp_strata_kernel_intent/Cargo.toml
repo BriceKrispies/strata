@@ -11,6 +11,7 @@ path = "src/lib.rs"
 [dependencies]
 nmkp_rt = { path = "../nmkp_rt" }
 nmkp_std = { path = "../nmkp_std" }
+nmkp_std_array = { path = "../nmkp_std_array" }
 nmkp_std_cmp = { path = "../nmkp_std_cmp" }
 nmkp_std_eq = { path = "../nmkp_std_eq" }
 nmkp_std_set = { path = "../nmkp_std_set" }

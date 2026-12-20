@@ -1,8 +1,7 @@
 //! `transition`: the one function that decides what an intent does to a tenant's state.
 
-use crate::definitions::{operation_powers, uniques, AUTOMATIONS_DEFINE};
+use crate::definitions::{operation_powers, AUTOMATIONS_DEFINE};
 use crate::dependencies::{self, Assessment, ChangeClass, DependencyGraph};
-use crate::erasure::BATCH;
 use crate::evolution::{self, PinBook};
 use crate::expr::{self, Env, Expr};
 use crate::intent::{
@@ -21,7 +20,7 @@ use crate::schema::{
 };
 use crate::state::{Principal, Record, RecordExt, State, StateNeed, TenantState};
 use crate::types::{
-    owner_role, public_role, refs_in, ConstraintId, FieldId, FieldType, FieldTypeExt, InvitationId,
+    owner_role, public_role, ConstraintId, FieldId, FieldType, FieldTypeExt, InvitationId,
     ObjectTypeId, OnDelete, PrincipalId, RecordId, RoleId, SchemaVersion, ScopedRole,
     StateRevision, TeamId, TenantOperationDef, Timestamp, UniqueDef, Value, ValueExt, ViewId,
 };
@@ -424,162 +423,12 @@ fn refuse(kind: ErrorKind, rule: &str, message: impl Into<String>) -> DomainErro
 /// This is a plan, not a proof: `transition` guards every lookup itself and answers
 /// `InsufficientState` with the missing need if the plan fell short.
 pub fn needs(schema: Option<&TenantSchema>, intent: &Intent) -> Vec<StateNeed> {
-    let Some(schema) = schema else {
-        return Vec::new();
-    };
-    let mut out = BTreeSet::new();
-    match intent {
-        Intent::CreateTenant { .. }
-        | Intent::AssignRole { .. }
-        | Intent::AssignScopedRole { .. }
-        | Intent::RevokeScopedRole { .. }
-        | Intent::RevokeRole { .. }
-        | Intent::DefineTeam { .. }
-        | Intent::AssignTeamRole { .. }
-        | Intent::RevokeTeamRole { .. }
-        | Intent::AddTeamMember { .. }
-        | Intent::RemoveTeamMember { .. }
-        | Intent::CreateInvitation { .. }
-        | Intent::RedeemInvitation { .. }
-        | Intent::RevokeInvitation { .. }
-        | Intent::WriteSetting { .. }
-        // The accounts a posting needs are named by `refine_needs`, which knows the tenant.
-        | Intent::PostLedger { .. }
-        | Intent::PostLedgerTransaction { .. } => {}
-        Intent::ExpireLedger { unit, cutoff } => {
-            out.extend(crate::ledger_expiry::needs(unit, *cutoff));
-        }
-        Intent::CreateRecord { object, fields } => field_needs(schema, &mut out, object, fields),
-        Intent::UpdateRecord {
-            object, id, fields, ..
-        } => {
-            out.insert(StateNeed::Record {
-                object: object.clone(),
-                id: *id,
-            });
-            field_needs(schema, &mut out, object, fields);
-            for dependent in crate::computed::dependents(schema, object) {
-                out.insert(StateNeed::ByField {
-                    object: dependent.object,
-                    field: dependent.reference,
-                    value: Value::Ref(*id),
-                });
-            }
-        }
-        Intent::DeleteRecord { object, id, .. } => {
-            out.insert(StateNeed::Record {
-                object: object.clone(),
-                id: *id,
-            });
-            for (from, field, _) in schema.referrers(object) {
-                out.insert(StateNeed::ByField {
-                    object: from.id.clone(),
-                    field: field.id.clone(),
-                    value: Value::Ref(*id),
-                });
-            }
-        }
-        Intent::EraseSubject { .. } => out.extend(crate::erasure::needs(schema, intent)),
-        Intent::ExpireRecords { .. } => out.extend(crate::retention::needs(schema, intent)),
-        Intent::RefreshComputed { object, after } => {
-            out.insert(StateNeed::PageOf {
-                object: object.clone(),
-                after: *after,
-                limit: BATCH as u32,
-            });
-        }
-        Intent::ChangeSchema { changes, .. } => {
-            // Re-validation looks up every reference of every record of a touched type, in the
-            // schema as it will be. Load each such type whole: one need per object type, however
-            // many records or references there are.
-            let mut changed = TenantSchema::clone(schema);
-            for change in changes {
-                let _ = apply_change(&mut changed, change);
-            }
-            for object in touched_objects(schema, changes) {
-                for def in [schema.objects.get(&object), changed.objects.get(&object)]
-                    .into_iter()
-                    .flatten()
-                {
-                    for field in def.fields.values() {
-                        if let Some((target, _, _)) = field.ty.ref_target() {
-                            out.insert(StateNeed::AllOf(target.clone()));
-                        }
-                    }
-                }
-                out.insert(StateNeed::AllOf(object));
-            }
-            out.extend(crate::ledger::schema_change_needs(changes));
-            crate::summary::schema_change_needs(schema, &changed, &mut out);
-            crate::object_meta::removal_needs(changes, &mut out);
-        }
-        Intent::InvokeOperation {
-            operation, inputs, ..
-        } => crate::operations::needs(schema, operation, inputs, &mut out),
-        // What a hold needs is what its change needs: the dry run of a filing and the application
-        // of an approval decide that change.
-        Intent::FileHold { change, .. } => {
-            out.extend(needs(Some(schema), &crate::holds::intent_of(change)));
-        }
-        Intent::DecideHold { hold, .. } => {
-            if let Some(held) = crate::holds::needs_of(schema, hold) {
-                out.extend(needs(Some(schema), &held));
-            }
-        }
-    }
-    out.into_iter().collect()
-}
-
-/// The unique-value and reference lookups validating `fields` of an `object` record makes.
-pub(crate) fn field_needs(
-    schema: &TenantSchema,
-    out: &mut BTreeSet<StateNeed>,
-    object: &ObjectTypeId,
-    fields: &BTreeMap<FieldId, Value>,
-) {
-    let Some(def) = schema.objects.get(object) else {
-        return;
-    };
-    for (id, value) in fields {
-        let Some(field) = def.fields.get(id) else {
-            continue;
-        };
-        if field.unique && !value.is_null() {
-            out.insert(StateNeed::ByField {
-                object: object.clone(),
-                field: id.clone(),
-                value: value.clone(),
-            });
-        }
-        if let Some((target, _, _)) = field.ty.ref_target() {
-            for id in refs_in(value) {
-                out.insert(StateNeed::Record {
-                    object: target.clone(),
-                    id,
-                });
-            }
-        }
-    }
-    // A composite unique constraint whose every field has a value: one lookup of the records of
-    // the type with those values (D-6558, CMS-1557).
-    for unique in uniques(def) {
-        let wanted: Option<BTreeMap<FieldId, Value>> = unique
-            .fields
-            .iter()
-            .map(|field| {
-                fields
-                    .get(field)
-                    .filter(|value| !value.is_null())
-                    .map(|value| (field.clone(), value.clone()))
-            })
-            .collect();
-        if let Some(wanted) = wanted {
-            out.insert(StateNeed::ByFields {
-                object: object.clone(),
-                fields: wanted,
-            });
-        }
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_transition__needs(
+            crate::nm_bridge::to(&schema),
+            crate::nm_bridge::to(intent),
+        )
+    }))
 }
 
 /// The state an intent needs that only the state already loaded can say. Validating an update

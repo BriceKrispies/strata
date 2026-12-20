@@ -13,6 +13,19 @@
       "file": "src/agents.rs"
     },
     {
+      "id": "strata.kernel.aggregates.needs",
+      "name": "aggregates__needs",
+      "rust": "aggregates::needs",
+      "file": "src/aggregates.rs"
+    },
+    {
+      "id": "strata.kernel.aggregates.run",
+      "name": "aggregates__run",
+      "rust": "aggregates::run",
+      "file": "src/aggregates.rs",
+      "planted": "crate::summary::key_bug_planted"
+    },
+    {
       "id": "strata.kernel.append_only.is_append_only",
       "name": "append_only__is_append_only",
       "rust": "append_only::is_append_only",
@@ -92,6 +105,18 @@
       "file": "src/composite.rs"
     },
     {
+      "id": "strata.kernel.composite.fold",
+      "name": "composite__fold",
+      "rust": "composite::fold",
+      "file": "src/composite.rs"
+    },
+    {
+      "id": "strata.kernel.composite.key",
+      "name": "composite__key",
+      "rust": "composite::key",
+      "file": "src/composite.rs"
+    },
+    {
       "id": "strata.kernel.composite.prefix_end",
       "name": "composite__prefix_end",
       "rust": "composite::prefix_end",
@@ -125,6 +150,12 @@
       "id": "strata.kernel.erasure.erase_archived",
       "name": "erasure__erase_archived",
       "rust": "erasure::erase_archived",
+      "file": "src/erasure.rs"
+    },
+    {
+      "id": "strata.kernel.erasure.needs",
+      "name": "erasure__needs",
+      "rust": "erasure::needs",
       "file": "src/erasure.rs"
     },
     {
@@ -168,6 +199,24 @@
       "name": "evolution__rebase",
       "rust": "evolution::rebase",
       "file": "src/evolution.rs"
+    },
+    {
+      "id": "strata.kernel.holds.needs_of",
+      "name": "holds__needs_of",
+      "rust": "holds::needs_of",
+      "file": "src/holds.rs"
+    },
+    {
+      "id": "strata.kernel.intent.DomainError.describe",
+      "name": "intent__DomainError__describe",
+      "rust": "intent::DomainError::describe",
+      "file": "src/intent.rs"
+    },
+    {
+      "id": "strata.kernel.intent.DomainError.with",
+      "name": "intent__DomainError__with",
+      "rust": "intent::DomainError::with",
+      "file": "src/intent.rs"
     },
     {
       "id": "strata.kernel.ledger.Replay.agrees",
@@ -260,6 +309,12 @@
       "file": "src/ledger.rs"
     },
     {
+      "id": "strata.kernel.ledger.posting_needs",
+      "name": "ledger__posting_needs",
+      "rust": "ledger::posting_needs",
+      "file": "src/ledger.rs"
+    },
+    {
       "id": "strata.kernel.ledger.ranked_needs",
       "name": "ledger__ranked_needs",
       "rust": "ledger::ranked_needs",
@@ -302,6 +357,12 @@
       "file": "src/ledger.rs"
     },
     {
+      "id": "strata.kernel.ledger.schema_change_needs",
+      "name": "ledger__schema_change_needs",
+      "rust": "ledger::schema_change_needs",
+      "file": "src/ledger.rs"
+    },
+    {
       "id": "strata.kernel.ledger.tidy_state",
       "name": "ledger__tidy_state",
       "rust": "ledger::tidy_state",
@@ -329,6 +390,12 @@
       "id": "strata.kernel.ledger_expiry.life_end",
       "name": "ledger_expiry__life_end",
       "rust": "ledger_expiry::life_end",
+      "file": "src/ledger_expiry.rs"
+    },
+    {
+      "id": "strata.kernel.ledger_expiry.needs",
+      "name": "ledger_expiry__needs",
+      "rust": "ledger_expiry::needs",
       "file": "src/ledger_expiry.rs"
     },
     {
@@ -362,10 +429,28 @@
       "file": "src/ledger_policy.rs"
     },
     {
+      "id": "strata.kernel.ledger_transaction.needs",
+      "name": "ledger_transaction__needs",
+      "rust": "ledger_transaction::needs",
+      "file": "src/ledger_transaction.rs"
+    },
+    {
       "id": "strata.kernel.object_meta.is_object_meta",
       "name": "object_meta__is_object_meta",
       "rust": "object_meta::is_object_meta",
       "file": "src/object_meta.rs"
+    },
+    {
+      "id": "strata.kernel.object_meta.removal_needs",
+      "name": "object_meta__removal_needs",
+      "rust": "object_meta::removal_needs",
+      "file": "src/object_meta.rs"
+    },
+    {
+      "id": "strata.kernel.operations.needs",
+      "name": "operations__needs",
+      "rust": "operations::needs",
+      "file": "src/operations.rs"
     },
     {
       "id": "strata.kernel.operations.reads_individual",
@@ -386,6 +471,12 @@
       "file": "src/operations.rs"
     },
     {
+      "id": "strata.kernel.query_plan.explain_query",
+      "name": "query_plan__explain_query",
+      "rust": "query_plan::explain_query",
+      "file": "src/query_plan.rs"
+    },
+    {
       "id": "strata.kernel.query_plan.index_pairs",
       "name": "query_plan__index_pairs",
       "rust": "query_plan::index_pairs",
@@ -395,6 +486,12 @@
       "id": "strata.kernel.query_plan.plan_name",
       "name": "query_plan__plan_name",
       "rust": "query_plan::plan_name",
+      "file": "src/query_plan.rs"
+    },
+    {
+      "id": "strata.kernel.query_plan.query_stats",
+      "name": "query_plan__query_stats",
+      "rust": "query_plan::query_stats",
       "file": "src/query_plan.rs"
     },
     {
@@ -428,15 +525,39 @@
       "file": "src/retention.rs"
     },
     {
+      "id": "strata.kernel.retention.needs",
+      "name": "retention__needs",
+      "rust": "retention::needs",
+      "file": "src/retention.rs"
+    },
+    {
       "id": "strata.kernel.rewrite.new_cells",
       "name": "rewrite__new_cells",
       "rust": "rewrite::new_cells",
       "file": "src/rewrite.rs"
     },
     {
+      "id": "strata.kernel.rule_reads.balance",
+      "name": "rule_reads__balance",
+      "rust": "rule_reads::balance",
+      "file": "src/rule_reads.rs"
+    },
+    {
+      "id": "strata.kernel.rule_reads.balance_account",
+      "name": "rule_reads__balance_account",
+      "rust": "rule_reads::balance_account",
+      "file": "src/rule_reads.rs"
+    },
+    {
       "id": "strata.kernel.rule_reads.balance_need",
       "name": "rule_reads__balance_need",
       "rust": "rule_reads::balance_need",
+      "file": "src/rule_reads.rs"
+    },
+    {
+      "id": "strata.kernel.rule_reads.setting",
+      "name": "rule_reads__setting",
+      "rust": "rule_reads::setting",
       "file": "src/rule_reads.rs"
     },
     {
@@ -494,6 +615,12 @@
       "file": "src/segment_flow.rs"
     },
     {
+      "id": "strata.kernel.segment_flow.matches",
+      "name": "segment_flow__matches",
+      "rust": "segment_flow::matches",
+      "file": "src/segment_flow.rs"
+    },
+    {
       "id": "strata.kernel.segment_flow.restore_write",
       "name": "segment_flow__restore_write",
       "rust": "segment_flow::restore_write",
@@ -509,6 +636,18 @@
       "id": "strata.kernel.segments.BatchScope.key",
       "name": "segments__BatchScope__key",
       "rust": "segments::BatchScope::key",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.Reads.field_names",
+      "name": "segments__Reads__field_names",
+      "rust": "segments::Reads::field_names",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.Reads.objects",
+      "name": "segments__Reads__objects",
+      "rust": "segments::Reads::objects",
       "file": "src/segments.rs"
     },
     {
@@ -602,6 +741,24 @@
       "file": "src/segments.rs"
     },
     {
+      "id": "strata.kernel.segments.changes",
+      "name": "segments__changes",
+      "rust": "segments::changes",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.count",
+      "name": "segments__count",
+      "rust": "segments::count",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.count_plan",
+      "name": "segments__count_plan",
+      "rust": "segments::count_plan",
+      "file": "src/segments.rs"
+    },
+    {
       "id": "strata.kernel.segments.decide_targets",
       "name": "segments__decide_targets",
       "rust": "segments::decide_targets",
@@ -620,9 +777,21 @@
       "file": "src/segments.rs"
     },
     {
+      "id": "strata.kernel.segments.definer_problems",
+      "name": "segments__definer_problems",
+      "rust": "segments::definer_problems",
+      "file": "src/segments.rs"
+    },
+    {
       "id": "strata.kernel.segments.derive_segment_id",
       "name": "segments__derive_segment_id",
       "rust": "segments::derive_segment_id",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.draft",
+      "name": "segments__draft",
+      "rust": "segments::draft",
       "file": "src/segments.rs"
     },
     {
@@ -635,6 +804,24 @@
       "id": "strata.kernel.segments.from_decl",
       "name": "segments__from_decl",
       "rust": "segments::from_decl",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.holds_capability",
+      "name": "segments__holds_capability",
+      "rust": "segments::holds_capability",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.may_read_members",
+      "name": "segments__may_read_members",
+      "rust": "segments::may_read_members",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.member_visible",
+      "name": "segments__member_visible",
+      "rust": "segments::member_visible",
       "file": "src/segments.rs"
     },
     {
@@ -680,6 +867,12 @@
       "file": "src/segments.rs"
     },
     {
+      "id": "strata.kernel.segments.principal_field_problems",
+      "name": "segments__principal_field_problems",
+      "rust": "segments::principal_field_problems",
+      "file": "src/segments.rs"
+    },
+    {
       "id": "strata.kernel.segments.record_needs",
       "name": "segments__record_needs",
       "rust": "segments::record_needs",
@@ -698,6 +891,12 @@
       "file": "src/segments.rs"
     },
     {
+      "id": "strata.kernel.segments.segment_id_of",
+      "name": "segments__segment_id_of",
+      "rust": "segments::segment_id_of",
+      "file": "src/segments.rs"
+    },
+    {
       "id": "strata.kernel.segments.skip_refresh",
       "name": "segments__skip_refresh",
       "rust": "segments::skip_refresh",
@@ -713,6 +912,12 @@
       "id": "strata.kernel.segments.start_refresh",
       "name": "segments__start_refresh",
       "rust": "segments::start_refresh",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.suspended",
+      "name": "segments__suspended",
+      "rust": "segments::suspended",
       "file": "src/segments.rs"
     },
     {
@@ -800,6 +1005,12 @@
       "file": "src/settings.rs"
     },
     {
+      "id": "strata.kernel.state.TenantState.record_count",
+      "name": "state__TenantState__record_count",
+      "rust": "state::TenantState::record_count",
+      "file": "src/state.rs"
+    },
+    {
       "id": "strata.kernel.subject_export.export_archived",
       "name": "subject_export__export_archived",
       "rust": "subject_export::export_archived",
@@ -824,9 +1035,21 @@
       "file": "src/subject_export.rs"
     },
     {
+      "id": "strata.kernel.summary.answer",
+      "name": "summary__answer",
+      "rust": "summary::answer",
+      "file": "src/summary.rs"
+    },
+    {
       "id": "strata.kernel.summary.differences",
       "name": "summary__differences",
       "rust": "summary::differences",
+      "file": "src/summary.rs"
+    },
+    {
+      "id": "strata.kernel.summary.in_audience",
+      "name": "summary__in_audience",
+      "rust": "summary::in_audience",
       "file": "src/summary.rs"
     },
     {
@@ -842,9 +1065,27 @@
       "file": "src/summary.rs"
     },
     {
+      "id": "strata.kernel.summary.plan",
+      "name": "summary__plan",
+      "rust": "summary::plan",
+      "file": "src/summary.rs"
+    },
+    {
       "id": "strata.kernel.summary.same_groups",
       "name": "summary__same_groups",
       "rust": "summary::same_groups",
+      "file": "src/summary.rs"
+    },
+    {
+      "id": "strata.kernel.summary.schema_change_needs",
+      "name": "summary__schema_change_needs",
+      "rust": "summary::schema_change_needs",
+      "file": "src/summary.rs"
+    },
+    {
+      "id": "strata.kernel.summary.served_key",
+      "name": "summary__served_key",
+      "rust": "summary::served_key",
       "file": "src/summary.rs"
     },
     {
@@ -852,6 +1093,12 @@
       "name": "templates__is_template_change",
       "rust": "templates::is_template_change",
       "file": "src/templates.rs"
+    },
+    {
+      "id": "strata.kernel.transition.needs",
+      "name": "transition__needs",
+      "rust": "transition::needs",
+      "file": "src/transition.rs"
     },
     {
       "id": "strata.kernel.transition.refine_needs",
@@ -896,13 +1143,13 @@
       "id": "strata.kernel.activation.inactive_detail",
       "rust": "activation::inactive_detail",
       "class": "called-by-rust",
-      "reason": "triggers::decide stays Rust and calls it"
+      "reason": "triggers::decide stays Rust and calls it (used through triggers::after_decision)"
     },
     {
       "id": "strata.kernel.activation.is_active",
       "rust": "activation::is_active",
       "class": "called-by-rust",
-      "reason": "triggers::decide stays Rust and calls it"
+      "reason": "triggers::decide stays Rust and calls it (used through triggers::after_decision)"
     },
     {
       "id": "strata.kernel.activation.state_of",
@@ -932,13 +1179,13 @@
       "id": "strata.kernel.agents.gate",
       "rust": "agents::gate",
       "class": "called-by-rust",
-      "reason": "transition::decide_unguarded stays Rust and calls it"
+      "reason": "transition::decide_unguarded stays Rust and calls it (used through transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.agents.made_by",
       "rust": "agents::made_by",
       "class": "called-by-rust",
-      "reason": "transition::require_duties_apart stays Rust and calls it"
+      "reason": "transition::require_duties_apart stays Rust and calls it (used through transition::assign_scoped_role <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.agents.policy_of",
@@ -950,19 +1197,13 @@
       "id": "strata.kernel.agents.recheck",
       "rust": "agents::recheck",
       "class": "called-by-rust",
-      "reason": "holds::decide stays Rust and calls it"
+      "reason": "holds::decide stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.aggregates.dependencies",
       "rust": "aggregates::dependencies",
       "class": "called-by-rust",
-      "reason": "summary::result_of stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.aggregates.needs",
-      "rust": "aggregates::needs",
-      "class": "called-by-rust",
-      "reason": "search::decide_loaded stays Rust and calls it"
+      "reason": "summary::result_of stays Rust and calls it (used through summary::served_groups)"
     },
     {
       "id": "strata.kernel.aggregates.problems",
@@ -977,12 +1218,6 @@
       "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
-      "id": "strata.kernel.aggregates.run",
-      "rust": "aggregates::run",
-      "class": "called-by-rust",
-      "reason": "object_meta::publication_problems stays Rust and calls it"
-    },
-    {
       "id": "strata.kernel.aggregates.section_aggregate",
       "rust": "aggregates::section_aggregate",
       "class": "borrowed-result",
@@ -992,13 +1227,13 @@
       "id": "strata.kernel.append_only.declared",
       "rust": "append_only::declared",
       "class": "called-by-rust",
-      "reason": "blocks::render stays Rust and calls it"
+      "reason": "append_only::guard stays Rust and calls it"
     },
     {
       "id": "strata.kernel.append_only.guard",
       "rust": "append_only::guard",
       "class": "called-by-rust",
-      "reason": "schema::TenantSchema::problems stays Rust and calls it"
+      "reason": "transition::decide_intent stays Rust and calls it (used through transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.append_only.restore_refusal",
@@ -1016,7 +1251,7 @@
       "id": "strata.kernel.automation.automation_principal",
       "rust": "automation::automation_principal",
       "class": "called-by-rust",
-      "reason": "triggers::decide stays Rust and calls it"
+      "reason": "triggers::decide stays Rust and calls it (used through triggers::after_decision)"
     },
     {
       "id": "strata.kernel.automation.automation_roles",
@@ -1034,13 +1269,13 @@
       "id": "strata.kernel.automation.reserved_problem",
       "rust": "automation::reserved_problem",
       "class": "called-by-rust",
-      "reason": "transition::refuse_reserved_principals stays Rust and calls it"
+      "reason": "transition::refuse_reserved_principals stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.blocks.RenderError.display.fmt",
       "rust": "blocks::RenderError::fmt",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.blocks.ValueType.as_str",
@@ -1052,13 +1287,13 @@
       "id": "strata.kernel.blocks.ValueType.parse",
       "rust": "blocks::ValueType::parse",
       "class": "called-by-rust",
-      "reason": "blocks::Walk::inline stays Rust and calls it"
+      "reason": "blocks::Walk::inline stays Rust and calls it (used through blocks::Walk::inlines <- blocks::Walk::block <- blocks::Walk::blocks <- blocks::render)"
     },
     {
       "id": "strata.kernel.blocks.allowed_href",
       "rust": "blocks::allowed_href",
       "class": "called-by-rust",
-      "reason": "blocks::Walk::inline stays Rust and calls it"
+      "reason": "blocks::Walk::inline stays Rust and calls it (used through blocks::Walk::inlines <- blocks::Walk::block <- blocks::Walk::blocks <- blocks::render)"
     },
     {
       "id": "strata.kernel.blocks.analyse",
@@ -1070,7 +1305,7 @@
       "id": "strata.kernel.blocks.is_name",
       "rust": "blocks::is_name",
       "class": "called-by-rust",
-      "reason": "blocks::Walk::inline stays Rust and calls it"
+      "reason": "blocks::Walk::inline stays Rust and calls it (used through blocks::Walk::inlines <- blocks::Walk::block <- blocks::Walk::blocks <- blocks::render)"
     },
     {
       "id": "strata.kernel.blocks.render",
@@ -1106,13 +1341,13 @@
       "id": "strata.kernel.capabilities.apply_define",
       "rust": "capabilities::apply_define",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
     },
     {
       "id": "strata.kernel.capabilities.apply_remove",
       "rust": "capabilities::apply_remove",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
     },
     {
       "id": "strata.kernel.capabilities.declaration_problems",
@@ -1130,13 +1365,13 @@
       "id": "strata.kernel.capabilities.is_declared",
       "rust": "capabilities::is_declared",
       "class": "called-by-rust",
-      "reason": "holds::approver_problem stays Rust and calls it"
+      "reason": "holds::approver_problem stays Rust and calls it (used through holds::file <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.capabilities.is_product_form",
       "rust": "capabilities::is_product_form",
       "class": "called-by-rust",
-      "reason": "holds::approver_problem stays Rust and calls it"
+      "reason": "holds::approver_problem stays Rust and calls it (used through holds::file <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.capabilities.namespace_of",
@@ -1145,34 +1380,22 @@
       "reason": "the result borrows or is `impl Trait`"
     },
     {
-      "id": "strata.kernel.composite.fold",
-      "rust": "composite::fold",
-      "class": "called-by-rust",
-      "reason": "composite::component stays Rust and calls it"
-    },
-    {
       "id": "strata.kernel.composite.fold_char",
       "rust": "composite::fold_char",
-      "class": "called-by-rust",
-      "reason": "composite::fold stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.composite.key",
-      "rust": "composite::key",
-      "class": "called-by-rust",
-      "reason": "summary_check::Verify::values stays Rust and calls it"
+      "class": "held",
+      "reason": "STOPGAP (noema/core/<crate>/held.json): the emission builds its 17.8 KB table literal (a hex string searched by halves) anew at every call (`Arc::<str>::from(\"...\")`): composite::the_fold_is_the_simple_case_fold_of_unicode_16 (1.1 million calls) takes 30 s; the Rust takes well under a second"
     },
     {
       "id": "strata.kernel.computed.decide_refresh",
       "rust": "computed::decide_refresh",
       "class": "called-by-rust",
-      "reason": "transition::decide_unguarded stays Rust and calls it"
+      "reason": "transition::decide_unguarded stays Rust and calls it (used through transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.computed.dependents",
       "rust": "computed::dependents",
       "class": "called-by-rust",
-      "reason": "transition::needs stays Rust and calls it"
+      "reason": "computed::refer stays Rust and calls it"
     },
     {
       "id": "strata.kernel.computed.problems",
@@ -1190,19 +1413,19 @@
       "id": "strata.kernel.computed.refer",
       "rust": "computed::refer",
       "class": "called-by-rust",
-      "reason": "transition::update_record stays Rust and calls it"
+      "reason": "transition::update_record stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.computed.store",
       "rust": "computed::store",
       "class": "called-by-rust",
-      "reason": "transition::update_record stays Rust and calls it"
+      "reason": "transition::update_record stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.computed.values",
       "rust": "computed::values",
       "class": "called-by-rust",
-      "reason": "settings::overrides_of stays Rust and calls it"
+      "reason": "transition::update_record stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.computed.writer_problems",
@@ -1214,7 +1437,7 @@
       "id": "strata.kernel.computed.written",
       "rust": "computed::written",
       "class": "called-by-rust",
-      "reason": "operations::plan stays Rust and calls it"
+      "reason": "transition::create_record stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.declared_types.DeclaredType.holds",
@@ -1238,7 +1461,7 @@
       "id": "strata.kernel.declared_types.names",
       "rust": "declared_types::names",
       "class": "called-by-rust",
-      "reason": "ui::form_problems stays Rust and calls it"
+      "reason": "settings::unknown_type stays Rust and calls it (used through settings::type_problem)"
     },
     {
       "id": "strata.kernel.declared_types.value_problem",
@@ -1292,13 +1515,13 @@
       "id": "strata.kernel.definitions.ledger_unit_reference",
       "rust": "definitions::ledger_unit_reference",
       "class": "called-by-rust",
-      "reason": "definitions::steps_problems stays Rust and calls it"
+      "reason": "definitions::steps_problems stays Rust and calls it (used through definitions::operation_problems)"
     },
     {
       "id": "strata.kernel.definitions.operation_powers",
       "rust": "definitions::operation_powers",
       "class": "called-by-rust",
-      "reason": "definitions::operation_problems stays Rust and calls it"
+      "reason": "transition::require_operation_powers stays Rust and calls it (used through transition::require_definition_authority <- transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.definitions.operation_problems",
@@ -1310,7 +1533,7 @@
       "id": "strata.kernel.definitions.posts_ledger_transaction",
       "rust": "definitions::posts_ledger_transaction",
       "class": "called-by-rust",
-      "reason": "holds::holds_ledger_transaction stays Rust and calls it"
+      "reason": "holds::holds_ledger_transaction stays Rust and calls it (used through holds::decide <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.definitions.reachable",
@@ -1358,7 +1581,7 @@
       "id": "strata.kernel.definitions.template_reference",
       "rust": "definitions::template_reference",
       "class": "called-by-rust",
-      "reason": "definitions::action_problems stays Rust and calls it"
+      "reason": "definitions::action_problems stays Rust and calls it (used through definitions::automation_problems)"
     },
     {
       "id": "strata.kernel.definitions.trigger_problems",
@@ -1388,19 +1611,19 @@
       "id": "strata.kernel.dependencies.DependencyGraph.of",
       "rust": "dependencies::DependencyGraph::of",
       "class": "called-by-rust",
-      "reason": "rewrite::in_dependency_order stays Rust and calls it"
+      "reason": "transition::assess_changes stays Rust and calls it"
     },
     {
       "id": "strata.kernel.dependencies.DependentId.display.fmt",
       "rust": "dependencies::DependentId::fmt",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.dependencies.classify",
       "rust": "dependencies::classify",
       "class": "called-by-rust",
-      "reason": "transition::change_schema stays Rust and calls it"
+      "reason": "transition::change_schema stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.dependencies.footprint",
@@ -1412,7 +1635,7 @@
       "id": "strata.kernel.dependencies.impact",
       "rust": "dependencies::impact",
       "class": "called-by-rust",
-      "reason": "transition::change_schema stays Rust and calls it"
+      "reason": "transition::change_schema stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.dependencies.impact_between",
@@ -1430,19 +1653,19 @@
       "id": "strata.kernel.duties.effective",
       "rust": "duties::effective",
       "class": "called-by-rust",
-      "reason": "transition::redeem_invitation stays Rust and calls it"
+      "reason": "duties::made_by stays Rust and calls it"
     },
     {
       "id": "strata.kernel.duties.is_separation_change",
       "rust": "duties::is_separation_change",
       "class": "called-by-rust",
-      "reason": "transition::require_definition_authority stays Rust and calls it"
+      "reason": "transition::require_definition_authority stays Rust and calls it (used through transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.duties.made_by",
       "rust": "duties::made_by",
       "class": "called-by-rust",
-      "reason": "transition::require_duties_apart stays Rust and calls it"
+      "reason": "transition::require_duties_apart stays Rust and calls it (used through transition::assign_scoped_role <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.duties.problems",
@@ -1454,13 +1677,7 @@
       "id": "strata.kernel.erasure.decide",
       "rust": "erasure::decide",
       "class": "called-by-rust",
-      "reason": "transition::erase_subject stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.erasure.needs",
-      "rust": "erasure::needs",
-      "class": "called-by-rust",
-      "reason": "search::decide_loaded stays Rust and calls it"
+      "reason": "transition::erase_subject stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.evolution.PinBook.behind",
@@ -1472,7 +1689,7 @@
       "id": "strata.kernel.evolution.PinBook.is_pinned",
       "rust": "evolution::PinBook::is_pinned",
       "class": "called-by-rust",
-      "reason": "transition::change_schema stays Rust and calls it"
+      "reason": "transition::change_schema stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.evolution.PinBook.version",
@@ -1484,7 +1701,7 @@
       "id": "strata.kernel.evolution.advance",
       "rust": "evolution::advance",
       "class": "called-by-rust",
-      "reason": "transition::change_schema stays Rust and calls it"
+      "reason": "transition::change_schema stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.evolution.check_left_inverse",
@@ -1496,7 +1713,7 @@
       "id": "strata.kernel.evolution.decide_breaking",
       "rust": "evolution::decide_breaking",
       "class": "called-by-rust",
-      "reason": "transition::change_schema stays Rust and calls it"
+      "reason": "transition::change_schema stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.evolution.expired_pins",
@@ -1519,134 +1736,128 @@
     {
       "id": "strata.kernel.expr.Row.field",
       "rust": "expr::Row::field",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.expr.Row.system_attribute",
       "rust": "expr::Row::system_attribute",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.expr.Scopes.ancestor_of",
       "rust": "expr::Scopes::ancestor_of",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.expr.Scopes.follow",
       "rust": "expr::Scopes::follow",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.expr.Scopes.has_role",
       "rust": "expr::Scopes::has_role",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.expr.Scopes.now",
       "rust": "expr::Scopes::now",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.expr.Scopes.param",
       "rust": "expr::Scopes::param",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.expr.Scopes.principal",
       "rust": "expr::Scopes::principal",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.expr.Scopes.record",
       "rust": "expr::Scopes::record",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.expr.TypeEnv.ancestor_of",
       "rust": "expr::TypeEnv::ancestor_of",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.expr.TypeEnv.field_shape",
       "rust": "expr::TypeEnv::field_shape",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.expr.TypeEnv.follow",
       "rust": "expr::TypeEnv::follow",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.expr.TypeEnv.has_param",
       "rust": "expr::TypeEnv::has_param",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.expr.TypeEnv.has_role",
       "rust": "expr::TypeEnv::has_role",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.expr.attribute",
       "rust": "expr::attribute",
       "class": "called-by-rust",
-      "reason": "query_plan::index_need stays Rust and calls it"
+      "reason": "query_plan::Reader::keyed stays Rust and calls it (used through query_plan::Reader::scan <- query_plan::read_named_with <- query_plan::read_missing_with_stats)"
     },
     {
       "id": "strata.kernel.expr.eval",
       "rust": "expr::eval",
       "class": "called-by-rust",
-      "reason": "rules::authorize_needing stays Rust and calls it"
+      "reason": "transition::update_record stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.expr.holds",
       "rust": "expr::holds",
       "class": "called-by-rust",
-      "reason": "summary_check::Verify::selects stays Rust and calls it"
+      "reason": "transition::update_record stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.expr.missing",
       "rust": "expr::missing",
       "class": "called-by-rust",
-      "reason": "rules::missing_error stays Rust and calls it"
+      "reason": "rules::missing_error stays Rust and calls it (used through operations::Run::holds <- blocks::render)"
     },
     {
       "id": "strata.kernel.holds.change_of",
       "rust": "holds::change_of",
       "class": "called-by-rust",
-      "reason": "transition::decide_unguarded stays Rust and calls it"
+      "reason": "transition::decide_unguarded stays Rust and calls it (used through transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.holds.intent_of",
       "rust": "holds::intent_of",
       "class": "called-by-rust",
-      "reason": "transition::needs stays Rust and calls it"
+      "reason": "holds::file stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.holds.is_hold_change",
       "rust": "holds::is_hold_change",
       "class": "called-by-rust",
-      "reason": "transition::require_definition_authority stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.holds.needs_of",
-      "rust": "holds::needs_of",
-      "class": "called-by-rust",
-      "reason": "transition::needs stays Rust and calls it"
+      "reason": "transition::require_definition_authority stays Rust and calls it (used through transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.holds.pending_for",
@@ -1669,50 +1880,38 @@
     {
       "id": "strata.kernel.intent.Check.fail",
       "rust": "intent::Check::fail",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "generic",
+      "reason": "an `impl Trait` parameter"
     },
     {
       "id": "strata.kernel.intent.Check.pass",
       "rust": "intent::Check::pass",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
-    },
-    {
-      "id": "strata.kernel.intent.DomainError.describe",
-      "rust": "intent::DomainError::describe",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "generic",
+      "reason": "an `impl Trait` parameter"
     },
     {
       "id": "strata.kernel.intent.DomainError.new",
       "rust": "intent::DomainError::new",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
-    },
-    {
-      "id": "strata.kernel.intent.DomainError.with",
-      "rust": "intent::DomainError::with",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "generic",
+      "reason": "an `impl Trait` parameter"
     },
     {
       "id": "strata.kernel.intent.Intent.name",
       "rust": "intent::Intent::name",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.ledger.account_id",
       "rust": "ledger::account_id",
       "class": "called-by-rust",
-      "reason": "operations::posting_needs_of stays Rust and calls it"
+      "reason": "ledger_transaction::reverse_after stays Rust and calls it"
     },
     {
       "id": "strata.kernel.ledger.account_key",
       "rust": "ledger::account_key",
       "class": "called-by-rust",
-      "reason": "ledger::header stays Rust and calls it"
+      "reason": "ledger::loaded_entries stays Rust and calls it (used through ledger::post_in <- ledger::post_after)"
     },
     {
       "id": "strata.kernel.ledger.apply",
@@ -1724,19 +1923,19 @@
       "id": "strata.kernel.ledger.apply_change",
       "rust": "ledger::apply_change",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
     },
     {
       "id": "strata.kernel.ledger.check_removals",
       "rust": "ledger::check_removals",
       "class": "called-by-rust",
-      "reason": "transition::change_schema stays Rust and calls it"
+      "reason": "transition::change_schema stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.ledger.decide_intent",
       "rust": "ledger::decide_intent",
       "class": "called-by-rust",
-      "reason": "transition::decide_unguarded stays Rust and calls it"
+      "reason": "transition::decide_unguarded stays Rust and calls it (used through transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.ledger.declaration_problems",
@@ -1754,49 +1953,37 @@
       "id": "strata.kernel.ledger.is_ledger_change",
       "rust": "ledger::is_ledger_change",
       "class": "called-by-rust",
-      "reason": "transition::require_definition_authority stays Rust and calls it"
+      "reason": "transition::require_definition_authority stays Rust and calls it (used through transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.ledger.limit_ops",
       "rust": "ledger::limit_ops",
       "class": "called-by-rust",
-      "reason": "transition::change_schema stays Rust and calls it"
+      "reason": "transition::change_schema stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.ledger.limits_of",
       "rust": "ledger::limits_of",
       "class": "called-by-rust",
-      "reason": "ledger::post_in stays Rust and calls it"
+      "reason": "ledger::post_in stays Rust and calls it (used through ledger::post_after)"
     },
     {
       "id": "strata.kernel.ledger.period_start",
       "rust": "ledger::period_start",
       "class": "called-by-rust",
-      "reason": "ledger_expiry::cutoff stays Rust and calls it"
+      "reason": "ledger::post_in stays Rust and calls it (used through ledger::post_after)"
     },
     {
       "id": "strata.kernel.ledger.post_after",
       "rust": "ledger::post_after",
       "class": "called-by-rust",
-      "reason": "operations::Run::post_to_ledger stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.ledger.posting_needs",
-      "rust": "ledger::posting_needs",
-      "class": "called-by-rust",
-      "reason": "ledger_transaction::needs stays Rust and calls it"
+      "reason": "operations::Run::post_to_ledger stays Rust and calls it (used through operations::Run::post <- operations::Run::step <- operations::invoke)"
     },
     {
       "id": "strata.kernel.ledger.reverse_after",
       "rust": "ledger::reverse_after",
       "class": "called-by-rust",
-      "reason": "operations::Run::reverse stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.ledger.schema_change_needs",
-      "rust": "ledger::schema_change_needs",
-      "class": "called-by-rust",
-      "reason": "transition::needs stays Rust and calls it"
+      "reason": "operations::Run::reverse stays Rust and calls it (used through operations::Run::step <- operations::invoke)"
     },
     {
       "id": "strata.kernel.ledger_chain.anchor_refusal",
@@ -1856,13 +2043,13 @@
       "id": "strata.kernel.ledger_expiry.cutoff",
       "rust": "ledger_expiry::cutoff",
       "class": "called-by-rust",
-      "reason": "ledger_expiry::due_accounts stays Rust and calls it"
+      "reason": "ledger_expiry::decide stays Rust and calls it"
     },
     {
       "id": "strata.kernel.ledger_expiry.decide",
       "rust": "ledger_expiry::decide",
       "class": "called-by-rust",
-      "reason": "transition::decide_unguarded stays Rust and calls it"
+      "reason": "transition::decide_unguarded stays Rust and calls it (used through transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.ledger_expiry.due_accounts",
@@ -1895,12 +2082,6 @@
       "reason": "ledger_expiry::decide stays Rust and calls it"
     },
     {
-      "id": "strata.kernel.ledger_expiry.needs",
-      "rust": "ledger_expiry::needs",
-      "class": "called-by-rust",
-      "reason": "search::decide_loaded stays Rust and calls it"
-    },
-    {
       "id": "strata.kernel.ledger_expiry.oldest_bucket",
       "rust": "ledger_expiry::oldest_bucket",
       "class": "called-by-rust",
@@ -1916,7 +2097,7 @@
       "id": "strata.kernel.ledger_policy.fields",
       "rust": "ledger_policy::fields",
       "class": "called-by-rust",
-      "reason": "transition::field_needs stays Rust and calls it"
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.ledger_policy.policy_problems",
@@ -1928,13 +2109,13 @@
       "id": "strata.kernel.ledger_transaction.approval_refusal",
       "rust": "ledger_transaction::approval_refusal",
       "class": "called-by-rust",
-      "reason": "holds::decide stays Rust and calls it"
+      "reason": "holds::decide stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.ledger_transaction.decide",
       "rust": "ledger_transaction::decide",
       "class": "called-by-rust",
-      "reason": "transition::decide_unguarded stays Rust and calls it"
+      "reason": "transition::decide_unguarded stays Rust and calls it (used through transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.ledger_transaction.leg_key",
@@ -1946,91 +2127,79 @@
       "id": "strata.kernel.ledger_transaction.leg_request",
       "rust": "ledger_transaction::leg_request",
       "class": "called-by-rust",
-      "reason": "ledger_transaction::needs stays Rust and calls it"
+      "reason": "ledger_transaction::reverse_after stays Rust and calls it"
     },
     {
       "id": "strata.kernel.ledger_transaction.max_legs",
       "rust": "ledger_transaction::max_legs",
       "class": "called-by-rust",
-      "reason": "ledger_transaction::post_with stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.ledger_transaction.needs",
-      "rust": "ledger_transaction::needs",
-      "class": "called-by-rust",
-      "reason": "search::decide_loaded stays Rust and calls it"
+      "reason": "ledger_transaction::post_with stays Rust and calls it (used through ledger_transaction::post)"
     },
     {
       "id": "strata.kernel.ledger_transaction.post",
       "rust": "ledger_transaction::post",
       "class": "called-by-rust",
-      "reason": "operations::Run::post_transaction stays Rust and calls it"
+      "reason": "operations::Run::post_transaction stays Rust and calls it (used through operations::Run::step <- operations::invoke)"
     },
     {
       "id": "strata.kernel.ledger_transaction.reverse_after",
       "rust": "ledger_transaction::reverse_after",
       "class": "called-by-rust",
-      "reason": "operations::Run::reverse_transaction stays Rust and calls it"
+      "reason": "operations::Run::reverse_transaction stays Rust and calls it (used through operations::Run::step <- operations::invoke)"
     },
     {
       "id": "strata.kernel.ledger_transaction.transaction_id",
       "rust": "ledger_transaction::transaction_id",
       "class": "called-by-rust",
-      "reason": "ledger_transaction::post_with stays Rust and calls it"
+      "reason": "ledger_transaction::post_with stays Rust and calls it (used through ledger_transaction::post)"
     },
     {
       "id": "strata.kernel.limits.encoded_len",
       "rust": "limits::encoded_len",
       "class": "called-by-rust",
-      "reason": "query_plan::keyable stays Rust and calls it"
+      "reason": "query_plan::keyable stays Rust and calls it (used through query_plan::resolve <- query_plan::read_named_with <- query_plan::read_missing_with_stats)"
     },
     {
       "id": "strata.kernel.limits.value_problem",
       "rust": "limits::value_problem",
       "class": "called-by-rust",
-      "reason": "operations::stage_inputs stays Rust and calls it"
+      "reason": "operations::stage_inputs stays Rust and calls it (used through operations::invoke)"
     },
     {
       "id": "strata.kernel.normalise.normalise_fields",
       "rust": "normalise::normalise_fields",
-      "class": "called-by-rust",
-      "reason": "transition::update_record stays Rust and calls it"
+      "class": "held",
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as normalise::normalised: its Noema code reaches std.str.nfc, quadratic in the length of a text"
     },
     {
       "id": "strata.kernel.normalise.normalised",
       "rust": "normalise::normalised",
-      "class": "called-by-rust",
-      "reason": "normalise::normalise_fields stays Rust and calls it"
+      "class": "held",
+      "reason": "STOPGAP (noema/core/<crate>/held.json): reaches std.str.nfc, whose emitted code copies its whole output for every character (std.unicode.reorder_step reads the fields of its state tuple while the tuple is still live, so std.array.concat and the push copy): normalise::normalised takes 2.2 s for 8000 ASCII characters and fails with alloc.total (4 GiB) at 16000, a text the kernel accepts up to 65536 bytes (record_rules_differential::the_page_refuses_only_drafts_the_kernel_refuses fails)"
     },
     {
       "id": "strata.kernel.object_meta.apply",
       "rust": "object_meta::apply",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
     },
     {
       "id": "strata.kernel.object_meta.deleted_records",
       "rust": "object_meta::deleted_records",
       "class": "called-by-rust",
-      "reason": "transition::change_schema stays Rust and calls it"
+      "reason": "transition::change_schema stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.object_meta.held_roles",
       "rust": "object_meta::held_roles",
       "class": "called-by-rust",
-      "reason": "transition::change_schema stays Rust and calls it"
+      "reason": "transition::change_schema stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.object_meta.problems",
       "rust": "object_meta::problems",
       "class": "called-by-rust",
       "reason": "schema::TenantSchema::problems stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.object_meta.removal_needs",
-      "rust": "object_meta::removal_needs",
-      "class": "called-by-rust",
-      "reason": "transition::needs stays Rust and calls it"
     },
     {
       "id": "strata.kernel.object_meta.removals",
@@ -2053,14 +2222,8 @@
     {
       "id": "strata.kernel.operations.invoke",
       "rust": "operations::invoke",
-      "class": "called-by-rust",
-      "reason": "transition::decide_unguarded stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.operations.needs",
-      "rust": "operations::needs",
-      "class": "called-by-rust",
-      "reason": "search::decide_loaded stays Rust and calls it"
+      "class": "held",
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as normalise::normalised: its Noema code reaches std.str.nfc, quadratic in the length of a text"
     },
     {
       "id": "strata.kernel.operations.operation_of",
@@ -2072,7 +2235,7 @@
       "id": "strata.kernel.operations.posting_key",
       "rust": "operations::posting_key",
       "class": "called-by-rust",
-      "reason": "operations::Run::reverse stays Rust and calls it"
+      "reason": "operations::Run::post_transaction stays Rust and calls it (used through operations::Run::step <- operations::invoke)"
     },
     {
       "id": "strata.kernel.operations.preflight",
@@ -2084,25 +2247,25 @@
       "id": "strata.kernel.operations.reference_key",
       "rust": "operations::reference_key",
       "class": "called-by-rust",
-      "reason": "operations::Run::reverse_transaction stays Rust and calls it"
+      "reason": "operations::Run::reverse_transaction stays Rust and calls it (used through operations::Run::step <- operations::invoke)"
     },
     {
       "id": "strata.kernel.operations.reversal_key",
       "rust": "operations::reversal_key",
       "class": "called-by-rust",
-      "reason": "operations::Run::reverse_transaction stays Rust and calls it"
+      "reason": "operations::Run::reverse_transaction stays Rust and calls it (used through operations::Run::step <- operations::invoke)"
     },
     {
       "id": "strata.kernel.operations.valid_key",
       "rust": "operations::valid_key",
       "class": "called-by-rust",
-      "reason": "operations::stage_invoker stays Rust and calls it"
+      "reason": "operations::stage_invoker stays Rust and calls it (used through operations::invoke)"
     },
     {
       "id": "strata.kernel.products.apply",
       "rust": "products::apply",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
     },
     {
       "id": "strata.kernel.products.exists",
@@ -2114,7 +2277,7 @@
       "id": "strata.kernel.products.foreign_change",
       "rust": "products::foreign_change",
       "class": "called-by-rust",
-      "reason": "transition::change_schema stays Rust and calls it"
+      "reason": "transition::change_schema stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.products.get",
@@ -2126,13 +2289,13 @@
       "id": "strata.kernel.products.is_product_change",
       "rust": "products::is_product_change",
       "class": "called-by-rust",
-      "reason": "transition::require_definition_authority stays Rust and calls it"
+      "reason": "transition::require_definition_authority stays Rust and calls it (used through transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.products.is_staging_role",
       "rust": "products::is_staging_role",
       "class": "called-by-rust",
-      "reason": "transition::change_member stays Rust and calls it"
+      "reason": "transition::change_member stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.products.ledger_limit_id",
@@ -2168,19 +2331,19 @@
       "id": "strata.kernel.products.touched",
       "rust": "products::touched",
       "class": "called-by-rust",
-      "reason": "summary::maintain stays Rust and calls it"
+      "reason": "products::foreign_change stays Rust and calls it"
     },
     {
       "id": "strata.kernel.query_plan.PlanOrder.descending",
       "rust": "query_plan::PlanOrder::descending",
       "class": "called-by-rust",
-      "reason": "query_plan::index_need stays Rust and calls it"
+      "reason": "query_plan::index_need stays Rust and calls it (used through query_plan::Reader::index <- query_plan::read_named_with <- query_plan::read_missing_with_stats)"
     },
     {
       "id": "strata.kernel.query_plan.QueryPlan.is_scan",
       "rust": "query_plan::QueryPlan::is_scan",
       "class": "called-by-rust",
-      "reason": "query_plan::explain_query stays Rust and calls it"
+      "reason": "query_plan::scan_warnings stays Rust and calls it"
     },
     {
       "id": "strata.kernel.query_plan.chosen_plan",
@@ -2192,31 +2355,25 @@
       "id": "strata.kernel.query_plan.estimate",
       "rust": "query_plan::estimate",
       "class": "called-by-rust",
-      "reason": "query_plan::explain_query stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.query_plan.explain_query",
-      "rust": "query_plan::explain_query",
-      "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number)"
+      "reason": "query_plan::plan_with_stats stays Rust and calls it"
     },
     {
       "id": "strata.kernel.query_plan.field_stats",
       "rust": "query_plan::field_stats",
-      "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number)"
+      "class": "generic",
+      "reason": "an `impl Trait` parameter"
     },
     {
       "id": "strata.kernel.query_plan.field_stats_of",
       "rust": "query_plan::field_stats_of",
-      "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number)"
+      "class": "called-by-rust",
+      "reason": "query_plan::field_stats stays Rust and calls it"
     },
     {
       "id": "strata.kernel.query_plan.for_query",
       "rust": "query_plan::for_query",
       "class": "called-by-rust",
-      "reason": "query_plan::query_stats stays Rust and calls it"
+      "reason": "query_plan::chosen_plan stays Rust and calls it"
     },
     {
       "id": "strata.kernel.query_plan.index_cmp",
@@ -2252,19 +2409,19 @@
       "id": "strata.kernel.query_plan.plan_hint",
       "rust": "query_plan::plan_hint",
       "class": "called-by-rust",
-      "reason": "query_plan::explain_query stays Rust and calls it"
+      "reason": "query_plan::scan_warnings stays Rust and calls it"
     },
     {
       "id": "strata.kernel.query_plan.plan_query",
       "rust": "query_plan::plan_query",
       "class": "called-by-rust",
-      "reason": "query_plan::read_named_with stays Rust and calls it"
+      "reason": "query_plan::read_named_with stays Rust and calls it (used through query_plan::read_missing_with_stats)"
     },
     {
       "id": "strata.kernel.query_plan.plan_value",
       "rust": "query_plan::plan_value",
       "class": "called-by-rust",
-      "reason": "query_plan::position stays Rust and calls it"
+      "reason": "query_plan::position stays Rust and calls it (used through query_plan::Reader::index <- query_plan::read_named_with <- query_plan::read_missing_with_stats)"
     },
     {
       "id": "strata.kernel.query_plan.plan_with_stats",
@@ -2273,40 +2430,34 @@
       "reason": "query_plan::chosen_plan stays Rust and calls it"
     },
     {
-      "id": "strata.kernel.query_plan.query_stats",
-      "rust": "query_plan::query_stats",
-      "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number)"
-    },
-    {
       "id": "strata.kernel.query_plan.read_missing",
       "rust": "query_plan::read_missing",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): the index read (Reader.index, a loop lowered as non-tail recursion, one frame per candidate) overflows a 2 MiB thread at opt-level 0 (query_plan tests), and takes 195 s with a 256 MiB stack where the Rust takes 3.4 s"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): with Noema #26 (local tail loops lowered as loops) the index read (Reader.index) no longer overflows a 2 MiB thread, but it is far slower than the Rust: with it swapped, query_plan::a_field_the_reader_may_not_read_does_not_show_through_rows_order_or_pages takes 417 s, every_sound_plan_and_every_statistics_choice_return_the_scan 280 s and every_plan_returns_the_rows_of_a_scan_in_the_same_order_across_pages 278 s (14 s, 13 s and 6 s with it held), and a scan past the scan bound (10001 records) fails in std.array.sort/std.array.merge with alloc.total (limits::a_scan_over_more_than_the_scan_bound_is_refused_after_loading_one_record_past_it)"
     },
     {
       "id": "strata.kernel.query_plan.read_missing_with_stats",
       "rust": "query_plan::read_missing_with_stats",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing: the index read overflows a 2 MiB thread at opt-level 0"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing: reaches the index read and the scan sort, measured 278 to 417 s per query_plan test and alloc.total on a 10001-record scan"
     },
     {
       "id": "strata.kernel.query_plan.read_named_planned",
       "rust": "query_plan::read_named_planned",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing: the index read overflows a 2 MiB thread at opt-level 0"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing: reaches the index read and the scan sort, measured 278 to 417 s per query_plan test and alloc.total on a 10001-record scan"
     },
     {
       "id": "strata.kernel.query_plan.scan_warnings",
       "rust": "query_plan::scan_warnings",
       "class": "called-by-rust",
-      "reason": "transition::change_schema stays Rust and calls it"
+      "reason": "transition::change_schema stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.query_plan.sound_plans",
       "rust": "query_plan::sound_plans",
       "class": "called-by-rust",
-      "reason": "query_plan::explain_query stays Rust and calls it"
+      "reason": "query_plan::plan_with_stats stays Rust and calls it"
     },
     {
       "id": "strata.kernel.query_plan.stat_key",
@@ -2323,8 +2474,8 @@
     {
       "id": "strata.kernel.query_plan.type_stats",
       "rust": "query_plan::type_stats",
-      "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number)"
+      "class": "generic",
+      "reason": "an `impl Trait` parameter"
     },
     {
       "id": "strata.kernel.query_plan.within",
@@ -2348,7 +2499,7 @@
       "id": "strata.kernel.read.visible",
       "rust": "read::visible",
       "class": "called-by-rust",
-      "reason": "query_plan::read_missing_with_stats stays Rust and calls it"
+      "reason": "rules::validate_record stays Rust and calls it"
     },
     {
       "id": "strata.kernel.read.visible_in",
@@ -2360,25 +2511,19 @@
       "id": "strata.kernel.retention.cutoff",
       "rust": "retention::cutoff",
       "class": "called-by-rust",
-      "reason": "transition::needs stays Rust and calls it"
+      "reason": "retention::ended stays Rust and calls it"
     },
     {
       "id": "strata.kernel.retention.decide",
       "rust": "retention::decide",
       "class": "called-by-rust",
-      "reason": "transition::decide_unguarded stays Rust and calls it"
+      "reason": "transition::decide_unguarded stays Rust and calls it (used through transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.retention.ended",
       "rust": "retention::ended",
       "class": "called-by-rust",
       "reason": "retention::decide stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.retention.needs",
-      "rust": "retention::needs",
-      "class": "called-by-rust",
-      "reason": "search::decide_loaded stays Rust and calls it"
     },
     {
       "id": "strata.kernel.retention.start_of",
@@ -2396,13 +2541,13 @@
       "id": "strata.kernel.rewrite.cell_sub",
       "rust": "rewrite::cell_sub",
       "class": "called-by-rust",
-      "reason": "rewrite::Sub::var stays Rust and calls it"
+      "reason": "rewrite::Sub::var stays Rust and calls it (used through rewrite::Sub::expr <- rewrite::rewrite_schema)"
     },
     {
       "id": "strata.kernel.rewrite.check",
       "rust": "rewrite::check",
       "class": "called-by-rust",
-      "reason": "transition::Draft::reject stays Rust and calls it"
+      "reason": "scoped::predicate_problem stays Rust and calls it"
     },
     {
       "id": "strata.kernel.rewrite.is_rewriting",
@@ -2414,7 +2559,7 @@
       "id": "strata.kernel.rewrite.moved_def",
       "rust": "rewrite::moved_def",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
     },
     {
       "id": "strata.kernel.rewrite.plan_moves",
@@ -2426,25 +2571,7 @@
       "id": "strata.kernel.rewrite.rewrite_schema",
       "rust": "rewrite::rewrite_schema",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.rule_reads.balance",
-      "rust": "rule_reads::balance",
-      "class": "called-by-rust",
-      "reason": "triggers::event_params stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.rule_reads.balance_account",
-      "rust": "rule_reads::balance_account",
-      "class": "called-by-rust",
-      "reason": "rule_reads::balance stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.rule_reads.setting",
-      "rust": "rule_reads::setting",
-      "class": "called-by-rust",
-      "reason": "settings::overrides_of stays Rust and calls it"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
     },
     {
       "id": "strata.kernel.rules.Lookup.all_of",
@@ -2486,73 +2613,73 @@
       "id": "strata.kernel.rules.Validation.into_result",
       "rust": "rules::Validation::into_result",
       "class": "called-by-rust",
-      "reason": "transition::update_record stays Rust and calls it"
+      "reason": "transition::update_record stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.rules.assigned_roles",
       "rust": "rules::assigned_roles",
       "class": "called-by-rust",
-      "reason": "rules::roles_of stays Rust and calls it"
+      "reason": "transition::team_role stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.rules.authorize",
       "rust": "rules::authorize",
       "class": "called-by-rust",
-      "reason": "settings::allowed_problem stays Rust and calls it"
+      "reason": "transition::redeem_invitation stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.rules.describe_role_power",
       "rust": "rules::describe_role_power",
       "class": "called-by-rust",
-      "reason": "transition::require_powers_held stays Rust and calls it"
+      "reason": "transition::require_powers_held stays Rust and calls it (used through transition::require_definition_authority <- transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.rules.effective_permissions",
       "rust": "rules::effective_permissions",
       "class": "called-by-rust",
-      "reason": "rules::authorize_needing stays Rust and calls it"
+      "reason": "rules::authorize_needing stays Rust and calls it (used through transition::Draft::require <- transition::assign_scoped_role <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.rules.holds_any",
       "rust": "rules::holds_any",
       "class": "called-by-rust",
-      "reason": "holds::pending_for stays Rust and calls it"
+      "reason": "transition::require_capability stays Rust and calls it (used through transition::require_definition_authority <- transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.rules.holds_power",
       "rust": "rules::holds_power",
       "class": "called-by-rust",
-      "reason": "transition::require_operation_powers stays Rust and calls it"
+      "reason": "transition::require_operation_powers stays Rust and calls it (used through transition::require_definition_authority <- transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.rules.holds_role_power",
       "rust": "rules::holds_role_power",
       "class": "called-by-rust",
-      "reason": "transition::require_powers_held stays Rust and calls it"
+      "reason": "transition::require_powers_held stays Rust and calls it (used through transition::require_definition_authority <- transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.rules.may_attempt",
       "rust": "rules::may_attempt",
       "class": "called-by-rust",
-      "reason": "transition::create_record stays Rust and calls it"
+      "reason": "transition::create_record stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.rules.may_confer",
       "rust": "rules::may_confer",
       "class": "called-by-rust",
-      "reason": "transition::require_conferrable stays Rust and calls it"
+      "reason": "transition::require_conferrable stays Rust and calls it (used through transition::assign_scoped_role <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.rules.missing_grants",
       "rust": "rules::missing_grants",
       "class": "called-by-rust",
-      "reason": "transition::require_operation_powers stays Rust and calls it"
+      "reason": "transition::require_operation_powers stays Rust and calls it (used through transition::require_definition_authority <- transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.rules.powers_added",
       "rust": "rules::powers_added",
       "class": "called-by-rust",
-      "reason": "transition::require_powers_held stays Rust and calls it"
+      "reason": "transition::require_powers_held stays Rust and calls it (used through transition::require_definition_authority <- transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.rules.role_capabilities",
@@ -2564,121 +2691,121 @@
       "id": "strata.kernel.rules.roles_of",
       "rust": "rules::roles_of",
       "class": "called-by-rust",
-      "reason": "rules::authorize_needing stays Rust and calls it"
+      "reason": "transition::update_record stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.rules.validate_record",
       "rust": "rules::validate_record",
       "class": "called-by-rust",
-      "reason": "transition::update_record stays Rust and calls it"
+      "reason": "transition::update_record stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.schema.ObjectAction.action",
       "rust": "schema::ObjectAction::action",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "called-by-rust",
+      "reason": "rules::holds_role_power stays Rust and calls it"
     },
     {
       "id": "strata.kernel.schema.ObjectAction.of",
       "rust": "schema::ObjectAction::of",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "called-by-rust",
+      "reason": "rules::authorize_needing stays Rust and calls it (used through transition::Draft::require <- transition::assign_scoped_role <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.schema.Permission.grants",
       "rust": "schema::Permission::grants",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.schema.TenantSchema.all_invitations",
       "rust": "schema::TenantSchema::all_invitations",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
     },
     {
       "id": "strata.kernel.schema.TenantSchema.all_teams",
       "rust": "schema::TenantSchema::all_teams",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
     },
     {
       "id": "strata.kernel.schema.TenantSchema.genesis",
       "rust": "schema::TenantSchema::genesis",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "called-by-rust",
+      "reason": "transition::create_tenant stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.schema.TenantSchema.grants_of",
       "rust": "schema::TenantSchema::grants_of",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "called-by-rust",
+      "reason": "rules::authorize_needing stays Rust and calls it (used through transition::Draft::require <- transition::assign_scoped_role <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.schema.TenantSchema.invitation",
       "rust": "schema::TenantSchema::invitation",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
     },
     {
       "id": "strata.kernel.schema.TenantSchema.invitation_mut",
       "rust": "schema::TenantSchema::invitation_mut",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "rule",
+      "reason": "rule mut-return-as-lens has no bridge"
     },
     {
       "id": "strata.kernel.schema.TenantSchema.problems",
       "rust": "schema::TenantSchema::problems",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "called-by-rust",
+      "reason": "transition::plan_migration stays Rust and calls it"
     },
     {
       "id": "strata.kernel.schema.TenantSchema.put_invitation",
       "rust": "schema::TenantSchema::put_invitation",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "called-by-rust",
+      "reason": "transition::create_invitation stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.schema.TenantSchema.put_team",
       "rust": "schema::TenantSchema::put_team",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "called-by-rust",
+      "reason": "transition::team_role stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.schema.TenantSchema.referrers",
       "rust": "schema::TenantSchema::referrers",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
     },
     {
       "id": "strata.kernel.schema.TenantSchema.set_role_permissions",
       "rust": "schema::TenantSchema::set_role_permissions",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "called-by-rust",
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
     },
     {
       "id": "strata.kernel.schema.TenantSchema.team",
       "rust": "schema::TenantSchema::team",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
     },
     {
       "id": "strata.kernel.schema.TenantSchema.workflows_of",
       "rust": "schema::TenantSchema::workflows_of",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
     },
     {
       "id": "strata.kernel.schema.WorkflowDef.states",
       "rust": "schema::WorkflowDef::states",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.schema.normalise_address",
       "rust": "schema::normalise_address",
       "class": "called-by-rust",
-      "reason": "transition::redeem_invitation stays Rust and calls it"
+      "reason": "transition::redeem_invitation stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.scoped.of",
@@ -2690,7 +2817,7 @@
       "id": "strata.kernel.scoped.predicate_problem",
       "rust": "scoped::predicate_problem",
       "class": "called-by-rust",
-      "reason": "scoped::problems stays Rust and calls it"
+      "reason": "transition::assign_scoped_role stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.scoped.problems",
@@ -2702,19 +2829,19 @@
       "id": "strata.kernel.scoped.without",
       "rust": "scoped::without",
       "class": "called-by-rust",
-      "reason": "transition::change_member stays Rust and calls it"
+      "reason": "transition::change_member stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.scoped.without_one",
       "rust": "scoped::without_one",
       "class": "called-by-rust",
-      "reason": "transition::revoke_scoped_role stays Rust and calls it"
+      "reason": "transition::revoke_scoped_role stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.search.apply",
       "rust": "search::apply",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
     },
     {
       "id": "strata.kernel.search.candidates_in",
@@ -2726,7 +2853,7 @@
       "id": "strata.kernel.search.decide",
       "rust": "search::decide",
       "class": "called-by-rust",
-      "reason": "search::decide_loaded stays Rust and calls it"
+      "reason": "search::decide_loaded stays Rust and calls it (used through search::run)"
     },
     {
       "id": "strata.kernel.search.field_tokens",
@@ -2777,64 +2904,16 @@
       "reason": "search::plan stays Rust and calls it"
     },
     {
-      "id": "strata.kernel.segment_flow.matches",
-      "rust": "segment_flow::matches",
-      "class": "called-by-rust",
-      "reason": "operations::Run::find stays Rust and calls it"
-    },
-    {
       "id": "strata.kernel.segment_flow.subject_of",
       "rust": "segment_flow::subject_of",
       "class": "borrowed-result",
       "reason": "the result borrows or is `impl Trait`"
     },
     {
-      "id": "strata.kernel.segments.Reads.field_names",
-      "rust": "segments::Reads::field_names",
-      "class": "called-by-rust",
-      "reason": "segments::predicate_check stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.segments.Reads.objects",
-      "rust": "segments::Reads::objects",
-      "class": "called-by-rust",
-      "reason": "segments::definer_problems stays Rust and calls it"
-    },
-    {
       "id": "strata.kernel.segments.analyze",
       "rust": "segments::analyze",
       "class": "called-by-rust",
-      "reason": "segments::predicate_check stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.segments.changes",
-      "rust": "segments::changes",
-      "class": "called-by-rust",
-      "reason": "object_meta::removals stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.segments.count",
-      "rust": "segments::count",
-      "class": "called-by-rust",
-      "reason": "schema::TenantSchema::problems stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.segments.count_plan",
-      "rust": "segments::count_plan",
-      "class": "called-by-rust",
-      "reason": "segments::count stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.segments.definer_problems",
-      "rust": "segments::definer_problems",
-      "class": "called-by-rust",
-      "reason": "segments::predicate_check stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.segments.draft",
-      "rust": "segments::draft",
-      "class": "called-by-rust",
-      "reason": "transition::stored stays Rust and calls it"
+      "reason": "segments::reads_of stays Rust and calls it"
     },
     {
       "id": "strata.kernel.segments.evaluate",
@@ -2849,12 +2928,6 @@
       "reason": "STOPGAP (noema/core/<crate>/held.json): the unoptimised emission is about 80 times slower than the Rust: segments::incremental_membership_equals_a_fresh_evaluation_after_random_changes takes 83 s instead of 1 s"
     },
     {
-      "id": "strata.kernel.segments.holds_capability",
-      "rust": "segments::holds_capability",
-      "class": "called-by-rust",
-      "reason": "segments::require_capability stays Rust and calls it"
-    },
-    {
       "id": "strata.kernel.segments.indexable",
       "rust": "segments::indexable",
       "class": "called-by-rust",
@@ -2865,18 +2938,6 @@
       "rust": "segments::locate",
       "class": "borrowed-result",
       "reason": "the result borrows or is `impl Trait`"
-    },
-    {
-      "id": "strata.kernel.segments.may_read_members",
-      "rust": "segments::may_read_members",
-      "class": "called-by-rust",
-      "reason": "segments::count stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.segments.member_visible",
-      "rust": "segments::member_visible",
-      "class": "called-by-rust",
-      "reason": "segments::count stays Rust and calls it"
     },
     {
       "id": "strata.kernel.segments.next_wake",
@@ -2891,28 +2952,10 @@
       "reason": "segments::locate stays Rust and calls it"
     },
     {
-      "id": "strata.kernel.segments.principal_field_problems",
-      "rust": "segments::principal_field_problems",
-      "class": "called-by-rust",
-      "reason": "segments::draft stays Rust and calls it"
-    },
-    {
       "id": "strata.kernel.segments.reads_of",
       "rust": "segments::reads_of",
       "class": "called-by-rust",
       "reason": "segments::evaluate stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.segments.segment_id_of",
-      "rust": "segments::segment_id_of",
-      "class": "called-by-rust",
-      "reason": "segments::draft stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.segments.suspended",
-      "rust": "segments::suspended",
-      "class": "called-by-rust",
-      "reason": "segments::may_read_members stays Rust and calls it"
     },
     {
       "id": "strata.kernel.settings.allowed_problem",
@@ -2924,25 +2967,25 @@
       "id": "strata.kernel.settings.apply_define",
       "rust": "settings::apply_define",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
     },
     {
       "id": "strata.kernel.settings.apply_op",
       "rust": "settings::apply_op",
       "class": "called-by-rust",
-      "reason": "operations::Run::write_setting stays Rust and calls it"
+      "reason": "operations::Run::write_setting stays Rust and calls it (used through operations::Run::step <- operations::invoke)"
     },
     {
       "id": "strata.kernel.settings.apply_remove",
       "rust": "settings::apply_remove",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
     },
     {
       "id": "strata.kernel.settings.definition",
       "rust": "settings::definition",
       "class": "called-by-rust",
-      "reason": "holds::problems stays Rust and calls it"
+      "reason": "settings::write_setting stays Rust and calls it"
     },
     {
       "id": "strata.kernel.settings.definition_problems",
@@ -2960,19 +3003,19 @@
       "id": "strata.kernel.settings.held_revision",
       "rust": "settings::held_revision",
       "class": "called-by-rust",
-      "reason": "operations::Run::write_setting stays Rust and calls it"
+      "reason": "operations::Run::write_setting stays Rust and calls it (used through operations::Run::step <- operations::invoke)"
     },
     {
       "id": "strata.kernel.settings.is_open",
       "rust": "settings::is_open",
       "class": "called-by-rust",
-      "reason": "definitions::setting_write_problems stays Rust and calls it"
+      "reason": "settings::write_setting stays Rust and calls it"
     },
     {
       "id": "strata.kernel.settings.is_setting_change",
       "rust": "settings::is_setting_change",
       "class": "called-by-rust",
-      "reason": "transition::require_definition_authority stays Rust and calls it"
+      "reason": "transition::require_definition_authority stays Rust and calls it (used through transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.settings.override_key",
@@ -3008,7 +3051,7 @@
       "id": "strata.kernel.settings.resolve",
       "rust": "settings::resolve",
       "class": "called-by-rust",
-      "reason": "rule_reads::setting stays Rust and calls it"
+      "reason": "ledger_transaction::max_legs stays Rust and calls it"
     },
     {
       "id": "strata.kernel.settings.resolve_with",
@@ -3020,7 +3063,7 @@
       "id": "strata.kernel.settings.schema_change_effects",
       "rust": "settings::schema_change_effects",
       "class": "called-by-rust",
-      "reason": "transition::change_schema stays Rust and calls it"
+      "reason": "transition::change_schema stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.settings.tenant_revision",
@@ -3032,7 +3075,7 @@
       "id": "strata.kernel.settings.type_problem",
       "rust": "settings::type_problem",
       "class": "called-by-rust",
-      "reason": "settings::definition_problems_against stays Rust and calls it"
+      "reason": "settings::write_setting stays Rust and calls it"
     },
     {
       "id": "strata.kernel.settings.view_argument_problem",
@@ -3050,49 +3093,43 @@
       "id": "strata.kernel.settings.write_setting",
       "rust": "settings::write_setting",
       "class": "called-by-rust",
-      "reason": "transition::decide_unguarded stays Rust and calls it"
+      "reason": "transition::decide_unguarded stays Rust and calls it (used through transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.state.Coverage.covers",
       "rust": "state::Coverage::covers",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.state.Record.get",
       "rust": "state::Record::get",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.state.State.absent",
       "rust": "state::State::absent",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "called-by-rust",
+      "reason": "world::World::state stays Rust and calls it"
     },
     {
       "id": "strata.kernel.state.State.complete",
       "rust": "state::State::complete",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "called-by-rust",
+      "reason": "world::World::state stays Rust and calls it"
     },
     {
       "id": "strata.kernel.state.TenantState.record",
       "rust": "state::TenantState::record",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
-    },
-    {
-      "id": "strata.kernel.state.TenantState.record_count",
-      "rust": "state::TenantState::record_count",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
     },
     {
       "id": "strata.kernel.summary.Declared.key",
       "rust": "summary::Declared::key",
       "class": "called-by-rust",
-      "reason": "summary::contribute stays Rust and calls it"
+      "reason": "summary::contribute stays Rust and calls it (used through summary::maintain)"
     },
     {
       "id": "strata.kernel.summary.Recount.add",
@@ -3119,12 +3156,6 @@
       "reason": "parameter 1: the type strata.kernel.summary.Recount is not convertible"
     },
     {
-      "id": "strata.kernel.summary.answer",
-      "rust": "summary::answer",
-      "class": "called-by-rust",
-      "reason": "summary_check::Verify::compare stays Rust and calls it"
-    },
-    {
       "id": "strata.kernel.summary.apply",
       "rust": "summary::apply",
       "class": "called-by-rust",
@@ -3146,7 +3177,7 @@
       "id": "strata.kernel.summary.eligibility",
       "rust": "summary::eligibility",
       "class": "called-by-rust",
-      "reason": "summary::plan stays Rust and calls it"
+      "reason": "summary::maintain stays Rust and calls it"
     },
     {
       "id": "strata.kernel.summary.group_id",
@@ -3161,22 +3192,16 @@
       "reason": "summary::Recount::add stays Rust and calls it"
     },
     {
-      "id": "strata.kernel.summary.in_audience",
-      "rust": "summary::in_audience",
-      "class": "called-by-rust",
-      "reason": "summary::plan stays Rust and calls it"
-    },
-    {
       "id": "strata.kernel.summary.key",
       "rust": "summary::key",
       "class": "called-by-rust",
-      "reason": "summary_check::Verify::values stays Rust and calls it"
+      "reason": "summary::Declared::key stays Rust and calls it"
     },
     {
       "id": "strata.kernel.summary.maintain",
       "rust": "summary::maintain",
       "class": "called-by-rust",
-      "reason": "transition::decide_intent stays Rust and calls it"
+      "reason": "transition::decide_intent stays Rust and calls it (used through transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.summary.merge",
@@ -3185,22 +3210,10 @@
       "reason": "summary::apply stays Rust and calls it"
     },
     {
-      "id": "strata.kernel.summary.plan",
-      "rust": "summary::plan",
-      "class": "called-by-rust",
-      "reason": "query_plan::resolve stays Rust and calls it"
-    },
-    {
       "id": "strata.kernel.summary.rebuild_op",
       "rust": "summary::rebuild_op",
       "class": "called-by-rust",
       "reason": "summary::maintain stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.summary.schema_change_needs",
-      "rust": "summary::schema_change_needs",
-      "class": "called-by-rust",
-      "reason": "transition::needs stays Rust and calls it"
     },
     {
       "id": "strata.kernel.summary.served_groups",
@@ -3209,16 +3222,10 @@
       "reason": "summary_check::Verify::compare stays Rust and calls it"
     },
     {
-      "id": "strata.kernel.summary.served_key",
-      "rust": "summary::served_key",
-      "class": "called-by-rust",
-      "reason": "summary::plan stays Rust and calls it"
-    },
-    {
       "id": "strata.kernel.summary.value_of",
       "rust": "summary::value_of",
       "class": "called-by-rust",
-      "reason": "summary::result_of stays Rust and calls it"
+      "reason": "summary::result_of stays Rust and calls it (used through summary::served_groups)"
     },
     {
       "id": "strata.kernel.summary_check.Verify.add",
@@ -3242,7 +3249,7 @@
       "id": "strata.kernel.templates.apply",
       "rust": "templates::apply",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
     },
     {
       "id": "strata.kernel.templates.list",
@@ -3266,55 +3273,49 @@
       "id": "strata.kernel.transition.apply_delta",
       "rust": "transition::apply_delta",
       "class": "called-by-rust",
-      "reason": "triggers::after_decision stays Rust and calls it"
+      "reason": "world::World::step stays Rust and calls it"
     },
     {
       "id": "strata.kernel.transition.assess_changes",
       "rust": "transition::assess_changes",
       "class": "called-by-rust",
-      "reason": "transition::change_schema stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.transition.needs",
-      "rust": "transition::needs",
-      "class": "called-by-rust",
-      "reason": "search::decide_loaded stays Rust and calls it"
+      "reason": "transition::change_schema stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.transition.plan_migration",
       "rust": "transition::plan_migration",
-      "class": "called-by-rust",
-      "reason": "transition::change_schema stays Rust and calls it"
+      "class": "held",
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as normalise::normalised: its Noema code reaches std.str.nfc, quadratic in the length of a text"
     },
     {
       "id": "strata.kernel.transition.transition",
       "rust": "transition::transition",
-      "class": "called-by-rust",
-      "reason": "schema::TenantSchema::problems stays Rust and calls it"
+      "class": "held",
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as normalise::normalised: its Noema code reaches std.str.nfc, quadratic in the length of a text"
     },
     {
       "id": "strata.kernel.transition.transition_pinned",
       "rust": "transition::transition_pinned",
-      "class": "called-by-rust",
-      "reason": "transition::transition stays Rust and calls it"
+      "class": "held",
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as normalise::normalised: its Noema code reaches std.str.nfc, quadratic in the length of a text"
     },
     {
       "id": "strata.kernel.triggers.after_decision",
       "rust": "triggers::after_decision",
       "class": "called-by-rust",
-      "reason": "transition::decide_unguarded stays Rust and calls it"
+      "reason": "transition::decide_unguarded stays Rust and calls it (used through transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.triggers.event_params",
       "rust": "triggers::event_params",
       "class": "called-by-rust",
-      "reason": "triggers::decide stays Rust and calls it"
+      "reason": "triggers::decide stays Rust and calls it (used through triggers::after_decision)"
     },
     {
       "id": "strata.kernel.triggers.lost_authority",
       "rust": "triggers::lost_authority",
       "class": "called-by-rust",
-      "reason": "triggers::suspend_lost stays Rust and calls it"
+      "reason": "triggers::suspend_lost stays Rust and calls it (used through triggers::after_decision)"
     },
     {
       "id": "strata.kernel.triggers.matches",
@@ -3326,73 +3327,73 @@
       "id": "strata.kernel.triggers.stamp_definitions",
       "rust": "triggers::stamp_definitions",
       "class": "called-by-rust",
-      "reason": "transition::change_schema stays Rust and calls it"
+      "reason": "transition::change_schema stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.types.FieldType.admits",
       "rust": "types::FieldType::admits",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.types.FieldType.name",
       "rust": "types::FieldType::name",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.types.FieldType.ref_target",
       "rust": "types::FieldType::ref_target",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.types.Value.as_str",
       "rust": "types::Value::as_str",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.types.Value.is_null",
       "rust": "types::Value::is_null",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.types.Value.kind",
       "rust": "types::Value::kind",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
       "id": "strata.kernel.types.owner_role",
       "rust": "types::owner_role",
       "class": "called-by-rust",
-      "reason": "schema::TenantSchema::problems stays Rust and calls it"
+      "reason": "transition::require_owner_role_kept stays Rust and calls it (used through transition::change_schema <- transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.types.public_role",
       "rust": "types::public_role",
       "class": "called-by-rust",
-      "reason": "schema::TenantSchema::problems stays Rust and calls it"
+      "reason": "transition::team_role stays Rust and calls it (used through transition::decide_unguarded <- transition::decide_intent <- transition::transition_pinned)"
     },
     {
       "id": "strata.kernel.types.refs_in",
       "rust": "types::refs_in",
       "class": "called-by-rust",
-      "reason": "transition::field_needs stays Rust and calls it"
+      "reason": "rules::validate_record stays Rust and calls it"
     },
     {
       "id": "strata.kernel.ui.apply",
       "rust": "ui::apply",
       "class": "called-by-rust",
-      "reason": "transition::apply_change stays Rust and calls it"
+      "reason": "transition::apply_change stays Rust and calls it (used through transition::plan_migration)"
     },
     {
       "id": "strata.kernel.ui.display_applies",
       "rust": "ui::display_applies",
       "class": "called-by-rust",
-      "reason": "ui::presentation_problems stays Rust and calls it"
+      "reason": "ui::presentation_problems stays Rust and calls it (used through ui::problems)"
     },
     {
       "id": "strata.kernel.ui.element",
@@ -3410,7 +3411,7 @@
       "id": "strata.kernel.ui.is_name",
       "rust": "ui::is_name",
       "class": "called-by-rust",
-      "reason": "ui::screen_problems stays Rust and calls it"
+      "reason": "ui::screen_problems stays Rust and calls it (used through ui::problems)"
     },
     {
       "id": "strata.kernel.ui.presentation_of",
@@ -3428,49 +3429,49 @@
       "id": "strata.kernel.ui.route_params",
       "rust": "ui::route_params",
       "class": "called-by-rust",
-      "reason": "ui::screen_problems stays Rust and calls it"
+      "reason": "ui::screen_problems stays Rust and calls it (used through ui::problems)"
     },
     {
       "id": "strata.kernel.world.SnapshotSource.candidates",
       "rust": "world::SnapshotSource::candidates",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "type",
+      "reason": "parameter 1: the type strata.kernel.world.SnapshotSource is not convertible"
     },
     {
       "id": "strata.kernel.world.SnapshotSource.domain",
       "rust": "world::SnapshotSource::domain",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "type",
+      "reason": "parameter 1: the type strata.kernel.world.SnapshotSource is not convertible"
     },
     {
       "id": "strata.kernel.world.SnapshotSource.load",
       "rust": "world::SnapshotSource::load",
-      "class": "trait-impl",
-      "reason": "a trait's method (called through the trait)"
+      "class": "type",
+      "reason": "parameter 1: the type strata.kernel.world.SnapshotSource is not convertible"
     },
     {
       "id": "strata.kernel.world.World.read",
       "rust": "world::World::read",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): reaches the index read (Reader.index), which overflows a 2 MiB thread at opt-level 0"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing: reaches the index read and the scan sort, measured 278 to 417 s per query_plan test and alloc.total on a 10001-record scan"
     },
     {
       "id": "strata.kernel.world.World.search",
       "rust": "world::World::search",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): reaches the index read (Reader.index), which overflows a 2 MiB thread at opt-level 0"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing: reaches the index read and the scan sort, measured 278 to 417 s per query_plan test and alloc.total on a 10001-record scan"
     },
     {
       "id": "strata.kernel.world.World.state",
       "rust": "world::World::state",
       "class": "called-by-rust",
-      "reason": "world::World::search stays Rust and calls it"
+      "reason": "world::World::step stays Rust and calls it"
     },
     {
       "id": "strata.kernel.world.World.step",
       "rust": "world::World::step",
-      "class": "called-by-rust",
-      "reason": "operations::invoke stays Rust and calls it"
+      "class": "held",
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as normalise::normalised: its Noema code reaches std.str.nfc, quadratic in the length of a text"
     }
   ],
   "types": {
@@ -3479,7 +3480,8 @@
     "strata.kernel.operations.PreflightBudget": "the field `remaining` is private to its module",
     "strata.kernel.rules.Subject": "a Rust type with a lifetime (it borrows)",
     "strata.kernel.summary.Recount": "the field `d` is private to its module",
-    "strata.kernel.summary_check.Verify": "the field `query` is private to its module"
+    "strata.kernel.summary_check.Verify": "the field `query` is private to its module",
+    "strata.kernel.world.SnapshotSource": "the type is private to its module"
   },
   "planted": [
     {

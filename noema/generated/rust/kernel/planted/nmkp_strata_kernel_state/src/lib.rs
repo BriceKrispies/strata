@@ -3,6 +3,7 @@
 use std::sync::Arc;
 use nmkp_rt::*;
 use nmkp_std::*;
+use nmkp_std_array::*;
 use nmkp_std_cmp::*;
 use nmkp_std_eq::*;
 use nmkp_std_set::*;

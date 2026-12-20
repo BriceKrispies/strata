@@ -24,7 +24,7 @@
 use crate::aggregates::{self, walk};
 use crate::expr::{self, Env, Expr};
 use crate::intent::{Check, CheckExt, Context, DomainError, DomainErrorExt, ErrorKind};
-use crate::rules::{insufficient, roles_of, Lookup};
+use crate::rules::{insufficient, Lookup};
 use crate::schema::{
     Action, FieldType, Grant, ObjectAction, Resource, TenantSchema, TenantSchemaExt,
 };
@@ -553,8 +553,13 @@ pub fn eligibility(schema: &TenantSchema, d: &Declared<'_>) -> Result<(), String
 /// Whether a reader is one the summary is served to: the owner, or a holder of a role of its
 /// audience. The system reads records by the policies like any reader, so it is not served one.
 pub fn in_audience(tenant: &TenantState, decl: &SummaryDecl, principal: &Principal) -> bool {
-    let roles = roles_of(tenant, principal);
-    roles.contains(&owner_role()) || decl.audience.iter().any(|role| roles.contains(role))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_summary__in_audience(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(decl),
+            crate::nm_bridge::to(principal),
+        )
+    }))
 }
 
 /// Whether a reader may see the state of a summary and recount it: only a reader it is served to,
@@ -594,16 +599,14 @@ fn fingerprint(schema: &TenantSchema, d: &Declared<'_>) -> String {
 /// index is built in the change that defines it, D-7920); and the state of every summary, so the
 /// commit rebuilds one left not ready (SCL-024), asking for its type when it finds one.
 pub fn schema_change_needs(old: &TenantSchema, new: &TenantSchema, out: &mut BTreeSet<StateNeed>) {
-    let before = declared(old);
-    for (key, d) in declared(new) {
-        out.insert(StateNeed::Summary(key.clone()));
-        let same = before.get(&key).is_some_and(|o| {
-            fingerprint(old, o) == fingerprint(new, &d) && eligibility(old, o).is_ok()
-        });
-        if !same {
-            out.insert(StateNeed::AllOf(d.query.object.clone()));
-        }
-    }
+    let r = crate::nm_bridge::call(|| {
+        nmk_app::nm_export_summary__schema_change_needs(
+            crate::nm_bridge::to(old),
+            crate::nm_bridge::to(new),
+            crate::nm_bridge::to(out),
+        )
+    });
+    *out = crate::nm_bridge::of(&r);
 }
 
 /// The summary computed in a schema-change commit from the records of its type as the commit leaves
@@ -869,16 +872,12 @@ pub fn merge_group(held: Option<&SummaryGroup>, change: &SummaryGroup) -> Option
 /// The summary a request would be served from: a maintained aggregate asked with no parameters and
 /// no filter.
 pub fn served_key(schema: &TenantSchema, request: &AggregateRequest) -> Option<String> {
-    let def = schema.queries.get(&request.query)?;
-    let agg = def
-        .aggregates
-        .as_deref()
-        .unwrap_or_default()
-        .iter()
-        .find(|a| a.id == request.aggregate)?;
-    agg.maintained.as_ref()?;
-    (request.params.is_empty() && request.filter.is_empty())
-        .then(|| key(request.query.as_str(), request.aggregate.as_str()))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_summary__served_key(
+            crate::nm_bridge::to(schema),
+            crate::nm_bridge::to(request),
+        )
+    }))
 }
 
 /// The answer of a maintained aggregate from its summary, or `None` when it is not served from it:
@@ -890,22 +889,13 @@ pub fn answer(
     request: &AggregateRequest,
     ctx: &Context,
 ) -> Option<Result<AggregateResult, DomainError>> {
-    let tenant = state.tenant.as_deref()?;
-    let schema = &tenant.schema;
-    let key = served_key(schema, request)?;
-    let d = *declared(schema).get(&key)?;
-    if !in_audience(tenant, d.decl, &ctx.principal) || eligibility(schema, &d).is_err() {
-        return None;
-    }
-    let need = StateNeed::Summary(key.clone());
-    if !crate::state::CoverageExt::covers(&state.coverage, &need) {
-        return Some(Err(insufficient(need)));
-    }
-    let held = tenant.summaries.as_ref()?.get(&key)?;
-    if !held.ready || held.version > schema.version {
-        return None;
-    }
-    Some(result_of(schema, &d, held, tenant.revision))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_summary__answer(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(request),
+            crate::nm_bridge::to(ctx),
+        )
+    }))
 }
 
 /// The groups a ready summary is served as, by key: what [`answer`] serves its audience.
@@ -1105,65 +1095,11 @@ pub fn rebuild_op(key: &str, state: SummaryState) -> DeltaOp {
 /// How an aggregate request is answered, one line per step: from the summary, or from the records
 /// and why not from the summary. A seam for explain-query (ST-4), which states the plan in full.
 pub fn plan(state: &State, request: &AggregateRequest, ctx: &Context) -> Vec<String> {
-    let mut lines = Vec::new();
-    let Some(tenant) = state.tenant.as_deref() else {
-        return vec!["no such tenant".into()];
-    };
-    let schema = &tenant.schema;
-    let Some(def) = schema.queries.get(&request.query) else {
-        return vec![format!("no query {}", request.query)];
-    };
-    let declared_here = declared(schema);
-    let key = key(request.query.as_str(), request.aggregate.as_str());
-    match declared_here.get(&key) {
-        None => lines.push(format!("{key} is not a maintained summary")),
-        Some(d) => {
-            let held = tenant.summaries.as_ref().and_then(|s| s.get(&key));
-            let why_not = if served_key(schema, request).is_none() {
-                Some("the request has parameters or a filter".to_string())
-            } else if !in_audience(tenant, d.decl, &ctx.principal) {
-                Some("the reader holds no role of its audience".to_string())
-            } else if let Err(reason) = eligibility(schema, d) {
-                Some(format!("its audience is not eligible: {reason}"))
-            } else {
-                match held {
-                    None => Some("the store holds no state for it".to_string()),
-                    Some(h) if !h.ready => Some("it has no ready commit".to_string()),
-                    Some(_) => None,
-                }
-            };
-            match (why_not, held) {
-                (None, Some(h)) => {
-                    lines.push(format!(
-                        "read summary {key}: ready, built at schema version {}, {} groups",
-                        h.version.0,
-                        h.groups.len()
-                    ));
-                    lines.push("records read: 0".into());
-                    return lines;
-                }
-                (Some(why), _) => lines.push(format!("summary {key} not used: {why}")),
-                (None, None) => {}
-            }
-        }
-    }
-    match crate::query_plan::filter_access(schema, def, &request.params, Some(&ctx.principal)) {
-        crate::query_plan::FilterAccess::Values { field, values } => lines.push(format!(
-            "read the records the index of {field} holds for {} value(s)",
-            values.len()
-        )),
-        _ => {
-            lines.push(format!(
-                "scan {} in id order: one window of {} records",
-                def.object,
-                crate::limits::MAX_SCAN_RECORDS + 1
-            ));
-            lines.push(format!(
-                "refused with {} when the type holds more than {} records",
-                aggregates::SCAN_BOUND_EXCEEDED,
-                crate::limits::MAX_SCAN_RECORDS
-            ));
-        }
-    }
-    lines
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_summary__plan(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(request),
+            crate::nm_bridge::to(ctx),
+        )
+    }))
 }

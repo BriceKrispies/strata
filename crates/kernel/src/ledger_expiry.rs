@@ -187,11 +187,12 @@ pub fn due_accounts<'a>(
 
 /// The needs of an `ExpireLedger` intent: the due accounts, at most one batch.
 pub fn needs(unit: &LedgerUnit, cutoff: Timestamp) -> Vec<StateNeed> {
-    vec![StateNeed::Ledger(LedgerNeed::Expiring {
-        unit: unit.clone(),
-        cutoff: cutoff.0,
-        limit: EXPIRY_BATCH,
-    })]
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger_expiry__needs(
+            crate::nm_bridge::to(unit),
+            crate::nm_bridge::to(&cutoff),
+        )
+    }))
 }
 
 /// Who may decide the expiry of credits: the system, or a holder of `ledger-configure`.

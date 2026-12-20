@@ -433,62 +433,6 @@ pub(crate) enum FilterAccess {
     Values { field: FieldId, values: Vec<Value> },
 }
 
-/// How the query filter of `def` reaches its records. An equality or a list of values on an
-/// indexable field at the top level of the filter is answered by the record index; the first such
-/// condition is used, equalities before lists. Anything else, or a value the index cannot hold, is
-/// [`FilterAccess::Scan`]. The whole filter is still evaluated on each record it returns.
-pub(crate) fn filter_access(
-    schema: &TenantSchema,
-    def: &QueryDef,
-    params: &BTreeMap<String, Value>,
-    principal: Option<&Principal>,
-) -> FilterAccess {
-    let (Some(filter), Some(object)) = (&def.filter, schema.objects.get(&def.object)) else {
-        return FilterAccess::Scan;
-    };
-    let mut parts = Vec::new();
-    conjuncts(filter, &mut parts);
-    let atoms: Vec<(&str, Atom)> = parts.iter().filter_map(|p| atom_of(p, def)).collect();
-    let equalities = atoms.iter().filter(|(_, atom)| matches!(atom, Atom::Eq(_)));
-    let lists = atoms.iter().filter(|(_, atom)| matches!(atom, Atom::In(_)));
-    for (name, atom) in equalities.chain(lists) {
-        let Ok((field, _)) = indexable(object, name) else {
-            continue;
-        };
-        let items = match atom {
-            Atom::Eq(operand) => match operand_value(operand, params, principal) {
-                None => return FilterAccess::Unknown,
-                Some(value) => vec![value],
-            },
-            Atom::In(Probe::InList(items)) => items.clone(),
-            Atom::In(Probe::InParam(param)) => match params.get(param) {
-                Some(Value::List(items)) => items.clone(),
-                _ => Vec::new(),
-            },
-            Atom::In(_) | Atom::Bound(..) => continue,
-        };
-        let mut values = BTreeSet::new();
-        for item in items {
-            match item {
-                Value::Null => {}
-                Value::List(_) => return FilterAccess::Scan,
-                value if !keyable(&value) => return FilterAccess::Scan,
-                value => {
-                    values.insert(value);
-                }
-            }
-        }
-        if values.len() > MAX_IN_VALUES {
-            return FilterAccess::Scan;
-        }
-        return FilterAccess::Values {
-            field,
-            values: values.into_iter().collect(),
-        };
-    }
-    FilterAccess::Scan
-}
-
 /// Whether the pair index orders by `name`, or why not: `$created_at`, `$updated_at`, and an
 /// integer or time field an index may use (KRN-2920).
 fn orderable(object: &ObjectTypeDef, name: &str) -> Result<(), String> {
@@ -2156,15 +2100,12 @@ pub fn for_query(schema: &TenantSchema, def: &QueryDef, stats: &TypeStats) -> Ty
 /// The statistics of every indexable field of a query's object type, recounted from the records
 /// a complete snapshot holds of it.
 pub fn query_stats(state: &State, def: &QueryDef) -> TypeStats {
-    let Some(tenant) = state.tenant.as_deref() else {
-        return TypeStats::default();
-    };
-    let records: Vec<&Record> = tenant
-        .records
-        .get(&def.object)
-        .map(|by_id| by_id.values().map(|r| r.as_ref()).collect())
-        .unwrap_or_default();
-    for_query(&tenant.schema, def, &type_stats(records.iter().copied()))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_query_plan__query_stats(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(def),
+        )
+    }))
 }
 
 /// The plan that serves a read of a query: the choice of [`plan_with_stats`] among the sound plans
@@ -2305,61 +2246,14 @@ pub fn explain_query(
     principal: &Principal,
     kept: Option<&TypeStats>,
 ) -> Result<Explain, DomainError> {
-    if *principal != Principal::System {
-        return Err(DomainError::new(
-            ErrorKind::Unauthorized,
-            "explain-query is served to the system principal only",
-        ));
-    }
-    let tenant = state
-        .tenant
-        .as_deref()
-        .ok_or_else(|| DomainError::new(ErrorKind::TenantNotFound, "no such tenant"))?;
-    let schema = &tenant.schema;
-    let def = schema
-        .queries
-        .get(query)
-        .ok_or_else(|| DomainError::new(ErrorKind::UnknownQuery, format!("no query {query}")))?;
-    // The statistics the store keeps are what reads plan with; a recount when it keeps none.
-    let all = match kept {
-        Some(kept) => for_query(schema, def, kept),
-        None => query_stats(state, def),
-    };
-    let (records, stats) = (all.records, all.fields);
-    let default = plan_query(schema, def);
-    let chosen = chosen_plan(
-        schema,
-        def,
-        Some(&TypeStats {
-            records,
-            fields: stats.clone(),
-        }),
-    );
-    let sound = sound_plans(schema, def)
-        .iter()
-        .map(|plan| ExplainedPlan {
-            plan: describe(plan),
-            estimate: estimate(plan, &stats, records),
-        })
-        .collect();
-    Ok(Explain {
-        query: query.as_str().to_string(),
-        chosen: ExplainedPlan {
-            plan: describe(&chosen),
-            estimate: estimate(&chosen, &stats, records),
-        },
-        default: describe(&default),
-        sound,
-        scan_reason: match &default {
-            QueryPlan::Scan(why) => Some(why.clone()),
-            _ => None,
-        },
-        hint: default.is_scan().then(|| plan_hint(schema, def)),
-        stats: stats
-            .into_iter()
-            .map(|(field, stats)| (field.as_str().to_string(), stats))
-            .collect(),
-    })
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_query_plan__explain_query(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(query),
+            crate::nm_bridge::to(principal),
+            crate::nm_bridge::to(&kept),
+        )
+    }))
 }
 
 /// A plan as the slow-query log names it: its kind and the field it reads, never a value.

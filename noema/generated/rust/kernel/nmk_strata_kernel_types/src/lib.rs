@@ -8,8 +8,6 @@ use nmk_std_cmp::*;
 use nmk_std_eq::*;
 use nmk_std_set::*;
 use nmk_strata_types_1::*;
-use nmk_strata_types_2::*;
-use nmk_strata_types_3::*;
 
 pub fn k_strata_kernel_types_FieldType_admits_1f78a871(mut a0: Tstrata_types_FieldType) -> Arc<dyn Fn(Tstrata_types_Value) -> u8> {
 return { let __c0 = a0; (Arc::new(move |_a0: Tstrata_types_Value| -> u8 { k_strata_kernel_types_FieldType_admits_1f78a871_l_0(__c0.clone(), _a0) }) as Arc<dyn Fn(Tstrata_types_Value) -> u8>) };

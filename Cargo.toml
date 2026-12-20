@@ -214,6 +214,9 @@ debug = false
 [profile.dev.package.nmk_strata_kernel_agents_cyc_11]
 opt-level = 0
 debug = false
+[profile.dev.package.nmk_strata_kernel_agents_cyc_12]
+opt-level = 0
+debug = false
 [profile.dev.package.nmk_strata_kernel_agents_cyc_2]
 opt-level = 0
 debug = false

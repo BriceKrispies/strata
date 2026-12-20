@@ -30,6 +30,7 @@ use nmk_strata_kernel_agents_cyc_5::*;
 use nmk_strata_kernel_agents_cyc_6::*;
 use nmk_strata_kernel_agents_cyc_7::*;
 use nmk_strata_kernel_agents_cyc_8::*;
+use nmk_strata_kernel_agents_cyc_9::*;
 use nmk_strata_kernel_append_only::*;
 use nmk_strata_kernel_automation::*;
 use nmk_strata_kernel_debug_cyc_1::*;

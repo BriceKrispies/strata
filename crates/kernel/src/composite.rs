@@ -14,7 +14,6 @@
 //! are the Lean statement.
 
 use crate::intent::DomainError;
-use crate::query_plan::INDEX_KEY_BYTES;
 use crate::types::{FieldId, Value};
 
 /// The most fields a composite index holds.
@@ -26,7 +25,9 @@ pub const MAX_COMPOSITE_FIELDS: usize = 4;
 /// its only folds are full (`i̇`) and Turkic (`i`), neither simple. Pinned to a table, not to the
 /// platform's lowercase, so every store and every build fold alike.
 pub fn fold(s: &str) -> String {
-    s.chars().map(fold_char).collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_composite__fold(crate::nm_bridge::to(s))
+    }))
 }
 
 /// The simple case fold of one character.
@@ -38,61 +39,12 @@ pub fn fold_char(c: char) -> char {
     }
 }
 
-/// The order rank of a value's kind, as `Value`'s derived order ranks its variants.
-fn rank(value: &Value) -> u8 {
-    match value {
-        Value::Null => 0,
-        Value::Bool(_) => 1,
-        Value::Int(_) => 2,
-        Value::Str(_) => 3,
-        Value::Time(_) => 4,
-        Value::Ref(_) => 5,
-        Value::List(_) => 6,
-    }
-}
-
-/// Bytes with every 0x00 written as 0x00 0xFF and a 0x00 0x01 terminator, so that a shorter
-/// string orders before every longer one that extends it.
-fn escaped(bytes: &[u8], out: &mut Vec<u8>) {
-    for b in bytes {
-        out.push(*b);
-        if *b == 0 {
-            out.push(0xFF);
-        }
-    }
-    out.extend_from_slice(&[0x00, 0x01]);
-}
-
-fn signed(n: i64, out: &mut Vec<u8>) {
-    out.extend_from_slice(&((n as u64) ^ (1 << 63)).to_be_bytes());
-}
-
-fn component(value: &Value, out: &mut Vec<u8>) {
-    out.push(rank(value));
-    match value {
-        Value::Null => {}
-        Value::Bool(b) => out.push(u8::from(*b)),
-        Value::Int(n) | Value::Time(n) => signed(*n, out),
-        Value::Str(s) => escaped(fold(s).as_bytes(), out),
-        Value::Ref(id) => out.extend_from_slice(&id.0.to_be_bytes()),
-        Value::List(items) => {
-            for item in items {
-                out.push(1);
-                component(item, out);
-            }
-            out.push(0);
-        }
-    }
-}
-
 /// The key of a tuple of values, or `None` when it is longer than the key limit after folding:
 /// such a record keeps a marker row and is answered from the record.
 pub fn key(values: &[Value]) -> Option<Vec<u8>> {
-    let mut out = Vec::new();
-    for value in values {
-        component(value, &mut out);
-    }
-    (out.len() <= INDEX_KEY_BYTES).then_some(out)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_composite__key(crate::nm_bridge::to(values))
+    }))
 }
 
 /// A composite index declared by a query: its fields, leading equality fields first.

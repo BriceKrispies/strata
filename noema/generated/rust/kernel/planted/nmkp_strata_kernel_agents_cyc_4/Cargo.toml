@@ -46,6 +46,7 @@ nmkp_strata_kernel_limits = { path = "../nmkp_strata_kernel_limits" }
 nmkp_strata_kernel_model = { path = "../nmkp_strata_kernel_model" }
 nmkp_strata_kernel_normalise = { path = "../nmkp_strata_kernel_normalise" }
 nmkp_strata_kernel_products = { path = "../nmkp_strata_kernel_products" }
+nmkp_strata_kernel_query_plan = { path = "../nmkp_strata_kernel_query_plan" }
 nmkp_strata_kernel_search = { path = "../nmkp_strata_kernel_search" }
 nmkp_strata_kernel_segments = { path = "../nmkp_strata_kernel_segments" }
 nmkp_strata_kernel_state = { path = "../nmkp_strata_kernel_state" }

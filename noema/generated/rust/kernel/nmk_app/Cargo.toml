@@ -33,6 +33,7 @@ nmk_strata_kernel_activation = { path = "../nmk_strata_kernel_activation" }
 nmk_strata_kernel_agents_cyc_1 = { path = "../nmk_strata_kernel_agents_cyc_1" }
 nmk_strata_kernel_agents_cyc_10 = { path = "../nmk_strata_kernel_agents_cyc_10" }
 nmk_strata_kernel_agents_cyc_11 = { path = "../nmk_strata_kernel_agents_cyc_11" }
+nmk_strata_kernel_agents_cyc_12 = { path = "../nmk_strata_kernel_agents_cyc_12" }
 nmk_strata_kernel_agents_cyc_2 = { path = "../nmk_strata_kernel_agents_cyc_2" }
 nmk_strata_kernel_agents_cyc_3 = { path = "../nmk_strata_kernel_agents_cyc_3" }
 nmk_strata_kernel_agents_cyc_4 = { path = "../nmk_strata_kernel_agents_cyc_4" }

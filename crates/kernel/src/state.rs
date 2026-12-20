@@ -55,7 +55,9 @@ impl TenantStateExt for TenantState {
     }
 
     fn record_count(&self) -> usize {
-        self.records.values().map(BTreeMap::len).sum()
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_state__TenantState__record_count(crate::nm_bridge::to(self))
+        }))
     }
 }
 

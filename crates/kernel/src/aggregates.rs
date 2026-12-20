@@ -32,20 +32,16 @@
 //! The definition-time checks ([`problems`]) are run by `TenantSchemaExt::problems`, so a query or
 //! a view section that declares something this module refuses is refused when it is defined.
 
-use crate::expr::{self, Env, Expr};
-use crate::intent::{Check, CheckExt, Context, DomainError, DomainErrorExt, ErrorKind};
+use crate::expr::Expr;
+use crate::intent::{Context, DomainError};
 use crate::limits;
-use crate::query_plan::{filter_access, FilterAccess};
-use crate::read::visible_in;
-use crate::rules::{missing_error, roles_of, Lookup};
 use crate::schema::{Action, FieldType, ObjectTypeDef, Resource, TenantSchema};
-use crate::state::{Principal, Record, RecordExt, State, StateNeed};
+use crate::state::{State, StateNeed};
 use crate::types::{
-    AggregateDef, AggregateGroup, AggregateId, AggregateKind, AggregateRequest, AggregateResult,
-    ArgSource, FieldId, FieldTypeExt, ObjectTypeId, QueryDef, RecordId, Value, ValueExt, ValueMap,
+    AggregateDef, AggregateId, AggregateKind, AggregateRequest, AggregateResult, ArgSource,
+    FieldId, FieldTypeExt, ObjectTypeId, QueryDef,
 };
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::Arc;
 
 /// The rule a refusal names when an aggregate would examine more records than its bound (AGG-020).
 pub const SCAN_BOUND_EXCEEDED: &str = "scan-bound-exceeded";
@@ -68,187 +64,12 @@ pub(crate) fn declared_of(def: &QueryDef) -> &[FieldId] {
 /// its filter names (AGG-2326), or else one window of the object type of the query, the same window
 /// a scan of a named query loads. A request the kernel will refuse needs nothing.
 pub fn needs(schema: &TenantSchema, request: &AggregateRequest) -> Vec<StateNeed> {
-    let Some(def) = schema.queries.get(&request.query) else {
-        return Vec::new();
-    };
-    if !aggregates_of(def).iter().any(|a| a.id == request.aggregate) {
-        return Vec::new();
-    }
-    // A maintained aggregate is answered from its summary when it can be; `run` asks for the
-    // records when it cannot.
-    if let Some(key) = crate::summary::served_key(schema, request) {
-        return vec![StateNeed::Summary(key)];
-    }
-    match filter_access(schema, def, &request.params, None) {
-        // The principal is named by the filter and not known yet: `run` asks for those records.
-        FilterAccess::Unknown => Vec::new(),
-        FilterAccess::Scan => vec![StateNeed::PageOf {
-            object: def.object.clone(),
-            after: None,
-            limit: limits::MAX_SCAN_RECORDS + 1,
-        }],
-        FilterAccess::Values { field, values } => values
-            .into_iter()
-            .map(|value| StateNeed::ByField {
-                object: def.object.clone(),
-                field: field.clone(),
-                value,
-            })
-            .collect(),
-    }
-}
-
-fn refusal(kind: ErrorKind, rule: &str, message: String) -> DomainError {
-    DomainError::new(kind, message.clone()).with(vec![Check::fail(rule, message)])
-}
-
-/// The value a record has in a field, or `None` when it has none or one the declared type of the
-/// field does not admit (a grandfathered value of the wrong type is left out, as a filter leaves
-/// out a record it cannot be evaluated on).
-fn value_in(
-    record: &Record,
-    field: Option<&FieldId>,
-    types: &BTreeMap<FieldId, FieldType>,
-) -> Option<Value> {
-    let field = field?;
-    let value = record.get(field);
-    if value.is_null() || !types.get(field)?.admits(value) {
-        return None;
-    }
-    Some(value.clone())
-}
-
-/// Whether a record's value matches a request filter value: equal, or, for a list field, holding
-/// it (the lookup by field of the storage contract).
-fn matches(have: &Value, want: &Value) -> bool {
-    match have {
-        Value::List(items) if !matches!(want, Value::List(_)) => items.contains(want),
-        other => other == want,
-    }
-}
-
-/// The value as plain JSON, for the rows of a top list.
-fn plain(value: &Value) -> serde_json::Value {
-    match value {
-        Value::Null => serde_json::Value::Null,
-        Value::Bool(b) => serde_json::json!(b),
-        Value::Int(i) => serde_json::json!(i),
-        Value::Str(s) => serde_json::json!(s),
-        Value::Time(t) => serde_json::json!(t),
-        Value::Ref(id) => serde_json::json!(id.0),
-        Value::List(items) => serde_json::Value::Array(items.iter().map(plain).collect()),
-    }
-}
-
-/// The key of a group: for each group field in order, the value (tagged `0`) or, for a record that
-/// has none, the tag `1`, which sorts after every value. So the records with no value come last.
-type GroupKey = Vec<(u8, Value)>;
-
-/// The value of the group field at `at` in a group key, `None` when the records of the group have
-/// none there.
-fn group_value(key: &[(u8, Value)], at: usize) -> Option<Value> {
-    key.get(at)
-        .filter(|(tag, _)| *tag == 0)
-        .map(|(_, value)| value.clone())
-}
-
-/// What one selected record contributes to an aggregate.
-struct Row {
-    id: RecordId,
-    /// The record's group keys: one, empty for an ungrouped aggregate, or one per parent of a
-    /// roll-up grouped by a list of references.
-    keys: Vec<GroupKey>,
-    /// The value of the field the aggregate reads, `None` for a record that has none.
-    value: Option<Value>,
-}
-
-/// The value of one group: the count, sum, minimum or maximum, and for a top list the rows.
-fn finish(
-    agg: &AggregateDef,
-    rows: &[&Row],
-) -> Result<(Option<Value>, Vec<ValueMap>), DomainError> {
-    match agg.kind {
-        AggregateKind::Count => Ok((Some(Value::Int(rows.len() as i64)), Vec::new())),
-        AggregateKind::Sum => {
-            // Summed exactly and narrowed once, so a sum that fits is never refused because of
-            // the order its parts were added in, and one that does not is never wrapped.
-            let mut total: i128 = 0;
-            for row in rows {
-                if let Some(Value::Int(n)) = &row.value {
-                    total = total.checked_add(i128::from(*n)).ok_or_else(|| {
-                        refusal(
-                            ErrorKind::LimitExceeded,
-                            SUM_OVERFLOW,
-                            "a sum does not fit the type of its field".to_string(),
-                        )
-                    })?;
-                }
-            }
-            let total = i64::try_from(total).map_err(|_| {
-                refusal(
-                    ErrorKind::LimitExceeded,
-                    SUM_OVERFLOW,
-                    format!("a sum of {total} does not fit the type of its field"),
-                )
-            })?;
-            Ok((Some(Value::Int(total)), Vec::new()))
-        }
-        AggregateKind::Average => {
-            // Summed exactly, then divided once: the integer part of the mean, toward zero, of the
-            // records that have a value. No record with a value, no mean.
-            let mut total: i128 = 0;
-            let mut count: i128 = 0;
-            for row in rows {
-                if let Some(Value::Int(n)) = &row.value {
-                    total += i128::from(*n);
-                    count += 1;
-                }
-            }
-            if count == 0 {
-                return Ok((None, Vec::new()));
-            }
-            let mean = i64::try_from(total / count).map_err(|_| {
-                refusal(
-                    ErrorKind::LimitExceeded,
-                    SUM_OVERFLOW,
-                    "an average does not fit the type of its field".to_string(),
-                )
-            })?;
-            Ok((Some(Value::Int(mean)), Vec::new()))
-        }
-        AggregateKind::Minimum => Ok((
-            rows.iter().filter_map(|r| r.value.as_ref()).min().cloned(),
-            Vec::new(),
-        )),
-        AggregateKind::Maximum => Ok((
-            rows.iter().filter_map(|r| r.value.as_ref()).max().cloned(),
-            Vec::new(),
-        )),
-        AggregateKind::Top => {
-            let mut ranked: Vec<(&Value, RecordId)> = rows
-                .iter()
-                .filter_map(|r| r.value.as_ref().map(|v| (v, r.id)))
-                .collect();
-            // Equal values come in ascending order of record id whichever way the values go.
-            ranked.sort_by(|(a, ia), (b, ib)| {
-                let ordering = a.cmp(b);
-                let ordering = if agg.descending {
-                    ordering.reverse()
-                } else {
-                    ordering
-                };
-                ordering.then(ia.cmp(ib))
-            });
-            ranked.truncate(agg.n.unwrap_or(1) as usize);
-            let listed = ranked
-                .into_iter()
-                .map(|(value, id)| {
-                    ValueMap(serde_json::json!({ "id": id.0, "value": plain(value) }).to_string())
-                })
-                .collect();
-            Ok((None, listed))
-        }
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_aggregates__needs(
+            crate::nm_bridge::to(schema),
+            crate::nm_bridge::to(request),
+        )
+    }))
 }
 
 /// Visit every node of an expression.
@@ -374,292 +195,23 @@ pub fn run(
     request: &AggregateRequest,
     ctx: &Context,
 ) -> Result<AggregateResult, DomainError> {
-    if state.tenant_id != ctx.tenant {
-        return Err(DomainError::new(
-            ErrorKind::TenantMismatch,
-            "snapshot is of another tenant",
-        ));
-    }
-    let tenant = state
-        .tenant
-        .as_deref()
-        .filter(|tenant| tenant.id == ctx.tenant)
-        .ok_or_else(|| DomainError::new(ErrorKind::TenantNotFound, "no such tenant"))?;
-    let lookup = Lookup {
-        tenant,
-        coverage: &state.coverage,
-    };
-    let schema = &tenant.schema;
-    let query = &request.query;
-    let def = schema
-        .queries
-        .get(query)
-        .ok_or_else(|| DomainError::new(ErrorKind::UnknownQuery, format!("no query {query}")))?;
-    let agg = aggregates_of(def)
-        .iter()
-        .find(|a| a.id == request.aggregate)
-        .ok_or_else(|| {
-            DomainError::new(
-                ErrorKind::UnknownQuery,
-                format!("query {query} declares no aggregate {}", request.aggregate),
+    #[cfg(feature = "planted-bugs")]
+    if crate::summary::key_bug_planted() {
+        return crate::nm_bridge::of(&crate::nm_bridge::planted::call(|| {
+            nmkp_app::nm_export_aggregates__run(
+                crate::nm_bridge::to(state),
+                crate::nm_bridge::to(request),
+                crate::nm_bridge::to(ctx),
             )
-        })?;
-    if let Some(extra) = request
-        .params
-        .keys()
-        .find(|name| !def.params.contains(*name))
-    {
-        return Err(DomainError::new(
-            ErrorKind::InvalidIntent,
-            format!("query {query} has no parameter {extra}"),
-        ));
+        }));
     }
-    let object = schema.objects.get(&def.object).ok_or_else(|| {
-        DomainError::new(
-            ErrorKind::UnknownObject,
-            format!("no object type {}", def.object),
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_aggregates__run(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(request),
+            crate::nm_bridge::to(ctx),
         )
-    })?;
-    let declared = declared_of(def);
-    for field in request.filter.keys() {
-        if !declared.contains(field) {
-            return Err(refusal(
-                ErrorKind::InvalidIntent,
-                &format!("aggregate-filter:{query}.{field}"),
-                format!("query {query} does not declare {field} as a field to filter on"),
-            ));
-        }
-    }
-    // D-8707: a maintained summary answers for the readers of its audience.
-    if let Some(answer) = crate::summary::answer(state, request, ctx) {
-        return answer;
-    }
-
-    // The fields the aggregate names: the one it reads, the ones it groups by and the filter's.
-    let mut named: BTreeSet<&FieldId> = request.filter.keys().collect();
-    named.extend(agg.field.iter());
-    named.extend(agg.group_by.iter());
-    named.extend(agg.group_by_second.iter());
-    let mut types = BTreeMap::new();
-    let mut rules: Vec<(&FieldId, &Expr)> = Vec::new();
-    for field in named {
-        let field_def = object.fields.get(field).ok_or_else(|| {
-            DomainError::new(
-                ErrorKind::UnknownField,
-                format!("{} has no field {field}", object.id),
-            )
-        })?;
-        types.insert(field.clone(), field_def.ty.clone());
-        if let Some(rule) = &field_def.read {
-            rules.push((field, rule));
-        }
-    }
-
-    // The records the filter may select: those the index holds for its values (AGG-2326), or else
-    // the window of the object type, which an unindexed filter has to be scanned through.
-    let candidates: Vec<&Arc<Record>> =
-        match filter_access(schema, def, &request.params, Some(&ctx.principal)) {
-            FilterAccess::Values { field, values } => {
-                let mut found = Vec::new();
-                for value in &values {
-                    found.extend(lookup.by_field(&def.object, &field, value)?);
-                }
-                if found.len() > limits::MAX_SCAN_RECORDS as usize {
-                    return Err(refusal(
-                        ErrorKind::LimitExceeded,
-                        SCAN_BOUND_EXCEEDED,
-                        format!(
-                        "aggregate {} of query {query} matches {} records through the index of \
-                         {field}, more than the scan window of {}",
-                        agg.id,
-                        found.len(),
-                        limits::MAX_SCAN_RECORDS
-                    ),
-                    ));
-                }
-                found.sort_by_key(|record| record.id);
-                found
-            }
-            // Unknown only without a principal, and `run` always has one.
-            FilterAccess::Scan | FilterAccess::Unknown => {
-                let window = lookup.page_of(&def.object, None, limits::MAX_SCAN_RECORDS + 1)?;
-                if window.len() > limits::MAX_SCAN_RECORDS as usize {
-                    return Err(refusal(
-                        ErrorKind::LimitExceeded,
-                        SCAN_BOUND_EXCEEDED,
-                        format!(
-                        "aggregate {} of query {query} reads {}, which holds more records than \
-                         the scan window of {}",
-                        agg.id,
-                        def.object,
-                        limits::MAX_SCAN_RECORDS
-                    ),
-                    ));
-                }
-                window
-            }
-        };
-    let bound = agg.scan_bound.min(limits::MAX_SCAN_RECORDS) as usize;
-
-    let roles = roles_of(tenant, &ctx.principal);
-    let no_params = BTreeMap::new();
-    let reads_everything = matches!(ctx.principal, Principal::System);
-    let mut selected: Vec<Arc<Record>> = Vec::new();
-    for record in candidates {
-        if !visible_in(lookup, &ctx.principal, record, ctx.now)? {
-            continue;
-        }
-        if let Some(filter) = &def.filter {
-            let env = Env {
-                record: Some(record),
-                old: Some(record),
-                new: Some(record),
-                params: &request.params,
-                now: ctx.now,
-                principal: &ctx.principal,
-                roles: &roles,
-                lookup: Some(lookup),
-            };
-            let outcome = expr::holds(filter, &env);
-            if outcome.is_err() {
-                if let Some(missing) = missing_error(filter, &env) {
-                    return Err(missing);
-                }
-            }
-            if !outcome.unwrap_or(false) {
-                continue;
-            }
-        }
-        if !request
-            .filter
-            .iter()
-            .all(|(field, want)| matches(record.get(field), want))
-        {
-            continue;
-        }
-        // The read rule of every field the aggregate names, whether or not the record holds a
-        // value in it: a record is left out for what the reader may not read, so no figure tells
-        // the reader which records hold a value there (AGG-017, D-5061).
-        if !reads_everything {
-            let env = Env {
-                record: Some(record),
-                old: Some(record),
-                new: Some(record),
-                params: &no_params,
-                now: ctx.now,
-                principal: &ctx.principal,
-                roles: &roles,
-                lookup: Some(lookup),
-            };
-            let mut shown_all = true;
-            for (_, rule) in &rules {
-                let shown = expr::holds(rule, &env);
-                if shown.is_err() {
-                    if let Some(missing) = missing_error(rule, &env) {
-                        return Err(missing);
-                    }
-                }
-                if !shown.unwrap_or(false) {
-                    shown_all = false;
-                    break;
-                }
-            }
-            if !shown_all {
-                continue;
-            }
-        }
-        selected.push(record.clone());
-    }
-    if selected.len() > bound {
-        return Err(refusal(
-            ErrorKind::LimitExceeded,
-            SCAN_BOUND_EXCEEDED,
-            format!(
-                "aggregate {} of query {query} would examine more than its scan bound of {bound} \
-                 records",
-                agg.id
-            ),
-        ));
-    }
-
-    let group_fields: Vec<&FieldId> = agg
-        .group_by
-        .iter()
-        .chain(agg.group_by_second.iter())
-        .collect();
-    let rows: Vec<Row> = selected
-        .iter()
-        .map(|record| Row {
-            id: record.id,
-            keys: crate::summary::group_keys(record, agg, &types)
-                .into_iter()
-                .map(|key| {
-                    key.into_iter()
-                        .map(|v| {
-                            if v.is_null() {
-                                (1, Value::Null)
-                            } else {
-                                (0, v)
-                            }
-                        })
-                        .collect()
-                })
-                .collect(),
-            value: value_in(record, agg.field.as_ref(), &types),
-        })
-        .collect();
-    let mut groups = Vec::new();
-    if group_fields.is_empty() {
-        // An ungrouped aggregate is one group, present when there are no records at all.
-        let every: Vec<&Row> = rows.iter().collect();
-        let (value, listed) = finish(agg, &every)?;
-        groups.push(AggregateGroup {
-            key: None,
-            key_second: None,
-            value,
-            rows: listed,
-        });
-    } else {
-        // Groups in ascending order of their values, the records with none last (D-5063). A group
-        // exists only when a record of the reader falls in it.
-        let mut keyed: BTreeMap<&GroupKey, Vec<&Row>> = BTreeMap::new();
-        for row in &rows {
-            for key in &row.keys {
-                keyed.entry(key).or_default().push(row);
-            }
-        }
-        for (key, members) in &keyed {
-            let (value, listed) = finish(agg, members)?;
-            groups.push(AggregateGroup {
-                key: group_value(key, 0),
-                key_second: group_value(key, 1),
-                value,
-                rows: listed,
-            });
-        }
-    }
-    if groups.len() > limits::MAX_AGGREGATE_GROUPS {
-        return Err(refusal(
-            ErrorKind::LimitExceeded,
-            GROUP_BOUND_EXCEEDED,
-            format!(
-                "aggregate {} of query {query} has {} groups, more than the maximum of {}",
-                agg.id,
-                groups.len(),
-                limits::MAX_AGGREGATE_GROUPS
-            ),
-        ));
-    }
-    Ok(AggregateResult {
-        query: query.clone(),
-        aggregate: agg.id.clone(),
-        groups,
-        scanned: selected.len() as u32,
-        depends_on: depends_on(schema, def, agg),
-        revision: tenant.revision,
-        schema_version: schema.version,
-        maintained: None,
-    })
+    }))
 }
 
 /// A maintained summary grouped by a list of references, one group per parent (SCL-027).
