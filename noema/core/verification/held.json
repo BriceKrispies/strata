@@ -1,6 +1,4 @@
 {
   "stopgap": "STOPGAP (docs/design/noema-swap-in.md, 'Held in Rust'): public functions that could swap but are held in Rust, because their emitted code, built unoptimised, fails where the Rust does not. Each entry names the flaw and its measurement. Remove an entry once Noema's emission fixes it; the skeleton refuses an entry that would not swap anyway, and one an earlier swap already replaced (its Rust body is gone).",
-  "held": {
-    "lean::outcome_lines": "fails with alloc.total (4 GiB) after about 25 s on the committed correspondence fixtures (verification_slow committed_fixtures_match_the_generator_and_the_kernel, an_always_scan_planner_is_caught_by_the_fixture): it joins the kept lines by appending each to the text so far (a Noema text is immutable, so every append copies the whole text: quadratic), and splits them into an array pushed inside a live state tuple (copied at every push)"
-  }
+  "held": {}
 }

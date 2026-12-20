@@ -7013,6 +7013,384 @@ return Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
 
 pub fn k_strata_verification_lean_operation_input_9e9e9466_u_kdc9d661e() -> Tstd_Option_ac72a09a { __nm_konst(3093152811799675638u64, "k_strata_verification_lean_operation_input_9e9e9466_u_kdc9d661e", k_strata_verification_lean_operation_input_9e9e9466_u_kdc9d661e__nm_init) }
 
+pub fn k_strata_verification_lean_outcome_lines_1b0bc1d1(mut a0: Arc<String>) -> Arc<String> {
+let mut x_0: Big = Big::default();
+let mut t_1: Big = Big::default();
+let mut x_2: Arc<Vec<Big>> = Arc::new(Vec::new());
+let mut t_3: Tstd_Tuple2_809a89e4 = Tstd_Tuple2_809a89e4::__nm_zero();
+let mut t_4: Tstd_Tuple2_809a89e4 = Tstd_Tuple2_809a89e4::__nm_zero();
+let mut t_5: Big = Big::default();
+let mut t_6: u64 = 0u64;
+let mut t_7: u64 = 0u64;
+let mut t_9: Big = Big::default();
+let mut t_10: u8 = 0u8;
+let mut t_11: Big = Big::default();
+let mut t_12: Big = Big::default();
+let mut t_13: u8 = 0u8;
+let mut t_14: Big = Big::default();
+let mut t_15: Big = Big::default();
+let mut t_16: u64 = 0u64;
+let mut t_17: Arc<String> = Arc::new(String::new());
+let mut t_18: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
+let mut t_19: Big = Big::default();
+let mut t_20: Big = Big::default();
+let mut r_21: Tstd_Tuple2_809a89e4 = Tstd_Tuple2_809a89e4::__nm_zero();
+let mut x_22: Tstd_Tuple2_809a89e4 = Tstd_Tuple2_809a89e4::__nm_zero();
+let mut t_23: Big = Big::default();
+let mut t_24: Big = Big::default();
+let mut t_25: u64 = 0u64;
+let mut t_26: Arc<String> = Arc::new(String::new());
+let mut x_27: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
+let mut x_28: Big = Big::default();
+let mut t_29: Big = Big::default();
+let mut t_30: Arc<Vec<Big>> = Arc::new(Vec::new());
+let mut t_31: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
+let mut t_32: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
+let mut t_33: Big = Big::default();
+let mut t_34: u64 = 0u64;
+let mut t_35: u64 = 0u64;
+let mut t_37: Big = Big::default();
+let mut t_38: Big = Big::default();
+let mut t_39: u8 = 0u8;
+let mut t_40: Big = Big::default();
+let mut t_41: Arc<String> = Arc::new(String::new());
+let mut t_42: Arc<String> = Arc::new(String::new());
+let mut t_43: u8 = 0u8;
+let mut t_44: Big = Big::default();
+let mut t_45: Arc<String> = Arc::new(String::new());
+let mut t_46: Big = Big::default();
+let mut t_47: Big = Big::default();
+let mut t_48: Arc<String> = Arc::new(String::new());
+let mut t_49: Big = Big::default();
+let mut t_50: Big = Big::default();
+let mut t_51: Big = Big::default();
+let mut t_52: Big = Big::default();
+let mut t_53: u64 = 0u64;
+let mut t_54: Big = Big::default();
+let mut r_55: Arc<String> = Arc::new(String::new());
+let mut t_56: Big = Big::default();
+let mut t_57: Arc<String> = Arc::new(String::new());
+let mut t_58: Arc<String> = Arc::new(String::new());
+let mut t_59: u8 = 0u8;
+let mut t_60: Big = Big::default();
+let mut t_61: Arc<String> = Arc::new(String::new());
+let mut r_62: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
+let mut r_63: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
+let mut x_64: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
+let mut t_65: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
+let mut t_66: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
+let mut t_67: Arc<String> = Arc::new(String::new());
+let mut t_68: u64 = 0u64;
+let mut t_69: u64 = 0u64;
+let mut t_71: Arc<String> = Arc::new(String::new());
+let mut t_72: u8 = 0u8;
+let mut t_73: Arc<String> = Arc::new(String::new());
+let mut t_74: u8 = 0u8;
+let mut t_75: u8 = 0u8;
+let mut t_76: Arc<String> = Arc::new(String::new());
+let mut t_77: u8 = 0u8;
+let mut t_78: u8 = 0u8;
+let mut t_79: Arc<String> = Arc::new(String::new());
+let mut t_80: u8 = 0u8;
+let mut t_81: u8 = 0u8;
+let mut r_82: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
+let mut t_83: Arc<String> = Arc::new(String::new());
+let mut t_84: Arc<String> = Arc::new(String::new());
+let mut t_85: Arc<String> = Arc::new(String::new());
+let mut t_86: u64 = 0u64;
+let mut t_87: u64 = 0u64;
+let mut t_89: Arc<String> = Arc::new(String::new());
+let mut t_90: Arc<String> = Arc::new(String::new());
+let mut x_91: Arc<String> = Arc::new(String::new());
+let mut t_92: Arc<String> = Arc::new(String::new());
+let mut t_93: u8 = 0u8;
+let mut t_94: Big = Big::default();
+let mut t_95: Big = Big::default();
+let mut t_96: Big = Big::default();
+let mut t_97: Big = Big::default();
+let mut t_98: Big = Big::default();
+let mut t_99: u64 = 0u64;
+let mut r_100: Arc<String> = Arc::new(String::new());
+let mut t_101: Arc<String> = Arc::new(String::new());
+x_0 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+t_1 = Big::S(0i64);
+x_2 = k_std_array_range_b5e8a0dd_u(t_1, x_0.clone());
+t_3 = k_strata_verification_lean_outcome_lines_1b0bc1d1_kcf281f6e();
+t_4 = t_3;
+t_6 = 0u64;
+t_7 = (x_2.len() as u64);
+'l_L_8: loop {
+__nm_tick("strata.verification.lean.outcome_lines");
+if ((((t_6) >= (t_7)) as u8)) != 0 {
+break 'l_L_8;
+} else {
+}
+t_5 = x_2[__nm_ix(t_6)].clone();
+t_9 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+if (((__nm_blt(t_5.clone(), Big::S(0i64))) | (__nm_ble(t_9, t_5.clone())))) != 0 {
+__nm_fail("strata.verification.lean.outcome_lines", &*{Arc::new(String::from("str.byteAt: index out of range"))});
+} else {
+}
+t_10 = __nm_sbat(&*{a0.clone()}, ((__nm_btos(t_5.clone())) as u64));
+t_11 = __nm_bofu(((t_10) as u128));
+t_12 = Big::S(10i64);
+t_13 = __nm_beq(t_11, t_12);
+if (t_13) != 0 {
+t_14 = __nm_bsub(t_5.clone(), t_4.f_1.clone());
+t_15 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+if (((__nm_blt(t_4.f_1.clone(), Big::S(0i64))) | (((__nm_blt(t_14.clone(), Big::S(0i64))) | (((__nm_blt(t_15.clone(), t_4.f_1.clone())) | (__nm_blt(__nm_bsub(t_15.clone(), t_4.f_1.clone()), t_14.clone())))))))) != 0 {
+__nm_fail("strata.verification.lean.outcome_lines", &*{Arc::new(String::from("str.slice: range out of bounds"))});
+} else {
+}
+t_16 = (((__nm_btos(t_4.f_1.clone())) as u64)).wrapping_add(((__nm_btos(t_14.clone())) as u64));
+if ((((((__nm_sbound(&*{a0.clone()}, ((__nm_btos(t_4.f_1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.clone()}, t_16)) == (0u8)) as u8)))) != 0 {
+__nm_fail("strata.verification.lean.outcome_lines", &*{Arc::new(String::from("str.slice: not on character boundaries"))});
+} else {
+}
+t_17 = __nm_sslice(&*{a0.clone()}, ((__nm_btos(t_4.f_1)) as u64), ((__nm_btos(t_14)) as u64));
+t_18 = { let mut __t = t_4.f_0; let __v = t_17; __nm_push("strata.verification.lean.outcome_lines", &mut __t, __v); __t };
+t_19 = Big::S(1i64);
+t_20 = __nm_badd(t_5, t_19);
+r_21 = Tstd_Tuple2_809a89e4 { f_0: t_18, f_1: t_20 };
+} else {
+r_21 = Tstd_Tuple2_809a89e4 { f_0: t_4.f_0, f_1: t_4.f_1 };
+}
+t_4 = r_21;
+t_6 = (t_6).wrapping_add(1u64);
+}
+x_22 = t_4;
+t_23 = __nm_bsub(x_0, x_22.f_1.clone());
+t_24 = __nm_bofu(((__nm_sblen(&*{a0.clone()})) as u128));
+if (((__nm_blt(x_22.f_1.clone(), Big::S(0i64))) | (((__nm_blt(t_23.clone(), Big::S(0i64))) | (((__nm_blt(t_24.clone(), x_22.f_1.clone())) | (__nm_blt(__nm_bsub(t_24.clone(), x_22.f_1.clone()), t_23.clone())))))))) != 0 {
+__nm_fail("strata.verification.lean.outcome_lines", &*{Arc::new(String::from("str.slice: range out of bounds"))});
+} else {
+}
+t_25 = (((__nm_btos(x_22.f_1.clone())) as u64)).wrapping_add(((__nm_btos(t_23.clone())) as u64));
+if ((((((__nm_sbound(&*{a0.clone()}, ((__nm_btos(x_22.f_1.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{a0.clone()}, t_25)) == (0u8)) as u8)))) != 0 {
+__nm_fail("strata.verification.lean.outcome_lines", &*{Arc::new(String::from("str.slice: not on character boundaries"))});
+} else {
+}
+t_26 = __nm_sslice(&*{a0}, ((__nm_btos(x_22.f_1)) as u64), ((__nm_btos(t_23)) as u64));
+x_27 = { let mut __t = x_22.f_0; let __v = t_26; __nm_push("strata.verification.lean.outcome_lines", &mut __t, __v); __t };
+x_28 = __nm_bofu((((x_27.len() as u64)) as u128));
+t_29 = Big::S(0i64);
+t_30 = k_std_array_range_b5e8a0dd_u(t_29, x_28.clone());
+t_31 = k_strata_verification_lean_outcome_lines_1b0bc1d1_k746b7977();
+t_32 = t_31;
+t_34 = 0u64;
+t_35 = (t_30.len() as u64);
+'l_L_36: loop {
+__nm_tick("strata.verification.lean.outcome_lines");
+if ((((t_34) >= (t_35)) as u8)) != 0 {
+break 'l_L_36;
+} else {
+}
+t_33 = t_30[__nm_ix(t_34)].clone();
+t_37 = Big::S(1i64);
+t_38 = __nm_bsub(x_28.clone(), t_37);
+t_39 = __nm_blt(t_33.clone(), t_38);
+if (t_39) != 0 {
+t_40 = __nm_bofu((((x_27.len() as u64)) as u128));
+if (((__nm_blt(t_33.clone(), Big::S(0i64))) | (__nm_ble(t_40, t_33.clone())))) != 0 {
+__nm_fail("strata.verification.lean.outcome_lines", &*{Arc::new(String::from("array: out of bounds"))});
+} else {
+}
+t_41 = x_27[__nm_ix(((__nm_btos(t_33.clone())) as u64))].clone();
+t_42 = k_strata_verification_lean_outcome_lines_1b0bc1d1_k2a972623();
+t_43 = k_std_str_ends_with_8b272ed6_u(t_41, t_42);
+if (t_43) != 0 {
+t_44 = __nm_bofu((((x_27.len() as u64)) as u128));
+if (((__nm_blt(t_33.clone(), Big::S(0i64))) | (__nm_ble(t_44, t_33.clone())))) != 0 {
+__nm_fail("strata.verification.lean.outcome_lines", &*{Arc::new(String::from("array: out of bounds"))});
+} else {
+}
+t_45 = x_27[__nm_ix(((__nm_btos(t_33.clone())) as u64))].clone();
+t_46 = Big::S(0i64);
+t_47 = __nm_bofu((((x_27.len() as u64)) as u128));
+if (((__nm_blt(t_33.clone(), Big::S(0i64))) | (__nm_ble(t_47, t_33.clone())))) != 0 {
+__nm_fail("strata.verification.lean.outcome_lines", &*{Arc::new(String::from("array: out of bounds"))});
+} else {
+}
+t_48 = x_27[__nm_ix(((__nm_btos(t_33)) as u64))].clone();
+t_49 = __nm_bofu(((__nm_sblen(&*{t_48})) as u128));
+t_50 = Big::S(1i64);
+t_51 = __nm_bsub(t_49, t_50);
+t_52 = __nm_bofu(((__nm_sblen(&*{t_45.clone()})) as u128));
+if (((__nm_blt(t_46.clone(), Big::S(0i64))) | (((__nm_blt(t_51.clone(), Big::S(0i64))) | (((__nm_blt(t_52.clone(), t_46.clone())) | (__nm_blt(__nm_bsub(t_52.clone(), t_46.clone()), t_51.clone())))))))) != 0 {
+__nm_fail("strata.verification.lean.outcome_lines", &*{Arc::new(String::from("str.slice: range out of bounds"))});
+} else {
+}
+t_53 = (((__nm_btos(t_46.clone())) as u64)).wrapping_add(((__nm_btos(t_51.clone())) as u64));
+if ((((((__nm_sbound(&*{t_45.clone()}, ((__nm_btos(t_46.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{t_45.clone()}, t_53)) == (0u8)) as u8)))) != 0 {
+__nm_fail("strata.verification.lean.outcome_lines", &*{Arc::new(String::from("str.slice: not on character boundaries"))});
+} else {
+}
+r_55 = __nm_sslice(&*{t_45}, ((__nm_btos(t_46)) as u64), ((__nm_btos(t_51)) as u64));
+} else {
+t_54 = __nm_bofu((((x_27.len() as u64)) as u128));
+if (((__nm_blt(t_33.clone(), Big::S(0i64))) | (__nm_ble(t_54, t_33.clone())))) != 0 {
+__nm_fail("strata.verification.lean.outcome_lines", &*{Arc::new(String::from("array: out of bounds"))});
+} else {
+}
+r_55 = x_27[__nm_ix(((__nm_btos(t_33)) as u64))].clone();
+}
+r_63 = { let mut __t = t_32; let __v = r_55; __nm_push("strata.verification.lean.outcome_lines", &mut __t, __v); __t };
+} else {
+t_56 = __nm_bofu((((x_27.len() as u64)) as u128));
+if (((__nm_blt(t_33.clone(), Big::S(0i64))) | (__nm_ble(t_56, t_33.clone())))) != 0 {
+__nm_fail("strata.verification.lean.outcome_lines", &*{Arc::new(String::from("array: out of bounds"))});
+} else {
+}
+t_57 = x_27[__nm_ix(((__nm_btos(t_33.clone())) as u64))].clone();
+t_58 = k_strata_verification_lean_outcome_lines_1b0bc1d1_k2ed78d00();
+t_59 = __nm_seq(&*{t_57}, &*{t_58});
+if (t_59) != 0 {
+r_62 = t_32;
+} else {
+t_60 = __nm_bofu((((x_27.len() as u64)) as u128));
+if (((__nm_blt(t_33.clone(), Big::S(0i64))) | (__nm_ble(t_60, t_33.clone())))) != 0 {
+__nm_fail("strata.verification.lean.outcome_lines", &*{Arc::new(String::from("array: out of bounds"))});
+} else {
+}
+t_61 = x_27[__nm_ix(((__nm_btos(t_33)) as u64))].clone();
+r_62 = { let mut __t = t_32; let __v = t_61; __nm_push("strata.verification.lean.outcome_lines", &mut __t, __v); __t };
+}
+r_63 = r_62;
+}
+t_32 = r_63;
+t_34 = (t_34).wrapping_add(1u64);
+}
+x_64 = t_32;
+t_65 = k_strata_verification_lean_outcome_lines_1b0bc1d1_k746b7977();
+t_66 = t_65;
+t_68 = 0u64;
+t_69 = (x_64.len() as u64);
+'l_L_70: loop {
+__nm_tick("strata.verification.lean.outcome_lines");
+if ((((t_68) >= (t_69)) as u8)) != 0 {
+break 'l_L_70;
+} else {
+}
+t_67 = x_64[__nm_ix(t_68)].clone();
+t_71 = k_strata_verification_lean_outcome_lines_1b0bc1d1_k5ec184d8();
+t_72 = k_std_str_starts_with_27c40306_u(t_67.clone(), t_71);
+t_73 = k_strata_verification_lean_outcome_lines_1b0bc1d1_ke0b406d7();
+t_74 = k_std_str_starts_with_27c40306_u(t_67.clone(), t_73);
+t_75 = ((t_72) | (t_74));
+t_76 = k_strata_verification_lean_outcome_lines_1b0bc1d1_k926159fd();
+t_77 = k_std_str_starts_with_27c40306_u(t_67.clone(), t_76);
+t_78 = ((t_75) | (t_77));
+t_79 = k_strata_verification_lean_outcome_lines_1b0bc1d1_kd027fc4e();
+t_80 = k_std_str_starts_with_27c40306_u(t_67.clone(), t_79);
+t_81 = ((t_78) | (t_80));
+if (t_81) != 0 {
+r_82 = t_66;
+} else {
+r_82 = { let mut __t = t_66; let __v = t_67; __nm_push("strata.verification.lean.outcome_lines", &mut __t, __v); __t };
+}
+t_66 = r_82;
+t_68 = (t_68).wrapping_add(1u64);
+}
+t_83 = k_strata_verification_lean_outcome_lines_1b0bc1d1_k2ed78d00();
+t_84 = t_83;
+t_86 = 0u64;
+t_87 = (t_66.len() as u64);
+'l_L_88: loop {
+__nm_tick("strata.verification.lean.outcome_lines");
+if ((((t_86) >= (t_87)) as u8)) != 0 {
+break 'l_L_88;
+} else {
+}
+t_85 = t_66[__nm_ix(t_86)].clone();
+t_89 = k_strata_verification_lean_outcome_lines_1b0bc1d1_k4d9ca766();
+t_90 = __nm_cat(t_89, &*{t_85});
+t_84 = __nm_cat(t_84, &*{t_90});
+t_86 = (t_86).wrapping_add(1u64);
+}
+x_91 = t_84;
+t_92 = k_strata_verification_lean_outcome_lines_1b0bc1d1_k2ed78d00();
+t_93 = __nm_seq(&*{x_91.clone()}, &*{t_92});
+if (t_93) != 0 {
+r_100 = k_strata_verification_lean_outcome_lines_1b0bc1d1_k2ed78d00();
+} else {
+t_94 = Big::S(1i64);
+t_95 = __nm_bofu(((__nm_sblen(&*{x_91.clone()})) as u128));
+t_96 = Big::S(1i64);
+t_97 = __nm_bsub(t_95, t_96);
+t_98 = __nm_bofu(((__nm_sblen(&*{x_91.clone()})) as u128));
+if (((__nm_blt(t_94.clone(), Big::S(0i64))) | (((__nm_blt(t_97.clone(), Big::S(0i64))) | (((__nm_blt(t_98.clone(), t_94.clone())) | (__nm_blt(__nm_bsub(t_98.clone(), t_94.clone()), t_97.clone())))))))) != 0 {
+__nm_fail("strata.verification.lean.outcome_lines", &*{Arc::new(String::from("str.slice: range out of bounds"))});
+} else {
+}
+t_99 = (((__nm_btos(t_94.clone())) as u64)).wrapping_add(((__nm_btos(t_97.clone())) as u64));
+if ((((((__nm_sbound(&*{x_91.clone()}, ((__nm_btos(t_94.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*{x_91.clone()}, t_99)) == (0u8)) as u8)))) != 0 {
+__nm_fail("strata.verification.lean.outcome_lines", &*{Arc::new(String::from("str.slice: not on character boundaries"))});
+} else {
+}
+r_100 = __nm_sslice(&*{x_91}, ((__nm_btos(t_94)) as u64), ((__nm_btos(t_97)) as u64));
+}
+t_101 = k_strata_verification_lean_outcome_lines_1b0bc1d1_k4d9ca766();
+return __nm_cat(r_100, &*{t_101});
+}
+
+fn k_strata_verification_lean_outcome_lines_1b0bc1d1_k2a972623__nm_init() -> Arc<String> {
+return Arc::new(String::from("\u{d}"));
+}
+
+pub fn k_strata_verification_lean_outcome_lines_1b0bc1d1_k2a972623() -> Arc<String> { __nm_konst(2831434130039181025u64, "k_strata_verification_lean_outcome_lines_1b0bc1d1_k2a972623", k_strata_verification_lean_outcome_lines_1b0bc1d1_k2a972623__nm_init) }
+
+fn k_strata_verification_lean_outcome_lines_1b0bc1d1_k2ed78d00__nm_init() -> Arc<String> {
+return Arc::new(String::new());
+}
+
+pub fn k_strata_verification_lean_outcome_lines_1b0bc1d1_k2ed78d00() -> Arc<String> { __nm_konst(4974381483527827564u64, "k_strata_verification_lean_outcome_lines_1b0bc1d1_k2ed78d00", k_strata_verification_lean_outcome_lines_1b0bc1d1_k2ed78d00__nm_init) }
+
+fn k_strata_verification_lean_outcome_lines_1b0bc1d1_k4d9ca766__nm_init() -> Arc<String> {
+return Arc::new(String::from("\u{a}"));
+}
+
+pub fn k_strata_verification_lean_outcome_lines_1b0bc1d1_k4d9ca766() -> Arc<String> { __nm_konst(3663673371583480178u64, "k_strata_verification_lean_outcome_lines_1b0bc1d1_k4d9ca766", k_strata_verification_lean_outcome_lines_1b0bc1d1_k4d9ca766__nm_init) }
+
+fn k_strata_verification_lean_outcome_lines_1b0bc1d1_k5ec184d8__nm_init() -> Arc<String> {
+return Arc::new(String::from("revision "));
+}
+
+pub fn k_strata_verification_lean_outcome_lines_1b0bc1d1_k5ec184d8() -> Arc<String> { __nm_konst(17874848808489380243u64, "k_strata_verification_lean_outcome_lines_1b0bc1d1_k5ec184d8", k_strata_verification_lean_outcome_lines_1b0bc1d1_k5ec184d8__nm_init) }
+
+fn k_strata_verification_lean_outcome_lines_1b0bc1d1_k746b7977__nm_init() -> Arc<Vec<Arc<String>>> {
+return Arc::new(Vec::<Arc<String>>::new());
+}
+
+pub fn k_strata_verification_lean_outcome_lines_1b0bc1d1_k746b7977() -> Arc<Vec<Arc<String>>> { __nm_konst(2885363060107098514u64, "k_strata_verification_lean_outcome_lines_1b0bc1d1_k746b7977", k_strata_verification_lean_outcome_lines_1b0bc1d1_k746b7977__nm_init) }
+
+fn k_strata_verification_lean_outcome_lines_1b0bc1d1_k926159fd__nm_init() -> Arc<String> {
+return Arc::new(String::from("segment-event "));
+}
+
+pub fn k_strata_verification_lean_outcome_lines_1b0bc1d1_k926159fd() -> Arc<String> { __nm_konst(11292545964676025958u64, "k_strata_verification_lean_outcome_lines_1b0bc1d1_k926159fd", k_strata_verification_lean_outcome_lines_1b0bc1d1_k926159fd__nm_init) }
+
+fn k_strata_verification_lean_outcome_lines_1b0bc1d1_kcf281f6e__nm_init() -> Tstd_Tuple2_809a89e4 {
+let mut t_0: Arc<Vec<Arc<String>>> = Arc::new(Vec::new());
+let mut t_1: Big = Big::default();
+t_0 = Arc::new(Vec::<Arc<String>>::new());
+t_1 = Big::S(0i64);
+return Tstd_Tuple2_809a89e4 { f_0: t_0, f_1: t_1 };
+}
+
+pub fn k_strata_verification_lean_outcome_lines_1b0bc1d1_kcf281f6e() -> Tstd_Tuple2_809a89e4 { __nm_konst(10929735201102434129u64, "k_strata_verification_lean_outcome_lines_1b0bc1d1_kcf281f6e", k_strata_verification_lean_outcome_lines_1b0bc1d1_kcf281f6e__nm_init) }
+
+fn k_strata_verification_lean_outcome_lines_1b0bc1d1_kd027fc4e__nm_init() -> Arc<String> {
+return Arc::new(String::from("effect "));
+}
+
+pub fn k_strata_verification_lean_outcome_lines_1b0bc1d1_kd027fc4e() -> Arc<String> { __nm_konst(4706831635326326218u64, "k_strata_verification_lean_outcome_lines_1b0bc1d1_kd027fc4e", k_strata_verification_lean_outcome_lines_1b0bc1d1_kd027fc4e__nm_init) }
+
+fn k_strata_verification_lean_outcome_lines_1b0bc1d1_ke0b406d7__nm_init() -> Arc<String> {
+return Arc::new(String::from("event "));
+}
+
+pub fn k_strata_verification_lean_outcome_lines_1b0bc1d1_ke0b406d7() -> Arc<String> { __nm_konst(2548679040918827559u64, "k_strata_verification_lean_outcome_lines_1b0bc1d1_ke0b406d7", k_strata_verification_lean_outcome_lines_1b0bc1d1_ke0b406d7__nm_init) }
+
 pub fn k_strata_verification_lean_part_4e1f474d(mut a0: u8) -> Tstrata_types_ObjectTypeId {
 let mut t_0: Arc<String> = Arc::new(String::new());
 let mut t_1: Tstrata_types_Result_7a93bc8b = Tstrata_types_Result_7a93bc8b::__nm_zero();

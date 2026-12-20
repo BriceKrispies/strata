@@ -4099,18 +4099,9 @@ fn event_text(event: &DomainEvent, changes: &[SchemaChange]) -> String {
 /// The lines of an output that are not the revision, event and effect lines of an accepted step. The
 /// committed `expected.txt` holds only these outcome lines.
 pub fn outcome_lines(output: &str) -> String {
-    let kept: Vec<&str> = output
-        .lines()
-        .filter(|line| {
-            !(line.starts_with("revision ")
-                || line.starts_with("event ")
-                || line.starts_with("segment-event ")
-                || line.starts_with("effect "))
-        })
-        .collect();
-    let mut text = kept.join("\n");
-    text.push('\n');
-    text
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmv_app::nm_export_lean__outcome_lines(crate::nm_bridge::to(output))
+    }))
 }
 
 /// The definition of field `n` as the tenant's schema holds it now. The kernel's `DefineField`

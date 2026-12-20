@@ -80,6 +80,10 @@ pub fn nm_export_lean__hand_written(mut a0: Arc<String>) -> Arc<String> {
 return k_strata_verification_lean_hand_written_ddfe6153(a0);
 }
 
+pub fn nm_export_lean__outcome_lines(mut a0: Arc<String>) -> Arc<String> {
+return k_strata_verification_lean_outcome_lines_1b0bc1d1(a0);
+}
+
 pub fn nm_export_lean__record_fixture(mut a0: u8) -> Arc<Vec<Tstd_Tuple2_8ea368e9>> {
 return k_strata_verification_lean_record_fixture_05bda5bb(a0);
 }

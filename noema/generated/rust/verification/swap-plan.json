@@ -94,6 +94,12 @@
       }
     },
     {
+      "id": "strata.verification.lean.outcome_lines",
+      "name": "lean__outcome_lines",
+      "rust": "lean::outcome_lines",
+      "file": "src/lean.rs"
+    },
+    {
       "id": "strata.verification.lean.record_fixture",
       "name": "lean__record_fixture",
       "rust": "lean::record_fixture",
@@ -244,12 +250,6 @@
       "rust": "lean::op_outcomes",
       "class": "generic",
       "reason": "the type parameter `S` is in the result: Noema exports monomorphic instances, and an unchanged signature offers no bound to dispatch on"
-    },
-    {
-      "id": "strata.verification.lean.outcome_lines",
-      "rust": "lean::outcome_lines",
-      "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): fails with alloc.total (4 GiB) after about 25 s on the committed correspondence fixtures (verification_slow committed_fixtures_match_the_generator_and_the_kernel, an_always_scan_planner_is_caught_by_the_fixture): it joins the kept lines by appending each to the text so far (a Noema text is immutable, so every append copies the whole text: quadratic), and splits them into an array pushed inside a live state tuple (copied at every push)"
     },
     {
       "id": "strata.verification.lean.parse_audit",
