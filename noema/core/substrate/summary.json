@@ -1,28 +1,26 @@
 {
   "crate": "crates/substrate",
-  "holes": 209,
+  "holes": 219,
   "holes_by_rule": {
     "alias-expanded": 5,
-    "bound-as-dictionary": 1,
+    "bound-as-dictionary": 4,
     "display-as-str": 3,
     "extension-trait-as-functions": 3,
-    "fn-trait-as-arrow": 4,
-    "fnmut-as-state": 1,
+    "fn-trait-as-arrow": 6,
+    "fnmut-as-state": 9,
     "into-string-as-str": 7,
-    "loop-as-recursion": 42,
+    "loop-as-recursion": 46,
     "match-as-equations": 12,
-    "mut-threading": 28,
+    "mut-threading": 31,
     "serialize-as-json": 1,
     "std-trait-as-functions": 2,
-    "usize-as-int": 8
+    "usize-as-int": 9
   },
-  "layers": 25,
+  "layers": 27,
   "module_prefix": "strata.substrate",
   "modules": 13,
-  "refusals": 111,
+  "refusals": 101,
   "refusals_by_class": {
-    "fnmut": 8,
-    "mut-ref-nested": 2,
     "no-debug": 38,
     "no-json": 63
   },

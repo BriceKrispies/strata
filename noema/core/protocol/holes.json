@@ -110,7 +110,7 @@
     "module": "log",
     "rules": [],
     "rust": "log::Logger::log",
-    "scc": 762
+    "scc": 763
   },
   {
     "blocked_by": [
@@ -130,7 +130,7 @@
     "module": "log",
     "rules": [],
     "rust": "log::Logger::error",
-    "scc": 824
+    "scc": 825
   },
   {
     "blocked_by": [
@@ -150,7 +150,7 @@
     "module": "log",
     "rules": [],
     "rust": "log::Logger::info",
-    "scc": 825
+    "scc": 826
   },
   {
     "blocked_by": [
@@ -170,7 +170,7 @@
     "module": "log",
     "rules": [],
     "rust": "log::Logger::warn",
-    "scc": 826
+    "scc": 827
   },
   {
     "deps": [
@@ -187,7 +187,7 @@
     "module": "api",
     "rules": [],
     "rust": "api::valid_idempotency_key",
-    "scc": 912
+    "scc": 914
   },
   {
     "deps": [
@@ -197,7 +197,8 @@
       "strata.kernel.search.run",
       "strata.kernel.segment_flow.detail",
       "strata.kernel.triggers.detail",
-      "strata.protocol.ws.MAX_FRAME"
+      "strata.protocol.ws.MAX_FRAME",
+      "strata.substrate.staged.run"
     ],
     "end_line": 206,
     "file": "crates/protocol/src/ws.rs",
@@ -208,6 +209,6 @@
     "module": "ws",
     "rules": [],
     "rust": "ws::parse_client",
-    "scc": 1184
+    "scc": 1190
   }
 ]

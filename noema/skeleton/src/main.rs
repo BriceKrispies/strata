@@ -805,34 +805,46 @@ impl<'a> Ctx<'a> {
     }
 
     /// The argument types and the result type of a `Fn*(A..) -> R` bound.
+    /// A closure type's arguments and result. An `&mut A` argument is threaded, as a function's
+    /// `&mut` parameter is (rule mut-threading): the closure takes `A` and returns its new value
+    /// after its own result, `Fn(&mut A, B) -> R` being `arrow(A, [], arrow(B, [], tuple(R, A)))`
+    /// (`A` alone when `R` is unit).
     fn fn_parts(&self, seg: &syn::PathSegment, sc: &Scope, rules: &mut BTreeSet<String>) -> Result<(Vec<String>, String), Refuse> {
         if let syn::PathArguments::Parenthesized(p) = &seg.arguments {
             let mut dom = Vec::new();
+            let mut threaded = Vec::new();
             for i in &p.inputs {
-                dom.push(self.map_ty(i, sc, rules)?);
+                match i {
+                    syn::Type::Reference(r) if r.mutability.is_some() => {
+                        let a = self.map_ty_owned(&r.elem, sc, rules)?;
+                        rules.insert("mut-threading".into());
+                        threaded.push(a.clone());
+                        dom.push(a);
+                    }
+                    _ => dom.push(self.map_ty(i, sc, rules)?),
+                }
             }
             let cod = match &p.output {
                 syn::ReturnType::Default => "unit".to_string(),
                 syn::ReturnType::Type(_, t) => self.map_ty(t, sc, rules)?,
             };
+            if threaded.is_empty() {
+                return Ok((dom, cod));
+            }
+            let mut parts = Vec::new();
+            if cod != "unit" {
+                parts.push(cod);
+            }
+            parts.extend(threaded);
+            let cod = if parts.len() == 1 { parts.pop().unwrap() } else { format!("tuple({})", parts.join(", ")) };
             return Ok((dom, cod));
         }
         Err(refuse("fn-trait", "a Fn bound without its signature"))
     }
 
     fn fn_arrow(&self, seg: &syn::PathSegment, sc: &Scope, rules: &mut BTreeSet<String>) -> Result<String, Refuse> {
-        if let syn::PathArguments::Parenthesized(p) = &seg.arguments {
-            let mut dom = Vec::new();
-            for i in &p.inputs {
-                dom.push(self.map_ty(i, sc, rules)?);
-            }
-            let cod = match &p.output {
-                syn::ReturnType::Default => "unit".to_string(),
-                syn::ReturnType::Type(_, t) => self.map_ty(t, sc, rules)?,
-            };
-            return Ok(curry(&dom, &cod));
-        }
-        Err(refuse("fn-trait", "a Fn bound without its signature"))
+        let (dom, cod) = self.fn_parts(seg, sc, rules)?;
+        Ok(curry(&dom, &cod))
     }
 
     fn map_path(&self, path: &syn::Path, sc: &Scope, rules: &mut BTreeSet<String>) -> Result<String, Refuse> {
@@ -1624,8 +1636,13 @@ fn fnmut_arg(ty: &syn::Type) -> Option<&syn::PathSegment> {
         syn::Type::Reference(r) if r.mutability.is_some() => &*r.elem,
         t => t,
     };
-    let syn::Type::ImplTrait(it) = ty else { return None };
-    it.bounds.iter().find_map(|b| match b {
+    // `impl FnMut(..)` or `dyn FnMut(..)` (behind the `&mut`): a closure the callee calls in turn.
+    let bounds = match ty {
+        syn::Type::ImplTrait(it) => &it.bounds,
+        syn::Type::TraitObject(to) => &to.bounds,
+        _ => return None,
+    };
+    bounds.iter().find_map(|b| match b {
         syn::TypeParamBound::Trait(t) => t.path.segments.last().filter(|s| s.ident == "FnMut"),
         _ => None,
     })

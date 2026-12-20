@@ -340,24 +340,6 @@
     "scc": 31
   },
   {
-    "blocked_by": [
-      "strata.substrate.product.parse_list"
-    ],
-    "deps": [],
-    "end_line": 799,
-    "file": "crates/substrate/src/product.rs",
-    "id": "strata.substrate.product.read_settings",
-    "kind": "fn",
-    "layer": 0,
-    "line": 792,
-    "module": "product",
-    "rules": [
-      "mut-threading"
-    ],
-    "rust": "product::read_settings",
-    "scc": 32
-  },
-  {
     "deps": [],
     "end_line": 1642,
     "file": "crates/substrate/src/product.rs",
@@ -368,7 +350,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::release_parts",
-    "scc": 33
+    "scc": 32
   },
   {
     "deps": [],
@@ -383,7 +365,7 @@
       "mut-threading"
     ],
     "rust": "project::People::handle",
-    "scc": 37
+    "scc": 36
   },
   {
     "deps": [],
@@ -396,7 +378,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::People::new",
-    "scc": 38
+    "scc": 37
   },
   {
     "deps": [],
@@ -427,7 +409,7 @@
       "loop-as-recursion"
     ],
     "rust": "project::groups_by_row",
-    "scc": 39
+    "scc": 38
   },
   {
     "deps": [],
@@ -440,7 +422,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::lookup_groups",
-    "scc": 40
+    "scc": 39
   },
   {
     "deps": [],
@@ -472,7 +454,7 @@
       "loop-as-recursion"
     ],
     "rust": "project::match_route",
-    "scc": 41
+    "scc": 40
   },
   {
     "deps": [],
@@ -485,7 +467,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::name_for_reader",
-    "scc": 42
+    "scc": 41
   },
   {
     "deps": [],
@@ -500,7 +482,7 @@
       "match-as-equations"
     ],
     "rust": "project::principal_value",
-    "scc": 43
+    "scc": 42
   },
   {
     "deps": [],
@@ -513,7 +495,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::project_aggregate",
-    "scc": 44
+    "scc": 43
   },
   {
     "deps": [],
@@ -526,7 +508,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::section_order",
-    "scc": 45
+    "scc": 44
   },
   {
     "deps": [],
@@ -539,7 +521,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::view_reads_reader",
-    "scc": 46
+    "scc": 45
   },
   {
     "deps": [],
@@ -554,7 +536,7 @@
       "match-as-equations"
     ],
     "rust": "project::with_page",
-    "scc": 47
+    "scc": 46
   },
   {
     "deps": [],
@@ -569,6 +551,21 @@
       "match-as-equations"
     ],
     "rust": "staged::StagedError::bundle_error",
+    "scc": 48
+  },
+  {
+    "deps": [],
+    "end_line": 236,
+    "file": "crates/substrate/src/staged.rs",
+    "id": "strata.substrate.staged.check_remaining",
+    "kind": "fn",
+    "layer": 0,
+    "line": 212,
+    "module": "staged",
+    "rules": [
+      "fnmut-as-state"
+    ],
+    "rust": "staged::check_remaining",
     "scc": 49
   },
   {
@@ -1012,28 +1009,6 @@
     "scc": 482
   },
   {
-    "blocked_by": [
-      "strata.substrate.product.parse_list"
-    ],
-    "deps": [
-      "strata.kernel.products.ledger_limit_id",
-      "strata.substrate.product.read_settings"
-    ],
-    "end_line": 850,
-    "file": "crates/substrate/src/product.rs",
-    "id": "strata.substrate.product.read_declarations",
-    "kind": "fn",
-    "layer": 1,
-    "line": 812,
-    "module": "product",
-    "rules": [
-      "alias-expanded",
-      "mut-threading"
-    ],
-    "rust": "product::read_declarations",
-    "scc": 483
-  },
-  {
     "deps": [
       "strata.substrate.product.release_parts"
     ],
@@ -1060,7 +1035,7 @@
       "loop-as-recursion"
     ],
     "rust": "product::release_cmp",
-    "scc": 484
+    "scc": 483
   },
   {
     "deps": [
@@ -1075,7 +1050,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::removal_rank",
-    "scc": 485
+    "scc": 484
   },
   {
     "deps": [
@@ -1136,7 +1111,7 @@
       "loop-as-recursion"
     ],
     "rust": "product::residue_changes",
-    "scc": 486
+    "scc": 485
   },
   {
     "deps": [
@@ -1151,7 +1126,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::split_product_version",
-    "scc": 487
+    "scc": 486
   },
   {
     "deps": [
@@ -1168,7 +1143,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::decode_cursor",
-    "scc": 488
+    "scc": 487
   },
   {
     "deps": [
@@ -1183,7 +1158,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::view_capability",
-    "scc": 489
+    "scc": 488
   },
   {
     "deps": [
@@ -1198,7 +1173,7 @@
     "module": "proposal",
     "rules": [],
     "rust": "proposal::field_type",
-    "scc": 490
+    "scc": 489
   },
   {
     "deps": [
@@ -1214,7 +1189,7 @@
     "module": "proposal",
     "rules": [],
     "rust": "proposal::target",
-    "scc": 491
+    "scc": 490
   },
   {
     "deps": [
@@ -1229,6 +1204,43 @@
     "module": "staged",
     "rules": [],
     "rust": "staged::removal_rank",
+    "scc": 491
+  },
+  {
+    "deps": [
+      "strata.substrate.staged.check_remaining"
+    ],
+    "end_line": 208,
+    "file": "crates/substrate/src/staged.rs",
+    "id": "strata.substrate.staged.run",
+    "kind": "fn",
+    "layer": 1,
+    "line": 164,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "job",
+            "ty": "adt(strata.substrate.staged.StagedJob, [])"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "condition",
+          "?",
+          "return"
+        ],
+        "kind": "while",
+        "line": 176
+      }
+    ],
+    "module": "staged",
+    "rules": [
+      "fnmut-as-state",
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "staged::run",
     "scc": 492
   },
   {
@@ -1737,6 +1749,25 @@
   },
   {
     "deps": [
+      "strata.substrate.product.BundleError.invalid_bundle",
+      "strata.substrate.product.ProductChange.intent",
+      "strata.substrate.proposal.target"
+    ],
+    "end_line": 2358,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.run_planned",
+    "kind": "fn",
+    "layer": 2,
+    "line": 2311,
+    "module": "product",
+    "rules": [
+      "fnmut-as-state"
+    ],
+    "rust": "product::run_planned",
+    "scc": 661
+  },
+  {
+    "deps": [
       "strata.kernel.append_only.declared",
       "strata.kernel.erasure.declared",
       "strata.kernel.summary.declared"
@@ -1750,7 +1781,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::title_field",
-    "scc": 661
+    "scc": 662
   },
   {
     "deps": [
@@ -1767,7 +1798,7 @@
     "module": "proposal",
     "rules": [],
     "rust": "proposal::existing_field",
-    "scc": 662
+    "scc": 663
   },
   {
     "deps": [
@@ -1783,7 +1814,7 @@
     "module": "staged",
     "rules": [],
     "rust": "staged::removal_of",
-    "scc": 663
+    "scc": 664
   },
   {
     "deps": [
@@ -1805,7 +1836,7 @@
       "usize-as-int"
     ],
     "rust": "stages::candidate",
-    "scc": 664
+    "scc": 665
   },
   {
     "deps": [
@@ -1822,7 +1853,7 @@
       "mut-threading"
     ],
     "rust": "ui::Narrow::outcome",
-    "scc": 738
+    "scc": 739
   },
   {
     "deps": [
@@ -1839,7 +1870,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::lookup_shape",
-    "scc": 739
+    "scc": 740
   },
   {
     "deps": [
@@ -1859,7 +1890,7 @@
       "usize-as-int"
     ],
     "rust": "markdown::inline_words",
-    "scc": 740
+    "scc": 741
   },
   {
     "deps": [
@@ -1875,7 +1906,7 @@
     "module": "markdown",
     "rules": [],
     "rust": "markdown::parse_inlines",
-    "scc": 741
+    "scc": 742
   },
   {
     "deps": [
@@ -1893,7 +1924,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::OwnedEntity::exists_in",
-    "scc": 742
+    "scc": 743
   },
   {
     "deps": [
@@ -1932,7 +1963,7 @@
       "mut-threading"
     ],
     "rust": "product::read_event_kinds",
-    "scc": 743
+    "scc": 744
   },
   {
     "deps": [
@@ -1970,7 +2001,7 @@
       "loop-as-recursion"
     ],
     "rust": "project::included_refs",
-    "scc": 744
+    "scc": 745
   },
   {
     "deps": [
@@ -1987,7 +2018,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::title_of",
-    "scc": 745
+    "scc": 746
   },
   {
     "deps": [
@@ -2025,7 +2056,7 @@
       "loop-as-recursion"
     ],
     "rust": "proposal::parse",
-    "scc": 746
+    "scc": 747
   },
   {
     "deps": [
@@ -2046,7 +2077,7 @@
     "module": "proposal",
     "rules": [],
     "rust": "proposal::parse_line",
-    "scc": 746
+    "scc": 747
   },
   {
     "deps": [
@@ -2063,7 +2094,7 @@
     "module": "theme",
     "rules": [],
     "rust": "theme::record_theme",
-    "scc": 799
+    "scc": 800
   },
   {
     "deps": [
@@ -2083,7 +2114,7 @@
     "module": "theme",
     "rules": [],
     "rust": "theme::resolve",
-    "scc": 800
+    "scc": 801
   },
   {
     "deps": [
@@ -2103,7 +2134,7 @@
       "usize-as-int"
     ],
     "rust": "markdown::word_count",
-    "scc": 801
+    "scc": 802
   },
   {
     "deps": [
@@ -2123,7 +2154,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::removals",
-    "scc": 802
+    "scc": 803
   },
   {
     "deps": [
@@ -2141,7 +2172,7 @@
     "module": "subscribe",
     "rules": [],
     "rust": "subscribe::emitted_kinds",
-    "scc": 837
+    "scc": 838
   },
   {
     "deps": [
@@ -2161,7 +2192,26 @@
     "module": "product",
     "rules": [],
     "rust": "product::plan_remove",
-    "scc": 838
+    "scc": 839
+  },
+  {
+    "deps": [
+      "strata.substrate.product.plan_remove",
+      "strata.substrate.product.run_planned",
+      "strata.substrate.proposal.target"
+    ],
+    "end_line": 2393,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.remove_product",
+    "kind": "fn",
+    "layer": 6,
+    "line": 2385,
+    "module": "product",
+    "rules": [
+      "fnmut-as-state"
+    ],
+    "rust": "product::remove_product",
+    "scc": 857
   },
   {
     "deps": [
@@ -2178,7 +2228,7 @@
       "bound-as-dictionary"
     ],
     "rust": "subscribe::tidy",
-    "scc": 885
+    "scc": 887
   },
   {
     "deps": [
@@ -2277,7 +2327,7 @@
       "loop-as-recursion"
     ],
     "rust": "product::ProductBundle::definition_changes",
-    "scc": 886
+    "scc": 888
   },
   {
     "deps": [
@@ -2294,7 +2344,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::ProductBundle::entities",
-    "scc": 887
+    "scc": 889
   },
   {
     "deps": [
@@ -2318,7 +2368,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::ProductBundle::same_in",
-    "scc": 888
+    "scc": 890
   },
   {
     "deps": [
@@ -2354,7 +2404,7 @@
       "mut-threading"
     ],
     "rust": "product::snake_keys",
-    "scc": 889
+    "scc": 891
   },
   {
     "deps": [
@@ -2370,7 +2420,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::lookup_request",
-    "scc": 890
+    "scc": 892
   },
   {
     "deps": [
@@ -2435,7 +2485,7 @@
       "loop-as-recursion"
     ],
     "rust": "staged::abandon_plan",
-    "scc": 891
+    "scc": 893
   },
   {
     "deps": [
@@ -2600,7 +2650,7 @@
       "loop-as-recursion"
     ],
     "rust": "stages::plan_stages",
-    "scc": 892
+    "scc": 894
   },
   {
     "deps": [
@@ -2619,7 +2669,7 @@
       "extension-trait-as-functions"
     ],
     "rust": "subscribe::Selector::admits",
-    "scc": 930
+    "scc": 932
   },
   {
     "deps": [
@@ -2653,7 +2703,7 @@
       "loop-as-recursion"
     ],
     "rust": "product::ProductBundle::check_installable",
-    "scc": 931
+    "scc": 933
   },
   {
     "deps": [
@@ -2671,7 +2721,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::ProductBundle::schema_changes",
-    "scc": 932
+    "scc": 934
   },
   {
     "deps": [
@@ -2688,7 +2738,82 @@
     "module": "product",
     "rules": [],
     "rust": "product::SegmentChanges::removals",
-    "scc": 933
+    "scc": 935
+  },
+  {
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.summary.key",
+      "strata.substrate.product.BundleError.invalid_bundle",
+      "strata.substrate.product.snake_keys"
+    ],
+    "end_line": 710,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.parse_list",
+    "kind": "fn",
+    "layer": 10,
+    "line": 673,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?",
+          "return"
+        ],
+        "kind": "for",
+        "line": 694
+      }
+    ],
+    "module": "product",
+    "rules": [
+      "bound-as-dictionary",
+      "fn-trait-as-arrow",
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "product::parse_list",
+    "scc": 936
+  },
+  {
+    "deps": [
+      "strata.substrate.product.BundleError.invalid_bundle",
+      "strata.substrate.product.snake_keys"
+    ],
+    "end_line": 667,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.parse_map",
+    "kind": "fn",
+    "layer": 10,
+    "line": 637,
+    "loops": [
+      {
+        "carried": [],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?",
+          "return"
+        ],
+        "kind": "for",
+        "line": 655
+      }
+    ],
+    "module": "product",
+    "rules": [
+      "bound-as-dictionary",
+      "fn-trait-as-arrow",
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "product::parse_map",
+    "scc": 937
   },
   {
     "deps": [
@@ -2703,7 +2828,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::record_of",
-    "scc": 934
+    "scc": 938
   },
   {
     "deps": [
@@ -2742,7 +2867,7 @@
       "loop-as-recursion"
     ],
     "rust": "project::lookup_by_rows",
-    "scc": 935
+    "scc": 939
   },
   {
     "deps": [
@@ -2760,7 +2885,24 @@
     "module": "product",
     "rules": [],
     "rust": "product::check_platform",
-    "scc": 948
+    "scc": 952
+  },
+  {
+    "deps": [
+      "strata.substrate.product.parse_list"
+    ],
+    "end_line": 799,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.read_settings",
+    "kind": "fn",
+    "layer": 11,
+    "line": 792,
+    "module": "product",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "product::read_settings",
+    "scc": 953
   },
   {
     "deps": [
@@ -2777,7 +2919,27 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::Viewer::may_read_field",
-    "scc": 968
+    "scc": 973
+  },
+  {
+    "deps": [
+      "strata.kernel.products.ledger_limit_id",
+      "strata.substrate.product.parse_list",
+      "strata.substrate.product.read_settings"
+    ],
+    "end_line": 850,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.read_declarations",
+    "kind": "fn",
+    "layer": 12,
+    "line": 812,
+    "module": "product",
+    "rules": [
+      "alias-expanded",
+      "mut-threading"
+    ],
+    "rust": "product::read_declarations",
+    "scc": 974
   },
   {
     "deps": [
@@ -2792,7 +2954,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::Narrow::may_read_field",
-    "scc": 994
+    "scc": 1000
   },
   {
     "deps": [
@@ -2809,7 +2971,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::fingerprinted",
-    "scc": 995
+    "scc": 1001
   },
   {
     "deps": [
@@ -2842,7 +3004,7 @@
       "loop-as-recursion"
     ],
     "rust": "subscribe::admit",
-    "scc": 1020
+    "scc": 1026
   },
   {
     "deps": [
@@ -2858,7 +3020,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::Viewer::may_invoke",
-    "scc": 1021
+    "scc": 1027
   },
   {
     "deps": [
@@ -2877,7 +3039,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::Viewer::may_read",
-    "scc": 1022
+    "scc": 1028
   },
   {
     "deps": [
@@ -2893,7 +3055,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::operation_shape",
-    "scc": 1023
+    "scc": 1029
   },
   {
     "deps": [
@@ -2910,7 +3072,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::Narrow::may_read",
-    "scc": 1048
+    "scc": 1054
   },
   {
     "deps": [
@@ -2925,7 +3087,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::Viewer::may_query",
-    "scc": 1049
+    "scc": 1055
   },
   {
     "deps": [
@@ -2945,7 +3107,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::action_of",
-    "scc": 1050
+    "scc": 1056
   },
   {
     "deps": [
@@ -2965,7 +3127,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::form_of",
-    "scc": 1051
+    "scc": 1057
   },
   {
     "deps": [
@@ -2980,7 +3142,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::select_fields",
-    "scc": 1052
+    "scc": 1058
   },
   {
     "deps": [
@@ -2995,7 +3157,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::Narrow::may_query",
-    "scc": 1070
+    "scc": 1076
   },
   {
     "deps": [
@@ -3015,7 +3177,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::Narrow::message",
-    "scc": 1071
+    "scc": 1077
   },
   {
     "deps": [
@@ -3074,7 +3236,7 @@
       "loop-as-recursion"
     ],
     "rust": "ui::Viewer::kept",
-    "scc": 1072
+    "scc": 1078
   },
   {
     "deps": [
@@ -3090,7 +3252,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::type_name",
-    "scc": 1073
+    "scc": 1079
   },
   {
     "deps": [
@@ -3136,7 +3298,7 @@
       "loop-as-recursion"
     ],
     "rust": "ui::build",
-    "scc": 1085
+    "scc": 1091
   },
   {
     "deps": [
@@ -3158,7 +3320,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::object_shape",
-    "scc": 1086
+    "scc": 1092
   },
   {
     "deps": [
@@ -3176,7 +3338,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::screen_view_access",
-    "scc": 1087
+    "scc": 1093
   },
   {
     "deps": [
@@ -3242,7 +3404,7 @@
       "loop-as-recursion"
     ],
     "rust": "affordance::row_affordances",
-    "scc": 1088
+    "scc": 1094
   },
   {
     "deps": [
@@ -3257,7 +3419,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::definition",
-    "scc": 1092
+    "scc": 1098
   },
   {
     "deps": [
@@ -3273,7 +3435,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::definition_for",
-    "scc": 1093
+    "scc": 1099
   },
   {
     "deps": [
@@ -3291,7 +3453,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::section_shapes",
-    "scc": 1094
+    "scc": 1100
   },
   {
     "deps": [
@@ -3307,7 +3469,7 @@
     "module": "markdown",
     "rules": [],
     "rust": "markdown::parse",
-    "scc": 1095
+    "scc": 1101
   },
   {
     "deps": [
@@ -3427,7 +3589,7 @@
       "usize-as-int"
     ],
     "rust": "markdown::parse_at",
-    "scc": 1095
+    "scc": 1101
   },
   {
     "deps": [
@@ -3444,7 +3606,7 @@
     "module": "staged",
     "rules": [],
     "rust": "staged::start",
-    "scc": 1095
+    "scc": 1101
   },
   {
     "deps": [
@@ -3459,7 +3621,7 @@
     "module": "subscribe",
     "rules": [],
     "rust": "subscribe::notice",
-    "scc": 1095
+    "scc": 1101
   },
   {
     "deps": [
@@ -3481,26 +3643,7 @@
     "module": "subscribe",
     "rules": [],
     "rust": "subscribe::notice_with",
-    "scc": 1095
-  },
-  {
-    "blocked_by": [
-      "strata.substrate.bundle.install"
-    ],
-    "deps": [
-      "strata.kernel.operations.Run.step",
-      "strata.kernel.world.World.step"
-    ],
-    "end_line": 1000,
-    "file": "crates/substrate/src/bundle.rs",
-    "id": "strata.substrate.bundle.install_into",
-    "kind": "fn",
-    "layer": 19,
-    "line": 992,
-    "module": "bundle",
-    "rules": [],
-    "rust": "bundle::install_into",
-    "scc": 1096
+    "scc": 1101
   },
   {
     "deps": [
@@ -3517,7 +3660,7 @@
     "module": "bundle",
     "rules": [],
     "rust": "bundle::optional",
-    "scc": 1097
+    "scc": 1102
   },
   {
     "deps": [
@@ -3537,7 +3680,7 @@
     "module": "bundle",
     "rules": [],
     "rust": "bundle::parse_arg",
-    "scc": 1098
+    "scc": 1103
   },
   {
     "deps": [
@@ -3560,7 +3703,7 @@
       "fn-trait-as-arrow"
     ],
     "rust": "plain::coerce",
-    "scc": 1099
+    "scc": 1104
   },
   {
     "deps": [
@@ -3626,7 +3769,7 @@
       "loop-as-recursion"
     ],
     "rust": "product::ProductBundle::check_templates",
-    "scc": 1100
+    "scc": 1105
   },
   {
     "deps": [
@@ -3665,7 +3808,7 @@
       "mut-threading"
     ],
     "rust": "product::parse_role_permissions",
-    "scc": 1101
+    "scc": 1106
   },
   {
     "deps": [
@@ -3685,7 +3828,7 @@
       "mut-threading"
     ],
     "rust": "product::text_to_ast",
-    "scc": 1102
+    "scc": 1107
   },
   {
     "deps": [
@@ -3704,7 +3847,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::argument_values",
-    "scc": 1103
+    "scc": 1108
   },
   {
     "deps": [
@@ -3740,7 +3883,7 @@
       "match-as-equations"
     ],
     "rust": "project::encode_cursor",
-    "scc": 1104
+    "scc": 1109
   },
   {
     "deps": [
@@ -3755,7 +3898,35 @@
     "module": "project",
     "rules": [],
     "rust": "project::view_settings",
-    "scc": 1105
+    "scc": 1110
+  },
+  {
+    "deps": [
+      "strata.kernel.operations.plan",
+      "strata.kernel.search.plan",
+      "strata.kernel.summary.plan",
+      "strata.substrate.product.InstalledRecord.of",
+      "strata.substrate.product.run_planned",
+      "strata.substrate.proposal.target",
+      "strata.substrate.staged.DEFAULT_APPROVAL_PERIOD_MS",
+      "strata.substrate.staged.StagedError.bundle_error",
+      "strata.substrate.staged.run",
+      "strata.substrate.staged.start",
+      "strata.substrate.stages.plan_stages"
+    ],
+    "end_line": 546,
+    "file": "crates/substrate/src/staged.rs",
+    "id": "strata.substrate.staged.run_planned_staged",
+    "kind": "fn",
+    "layer": 19,
+    "line": 428,
+    "module": "staged",
+    "rules": [
+      "bound-as-dictionary",
+      "fnmut-as-state"
+    ],
+    "rust": "staged::run_planned_staged",
+    "scc": 1111
   },
   {
     "deps": [
@@ -3776,7 +3947,7 @@
       "extension-trait-as-functions"
     ],
     "rust": "subscribe::Selector::from_request",
-    "scc": 1152
+    "scc": 1158
   },
   {
     "deps": [
@@ -3791,7 +3962,7 @@
     "module": "subscribe",
     "rules": [],
     "rust": "subscribe::notice_in",
-    "scc": 1153
+    "scc": 1159
   },
   {
     "deps": [
@@ -3811,7 +3982,7 @@
     "module": "subscribe",
     "rules": [],
     "rust": "subscribe::segment_notice",
-    "scc": 1154
+    "scc": 1160
   },
   {
     "deps": [
@@ -3829,7 +4000,7 @@
     "module": "theme",
     "rules": [],
     "rust": "theme::tenant_theme",
-    "scc": 1155
+    "scc": 1161
   },
   {
     "deps": [
@@ -3871,7 +4042,7 @@
       "loop-as-recursion"
     ],
     "rust": "ui::title_text",
-    "scc": 1156
+    "scc": 1162
   },
   {
     "deps": [
@@ -3912,7 +4083,7 @@
       "loop-as-recursion"
     ],
     "rust": "plain::coerce_fields",
-    "scc": 1157
+    "scc": 1163
   },
   {
     "deps": [
@@ -3930,7 +4101,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::SegmentChanges::definitions",
-    "scc": 1158
+    "scc": 1164
   },
   {
     "deps": [
@@ -3949,7 +4120,7 @@
       "mut-threading"
     ],
     "rust": "product::expr_at",
-    "scc": 1159
+    "scc": 1165
   },
   {
     "deps": [
@@ -3966,7 +4137,7 @@
       "mut-threading"
     ],
     "rust": "product::expressions_of_hold",
-    "scc": 1160
+    "scc": 1166
   },
   {
     "deps": [
@@ -4019,7 +4190,7 @@
       "mut-threading"
     ],
     "rust": "product::expressions_of_object",
-    "scc": 1161
+    "scc": 1167
   },
   {
     "deps": [
@@ -4036,7 +4207,7 @@
       "mut-threading"
     ],
     "rust": "product::expressions_of_policy",
-    "scc": 1162
+    "scc": 1168
   },
   {
     "deps": [
@@ -4053,7 +4224,7 @@
       "mut-threading"
     ],
     "rust": "product::expressions_of_query",
-    "scc": 1163
+    "scc": 1169
   },
   {
     "deps": [
@@ -4070,7 +4241,7 @@
       "mut-threading"
     ],
     "rust": "product::expressions_of_trigger",
-    "scc": 1164
+    "scc": 1170
   },
   {
     "deps": [
@@ -4111,7 +4282,7 @@
       "mut-threading"
     ],
     "rust": "product::expressions_of_workflow",
-    "scc": 1165
+    "scc": 1171
   },
   {
     "deps": [
@@ -4143,7 +4314,7 @@
       "mut-threading"
     ],
     "rust": "product::exprs_at",
-    "scc": 1166
+    "scc": 1172
   },
   {
     "deps": [
@@ -4188,7 +4359,7 @@
       "loop-as-recursion"
     ],
     "rust": "product::plan_install",
-    "scc": 1167
+    "scc": 1173
   },
   {
     "deps": [
@@ -4263,7 +4434,7 @@
       "loop-as-recursion"
     ],
     "rust": "product::plan_upgrade",
-    "scc": 1168
+    "scc": 1174
   },
   {
     "deps": [
@@ -4278,7 +4449,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::ref_value",
-    "scc": 1169
+    "scc": 1175
   },
   {
     "deps": [
@@ -4295,7 +4466,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::resolved_settings",
-    "scc": 1170
+    "scc": 1176
   },
   {
     "deps": [
@@ -4310,7 +4481,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::section_request_with",
-    "scc": 1171
+    "scc": 1177
   },
   {
     "deps": [
@@ -4407,7 +4578,45 @@
       "mut-threading"
     ],
     "rust": "product::expressions_of_action",
-    "scc": 1190
+    "scc": 1196
+  },
+  {
+    "deps": [
+      "strata.substrate.product.plan_install",
+      "strata.substrate.product.run_planned",
+      "strata.substrate.proposal.target"
+    ],
+    "end_line": 2371,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.install_product",
+    "kind": "fn",
+    "layer": 21,
+    "line": 2364,
+    "module": "product",
+    "rules": [
+      "fnmut-as-state"
+    ],
+    "rust": "product::install_product",
+    "scc": 1197
+  },
+  {
+    "deps": [
+      "strata.substrate.product.plan_upgrade",
+      "strata.substrate.product.run_planned",
+      "strata.substrate.proposal.target"
+    ],
+    "end_line": 2382,
+    "file": "crates/substrate/src/product.rs",
+    "id": "strata.substrate.product.upgrade_product",
+    "kind": "fn",
+    "layer": 21,
+    "line": 2375,
+    "module": "product",
+    "rules": [
+      "fnmut-as-state"
+    ],
+    "rust": "product::upgrade_product",
+    "scc": 1198
   },
   {
     "deps": [
@@ -4422,7 +4631,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::aggregate_request_with",
-    "scc": 1191
+    "scc": 1199
   },
   {
     "deps": [
@@ -4447,7 +4656,7 @@
       "mut-threading"
     ],
     "rust": "project::project_record",
-    "scc": 1192
+    "scc": 1200
   },
   {
     "deps": [
@@ -4462,7 +4671,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::section_request",
-    "scc": 1193
+    "scc": 1201
   },
   {
     "deps": [
@@ -4480,7 +4689,7 @@
       "mut-threading"
     ],
     "rust": "view_needs::read_asking",
-    "scc": 1202
+    "scc": 1210
   },
   {
     "deps": [
@@ -4511,7 +4720,7 @@
       "mut-threading"
     ],
     "rust": "product::expressions_of_automation",
-    "scc": 1203
+    "scc": 1211
   },
   {
     "deps": [
@@ -4552,7 +4761,7 @@
       "mut-threading"
     ],
     "rust": "product::expressions_of_operation",
-    "scc": 1204
+    "scc": 1212
   },
   {
     "deps": [
@@ -4567,7 +4776,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::aggregate_request",
-    "scc": 1205
+    "scc": 1213
   },
   {
     "deps": [
@@ -4628,7 +4837,7 @@
       "mut-threading"
     ],
     "rust": "project::project_row",
-    "scc": 1206
+    "scc": 1214
   },
   {
     "deps": [
@@ -4646,7 +4855,7 @@
       "fn-trait-as-arrow"
     ],
     "rust": "view_needs::initial_needs",
-    "scc": 1209
+    "scc": 1217
   },
   {
     "deps": [
@@ -4701,16 +4910,14 @@
       "mut-threading"
     ],
     "rust": "view_needs::view_reads",
-    "scc": 1210
+    "scc": 1218
   },
   {
-    "blocked_by": [
-      "strata.substrate.product.parse_list"
-    ],
     "deps": [
       "strata.substrate.product.expressions_of_automation",
       "strata.substrate.product.expressions_of_operation",
-      "strata.substrate.product.expressions_of_trigger"
+      "strata.substrate.product.expressions_of_trigger",
+      "strata.substrate.product.parse_list"
     ],
     "end_line": 747,
     "file": "crates/substrate/src/product.rs",
@@ -4724,7 +4931,7 @@
       "mut-threading"
     ],
     "rust": "product::read_definitions",
-    "scc": 1211
+    "scc": 1219
   },
   {
     "deps": [
@@ -4760,12 +4967,9 @@
       "loop-as-recursion"
     ],
     "rust": "project::project",
-    "scc": 1212
+    "scc": 1220
   },
   {
-    "blocked_by": [
-      "strata.substrate.product.parse_list"
-    ],
     "deps": [
       "strata.kernel.composite.key",
       "strata.kernel.declared_types.lookup",
@@ -5023,13 +5227,9 @@
       "loop-as-recursion"
     ],
     "rust": "bundle::Bundle::schema_changes",
-    "scc": 1214
+    "scc": 1222
   },
   {
-    "blocked_by": [
-      "strata.substrate.product.parse_list",
-      "strata.substrate.product.parse_map"
-    ],
     "deps": [
       "strata.kernel.composite.key",
       "strata.kernel.erasure.holds",
@@ -5051,6 +5251,8 @@
       "strata.substrate.product.expressions_of_query",
       "strata.substrate.product.expressions_of_workflow",
       "strata.substrate.product.is_product_id",
+      "strata.substrate.product.parse_list",
+      "strata.substrate.product.parse_map",
       "strata.substrate.product.parse_role_permissions",
       "strata.substrate.product.read_declarations",
       "strata.substrate.product.read_definitions",
@@ -5100,6 +5302,170 @@
       "loop-as-recursion"
     ],
     "rust": "product::ProductBundle::from_json",
-    "scc": 1215
+    "scc": 1223
+  },
+  {
+    "deps": [
+      "strata.kernel.aggregates.run",
+      "strata.kernel.composite.key",
+      "strata.kernel.ledger_policy.fields",
+      "strata.kernel.object_meta.object",
+      "strata.kernel.object_meta.object.put",
+      "strata.kernel.search.run",
+      "strata.kernel.segments.changes",
+      "strata.kernel.summary.key",
+      "strata.substrate.bundle.Bundle.schema_changes",
+      "strata.substrate.plain.coerce_fields",
+      "strata.substrate.plain.parse_time",
+      "strata.substrate.staged.run"
+    ],
+    "end_line": 989,
+    "file": "crates/substrate/src/bundle.rs",
+    "id": "strata.substrate.bundle.install",
+    "kind": "fn",
+    "layer": 25,
+    "line": 810,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "at",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 859
+      },
+      {
+        "carried": [
+          {
+            "name": "at",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 860
+      },
+      {
+        "carried": [
+          {
+            "name": "at",
+            "ty": "?"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 874
+      },
+      {
+        "carried": [
+          {
+            "name": "at",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 885
+      },
+      {
+        "carried": [
+          {
+            "name": "at",
+            "ty": "?"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 897
+      },
+      {
+        "carried": [
+          {
+            "name": "objects",
+            "ty": "map(adt(strata.types.ObjectTypeId, []), adt(strata.types.ObjectTypeDef, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 913
+      },
+      {
+        "carried": [
+          {
+            "name": "keys",
+            "ty": "map(str, adt(strata.types.RecordId, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "?",
+          "return"
+        ],
+        "kind": "for",
+        "line": 942
+      },
+      {
+        "carried": [],
+        "depth": 1,
+        "exits": [
+          "exhausted",
+          "?"
+        ],
+        "kind": "for",
+        "line": 969
+      }
+    ],
+    "module": "bundle",
+    "rules": [
+      "fnmut-as-state",
+      "loop-as-recursion",
+      "usize-as-int"
+    ],
+    "rust": "bundle::install",
+    "scc": 1225
+  },
+  {
+    "deps": [
+      "strata.kernel.operations.Run.step",
+      "strata.kernel.world.World.step",
+      "strata.substrate.bundle.install"
+    ],
+    "end_line": 1000,
+    "file": "crates/substrate/src/bundle.rs",
+    "id": "strata.substrate.bundle.install_into",
+    "kind": "fn",
+    "layer": 26,
+    "line": 992,
+    "module": "bundle",
+    "rules": [],
+    "rust": "bundle::install_into",
+    "scc": 1226
   }
 ]
