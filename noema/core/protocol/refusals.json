@@ -104,22 +104,6 @@
     "reason": "strata.types.Json has no debug function"
   },
   {
-    "class": "no-decoder",
-    "construct": "Deserialize",
-    "file": "noema/spec",
-    "item": "strata.protocol.api.ErrorReply",
-    "line": 0,
-    "reason": "the serde attributes skip_serializing_if"
-  },
-  {
-    "class": "no-json",
-    "construct": "Serialize",
-    "file": "noema/spec",
-    "item": "strata.protocol.api.ErrorReply",
-    "line": 0,
-    "reason": "the serde attributes skip_serializing_if"
-  },
-  {
     "class": "no-debug",
     "construct": "Debug",
     "file": "noema/spec",

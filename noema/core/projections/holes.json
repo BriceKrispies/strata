@@ -164,7 +164,7 @@
       "match-as-equations"
     ],
     "rust": "typed::Cell::as_int",
-    "scc": 528
+    "scc": 527
   },
   {
     "blocked_by": [
@@ -183,7 +183,7 @@
     "module": "feed",
     "rules": [],
     "rust": "feed::FeedRow::record",
-    "scc": 530
+    "scc": 529
   },
   {
     "deps": [
@@ -199,7 +199,7 @@
     "module": "feed",
     "rules": [],
     "rust": "feed::seal_scope",
-    "scc": 531
+    "scc": 530
   },
   {
     "deps": [
@@ -214,7 +214,7 @@
     "module": "projection",
     "rules": [],
     "rust": "projection::fixed_columns",
-    "scc": 532
+    "scc": 531
   },
   {
     "deps": [
@@ -229,7 +229,7 @@
     "module": "report",
     "rules": [],
     "rust": "report::field",
-    "scc": 533
+    "scc": 532
   },
   {
     "deps": [
@@ -245,7 +245,7 @@
     "module": "typed",
     "rules": [],
     "rust": "typed::Shape::of",
-    "scc": 698
+    "scc": 697
   },
   {
     "deps": [
@@ -262,7 +262,7 @@
       "usize-as-int"
     ],
     "rust": "typed::Shape::width",
-    "scc": 699
+    "scc": 698
   },
   {
     "deps": [
@@ -309,7 +309,7 @@
       "loop-as-recursion"
     ],
     "rust": "report::csv",
-    "scc": 700
+    "scc": 699
   },
   {
     "deps": [
@@ -327,7 +327,7 @@
       "usize-as-int"
     ],
     "rust": "typed::Shape::position",
-    "scc": 803
+    "scc": 802
   },
   {
     "deps": [
@@ -345,7 +345,7 @@
     "module": "access",
     "rules": [],
     "rust": "access::Access::may_filter",
-    "scc": 804
+    "scc": 803
   },
   {
     "deps": [
@@ -361,7 +361,7 @@
     "module": "typed",
     "rules": [],
     "rust": "typed::Shape::column",
-    "scc": 863
+    "scc": 862
   },
   {
     "blocked_by": [
@@ -403,7 +403,7 @@
       "loop-as-recursion"
     ],
     "rust": "feed::Consumer::current",
-    "scc": 939
+    "scc": 938
   },
   {
     "blocked_by": [
@@ -421,7 +421,7 @@
     "module": "feed",
     "rules": [],
     "rust": "feed::digest",
-    "scc": 1028
+    "scc": 1030
   },
   {
     "blocked_by": [
@@ -441,7 +441,7 @@
     "module": "typed",
     "rules": [],
     "rust": "typed::cell_of",
-    "scc": 1049
+    "scc": 1051
   },
   {
     "blocked_by": [
@@ -460,7 +460,7 @@
     "module": "typed",
     "rules": [],
     "rust": "typed::Shape::hash",
-    "scc": 1083
+    "scc": 1085
   },
   {
     "blocked_by": [
@@ -498,7 +498,7 @@
       "loop-as-recursion"
     ],
     "rust": "typed::Shape::row",
-    "scc": 1084
+    "scc": 1086
   },
   {
     "blocked_by": [
@@ -520,7 +520,7 @@
       "alias-expanded"
     ],
     "rust": "feed::Consumer::typed_rows",
-    "scc": 1085
+    "scc": 1087
   },
   {
     "blocked_by": [
@@ -542,6 +542,6 @@
       "usize-as-int"
     ],
     "rust": "typed::Shape::column_name",
-    "scc": 1330
+    "scc": 1332
   }
 ]

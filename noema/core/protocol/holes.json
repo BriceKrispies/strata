@@ -88,7 +88,7 @@
     "module": "log",
     "rules": [],
     "rust": "log::emit_line",
-    "scc": 492
+    "scc": 491
   },
   {
     "blocked_by": [
@@ -110,7 +110,7 @@
     "module": "log",
     "rules": [],
     "rust": "log::Logger::log",
-    "scc": 763
+    "scc": 762
   },
   {
     "blocked_by": [
@@ -130,7 +130,7 @@
     "module": "log",
     "rules": [],
     "rust": "log::Logger::error",
-    "scc": 825
+    "scc": 824
   },
   {
     "blocked_by": [
@@ -150,7 +150,7 @@
     "module": "log",
     "rules": [],
     "rust": "log::Logger::info",
-    "scc": 826
+    "scc": 825
   },
   {
     "blocked_by": [
@@ -170,7 +170,7 @@
     "module": "log",
     "rules": [],
     "rust": "log::Logger::warn",
-    "scc": 827
+    "scc": 826
   },
   {
     "deps": [
@@ -208,6 +208,6 @@
     "module": "ws",
     "rules": [],
     "rust": "ws::parse_client",
-    "scc": 1181
+    "scc": 1184
   }
 ]

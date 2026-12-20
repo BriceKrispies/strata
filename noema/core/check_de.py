@@ -35,6 +35,8 @@ from agree import split_top  # noqa: E402
 
 ROOT = C.HERE.parent.parent
 EXPECTED = C.HERE / "check_de_expected.jsonl"
+# Samples per evaluated root (`noema-lang eval` gives each root its own step budget).
+CHUNK = 6
 UUID = "6a0f3c1e-2280-4000-8000-000000000001"
 WIDTHS = {"u8", "u16", "u32", "u64", "u128", "i8", "i16", "i32", "i64", "i128", "int"}
 
@@ -155,6 +157,31 @@ class Samples:
             return v["json"]
         return {v["json"]: self.content(v, depth)}
 
+    def repeated(self, ty, value):
+        """The value with a set's items repeated (a set, or a map's set values), or None."""
+        h, a = head(ty)
+        if h == "set" and isinstance(value, list) and value:
+            return value + value[:1]
+        if h == "map" and isinstance(value, dict) and value and head(a[1])[0] == "set":
+            k = next(iter(value))
+            r = self.repeated(a[1], value[k])
+            return None if r is None else {**value, k: r}
+        if h == "option" and value is not None:
+            return self.repeated(a[0], value)
+        return None
+
+    def with_repeats(self, v, content):
+        """Per set field of a named variant, its content with that set's items repeated: a set the
+        specification reads as distinct refuses it, any other set takes it."""
+        out = []
+        if v["kind"] != "named" or not isinstance(content, dict):
+            return out
+        for n, ty in zip(v["names"], v["types"]):
+            r = self.repeated(ty, content.get(n))
+            if r is not None:
+                out.append({**content, n: r})
+        return out
+
     def of(self, tid):
         """The samples of a type: valid values and the ways serde refuses one."""
         sh = self.S[tid]
@@ -181,6 +208,7 @@ class Samples:
                 for n in names[:3]:
                     out.append({**full, n: [True]})
                 out.append({**full, "zz_extra": 1})
+                out += self.with_repeats(v, full)
                 seq = [full[n] for n in names]
                 out += [seq, seq[:-1], seq + [1]]
             elif v["kind"] == "tuple" and len(v["types"]) > 1:
@@ -217,6 +245,7 @@ class Samples:
                     out += [{v["json"]: []}, {v["json"]: self.content(v, 0)[:-1]}]
                 elif v["kind"] == "named":
                     c = self.content(v, 0)
+                    out += [{v["json"]: r} for r in self.with_repeats(v, c)]
                     if c:
                         out.append({v["json"]: {k: x for k, x in c.items() if k != v["names"][0]}})
                     out.append({v["json"]: []})
@@ -341,8 +370,14 @@ def main(argv=None):
         sh = S[tid]
         enc = f"app(ref({J}.text), app(ref({sh['decoder'].replace('.de.', '.', 1)}), V))" if sh["serialize"] else 'lit(str(""))'
         name = re.sub(r"\W", "_", tid)
+        # A root per chunk of samples: the step budget is per root, and a large type's samples
+        # together can exceed it.
+        parts = []
         acc = 'lit(str(""))'
-        for s in ss:
+        for si, s in enumerate(ss):
+            if si and si % CHUNK == 0:
+                parts.append(acc)
+                acc = 'lit(str(""))'
             got = (f"case(app(ref({J}.from_str), {_nl(s)}), [[J] => case(app(ref({sh['decoder']}), J), "
                    f"[[V] => prim(strAppend, [lit(str(\"ok \")), {enc}]), [E] => prim(strAppend, [lit(str(\"err \")), E])]), [E] => lit(str(\"bad sample\"))])")
             exp = want[tid][s]
@@ -359,10 +394,12 @@ def main(argv=None):
             checks.setdefault(tid, []).append((s, exp))
             if d is not None:
                 checks[tid].append((s, "text " + d))
-        lines.append(f"def ${name} :: arrow(unit, [], str).")
-        lines.append(f"${name}(U) := {acc}.")
-        roots.append(f"{mod}.{name}")
-        order[name] = tid
+        parts.append(acc)
+        for k, part in enumerate(parts):
+            lines.append(f"def ${name}__{k} :: arrow(unit, [], str).")
+            lines.append(f"${name}__{k}(U) := {part}.")
+            roots.append(f"{mod}.{name}__{k}")
+        order[name] = (tid, len(parts))
     files = C.dependency_files(crate) + sorted((C.HERE / crate).glob("*.nl"))
     comb = pathlib.Path(tempfile.mkdtemp()) / "check_de.nl"
     comb.write_text("\n".join(f.read_text(encoding="utf-8") for f in files) + "\n" + "\n".join(lines) + "\n", encoding="utf-8")
@@ -379,8 +416,9 @@ def main(argv=None):
         got.update(re.findall(re.escape(mod) + r'\.(\w+) = Noema\.Lit\.str\s*"([01]*)"', out))
         if not re.search(r"decheck\.\w+ = ", out):
             print(out[-2000:])
-    for name, tid in order.items():
-        g = got.get(name)
+    for name, (tid, n_parts) in order.items():
+        pieces = [got.get(f"{name}__{k}") for k in range(n_parts)]
+        g = None if any(x is None for x in pieces) else "".join(pieces)
         cs = checks[tid]
         if g == "1" * len(cs):
             continue
@@ -389,8 +427,8 @@ def main(argv=None):
             print(f"FAIL {tid}: no value (the evaluation failed)")
         else:
             print(f"FAIL {tid}:", [cs[i] for i in range(len(cs)) if g[i] != "1"][:6])
-    total = sum(len(samples[order[n]]) for n in order)
-    texts = sum(len(checks[order[n]]) for n in order) - total
+    total = sum(len(samples[order[n][0]]) for n in order)
+    texts = sum(len(checks[order[n][0]]) for n in order) - total
     print(f"check_de: {len(order) - bad}/{len(order)} types agree with serde ({total} samples, {texts} direct texts)")
     return 1 if bad else 0
 

@@ -8,20 +8,20 @@
     "reason": "an `dyn-trait` FnMut closure (mutable captured state)"
   },
   {
-    "class": "generic-structural-bound",
+    "class": "mut-ref-nested",
     "construct": "fn",
     "file": "crates/substrate/src/product.rs",
     "item": "strata.substrate.product.parse_map",
     "line": 637,
-    "reason": "`K: Ord` needs an eq/cmp dictionary argument"
+    "reason": "a `&mut` inside a type (only a parameter's outer `&mut` is threaded)"
   },
   {
-    "class": "generic-structural-bound",
+    "class": "mut-ref-nested",
     "construct": "fn",
     "file": "crates/substrate/src/product.rs",
     "item": "strata.substrate.product.parse_list",
     "line": 673,
-    "reason": "`K: Ord` needs an eq/cmp dictionary argument"
+    "reason": "a `&mut` inside a type (only a parameter's outer `&mut` is threaded)"
   },
   {
     "class": "fnmut",
@@ -72,20 +72,12 @@
     "reason": "an `dyn-trait` FnMut closure (mutable captured state)"
   },
   {
-    "class": "generic-trait-bound",
+    "class": "fnmut",
     "construct": "fn",
     "file": "crates/substrate/src/staged.rs",
     "item": "strata.substrate.staged.run_planned_staged",
     "line": 428,
-    "reason": "`E: std :: fmt :: Display` (a trait dictionary)"
-  },
-  {
-    "class": "generic-structural-bound",
-    "construct": "fn",
-    "file": "crates/substrate/src/subscribe.rs",
-    "item": "strata.substrate.subscribe.tidy",
-    "line": 108,
-    "reason": "`T: Ord` needs an eq/cmp dictionary argument"
+    "reason": "an `dyn-trait` FnMut closure (mutable captured state)"
   },
   {
     "class": "no-json",
@@ -392,60 +384,12 @@
     "reason": "its Rust declaration derives no Serialize"
   },
   {
-    "class": "no-decoder",
-    "construct": "Deserialize",
-    "file": "noema/spec",
-    "item": "strata.substrate.project.PersonInfo",
-    "line": 0,
-    "reason": "the serde attributes skip_serializing_if"
-  },
-  {
-    "class": "no-json",
-    "construct": "Serialize",
-    "file": "noema/spec",
-    "item": "strata.substrate.project.PersonInfo",
-    "line": 0,
-    "reason": "the serde attributes skip_serializing_if"
-  },
-  {
-    "class": "no-decoder",
-    "construct": "Deserialize",
-    "file": "noema/spec",
-    "item": "strata.substrate.project.SectionData",
-    "line": 0,
-    "reason": "the serde attributes skip_serializing_if"
-  },
-  {
-    "class": "no-json",
-    "construct": "Serialize",
-    "file": "noema/spec",
-    "item": "strata.substrate.project.SectionData",
-    "line": 0,
-    "reason": "the serde attributes skip_serializing_if"
-  },
-  {
     "class": "no-debug",
     "construct": "Debug",
     "file": "noema/spec",
     "item": "strata.substrate.project.ViewData",
     "line": 0,
     "reason": "strata.types.Json has no debug function"
-  },
-  {
-    "class": "no-decoder",
-    "construct": "Deserialize",
-    "file": "noema/spec",
-    "item": "strata.substrate.project.ViewData",
-    "line": 0,
-    "reason": "the serde attributes skip_serializing_if"
-  },
-  {
-    "class": "no-json",
-    "construct": "Serialize",
-    "file": "noema/spec",
-    "item": "strata.substrate.project.ViewData",
-    "line": 0,
-    "reason": "the serde attributes skip_serializing_if"
   },
   {
     "class": "no-json",

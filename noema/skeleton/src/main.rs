@@ -1072,15 +1072,23 @@ const STD_METHOD_NAMES: &[&str] = &[
     "value", "values", "with",
 ];
 
-const MARKER_BOUNDS: &[&str] = &["Clone", "Copy", "Debug", "Send", "Sync", "Sized", "Serialize", "Deserialize", "DeserializeOwned"];
+const MARKER_BOUNDS: &[&str] = &["Clone", "Copy", "Debug", "Send", "Sync", "Sized", "Serialize"];
 
 /// The generic parameters of `g`: plain ones become Noema type variables, `Fn` bounded ones become
-/// arrows. A bound that needs a dictionary or a trait is refused.
+/// arrows. A bound that needs a trait is refused, and so is one that needs a dictionary, unless
+/// `dicts` is given (a function's own generics): then `K: Ord` (or `PartialOrd`), `K: Eq` (or
+/// `PartialEq`, without an ordering), `K: Display` and `V: Deserialize`/`DeserializeOwned` each add a
+/// dictionary parameter, pushed to `dicts` as (name, type): the compare function
+/// `arrow(TK, [], arrow(TK, [], ordering))`, the equality `arrow(TK, [], arrow(TK, [], bool))`, the
+/// text `arrow(TK, [], str)`, the decoder `arrow(Json, [], Result(TV, str))` (rule
+/// bound-as-dictionary). The caller passes the concrete type's: `cmp(T)`, `eq(T)`, its `Display`
+/// definition, its generated decoder.
 fn read_generics(
     ctx: &Ctx,
     g: &syn::Generics,
     sc: &mut Scope,
     rules: &mut BTreeSet<String>,
+    mut dicts: Option<&mut Vec<(String, String)>>,
 ) -> Result<Vec<String>, Refuse> {
     let mut bounds: BTreeMap<String, Vec<syn::TypeParamBound>> = BTreeMap::new();
     let mut order = Vec::new();
@@ -1112,6 +1120,10 @@ fn read_generics(
         let named = |n: &str| bs.iter().any(|b| matches!(b, syn::TypeParamBound::Trait(t) if t.path.segments.last().is_some_and(|s| s.ident == n)));
         // A value the function only serialises is its JSON tree (rule serialize-as-json).
         let as_json = named("Serialize") && !named("Deserialize") && !named("DeserializeOwned");
+        let tv = format!("T{}", name);
+        let snake = name.to_lowercase();
+        let mut mine: Vec<(String, String)> = vec![];
+        let ordered = named("Ord") || named("PartialOrd");
         for b in bs {
             if let syn::TypeParamBound::Trait(t) = b {
                 let last = t.path.segments.last().unwrap();
@@ -1127,8 +1139,27 @@ fn read_generics(
                 if bn == "FnMut" {
                     return Err(refuse("fnmut", format!("the FnMut parameter `{name}` (mutable captured state)")));
                 }
-                if matches!(bn.as_str(), "Ord" | "PartialOrd" | "Eq" | "PartialEq" | "Hash") {
-                    return Err(refuse("generic-structural-bound", format!("`{name}: {bn}` needs an eq/cmp dictionary argument")));
+                let dict = match bn.as_str() {
+                    "Ord" | "PartialOrd" => Some((format!("cmp_{snake}"), format!("arrow({tv}, [], arrow({tv}, [], ordering))"))),
+                    "Eq" | "PartialEq" if ordered => None,
+                    "Eq" | "PartialEq" => Some((format!("eq_{snake}"), format!("arrow({tv}, [], arrow({tv}, [], bool))"))),
+                    "Display" => Some((format!("show_{snake}"), format!("arrow({tv}, [], str)"))),
+                    "Deserialize" | "DeserializeOwned" => Some((format!("de_{snake}"), format!("arrow(adt(strata.types.Json, []), [], adt(strata.types.Result, [{tv}, str]))"))),
+                    _ => None,
+                };
+                if matches!(bn.as_str(), "Ord" | "PartialOrd" | "Eq" | "PartialEq" | "Display" | "Deserialize" | "DeserializeOwned") {
+                    if dicts.is_none() {
+                        return Err(refuse("generic-structural-bound", format!("`{name}: {bn}` needs a dictionary argument")));
+                    }
+                    if let Some(d) = dict {
+                        if !mine.iter().any(|m| m.0 == d.0) {
+                            mine.push(d);
+                        }
+                    }
+                    continue;
+                }
+                if bn == "Hash" {
+                    return Err(refuse("generic-structural-bound", format!("`{name}: Hash` (a hash dictionary)")));
                 }
                 if matches!(bn.as_str(), "Iterator" | "IntoIterator") {
                     rules.insert("iterator-as-array".into());
@@ -1153,6 +1184,15 @@ fn read_generics(
                     }
                 }
                 return Err(refuse("generic-trait-bound", format!("`{name}: {}` (a trait dictionary)", t.to_token_stream())));
+            }
+        }
+        if !mine.is_empty() {
+            if fn_arrow.is_some() || as_json {
+                return Err(refuse("generic-structural-bound", format!("`{name}` both a dictionary and a function or JSON bound")));
+            }
+            rules.insert("bound-as-dictionary".into());
+            if let Some(d) = dicts.as_deref_mut() {
+                d.extend(mine);
             }
         }
         if let Some(a) = fn_arrow {
@@ -1390,9 +1430,14 @@ fn read_sig(
     if sig.variadic.is_some() {
         return Err(refuse("variadic", "a variadic function"));
     }
-    let mut tvars = read_generics(ctx, &sig.generics, sc, rules)?;
+    let mut dicts = Vec::new();
+    let mut tvars = read_generics(ctx, &sig.generics, sc, rules, Some(&mut dicts))?;
     let mut used = BTreeSet::new();
     let mut params = Vec::new();
+    // The bounds' dictionaries come first (rule bound-as-dictionary).
+    for (n, ty) in dicts {
+        params.push((var_name(&n, &mut used), ty));
+    }
     let mut threaded = Vec::new();
     for input in &sig.inputs {
         match input {
@@ -2570,7 +2615,7 @@ fn main() {
                 let trait_name = imp.trait_.as_ref().map(|(_, p, _)| p.segments.last().unwrap().ident.to_string());
                 let mut sc = Scope { module: &m.rust_path, generics: BTreeMap::new(), fn_bounds: BTreeMap::new(), self_ty: None };
                 let mut base_rules = BTreeSet::new();
-                let impl_tvars = match read_generics(&ctx, &imp.generics, &mut sc, &mut base_rules) {
+                let impl_tvars = match read_generics(&ctx, &imp.generics, &mut sc, &mut base_rules, None) {
                     Ok(v) => v,
                     Err(r) => {
                         push_refusal(&m.file, line_of(&imp.impl_token), format!("{mid}.{self_name}"), "impl", r);
@@ -3153,6 +3198,7 @@ fn main() {
                 is_enum: true,
                 variants: vec![("Ok".into(), json::SFields::Tuple(1)), ("Err".into(), json::SFields::Tuple(1))],
                 defaults: vec![vec![false], vec![false]],
+                distinct: vec![],
                 deny_unknown: false,
                 de_unsupported: None,
             },

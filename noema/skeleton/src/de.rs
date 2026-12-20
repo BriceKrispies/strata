@@ -367,6 +367,20 @@ pub fn helpers() -> String {
     o += &format!("def $de.array(A) :: arrow(arrow({JT}, [], {}), [], arrow({JT}, [], {ra})).\n", r("A"));
     o += &format!("$de.array(D, J) := {}.\n", jcase("J", arms, "1"));
     let cmp = |a: &str| format!("arrow({a}, [], arrow({a}, [], ordering))");
+    // `DistinctSet` (the specification's `decode_set_*`): an array whose items are all distinct.
+    o += &format!("def $de.distinct_set(A) :: arrow({}, [], arrow(arrow({JT}, [], {}), [], arrow({JT}, [], {}))).\n", cmp("A"), r("A"), r("set(A)"));
+    {
+        let rs = r("set(A)");
+        let mut arms = all(&invalid("set(A)", "J", "an array of distinct items"));
+        arms[4] = format!(
+            "prim(arrFold({JT}, {rs}), [L1, {}, fn(Ds1, Acc, {rs}, [], arrow({JT}, [], {rs}), fn(Ds2, X, {JT}, [], {rs}, case(Acc, [[S] => case(app(D, X), [[V] => ( app(app(app(ref(std.set.has, [A]), C), S), V) -> {} ; {} ), [E] => {}]), [_] => Acc])))])",
+            ok("set(A)", "ref(std.set.empty, [A])"),
+            err("set(A)", &cat(&[s("item "), "prim(strOfInt, [app(ref(std.set.size, [A]), S)])".into(), s(" of a set repeats an earlier item")])),
+            ok("set(A)", "app(app(app(ref(std.set.insert, [A]), C), S), V)"),
+            err("set(A)", "E")
+        );
+        o += &format!("$de.distinct_set(C, D, J) := {}.\n", jcase("J", arms, "1"));
+    }
     o += &format!("def $de.set(A) :: arrow({}, [], arrow(arrow({JT}, [], {}), [], arrow({JT}, [], {}))).\n", cmp("A"), r("A"), r("set(A)"));
     o += &format!(
         "$de.set(C, D, J) := case(app(app(ref({J}.de.array, [A]), D), J), [[Xs] => {}, [E] => {}]).\n",
@@ -602,6 +616,21 @@ impl Gen<'_> {
     }
 
     /// A map key's decoder, from the key's text.
+    /// The decoder of a field the specification reads as a distinct set: `set(T)`, or a map whose
+    /// values are `set(T)`.
+    fn distinct(&self, ty: &str, env: &BTreeMap<String, String>) -> Result<String, String> {
+        let (head, args) = split_ty(ty.trim());
+        let set = |t: &str| -> Result<String, String> { Ok(format!("app(app(ref({J}.de.distinct_set, [{t}]), cmp({t})), {})", self.de(t, env)?)) };
+        match (head.as_str(), args.as_slice()) {
+            ("set", [t]) => set(t),
+            ("map", [k, v]) => match split_ty(v) {
+                (h, a) if h == "set" && a.len() == 1 => Ok(format!("app(app(app(ref({J}.de.map, [{k}, {v}]), cmp({k})), {}), {})", self.key(k, env)?, set(&a[0])?)),
+                _ => Err(format!("a distinct-set field of type {ty}")),
+            },
+            _ => Err(format!("a distinct-set field of type {ty}")),
+        }
+    }
+
     fn key(&self, ty: &str, env: &BTreeMap<String, String>) -> Result<String, String> {
         let (head, args) = split_ty(ty.trim());
         Ok(match (head.as_str(), args.as_slice()) {
@@ -650,8 +679,8 @@ fn type_fn(t: &NlType, sh: &SerdeShape, known: &BTreeMap<String, usize>, int_key
         return Err("its Rust declaration derives no Deserialize".into());
     }
     if let Some(u) = &sh.unsupported {
-        // `untagged` is outside the encoder's subset, not the decoder's.
-        let u: Vec<&str> = u.split(", ").filter(|x| *x != "untagged").collect();
+        // `untagged` and `skip_serializing_if` are outside the encoder's subset, not the decoder's.
+        let u: Vec<&str> = u.split(", ").filter(|x| *x != "untagged" && *x != "skip_serializing_if").collect();
         if !u.is_empty() {
             return Err(format!("the serde attributes {}", u.join(", ")));
         }
@@ -689,7 +718,8 @@ fn type_fn(t: &NlType, sh: &SerdeShape, known: &BTreeMap<String, usize>, int_key
                 SFields::Named(ns) => ns.get(i).map(|n| n.0.clone()).unwrap_or_default(),
                 _ => String::new(),
             };
-            out.push(Field { dec: g.de(&fty, &env)?, option: fty.starts_with("option("), ty: fty, default, json });
+            let dec = if sh.distinct.get(vi).and_then(|d| d.get(i)).copied().unwrap_or(false) { g.distinct(&fty, &env)? } else { g.de(&fty, &env)? };
+            out.push(Field { dec, option: fty.starts_with("option("), ty: fty, default, json });
         }
         Ok(out)
     };
@@ -1016,6 +1046,7 @@ pub fn module(types: &[NlType], rust: &BTreeMap<String, SerdeShape>) -> (String,
                 "decoder": de_id(&format!("{}.{}", t.module, t.name)), "name": t.name, "params": t.params,
                 "enum": sh.is_enum, "transparent": sh.transparent, "try_from_string": sh.try_from_string,
                 "deny_unknown": sh.deny_unknown, "serialize": sh.serialize, "variants": variants,
+                "distinct": sh.distinct,
                 "tag": sh.tag, "untagged": sh.untagged,
             }),
         );

@@ -1,8 +1,9 @@
 {
   "crate": "crates/kernel",
-  "holes": 1040,
+  "holes": 1042,
   "holes_by_rule": {
     "alias-expanded": 22,
+    "bound-as-dictionary": 3,
     "const-as-unit-arrow": 12,
     "display-as-str": 4,
     "dyn-trait-as-record": 29,
@@ -16,7 +17,7 @@
     "match-as-equations": 90,
     "mut-ref-as-value": 4,
     "mut-return-as-lens": 6,
-    "mut-threading": 208,
+    "mut-threading": 210,
     "serialize-as-json": 2,
     "single-impl-bound": 2,
     "usize-as-int": 24
@@ -24,14 +25,13 @@
   "layers": 25,
   "module_prefix": "strata.kernel",
   "modules": 58,
-  "refusals": 259,
+  "refusals": 218,
   "refusals_by_class": {
     "associated-type": 1,
     "const-generic": 1,
-    "generic-structural-bound": 2,
     "macro": 2,
     "no-debug": 72,
-    "no-decoder": 46,
+    "no-decoder": 7,
     "no-json": 133,
     "unknown-type": 2
   },

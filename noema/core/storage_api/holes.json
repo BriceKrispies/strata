@@ -802,7 +802,7 @@
       "usize-as-int"
     ],
     "rust": "writer::Round::one",
-    "scc": 509
+    "scc": 508
   },
   {
     "deps": [],
@@ -815,7 +815,7 @@
     "module": "writer",
     "rules": [],
     "rust": "writer::expired",
-    "scc": 510
+    "scc": 509
   },
   {
     "deps": [],
@@ -828,7 +828,7 @@
     "module": "writer",
     "rules": [],
     "rust": "writer::is_fenced",
-    "scc": 511
+    "scc": 510
   },
   {
     "deps": [],
@@ -841,7 +841,7 @@
     "module": "writer",
     "rules": [],
     "rust": "writer::outcome_unknown",
-    "scc": 512
+    "scc": 511
   },
   {
     "deps": [
@@ -857,7 +857,7 @@
     "module": "",
     "rules": [],
     "rust": "::changed_objects",
-    "scc": 513
+    "scc": 512
   },
   {
     "deps": [
@@ -872,7 +872,7 @@
     "module": "",
     "rules": [],
     "rust": "::default_retention_ms",
-    "scc": 514
+    "scc": 513
   },
   {
     "deps": [
@@ -887,7 +887,7 @@
     "module": "",
     "rules": [],
     "rust": "::throttle_step",
-    "scc": 515
+    "scc": 514
   },
   {
     "deps": [
@@ -904,7 +904,7 @@
       "alias-expanded"
     ],
     "rust": "archive::as_rule",
-    "scc": 516
+    "scc": 515
   },
   {
     "deps": [
@@ -921,7 +921,7 @@
     "module": "conformance::concurrency",
     "rules": [],
     "rust": "conformance::concurrency::new_person",
-    "scc": 517
+    "scc": 516
   },
   {
     "deps": [
@@ -937,7 +937,7 @@
     "module": "conformance::resident",
     "rules": [],
     "rust": "conformance::resident::rec",
-    "scc": 518
+    "scc": 517
   },
   {
     "deps": [
@@ -954,7 +954,7 @@
     "module": "conformance::scope",
     "rules": [],
     "rust": "conformance::scope::new_person",
-    "scc": 519
+    "scc": 518
   },
   {
     "deps": [
@@ -971,7 +971,7 @@
     "module": "conformance::scope",
     "rules": [],
     "rust": "conformance::scope::note_by",
-    "scc": 520
+    "scc": 519
   },
   {
     "deps": [
@@ -987,7 +987,7 @@
     "module": "conformance::statistics",
     "rules": [],
     "rust": "conformance::statistics::create",
-    "scc": 521
+    "scc": 520
   },
   {
     "deps": [
@@ -1003,7 +1003,7 @@
     "module": "conformance::statistics",
     "rules": [],
     "rust": "conformance::statistics::delete",
-    "scc": 522
+    "scc": 521
   },
   {
     "deps": [
@@ -1021,7 +1021,7 @@
     "module": "conformance::statistics",
     "rules": [],
     "rust": "conformance::statistics::update",
-    "scc": 523
+    "scc": 522
   },
   {
     "deps": [
@@ -1036,7 +1036,7 @@
     "module": "generation",
     "rules": [],
     "rust": "generation::Generation::parse_nonce",
-    "scc": 524
+    "scc": 523
   },
   {
     "deps": [
@@ -1051,7 +1051,7 @@
     "module": "jobs",
     "rules": [],
     "rust": "jobs::ExceptionKind::parse",
-    "scc": 525
+    "scc": 524
   },
   {
     "deps": [
@@ -1066,7 +1066,7 @@
     "module": "jobs",
     "rules": [],
     "rust": "jobs::JobState::parse",
-    "scc": 526
+    "scc": 525
   },
   {
     "deps": [
@@ -1086,7 +1086,7 @@
       "std-trait-as-functions"
     ],
     "rust": "jobs::RetryPolicy::default",
-    "scc": 527
+    "scc": 526
   },
   {
     "deps": [
@@ -1101,7 +1101,7 @@
     "module": "jobs",
     "rules": [],
     "rust": "jobs::RunState::parse",
-    "scc": 528
+    "scc": 527
   },
   {
     "deps": [
@@ -1134,7 +1134,7 @@
       "loop-as-recursion"
     ],
     "rust": "jobs::clip_error",
-    "scc": 529
+    "scc": 528
   },
   {
     "deps": [
@@ -1149,7 +1149,7 @@
     "module": "jobs",
     "rules": [],
     "rust": "jobs::exception_expired",
-    "scc": 530
+    "scc": 529
   },
   {
     "deps": [
@@ -1164,7 +1164,7 @@
     "module": "jobs",
     "rules": [],
     "rust": "jobs::job_problem",
-    "scc": 531
+    "scc": 530
   },
   {
     "deps": [
@@ -1179,7 +1179,7 @@
     "module": "jobs",
     "rules": [],
     "rust": "jobs::settle_problem",
-    "scc": 532
+    "scc": 531
   },
   {
     "deps": [
@@ -1197,7 +1197,7 @@
     "module": "ledger_audit",
     "rules": [],
     "rust": "ledger_audit::verification_line",
-    "scc": 533
+    "scc": 532
   },
   {
     "deps": [
@@ -1232,7 +1232,7 @@
       "mut-threading"
     ],
     "rust": "memory::Inner::add_exceptions",
-    "scc": 534
+    "scc": 533
   },
   {
     "deps": [
@@ -1251,7 +1251,7 @@
       "mut-return-as-lens"
     ],
     "rust": "memory::Inner::job_mut",
-    "scc": 535
+    "scc": 534
   },
   {
     "deps": [
@@ -1286,7 +1286,7 @@
       "loop-as-recursion"
     ],
     "rust": "resident::invalidated_by",
-    "scc": 536
+    "scc": 535
   },
   {
     "deps": [
@@ -1303,7 +1303,7 @@
       "const-as-unit-arrow"
     ],
     "rust": "schedules::EXCEPTION_RETENTION_MS",
-    "scc": 537
+    "scc": 536
   },
   {
     "deps": [
@@ -1320,7 +1320,7 @@
       "const-as-unit-arrow"
     ],
     "rust": "schedules::JOB_RETENTION_MS",
-    "scc": 538
+    "scc": 537
   },
   {
     "deps": [
@@ -1337,7 +1337,7 @@
       "const-as-unit-arrow"
     ],
     "rust": "schedules::RUN_RETENTION_MS",
-    "scc": 539
+    "scc": 538
   },
   {
     "deps": [
@@ -1353,7 +1353,7 @@
     "module": "scope",
     "rules": [],
     "rust": "scope::CommitScope::keys",
-    "scc": 540
+    "scc": 539
   },
   {
     "deps": [
@@ -1369,7 +1369,7 @@
     "module": "scope",
     "rules": [],
     "rust": "scope::type_key",
-    "scc": 541
+    "scc": 540
   },
   {
     "deps": [
@@ -1384,7 +1384,7 @@
     "module": "sealed",
     "rules": [],
     "rust": "sealed::blind_value",
-    "scc": 542
+    "scc": 541
   },
   {
     "deps": [
@@ -1397,9 +1397,11 @@
     "layer": 1,
     "line": 307,
     "module": "sealed",
-    "rules": [],
+    "rules": [
+      "bound-as-dictionary"
+    ],
     "rust": "sealed::decode_plain",
-    "scc": 543
+    "scc": 542
   },
   {
     "deps": [
@@ -1414,7 +1416,7 @@
     "module": "sealed",
     "rules": [],
     "rust": "sealed::format_token",
-    "scc": 544
+    "scc": 543
   },
   {
     "deps": [
@@ -1431,7 +1433,7 @@
     "module": "sealed",
     "rules": [],
     "rust": "sealed::parse_token",
-    "scc": 545
+    "scc": 544
   },
   {
     "deps": [
@@ -1447,7 +1449,7 @@
     "module": "sealed",
     "rules": [],
     "rust": "sealed::principals_in",
-    "scc": 546
+    "scc": 545
   },
   {
     "deps": [
@@ -1462,7 +1464,7 @@
     "module": "segment_jobs",
     "rules": [],
     "rust": "segment_jobs::day_start",
-    "scc": 547
+    "scc": 546
   },
   {
     "deps": [
@@ -1477,7 +1479,7 @@
     "module": "segment_jobs",
     "rules": [],
     "rust": "segment_jobs::next_refresh",
-    "scc": 548
+    "scc": 547
   },
   {
     "deps": [
@@ -1492,7 +1494,7 @@
     "module": "summaries",
     "rules": [],
     "rust": "summaries::Recounted::differences",
-    "scc": 707
+    "scc": 706
   },
   {
     "deps": [
@@ -1507,7 +1509,7 @@
     "module": "summaries",
     "rules": [],
     "rust": "summaries::Recounted::equal",
-    "scc": 708
+    "scc": 707
   },
   {
     "deps": [
@@ -1522,7 +1524,7 @@
     "module": "writer",
     "rules": [],
     "rust": "writer::fenced_error",
-    "scc": 709
+    "scc": 708
   },
   {
     "deps": [
@@ -1539,7 +1541,7 @@
       "const-as-unit-arrow"
     ],
     "rust": "::AUTOMATION_STEP_RETENTION_MS",
-    "scc": 710
+    "scc": 709
   },
   {
     "deps": [
@@ -1555,7 +1557,7 @@
     "module": "conformance",
     "rules": [],
     "rust": "conformance::spec_cases",
-    "scc": 711
+    "scc": 710
   },
   {
     "deps": [
@@ -1571,7 +1573,7 @@
     "module": "conformance::generation",
     "rules": [],
     "rust": "conformance::generation::segment_id",
-    "scc": 712
+    "scc": 711
   },
   {
     "deps": [
@@ -1605,7 +1607,7 @@
       "loop-as-recursion"
     ],
     "rust": "conformance::generation::trait_methods",
-    "scc": 713
+    "scc": 712
   },
   {
     "deps": [
@@ -1622,7 +1624,7 @@
       "dyn-trait-as-record"
     ],
     "rust": "generation::RandomNonces::draw",
-    "scc": 714
+    "scc": 713
   },
   {
     "deps": [
@@ -1639,7 +1641,7 @@
     "module": "jobs",
     "rules": [],
     "rust": "jobs::apply_cancel",
-    "scc": 715
+    "scc": 714
   },
   {
     "deps": [
@@ -1658,7 +1660,7 @@
       "std-trait-as-functions"
     ],
     "rust": "schedules::AutomationRetention::default",
-    "scc": 716
+    "scc": 715
   },
   {
     "deps": [
@@ -1674,7 +1676,7 @@
     "module": "schedules",
     "rules": [],
     "rust": "schedules::new_schedule_job",
-    "scc": 717
+    "scc": 716
   },
   {
     "deps": [
@@ -1693,7 +1695,7 @@
     "module": "scope",
     "rules": [],
     "rust": "scope::written_keys",
-    "scc": 718
+    "scc": 717
   },
   {
     "deps": [
@@ -1711,7 +1713,7 @@
     "module": "sealed",
     "rules": [],
     "rust": "sealed::index_values",
-    "scc": 719
+    "scc": 718
   },
   {
     "deps": [
@@ -1726,7 +1728,7 @@
     "module": "sealed",
     "rules": [],
     "rust": "sealed::subjects_of",
-    "scc": 720
+    "scc": 719
   },
   {
     "deps": [
@@ -1742,7 +1744,7 @@
     "module": "segment_jobs",
     "rules": [],
     "rust": "segment_jobs::next_day",
-    "scc": 721
+    "scc": 720
   },
   {
     "deps": [
@@ -1757,7 +1759,7 @@
     "module": "segment_jobs",
     "rules": [],
     "rust": "segment_jobs::refresh_job",
-    "scc": 722
+    "scc": 721
   },
   {
     "deps": [
@@ -1773,7 +1775,7 @@
     "module": "segments",
     "rules": [],
     "rust": "segments::find",
-    "scc": 723
+    "scc": 722
   },
   {
     "deps": [
@@ -1789,7 +1791,7 @@
     "module": "writer",
     "rules": [],
     "rust": "writer::invalid_key",
-    "scc": 814
+    "scc": 813
   },
   {
     "deps": [
@@ -1807,7 +1809,7 @@
     "module": "",
     "rules": [],
     "rust": "::idempotency_retention",
-    "scc": 815
+    "scc": 814
   },
   {
     "deps": [
@@ -1823,7 +1825,7 @@
     "module": "jobs",
     "rules": [],
     "rust": "jobs::derived_uuid",
-    "scc": 816
+    "scc": 815
   },
   {
     "deps": [
@@ -1840,7 +1842,7 @@
     "module": "schedules",
     "rules": [],
     "rust": "schedules::apply_set",
-    "scc": 817
+    "scc": 816
   },
   {
     "deps": [
@@ -1857,7 +1859,7 @@
     "module": "sealed",
     "rules": [],
     "rust": "sealed::Plan::declaration",
-    "scc": 818
+    "scc": 817
   },
   {
     "deps": [
@@ -1873,7 +1875,7 @@
     "module": "segment_jobs",
     "rules": [],
     "rust": "segment_jobs::short",
-    "scc": 819
+    "scc": 818
   },
   {
     "deps": [
@@ -1890,7 +1892,7 @@
     "module": "jobs",
     "rules": [],
     "rust": "jobs::declined_record",
-    "scc": 877
+    "scc": 876
   },
   {
     "deps": [
@@ -1907,7 +1909,7 @@
     "module": "jobs",
     "rules": [],
     "rust": "jobs::job_expired",
-    "scc": 878
+    "scc": 877
   },
   {
     "deps": [
@@ -1922,7 +1924,7 @@
     "module": "segment_jobs",
     "rules": [],
     "rust": "segment_jobs::batch_key",
-    "scc": 879
+    "scc": 878
   },
   {
     "deps": [
@@ -1938,7 +1940,7 @@
     "module": "segment_jobs",
     "rules": [],
     "rust": "segment_jobs::events_job",
-    "scc": 880
+    "scc": 879
   },
   {
     "deps": [
@@ -1954,7 +1956,7 @@
     "module": "segment_jobs",
     "rules": [],
     "rust": "segment_jobs::batch_job",
-    "scc": 913
+    "scc": 912
   },
   {
     "deps": [
@@ -2004,7 +2006,7 @@
       "loop-as-recursion"
     ],
     "rust": "segment_jobs::of_write",
-    "scc": 931
+    "scc": 930
   },
   {
     "deps": [
@@ -2021,7 +2023,7 @@
     "module": "",
     "rules": [],
     "rust": "::valid_idempotency_key",
-    "scc": 956
+    "scc": 955
   },
   {
     "deps": [
@@ -2044,7 +2046,7 @@
       "alias-expanded"
     ],
     "rust": "archive::refusal",
-    "scc": 957
+    "scc": 956
   },
   {
     "deps": [
@@ -2061,7 +2063,7 @@
     "module": "jobs",
     "rules": [],
     "rust": "jobs::job_id",
-    "scc": 958
+    "scc": 957
   },
   {
     "deps": [
@@ -2078,7 +2080,7 @@
     "module": "jobs",
     "rules": [],
     "rust": "jobs::start_job",
-    "scc": 959
+    "scc": 958
   },
   {
     "deps": [
@@ -2096,7 +2098,7 @@
     "module": "scope",
     "rules": [],
     "rust": "scope::conflicts",
-    "scc": 960
+    "scc": 959
   },
   {
     "deps": [
@@ -2131,7 +2133,7 @@
       "loop-as-recursion"
     ],
     "rust": "scope::idempotency_key",
-    "scc": 961
+    "scc": 960
   },
   {
     "deps": [
@@ -2151,7 +2153,7 @@
     "module": "admission",
     "rules": [],
     "rust": "admission::held_record",
-    "scc": 999
+    "scc": 1000
   },
   {
     "deps": [
@@ -2166,7 +2168,7 @@
     "module": "jobs",
     "rules": [],
     "rust": "jobs::new_job",
-    "scc": 1000
+    "scc": 1001
   },
   {
     "deps": [
@@ -2184,7 +2186,7 @@
       "match-as-equations"
     ],
     "rust": "ledger_audit::header_of",
-    "scc": 1001
+    "scc": 1002
   },
   {
     "deps": [
@@ -2200,7 +2202,7 @@
     "module": "scope",
     "rules": [],
     "rust": "scope::commit_written_keys",
-    "scc": 1002
+    "scc": 1003
   },
   {
     "deps": [
@@ -2218,7 +2220,7 @@
       "iterator-as-array"
     ],
     "rust": "stats::assemble",
-    "scc": 1003
+    "scc": 1004
   },
   {
     "deps": [
@@ -2233,7 +2235,7 @@
     "module": "",
     "rules": [],
     "rust": "::idempotency_scope",
-    "scc": 1016
+    "scc": 1018
   },
   {
     "deps": [
@@ -2310,7 +2312,7 @@
       "mut-threading"
     ],
     "rust": "admission::place_jobs",
-    "scc": 1017
+    "scc": 1019
   },
   {
     "deps": [
@@ -2326,7 +2328,7 @@
     "module": "audit_chain",
     "rules": [],
     "rust": "audit_chain::audit_link",
-    "scc": 1018
+    "scc": 1020
   },
   {
     "deps": [
@@ -2341,7 +2343,7 @@
     "module": "conformance::scope",
     "rules": [],
     "rust": "conformance::scope::written_of",
-    "scc": 1019
+    "scc": 1021
   },
   {
     "deps": [
@@ -2396,7 +2398,7 @@
       "loop-as-recursion"
     ],
     "rust": "ledger_audit::lines",
-    "scc": 1020
+    "scc": 1022
   },
   {
     "deps": [
@@ -2416,7 +2418,7 @@
       "mut-threading"
     ],
     "rust": "memory::Inner::add_jobs",
-    "scc": 1021
+    "scc": 1023
   },
   {
     "deps": [
@@ -2434,7 +2436,7 @@
     "module": "resident",
     "rules": [],
     "rust": "resident::Resident::admit",
-    "scc": 1022
+    "scc": 1024
   },
   {
     "deps": [
@@ -2454,7 +2456,7 @@
       "alias-expanded"
     ],
     "rust": "resident::entry_bytes",
-    "scc": 1023
+    "scc": 1025
   },
   {
     "deps": [
@@ -2475,7 +2477,7 @@
     "module": "stats",
     "rules": [],
     "rust": "stats::Counts::stats",
-    "scc": 1024
+    "scc": 1026
   },
   {
     "deps": [
@@ -2491,7 +2493,7 @@
     "module": "",
     "rules": [],
     "rust": "::idempotency_scope_for",
-    "scc": 1041
+    "scc": 1043
   },
   {
     "deps": [
@@ -2507,7 +2509,7 @@
     "module": "audit_chain",
     "rules": [],
     "rust": "audit_chain::anchor_break",
-    "scc": 1042
+    "scc": 1044
   },
   {
     "deps": [
@@ -2523,7 +2525,7 @@
     "module": "conformance::resident",
     "rules": [],
     "rust": "conformance::resident::schema_of",
-    "scc": 1043
+    "scc": 1045
   },
   {
     "deps": [
@@ -2577,7 +2579,7 @@
       "loop-as-recursion"
     ],
     "rust": "ledger_audit::anchors",
-    "scc": 1044
+    "scc": 1046
   },
   {
     "deps": [
@@ -2628,7 +2630,7 @@
       "loop-as-recursion"
     ],
     "rust": "stats::contribution",
-    "scc": 1045
+    "scc": 1047
   },
   {
     "deps": [
@@ -2662,7 +2664,7 @@
       "loop-as-recursion"
     ],
     "rust": "writer::up_to_first_member",
-    "scc": 1094
+    "scc": 1096
   },
   {
     "deps": [
@@ -2699,7 +2701,7 @@
       "loop-as-recursion"
     ],
     "rust": "stats::Counts::of",
-    "scc": 1095
+    "scc": 1097
   },
   {
     "deps": [
@@ -2717,7 +2719,7 @@
     "module": "archive",
     "rules": [],
     "rust": "archive::schema_refusal",
-    "scc": 1145
+    "scc": 1147
   },
   {
     "deps": [
@@ -2734,7 +2736,7 @@
       "dyn-trait-as-record"
     ],
     "rust": "bulk::Vec::items",
-    "scc": 1146
+    "scc": 1148
   },
   {
     "deps": [
@@ -2752,7 +2754,7 @@
     "module": "jobs",
     "rules": [],
     "rust": "jobs::run_expired",
-    "scc": 1147
+    "scc": 1149
   },
   {
     "deps": [
@@ -2792,7 +2794,7 @@
       "loop-as-recursion"
     ],
     "rust": "sealed::Plan::of",
-    "scc": 1148
+    "scc": 1150
   },
   {
     "deps": [
@@ -2810,7 +2812,7 @@
     "module": "sealed",
     "rules": [],
     "rust": "sealed::blind_matches",
-    "scc": 1149
+    "scc": 1151
   },
   {
     "deps": [
@@ -2828,7 +2830,7 @@
       "display-as-str"
     ],
     "rust": "::ExecuteError::fmt",
-    "scc": 1228
+    "scc": 1230
   },
   {
     "deps": [
@@ -2846,7 +2848,7 @@
     "module": "",
     "rules": [],
     "rust": "::field_matches",
-    "scc": 1229
+    "scc": 1231
   },
   {
     "deps": [
@@ -2888,7 +2890,7 @@
       "loop-as-recursion"
     ],
     "rust": "audit_chain::verify_audit_chain",
-    "scc": 1230
+    "scc": 1232
   },
   {
     "deps": [
@@ -2906,7 +2908,7 @@
       "display-as-str"
     ],
     "rust": "bulk::BulkError::fmt",
-    "scc": 1231
+    "scc": 1233
   },
   {
     "deps": [
@@ -2923,7 +2925,7 @@
       "usize-as-int"
     ],
     "rust": "conformance::read_differential::random",
-    "scc": 1232
+    "scc": 1234
   },
   {
     "deps": [
@@ -2940,7 +2942,7 @@
       "match-as-equations"
     ],
     "rust": "jobs::report_fails_job",
-    "scc": 1233
+    "scc": 1235
   },
   {
     "deps": [
@@ -2961,7 +2963,7 @@
       "match-as-equations"
     ],
     "rust": "::need_by_scan",
-    "scc": 1280
+    "scc": 1282
   },
   {
     "deps": [
@@ -2979,7 +2981,7 @@
     "module": "jobs",
     "rules": [],
     "rust": "jobs::apply_report",
-    "scc": 1281
+    "scc": 1283
   },
   {
     "deps": [
@@ -2998,7 +3000,7 @@
       "mut-threading"
     ],
     "rust": "covering::read_asking_with_stats",
-    "scc": 1321
+    "scc": 1323
   },
   {
     "deps": [
@@ -3015,7 +3017,7 @@
       "mut-threading"
     ],
     "rust": "covering::read_asking",
-    "scc": 1323
+    "scc": 1325
   },
   {
     "deps": [
@@ -3031,7 +3033,7 @@
     "module": "segments",
     "rules": [],
     "rust": "segments::schema_after",
-    "scc": 1331
+    "scc": 1333
   },
   {
     "deps": [
@@ -3046,7 +3048,7 @@
     "module": "conformance::scope",
     "rules": [],
     "rust": "conformance::scope::person_id",
-    "scc": 1332
+    "scc": 1334
   },
   {
     "deps": [
@@ -3085,7 +3087,7 @@
       "loop-as-recursion"
     ],
     "rust": "jobs::trigger_intake",
-    "scc": 1333
+    "scc": 1335
   },
   {
     "deps": [
@@ -3103,7 +3105,7 @@
     "module": "schedules",
     "rules": [],
     "rust": "schedules::apply_completion",
-    "scc": 1334
+    "scc": 1336
   },
   {
     "deps": [
@@ -3172,7 +3174,7 @@
       "loop-as-recursion"
     ],
     "rust": "segment_pump::decide_all",
-    "scc": 1335
+    "scc": 1337
   },
   {
     "deps": [
@@ -3195,7 +3197,7 @@
     "module": "",
     "rules": [],
     "rust": "::Commit::of",
-    "scc": 1342
+    "scc": 1344
   },
   {
     "deps": [
@@ -3261,7 +3263,7 @@
       "loop-as-recursion"
     ],
     "rust": "::partial_state",
-    "scc": 1343
+    "scc": 1345
   },
   {
     "deps": [
@@ -3330,7 +3332,7 @@
       "mut-threading"
     ],
     "rust": "memory::Inner::write",
-    "scc": 1344
+    "scc": 1346
   },
   {
     "deps": [
@@ -3360,7 +3362,7 @@
       "iterator-as-array"
     ],
     "rust": "scope::read_keys",
-    "scc": 1345
+    "scc": 1347
   },
   {
     "deps": [
@@ -3409,7 +3411,7 @@
       "loop-as-recursion"
     ],
     "rust": "writer::hazards",
-    "scc": 1350
+    "scc": 1352
   },
   {
     "deps": [
@@ -3430,6 +3432,6 @@
     "module": "bulk",
     "rules": [],
     "rust": "bulk::commits_of",
-    "scc": 1351
+    "scc": 1353
   }
 ]

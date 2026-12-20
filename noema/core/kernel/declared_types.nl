@@ -20,9 +20,9 @@ $TypeKind.as_str(Id()) := lit(str("id")).
 $TypeKind.as_str(Scalar()) := lit(str("scalar")).
 note $TypeKind.as_str :: doc("rust crates/kernel/src/declared_types.rs:35-41 declared_types::TypeKind::as_str").
 
-def $decodes(TT) :: arrow(str, [], bool).
-$decodes(Text) := hole(bool, "crates/kernel/src/declared_types.rs:60").
-note $decodes :: doc("rust crates/kernel/src/declared_types.rs:60-62 declared_types::decodes -- Whether the text decodes as the generated type `T`, with the checks its decoding makes.").
+def $decodes(TT) :: arrow(arrow(adt(strata.types.Json, []), [], adt(strata.types.Result, [TT, str])), [], arrow(str, [], bool)).
+$decodes(DeT, Text) := hole(bool, "crates/kernel/src/declared_types.rs:60").
+note $decodes :: doc("rust crates/kernel/src/declared_types.rs:60-62 declared_types::decodes [rules: bound-as-dictionary] -- Whether the text decodes as the generated type `T`, with the checks its decoding makes.").
 
 def $lookup :: arrow(str, [], option(adt(strata.kernel.declared_types.DeclaredType, []))).
 $lookup(Name) := prim(arrFold(adt(strata.kernel.declared_types.DeclaredType, []), option(adt(strata.kernel.declared_types.DeclaredType, []))), [app(ref(strata.kernel.declared_types.TYPES), lit(unit)), con(std.Option, [adt(strata.kernel.declared_types.DeclaredType, [])], 'None', []), fn(_, Acc, option(adt(strata.kernel.declared_types.DeclaredType, [])), [], arrow(adt(strata.kernel.declared_types.DeclaredType, []), [], option(adt(strata.kernel.declared_types.DeclaredType, []))), fn(_, Ty, adt(strata.kernel.declared_types.DeclaredType, []), [], option(adt(strata.kernel.declared_types.DeclaredType, [])), case(Ty, [[TyName, TyKind, TyHolds] => case(Acc, [[] => ( prim(strEq, [TyName, Name]) -> con(std.Option, [adt(strata.kernel.declared_types.DeclaredType, [])], 'Some', [Ty]) ; con(std.Option, [adt(strata.kernel.declared_types.DeclaredType, [])], 'None', []) ), [Found] => con(std.Option, [adt(strata.kernel.declared_types.DeclaredType, [])], 'Some', [Found])])])))]).

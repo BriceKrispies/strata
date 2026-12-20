@@ -13,7 +13,7 @@
 //! written, as the encoder refuses it. Leaves (strings, integers, `Json`, `Uuid`) are written as the
 //! encoder's value is.
 use crate::debug::{split_top, NlType};
-use crate::json::{fn_id, own_module, Enc, SFields, SerdeShape, EXTERNAL};
+use crate::json::{fn_id, own_module, skip_test, Enc, OField, SFields, SerdeShape, Skip, EXTERNAL};
 use std::collections::BTreeMap;
 
 const J: &str = "strata.kernel.json";
@@ -142,20 +142,20 @@ impl Gen<'_> {
 
 /// The pieces of an object, `"name":value`, as an array bound step by step (`P0`, `P1`, ..), a
 /// skipped `None` adding none; then the object's text.
-fn object(first: Option<String>, fields: &[(String, bool, String, String)]) -> String {
+fn object(first: Option<String>, fields: &[OField]) -> String {
     let mut binds = vec!["P0 is prim(arrEmpty(str), [])".to_string()];
     let mut k = 0;
     if let Some(f) = first {
         binds.push(format!("P1 is prim(arrPush(str), [P0, {f}])"));
         k = 1;
     }
-    for (fname, skip, w, v) in fields {
+    for (fname, skip, w, v, test) in fields {
         let prev = format!("P{k}");
         let piece = |x: &str| cat(&[s(&format!("{}:", name(fname))), format!("app({w}, {x})")]);
-        let step = if *skip {
-            format!("case({v}, [[] => {prev}, [X] => prim(arrPush(str), [{prev}, {}])])", piece("X"))
-        } else {
-            format!("prim(arrPush(str), [{prev}, {}])", piece(v))
+        let step = match (skip, test) {
+            (Skip::None, _) => format!("case({v}, [[] => {prev}, [X] => prim(arrPush(str), [{prev}, {}])])", piece("X")),
+            (_, Some(test)) => format!("( {test} -> {prev} ; prim(arrPush(str), [{prev}, {}]) )", piece(v)),
+            _ => format!("prim(arrPush(str), [{prev}, {}])", piece(v)),
         };
         k += 1;
         binds.push(format!("P{k} is {step}"));
@@ -178,19 +178,23 @@ fn type_fn(t: &NlType, r: &SerdeShape, g: &Gen) -> Result<String, String> {
     let mut out = format!("def {head} :: {ty}.\n");
     for ((cname, ftys), (jname, fields)) in t.ctors.iter().zip(&r.variants) {
         let fvars: Vec<String> = (1..=ftys.len()).map(|i| format!("F{i}")).collect();
-        let skips: Vec<bool> = match fields {
+        let skips: Vec<Skip> = match fields {
             SFields::Named(ns) if ns.len() == ftys.len() => ns.iter().map(|n| n.1).collect(),
-            _ => vec![false; ftys.len()],
+            _ => vec![Skip::Never; ftys.len()],
         };
+        let mut tests = vec![];
+        for ((fty, skip), v) in ftys.iter().zip(&skips).zip(&fvars) {
+            tests.push(skip_test(*skip, fty, v)?);
+        }
         let mut ws = vec![];
         for (fty, skip) in ftys.iter().zip(&skips) {
             let fty = fty.trim();
-            let wty = if *skip { fty.strip_prefix("option(").and_then(|x| x.strip_suffix(')')).ok_or_else(|| format!("a skipped field of type {fty}"))? } else { fty };
+            let wty = if *skip == Skip::None { fty.strip_prefix("option(").and_then(|x| x.strip_suffix(')')).ok_or_else(|| format!("a skipped field of type {fty}"))? } else { fty };
             ws.push(g.fun(wty, &env)?);
         }
         let shown: Vec<String> = ws.iter().zip(&fvars).map(|(w, v)| format!("app({w}, {v})")).collect();
-        let named = |ns: &Vec<(String, bool)>| -> Vec<(String, bool, String, String)> {
-            ns.iter().zip(&ws).zip(&fvars).map(|(((n, sk), w), v)| (n.clone(), *sk, w.clone(), v.clone())).collect()
+        let named = |ns: &Vec<(String, Skip)>| -> Vec<OField> {
+            ns.iter().zip(&ws).zip(&fvars).zip(&tests).map(|((((n, sk), w), v), te)| (n.clone(), *sk, w.clone(), v.clone(), te.clone())).collect()
         };
         let list = |xs: &[String]| {
             let arr = xs.iter().fold("prim(arrEmpty(str), [])".to_string(), |acc, x| format!("prim(arrPush(str), [{acc}, {x}])"));

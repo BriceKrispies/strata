@@ -35,8 +35,42 @@ const JSON: &str = "strata.types.Json";
 pub enum SFields {
     Unit,
     Tuple(usize),
-    /// Per field: its JSON name and whether `None` is skipped.
-    Named(Vec<(String, bool)>),
+    /// Per field: its JSON name and when it is left out (`skip_serializing_if`).
+    Named(Vec<(String, Skip)>),
+}
+
+/// When a field is left out of the encoding (`skip_serializing_if`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Skip {
+    Never,
+    /// `Option::is_none`: the field is the option's element, or absent.
+    None,
+    /// `BTreeMap::is_empty`, `Vec::is_empty`.
+    Empty,
+    /// `std::ops::Not::not`: a `bool` left out when false.
+    False,
+}
+
+/// The test that leaves a field of type `ty`, held in `v`, out of the encoding, for `Skip::Empty` and
+/// `Skip::False`.
+pub(crate) fn skip_test(skip: Skip, ty: &str, v: &str) -> Result<Option<String>, String> {
+    let ty = ty.trim();
+    Ok(match skip {
+        Skip::Never | Skip::None => None,
+        Skip::False if ty == "bool" => Some(format!("prim(boolNot, [{v}])")),
+        Skip::Empty => {
+            let (head, args) = match ty.split_once('(') {
+                Some((h, a)) => (h, split_top(&a[..a.len() - 1], ',').into_iter().map(|x| x.trim().to_string()).collect::<Vec<_>>()),
+                None => (ty, vec![]),
+            };
+            match (head, args.as_slice()) {
+                ("map", [k, x]) => Some(format!("prim(intEq, [app(ref(std.map.size, [{k}, {x}]), {v}), lit(int(0))])")),
+                ("array", [x]) => Some(format!("prim(intEq, [prim(arrLen({x}), [{v}]), lit(int(0))])")),
+                _ => return Err(format!("skip_serializing_if is_empty on a field of type {ty}")),
+            }
+        }
+        Skip::False => return Err(format!("skip_serializing_if Not::not on a field of type {ty}")),
+    })
 }
 
 #[derive(Clone, Debug)]
@@ -58,6 +92,9 @@ pub struct SerdeShape {
     /// Decoding (rule deserialize-as-generated): per variant, per field, `#[serde(default)]`; whether
     /// unknown fields are refused; attributes the decoder cannot follow.
     pub defaults: Vec<Vec<bool>>,
+    /// Per variant, per field, `#[serde(deserialize_with = ..)]` naming one of the specification's
+    /// distinct-set decoders (`decode_set_*`, `decode_map_*_set_*`): a set that refuses a repeated item.
+    pub distinct: Vec<Vec<bool>>,
     pub deny_unknown: bool,
     pub de_unsupported: Option<String>,
 }
@@ -71,12 +108,14 @@ struct Attrs {
     transparent: bool,
     into_string: bool,
     try_from_string: bool,
-    skip_none: bool,
+    skip: Option<Skip>,
     unsupported: Vec<String>,
     /// Decoding: `#[serde(default)]` (the type's `Default`), and attributes the decoder cannot follow.
     default: bool,
     de_unsupported: Vec<String>,
     deny_unknown: bool,
+    /// `deserialize_with` naming a distinct-set decoder of the specification.
+    distinct: bool,
 }
 
 fn attrs(list: &[syn::Attribute]) -> Attrs {
@@ -101,23 +140,25 @@ fn attrs(list: &[syn::Attribute]) -> Attrs {
                         a.unsupported.push("into".into())
                     }
                 }
-                "skip_serializing_if" => {
-                    if value().as_deref() == Some("Option::is_none") {
-                        a.skip_none = true
-                    } else {
-                        a.unsupported.push("skip_serializing_if".into())
-                    }
-                }
+                "skip_serializing_if" => match value().as_deref() {
+                    Some("Option::is_none") => a.skip = Some(Skip::None),
+                    Some("BTreeMap::is_empty" | "Vec::is_empty") => a.skip = Some(Skip::Empty),
+                    Some("std::ops::Not::not") => a.skip = Some(Skip::False),
+                    _ => a.unsupported.push("skip_serializing_if".into()),
+                },
                 // Decoding only.
                 "try_from" => a.try_from_string = value().as_deref() == Some("String"),
                 "default" => match value() {
                     None => a.default = true,
                     Some(_) => a.de_unsupported.push("default = path".into()),
                 },
-                "deserialize_with" => {
-                    let _ = value();
-                    a.de_unsupported.push("deserialize_with".into());
-                }
+                // The specification writes a set field that refuses a repeated item with one of its
+                // `decode_set_*` / `decode_map_*_set_*` functions (a `DistinctSet`); any other is
+                // outside the subset.
+                "deserialize_with" => match value() {
+                    Some(f) if f.starts_with("decode_set_") || (f.starts_with("decode_map_") && f.contains("_set_")) => a.distinct = true,
+                    _ => a.de_unsupported.push("deserialize_with".into()),
+                },
                 "deny_unknown_fields" => a.deny_unknown = true,
                 other => {
                     let _ = value();
@@ -165,6 +206,11 @@ fn rename_case(name: &str, rule: &str) -> Option<String> {
     })
 }
 
+/// Per field, whether it reads a distinct set (`deserialize_with` naming the specification's decoder).
+fn field_distinct(f: &syn::Fields) -> Vec<bool> {
+    f.iter().map(|fl| attrs(&fl.attrs).distinct).collect()
+}
+
 /// Per field, whether it is `#[serde(default)]`, and the decoding attributes outside the subset.
 fn field_defaults(f: &syn::Fields, de_unsupported: &mut Vec<String>) -> Vec<bool> {
     f.iter()
@@ -191,7 +237,7 @@ fn sfields(f: &syn::Fields, unsupported: &mut Vec<String>) -> SFields {
                 .map(|fl| {
                     let a = attrs(&fl.attrs);
                     unsupported.extend(a.unsupported.iter().cloned());
-                    (a.rename.unwrap_or_else(|| fl.ident.as_ref().unwrap().to_string().trim_start_matches("r#").to_string()), a.skip_none)
+                    (a.rename.unwrap_or_else(|| fl.ident.as_ref().unwrap().to_string().trim_start_matches("r#").to_string()), a.skip.unwrap_or(Skip::Never))
                 })
                 .collect(),
         ),
@@ -203,11 +249,13 @@ pub fn shape_of(item: &syn::Item) -> Option<(String, SerdeShape)> {
     let mut unsupported = vec![];
     let mut de_unsupported = vec![];
     let mut defaults = vec![];
+    let mut distinct = vec![];
     let (name, ia, is_enum, variants) = match item {
         syn::Item::Struct(s) => {
             let ia = attrs(&s.attrs);
             let f = sfields(&s.fields, &mut unsupported);
             defaults.push(field_defaults(&s.fields, &mut de_unsupported));
+            distinct.push(field_distinct(&s.fields));
             (s.ident.to_string(), ia, false, vec![(s.ident.to_string(), f)])
         }
         syn::Item::Enum(e) => {
@@ -230,6 +278,7 @@ pub fn shape_of(item: &syn::Item) -> Option<(String, SerdeShape)> {
                     de_unsupported.push("default on a variant".into());
                 }
                 defaults.push(field_defaults(&v.fields, &mut de_unsupported));
+                distinct.push(field_distinct(&v.fields));
                 vs.push((jname, sfields(&v.fields, &mut unsupported)));
             }
             (e.ident.to_string(), ia, true, vs)
@@ -266,6 +315,7 @@ pub fn shape_of(item: &syn::Item) -> Option<(String, SerdeShape)> {
             is_enum,
             variants,
             defaults,
+            distinct,
             deny_unknown: ia.deny_unknown,
             de_unsupported: if de_unsupported.is_empty() { None } else { Some(de_unsupported.join(", ")) },
         },
@@ -395,17 +445,21 @@ impl Enc<'_> {
     }
 }
 
-/// An object from `fields` (name, skip-none, encoder, variable) on top of `base`. Each step is bound
-/// to a name (`O1`, `O2`, ..), so a skipped field's two arms share the object so far: written inline,
-/// the text would double with every `Option` field.
-fn object(base: String, fields: &[(String, bool, String, String)]) -> String {
+/// A field to write into an object: its JSON name, when it is skipped, its encoder (of the option's
+/// element for `Skip::None`), the variable holding it, and the test that skips it (`skip_test`).
+pub(crate) type OField = (String, Skip, String, String, Option<String>);
+
+/// An object from `fields` on top of `base`. Each step is bound to a name (`O1`, `O2`, ..), so a
+/// skipped field's two arms share the object so far: written inline, the text would double with
+/// every `Option` field.
+fn object(base: String, fields: &[OField]) -> String {
     let mut binds = vec![format!("O0 is {base}")];
-    for (i, (name, skip, enc, v)) in fields.iter().enumerate() {
+    for (i, (name, skip, enc, v, test)) in fields.iter().enumerate() {
         let prev = format!("O{i}");
-        let step = if *skip {
-            format!("case({v}, [[] => {prev}, [X] => {}])", insert(&prev, name, &format!("app({enc}, X)")))
-        } else {
-            insert(&prev, name, &format!("app({enc}, {v})"))
+        let step = match (skip, test) {
+            (Skip::None, _) => format!("case({v}, [[] => {prev}, [X] => {}])", insert(&prev, name, &format!("app({enc}, X)"))),
+            (_, Some(test)) => format!("( {test} -> {prev} ; {} )", insert(&prev, name, &format!("app({enc}, {v})"))),
+            _ => insert(&prev, name, &format!("app({enc}, {v})")),
         };
         binds.push(format!("O{} is {step}", i + 1));
     }
@@ -440,13 +494,17 @@ fn type_fn(t: &NlType, r: &SerdeShape, known: &BTreeMap<String, usize>) -> Resul
         let fvars: Vec<String> = (1..=ftys.len()).map(|i| format!("F{i}")).collect();
         // Per field: the encoder, of the option's element where `None` is skipped.
         let mut encs = vec![];
-        let skips: Vec<bool> = match fields {
+        let skips: Vec<Skip> = match fields {
             SFields::Named(ns) if ns.len() == ftys.len() => ns.iter().map(|n| n.1).collect(),
-            _ => vec![false; ftys.len()],
+            _ => vec![Skip::Never; ftys.len()],
         };
+        let mut tests = vec![];
+        for ((fty, skip), v) in ftys.iter().zip(&skips).zip(&fvars) {
+            tests.push(skip_test(*skip, fty, v)?);
+        }
         for (fty, skip) in ftys.iter().zip(&skips) {
             let fty = fty.trim();
-            let enc_ty = if *skip {
+            let enc_ty = if *skip == Skip::None {
                 fty.strip_prefix("option(").and_then(|x| x.strip_suffix(')')).ok_or_else(|| format!("a skipped field of type {fty}"))?
             } else {
                 fty
@@ -461,8 +519,8 @@ fn type_fn(t: &NlType, r: &SerdeShape, known: &BTreeMap<String, usize>) -> Resul
             SFields::Tuple(1) if ftys.len() == 1 => Some(shown[0].clone()),
             SFields::Tuple(n) if *n == ftys.len() && *n > 1 => Some(list(&shown)),
             SFields::Named(ns) if ns.len() == ftys.len() => {
-                let fs: Vec<(String, bool, String, String)> =
-                    ns.iter().zip(&encs).zip(&fvars).map(|(((n, sk), e), v)| (n.clone(), *sk, e.clone(), v.clone())).collect();
+                let fs: Vec<OField> =
+                    ns.iter().zip(&encs).zip(&fvars).zip(&tests).map(|((((n, sk), e), v), te)| (n.clone(), *sk, e.clone(), v.clone(), te.clone())).collect();
                 Some(object(empty_obj(), &fs))
             }
             other => return Err(format!("variant {jname} is {other:?} in Rust and has {} fields in Noema", ftys.len())),
@@ -478,8 +536,8 @@ fn type_fn(t: &NlType, r: &SerdeShape, known: &BTreeMap<String, usize>) -> Resul
             match (fields, content) {
                 (_, None) => jcon("JObject", &[insert(&empty_obj(), tag, &jcon("JStr", &[s(jname)]))]),
                 (SFields::Named(ns), Some(_)) => {
-                    let fs: Vec<(String, bool, String, String)> =
-                        ns.iter().zip(&encs).zip(&fvars).map(|(((n, sk), e), v)| (n.clone(), *sk, e.clone(), v.clone())).collect();
+                    let fs: Vec<OField> =
+                        ns.iter().zip(&encs).zip(&fvars).zip(&tests).map(|((((n, sk), e), v), te)| (n.clone(), *sk, e.clone(), v.clone(), te.clone())).collect();
                     object(insert(&empty_obj(), tag, &jcon("JStr", &[s(jname)])), &fs)
                 }
                 (SFields::Tuple(1), Some(c)) => format!("app(app(app(ref({J}.tagged), {}), {}), {c})", s(tag), s(jname)),

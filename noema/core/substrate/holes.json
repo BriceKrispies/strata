@@ -684,7 +684,7 @@
       "extension-trait-as-functions"
     ],
     "rust": "subscribe::Selector::all",
-    "scc": 458
+    "scc": 457
   },
   {
     "deps": [],
@@ -715,7 +715,7 @@
       "loop-as-recursion"
     ],
     "rust": "subscribe::kebab",
-    "scc": 459
+    "scc": 458
   },
   {
     "deps": [],
@@ -728,7 +728,7 @@
     "module": "theme",
     "rules": [],
     "rust": "theme::pick",
-    "scc": 464
+    "scc": 463
   },
   {
     "deps": [],
@@ -741,7 +741,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::Definition::part",
-    "scc": 465
+    "scc": 464
   },
   {
     "deps": [],
@@ -756,7 +756,7 @@
       "match-as-equations"
     ],
     "rust": "ui::Viewer::may_open",
-    "scc": 469
+    "scc": 468
   },
   {
     "deps": [],
@@ -771,7 +771,7 @@
       "serialize-as-json"
     ],
     "rust": "ui::text_of",
-    "scc": 470
+    "scc": 469
   },
   {
     "deps": [
@@ -786,7 +786,7 @@
     "module": "bundle",
     "rules": [],
     "rust": "bundle::Bundle::from_json",
-    "scc": 471
+    "scc": 470
   },
   {
     "deps": [
@@ -804,7 +804,7 @@
       "match-as-equations"
     ],
     "rust": "bundle::PermissionSpec::permission",
-    "scc": 472
+    "scc": 471
   },
   {
     "deps": [
@@ -819,7 +819,7 @@
     "module": "bundle",
     "rules": [],
     "rust": "bundle::parse_action",
-    "scc": 473
+    "scc": 472
   },
   {
     "deps": [
@@ -852,7 +852,7 @@
       "loop-as-recursion"
     ],
     "rust": "markdown::bounded",
-    "scc": 474
+    "scc": 473
   },
   {
     "deps": [
@@ -869,7 +869,7 @@
       "mut-threading"
     ],
     "rust": "markdown::push_text",
-    "scc": 475
+    "scc": 474
   },
   {
     "deps": [
@@ -886,7 +886,7 @@
       "usize-as-int"
     ],
     "rust": "markdown::words",
-    "scc": 476
+    "scc": 475
   },
   {
     "deps": [
@@ -903,7 +903,7 @@
     "module": "plain",
     "rules": [],
     "rust": "plain::parse_time",
-    "scc": 477
+    "scc": 476
   },
   {
     "deps": [
@@ -918,7 +918,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::InstalledRecord::from_json",
-    "scc": 478
+    "scc": 477
   },
   {
     "deps": [
@@ -933,7 +933,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::InstalledRecord::of",
-    "scc": 479
+    "scc": 478
   },
   {
     "deps": [
@@ -948,7 +948,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::OwnedEntity::entity_ref",
-    "scc": 480
+    "scc": 479
   },
   {
     "deps": [
@@ -965,7 +965,7 @@
       "into-string-as-str"
     ],
     "rust": "product::OwnedEntity::of",
-    "scc": 481
+    "scc": 480
   },
   {
     "deps": [
@@ -994,7 +994,7 @@
       "loop-as-recursion"
     ],
     "rust": "product::cmp_pre_release",
-    "scc": 482
+    "scc": 481
   },
   {
     "deps": [
@@ -1009,7 +1009,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::is_product_id",
-    "scc": 483
+    "scc": 482
   },
   {
     "blocked_by": [
@@ -1031,7 +1031,7 @@
       "mut-threading"
     ],
     "rust": "product::read_declarations",
-    "scc": 484
+    "scc": 483
   },
   {
     "deps": [
@@ -1060,7 +1060,7 @@
       "loop-as-recursion"
     ],
     "rust": "product::release_cmp",
-    "scc": 485
+    "scc": 484
   },
   {
     "deps": [
@@ -1075,7 +1075,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::removal_rank",
-    "scc": 486
+    "scc": 485
   },
   {
     "deps": [
@@ -1136,7 +1136,7 @@
       "loop-as-recursion"
     ],
     "rust": "product::residue_changes",
-    "scc": 487
+    "scc": 486
   },
   {
     "deps": [
@@ -1151,7 +1151,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::split_product_version",
-    "scc": 488
+    "scc": 487
   },
   {
     "deps": [
@@ -1168,7 +1168,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::decode_cursor",
-    "scc": 489
+    "scc": 488
   },
   {
     "deps": [
@@ -1183,7 +1183,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::view_capability",
-    "scc": 490
+    "scc": 489
   },
   {
     "deps": [
@@ -1198,7 +1198,7 @@
     "module": "proposal",
     "rules": [],
     "rust": "proposal::field_type",
-    "scc": 491
+    "scc": 490
   },
   {
     "deps": [
@@ -1214,7 +1214,7 @@
     "module": "proposal",
     "rules": [],
     "rust": "proposal::target",
-    "scc": 492
+    "scc": 491
   },
   {
     "deps": [
@@ -1229,7 +1229,7 @@
     "module": "staged",
     "rules": [],
     "rust": "staged::removal_rank",
-    "scc": 493
+    "scc": 492
   },
   {
     "deps": [
@@ -1264,7 +1264,7 @@
       "usize-as-int"
     ],
     "rust": "stages::counts_of",
-    "scc": 494
+    "scc": 493
   },
   {
     "deps": [
@@ -1281,7 +1281,7 @@
       "into-string-as-str"
     ],
     "rust": "stages::entity",
-    "scc": 495
+    "scc": 494
   },
   {
     "deps": [
@@ -1297,7 +1297,7 @@
     "module": "stages",
     "rules": [],
     "rust": "stages::final_stage_too_large",
-    "scc": 496
+    "scc": 495
   },
   {
     "deps": [
@@ -1313,7 +1313,7 @@
     "module": "stages",
     "rules": [],
     "rust": "stages::mentioned_strings",
-    "scc": 497
+    "scc": 496
   },
   {
     "deps": [
@@ -1328,7 +1328,7 @@
     "module": "stages",
     "rules": [],
     "rust": "stages::staging_role",
-    "scc": 498
+    "scc": 497
   },
   {
     "deps": [
@@ -1343,7 +1343,7 @@
     "module": "subscribe",
     "rules": [],
     "rust": "subscribe::kind_of",
-    "scc": 639
+    "scc": 638
   },
   {
     "deps": [
@@ -1362,7 +1362,7 @@
       "std-trait-as-functions"
     ],
     "rust": "theme::Theme::default",
-    "scc": 640
+    "scc": 639
   },
   {
     "deps": [
@@ -1377,7 +1377,7 @@
     "module": "theme",
     "rules": [],
     "rust": "theme::is_default_theme",
-    "scc": 641
+    "scc": 640
   },
   {
     "deps": [
@@ -1392,7 +1392,7 @@
     "module": "theme",
     "rules": [],
     "rust": "theme::known_theme",
-    "scc": 642
+    "scc": 641
   },
   {
     "deps": [
@@ -1408,7 +1408,7 @@
     "module": "theme",
     "rules": [],
     "rust": "theme::setting_def",
-    "scc": 643
+    "scc": 642
   },
   {
     "deps": [
@@ -1423,7 +1423,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::Manifest::screen_of_view",
-    "scc": 644
+    "scc": 643
   },
   {
     "deps": [
@@ -1438,7 +1438,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::Narrow::keeps",
-    "scc": 645
+    "scc": 644
   },
   {
     "deps": [
@@ -1454,7 +1454,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::kind_object",
-    "scc": 646
+    "scc": 645
   },
   {
     "deps": [
@@ -1471,7 +1471,7 @@
       "match-as-equations"
     ],
     "rust": "ui::live_of",
-    "scc": 647
+    "scc": 646
   },
   {
     "deps": [
@@ -1488,7 +1488,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::on_screen",
-    "scc": 648
+    "scc": 647
   },
   {
     "deps": [
@@ -1506,7 +1506,7 @@
       "match-as-equations"
     ],
     "rust": "ui::with_shape",
-    "scc": 649
+    "scc": 648
   },
   {
     "deps": [
@@ -1523,7 +1523,7 @@
     "module": "affordance",
     "rules": [],
     "rust": "affordance::row_actions",
-    "scc": 650
+    "scc": 649
   },
   {
     "deps": [
@@ -1538,7 +1538,7 @@
     "module": "affordance",
     "rules": [],
     "rust": "affordance::row_inputs",
-    "scc": 651
+    "scc": 650
   },
   {
     "deps": [
@@ -1554,7 +1554,7 @@
     "module": "bundle",
     "rules": [],
     "rust": "bundle::parse_type",
-    "scc": 652
+    "scc": 651
   },
   {
     "deps": [
@@ -1570,7 +1570,7 @@
     "module": "markdown",
     "rules": [],
     "rust": "markdown::figure",
-    "scc": 653
+    "scc": 652
   },
   {
     "deps": [
@@ -1621,7 +1621,7 @@
       "usize-as-int"
     ],
     "rust": "markdown::inlines",
-    "scc": 654
+    "scc": 653
   },
   {
     "deps": [
@@ -1637,7 +1637,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::InstalledRecord::all",
-    "scc": 655
+    "scc": 654
   },
   {
     "deps": [
@@ -1653,7 +1653,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::InstalledRecord::to_kernel",
-    "scc": 656
+    "scc": 655
   },
   {
     "deps": [
@@ -1668,7 +1668,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::PlatformRange::admits",
-    "scc": 657
+    "scc": 656
   },
   {
     "deps": [
@@ -1684,7 +1684,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::installed_of",
-    "scc": 658
+    "scc": 657
   },
   {
     "deps": [
@@ -1699,7 +1699,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::permission_from_json",
-    "scc": 659
+    "scc": 658
   },
   {
     "deps": [
@@ -1716,7 +1716,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::product_version_cmp",
-    "scc": 660
+    "scc": 659
   },
   {
     "deps": [
@@ -1733,7 +1733,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::removal_change",
-    "scc": 661
+    "scc": 660
   },
   {
     "deps": [
@@ -1750,7 +1750,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::title_field",
-    "scc": 662
+    "scc": 661
   },
   {
     "deps": [
@@ -1767,7 +1767,7 @@
     "module": "proposal",
     "rules": [],
     "rust": "proposal::existing_field",
-    "scc": 663
+    "scc": 662
   },
   {
     "deps": [
@@ -1783,7 +1783,7 @@
     "module": "staged",
     "rules": [],
     "rust": "staged::removal_of",
-    "scc": 664
+    "scc": 663
   },
   {
     "deps": [
@@ -1805,7 +1805,7 @@
       "usize-as-int"
     ],
     "rust": "stages::candidate",
-    "scc": 665
+    "scc": 664
   },
   {
     "deps": [
@@ -1822,7 +1822,7 @@
       "mut-threading"
     ],
     "rust": "ui::Narrow::outcome",
-    "scc": 739
+    "scc": 738
   },
   {
     "deps": [
@@ -1839,7 +1839,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::lookup_shape",
-    "scc": 740
+    "scc": 739
   },
   {
     "deps": [
@@ -1859,7 +1859,7 @@
       "usize-as-int"
     ],
     "rust": "markdown::inline_words",
-    "scc": 741
+    "scc": 740
   },
   {
     "deps": [
@@ -1875,7 +1875,7 @@
     "module": "markdown",
     "rules": [],
     "rust": "markdown::parse_inlines",
-    "scc": 742
+    "scc": 741
   },
   {
     "deps": [
@@ -1893,7 +1893,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::OwnedEntity::exists_in",
-    "scc": 743
+    "scc": 742
   },
   {
     "deps": [
@@ -1932,7 +1932,7 @@
       "mut-threading"
     ],
     "rust": "product::read_event_kinds",
-    "scc": 744
+    "scc": 743
   },
   {
     "deps": [
@@ -1970,7 +1970,7 @@
       "loop-as-recursion"
     ],
     "rust": "project::included_refs",
-    "scc": 745
+    "scc": 744
   },
   {
     "deps": [
@@ -1987,7 +1987,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::title_of",
-    "scc": 746
+    "scc": 745
   },
   {
     "deps": [
@@ -2025,7 +2025,7 @@
       "loop-as-recursion"
     ],
     "rust": "proposal::parse",
-    "scc": 747
+    "scc": 746
   },
   {
     "deps": [
@@ -2046,7 +2046,7 @@
     "module": "proposal",
     "rules": [],
     "rust": "proposal::parse_line",
-    "scc": 747
+    "scc": 746
   },
   {
     "deps": [
@@ -2063,7 +2063,7 @@
     "module": "theme",
     "rules": [],
     "rust": "theme::record_theme",
-    "scc": 800
+    "scc": 799
   },
   {
     "deps": [
@@ -2083,7 +2083,7 @@
     "module": "theme",
     "rules": [],
     "rust": "theme::resolve",
-    "scc": 801
+    "scc": 800
   },
   {
     "deps": [
@@ -2103,7 +2103,7 @@
       "usize-as-int"
     ],
     "rust": "markdown::word_count",
-    "scc": 802
+    "scc": 801
   },
   {
     "deps": [
@@ -2123,7 +2123,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::removals",
-    "scc": 803
+    "scc": 802
   },
   {
     "deps": [
@@ -2141,7 +2141,7 @@
     "module": "subscribe",
     "rules": [],
     "rust": "subscribe::emitted_kinds",
-    "scc": 838
+    "scc": 837
   },
   {
     "deps": [
@@ -2161,7 +2161,24 @@
     "module": "product",
     "rules": [],
     "rust": "product::plan_remove",
-    "scc": 839
+    "scc": 838
+  },
+  {
+    "deps": [
+      "strata.kernel.computed.values"
+    ],
+    "end_line": 112,
+    "file": "crates/substrate/src/subscribe.rs",
+    "id": "strata.substrate.subscribe.tidy",
+    "kind": "fn",
+    "layer": 8,
+    "line": 108,
+    "module": "subscribe",
+    "rules": [
+      "bound-as-dictionary"
+    ],
+    "rust": "subscribe::tidy",
+    "scc": 885
   },
   {
     "deps": [
@@ -2602,7 +2619,7 @@
       "extension-trait-as-functions"
     ],
     "rust": "subscribe::Selector::admits",
-    "scc": 928
+    "scc": 930
   },
   {
     "deps": [
@@ -2636,7 +2653,7 @@
       "loop-as-recursion"
     ],
     "rust": "product::ProductBundle::check_installable",
-    "scc": 929
+    "scc": 931
   },
   {
     "deps": [
@@ -2654,7 +2671,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::ProductBundle::schema_changes",
-    "scc": 930
+    "scc": 932
   },
   {
     "deps": [
@@ -2671,7 +2688,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::SegmentChanges::removals",
-    "scc": 931
+    "scc": 933
   },
   {
     "deps": [
@@ -2686,7 +2703,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::record_of",
-    "scc": 932
+    "scc": 934
   },
   {
     "deps": [
@@ -2725,7 +2742,7 @@
       "loop-as-recursion"
     ],
     "rust": "project::lookup_by_rows",
-    "scc": 933
+    "scc": 935
   },
   {
     "deps": [
@@ -2743,7 +2760,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::check_platform",
-    "scc": 945
+    "scc": 948
   },
   {
     "deps": [
@@ -2760,7 +2777,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::Viewer::may_read_field",
-    "scc": 965
+    "scc": 968
   },
   {
     "deps": [
@@ -2775,7 +2792,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::Narrow::may_read_field",
-    "scc": 991
+    "scc": 994
   },
   {
     "deps": [
@@ -2792,7 +2809,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::fingerprinted",
-    "scc": 992
+    "scc": 995
   },
   {
     "deps": [
@@ -2825,7 +2842,7 @@
       "loop-as-recursion"
     ],
     "rust": "subscribe::admit",
-    "scc": 1017
+    "scc": 1020
   },
   {
     "deps": [
@@ -2841,7 +2858,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::Viewer::may_invoke",
-    "scc": 1018
+    "scc": 1021
   },
   {
     "deps": [
@@ -2860,7 +2877,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::Viewer::may_read",
-    "scc": 1019
+    "scc": 1022
   },
   {
     "deps": [
@@ -2876,7 +2893,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::operation_shape",
-    "scc": 1020
+    "scc": 1023
   },
   {
     "deps": [
@@ -2893,7 +2910,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::Narrow::may_read",
-    "scc": 1045
+    "scc": 1048
   },
   {
     "deps": [
@@ -2908,7 +2925,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::Viewer::may_query",
-    "scc": 1046
+    "scc": 1049
   },
   {
     "deps": [
@@ -2928,7 +2945,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::action_of",
-    "scc": 1047
+    "scc": 1050
   },
   {
     "deps": [
@@ -2948,7 +2965,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::form_of",
-    "scc": 1048
+    "scc": 1051
   },
   {
     "deps": [
@@ -2963,7 +2980,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::select_fields",
-    "scc": 1049
+    "scc": 1052
   },
   {
     "deps": [
@@ -2978,7 +2995,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::Narrow::may_query",
-    "scc": 1067
+    "scc": 1070
   },
   {
     "deps": [
@@ -2998,7 +3015,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::Narrow::message",
-    "scc": 1068
+    "scc": 1071
   },
   {
     "deps": [
@@ -3057,7 +3074,7 @@
       "loop-as-recursion"
     ],
     "rust": "ui::Viewer::kept",
-    "scc": 1069
+    "scc": 1072
   },
   {
     "deps": [
@@ -3073,7 +3090,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::type_name",
-    "scc": 1070
+    "scc": 1073
   },
   {
     "deps": [
@@ -3119,7 +3136,7 @@
       "loop-as-recursion"
     ],
     "rust": "ui::build",
-    "scc": 1082
+    "scc": 1085
   },
   {
     "deps": [
@@ -3141,7 +3158,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::object_shape",
-    "scc": 1083
+    "scc": 1086
   },
   {
     "deps": [
@@ -3159,7 +3176,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::screen_view_access",
-    "scc": 1084
+    "scc": 1087
   },
   {
     "deps": [
@@ -3225,7 +3242,7 @@
       "loop-as-recursion"
     ],
     "rust": "affordance::row_affordances",
-    "scc": 1085
+    "scc": 1088
   },
   {
     "deps": [
@@ -3240,7 +3257,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::definition",
-    "scc": 1089
+    "scc": 1092
   },
   {
     "deps": [
@@ -3256,7 +3273,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::definition_for",
-    "scc": 1090
+    "scc": 1093
   },
   {
     "deps": [
@@ -3274,7 +3291,7 @@
     "module": "ui",
     "rules": [],
     "rust": "ui::section_shapes",
-    "scc": 1091
+    "scc": 1094
   },
   {
     "deps": [
@@ -3290,7 +3307,7 @@
     "module": "markdown",
     "rules": [],
     "rust": "markdown::parse",
-    "scc": 1092
+    "scc": 1095
   },
   {
     "deps": [
@@ -3410,7 +3427,7 @@
       "usize-as-int"
     ],
     "rust": "markdown::parse_at",
-    "scc": 1092
+    "scc": 1095
   },
   {
     "deps": [
@@ -3427,7 +3444,7 @@
     "module": "staged",
     "rules": [],
     "rust": "staged::start",
-    "scc": 1092
+    "scc": 1095
   },
   {
     "deps": [
@@ -3442,7 +3459,7 @@
     "module": "subscribe",
     "rules": [],
     "rust": "subscribe::notice",
-    "scc": 1092
+    "scc": 1095
   },
   {
     "deps": [
@@ -3464,7 +3481,7 @@
     "module": "subscribe",
     "rules": [],
     "rust": "subscribe::notice_with",
-    "scc": 1092
+    "scc": 1095
   },
   {
     "blocked_by": [
@@ -3483,7 +3500,7 @@
     "module": "bundle",
     "rules": [],
     "rust": "bundle::install_into",
-    "scc": 1093
+    "scc": 1096
   },
   {
     "deps": [
@@ -3500,7 +3517,7 @@
     "module": "bundle",
     "rules": [],
     "rust": "bundle::optional",
-    "scc": 1094
+    "scc": 1097
   },
   {
     "deps": [
@@ -3520,7 +3537,7 @@
     "module": "bundle",
     "rules": [],
     "rust": "bundle::parse_arg",
-    "scc": 1095
+    "scc": 1098
   },
   {
     "deps": [
@@ -3543,7 +3560,7 @@
       "fn-trait-as-arrow"
     ],
     "rust": "plain::coerce",
-    "scc": 1096
+    "scc": 1099
   },
   {
     "deps": [
@@ -3609,7 +3626,7 @@
       "loop-as-recursion"
     ],
     "rust": "product::ProductBundle::check_templates",
-    "scc": 1097
+    "scc": 1100
   },
   {
     "deps": [
@@ -3648,7 +3665,7 @@
       "mut-threading"
     ],
     "rust": "product::parse_role_permissions",
-    "scc": 1098
+    "scc": 1101
   },
   {
     "deps": [
@@ -3668,7 +3685,7 @@
       "mut-threading"
     ],
     "rust": "product::text_to_ast",
-    "scc": 1099
+    "scc": 1102
   },
   {
     "deps": [
@@ -3687,7 +3704,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::argument_values",
-    "scc": 1100
+    "scc": 1103
   },
   {
     "deps": [
@@ -3723,7 +3740,7 @@
       "match-as-equations"
     ],
     "rust": "project::encode_cursor",
-    "scc": 1101
+    "scc": 1104
   },
   {
     "deps": [
@@ -3738,15 +3755,15 @@
     "module": "project",
     "rules": [],
     "rust": "project::view_settings",
-    "scc": 1102
+    "scc": 1105
   },
   {
     "deps": [
       "strata.kernel.declared_types.names",
       "strata.kernel.holds.names",
-      "strata.kernel.ledger.tidy",
       "strata.kernel.model_core.tenant_rule_language.kind",
-      "strata.substrate.subscribe.emitted_kinds"
+      "strata.substrate.subscribe.emitted_kinds",
+      "strata.substrate.subscribe.tidy"
     ],
     "end_line": 220,
     "file": "crates/substrate/src/subscribe.rs",
@@ -3759,7 +3776,7 @@
       "extension-trait-as-functions"
     ],
     "rust": "subscribe::Selector::from_request",
-    "scc": 1149
+    "scc": 1152
   },
   {
     "deps": [
@@ -3774,7 +3791,7 @@
     "module": "subscribe",
     "rules": [],
     "rust": "subscribe::notice_in",
-    "scc": 1150
+    "scc": 1153
   },
   {
     "deps": [
@@ -3794,7 +3811,7 @@
     "module": "subscribe",
     "rules": [],
     "rust": "subscribe::segment_notice",
-    "scc": 1151
+    "scc": 1154
   },
   {
     "deps": [
@@ -3812,7 +3829,7 @@
     "module": "theme",
     "rules": [],
     "rust": "theme::tenant_theme",
-    "scc": 1152
+    "scc": 1155
   },
   {
     "deps": [
@@ -3854,7 +3871,7 @@
       "loop-as-recursion"
     ],
     "rust": "ui::title_text",
-    "scc": 1153
+    "scc": 1156
   },
   {
     "deps": [
@@ -3895,7 +3912,7 @@
       "loop-as-recursion"
     ],
     "rust": "plain::coerce_fields",
-    "scc": 1154
+    "scc": 1157
   },
   {
     "deps": [
@@ -3913,7 +3930,7 @@
     "module": "product",
     "rules": [],
     "rust": "product::SegmentChanges::definitions",
-    "scc": 1155
+    "scc": 1158
   },
   {
     "deps": [
@@ -3932,7 +3949,7 @@
       "mut-threading"
     ],
     "rust": "product::expr_at",
-    "scc": 1156
+    "scc": 1159
   },
   {
     "deps": [
@@ -3949,7 +3966,7 @@
       "mut-threading"
     ],
     "rust": "product::expressions_of_hold",
-    "scc": 1157
+    "scc": 1160
   },
   {
     "deps": [
@@ -4002,7 +4019,7 @@
       "mut-threading"
     ],
     "rust": "product::expressions_of_object",
-    "scc": 1158
+    "scc": 1161
   },
   {
     "deps": [
@@ -4019,7 +4036,7 @@
       "mut-threading"
     ],
     "rust": "product::expressions_of_policy",
-    "scc": 1159
+    "scc": 1162
   },
   {
     "deps": [
@@ -4036,7 +4053,7 @@
       "mut-threading"
     ],
     "rust": "product::expressions_of_query",
-    "scc": 1160
+    "scc": 1163
   },
   {
     "deps": [
@@ -4053,7 +4070,7 @@
       "mut-threading"
     ],
     "rust": "product::expressions_of_trigger",
-    "scc": 1161
+    "scc": 1164
   },
   {
     "deps": [
@@ -4094,7 +4111,7 @@
       "mut-threading"
     ],
     "rust": "product::expressions_of_workflow",
-    "scc": 1162
+    "scc": 1165
   },
   {
     "deps": [
@@ -4126,7 +4143,7 @@
       "mut-threading"
     ],
     "rust": "product::exprs_at",
-    "scc": 1163
+    "scc": 1166
   },
   {
     "deps": [
@@ -4171,7 +4188,7 @@
       "loop-as-recursion"
     ],
     "rust": "product::plan_install",
-    "scc": 1164
+    "scc": 1167
   },
   {
     "deps": [
@@ -4246,7 +4263,7 @@
       "loop-as-recursion"
     ],
     "rust": "product::plan_upgrade",
-    "scc": 1165
+    "scc": 1168
   },
   {
     "deps": [
@@ -4261,7 +4278,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::ref_value",
-    "scc": 1166
+    "scc": 1169
   },
   {
     "deps": [
@@ -4278,7 +4295,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::resolved_settings",
-    "scc": 1167
+    "scc": 1170
   },
   {
     "deps": [
@@ -4293,7 +4310,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::section_request_with",
-    "scc": 1168
+    "scc": 1171
   },
   {
     "deps": [
@@ -4390,7 +4407,7 @@
       "mut-threading"
     ],
     "rust": "product::expressions_of_action",
-    "scc": 1187
+    "scc": 1190
   },
   {
     "deps": [
@@ -4405,7 +4422,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::aggregate_request_with",
-    "scc": 1188
+    "scc": 1191
   },
   {
     "deps": [
@@ -4430,7 +4447,7 @@
       "mut-threading"
     ],
     "rust": "project::project_record",
-    "scc": 1189
+    "scc": 1192
   },
   {
     "deps": [
@@ -4445,7 +4462,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::section_request",
-    "scc": 1190
+    "scc": 1193
   },
   {
     "deps": [
@@ -4463,7 +4480,7 @@
       "mut-threading"
     ],
     "rust": "view_needs::read_asking",
-    "scc": 1199
+    "scc": 1202
   },
   {
     "deps": [
@@ -4494,7 +4511,7 @@
       "mut-threading"
     ],
     "rust": "product::expressions_of_automation",
-    "scc": 1200
+    "scc": 1203
   },
   {
     "deps": [
@@ -4535,7 +4552,7 @@
       "mut-threading"
     ],
     "rust": "product::expressions_of_operation",
-    "scc": 1201
+    "scc": 1204
   },
   {
     "deps": [
@@ -4550,7 +4567,7 @@
     "module": "project",
     "rules": [],
     "rust": "project::aggregate_request",
-    "scc": 1202
+    "scc": 1205
   },
   {
     "deps": [
@@ -4611,7 +4628,7 @@
       "mut-threading"
     ],
     "rust": "project::project_row",
-    "scc": 1203
+    "scc": 1206
   },
   {
     "deps": [
@@ -4629,7 +4646,7 @@
       "fn-trait-as-arrow"
     ],
     "rust": "view_needs::initial_needs",
-    "scc": 1206
+    "scc": 1209
   },
   {
     "deps": [
@@ -4684,7 +4701,7 @@
       "mut-threading"
     ],
     "rust": "view_needs::view_reads",
-    "scc": 1207
+    "scc": 1210
   },
   {
     "blocked_by": [
@@ -4707,7 +4724,7 @@
       "mut-threading"
     ],
     "rust": "product::read_definitions",
-    "scc": 1208
+    "scc": 1211
   },
   {
     "deps": [
@@ -4743,7 +4760,7 @@
       "loop-as-recursion"
     ],
     "rust": "project::project",
-    "scc": 1209
+    "scc": 1212
   },
   {
     "blocked_by": [
@@ -5006,7 +5023,7 @@
       "loop-as-recursion"
     ],
     "rust": "bundle::Bundle::schema_changes",
-    "scc": 1211
+    "scc": 1214
   },
   {
     "blocked_by": [
@@ -5083,6 +5100,6 @@
       "loop-as-recursion"
     ],
     "rust": "product::ProductBundle::from_json",
-    "scc": 1212
+    "scc": 1215
   }
 ]
