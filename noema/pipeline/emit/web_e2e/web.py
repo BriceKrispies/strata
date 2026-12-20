@@ -1777,6 +1777,63 @@ def _screens_modules(spec: NativeSpec):
     return web_screens.generate(screens, actions)
 
 
+def web_ir(spec: NativeSpec):
+    """The specification as the web generators read it (`web_ir.Spec`)."""
+    cached = getattr(spec, "_web_ir", None)
+    if cached is None:
+        from . import web_ir as ir_mod, web_model
+        cached = ir_mod.Spec(web_model.load(spec.dir))
+        spec._web_ir = cached
+    return cached
+
+
+# The files of the kernel, which a client machine may not take the name of
+# (`web_kernel.rs` KERNEL_FILES), and the file shared by every machine.
+KERNEL_FILES = ("routes.js", "contracts.js", "forms.js", "actions.js", "live.js", "site-path.js",
+                "errors.js", "screens.js", "screens.rs")
+RUNTIME_FILE = "machine-runtime.js"
+
+
+def emit_client_machines(spec: NativeSpec, spec_hash=DEFAULT_SPEC_HASH):
+    """The generate loop of `web.rs`: one module per client machine."""
+    from . import web_machines, web_model
+    ir = web_ir(spec)
+    machines = web_model.client_behaviors(spec, spec.dir)
+    language_files = [f"{lang['id']}.js".lower() for lang in ir.model["languages"]]
+    files, refusals, used = {}, [], set()
+    for b in machines:
+        file = f"{b.id}.js".lower()
+        text, diags, pascal = web_machines.generate_machine(ir, b, specc_header("//", spec_hash, True))
+        if text is None and pascal is None:
+            refusals += [(code, msg) for code, _entity, msg in diags]
+            continue
+        if file == RUNTIME_FILE or file in KERNEL_FILES or file in language_files or pascal in used:
+            refusals.append((web_machines.NAME, f'Machine "{b.id}" collides with another file or type name of the generated modules.'))
+            continue
+        used.add(pascal)
+        if text is None:
+            refusals += [(code, msg) for code, _entity, msg in diags]
+            continue
+        files[f"web/src/generated/{b.id}.js"] = text
+    return files, refusals
+
+
+def emit_kernel(spec: NativeSpec, spec_hash=DEFAULT_SPEC_HASH):
+    """contracts.js, forms.js, actions.js and live.js: `Kernel` of `web_kernel.rs`."""
+    from . import web_kernel, web_model
+    ir = web_ir(spec)
+    machines = web_model.client_behaviors(spec, spec.dir)
+    k = web_kernel.Kernel(ir, ir.model, machines)
+    head = js_header(spec_hash)
+    files = {
+        "web/src/generated/contracts.js": head + k.contracts(),
+        "web/src/generated/forms.js": head + k.forms(),
+        "web/src/generated/actions.js": head + k.actions(),
+        "web/src/generated/live.js": head + k.live(),
+    }
+    return files, [(code, msg) for code, _e, msg in k.out]
+
+
 def emit_web(spec: NativeSpec, spec_hash=DEFAULT_SPEC_HASH):
     files = {}
     refusals = []
@@ -1786,10 +1843,11 @@ def emit_web(spec: NativeSpec, spec_hash=DEFAULT_SPEC_HASH):
          "view_model": s["viewModel"], "kind": s["kind"]} for s in screen_rows(spec)])
     files["web/src/generated/routes.js"] = js_header(spec_hash) + routes_js
     refusals += route_refusals
-    for fn in (emit_contracts, emit_forms, emit_actions, emit_live,
-               emit_errors):
-        path, text = fn(spec, spec_hash=spec_hash)
-        files[path] = text
+    path, text = emit_errors(spec, spec_hash=spec_hash)
+    files[path] = text
+    kernel_files, kernel_refusals = emit_kernel(spec, spec_hash=spec_hash)
+    files.update(kernel_files)
+    refusals += kernel_refusals
     modules, screen_refusals = _screens_modules(spec)
     refusals += screen_refusals
     if modules is not None:
@@ -1799,23 +1857,13 @@ def emit_web(spec: NativeSpec, spec_hash=DEFAULT_SPEC_HASH):
     files[path] = text
     path, text = emit_machine_runtime(spec_hash=spec_hash)
     files[path] = text
-    events_by_id = {e["id"]: e for e in spec.events()}
-    clients = spec.client_machines()
-    if set(clients) != {"client-live-flow-impl", "client-session-flow-impl", "client-submit-flow-impl"}:
-        refusals.append(("CLIENT-SET", f"client machines found: {sorted(clients)}"))
-    for beh in ("client-live-flow-impl", "client-session-flow-impl", "client-submit-flow-impl"):
-        info = clients.get(beh)
-        if info is None:
-            refusals.append((f"CLIENT-{beh}", "no impl-client transitions in 05 notes"))
-            continue
-        (path, text), refuses = emit_client_machine(spec, info, events_by_id, spec_hash=spec_hash)
-        files[path] = text
-        for tid in refuses:
-            refusals.append((f"CLIENT-EFFECT-{beh}", f"transition {tid} has an unparsed effect"))
-    # tenant-rule-language.js: named refusal (full JS lowering out of scope).
-    census = spec.lang_census()
-    refusals.append(("LANG-JS", "tenant-rule-language.js not emitted: full JS lowering of "
-                                  f"{len(census['lang'])} lang_* defs in 15-functions.nl + "
-                                  f"{len(census['rule'])} rule_* defs is out of prototype reach; "
-                                  "see REPORT.md gap G-LANG"))
+    files_m, refusals_m = emit_client_machines(spec, spec_hash=spec_hash)
+    files.update(files_m)
+    refusals += refusals_m
+    from . import web_language
+    ir = web_ir(spec)
+    lang_files, lang_diags = web_language.generate_js(ir, spec.notes, js_header(spec_hash)[:-1])
+    for file, text in lang_files.items():
+        files[f"web/src/generated/{file}"] = text
+    refusals += [(code, msg) for code, _entity, msg in lang_diags]
     return files, refusals
