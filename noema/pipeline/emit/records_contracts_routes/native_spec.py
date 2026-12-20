@@ -131,7 +131,9 @@ def load(spec_dir):
         model[section] = [typed.to_json(v) for _d, v in typed.values(typename)]
     system = [v for _d, v in typed.values("SpecSystem")]
     model["system"] = typed.to_json(system[0]) if system else {}
-    model["types"] = _types(read("01-types.nl"))
+    from ..spec_facts import type_facts
+    tfacts = type_facts(spec_dir)
+    model["types"] = _types(read("01-types.nl"), tfacts)
     # records, contracts and events: the typed section values of
     # 20-spec-sections.nl (pipeline/work/generate_sections/convert_sections.py).
     sections = _Typed([read("20-spec-sections.nl")])
@@ -139,8 +141,8 @@ def load(spec_dir):
                               ("events", "SpecEvent")):
         model[section] = [sections.to_json(v) for _d, v in sections.values(typename)]
     from ..type_decls import types_emitter as te
-    _o, decls01, notes01 = te.parse_native(read("01-types.nl"))
-    model["functions"] = _functions(read("15-functions.nl"), _TypeText(decls01, notes01))
+    _o, decls01 = te.parse_native(read("01-types.nl"))
+    model["functions"] = _functions(read("15-functions.nl"), _TypeText(decls01, tfacts))
     # behaviours: transitions (emit/timer effects) and ignored events from
     # the 05 step and state notes.
     from ..g5.emitters5 import behaviours_05
@@ -149,7 +151,7 @@ def load(spec_dir):
 
 
 # ---------------------------------------------------------------------------
-# types (01-types.nl: declarations and their enrichment notes)
+# types (01-types.nl: declarations; 26-types.nl: their typed facts)
 # ---------------------------------------------------------------------------
 class _TypeText:
     """Native type trees back to the specification's type text."""
@@ -183,9 +185,9 @@ class _TypeText:
         return self.ids.get(nm) or self.te.kebab_id(nm)
 
 
-def _types(text):
+def _types(text, notes):
     from ..type_decls import types_emitter as te
-    order, decls, notes = te.parse_native(text)
+    order, decls = te.parse_native(text)
     em = te.Emitter(decls, use_compat=False, notes=notes)
     text_of = _TypeText(decls, notes)
     ids = text_of.ids

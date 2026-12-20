@@ -226,7 +226,7 @@ class Spec:
         te_decls = {}
         for fname in ("01-types.nl", "04-events.nl", "02-records.nl",
                       "05-machines.nl"):
-            _d = TE.parse_native(texts[fname], collect_notes=False); d = _d[1]
+            _d = TE.parse_native(texts[fname]); d = _d[1]
             te_decls.update(d)
         self.te_decls = te_decls
         self.te = TE.Emitter(te_decls, use_compat=True)

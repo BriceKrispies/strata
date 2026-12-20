@@ -1862,7 +1862,7 @@ def emit_web(spec: NativeSpec, spec_hash=DEFAULT_SPEC_HASH):
     refusals += refusals_m
     from . import web_language
     ir = web_ir(spec)
-    lang_files, lang_diags = web_language.generate_js(ir, spec.notes, js_header(spec_hash)[:-1])
+    lang_files, lang_diags = web_language.generate_js(ir, spec.type_facts, js_header(spec_hash)[:-1])
     for file, text in lang_files.items():
         files[f"web/src/generated/{file}"] = text
     refusals += [(code, msg) for code, _entity, msg in lang_diags]

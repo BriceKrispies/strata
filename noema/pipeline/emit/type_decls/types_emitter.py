@@ -257,99 +257,13 @@ def _nl_unescape(s):
     return "".join(out)
 
 
-_NOTE_MARKERS = [
-    "; kind ", "; declared-by ", "; constraints ", "; encoding ", "; wire ", "; values ",
-    "; shapes ", "; fields ", "; optfields ", "; shared ", "; name: ",
-    "; description: ",
-]
-
-
-def parse_note(payload):
-    """Parse one enrichment doc-note payload (grammar in convert.py
-    `_type_note`) into a dict. Segments other than description contain no
-    '; ' by construction, so scanning the markers in order is exact."""
-    assert payload.startswith("type "), payload[:80]
-    segs = {}
-    pos = len("type ")
-    cur = "type"
-    for marker in _NOTE_MARKERS:
-        idx = payload.find(marker, pos)
-        if idx == -1:
-            continue
-        segs[cur] = payload[pos:idx]
-        cur = marker[2:].rstrip(": ").strip()
-        pos = idx + len(marker)
-    segs[cur] = payload[pos:]
-    note = {"id": segs["type"].strip()}
-    if "kind" in segs:
-        note["kind"] = segs["kind"].strip()
-    if "declared-by" in segs:
-        # The generated module that declares the type instead of model-core's types.rs, such as
-        # `language tenant-rule-language` for the rule language's Shape and EvalError.
-        note["declared_by"] = segs["declared-by"].strip()
-    if "constraints" in segs:
-        cons = {"pattern": None, "minLength": None, "maxLength": None}
-        for tok in segs["constraints"].split(" "):
-            k, _, v = tok.partition("=")
-            if k in cons:
-                cons[k] = int(v) if k != "pattern" else v
-        note["constraints"] = cons
-    if "encoding" in segs:
-        enc = {}
-        for tok in segs["encoding"].split(" "):
-            k, _, v = tok.partition("=")
-            enc[k] = v
-        note["encoding"] = enc
-    if "wire" in segs:
-        note["wire"] = segs["wire"].strip()
-    if "values" in segs:
-        note["values"] = segs["values"].split(",") if segs["values"] else []
-    if "shapes" in segs:
-        shapes = {}
-        for entry in segs["shapes"].split(","):
-            ident, _, rest = entry.partition("=")
-            shape, _, orig = rest.partition(":")
-            shapes[ident] = (shape, orig)
-        note["shapes"] = shapes
-    for seg_name, key_name in (("fields", "fields"), ("optfields", "optfields")):
-        if seg_name in segs:
-            entries = {}
-            for entry in segs[seg_name].split(","):
-                k, _, v = entry.partition("=")
-                entries[k] = v
-            note[key_name] = entries
-    if "shared" in segs:
-        shared = {}
-        for entry in segs["shared"].split(","):
-            k, _, v = entry.partition("=")
-            paths = []
-            for p in v.split("+"):
-                paths.append(() if p == "top" else tuple(p.split(".")))
-            shared[k] = paths
-        note["shared"] = shared
-    if "name" in segs:
-        note["name"] = segs["name"]
-    if "description" in segs:
-        note["description"] = segs["description"]
-    return note
-
-
-def parse_native(text, collect_notes=True):
-    """Returns (order, decls, notes) where decls[name] = list of variants, each
-    {'name': str, 'fields': [{'name': str, 'type': tree}]}, and notes[name]
-    is the parsed enrichment doc note for that type ({} when absent).
-
-    collect_notes=False reproduces the base G1a parser exactly (decls
-    only): the machines area parses non-01 fragments (04-events etc.)
-    whose notes are not type-enrichment notes and would trip parse_note's
-    assert. Decl parsing is identical in both modes."""
-    order, decls, notes = [], {}, {}
+def parse_native(text):
+    """Returns (order, decls) where decls[name] = list of variants, each
+    {'name': str, 'fields': [{'name': str, 'type': tree}]}. The facts of a
+    type beyond its declaration are typed values of 26-types.nl, read with
+    `spec_facts.type_facts` (WG-7255); doc notes are not read."""
+    order, decls = [], {}
     for line in text.splitlines():
-        if collect_notes:
-            nm = re.match(r'^note \$([A-Za-z0-9_]+) :: doc\("((?:[^"\\]|\\.)*)"\)\.$', line)
-            if nm:
-                notes[nm.group(1)] = parse_note(_nl_unescape(nm.group(2)))
-                continue
         if not line.startswith("type "):
             continue
         m = re.match(r"^type \$([A-Za-z0-9_]+)(?:\([^)]*\))? :: (.*)\.$", line)
@@ -373,7 +287,7 @@ def parse_native(text, collect_notes=True):
                     )
             variants.append({"name": vname, "fields": fields})
         decls[name] = variants
-    return order, decls, notes
+    return order, decls
 
 
 # --------------------------------------------------------------------------
@@ -1334,7 +1248,10 @@ def main(argv=None):
     if args.inp is None:
         args.inp = str(Path(__file__).resolve().parents[3] / "spec" / "01-types.nl")
     text = Path(args.inp).read_text(encoding="utf-8")
-    order, decls, notes = parse_native(text)
+    order, decls = parse_native(text)
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from emit.spec_facts import type_facts
+    notes = type_facts(Path(args.inp).parent)
     emitter = Emitter(decls, use_compat=not args.no_compat, notes=notes, spec_hash=args.spec_hash)
     out = emitter.emit(order)
     if args.out:

@@ -85,7 +85,9 @@ def _components(text):
 def boundary_types(spec_dir):
     spec_dir = Path(spec_dir)
     read = lambda n: (spec_dir / n).read_text(encoding="utf-8")
-    _o1, decls01, notes01 = parse_native(read("01-types.nl"))
+    _o1, decls01 = parse_native(read("01-types.nl"))
+    from ..spec_facts import type_facts
+    notes01 = type_facts(spec_dir)
     id_of = {name: (n.get("id") if n else None) for name, n in notes01.items()}
     spec_id_to_name = {i: n for n, i in id_of.items() if i}
     all_decls = dict(decls01)
@@ -94,7 +96,7 @@ def boundary_types(spec_dir):
                        ("03-contract-types.nl", lambda n: False),
                        ("04-events.nl", lambda n: n.endswith("Payload")),
                        ("05-machines.nl", lambda n: n.endswith("Vars"))):
-        _o, decls, _n = parse_native(read(frag), collect_notes=False)
+        _o, decls = parse_native(read(frag))
         for name, d in decls.items():
             all_decls.setdefault(name, d)
             if pick(name):

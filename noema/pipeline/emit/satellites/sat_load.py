@@ -15,6 +15,7 @@ import sys
 
 sys.setrecursionlimit(100000)
 
+from ..spec_facts import type_facts  # noqa: E402
 from ..web_e2e.nlparse import Con, Evaluator, Refuse, kebab, parse_file, ty_text  # noqa: E402
 from ..web_e2e.e2e import json_plain  # noqa: E402
 
@@ -66,12 +67,14 @@ _EXTERNAL_CACHE = {}
 
 
 def _main_spec_types(directory):
-    """(type_fields, notes) of the main spec fragments beside a satellite.
-    Fragment-local decls win (the caller merges local over these)."""
+    """(type_fields, type facts) of the main spec fragments beside a satellite:
+    the declarations of fragments 01-15 and the typed facts of 26-types.nl
+    (`spec_facts.type_facts`). Fragment-local decls win (the caller merges
+    local over these)."""
     key = str(pathlib.Path(directory).resolve()).lower()
     if key in _EXTERNAL_CACHE:
         return _EXTERNAL_CACHE[key]
-    types, notes = {}, {}
+    types, facts = {}, {}
     directory = pathlib.Path(directory)
     if directory.is_dir():
         for path in sorted(directory.glob("*.nl")):
@@ -79,9 +82,10 @@ def _main_spec_types(directory):
                 continue
             parsed = parse_file(path.read_text(encoding="utf-8", errors="replace"))
             types.update(parsed["types"])
-            notes.update(parsed["notes"])
-    _EXTERNAL_CACHE[key] = (types, notes)
-    return types, notes
+        if (directory / "26-types.nl").exists():
+            facts = type_facts(directory)
+    _EXTERNAL_CACHE[key] = (types, facts)
+    return types, facts
 
 
 class SatSpec:
@@ -93,12 +97,13 @@ class SatSpec:
         parsed = parse_file(text)
         self.parsed = parsed
         if external_main_types:
-            ext_types, ext_notes = _main_spec_types(self.path.parent)
+            ext_types, ext_facts = _main_spec_types(self.path.parent)
             self.type_fields = {**ext_types, **parsed["types"]}
-            self.notes = {**ext_notes, **parsed["notes"]}
+            # a satellite's own declarations carry no type facts
+            self.type_facts = {k: v for k, v in ext_facts.items() if k not in parsed["types"]}
         else:
             self.type_fields = parsed["types"]
-            self.notes = parsed["notes"]
+            self.type_facts = {}
         self.registry = parsed["bodies"]
         self.sigs = parsed["sigs"]
         self.def_order = parsed["defs"]
@@ -335,9 +340,6 @@ def load_conformance(fragment):
 # 19 products -> emit_bundle product dicts
 # ---------------------------------------------------------------------------
 
-PRODUCT_OF_NOTE = re.compile(r'product fixture "([^"]+)"')
-
-
 def load_products(fragment):
     """[(source_relpath, product_dict)] in declaration (= converter file) order."""
     spec = SatSpec(fragment)
@@ -360,9 +362,7 @@ def load_products(fragment):
         for sec_con in d["sections"]:
             sd = spec.fields(sec_con)
             sections[sd["section"]] = [json_plain(item) for item in sd["items"]]
-        m = PRODUCT_OF_NOTE.search(spec.notes.get(defname, ""))
-        rel = m.group(1) if m else defname
-        out.append((rel, {"product": header, "sections": sections}))
+        out.append((d["source"], {"product": header, "sections": sections}))
     return spec, out
 
 

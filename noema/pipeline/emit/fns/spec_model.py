@@ -2,8 +2,8 @@
 languages, the functions), rebuilt from the native spec alone.
 
 - the declared types: the model of `records_contracts_routes/native_spec.py` (built from the
-  declarations and doc notes of fragment 01), with the constraints of each id or scalar read from
-  the same notes (the form `web_language.type_meta` reads them in);
+  declarations of fragment 01 and their typed facts in fragment 26), with the constraints of each
+  id or scalar read from the same facts (`spec_facts.type_facts`);
 - the languages: the typed boundary data of fragment 12;
 - the functions: the typed `SpecFunction` values of fragment 24 (`convert_function_source.py`);
 - the generated bridge of a language (`language.rs` `Bridge`): `bridge.py`.
@@ -14,7 +14,7 @@ from pathlib import Path
 from ..records_contracts_routes import native_spec
 from ..type_decls import types_emitter as te
 from ..web_e2e import web_ir
-from ..web_e2e.nlparse import parse_file
+from ..spec_facts import type_facts
 from ..web_e2e.web_ir import parse_type
 from . import bridge as bridge_mod
 
@@ -80,8 +80,7 @@ class Spec:
         spec_dir = Path(spec_dir)
         read = lambda n: (spec_dir / n).read_text(encoding="utf-8")
         model = model if model is not None else native_spec.load(spec_dir)
-        _order, _decls, notes = te.parse_native(read("01-types.nl"))
-        self._notes_text = parse_file(read("01-types.nl"))["notes"]
+        notes = self.type_facts = type_facts(spec_dir)
         self.types = []
         self._types = {}
         for t in model["types"]:

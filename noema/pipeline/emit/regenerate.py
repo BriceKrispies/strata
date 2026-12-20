@@ -71,14 +71,14 @@ DEFAULT_ORIGIN = "http://127.0.0.1:4200"
 # area helpers (in-memory texts, no sibling scratch files)
 # --------------------------------------------------------------------------
 def _types_text(spec_dir, spec_hash):
-    """Canonical types.rs text: enriched emitter, pure native mode
-    (notes + decls, compat table only as fallback for note-less
-    fragments). Byte-identical in compat/fallback modes when notes are
-    present (probed)."""
+    """Canonical types.rs text: the native declarations of 01-types.nl and
+    their typed facts (26-types.nl); no compat table."""
     from .type_decls import types_emitter as types_mod
     from .type_decls import boundary as boundary_mod
     text = (pathlib.Path(spec_dir) / "01-types.nl").read_text(encoding="utf-8")
-    order, decls, notes = types_mod.parse_native(text)
+    order, decls = types_mod.parse_native(text)
+    from .spec_facts import type_facts
+    notes = type_facts(spec_dir)
     emitter = types_mod.Emitter(decls, use_compat=False, notes=notes, spec_hash=spec_hash,
                                 boundary=boundary_mod.boundary_types(spec_dir))
     return emitter.emit(order)
@@ -106,7 +106,7 @@ def _lang_rust_text(spec_dir, spec_hash):
     from .web_e2e.web import specc_header
     spec = _load_main_spec(spec_dir)
     files, diagnostics = lang_render.generate(
-        web_mod.web_ir(spec), spec.notes, specc_header("//", spec_hash, True))
+        web_mod.web_ir(spec), spec.type_facts, specc_header("//", spec_hash, True))
     return files["tenant_rule_language"], {entity: msg for _code, entity, msg in diagnostics}
 
 

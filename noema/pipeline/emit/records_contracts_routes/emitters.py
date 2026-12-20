@@ -237,8 +237,8 @@ def parse_native_type(s):
 
 
 def parse_types_nl(path):
-    """Returns (order, decls, notes). decls[name] = [{'name', 'fields'}]."""
-    order, decls, notes = [], {}, {}
+    """Returns (order, decls). decls[name] = [{'name', 'fields'}]."""
+    order, decls = [], {}
     for line in Path(path).read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if line.startswith("type "):
@@ -262,26 +262,18 @@ def parse_types_nl(path):
                                            "type": parse_native_type(fm.group(2))})
                     variants.append({"name": vname, "fields": fields})
             decls[name] = variants
-        elif line.startswith("note "):
-            m = re.match(r'^note \$([A-Za-z0-9_]+) :: doc\("(.*)"\)\.$', line, re.S)
-            if m:
-                notes[m.group(1)] = _decode_nl_string(m.group(2))
-    return order, decls, notes
+    return order, decls
 
 
 def parse_contracts_nl(path):
-    """06-contracts.nl: def order [(snake_id, hole_reason)] + notes by def name."""
-    order, notes = [], {}
+    """06-contracts.nl: def order [(snake_id, hole_reason)]."""
+    order = []
     for line in Path(path).read_text(encoding="utf-8").splitlines():
         line = line.strip()
         m = re.match(r"^\$([A-Za-z0-9_]+)\(Request1\) := hole\(.*,\s*\"([^\"]*)\"\)\.$", line)
         if m:
             order.append((m.group(1), m.group(2)))
-            continue
-        m = re.match(r'^note \$([A-Za-z0-9_]+) :: doc\("(.*)"\)\.$', line, re.S)
-        if m:
-            notes[m.group(1)] = _decode_nl_string(m.group(2))
-    return order, notes
+    return order
 
 
 def boundarydata_def_names(path):
@@ -329,23 +321,15 @@ class TypeFacts:
         self._kind = {}
         self._cons = {}
         for name in decls:
-            self._parse_note(name)
+            self._read_facts(name)
         self._total_memo = {}
 
-    def _parse_note(self, name):
-        kind = None
-        cons = {}
-        text = self.notes.get(name, "")
-        for seg in text.split("; "):
-            seg = seg.strip()
-            if seg.startswith("kind "):
-                kind = seg[5:].strip()
-            elif seg.startswith("constraints "):
-                for tok in seg[len("constraints "):].split(" "):
-                    if "=" in tok:
-                        k, v = tok.split("=", 1)
-                        cons[k] = v
-        self._cons[name] = cons
+    def _read_facts(self, name):
+        # kind and constraints from the typed facts of 26-types.nl (WG-7255)
+        facts = self.notes.get(name) or {}
+        kind = facts.get("kind")
+        self._cons[name] = {k: str(v) for k, v in (facts.get("constraints") or {}).items()
+                            if v is not None}
         if kind in ("id", "scalar", "enum", "struct", "union"):
             self._kind[name] = kind
             return
@@ -702,108 +686,6 @@ def wire_name(wire_case, spec_name):
     return out
 
 
-# ---------------------------------------------------------------------------
-# Record doc-note parsing (02-records.nl). Sequential marker slicing; values
-# are cross-checked against the dump and fall back to it on mismatch.
-# ---------------------------------------------------------------------------
-REC_MARKERS = ["; owner ", "; key [", "; schemaVersion ", "; scope ",
-               "; description: ", "; retention: ", "; erasure ",
-               "; unique ", "; indexes: ", "; fields: "]
-
-
-def parse_record_note(text):
-    """Returns dict of segments; raises Refuse on shape surprises."""
-    out = {}
-    # first segment: record <id> (<name>)
-    idx = text.find("; owner ")
-    if idx < 0:
-        raise Refuse("record-note-no-owner")
-    head = text[:idx]
-    m = re.match(r"^record (\S+) \((.*)\)$", head, re.S)
-    if not m:
-        raise Refuse("record-note-head")
-    out["id"], out["name"] = m.group(1), m.group(2)
-    pos = idx
-    present = []
-    for mk in REC_MARKERS:
-        j = text.find(mk, pos)
-        if j >= 0:
-            present.append((j, mk))
-            pos = j + len(mk)
-    present.sort()
-    bounds = [(j, mk) for j, mk in present]
-    for i, (j, mk) in enumerate(bounds):
-        key = mk[2:].rstrip()
-        end = bounds[i + 1][0] if i + 1 < len(bounds) else len(text)
-        if mk == "; key [":
-            end = text.index("]", j) + 1
-            out["key"] = text[j + len("; key ["):end - 1]
-        else:
-            out[key] = text[j + len(mk):end]
-    return out
-
-
-def parse_flat_list(s):
-    s = s.strip()
-    if s.startswith("[") and s.endswith("]"):
-        inner = s[1:-1].strip()
-        if not inner:
-            return []
-        return [x.strip() for x in split_top(inner, ",")]
-    return [s] if s else []
-
-
-def parse_flat_dict(s):
-    s = s.strip()
-    if s.startswith("{") and s.endswith("}"):
-        inner = s[1:-1]
-        out = {}
-        for part in split_top(inner, ","):
-            if "=" in part:
-                k, v = part.split("=", 1)
-                out[k.strip()] = v.strip()
-        return out
-    return {}
-
-
-def parse_record_field_annotations(note_fields_text):
-    """{orig_name: {refersTo, onDelete, constraints(dict raw), description, personal, classification}}"""
-    out = {}
-    if not note_fields_text:
-        return out
-    for entry in note_fields_text.split(" | "):
-        entry = entry.strip()
-        if ":" not in entry:
-            continue
-        orig, bits_text = entry.split(":", 1)
-        orig = orig.strip()
-        bits = [b.strip() for b in bits_text.strip().split("; ")]
-        ann = {}
-        desc_parts = []
-        in_desc = False
-        for b in bits:
-            if b.startswith("description: "):
-                in_desc = True
-                desc_parts.append(b[len("description: "):])
-            elif in_desc and not (b == "personal" or b.startswith("classification ")):
-                desc_parts.append(b)
-            elif b.startswith("refersTo "):
-                ann["refersTo"] = b[len("refersTo "):].strip()
-            elif b.startswith("onDelete "):
-                ann["onDelete"] = b[len("onDelete "):].strip()
-            elif b.startswith("constraints "):
-                ann["constraints"] = parse_flat_dict(b[len("constraints "):])
-            elif b == "personal":
-                ann["personal"] = True
-            elif b.startswith("classification "):
-                ann["classification"] = b[len("classification "):].strip()
-                in_desc = False
-        if desc_parts:
-            ann["description"] = "; ".join(desc_parts)
-        out[orig] = ann
-    return out
-
-
 def bound_value(v, base, is_min):
     """specc backend bound(): ('int', v) | ('float', v) | None (never) | 'err'."""
     if base == "f64":
@@ -846,7 +728,7 @@ def bound_tokens(bound):
 # Records emitter -> records.rs
 # ---------------------------------------------------------------------------
 
-def emit_records(spec, facts, rec_decls, rec_notes, refusals):
+def emit_records(spec, facts, rec_decls, refusals):
     rnd = Renderer(facts, refusals)
     statics = []
     items = []
@@ -859,18 +741,6 @@ def emit_records(spec, facts, rec_decls, rec_notes, refusals):
             refusals.append(f"record-missing-decl:{rid}")
             continue
         fields = decl[0]["fields"] if decl else []
-        # doc-note annotations
-        ann_by_orig = {}
-        try:
-            parsed = parse_record_note(rec_notes.get(rname, ""))
-            ann_by_orig = parse_record_field_annotations(parsed.get("fields", ""))
-            # cross-checks (mismatches recorded; dump wins)
-            if parsed.get("owner") not in (None, rec.get("owner")):
-                refusals.append(f"record-note-owner:{rid}")
-            if parsed.get("schemaVersion") not in (None, str(rec.get("schemaVersion"))):
-                refusals.append(f"record-note-schemaVersion:{rid}")
-        except Refuse as e:
-            refusals.append(f"record-note:{rid}:{e}")
         dump_fields = {f["name"]: f for f in rec.get("fields") or []}
 
         def orig_of(snake_name, f=dump_fields):
@@ -883,15 +753,14 @@ def emit_records(spec, facts, rec_decls, rec_notes, refusals):
         def field_doc(fdecl):
             orig = orig_of(fdecl["name"])
             df = dump_fields.get(orig, {})
-            ann = ann_by_orig.get(orig, {})
-            desc = ann.get("description") or df.get("description") or f"Field `{orig}`."
+            desc = df.get("description") or f"Field `{orig}`."
             paras = [("p", desc)]
             personal = df.get("personal")
             if personal:
                 paras.append(("p", f"Personal data: {personal}."))
-            if df.get("refersTo") is not None or ann.get("refersTo"):
-                target = df.get("refersTo") or ann.get("refersTo")
-                ondel = df.get("onDelete") or ann.get("onDelete") or "unstated"
+            if df.get("refersTo") is not None:
+                target = df.get("refersTo")
+                ondel = df.get("onDelete") or "unstated"
                 if target == "principal":
                     paras.append(("p", f"Holds a principal id. On delete: {ondel}."))
                 else:
@@ -3659,11 +3528,12 @@ def generate(spec_dir, model=None, spec_hash=DEFAULT_SPEC_HASH):
     spec = Spec(model)
     refusals = []
     checks = []
-    _, type_decls, type_notes = parse_types_nl(spec_dir / "01-types.nl")
-    facts = TypeFacts(type_decls, type_notes)
-    rec_order, rec_decls, rec_notes = parse_types_nl(spec_dir / "02-records.nl")
-    _, ctype_decls, _ = parse_types_nl(spec_dir / "03-contract-types.nl")
-    def_order, contract_notes = parse_contracts_nl(spec_dir / "06-contracts.nl")
+    _, type_decls = parse_types_nl(spec_dir / "01-types.nl")
+    from ..spec_facts import type_facts
+    facts = TypeFacts(type_decls, type_facts(spec_dir))
+    rec_order, rec_decls = parse_types_nl(spec_dir / "02-records.nl")
+    _, ctype_decls = parse_types_nl(spec_dir / "03-contract-types.nl")
+    def_order = parse_contracts_nl(spec_dir / "06-contracts.nl")
     # contract order from 06 (snake def names -> dump ids), cross-checked
     snake_to_id = {snake(c["id"]): c["id"] for c in spec.contracts}
     contract_order = []
@@ -3696,31 +3566,8 @@ def generate(spec_dir, model=None, spec_hash=DEFAULT_SPEC_HASH):
         n_nl = sum(1 for n in bnames if n.startswith(prefix))
         n_dump = len(spec.dump.get(section) or [])
         checks.append(f"12 {prefix}*: nl-defs {n_nl} vs dump {section} {n_dump}")
-    # 06 note scalar fields cross-check (implementedBy/exposure/scheme/idempotent/deployment)
-    note_mismatch = 0
-    for cid in contract_order:
-        c = spec.contract_by_id[cid]
-        note = contract_notes.get("contract_" + snake(cid), "")
-        def grab(key):
-            m = re.search(rf"(?:^|; ){key} ([^;,}}]+)", note)
-            return m.group(1).strip() if m else None
-        for key, val in [("implementedBy", c.get("implementedBy")),
-                         ("exposure", c.get("exposure")),
-                         ("deployment", c.get("deployment")),
-                         ("tenantScope", c.get("tenantScope"))]:
-            got = grab(key)
-            if got != val and not (got is None and val is None):
-                note_mismatch += 1
-                refusals.append(f"contract-note:{cid}:{key}={got!r}!={val!r}")
-        m = re.search(r"scheme=([a-z-]+)", note)
-        auth = c.get("auth") if isinstance(c.get("auth"), dict) else {}
-        if m and auth.get("scheme") and m.group(1) != auth["scheme"]:
-            note_mismatch += 1
-            refusals.append(f"contract-note:{cid}:scheme")
-    checks.append(f"06 note field cross-check mismatches: {note_mismatch}")
-
     files = {}
-    files["records.rs"] = emit_records(spec, facts, rec_decls, rec_notes, refusals)
+    files["records.rs"] = emit_records(spec, facts, rec_decls, refusals)
     files["quotas.rs"] = emit_quotas(spec, refusals)
     files["retentions.rs"] = emit_retentions(spec, facts, rec_decls, refusals)
     files["telemetry.rs"] = emit_telemetry(spec, facts, refusals)

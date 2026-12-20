@@ -59,14 +59,10 @@ def _or_dash(s):
 
 
 def _type_note(spec: NativeSpec, typename):
-    """The parsed `type <id>; kind ...` note of a 01-types declaration, or
-    None for a declaration the specification does not declare (the
-    native-only prelude: Timestamp, DurationMs, Uuid, Json, Result)."""
-    from ..type_decls.types_emitter import parse_note
-    raw = spec.notes.get(typename, "")
-    if not raw.startswith("type "):
-        return None
-    return parse_note(raw)
+    """The typed facts of a 01-types declaration (26-types.nl), or None for
+    a declaration the specification does not declare (the native-only
+    prelude: Timestamp, DurationMs, Uuid, Json, Result)."""
+    return spec.type_facts.get(typename)
 
 
 def _spec_type_text(node, shared=(), path=()):

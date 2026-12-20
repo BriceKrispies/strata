@@ -12,6 +12,7 @@ import json
 import pathlib
 import re
 
+from ..spec_facts import type_facts
 from .nlparse import Con, Evaluator, Refuse, enum_name, kebab, parse_file, ty_text, unbox
 
 
@@ -61,6 +62,7 @@ class NativeSpec:
                 self.def_order.append(d)
             self.sigs.update(parsed["sigs"])
         self.ev = Evaluator(self.registry, self.type_fields)
+        self.type_facts = type_facts(self.dir)
         self._contracts = None
         self._events = None
         self._boundary = None

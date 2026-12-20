@@ -24,7 +24,7 @@ RUST_BUILTIN = {
 def make(spec, lang):
     """The bridge of a language specc generates; None when `resolve` refuses the language."""
     try:
-        plan = wl.Plan(spec.web_spec, spec._notes_text, lang)
+        plan = wl.Plan(spec.web_spec, spec.type_facts, lang)
     except wl.Refused:
         return None
     return Bridge(spec, plan)
