@@ -6,7 +6,7 @@ specification:
 
   * transitions, states, variables: the notes of fragment 05 (`machine_<b>`
     step note, `<B>State` and `<B>Vars` notes);
-  * the machine's description and its state names: `24-machines.nl`;
+  * the machine's description and its state names: `25-machines.nl`;
   * events, types and records: `ns.load` (typed sections of `20-spec-sections.nl`
     and the notes of `01-types.nl`).
 
@@ -74,8 +74,8 @@ class StepSpec:
 
 
 def load_machine_docs(spec_dir):
-    """{behavior id: {description, states: {state id: name}}} from `24-machines.nl`."""
-    text = (Path(spec_dir) / "24-machines.nl").read_text(encoding="utf-8")
+    """{behavior id: {description, states: {state id: name}}} from `25-machines.nl`."""
+    text = (Path(spec_dir) / "25-machines.nl").read_text(encoding="utf-8")
     typed = ns._Typed([text])
     out = {}
     for _d, v in typed.values("SpecMachineDoc"):

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The texts of the generated machines -> typed Noema values in fragment
-``24-machines.nl`` (WG-7252).
+``25-machines.nl`` (WG-7252).
 
 Why: specc's machine renderer (``crates/spec-compiler/src/backend/machines.rs``)
 writes a machine's description into the header of its module and the name of
@@ -35,7 +35,7 @@ HERE = Path(__file__).resolve().parent
 PIPELINE = HERE.parents[1]
 SPEC_DIR = PIPELINE.parent / "spec"
 DEFAULT_DUMP = PIPELINE / "reference" / "strata-spec-full.json"
-FRAGMENT = "24-machines.nl"
+FRAGMENT = "25-machines.nl"
 
 
 def nl_str(s):
