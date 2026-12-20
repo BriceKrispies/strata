@@ -65,6 +65,10 @@ def package(crate):
     return "strata-" + pathlib.PurePosixPath(CRATES[crate][0]).name
 
 
+# A package's crate directory below the repository, to tell its compilations in cargo's messages.
+CRATES_BY_PACKAGE = {package(c): CRATES[c][0] for c in CRATES}
+
+
 def tool(explicit, env, name):
     for cand in (explicit, os.environ.get(env), str(STRATA.parent / "noema" / ".lake" / "build" / "bin" / name)):
         if cand and pathlib.Path(cand).is_file():
@@ -204,14 +208,22 @@ def with_bridge_mod(lib_text):
 
 
 def cargo_warnings(package, allow_stale=False):
-    """The compiler's warnings for the package's own sources, as JSON diagnostics."""
+    """The compiler's warnings for the package's own sources, as JSON diagnostics, and how many
+    compilations of the library each was reported by. `--all-targets` compiles the library more than
+    once (as itself and as its unit tests, and again with the features its own tests enable); a
+    warning reported by fewer of them than compiled the library holds in only some, such as an
+    import that only a `#[cfg(test)]` module uses."""
     r = subprocess.run(["cargo", "check", "-p", package, "--all-targets", "--message-format=json"], cwd=STRATA, capture_output=True, text=True)
     out = []
+    lib_builds = 0
     for line in r.stdout.splitlines():
         try:
             m = json.loads(line)
         except ValueError:
             continue
+        if m.get("reason") == "compiler-artifact" and m.get("package_id", "").find(f"/{CRATES_BY_PACKAGE.get(package, '')}") >= 0 \
+                and "lib" in m.get("target", {}).get("kind", []):
+            lib_builds += 1
         if m.get("reason") != "compiler-message":
             continue
         d = m["message"]
@@ -219,7 +231,7 @@ def cargo_warnings(package, allow_stale=False):
             sys.exit(f"swap: the swapped crate does not compile:\n{d['rendered']}")
         if d["level"] in ("warning", "error") and d.get("spans"):
             out.append(d)
-    return r, out
+    return r, out, lib_builds
 
 
 def stale_import(d):
@@ -227,6 +239,71 @@ def stale_import(d):
     transitive, so an item used only by a dead item goes in the same round as it, and the `use` that
     named it for the dead item is left naming nothing."""
     return (d.get("code") or {}).get("code") == "E0432" and "unresolved import `crate::" in d["message"]
+
+
+def in_src(spans):
+    return all("/src/" in s["file_name"] for s in spans)
+
+
+def use_leaves(text, start):
+    """The leaves of the `use` item that starts at byte `start` of `text`: (full path, byte start,
+    byte end) of each name, through nested groups, and the item's end (after its `;`)."""
+    import re
+    tokens = [(m.group(0), m.start()) for m in re.finditer(r"::|[A-Za-z_][A-Za-z0-9_]*|[{},;*]", text[start:])]
+    tokens = [(t, start + at) for t, at in tokens]
+    assert tokens[0][0] == "use"
+    leaves = []
+
+    def tree(i, prefix):
+        path = list(prefix)
+        while True:
+            t, at = tokens[i]
+            if t == "{":
+                i += 1
+                while tokens[i][0] != "}":
+                    i = tree(i, path)
+                    if tokens[i][0] == ",":
+                        i += 1
+                return i + 1
+            if t == "::":
+                i += 1
+                continue
+            if t in (",", "}", ";"):
+                return i
+            # A name, possibly renamed (`x as y`): the leaf spans the name.
+            if i + 2 < len(tokens) and tokens[i + 1][0] == "as":
+                leaves.append(("::".join(path + [t]) + " as " + tokens[i + 2][0], at, tokens[i + 2][1] + len(tokens[i + 2][0])))
+                i += 3
+                continue
+            if tokens[i + 1][0] != "::":
+                leaves.append(("::".join(path + [t]), at, at + len(t)))
+            path.append(t)
+            i += 1
+
+    end = tree(1, [])
+    return leaves, tokens[end][1] + 1
+
+
+def test_only_import(path, span):
+    """Edits moving one name of a `use` to a `#[cfg(test)]` import of its own, after the item: the
+    name is removed as an unused one is, and the import added with its full path."""
+    b = path.read_bytes()
+    text = b.decode("utf-8")
+    start, end = span["byte_start"], span["byte_end"]
+    item = text.rfind("use ", 0, start)
+    line_start = text.rfind("\n", 0, item) + 1
+    if item < 0 or text[line_start:item].strip() not in ("", "pub", "pub(crate)"):
+        sys.exit(f"swap: {path}:{span['line_start']}: an import used only by tests outside a plain `use` item")
+    leaves, item_end = use_leaves(text, item)
+    found = [l for l in leaves if l[1] <= start and end <= l[2]]
+    if len(found) != 1:
+        sys.exit(f"swap: {path}:{span['line_start']}: cannot read the path of the import used only by tests")
+    full = found[0][0]
+    remove = unused_name(path, span)
+    if remove["byte_start"] <= item and remove["byte_end"] >= item_end:
+        # The whole item goes: put the cfg on it instead.
+        return [(line_start, line_start, "#[cfg(test)]\n")]
+    return [(remove["byte_start"], remove["byte_end"], ""), (item_end, item_end, f"\n#[cfg(test)]\nuse {full};")]
 
 
 def unused_name(path, span):
@@ -249,7 +326,11 @@ def clean(crate, skel):
     """Removes what the swap left unused until `cargo check` of the crate warns about nothing."""
     removed = False
     for _ in range(40):
-        r, warnings = cargo_warnings(package(crate), allow_stale=removed)
+        r, warnings, lib_builds = cargo_warnings(package(crate), allow_stale=removed)
+        reported = {}
+        for d in warnings:
+            primary = tuple((s["file_name"], s["line_start"], s["column_start"]) for s in d["spans"] if s["is_primary"])
+            reported[((d.get("code") or {}).get("code"), primary)] = reported.get(((d.get("code") or {}).get("code"), primary), 0) + 1
         if r.returncode != 0 and not any(stale_import(d) for d in warnings):
             sys.exit(f"swap: cargo check failed:\n{r.stderr[-4000:]}")
         dead, edits, other = {}, {}, []
@@ -267,6 +348,10 @@ def clean(crate, skel):
             kinds = ("function", "method", "constant", "static", "struct", "enum", "type", "associated", "multiple", "field")
             if code == "dead_code" and words[0].rstrip("s") in kinds \
                     and ("never used" in d["message"] or "never constructed" in d["message"] or (words[0].startswith("field") and "never read" in d["message"])):
+                if lib_builds > 1 and reported[key] < lib_builds and in_src(primary):
+                    # Dead in the library, alive where its tests use it: removing it would break them.
+                    sys.exit("swap: an item the swap left unused is still used by the crate's unit tests; "
+                             "decide whether the tests or the item go:\n" + d["rendered"])
                 for s in primary:
                     dead.setdefault(s["file_name"], set()).add(s["line_start"])
             elif stale_import(d):
@@ -274,6 +359,13 @@ def clean(crate, skel):
                 for s in primary:
                     s2 = unused_name(STRATA / s["file_name"], s)
                     edits.setdefault(s2["file_name"], set()).add((s2["byte_start"], s2["byte_end"], s2["suggested_replacement"]))
+            elif code == "unused_imports" and lib_builds > 1 and reported[key] < lib_builds and in_src(primary):
+                # Unused in the library itself but used where some compilation of it uses it (a
+                # `#[cfg(test)]` module, through `use super::*`): the name moves to a `#[cfg(test)]`
+                # import of its own.
+                for s in primary:
+                    for e in test_only_import(STRATA / s["file_name"], s):
+                        edits.setdefault(s["file_name"], set()).add(e)
             elif code in ("unused_imports", "unused_mut"):
                 # unused_mut: a by-value parameter the Rust body changed, which the swapped body
                 # passes on unchanged (`fn with(mut self, ..)`); the binding's `mut` goes.
@@ -361,7 +453,8 @@ def main(argv=None):
         manifest.write_text(new_manifest)
         for p in sorted(rewritten.rglob("*.rs")):
             shutil.copyfile(p, crate_dir / p.relative_to(rewritten))
-        clean(args.crate, skeleton_bin())
+        if not os.environ.get('SWAP_NO_CLEAN'):
+            clean(args.crate, skeleton_bin())
         print(f"written: {len(stale)} files changed")
     return 0
 

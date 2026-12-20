@@ -22,15 +22,14 @@
 //! **A job that stops for good** (a refused batch, or [`abandon`] by an operator) rebuilds what it
 //! withdrew before it is left `Failed`; a crash during that rebuild is finished by the next run.
 
-use crate::{canon, Commit, Generation, IdempotencyEntry, Store, StoreError, StoreResult};
+use crate::{canon, Commit, Generation, Store, StoreError, StoreResult};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 use strata_kernel::bulk::{batch_needs, decide_batch};
 pub use strata_kernel::bulk::{BatchSpec, BulkKind, MAX_BATCH_CHANGES};
 use strata_kernel::ext::*;
 use strata_kernel::{
-    Context, DomainError, ErrorKind, Intent, ObjectTypeId, StateDelta, StateNeed, TenantId,
-    Transition,
+    Context, DomainError, ErrorKind, Intent, ObjectTypeId, StateNeed, TenantId, Transition,
 };
 
 /// The document kind of a job's progress record.
@@ -212,7 +211,9 @@ pub struct Progress {
 
 impl Progress {
     pub fn batches(&self) -> u64 {
-        self.total.div_ceil(u64::from(self.spec.bound))
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nma_app::nm_export_bulk__Progress__batches(crate::nm_bridge::to(self))
+        }))
     }
 }
 
@@ -280,13 +281,17 @@ pub struct BulkJob<'a> {
 
 /// The idempotency key of batch `n` of job `id`.
 pub fn batch_key(id: &str, n: u64) -> String {
-    format!("bulk:{id}:{n}")
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_bulk__batch_key(crate::nm_bridge::to(id), crate::nm_bridge::to(&n))
+    }))
 }
 
 /// The scope a job's batch keys are recorded in: the job's, not the principal's, so a job resumed
 /// by another principal finds its committed batches (SCL-040). No principal scope starts so.
 pub fn job_scope(id: &str) -> String {
-    format!("bulk-job:{id}")
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_bulk__job_scope(crate::nm_bridge::to(id))
+    }))
 }
 
 /// The progress record of job `id`, if it has one.
@@ -573,36 +578,16 @@ pub fn commits_of(
     scope: &str,
     key: &str,
 ) -> Vec<Commit> {
-    let mut expected = generation;
-    let mut commits: Vec<Commit> = items
-        .iter()
-        .zip(transitions)
-        .map(|(intent, transition)| {
-            let commit = Commit::of(intent, ctx, transition, Some(expected));
-            expected = expected.raised();
-            commit
-        })
-        .collect();
-    if let (Some(last), Some(decided)) = (commits.last_mut(), transitions.last()) {
-        last.idempotency = Some(IdempotencyEntry {
-            principal: scope.to_string(),
-            key: key.to_string(),
-            request_hash: canon::hash_of(&items),
-            recorded_at: ctx.now,
-            retention_ms: BATCH_KEY_RETENTION_MS,
-            result: Transition {
-                delta: StateDelta {
-                    ops: Vec::new(),
-                    ..decided.delta.clone()
-                },
-                events: Vec::new(),
-                effects: Vec::new(),
-                evidence: Vec::new(),
-                output: decided.output.clone(),
-            },
-        });
-    }
-    commits
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_bulk__commits_of(
+            crate::nm_bridge::to(items),
+            crate::nm_bridge::to(ctx),
+            crate::nm_bridge::to(transitions),
+            crate::nm_bridge::to(&generation),
+            crate::nm_bridge::to(scope),
+            crate::nm_bridge::to(key),
+        )
+    }))
 }
 
 /// Check that `commits` chain: one tenant, each based on the revision the one before it makes,

@@ -73,6 +73,9 @@ pub mod writer;
 #[cfg(feature = "conformance")]
 pub mod conformance;
 
+// The bridge to the crate's Noema emission (noema/core/swap.py).
+mod nm_bridge;
+
 pub use generation::{random_nonces, Generation, Loaded, NonceSource, RandomNonces, SeededNonces};
 use jobs::{
     ExceptionKind, ExceptionRecord, Job, JobChange, JobReport, Lease, NewJob, Reported, RunRecord,
@@ -90,10 +93,10 @@ use std::time::Instant;
 use strata_kernel::ext::*;
 use strata_kernel::segments as seg;
 use strata_kernel::{
-    canon, AggregateRequest, AggregateResult, Context, Coverage, DomainError, DomainEvent, Effect,
-    ErrorKind, EventBody, Intent, Principal, PrincipalId, ReadRequest, ReadResult, Record,
-    SessionId, SettingId, State, StateDelta, StateNeed, StateRevision, TenantId, TenantSchema,
-    TenantState, Timestamp, Transition, Value, WorkflowId,
+    canon, AggregateRequest, AggregateResult, Context, Coverage, DomainError, DomainEvent,
+    ErrorKind, Intent, Principal, PrincipalId, ReadRequest, ReadResult, Record, SessionId,
+    SettingId, State, StateDelta, StateNeed, StateRevision, TenantId, TenantSchema, TenantState,
+    Timestamp, Transition, Value, WorkflowId,
 };
 
 /// What an adapter actually provides. Reported in diagnostics and checked by the conformance
@@ -199,19 +202,12 @@ pub const AUTOMATION_STEP_RETENTION_MS: i64 =
 /// ([`IDEMPOTENCY_RETENTION_MS`]). The caller states how long by what it asks for, and the entry
 /// holds the answer.
 pub fn idempotency_retention(intent: &Intent, context: &Context) -> i64 {
-    if matches!(intent, Intent::InvokeOperation { .. }) {
-        return OPERATION_RETENTION_MS;
-    }
-    match &context.principal {
-        Principal::User(id)
-            if id
-                .as_str()
-                .starts_with(strata_kernel::automation::AUTOMATION_PREFIX) =>
-        {
-            AUTOMATION_STEP_RETENTION_MS
-        }
-        _ => IDEMPOTENCY_RETENTION_MS,
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_idempotency_retention(
+            crate::nm_bridge::to(intent),
+            crate::nm_bridge::to(context),
+        )
+    }))
 }
 
 fn default_retention_ms() -> i64 {
@@ -224,9 +220,9 @@ pub const MAX_IDEMPOTENCY_KEY_LEN: usize = 255;
 /// Whether `key` is acceptable as an idempotency key: 1 to [`MAX_IDEMPOTENCY_KEY_LEN`] visible
 /// ASCII characters.
 pub fn valid_idempotency_key(key: &str) -> bool {
-    !key.is_empty()
-        && key.len() <= MAX_IDEMPOTENCY_KEY_LEN
-        && key.bytes().all(|b| (0x21..=0x7e).contains(&b))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_valid_idempotency_key(crate::nm_bridge::to(key))
+    }))
 }
 
 /// What a commit records under an idempotency key, in the same atomic step as its state.
@@ -290,32 +286,29 @@ pub struct Commit {
 
 /// The scope of an idempotency key within a tenant: the principal, as canonical JSON.
 pub fn idempotency_scope(principal: &Principal) -> String {
-    canon::canonical_json(principal)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_idempotency_scope(crate::nm_bridge::to(principal))
+    }))
 }
 
 /// The object types of the records a delta writes or deletes, which an adapter that keeps a change
 /// counter per object type raises in the commit of the delta ([`Store::object_revisions`]).
 pub fn changed_objects(delta: &StateDelta) -> BTreeSet<strata_kernel::ObjectTypeId> {
-    delta
-        .ops
-        .iter()
-        .filter_map(|op| match op {
-            strata_kernel::DeltaOp::PutRecord(record) => Some(record.object.clone()),
-            strata_kernel::DeltaOp::DeleteRecord { object, .. } => Some(object.clone()),
-            _ => None,
-        })
-        .collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_changed_objects(crate::nm_bridge::to(delta))
+    }))
 }
 
 /// The scope an intent's key is recorded under: the principal, and for an invocation of a tenant
 /// operation also the operation, so that one person's key is a different key for another
 /// operation (D-6548, rec-tenant-operation-run).
 pub fn idempotency_scope_for(intent: &Intent, context: &Context) -> String {
-    let scope = idempotency_scope(&context.principal);
-    match intent {
-        Intent::InvokeOperation { operation, .. } => format!("{scope}|op:{operation}"),
-        _ => scope,
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_idempotency_scope_for(
+            crate::nm_bridge::to(intent),
+            crate::nm_bridge::to(context),
+        )
+    }))
 }
 
 impl Commit {
@@ -330,76 +323,14 @@ impl Commit {
         transition: &Transition,
         expected_generation: Option<Generation>,
     ) -> Commit {
-        let (jobs, exceptions) =
-            jobs::trigger_intake(&transition.delta.tenant, transition, context.now);
-        Commit {
-            jobs,
-            exceptions,
-            audit: ledger_audit::lines(intent, context, &transition.delta),
-            expected_generation,
-            delta: transition.delta.clone(),
-            events: transition.events.clone(),
-            journal: JournalEntry {
-                tenant: transition.delta.tenant.clone(),
-                base_revision: transition.delta.base_revision,
-                revision: transition.delta.new_revision,
-                kernel_version: strata_kernel::KERNEL_VERSION.to_string(),
-                intent: intent.clone(),
-                // The journal is kept for good and is read for replay and the Impact Lab. The
-                // verified address of the person is personal data the shell filled in for this one
-                // decision; it is not written to the journal.
-                context: Context {
-                    verified_address: None,
-                    ..context.clone()
-                },
-                delta_hash: canon::hash_of(&transition.delta),
-                events_hash: canon::hash_of(&transition.events),
-            },
-            // A principal whose roles changed in any way starts again from a new sign-in (IDN-012):
-            // a session issued under the old roles is not carried over to the new ones. The
-            // kernel's own effect, for a principal left with no role, is included.
-            idempotency: context
-                .idempotency_key
-                .as_ref()
-                .map(|key| IdempotencyEntry {
-                    principal: idempotency_scope_for(intent, context),
-                    key: key.clone(),
-                    request_hash: canon::hash_of(intent),
-                    recorded_at: context.now,
-                    retention_ms: idempotency_retention(intent, context),
-                    result: Transition {
-                        delta: StateDelta {
-                            ops: Vec::new(),
-                            ..transition.delta.clone()
-                        },
-                        events: Vec::new(),
-                        effects: Vec::new(),
-                        evidence: transition.evidence.clone(),
-                        output: transition.output.clone(),
-                    },
-                }),
-            revoke_sessions: transition
-                .effects
-                .iter()
-                .filter_map(|effect| match effect {
-                    Effect::RevokeSessions { principal } => Some(principal.clone()),
-                    Effect::Publish { .. }
-                    | Effect::StartAutomation(_)
-                    | Effect::DeclineAutomation(_) => None,
-                })
-                .chain(
-                    transition
-                        .events
-                        .iter()
-                        .filter_map(|event| match &event.body {
-                            EventBody::MemberChanged { principal, .. } => Some(principal.clone()),
-                            _ => None,
-                        }),
-                )
-                .collect::<BTreeSet<_>>()
-                .into_iter()
-                .collect(),
-        }
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nma_app::nm_export_Commit__of(
+                crate::nm_bridge::to(intent),
+                crate::nm_bridge::to(context),
+                crate::nm_bridge::to(transition),
+                crate::nm_bridge::to(&expected_generation),
+            )
+        }))
     }
 }
 
@@ -494,7 +425,9 @@ pub struct PrincipalRemoval {
 impl PrincipalRemoval {
     /// Whether nothing of the principal was held.
     pub fn is_empty(&self) -> bool {
-        *self == Self::default()
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nma_app::nm_export_PrincipalRemoval__is_empty(crate::nm_bridge::to(self))
+        }))
     }
 }
 
@@ -554,37 +487,20 @@ pub fn throttle_step(
     rule: &ThrottleRule,
     now: i64,
 ) -> Result<ThrottleRow, i64> {
-    let fresh = ThrottleRow {
-        failures: 0,
-        window_start: now,
-        locked_until: 0,
-        expires_at: 0,
-    };
-    let mut row = row.unwrap_or(fresh);
-    // A live lock is checked before the window: a lock may outlast the window it was set in.
-    if row.locked_until > now {
-        return Err(row.locked_until);
-    }
-    if now - row.window_start >= rule.window_ms
-        || (rule.lock_resets && row.locked_until != 0 && now >= row.locked_until)
-    {
-        row = fresh;
-    }
-    row.failures = row.failures.saturating_add(1);
-    if row.failures >= rule.max {
-        row.locked_until = now + rule.lock_ms;
-    }
-    row.expires_at = (row.window_start + rule.window_ms).max(row.locked_until);
-    Ok(row)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_throttle_step(
+            crate::nm_bridge::to(&row),
+            crate::nm_bridge::to(rule),
+            crate::nm_bridge::to(&now),
+        )
+    }))
 }
 
 /// The row after a reserved attempt is given back.
-pub fn throttle_refund(mut row: ThrottleRow, max: u32) -> ThrottleRow {
-    row.failures = row.failures.saturating_sub(1);
-    if row.failures < max {
-        row.locked_until = 0;
-    }
-    row
+pub fn throttle_refund(row: ThrottleRow, max: u32) -> ThrottleRow {
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_throttle_refund(crate::nm_bridge::to(&row), crate::nm_bridge::to(&max))
+    }))
 }
 
 /// A passkey a person registered: the relying party's record of one WebAuthn credential. The
@@ -2024,106 +1940,9 @@ pub fn need_by_scan<'a>(records: &'a [Arc<Record>], need: &StateNeed) -> Vec<&'a
 
 /// Cut a complete tenant state down to the records that answer `needs`.
 pub fn partial_state(tenant: &TenantState, needs: &[StateNeed]) -> State {
-    let mut thin = TenantState {
-        records: Default::default(),
-        ledger: None,
-        summaries: None,
-        ..tenant.clone()
-    };
-    for need in needs {
-        let found: Vec<&Arc<Record>> = match need {
-            StateNeed::Record { object, id } => tenant.record(object, *id).into_iter().collect(),
-            StateNeed::AllOf(object) => tenant.records_of(object).collect(),
-            StateNeed::PageOf {
-                object,
-                after,
-                limit,
-            } => tenant
-                .records_of(object)
-                .filter(|record| after.is_none_or(|a| record.id > a))
-                .take(*limit as usize)
-                .collect(),
-            StateNeed::ByField {
-                object,
-                field,
-                value,
-            } => tenant
-                .records_of(object)
-                .filter(|record| field_matches(record, field, value))
-                .collect(),
-            StateNeed::ByFields { object, fields } => tenant
-                .records_of(object)
-                .filter(|record| {
-                    fields
-                        .iter()
-                        .all(|(field, value)| field_matches(record, field, value))
-                })
-                .collect(),
-            StateNeed::Ledger(want) => {
-                if let Some(full) = tenant.ledger.as_ref() {
-                    let into = thin
-                        .ledger
-                        .get_or_insert_with(strata_kernel::ledger::empty_state);
-                    strata_kernel::ledger::partial(full, want, into);
-                }
-                Vec::new()
-            }
-            StateNeed::Summary(key) => {
-                if let Some(held) = tenant.summaries.as_ref().and_then(|s| s.get(key)) {
-                    thin.summaries
-                        .get_or_insert_with(Default::default)
-                        .insert(key.clone(), held.clone());
-                }
-                Vec::new()
-            }
-            StateNeed::IndexPage {
-                object,
-                field,
-                lower,
-                upper,
-                descending,
-                after,
-                limit,
-            } => strata_kernel::query_plan::index_page(
-                tenant.records_of(object),
-                field,
-                lower,
-                upper,
-                *descending,
-                after.as_ref(),
-                *limit,
-            ),
-            StateNeed::PairPage {
-                object,
-                field,
-                value,
-                order,
-                descending,
-                after,
-                limit,
-            } => strata_kernel::query_plan::pair_page(
-                tenant.records_of(object),
-                field,
-                value,
-                order,
-                *descending,
-                after.as_ref(),
-                *limit,
-            ),
-        };
-        for record in found {
-            thin.records
-                .entry(record.object.clone())
-                .or_default()
-                .insert(record.id, record.clone());
-        }
-    }
-    strata_kernel::ledger::tidy_state(&mut thin.ledger);
-    State {
-        tenant_id: tenant.id.clone(),
-        tenant: Some(Arc::new(thin)),
-        coverage: Coverage::Partial(needs.iter().cloned().collect::<BTreeSet<_>>()),
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_partial_state(crate::nm_bridge::to(tenant), crate::nm_bridge::to(needs))
+    }))
 }
 
 /// Why an intent or read did not go through.

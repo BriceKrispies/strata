@@ -24,9 +24,11 @@
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use strata_kernel::triggers::{AutomationDecline, AutomationStart};
+#[cfg(test)]
+use strata_kernel::Effect;
 use strata_kernel::{
-    canon, AutomationDef, Effect, PrincipalId, SchemaVersion, StepName, TenantId, Timestamp,
-    Transition, TriggerId, Value, WorkflowId,
+    canon, AutomationDef, PrincipalId, SchemaVersion, StepName, TenantId, Timestamp, Transition,
+    TriggerId, Value, WorkflowId,
 };
 
 /// The attempts of a policy when the definition names none (D-6529).
@@ -72,22 +74,16 @@ impl JobState {
 
     /// Whether the job has its one outcome (SCH-012).
     pub fn ended(&self) -> bool {
-        matches!(
-            self,
-            JobState::Completed | JobState::Failed | JobState::Cancelled
-        )
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nma_app::nm_export_jobs__JobState__ended(crate::nm_bridge::to(self))
+        }))
     }
 
     /// The state named by `text`, as [`JobState::as_str`] writes it.
     pub fn parse(text: &str) -> Option<JobState> {
-        Some(match text {
-            "waiting" => JobState::Waiting,
-            "leased" => JobState::Leased,
-            "completed" => JobState::Completed,
-            "failed" => JobState::Failed,
-            "cancelled" => JobState::Cancelled,
-            _ => return None,
-        })
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nma_app::nm_export_jobs__JobState__parse(crate::nm_bridge::to(text))
+        }))
     }
 }
 
@@ -116,10 +112,12 @@ impl Default for RetryPolicy {
 /// The delay before the attempt after attempt `attempt` (counted from one) failed: the first
 /// delay, doubled for each attempt after the first, never more than the maximum delay (SCH-013).
 pub fn retry_delay_ms(policy: &RetryPolicy, attempt: u32) -> i64 {
-    let first = policy.first_delay_ms.max(0);
-    let max = policy.max_delay_ms.max(first);
-    let doublings = attempt.saturating_sub(1).min(40);
-    first.saturating_mul(1_i64 << doublings).min(max)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_jobs__retry_delay_ms(
+            crate::nm_bridge::to(policy),
+            crate::nm_bridge::to(&attempt),
+        )
+    }))
 }
 
 /// What a job does. The store keeps it as it was given and never reads it.
@@ -393,23 +391,15 @@ impl RunState {
     }
 
     pub fn parse(text: &str) -> Option<RunState> {
-        Some(match text {
-            "running" => RunState::Running,
-            "waiting" => RunState::Waiting,
-            "awaiting-approval" => RunState::AwaitingApproval,
-            "compensating" => RunState::Compensating,
-            "completed" => RunState::Completed,
-            "failed" => RunState::Failed,
-            "cancelled" => RunState::Cancelled,
-            _ => return None,
-        })
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nma_app::nm_export_jobs__RunState__parse(crate::nm_bridge::to(text))
+        }))
     }
 
     pub fn ended(&self) -> bool {
-        matches!(
-            self,
-            RunState::Completed | RunState::Failed | RunState::Cancelled
-        )
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nma_app::nm_export_jobs__RunState__ended(crate::nm_bridge::to(self))
+        }))
     }
 }
 
@@ -559,19 +549,17 @@ impl ExceptionKind {
     }
 
     pub fn parse(text: &str) -> Option<ExceptionKind> {
-        Some(match text {
-            "declined" => ExceptionKind::Declined,
-            "held" => ExceptionKind::Held,
-            "parked" => ExceptionKind::Parked,
-            "dead-lettered" => ExceptionKind::DeadLettered,
-            _ => return None,
-        })
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nma_app::nm_export_jobs__ExceptionKind__parse(crate::nm_bridge::to(text))
+        }))
     }
 
     /// Whether the owner settles it (parked and dead-lettered); a declined or held record is
     /// settled when it is written (D-6530).
     pub fn settled_by_owner(&self) -> bool {
-        matches!(self, ExceptionKind::Parked | ExceptionKind::DeadLettered)
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nma_app::nm_export_jobs__ExceptionKind__settled_by_owner(crate::nm_bridge::to(self))
+        }))
     }
 }
 
@@ -647,20 +635,16 @@ pub struct StepGuard {
 
 /// Whether `step` still waits for an approval that nobody decided: the state a decision reads.
 pub fn awaits_decision(step: &StepRecord) -> bool {
-    step.state == StepState::Waiting
-        && step
-            .approval
-            .as_ref()
-            .is_some_and(|approval| approval.decision.is_none())
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_jobs__awaits_decision(crate::nm_bridge::to(step))
+    }))
 }
 
 /// The refusal of a write whose guard no longer holds.
 pub fn decision_conflict() -> crate::StoreError {
-    crate::StoreError::Conflict {
-        expected: None,
-        found: None,
-        found_generation: None,
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_jobs__decision_conflict(crate::nm_bridge::to(&()))
+    }))
 }
 
 /// The claim of a run key by the run that started for it (rec-automation-run-key, D-6534).
@@ -712,98 +696,60 @@ pub fn derived_uuid(seed: &str) -> String {
 
 /// Error text as kept for one attempt: at most [`MAX_ERROR_LEN`] bytes.
 pub fn clip_error(error: &str) -> String {
-    if error.len() <= MAX_ERROR_LEN {
-        return error.to_string();
-    }
-    let mut end = MAX_ERROR_LEN;
-    while !error.is_char_boundary(end) {
-        end -= 1;
-    }
-    error[..end].to_string()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_jobs__clip_error(crate::nm_bridge::to(error))
+    }))
 }
 
 /// Why a job cannot be created, or `None` when it can: its key is 1 to [`MAX_JOB_KEY_LEN`]
 /// bytes and its policy allows at least one attempt and a positive lease.
 pub fn job_problem(job: &NewJob) -> Option<String> {
-    if job.key.is_empty() || job.key.len() > MAX_JOB_KEY_LEN {
-        return Some(format!(
-            "a job key is 1 to {MAX_JOB_KEY_LEN} bytes, not {}",
-            job.key.len()
-        ));
-    }
-    if job.policy.attempts == 0 {
-        return Some(format!(
-            "job {}: a policy allows at least one attempt",
-            job.key
-        ));
-    }
-    if job.policy.lease_ms <= 0 {
-        return Some(format!("job {}: a lease lasts a positive time", job.key));
-    }
-    None
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_jobs__job_problem(crate::nm_bridge::to(job))
+    }))
 }
 
 /// The job a [`NewJob`] becomes in `tenant` at `now`.
 pub fn new_job(tenant: &TenantId, job: &NewJob, now: Timestamp) -> Job {
-    Job {
-        id: job_id(tenant, &job.key),
-        key: job.key.clone(),
-        work: job.work.clone(),
-        state: JobState::Waiting,
-        due_at: job.due_at,
-        created_at: now,
-        attempt: 0,
-        policy: job.policy,
-        lease_token: 0,
-        worker: None,
-        errors: Vec::new(),
-        ended_at: None,
-        reason: None,
-        seq: 0,
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_jobs__new_job(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(job),
+            crate::nm_bridge::to(&now),
+        )
+    }))
 }
 
 /// Whether a job may be leased at `now`: waiting and due, or leased with its lease expired
 /// (SCH-001, SCH-010).
 pub fn leasable(job: &Job, now: Timestamp) -> bool {
-    matches!(job.state, JobState::Waiting | JobState::Leased) && job.due_at <= now
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_jobs__leasable(crate::nm_bridge::to(job), crate::nm_bridge::to(&now))
+    }))
 }
 
 /// Lease a leasable job to `worker` at `now`: a new attempt, the next token, the expiry of the
 /// policy's lease. A lease that expired counts as a failed attempt (SCH-1526); when it was the
 /// last attempt the lease is marked exhausted, and the worker fails the job for good.
 pub fn apply_lease(job: &Job, worker: &str, now: Timestamp) -> Lease {
-    let mut next = job.clone();
-    let mut exhausted = false;
-    if job.state == JobState::Leased {
-        next.errors.push(format!(
-            "attempt {}: the lease expired before a result was reported",
-            job.attempt
-        ));
-        exhausted = job.attempt >= job.policy.attempts;
-    }
-    if !exhausted {
-        next.attempt = job.attempt.saturating_add(1);
-    }
-    next.lease_token = job.lease_token.saturating_add(1);
-    next.state = JobState::Leased;
-    next.due_at = Timestamp(now.0.saturating_add(job.policy.lease_ms.max(1)));
-    next.worker = Some(worker.to_string());
-    Lease {
-        token: next.lease_token,
-        expires_at: next.due_at,
-        job: next,
-        exhausted,
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_jobs__apply_lease(
+            crate::nm_bridge::to(job),
+            crate::nm_bridge::to(worker),
+            crate::nm_bridge::to(&now),
+        )
+    }))
 }
 
 /// Whether reporting `report` for the job as leased ends it as failed: a failure without retry,
 /// or one on the last attempt of its policy.
 pub fn report_fails_job(job: &Job, report: &JobReport) -> bool {
-    match report {
-        JobReport::Succeeded | JobReport::Deferred { .. } => false,
-        JobReport::Failed { retry, .. } => !retry || job.attempt >= job.policy.attempts,
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_jobs__report_fails_job(
+            crate::nm_bridge::to(job),
+            crate::nm_bridge::to(report),
+        )
+    }))
 }
 
 /// Record the outcome of an attempt, or refuse it: a token other than the current lease's, a job
@@ -815,88 +761,35 @@ pub fn apply_report(
     report: &JobReport,
     now: Timestamp,
 ) -> Result<Job, String> {
-    if job.state != JobState::Leased {
-        return Err(format!(
-            "job {} is {}, not leased: the report is refused",
-            job.id,
-            job.state.as_str()
-        ));
-    }
-    if token != job.lease_token {
-        return Err(format!(
-            "the lease token {token} is superseded by {} (SCH-011)",
-            job.lease_token
-        ));
-    }
-    if now > job.due_at {
-        return Err(format!(
-            "the lease expired at {} before the result was reported at {} (SCH-1526)",
-            job.due_at.0, now.0
-        ));
-    }
-    let mut next = job.clone();
-    next.worker = None;
-    match report {
-        JobReport::Deferred { until } => {
-            next.state = JobState::Waiting;
-            next.due_at = (*until).max(now);
-            next.attempt = job.attempt.saturating_sub(1);
-        }
-        JobReport::Succeeded => {
-            next.state = JobState::Completed;
-            next.ended_at = Some(now);
-        }
-        JobReport::Failed { error, .. } => {
-            next.errors
-                .push(format!("attempt {}: {}", job.attempt, clip_error(error)));
-            if report_fails_job(job, report) {
-                next.state = JobState::Failed;
-                next.ended_at = Some(now);
-                next.reason = Some(if job.attempt >= job.policy.attempts {
-                    "attempts-exhausted".to_string()
-                } else {
-                    clip_error(error)
-                });
-            } else {
-                next.state = JobState::Waiting;
-                next.due_at = Timestamp(
-                    now.0
-                        .saturating_add(retry_delay_ms(&job.policy, job.attempt)),
-                );
-            }
-        }
-    }
-    Ok(next)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_jobs__apply_report(
+            crate::nm_bridge::to(job),
+            crate::nm_bridge::to(&token),
+            crate::nm_bridge::to(report),
+            crate::nm_bridge::to(&now),
+        )
+    }))
 }
 
 /// Cancel a job at `now` with `reason`: no later attempt happens (SCH-006). An ended job is left
 /// as it is.
 pub fn apply_cancel(job: &Job, reason: &str, now: Timestamp) -> JobChange {
-    if job.state.ended() {
-        return JobChange::Unchanged(job.clone());
-    }
-    let mut next = job.clone();
-    next.state = JobState::Cancelled;
-    next.ended_at = Some(now);
-    next.worker = None;
-    next.reason = Some(clip_error(reason));
-    JobChange::Changed(next)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_jobs__apply_cancel(
+            crate::nm_bridge::to(job),
+            crate::nm_bridge::to(reason),
+            crate::nm_bridge::to(&now),
+        )
+    }))
 }
 
 /// Give a failed job one more attempt, due at `now`, keeping the outcomes of the earlier ones
 /// (AGT-418, SCH-1524: its work, and so its step key, is unchanged). Any other job is left as it
 /// is.
 pub fn apply_retry(job: &Job, now: Timestamp) -> JobChange {
-    if job.state != JobState::Failed {
-        return JobChange::Unchanged(job.clone());
-    }
-    let mut next = job.clone();
-    next.state = JobState::Waiting;
-    next.due_at = now;
-    next.ended_at = None;
-    next.reason = None;
-    next.policy.attempts = job.attempt.saturating_add(1);
-    JobChange::Changed(next)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_jobs__apply_retry(crate::nm_bridge::to(job), crate::nm_bridge::to(&now))
+    }))
 }
 
 /// Whether an ended job is past its retention at `now`: thirty days after its outcome (rec-job).
@@ -905,10 +798,13 @@ pub fn job_expired(
     now: Timestamp,
     retention: &crate::schedules::AutomationRetention,
 ) -> bool {
-    job.state.ended()
-        && job
-            .ended_at
-            .is_some_and(|ended| ended.0 <= now.0.saturating_sub(retention.jobs_ms))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_jobs__job_expired(
+            crate::nm_bridge::to(job),
+            crate::nm_bridge::to(&now),
+            crate::nm_bridge::to(retention),
+        )
+    }))
 }
 
 /// Whether an ended run is past its retention at `now`: ninety days after it ended
@@ -918,10 +814,13 @@ pub fn run_expired(
     now: Timestamp,
     retention: &crate::schedules::AutomationRetention,
 ) -> bool {
-    run.state.ended()
-        && run
-            .ended_at
-            .is_some_and(|ended| ended.0 <= now.0.saturating_sub(retention.runs_ms))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_jobs__run_expired(
+            crate::nm_bridge::to(run),
+            crate::nm_bridge::to(&now),
+            crate::nm_bridge::to(retention),
+        )
+    }))
 }
 
 /// Whether an exception record is past its retention at `now`: a declined or held record
@@ -932,8 +831,13 @@ pub fn exception_expired(
     now: Timestamp,
     retention: &crate::schedules::AutomationRetention,
 ) -> bool {
-    let kept_for_good = record.kind.settled_by_owner() && !record.settled;
-    !kept_for_good && record.at.0 <= now.0.saturating_sub(retention.exceptions_ms)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_jobs__exception_expired(
+            crate::nm_bridge::to(record),
+            crate::nm_bridge::to(&now),
+            crate::nm_bridge::to(retention),
+        )
+    }))
 }
 
 /// Why an exception record cannot be settled, or `None` when it can (contract
@@ -941,22 +845,12 @@ pub fn exception_expired(
 /// and only one that names a job when it is released. Releasing a parked event offers the event
 /// again, which this worker does not do: nothing parks events yet (D-519), so it is refused.
 pub fn settle_problem(record: &ExceptionRecord, release: bool) -> Option<String> {
-    if !record.kind.settled_by_owner() {
-        return Some(format!(
-            "a {} record is settled when it is written",
-            record.kind.as_str()
-        ));
-    }
-    if record.settled {
-        return Some("the record is settled already".to_string());
-    }
-    if release && record.kind == ExceptionKind::Parked {
-        return Some("releasing a parked event is not built".to_string());
-    }
-    if release && record.job.is_none() {
-        return Some("the record names no job to release".to_string());
-    }
-    None
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_jobs__settle_problem(
+            crate::nm_bridge::to(record),
+            crate::nm_bridge::to(&release),
+        )
+    }))
 }
 
 /// The jobs and exception records a decided transition asks for: the hand-off from the kernel's
@@ -973,18 +867,13 @@ pub fn trigger_intake(
     transition: &Transition,
     now: Timestamp,
 ) -> (Vec<NewJob>, Vec<ExceptionRecord>) {
-    let mut jobs = Vec::new();
-    let mut exceptions = Vec::new();
-    for effect in &transition.effects {
-        match effect {
-            Effect::StartAutomation(start) => jobs.push(start_job(start, now)),
-            Effect::DeclineAutomation(decline) => {
-                exceptions.push(declined_record(tenant, decline, now))
-            }
-            Effect::Publish { .. } | Effect::RevokeSessions { .. } => {}
-        }
-    }
-    (jobs, exceptions)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_jobs__trigger_intake(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(transition),
+            crate::nm_bridge::to(&now),
+        )
+    }))
 }
 
 /// The job that starts the run a trigger asked for. Each event of each trigger has its job, with a

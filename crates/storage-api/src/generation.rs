@@ -46,37 +46,41 @@ pub struct Generation {
 impl Generation {
     /// The first generation of a tenant: a freshly drawn nonce and counter 1.
     pub fn first(nonce: u128) -> Generation {
-        Generation { nonce, counter: 1 }
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nma_app::nm_export_generation__Generation__first(crate::nm_bridge::to(&nonce))
+        }))
     }
 
     /// This generation with the counter raised by one: what a write transaction that changes a
     /// load result leaves.
     pub fn raised(self) -> Generation {
-        Generation {
-            nonce: self.nonce,
-            counter: self.counter + 1,
-        }
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nma_app::nm_export_generation__Generation__raised(crate::nm_bridge::to(&self))
+        }))
     }
 
     /// This generation under a new nonce, with the counter as it is.
     pub fn rotated(self, nonce: u128) -> Generation {
-        Generation {
-            nonce,
-            counter: self.counter,
-        }
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nma_app::nm_export_generation__Generation__rotated(
+                crate::nm_bridge::to(&self),
+                crate::nm_bridge::to(&nonce),
+            )
+        }))
     }
 
     /// The nonce as the 32 lower-case hex digits a store keeps.
     pub fn nonce_hex(&self) -> String {
-        format!("{:032x}", self.nonce)
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nma_app::nm_export_generation__Generation__nonce_hex(crate::nm_bridge::to(self))
+        }))
     }
 
     /// The nonce of a stored text, or `None` when it is not 32 hex digits.
     pub fn parse_nonce(text: &str) -> Option<u128> {
-        if text.len() != 32 {
-            return None;
-        }
-        u128::from_str_radix(text, 16).ok()
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nma_app::nm_export_generation__Generation__parse_nonce(crate::nm_bridge::to(text))
+        }))
     }
 }
 

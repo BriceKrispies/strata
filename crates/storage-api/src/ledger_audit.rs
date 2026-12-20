@@ -12,11 +12,9 @@
 //! the audit log, which a restore or an import is compared with (LDG-2924).
 
 use crate::AuditEntry;
-use serde_json::{json, Value};
+use serde_json::Value;
 use std::collections::BTreeMap;
-use strata_kernel::{
-    Context, DeltaOp, Intent, IntentExt, LedgerDelta, LedgerEntry, Principal, StateDelta,
-};
+use strata_kernel::{Context, Intent, StateDelta};
 
 /// The audit `kind` of a ledger line.
 pub const KIND: &str = "audit";
@@ -29,122 +27,15 @@ pub const EXPIRY: &str = "ledger.expiry";
 /// The `event` of a verification of a journal (LDG-2928).
 pub const VERIFICATION: &str = "ledger.verification";
 
-/// The header of a transaction as the intent that made it states it: the operation, the
-/// idempotency key and the principal acted for.
-struct Header {
-    operation: String,
-    key: Option<String>,
-    acted_for: Option<String>,
-}
-
-fn header_of(intent: &Intent, ctx: &Context) -> Header {
-    match intent {
-        Intent::PostLedgerTransaction { transaction } => Header {
-            operation: transaction.operation.clone(),
-            key: Some(transaction.idempotency_key.clone()),
-            acted_for: transaction.on_behalf_of.as_ref().map(|p| p.to_string()),
-        },
-        Intent::InvokeOperation {
-            operation,
-            idempotency_key,
-            ..
-        } => Header {
-            operation: format!("operation:{operation}"),
-            key: Some(idempotency_key.clone()),
-            acted_for: None,
-        },
-        other => Header {
-            operation: other.name().to_string(),
-            key: ctx.idempotency_key.clone(),
-            acted_for: None,
-        },
-    }
-}
-
 /// The audit lines of the ledger entries a delta appends, in the order of their first entry.
 pub fn lines(intent: &Intent, ctx: &Context, delta: &StateDelta) -> Vec<AuditEntry> {
-    let entries: Vec<&LedgerEntry> = delta
-        .ops
-        .iter()
-        .filter_map(|op| match op {
-            DeltaOp::Ledger(LedgerDelta::AppendEntry(entry)) => Some(entry),
-            _ => None,
-        })
-        .collect();
-    if entries.is_empty() {
-        return Vec::new();
-    }
-    // One group for each transaction, one for each entry that names none.
-    let mut groups: Vec<(Option<&str>, Vec<&LedgerEntry>)> = Vec::new();
-    for entry in entries {
-        let transaction = entry.transaction.as_deref();
-        match groups
-            .iter_mut()
-            .find(|(t, _)| transaction.is_some() && *t == transaction)
-        {
-            Some((_, members)) => members.push(entry),
-            None => groups.push((transaction, vec![entry])),
-        }
-    }
-    let header = header_of(intent, ctx);
-    let actor = match &ctx.principal {
-        Principal::User(id) => Some(id.to_string()),
-        _ => None,
-    };
-    groups
-        .into_iter()
-        .map(|(transaction, members)| {
-            let event = if members.iter().all(|e| e.corrects.is_some()) {
-                REVERSAL
-            } else if members.iter().all(|e| e.reason == "expiry") {
-                EXPIRY
-            } else {
-                POSTING
-            };
-            let mut heads: BTreeMap<String, (u64, String)> = BTreeMap::new();
-            for entry in &members {
-                if let Some(hash) = &entry.hash {
-                    heads.insert(entry.account.to_string(), (entry.sequence, hash.clone()));
-                }
-            }
-            let mut data = json!({
-                "transaction": transaction,
-                "operation": header.operation,
-                "idempotency_key": header.key,
-                "correlation": ctx.correlation,
-                "reason": members[0].reason,
-                "at": ctx.now.0,
-                "revision": delta.new_revision.0,
-                "entries": members.iter().map(|e| json!({
-                    "account": e.account.to_string(),
-                    "sequence": e.sequence,
-                    "amount": e.amount.0,
-                    "hash": e.hash,
-                })).collect::<Vec<_>>(),
-                "anchors": heads.iter().map(|(account, (sequence, hash))| json!({
-                    "account": account,
-                    "sequence": sequence,
-                    "hash": hash,
-                })).collect::<Vec<_>>(),
-            });
-            // The members that name a person are the ones a store seals (PRV).
-            if let Some(object) = data.as_object_mut() {
-                if let Some(actor) = &actor {
-                    object.insert("actor".into(), Value::String(actor.clone()));
-                }
-                if let Some(acted_for) = &header.acted_for {
-                    object.insert("principal".into(), Value::String(acted_for.clone()));
-                }
-            }
-            AuditEntry {
-                at: ctx.now.0,
-                kind: KIND.to_string(),
-                event: event.to_string(),
-                correlation: ctx.correlation.clone(),
-                data: data.to_string(),
-            }
-        })
-        .collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_ledger_audit__lines(
+            crate::nm_bridge::to(intent),
+            crate::nm_bridge::to(ctx),
+            crate::nm_bridge::to(delta),
+        )
+    }))
 }
 
 /// The newest anchor of each account the lines name: the number and hash of its last entry at the
@@ -188,30 +79,15 @@ pub fn verification_line(
     entries: u64,
     first_break: Option<(&str, u64, &str)>,
 ) -> AuditEntry {
-    let mut data = json!({
-        "scope": scope,
-        "accounts": accounts,
-        "entries": entries,
-        "ok": first_break.is_none(),
-        "correlation": ctx.correlation,
-        "at": ctx.now.0,
-    });
-    if let (Some(object), Some((account, sequence, code))) = (data.as_object_mut(), first_break) {
-        object.insert(
-            "first_break".into(),
-            json!({ "account": account, "sequence": sequence, "code": code }),
-        );
-    }
-    if let (Some(object), Principal::User(id)) = (data.as_object_mut(), &ctx.principal) {
-        object.insert("actor".into(), Value::String(id.to_string()));
-    }
-    AuditEntry {
-        at: ctx.now.0,
-        kind: KIND.to_string(),
-        event: VERIFICATION.to_string(),
-        correlation: ctx.correlation.clone(),
-        data: data.to_string(),
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_ledger_audit__verification_line(
+            crate::nm_bridge::to(ctx),
+            crate::nm_bridge::to(scope),
+            crate::nm_bridge::to(&accounts),
+            crate::nm_bridge::to(&entries),
+            crate::nm_bridge::to(&first_break),
+        )
+    }))
 }
 
 /// Whether a snapshot may be restored over the journal a tenant holds (LDG-2911, LDG-2924).

@@ -102,19 +102,15 @@ impl HeldHeader {
         next_record: u64,
         event_seq: u64,
     ) -> TenantState {
-        TenantState {
-            summaries: None,
-            id: tenant.clone(),
-            name: self.name.clone(),
-            revision,
-            next_record,
-            event_seq,
-            schema: self.schema.clone(),
-            members: (*self.members).clone(),
-            records: BTreeMap::new(),
-            setting_values: self.setting_values.clone(),
-            ledger: None,
-        }
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nma_app::nm_export_resident__HeldHeader__state(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(tenant),
+                crate::nm_bridge::to(&revision),
+                crate::nm_bridge::to(&next_record),
+                crate::nm_bridge::to(&event_seq),
+            )
+        }))
     }
 
     fn of(generation: Generation, tenant: &TenantState) -> HeldHeader {
@@ -292,27 +288,9 @@ pub enum Invalidated {
 
 /// The invalidation map. The match is exhaustive, so a new kind of operation must be placed here.
 pub fn invalidated_by(delta: &StateDelta) -> Invalidated {
-    let mut keys = BTreeSet::new();
-    for op in &delta.ops {
-        match op {
-            DeltaOp::CreateTenant { .. } | DeltaOp::PutSchema(_) => return Invalidated::All,
-            DeltaOp::PutRecord(record) => {
-                keys.insert((record.object.clone(), record.id));
-            }
-            DeltaOp::DeleteRecord { object, id } => {
-                keys.insert((object.clone(), *id));
-            }
-            // Members, settings, the ledger and summaries are not records and are not read through
-            // a record need.
-            DeltaOp::PutMember { .. }
-            | DeltaOp::PutSettingOverride(_)
-            | DeltaOp::DeleteSettingOverride { .. }
-            | DeltaOp::PutSettingRevision { .. }
-            | DeltaOp::Ledger(_)
-            | DeltaOp::Summary(_) => {}
-        }
-    }
-    Invalidated::Keys(keys)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_resident__invalidated_by(crate::nm_bridge::to(delta))
+    }))
 }
 
 /// What a read asks for.

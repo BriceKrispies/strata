@@ -34,8 +34,8 @@ use strata_kernel::retention::{self, DuePage};
 use strata_kernel::rules::Lookup;
 use strata_kernel::subject_export::{export_archived, subjects_of, ExportedRecord};
 use strata_kernel::{
-    FieldType, ObjectTypeDef, ObjectTypeId, PrincipalId, Record, RecordId, RetentionRule,
-    SchemaChange, TenantId, TenantSchema, Timestamp,
+    ObjectTypeDef, ObjectTypeId, PrincipalId, Record, RecordId, RetentionRule, SchemaChange,
+    TenantId, TenantSchema, Timestamp,
 };
 
 /// The document kind of the archive rules of a tenant, keyed by object type.
@@ -49,66 +49,13 @@ pub type ArchiveRule = RetentionRule;
 
 /// Why a type may not have an archive rule, or `None` when it may.
 pub fn refusal(schema: &TenantSchema, object: &ObjectTypeId, rule: &ArchiveRule) -> Option<String> {
-    let Some(def) = schema.objects.get(object) else {
-        return Some(format!("{object} is not an object type"));
-    };
-    if rule.days == 0 {
-        return Some("an archive rule counts at least one day".into());
-    }
-    if let Some(field) = def.fields.values().find(|field| field.unique) {
-        return Some(format!(
-            "{object}.{} is unique, and uniqueness is checked against the records a decision loads, \
-             which an archived record is not among",
-            field.id
-        ));
-    }
-    if def.unique.as_ref().is_some_and(|sets| !sets.is_empty()) {
-        return Some(format!(
-            "{object} declares a unique set, checked against the records a decision loads"
-        ));
-    }
-    if let Some(field) = def.fields.values().find(|field| holds_files(&field.ty)) {
-        return Some(format!(
-            "{object}.{} holds files, whose erasure and references are found through the records \
-             loads return, which an archived record is not among",
-            field.id
-        ));
-    }
-    if let Some(key) = strata_kernel::summary::declared(schema)
-        .into_iter()
-        .find(|(_, d)| d.query.object == *object)
-        .map(|(key, _)| key)
-    {
-        return Some(format!(
-            "{object} has the maintained summary {key}, which counts every record of the type and \
-             would keep counting a record moved out of the state without a commit"
-        ));
-    }
-    if let Some((from, field, _)) =
-        strata_kernel::TenantSchemaExt::referrers(schema, object).first()
-    {
-        return Some(format!(
-            "{}.{} refers to {object}, and a reference must find its record in the state",
-            from.id, field.id
-        ));
-    }
-    if let Some(retention) = &def.retention {
-        if retention.from == rule.from && retention.days <= rule.days {
-            return Some(format!(
-                "{object} is deleted after {} days, before the archive rule of {} days would move it",
-                retention.days, rule.days
-            ));
-        }
-    }
-    None
-}
-
-fn holds_files(ty: &FieldType) -> bool {
-    match ty {
-        FieldType::File { .. } => true,
-        FieldType::List(inner) => holds_files(inner),
-        _ => false,
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_archive__refusal(
+            crate::nm_bridge::to(schema),
+            crate::nm_bridge::to(object),
+            crate::nm_bridge::to(rule),
+        )
+    }))
 }
 
 /// Why `changes` may not be made to a schema whose types in `archived` hold archived records, or
@@ -119,44 +66,13 @@ pub fn schema_refusal(
     archived: &[(ObjectTypeId, u64)],
     changes: &[SchemaChange],
 ) -> Option<String> {
-    let held = |object: &ObjectTypeId| {
-        archived
-            .iter()
-            .find(|(id, count)| id == object && *count > 0)
-            .map(|(_, count)| *count)
-    };
-    changes.iter().find_map(|change| {
-        let (object, what) = match change {
-            SchemaChange::RenameField { object, from, .. } => (object, format!("renaming {from}")),
-            SchemaChange::RemoveField { object, field } => (object, format!("removing {field}")),
-            SchemaChange::MoveField { object, field, .. } => (object, format!("moving {field}")),
-            SchemaChange::RetypeField { object, field, .. } => {
-                (object, format!("retyping {field}"))
-            }
-            SchemaChange::DefineField { object, field } => {
-                let previous = schema.objects.get(object)?.fields.get(&field.id);
-                let reshaped = previous.is_some_and(|old| old.ty != field.ty);
-                if !(reshaped || field.unique) {
-                    return None;
-                }
-                (object, format!("redefining {}", field.id))
-            }
-            SchemaChange::DefineUnique { object, unique } => {
-                (object, format!("declaring the unique set {}", unique.id))
-            }
-            SchemaChange::RemoveObject {
-                id,
-                delete_records: false,
-            } => (id, "removing it without deleting its records".to_string()),
-            _ => return None,
-        };
-        held(object).map(|count| {
-            format!(
-                "{object} has {count} archived record(s), which keep the shape they were archived \
-                 with; {what} is refused until they have left the archive"
-            )
-        })
-    })
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_archive__schema_refusal(
+            crate::nm_bridge::to(schema),
+            crate::nm_bridge::to(archived),
+            crate::nm_bridge::to(changes),
+        )
+    }))
 }
 
 /// Delete the archived records of every type the schema no longer has: a type is removed only

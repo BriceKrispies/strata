@@ -1,0 +1,713 @@
+{
+  "exports": [
+    {
+      "id": "strata.storage_api.Commit.of",
+      "name": "Commit__of",
+      "rust": "::Commit::of",
+      "file": "src/lib.rs"
+    },
+    {
+      "id": "strata.storage_api.PrincipalRemoval.is_empty",
+      "name": "PrincipalRemoval__is_empty",
+      "rust": "::PrincipalRemoval::is_empty",
+      "file": "src/lib.rs"
+    },
+    {
+      "id": "strata.storage_api.archive.refusal",
+      "name": "archive__refusal",
+      "rust": "archive::refusal",
+      "file": "src/archive.rs"
+    },
+    {
+      "id": "strata.storage_api.archive.schema_refusal",
+      "name": "archive__schema_refusal",
+      "rust": "archive::schema_refusal",
+      "file": "src/archive.rs"
+    },
+    {
+      "id": "strata.storage_api.audit_chain.audit_link",
+      "name": "audit_chain__audit_link",
+      "rust": "audit_chain::audit_link",
+      "file": "src/audit_chain.rs"
+    },
+    {
+      "id": "strata.storage_api.audit_chain.verify_audit_chain",
+      "name": "audit_chain__verify_audit_chain",
+      "rust": "audit_chain::verify_audit_chain",
+      "file": "src/audit_chain.rs"
+    },
+    {
+      "id": "strata.storage_api.bulk.Progress.batches",
+      "name": "bulk__Progress__batches",
+      "rust": "bulk::Progress::batches",
+      "file": "src/bulk.rs"
+    },
+    {
+      "id": "strata.storage_api.bulk.batch_key",
+      "name": "bulk__batch_key",
+      "rust": "bulk::batch_key",
+      "file": "src/bulk.rs"
+    },
+    {
+      "id": "strata.storage_api.bulk.commits_of",
+      "name": "bulk__commits_of",
+      "rust": "bulk::commits_of",
+      "file": "src/bulk.rs"
+    },
+    {
+      "id": "strata.storage_api.bulk.job_scope",
+      "name": "bulk__job_scope",
+      "rust": "bulk::job_scope",
+      "file": "src/bulk.rs"
+    },
+    {
+      "id": "strata.storage_api.changed_objects",
+      "name": "changed_objects",
+      "rust": "::changed_objects",
+      "file": "src/lib.rs"
+    },
+    {
+      "id": "strata.storage_api.conformance.spec_cases",
+      "name": "conformance__spec_cases",
+      "rust": "conformance::spec_cases",
+      "file": "src/conformance.rs"
+    },
+    {
+      "id": "strata.storage_api.covering.read_asking",
+      "name": "covering__read_asking",
+      "rust": "covering::read_asking",
+      "file": "src/covering.rs"
+    },
+    {
+      "id": "strata.storage_api.covering.read_asking_with_stats",
+      "name": "covering__read_asking_with_stats",
+      "rust": "covering::read_asking_with_stats",
+      "file": "src/covering.rs"
+    },
+    {
+      "id": "strata.storage_api.generation.Generation.first",
+      "name": "generation__Generation__first",
+      "rust": "generation::Generation::first",
+      "file": "src/generation.rs"
+    },
+    {
+      "id": "strata.storage_api.generation.Generation.nonce_hex",
+      "name": "generation__Generation__nonce_hex",
+      "rust": "generation::Generation::nonce_hex",
+      "file": "src/generation.rs"
+    },
+    {
+      "id": "strata.storage_api.generation.Generation.parse_nonce",
+      "name": "generation__Generation__parse_nonce",
+      "rust": "generation::Generation::parse_nonce",
+      "file": "src/generation.rs"
+    },
+    {
+      "id": "strata.storage_api.generation.Generation.raised",
+      "name": "generation__Generation__raised",
+      "rust": "generation::Generation::raised",
+      "file": "src/generation.rs"
+    },
+    {
+      "id": "strata.storage_api.generation.Generation.rotated",
+      "name": "generation__Generation__rotated",
+      "rust": "generation::Generation::rotated",
+      "file": "src/generation.rs"
+    },
+    {
+      "id": "strata.storage_api.idempotency_retention",
+      "name": "idempotency_retention",
+      "rust": "::idempotency_retention",
+      "file": "src/lib.rs"
+    },
+    {
+      "id": "strata.storage_api.idempotency_scope",
+      "name": "idempotency_scope",
+      "rust": "::idempotency_scope",
+      "file": "src/lib.rs"
+    },
+    {
+      "id": "strata.storage_api.idempotency_scope_for",
+      "name": "idempotency_scope_for",
+      "rust": "::idempotency_scope_for",
+      "file": "src/lib.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.ExceptionKind.parse",
+      "name": "jobs__ExceptionKind__parse",
+      "rust": "jobs::ExceptionKind::parse",
+      "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.ExceptionKind.settled_by_owner",
+      "name": "jobs__ExceptionKind__settled_by_owner",
+      "rust": "jobs::ExceptionKind::settled_by_owner",
+      "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.JobState.ended",
+      "name": "jobs__JobState__ended",
+      "rust": "jobs::JobState::ended",
+      "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.JobState.parse",
+      "name": "jobs__JobState__parse",
+      "rust": "jobs::JobState::parse",
+      "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.RunState.ended",
+      "name": "jobs__RunState__ended",
+      "rust": "jobs::RunState::ended",
+      "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.RunState.parse",
+      "name": "jobs__RunState__parse",
+      "rust": "jobs::RunState::parse",
+      "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.apply_cancel",
+      "name": "jobs__apply_cancel",
+      "rust": "jobs::apply_cancel",
+      "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.apply_lease",
+      "name": "jobs__apply_lease",
+      "rust": "jobs::apply_lease",
+      "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.apply_report",
+      "name": "jobs__apply_report",
+      "rust": "jobs::apply_report",
+      "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.apply_retry",
+      "name": "jobs__apply_retry",
+      "rust": "jobs::apply_retry",
+      "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.awaits_decision",
+      "name": "jobs__awaits_decision",
+      "rust": "jobs::awaits_decision",
+      "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.clip_error",
+      "name": "jobs__clip_error",
+      "rust": "jobs::clip_error",
+      "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.decision_conflict",
+      "name": "jobs__decision_conflict",
+      "rust": "jobs::decision_conflict",
+      "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.exception_expired",
+      "name": "jobs__exception_expired",
+      "rust": "jobs::exception_expired",
+      "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.job_expired",
+      "name": "jobs__job_expired",
+      "rust": "jobs::job_expired",
+      "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.job_problem",
+      "name": "jobs__job_problem",
+      "rust": "jobs::job_problem",
+      "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.leasable",
+      "name": "jobs__leasable",
+      "rust": "jobs::leasable",
+      "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.new_job",
+      "name": "jobs__new_job",
+      "rust": "jobs::new_job",
+      "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.report_fails_job",
+      "name": "jobs__report_fails_job",
+      "rust": "jobs::report_fails_job",
+      "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.retry_delay_ms",
+      "name": "jobs__retry_delay_ms",
+      "rust": "jobs::retry_delay_ms",
+      "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.run_expired",
+      "name": "jobs__run_expired",
+      "rust": "jobs::run_expired",
+      "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.settle_problem",
+      "name": "jobs__settle_problem",
+      "rust": "jobs::settle_problem",
+      "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.trigger_intake",
+      "name": "jobs__trigger_intake",
+      "rust": "jobs::trigger_intake",
+      "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.ledger_audit.lines",
+      "name": "ledger_audit__lines",
+      "rust": "ledger_audit::lines",
+      "file": "src/ledger_audit.rs"
+    },
+    {
+      "id": "strata.storage_api.ledger_audit.verification_line",
+      "name": "ledger_audit__verification_line",
+      "rust": "ledger_audit::verification_line",
+      "file": "src/ledger_audit.rs"
+    },
+    {
+      "id": "strata.storage_api.partial_state",
+      "name": "partial_state",
+      "rust": "::partial_state",
+      "file": "src/lib.rs"
+    },
+    {
+      "id": "strata.storage_api.resident.HeldHeader.state",
+      "name": "resident__HeldHeader__state",
+      "rust": "resident::HeldHeader::state",
+      "file": "src/resident.rs"
+    },
+    {
+      "id": "strata.storage_api.resident.invalidated_by",
+      "name": "resident__invalidated_by",
+      "rust": "resident::invalidated_by",
+      "file": "src/resident.rs"
+    },
+    {
+      "id": "strata.storage_api.schedules.AutomationPurged.total",
+      "name": "schedules__AutomationPurged__total",
+      "rust": "schedules::AutomationPurged::total",
+      "file": "src/schedules.rs"
+    },
+    {
+      "id": "strata.storage_api.schedules.Schedule.has_open_job",
+      "name": "schedules__Schedule__has_open_job",
+      "rust": "schedules::Schedule::has_open_job",
+      "file": "src/schedules.rs"
+    },
+    {
+      "id": "strata.storage_api.schedules.apply_completion",
+      "name": "schedules__apply_completion",
+      "rust": "schedules::apply_completion",
+      "file": "src/schedules.rs"
+    },
+    {
+      "id": "strata.storage_api.schedules.apply_set",
+      "name": "schedules__apply_set",
+      "rust": "schedules::apply_set",
+      "file": "src/schedules.rs"
+    },
+    {
+      "id": "strata.storage_api.schedules.job_key",
+      "name": "schedules__job_key",
+      "rust": "schedules::job_key",
+      "file": "src/schedules.rs"
+    },
+    {
+      "id": "strata.storage_api.schedules.new_schedule_job",
+      "name": "schedules__new_schedule_job",
+      "rust": "schedules::new_schedule_job",
+      "file": "src/schedules.rs"
+    },
+    {
+      "id": "strata.storage_api.scope.CommitScope.keys",
+      "name": "scope__CommitScope__keys",
+      "rust": "scope::CommitScope::keys",
+      "file": "src/scope.rs"
+    },
+    {
+      "id": "strata.storage_api.scope.commit_written_keys",
+      "name": "scope__commit_written_keys",
+      "rust": "scope::commit_written_keys",
+      "file": "src/scope.rs"
+    },
+    {
+      "id": "strata.storage_api.scope.conflict",
+      "name": "scope__conflict",
+      "rust": "scope::conflict",
+      "file": "src/scope.rs"
+    },
+    {
+      "id": "strata.storage_api.scope.conflicts",
+      "name": "scope__conflicts",
+      "rust": "scope::conflicts",
+      "file": "src/scope.rs"
+    },
+    {
+      "id": "strata.storage_api.scope.idempotency_key",
+      "name": "scope__idempotency_key",
+      "rust": "scope::idempotency_key",
+      "file": "src/scope.rs"
+    },
+    {
+      "id": "strata.storage_api.scope.written_keys",
+      "name": "scope__written_keys",
+      "rust": "scope::written_keys",
+      "file": "src/scope.rs"
+    },
+    {
+      "id": "strata.storage_api.sealed.blind_value",
+      "name": "sealed__blind_value",
+      "rust": "sealed::blind_value",
+      "file": "src/sealed.rs"
+    },
+    {
+      "id": "strata.storage_api.sealed.format_token",
+      "name": "sealed__format_token",
+      "rust": "sealed::format_token",
+      "file": "src/sealed.rs"
+    },
+    {
+      "id": "strata.storage_api.sealed.index_values",
+      "name": "sealed__index_values",
+      "rust": "sealed::index_values",
+      "file": "src/sealed.rs"
+    },
+    {
+      "id": "strata.storage_api.sealed.is_sealed",
+      "name": "sealed__is_sealed",
+      "rust": "sealed::is_sealed",
+      "file": "src/sealed.rs"
+    },
+    {
+      "id": "strata.storage_api.segment_jobs.batch_job",
+      "name": "segment_jobs__batch_job",
+      "rust": "segment_jobs::batch_job",
+      "file": "src/segment_jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.segment_jobs.batch_key",
+      "name": "segment_jobs__batch_key",
+      "rust": "segment_jobs::batch_key",
+      "file": "src/segment_jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.segment_jobs.day_start",
+      "name": "segment_jobs__day_start",
+      "rust": "segment_jobs::day_start",
+      "file": "src/segment_jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.segment_jobs.events_job",
+      "name": "segment_jobs__events_job",
+      "rust": "segment_jobs::events_job",
+      "file": "src/segment_jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.segment_jobs.interval_ms",
+      "name": "segment_jobs__interval_ms",
+      "rust": "segment_jobs::interval_ms",
+      "file": "src/segment_jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.segment_jobs.next_day",
+      "name": "segment_jobs__next_day",
+      "rust": "segment_jobs::next_day",
+      "file": "src/segment_jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.segment_jobs.next_refresh",
+      "name": "segment_jobs__next_refresh",
+      "rust": "segment_jobs::next_refresh",
+      "file": "src/segment_jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.segment_jobs.of_write",
+      "name": "segment_jobs__of_write",
+      "rust": "segment_jobs::of_write",
+      "file": "src/segment_jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.segment_jobs.refresh_job",
+      "name": "segment_jobs__refresh_job",
+      "rust": "segment_jobs::refresh_job",
+      "file": "src/segment_jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.segments.write_conflict",
+      "name": "segments__write_conflict",
+      "rust": "segments::write_conflict",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.storage_api.throttle_refund",
+      "name": "throttle_refund",
+      "rust": "::throttle_refund",
+      "file": "src/lib.rs"
+    },
+    {
+      "id": "strata.storage_api.throttle_step",
+      "name": "throttle_step",
+      "rust": "::throttle_step",
+      "file": "src/lib.rs"
+    },
+    {
+      "id": "strata.storage_api.valid_idempotency_key",
+      "name": "valid_idempotency_key",
+      "rust": "::valid_idempotency_key",
+      "file": "src/lib.rs"
+    },
+    {
+      "id": "strata.storage_api.writer.expired",
+      "name": "writer__expired",
+      "rust": "writer::expired",
+      "file": "src/writer.rs"
+    },
+    {
+      "id": "strata.storage_api.writer.fenced_error",
+      "name": "writer__fenced_error",
+      "rust": "writer::fenced_error",
+      "file": "src/writer.rs"
+    },
+    {
+      "id": "strata.storage_api.writer.is_fenced",
+      "name": "writer__is_fenced",
+      "rust": "writer::is_fenced",
+      "file": "src/writer.rs"
+    },
+    {
+      "id": "strata.storage_api.writer.outcome_unknown",
+      "name": "writer__outcome_unknown",
+      "rust": "writer::outcome_unknown",
+      "file": "src/writer.rs"
+    }
+  ],
+  "kept": [
+    {
+      "id": "strata.storage_api.ExecuteError.display.fmt",
+      "rust": "::ExecuteError::fmt",
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
+    },
+    {
+      "id": "strata.storage_api.ExecuteError.from_store_error.from",
+      "rust": "::ExecuteError::from",
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
+    },
+    {
+      "id": "strata.storage_api.StoreError.display.fmt",
+      "rust": "::StoreError::fmt",
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
+    },
+    {
+      "id": "strata.storage_api.admission.place_jobs",
+      "rust": "admission::place_jobs",
+      "class": "type",
+      "reason": "parameter 2: the Rust type `[NewJob]`"
+    },
+    {
+      "id": "strata.storage_api.bulk.BulkError.display.fmt",
+      "rust": "bulk::BulkError::fmt",
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
+    },
+    {
+      "id": "strata.storage_api.bulk.BulkError.from_store_error.from",
+      "rust": "bulk::BulkError::from",
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
+    },
+    {
+      "id": "strata.storage_api.bulk.Vec.items",
+      "rust": "bulk::Vec::items",
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
+    },
+    {
+      "id": "strata.storage_api.bulk.Vec.total",
+      "rust": "bulk::Vec::total",
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
+    },
+    {
+      "id": "strata.storage_api.conformance.read_differential.random",
+      "rust": "conformance::read_differential::random",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole or refusal (strata.storage_api.conformance.read_differential.random)"
+    },
+    {
+      "id": "strata.storage_api.field_matches",
+      "rust": "::field_matches",
+      "class": "called-by-rust",
+      "reason": "::need_by_scan stays Rust and calls it"
+    },
+    {
+      "id": "strata.storage_api.generation.Generation.display.fmt",
+      "rust": "generation::Generation::fmt",
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
+    },
+    {
+      "id": "strata.storage_api.generation.RandomNonces.nonce_source.draw",
+      "rust": "generation::RandomNonces::draw",
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
+    },
+    {
+      "id": "strata.storage_api.generation.random_nonces",
+      "rust": "generation::random_nonces",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole or refusal (strata.storage_api.generation.RandomNonces.nonce_source.draw)"
+    },
+    {
+      "id": "strata.storage_api.jobs.ExceptionKind.as_str",
+      "rust": "jobs::ExceptionKind::as_str",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.storage_api.jobs.JobState.as_str",
+      "rust": "jobs::JobState::as_str",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.storage_api.jobs.RetryPolicy.default.default",
+      "rust": "jobs::RetryPolicy::default",
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
+    },
+    {
+      "id": "strata.storage_api.jobs.RunState.as_str",
+      "rust": "jobs::RunState::as_str",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.storage_api.jobs.derived_uuid",
+      "rust": "jobs::derived_uuid",
+      "class": "called-by-rust",
+      "reason": "admission::held_record stays Rust and calls it (used through admission::place_jobs)"
+    },
+    {
+      "id": "strata.storage_api.jobs.job_id",
+      "rust": "jobs::job_id",
+      "class": "called-by-rust",
+      "reason": "admission::held_record stays Rust and calls it (used through admission::place_jobs)"
+    },
+    {
+      "id": "strata.storage_api.ledger_audit.anchors",
+      "rust": "ledger_audit::anchors",
+      "class": "generic",
+      "reason": "an `impl Trait` parameter"
+    },
+    {
+      "id": "strata.storage_api.need_by_scan",
+      "rust": "::need_by_scan",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.storage_api.schedules.AutomationRetention.default.default",
+      "rust": "schedules::AutomationRetention::default",
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
+    },
+    {
+      "id": "strata.storage_api.scope.read_keys",
+      "rust": "scope::read_keys",
+      "class": "generic",
+      "reason": "an `impl Trait` parameter"
+    },
+    {
+      "id": "strata.storage_api.scope.summary_key",
+      "rust": "scope::summary_key",
+      "class": "called-by-rust",
+      "reason": "scope::read_keys stays Rust and calls it"
+    },
+    {
+      "id": "strata.storage_api.scope.type_key",
+      "rust": "scope::type_key",
+      "class": "called-by-rust",
+      "reason": "scope::read_keys stays Rust and calls it"
+    },
+    {
+      "id": "strata.storage_api.sealed.Token.blind_hashes",
+      "rust": "sealed::Token::blind_hashes",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.storage_api.sealed.blind_matches",
+      "rust": "sealed::blind_matches",
+      "class": "called-by-rust",
+      "reason": "::field_matches stays Rust and calls it"
+    },
+    {
+      "id": "strata.storage_api.sealed.is_blind",
+      "rust": "sealed::is_blind",
+      "class": "called-by-rust",
+      "reason": "::field_matches stays Rust and calls it"
+    },
+    {
+      "id": "strata.storage_api.sealed.parse_token",
+      "rust": "sealed::parse_token",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.storage_api.stats.Counts.of",
+      "rust": "stats::Counts::of",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole or refusal (strata.storage_api.stats.Counts.of)"
+    },
+    {
+      "id": "strata.storage_api.stats.Counts.stats",
+      "rust": "stats::Counts::stats",
+      "class": "type",
+      "reason": "parameter 1: the type strata.storage_api.stats.Counts is not convertible"
+    },
+    {
+      "id": "strata.storage_api.stats.assemble",
+      "rust": "stats::assemble",
+      "class": "generic",
+      "reason": "an `impl Trait` parameter"
+    },
+    {
+      "id": "strata.storage_api.summaries.Recounted.differences",
+      "rust": "summaries::Recounted::differences",
+      "class": "type",
+      "reason": "parameter 1: the type strata.storage_api.summaries.Recounted is not convertible"
+    },
+    {
+      "id": "strata.storage_api.summaries.Recounted.equal",
+      "rust": "summaries::Recounted::equal",
+      "class": "type",
+      "reason": "parameter 1: the type strata.storage_api.summaries.Recounted is not convertible"
+    }
+  ],
+  "types": {
+    "strata.storage_api.stats.Counts": "the field `fields` is private to its module",
+    "strata.storage_api.summaries.Recounted": "the type strata.kernel.summary_check.Mismatch is not convertible"
+  },
+  "planted": []
+}

@@ -16,7 +16,9 @@
 use crate::{Commit, Generation, StoreError, StoreResult};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
-use strata_kernel::{DeltaOp, StateDelta, StateNeed, StateRevision};
+#[cfg(test)]
+use strata_kernel::DeltaOp;
+use strata_kernel::{StateDelta, StateNeed, StateRevision};
 
 /// The key of the tenant's header: schema, members, settings, ledger. Every decision reads it.
 /// Not a valid object type id, so it never names a type.
@@ -39,13 +41,12 @@ pub const IDEMPOTENCY_BUCKETS: u64 = 256;
 /// deciding; a commit that records the key writes it. So two concurrent requests with one key
 /// conflict, and the loser looks the key up again and replays the winner's result.
 pub fn idempotency_key(scope: &str, key: &str) -> String {
-    // FNV-1a: fixed across processes and stores, unlike the std hasher.
-    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
-    for byte in scope.bytes().chain([0]).chain(key.bytes()) {
-        hash ^= u64::from(byte);
-        hash = hash.wrapping_mul(0x0100_0000_01b3);
-    }
-    format!("#idempotency:{}", hash % IDEMPOTENCY_BUCKETS)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_scope__idempotency_key(
+            crate::nm_bridge::to(scope),
+            crate::nm_bridge::to(key),
+        )
+    }))
 }
 
 /// The key of an object type.
@@ -65,10 +66,9 @@ pub struct CommitScope {
 impl CommitScope {
     /// Every key the store compares: the reads with the header and the whole-tenant key.
     pub fn keys(&self) -> BTreeSet<String> {
-        let mut keys = self.reads.clone();
-        keys.insert(HEADER.to_string());
-        keys.insert(EVERYTHING.to_string());
-        keys
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nma_app::nm_export_scope__CommitScope__keys(crate::nm_bridge::to(self))
+        }))
     }
 }
 
@@ -95,25 +95,16 @@ pub fn read_keys<'a>(needs: impl IntoIterator<Item = &'a StateNeed>) -> BTreeSet
 /// [`summary_key`] for a summary delta (never the header, so that deltas commute), and the header
 /// for anything else. A store marks each with the generation the commit produces.
 pub fn written_keys(delta: &StateDelta) -> BTreeSet<String> {
-    delta
-        .ops
-        .iter()
-        .map(|op| match op {
-            DeltaOp::PutRecord(record) => type_key(&record.object),
-            DeltaOp::DeleteRecord { object, .. } => type_key(object),
-            DeltaOp::Summary(change) => summary_key(&change.summary),
-            _ => HEADER.to_string(),
-        })
-        .collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_scope__written_keys(crate::nm_bridge::to(delta))
+    }))
 }
 
 /// Every key a commit writes: its delta's ([`written_keys`]) and its idempotency record's.
 pub fn commit_written_keys(commit: &Commit) -> BTreeSet<String> {
-    let mut keys = written_keys(&commit.delta);
-    if let Some(entry) = &commit.idempotency {
-        keys.insert(idempotency_key(&entry.principal, &entry.key));
-    }
-    keys
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_scope__commit_written_keys(crate::nm_bridge::to(commit))
+    }))
 }
 
 /// Whether a commit that wrote `earlier` conflicts with a later one that read `later_reads`:
@@ -121,10 +112,12 @@ pub fn commit_written_keys(commit: &Commit) -> BTreeSet<String> {
 /// conflict (the later commit's write wins, as in the serial order), and neither do two
 /// summary deltas.
 pub fn conflicts(earlier: &BTreeSet<String>, later_reads: &BTreeSet<String>) -> bool {
-    let mut later = later_reads.clone();
-    later.insert(HEADER.to_string());
-    later.insert(EVERYTHING.to_string());
-    earlier.iter().any(|key| later.contains(key))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_scope__conflicts(
+            crate::nm_bridge::to(earlier),
+            crate::nm_bridge::to(later_reads),
+        )
+    }))
 }
 
 /// The counters a store holds when it rebases a commit: what the decision is made again with.
@@ -192,11 +185,13 @@ pub fn conflict(
     found: Option<StateRevision>,
     held: Option<Generation>,
 ) -> StoreError {
-    StoreError::Conflict {
-        expected: commit.delta.base_revision,
-        found,
-        found_generation: held,
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_scope__conflict(
+            crate::nm_bridge::to(commit),
+            crate::nm_bridge::to(&found),
+            crate::nm_bridge::to(&held),
+        )
+    }))
 }
 
 /// A rebased commit must be the decision made on the store's counters: based on its revision and
