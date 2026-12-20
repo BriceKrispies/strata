@@ -21,7 +21,8 @@ each crate keeps its public API, and the bodies behind it become Rust that Noema
 
 2. **The emitted code's types.** A record is a struct with positional fields `f_0, f_1, ..` in the order of the
    `.nl` declaration; a sum is an `enum` behind an `Arc` with constructors `C0, C1, ..` in declaration order;
-   `int` is the runtime's `Big`; `bool` and `unit` are `u8`; `char` is `u32`; text is `Arc<str>`; an array is
+   `int` is the runtime's `Big`; `bool` and `unit` are `u8`; `char` is `u32`; text is `Arc<String>` (`Arc<str>`
+   before Noema #27); an array is
    `Arc<Vec<T>>`; an instance at type arguments has a hashed name (`Tstd_Map_074347ad`).
 
 3. **The bridge (built, WG-7259).** `python3 noema/core/swap.py kernel` (`--check` fails if the committed
@@ -463,3 +464,72 @@ ones), so the skeleton still reads the Rust it was generated from.
     binary takes 49.7 s, under the cap. The verification lib test
     `the_generator_places_schema_changes_the_kernel_reads` takes about 98 s at the pre-swap
     revision of these crates too, in kernel conversions.
+
+## Adopting Noema #27's emitter (WG-7259, WG-7260)
+
+Noema PR #27 (master `72c2f69`) moves a value at its last use, appends and pushes in place when the
+value is uniquely owned (`Arc::get_mut`, `Arc::unwrap_or_clone`), and builds each constant once per
+thread in a table (`__NM_KONST`: `thread_local!` `RefCell<HashMap<_, Box<dyn Any>, BuildHasherDefault<_>>>`,
+only looked up, never iterated). It is breaking for hosts: emitted text is `Arc<String>`.
+
+- **Bridge.** The generator's text conversions (`noema/skeleton/src/bridge.rs`) go to and from
+  `Arc<String>`; the Rust side keeps `String`, `str`, `Cow<str>`, `Arc<str>` and `Box<str>`. All six
+  crates are re-swapped with the new emitter, and every `swap.py <crate> --check` passes.
+- **Generator defect found by the retry:** an iterator result (`definitions::uniques`, `impl
+  Iterator<Item = &UniqueDef>`) resolved into a type nothing named (`resolve::<Vec<UniqueDef>, _, _>(..)
+  .into_iter()`, E0282). It names `Vec<_>` now (test
+  `an_iterator_result_is_a_resolved_vec_and_owned_parts_are_read_back`). No swapped function had
+  such a result before the holds were lifted.
+- **Purity (KRN-012).** `purity.rs` passes unchanged: the constant table names `thread_local`,
+  `RefCell` and `HashMap`, which the named exception already admits as the runtime's per-thread
+  caches, and `Box<dyn Any>`/`BuildHasherDefault` are not scanned tokens. The requirement text
+  ("per-thread counters and caches, which no result can observe") covers it; nothing changed.
+- **Criterion for lifting a hold.** With the entry swapped, every test of the crate passes on the
+  2 MiB test thread, no test takes more than 3 times as long as with it held, and the test binary
+  stays under the 90 s binary cap (`scripts/test-tiers.json`). Measured on the shared 4-core machine,
+  debug build (emitted crates at opt-level 0), `--report-time`.
+- **Lifted:** verification `lean::outcome_lines` (#27's in-place append and push). Its two tests
+  take 21.1-22.1 s and 12.6-14.1 s swapped, 18.1-20.8 s and 11.9-14.2 s held; before #27 it failed
+  with `alloc.total`. Verification: 13 of 46 swapped.
+- **Kept held, re-measured** (each entry's reason in `held.json` carries its numbers):
+  - kernel, the seven `std.str.nfc` entries (`transition`, `transition_pinned`, `plan_migration`,
+    `World::step`, `operations::invoke`, `normalised`, `normalise_fields`). #27 makes `std.str.nfc`
+    linear: `normalised` takes 0.44 s on 8000 ASCII characters (2.2 s before), 3.8 s on 65536 (an
+    `alloc.total` failure before) and 5.2 s on 30000 `e`+U+0301. That is still about 60 us a
+    character, and building `nmk_std_char_cyc` and `nmk_rt` at opt-level 2 does not change it: per
+    character a binary search over a hex-text table (`std.unicode.decomp_find`, `pair_find`), with no
+    ASCII quick check. Swapped, `record_rules_differential::the_page_refuses_only_drafts_the_kernel_refuses`
+    does not finish in 590 s (7.7 s held), and `kernel_it` without it takes 132 s (49 s held).
+    **`transition` swaps when un-held** (440 of 578 functions), and then
+    `limits::a_schema_of_500_named_queries_is_accepted_and_one_of_501_is_refused` takes 92 s (0.15 s):
+    **translation defect**, `dependencies.impact_between` runs its fixpoint for every dependent plus
+    one pass, inserting into a sorted-array set, instead of stopping when nothing grows, and the
+    transition calls it once per change (stack samples: `assess_changes` -> `impact_between` ->
+    `std.set.has`). Not fixed here: it only shows while `transition` swaps, which nfc prevents.
+  - kernel, the five `query_plan` entries (`read_missing`, `read_missing_with_stats`,
+    `read_named_planned`, `World::read`, `World::search`): 631 s, 286 s, 276 s and 64 s for four
+    `query_plan` tests (4.9 s, 20 s, 8 s, 0.3 s held). The 10001-record scan no longer fails in
+    `std.array.sort` (15.6 s against 0.12 s): #27 fixed the allocation, not the speed.
+  - kernel `segments::evaluate_all`: its test 80 s against 13 s (6.2 times), `kernel_it` 106 s.
+  - kernel `composite::fold_char`: #27 builds the 17.8 KB table once, but a call still costs about
+    25 us (the binary search's int arithmetic, unoptimised): its test 26-28 s against 0.3-0.7 s. At
+    opt-level 2 `composite::fold` takes about 9 us a character. So the table copy was not the cost.
+  - substrate `ProductBundle::from_json`: still overflows the 2 MiB test thread (`std.json`'s
+    member recursion is not tail recursion; #27 does not touch it). With `RUST_MIN_STACK=4 MiB`
+    `substrate_it` passes in 12.2 s (0.55 s held).
+- **Re-measured, already swapped.** `composite::fold`/`key` run the emitted `fold_char`: 1.6-1.7 s
+  for 65536 characters (about 25 us a character, as before #27), `composite::keys_order_as_the_folded_tuples`
+  1.9-2.0 s. `bulk::decide_batch` reaches `std.str.nfc`, now linear (about 60 us a character);
+  `bulk::a_job_may_declare_a_bound_of_1000_changes_and_not_1001` 9.3-10.1 s. `kernel_it` 40.5 s
+  against 43.7 s with the old emitter, back to back. `projections_slow`
+  `a_report_over_records_committed_through_the_store_completes_in_pages` 51 s (binary 50 s, under
+  the cap); stack samples put it in the kernel's swapped `query_plan::stat_key` (canonical JSON in
+  the emission). The verification lib test `the_generator_places_schema_changes_the_kernel_reads`
+  87-101 s.
+- **Noema findings.** The emitted `nmv_*` crates still print 17 `unused_comparisons` warnings
+  (unsigned `< 0`). Unoptimised emitted code is 25 to 60 us per character in the Unicode tables:
+  the remaining holds are speed, and a lowering that rustc can optimise in reasonable time (the
+  large-`case` finding) is what would lift most of them; `std.str.nfc` also needs an ASCII
+  quick check.
+- **Counts.** Kernel 208 of 578 (unchanged; 14 held), projections 5 of 20, protocol 3 of 11,
+  storage-api 16 of 117, substrate 47 of 109 (1 held), verification 13 of 46 (was 12; 0 held).

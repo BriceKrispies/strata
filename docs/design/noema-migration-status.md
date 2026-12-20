@@ -129,5 +129,16 @@ Found since:
   a noema-lang and noema-emit-app built from master at or after `af960dd0`.
 - Verification's last hole, `lean_diff.verified_address`, is filled (`4f27bff`). Every pure crate
   is now fully translated, apart from the 11 effect holes the plan keeps in Rust.
-- Remaining: swap-in of `transition` (trait methods, in progress), the held kernel functions
-  (retried with #26), then substrate, protocol, storage-api, projections and verification.
+- Remaining: the held kernel functions (retried with #26 and #27; still held, see below).
+
+## 2026-12-20: Noema #27 adopted
+
+- All six swapped crates are re-emitted with Noema master `72c2f69` (PR #27: moves at last use,
+  in-place append and push, constants built once). Emitted text is `Arc<String>`; the bridge
+  generator converts it. Every `swap.py <crate> --check` passes.
+- Holds retried (criterion and numbers in `docs/design/noema-swap-in.md`, "Adopting Noema #27's
+  emitter"): verification `lean::outcome_lines` swaps (13 of 46). The kernel's 14 holds and
+  substrate's `ProductBundle::from_json` stay held with fresh measurements: `std.str.nfc` is linear
+  now but about 60 us a character, the `query_plan` reads are 13 to 200 times slower, and
+  `from_json` still overflows a 2 MiB thread. `transition` swaps when un-held, and then shows a
+  translation defect (`dependencies.impact_between` does not stop its fixpoint early).
