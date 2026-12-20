@@ -767,7 +767,9 @@ pub fn resolve_tail(b: &Borrowed, r: &str) -> String {
             Root::Lit(l) => format!("places.add({});\n", text_of(&syn::LitStr::new(l, proc_macro2::Span::call_site()))),
         };
     }
-    s += &format!("crate::nm_bridge::resolve::<{}, _, _>(&mut places, {r}){}\n", b.shadow, if b.iter { ".into_iter()" } else { "" });
+    // An iterator result names the resolved Vec: `.into_iter()` alone does not tell the compiler
+    // which type to resolve into (E0282, `definitions::uniques`).
+    s += &format!("crate::nm_bridge::resolve::<{}, _, {}>(&mut places, {r}){}\n", b.shadow, if b.iter { "Vec<_>" } else { "_" }, if b.iter { ".into_iter()" } else { "" });
     s
 }
 
@@ -1216,6 +1218,7 @@ mod tests {
         let b = verdict(&d, &[], vec![]).unwrap().result.unwrap();
         assert!(b.iter);
         assert_eq!(b.shadow, "Vec<(String, El,)>");
+        assert!(resolve_tail(&b, "&r").contains("resolve::<Vec<(String, El,)>, _, Vec<_>>(&mut places, &r).into_iter()"), "{}", resolve_tail(&b, "&r"));
         let d = def("pub fn pairs(schema: &Schema) -> Vec<(&El, bool)> { todo!() }", &["adt(strata.types.Schema, [])"], "array(tuple(adt(strata.types.El, []), bool))", &[], &[], None);
         let b = verdict(&d, &[], vec![]).unwrap().result.unwrap();
         assert_eq!(b.shadow, "Vec<(El, crate::nm_bridge::Own<bool>,)>");
