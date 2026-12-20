@@ -301,38 +301,19 @@ def load_boundary_defs(text, def_prefix):
     return out
 
 
-def parse_contract_notes_06(text):
-    """06-contracts.nl notes: id, name, ref, realisation, implementedBy, derivation."""
-    contracts = []
-    for line in text.splitlines():
-        if not line.startswith("note $contract_"):
-            continue
-        doc = note_doc(line)
-        if not doc:
-            continue
-        m = re.match(r"contract (\S+) \((.*)\);", doc)
-        if not m:
-            continue
-        cid, cname = m.group(1), m.group(2)
-        ref_m = re.search(r"; ref ([^;]+);", doc)
-        real_m = re.search(r"; realisation (\w+);", doc)
-        impl_m = re.search(r"; implementedBy (\S+?);", doc)
-        deriv = {}
-        dm = re.search(r"; derivation \{([^}]*)\};?", doc)
-        if dm and dm.group(1).strip():
-            for part in dm.group(1).split(", "):
-                if "=" in part:
-                    k, v = part.split("=", 1)
-                    deriv[k.strip()] = v.strip()
-        contracts.append({
-            "id": cid, "name": cname,
-            "ref": ref_m.group(1).strip() if ref_m else None,
-            "realisation": real_m.group(1) if real_m else None,
-            "implementedBy": impl_m.group(1) if impl_m else None,
-            "derivation": deriv,
-            "note": doc,
+def contracts_06(spec_dir):
+    """The contracts in 06/section order from their typed SpecContract values
+    (20-spec-sections.nl): id, name, ref, realisation, implementedBy and the
+    derivation (its keys as the section spells them, values as texts)."""
+    from ..spec_facts import section
+    out = []
+    for c in section(spec_dir if spec_dir is not None else SPEC_DIR, "SpecContract"):
+        out.append({
+            "id": c["id"], "name": c["name"], "ref": c.get("ref"),
+            "realisation": c.get("realisation"), "implementedBy": c.get("implementedBy"),
+            "derivation": {k: str(v) for k, v in (c.get("derivation") or {}).items()},
         })
-    return contracts
+    return out
 
 
 def parse_machines_05(text):
@@ -1086,12 +1067,12 @@ def parse_contract_enums(text):
 
 
 class DerivedPlanner:
-    def __init__(self, model, notes06, fn_sigs, contract_enums):
+    def __init__(self, model, contracts06, fn_sigs, contract_enums):
         self.model = model
         self.contracts = {c["id"]: c for c in model["contracts"]}
         self.functions = {f["id"]: f for f in model["functions"]}
         self.types = {t["id"]: t for t in model["types"]}
-        self.notes06 = {c["id"]: c for c in notes06}
+        self.contracts06 = {c["id"]: c for c in contracts06}
         self.fn_sigs = fn_sigs
         self.contract_enums = contract_enums
         self.components = {c["id"]: c for c in model["components"]}
@@ -1364,9 +1345,9 @@ class DerivedPlanner:
         return f"{ty} {{\n" + "\n".join(fields) + "\n                }"
 
     def plan_contract(self, contract):
-        note = self.notes06.get(contract["id"])
+        note = self.contracts06.get(contract["id"])
         if note is None:
-            raise Refuse(f"contract {contract['id']}: no 06 note")
+            raise Refuse(f"contract {contract['id']}: no typed contract")
         deriv = note["derivation"]
         # cross-check derivation against model
         dd = contract.get("derivation") or {}
@@ -1601,19 +1582,19 @@ class Refusal_kind(Refuse):
         super().__init__(f"contract {contract['id']}: derivation kind {kind!r} refused")
 
 
-def emit_derived(model, notes06, spec_hash=DEFAULT_SPEC_HASH, functions_text=None, contracts_text=None):
+def emit_derived(model, contracts06, spec_hash=DEFAULT_SPEC_HASH, functions_text=None, contracts_text=None):
     fn_sigs = parse_fn_signatures(functions_text if functions_text is not None else Path(FNSFIX_TXT).read_text(encoding="utf-8"))
     fact(f"derived: function shapes (by-ref, ok/err wrapping) from G1c FIXED emission "
-         f"signatures for {sum(1 for c in notes06 if c['realisation']=='derived')} derived contracts' "
+         f"signatures for {sum(1 for c in contracts06 if c['realisation']=='derived')} derived contracts' "
          "called functions; param names/types and error unions from model functions/types")
     contract_enums = parse_contract_enums(contracts_text if contracts_text is not None else Path(G2_CONTRACTS_TXT).read_text(encoding="utf-8"))
     fact("derived: contract error payload presence cross-checked against G2 contracts.rs.txt enums")
-    planner = DerivedPlanner(model, notes06, fn_sigs, contract_enums)
+    planner = DerivedPlanner(model, contracts06, fn_sigs, contract_enums)
     derived = [c for c in model["contracts"] if planner.is_derived(c)]
-    native_ids = [c["id"] for c in notes06 if c["realisation"] == "derived"]
+    native_ids = [c["id"] for c in contracts06 if c["realisation"] == "derived"]
     if [c["id"] for c in derived] != native_ids:
-        raise Refuse(f"derived contract set: model {[c['id'] for c in derived]} != 06 notes {native_ids}")
-    fact(f"derived: {len(derived)} derived (non-target) contracts, 06-note order == model order")
+        raise Refuse(f"derived contract set: model {[c['id'] for c in derived]} != 06 contracts {native_ids}")
+    fact(f"derived: {len(derived)} derived (non-target) contracts, 06 order == model order")
     items, uses_types = [], False
     for c in derived:
         plan = planner.plan_contract(c)
@@ -2076,7 +2057,7 @@ def generate(spec_dir, model, previous_texts, functions_text, contracts_text, sp
         from ..records_contracts_routes import native_spec
         model = native_spec.load(spec_dir)
     system = model["system"]
-    notes06 = parse_contract_notes_06(nl_text("06-contracts.nl", spec_dir))
+    contracts06 = contracts_06(spec_dir)
     units, received_native, machine_names, _notes05 = parse_machines_05(nl_text("05-machines.nl", spec_dir))
     boundary = nl_text("12-boundarydata.nl", spec_dir)
 
@@ -2104,7 +2085,7 @@ def generate(spec_dir, model, previous_texts, functions_text, contracts_text, sp
     texts["model/records/src/policies.rs"] = emit_policies_stub(spec_hash=spec_hash)
     texts["model/records/src/retries.rs"] = emit_retries(model, spec_hash=spec_hash)
     texts["model/contracts/src/validations.rs"] = emit_validations(model, spec_hash=spec_hash)
-    texts["model/contracts/src/derived.rs"] = emit_derived(model, notes06, spec_hash=spec_hash, functions_text=functions_text, contracts_text=contracts_text)
+    texts["model/contracts/src/derived.rs"] = emit_derived(model, contracts06, spec_hash=spec_hash, functions_text=functions_text, contracts_text=contracts_text)
     texts["model/machines/src/handlers.rs"] = emit_handlers(model, units, received_native, machine_names, spec_hash=spec_hash)
 
     modules, shipped, target = module_inventory(model, units)

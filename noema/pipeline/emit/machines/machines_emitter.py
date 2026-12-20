@@ -60,6 +60,7 @@ HERE = Path(__file__).resolve().parent
 from ..type_decls import types_emitter as TE          # noqa: E402
 from ..fns import functions_emitter as FE      # noqa: E402
 from . import dispatch_emitter as DE       # noqa: E402
+from .. import spec_facts                  # noqa: E402
 
 DEFAULT_SPEC_DIR = None
 DEFAULT_TYPES_RS = None
@@ -258,34 +259,17 @@ class Spec:
 
     # -- payload types (04) --------------------------------------------------
     def _load_payloads(self, text):
+        """The payload types of 04-events.nl with the facts of their event
+        (the typed SpecEvent values of 20-spec-sections.nl)."""
+        events = {"".join(w[:1].upper() + w[1:] for w in e["id"].split("-")) + "Payload": e
+                  for e in spec_facts.section(self.dir, "SpecEvent")}
         _mod, raw = FE.parse_types_file(text)
         out = []
         for d in raw:
             short = d["name"]
-            note = self.notes.get(short) or ""
-            m = re.match(r"event (\S+) '(.*)':\s+(.*)$", note, re.S)
-            if not m:
-                raise RefuseM("PAYLOAD_NOTE", f"payload {short} note unparsable")
-            eid, ename, rest = m.group(1), m.group(2), m.group(3)
-            if rest.startswith("no payload fields declared"):
-                desc = ""
-                wires = []
-                idx = -2
-            else:
-                idx = rest.find(" payload fields: [")
-            if idx >= 0:
-                desc = rest[:idx].strip()
-                bm = re.search(r"payload fields: \[([^\]]*)\];", rest)
-                wires = []
-                if bm and bm.group(1).strip():
-                    for part in bm.group(1).split(";"):
-                        wires.append(part.strip().split(":")[0].strip())
-            elif idx == -2:
-                pass  # empty description, no wires (set above)
-            else:
-                idx = rest.find(" no payload fields declared")
-                desc = (rest[:idx] if idx >= 0 else rest).strip()
-                wires = []
+            ev = events.get(short)
+            if ev is None:
+                raise RefuseM("PAYLOAD_EVENT", f"payload {short} has no typed event")
             fields = [(fn_, FE.to_ty(ft, "strata.types"))
                       for _v, flds in [(d["variants"][0][0], d["variants"][0][1])]
                       for fn_, ft in flds] if d["variants"] else []
@@ -293,12 +277,12 @@ class Spec:
             te_fields = self.te_decls.get(short, [{}])[0].get("fields", []) \
                 if self.te_decls.get(short) else []
             out.append({
-                "short": short, "event_id": eid, "event_name": ename,
-                "description": desc, "fields": fields, "te_fields": te_fields,
-                "wires": wires,
-                "elapsed": bool(re.search(r"elapsed: True\b", note)),
-                "delivery": (re.search(r"delivery: ([^;]+)", note).group(1)
-                             if re.search(r"delivery: ([^;]+)", note) else None),
+                "short": short, "event_id": ev["id"], "event_name": ev["name"],
+                "description": ev.get("description") or "", "fields": fields,
+                "te_fields": te_fields,
+                "wires": [p["name"] for p in ev.get("payload") or []],
+                "elapsed": bool(ev.get("elapsed")),
+                "delivery": ev.get("delivery"),
             })
         return out
 

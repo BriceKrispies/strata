@@ -12,7 +12,7 @@ import json
 import pathlib
 import re
 
-from ..spec_facts import type_facts
+from ..spec_facts import event_view, section, contract_scalars, contract_structured, contracts_by_def, type_facts
 from .nlparse import Con, Evaluator, Refuse, enum_name, kebab, parse_file, ty_text, unbox
 
 
@@ -97,10 +97,10 @@ class NativeSpec:
         types03 = {}
         for name, variants in self.files["03-contract-types.nl"]["types"].items():
             types03[name] = variants
+        typed = contracts_by_def(self.dir)
         out = []
         for d in self.files["06-contracts.nl"]["defs"]:
-            note = self.notes.get(d, "")
-            c = parse_contract_note(note)
+            c = contract_dict(typed[d])
             c["def"] = d
             base = None
             sig = self.sigs.get(d)
@@ -142,12 +142,8 @@ class NativeSpec:
             if name.endswith("Payload"):
                 payloads[name] = variants
         out = []
-        for tname, note in self.notes.items():
-            if not note.startswith("event "):
-                continue
-            ev = parse_event_note(note)
-            if ev is None:
-                continue
+        for j in section(self.dir, "SpecEvent"):
+            ev = event_view(j)
             pascal = "".join(p[:1].upper() + p[1:] for p in ev["id"].split("-"))
             ev["payload_type"] = pascal + "Payload"
             decl = payloads.get(ev["payload_type"])
@@ -324,259 +320,29 @@ def error_variant_list(variants):
     return out
 
 
-# WG-6922 structured note segments (enrich2/g4_load_enriched.py), merged
-# additively: _parse_structured_segments only ADDS new keys to the contract
-# dict (authfacts, optin, optout, encodein, conform, conform_raw,
-# contractx, errfacts) and never overwrites the lineage keys the canonical
-# renderers read (auth/errors/error_kinds/conformance_*/encode). The
-# enrich2 renderer (g4_other_enriched) is not carried; see suite REPORT.md.
-# ---------- WG-6922 structured segments (grammar: convert_boundary.py) ----------
-
-_SEG_HDRS = ("authfacts ", "optin ", "optout ", "encodein ", "conform ",
-             "contractx ", "errfacts ")
-
-
-def _split_bits(text):
-    bits, cur, i, inq = [], [], 0, False
-    while i < len(text):
-        ch = text[i]
-        if inq:
-            cur.append(ch)
-            if ch == "\\" and i + 1 < len(text):
-                cur.append(text[i + 1]); i += 2; continue
-            if ch == '"':
-                inq = False
-            i += 1; continue
-        if ch == '"':
-            inq = True; cur.append(ch)
-        elif ch == " ":
-            bits.append("".join(cur)); cur = []
-        else:
-            cur.append(ch)
-        i += 1
-    if cur:
-        bits.append("".join(cur))
-    return bits
-
-
-def _bit_dict(text):
-    out = {}
-    for tok in _split_bits(text):
-        if "=" in tok:
-            k, v = tok.split("=", 1)
-            out[k] = json.loads(v) if v.startswith('"') else v
-    return out
-
-
-def _segments(note):
-    first = None
-    for h in _SEG_HDRS:
-        j = note.find("; " + h)
-        if j >= 0 and (first is None or j < first[0]):
-            first = (j, h)
-    if first is None:
-        return {}
-    out = {}
-    pos = first[0] + 2
-    while pos < len(note):
-        hdr = next(h for h in _SEG_HDRS if note.startswith(h, pos))
-        start = pos + len(hdr)
-        nxt = len(note); nhdr = None
-        for h in _SEG_HDRS:
-            j = note.find("; " + h, start)
-            if j >= 0 and j < nxt:
-                nxt, nhdr = j, h
-        out[hdr.strip()] = note[start:nxt]
-        if nhdr is None:
-            break
-        pos = nxt + 2
-    return out
-
-
-def _csv(v):
-    return [x for x in v.split(",") if x] if v else []
-
-
-def _boolv(v):
-    return True if v == "true" else False if v == "false" else v
-
-
-def _parse_structured_segments(note, c):
-    segs = _segments(note)
-    if "authfacts" in segs:
-        raw = _bit_dict(segs["authfacts"])
-        af = {}
-        for k, v in raw.items():
-            if k in ("requires", "roles"):
-                af[k] = _csv(v)
-            elif k == "tenantPolicies":
-                af[k] = _boolv(v) if v in ("true", "false") else _csv(v)
-            elif k in ("csrf", "origin"):
-                af[k] = _boolv(v)
-            else:
-                af[k] = v
-        c["authfacts"] = af
-    else:
-        c["authfacts"] = {}
-    c["optin"] = _csv(segs.get("optin", ""))
-    c["optout"] = _csv(segs.get("optout", ""))
-    c["encodein"] = {}
-    if "encodein" in segs:
-        for entry in segs["encodein"].split(" | "):
-            parts = _split_bits(entry)
-            if parts:
-                c["encodein"][parts[0]] = {k: _boolv(v) if k == "trim" else v
-                                            for k, v in _bit_dict(" ".join(parts[1:])).items()}
-    c["conform"] = {}
-    c["conform_raw"] = {}
-    if "conform" in segs:
-        for k, v in _bit_dict(segs["conform"]).items():
-            c["conform_raw"][k] = v
-            try:
-                c["conform"][k] = json.loads(v)
-            except Exception:
-                c["conform"][k] = None
-    c["contractx"] = {}
-    if "contractx" in segs:
-        cx = {}
-        for k, v in _bit_dict(segs["contractx"]).items():
-            cx[k] = _boolv(v) if k == "readOnly" else v
-        c["contractx"] = cx
-    c["errfacts"] = []
-    if "errfacts" in segs:
-        for entry in segs["errfacts"].split(" | "):
-            m = re.match(r"^(\S+) kind=(\S+)(?: type=(\S+))?(?: status=(\S+))? condition: (.*)$",
-                         entry, re.S)
-            if m:
-                c["errfacts"].append({
-                    "name": m.group(1), "kind": m.group(2), "type": m.group(3),
-                    "status": int(m.group(4)) if m.group(4) else None,
-                    "condition": m.group(5)})
-    return c
-
-
-def parse_contract_note(note):
-    c = {"id": None, "name": None, "ref": None, "implemented_by": None,
-         "exposure": None, "deployment": None, "bff_route": None,
-         "idempotent": None, "realisation": None, "tenant_scope": None,
-         "errors": [], "auth": {}}
-    m = re.match(r"contract (\S+) \((.*)\); ref ", note)
-    if m:
-        c["id"] = m.group(1)
-        c["name"] = m.group(2)
-    m = re.search(r"; ref ([^;]+);", note)
-    if m:
-        c["ref"] = m.group(1).strip()
-    m = re.search(r"auth \{([^}]*)\}", note)
-    if m:
-        body = m.group(1)
-        for key in ("scheme", "description"):
-            mm = re.search(rf"{key}=([^,]*?)(?=, [a-zA-Z]+=|$)", body)
-            if mm:
-                c["auth"][key] = mm.group(1).strip()
-        for key in ("requires", "roles"):
-            mm = re.search(rf"{key}=\[([^\]]*)\]", body)
-            if mm:
-                c["auth"][key] = [s.strip() for s in mm.group(1).split(",") if s.strip()]
-        for key in ("csrf", "origin", "stepUp", "secret"):
-            mm = re.search(rf"{key}=(true|false)", body)
-            if mm:
-                c["auth"][key] = mm.group(1) == "true"
-        mm = re.search(r"tenantPolicies=\[([^\]]*)\]", body)
-        if mm:
-            c["auth"]["tenantPolicies"] = [s.strip() for s in mm.group(1).split(",") if s.strip()]
-    m = re.search(r"; idempotent (true|false);", note)
-    if m:
-        c["idempotent"] = m.group(1) == "true"
-    for key, field in (("implementedBy", "implemented_by"), ("realisation", "realisation"),
-                       ("exposure", "exposure"), ("tenantScope", "tenant_scope")):
-        m = re.search(rf"; {key} ([^;]+?)(?=; |$)", note)
-        if m:
-            c[field] = m.group(1).strip()
-    m = re.search(r"; deployment ([^;]+?)(?=; |$)", note)
-    if m:
-        c["deployment"] = m.group(1).strip()
-    m = re.search(r"errors \[([^\]]*)\]", note)
-    if m:
-        c["errors"] = [s.strip() for s in m.group(1).split(",") if s.strip()]
-    m = re.search(r"; bffRoute ([^;]+)", note)
-    if m:
-        c["bff_route"] = m.group(1).strip()
-    m = re.search(r"; readOnly (true|false)", note)
-    if m:
-        c["read_only"] = m.group(1) == "true"
-    m = re.search(r"; timeoutMs (\d+)", note)
-    if m:
-        c["timeout_ms"] = int(m.group(1))
-    # encodein: how the endpoint takes each input it names, as
-    # `input trim=true | other split="," empty=omit | n as=number empty=null`
-    # (web_kernel contracts' `encoded(value, how)`).
+def contract_dict(j):
+    """One contract as the web/catalogue emitters read it, from its typed
+    SpecContract value (20-spec-sections.nl): the scalar keys, auth, encode
+    (how the endpoint takes each input it names: web_kernel contracts'
+    `encoded(value, how)`) and the WG-6922 structured keys
+    (`spec_facts.contract_structured`)."""
+    c = contract_scalars(j)
     c["encode"] = {}
-    m = re.search(r"; encodein ([^;]+)", note)
-    if m:
-        for entry in m.group(1).split(" | "):
-            entry = entry.strip()
-            if not entry:
-                continue
-            head, _, rest = entry.partition(" ")
-            how = {}
-            if "trim=true" in rest:
-                how["trim"] = True
-            msplit = re.search(r'split="([^"]*)"', rest)
-            if msplit:
-                how["split"] = msplit.group(1)
-            if "as=number" in rest:
-                how["number"] = True
-            mempty = re.search(r"empty=(omit|null)", rest)
-            if mempty:
-                how["empty"] = mempty.group(1)
-            if how:
-                c["encode"][head.replace("_", "-")] = how
-    return _parse_structured_segments(note, c)
-
-
-def parse_event_note(note):
-    m = re.match(r"event (\S+) '", note)
-    if not m:
-        return None
-    ev = {"id": m.group(1), "description": "", "fields": [],
-          "delivery": None, "elapsed": False, "domain": False, "logging": None}
-    m2 = re.search(r"payload fields: \[([^\]]*)\]", note)
-    if m2:
-        for part in m2.group(1).split(";"):
-            part = part.strip()
-            if not part:
-                continue
-            fname, _, ftype = part.partition(":")
-            ftype = ftype.strip()
-            optional = "(optional)" in ftype
-            ftype = re.sub(r"\s*\([^)]*\)\s*$", "", ftype).strip()
-            ev["fields"].append({"name": fname.strip(), "type": ftype, "optional": optional})
-    m3 = re.search(r"; delivery: ([^;]+)", note)
-    if m3:
-        ev["delivery"] = m3.group(1).strip()
-    ev["elapsed"] = "; elapsed: True" in note
-    ev["domain"] = "; domain: True" in note
-    m4 = re.search(r'; logging: (\{.*\})$', note)
-    if m4:
-        import json
-        try:
-            ev["logging"] = json.loads(m4.group(1))
-        except Exception:
-            ev["logging"] = None
-    # WG-6922 optpayload (additive; enriched loader): authoritative
-    # payload `optional` list from the note, tagged onto field dicts.
-    m6 = re.search(r"; optpayload ([^;]+)", note)
-    if m6:
-        ev["optpayload"] = [s.strip() for s in m6.group(1).split(",") if s.strip()]
-    else:
-        ev.setdefault("optpayload", [])
-    for f in ev["fields"]:
-        f["optional_spec"] = f["name"].replace("-", "_") in ev["optpayload"]
-    # description between the quoted name and payload/delivery markers
-    m5 = re.match(r"event \S+ '[^']*':\s*(.*?)(?: payload fields:| no payload|\.|; delivery:)", note, re.S)
-    ev["description"] = m5.group(1).strip() if m5 else ""
-    return ev
+    for i in j.get("inputs") or []:
+        enc = i.get("encode") or {}
+        how = {}
+        if enc.get("trim"):
+            how["trim"] = True
+        if "split" in enc:
+            how["split"] = enc["split"]
+        if enc.get("as") == "number":
+            how["number"] = True
+        if enc.get("empty") in ("omit", "null"):
+            how["empty"] = enc["empty"]
+        if how:
+            c["encode"][i["name"]] = how
+    c.update(contract_structured(j))
+    return c
 
 
 def parse_transitions(note):
