@@ -35,10 +35,14 @@ Over the merged crate: **108 definitions agree** (lean 85, lean_diff 19, drt 1, 
 generic. **Seven disagreed**, and every one was a real defect:
 
 - `lean.scenarios` (v0): newlines written as a backslash and `n`. Bounced and fixed; it agrees.
-- `lean.numbered_segment_ids`, `segment_id`, `fixture_trigger_changes` (v2): do not finish within
-  50 million steps where Rust returns at once. Bounced.
-- `lean_diff.with_ledger` (v7): a repeated transaction's negative leg is not moved on the repeat.
-  Bounced.
+- `lean.numbered_segment_ids`, `segment_id`, `fixture_trigger_changes` (v2): not a translation
+  defect. Each agrees with Rust at a larger step budget (2 to 3 billion steps). Rust computes the
+  segment-id table once (`OnceLock`); the translation recomputes it on every call, about 10,000
+  SHA-256 digests evaluated in Noema. Finding: Noema has no way to hold a value computed once (a
+  memoised constant), so a Rust `OnceLock`/`LazyLock` becomes repeated work. Recorded for the owner
+  (below); no stopgap table was added.
+- `lean_diff.with_ledger` (v7): its i64 parser read a leading sign as a digit, so a negative amount
+  never parsed and a repeat kept it. Fixed (`2f14d1b`); 16/16 agree.
 - `lean_diff.generate`, `generate_reads` (v5): the random draws diverge (an empty list token, then
   a different op). Bounced.
 - `lean.write_full_scenario`: its own body is right; it disagreed through the generator above.
@@ -52,3 +56,9 @@ generic. **Seven disagreed**, and every one was a real defect:
   shared set of string helpers in Noema's library would remove that repetition.
 - v8 found that a nested dispatch helper copied its default body into every alternative (3.7 MB);
   it rewrote it as one dispatch.
+
+## Open for the owner
+
+- **Computed-once values.** Rust's `OnceLock`/`LazyLock` caches (here the segment-id table) have no
+  Noema counterpart, so the translation is correct but recomputes. Options: a Noema construct for a
+  derived constant evaluated once (with a claim that it equals its derivation), or leave it as cost.
