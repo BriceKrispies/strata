@@ -1685,7 +1685,7 @@
     "file": "noema/spec",
     "item": "strata.types.Mutation",
     "line": 0,
-    "reason": "internal tagging"
+    "reason": "strata.types.PlainJson has no JSON decoder"
   },
   {
     "class": "no-json",

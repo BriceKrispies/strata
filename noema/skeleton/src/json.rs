@@ -50,6 +50,8 @@ pub struct SerdeShape {
     /// `transparent` or `into = "String"`: the single field's encoding.
     pub transparent: bool,
     pub tag: Option<String>,
+    /// `untagged`: decoded (each variant in turn), not encoded.
+    pub untagged: bool,
     pub is_enum: bool,
     /// Per variant (one for a struct): its JSON name and fields.
     pub variants: Vec<(String, SFields)>,
@@ -65,6 +67,7 @@ struct Attrs {
     rename: Option<String>,
     rename_all: Option<String>,
     tag: Option<String>,
+    untagged: bool,
     transparent: bool,
     into_string: bool,
     try_from_string: bool,
@@ -86,6 +89,10 @@ fn attrs(list: &[syn::Attribute]) -> Attrs {
                 "rename" => a.rename = value(),
                 "rename_all" => a.rename_all = value(),
                 "tag" => a.tag = value(),
+                "untagged" => {
+                    a.untagged = true;
+                    a.unsupported.push("untagged".into())
+                }
                 "transparent" => a.transparent = true,
                 "into" => {
                     if value().as_deref() == Some("String") {
@@ -255,6 +262,7 @@ pub fn shape_of(item: &syn::Item) -> Option<(String, SerdeShape)> {
             unsupported: if unsupported.is_empty() { None } else { Some(unsupported.join(", ")) },
             transparent: ia.transparent || ia.into_string,
             tag: ia.tag,
+            untagged: ia.untagged,
             is_enum,
             variants,
             defaults,

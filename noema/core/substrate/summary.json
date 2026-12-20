@@ -18,13 +18,13 @@
   "layers": 25,
   "module_prefix": "strata.substrate",
   "modules": 13,
-  "refusals": 123,
+  "refusals": 118,
   "refusals_by_class": {
     "fnmut": 7,
     "generic-structural-bound": 3,
     "generic-trait-bound": 1,
     "no-debug": 38,
-    "no-decoder": 8,
+    "no-decoder": 3,
     "no-json": 66
   },
   "translated": 20,

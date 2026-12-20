@@ -11,11 +11,10 @@
   "layers": 20,
   "module_prefix": "strata.projections",
   "modules": 7,
-  "refusals": 128,
+  "refusals": 126,
   "refusals_by_class": {
     "ambiguous-name": 1,
     "no-debug": 33,
-    "no-decoder": 2,
     "no-json": 31,
     "refused-dependency": 17,
     "result-alias": 8,

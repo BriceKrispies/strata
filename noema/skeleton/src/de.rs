@@ -25,7 +25,9 @@
 //! - A JSON number that is not an integer is refused at run time (decision D2, float text).
 //! - `uuid::Uuid` reads `Uuid::parse_str`'s forms, its error `InvalidUuid::into_err`'s text.
 //!
-//! Refused when written: internal tagging, `default = path`, `deserialize_with`, floats, and a type whose field has no decoder.
+//! An internally tagged enum reads an object (the tag names the variant, the rest is its content) or an
+//! array (the first element names it); an untagged one tries each variant in turn.
+//! Refused when written: an internally tagged tuple variant, `default = path`, `deserialize_with`, floats, and a type whose field has no decoder.
 //!
 //! `usize` is Noema's `int` (rule usize-as-int); its decoder's expected text is `usize`. The
 //! workspace has no `isize` field that is decoded.
@@ -421,11 +423,18 @@ struct Field {
 
 /// The fields from the array `l`, then `build` (which names them `V1`, `V2`, ..).
 fn seq_form(l: &str, t: &str, fields: &[Field], expecting: &str, build: &str) -> String {
+    seq_form_many(l, t, fields, expecting, build, "fewer elements in array")
+}
+
+/// [`seq_form`], with the text after `invalid length L, expected ` when the array is too long: serde_json
+/// reads an array as `fewer elements in array`, serde's buffered content (an internally tagged
+/// variant) as `n elements in sequence`.
+fn seq_form_many(l: &str, t: &str, fields: &[Field], expecting: &str, build: &str, many: &str) -> String {
     let n = fields.len();
     let mut body = format!(
         "( prim(intLt, [{}, SeqLen_]) -> {} ; {build} )",
         int(&n.to_string()),
-        err(t, &cat(&[s("invalid length "), "prim(strOfInt, [SeqLen_])".into(), s(", expected fewer elements in array")]))
+        err(t, &cat(&[s("invalid length "), "prim(strOfInt, [SeqLen_])".into(), s(&format!(", expected {many}"))]))
     );
     for (i, f) in fields.iter().enumerate().rev() {
         let missing = match &f.default {
@@ -539,6 +548,9 @@ pub fn de_id(type_id: &str) -> String {
 
 struct Gen<'a> {
     known: &'a BTreeMap<String, usize>,
+    /// The newtype and transparent structs over an integer, with its width: serde reads such a map
+    /// key as the integer (a number in quotes), not as a string.
+    int_keys: &'a BTreeMap<String, String>,
 }
 
 impl Gen<'_> {
@@ -595,6 +607,15 @@ impl Gen<'_> {
         Ok(match (head.as_str(), args.as_slice()) {
             ("str", []) => format!("ref({J}.de.key_str)"),
             (w @ ("int" | "u8" | "u16" | "u32" | "u64" | "u128" | "i8" | "i16" | "i32" | "i64" | "i128"), []) => format!("ref({J}.de.key_{w})"),
+            ("adt", [id, _]) if self.int_keys.contains_key(id) => {
+                let w = &self.int_keys[id];
+                let rt = r(ty);
+                format!(
+                    "fn(Kn1, Ks, str, [], {rt}, case(app(ref({J}.de.key_{w}), Ks), [[Kv] => app({}, con({JSON}, [], 'JNum', [prim(strOfInt, [prim(iToInt({w}), [Kv])])])), [Ke] => {}]))",
+                    self.de(ty, env)?,
+                    err(ty, "Ke")
+                )
+            }
             ("adt", [_, _]) => format!("app(ref({J}.de.key, [{ty}]), {})", self.de(ty, env)?),
             _ => return Err(format!("a map key of type {ty}")),
         })
@@ -624,18 +645,19 @@ fn closed(t: &str, env: &BTreeMap<String, String>) -> Result<(), String> {
     Ok(())
 }
 
-fn type_fn(t: &NlType, sh: &SerdeShape, known: &BTreeMap<String, usize>) -> Result<String, String> {
+fn type_fn(t: &NlType, sh: &SerdeShape, known: &BTreeMap<String, usize>, int_keys: &BTreeMap<String, String>) -> Result<String, String> {
     if !sh.deserialize {
         return Err("its Rust declaration derives no Deserialize".into());
     }
     if let Some(u) = &sh.unsupported {
-        return Err(format!("the serde attributes {u}"));
+        // `untagged` is outside the encoder's subset, not the decoder's.
+        let u: Vec<&str> = u.split(", ").filter(|x| *x != "untagged").collect();
+        if !u.is_empty() {
+            return Err(format!("the serde attributes {}", u.join(", ")));
+        }
     }
     if let Some(u) = &sh.de_unsupported {
         return Err(format!("the serde attributes {u}"));
-    }
-    if sh.tag.is_some() {
-        return Err("internal tagging".into());
     }
     if sh.variants.len() != t.ctors.len() {
         return Err(format!("{} Rust variants, {} Noema constructors", sh.variants.len(), t.ctors.len()));
@@ -651,7 +673,7 @@ fn type_fn(t: &NlType, sh: &SerdeShape, known: &BTreeMap<String, usize>) -> Resu
         ty = format!("arrow(arrow({JT}, [], {}), [], {ty})", r(p));
     }
     let head = if t.params.is_empty() { format!("${local}") } else { format!("${local}({})", t.params.join(", ")) };
-    let g = Gen { known };
+    let g = Gen { known, int_keys };
     let con = |cname: &str, n: usize| format!("con({full}, [{}], '{cname}', [{}])", t.params.join(", "), (1..=n).map(|i| format!("V{i}")).collect::<Vec<_>>().join(", "));
     let fields_of = |vi: usize, ftys: &[String], f: &SFields| -> Result<Vec<Field>, String> {
         let defaults = sh.defaults.get(vi).cloned().unwrap_or_default();
@@ -723,6 +745,112 @@ fn type_fn(t: &NlType, sh: &SerdeShape, known: &BTreeMap<String, usize>) -> Resu
                 jcase("J", arms, "0")
             }
         }
+    } else if let Some(tag) = &sh.tag {
+        // Internally tagged: an object whose `tag` names the variant, the rest of it the content; or an
+        // array whose first element names it, the rest the content. serde reads either through its
+        // buffered content, so a too-long array says `n elements in sequence`.
+        let names: Vec<String> = sh.variants.iter().map(|v| v.0.clone()).collect();
+        let unknown = err(&self_ty, &cat(&[s("unknown variant `"), "Key_".into(), s(&format!("`, {}", one_of(&names).replace("there are no fields", "there are no variants")))]));
+        let mut by_map = unknown.clone();
+        let mut by_seq = unknown;
+        let in_seq = |n: usize| format!("{n} element{} in sequence", if n == 1 { "" } else { "s" });
+        for (vi, ((cname, ftys), (jname, f))) in t.ctors.iter().zip(&sh.variants).enumerate().rev() {
+            let vname = format!("{}::{}", t.name, cname);
+            let (from_map, from_seq) = match f {
+                SFields::Unit => (
+                    ok(&self_ty, &con(cname, 0)),
+                    format!(
+                        "( prim(intEq, [prim(arrLen({JT}), [RL_]), {}]) -> {} ; {} )",
+                        int("0"),
+                        ok(&self_ty, &con(cname, 0)),
+                        err(&self_ty, &cat(&[s("invalid length "), format!("prim(strOfInt, [prim(arrLen({JT}), [RL_])])"), s(&format!(", expected {}", in_seq(0)))]))
+                    ),
+                ),
+                SFields::Tuple(1) => {
+                    if ftys.len() != 1 {
+                        return Err(format!("variant {jname}: field count"));
+                    }
+                    let d = g.de(&ftys[0], &env)?;
+                    let wrap = |j: &str| format!("case(app({d}, {j}), [[V1] => {}, [E] => {}])", ok(&self_ty, &con(cname, 1)), err(&self_ty, "E"));
+                    (wrap(&format!("con({JSON}, [], 'JObject', [RM_])")), wrap(&format!("con({JSON}, [], 'JList', [RL_])")))
+                }
+                SFields::Tuple(_) => return Err(format!("the internally tagged tuple variant {jname}")),
+                SFields::Named(ns) => {
+                    if ns.len() != ftys.len() {
+                        return Err(format!("variant {jname}: field count"));
+                    }
+                    let fs = fields_of(vi, ftys, f)?;
+                    let n = fs.len();
+                    let build = ok(&self_ty, &con(cname, n));
+                    (
+                        object_form("RM_", &self_ty, &fs, sh.deny_unknown, &build),
+                        seq_form_many("RL_", &self_ty, &fs, &format!("struct variant {vname} with {n} element{}", if n == 1 { "" } else { "s" }), &build, &in_seq(n)),
+                    )
+                }
+            };
+            by_map = format!("( prim(strEq, [Key_, {}]) -> {from_map} ; {by_map} )", s(jname));
+            by_seq = format!("( prim(strEq, [Key_, {}]) -> {from_seq} ; {by_seq} )", s(jname));
+        }
+        let ident = |tv: &str, by: &str| {
+            let mut arms = all(&invalid(&self_ty, tv, "variant identifier"));
+            arms[3] = format!("(Key_ is S3, {by})");
+            jcase(tv, arms, "3")
+        };
+        let missing = err(&self_ty, &s(&format!("missing field `{tag}`")));
+        let mut arms = all(&invalid(&self_ty, "J", &format!("internally tagged enum {}", t.name)));
+        arms[4] = format!(
+            "( prim(intEq, [prim(arrLen({JT}), [L0]), {}]) -> {missing} ; (RL_ is prim(arrSlice({JT}), [L0, {}, prim(intSub, [prim(arrLen({JT}), [L0]), {}])]), {}) )",
+            int("0"),
+            int("1"),
+            int("1"),
+            ident(&format!("prim(arrGet({JT}), [L0, {}])", int("0")), &by_seq)
+        );
+        arms[5] = format!(
+            "case(app(app(app(ref(std.map.get, [str, {JT}]), cmp(str)), M0), {}), [[] => {missing}, [TagV_] => (RM_ is app(app(app(ref(std.map.remove, [str, {JT}]), cmp(str)), M0), {}), {})])",
+            s(tag),
+            s(tag),
+            ident("TagV_", &by_map)
+        );
+        jcase("J", arms, "0")
+    } else if sh.untagged {
+        // Untagged: each variant in turn, the first that reads the value; serde keeps none of their
+        // errors.
+        let mut body = err(&self_ty, &s(&format!("data did not match any variant of untagged enum {}", t.name)));
+        for (vi, ((cname, ftys), (jname, f))) in t.ctors.iter().zip(&sh.variants).enumerate().rev() {
+            let attempt = match f {
+                SFields::Unit => {
+                    let mut arms = all(&err(&self_ty, &s("")));
+                    arms[0] = ok(&self_ty, &con(cname, 0));
+                    jcase("J", arms, "4")
+                }
+                SFields::Tuple(1) => {
+                    if ftys.len() != 1 {
+                        return Err(format!("variant {jname}: field count"));
+                    }
+                    format!("case(app({}, J), [[V1] => {}, [E] => {}])", g.de(&ftys[0], &env)?, ok(&self_ty, &con(cname, 1)), err(&self_ty, "E"))
+                }
+                SFields::Tuple(n) => {
+                    if *n != ftys.len() {
+                        return Err(format!("variant {jname}: field count"));
+                    }
+                    let fs = fields_of(vi, ftys, f)?;
+                    let mut arms = all(&err(&self_ty, &s("")));
+                    arms[4] = seq_form("L4", &self_ty, &fs, "", &ok(&self_ty, &con(cname, *n)));
+                    jcase("J", arms, "4")
+                }
+                SFields::Named(ns) => {
+                    if ns.len() != ftys.len() {
+                        return Err(format!("variant {jname}: field count"));
+                    }
+                    let fs = fields_of(vi, ftys, f)?;
+                    let mut arms = all(&err(&self_ty, &s("")));
+                    arms[5] = object_form("M4", &self_ty, &fs, sh.deny_unknown, &ok(&self_ty, &con(cname, fs.len())));
+                    jcase("J", arms, "4")
+                }
+            };
+            body = format!("case({attempt}, [[V] => {}, [_] => {body}])", ok(&self_ty, "V"));
+        }
+        body
     } else {
         // Externally tagged: a string names a unit variant; a one-key object any variant.
         let names: Vec<String> = sh.variants.iter().map(|v| v.0.clone()).collect();
@@ -816,6 +944,17 @@ pub fn module(types: &[NlType], rust: &BTreeMap<String, SerdeShape>) -> (String,
     if types.iter().any(|t| t.module == "strata.types" && t.name == "Uuid") {
         known.insert("strata.types.Uuid".into(), 0);
     }
+    let int_keys: BTreeMap<String, String> = types
+        .iter()
+        .filter_map(|t| {
+            let sh = rust.get(&format!("{}.{}", t.module, t.name))?;
+            let newtype = sh.transparent || (!sh.is_enum && matches!(sh.variants.first().map(|v| &v.1), Some(SFields::Tuple(1))));
+            match (newtype, t.ctors.as_slice()) {
+                (true, [(_, fs)]) if fs.len() == 1 && WIDTHS.iter().any(|w| w.0 == fs[0].trim()) => Some((format!("{}.{}", t.module, t.name), fs[0].trim().to_string())),
+                _ => None,
+            }
+        })
+        .collect();
     let mut texts: BTreeMap<String, String> = BTreeMap::new();
     let mut refused: BTreeMap<String, String> = BTreeMap::new();
     loop {
@@ -827,7 +966,7 @@ pub fn module(types: &[NlType], rust: &BTreeMap<String, SerdeShape>) -> (String,
                 continue;
             }
             let Some(sh) = rust.get(&full) else { continue };
-            match type_fn(t, sh, &known) {
+            match type_fn(t, sh, &known, &int_keys) {
                 Ok(text) => {
                     texts.insert(full, text);
                 }
@@ -877,6 +1016,7 @@ pub fn module(types: &[NlType], rust: &BTreeMap<String, SerdeShape>) -> (String,
                 "decoder": de_id(&format!("{}.{}", t.module, t.name)), "name": t.name, "params": t.params,
                 "enum": sh.is_enum, "transparent": sh.transparent, "try_from_string": sh.try_from_string,
                 "deny_unknown": sh.deny_unknown, "serialize": sh.serialize, "variants": variants,
+                "tag": sh.tag, "untagged": sh.untagged,
             }),
         );
     }

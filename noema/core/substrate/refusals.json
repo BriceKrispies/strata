@@ -96,14 +96,6 @@
     "reason": "its Rust declaration derives no Serialize"
   },
   {
-    "class": "no-decoder",
-    "construct": "Deserialize",
-    "file": "noema/spec",
-    "item": "strata.substrate.affordance.RowAffordance",
-    "line": 0,
-    "reason": "internal tagging"
-  },
-  {
     "class": "no-json",
     "construct": "Serialize",
     "file": "noema/spec",
@@ -118,14 +110,6 @@
     "item": "strata.substrate.bundle.Bundle",
     "line": 0,
     "reason": "strata.types.Json has no debug function"
-  },
-  {
-    "class": "no-decoder",
-    "construct": "Deserialize",
-    "file": "noema/spec",
-    "item": "strata.substrate.bundle.Bundle",
-    "line": 0,
-    "reason": "strata.substrate.bundle.RoleSpec has no JSON decoder"
   },
   {
     "class": "no-json",
@@ -192,14 +176,6 @@
     "reason": "its Rust declaration derives no Serialize"
   },
   {
-    "class": "no-decoder",
-    "construct": "Deserialize",
-    "file": "noema/spec",
-    "item": "strata.substrate.bundle.PermissionSpec",
-    "line": 0,
-    "reason": "the serde attributes untagged"
-  },
-  {
     "class": "no-json",
     "construct": "Serialize",
     "file": "noema/spec",
@@ -238,14 +214,6 @@
     "item": "strata.substrate.bundle.RecordSpec",
     "line": 0,
     "reason": "its Rust declaration derives no Serialize"
-  },
-  {
-    "class": "no-decoder",
-    "construct": "Deserialize",
-    "file": "noema/spec",
-    "item": "strata.substrate.bundle.RoleSpec",
-    "line": 0,
-    "reason": "strata.substrate.bundle.PermissionSpec has no JSON decoder"
   },
   {
     "class": "no-json",
@@ -590,14 +558,6 @@
     "item": "strata.substrate.stages.StagePlan",
     "line": 0,
     "reason": "its Rust declaration derives no Serialize"
-  },
-  {
-    "class": "no-decoder",
-    "construct": "Deserialize",
-    "file": "noema/spec",
-    "item": "strata.substrate.subscribe.Notice",
-    "line": 0,
-    "reason": "internal tagging"
   },
   {
     "class": "no-json",

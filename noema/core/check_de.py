@@ -1,7 +1,10 @@
 """Check the generated serde decoders (rule deserialize-as-generated, `json.de.*`) against Rust.
 
-    python3 noema/core/check_de.py              # compare with check_de_expected.jsonl
-    python3 noema/core/check_de.py --refresh    # print the expected results from Rust again
+    python3 noema/core/check_de.py [--crate C]             # compare with the expected results
+    python3 noema/core/check_de.py [--crate C] --refresh   # print the expected results from Rust again
+
+The crate defaults to the kernel, whose expected results are `check_de_expected.jsonl`; another
+crate's are `check_de_expected.<crate>.jsonl`.
 
 The generator writes, beside the kernel's translation, `de_shapes.json`: each decodable type's serde
 shape (variants, JSON names, field types, defaults). From it this builds, per type, a fixed set of
@@ -34,13 +37,21 @@ UUID = "6a0f3c1e-2280-4000-8000-000000000001"
 WIDTHS = {"u8", "u16", "u32", "u64", "u128", "i8", "i16", "i32", "i64", "i128", "int"}
 
 
-def shapes():
-    """Run the generator for the kernel into a scratch directory; return its decoder shapes."""
+def crate_dir(crate):
+    return "crates/" + crate.replace("_", "-")
+
+
+def expected_file(crate):
+    return EXPECTED if crate == "kernel" else C.HERE / f"check_de_expected.{crate}.jsonl"
+
+
+def shapes(crate="kernel"):
+    """Run the generator for the crate into a scratch directory; return its decoder shapes."""
     out = pathlib.Path(tempfile.mkdtemp())
     exe = ROOT / "noema/skeleton/target/release/strata-nl-skeleton"
-    args = (C.HERE / "kernel/skeleton.args").read_text().split()
-    subprocess.run([str(exe), "--crate", "crates/kernel", "--spec", "noema/spec", "--module-prefix", "strata.kernel",
-                    "--out", str(out), "--crate-label", "crates/kernel", *args], cwd=ROOT, check=True, capture_output=True)
+    args = (C.HERE / crate / "skeleton.args").read_text().split()
+    subprocess.run([str(exe), "--crate", crate_dir(crate), "--spec", "noema/spec", "--module-prefix", f"strata.{crate}",
+                    "--out", str(out), "--crate-label", crate_dir(crate), *args], cwd=ROOT, check=True, capture_output=True)
     return json.loads((out / "de_shapes.json").read_text())
 
 
@@ -93,7 +104,8 @@ class Samples:
         if h in WIDTHS:
             return "1"
         v = self.valid(ty, 9)
-        return v if isinstance(v, str) else "ab"
+        # A newtype over an integer is a number in quotes.
+        return v if isinstance(v, str) else "1" if isinstance(v, int) and not isinstance(v, bool) else "ab"
 
     def simple_variant(self, sh, depth):
         """At depth, a variant whose fields do not recurse (a unit variant first)."""
@@ -126,6 +138,11 @@ class Samples:
             if v["kind"] == "unit":
                 return None
             return self.content(v, depth)
+        if sh.get("untagged"):
+            return self.content(v, depth)
+        if sh.get("tag"):
+            c = self.content(v, depth)
+            return {sh["tag"]: v["json"], **(c if isinstance(c, dict) else {})}
         if v["kind"] == "unit":
             return v["json"]
         return {v["json"]: self.content(v, depth)}
@@ -161,6 +178,27 @@ class Samples:
             elif v["kind"] == "tuple" and len(v["types"]) > 1:
                 seq = self.content(v, 0)
                 out += [seq[:-1], seq + [1]]
+        elif sh.get("tag"):
+            tag = sh["tag"]
+            for i, v in enumerate(sh["variants"]):
+                full = self.of_shape(sh, 0, i)
+                out += [full, v["json"], [v["json"]], {**full, "zz_extra": 1}]
+                c = self.content(v, 0)
+                if v["kind"] == "named":
+                    seq = [v["json"]] + [c[n] for n in v["names"]]
+                    out += [seq, seq[:-1], seq + [1], {k: x for k, x in full.items() if k != v["names"][0]},
+                            {**full, v["names"][0]: [True]}]
+                elif v["kind"] == "unit":
+                    out.append([v["json"], 1])
+                else:
+                    out.append([v["json"], c])
+            out += [{tag: 5}, {tag: None}, {tag: "zz_unknown"}, [5], [None], ["zz_unknown"], {"zz": 1}]
+        elif sh.get("untagged"):
+            for i, v in enumerate(sh["variants"]):
+                out.append(self.of_shape(sh, 0, i))
+                c = self.content(v, 0)
+                if v["kind"] == "named":
+                    out += [[c[n] for n in v["names"]], {**c, "zz_extra": 1}, {k: x for k, x in c.items() if k != v["names"][0]}]
         else:
             for i, v in enumerate(sh["variants"]):
                 out.append(self.of_shape(sh, 0, i))
@@ -185,7 +223,23 @@ class Samples:
         return uniq
 
 
+def public(crate, tid, name):
+    """Whether the type is declared `pub` in its Rust module (always so outside a crate run)."""
+    if crate == "kernel":
+        return True
+    mods = [m for m in tid.split(".")[2:-1] if m != "lib"]
+    src = ROOT / crate_dir(crate) / "src"
+    f = src.joinpath(*mods).with_suffix(".rs") if mods else src / "lib.rs"
+    if not f.exists():
+        f = src.joinpath(*mods, "mod.rs")
+    return bool(re.search(rf"\bpub (struct|enum) {name}\b", f.read_text(encoding="utf-8")))
+
+
 def rust_path(tid, name):
+    for crate in ("substrate", "protocol", "storage_api", "projections"):
+        if tid.startswith(f"strata.{crate}."):
+            mods = tid.split(".")[2:-1]
+            return "::".join([f"strata_{crate}", *[m for m in mods if m != "lib"], name])
     if tid in ("strata.types.Timestamp", "strata.types.DurationMs"):
         return f"strata_model_core::prelude::{name}"
     if tid.startswith("strata.types."):
@@ -196,31 +250,39 @@ def rust_path(tid, name):
     return "strata_kernel::" + rest.replace(".", "::")
 
 
-def refresh(S, samples):
+def refresh(S, samples, crate="kernel"):
     """Print the expected results from Rust: a crate in a scratch directory, built against the workspace."""
     d = pathlib.Path(tempfile.mkdtemp())
     (d / "src").mkdir()
     (d / "Cargo.toml").write_text(
         '[package]\nname = "check-de"\nversion = "0.1.0"\nedition = "2021"\n[dependencies]\n'
         f'serde = "1"\nserde_json = "=1.0.154"\nstrata-kernel = {{ path = "{ROOT}/crates/kernel" }}\n'
-        f'strata-model-core = {{ path = "{ROOT}/crates/model-core" }}\n[workspace]\n')
+        f'strata-model-core = {{ path = "{ROOT}/crates/model-core" }}\n'
+        + (f'strata-{crate.replace("_", "-")} = {{ path = "{ROOT}/{crate_dir(crate)}" }}\n' if crate != "kernel" else "")
+        + '[workspace]\n')
+    # A type that derives no Serialize is printed as `ok` alone.
     lines = ["fn r<T: serde::de::DeserializeOwned + serde::Serialize>(id: &str, j: &str) {",
              " let v: serde_json::Value = serde_json::from_str(j).unwrap();",
              " let out = match serde_json::from_value::<T>(v) { Ok(x) => format!(\"ok {}\", serde_json::to_string(&serde_json::to_value(&x).unwrap()).unwrap()), Err(e) => format!(\"err {e}\") };",
              " println!(\"{}\", serde_json::json!([id, j, out]));", "}",
+             "fn d<T: serde::de::DeserializeOwned>(id: &str, j: &str) {",
+             " let v: serde_json::Value = serde_json::from_str(j).unwrap();",
+             " let out = match serde_json::from_value::<T>(v) { Ok(_) => \"ok \".to_string(), Err(e) => format!(\"err {e}\") };",
+             " println!(\"{}\", serde_json::json!([id, j, out]));", "}",
              "fn main() {"]
     for tid, ss in samples.items():
         p = rust_path(tid, S[tid]["name"])
+        f = "r" if S[tid]["serialize"] else "d"
         for s in ss:
-            lines.append(f" r::<{p}>({json.dumps(tid)}, {json.dumps(s)});")
+            lines.append(f" {f}::<{p}>({json.dumps(tid)}, {json.dumps(s)});")
     lines.append("}")
     (d / "src/main.rs").write_text("\n".join(lines) + "\n")
     r = subprocess.run(["cargo", "run", "-q", "--release"], cwd=d, capture_output=True, text=True,
                        env={**__import__("os").environ, "CARGO_TARGET_DIR": str(ROOT / "target/check-de")})
     if r.returncode != 0:
         sys.exit(f"check_de: the Rust printer failed:\n{r.stderr[-3000:]}")
-    EXPECTED.write_text(r.stdout, encoding="utf-8")
-    print(f"check_de: wrote {EXPECTED.name} ({len(r.stdout.splitlines())} results)")
+    expected_file(crate).write_text(r.stdout, encoding="utf-8")
+    print(f"check_de: wrote {expected_file(crate).name} ({len(r.stdout.splitlines())} results)")
 
 
 def _nl(text):
@@ -233,20 +295,30 @@ def _nl(text):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--refresh", action="store_true")
+    ap.add_argument("--crate", default="kernel")
     ap.add_argument("--type", action="append", help="only these types")
     args = ap.parse_args(argv)
-    S = shapes()
-    gen = Samples(S)
-    samples = {tid: gen.of(tid) for tid in sorted(S) if not S[tid]["params"]}
+    crate = args.crate
+    S = shapes(crate)
+    # The kernel's shapes too, so a sample can hold a kernel type.
+    gen = Samples({**(shapes() if crate != "kernel" else {}), **S})
+    own = "strata.types." if crate == "kernel" else f"strata.{crate}."
+    samples = {tid: gen.of(tid) for tid in sorted(S) if not S[tid]["params"] and (crate == "kernel" or tid.startswith(own))}
+    # A private type cannot be named from the printing crate: it is left unchecked, and said so.
+    hidden = [tid for tid in samples if not public(crate, tid, S[tid]["name"])]
+    for tid in hidden:
+        print(f"UNCHECKED {tid}: private to its Rust module, so the Rust printer cannot name it")
+        del samples[tid]
     if args.refresh:
-        refresh(S, samples)
+        refresh(S, samples, crate)
         return 0
     want = {}
-    for line in EXPECTED.read_text(encoding="utf-8").splitlines():
+    for line in expected_file(crate).read_text(encoding="utf-8").splitlines():
         tid, sample, result = json.loads(line)
         want.setdefault(tid, {})[sample] = result
     J = "strata.kernel.json"
-    lines = ["module strata.kernel.decheck."]
+    mod = f"strata.{crate}.decheck"
+    lines = [f"module {mod}."]
     roots, order = [], {}
     for tid, ss in samples.items():
         if args.type and tid not in args.type:
@@ -267,9 +339,9 @@ def main(argv=None):
             acc = f"prim(strAppend, [{acc}, ( prim(strEq, [{got}, {_nl(exp)}]) -> lit(str(\"1\")) ; lit(str(\"0\")) )])"
         lines.append(f"def ${name} :: arrow(unit, [], str).")
         lines.append(f"${name}(U) := {acc}.")
-        roots.append(f"strata.kernel.decheck.{name}")
+        roots.append(f"{mod}.{name}")
         order[name] = tid
-    files = sorted((C.HERE / "kernel").glob("*.nl"))
+    files = C.dependency_files(crate) + sorted((C.HERE / crate).glob("*.nl"))
     comb = pathlib.Path(tempfile.mkdtemp()) / "check_de.nl"
     comb.write_text("\n".join(f.read_text(encoding="utf-8") for f in files) + "\n" + "\n".join(lines) + "\n", encoding="utf-8")
     nl = C.noema_lang(None)
@@ -282,7 +354,7 @@ def main(argv=None):
             cmd += ["--root", r]
         r = C.run(nl, cmd)
         out = r.stdout + r.stderr
-        got.update(re.findall(r'strata\.kernel\.decheck\.(\w+) = Noema\.Lit\.str\s*"([01]*)"', out))
+        got.update(re.findall(re.escape(mod) + r'\.(\w+) = Noema\.Lit\.str\s*"([01]*)"', out))
         if not re.search(r"decheck\.\w+ = ", out):
             print(out[-2000:])
     for name, tid in order.items():

@@ -128,28 +128,12 @@
     "reason": "strata.types.Json has no debug function"
   },
   {
-    "class": "no-decoder",
-    "construct": "Deserialize",
-    "file": "noema/spec",
-    "item": "strata.protocol.api.MembersRequest",
-    "line": 0,
-    "reason": "internal tagging"
-  },
-  {
     "class": "no-debug",
     "construct": "Debug",
     "file": "noema/spec",
     "item": "strata.protocol.api.Mutation",
     "line": 0,
     "reason": "strata.types.Json has no debug function"
-  },
-  {
-    "class": "no-decoder",
-    "construct": "Deserialize",
-    "file": "noema/spec",
-    "item": "strata.protocol.api.Mutation",
-    "line": 0,
-    "reason": "internal tagging"
   },
   {
     "class": "no-debug",
@@ -208,28 +192,12 @@
     "reason": "its Rust declaration derives no Serialize"
   },
   {
-    "class": "no-decoder",
-    "construct": "Deserialize",
-    "file": "noema/spec",
-    "item": "strata.protocol.ws.ClientMessage",
-    "line": 0,
-    "reason": "internal tagging"
-  },
-  {
     "class": "no-debug",
     "construct": "Debug",
     "file": "noema/spec",
     "item": "strata.protocol.ws.ServerMessage",
     "line": 0,
     "reason": "strata.types.Json has no debug function"
-  },
-  {
-    "class": "no-decoder",
-    "construct": "Deserialize",
-    "file": "noema/spec",
-    "item": "strata.protocol.ws.ServerMessage",
-    "line": 0,
-    "reason": "internal tagging"
   },
   {
     "class": "no-debug",

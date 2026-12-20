@@ -3148,6 +3148,7 @@ fn main() {
                 unsupported: None,
                 transparent: false,
                 tag: None,
+                untagged: false,
                 is_enum: true,
                 variants: vec![("Ok".into(), json::SFields::Tuple(1)), ("Err".into(), json::SFields::Tuple(1))],
                 defaults: vec![vec![false], vec![false]],
