@@ -63,14 +63,8 @@ def _type_shape(spec: NativeSpec, typename):
     variants = spec.type_fields.get(typename)
     if not variants:
         return "?"
-    note = spec.notes.get(typename, "")
-    # kind from the 01 note when stated ("kind enum" / "kind id" / ...)
-    m = re.search(r"kind (\w+)", note)
-    kind = m.group(1) if m else None
+    kind = _type_facts(spec, typename).get("kind")
     if kind in ("id", "scalar"):
-        m2 = re.search(r"repr[: ]+([a-z0-9]+)", note)
-        if m2:
-            return f"{kind} {m2.group(1)}"
         # repr from the single field's type when it is a builtin
         if len(variants) == 1:
             fields = next(iter(variants.values()))
@@ -362,83 +356,51 @@ def _positional_expr(ft, reached):
     return f"Ty::Option(&{inner})" if _is_optional(ft) else inner
 
 
-def _note_facts(note):
-    """The structured segments of a 01 type note (WG-6921 enrichment):
-    kind enum|id|scalar|struct|union; values; wire case; field wire map
-    (nl_name -> spec name, per variant for unions); encoding tag facts;
-    shapes (ctor -> unit|newtype|tuple|struct)."""
+def _type_facts(spec, typename):
+    """The facts of a declared type (26-types.nl, `spec_facts.type_facts`) in
+    the form this module reads them: kind; values; wire case; field wire map
+    (native name -> spec name, per variant for unions); encoding; shapes
+    (ctor -> unit|newtype|tuple|struct); double-optional fields. Empty for a
+    type with no facts (satellite and prelude types)."""
+    t = (getattr(spec, "type_facts", None) or {}).get(typename)
     facts = {}
-    m = re.search(r"kind (\w+)", note or "")
-    if m:
-        facts["kind"] = m.group(1)
-    m = re.search(r"; values ([^;]+);", note or "")
-    if m:
-        facts["values"] = [v.strip() for v in m.group(1).split(",") if v.strip()]
-    m = re.search(r"; wire ([A-Za-z_-]+);", note or "")
-    if m:
-        facts["wire"] = m.group(1)
-    m = re.search(r"encoding ([^;]+);", note or "")
-    if m:
-        enc = {}
-        for tok in m.group(1).split():
-            if "=" in tok:
-                k, v = tok.split("=", 1)
-                enc[k] = v
-        facts["encoding"] = enc
-    m = re.search(r"; shapes ([^;]+);", note or "")
-    if m:
-        shapes = {}
-        for entry in m.group(1).split(","):
-            entry = entry.strip()
-            if "=" in entry:
-                ctor, shp = entry.split("=", 1)
-                shapes[ctor.strip()] = shp.split(":", 1)[0].strip()
-        facts["shapes"] = shapes
-    m = re.search(r"; fields ([^;]+);", note or "")
-    if m:
-        plain_fields = {}
-        variant_fields = {}
-        for entry in m.group(1).split(","):
-            entry = entry.strip()
-            if "=" not in entry:
-                continue
-            lhs, spec_name = entry.split("=", 1)
-            lhs, spec_name = lhs.strip(), spec_name.strip()
-            if "." in lhs:
-                ctor, fn = lhs.split(".", 1)
-                variant_fields.setdefault(ctor, {})[fn.strip()] = spec_name
-            else:
-                plain_fields[lhs] = spec_name
-        if plain_fields:
-            facts["fields"] = plain_fields
-        if variant_fields:
-            facts["variant_fields"] = variant_fields
-    # optfields: the fields the `fields` segment does not list, each marked
-    # `required` (plain type, no flag) or `double` (optional expressed both
-    # as the optional flag and as an option<type>: specc ty_expr then wraps
-    # Ty::Option around the field type). 21 `double` marks in 01 match the
-    # 21 Ty::Option field types of the oracle TYPES table.
-    m = re.search(r"; optfields ([^;]+);", note or "")
-    if m:
-        doubles = set()
-        variant_doubles = {}
-        for entry in m.group(1).split(","):
-            entry = entry.strip()
-            if "=" not in entry:
-                continue
-            lhs, val = entry.split("=", 1)
-            lhs, val = lhs.strip(), val.strip()
-            if val != "double":
-                continue
-            if "." in lhs:
-                ctor, fn = lhs.split(".", 1)
-                variant_doubles.setdefault(ctor.strip(), set()).add(fn.strip())
-            else:
-                doubles.add(lhs)
-        if doubles:
-            facts["optfield_doubles"] = doubles
-        if variant_doubles:
-            facts["variant_optfield_doubles"] = variant_doubles
+    if not t:
+        return facts
+    facts["kind"] = t["kind"]
+    if t.get("values"):
+        facts["values"] = list(t["values"])
+    if t.get("wire"):
+        facts["wire"] = t["wire"]
+    if "encoding" in t:
+        facts["encoding"] = dict(t["encoding"])
+    if "shapes" in t:
+        facts["shapes"] = {ctor: shape for ctor, (shape, _orig) in t["shapes"].items()}
+    plain_fields, variant_fields = {}, {}
+    for member, spec_name in (t.get("fields") or {}).items():
+        ctor, dot, fn = member.partition(".")
+        if dot:
+            variant_fields.setdefault(ctor, {})[fn] = spec_name
+        else:
+            plain_fields[member] = spec_name
+    if plain_fields:
+        facts["fields"] = plain_fields
+    if variant_fields:
+        facts["variant_fields"] = variant_fields
+    # optfields `double`: optional expressed both as the optional flag and
+    # as an option<type> (specc ty_expr then wraps Ty::Option around it).
+    doubles, variant_doubles = set(), {}
+    for member, form in (t.get("optfields") or {}).items():
+        if form != "double":
+            continue
+        ctor, dot, fn = member.partition(".")
+        if dot:
+            variant_doubles.setdefault(ctor, set()).add(fn)
+        else:
+            doubles.add(member)
+    if doubles:
+        facts["optfield_doubles"] = doubles
+    if variant_doubles:
+        facts["variant_optfield_doubles"] = variant_doubles
     return facts
 
 
@@ -468,8 +430,7 @@ def decl_expr(spec: NativeSpec, typename, reached, wire_case="snake_case"):
     variants = spec.type_fields.get(typename)
     if not variants:
         return "Decl::Alias(Ty::Any)"
-    note = getattr(spec, "notes", {}).get(typename, "") if hasattr(spec, "notes") else ""
-    facts = _note_facts(note)
+    facts = _type_facts(spec, typename)
     kind = facts.get("kind")
     if kind == "enum" and facts.get("values"):
         vals = ", ".join(rs_str(v) for v in facts["values"])
@@ -617,9 +578,8 @@ def _struct_decl(spec, type_text):
     if not variants or len(variants) != 1:
         return None
     fields = next(iter(variants.values()))
-    note = getattr(spec, "notes", {}).get(pascal, "") if hasattr(spec, "notes") else ""
-    facts = _note_facts(note)
-    if facts.get("kind") == "struct" or "(struct)" in note:
+    facts = _type_facts(spec, pascal)
+    if facts.get("kind") == "struct":
         return fields, facts
     if len(fields) >= 2:
         return fields, facts

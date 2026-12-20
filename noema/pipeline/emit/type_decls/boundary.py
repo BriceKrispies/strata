@@ -22,7 +22,7 @@ sets, maps and options is in the boundary. The result is the set of
 import re
 from pathlib import Path
 
-from .types_emitter import parse_native, parse_native_type, split_top, _nl_unescape
+from .types_emitter import parse_native, parse_native_type, split_top
 
 
 def _adts(tree, out):
@@ -46,26 +46,16 @@ def _field_adts(decl):
     return out
 
 
-_NOTE = re.compile(r'^note \$([A-Za-z0-9_]+) :: doc\("((?:[^"\\]|\\.)*)"\)\.$')
 _SIG = re.compile(r"^def \$(contract_[a-z0-9_]+) :: arrow\((.*), \[\], (.*)\)\.$")
 
 
-def _contract_notes(text):
-    notes, sigs = {}, {}
+def _contract_sigs(text):
+    sigs = {}
     for line in text.splitlines():
-        m = _NOTE.match(line)
-        if m:
-            notes[m.group(1)] = _nl_unescape(m.group(2))
-            continue
         m = _SIG.match(line)
         if m:
             sigs[m.group(1)] = (parse_native_type(m.group(2)), parse_native_type(m.group(3)))
-    return notes, sigs
-
-
-def _segment(note, key):
-    m = re.search(r"(?:^|; )" + re.escape(key) + r" ([^;]+)", note)
-    return m.group(1).strip() if m else None
+    return sigs
 
 
 def _components(text):
@@ -85,7 +75,9 @@ def _components(text):
 def boundary_types(spec_dir):
     spec_dir = Path(spec_dir)
     read = lambda n: (spec_dir / n).read_text(encoding="utf-8")
-    _o1, decls01, notes01 = parse_native(read("01-types.nl"))
+    _o1, decls01 = parse_native(read("01-types.nl"))
+    from ..spec_facts import type_facts
+    notes01 = type_facts(spec_dir)
     id_of = {name: (n.get("id") if n else None) for name, n in notes01.items()}
     spec_id_to_name = {i: n for n, i in id_of.items() if i}
     all_decls = dict(decls01)
@@ -94,18 +86,19 @@ def boundary_types(spec_dir):
                        ("03-contract-types.nl", lambda n: False),
                        ("04-events.nl", lambda n: n.endswith("Payload")),
                        ("05-machines.nl", lambda n: n.endswith("Vars"))):
-        _o, decls, _n = parse_native(read(frag), collect_notes=False)
+        _o, decls = parse_native(read(frag))
         for name, d in decls.items():
             all_decls.setdefault(name, d)
             if pick(name):
                 roots += _field_adts(d)
     components = _components(read("12-boundarydata.nl"))
-    notes06, sigs06 = _contract_notes(read("06-contracts.nl"))
-    for defname, (req, resp) in sigs06.items():
-        note = notes06.get(defname, "")
-        impl = _segment(note, "implementedBy")
-        deployment = _segment(note, "deployment")
-        realisation = _segment(note, "realisation")
+    from ..spec_facts import contracts_by_def
+    contracts = contracts_by_def(spec_dir)
+    for defname, (req, resp) in _contract_sigs(read("06-contracts.nl")).items():
+        c = contracts[defname]
+        impl = c.get("implementedBy")
+        deployment = c.get("deployment")
+        realisation = c.get("realisation")
         if deployment is not None:
             target = deployment == "target"
         else:
@@ -113,11 +106,9 @@ def boundary_types(spec_dir):
         if target or realisation == "facade" or impl not in components:
             continue
         roots += [req[1], resp[1]]
-        m = re.search(r"; errfacts (.*)$", note)
-        if m:
-            for t in re.findall(r"\btype=([a-z0-9-]+)", m.group(1)):
-                if t in spec_id_to_name:
-                    roots.append(spec_id_to_name[t])
+        for e in c.get("errors") or []:
+            if e.get("type") in spec_id_to_name:
+                roots.append(spec_id_to_name[e["type"]])
     reached = set()
     stack = list(roots)
     while stack:
