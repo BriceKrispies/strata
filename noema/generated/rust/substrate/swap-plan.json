@@ -1,0 +1,793 @@
+{
+  "exports": [
+    {
+      "id": "strata.substrate.product.InstalledRecord.all",
+      "name": "product__InstalledRecord__all",
+      "rust": "product::InstalledRecord::all",
+      "file": "src/product.rs"
+    },
+    {
+      "id": "strata.substrate.product.InstalledRecord.to_json",
+      "name": "product__InstalledRecord__to_json",
+      "rust": "product::InstalledRecord::to_json",
+      "file": "src/product.rs"
+    },
+    {
+      "id": "strata.substrate.product.SegmentChanges.definitions",
+      "name": "product__SegmentChanges__definitions",
+      "rust": "product::SegmentChanges::definitions",
+      "file": "src/product.rs"
+    },
+    {
+      "id": "strata.substrate.product.SegmentChanges.is_empty",
+      "name": "product__SegmentChanges__is_empty",
+      "rust": "product::SegmentChanges::is_empty",
+      "file": "src/product.rs"
+    },
+    {
+      "id": "strata.substrate.product.SegmentChanges.removals",
+      "name": "product__SegmentChanges__removals",
+      "rust": "product::SegmentChanges::removals",
+      "file": "src/product.rs"
+    },
+    {
+      "id": "strata.substrate.project.aggregate_request",
+      "name": "project__aggregate_request",
+      "rust": "project::aggregate_request",
+      "file": "src/project.rs"
+    },
+    {
+      "id": "strata.substrate.project.aggregate_request_with",
+      "name": "project__aggregate_request_with",
+      "rust": "project::aggregate_request_with",
+      "file": "src/project.rs"
+    },
+    {
+      "id": "strata.substrate.project.argument_values",
+      "name": "project__argument_values",
+      "rust": "project::argument_values",
+      "file": "src/project.rs"
+    },
+    {
+      "id": "strata.substrate.project.decode_cursor",
+      "name": "project__decode_cursor",
+      "rust": "project::decode_cursor",
+      "file": "src/project.rs"
+    },
+    {
+      "id": "strata.substrate.project.encode_cursor",
+      "name": "project__encode_cursor",
+      "rust": "project::encode_cursor",
+      "file": "src/project.rs"
+    },
+    {
+      "id": "strata.substrate.project.groups_by_row",
+      "name": "project__groups_by_row",
+      "rust": "project::groups_by_row",
+      "file": "src/project.rs"
+    },
+    {
+      "id": "strata.substrate.project.match_route",
+      "name": "project__match_route",
+      "rust": "project::match_route",
+      "file": "src/project.rs",
+      "cross": {
+        "result": {
+          "shadow": "Option<(ViewDef, crate::nm_bridge::Own<BTreeMap < String , String >>,)>",
+          "places": [
+            "ViewDef"
+          ],
+          "text": false,
+          "roots": [
+            {
+              "ref": "schema"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
+      "id": "strata.substrate.project.name_for_reader",
+      "name": "project__name_for_reader",
+      "rust": "project::name_for_reader",
+      "file": "src/project.rs"
+    },
+    {
+      "id": "strata.substrate.project.principal_value",
+      "name": "project__principal_value",
+      "rust": "project::principal_value",
+      "file": "src/project.rs"
+    },
+    {
+      "id": "strata.substrate.project.resolved_settings",
+      "name": "project__resolved_settings",
+      "rust": "project::resolved_settings",
+      "file": "src/project.rs"
+    },
+    {
+      "id": "strata.substrate.project.section_request",
+      "name": "project__section_request",
+      "rust": "project::section_request",
+      "file": "src/project.rs"
+    },
+    {
+      "id": "strata.substrate.project.section_request_with",
+      "name": "project__section_request_with",
+      "rust": "project::section_request_with",
+      "file": "src/project.rs"
+    },
+    {
+      "id": "strata.substrate.project.select_fields",
+      "name": "project__select_fields",
+      "rust": "project::select_fields",
+      "file": "src/project.rs"
+    },
+    {
+      "id": "strata.substrate.project.title_field",
+      "name": "project__title_field",
+      "rust": "project::title_field",
+      "file": "src/project.rs",
+      "cross": {
+        "result": {
+          "shadow": "Option<FieldId>",
+          "places": [
+            "FieldId"
+          ],
+          "text": false,
+          "roots": [
+            {
+              "ref": "def"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
+      "id": "strata.substrate.project.title_of",
+      "name": "project__title_of",
+      "rust": "project::title_of",
+      "file": "src/project.rs"
+    },
+    {
+      "id": "strata.substrate.project.view_capability",
+      "name": "project__view_capability",
+      "rust": "project::view_capability",
+      "file": "src/project.rs",
+      "cross": {
+        "result": {
+          "shadow": "Option<String>",
+          "places": [],
+          "text": true,
+          "roots": [
+            {
+              "lit": "content-draft-read"
+            },
+            {
+              "lit": "desk"
+            },
+            {
+              "lit": "edit"
+            },
+            {
+              "lit": "lab"
+            },
+            {
+              "lit": "new"
+            },
+            {
+              "lit": "reports"
+            },
+            {
+              "lit": "setting-read"
+            },
+            {
+              "lit": "settings"
+            },
+            {
+              "lit": "site-configure"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
+      "id": "strata.substrate.project.view_reads_reader",
+      "name": "project__view_reads_reader",
+      "rust": "project::view_reads_reader",
+      "file": "src/project.rs"
+    },
+    {
+      "id": "strata.substrate.project.view_settings",
+      "name": "project__view_settings",
+      "rust": "project::view_settings",
+      "file": "src/project.rs"
+    },
+    {
+      "id": "strata.substrate.project.with_page",
+      "name": "project__with_page",
+      "rust": "project::with_page",
+      "file": "src/project.rs"
+    },
+    {
+      "id": "strata.substrate.staged.abandon_plan",
+      "name": "staged__abandon_plan",
+      "rust": "staged::abandon_plan",
+      "file": "src/staged.rs"
+    },
+    {
+      "id": "strata.substrate.staged.expire",
+      "name": "staged__expire",
+      "rust": "staged::expire",
+      "file": "src/staged.rs"
+    },
+    {
+      "id": "strata.substrate.staged.mark_abandoned",
+      "name": "staged__mark_abandoned",
+      "rust": "staged::mark_abandoned",
+      "file": "src/staged.rs"
+    },
+    {
+      "id": "strata.substrate.staged.pre_authorised_abandon",
+      "name": "staged__pre_authorised_abandon",
+      "rust": "staged::pre_authorised_abandon",
+      "file": "src/staged.rs"
+    },
+    {
+      "id": "strata.substrate.staged.refuse_while_staging",
+      "name": "staged__refuse_while_staging",
+      "rust": "staged::refuse_while_staging",
+      "file": "src/staged.rs"
+    },
+    {
+      "id": "strata.substrate.staged.resume",
+      "name": "staged__resume",
+      "rust": "staged::resume",
+      "file": "src/staged.rs"
+    },
+    {
+      "id": "strata.substrate.subscribe.Selector.all",
+      "name": "subscribe__Selector__all",
+      "rust": "subscribe::Selector::all",
+      "file": "src/subscribe.rs"
+    },
+    {
+      "id": "strata.substrate.subscribe.Selector.from_request",
+      "name": "subscribe__Selector__from_request",
+      "rust": "subscribe::Selector::from_request",
+      "file": "src/subscribe.rs"
+    },
+    {
+      "id": "strata.substrate.subscribe.admit",
+      "name": "subscribe__admit",
+      "rust": "subscribe::admit",
+      "file": "src/subscribe.rs"
+    },
+    {
+      "id": "strata.substrate.subscribe.emitted_kinds",
+      "name": "subscribe__emitted_kinds",
+      "rust": "subscribe::emitted_kinds",
+      "file": "src/subscribe.rs"
+    },
+    {
+      "id": "strata.substrate.subscribe.notice",
+      "name": "subscribe__notice",
+      "rust": "subscribe::notice",
+      "file": "src/subscribe.rs"
+    },
+    {
+      "id": "strata.substrate.subscribe.notice_in",
+      "name": "subscribe__notice_in",
+      "rust": "subscribe::notice_in",
+      "file": "src/subscribe.rs"
+    },
+    {
+      "id": "strata.substrate.subscribe.segment_notice",
+      "name": "subscribe__segment_notice",
+      "rust": "subscribe::segment_notice",
+      "file": "src/subscribe.rs"
+    },
+    {
+      "id": "strata.substrate.theme.known_theme",
+      "name": "theme__known_theme",
+      "rust": "theme::known_theme",
+      "file": "src/theme.rs",
+      "cross": {
+        "result": {
+          "shadow": "Option<String>",
+          "places": [],
+          "text": true,
+          "roots": [
+            {
+              "ref": "&crate::theme::THEMES"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
+      "id": "strata.substrate.theme.record_theme",
+      "name": "theme__record_theme",
+      "rust": "theme::record_theme",
+      "file": "src/theme.rs",
+      "cross": {
+        "result": {
+          "shadow": "Option<String>",
+          "places": [],
+          "text": true,
+          "roots": [
+            {
+              "ref": "&crate::theme::THEMES"
+            },
+            {
+              "lit": "theme"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
+      "id": "strata.substrate.theme.tenant_theme",
+      "name": "theme__tenant_theme",
+      "rust": "theme::tenant_theme",
+      "file": "src/theme.rs",
+      "cross": {
+        "result": {
+          "shadow": "Option<String>",
+          "places": [],
+          "text": true,
+          "roots": [
+            {
+              "ref": "&crate::theme::THEMES"
+            },
+            {
+              "ref": "&crate::theme::THEME_SETTING"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
+      "id": "strata.substrate.ui.Manifest.screen_of_view",
+      "name": "ui__Manifest__screen_of_view",
+      "rust": "ui::Manifest::screen_of_view",
+      "file": "src/ui.rs",
+      "cross": {
+        "result": {
+          "shadow": "Option<ManifestEntry>",
+          "places": [
+            "ManifestEntry"
+          ],
+          "text": false,
+          "roots": [
+            {
+              "ref": "self"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
+      "id": "strata.substrate.ui.Viewer.may_query",
+      "name": "ui__Viewer__may_query",
+      "rust": "ui::Viewer::may_query",
+      "file": "src/ui.rs"
+    },
+    {
+      "id": "strata.substrate.ui.Viewer.may_read",
+      "name": "ui__Viewer__may_read",
+      "rust": "ui::Viewer::may_read",
+      "file": "src/ui.rs"
+    },
+    {
+      "id": "strata.substrate.ui.definition",
+      "name": "ui__definition",
+      "rust": "ui::definition",
+      "file": "src/ui.rs"
+    },
+    {
+      "id": "strata.substrate.ui.definition_for",
+      "name": "ui__definition_for",
+      "rust": "ui::definition_for",
+      "file": "src/ui.rs"
+    },
+    {
+      "id": "strata.substrate.ui.screen_view_access",
+      "name": "ui__screen_view_access",
+      "rust": "ui::screen_view_access",
+      "file": "src/ui.rs"
+    },
+    {
+      "id": "strata.substrate.ui.title_text",
+      "name": "ui__title_text",
+      "rust": "ui::title_text",
+      "file": "src/ui.rs"
+    }
+  ],
+  "kept": [
+    {
+      "id": "strata.substrate.affordance.row_actions",
+      "rust": "affordance::row_actions",
+      "class": "called-by-rust",
+      "reason": "affordance::row_affordances stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.affordance.row_affordances",
+      "rust": "affordance::row_affordances",
+      "class": "type",
+      "reason": "parameter 6: the type strata.kernel.operations.PreflightBudget is not convertible"
+    },
+    {
+      "id": "strata.substrate.affordance.row_inputs",
+      "rust": "affordance::row_inputs",
+      "class": "called-by-rust",
+      "reason": "affordance::row_affordances stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.bundle.AggregateSpec.def",
+      "rust": "bundle::AggregateSpec::def",
+      "class": "called-by-rust",
+      "reason": "bundle::Bundle::schema_changes stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.bundle.Bundle.from_json",
+      "rust": "bundle::Bundle::from_json",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole or refusal (strata.substrate.bundle.Bundle.from_json)"
+    },
+    {
+      "id": "strata.substrate.bundle.Bundle.schema_changes",
+      "rust": "bundle::Bundle::schema_changes",
+      "class": "called-by-rust",
+      "reason": "bundle::install stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.bundle.InstallError.display.fmt",
+      "rust": "bundle::InstallError::fmt",
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
+    },
+    {
+      "id": "strata.substrate.bundle.PermissionSpec.permission",
+      "rust": "bundle::PermissionSpec::permission",
+      "class": "called-by-rust",
+      "reason": "product::permission_from_json stays Rust and calls it (used through product::parse_role_permissions <- product::ProductBundle::from_json)"
+    },
+    {
+      "id": "strata.substrate.bundle.install",
+      "rust": "bundle::install",
+      "class": "generic",
+      "reason": "the type parameter `E` is in the result: Noema exports monomorphic instances, and an unchanged signature offers no bound to dispatch on"
+    },
+    {
+      "id": "strata.substrate.bundle.install_into",
+      "rust": "bundle::install_into",
+      "class": "type",
+      "reason": "result: the generic type `strata.substrate.bundle.InstallError`"
+    },
+    {
+      "id": "strata.substrate.markdown.parse",
+      "rust": "markdown::parse",
+      "class": "called-by-rust",
+      "reason": "project::project_row stays Rust and calls it (used through project::project)"
+    },
+    {
+      "id": "strata.substrate.markdown.parse_inlines",
+      "rust": "markdown::parse_inlines",
+      "class": "called-by-rust",
+      "reason": "markdown::parse_at stays Rust and calls it (used through markdown::parse)"
+    },
+    {
+      "id": "strata.substrate.markdown.word_count",
+      "rust": "markdown::word_count",
+      "class": "called-by-rust",
+      "reason": "project::project_row stays Rust and calls it (used through project::project)"
+    },
+    {
+      "id": "strata.substrate.plain.coerce",
+      "rust": "plain::coerce",
+      "class": "type",
+      "reason": "parameter 3: the Rust type `dyn Fn (& str) -> Option < RecordId >`"
+    },
+    {
+      "id": "strata.substrate.plain.coerce_fields",
+      "rust": "plain::coerce_fields",
+      "class": "type",
+      "reason": "parameter 3: the Rust type `dyn Fn (& str) -> Option < RecordId >`"
+    },
+    {
+      "id": "strata.substrate.plain.parse_time",
+      "rust": "plain::parse_time",
+      "class": "called-by-rust",
+      "reason": "plain::coerce stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.plain.to_plain",
+      "rust": "plain::to_plain",
+      "class": "called-by-rust",
+      "reason": "project::project_record stays Rust and calls it (used through project::project_row <- project::project)"
+    },
+    {
+      "id": "strata.substrate.product.BundleError.display.fmt",
+      "rust": "product::BundleError::fmt",
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
+    },
+    {
+      "id": "strata.substrate.product.InstalledRecord.from_json",
+      "rust": "product::InstalledRecord::from_json",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole or refusal (strata.substrate.product.InstalledRecord.from_json)"
+    },
+    {
+      "id": "strata.substrate.product.InstalledRecord.of",
+      "rust": "product::InstalledRecord::of",
+      "class": "called-by-rust",
+      "reason": "staged::run_planned_staged stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.product.InstalledRecord.to_kernel",
+      "rust": "product::InstalledRecord::to_kernel",
+      "class": "called-by-rust",
+      "reason": "stages::plan_stages stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.product.OwnedEntity.entity_ref",
+      "rust": "product::OwnedEntity::entity_ref",
+      "class": "called-by-rust",
+      "reason": "product::OwnedEntity::exists_in stays Rust and calls it (used through product::plan_install)"
+    },
+    {
+      "id": "strata.substrate.product.PlatformRange.admits",
+      "rust": "product::PlatformRange::admits",
+      "class": "called-by-rust",
+      "reason": "product::check_platform stays Rust and calls it (used through product::plan_install)"
+    },
+    {
+      "id": "strata.substrate.product.ProductBundle.check_installable",
+      "rust": "product::ProductBundle::check_installable",
+      "class": "called-by-rust",
+      "reason": "product::plan_upgrade stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.product.ProductBundle.entities",
+      "rust": "product::ProductBundle::entities",
+      "class": "called-by-rust",
+      "reason": "product::record_of stays Rust and calls it (used through product::plan_install)"
+    },
+    {
+      "id": "strata.substrate.product.ProductBundle.from_json",
+      "rust": "product::ProductBundle::from_json",
+      "class": "held",
+      "reason": "STOPGAP (noema/core/<crate>/held.json): overflows the 2 MiB test-thread stack (every staged_upgrade test of substrate_it aborts, 13 of 49): std.json.parse reads an object's members by non-tail recursion (std.json.object -> member -> object, one frame pair per member), and the unoptimised emitted frames average about 6 KB, so a product bundle's object of about 150 members reaches 348 frames and 2 MiB"
+    },
+    {
+      "id": "strata.substrate.product.ProductBundle.namespace",
+      "rust": "product::ProductBundle::namespace",
+      "class": "called-by-rust",
+      "reason": "product::ProductBundle::check_installable stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.product.ProductBundle.schema_changes",
+      "rust": "product::ProductBundle::schema_changes",
+      "class": "called-by-rust",
+      "reason": "product::plan_install stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.product.ProductChange.intent",
+      "rust": "product::ProductChange::intent",
+      "class": "called-by-rust",
+      "reason": "product::run_planned stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.product.ProductInstallError.display.fmt",
+      "rust": "product::ProductInstallError::fmt",
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
+    },
+    {
+      "id": "strata.substrate.product.ProductInstallError.from_bundle_error.from",
+      "rust": "product::ProductInstallError::from",
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
+    },
+    {
+      "id": "strata.substrate.product.install_product",
+      "rust": "product::install_product",
+      "class": "generic",
+      "reason": "the type parameter `E` is in the result: Noema exports monomorphic instances, and an unchanged signature offers no bound to dispatch on"
+    },
+    {
+      "id": "strata.substrate.product.plan_install",
+      "rust": "product::plan_install",
+      "class": "called-by-rust",
+      "reason": "product::install_product stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.product.plan_remove",
+      "rust": "product::plan_remove",
+      "class": "called-by-rust",
+      "reason": "product::remove_product stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.product.plan_upgrade",
+      "rust": "product::plan_upgrade",
+      "class": "called-by-rust",
+      "reason": "product::upgrade_product stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.product.product_version_cmp",
+      "rust": "product::product_version_cmp",
+      "class": "called-by-rust",
+      "reason": "product::plan_upgrade stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.product.remove_product",
+      "rust": "product::remove_product",
+      "class": "generic",
+      "reason": "the type parameter `E` is in the result: Noema exports monomorphic instances, and an unchanged signature offers no bound to dispatch on"
+    },
+    {
+      "id": "strata.substrate.product.run_planned",
+      "rust": "product::run_planned",
+      "class": "generic",
+      "reason": "the type parameter `E` is in the result: Noema exports monomorphic instances, and an unchanged signature offers no bound to dispatch on"
+    },
+    {
+      "id": "strata.substrate.product.upgrade_product",
+      "rust": "product::upgrade_product",
+      "class": "generic",
+      "reason": "the type parameter `E` is in the result: Noema exports monomorphic instances, and an unchanged signature offers no bound to dispatch on"
+    },
+    {
+      "id": "strata.substrate.project.included_refs",
+      "rust": "project::included_refs",
+      "class": "called-by-rust",
+      "reason": "view_needs::view_reads stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.project.lookup_by_rows",
+      "rust": "project::lookup_by_rows",
+      "class": "generic",
+      "reason": "the type parameter `E` is in the result: Noema exports monomorphic instances, and an unchanged signature offers no bound to dispatch on"
+    },
+    {
+      "id": "strata.substrate.project.lookup_groups",
+      "rust": "project::lookup_groups",
+      "class": "called-by-rust",
+      "reason": "project::lookup_by_rows stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.project.lookup_request",
+      "rust": "project::lookup_request",
+      "class": "called-by-rust",
+      "reason": "project::lookup_by_rows stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.project.project",
+      "rust": "project::project",
+      "class": "type",
+      "reason": "parameter 1: the type strata.substrate.project.ViewData is not convertible"
+    },
+    {
+      "id": "strata.substrate.project.project_aggregate",
+      "rust": "project::project_aggregate",
+      "class": "called-by-rust",
+      "reason": "project::project stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.project.section_order",
+      "rust": "project::section_order",
+      "class": "called-by-rust",
+      "reason": "view_needs::view_reads stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.proposal.parse",
+      "rust": "proposal::parse",
+      "class": "called-by-rust",
+      "reason": "product::text_to_ast stays Rust and calls it (used through product::expressions_of_hold <- product::ProductBundle::from_json)"
+    },
+    {
+      "id": "strata.substrate.staged.StagedError.bundle_error",
+      "rust": "staged::StagedError::bundle_error",
+      "class": "called-by-rust",
+      "reason": "staged::run_planned_staged stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.staged.run",
+      "rust": "staged::run",
+      "class": "generic",
+      "reason": "Noema type variables TReplanSt, TCommitSt without a Rust type parameter"
+    },
+    {
+      "id": "strata.substrate.staged.run_planned_staged",
+      "rust": "staged::run_planned_staged",
+      "class": "generic",
+      "reason": "the type parameter `E` is in the result: Noema exports monomorphic instances, and an unchanged signature offers no bound to dispatch on"
+    },
+    {
+      "id": "strata.substrate.staged.start",
+      "rust": "staged::start",
+      "class": "called-by-rust",
+      "reason": "staged::run_planned_staged stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.stages.final_stage_too_large",
+      "rust": "stages::final_stage_too_large",
+      "class": "called-by-rust",
+      "reason": "stages::plan_stages stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.stages.plan_stages",
+      "rust": "stages::plan_stages",
+      "class": "called-by-rust",
+      "reason": "staged::run_planned_staged stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.stages.staging_role",
+      "rust": "stages::staging_role",
+      "class": "called-by-rust",
+      "reason": "stages::plan_stages stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.subscribe.Selector.admits",
+      "rust": "subscribe::Selector::admits",
+      "class": "called-by-rust",
+      "reason": "product::check_platform stays Rust and calls it (used through product::plan_install)"
+    },
+    {
+      "id": "strata.substrate.subscribe.kind_of",
+      "rust": "subscribe::kind_of",
+      "class": "called-by-rust",
+      "reason": "subscribe::Selector::admits stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.theme.Theme.default.default",
+      "rust": "theme::Theme::default",
+      "class": "foreign-trait",
+      "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
+    },
+    {
+      "id": "strata.substrate.theme.resolve",
+      "rust": "theme::resolve",
+      "class": "type",
+      "reason": "result (owned form `(Theme, Vec<String>,)`): the type strata.substrate.theme.Theme is not read back"
+    },
+    {
+      "id": "strata.substrate.theme.setting_def",
+      "rust": "theme::setting_def",
+      "class": "called-by-rust",
+      "reason": "bundle::Bundle::schema_changes stays Rust and calls it"
+    },
+    {
+      "id": "strata.substrate.ui.Definition.part",
+      "rust": "ui::Definition::part",
+      "class": "borrowed-result",
+      "reason": "borrowed: a place of `Json` cannot be compared with the Noema value: no declaration of `Json`"
+    },
+    {
+      "id": "strata.substrate.view_needs.initial_needs",
+      "rust": "view_needs::initial_needs",
+      "class": "generic",
+      "reason": "an `impl Trait` inside a parameter type (`& impl Fn (& ViewSection , & Done) -> ReadRequest`)"
+    },
+    {
+      "id": "strata.substrate.view_needs.view_reads",
+      "rust": "view_needs::view_reads",
+      "class": "generic",
+      "reason": "an `impl Trait` inside a parameter type (`& impl Fn (& ViewSection , & Done) -> ReadRequest`)"
+    }
+  ],
+  "types": {
+    "strata.kernel.operations.PreflightBudget": "the field `remaining` is private to its module",
+    "strata.substrate.project.ViewData": "the Rust type `crate :: affordance :: Affordances` against the Noema type Map(Name(\"str\"), Map(Name(\"str\"), Map(Name(\"str\"), Adt(\"strata.substrate.affordance.RowAffordance\", []))))",
+    "strata.substrate.theme.Theme": "a reference inside a value read back (`& 'static str`)"
+  },
+  "planted": []
+}

@@ -1259,7 +1259,7 @@ mod tests {
         let d = def("pub fn new(rule: impl Into<String>, els: impl IntoIterator<Item = &'a El> + Clone) -> u64 { 0 }", &["str", "array(adt(strata.types.El, []))"], "u64", &[], &[], None);
         let c = verdict(&d, &[], vec![]).unwrap();
         assert_eq!(c.args, BTreeMap::from([(0, Arg::IntoString), (1, Arg::Collect)]));
-        let body = crate::bridge::body(&d, "m__f", None, Some(&c));
+        let body = crate::bridge::body(&d, "m__f", None, Some(&c), &crate::bridge::Names::of("nmk"));
         assert!(body.contains("let els: Vec<_> = els.into_iter().collect();"), "{body}");
         assert!(body.contains("to(&Into::<String>::into(rule))"), "{body}");
         // A borrowed result over a collected iterator borrows from its items.
@@ -1298,7 +1298,7 @@ mod tests {
         let cx = Ctx { texts: &[], prefix: "strata.kernel", statics: vec![] };
         let c = sig_problem(&p, &d, &cx, "m__f").unwrap();
         assert_eq!(c.args, BTreeMap::from([(0, Arg::Json)]));
-        assert!(crate::bridge::body(&d, "m__f", None, Some(&c)).contains("crate::nm_bridge::json_of(&value)"));
+        assert!(crate::bridge::body(&d, "m__f", None, Some(&c), &crate::bridge::Names::of("nmk")).contains("crate::nm_bridge::json_of(&value)"));
     }
 
     #[test]

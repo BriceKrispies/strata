@@ -89,89 +89,12 @@ pub fn verify_audit_chain(
     lines: &[ChainedAuditEntry],
     anchor: Option<&AuditAnchor>,
 ) -> AuditChainReport {
-    let mut report = AuditChainReport {
-        entries: lines.len() as u64,
-        ..AuditChainReport::default()
-    };
-    let mut previous: Option<(u64, &str)> = None;
-    for line in lines {
-        let problem = match (&line.chain, previous) {
-            (None, None) => {
-                report.unchained += 1;
-                None
-            }
-            (None, Some(_)) => {
-                Some("a line without a chain value follows chained lines".to_string())
-            }
-            (Some(chain), before) => {
-                let (expected_seq, prior) = match before {
-                    Some((seq, value)) => (Some(seq + 1), value),
-                    None => (None, ""),
-                };
-                if expected_seq.is_some_and(|seq| seq != line.seq) {
-                    Some(format!(
-                        "lines {} to {} are missing",
-                        expected_seq.unwrap_or(line.seq),
-                        line.seq.saturating_sub(1)
-                    ))
-                } else if audit_link(prior, &line.entry) != *chain {
-                    Some(
-                        "the line does not hash to its chain value: it, or the line before it, was altered or removed"
-                            .to_string(),
-                    )
-                } else {
-                    report.verified += 1;
-                    previous = Some((line.seq, chain.as_str()));
-                    None
-                }
-            }
-        };
-        if let Some(problem) = problem {
-            report.first_break = Some((line.seq, problem));
-            break;
-        }
-    }
-    if report.first_break.is_none() {
-        if let Some(anchor) = anchor {
-            if let Some((seq, reason)) = anchor_break(lines, anchor) {
-                report.first_break = Some((seq, reason));
-                report.code = Some(ANCHOR_MISMATCH.to_string());
-            }
-        }
-    }
-    report.ok = report.first_break.is_none();
-    report
-}
-
-/// How `lines`, a chain that is whole, fails to reach `anchor`.
-fn anchor_break(lines: &[ChainedAuditEntry], anchor: &AuditAnchor) -> Option<(u64, String)> {
-    let newest = lines
-        .iter()
-        .filter(|line| line.chain.is_some())
-        .map(|line| line.seq)
-        .max()
-        .unwrap_or(0);
-    if newest < anchor.seq {
-        return Some((
-            newest + 1,
-            format!(
-                "{ANCHOR_MISMATCH}: the chain ends at line {newest}, behind the anchored head at line {}; lines {} to {} are lost",
-                anchor.seq,
-                newest + 1,
-                anchor.seq
-            ),
-        ));
-    }
-    match lines.iter().find(|line| line.seq == anchor.seq) {
-        Some(line) if line.chain.as_deref() == Some(anchor.chain.as_str()) => None,
-        _ => Some((
-            anchor.seq,
-            format!(
-                "{ANCHOR_MISMATCH}: line {} is not the line that was anchored",
-                anchor.seq
-            ),
-        )),
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_audit_chain__verify_audit_chain(
+            crate::nm_bridge::to(lines),
+            crate::nm_bridge::to(&anchor),
+        )
+    }))
 }
 
 #[cfg(test)]

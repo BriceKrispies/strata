@@ -15,3 +15,6 @@ pub mod invariants;
 pub mod lean;
 pub mod lean_diff;
 pub mod obligations;
+
+// The bridge to the crate's Noema emission (noema/core/swap.py).
+mod nm_bridge;

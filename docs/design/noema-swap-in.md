@@ -376,3 +376,90 @@ not change.
 - **Struct results that hold borrows** (`TemplateEntry<'a>`, `Declared<'a>`) are the next
   capability: resolve each reference field of the emitted record as a leaf (`templates::list`
   would swap; `summary::declared` is called by Rust that stays).
+
+## Findings of the other pure crates (WG-7260)
+
+`swap.py <crate> [--check]` now swaps every translated pure crate. `CRATES` gives each its crate
+directory, Noema module prefix and emitted-crate prefix: kernel `nmk`, projections `nmj`, protocol
+`nmp`, storage-api `nma`, substrate `nms`, verification `nmv`. Each emission is committed under
+`noema/generated/rust/<crate>/`, each crate has its own `src/nm_bridge.rs`, and the root manifest's
+generated profile block (opt-level 0, no debug information) lists the emitted crates of all six.
+`noema/core/<crate>/pre-swap-rev` records each crate's pre-swap revision (`1be53f1` for the five new
+ones), so the skeleton still reads the Rust it was generated from.
+
+- **Dependency crates.** A crate's translation reads the kernel (and storage-api or substrate where
+  the crate uses them) as dependency modules (rule *dependency-crate*). The plan counts the holes of
+  the dependency's translation that a definition reaches, and names a dependency's type by its own
+  crate path (`strata_kernel::world::World`, `strata_model_core::...`). A conversion at a crate's
+  bridge goes between the Rust type, the kernel's included, and the crate's own emitted type. The
+  emission includes the dependency's definitions again (the substrate emission holds the kernel
+  definitions it reaches): two emissions cannot share crates. This is a known Noema limitation,
+  noted and not solved.
+- **Counts** (public functions and methods; kernel unchanged at 208 of 578):
+
+  | crate | swapped | kept Rust |
+  | --- | --- | --- |
+  | projections | 5 of 20 | called by Rust that stays 14, borrowed result 1 |
+  | protocol | 3 of 11 | reaches a hole 8 (the logger's clock and stdout, `ws::parse_client`'s serde position) |
+  | storage-api | 16 of 117 | called by Rust that stays 82, foreign trait 11, type 4, reaches a hole 3 (randomness, `Counts::of`), borrowed result 1 |
+  | substrate | 47 of 109 | called by Rust that stays 37, generic 10, type 6, foreign trait 5, reaches a hole 2 (`from_json` of a generic bundle), held 1, borrowed result 1 |
+  | verification | 12 of 46 | called by Rust that stays 13, type 9, generic 8, borrowed result 2, foreign trait 1, held 1 |
+
+- **Defect: rule *boundary-at-the-edge* did not see Rust the translation refused.** The call graph
+  had edges only between definitions, and a refused function is no definition. A refused function
+  holds a `Connection`, a `dyn Store` or a one-argument result alias, and it stays Rust. So its
+  calls of swapped functions were invisible. `ProjectionDb::build_step` and `apply_event` call the
+  swapped `Shape::row` once a row, and each call converted the whole shape. `projections_slow` went
+  from 20.2 s to 94.9 s, past the 90 s cap for one binary. The skeleton now resolves the calls of
+  every refused function and method of the crate (`rust_callers`), and the plan keeps what they call
+  in Rust (`called-by-rust`, reason "`<path>` stays Rust (the translation refused it) and calls it").
+  The test is `what_refused_rust_calls_stays_rust`. Projections, storage-api and verification were
+  re-swapped from the pre-swap source, so far fewer of their functions swap (they had 17, 83 and 15).
+  These crates are a pure core under an I/O shell, and the shell calls the core directly, so the rule
+  keeps most of the core in Rust. Swapping more of it means translating the shell's logic away from
+  its effects, or deciding (owner) that a crossing per call is acceptable for small values.
+- **A stale hold is now refused** when the rule already keeps the function in Rust. Three
+  verification holds were dropped this way: `lean::kernel_output`, `drt::parse_cases` and
+  `lean::compare_outputs`. Their findings stand (below).
+- **Held (STOPGAP, `held.json`)**:
+  - substrate `product::ProductBundle::from_json`: overflows the 2 MiB test-thread stack. 13 of 49
+    `substrate_it` staged-upgrade tests abort. `std.json` reads an object's members by non-tail
+    recursion; the unoptimised frames are about 6 KB, so 348 frames reach 2 MiB.
+  - verification `lean::outcome_lines`: fails with `alloc.total` (4 GiB) after about 25 s on the
+    committed correspondence fixtures. It joins lines by appending to an immutable text, which is
+    quadratic, and it pushes into an array held in a live state tuple, which copies it at every
+    push.
+- **Translation defects found by the swapped tests, fixed in the `.nl`**, with a check where one
+  was missing:
+  - storage-api `conformance::spec_cases` exceeded `alloc.total`: a per-character fold built every
+    line of the specification. It now scans bytes and slices only the section line.
+  - verification `lean_diff::lean_intents` and `lean_error_names` failed with "str.slice: not on
+    character boundaries": they took a text's last byte as a one-byte text. They now use
+    `std.str.ends_with`. `check.py` refuses `strSlice(S, len-1, 1)` (test
+    `test_a_text_s_last_byte_taken_as_a_text_is_refused`).
+  - verification `lean::expand_fills` exceeded `alloc.total` by appending texts in a fold. It now
+    accumulates bytes.
+- **Generator defects fixed while generalising** (skeleton tests in `bridge.rs`):
+  - the plan followed method-name edges out of a dependency's definitions into the crate's
+    (`a_dependency_does_not_call_the_crate_and_its_holes_count`);
+  - an `arrow(..)` Noema type did not parse;
+  - a reaches-hole reason named every hole instead of those reached;
+  - the cleanup moved a `use` that only tests needed behind `#[cfg(test)]`, and refused by name a
+    dead item that tests still use.
+- **Purity.** Only the kernel has a purity requirement (KRN-012). `purity.rs` already tested the
+  substrate's dependency list without a requirement behind it. That list now admits `nms_app`,
+  `nms_rt` and `uuid`, and a new test scans the substrate's emitted crates like the kernel's. No
+  requirement text changed. The other crates are not required pure (storage-api, projections and
+  protocol hold effects by design), and their emissions are not scanned.
+- **Noema findings** (not fixed here):
+  - the emitted code compares unsigned values with `< 0`, so rustc warns `unused_comparisons` in
+    `nmv_*` (the cleanup reads only the crate's own warnings);
+  - quadratic text appends and pushes inside a live tuple (the holds above);
+  - `std.json`'s recursion depth;
+  - the kernel's own swap costs time in its callers. `projections_slow`'s commit-path test takes
+    45 s, against 19 s at `1be53f1` (the kernel's 189-function swap). The time is spent in
+    `query_plan::stat_key`, which the borrowed-and-generic swap freed (canonical JSON through the
+    emission), and in the kernel bridge's `Resolve`. None of it is in the projections swap. The
+    binary takes 49.7 s, under the cap. The verification lib test
+    `the_generator_places_schema_changes_the_kernel_reads` takes about 98 s at the pre-swap
+    revision of these crates too, in kernel conversions.

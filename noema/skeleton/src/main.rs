@@ -65,6 +65,9 @@ struct Args {
     /// `--pre-swap-rev REV`: the revision whose source of the crate is read, for a crate the swap
     /// has rewritten (see `swapped_crate`).
     pre_swap_rev: Option<String>,
+    /// `--emit-prefix nmk`: the prefix of the crate's emitted crates (`nmk_app`, `nmk_rt`; the
+    /// planted emission's `nmkp_app`, ..), one per swapped crate (`noema/core/swap.py`'s table).
+    emit_prefix: Option<String>,
 }
 
 /// `strata-nl-skeleton --remove-items FILE LINE..`: removes from FILE, in place, the items whose name
@@ -97,6 +100,7 @@ fn parse_args() -> Args {
     let mut with_crates = Vec::new();
     let (mut bridge_plan, mut bridge_generate, mut emitted, mut bridge_rs, mut rewrite_into, mut nl_dir) = (None, None, None, None, None, None);
     let mut pre_swap_rev = None;
+    let mut emit_prefix = None;
     let mut it = std::env::args().skip(1);
     while let Some(a) = it.next() {
         let mut val = || it.next().unwrap_or_else(|| die(&format!("{a} needs a value")));
@@ -114,6 +118,7 @@ fn parse_args() -> Args {
             "--rewrite-into" => rewrite_into = Some(PathBuf::from(val())),
             "--nl-dir" => nl_dir = Some(PathBuf::from(val())),
             "--pre-swap-rev" => pre_swap_rev = Some(val()),
+            "--emit-prefix" => emit_prefix = Some(val()),
             "--with-module" => {
                 let v = val();
                 let (path, file) = v.split_once('=').unwrap_or_else(|| die("--with-module takes CRATE::MODULE=FILE[@DEPENDENCY]"));
@@ -158,6 +163,7 @@ fn parse_args() -> Args {
         rewrite_into,
         nl_dir,
         pre_swap_rev,
+        emit_prefix,
     }
 }
 
@@ -1417,6 +1423,29 @@ struct Def {
     /// A trait declared elsewhere (`Ord`, `Display`, the rule language's `Env`) is called by Rust the
     /// call graph does not read: std's collections and formatting, another crate's evaluator.
     trait_own: bool,
+}
+
+/// What the call graph reads of a caller: a definition, or Rust that is none (a refused function).
+struct Caller {
+    id: String,
+    module: String,
+    owner: Option<String>,
+    rust_name: String,
+    rust_params: Vec<String>,
+    rust_param_tys: Vec<String>,
+}
+
+impl Caller {
+    fn of(d: &Def) -> Caller {
+        Caller {
+            id: d.id.clone(),
+            module: d.module.clone(),
+            owner: d.owner.clone(),
+            rust_name: d.rust_name.clone(),
+            rust_params: d.rust_params.clone(),
+            rust_param_tys: d.rust_param_tys.clone(),
+        }
+    }
 }
 
 fn rust_param_tys(sig: &syn::Signature) -> Vec<String> {
@@ -3089,8 +3118,9 @@ fn main() {
     // Refused items a definition calls: it cannot be filled faithfully until they are translated.
     let refused_ids: BTreeSet<String> = refusals.iter().map(|r| r.item.clone()).collect();
     let mut blocked_by: Vec<BTreeSet<String>> = vec![BTreeSet::new(); defs.len()];
-    for (i, d) in defs.iter().enumerate() {
-        let Some(body) = &d.body else { continue };
+    // The definitions a body calls, and the refused items it calls (rule boundary-at-the-edge reads
+    // the same resolution for Rust that is no definition: a refused function that stays Rust).
+    let resolve = |d: &Caller, body: &syn::Block| -> (BTreeSet<usize>, BTreeSet<String>) {
         let dmod = d.id[..d.id.len() - d.rust_name.len() - 1].to_string();
         let dmod = match &d.owner {
             Some(o) => dmod.strip_suffix(&format!(".{o}")).unwrap_or(&dmod).to_string(),
@@ -3099,6 +3129,7 @@ fn main() {
         let mut calls = Calls::default();
         calls.visit_block(body);
         let mut out = BTreeSet::new();
+        let mut blocked = BTreeSet::new();
         for p in &calls.paths {
             let last = p.last().unwrap();
             // A local (or parameter) of that name read as a value: not an edge. Found by the
@@ -3130,12 +3161,12 @@ fn main() {
                     continue;
                 }
                 if refused_ids.contains(&want) {
-                    blocked_by[i].insert(want);
+                    blocked.insert(want);
                     continue;
                 }
                 let owned = format!("{dmod}.{owner}.{last}");
                 if refused_ids.contains(&owned) {
-                    blocked_by[i].insert(owned);
+                    blocked.insert(owned);
                     continue;
                 }
             } else if let Some(j) = ctx
@@ -3149,7 +3180,7 @@ fn main() {
                 out.insert(*j);
                 continue;
             } else if !by_name.contains_key(last) && refused_ids.contains(&format!("{dmod}.{last}")) {
-                blocked_by[i].insert(format!("{dmod}.{last}"));
+                blocked.insert(format!("{dmod}.{last}"));
                 continue;
             }
             if let Some(v) = by_name.get(last) {
@@ -3175,7 +3206,7 @@ fn main() {
                 }
                 let owned = format!("{dmod}.{ty}.{mname}");
                 if refused_ids.contains(&owned) {
-                    blocked_by[i].insert(owned);
+                    blocked.insert(owned);
                     continue;
                 }
             }
@@ -3191,8 +3222,60 @@ fn main() {
                 out.extend(v.iter().copied());
             }
         }
+        (out, blocked)
+    };
+    for (i, d) in defs.iter().enumerate() {
+        let Some(body) = &d.body else { continue };
+        let (mut out, blocked) = resolve(&Caller::of(d), body);
+        blocked_by[i] = blocked;
         out.remove(&i);
         edges[i] = out.into_iter().collect();
+    }
+    // Rust that is no definition (a function or method the translation refused: a `dyn` store, a
+    // connection, a result alias) stays Rust, and rule boundary-at-the-edge must see what it calls.
+    // Found by the projections swap: `ProjectionDb::build_step` (refused: it holds a `Connection`)
+    // calls `Shape::row` once a row, and the swap converted the whole shape at every call.
+    let as_def: BTreeSet<(String, Option<String>, String)> = defs.iter().map(|d| (d.module.clone(), d.owner.clone(), d.rust_name.clone())).collect();
+    let mut rust_callers: Vec<(String, Vec<usize>)> = vec![];
+    for m in modules.iter().filter(|m| ctx.foreign_of(&m.rust_path).is_none() && !m.file.starts_with("../")) {
+        let mid = ctx.module_id(&m.rust_path);
+        let mut fns: Vec<(Option<String>, &syn::Signature, &syn::Block)> = vec![];
+        for it in &m.items {
+            match it {
+                syn::Item::Fn(f) => fns.push((None, &f.sig, &f.block)),
+                syn::Item::Impl(im) => {
+                    let syn::Type::Path(tp) = &*im.self_ty else { continue };
+                    let Some(owner) = tp.path.segments.last().map(|s| s.ident.to_string()) else { continue };
+                    for ii in &im.items {
+                        if let syn::ImplItem::Fn(f) = ii {
+                            if !is_cfg_test(&f.attrs) {
+                                fns.push((Some(owner.clone()), &f.sig, &f.block));
+                            }
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        for (owner, sig, block) in fns {
+            let name = sig.ident.to_string();
+            if as_def.contains(&(m.rust_path.clone(), owner.clone(), name.clone())) {
+                continue;
+            }
+            let id = match &owner {
+                Some(o) => format!("{mid}.{o}.{name}"),
+                None => format!("{mid}.{name}"),
+            };
+            let caller = Caller { id, module: m.rust_path.clone(), owner: owner.clone(), rust_name: name.clone(), rust_params: rust_param_names(sig), rust_param_tys: rust_param_tys(sig) };
+            let (out, _) = resolve(&caller, block);
+            if !out.is_empty() {
+                let rust = match &owner {
+                    Some(o) => format!("{}::{o}::{name}", m.rust_path),
+                    None => format!("{}::{name}", m.rust_path),
+                };
+                rust_callers.push((rust, out.into_iter().collect()));
+            }
+        }
     }
     // A caller of a lens accessor also writes back through it: it depends on `<id>.put` too.
     for i in 0..defs.len() {
@@ -3642,7 +3725,7 @@ fn main() {
 
 
     if args.bridge_plan.is_some() || args.bridge_generate.is_some() {
-        run_bridge(&args, &defs, &edges, &modules, &ctx, &spec_files_for_debug);
+        run_bridge(&args, &defs, &edges, &rust_callers, &modules, &ctx, &spec_files_for_debug);
     }
     if let Some(dir) = &args.instrument {
         let ids: BTreeMap<(String, usize), String> =
@@ -3660,18 +3743,33 @@ fn main() {
 }
 
 /// `--bridge-plan` and `--bridge-generate` (module bridge).
-fn run_bridge(args: &Args, defs: &[Def], edges: &[Vec<usize>], modules: &[Module], ctx: &Ctx, spec_files: &[(String, String)]) {
+fn run_bridge(args: &Args, defs: &[Def], edges: &[Vec<usize>], rust_callers: &[(String, Vec<usize>)], modules: &[Module], ctx: &Ctx, spec_files: &[(String, String)]) {
     let nl_dir = args.nl_dir.clone().unwrap_or_else(|| die("--nl-dir is required with the bridge"));
     let mut nl_files: Vec<PathBuf> = fs::read_dir(&nl_dir)
         .map(|rd| rd.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x == "nl")).collect())
         .unwrap_or_default();
     nl_files.sort();
     let crate_texts: Vec<String> = nl_files.iter().map(|f| fs::read_to_string(f).unwrap_or_default()).collect();
+    // The dependency crates' translations (rule dependency-crate): their types convert at this crate's
+    // bridge (a kernel type the crate's functions take), and their definitions are emitted again with
+    // the crate's, so a hole of theirs that the crate reaches keeps the crate's function in Rust.
+    let mut dep_texts: Vec<String> = vec![];
+    for w in &args.with_crates {
+        let mut files: Vec<PathBuf> = fs::read_dir(&w.nl_dir)
+            .map(|rd| rd.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x == "nl")).collect())
+            .unwrap_or_else(|e| die(&format!("cannot read the dependency's translation {}: {e}", w.nl_dir.display())));
+        files.sort();
+        dep_texts.extend(files.iter().map(|f| fs::read_to_string(f).unwrap_or_default()));
+    }
     let mut all_texts: Vec<String> = spec_files.iter().map(|(_, t)| t.clone()).collect();
+    all_texts.extend(dep_texts.iter().cloned());
     all_texts.extend(crate_texts.iter().cloned());
     let nl = bridge::nl_decls(&all_texts);
     let core = args.crate_dir.parent().map(|p| p.join("model-core/src")).unwrap_or_default();
-    let rust = bridge::rust_decls(&core, modules, &|m: &str| ctx.module_id(m));
+    let foreign: BTreeSet<String> = args.with_crates.iter().map(|w| w.name.clone()).collect();
+    let rust = bridge::rust_decls(&core, modules, &|m: &str| ctx.module_id(m), &foreign);
+    let names = bridge::Names::of(args.emit_prefix.as_deref().unwrap_or_else(|| die("--emit-prefix is required with the bridge (the crate's emitted-crate prefix, e.g. nmk)")));
+    let label = nl_dir.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
     // The crate's non-generic type aliases (rule alias-expanded), by name.
     let aliases: BTreeMap<String, syn::Type> =
         ctx.aliases.iter().filter_map(|(n, v)| (v.len() == 1 && v[0].1.is_empty()).then(|| (n.clone(), v[0].2.clone()))).collect();
@@ -3702,7 +3800,7 @@ fn run_bridge(args: &Args, defs: &[Def], edges: &[Vec<usize>], modules: &[Module
         Err(_) => BTreeMap::new(),
     };
     if let Some(out) = &args.bridge_plan {
-        let plan = bridge::plan(&bridge::PlanInput { defs, edges, prefix: &args.prefix, nl: &nl, rust: &rust, aliases: &aliases, nl_texts: &crate_texts, planted: &planted, held: &held })
+        let plan = bridge::plan(&bridge::PlanInput { defs, edges, rust_callers, prefix: &args.prefix, nl: &nl, rust: &rust, aliases: &aliases, nl_texts: &crate_texts, dep_texts: &dep_texts, planted: &planted, held: &held })
             .unwrap_or_else(|e| die(&format!("bridge plan refused:\n{e}")));
         fs::write(out, serde_json::to_string_pretty(&plan).unwrap() + "\n").unwrap();
         eprintln!("bridge plan: {} exports, {} public functions stay Rust", plan.exports.len(), plan.kept.len());
@@ -3734,9 +3832,9 @@ fn run_bridge(args: &Args, defs: &[Def], edges: &[Vec<usize>], modules: &[Module
         // The planted emission (`<emitted>/planted`) exports the swapped functions that reach a planted definition.
         let planted_exports: Vec<bridge::Export> = exports.iter().filter(|e| e.planted.is_some()).cloned().collect();
         let planted_read = (!planted_exports.is_empty()).then(|| read(&dir.join("planted")));
-        let main_em = bridge::Emission { app: bridge::APP, rt: bridge::RT, exports: &exports, interface: &interface, emitted: &emitted };
-        let planted_em = planted_read.as_ref().map(|(i, e)| bridge::Emission { app: bridge::PLANTED_APP, rt: bridge::PLANTED_RT, exports: &planted_exports, interface: i, emitted: e });
-        let text = bridge::generate(&bridge::GenInput { nl: &nl, rust: &rust, aliases: &aliases, main: main_em, planted: planted_em })
+        let main_em = bridge::Emission { app: &names.app, rt: &names.rt, exports: &exports, interface: &interface, emitted: &emitted };
+        let planted_em = planted_read.as_ref().map(|(i, e)| bridge::Emission { app: &names.planted_app, rt: &names.planted_rt, exports: &planted_exports, interface: i, emitted: e });
+        let text = bridge::generate(&bridge::GenInput { label: &label, nl: &nl, rust: &rust, aliases: &aliases, main: main_em, planted: planted_em })
             .unwrap_or_else(|e| die(&format!("bridge: {e}")));
         fs::write(args.bridge_rs.clone().unwrap_or_else(|| die("--bridge-rs is required")), text).unwrap();
         let into = args.rewrite_into.clone().unwrap_or_else(|| die("--rewrite-into is required"));
@@ -3748,7 +3846,7 @@ fn run_bridge(args: &Args, defs: &[Def], edges: &[Vec<usize>], modules: &[Module
         }
         for (file, fns) in by_file {
             let text = fs::read_to_string(args.crate_dir.join(&file)).unwrap();
-            let new = bridge::rewrite_file(&text, &fns).unwrap_or_else(|e| die(&format!("{file}: {e}")));
+            let new = bridge::rewrite_file(&text, &fns, &names).unwrap_or_else(|e| die(&format!("{file}: {e}")));
             let target = into.join(&file);
             fs::create_dir_all(target.parent().unwrap()).unwrap();
             fs::write(target, new).unwrap();
@@ -4013,6 +4111,7 @@ mod swap_tests {
             rewrite_into: None,
             nl_dir: None,
             pre_swap_rev: None,
+            emit_prefix: None,
         }
     }
 

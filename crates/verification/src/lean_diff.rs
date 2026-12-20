@@ -2239,255 +2239,48 @@ fn between_pages(rng: &mut Lcg, tenant: u64, filled_name: &str, start: i64) -> O
     }
 }
 
-/// The queries the pair index serves, which share the pair (field 1, field 2): dropping all of them
-/// drops the pair's rows, and defining one again builds them in that commit.
-const PAIR_QUERIES: [&str; 3] = ["q_pair", "q_in_pair", "q_in_pair_desc"];
-
 /// Store differential only (the model's queries are fixed): the pair queries dropped and defined again
 /// around writes, then read a page at a time.
-pub fn with_query_changes(seed: u64, mut ops: Scenario) -> Scenario {
-    let mut rng = Lcg(seed ^ 0x7175_6572_795f_6466);
-    if rng.below(3) != 0 {
-        return ops;
-    }
-    let owner = |kind: OpKind| Op {
-        hop: None,
-        tenant: 1,
-        principal: Caller::User(100),
-        object: 1,
-        kind,
-    };
-    let schema = |changes: Vec<String>| OpKind::Schema(None, true, changes);
-    let mut added = Vec::new();
-    let dropped: Vec<&str> = if rng.below(3) != 0 {
-        PAIR_QUERIES.to_vec()
-    } else {
-        vec![rng.pick(&PAIR_QUERIES)]
-    };
-    added.push(owner(schema(
-        dropped
-            .iter()
-            .map(|q| format!("remove-query {q}"))
-            .collect(),
-    )));
-    added.push(owner(OpKind::ReadQuery(
-        dropped[0].to_string(),
-        vec![format!("name=s:{}", word(&mut rng))],
-    )));
-    let w = word(&mut rng);
-    for _ in 0..1 + rng.below(4) {
-        let rank = match rng.below(5) {
-            0 => "n".to_string(),
-            _ => format!("i:{}", rng.below(8)),
-        };
-        added.push(owner(OpKind::Create(vec![
-            (1, format!("s:{w}")),
-            (2, rank),
-        ])));
-    }
-    if rng.below(2) == 0 {
-        added.push(owner(OpKind::Patch(
-            1 + rng.below(8),
-            None,
-            vec![(2, "i:3".to_string())],
-        )));
-    }
-    added.push(owner(schema(
-        dropped
-            .iter()
-            .map(|q| format!("define-query {q}"))
-            .collect(),
-    )));
-    let (q, arg) = if dropped.contains(&"q_pair") {
-        ("q_pair", format!("name=s:{w}"))
-    } else if dropped.contains(&"q_in_pair") {
-        ("q_in_pair", format!("names=l:s:{w},s:{}", word(&mut rng)))
-    } else {
-        ("q_in_pair_desc", format!("names=l:s:{w}"))
-    };
-    for i in 0..2 + rng.below(3) {
-        let mut args = vec![arg.clone(), format!("page={}", 1 + rng.below(3))];
-        if i > 0 {
-            args.push("cursor=next".to_string());
-        }
-        added.push(owner(OpKind::ReadQuery(q.to_string(), args)));
-    }
-    added.push(owner(OpKind::Plan(q.to_string())));
-    let at = ops.len() / 2 + rng.below(ops.len() as u64 / 2 + 1) as usize;
-    ops.splice(at..at, added);
-    ops
+pub fn with_query_changes(seed: u64, ops: Scenario) -> Scenario {
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmv_app::nm_export_lean_diff__with_query_changes(
+            crate::nm_bridge::to(&seed),
+            crate::nm_bridge::to(&ops),
+        )
+    }))
 }
 
 /// Store differential only: a fill, then a run of reads of a range or pair query over it a page at a
 /// time, with a commit between most two pages on the record the cursor is on (`@`): its order field
 /// moved across the cursor or to an `i64` end or `null`, its pair field changed, or the record deleted.
 /// A resume that reads the cursor's record instead of the position the cursor holds goes astray.
-pub fn with_cursor_moves(seed: u64, mut ops: Scenario) -> Scenario {
-    let mut rng = Lcg(seed ^ 0x6375_7273_6f72_5f6d);
-    if rng.below(4) == 0 {
-        return ops;
-    }
-    let name = if rng.below(4) == 0 {
-        rng.pick(&LONG_NAMES).to_string()
-    } else {
-        format!("s:{}", word(&mut rng))
-    };
-    let n = if rng.below(8) == 0 {
-        199 + rng.below(3)
-    } else {
-        4 + rng.below(30)
-    };
-    let start = rng.below(10) as i64;
-    let step: i64 = if rng.below(2) == 0 { 1 } else { -1 };
-    let (low, high) = if step == 1 {
-        (start, start + n as i64 - 1)
-    } else {
-        (start - n as i64 + 1, start)
-    };
-    let owner = |kind: OpKind| Op {
-        hop: None,
-        tenant: 1,
-        principal: Caller::User(100),
-        object: 1,
-        kind,
-    };
-    let mut added = vec![owner(OpKind::Fill(
-        n,
-        vec![
-            format!("1={name}"),
-            format!("2=seq:{start}:{step}"),
-            "3=b:1".to_string(),
-        ],
-    ))];
-    let (query, mut args) = match rng.below(8) {
-        // The record index of the name, in id order.
-        6 => ("q_name", vec![format!("name={name}")]),
-        7 => (
-            "q_inp",
-            vec![format!("names=l:{name},s:{}", word(&mut rng))],
-        ),
-        0 => (
-            "q_range",
-            vec![
-                format!("lo=i:{}", low + rng.below(3) as i64 - 1),
-                format!("hi=i:{}", high + rng.below(3) as i64 - 1),
-            ],
-        ),
-        1 => ("q_high", Vec::new()),
-        2 => ("q_pair", vec![format!("name={name}")]),
-        3 => (
-            "q_in_pair",
-            vec![format!("names=l:{name},s:{}", word(&mut rng))],
-        ),
-        4 => ("q_in_pair_desc", vec![format!("names=l:{name}")]),
-        _ => (
-            "q_in_rank",
-            vec![format!(
-                "ranks=l:i:{},i:{},i:{}",
-                low + rng.below(n) as i64,
-                low + rng.below(n) as i64,
-                high
-            )],
-        ),
-    };
-    args.push(format!("page={}", [1, 2, 3, 3, 50][rng.below(5) as usize]));
-    for i in 0..3 + rng.below(6) {
-        let mut args = args.clone();
-        if i > 0 {
-            args.push("cursor=next".to_string());
-            if rng.below(4) != 0 {
-                let cursor = CURSOR_RECORD;
-                added.push(owner(match rng.below(10) {
-                    0 => OpKind::Delete(cursor, None),
-                    1 => OpKind::Patch(cursor, None, vec![(1, format!("s:{}", word(&mut rng)))]),
-                    2 => OpKind::Patch(cursor, None, vec![(2, "n".to_string())]),
-                    3 => OpKind::Patch(
-                        cursor,
-                        None,
-                        vec![(2, format!("i:{}", rng.pick(&[i64::MIN, i64::MAX])))],
-                    ),
-                    _ => OpKind::Patch(
-                        cursor,
-                        None,
-                        vec![(2, format!("i:{}", low + rng.below(n + 6) as i64 - 3))],
-                    ),
-                }));
-            }
-        }
-        added.push(owner(OpKind::ReadQuery(query.to_string(), args)));
-    }
-    let at = ops.len() / 2 + rng.below(ops.len() as u64 / 2 + 1) as usize;
-    ops.splice(at..at, added);
-    ops
+pub fn with_cursor_moves(seed: u64, ops: Scenario) -> Scenario {
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmv_app::nm_export_lean_diff__with_cursor_moves(
+            crate::nm_bridge::to(&seed),
+            crate::nm_bridge::to(&ops),
+        )
+    }))
 }
 
 /// Store differential only: `q_mine_agg` (the reader's own items, with aggregates) defined, then its
 /// aggregates by several readers. Its filter names the reader, so the aggregate's first Needs cannot
 /// name the records and the kernel asks for them: the follow-up round of the store's aggregate loop.
-pub fn with_mine_aggregates(seed: u64, mut ops: Scenario) -> Scenario {
-    let mut rng = Lcg(seed ^ 0x6d69_6e65_5f61_6767);
-    if rng.below(3) == 0 {
-        return ops;
-    }
-    let owner = |kind: OpKind| Op {
-        hop: None,
-        tenant: 1,
-        principal: Caller::User(100),
-        object: 1,
-        kind,
-    };
-    let mut added = vec![owner(OpKind::Schema(
-        None,
-        true,
-        vec!["define-query q_mine_agg".to_string()],
-    ))];
-    for _ in 0..2 + rng.below(5) {
-        let aggregate = rng.pick(&[
-            "count",
-            "bounded_count",
-            "sum_rank",
-            "min_rank",
-            "max_rank",
-            "top_rank",
-            "count_by_flag",
-        ]);
-        let mut args = Vec::new();
-        if rng.below(4) == 0 {
-            args.push("filter.3=b:1".to_string());
-        }
-        added.push(Op {
-            hop: None,
-            tenant: 1,
-            principal: read_caller(&mut rng, 100),
-            object: 1,
-            kind: OpKind::ReadAggregate("q_mine_agg".to_string(), aggregate.to_string(), args),
-        });
-        if rng.below(3) == 0 {
-            added.push(Op {
-                hop: None,
-                tenant: 1,
-                principal: Caller::User(100 + rng.below(3)),
-                object: 1,
-                kind: OpKind::Create(vec![
-                    (1, format!("s:{}", word(&mut rng))),
-                    (2, format!("i:{}", rng.below(9))),
-                    (3, "b:1".to_string()),
-                ]),
-            });
-        }
-    }
-    let at = ops.len() / 2 + rng.below(ops.len() as u64 / 2 + 1) as usize;
-    ops.splice(at..at, added);
-    ops
+pub fn with_mine_aggregates(seed: u64, ops: Scenario) -> Scenario {
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmv_app::nm_export_lean_diff__with_mine_aggregates(
+            crate::nm_bridge::to(&seed),
+            crate::nm_bridge::to(&ops),
+        )
+    }))
 }
 
 /// [`generate_reads`] with the store-only lines: [`with_query_changes`], [`with_cursor_moves`] and
 /// [`with_mine_aggregates`]. The scenarios of the store differential.
 pub fn generate_store_reads(seed: u64) -> Scenario {
-    with_mine_aggregates(
-        seed,
-        with_cursor_moves(seed, with_query_changes(seed, generate_reads(seed))),
-    )
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmv_app::nm_export_lean_diff__generate_store_reads(crate::nm_bridge::to(&seed))
+    }))
 }
 
 /// Fills of several words whose ranks repeat across whole fills, then a run of reads of an `in`
@@ -4014,41 +3807,9 @@ pub fn case_seed(base: u64, index: usize) -> u64 {
 /// `match rest with` that follows the `op <tenant> <principal>` prefix. Errors when an arm cannot
 /// be read, so a new arm in an unfamiliar form cannot slip past unexercised.
 pub fn lean_intents(main_source: &str) -> Result<Vec<String>, String> {
-    let start = main_source
-        .find("def parseOp")
-        .ok_or("Main.lean has no parseOp")?;
-    let body = &main_source[start..];
-    let body = &body[body
-        .find("match rest with")
-        .ok_or("parseOp has no `match rest with`")?..];
-    let mut kinds: Vec<String> = Vec::new();
-    for line in body.lines().skip(1) {
-        let line = line.trim();
-        if line.starts_with("def ") {
-            break;
-        }
-        let Some(arm) = line.strip_prefix('|') else {
-            continue;
-        };
-        let arm = arm.trim_start();
-        if arm.starts_with('_') {
-            break;
-        }
-        let word = arm
-            .strip_prefix('[')
-            .unwrap_or(arm)
-            .strip_prefix('"')
-            .and_then(|rest| rest.split_once('"'))
-            .map(|(word, _)| word.to_string())
-            .ok_or_else(|| format!("cannot read the intent of this parseOp arm: {line}"))?;
-        if !kinds.contains(&word) {
-            kinds.push(word);
-        }
-    }
-    if kinds.is_empty() {
-        return Err("no intent arms found in parseOp".into());
-    }
-    Ok(kinds)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmv_app::nm_export_lean_diff__lean_intents(crate::nm_bridge::to(main_source))
+    }))
 }
 
 /// One scenario's output per entry, from its `scenario` line to its `end` line.

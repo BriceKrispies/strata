@@ -17,6 +17,13 @@ strata-kernel.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 getrandom.workspace = true
+# The crate's Noema-emitted code (noema/core/swap.py storage_api) and the bridge's needs: the
+# swapped functions convert to and from its types (src/nm_bridge.rs), the kernel's and the
+# model's types they take among them. uuid only names `uuid::Uuid`.
+nma_app = { path = "../../noema/generated/rust/storage_api/nma_app" }
+nma_rt = { path = "../../noema/generated/rust/storage_api/nma_rt" }
+strata-model-core.workspace = true
+uuid.workspace = true
 # The read differential's scenario runner, for the conformance suite only.
 strata-verification = { workspace = true, optional = true }
 # Reads the conformance table from the specification, for the suite only.

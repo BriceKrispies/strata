@@ -1,0 +1,61 @@
+# emitted by noema-emit-app (WG-6776); rewritten by every emission
+[package]
+name = "nms_app"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nms_rt = { path = "../nms_rt" }
+nms_std = { path = "../nms_std" }
+nms_std_array = { path = "../nms_std_array" }
+nms_std_char_cyc_1 = { path = "../nms_std_char_cyc_1" }
+nms_std_char_cyc_2 = { path = "../nms_std_char_cyc_2" }
+nms_std_char_cyc_3 = { path = "../nms_std_char_cyc_3" }
+nms_std_char_cyc_4 = { path = "../nms_std_char_cyc_4" }
+nms_std_char_cyc_5 = { path = "../nms_std_char_cyc_5" }
+nms_std_cmp = { path = "../nms_std_cmp" }
+nms_std_crypto = { path = "../nms_std_crypto" }
+nms_std_eq = { path = "../nms_std_eq" }
+nms_std_f64 = { path = "../nms_std_f64" }
+nms_std_int = { path = "../nms_std_int" }
+nms_std_json = { path = "../nms_std_json" }
+nms_std_set = { path = "../nms_std_set" }
+nms_std_utf8 = { path = "../nms_std_utf8" }
+nms_strata_kernel_agents = { path = "../nms_strata_kernel_agents" }
+nms_strata_kernel_aggregates = { path = "../nms_strata_kernel_aggregates" }
+nms_strata_kernel_approvals = { path = "../nms_strata_kernel_approvals" }
+nms_strata_kernel_automation = { path = "../nms_strata_kernel_automation" }
+nms_strata_kernel_canon = { path = "../nms_strata_kernel_canon" }
+nms_strata_kernel_debug_cyc = { path = "../nms_strata_kernel_debug_cyc" }
+nms_strata_kernel_declared_types = { path = "../nms_strata_kernel_declared_types" }
+nms_strata_kernel_definitions = { path = "../nms_strata_kernel_definitions" }
+nms_strata_kernel_expr_cyc = { path = "../nms_strata_kernel_expr_cyc" }
+nms_strata_kernel_holds = { path = "../nms_strata_kernel_holds" }
+nms_strata_kernel_intent = { path = "../nms_strata_kernel_intent" }
+nms_strata_kernel_json = { path = "../nms_strata_kernel_json" }
+nms_strata_kernel_ledger = { path = "../nms_strata_kernel_ledger" }
+nms_strata_kernel_ledger_policy = { path = "../nms_strata_kernel_ledger_policy" }
+nms_strata_kernel_limits = { path = "../nms_strata_kernel_limits" }
+nms_strata_kernel_model = { path = "../nms_strata_kernel_model" }
+nms_strata_kernel_products = { path = "../nms_strata_kernel_products" }
+nms_strata_kernel_read = { path = "../nms_strata_kernel_read" }
+nms_strata_kernel_schema = { path = "../nms_strata_kernel_schema" }
+nms_strata_kernel_scoped = { path = "../nms_strata_kernel_scoped" }
+nms_strata_kernel_segment_flow = { path = "../nms_strata_kernel_segment_flow" }
+nms_strata_kernel_segments = { path = "../nms_strata_kernel_segments" }
+nms_strata_kernel_settings = { path = "../nms_strata_kernel_settings" }
+nms_strata_kernel_state = { path = "../nms_strata_kernel_state" }
+nms_strata_kernel_types = { path = "../nms_strata_kernel_types" }
+nms_strata_kernel_ui = { path = "../nms_strata_kernel_ui" }
+nms_strata_substrate_json_cyc = { path = "../nms_strata_substrate_json_cyc" }
+nms_strata_substrate_project = { path = "../nms_strata_substrate_project" }
+nms_strata_substrate_staged = { path = "../nms_strata_substrate_staged" }
+nms_strata_substrate_stages = { path = "../nms_strata_substrate_stages" }
+nms_strata_substrate_subscribe = { path = "../nms_strata_substrate_subscribe" }
+nms_strata_substrate_theme = { path = "../nms_strata_substrate_theme" }
+nms_strata_types_1 = { path = "../nms_strata_types_1" }
+nms_strata_types_2 = { path = "../nms_strata_types_2" }

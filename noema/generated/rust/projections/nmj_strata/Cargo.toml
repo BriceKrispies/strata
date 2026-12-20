@@ -1,0 +1,13 @@
+# emitted by noema-emit-app (WG-6776); rewritten by every emission
+[package]
+name = "nmj_strata"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nmj_rt = { path = "../nmj_rt" }
+nmj_std = { path = "../nmj_std" }

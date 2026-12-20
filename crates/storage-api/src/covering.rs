@@ -115,7 +115,16 @@ pub fn read_asking(
     ctx: &Context,
     asked: &mut Vec<StateNeed>,
 ) -> Result<ReadResult, DomainError> {
-    read_asking_with_stats(state, request, ctx, None, asked)
+    let r = crate::nm_bridge::call(|| {
+        nma_app::nm_export_covering__read_asking(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(request),
+            crate::nm_bridge::to(ctx),
+            crate::nm_bridge::to(asked),
+        )
+    });
+    *asked = crate::nm_bridge::of(&r.f_1);
+    crate::nm_bridge::of(&r.f_0)
 }
 
 /// [`read_asking`] for a read planned with the store's statistics of the query's object type.

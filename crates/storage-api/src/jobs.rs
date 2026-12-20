@@ -61,13 +61,16 @@ pub enum JobState {
 impl JobState {
     /// The state as the specification writes it.
     pub fn as_str(&self) -> &'static str {
-        match self {
-            JobState::Waiting => "waiting",
-            JobState::Leased => "leased",
-            JobState::Completed => "completed",
-            JobState::Failed => "failed",
-            JobState::Cancelled => "cancelled",
-        }
+        let r = crate::nm_bridge::call(|| {
+            nma_app::nm_export_jobs__JobState__as_str(crate::nm_bridge::to(self))
+        });
+        let mut places = crate::nm_bridge::Places::new(vec![], true);
+        places.add("cancelled");
+        places.add("completed");
+        places.add("failed");
+        places.add("leased");
+        places.add("waiting");
+        crate::nm_bridge::resolve::<String, _, _>(&mut places, &r)
     }
 
     /// Whether the job has its one outcome (SCH-012).
@@ -80,14 +83,9 @@ impl JobState {
 
     /// The state named by `text`, as [`JobState::as_str`] writes it.
     pub fn parse(text: &str) -> Option<JobState> {
-        Some(match text {
-            "waiting" => JobState::Waiting,
-            "leased" => JobState::Leased,
-            "completed" => JobState::Completed,
-            "failed" => JobState::Failed,
-            "cancelled" => JobState::Cancelled,
-            _ => return None,
-        })
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nma_app::nm_export_jobs__JobState__parse(crate::nm_bridge::to(text))
+        }))
     }
 }
 
@@ -381,28 +379,24 @@ pub enum RunState {
 
 impl RunState {
     pub fn as_str(&self) -> &'static str {
-        match self {
-            RunState::Running => "running",
-            RunState::Waiting => "waiting",
-            RunState::AwaitingApproval => "awaiting-approval",
-            RunState::Compensating => "compensating",
-            RunState::Completed => "completed",
-            RunState::Failed => "failed",
-            RunState::Cancelled => "cancelled",
-        }
+        let r = crate::nm_bridge::call(|| {
+            nma_app::nm_export_jobs__RunState__as_str(crate::nm_bridge::to(self))
+        });
+        let mut places = crate::nm_bridge::Places::new(vec![], true);
+        places.add("awaiting-approval");
+        places.add("cancelled");
+        places.add("compensating");
+        places.add("completed");
+        places.add("failed");
+        places.add("running");
+        places.add("waiting");
+        crate::nm_bridge::resolve::<String, _, _>(&mut places, &r)
     }
 
     pub fn parse(text: &str) -> Option<RunState> {
-        Some(match text {
-            "running" => RunState::Running,
-            "waiting" => RunState::Waiting,
-            "awaiting-approval" => RunState::AwaitingApproval,
-            "compensating" => RunState::Compensating,
-            "completed" => RunState::Completed,
-            "failed" => RunState::Failed,
-            "cancelled" => RunState::Cancelled,
-            _ => return None,
-        })
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nma_app::nm_export_jobs__RunState__parse(crate::nm_bridge::to(text))
+        }))
     }
 
     pub fn ended(&self) -> bool {
@@ -550,22 +544,21 @@ pub enum ExceptionKind {
 
 impl ExceptionKind {
     pub fn as_str(&self) -> &'static str {
-        match self {
-            ExceptionKind::Declined => "declined",
-            ExceptionKind::Held => "held",
-            ExceptionKind::Parked => "parked",
-            ExceptionKind::DeadLettered => "dead-lettered",
-        }
+        let r = crate::nm_bridge::call(|| {
+            nma_app::nm_export_jobs__ExceptionKind__as_str(crate::nm_bridge::to(self))
+        });
+        let mut places = crate::nm_bridge::Places::new(vec![], true);
+        places.add("dead-lettered");
+        places.add("declined");
+        places.add("held");
+        places.add("parked");
+        crate::nm_bridge::resolve::<String, _, _>(&mut places, &r)
     }
 
     pub fn parse(text: &str) -> Option<ExceptionKind> {
-        Some(match text {
-            "declined" => ExceptionKind::Declined,
-            "held" => ExceptionKind::Held,
-            "parked" => ExceptionKind::Parked,
-            "dead-lettered" => ExceptionKind::DeadLettered,
-            _ => return None,
-        })
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nma_app::nm_export_jobs__ExceptionKind__parse(crate::nm_bridge::to(text))
+        }))
     }
 
     /// Whether the owner settles it (parked and dead-lettered); a declined or held record is

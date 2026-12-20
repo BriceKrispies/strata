@@ -1411,7 +1411,9 @@ fn is_number(s: &str) -> bool {
 
 /// Is a build in service? For callers that report status.
 pub fn is_ready(status: BuildStatus) -> bool {
-    status == BuildStatus::Ready
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmj_app::nm_export_report__is_ready(crate::nm_bridge::to(&status))
+    }))
 }
 
 /// The bounds every definition is held to whatever its source: at most two group fields, at least

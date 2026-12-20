@@ -897,15 +897,18 @@ impl Consumer {
 
     /// The typed rows of one type rebuilt from the feed: what the projection of the type holds.
     pub fn typed_rows(&self, shape: &Shape) -> Vec<Row> {
-        self.current()
-            .into_iter()
-            .filter(|((o, _), _)| *o == shape.object)
-            .map(|(_, r)| shape.row(&r))
-            .collect()
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmj_app::nm_export_feed__Consumer__typed_rows(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(shape),
+            )
+        }))
     }
 }
 
 /// A canonical text of a consumer's current records, for comparisons in tests and the demo.
 pub fn digest(records: &BTreeMap<(ObjectTypeId, u64), Record>) -> String {
-    canon::hash_of(&records.values().collect::<Vec<_>>())
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmj_app::nm_export_feed__digest(crate::nm_bridge::to(records))
+    }))
 }

@@ -12,10 +12,10 @@
 //! Implements: D-DS-16, WG-5472.
 
 use crate::product::{
-    run_planned, BundleError, BundleErrorKind, InstalledRecord, OwnedEntity, Planned,
-    ProductInstall, ProductInstallError, ProductTarget,
+    run_planned, BundleError, BundleErrorKind, InstalledRecord, Planned, ProductInstall,
+    ProductInstallError, ProductTarget,
 };
-use crate::stages::{plan_stages, staging_role, Stage, StagePlan};
+use crate::stages::{plan_stages, Stage, StagePlan};
 use strata_kernel::*;
 
 /// The approval an owner records for a staged job: who approved it, for how many stages and until
@@ -146,15 +146,9 @@ pub fn start(
 /// Refuses a change to a product that has a staged job still open (`upgrade.in-progress`). An
 /// abandon is not refused by this; it is the way out.
 pub fn refuse_while_staging(job: Option<&StagedJob>) -> Result<(), StagedError> {
-    match job {
-        Some(job) if !matches!(job.state, JobState::Done | JobState::Abandoned { .. }) => {
-            Err(StagedError::InProgress(format!(
-                "the product {} is being upgraded in stages; the owner may abandon the upgrade",
-                job.product
-            )))
-        }
-        _ => Ok(()),
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_staged__refuse_while_staging(crate::nm_bridge::to(&job))
+    }))
 }
 
 /// Commits the approved stages in order, while the approval stands. `replan` plans the upgrade
@@ -242,28 +236,16 @@ pub fn resume(
     approval: Approval,
     now: i64,
 ) -> Result<(), StagedError> {
-    if !authority.is_owner || !authority.stepped_up {
-        return Err(StagedError::NotAllowed(
-            "resuming a staged upgrade needs an owner with step-up".to_string(),
-        ));
-    }
-    if !matches!(job.state, JobState::Stopped { .. }) {
-        return Err(StagedError::WrongState(format!(
-            "the job of {} is not stopped",
-            job.product
-        )));
-    }
-    if approval.valid_until <= now {
-        return Err(StagedError::NotAllowed(
-            "the approval has already run out".to_string(),
-        ));
-    }
-    job.approval = Approval {
-        owner: authority.principal.clone(),
-        ..approval
-    };
-    job.state = JobState::Running;
-    Ok(())
+    let r = crate::nm_bridge::call(|| {
+        nms_app::nm_export_staged__resume(
+            crate::nm_bridge::to(job),
+            crate::nm_bridge::to(authority),
+            crate::nm_bridge::to(&approval),
+            crate::nm_bridge::to(&now),
+        )
+    });
+    *job = crate::nm_bridge::of(&r.f_1);
+    crate::nm_bridge::of(&r.f_0)
 }
 
 /// Why an abandon happens.
@@ -285,135 +267,9 @@ pub fn abandon_plan(
     job: &StagedJob,
     by: &AbandonBy,
 ) -> Result<Vec<Vec<SchemaChange>>, StagedError> {
-    if let AbandonBy::Owner(authority) = by {
-        if !authority.is_owner || !authority.stepped_up {
-            return Err(StagedError::NotAllowed(
-                "abandoning a staged upgrade needs an owner with step-up".to_string(),
-            ));
-        }
-    }
-    let target = job
-        .plan
-        .stages
-        .last()
-        .map(|s| s.version.clone())
-        .unwrap_or_default();
-    let staging = RoleId::new(staging_role(&job.product))
-        .map_err(|e| StagedError::Refused(format!("the staging role name: {e:?}")))?;
-
-    // What the committed stages created, in removal order, then the staging role.
-    let mut created: Vec<OwnedEntity> = job
-        .plan
-        .stages
-        .iter()
-        .take(job.committed)
-        .flat_map(|s| s.created.iter().cloned())
-        .collect();
-    created.sort_by_key(|e| removal_rank(&e.kind));
-    let mut removals: Vec<(String, SchemaChange)> = Vec::new();
-    for entity in &created {
-        removals.push((
-            format!("{}:{}", entity.kind, entity.id),
-            removal_of(entity)?,
-        ));
-    }
-    // The staging role exists once the first stage has committed; a job stopped before that has
-    // created nothing to remove.
-    let staging_defined = job.committed > 0;
-    if staging_defined {
-        removals.push((
-            format!("role:{staging}"),
-            SchemaChange::RemoveRole(staging.clone()),
-        ));
-    }
-
-    // Every commit keeps the record owning what is still there: the installed entities, the
-    // created ones, and the staging role, less what the commits so far have removed.
-    let mut owned: Vec<OwnedEntity> = job
-        .installed
-        .as_ref()
-        .map(|record| record.owns.clone())
-        .unwrap_or_default();
-    owned.extend(created.iter().cloned());
-    if staging_defined {
-        owned.push(OwnedEntity {
-            kind: "role".to_string(),
-            id: staging.0.clone(),
-        });
-    }
-
-    let per = strata_kernel::limits::MAX_SCHEMA_CHANGES - 1;
-    let mut commits: Vec<Vec<SchemaChange>> = Vec::new();
-    for (index, chunk) in removals.chunks(per).enumerate() {
-        let gone: Vec<&str> = chunk.iter().map(|(key, _)| key.as_str()).collect();
-        owned.retain(|o| !gone.contains(&format!("{}:{}", o.kind, o.id).as_str()));
-        let record = InstalledRecord {
-            product: job.product.clone(),
-            version: format!("{target}-abandon.{}", index + 1),
-            platform: job.installed.as_ref().and_then(|r| r.platform.clone()),
-            owns: owned.clone(),
-            schema_version: None,
-        };
-        let mut changes: Vec<SchemaChange> = chunk.iter().map(|(_, c)| c.clone()).collect();
-        changes.push(SchemaChange::RecordProduct(
-            record.to_kernel().map_err(StagedError::Refused)?,
-        ));
-        commits.push(changes);
-    }
-    // The last commit restores the record installed before the job.
-    let restored = match &job.installed {
-        Some(record) => {
-            SchemaChange::RecordProduct(record.to_kernel().map_err(StagedError::Refused)?)
-        }
-        None => SchemaChange::RemoveProduct(
-            ProductId::new(job.product.clone())
-                .map_err(|e| StagedError::Refused(format!("the product id: {e:?}")))?,
-        ),
-    };
-    // Nothing committed means nothing is written: the record is already the installed one.
-    if let Some(last) = commits.last_mut() {
-        last.pop();
-        last.push(restored);
-    }
-    Ok(commits)
-}
-
-fn removal_of(entity: &OwnedEntity) -> Result<SchemaChange, StagedError> {
-    let bad = |e: String| StagedError::Refused(format!("{}: {e}", entity.id));
-    Ok(match entity.kind.as_str() {
-        "operation" => SchemaChange::RemoveOperation(
-            TenantOperationId::new(entity.id.clone()).map_err(|e| bad(format!("{e:?}")))?,
-        ),
-        "query" => SchemaChange::RemoveQuery(
-            QueryId::new(entity.id.clone()).map_err(|e| bad(format!("{e:?}")))?,
-        ),
-        "view" => SchemaChange::RemoveView(
-            ViewId::new(entity.id.clone()).map_err(|e| bad(format!("{e:?}")))?,
-        ),
-        "workflow" => SchemaChange::RemoveWorkflow(
-            WorkflowId::new(entity.id.clone()).map_err(|e| bad(format!("{e:?}")))?,
-        ),
-        "mail-template" => SchemaChange::RemoveMailTemplate(TemplateId(entity.id.clone())),
-        "notice-template" => SchemaChange::RemoveNoticeTemplate(TemplateId(entity.id.clone())),
-        "object" => SchemaChange::RemoveObject {
-            id: ObjectTypeId::new(entity.id.clone()).map_err(|e| bad(format!("{e:?}")))?,
-            delete_records: true,
-        },
-        other => return Err(bad(format!("a {other} is not a staged entity"))),
-    })
-}
-
-/// Removal order: what refers to others first.
-fn removal_rank(kind: &str) -> u8 {
-    match kind {
-        "operation" => 0,
-        "view" => 1,
-        "query" => 2,
-        "workflow" => 3,
-        "mail-template" | "notice-template" => 4,
-        "object" => 5,
-        _ => 6,
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_staged__abandon_plan(crate::nm_bridge::to(job), crate::nm_bridge::to(by))
+    }))
 }
 
 /// How long an approval of a staged job stands when the caller gives no period (7 days).
@@ -552,30 +408,30 @@ pub fn pre_authorised_abandon(
     policy: &StagingPolicy,
     incoming_security: bool,
 ) -> bool {
-    policy.abandon_security_upgrades
-        && incoming_security
-        && matches!(job.state, JobState::Stopped { .. })
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_staged__pre_authorised_abandon(
+            crate::nm_bridge::to(job),
+            crate::nm_bridge::to(policy),
+            crate::nm_bridge::to(&incoming_security),
+        )
+    }))
 }
 
 /// Abandons a stopped job whose approval period has passed (`Expired`). Returns whether it did.
 pub fn expire(job: &StagedJob, now: i64) -> bool {
-    matches!(job.state, JobState::Stopped { .. }) && now > job.approval.valid_until
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_staged__expire(crate::nm_bridge::to(job), crate::nm_bridge::to(&now))
+    }))
 }
 
 /// Marks a job abandoned once its commits have run, with what it recorded and whom to notify.
 pub fn mark_abandoned(job: &mut StagedJob, by: &AbandonBy) -> Notice {
-    let reason = match by {
-        AbandonBy::Owner(a) => format!("abandoned by {}", a.principal),
-        AbandonBy::PreAuthorised => {
-            "abandoned for a security upgrade under the pre-authorisation".to_string()
-        }
-        AbandonBy::Expired => "abandoned automatically after the approval period".to_string(),
-    };
-    job.state = JobState::Abandoned {
-        reason: reason.clone(),
-    };
-    Notice {
-        product: job.product.clone(),
-        detail: reason,
-    }
+    let r = crate::nm_bridge::call(|| {
+        nms_app::nm_export_staged__mark_abandoned(
+            crate::nm_bridge::to(job),
+            crate::nm_bridge::to(by),
+        )
+    });
+    *job = crate::nm_bridge::of(&r.f_1);
+    crate::nm_bridge::of(&r.f_0)
 }

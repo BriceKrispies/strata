@@ -161,11 +161,9 @@ pub fn blind_matches(stored: &str, wanted: &Value) -> bool {
 /// (none for a field that is not searchable), `None` for a value that is not sealed and is
 /// indexed as it is (WG-5112).
 pub fn index_values(value: &Value) -> Option<Vec<Value>> {
-    let Value::Str(text) = value else {
-        return None;
-    };
-    let token = parse_token(text)?;
-    Some(token.blind_hashes().map(blind_value).collect())
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_sealed__index_values(crate::nm_bridge::to(value))
+    }))
 }
 
 /// What sealing needs of the keys of one tenant for the length of one store call: the subject

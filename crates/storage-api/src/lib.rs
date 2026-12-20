@@ -73,6 +73,9 @@ pub mod writer;
 #[cfg(feature = "conformance")]
 pub mod conformance;
 
+// The bridge to the crate's Noema emission (noema/core/swap.py).
+mod nm_bridge;
+
 pub use generation::{random_nonces, Generation, Loaded, NonceSource, RandomNonces, SeededNonces};
 use jobs::{
     ExceptionKind, ExceptionRecord, Job, JobChange, JobReport, Lease, NewJob, Reported, RunRecord,
@@ -494,7 +497,9 @@ pub struct PrincipalRemoval {
 impl PrincipalRemoval {
     /// Whether nothing of the principal was held.
     pub fn is_empty(&self) -> bool {
-        *self == Self::default()
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nma_app::nm_export_PrincipalRemoval__is_empty(crate::nm_bridge::to(self))
+        }))
     }
 }
 

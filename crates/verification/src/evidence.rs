@@ -25,31 +25,29 @@ pub enum Class {
 
 impl Class {
     pub fn label(self) -> &'static str {
-        match self {
-            Class::Proven => "Proven for the abstract model",
-            Class::Reproduced => "Reproduced by execution",
-            Class::SoundApproximation => "Sound approximation",
-            Class::Empirical => "Estimated from a sample",
-            Class::Unknown => "Unknown or not modelled",
-        }
+        let r = crate::nm_bridge::call(|| {
+            nmv_app::nm_export_evidence__Class__label(crate::nm_bridge::to(&self))
+        });
+        let mut places = crate::nm_bridge::Places::new(vec![], true);
+        places.add("Estimated from a sample");
+        places.add("Proven for the abstract model");
+        places.add("Reproduced by execution");
+        places.add("Sound approximation");
+        places.add("Unknown or not modelled");
+        crate::nm_bridge::resolve::<String, _, _>(&mut places, &r)
     }
 
     pub fn meaning(self) -> &'static str {
-        match self {
-            Class::Proven => {
-                "Machine-checked in Lean 4 for the abstract model in lean/Strata. It holds for the Rust kernel only as far as the correspondence tests and review support."
-            }
-            Class::Reproduced => {
-                "The production kernel was run on exactly these inputs and this is what it did. Running it again gives the same trace hash."
-            }
-            Class::SoundApproximation => {
-                "Computed without running the future: it lists everything that could be affected, and may list things that never will be."
-            }
-            Class::Empirical => {
-                "Counted over operations generated from a seed. Real traffic will differ; no confidence is attached."
-            }
-            Class::Unknown => "Outside what the simulator models. No claim is made either way.",
-        }
+        let r = crate::nm_bridge::call(|| {
+            nmv_app::nm_export_evidence__Class__meaning(crate::nm_bridge::to(&self))
+        });
+        let mut places = crate::nm_bridge::Places::new(vec![], true);
+        places.add("Computed without running the future: it lists everything that could be affected, and may list things that never will be.");
+        places.add("Counted over operations generated from a seed. Real traffic will differ; no confidence is attached.");
+        places.add("Machine-checked in Lean 4 for the abstract model in lean/Strata. It holds for the Rust kernel only as far as the correspondence tests and review support.");
+        places.add("Outside what the simulator models. No claim is made either way.");
+        places.add("The production kernel was run on exactly these inputs and this is what it did. Running it again gives the same trace hash.");
+        crate::nm_bridge::resolve::<String, _, _>(&mut places, &r)
     }
 }
 

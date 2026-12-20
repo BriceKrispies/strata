@@ -8,7 +8,7 @@ use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 use strata_kernel::ext::*;
 use strata_kernel::{
-    FieldId, Principal, SettingDef, SettingId, SettingLevel, SettingType, TenantState, Value,
+    FieldId, SettingDef, SettingId, SettingLevel, SettingType, TenantState, Value,
 };
 
 pub const ACCENTS: [&str; 5] = ["moss", "clay", "ink", "ochre", "plum"];
@@ -43,20 +43,34 @@ pub fn setting_def(theme: &str) -> Result<SettingDef, String> {
 /// The preset the tenant's own configuration names, or `None` when it names none or a name
 /// outside [`THEMES`].
 pub fn tenant_theme(tenant: &TenantState) -> Option<&'static str> {
-    let id = SettingId::new(THEME_SETTING).ok()?;
-    let found = strata_kernel::settings::resolve(tenant, &Principal::System, &id).ok()?;
-    pick(&THEMES, Some(&found.value))
+    let r = crate::nm_bridge::call(|| {
+        nms_app::nm_export_theme__tenant_theme(crate::nm_bridge::to(tenant))
+    });
+    let mut places = crate::nm_bridge::Places::new(vec![], true);
+    places.add(&crate::theme::THEMES);
+    places.add(&crate::theme::THEME_SETTING);
+    crate::nm_bridge::resolve::<Option<String>, _, _>(&mut places, &r)
 }
 
 /// The preset a settings record names in its `theme` field, when it names one of [`THEMES`].
 pub fn record_theme(fields: &BTreeMap<FieldId, Value>) -> Option<&'static str> {
-    let id = FieldId::new("theme").ok()?;
-    pick(&THEMES, fields.get(&id))
+    let r = crate::nm_bridge::call(|| {
+        nms_app::nm_export_theme__record_theme(crate::nm_bridge::to(fields))
+    });
+    let mut places = crate::nm_bridge::Places::new(vec![], true);
+    places.add(&crate::theme::THEMES);
+    places.add("theme");
+    crate::nm_bridge::resolve::<Option<String>, _, _>(&mut places, &r)
 }
 
 /// The preset of that name, when there is one.
 pub fn known_theme(name: &str) -> Option<&'static str> {
-    THEMES.iter().copied().find(|theme| *theme == name)
+    let r = crate::nm_bridge::call(|| {
+        nms_app::nm_export_theme__known_theme(crate::nm_bridge::to(name))
+    });
+    let mut places = crate::nm_bridge::Places::new(vec![], true);
+    places.add(&crate::theme::THEMES);
+    crate::nm_bridge::resolve::<Option<String>, _, _>(&mut places, &r)
 }
 
 /// A resolved theme: every member is one of the names above.

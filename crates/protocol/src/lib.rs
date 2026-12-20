@@ -10,3 +10,6 @@ pub mod api;
 pub mod log;
 pub mod tenants;
 pub mod ws;
+
+// The bridge to the crate's Noema emission (noema/core/swap.py).
+mod nm_bridge;

@@ -161,13 +161,17 @@ pub fn of_write(write: &SegmentWrite, salt: &str, now: Timestamp) -> Vec<NewJob>
 
 /// The start of the quota day that holds `now`.
 pub fn day_start(now: Timestamp) -> Timestamp {
-    Timestamp(now.0.div_euclid(DAY_MS) * DAY_MS)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_segment_jobs__day_start(crate::nm_bridge::to(&now))
+    }))
 }
 
 /// The start of the quota day after the one that holds `now`: when a job past the quota is due
 /// (D-6533).
 pub fn next_day(now: Timestamp) -> Timestamp {
-    Timestamp(day_start(now).0 + DAY_MS)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_segment_jobs__next_day(crate::nm_bridge::to(&now))
+    }))
 }
 
 #[cfg(test)]

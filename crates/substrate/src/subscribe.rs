@@ -2,14 +2,14 @@
 
 use serde::{Deserialize, Serialize};
 use std::fmt::Write as _;
-use strata_kernel::rules::{may_attempt, Lookup};
-use strata_kernel::segment_flow;
-use strata_kernel::segments::{self as seg, Segment, SegmentDirection, SegmentEvent, SegmentId};
+#[cfg(test)]
+use strata_kernel::segments as seg;
+use strata_kernel::segments::{Segment, SegmentDirection, SegmentEvent, SegmentId};
 use strata_kernel::{
-    owner_role, visible_in, Action, Coverage, DomainError, DomainErrorExt, DomainEvent, ErrorKind,
-    EventBody, LedgerAccountId, LedgerScope, LedgerUnit, ObjectTypeId, Principal, PrincipalId,
-    RecordId, Resource, SettingId, SettingLevel, State, TeamId, TenantState,
+    DomainError, DomainEvent, EventBody, LedgerAccountId, LedgerScope, LedgerUnit, ObjectTypeId,
+    Principal, PrincipalId, RecordId, SettingId, SettingLevel, State, TenantState,
 };
+#[cfg(test)]
 use strata_model_core::types::EventKind;
 
 /// What a subscriber wants to hear about: the specification's type `selector` (SCH-1575), as
@@ -31,21 +31,9 @@ pub use strata_model_core::types::Selector;
 /// makes serde list every variant it knows. A variant added to the specification therefore has a
 /// kind here with nothing to remember.
 pub fn emitted_kinds() -> Vec<String> {
-    {
-        let refusal = serde_json::from_value::<EventBody>(serde_json::json!({ "?": null }))
-            .err()
-            .map(|e| e.to_string())
-            .unwrap_or_default();
-        // "unknown variant `?`, expected one of `A`, `B`": the names are the odd pieces between
-        // backticks, after the first, which is the one that was asked for.
-        refusal
-            .split('`')
-            .skip(1)
-            .step_by(2)
-            .skip(1)
-            .map(kebab)
-            .collect()
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_subscribe__emitted_kinds(crate::nm_bridge::to(&()))
+    }))
 }
 
 /// `RecordUpdated` as `record-updated`.
@@ -104,22 +92,11 @@ pub trait SelectorExt {
     fn admits(&self, event: &DomainEvent) -> bool;
 }
 
-/// A member's values, in order and without repeats, so that equal requests give equal selectors.
-fn tidy<T: Ord>(mut values: Vec<T>) -> Vec<T> {
-    values.sort();
-    values.dedup();
-    values
-}
-
 impl SelectorExt for Selector {
     fn all() -> Selector {
-        Selector {
-            objects: None,
-            kinds: None,
-            segments: None,
-            units: None,
-            transitions: None,
-        }
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nms_app::nm_export_subscribe__Selector__all(crate::nm_bridge::to(&()))
+        }))
     }
 
     fn from_request(
@@ -129,94 +106,15 @@ impl SelectorExt for Selector {
         units: Option<Vec<String>>,
         transitions: Option<Vec<String>>,
     ) -> Result<Selector, String> {
-        let segments = segments
-            .map(|names| {
-                if names.is_empty() {
-                    return Err("segments names no segment".to_string());
-                }
-                names
-                    .into_iter()
-                    .map(|name| {
-                        serde_json::from_value::<SegmentId>(serde_json::Value::String(name.clone()))
-                            .map_err(|_| format!("{name:?} is not a segment id"))
-                    })
-                    .collect::<Result<Vec<_>, _>>()
-                    .map(tidy)
-            })
-            .transpose()?;
-        let units = units
-            .map(|names| {
-                if names.is_empty() {
-                    return Err("units names no unit, so it would match nothing".to_string());
-                }
-                names
-                    .into_iter()
-                    .map(LedgerUnit::new)
-                    .collect::<Result<Vec<_>, _>>()
-                    .map(tidy)
-                    .map_err(|e| e.to_string())
-            })
-            .transpose()?;
-        let objects = objects
-            .map(|names| {
-                names
-                    .into_iter()
-                    .map(ObjectTypeId::new)
-                    .collect::<Result<Vec<_>, _>>()
-                    .map(tidy)
-                    .map_err(|e| e.to_string())
-            })
-            .transpose()?;
-        let kinds = kinds
-            .map(|names| {
-                names
-                    .into_iter()
-                    .map(|name| {
-                        let kind = EventKind::new(name.as_str())
-                            .map_err(|e| format!("{name:?} is not an event kind: {e}"))?;
-                        if name.starts_with("app.") {
-                            // The specification lets a tenant declare kinds under `app.`
-                            // (declare-event-kind, emit-event; SCH-1576); the kernel has neither.
-                            Err(format!(
-                                "the event kind {name:?} is declared by the tenant, and the kernel \
-                                 has no declare-event-kind or emit-event, so no tenant kind is \
-                                 emitted"
-                            ))
-                        } else if emitted_kinds().contains(&name) {
-                            Ok(kind)
-                        } else {
-                            Err(format!(
-                                "the event kind {name:?} is not emitted; the kinds are {}",
-                                emitted_kinds().join(", ")
-                            ))
-                        }
-                    })
-                    .collect::<Result<Vec<_>, _>>()
-                    .map(tidy)
-            })
-            .transpose()?;
-        let transitions = transitions
-            .map(|names| {
-                names
-                    .into_iter()
-                    .map(|name| {
-                        if name.is_empty() || name.chars().count() > 96 {
-                            Err("a transition name is one to 96 characters".to_string())
-                        } else {
-                            Ok(name)
-                        }
-                    })
-                    .collect::<Result<Vec<_>, _>>()
-                    .map(tidy)
-            })
-            .transpose()?;
-        Ok(Selector {
-            objects,
-            kinds,
-            segments,
-            units,
-            transitions,
-        })
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nms_app::nm_export_subscribe__Selector__from_request(
+                crate::nm_bridge::to(&objects),
+                crate::nm_bridge::to(&kinds),
+                crate::nm_bridge::to(&segments),
+                crate::nm_bridge::to(&units),
+                crate::nm_bridge::to(&transitions),
+            )
+        }))
     }
 
     fn admits(&self, event: &DomainEvent) -> bool {
@@ -314,36 +212,16 @@ pub fn segment_notice(
     position: u64,
     logged: &SegmentEvent,
 ) -> Option<Notice> {
-    let tenant = state.tenant.as_deref()?;
-    let event = &logged.event;
-    if logged.tenant != tenant.id || segment.id != event.segment {
-        return None;
-    }
-    if !selector.segments.as_ref()?.contains(&event.segment) {
-        return None;
-    }
-    if selector.kinds.is_some() || selector.transitions.is_some() {
-        return None;
-    }
-    if let Some(objects) = &selector.objects {
-        if !objects.contains(&segment.subject) {
-            return None;
-        }
-    }
-    seg::may_read_members(tenant, principal, segment).ok()?;
-    let lookup = Lookup {
-        tenant,
-        coverage: &state.coverage,
-    };
-    let record = segment_flow::subject_of(&lookup, segment, &event.person).ok()??;
-    seg::member_visible(lookup, principal, segment, record, logged.at)
-        .ok()?
-        .then(|| Notice::Segment {
-            segment: event.segment,
-            person: event.person.clone(),
-            direction: event.direction,
-            position,
-        })
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_subscribe__segment_notice(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(principal),
+            crate::nm_bridge::to(selector),
+            crate::nm_bridge::to(segment),
+            crate::nm_bridge::to(&position),
+            crate::nm_bridge::to(logged),
+        )
+    }))
 }
 
 /// Whether a subscriber may subscribe to what the selector names (D-8402, ADM-1610, ADM-1632).
@@ -361,23 +239,13 @@ pub fn admit(
     principal: &Principal,
     selector: &Selector,
 ) -> Result<(), DomainError> {
-    for object in selector.objects.iter().flatten() {
-        let known = tenant.schema.objects.contains_key(object);
-        if !known
-            || !may_attempt(
-                tenant,
-                principal,
-                Action::Read,
-                &Resource::Object(object.clone()),
-            )
-        {
-            return Err(DomainError::new(
-                ErrorKind::AudienceNotPermitted,
-                format!("the events of {object} have no audience that includes the subscriber"),
-            ));
-        }
-    }
-    Ok(())
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_subscribe__admit(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(principal),
+            crate::nm_bridge::to(selector),
+        )
+    }))
 }
 
 /// Decide what, if anything, a subscriber learns from an event.
@@ -391,18 +259,14 @@ pub fn notice(
     selector: &Selector,
     event: &DomainEvent,
 ) -> Option<Notice> {
-    // No record is loaded: an audience that follows a reference decides nothing in favour of the
-    // subscriber, so a subscriber is never told for lack of the record it needs.
-    let none = Coverage::Partial(Default::default());
-    notice_with(
-        Lookup {
-            tenant,
-            coverage: &none,
-        },
-        principal,
-        selector,
-        event,
-    )
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_subscribe__notice(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(principal),
+            crate::nm_bridge::to(selector),
+            crate::nm_bridge::to(event),
+        )
+    }))
 }
 
 /// [`notice`] over a snapshot that holds the records the audience of the event follows
@@ -415,138 +279,14 @@ pub fn notice_in(
     selector: &Selector,
     event: &DomainEvent,
 ) -> Option<Notice> {
-    let tenant = state.tenant.as_deref()?;
-    notice_with(
-        Lookup {
-            tenant,
-            coverage: &state.coverage,
-        },
-        principal,
-        selector,
-        event,
-    )
-}
-
-fn notice_with(
-    lookup: Lookup<'_>,
-    principal: &Principal,
-    selector: &Selector,
-    event: &DomainEvent,
-) -> Option<Notice> {
-    let tenant = lookup.tenant;
-    if event.tenant != tenant.id {
-        return None;
-    }
-    if !selector.admits(event) {
-        return None;
-    }
-    let wants = |object: &ObjectTypeId| {
-        selector
-            .objects
-            .as_ref()
-            .is_none_or(|set| set.contains(object))
-    };
-    let sees = |record: &strata_kernel::Record| {
-        visible_in(lookup, principal, record, event.at).unwrap_or(false)
-    };
-    match &event.body {
-        EventBody::TenantCreated { .. } => None,
-        EventBody::SchemaChanged { version, .. } => Some(Notice::Schema { version: version.0 }),
-        EventBody::MemberChanged {
-            principal: changed, ..
-        } => {
-            let is_owner = matches!(principal, Principal::User(id)
-                if tenant.members.get(id).is_some_and(|roles| roles.contains(&owner_role())));
-            let is_subject = matches!(principal, Principal::User(id) if id == changed);
-            (is_owner || is_subject).then_some(Notice::Membership)
-        }
-        EventBody::RecordCreated { record } => {
-            (wants(&record.object) && sees(record)).then(|| Notice::Upsert {
-                object: record.object.clone(),
-                id: record.id,
-                version: record.version,
-            })
-        }
-        EventBody::RecordUpdated { before, after, .. } => {
-            if !wants(&after.object) {
-                None
-            } else if sees(after) {
-                Some(Notice::Upsert {
-                    object: after.object.clone(),
-                    id: after.id,
-                    version: after.version,
-                })
-            } else if sees(before) {
-                Some(Notice::Remove {
-                    object: after.object.clone(),
-                    id: after.id,
-                })
-            } else {
-                None
-            }
-        }
-        EventBody::RecordDeleted { before } => {
-            (wants(&before.object) && sees(before)).then(|| Notice::Remove {
-                object: before.object.clone(),
-                id: before.id,
-            })
-        }
-        EventBody::SettingChanged {
-            setting,
-            level,
-            subject,
-        } => {
-            // A change at the tenant level reaches every open page; a change at the team level
-            // those of the team's members; a change at the person level only those of that
-            // person (SET-043).
-            let reaches = match level {
-                SettingLevel::Platform | SettingLevel::Tenant => true,
-                SettingLevel::Team => match principal {
-                    Principal::User(id) => TeamId::new(subject.as_str())
-                        .ok()
-                        .and_then(|team| {
-                            use strata_kernel::ext::TenantSchemaExt;
-                            tenant.schema.team(&team).map(|t| t.members.contains(id))
-                        })
-                        .unwrap_or(false),
-                    _ => false,
-                },
-                SettingLevel::Person => {
-                    matches!(principal, Principal::User(id) if id.as_str() == subject.as_str())
-                }
-            };
-            reaches.then(|| Notice::Setting {
-                setting: setting.clone(),
-                level: *level,
-            })
-        }
-        // A suspension changes a definition the tenant's owner manages, not a record anyone
-        // reads; it is listed with the automation, not pushed to subscribers.
-        EventBody::AutomationSuspended { .. } => None,
-        // A posting names its owner, who is personal: the notice does not. Whether the subscriber
-        // hears of it is the kernel's read decision for the account (`ledger::may_hear`).
-        EventBody::LedgerEntryPosted {
-            account,
-            owner,
-            unit,
-            scope,
-            entry_sequence,
-            ..
-        } => strata_kernel::ledger::may_hear(
-            tenant,
-            principal,
-            event.at,
-            owner,
-            unit,
-            scope.as_str(),
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nms_app::nm_export_subscribe__notice_in(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(principal),
+            crate::nm_bridge::to(selector),
+            crate::nm_bridge::to(event),
         )
-        .then(|| Notice::Ledger {
-            account: *account,
-            unit: unit.clone(),
-            scope: (!scope.as_str().is_empty()).then(|| scope.clone()),
-            sequence: *entry_sequence,
-        }),
-    }
+    }))
 }
 
 #[cfg(test)]

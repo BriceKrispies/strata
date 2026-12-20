@@ -102,19 +102,15 @@ impl HeldHeader {
         next_record: u64,
         event_seq: u64,
     ) -> TenantState {
-        TenantState {
-            summaries: None,
-            id: tenant.clone(),
-            name: self.name.clone(),
-            revision,
-            next_record,
-            event_seq,
-            schema: self.schema.clone(),
-            members: (*self.members).clone(),
-            records: BTreeMap::new(),
-            setting_values: self.setting_values.clone(),
-            ledger: None,
-        }
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nma_app::nm_export_resident__HeldHeader__state(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(tenant),
+                crate::nm_bridge::to(&revision),
+                crate::nm_bridge::to(&next_record),
+                crate::nm_bridge::to(&event_seq),
+            )
+        }))
     }
 
     fn of(generation: Generation, tenant: &TenantState) -> HeldHeader {

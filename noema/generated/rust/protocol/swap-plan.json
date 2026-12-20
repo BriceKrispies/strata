@@ -1,0 +1,74 @@
+{
+  "exports": [
+    {
+      "id": "strata.protocol.api.ErrorCode.status",
+      "name": "api__ErrorCode__status",
+      "rust": "api::ErrorCode::status",
+      "file": "src/api.rs"
+    },
+    {
+      "id": "strata.protocol.api.valid_correlation",
+      "name": "api__valid_correlation",
+      "rust": "api::valid_correlation",
+      "file": "src/api.rs"
+    },
+    {
+      "id": "strata.protocol.api.valid_idempotency_key",
+      "name": "api__valid_idempotency_key",
+      "rust": "api::valid_idempotency_key",
+      "file": "src/api.rs"
+    }
+  ],
+  "kept": [
+    {
+      "id": "strata.protocol.log.Logger.error",
+      "rust": "log::Logger::error",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole or refusal (strata.protocol.log.Logger.error)"
+    },
+    {
+      "id": "strata.protocol.log.Logger.info",
+      "rust": "log::Logger::info",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole or refusal (strata.protocol.log.Logger.info)"
+    },
+    {
+      "id": "strata.protocol.log.Logger.log",
+      "rust": "log::Logger::log",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole or refusal (strata.protocol.log.Logger.log)"
+    },
+    {
+      "id": "strata.protocol.log.Logger.warn",
+      "rust": "log::Logger::warn",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole or refusal (strata.protocol.log.Logger.warn)"
+    },
+    {
+      "id": "strata.protocol.log.emit_line",
+      "rust": "log::emit_line",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole or refusal (strata.protocol.log.emit_line)"
+    },
+    {
+      "id": "strata.protocol.log.now_ms",
+      "rust": "log::now_ms",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole or refusal (strata.protocol.log.now_ms)"
+    },
+    {
+      "id": "strata.protocol.log.use_stdout",
+      "rust": "log::use_stdout",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole or refusal (strata.protocol.log.use_stdout)"
+    },
+    {
+      "id": "strata.protocol.ws.parse_client",
+      "rust": "ws::parse_client",
+      "class": "reaches-hole",
+      "reason": "its Noema definition reaches a hole or refusal (strata.protocol.ws.parse_client)"
+    }
+  ],
+  "types": {},
+  "planted": []
+}

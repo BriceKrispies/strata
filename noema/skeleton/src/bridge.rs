@@ -123,6 +123,22 @@ impl P<'_> {
                 }
                 return Ok(Nl::Adt(id, args));
             }
+            // `arrow(A, [effects], B)`: a function type, never converted; its effect list is not a type.
+            "arrow" => {
+                let mut depth = 1;
+                while self.i < self.s.len() && depth > 0 {
+                    match self.s[self.i] {
+                        b'(' => depth += 1,
+                        b')' => depth -= 1,
+                        _ => {}
+                    }
+                    self.i += 1;
+                }
+                if depth != 0 {
+                    return Err("arrow not closed".into());
+                }
+                return Ok(Nl::Arrow);
+            }
             _ => {
                 let mut args = self.list(b')')?;
                 match (w.as_str(), args.len()) {
@@ -134,7 +150,6 @@ impl P<'_> {
                         Nl::Map(Box::new(args.remove(0)), Box::new(v))
                     }
                     ("tuple", _) => Nl::Tuple(args),
-                    ("arrow", _) => Nl::Arrow,
                     _ => return Err(format!("the type form {w}")),
                 }
             }
@@ -258,6 +273,20 @@ pub fn nl_defs(texts: &[String]) -> (BTreeMap<String, BTreeSet<String>>, BTreeSe
     (refs, holes)
 }
 
+/// The holes (and refusals) a definition reaches, itself included.
+pub fn holes_reached(refs: &BTreeMap<String, BTreeSet<String>>, holes: &BTreeSet<String>, id: &str) -> BTreeSet<String> {
+    let mut seen: BTreeSet<&str> = BTreeSet::from([id]);
+    let mut stack = vec![id];
+    while let Some(x) = stack.pop() {
+        for y in refs.get(x).into_iter().flatten() {
+            if seen.insert(y.as_str()) {
+                stack.push(y.as_str());
+            }
+        }
+    }
+    seen.into_iter().filter(|x| holes.contains(*x)).map(String::from).collect()
+}
+
 /// The definitions that reach a hole (themselves included).
 pub fn reaching_holes(refs: &BTreeMap<String, BTreeSet<String>>, holes: &BTreeSet<String>) -> BTreeSet<String> {
     let mut rev: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
@@ -317,7 +346,12 @@ fn openness(item: &syn::Item, external: bool) -> Result<(), String> {
 
 /// The Rust declarations of the specification's types (in `model-core/src`) and of the crate's own
 /// (its modules, under their Noema ids).
-pub fn rust_decls(core_dir: &Path, modules: &[Module], module_id: &dyn Fn(&str) -> String) -> BTreeMap<String, RustDecl> {
+///
+/// A module of a dependency crate (rule dependency-crate: `strata_kernel::world`) is named by its own
+/// crate's path, and a module that crate reads in turn (`strata_kernel::model_core::..`) by the
+/// crate it comes from (`strata_model_core::..`); `foreign` lists the dependency crates' names. A
+/// dependency's type converts only if it and its fields are `pub`.
+pub fn rust_decls(core_dir: &Path, modules: &[Module], module_id: &dyn Fn(&str) -> String, foreign: &BTreeSet<String>) -> BTreeMap<String, RustDecl> {
     let mut out: BTreeMap<String, RustDecl> = BTreeMap::new();
     // The specification's types: model-core's `types`, then `prelude`, then the rule language's own.
     for (file, module) in [("types.rs", "types"), ("prelude.rs", "prelude"), ("tenant_rule_language.rs", "tenant_rule_language")] {
@@ -335,8 +369,11 @@ pub fn rust_decls(core_dir: &Path, modules: &[Module], module_id: &dyn Fn(&str) 
     }
     for m in modules {
         let external = m.file.starts_with("../");
-        let path = match m.rust_path.strip_prefix("model_core::") {
+        let first = m.rust_path.split("::").next().unwrap_or_default();
+        let below = if foreign.contains(first) { m.rust_path[first.len()..].trim_start_matches("::") } else { m.rust_path.as_str() };
+        let path = match below.strip_prefix("model_core::") {
             Some(rest) => format!("strata_model_core::{rest}"),
+            None if foreign.contains(first) => m.rust_path.clone(),
             None if m.rust_path.is_empty() => "crate".to_string(),
             None => format!("crate::{}", m.rust_path),
         };
@@ -892,12 +929,18 @@ pub struct PlanInput<'a> {
     pub defs: &'a [Def],
     /// The Rust call graph over `defs`, by index.
     pub edges: &'a [Vec<usize>],
+    /// Rust that is no definition (a function the translation refused), by Rust path, with the
+    /// definitions it calls: it stays Rust, so rule boundary-at-the-edge keeps what it calls.
+    pub rust_callers: &'a [(String, Vec<usize>)],
     pub prefix: &'a str,
     pub nl: &'a BTreeMap<String, NlDecl>,
     pub rust: &'a BTreeMap<String, RustDecl>,
     pub aliases: &'a BTreeMap<String, syn::Type>,
     /// The `.nl` texts of the crate (its definitions).
     pub nl_texts: &'a [String],
+    /// The `.nl` texts of its dependency crates (rule dependency-crate), emitted again with it: a
+    /// hole of theirs that a crate's definition reaches keeps that definition in Rust.
+    pub dep_texts: &'a [String],
     /// The planted definitions (`planted_defs`).
     pub planted: &'a [PlantedDef],
     /// STOPGAP: functions held in Rust though they could swap (`noema/core/<crate>/held.json`, Rust
@@ -914,7 +957,7 @@ pub fn plan(inp: &PlanInput) -> Result<Plan, String> {
     let conv = convertible(inp.nl, inp.rust, inp.aliases);
     let why_not = conv.why.clone();
     let pairing = Pairing { nl: inp.nl, rust: inp.rust, aliases: inp.aliases, assume_to: conv.to.clone(), assume_of: conv.of.clone() };
-    let (refs, holes) = nl_defs(inp.nl_texts);
+    let (refs, holes) = nl_defs(&[inp.nl_texts, inp.dep_texts].concat());
     let holed = reaching_holes(&refs, &holes);
     let defs = inp.defs;
     // A planted defect is a `cfg(feature = "planted-bugs")` in a body (a site). A site whose definition
@@ -984,8 +1027,8 @@ pub fn plan(inp: &PlanInput) -> Result<Plan, String> {
                 return Err(("no-definition".into(), "no Noema definition".into()));
             }
             if holed.contains(&d.id) {
-                let which: Vec<&String> = holes.iter().collect();
-                return Err(("reaches-hole".into(), format!("its Noema definition reaches a hole or refusal (of {})", which.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(", "))));
+                let which = holes_reached(&refs, &holes, &d.id);
+                return Err(("reaches-hole".into(), format!("its Noema definition reaches a hole or refusal ({})", which.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(", "))));
             }
             let cx = crate::crossing::Ctx { texts: inp.nl_texts, prefix: inp.prefix, statics: crate::crossing::statics_of(i, defs, inp.edges) };
             let cross = sig_problem(&pairing, d, &cx, &export_name(&d.id, inp.prefix))?;
@@ -1039,8 +1082,15 @@ pub fn plan(inp: &PlanInput) -> Result<Plan, String> {
             .collect();
         // Breadth first, so each function made live by a call names a shortest chain to a root.
         let mut parent: BTreeMap<usize, usize> = BTreeMap::new();
+        // What Rust that is no definition calls is live too (and a swapped callee of it is kept).
+        live.extend(inp.rust_callers.iter().flat_map(|(_, cs)| cs.iter().copied()).filter(|j| !swap.contains(j)));
         let mut queue: std::collections::VecDeque<usize> = live.iter().copied().collect();
         while let Some(x) = queue.pop_front() {
+            // A dependency crate's function never calls this crate's (the dependency does not depend
+            // on it): an edge out of it is a method name the graph matched, not a call.
+            if !own(&defs[x]) {
+                continue;
+            }
             for &y in &inp.edges[x] {
                 if !swap.contains(&y) && live.insert(y) {
                     parent.insert(y, x);
@@ -1048,9 +1098,18 @@ pub fn plan(inp: &PlanInput) -> Result<Plan, String> {
                 }
             }
         }
-        let called: BTreeMap<usize, usize> = live.iter().flat_map(|&g| inp.edges[g].iter().filter(|j| swap.contains(j)).map(move |&j| (j, g))).collect();
-        if called.is_empty() {
+        let called: BTreeMap<usize, usize> = live.iter().filter(|&&g| own(&defs[g])).flat_map(|&g| inp.edges[g].iter().filter(|j| swap.contains(j)).map(move |&j| (j, g))).collect();
+        let by_refused: BTreeMap<usize, &str> =
+            inp.rust_callers.iter().flat_map(|(r, cs)| cs.iter().filter(|j| swap.contains(j)).map(move |&j| (j, r.as_str()))).collect();
+        if called.is_empty() && by_refused.is_empty() {
             break;
+        }
+        for (f, r) in by_refused {
+            if called.contains_key(&f) {
+                continue;
+            }
+            swap.remove(&f);
+            kept.insert(f, ("called-by-rust".into(), format!("{r} stays Rust (the translation refused it) and calls it")));
         }
         for (f, g) in called {
             swap.remove(&f);
@@ -1064,6 +1123,36 @@ pub fn plan(inp: &PlanInput) -> Result<Plan, String> {
             let via = if chain.is_empty() { String::new() } else { format!(" (used through {})", chain.join(" <- ")) };
             kept.insert(f, ("called-by-rust".into(), format!("{} stays Rust and calls it{via}", defs[g].rust)));
         }
+    }
+    // A held function that Rust staying for another reason calls would stay Rust without its hold:
+    // the hold is stale, and is refused by name like one that would not swap at all. Reached from the
+    // roots without passing through a held function.
+    let held_ix: BTreeSet<usize> = kept.iter().filter(|(_, (c, _))| c == "held").map(|(i, _)| *i).collect();
+    let mut live: BTreeSet<usize> = (0..defs.len())
+        .filter(|i| !swap.contains(i) && !held_ix.contains(i) && own(&defs[*i]) && (defs[*i].public || defs[*i].trait_impl || !(defs[*i].kind == "fn" || defs[*i].kind == "method")))
+        .collect();
+    live.extend(inp.rust_callers.iter().flat_map(|(_, cs)| cs.iter().copied()).filter(|j| !swap.contains(j) && !held_ix.contains(j)));
+    let mut queue: std::collections::VecDeque<usize> = live.iter().copied().collect();
+    while let Some(x) = queue.pop_front() {
+        if !own(&defs[x]) {
+            continue;
+        }
+        for &y in &inp.edges[x] {
+            if !swap.contains(&y) && !held_ix.contains(&y) && live.insert(y) {
+                queue.push_back(y);
+            }
+        }
+    }
+    let redundant: Vec<String> = held_ix
+        .iter()
+        .filter_map(|&h| {
+            let by = live.iter().find(|&&g| own(&defs[g]) && inp.edges[g].contains(&h)).map(|&g| defs[g].rust.clone());
+            let by = by.or_else(|| inp.rust_callers.iter().find(|(_, cs)| cs.contains(&h)).map(|(r, _)| r.clone()));
+            by.map(|g| format!("{} ({g} stays Rust and calls it)", defs[h].rust))
+        })
+        .collect();
+    if !redundant.is_empty() {
+        return Err(format!("held.json holds {}, which would stay Rust anyway (rule boundary-at-the-edge): remove it", redundant.join(", ")));
     }
     // A function an earlier swap rewrote has no Rust body left (its body calls the emission, and the
     // private Rust it called was removed as dead): it cannot be kept in Rust. Keeping it would leave a
@@ -1208,11 +1297,23 @@ pub fn emitted_shapes(texts: &[String]) -> BTreeMap<String, Shape> {
 // ------------------------------------------------------------------------------------------------
 // Generation
 
-pub const APP: &str = "nmk_app";
-pub const RT: &str = "nmk_rt";
-/// The planted emission's crates (`noema/core/<crate>/planted`, feature `planted-bugs`).
-pub const PLANTED_APP: &str = "nmkp_app";
-pub const PLANTED_RT: &str = "nmkp_rt";
+/// The crate names of one swapped crate's emissions, from its emitted-crate prefix (`nmk` for the
+/// kernel, `nmj` for projections, ..; `noema/core/swap.py`'s table): each swapped crate has its own
+/// emitted crate set, since two emissions cannot share crates.
+#[derive(Clone, Debug)]
+pub struct Names {
+    pub app: String,
+    pub rt: String,
+    /// The planted emission's crates (`noema/core/<crate>/planted`, feature `planted-bugs`).
+    pub planted_app: String,
+    pub planted_rt: String,
+}
+
+impl Names {
+    pub fn of(prefix: &str) -> Names {
+        Names { app: format!("{prefix}_app"), rt: format!("{prefix}_rt"), planted_app: format!("{prefix}p_app"), planted_rt: format!("{prefix}p_rt") }
+    }
+}
 
 /// The part of the bridge one emitted crate set needs of its own: its integer type and its call.
 fn per_set(app: &str, rt: &str) -> String {
@@ -1480,6 +1581,8 @@ pub struct Emission<'a> {
 }
 
 pub struct GenInput<'a> {
+    /// The swapped crate's name in `noema/core` (`kernel`, `storage_api`): where its emission lives.
+    pub label: &'a str,
     pub nl: &'a BTreeMap<String, NlDecl>,
     pub rust: &'a BTreeMap<String, RustDecl>,
     pub aliases: &'a BTreeMap<String, syn::Type>,
@@ -1495,7 +1598,7 @@ pub fn generate(inp: &GenInput) -> Result<String, String> {
     let conv = convertible(inp.nl, inp.rust, inp.aliases);
     let mut out = String::new();
     out += "// @generated by noema/skeleton (--bridge-generate) from the Noema emission in\n";
-    out += "// noema/generated/rust/kernel. Do not edit; run `python3 noema/core/swap.py kernel`.\n";
+    out += &format!("// noema/generated/rust/{0}. Do not edit; run `python3 noema/core/swap.py {0}`.\n", inp.label);
     out += "//! The bridge between the crate's Rust types and the types of its Noema-emitted code\n";
     out += "//! (`docs/design/noema-swap-in.md`): one conversion each way per emitted type instance.\n";
     out += "#![allow(clippy::all, clippy::pedantic, dead_code, unused_imports)]\n\n";
@@ -1722,7 +1825,7 @@ fn declared(app: &str, c: &str, decl: &NlDecl, rd: &RustDecl, shape: &Shape, to:
 
 /// The new body of a swapped function: convert the arguments, call the export, write the threaded
 /// values back, convert the result.
-pub fn body(d: &Def, name: &str, planted: Option<&str>, cross: Option<&crate::crossing::Cross>) -> String {
+pub fn body(d: &Def, name: &str, planted: Option<&str>, cross: Option<&crate::crossing::Cross>, names: &Names) -> String {
     let sig = d.sig.as_ref().unwrap();
     let mut args = vec![];
     let mut back = vec![];
@@ -1810,9 +1913,9 @@ pub fn body(d: &Def, name: &str, planted: Option<&str>, cross: Option<&crate::cr
     if let Some(switch) = planted {
         // A planted defect this function reaches (noema/core/<crate>/planted): while its switch is on,
         // the planted emission answers, as the Rust it replaces did.
-        s += &format!("#[cfg(feature = \"planted-bugs\")]\nif {switch}() {{\n{}}}\n", calls("crate::nm_bridge::planted", PLANTED_APP, true));
+        s += &format!("#[cfg(feature = \"planted-bugs\")]\nif {switch}() {{\n{}}}\n", calls("crate::nm_bridge::planted", &names.planted_app, true));
     }
-    s += &calls("crate::nm_bridge", APP, false);
+    s += &calls("crate::nm_bridge", &names.app, false);
     s += "}";
     s
 }
@@ -1836,14 +1939,14 @@ fn offset(text: &str, lc: proc_macro2::LineColumn) -> usize {
 }
 
 /// Rewrites the bodies of the exported functions of one file: `(ident line, name)` per export.
-pub fn rewrite_file(text: &str, defs_by_line: &BTreeMap<usize, (&Def, String, Option<String>, Option<crate::crossing::Cross>)>) -> Result<String, String> {
+pub fn rewrite_file(text: &str, defs_by_line: &BTreeMap<usize, (&Def, String, Option<String>, Option<crate::crossing::Cross>)>, names: &Names) -> Result<String, String> {
     let parsed = syn::parse_file(text).map_err(|e| e.to_string())?;
     let mut spans: Vec<(usize, usize, String)> = vec![];
     let mut visit = |sig: &syn::Signature, block: &syn::Block| {
         if let Some((d, name, planted, cross)) = defs_by_line.get(&sig.ident.span().start().line) {
             let a = offset(text, block.brace_token.span.open().start());
             let b = offset(text, block.brace_token.span.close().end());
-            spans.push((a, b, body(d, name, planted.as_deref(), cross.as_ref())));
+            spans.push((a, b, body(d, name, planted.as_deref(), cross.as_ref(), names)));
         }
     };
     for item in &parsed.items {
@@ -1894,6 +1997,7 @@ mod tests {
     fn a_noema_type_reads_with_its_module() {
         let t = parse_nl("map(str, adt($Json, []))", "strata.types").unwrap();
         assert_eq!(t, Nl::Map(Box::new(Nl::Name("str".into())), Box::new(Nl::Adt("strata.types.Json".into(), vec![]))));
+        assert_eq!(parse_nl("arrow(str, [], option(adt(strata.types.RecordId, [])))", "").unwrap(), Nl::Arrow);
         assert_eq!(parse_nl("tuple(int, option(u64))", "").unwrap(), Nl::Tuple(vec![Nl::Name("int".into()), Nl::Option(Box::new(Nl::Name("u64".into())))]));
     }
 
@@ -1903,8 +2007,8 @@ mod tests {
         table.insert("strata.types.X[]".to_string(), "Tstrata_types_X".to_string());
         let pt = parse_pt("std.Map[str, array[strata.types.X[]]]");
         assert_eq!(pt.args.len(), 2);
-        assert_eq!(code(&pt.args[1], &table, APP).unwrap(), "Arc<Vec<nmk_app::Tstrata_types_X>>");
-        assert_eq!(code(&pt.args[0], &table, APP).unwrap(), "Arc<String>");
+        assert_eq!(code(&pt.args[1], &table, "nmk_app").unwrap(), "Arc<Vec<nmk_app::Tstrata_types_X>>");
+        assert_eq!(code(&pt.args[0], &table, "nmk_app").unwrap(), "Arc<String>");
     }
 
     #[test]
@@ -1939,9 +2043,9 @@ mod tests {
         );
         let c = convertible(&nl, &rs, &BTreeMap::new());
         assert!(c.of.contains("strata.types.A") && c.of.contains("strata.types.V"), "{:?}", c.why);
-        let rec = declared(APP, "Tstrata_types_A", &nl["strata.types.A"], &rs["strata.types.A"], &Shape::Record(2), true, true).unwrap();
+        let rec = declared("nmk_app", "Tstrata_types_A", &nl["strata.types.A"], &rs["strata.types.A"], &Shape::Record(2), true, true).unwrap();
         assert!(rec.contains("t::A { a: x1, b: x0 } => nmk_app::Tstrata_types_A { f_0: x0.to_nm(), f_1: x1.to_nm() }"), "{rec}");
-        let sum = declared(APP, "Tstrata_types_V", &nl["strata.types.V"], &rs["strata.types.V"], &Shape::Sum(vec![0, 1, 2]), true, true).unwrap();
+        let sum = declared("nmk_app", "Tstrata_types_V", &nl["strata.types.V"], &rs["strata.types.V"], &Shape::Sum(vec![0, 1, 2]), true, true).unwrap();
         assert!(sum.contains("t::V::Pair { y: x1, x: x0 } => nmk_app::Tstrata_types_V { v: Arc::new(nmk_app::__nm_Tstrata_types_V::C2(x0.to_nm(), x1.to_nm())) }"), "{sum}");
     }
 
@@ -2000,10 +2104,96 @@ mod tests {
         assert_eq!(out, "struct I {\n    tag: u8,\n}\nfn f() -> I {\n    I {\n        tag: 2,\n    }\n}\nfn g() -> I {\n    I { tag: 3,  }\n}\n"); // rustfmt tidies the space
     }
 
+    /// A dependency crate's function never calls the crate's own (rule dependency-crate): an edge the
+    /// graph matched by method name out of it does not keep the crate's function in Rust, and the
+    /// holes of the dependency's translation that a definition reaches do.
+    #[test]
+    fn a_dependency_does_not_call_the_crate_and_its_holes_count() {
+        let f = def_of("pub fn f(x: u8) -> u8 { x }", &["u8"], "u8");
+        let mut g = def_of("pub fn admits(x: u8) -> u8 { x }", &["u8"], "u8");
+        g.id = "strata.kernel.m.g".into();
+        g.rust = "m::g".into();
+        let mut k = def_of("pub fn admits(x: u8) -> u8 { x }", &["u8"], "u8");
+        k.id = "strata.dep.k".into();
+        k.rust = "strata_dep::k".into();
+        k.file = "../dep/src/lib.rs".into();
+        let defs = vec![f, g, k];
+        // k (the dependency) "calls" f by a method name; g calls the dependency's k.
+        let edges = vec![vec![], vec![2], vec![0]];
+        let texts = vec!["module strata.kernel.m.\ndef $f :: arrow(u8, [], u8).\n$f(X) := X.\ndef $g :: arrow(u8, [], u8).\n$g(X) := app(ref(strata.dep.k), X).\n".to_string()];
+        let dep = vec!["module strata.dep.\ndef $k :: arrow(u8, [], u8).\n$k(X) := hole(u8, \"x\").\n".to_string()];
+        let empty = BTreeMap::new();
+        let inp = |dep_texts: &'_ [String]| -> Plan {
+            plan(&PlanInput { defs: &defs, edges: &edges, rust_callers: &[], prefix: "strata.kernel", nl: &BTreeMap::new(), rust: &BTreeMap::new(), aliases: &empty, nl_texts: &texts, dep_texts, planted: &[], held: &BTreeMap::new() }).unwrap()
+        };
+        let p = inp(&dep);
+        assert_eq!(p.exports.iter().map(|e| e.rust.as_str()).collect::<Vec<_>>(), ["m::f"], "{:?}", p.kept);
+        assert_eq!(p.kept.iter().map(|k| (k.rust.as_str(), k.class.as_str())).collect::<Vec<_>>(), [("m::g", "reaches-hole")]);
+        assert!(p.kept[0].reason.contains("strata.dep.k"), "{}", p.kept[0].reason);
+        // Without the dependency's translation the hole is not seen.
+        assert_eq!(inp(&[]).exports.len(), 2);
+    }
+
+    /// Rust that is no definition (a function the translation refused) stays Rust: what it calls
+    /// stays Rust too (rule boundary-at-the-edge), and so does what that calls. Found by the
+    /// projections swap: the refused `ProjectionDb::build_step` called the swapped `Shape::row` once a
+    /// row, converting the whole shape at each call.
+    #[test]
+    fn what_refused_rust_calls_stays_rust() {
+        let f = def_of("pub fn f(x: u8) -> u8 { x }", &["u8"], "u8");
+        let mut g = def_of("pub fn g(x: u8) -> u8 { x }", &["u8"], "u8");
+        g.id = "strata.kernel.m.g".into();
+        g.rust = "m::g".into();
+        let mut h = def_of("pub fn h(x: u8) -> u8 { x }", &["u8"], "u8");
+        h.id = "strata.kernel.m.h".into();
+        h.rust = "m::h".into();
+        h.public = false;
+        let defs = vec![f, g, h];
+        // g calls the private h; the refused Rust calls g.
+        let edges = vec![vec![], vec![2], vec![]];
+        let texts = vec!["module strata.kernel.m.\ndef $f :: arrow(u8, [], u8).\n$f(X) := X.\ndef $g :: arrow(u8, [], u8).\n$g(X) := X.\ndef $h :: arrow(u8, [], u8).\n$h(X) := X.\n".to_string()];
+        let empty = BTreeMap::new();
+        let callers = vec![("m::Db::step".to_string(), vec![1])];
+        let p = |rust_callers: &[(String, Vec<usize>)]| -> Plan {
+            plan(&PlanInput { defs: &defs, edges: &edges, rust_callers, prefix: "strata.kernel", nl: &BTreeMap::new(), rust: &BTreeMap::new(), aliases: &empty, nl_texts: &texts, dep_texts: &[], planted: &[], held: &BTreeMap::new() }).unwrap()
+        };
+        assert_eq!(p(&[]).exports.len(), 2, "without the refused caller f and g swap");
+        let with = p(&callers);
+        assert_eq!(with.exports.iter().map(|e| e.rust.as_str()).collect::<Vec<_>>(), ["m::f"]);
+        assert_eq!(with.kept.iter().map(|k| (k.rust.as_str(), k.class.as_str())).collect::<Vec<_>>(), [("m::g", "called-by-rust")]);
+        assert!(with.kept[0].reason.contains("m::Db::step"), "{}", with.kept[0].reason);
+        // Holding g is then stale: it would stay Rust without the hold.
+        let held = BTreeMap::from([("m::g".to_string(), "slow".to_string())]);
+        let e = plan(&PlanInput { defs: &defs, edges: &edges, rust_callers: &callers, prefix: "strata.kernel", nl: &BTreeMap::new(), rust: &BTreeMap::new(), aliases: &empty, nl_texts: &texts, dep_texts: &[], planted: &[], held: &held }).err().expect("a stale hold is refused");
+        assert!(e.contains("m::g (m::Db::step stays Rust") && e.contains("would stay Rust anyway"), "{e}");
+        // Without the refused caller the hold is what keeps g in Rust.
+        let p = plan(&PlanInput { defs: &defs, edges: &edges, rust_callers: &[], prefix: "strata.kernel", nl: &BTreeMap::new(), rust: &BTreeMap::new(), aliases: &empty, nl_texts: &texts, dep_texts: &[], planted: &[], held: &held }).unwrap();
+        assert_eq!(p.kept.iter().map(|k| (k.rust.as_str(), k.class.as_str())).collect::<Vec<_>>(), [("m::g", "held")]);
+    }
+
+    /// A dependency crate's type is named by its own crate's path, a module it reads by the crate it
+    /// comes from, and converts only when it and its fields are `pub`.
+    #[test]
+    fn a_dependency_type_is_named_by_its_crate() {
+        let module = |rust_path: &str, file: &str, src: &str| crate::Module { rust_path: rust_path.into(), file: file.into(), items: vec![syn::parse_str(src).unwrap()] };
+        let modules = vec![
+            module("world", "src/world.rs", "pub struct Own { pub a: u8 }"),
+            module("strata_kernel::world", "../kernel/src/world.rs", "pub struct World { pub a: u8 }"),
+            module("strata_kernel::model_core::tenant_rule_language", "../model-core/src/tenant_rule_language.rs", "pub enum Expr { A }"),
+            module("strata_kernel::ops", "../kernel/src/ops.rs", "pub struct Budget { pub(crate) left: u8 }"),
+        ];
+        let id = |m: &str| format!("p.{}", m.replace("::", "."));
+        let r = rust_decls(Path::new("/nonexistent"), &modules, &id, &BTreeSet::from(["strata_kernel".to_string()]));
+        assert_eq!(r["p.world.Own"].path, "crate::world::Own");
+        assert_eq!(r["p.strata_kernel.world.World"].path, "strata_kernel::world::World");
+        assert_eq!(r["p.strata_kernel.model_core.tenant_rule_language.Expr"].path, "strata_model_core::tenant_rule_language::Expr");
+        assert!(r["p.strata_kernel.ops.Budget"].open.is_err(), "a pub(crate) field of another crate does not convert");
+    }
+
     #[test]
     fn a_function_of_no_arguments_passes_unit() {
         let d = def_of("pub fn names() -> String { String::new() }", &["unit"], "str");
-        assert!(body(&d, "names", None, None).contains("nm_export_names(crate::nm_bridge::to(&()))"));
+        assert!(body(&d, "names", None, None, &Names::of("nmk")).contains("nm_export_names(crate::nm_bridge::to(&()))"));
     }
 
     #[test]
@@ -2014,7 +2204,7 @@ mod tests {
         let mut by_line = BTreeMap::new();
         by_line.insert(2, (&a, "a".to_string(), None, None));
         by_line.insert(7, (&b, "b".to_string(), None, None));
-        let out = rewrite_file(text, &by_line).unwrap();
+        let out = rewrite_file(text, &by_line, &Names::of("nmk")).unwrap();
         assert!(out.contains("nm_export_a(") && out.contains("nm_export_b("), "{out}");
         assert!(out.contains("pub trait Ext") && out.contains("impl Ext for X"));
     }
@@ -2022,11 +2212,11 @@ mod tests {
     #[test]
     fn a_swapped_body_converts_calls_and_writes_the_threaded_values_back() {
         let d = def_of("pub fn f(a: &A, n: usize, m: &mut B) -> bool { true }", &["adt(strata.types.A, [])", "int", "adt(strata.types.B, [])"], "tuple(bool, adt(strata.types.B, []))");
-        let b = body(&d, "m__f", None, None);
+        let b = body(&d, "m__f", None, None, &Names::of("nmk"));
         assert!(b.contains("nmk_app::nm_export_m__f(crate::nm_bridge::to(a), crate::nm_bridge::to(&n), crate::nm_bridge::to(m))"), "{b}");
         assert!(b.contains("*m = crate::nm_bridge::of(&r.f_1);") && b.contains("crate::nm_bridge::of(&r.f_0)"), "{b}");
         let d = def_of("pub fn f(m: &mut B) { }", &["adt(strata.types.B, [])"], "adt(strata.types.B, [])");
-        assert!(body(&d, "m__f", None, None).contains("*m = crate::nm_bridge::of(&r);"));
+        assert!(body(&d, "m__f", None, None, &Names::of("nmk")).contains("*m = crate::nm_bridge::of(&r);"));
     }
 
     #[test]
@@ -2078,16 +2268,16 @@ mod tests {
     #[test]
     fn a_function_reaching_a_planted_definition_answers_from_the_planted_emission_while_its_switch_is_on() {
         let d = def_of("pub fn f(a: &A, m: &mut B) -> bool { true }", &["adt(strata.types.A, [])", "adt(strata.types.B, [])"], "tuple(bool, adt(strata.types.B, []))");
-        let b = body(&d, "m__f", Some("crate::m::on"), None);
+        let b = body(&d, "m__f", Some("crate::m::on"), None, &Names::of("nmk"));
         let planted = b.find("#[cfg(feature = \"planted-bugs\")]\nif crate::m::on() {").expect(&b);
         let main = b.find("crate::nm_bridge::call(|| nmk_app::nm_export_m__f(").expect(&b);
         assert!(planted < main, "{b}");
         assert!(b.contains("crate::nm_bridge::planted::call(|| nmkp_app::nm_export_m__f(crate::nm_bridge::to(a), crate::nm_bridge::to(m)))"), "{b}");
         assert!(b.contains("*m = crate::nm_bridge::of(&r.f_1);\nreturn crate::nm_bridge::of(&r.f_0);\n}"), "{b}");
         let d = def_of("pub fn f(a: &A) { }", &["adt(strata.types.A, [])"], "unit");
-        let b = body(&d, "m__f", Some("crate::m::on"), None);
+        let b = body(&d, "m__f", Some("crate::m::on"), None, &Names::of("nmk"));
         assert!(b.contains("nmkp_app::nm_export_m__f(crate::nm_bridge::to(a)));\nreturn;\n}"), "{b}");
-        assert!(!body(&d, "m__f", None, None).contains("planted"));
+        assert!(!body(&d, "m__f", None, None, &Names::of("nmk")).contains("planted"));
     }
 
     #[test]

@@ -1,0 +1,72 @@
+# emitted by noema-emit-app (WG-6776); rewritten by every emission
+[package]
+name = "nmv_strata_verification_lean"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nmv_rt = { path = "../nmv_rt" }
+nmv_std = { path = "../nmv_std" }
+nmv_std_array = { path = "../nmv_std_array" }
+nmv_std_char_cyc_1 = { path = "../nmv_std_char_cyc_1" }
+nmv_std_char_cyc_2 = { path = "../nmv_std_char_cyc_2" }
+nmv_std_char_cyc_3 = { path = "../nmv_std_char_cyc_3" }
+nmv_std_char_cyc_4 = { path = "../nmv_std_char_cyc_4" }
+nmv_std_char_cyc_5 = { path = "../nmv_std_char_cyc_5" }
+nmv_std_char_cyc_6 = { path = "../nmv_std_char_cyc_6" }
+nmv_std_char_cyc_7 = { path = "../nmv_std_char_cyc_7" }
+nmv_std_char_cyc_8 = { path = "../nmv_std_char_cyc_8" }
+nmv_std_char_cyc_9 = { path = "../nmv_std_char_cyc_9" }
+nmv_std_cmp = { path = "../nmv_std_cmp" }
+nmv_std_crypto = { path = "../nmv_std_crypto" }
+nmv_std_eq = { path = "../nmv_std_eq" }
+nmv_std_f64 = { path = "../nmv_std_f64" }
+nmv_std_int = { path = "../nmv_std_int" }
+nmv_std_json = { path = "../nmv_std_json" }
+nmv_std_set = { path = "../nmv_std_set" }
+nmv_std_utf8 = { path = "../nmv_std_utf8" }
+nmv_strata_fn = { path = "../nmv_strata_fn" }
+nmv_strata_kernel_activation = { path = "../nmv_strata_kernel_activation" }
+nmv_strata_kernel_agents_cyc_1 = { path = "../nmv_strata_kernel_agents_cyc_1" }
+nmv_strata_kernel_agents_cyc_2 = { path = "../nmv_strata_kernel_agents_cyc_2" }
+nmv_strata_kernel_agents_cyc_3 = { path = "../nmv_strata_kernel_agents_cyc_3" }
+nmv_strata_kernel_agents_cyc_4 = { path = "../nmv_strata_kernel_agents_cyc_4" }
+nmv_strata_kernel_agents_cyc_5 = { path = "../nmv_strata_kernel_agents_cyc_5" }
+nmv_strata_kernel_agents_cyc_6 = { path = "../nmv_strata_kernel_agents_cyc_6" }
+nmv_strata_kernel_agents_cyc_7 = { path = "../nmv_strata_kernel_agents_cyc_7" }
+nmv_strata_kernel_aggregates = { path = "../nmv_strata_kernel_aggregates" }
+nmv_strata_kernel_append_only = { path = "../nmv_strata_kernel_append_only" }
+nmv_strata_kernel_approvals = { path = "../nmv_strata_kernel_approvals" }
+nmv_strata_kernel_automation = { path = "../nmv_strata_kernel_automation" }
+nmv_strata_kernel_blocks = { path = "../nmv_strata_kernel_blocks" }
+nmv_strata_kernel_canon = { path = "../nmv_strata_kernel_canon" }
+nmv_strata_kernel_capabilities = { path = "../nmv_strata_kernel_capabilities" }
+nmv_strata_kernel_debug_cyc_1 = { path = "../nmv_strata_kernel_debug_cyc_1" }
+nmv_strata_kernel_debug_cyc_2 = { path = "../nmv_strata_kernel_debug_cyc_2" }
+nmv_strata_kernel_declared_types = { path = "../nmv_strata_kernel_declared_types" }
+nmv_strata_kernel_intent = { path = "../nmv_strata_kernel_intent" }
+nmv_strata_kernel_json = { path = "../nmv_strata_kernel_json" }
+nmv_strata_kernel_ledger_chain = { path = "../nmv_strata_kernel_ledger_chain" }
+nmv_strata_kernel_ledger_policy = { path = "../nmv_strata_kernel_ledger_policy" }
+nmv_strata_kernel_limits = { path = "../nmv_strata_kernel_limits" }
+nmv_strata_kernel_model = { path = "../nmv_strata_kernel_model" }
+nmv_strata_kernel_normalise = { path = "../nmv_strata_kernel_normalise" }
+nmv_strata_kernel_products = { path = "../nmv_strata_kernel_products" }
+nmv_strata_kernel_query_plan = { path = "../nmv_strata_kernel_query_plan" }
+nmv_strata_kernel_search = { path = "../nmv_strata_kernel_search" }
+nmv_strata_kernel_segments = { path = "../nmv_strata_kernel_segments" }
+nmv_strata_kernel_state = { path = "../nmv_strata_kernel_state" }
+nmv_strata_kernel_templates = { path = "../nmv_strata_kernel_templates" }
+nmv_strata_kernel_types = { path = "../nmv_strata_kernel_types" }
+nmv_strata_kernel_ui = { path = "../nmv_strata_kernel_ui" }
+nmv_strata_kernel_world = { path = "../nmv_strata_kernel_world" }
+nmv_strata_types_1 = { path = "../nmv_strata_types_1" }
+nmv_strata_types_2 = { path = "../nmv_strata_types_2" }
+nmv_strata_types_3 = { path = "../nmv_strata_types_3" }
+nmv_strata_verification_lean_diff_Op = { path = "../nmv_strata_verification_lean_diff_Op" }
+nmv_strata_verification_lean_diff_cyc_1 = { path = "../nmv_strata_verification_lean_diff_cyc_1" }
+nmv_strata_verification_lean_diff_cyc_2 = { path = "../nmv_strata_verification_lean_diff_cyc_2" }

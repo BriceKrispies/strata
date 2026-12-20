@@ -110,8 +110,9 @@ impl Shape {
     /// The canonical hash of the shape: a schema change that changes it makes every build of the
     /// type stale (SCL-054).
     pub fn hash(&self) -> String {
-        let text = serde_json::to_string(self).unwrap_or_default();
-        canon::hash_bytes(text.as_bytes())
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmj_app::nm_export_typed__Shape__hash(crate::nm_bridge::to(self))
+        }))
     }
 
     /// The column position of a field, after the fixed columns.

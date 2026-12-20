@@ -68,7 +68,9 @@ impl Generation {
 
     /// The nonce as the 32 lower-case hex digits a store keeps.
     pub fn nonce_hex(&self) -> String {
-        format!("{:032x}", self.nonce)
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nma_app::nm_export_generation__Generation__nonce_hex(crate::nm_bridge::to(self))
+        }))
     }
 
     /// The nonce of a stored text, or `None` when it is not 32 hex digits.

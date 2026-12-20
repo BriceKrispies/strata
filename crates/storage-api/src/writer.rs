@@ -80,7 +80,9 @@ const FENCED: &str =
 /// Whether `error` is [`fenced_error`]: the intent was certainly not committed, so a writer that
 /// takes the tenant back may decide it again.
 pub fn is_fenced(error: &ExecuteError) -> bool {
-    matches!(error, ExecuteError::Store(StoreError::Unavailable(message)) if message == FENCED)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_writer__is_fenced(crate::nm_bridge::to(error))
+    }))
 }
 
 /// Decide and commit `jobs`, intents of one tenant in the order they were received, in as few

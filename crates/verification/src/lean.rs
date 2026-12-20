@@ -296,7 +296,12 @@ fn write_full_scenario(seed: u64, n: usize, out: &mut String) {
 
 /// The scenario file both sides run. Deterministic in `seed`.
 pub fn scenarios(seed: u64, count: usize) -> String {
-    ScenarioStream::new(seed).batch(count)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmv_app::nm_export_lean__scenarios(
+            crate::nm_bridge::to(&seed),
+            crate::nm_bridge::to(&count),
+        )
+    }))
 }
 
 fn id<T: TryFrom<String>>(text: String) -> T
@@ -2689,7 +2694,9 @@ pub trait RecordEngine {
 /// The intents that install the fixture of the record runner: the fixture world without its settings,
 /// operations, automations, triggers and ledger.
 pub fn record_fixture() -> Vec<(Context, Intent)> {
-    fixture_world(false).1
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmv_app::nm_export_lean__record_fixture(crate::nm_bridge::to(&()))
+    }))
 }
 
 /// The kernel's world behind [`records_output`].
@@ -5285,10 +5292,12 @@ pub struct Report {
 /// The hand-written scenarios of a committed fixture file: everything from its first scenario
 /// named `h-...`. The generator writes the scenarios before them.
 pub fn hand_written(file: &str) -> &str {
-    if file.starts_with("scenario h-") {
-        return file;
-    }
-    file.find("\nscenario h-").map_or("", |at| &file[at + 1..])
+    let r = crate::nm_bridge::call(|| {
+        nmv_app::nm_export_lean__hand_written(crate::nm_bridge::to(file))
+    });
+    let mut places = crate::nm_bridge::Places::new(vec![], true);
+    places.add(file);
+    crate::nm_bridge::resolve::<String, _, _>(&mut places, &r)
 }
 
 /// The seed and size of the generated part of the committed fixture file `lean/fixtures/scenarios.txt`.

@@ -1,0 +1,1129 @@
+#![forbid(unsafe_code)]
+#![allow(non_snake_case, non_camel_case_types, non_upper_case_globals, unused_mut, unused_assignments, unused_variables, unused_parens, unused_braces, unreachable_code, unreachable_patterns, dead_code, unused_imports, clippy::all)]
+use std::sync::Arc;
+use nms_rt::*;
+use nms_std_set::*;
+
+#[derive(Clone)]
+pub struct Tstd_Map_3c33daee {
+pub f_0: Arc<Vec<Tstd_Tuple2_d023be05>>,
+}
+
+impl Tstd_Map_3c33daee {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Map_3c33daee { f_0: Arc::new(Vec::new()) } }
+}
+
+#[derive(Clone)]
+pub struct Tstd_Map_f7883c28 {
+pub f_0: Arc<Vec<Tstd_Tuple2_c93ae201>>,
+}
+
+impl Tstd_Map_f7883c28 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Map_f7883c28 { f_0: Arc::new(Vec::new()) } }
+}
+
+#[derive(Clone)]
+pub enum __nm_Tstd_Option_28373926 {
+C0,
+C1(Tstd_Tuple2_c93ae201),
+}
+#[derive(Clone)]
+pub struct Tstd_Option_28373926 { pub v: Arc<__nm_Tstd_Option_28373926> }
+
+impl Tstd_Option_28373926 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Option_28373926 { v: Arc::new(__nm_Tstd_Option_28373926::C0) } }
+}
+
+#[derive(Clone)]
+pub enum __nm_Tstd_Option_8bca4f8a {
+C0,
+C1(Tstd_Map_f7883c28),
+}
+#[derive(Clone)]
+pub struct Tstd_Option_8bca4f8a { pub v: Arc<__nm_Tstd_Option_8bca4f8a> }
+
+impl Tstd_Option_8bca4f8a {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Option_8bca4f8a { v: Arc::new(__nm_Tstd_Option_8bca4f8a::C0) } }
+}
+
+#[derive(Clone)]
+pub enum __nm_Tstd_Option_960e8fd3 {
+C0,
+C1(i64),
+}
+#[derive(Clone)]
+pub struct Tstd_Option_960e8fd3 { pub v: Arc<__nm_Tstd_Option_960e8fd3> }
+
+impl Tstd_Option_960e8fd3 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Option_960e8fd3 { v: Arc::new(__nm_Tstd_Option_960e8fd3::C0) } }
+}
+
+#[derive(Clone)]
+pub enum __nm_Tstd_Option_9a20031c {
+C0,
+C1(u8),
+}
+#[derive(Clone)]
+pub struct Tstd_Option_9a20031c { pub v: Arc<__nm_Tstd_Option_9a20031c> }
+
+impl Tstd_Option_9a20031c {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Option_9a20031c { v: Arc::new(__nm_Tstd_Option_9a20031c::C0) } }
+}
+
+#[derive(Clone)]
+pub enum __nm_Tstd_Option_ac72a09a {
+C0,
+C1(Arc<str>),
+}
+#[derive(Clone)]
+pub struct Tstd_Option_ac72a09a { pub v: Arc<__nm_Tstd_Option_ac72a09a> }
+
+impl Tstd_Option_ac72a09a {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) } }
+}
+
+#[derive(Clone)]
+pub enum __nm_Tstd_Option_c8e7db2b {
+C0,
+C1(Tstd_Set_284063f7),
+}
+#[derive(Clone)]
+pub struct Tstd_Option_c8e7db2b { pub v: Arc<__nm_Tstd_Option_c8e7db2b> }
+
+impl Tstd_Option_c8e7db2b {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Option_c8e7db2b { v: Arc::new(__nm_Tstd_Option_c8e7db2b::C0) } }
+}
+
+#[derive(Clone)]
+pub enum __nm_Tstd_Option_d710a7be {
+C0,
+C1(Arc<Vec<u8>>),
+}
+#[derive(Clone)]
+pub struct Tstd_Option_d710a7be { pub v: Arc<__nm_Tstd_Option_d710a7be> }
+
+impl Tstd_Option_d710a7be {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Option_d710a7be { v: Arc::new(__nm_Tstd_Option_d710a7be::C0) } }
+}
+
+#[derive(Clone)]
+pub enum __nm_Tstd_Option_dc91a3d8 {
+C0,
+C1(u64),
+}
+#[derive(Clone)]
+pub struct Tstd_Option_dc91a3d8 { pub v: Arc<__nm_Tstd_Option_dc91a3d8> }
+
+impl Tstd_Option_dc91a3d8 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Option_dc91a3d8 { v: Arc::new(__nm_Tstd_Option_dc91a3d8::C0) } }
+}
+
+#[derive(Clone)]
+pub enum __nm_Tstd_Option_e029f5cd {
+C0,
+C1(u32),
+}
+#[derive(Clone)]
+pub struct Tstd_Option_e029f5cd { pub v: Arc<__nm_Tstd_Option_e029f5cd> }
+
+impl Tstd_Option_e029f5cd {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Option_e029f5cd { v: Arc::new(__nm_Tstd_Option_e029f5cd::C0) } }
+}
+
+#[derive(Clone)]
+pub enum __nm_Tstd_Option_e3f30334 {
+C0,
+C1(Tstd_Option_c8e7db2b),
+}
+#[derive(Clone)]
+pub struct Tstd_Option_e3f30334 { pub v: Arc<__nm_Tstd_Option_e3f30334> }
+
+impl Tstd_Option_e3f30334 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Option_e3f30334 { v: Arc::new(__nm_Tstd_Option_e3f30334::C0) } }
+}
+
+#[derive(Clone)]
+pub enum __nm_Tstd_Option_eb5e3c8e {
+C0,
+C1(u8),
+}
+#[derive(Clone)]
+pub struct Tstd_Option_eb5e3c8e { pub v: Arc<__nm_Tstd_Option_eb5e3c8e> }
+
+impl Tstd_Option_eb5e3c8e {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Option_eb5e3c8e { v: Arc::new(__nm_Tstd_Option_eb5e3c8e::C0) } }
+}
+
+#[derive(Clone)]
+pub enum __nm_Tstd_Option_fc93d43d {
+C0,
+C1(Arc<Vec<Arc<str>>>),
+}
+#[derive(Clone)]
+pub struct Tstd_Option_fc93d43d { pub v: Arc<__nm_Tstd_Option_fc93d43d> }
+
+impl Tstd_Option_fc93d43d {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Option_fc93d43d { v: Arc::new(__nm_Tstd_Option_fc93d43d::C0) } }
+}
+
+#[derive(Clone)]
+pub enum __nm_Tstd_Option_fe180200 {
+C0,
+C1(Big),
+}
+#[derive(Clone)]
+pub struct Tstd_Option_fe180200 { pub v: Arc<__nm_Tstd_Option_fe180200> }
+
+impl Tstd_Option_fe180200 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Option_fe180200 { v: Arc::new(__nm_Tstd_Option_fe180200::C0) } }
+}
+
+#[derive(Clone)]
+pub enum __nm_Tstd_Ordering {
+C0,
+C1,
+C2,
+}
+#[derive(Clone)]
+pub struct Tstd_Ordering { pub v: Arc<__nm_Tstd_Ordering> }
+
+impl Tstd_Ordering {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C0) } }
+}
+
+#[derive(Clone)]
+pub struct Tstd_Set_284063f7 {
+pub f_0: Arc<Vec<Arc<str>>>,
+}
+
+impl Tstd_Set_284063f7 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Set_284063f7 { f_0: Arc::new(Vec::new()) } }
+}
+
+#[derive(Clone)]
+pub struct Tstd_Tuple2_1cc43dc5 {
+pub f_0: u8,
+pub f_1: Big,
+}
+
+impl Tstd_Tuple2_1cc43dc5 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Tuple2_1cc43dc5 { f_0: 0u8, f_1: Big::default() } }
+}
+
+#[derive(Clone)]
+pub struct Tstd_Tuple2_1f11c8a7 {
+pub f_0: Tstd_Ordering,
+pub f_1: Big,
+}
+
+impl Tstd_Tuple2_1f11c8a7 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Tuple2_1f11c8a7 { f_0: Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C0) }, f_1: Big::default() } }
+}
+
+#[derive(Clone)]
+pub struct Tstd_Tuple2_4b9ecb9a {
+pub f_0: Arc<str>,
+pub f_1: Big,
+}
+
+impl Tstd_Tuple2_4b9ecb9a {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Tuple2_4b9ecb9a { f_0: Arc::<str>::from(""), f_1: Big::default() } }
+}
+
+#[derive(Clone)]
+pub struct Tstd_Tuple2_63fbd647 {
+pub f_0: u8,
+pub f_1: u8,
+}
+
+impl Tstd_Tuple2_63fbd647 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Tuple2_63fbd647 { f_0: 0u8, f_1: 0u8 } }
+}
+
+#[derive(Clone)]
+pub struct Tstd_Tuple2_686bac9e {
+pub f_0: Big,
+pub f_1: Big,
+}
+
+impl Tstd_Tuple2_686bac9e {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Tuple2_686bac9e { f_0: Big::default(), f_1: Big::default() } }
+}
+
+#[derive(Clone)]
+pub struct Tstd_Tuple2_809a89e4 {
+pub f_0: Arc<Vec<Arc<str>>>,
+pub f_1: Big,
+}
+
+impl Tstd_Tuple2_809a89e4 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Tuple2_809a89e4 { f_0: Arc::new(Vec::new()), f_1: Big::default() } }
+}
+
+#[derive(Clone)]
+pub struct Tstd_Tuple2_95bd9b77 {
+pub f_0: Big,
+pub f_1: Arc<str>,
+}
+
+impl Tstd_Tuple2_95bd9b77 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Tuple2_95bd9b77 { f_0: Big::default(), f_1: Arc::<str>::from("") } }
+}
+
+#[derive(Clone)]
+pub struct Tstd_Tuple2_ae8f356c {
+pub f_0: Arc<Vec<Arc<Vec<u32>>>>,
+pub f_1: Arc<Vec<u32>>,
+}
+
+impl Tstd_Tuple2_ae8f356c {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Tuple2_ae8f356c { f_0: Arc::new(Vec::new()), f_1: Arc::new(Vec::new()) } }
+}
+
+#[derive(Clone)]
+pub struct Tstd_Tuple2_c8ff83f8 {
+pub f_0: u8,
+pub f_1: Big,
+}
+
+impl Tstd_Tuple2_c8ff83f8 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Tuple2_c8ff83f8 { f_0: 0u8, f_1: Big::default() } }
+}
+
+#[derive(Clone)]
+pub struct Tstd_Tuple2_c93ae201 {
+pub f_0: Arc<str>,
+pub f_1: Arc<str>,
+}
+
+impl Tstd_Tuple2_c93ae201 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Tuple2_c93ae201 { f_0: Arc::<str>::from(""), f_1: Arc::<str>::from("") } }
+}
+
+#[derive(Clone)]
+pub struct Tstd_Tuple2_d023be05 {
+pub f_0: Arc<str>,
+pub f_1: Tstd_Set_284063f7,
+}
+
+impl Tstd_Tuple2_d023be05 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Tuple2_d023be05 { f_0: Arc::<str>::from(""), f_1: Tstd_Set_284063f7 { f_0: Arc::new(Vec::new()) } } }
+}
+
+#[derive(Clone)]
+pub struct Tstd_Tuple2_df812b3d {
+pub f_0: Arc<str>,
+pub f_1: u8,
+}
+
+impl Tstd_Tuple2_df812b3d {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Tuple2_df812b3d { f_0: Arc::<str>::from(""), f_1: 0u8 } }
+}
+
+#[derive(Clone)]
+pub enum __nm_Tstrata_types_Result_30827ff8 {
+C0(Tstd_Tuple2_95bd9b77),
+C1(Arc<str>),
+}
+#[derive(Clone)]
+pub struct Tstrata_types_Result_30827ff8 { pub v: Arc<__nm_Tstrata_types_Result_30827ff8> }
+
+impl Tstrata_types_Result_30827ff8 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstrata_types_Result_30827ff8 { v: Arc::new(__nm_Tstrata_types_Result_30827ff8::C0(Tstd_Tuple2_95bd9b77 { f_0: Big::default(), f_1: Arc::<str>::from("") })) } }
+}
+
+#[derive(Clone)]
+pub enum __nm_Tstrata_types_Result_ec18d034 {
+C0(Tstd_Option_fc93d43d),
+C1(Arc<str>),
+}
+#[derive(Clone)]
+pub struct Tstrata_types_Result_ec18d034 { pub v: Arc<__nm_Tstrata_types_Result_ec18d034> }
+
+impl Tstrata_types_Result_ec18d034 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstrata_types_Result_ec18d034 { v: Arc::new(__nm_Tstrata_types_Result_ec18d034::C0(Tstd_Option_fc93d43d { v: Arc::new(__nm_Tstd_Option_fc93d43d::C0) })) } }
+}
+
+pub fn k_std_Option_cmp_b4c06439_u(mut a0: Arc<dyn Fn(u64) -> Arc<dyn Fn(u64) -> Tstd_Ordering>>, mut a1: Tstd_Option_dc91a3d8, mut a2: Tstd_Option_dc91a3d8) -> Tstd_Ordering {
+let mut v_0: u64 = 0u64;
+let mut r_1: Big = Big::default();
+let mut x_2: Big = Big::default();
+let mut v_3: u64 = 0u64;
+let mut r_4: Big = Big::default();
+let mut x_5: Big = Big::default();
+let mut t_6: u8 = 0u8;
+let mut t_7: u8 = 0u8;
+let mut v_8: u64 = 0u64;
+let mut v_9: u64 = 0u64;
+let mut t_10: Arc<dyn Fn(u64) -> Tstd_Ordering> = (Arc::new(|_p0: u64| -> Tstd_Ordering { __nm_trap() }) as Arc<dyn Fn(u64) -> Tstd_Ordering>);
+let mut t_11: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+let mut r_12: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+let mut r_13: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+let mut r_14: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+let mut r_15: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+let mut r_16: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+{ let __nm_s = a1.clone();
+match &*__nm_s.v {
+__nm_Tstd_Option_dc91a3d8::C0 => {
+r_1 = Big::S(0i64);
+}
+__nm_Tstd_Option_dc91a3d8::C1(__f0) => {
+v_0 = __f0.clone();
+r_1 = Big::S(1i64);
+}
+_ => {
+__nm_trap();
+}
+}
+}
+x_2 = r_1;
+{ let __nm_s = a2.clone();
+match &*__nm_s.v {
+__nm_Tstd_Option_dc91a3d8::C0 => {
+r_4 = Big::S(0i64);
+}
+__nm_Tstd_Option_dc91a3d8::C1(__f0) => {
+v_3 = __f0.clone();
+r_4 = Big::S(1i64);
+}
+_ => {
+__nm_trap();
+}
+}
+}
+x_5 = r_4;
+t_6 = __nm_blt(x_2.clone(), x_5.clone());
+if (t_6) != 0 {
+r_16 = Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C0) };
+} else {
+t_7 = __nm_blt(x_5, x_2);
+if (t_7) != 0 {
+r_15 = Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C2) };
+} else {
+{ let __nm_s = a1;
+match &*__nm_s.v {
+__nm_Tstd_Option_dc91a3d8::C0 => {
+r_14 = Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C1) };
+}
+__nm_Tstd_Option_dc91a3d8::C1(__f0) => {
+v_8 = __f0.clone();
+{ let __nm_s = a2;
+match &*__nm_s.v {
+__nm_Tstd_Option_dc91a3d8::C0 => {
+r_13 = Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C1) };
+}
+__nm_Tstd_Option_dc91a3d8::C1(__f0) => {
+v_9 = __f0.clone();
+t_10 = (&*(a0))(v_8);
+t_11 = (&*(t_10))(v_9);
+{ let __nm_s = t_11;
+match &*__nm_s.v {
+__nm_Tstd_Ordering::C0 => {
+r_12 = Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C0) };
+}
+__nm_Tstd_Ordering::C1 => {
+r_12 = Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C1) };
+}
+__nm_Tstd_Ordering::C2 => {
+r_12 = Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C2) };
+}
+_ => {
+__nm_trap();
+}
+}
+}
+r_13 = r_12;
+}
+_ => {
+__nm_trap();
+}
+}
+}
+r_14 = r_13;
+}
+_ => {
+__nm_trap();
+}
+}
+}
+r_15 = r_14;
+}
+r_16 = r_15;
+}
+return r_16;
+}
+
+pub fn k_std_array_bsearch_0979e8d9_u(mut a0: Arc<dyn Fn(Arc<str>) -> Arc<dyn Fn(Arc<str>) -> Tstd_Ordering>>, mut a1: Arc<dyn Fn(Arc<str>) -> Arc<str>>, mut a2: Arc<Vec<Arc<str>>>, mut a3: Arc<str>) -> Big {
+let mut t_0: Big = Big::default();
+let mut t_1: Big = Big::default();
+t_0 = Big::S(0i64);
+t_1 = __nm_bofu((((a2.len() as u64)) as u128));
+return k_std_array_bsearch_go_166632e4_u(a0, a1, a2, a3, t_0, t_1);
+}
+
+pub fn k_std_array_bsearch_87c81191_u(mut a0: Arc<dyn Fn(Arc<str>) -> Arc<dyn Fn(Arc<str>) -> Tstd_Ordering>>, mut a1: Arc<dyn Fn(Tstd_Tuple2_c93ae201) -> Arc<str>>, mut a2: Arc<Vec<Tstd_Tuple2_c93ae201>>, mut a3: Arc<str>) -> Big {
+let mut t_0: Big = Big::default();
+let mut t_1: Big = Big::default();
+t_0 = Big::S(0i64);
+t_1 = __nm_bofu((((a2.len() as u64)) as u128));
+return k_std_array_bsearch_go_e7d20ef9_u(a0, a1, a2, a3, t_0, t_1);
+}
+
+pub fn k_std_array_bsearch_e5ade9ec_u(mut a0: Arc<dyn Fn(Arc<str>) -> Arc<dyn Fn(Arc<str>) -> Tstd_Ordering>>, mut a1: Arc<dyn Fn(Tstd_Tuple2_d023be05) -> Arc<str>>, mut a2: Arc<Vec<Tstd_Tuple2_d023be05>>, mut a3: Arc<str>) -> Big {
+let mut t_0: Big = Big::default();
+let mut t_1: Big = Big::default();
+t_0 = Big::S(0i64);
+t_1 = __nm_bofu((((a2.len() as u64)) as u128));
+return k_std_array_bsearch_go_cde8de8c_u(a0, a1, a2, a3, t_0, t_1);
+}
+
+pub fn k_std_array_bsearch_go_166632e4_u(mut a0: Arc<dyn Fn(Arc<str>) -> Arc<dyn Fn(Arc<str>) -> Tstd_Ordering>>, mut a1: Arc<dyn Fn(Arc<str>) -> Arc<str>>, mut a2: Arc<Vec<Arc<str>>>, mut a3: Arc<str>, mut a4: Big, mut a5: Big) -> Big {
+let mut t_0: u8 = 0u8;
+let mut t_1: Big = Big::default();
+let mut t_2: Big = Big::default();
+let mut t_3: Big = Big::default();
+let mut t_4: Big = Big::default();
+let mut x_5: Big = Big::default();
+let mut t_6: Big = Big::default();
+let mut t_7: Arc<str> = Arc::<str>::from("");
+let mut t_8: Arc<str> = Arc::<str>::from("");
+let mut t_9: Arc<dyn Fn(Arc<str>) -> Tstd_Ordering> = (Arc::new(|_p0: Arc<str>| -> Tstd_Ordering { __nm_trap() }) as Arc<dyn Fn(Arc<str>) -> Tstd_Ordering>);
+let mut t_10: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+let mut t_11: Big = Big::default();
+let mut t_12: Big = Big::default();
+let mut r_13: Big = Big::default();
+let mut r_14: Big = Big::default();
+let mut tcp_a0: Arc<dyn Fn(Arc<str>) -> Arc<dyn Fn(Arc<str>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<str>| -> Arc<dyn Fn(Arc<str>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<str>) -> Arc<dyn Fn(Arc<str>) -> Tstd_Ordering>>);
+let mut tcp_a1: Arc<dyn Fn(Arc<str>) -> Arc<str>> = (Arc::new(|_p0: Arc<str>| -> Arc<str> { __nm_trap() }) as Arc<dyn Fn(Arc<str>) -> Arc<str>>);
+let mut tcp_a2: Arc<Vec<Arc<str>>> = Arc::new(Vec::new());
+let mut tcp_a3: Arc<str> = Arc::<str>::from("");
+let mut tcp_a4: Big = Big::default();
+let mut tcp_a5: Big = Big::default();
+'l_tail: loop {
+__nm_tick("std.array.bsearch_go");
+t_0 = __nm_ble(a5.clone(), a4.clone());
+if (t_0) != 0 {
+t_1 = __nm_bneg(a4);
+t_2 = Big::S(1i64);
+r_14 = __nm_bsub(t_1, t_2);
+} else {
+t_3 = __nm_badd(a4.clone(), a5.clone());
+t_4 = Big::S(2i64);
+if (__nm_beq(t_4.clone(), Big::S(0i64))) != 0 {
+__nm_fail("std.array.bsearch_go", &*(Arc::<str>::from("division by zero")));
+} else {
+}
+x_5 = __nm_bediv(t_3, t_4);
+t_6 = __nm_bofu((((a2.len() as u64)) as u128));
+if (((__nm_blt(x_5.clone(), Big::S(0i64))) | (__nm_ble(t_6, x_5.clone())))) != 0 {
+__nm_fail("std.array.bsearch_go", &*(Arc::<str>::from("array: out of bounds")));
+} else {
+}
+t_7 = a2[__nm_ix(((__nm_btos(x_5.clone())) as u64))].clone();
+t_8 = (&*(a1.clone()))(t_7);
+t_9 = (&*(a0.clone()))(t_8);
+t_10 = (&*(t_9))(a3.clone());
+{ let __nm_s = t_10;
+match &*__nm_s.v {
+__nm_Tstd_Ordering::C0 => {
+t_11 = Big::S(1i64);
+t_12 = __nm_badd(x_5, t_11);
+tcp_a0 = a0;
+tcp_a1 = a1;
+tcp_a2 = a2;
+tcp_a3 = a3;
+tcp_a4 = t_12;
+tcp_a5 = a5;
+a0 = tcp_a0;
+a1 = tcp_a1;
+a2 = tcp_a2;
+a3 = tcp_a3;
+a4 = tcp_a4;
+a5 = tcp_a5;
+continue 'l_tail;
+}
+__nm_Tstd_Ordering::C1 => {
+r_13 = x_5;
+}
+__nm_Tstd_Ordering::C2 => {
+tcp_a0 = a0;
+tcp_a1 = a1;
+tcp_a2 = a2;
+tcp_a3 = a3;
+tcp_a4 = a4;
+tcp_a5 = x_5;
+a0 = tcp_a0;
+a1 = tcp_a1;
+a2 = tcp_a2;
+a3 = tcp_a3;
+a4 = tcp_a4;
+a5 = tcp_a5;
+continue 'l_tail;
+}
+_ => {
+__nm_trap();
+}
+}
+}
+r_14 = r_13;
+}
+return r_14;
+}
+}
+
+pub fn k_std_array_bsearch_go_cde8de8c_u(mut a0: Arc<dyn Fn(Arc<str>) -> Arc<dyn Fn(Arc<str>) -> Tstd_Ordering>>, mut a1: Arc<dyn Fn(Tstd_Tuple2_d023be05) -> Arc<str>>, mut a2: Arc<Vec<Tstd_Tuple2_d023be05>>, mut a3: Arc<str>, mut a4: Big, mut a5: Big) -> Big {
+let mut t_0: u8 = 0u8;
+let mut t_1: Big = Big::default();
+let mut t_2: Big = Big::default();
+let mut t_3: Big = Big::default();
+let mut t_4: Big = Big::default();
+let mut x_5: Big = Big::default();
+let mut t_6: Big = Big::default();
+let mut t_7: Tstd_Tuple2_d023be05 = Tstd_Tuple2_d023be05::__nm_zero();
+let mut t_8: Arc<str> = Arc::<str>::from("");
+let mut t_9: Arc<dyn Fn(Arc<str>) -> Tstd_Ordering> = (Arc::new(|_p0: Arc<str>| -> Tstd_Ordering { __nm_trap() }) as Arc<dyn Fn(Arc<str>) -> Tstd_Ordering>);
+let mut t_10: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+let mut t_11: Big = Big::default();
+let mut t_12: Big = Big::default();
+let mut r_13: Big = Big::default();
+let mut r_14: Big = Big::default();
+let mut tcp_a0: Arc<dyn Fn(Arc<str>) -> Arc<dyn Fn(Arc<str>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<str>| -> Arc<dyn Fn(Arc<str>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<str>) -> Arc<dyn Fn(Arc<str>) -> Tstd_Ordering>>);
+let mut tcp_a1: Arc<dyn Fn(Tstd_Tuple2_d023be05) -> Arc<str>> = (Arc::new(|_p0: Tstd_Tuple2_d023be05| -> Arc<str> { __nm_trap() }) as Arc<dyn Fn(Tstd_Tuple2_d023be05) -> Arc<str>>);
+let mut tcp_a2: Arc<Vec<Tstd_Tuple2_d023be05>> = Arc::new(Vec::new());
+let mut tcp_a3: Arc<str> = Arc::<str>::from("");
+let mut tcp_a4: Big = Big::default();
+let mut tcp_a5: Big = Big::default();
+'l_tail: loop {
+__nm_tick("std.array.bsearch_go");
+t_0 = __nm_ble(a5.clone(), a4.clone());
+if (t_0) != 0 {
+t_1 = __nm_bneg(a4);
+t_2 = Big::S(1i64);
+r_14 = __nm_bsub(t_1, t_2);
+} else {
+t_3 = __nm_badd(a4.clone(), a5.clone());
+t_4 = Big::S(2i64);
+if (__nm_beq(t_4.clone(), Big::S(0i64))) != 0 {
+__nm_fail("std.array.bsearch_go", &*(Arc::<str>::from("division by zero")));
+} else {
+}
+x_5 = __nm_bediv(t_3, t_4);
+t_6 = __nm_bofu((((a2.len() as u64)) as u128));
+if (((__nm_blt(x_5.clone(), Big::S(0i64))) | (__nm_ble(t_6, x_5.clone())))) != 0 {
+__nm_fail("std.array.bsearch_go", &*(Arc::<str>::from("array: out of bounds")));
+} else {
+}
+t_7 = a2[__nm_ix(((__nm_btos(x_5.clone())) as u64))].clone();
+t_8 = (&*(a1.clone()))(t_7);
+t_9 = (&*(a0.clone()))(t_8);
+t_10 = (&*(t_9))(a3.clone());
+{ let __nm_s = t_10;
+match &*__nm_s.v {
+__nm_Tstd_Ordering::C0 => {
+t_11 = Big::S(1i64);
+t_12 = __nm_badd(x_5, t_11);
+tcp_a0 = a0;
+tcp_a1 = a1;
+tcp_a2 = a2;
+tcp_a3 = a3;
+tcp_a4 = t_12;
+tcp_a5 = a5;
+a0 = tcp_a0;
+a1 = tcp_a1;
+a2 = tcp_a2;
+a3 = tcp_a3;
+a4 = tcp_a4;
+a5 = tcp_a5;
+continue 'l_tail;
+}
+__nm_Tstd_Ordering::C1 => {
+r_13 = x_5;
+}
+__nm_Tstd_Ordering::C2 => {
+tcp_a0 = a0;
+tcp_a1 = a1;
+tcp_a2 = a2;
+tcp_a3 = a3;
+tcp_a4 = a4;
+tcp_a5 = x_5;
+a0 = tcp_a0;
+a1 = tcp_a1;
+a2 = tcp_a2;
+a3 = tcp_a3;
+a4 = tcp_a4;
+a5 = tcp_a5;
+continue 'l_tail;
+}
+_ => {
+__nm_trap();
+}
+}
+}
+r_14 = r_13;
+}
+return r_14;
+}
+}
+
+pub fn k_std_array_bsearch_go_e7d20ef9_u(mut a0: Arc<dyn Fn(Arc<str>) -> Arc<dyn Fn(Arc<str>) -> Tstd_Ordering>>, mut a1: Arc<dyn Fn(Tstd_Tuple2_c93ae201) -> Arc<str>>, mut a2: Arc<Vec<Tstd_Tuple2_c93ae201>>, mut a3: Arc<str>, mut a4: Big, mut a5: Big) -> Big {
+let mut t_0: u8 = 0u8;
+let mut t_1: Big = Big::default();
+let mut t_2: Big = Big::default();
+let mut t_3: Big = Big::default();
+let mut t_4: Big = Big::default();
+let mut x_5: Big = Big::default();
+let mut t_6: Big = Big::default();
+let mut t_7: Tstd_Tuple2_c93ae201 = Tstd_Tuple2_c93ae201::__nm_zero();
+let mut t_8: Arc<str> = Arc::<str>::from("");
+let mut t_9: Arc<dyn Fn(Arc<str>) -> Tstd_Ordering> = (Arc::new(|_p0: Arc<str>| -> Tstd_Ordering { __nm_trap() }) as Arc<dyn Fn(Arc<str>) -> Tstd_Ordering>);
+let mut t_10: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+let mut t_11: Big = Big::default();
+let mut t_12: Big = Big::default();
+let mut r_13: Big = Big::default();
+let mut r_14: Big = Big::default();
+let mut tcp_a0: Arc<dyn Fn(Arc<str>) -> Arc<dyn Fn(Arc<str>) -> Tstd_Ordering>> = (Arc::new(|_p0: Arc<str>| -> Arc<dyn Fn(Arc<str>) -> Tstd_Ordering> { __nm_trap() }) as Arc<dyn Fn(Arc<str>) -> Arc<dyn Fn(Arc<str>) -> Tstd_Ordering>>);
+let mut tcp_a1: Arc<dyn Fn(Tstd_Tuple2_c93ae201) -> Arc<str>> = (Arc::new(|_p0: Tstd_Tuple2_c93ae201| -> Arc<str> { __nm_trap() }) as Arc<dyn Fn(Tstd_Tuple2_c93ae201) -> Arc<str>>);
+let mut tcp_a2: Arc<Vec<Tstd_Tuple2_c93ae201>> = Arc::new(Vec::new());
+let mut tcp_a3: Arc<str> = Arc::<str>::from("");
+let mut tcp_a4: Big = Big::default();
+let mut tcp_a5: Big = Big::default();
+'l_tail: loop {
+__nm_tick("std.array.bsearch_go");
+t_0 = __nm_ble(a5.clone(), a4.clone());
+if (t_0) != 0 {
+t_1 = __nm_bneg(a4);
+t_2 = Big::S(1i64);
+r_14 = __nm_bsub(t_1, t_2);
+} else {
+t_3 = __nm_badd(a4.clone(), a5.clone());
+t_4 = Big::S(2i64);
+if (__nm_beq(t_4.clone(), Big::S(0i64))) != 0 {
+__nm_fail("std.array.bsearch_go", &*(Arc::<str>::from("division by zero")));
+} else {
+}
+x_5 = __nm_bediv(t_3, t_4);
+t_6 = __nm_bofu((((a2.len() as u64)) as u128));
+if (((__nm_blt(x_5.clone(), Big::S(0i64))) | (__nm_ble(t_6, x_5.clone())))) != 0 {
+__nm_fail("std.array.bsearch_go", &*(Arc::<str>::from("array: out of bounds")));
+} else {
+}
+t_7 = a2[__nm_ix(((__nm_btos(x_5.clone())) as u64))].clone();
+t_8 = (&*(a1.clone()))(t_7);
+t_9 = (&*(a0.clone()))(t_8);
+t_10 = (&*(t_9))(a3.clone());
+{ let __nm_s = t_10;
+match &*__nm_s.v {
+__nm_Tstd_Ordering::C0 => {
+t_11 = Big::S(1i64);
+t_12 = __nm_badd(x_5, t_11);
+tcp_a0 = a0;
+tcp_a1 = a1;
+tcp_a2 = a2;
+tcp_a3 = a3;
+tcp_a4 = t_12;
+tcp_a5 = a5;
+a0 = tcp_a0;
+a1 = tcp_a1;
+a2 = tcp_a2;
+a3 = tcp_a3;
+a4 = tcp_a4;
+a5 = tcp_a5;
+continue 'l_tail;
+}
+__nm_Tstd_Ordering::C1 => {
+r_13 = x_5;
+}
+__nm_Tstd_Ordering::C2 => {
+tcp_a0 = a0;
+tcp_a1 = a1;
+tcp_a2 = a2;
+tcp_a3 = a3;
+tcp_a4 = a4;
+tcp_a5 = x_5;
+a0 = tcp_a0;
+a1 = tcp_a1;
+a2 = tcp_a2;
+a3 = tcp_a3;
+a4 = tcp_a4;
+a5 = tcp_a5;
+continue 'l_tail;
+}
+_ => {
+__nm_trap();
+}
+}
+}
+r_14 = r_13;
+}
+return r_14;
+}
+}
+
+pub fn k_std_array_concat_4cee2a4b_u(mut a0: Arc<Vec<Tstd_Tuple2_d023be05>>, mut a1: Arc<Vec<Tstd_Tuple2_d023be05>>) -> Arc<Vec<Tstd_Tuple2_d023be05>> {
+let mut t_0: Arc<Vec<Tstd_Tuple2_d023be05>> = Arc::new(Vec::new());
+let mut t_1: Tstd_Tuple2_d023be05 = Tstd_Tuple2_d023be05::__nm_zero();
+let mut t_2: u64 = 0u64;
+let mut t_3: u64 = 0u64;
+t_0 = a0;
+t_2 = 0u64;
+t_3 = (a1.len() as u64);
+'l_L_4: loop {
+__nm_tick("std.array.concat");
+if ((((t_2) >= (t_3)) as u8)) != 0 {
+break 'l_L_4;
+} else {
+}
+t_1 = a1[__nm_ix(t_2)].clone();
+{ let __v = t_1; __nm_push("std.array.concat", &mut t_0, __v); }
+t_2 = (t_2).wrapping_add(1u64);
+}
+return t_0;
+}
+
+pub fn k_std_array_concat_db296b84_u(mut a0: Arc<Vec<Tstd_Tuple2_c93ae201>>, mut a1: Arc<Vec<Tstd_Tuple2_c93ae201>>) -> Arc<Vec<Tstd_Tuple2_c93ae201>> {
+let mut t_0: Arc<Vec<Tstd_Tuple2_c93ae201>> = Arc::new(Vec::new());
+let mut t_1: Tstd_Tuple2_c93ae201 = Tstd_Tuple2_c93ae201::__nm_zero();
+let mut t_2: u64 = 0u64;
+let mut t_3: u64 = 0u64;
+t_0 = a0;
+t_2 = 0u64;
+t_3 = (a1.len() as u64);
+'l_L_4: loop {
+__nm_tick("std.array.concat");
+if ((((t_2) >= (t_3)) as u8)) != 0 {
+break 'l_L_4;
+} else {
+}
+t_1 = a1[__nm_ix(t_2)].clone();
+{ let __v = t_1; __nm_push("std.array.concat", &mut t_0, __v); }
+t_2 = (t_2).wrapping_add(1u64);
+}
+return t_0;
+}
+
+pub fn k_std_array_insert_at_0a69ce44_u(mut a0: Arc<Vec<Tstd_Tuple2_d023be05>>, mut a1: Big, mut a2: Tstd_Tuple2_d023be05) -> Arc<Vec<Tstd_Tuple2_d023be05>> {
+let mut t_0: Big = Big::default();
+let mut t_1: Big = Big::default();
+let mut t_2: Arc<Vec<Tstd_Tuple2_d023be05>> = Arc::new(Vec::new());
+let mut t_3: Arc<Vec<Tstd_Tuple2_d023be05>> = Arc::new(Vec::new());
+let mut t_4: Big = Big::default();
+let mut t_5: Big = Big::default();
+let mut t_6: Big = Big::default();
+let mut t_7: Arc<Vec<Tstd_Tuple2_d023be05>> = Arc::new(Vec::new());
+t_0 = Big::S(0i64);
+t_1 = __nm_bofu((((a0.len() as u64)) as u128));
+if (((__nm_blt(t_0.clone(), Big::S(0i64))) | (((__nm_blt(a1.clone(), Big::S(0i64))) | (((__nm_blt(t_1.clone(), t_0.clone())) | (__nm_blt(__nm_bsub(t_1.clone(), t_0.clone()), a1.clone())))))))) != 0 {
+__nm_fail("std.array.insert_at", &*(Arc::<str>::from("array: out of bounds")));
+} else {
+}
+t_2 = __nm_arr_slice("std.array.insert_at", a0.clone(), ((__nm_btos(t_0)) as u64), ((__nm_btos(a1.clone())) as u64));
+t_3 = { let mut __t = t_2; let __v = a2; __nm_push("std.array.insert_at", &mut __t, __v); __t };
+t_4 = __nm_bofu((((a0.len() as u64)) as u128));
+t_5 = __nm_bsub(t_4, a1.clone());
+t_6 = __nm_bofu((((a0.len() as u64)) as u128));
+if (((__nm_blt(a1.clone(), Big::S(0i64))) | (((__nm_blt(t_5.clone(), Big::S(0i64))) | (((__nm_blt(t_6.clone(), a1.clone())) | (__nm_blt(__nm_bsub(t_6.clone(), a1.clone()), t_5.clone())))))))) != 0 {
+__nm_fail("std.array.insert_at", &*(Arc::<str>::from("array: out of bounds")));
+} else {
+}
+t_7 = __nm_arr_slice("std.array.insert_at", a0, ((__nm_btos(a1)) as u64), ((__nm_btos(t_5)) as u64));
+return k_std_array_concat_4cee2a4b_u(t_3, t_7);
+}
+
+pub fn k_std_array_insert_at_57525b7c_u(mut a0: Arc<Vec<Tstd_Tuple2_c93ae201>>, mut a1: Big, mut a2: Tstd_Tuple2_c93ae201) -> Arc<Vec<Tstd_Tuple2_c93ae201>> {
+let mut t_0: Big = Big::default();
+let mut t_1: Big = Big::default();
+let mut t_2: Arc<Vec<Tstd_Tuple2_c93ae201>> = Arc::new(Vec::new());
+let mut t_3: Arc<Vec<Tstd_Tuple2_c93ae201>> = Arc::new(Vec::new());
+let mut t_4: Big = Big::default();
+let mut t_5: Big = Big::default();
+let mut t_6: Big = Big::default();
+let mut t_7: Arc<Vec<Tstd_Tuple2_c93ae201>> = Arc::new(Vec::new());
+t_0 = Big::S(0i64);
+t_1 = __nm_bofu((((a0.len() as u64)) as u128));
+if (((__nm_blt(t_0.clone(), Big::S(0i64))) | (((__nm_blt(a1.clone(), Big::S(0i64))) | (((__nm_blt(t_1.clone(), t_0.clone())) | (__nm_blt(__nm_bsub(t_1.clone(), t_0.clone()), a1.clone())))))))) != 0 {
+__nm_fail("std.array.insert_at", &*(Arc::<str>::from("array: out of bounds")));
+} else {
+}
+t_2 = __nm_arr_slice("std.array.insert_at", a0.clone(), ((__nm_btos(t_0)) as u64), ((__nm_btos(a1.clone())) as u64));
+t_3 = { let mut __t = t_2; let __v = a2; __nm_push("std.array.insert_at", &mut __t, __v); __t };
+t_4 = __nm_bofu((((a0.len() as u64)) as u128));
+t_5 = __nm_bsub(t_4, a1.clone());
+t_6 = __nm_bofu((((a0.len() as u64)) as u128));
+if (((__nm_blt(a1.clone(), Big::S(0i64))) | (((__nm_blt(t_5.clone(), Big::S(0i64))) | (((__nm_blt(t_6.clone(), a1.clone())) | (__nm_blt(__nm_bsub(t_6.clone(), a1.clone()), t_5.clone())))))))) != 0 {
+__nm_fail("std.array.insert_at", &*(Arc::<str>::from("array: out of bounds")));
+} else {
+}
+t_7 = __nm_arr_slice("std.array.insert_at", a0, ((__nm_btos(a1)) as u64), ((__nm_btos(t_5)) as u64));
+return k_std_array_concat_db296b84_u(t_3, t_7);
+}
+
+pub fn k_std_fst_aa4bf7ce(mut a0: Tstd_Tuple2_d023be05) -> Arc<str> {
+return a0.f_0.clone();
+}
+
+pub fn k_std_fst_ae68e17d(mut a0: Tstd_Tuple2_c93ae201) -> Arc<str> {
+return a0.f_0.clone();
+}
+
+fn k_std_map_empty_a0bc9526__nm_init() -> Tstd_Map_3c33daee {
+let mut t_0: Arc<Vec<Tstd_Tuple2_d023be05>> = Arc::new(Vec::new());
+t_0 = Arc::new(Vec::<Tstd_Tuple2_d023be05>::new());
+return Tstd_Map_3c33daee { f_0: t_0 };
+}
+
+pub fn k_std_map_empty_a0bc9526() -> Tstd_Map_3c33daee {
+thread_local! { static __NM_C: Tstd_Map_3c33daee = k_std_map_empty_a0bc9526__nm_init(); }
+__NM_C.with(|c| c.clone())
+}
+
+fn k_std_map_empty_e9a3753c__nm_init() -> Tstd_Map_f7883c28 {
+let mut t_0: Arc<Vec<Tstd_Tuple2_c93ae201>> = Arc::new(Vec::new());
+t_0 = Arc::new(Vec::<Tstd_Tuple2_c93ae201>::new());
+return Tstd_Map_f7883c28 { f_0: t_0 };
+}
+
+pub fn k_std_map_empty_e9a3753c() -> Tstd_Map_f7883c28 {
+thread_local! { static __NM_C: Tstd_Map_f7883c28 = k_std_map_empty_e9a3753c__nm_init(); }
+__NM_C.with(|c| c.clone())
+}
+
+pub fn k_std_map_entries_6e086e87(mut a0: Tstd_Map_f7883c28) -> Arc<Vec<Tstd_Tuple2_c93ae201>> {
+return a0.f_0.clone();
+}
+
+pub fn k_std_map_entries_ba35008f(mut a0: Tstd_Map_3c33daee) -> Arc<Vec<Tstd_Tuple2_d023be05>> {
+return a0.f_0.clone();
+}
+
+pub fn k_std_map_get_463cc6c6_u(mut a0: Arc<dyn Fn(Arc<str>) -> Arc<dyn Fn(Arc<str>) -> Tstd_Ordering>>, mut a1: Tstd_Map_f7883c28, mut a2: Arc<str>) -> Tstd_Option_ac72a09a {
+let mut x_0: Big = Big::default();
+let mut t_1: Big = Big::default();
+let mut t_2: u8 = 0u8;
+let mut t_3: Arc<Vec<Tstd_Tuple2_c93ae201>> = Arc::new(Vec::new());
+let mut t_4: Big = Big::default();
+let mut t_5: Tstd_Tuple2_c93ae201 = Tstd_Tuple2_c93ae201::__nm_zero();
+let mut t_6: Arc<str> = Arc::<str>::from("");
+let mut r_7: Tstd_Option_ac72a09a = Tstd_Option_ac72a09a::__nm_zero();
+x_0 = k_std_map_search_87273577_u(a0, a1.clone(), a2);
+t_1 = Big::S(0i64);
+t_2 = __nm_ble(t_1, x_0.clone());
+if (t_2) != 0 {
+t_3 = k_std_map_entries_6e086e87(a1);
+t_4 = __nm_bofu((((t_3.len() as u64)) as u128));
+if (((__nm_blt(x_0.clone(), Big::S(0i64))) | (__nm_ble(t_4, x_0.clone())))) != 0 {
+__nm_fail("std.map.get", &*(Arc::<str>::from("array: out of bounds")));
+} else {
+}
+t_5 = t_3[__nm_ix(((__nm_btos(x_0)) as u64))].clone();
+t_6 = t_5.f_1.clone();
+r_7 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C1(t_6)) };
+} else {
+r_7 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
+}
+return r_7;
+}
+
+pub fn k_std_map_get_or_690a5eff_u(mut a0: Arc<dyn Fn(Arc<str>) -> Arc<dyn Fn(Arc<str>) -> Tstd_Ordering>>, mut a1: Tstd_Map_3c33daee, mut a2: Arc<str>, mut a3: Tstd_Set_284063f7) -> Tstd_Set_284063f7 {
+let mut x_0: Big = Big::default();
+let mut t_1: Big = Big::default();
+let mut t_2: u8 = 0u8;
+let mut t_3: Arc<Vec<Tstd_Tuple2_d023be05>> = Arc::new(Vec::new());
+let mut t_4: Big = Big::default();
+let mut t_5: Tstd_Tuple2_d023be05 = Tstd_Tuple2_d023be05::__nm_zero();
+let mut r_6: Tstd_Set_284063f7 = Tstd_Set_284063f7::__nm_zero();
+x_0 = k_std_map_search_9ca8357e_u(a0, a1.clone(), a2);
+t_1 = Big::S(0i64);
+t_2 = __nm_ble(t_1, x_0.clone());
+if (t_2) != 0 {
+t_3 = k_std_map_entries_ba35008f(a1);
+t_4 = __nm_bofu((((t_3.len() as u64)) as u128));
+if (((__nm_blt(x_0.clone(), Big::S(0i64))) | (__nm_ble(t_4, x_0.clone())))) != 0 {
+__nm_fail("std.map.get_or", &*(Arc::<str>::from("array: out of bounds")));
+} else {
+}
+t_5 = t_3[__nm_ix(((__nm_btos(x_0)) as u64))].clone();
+r_6 = t_5.f_1.clone();
+} else {
+r_6 = a3;
+}
+return r_6;
+}
+
+pub fn k_std_map_insert_055606eb_u(mut a0: Arc<dyn Fn(Arc<str>) -> Arc<dyn Fn(Arc<str>) -> Tstd_Ordering>>, mut a1: Tstd_Map_3c33daee, mut a2: Arc<str>, mut a3: Tstd_Set_284063f7) -> Tstd_Map_3c33daee {
+let mut x_0: Arc<Vec<Tstd_Tuple2_d023be05>> = Arc::new(Vec::new());
+let mut x_1: Big = Big::default();
+let mut t_2: Big = Big::default();
+let mut t_3: u8 = 0u8;
+let mut t_4: Tstd_Tuple2_d023be05 = Tstd_Tuple2_d023be05::__nm_zero();
+let mut t_5: Big = Big::default();
+let mut t_6: Big = Big::default();
+let mut t_7: Big = Big::default();
+let mut t_8: Big = Big::default();
+let mut t_9: Tstd_Tuple2_d023be05 = Tstd_Tuple2_d023be05::__nm_zero();
+let mut r_10: Arc<Vec<Tstd_Tuple2_d023be05>> = Arc::new(Vec::new());
+x_0 = k_std_map_entries_ba35008f(a1.clone());
+x_1 = k_std_map_search_9ca8357e_u(a0, a1, a2.clone());
+t_2 = Big::S(0i64);
+t_3 = __nm_ble(t_2, x_1.clone());
+if (t_3) != 0 {
+t_4 = Tstd_Tuple2_d023be05 { f_0: a2, f_1: a3 };
+t_5 = __nm_bofu((((x_0.len() as u64)) as u128));
+if (((__nm_blt(x_1.clone(), Big::S(0i64))) | (__nm_ble(t_5, x_1.clone())))) != 0 {
+__nm_fail("std.map.insert", &*(Arc::<str>::from("array: out of bounds")));
+} else {
+}
+r_10 = { let mut __t = x_0; let __i = __nm_ix(((__nm_btos(x_1)) as u64)); let __v = t_4; __nm_set("std.map.insert", &mut __t, __i, __v); __t };
+} else {
+t_6 = __nm_bneg(x_1);
+t_7 = Big::S(1i64);
+t_8 = __nm_bsub(t_6, t_7);
+t_9 = Tstd_Tuple2_d023be05 { f_0: a2, f_1: a3 };
+r_10 = k_std_array_insert_at_0a69ce44_u(x_0, t_8, t_9);
+}
+return Tstd_Map_3c33daee { f_0: r_10 };
+}
+
+pub fn k_std_map_insert_4382fd7b_u(mut a0: Arc<dyn Fn(Arc<str>) -> Arc<dyn Fn(Arc<str>) -> Tstd_Ordering>>, mut a1: Tstd_Map_f7883c28, mut a2: Arc<str>, mut a3: Arc<str>) -> Tstd_Map_f7883c28 {
+let mut x_0: Arc<Vec<Tstd_Tuple2_c93ae201>> = Arc::new(Vec::new());
+let mut x_1: Big = Big::default();
+let mut t_2: Big = Big::default();
+let mut t_3: u8 = 0u8;
+let mut t_4: Tstd_Tuple2_c93ae201 = Tstd_Tuple2_c93ae201::__nm_zero();
+let mut t_5: Big = Big::default();
+let mut t_6: Big = Big::default();
+let mut t_7: Big = Big::default();
+let mut t_8: Big = Big::default();
+let mut t_9: Tstd_Tuple2_c93ae201 = Tstd_Tuple2_c93ae201::__nm_zero();
+let mut r_10: Arc<Vec<Tstd_Tuple2_c93ae201>> = Arc::new(Vec::new());
+x_0 = k_std_map_entries_6e086e87(a1.clone());
+x_1 = k_std_map_search_87273577_u(a0, a1, a2.clone());
+t_2 = Big::S(0i64);
+t_3 = __nm_ble(t_2, x_1.clone());
+if (t_3) != 0 {
+t_4 = Tstd_Tuple2_c93ae201 { f_0: a2, f_1: a3 };
+t_5 = __nm_bofu((((x_0.len() as u64)) as u128));
+if (((__nm_blt(x_1.clone(), Big::S(0i64))) | (__nm_ble(t_5, x_1.clone())))) != 0 {
+__nm_fail("std.map.insert", &*(Arc::<str>::from("array: out of bounds")));
+} else {
+}
+r_10 = { let mut __t = x_0; let __i = __nm_ix(((__nm_btos(x_1)) as u64)); let __v = t_4; __nm_set("std.map.insert", &mut __t, __i, __v); __t };
+} else {
+t_6 = __nm_bneg(x_1);
+t_7 = Big::S(1i64);
+t_8 = __nm_bsub(t_6, t_7);
+t_9 = Tstd_Tuple2_c93ae201 { f_0: a2, f_1: a3 };
+r_10 = k_std_array_insert_at_57525b7c_u(x_0, t_8, t_9);
+}
+return Tstd_Map_f7883c28 { f_0: r_10 };
+}
+
+pub fn k_std_map_search_87273577_u(mut a0: Arc<dyn Fn(Arc<str>) -> Arc<dyn Fn(Arc<str>) -> Tstd_Ordering>>, mut a1: Tstd_Map_f7883c28, mut a2: Arc<str>) -> Big {
+let mut t_0: Arc<dyn Fn(Tstd_Tuple2_c93ae201) -> Arc<str>> = (Arc::new(|_p0: Tstd_Tuple2_c93ae201| -> Arc<str> { __nm_trap() }) as Arc<dyn Fn(Tstd_Tuple2_c93ae201) -> Arc<str>>);
+let mut t_1: Arc<Vec<Tstd_Tuple2_c93ae201>> = Arc::new(Vec::new());
+t_0 = { (Arc::new(move |_a0: Tstd_Tuple2_c93ae201| -> Arc<str> { k_std_fst_ae68e17d(_a0) }) as Arc<dyn Fn(Tstd_Tuple2_c93ae201) -> Arc<str>>) };
+t_1 = k_std_map_entries_6e086e87(a1);
+return k_std_array_bsearch_87c81191_u(a0, t_0, t_1, a2);
+}
+
+pub fn k_std_map_search_9ca8357e_u(mut a0: Arc<dyn Fn(Arc<str>) -> Arc<dyn Fn(Arc<str>) -> Tstd_Ordering>>, mut a1: Tstd_Map_3c33daee, mut a2: Arc<str>) -> Big {
+let mut t_0: Arc<dyn Fn(Tstd_Tuple2_d023be05) -> Arc<str>> = (Arc::new(|_p0: Tstd_Tuple2_d023be05| -> Arc<str> { __nm_trap() }) as Arc<dyn Fn(Tstd_Tuple2_d023be05) -> Arc<str>>);
+let mut t_1: Arc<Vec<Tstd_Tuple2_d023be05>> = Arc::new(Vec::new());
+t_0 = { (Arc::new(move |_a0: Tstd_Tuple2_d023be05| -> Arc<str> { k_std_fst_aa4bf7ce(_a0) }) as Arc<dyn Fn(Tstd_Tuple2_d023be05) -> Arc<str>>) };
+t_1 = k_std_map_entries_ba35008f(a1);
+return k_std_array_bsearch_e5ade9ec_u(a0, t_0, t_1, a2);
+}
+
+pub fn k_std_map_size_a78ed819(mut a0: Tstd_Map_f7883c28) -> Big {
+let mut t_0: Arc<Vec<Tstd_Tuple2_c93ae201>> = Arc::new(Vec::new());
+t_0 = k_std_map_entries_6e086e87(a0);
+return __nm_bofu((((t_0.len() as u64)) as u128));
+}
+
+pub fn k_std_set_elements_d9bfcab4(mut a0: Tstd_Set_284063f7) -> Arc<Vec<Arc<str>>> {
+return a0.f_0.clone();
+}
+
+fn k_std_set_empty_f00da84b__nm_init() -> Tstd_Set_284063f7 {
+let mut t_0: Arc<Vec<Arc<str>>> = Arc::new(Vec::new());
+t_0 = Arc::new(Vec::<Arc<str>>::new());
+return Tstd_Set_284063f7 { f_0: t_0 };
+}
+
+pub fn k_std_set_empty_f00da84b() -> Tstd_Set_284063f7 {
+thread_local! { static __NM_C: Tstd_Set_284063f7 = k_std_set_empty_f00da84b__nm_init(); }
+__NM_C.with(|c| c.clone())
+}
+
+pub fn k_std_set_has_d3ea80de_u(mut a0: Arc<dyn Fn(Arc<str>) -> Arc<dyn Fn(Arc<str>) -> Tstd_Ordering>>, mut a1: Tstd_Set_284063f7, mut a2: Arc<str>) -> u8 {
+let mut t_0: Big = Big::default();
+let mut t_2: Arc<dyn Fn(Arc<str>) -> Arc<str>> = (Arc::new(|_p0: Arc<str>| -> Arc<str> { __nm_trap() }) as Arc<dyn Fn(Arc<str>) -> Arc<str>>);
+let mut t_3: Arc<Vec<Arc<str>>> = Arc::new(Vec::new());
+let mut t_4: Big = Big::default();
+t_0 = Big::S(0i64);
+t_2 = { (Arc::new(move |_a0: Arc<str>| -> Arc<str> { k_std_set_has_d3ea80de_u_l_1(_a0) }) as Arc<dyn Fn(Arc<str>) -> Arc<str>>) };
+t_3 = k_std_set_elements_d9bfcab4(a1);
+t_4 = k_std_array_bsearch_0979e8d9_u(a0, t_2, t_3, a2);
+return __nm_ble(t_0, t_4);
+}
+
+pub fn k_std_set_size_09cafd70(mut a0: Tstd_Set_284063f7) -> Big {
+let mut t_0: Arc<Vec<Arc<str>>> = Arc::new(Vec::new());
+t_0 = k_std_set_elements_d9bfcab4(a0);
+return __nm_bofu((((t_0.len() as u64)) as u128));
+}
+
+pub fn k_strata_kernel_debug_option_c8c442a3_u(mut a0: Arc<dyn Fn(u64) -> Arc<str>>, mut a1: Tstd_Option_dc91a3d8) -> Arc<str> {
+let mut v_0: u64 = 0u64;
+let mut t_1: Arc<str> = Arc::<str>::from("");
+let mut t_2: Arc<str> = Arc::<str>::from("");
+let mut r_3: Arc<str> = Arc::<str>::from("");
+{ let __nm_s = a1;
+match &*__nm_s.v {
+__nm_Tstd_Option_dc91a3d8::C0 => {
+r_3 = Arc::<str>::from("None");
+}
+__nm_Tstd_Option_dc91a3d8::C1(__f0) => {
+v_0 = __f0.clone();
+t_1 = (&*(a0))(v_0);
+t_2 = __nm_cat(&*(Arc::<str>::from("Some(")), &*(t_1));
+r_3 = __nm_cat(&*(t_2), &*(Arc::<str>::from(")")));
+}
+_ => {
+__nm_trap();
+}
+}
+}
+return r_3;
+}
+

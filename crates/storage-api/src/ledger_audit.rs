@@ -188,30 +188,15 @@ pub fn verification_line(
     entries: u64,
     first_break: Option<(&str, u64, &str)>,
 ) -> AuditEntry {
-    let mut data = json!({
-        "scope": scope,
-        "accounts": accounts,
-        "entries": entries,
-        "ok": first_break.is_none(),
-        "correlation": ctx.correlation,
-        "at": ctx.now.0,
-    });
-    if let (Some(object), Some((account, sequence, code))) = (data.as_object_mut(), first_break) {
-        object.insert(
-            "first_break".into(),
-            json!({ "account": account, "sequence": sequence, "code": code }),
-        );
-    }
-    if let (Some(object), Principal::User(id)) = (data.as_object_mut(), &ctx.principal) {
-        object.insert("actor".into(), Value::String(id.to_string()));
-    }
-    AuditEntry {
-        at: ctx.now.0,
-        kind: KIND.to_string(),
-        event: VERIFICATION.to_string(),
-        correlation: ctx.correlation.clone(),
-        data: data.to_string(),
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nma_app::nm_export_ledger_audit__verification_line(
+            crate::nm_bridge::to(ctx),
+            crate::nm_bridge::to(scope),
+            crate::nm_bridge::to(&accounts),
+            crate::nm_bridge::to(&entries),
+            crate::nm_bridge::to(&first_break),
+        )
+    }))
 }
 
 /// Whether a snapshot may be restored over the journal a tenant holds (LDG-2911, LDG-2924).

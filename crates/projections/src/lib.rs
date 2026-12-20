@@ -22,6 +22,9 @@ pub mod projection;
 pub mod report;
 pub mod typed;
 
+// The bridge to the crate's Noema emission (noema/core/swap.py).
+mod nm_bridge;
+
 pub use projection::{Mode, ProjectionDb, ProjectionDef};
 
 use std::fmt;

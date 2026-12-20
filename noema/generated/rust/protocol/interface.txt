@@ -1,0 +1,4 @@
+export nm_export_api__ErrorCode__status = strata.protocol.api.ErrorCode.status
+export nm_export_api__valid_correlation = strata.protocol.api.valid_correlation
+export nm_export_api__valid_idempotency_key = strata.protocol.api.valid_idempotency_key
+type Tstrata_protocol_api_ErrorCode = strata.protocol.api.ErrorCode[]

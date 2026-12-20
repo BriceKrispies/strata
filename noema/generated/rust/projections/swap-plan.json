@@ -1,0 +1,153 @@
+{
+  "exports": [
+    {
+      "id": "strata.projections.feed.Consumer.typed_rows",
+      "name": "feed__Consumer__typed_rows",
+      "rust": "feed::Consumer::typed_rows",
+      "file": "src/feed.rs"
+    },
+    {
+      "id": "strata.projections.feed.digest",
+      "name": "feed__digest",
+      "rust": "feed::digest",
+      "file": "src/feed.rs"
+    },
+    {
+      "id": "strata.projections.projection.BuildStatus.as_str",
+      "name": "projection__BuildStatus__as_str",
+      "rust": "projection::BuildStatus::as_str",
+      "file": "src/projection.rs",
+      "cross": {
+        "result": {
+          "shadow": "String",
+          "places": [],
+          "text": true,
+          "roots": [
+            {
+              "lit": "abandoned"
+            },
+            {
+              "lit": "building"
+            },
+            {
+              "lit": "ready"
+            },
+            {
+              "lit": "retired"
+            },
+            {
+              "lit": "stale"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
+      "id": "strata.projections.report.is_ready",
+      "name": "report__is_ready",
+      "rust": "report::is_ready",
+      "file": "src/report.rs"
+    },
+    {
+      "id": "strata.projections.typed.Shape.hash",
+      "name": "typed__Shape__hash",
+      "rust": "typed::Shape::hash",
+      "file": "src/typed.rs"
+    }
+  ],
+  "kept": [
+    {
+      "id": "strata.projections.Stamp.nonce_text",
+      "rust": "::Stamp::nonce_text",
+      "class": "called-by-rust",
+      "reason": "report::ProjectionDb::snapshot stays Rust (the translation refused it) and calls it"
+    },
+    {
+      "id": "strata.projections.feed.Consumer.current",
+      "rust": "feed::Consumer::current",
+      "class": "called-by-rust",
+      "reason": "feed::Consumer::opened stays Rust (the translation refused it) and calls it"
+    },
+    {
+      "id": "strata.projections.feed.FeedRow.record",
+      "rust": "feed::FeedRow::record",
+      "class": "called-by-rust",
+      "reason": "feed::Consumer::current stays Rust and calls it"
+    },
+    {
+      "id": "strata.projections.feed.FeedRow.subjects",
+      "rust": "feed::FeedRow::subjects",
+      "class": "called-by-rust",
+      "reason": "feed::Consumer::apply stays Rust (the translation refused it) and calls it"
+    },
+    {
+      "id": "strata.projections.projection.Build.table",
+      "rust": "projection::Build::table",
+      "class": "called-by-rust",
+      "reason": "report::ProjectionDb::serve_sources stays Rust (the translation refused it) and calls it"
+    },
+    {
+      "id": "strata.projections.projection.fixed_columns",
+      "rust": "projection::fixed_columns",
+      "class": "borrowed-result",
+      "reason": "borrowed: a slice result (`& 'static [& 'static str]`): a slice is no place of a value"
+    },
+    {
+      "id": "strata.projections.report.csv",
+      "rust": "report::csv",
+      "class": "called-by-rust",
+      "reason": "report::ProjectionDb::run_due_digests stays Rust (the translation refused it) and calls it"
+    },
+    {
+      "id": "strata.projections.typed.Cell.as_int",
+      "rust": "typed::Cell::as_int",
+      "class": "called-by-rust",
+      "reason": "projection::ProjectionDb::read stays Rust (the translation refused it) and calls it"
+    },
+    {
+      "id": "strata.projections.typed.Shape.column",
+      "rust": "typed::Shape::column",
+      "class": "called-by-rust",
+      "reason": "report::ProjectionDb::check_window stays Rust (the translation refused it) and calls it"
+    },
+    {
+      "id": "strata.projections.typed.Shape.column_name",
+      "rust": "typed::Shape::column_name",
+      "class": "called-by-rust",
+      "reason": "report::ProjectionDb::copy_records stays Rust (the translation refused it) and calls it"
+    },
+    {
+      "id": "strata.projections.typed.Shape.of",
+      "rust": "typed::Shape::of",
+      "class": "called-by-rust",
+      "reason": "report::ProjectionDb::copy_records stays Rust (the translation refused it) and calls it"
+    },
+    {
+      "id": "strata.projections.typed.Shape.position",
+      "rust": "typed::Shape::position",
+      "class": "called-by-rust",
+      "reason": "access::Access::may_filter stays Rust and calls it"
+    },
+    {
+      "id": "strata.projections.typed.Shape.row",
+      "rust": "typed::Shape::row",
+      "class": "called-by-rust",
+      "reason": "report::ProjectionDb::copy_records stays Rust (the translation refused it) and calls it"
+    },
+    {
+      "id": "strata.projections.typed.Shape.width",
+      "rust": "typed::Shape::width",
+      "class": "called-by-rust",
+      "reason": "report::ProjectionDb::copy_records stays Rust (the translation refused it) and calls it"
+    },
+    {
+      "id": "strata.projections.typed.cell_of",
+      "rust": "typed::cell_of",
+      "class": "called-by-rust",
+      "reason": "typed::Shape::row stays Rust and calls it"
+    }
+  ],
+  "types": {},
+  "planted": []
+}

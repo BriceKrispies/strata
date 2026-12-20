@@ -153,11 +153,19 @@ each Rust type with the Noema type this generator gave it:
   swapped for their Noema emission, and why each other one stays Rust (classes `reaches-hole` (a hole or
   a scan refusal), `type`, `generic`, `borrowed-result`, `foreign-trait`, `planted`, `held`,
   `called-by-rust`; rule *boundary-at-the-edge*: a function that stays Rust never calls a swapped one,
-  and its reason names the chain of callers that keeps it). A method of an impl of a trait the crate
+  and its reason names the chain of callers that keeps it; Rust the translation refused, a function
+  holding a connection or a `dyn` store, is Rust that stays, and the calls of its body are read too). A
+  hold in `held.json` that the rule already keeps in Rust is refused as stale. A method of an impl of a trait the crate
   declares (an extension trait, default methods included) is swapped like a free function; a method of
   a trait declared elsewhere (`Ord`, `Display`, the rule language's `Env`) stays Rust (`foreign-trait`):
   Rust the call graph does not read calls it (std's collections and formatting, another crate's
   evaluator), so the crossings would be invisible to *boundary-at-the-edge*.
+- `--emit-prefix P` (both modes): the crate's emitted-crate prefix (`nmk` kernel, `nmj` projections,
+  `nmp` protocol, `nma` storage-api, `nms` substrate, `nmv` verification; `swap.py`'s `CRATES`). Each
+  `--with-crate` dependency's translation is read with the crate's: its types convert at the crate's
+  bridge (named by the dependency's crate path, `strata_kernel::world::World`), and its holes reached
+  keep a function in Rust. A dependency's definitions are emitted again in the crate's own emission
+  (two emissions cannot share crates: a known Noema limitation).
 - `--bridge-generate PLAN --emitted DIR --bridge-rs FILE --rewrite-into DIR`: the conversions `ToNm`/`OfNm`
   for every type instance of the emission's `interface.txt` (records by `.nl` field name, sums by
   constructor position; a greatest fixed point of the declared types that convert, per direction) and the

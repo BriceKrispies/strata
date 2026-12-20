@@ -40,7 +40,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value as Json};
 use std::collections::{BTreeMap, BTreeSet};
 use strata_kernel::expr::parse;
-use strata_kernel::segments::{derive_segment_id, SegmentDecl, SegmentId, SegmentKey};
+use strata_kernel::segments::{SegmentDecl, SegmentId, SegmentKey};
 use strata_kernel::*;
 
 // ---- the sections of a bundle ---------------------------------------------------------------
@@ -283,7 +283,9 @@ pub struct InstalledRecord {
 impl InstalledRecord {
     /// The JSON text of the record.
     pub fn to_json(&self) -> Result<String, String> {
-        serde_json::to_string(self).map_err(|e| format!("installed product {}: {e}", self.product))
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nms_app::nm_export_product__InstalledRecord__to_json(crate::nm_bridge::to(self))
+        }))
     }
 
     /// Reads the text written by [`InstalledRecord::to_json`].
@@ -319,10 +321,9 @@ impl InstalledRecord {
 
     /// Every product the tenant schema holds a record of, in product-id order.
     pub fn all(schema: &TenantSchema) -> Vec<InstalledRecord> {
-        strata_kernel::products::list(schema)
-            .into_iter()
-            .filter_map(|held| InstalledRecord::of(schema, held.product.as_str()))
-            .collect()
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nms_app::nm_export_product__InstalledRecord__all(crate::nm_bridge::to(schema))
+        }))
     }
 
     /// The record as the kernel holds it.
@@ -1766,7 +1767,9 @@ pub struct SegmentChanges {
 impl SegmentChanges {
     /// Whether the change touches no segment.
     pub fn is_empty(&self) -> bool {
-        self.define.is_empty() && self.remove.is_empty()
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nms_app::nm_export_product__SegmentChanges__is_empty(crate::nm_bridge::to(self))
+        }))
     }
 
     /// The definitions of the segments to define, with the ids derived from the tenant and the
@@ -1775,27 +1778,22 @@ impl SegmentChanges {
         &self,
         tenant: &TenantId,
     ) -> Result<Vec<strata_kernel::segments::Definition>, BundleError> {
-        self.define
-            .iter()
-            .map(|(key, decl)| {
-                strata_kernel::segments::from_decl(
-                    tenant,
-                    key,
-                    decl,
-                    decl.principal_field.clone(),
-                    decl.visible_to_members.unwrap_or(false),
-                )
-                .map_err(|e| BundleError::invalid_bundle(format!("the segment \"{}\": {e}", key.0)))
-            })
-            .collect()
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nms_app::nm_export_product__SegmentChanges__definitions(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(tenant),
+            )
+        }))
     }
 
     /// The ids of the segments to remove.
     pub fn removals(&self, tenant: &TenantId) -> Vec<SegmentId> {
-        self.remove
-            .iter()
-            .map(|key| derive_segment_id(tenant, key))
-            .collect()
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nms_app::nm_export_product__SegmentChanges__removals(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(tenant),
+            )
+        }))
     }
 }
 

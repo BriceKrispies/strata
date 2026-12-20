@@ -1,0 +1,32 @@
+# emitted by noema-emit-app (WG-6776); rewritten by every emission
+[package]
+name = "nms_strata_kernel_declared_types"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nms_rt = { path = "../nms_rt" }
+nms_std = { path = "../nms_std" }
+nms_std_array = { path = "../nms_std_array" }
+nms_std_char_cyc_1 = { path = "../nms_std_char_cyc_1" }
+nms_std_char_cyc_2 = { path = "../nms_std_char_cyc_2" }
+nms_std_char_cyc_3 = { path = "../nms_std_char_cyc_3" }
+nms_std_char_cyc_4 = { path = "../nms_std_char_cyc_4" }
+nms_std_char_cyc_5 = { path = "../nms_std_char_cyc_5" }
+nms_std_cmp = { path = "../nms_std_cmp" }
+nms_std_eq = { path = "../nms_std_eq" }
+nms_std_f64 = { path = "../nms_std_f64" }
+nms_std_int = { path = "../nms_std_int" }
+nms_std_json = { path = "../nms_std_json" }
+nms_std_set = { path = "../nms_std_set" }
+nms_std_utf8 = { path = "../nms_std_utf8" }
+nms_strata_kernel_debug_cyc = { path = "../nms_strata_kernel_debug_cyc" }
+nms_strata_kernel_json = { path = "../nms_strata_kernel_json" }
+nms_strata_kernel_model = { path = "../nms_strata_kernel_model" }
+nms_strata_kernel_types = { path = "../nms_strata_kernel_types" }
+nms_strata_types_1 = { path = "../nms_strata_types_1" }
+nms_strata_types_2 = { path = "../nms_strata_types_2" }
