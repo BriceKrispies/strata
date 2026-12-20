@@ -1910,9 +1910,13 @@ pub fn refine_needs(
     operation: &TenantOperationId,
     inputs: &BTreeMap<String, Value>,
 ) -> Vec<StateNeed> {
-    let mut out = BTreeSet::new();
-    plan(&tenant.schema, Some(tenant), operation, inputs, &mut out);
-    out.into_iter().collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_operations__refine_needs(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(operation),
+            crate::nm_bridge::to(inputs),
+        )
+    }))
 }
 
 /// The value of a step expression when it can be known before the invocation runs: a literal,

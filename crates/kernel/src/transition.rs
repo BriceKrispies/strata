@@ -19,7 +19,7 @@ use crate::schema::{
     normalise_address, Action, FieldDef, Grant, InvitationDef, ObjectTypeDef, Resource, TeamDef,
     TenantSchema, TenantSchemaExt,
 };
-use crate::state::{Principal, Record, RecordExt, State, StateNeed, TenantState, TenantStateExt};
+use crate::state::{Principal, Record, RecordExt, State, StateNeed, TenantState};
 use crate::types::{
     owner_role, public_role, refs_in, ConstraintId, FieldId, FieldType, FieldTypeExt, InvitationId,
     ObjectTypeId, OnDelete, PrincipalId, RecordId, RoleId, SchemaVersion, ScopedRole,
@@ -588,53 +588,12 @@ pub(crate) fn field_needs(
 /// holds it, this names all of those lookups at once, so the shell reloads once instead of once
 /// per missing reference. Empty when the snapshot holds nothing more to say.
 pub fn refine_needs(state: &State, intent: &Intent) -> Vec<StateNeed> {
-    let Some(tenant) = state.tenant.as_deref() else {
-        return Vec::new();
-    };
-    // A hold plans what its change plans.
-    if let Intent::FileHold { change, .. } = intent {
-        return refine_needs(state, &crate::holds::intent_of(change));
-    }
-    if let Intent::DecideHold { hold, .. } = intent {
-        return crate::holds::needs_of(&tenant.schema, hold)
-            .map(|held| refine_needs(state, &held))
-            .unwrap_or_default();
-    }
-    if let Intent::InvokeOperation {
-        operation, inputs, ..
-    } = intent
-    {
-        return crate::operations::refine_needs(tenant, operation, inputs);
-    }
-    if let Intent::PostLedger { postings } = intent {
-        return crate::ledger::intent_needs(&tenant.id, postings);
-    }
-    if let Intent::PostLedgerTransaction { transaction } = intent {
-        return crate::ledger_transaction::needs(&tenant.id, transaction);
-    }
-    if let Intent::ExpireLedger { unit, cutoff } = intent {
-        return crate::ledger_expiry::needs(unit, *cutoff);
-    }
-    let Intent::UpdateRecord {
-        object, id, fields, ..
-    } = intent
-    else {
-        return Vec::new();
-    };
-    let Some(old) = tenant.record(object, *id) else {
-        return Vec::new();
-    };
-    let mut merged = old.fields.clone();
-    for (field, value) in fields {
-        if value.is_null() {
-            merged.remove(field);
-        } else {
-            merged.insert(field.clone(), value.clone());
-        }
-    }
-    let mut out = BTreeSet::new();
-    field_needs(&tenant.schema, &mut out, object, &merged);
-    out.into_iter().collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_transition__refine_needs(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(intent),
+        )
+    }))
 }
 
 /// Object types whose records must be re-validated after these changes, plus the targets of

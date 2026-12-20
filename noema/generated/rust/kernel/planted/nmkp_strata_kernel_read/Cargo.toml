@@ -1,0 +1,37 @@
+# emitted by noema-emit-app (WG-6776); rewritten by every emission
+[package]
+name = "nmkp_strata_kernel_read"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nmkp_rt = { path = "../nmkp_rt" }
+nmkp_std = { path = "../nmkp_std" }
+nmkp_std_array = { path = "../nmkp_std_array" }
+nmkp_std_char = { path = "../nmkp_std_char" }
+nmkp_std_cmp = { path = "../nmkp_std_cmp" }
+nmkp_std_eq = { path = "../nmkp_std_eq" }
+nmkp_std_int = { path = "../nmkp_std_int" }
+nmkp_std_set = { path = "../nmkp_std_set" }
+nmkp_std_str_cyc_1 = { path = "../nmkp_std_str_cyc_1" }
+nmkp_std_str_cyc_2 = { path = "../nmkp_std_str_cyc_2" }
+nmkp_std_str_cyc_3 = { path = "../nmkp_std_str_cyc_3" }
+nmkp_std_str_cyc_4 = { path = "../nmkp_std_str_cyc_4" }
+nmkp_std_utf8 = { path = "../nmkp_std_utf8" }
+nmkp_strata_kernel_automation = { path = "../nmkp_strata_kernel_automation" }
+nmkp_strata_kernel_debug = { path = "../nmkp_strata_kernel_debug" }
+nmkp_strata_kernel_expr_cyc = { path = "../nmkp_strata_kernel_expr_cyc" }
+nmkp_strata_kernel_intent = { path = "../nmkp_strata_kernel_intent" }
+nmkp_strata_kernel_json = { path = "../nmkp_strata_kernel_json" }
+nmkp_strata_kernel_limits = { path = "../nmkp_strata_kernel_limits" }
+nmkp_strata_kernel_model = { path = "../nmkp_strata_kernel_model" }
+nmkp_strata_kernel_model_core = { path = "../nmkp_strata_kernel_model_core" }
+nmkp_strata_kernel_schema = { path = "../nmkp_strata_kernel_schema" }
+nmkp_strata_kernel_scoped = { path = "../nmkp_strata_kernel_scoped" }
+nmkp_strata_kernel_state = { path = "../nmkp_strata_kernel_state" }
+nmkp_strata_kernel_types = { path = "../nmkp_strata_kernel_types" }
+nmkp_strata_types = { path = "../nmkp_strata_types" }

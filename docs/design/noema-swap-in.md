@@ -32,8 +32,10 @@ each crate keeps its public API, and the bodies behind it become Rust that Noema
      class and reason). A public function or inherent method is swapped when its Noema definition is
      filled and reaches no hole and no scan refusal (`refused(T, "float-d2")` counts as a hole); its
      signature converts (no generics, closures, `impl Trait` or borrowed result); its Rust reaches no
-     planted defect (`cfg(feature = "planted-bugs")`, through the Rust call graph); and **no function
-     that stays Rust calls it** (rule *boundary-at-the-edge*). The last rule is a design choice: a value
+     planted defect (`cfg(feature = "planted-bugs")`, through the Rust call graph) that a planted
+     Noema definition does not carry (see *Planted defects*); it is not held (`held.json`, a
+     stopgap, see *Held in Rust*); and **no function that stays Rust calls it** (rule
+     *boundary-at-the-edge*). The last rule is a design choice: a value
      is converted at each crossing, in time linear in its size, so a Rust caller that stays (the
      transition, while D2 is open) calling a swapped helper in a loop would convert the tenant's state
      at every call. Crossings happen only where a caller outside the crate hands a value in.
@@ -52,7 +54,39 @@ each crate keeps its public API, and the bodies behind it become Rust that Noema
      formatted with rustfmt, so `cargo fmt --check` and `clippy -D warnings` pass.
    - The emitted crates are committed under `noema/generated/rust/kernel/`; the root manifest carries a
      generated profile block for them (opt-level 0, no debug information; see the findings).
-4. **The gate.** Strata's own tests of the crate, unchanged, run against the swapped crate
+4. **Planted defects (built, owner decision 2026-12-20: plant them in Noema).** The kernel's
+   `planted-bugs` feature plants defects its tests must catch. A planted defect lives in two places:
+   in the Rust (`summary::keyed_time` under `cfg(feature = "planted-bugs")`, for the functions that
+   stay Rust) and in Noema, as a **planted definition**: `noema/core/<crate>/planted/*.nl` holds
+   replacement definitions (today `strata.kernel.summary.keyed_time`, which keys a time a day
+   later), each with a doc note `planted switch <the crate's fn() -> bool> -- <which bug>`. The
+   switch stays Rust (`summary::key_bug_planted`, set by the testkit's `plant_key_bug`).
+   - **Checks** (skeleton, by name): a planted definition must replace a definition of the
+     translation, at the same type, whose Rust body plants a defect; it must name its switch; a
+     definition is planted once; a planted file declares no type. A Rust planted site no planted
+     definition replaces keeps every function whose Rust reaches it in Rust (class `planted`).
+   - **Plan.** Which swapped functions reach a planted definition is read from the Noema references
+     (exact), not the Rust call graph (which resolves methods by name and over-approximates: it had
+     `World::read` reach `keyed_time` through `object_meta::publication_problems` → `aggregates::run`,
+     a call the Rust does not make). `swap-plan.json` marks each such export with `planted: <switch>`
+     and lists the planted definitions. A function reaching the planted definitions of two switches
+     is refused (one planted emission cannot keep them apart).
+   - **Emission.** `swap.py` commits the planted files over a copy of the store, as an authorised
+     change of each planted definition (`noema-lang commit --authorize <id>`; the store refuses an
+     unauthorised change of a committed definition), and emits the marked functions from it with
+     `--crate-prefix nmkp` into `noema/generated/rust/<crate>/planted/`. The kernel depends on
+     `nmkp_app`/`nmkp_rt` only under its feature `planted-bugs` (optional dependencies). `--check`
+     compares the planted emission too.
+   - **Bridge.** `nm_bridge.rs` holds a second set of conversions in `mod planted`
+     (`cfg(feature = "planted-bugs")`), generated from the planted emission's `interface.txt` like the
+     first; the traits are shared. A marked function's body starts with
+     `#[cfg(feature = "planted-bugs")] if <switch>() { return <call nmkp_app::nm_export_..>; }`.
+   - **Test.** `summaries::a_swapped_function_carries_the_planted_key_bug`: the swapped
+     `World::aggregate` agrees with its Rust twin `aggregates::run` with and without the bug planted,
+     and the bug changes its answer. With the dispatch removed it fails. (The two older planted-bug
+     tests go through `aggregates::run` and the transition, which stay Rust, so they do not reach the
+     planted emission yet.)
+5. **The gate.** Strata's own tests of the crate, unchanged, run against the swapped crate
    (`cargo test -p <crate>`), then the stack gate.
 
 ## Findings so far (kernel, `transition` alone)
@@ -66,9 +100,8 @@ each crate keeps its public API, and the bodies behind it become Rust that Noema
   `eval` is a `match` calling helpers. To look at in Noema's lowering: split a large `case` into one function
   per arm, or declare locals per block.
 - **Planted bugs.** The kernel has a `planted-bugs` feature: defects planted in the Rust that its tests must
-  catch. Swapping the bodies removes the planted defects, so those tests change meaning. Decision for the
-  owner: plant them in the `.nl` (a Noema-side mutation), or retire the feature for swapped code and rely on
-  agreement and the tests.
+  catch. Swapping the bodies removes the planted defects, so those tests change meaning. Decided
+  (owner, 2026-12-20): plant them in Noema; built as *Planted defects* above.
 - **Generic functions** (`canon::canonical_json<T: Serialize>`) cannot be exported as one function: Noema
   exports monomorphic instances. Each instance the crate's callers use is exported under its own name, or the
   function stays Rust over swapped helpers.
@@ -92,7 +125,7 @@ each crate keeps its public API, and the bodies behind it become Rust that Noema
 - **Planted bugs (owner decision).** A function whose Rust reaches a planted defect stays Rust, so
   `summaries::the_verify_recount_does_not_share_group_keys` and
   `the_verify_recount_catches_a_planted_key_derivation_bug` keep their meaning. They are what keeps
-  92 functions, the transition among them, in Rust: plant the defect in the `.nl`, or retire the feature.
+  92 functions, the transition among them, in Rust. Superseded by *Planted defects* (below).
 - **Compile time.** The workspace builds every dependency at opt-level 2 in dev; at that level the
   emitted crates took more than 10 minutes each for the largest (and opt-level 1 too:
   `nmk_strata_kernel_agents_cyc_2` passed 9 minutes), so they build at opt-level 0. A clean
@@ -142,3 +175,43 @@ caches (and a requirement on Noema that the emitted runtime's state is unobserva
 or (b) the emitter offers a mode without that state (constants computed eagerly, no fuel or lazy
 cache), and the scan extends unchanged to the emitted crates. Until then the branch fails that one
 test.
+
+## Findings of the planted swap (owner decision 2026-12-20)
+
+- **What is swapped.** 144 of the kernel's 578 public functions and methods (was 104). Kept Rust:
+  288 called by Rust that stays, 54 trait methods, 45 return a borrow, 15 need a type that does not
+  convert, 14 reach a hole, 12 generic, 6 held (below), and none for a planted defect: the planted
+  key bug is carried by `noema/core/kernel/planted/summary.nl`. One export, `World::aggregate`,
+  reaches it and calls the planted emission while the bug is planted.
+- **The 92 functions once kept for the planted defect.** 36 now swap (and 4 more that only they
+  called). 6 could swap and are held (below). 50 stay Rust through *boundary-at-the-edge*; following
+  each chain of callers that stay Rust to its end: `TenantSchema::problems`, a `TenantSchemaExt`
+  trait method (15); private helpers of the transition, which stays Rust for the D2 hole
+  (`change_schema`, `decide_unguarded`, `update_record`, `apply_change`, `decide_intent`,
+  `erase_subject`: 15); public functions that reach the D2 hole (`transition::plan_migration`,
+  `query_plan::explain_query`: 6); the held functions (6);
+  `summary::Recount::add` (`Recount` has private fields: 1); private helpers of segments, search,
+  evolution and query_plan (7). `swap-plan.json` names the immediate caller of each.
+- **The Rust call graph over-approximates.** It resolves a method call by its name, so it had 88
+  functions reach `keyed_time` whose Noema definitions do not (for instance `World::read` through
+  `object_meta::publication_problems` → `aggregates::run`). The planted marking reads the Noema
+  references instead.
+- **Held in Rust (STOPGAP, `noema/core/kernel/held.json`).** Freeing the 92 let `World::read`,
+  `World::search`, `query_plan::read_missing`, `read_missing_with_stats`, `read_named_planned` and
+  `segments::evaluate_all` swap. Then five `query_plan` tests of `kernel_it` overflow the 2 MiB
+  test-thread stack (the index read, `Reader.index`, is a loop lowered as non-tail recursion, one
+  frame per candidate, and the frames of the unoptimised emitted code are large), and with a 256 MiB
+  stack `kernel_it` passes in 196 s instead of 30 s:
+  `a_field_the_reader_may_not_read_does_not_show_through_rows_order_or_pages` 194 s instead of
+  3.4 s, `every_sound_plan_and_every_statistics_choice_return_the_scan` 131 s,
+  `segments::incremental_membership_equals_a_fresh_evaluation_after_random_changes` 83 s instead of
+  1 s (all of it in `segments::evaluate_all`). Those six are held in Rust, each with its reason; the
+  skeleton refuses an entry that would not swap anyway, so the list cannot go stale silently. The
+  flaws are Noema's: a loop must lower to a loop (or a tail call the target makes a jump), and the
+  emitted crates must be cheap enough to optimise (the large-`case` finding above).
+- **Compile time.** A clean `cargo test -p strata-kernel --no-run` (4 cores, debug): 68 s and 75 s
+  before (two runs), 88 s after (user time 172-190 s before, 227 s after). The planted emission adds
+  31 crates, 4.9 MB of Rust, built only with `planted-bugs`, which the kernel's own tests enable.
+- **The planted emission duplicates the runtime and the standard library** (`nmkp_rt`, `nmkp_std*`):
+  the emitter has no way to share crates between two emissions. A Noema finding: emit the planted
+  variant against the first emission's crates, or plant a definition behind a runtime switch.

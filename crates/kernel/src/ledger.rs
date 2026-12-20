@@ -344,11 +344,12 @@ pub fn posting_needs(tenant: &TenantId, request: &LedgerPostingRequest) -> Vec<S
 
 /// The needs of the postings of a `PostLedger` intent, each once.
 pub fn intent_needs(tenant: &TenantId, postings: &[LedgerPostingRequest]) -> Vec<StateNeed> {
-    let mut out = BTreeSet::new();
-    for request in postings {
-        out.extend(posting_needs(tenant, request));
-    }
-    out.into_iter().collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__intent_needs(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(postings),
+        )
+    }))
 }
 
 /// The entry of `account` under `key`, written by an operation of `earlier` or held by the snapshot,
@@ -1902,7 +1903,13 @@ impl Replay {
 
     /// Whether the journal replays to `stored` with no gap, and the last number is `last_sequence`.
     pub fn agrees(&self, stored: i64, last_sequence: u64) -> bool {
-        self.gap.is_none() && self.sum == stored && self.last == last_sequence
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_ledger__Replay__agrees(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(&stored),
+                crate::nm_bridge::to(&last_sequence),
+            )
+        }))
     }
 }
 

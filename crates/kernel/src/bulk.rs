@@ -12,10 +12,9 @@
 use crate::intent::Transition;
 use crate::intent::{Check, CheckExt, Context, DomainError, DomainErrorExt, ErrorKind, Intent};
 use crate::state::{State, StateNeed, TenantState};
-use crate::transition::{apply_delta, needs, transition};
+use crate::transition::{apply_delta, transition};
 use crate::types::{DeltaOp, ObjectTypeId, TenantSchema};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
 use std::sync::Arc;
 
 /// The most changes one batch may carry, whatever bound its job declares.
@@ -108,11 +107,12 @@ pub fn check_batch(spec: &BatchSpec, items: &[Intent]) -> Result<(), DomainError
 
 /// The state the batch is expected to need: what each of its intents needs.
 pub fn batch_needs(schema: Option<&TenantSchema>, items: &[Intent]) -> Vec<StateNeed> {
-    let mut out = BTreeSet::new();
-    for item in items {
-        out.extend(needs(schema, item));
-    }
-    out.into_iter().collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_bulk__batch_needs(
+            crate::nm_bridge::to(&schema),
+            crate::nm_bridge::to(items),
+        )
+    }))
 }
 
 /// Apply a delta of record changes in place; any other delta goes through [`apply_delta`].

@@ -28,10 +28,10 @@ use crate::intent::{
     Check, CheckExt, Context, DeltaOp, DomainError, DomainErrorExt, ErrorKind, EventBody, Intent,
     Output,
 };
-use crate::query_plan::{index_page, IndexBound, IndexPosition};
-use crate::rules::{insufficient, Lookup};
+use crate::query_plan::IndexPosition;
+use crate::rules::Lookup;
 use crate::schema::TenantSchemaExt;
-use crate::state::{CoverageExt, Principal, Record, RecordExt, StateNeed, TenantStateExt};
+use crate::state::{Principal, Record, RecordExt, StateNeed};
 use crate::types::{
     ObjectTypeDef, ObjectTypeId, RecordId, RetentionRule, RetentionStart, TenantSchema, Timestamp,
     Value,
@@ -86,29 +86,13 @@ pub fn due_need(
     now: Timestamp,
     after: Option<&IndexPosition>,
 ) -> Option<StateNeed> {
-    let rule = object.retention.as_ref()?;
-    Some(match &rule.from {
-        RetentionStart::Field { field } => StateNeed::IndexPage {
-            object: object.id.clone(),
-            field: field.clone(),
-            lower: IndexBound {
-                value: Value::Time(i64::MIN),
-                inclusive: true,
-            },
-            upper: IndexBound {
-                value: Value::Time(cutoff(rule, now)),
-                inclusive: true,
-            },
-            descending: false,
-            after: after.cloned(),
-            limit: BATCH as u32,
-        },
-        RetentionStart::Created | RetentionStart::LastChanged => StateNeed::PageOf {
-            object: object.id.clone(),
-            after: after.map(|position| position.id),
-            limit: BATCH as u32,
-        },
-    })
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_retention__due_need(
+            crate::nm_bridge::to(object),
+            crate::nm_bridge::to(&now),
+            crate::nm_bridge::to(&after),
+        )
+    }))
 }
 
 /// One batch of candidates.
@@ -128,61 +112,14 @@ pub fn due_page(
     now: Timestamp,
     after: Option<&IndexPosition>,
 ) -> Result<DuePage, DomainError> {
-    let Some(need) = due_need(object, now, after) else {
-        return Ok(DuePage {
-            due: Vec::new(),
-            last: None,
-            full: false,
-        });
-    };
-    if !lookup.coverage.covers(&need) {
-        return Err(insufficient(need));
-    }
-    let examined: Vec<&Arc<Record>> = match &need {
-        StateNeed::IndexPage {
-            field,
-            lower,
-            upper,
-            descending,
-            after,
-            limit,
-            ..
-        } => index_page(
-            lookup.tenant.records_of(&object.id),
-            field,
-            lower,
-            upper,
-            *descending,
-            after.as_ref(),
-            *limit,
-        ),
-        StateNeed::PageOf { after, limit, .. } => lookup
-            .tenant
-            .records_of(&object.id)
-            .filter(|record| after.is_none_or(|a| record.id > a))
-            .take(*limit as usize)
-            .collect(),
-        _ => Vec::new(),
-    };
-    let last = examined.last().map(|record| IndexPosition {
-        value: match &object.retention {
-            Some(RetentionRule {
-                from: RetentionStart::Field { field },
-                ..
-            }) => record.get(field).clone(),
-            _ => Value::Null,
-        },
-        id: record.id,
-    });
-    Ok(DuePage {
-        full: examined.len() >= BATCH,
-        due: examined
-            .into_iter()
-            .filter(|record| ended(object, record, now))
-            .cloned()
-            .collect(),
-        last,
-    })
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_retention__due_page(
+            crate::nm_bridge::to(&lookup),
+            crate::nm_bridge::to(object),
+            crate::nm_bridge::to(&now),
+            crate::nm_bridge::to(&after),
+        )
+    }))
 }
 
 /// The state one decision of `intent` needs: each record named, and each record that refers to it.

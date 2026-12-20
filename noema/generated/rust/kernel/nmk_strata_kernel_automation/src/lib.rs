@@ -4,10 +4,10 @@ use std::sync::Arc;
 use nmk_rt::*;
 use nmk_std::*;
 use nmk_std_array::*;
+use nmk_std_char_cyc_1::*;
 use nmk_std_cmp::*;
 use nmk_std_eq::*;
 use nmk_std_set::*;
-use nmk_std_str_cyc_1::*;
 use nmk_std_utf8::*;
 use nmk_strata_types_1::*;
 
@@ -55,6 +55,16 @@ r_12 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C1(t_11)) }
 r_12 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
 }
 return r_12;
+}
+
+pub fn k_strata_kernel_automation_automation_prin_d898dc0a(mut a0: Tstrata_types_WorkflowId) -> Tstrata_types_PrincipalId {
+let mut t_0: Arc<str> = Arc::<str>::from("");
+let mut t_1: Arc<str> = Arc::<str>::from("");
+let mut t_2: Arc<str> = Arc::<str>::from("");
+t_0 = k_strata_kernel_automation_AUTOMATION_PREF_5af374f8(0u8);
+t_1 = a0.f_0.clone();
+t_2 = __nm_cat(&*(t_0), &*(t_1));
+return Tstrata_types_PrincipalId { f_0: t_2 };
 }
 
 pub fn k_strata_kernel_automation_automation_role_d889f745_u(mut a0: Tstrata_types_TenantSchema, mut a1: Tstrata_types_PrincipalId) -> Tstd_Option_c3522f9c {

@@ -1,7 +1,6 @@
 //! A complete multi-tenant state, for tests, simulation and replay. The backend never holds
 //! one of these; it works from per-tenant snapshots loaded through the storage contract.
 
-use crate::aggregates;
 use crate::intent::{Context, DomainError, Intent, ReadRequest, ReadResult, Transition};
 use crate::search::{self, Candidate, Probe, SearchRequest, SearchResult};
 use crate::state::{State, StateExt, TenantState, TenantStateExt};
@@ -60,7 +59,23 @@ impl World {
         request: &AggregateRequest,
         ctx: &Context,
     ) -> Result<AggregateResult, DomainError> {
-        aggregates::run(&self.state(&ctx.tenant), request, ctx)
+        #[cfg(feature = "planted-bugs")]
+        if crate::summary::key_bug_planted() {
+            return crate::nm_bridge::of(&crate::nm_bridge::planted::call(|| {
+                nmkp_app::nm_export_world__World__aggregate(
+                    crate::nm_bridge::to(self),
+                    crate::nm_bridge::to(request),
+                    crate::nm_bridge::to(ctx),
+                )
+            }));
+        }
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_world__World__aggregate(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(request),
+                crate::nm_bridge::to(ctx),
+            )
+        }))
     }
 
     /// Stable hash of the whole world.

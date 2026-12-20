@@ -6,10 +6,16 @@
 //!
 //! - **Plan.** Which public functions and methods are swapped: those whose Noema definition is filled
 //!   and reaches no hole, whose Rust signature the bridge can convert (no generics, no closures, no
-//!   borrowed result), whose Rust body reaches no planted defect (`planted-bugs`), and that no function
+//!   borrowed result), whose Rust reaches no planted defect (`planted-bugs`) that a planted Noema
+//!   definition does not carry, that is not held (`held.json`, a stopgap), and that no function
 //!   staying Rust calls (rule `boundary-at-the-edge`: Rust that stays Rust never calls into Noema, so a
 //!   value is converted only where a caller outside the crate hands it over). Every public function
 //!   left Rust is listed with its reason. The plan is the export list of `noema-emit-app --library`.
+//! - **Planted defects.** A planted definition (`<nl-dir>/planted/*.nl`) replaces a definition of the
+//!   translation whose Rust body plants a defect (`cfg(feature = "planted-bugs")`), at the same type,
+//!   and names the crate's switch for it. A swapped function whose Noema definition reaches one is
+//!   marked with the switch; it is also emitted from a store holding the planted definitions (crates
+//!   `nmkp_*`), and its body calls that emission while the switch is on.
 //! - **Generate.** From the emission's `interface.txt` (each type instance's code name and program
 //!   type) and its crates (each type's emitted shape), one conversion each way per type instance:
 //!   traits `ToNm<N>` and `OfNm<N>`, implemented structurally for the Rust containers and per instance
@@ -667,6 +673,10 @@ pub struct Export {
     pub name: String,
     pub rust: String,
     pub file: String,
+    /// The switch of the planted defect its Noema definition reaches, if it reaches one: the Rust
+    /// function (`crate::summary::key_bug_planted`) that turns the planted emission on.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub planted: Option<String>,
 }
 
 #[derive(Serialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -684,6 +694,87 @@ pub struct Plan {
     pub kept: Vec<Kept>,
     /// Declared types the bridge cannot convert, and why (only those a public signature names).
     pub types: BTreeMap<String, String>,
+    /// The planted definitions (`noema/core/<crate>/planted`) the planted emission replaces.
+    pub planted: Vec<PlantedDef>,
+}
+
+// ------------------------------------------------------------------------------------------------
+// Planted defects
+
+/// A planted definition: a replacement, in `noema/core/<crate>/planted/*.nl`, for a definition of the
+/// crate's translation, holding a defect the crate's tests must catch (feature `planted-bugs`). Its
+/// doc note begins `planted switch <rust fn> --`: the crate's `fn() -> bool` that turns it on.
+#[derive(Serialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct PlantedDef {
+    pub id: String,
+    pub switch: String,
+    pub file: String,
+}
+
+/// Every `def $x :: T.` of the texts: its id and its type as written.
+pub fn nl_def_types(texts: &[String]) -> BTreeMap<String, String> {
+    let mut out = BTreeMap::new();
+    for text in texts {
+        let mut module = String::new();
+        for line in text.lines() {
+            if let Some(m) = line.strip_prefix("module ") {
+                module = m.trim().trim_end_matches('.').to_string();
+            } else if let Some((name, ty)) = line.strip_prefix("def $").and_then(|r| r.split_once(" :: ")) {
+                let ty: String = ty.trim().trim_end_matches('.').split_whitespace().collect::<Vec<_>>().join(" ");
+                out.insert(format!("{module}.{name}"), ty);
+            }
+        }
+    }
+    out
+}
+
+/// The planted definitions of `planted` (file name, text), checked against the crate's texts: each
+/// replaces a definition of the crate with the same type, and names its switch. Refuses by name.
+pub fn planted_defs(crate_texts: &[String], planted: &[(String, String)]) -> Result<Vec<PlantedDef>, String> {
+    let originals = nl_def_types(crate_texts);
+    let mut out = vec![];
+    let mut problems = vec![];
+    for (file, text) in planted {
+        let types = nl_def_types(std::slice::from_ref(text));
+        let mut module = String::new();
+        let mut switches: BTreeMap<String, String> = BTreeMap::new();
+        for line in text.lines() {
+            if let Some(m) = line.strip_prefix("module ") {
+                module = m.trim().trim_end_matches('.').to_string();
+            } else if line.starts_with("type ") || line.starts_with("derive ") {
+                problems.push(format!("{file}: a planted file replaces definitions only, not types: `{line}`"));
+            } else if let Some((name, note)) = line.strip_prefix("note $").and_then(|r| r.split_once(" :: doc(\"")) {
+                if let Some(rest) = note.strip_prefix("planted switch ") {
+                    let switch: String = rest.chars().take_while(|c| c.is_alphanumeric() || *c == '_' || *c == ':').collect();
+                    switches.insert(format!("{module}.{name}"), switch);
+                }
+            }
+        }
+        for (id, ty) in &types {
+            match originals.get(id) {
+                None => problems.push(format!("{file}: the planted definition {id} replaces nothing: the translation defines no {id}")),
+                Some(orig) if orig != ty => problems.push(format!("{file}: the planted definition {id} has type {ty}, but the definition it replaces has type {orig}")),
+                Some(_) => match switches.get(id) {
+                    Some(sw) if !sw.is_empty() => out.push(PlantedDef { id: id.clone(), switch: sw.clone(), file: file.clone() }),
+                    _ => problems.push(format!("{file}: the planted definition {id} names no switch: its doc note must begin `planted switch <the crate's fn() -> bool> --`")),
+                },
+            }
+        }
+        for id in switches.keys().filter(|id| !types.contains_key(*id)) {
+            problems.push(format!("{file}: a planted note names {id}, which the file does not define"));
+        }
+    }
+    out.sort();
+    for w in out.windows(2) {
+        if w[0].id == w[1].id {
+            problems.push(format!("the planted definition {} is planted twice ({} and {})", w[0].id, w[0].file, w[1].file));
+        }
+    }
+    if problems.is_empty() {
+        Ok(out)
+    } else {
+        Err(problems.join("\n"))
+    }
 }
 
 /// The export's name: the id below the crate prefix, `.` as `__`.
@@ -777,6 +868,11 @@ pub struct PlanInput<'a> {
     pub aliases: &'a BTreeMap<String, syn::Type>,
     /// The `.nl` texts of the crate (its definitions).
     pub nl_texts: &'a [String],
+    /// The planted definitions (`planted_defs`).
+    pub planted: &'a [PlantedDef],
+    /// STOPGAP: functions held in Rust though they could swap (`noema/core/<crate>/held.json`, Rust
+    /// path to reason): each names a flaw of the emitted code that the swap would expose.
+    pub held: &'a BTreeMap<String, String>,
 }
 
 /// Whether a definition belongs to the crate (not a module read from another crate).
@@ -784,24 +880,59 @@ fn own(d: &Def) -> bool {
     !d.file.starts_with("../") && !d.module.starts_with("model_core")
 }
 
-pub fn plan(inp: &PlanInput) -> Plan {
+pub fn plan(inp: &PlanInput) -> Result<Plan, String> {
     let conv = convertible(inp.nl, inp.rust, inp.aliases);
     let why_not = conv.why.clone();
     let pairing = Pairing { nl: inp.nl, rust: inp.rust, aliases: inp.aliases, assume_to: conv.to.clone(), assume_of: conv.of.clone() };
     let (refs, holes) = nl_defs(inp.nl_texts);
     let holed = reaching_holes(&refs, &holes);
     let defs = inp.defs;
-    // A planted defect (`cfg(feature = "planted-bugs")`) in a body, and every definition whose Rust
-    // reaches one: swapping it would remove the defect its tests must catch.
-    let mut planted: BTreeSet<usize> =
-        defs.iter().enumerate().filter(|(_, d)| d.body.as_ref().is_some_and(|b| b.to_token_stream().to_string().contains("planted"))).map(|(i, _)| i).collect();
+    // A planted defect is a `cfg(feature = "planted-bugs")` in a body (a site). A site whose definition
+    // a planted Noema definition replaces is carried across: the swapped functions that reach it in
+    // Noema call the planted emission while its switch is on. A site no planted definition replaces
+    // keeps every definition whose Rust reaches it in Rust: swapping one would remove the defect its
+    // tests must catch. (The Rust call graph over-approximates, by method name; the Noema references
+    // are exact, so they decide which swapped functions call the planted emission.)
+    let planted_ids: BTreeSet<&str> = inp.planted.iter().map(|p| p.id.as_str()).collect();
+    let sites: BTreeSet<usize> = defs
+        .iter()
+        .enumerate()
+        .filter(|(_, d)| {
+            // A swapped body's own `cfg(feature = "planted-bugs")` is its call of the planted emission,
+            // not a site: the swap reads its own output (`--check`).
+            own(d) && d.body.as_ref().is_some_and(|b| {
+                let t = b.to_token_stream().to_string();
+                t.contains("\"planted-bugs\"") && !t.contains("nm_bridge")
+            })
+        })
+        .map(|(i, _)| i)
+        .collect();
+    let mut problems = vec![];
+    for p in inp.planted {
+        if !sites.iter().any(|&i| defs[i].id == p.id) {
+            problems.push(format!("{}: the planted definition {} replaces a definition whose Rust plants no defect (no `cfg(feature = \"planted-bugs\")` in its body)", p.file, p.id));
+        }
+    }
+    if !problems.is_empty() {
+        return Err(problems.join("\n"));
+    }
+    let mut planted: BTreeMap<usize, usize> = sites.iter().filter(|&&i| !planted_ids.contains(defs[i].id.as_str())).map(|&i| (i, i)).collect();
     loop {
-        let more: Vec<usize> = (0..defs.len()).filter(|i| !planted.contains(i) && inp.edges[*i].iter().any(|j| planted.contains(j))).collect();
+        let more: Vec<(usize, usize)> =
+            (0..defs.len()).filter(|i| !planted.contains_key(i)).filter_map(|i| inp.edges[i].iter().find_map(|j| planted.get(j)).map(|&s| (i, s))).collect();
         if more.is_empty() {
             break;
         }
         planted.extend(more);
     }
+    // The Noema definitions that reach a planted definition, with the switches of those they reach.
+    let mut nm_planted: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for p in inp.planted {
+        for id in reaching_holes(&refs, &BTreeSet::from([p.id.clone()])) {
+            nm_planted.entry(id).or_default().insert(p.switch.clone());
+        }
+    }
+    let mut held_used: BTreeSet<String> = BTreeSet::new();
     let mut kept: BTreeMap<usize, (String, String)> = BTreeMap::new();
     let mut swap: BTreeSet<usize> = BTreeSet::new();
     let mut used_types: BTreeSet<String> = BTreeSet::new();
@@ -821,8 +952,18 @@ pub fn plan(inp: &PlanInput) -> Plan {
                 return Err(("reaches-hole".into(), format!("its Noema definition reaches a hole or refusal (of {})", which.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(", "))));
             }
             sig_problem(&pairing, d)?;
-            if planted.contains(&i) {
-                return Err(("planted".into(), "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch".into()));
+            if let Some(&site) = planted.get(&i) {
+                return Err((
+                    "planted".into(),
+                    format!("its Rust reaches a planted defect (feature planted-bugs, in {}) that no planted Noema definition carries", defs[site].rust),
+                ));
+            }
+            if let Some(sw) = nm_planted.get(&d.id).filter(|sw| sw.len() > 1) {
+                return Err(("planted".into(), format!("it reaches the planted defects of more than one switch ({}), which one planted emission cannot keep apart", sw.iter().cloned().collect::<Vec<_>>().join(", "))));
+            }
+            if let Some(why) = inp.held.get(&d.rust) {
+                held_used.insert(d.rust.clone());
+                return Err(("held".into(), format!("STOPGAP (noema/core/<crate>/held.json): {why}")));
             }
             Ok(())
         })();
@@ -841,6 +982,14 @@ pub fn plan(inp: &PlanInput) -> Plan {
                 kept.insert(i, (c, r));
             }
         }
+    }
+    // A held function must be one that would otherwise swap: a stale entry is refused by name.
+    let stale: Vec<&String> = inp.held.keys().filter(|r| !held_used.contains(*r)).collect();
+    if !stale.is_empty() {
+        return Err(format!(
+            "held.json holds {}, which would not swap anyway (no such public function, or kept Rust for another reason): remove it",
+            stale.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(", ")
+        ));
     }
     // Rule boundary-at-the-edge: a function stays Rust while a function that stays Rust (and is used)
     // calls it. Used: public and not swapped, a trait's method, or called by a used function.
@@ -869,12 +1018,13 @@ pub fn plan(inp: &PlanInput) -> Plan {
         .iter()
         .map(|&i| {
             let d = &defs[i];
-            Export { id: d.id.clone(), name: export_name(&d.id, inp.prefix), rust: d.rust.clone(), file: d.file.clone() }
+            let planted = nm_planted.get(&d.id).and_then(|sw| sw.iter().next().cloned());
+            Export { id: d.id.clone(), name: export_name(&d.id, inp.prefix), rust: d.rust.clone(), file: d.file.clone(), planted }
         })
         .collect();
     let kept = kept.into_iter().map(|(i, (class, reason))| Kept { id: defs[i].id.clone(), rust: defs[i].rust.clone(), class, reason }).collect();
     let types = why_not.into_iter().filter(|(k, _)| used_types.contains(k)).collect();
-    Plan { exports, kept, types }
+    Ok(Plan { exports, kept, types, planted: inp.planted.to_vec() })
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -994,6 +1144,45 @@ pub fn emitted_shapes(texts: &[String]) -> BTreeMap<String, Shape> {
 
 pub const APP: &str = "nmk_app";
 pub const RT: &str = "nmk_rt";
+/// The planted emission's crates (`noema/core/<crate>/planted`, feature `planted-bugs`).
+pub const PLANTED_APP: &str = "nmkp_app";
+pub const PLANTED_RT: &str = "nmkp_rt";
+
+/// The part of the bridge one emitted crate set needs of its own: its integer type and its call.
+fn per_set(app: &str, rt: &str) -> String {
+    format!(
+        r#"use {rt}::Big;
+
+/// Runs one call of the emitted code: its guards (fuel, depth, allocation) start afresh, as for a
+/// root call. A Noema `fail` is a panic in the caller's thread, as the Rust it replaces panicked.
+pub(crate) fn call<R>(f: impl FnOnce() -> R) -> R {{
+    {app}::__nm_guard_begin(u64::MAX);
+    f()
+}}
+
+impl ToNm<Big> for usize {{
+    fn to_nm(&self) -> Big {{
+        {rt}::__nm_bofu(*self as u128)
+    }}
+}}
+impl OfNm<Big> for usize {{
+    fn of_nm(n: &Big) -> Self {{
+        usize::try_from({rt}::__nm_btos(n.clone())).expect("a Noema int read back as usize is in range")
+    }}
+}}
+impl ToNm<Big> for isize {{
+    fn to_nm(&self) -> Big {{
+        {rt}::__nm_bofs(*self as i128)
+    }}
+}}
+impl OfNm<Big> for isize {{
+    fn of_nm(n: &Big) -> Self {{
+        isize::try_from({rt}::__nm_btos(n.clone())).expect("a Noema int read back as isize is in range")
+    }}
+}}
+"#
+    )
+}
 
 /// The fixed part of the bridge: the traits, the base types and the structural containers.
 fn prelude() -> String {
@@ -1001,8 +1190,6 @@ fn prelude() -> String {
         r#"use std::collections::{{BTreeMap, BTreeSet, VecDeque}};
 use std::rc::Rc;
 use std::sync::Arc;
-
-use {RT}::Big;
 
 /// A Rust value as the emitted code's value of type `N`.
 pub(crate) trait ToNm<N> {{
@@ -1022,13 +1209,6 @@ pub(crate) fn to<T: ToNm<N> + ?Sized, N>(x: &T) -> N {{
 /// Converts a result back.
 pub(crate) fn of<T: OfNm<N>, N>(n: &N) -> T {{
     T::of_nm(n)
-}}
-
-/// Runs one call of the emitted code: its guards (fuel, depth, allocation) start afresh, as for a
-/// root call. A Noema `fail` is a panic in the caller's thread, as the Rust it replaces panicked.
-pub(crate) fn call<R>(f: impl FnOnce() -> R) -> R {{
-    {APP}::__nm_guard_begin(u64::MAX);
-    f()
 }}
 
 macro_rules! same {{
@@ -1073,26 +1253,6 @@ impl ToNm<u32> for char {{
 impl OfNm<u32> for char {{
     fn of_nm(n: &u32) -> Self {{
         char::from_u32(*n).expect("a Noema char is a Unicode scalar value")
-    }}
-}}
-impl ToNm<Big> for usize {{
-    fn to_nm(&self) -> Big {{
-        {RT}::__nm_bofu(*self as u128)
-    }}
-}}
-impl OfNm<Big> for usize {{
-    fn of_nm(n: &Big) -> Self {{
-        usize::try_from({RT}::__nm_btos(n.clone())).expect("a Noema int read back as usize is in range")
-    }}
-}}
-impl ToNm<Big> for isize {{
-    fn to_nm(&self) -> Big {{
-        {RT}::__nm_bofs(*self as i128)
-    }}
-}}
-impl OfNm<Big> for isize {{
-    fn of_nm(n: &Big) -> Self {{
-        isize::try_from({RT}::__nm_btos(n.clone())).expect("a Noema int read back as isize is in range")
     }}
 }}
 impl ToNm<Arc<str>> for str {{
@@ -1216,7 +1376,7 @@ impl<T: OfNm<N>, N> OfNm<Arc<Vec<N>>> for Arc<[T]> {{
 }
 
 /// The Rust text of an emitted type: the code type of a program type.
-fn code(pt: &Pt, table: &BTreeMap<String, String>) -> Result<String, String> {
+fn code(pt: &Pt, table: &BTreeMap<String, String>, app: &str) -> Result<String, String> {
     Ok(match (pt.head.as_str(), pt.args.len()) {
         ("int", 0) => "Big".into(),
         ("str", 0) => "Arc<str>".into(),
@@ -1224,33 +1384,72 @@ fn code(pt: &Pt, table: &BTreeMap<String, String>) -> Result<String, String> {
         ("char", 0) => "u32".into(),
         ("bytes", 0) => "Arc<Vec<u8>>".into(),
         (w @ ("u8" | "u16" | "u32" | "u64" | "u128" | "i8" | "i16" | "i32" | "i64" | "i128" | "f32" | "f64"), 0) => w.into(),
-        ("array", 1) => format!("Arc<Vec<{}>>", code(&pt.args[0], table)?),
+        ("array", 1) => format!("Arc<Vec<{}>>", code(&pt.args[0], table, app)?),
         _ => match table.get(&pt.text) {
-            Some(c) => format!("{APP}::{c}"),
+            Some(c) => format!("{app}::{c}"),
             None => return Err(format!("no emitted type for {}", pt.text)),
         },
     })
 }
 
-pub struct GenInput<'a> {
-    pub plan_exports: &'a [Export],
-    pub nl: &'a BTreeMap<String, NlDecl>,
-    pub rust: &'a BTreeMap<String, RustDecl>,
-    pub aliases: &'a BTreeMap<String, syn::Type>,
+/// One emitted crate set the bridge converts to.
+pub struct Emission<'a> {
+    /// Its `_app` and `_rt` crates.
+    pub app: &'a str,
+    pub rt: &'a str,
+    /// The plan's exports it must hold.
+    pub exports: &'a [Export],
     /// `interface.txt`.
     pub interface: &'a str,
     /// The emitted crates' `lib.rs` texts.
     pub emitted: &'a [String],
 }
 
+pub struct GenInput<'a> {
+    pub nl: &'a BTreeMap<String, NlDecl>,
+    pub rust: &'a BTreeMap<String, RustDecl>,
+    pub aliases: &'a BTreeMap<String, syn::Type>,
+    /// The emission of the crate's translation.
+    pub main: Emission<'a>,
+    /// The planted emission (`noema/core/<crate>/planted`): the same translation with the planted
+    /// definitions in place, compiled only with the feature `planted-bugs`.
+    pub planted: Option<Emission<'a>>,
+}
+
 /// The bridge module's text, or what stops it.
 pub fn generate(inp: &GenInput) -> Result<String, String> {
     let conv = convertible(inp.nl, inp.rust, inp.aliases);
-    let shapes = emitted_shapes(inp.emitted);
+    let mut out = String::new();
+    out += "// @generated by noema/skeleton (--bridge-generate) from the Noema emission in\n";
+    out += "// noema/generated/rust/kernel. Do not edit; run `python3 noema/core/swap.py kernel`.\n";
+    out += "//! The bridge between the crate's Rust types and the types of its Noema-emitted code\n";
+    out += "//! (`docs/design/noema-swap-in.md`): one conversion each way per emitted type instance.\n";
+    out += "#![allow(clippy::all, clippy::pedantic, dead_code, unused_imports)]\n\n";
+    out += &prelude();
+    out += "\n";
+    out += &per_set(inp.main.app, inp.main.rt);
+    out += &instances(inp, &conv, &inp.main)?;
+    if let Some(p) = &inp.planted {
+        out += "\n/// The conversions to the planted emission (`noema/core/<crate>/planted`): the same translation\n";
+        out += "/// with the planted defects in place. A swapped function that reaches one calls it while its\n";
+        out += "/// switch is on (feature `planted-bugs`), so the tests that must catch the defect keep their meaning.\n";
+        out += "#[cfg(feature = \"planted-bugs\")]\npub(crate) mod planted {\n";
+        out += "use super::{OfNm, ToNm};\nuse std::collections::{BTreeMap, BTreeSet};\nuse std::sync::Arc;\n\n";
+        out += &per_set(p.app, p.rt);
+        out += &instances(inp, &conv, p)?;
+        out += "}\n";
+    }
+    Ok(out)
+}
+
+/// The conversions of one emission's type instances.
+fn instances(inp: &GenInput, conv: &Convertible, em: &Emission) -> Result<String, String> {
+    let app = em.app;
+    let shapes = emitted_shapes(em.emitted);
     let mut table: BTreeMap<String, String> = BTreeMap::new();
     let mut instances: Vec<(String, Pt)> = vec![];
     let mut exports: BTreeSet<String> = BTreeSet::new();
-    for line in inp.interface.lines() {
+    for line in em.interface.lines() {
         if let Some(rest) = line.strip_prefix("type ") {
             let (c, pt) = rest.split_once(" = ").ok_or_else(|| format!("interface line `{line}`"))?;
             let pt = parse_pt(pt);
@@ -1260,35 +1459,29 @@ pub fn generate(inp: &GenInput) -> Result<String, String> {
             exports.insert(rest.split_once(" = ").map(|x| x.0.to_string()).unwrap_or_default());
         }
     }
-    for e in inp.plan_exports {
+    for e in em.exports {
         if !exports.contains(&e.name) {
-            return Err(format!("the emission does not export {} (nm_export_{})", e.id, e.name));
+            return Err(format!("the emission {app} does not export {} (nm_export_{})", e.id, e.name));
         }
     }
     let mut out = String::new();
-    out += "// @generated by noema/skeleton (--bridge-generate) from the Noema emission in\n";
-    out += "// noema/generated/rust/kernel. Do not edit; run `python3 noema/core/swap.py kernel`.\n";
-    out += "//! The bridge between the crate's Rust types and the types of its Noema-emitted code\n";
-    out += "//! (`docs/design/noema-swap-in.md`): one conversion each way per emitted type instance.\n";
-    out += "#![allow(clippy::all, clippy::pedantic, dead_code, unused_imports)]\n\n";
-    out += &prelude();
-    let g = |c: &str| format!("{APP}::{c}");
+    let g = |c: &str| format!("{app}::{c}");
     for (c, pt) in &instances {
         let cg = g(c);
-        let codes: Result<Vec<String>, String> = pt.args.iter().map(|a| code(a, &table)).collect();
+        let codes: Result<Vec<String>, String> = pt.args.iter().map(|a| code(a, &table, app)).collect();
         let Ok(codes) = codes else { continue };
         let shape = shapes.get(c);
         match (pt.head.as_str(), codes.len()) {
             ("std.Option", 1) => {
                 let a = &codes[0];
                 out += &format!(
-                    "\nimpl<R: ToNm<{a}>> ToNm<{cg}> for Option<R> {{\n    fn to_nm(&self) -> {cg} {{\n        {cg} {{ v: Arc::new(match self {{ None => {APP}::__nm_{c}::C0, Some(x) => {APP}::__nm_{c}::C1(x.to_nm()) }}) }}\n    }}\n}}\nimpl<R: OfNm<{a}>> OfNm<{cg}> for Option<R> {{\n    fn of_nm(n: &{cg}) -> Self {{\n        match &*n.v {{ {APP}::__nm_{c}::C0 => None, {APP}::__nm_{c}::C1(x) => Some(R::of_nm(x)) }}\n    }}\n}}\n"
+                    "\nimpl<R: ToNm<{a}>> ToNm<{cg}> for Option<R> {{\n    fn to_nm(&self) -> {cg} {{\n        {cg} {{ v: Arc::new(match self {{ None => {app}::__nm_{c}::C0, Some(x) => {app}::__nm_{c}::C1(x.to_nm()) }}) }}\n    }}\n}}\nimpl<R: OfNm<{a}>> OfNm<{cg}> for Option<R> {{\n    fn of_nm(n: &{cg}) -> Self {{\n        match &*n.v {{ {app}::__nm_{c}::C0 => None, {app}::__nm_{c}::C1(x) => Some(R::of_nm(x)) }}\n    }}\n}}\n"
                 );
             }
             ("strata.types.Result" | "std.Result", 2) => {
                 let (a, e) = (&codes[0], &codes[1]);
                 out += &format!(
-                    "\nimpl<A: ToNm<{a}>, E: ToNm<{e}>> ToNm<{cg}> for Result<A, E> {{\n    fn to_nm(&self) -> {cg} {{\n        {cg} {{ v: Arc::new(match self {{ Ok(x) => {APP}::__nm_{c}::C0(x.to_nm()), Err(x) => {APP}::__nm_{c}::C1(x.to_nm()) }}) }}\n    }}\n}}\nimpl<A: OfNm<{a}>, E: OfNm<{e}>> OfNm<{cg}> for Result<A, E> {{\n    fn of_nm(n: &{cg}) -> Self {{\n        match &*n.v {{ {APP}::__nm_{c}::C0(x) => Ok(A::of_nm(x)), {APP}::__nm_{c}::C1(x) => Err(E::of_nm(x)) }}\n    }}\n}}\n"
+                    "\nimpl<A: ToNm<{a}>, E: ToNm<{e}>> ToNm<{cg}> for Result<A, E> {{\n    fn to_nm(&self) -> {cg} {{\n        {cg} {{ v: Arc::new(match self {{ Ok(x) => {app}::__nm_{c}::C0(x.to_nm()), Err(x) => {app}::__nm_{c}::C1(x.to_nm()) }}) }}\n    }}\n}}\nimpl<A: OfNm<{a}>, E: OfNm<{e}>> OfNm<{cg}> for Result<A, E> {{\n    fn of_nm(n: &{cg}) -> Self {{\n        match &*n.v {{ {app}::__nm_{c}::C0(x) => Ok(A::of_nm(x)), {app}::__nm_{c}::C1(x) => Err(E::of_nm(x)) }}\n    }}\n}}\n"
                 );
             }
             ("std.Map", 2) => {
@@ -1319,7 +1512,7 @@ pub fn generate(inp: &GenInput) -> Result<String, String> {
                 out += &format!("\nimpl<{}> ToNm<{cg}> for ({tup},) {{\n    fn to_nm(&self) -> {cg} {{\n        {cg} {{ {} }}\n    }}\n}}\nimpl<{}> OfNm<{cg}> for ({tup},) {{\n    fn of_nm(n: &{cg}) -> Self {{\n        ({},)\n    }}\n}}\n", to_b.join(", "), fields.join(", "), of_b.join(", "), back.join(", "));
             }
             ("std.Ordering", 0) => {
-                out += &format!("\nimpl ToNm<{cg}> for std::cmp::Ordering {{\n    fn to_nm(&self) -> {cg} {{\n        {cg} {{ v: Arc::new(match self {{ std::cmp::Ordering::Less => {APP}::__nm_{c}::C0, std::cmp::Ordering::Equal => {APP}::__nm_{c}::C1, std::cmp::Ordering::Greater => {APP}::__nm_{c}::C2 }}) }}\n    }}\n}}\nimpl OfNm<{cg}> for std::cmp::Ordering {{\n    fn of_nm(n: &{cg}) -> Self {{\n        match &*n.v {{ {APP}::__nm_{c}::C0 => std::cmp::Ordering::Less, {APP}::__nm_{c}::C1 => std::cmp::Ordering::Equal, {APP}::__nm_{c}::C2 => std::cmp::Ordering::Greater }}\n    }}\n}}\n");
+                out += &format!("\nimpl ToNm<{cg}> for std::cmp::Ordering {{\n    fn to_nm(&self) -> {cg} {{\n        {cg} {{ v: Arc::new(match self {{ std::cmp::Ordering::Less => {app}::__nm_{c}::C0, std::cmp::Ordering::Equal => {app}::__nm_{c}::C1, std::cmp::Ordering::Greater => {app}::__nm_{c}::C2 }}) }}\n    }}\n}}\nimpl OfNm<{cg}> for std::cmp::Ordering {{\n    fn of_nm(n: &{cg}) -> Self {{\n        match &*n.v {{ {app}::__nm_{c}::C0 => std::cmp::Ordering::Less, {app}::__nm_{c}::C1 => std::cmp::Ordering::Equal, {app}::__nm_{c}::C2 => std::cmp::Ordering::Greater }}\n    }}\n}}\n");
             }
             (SPECIAL_UUID, 0) => {
                 out += &format!("\nimpl ToNm<{cg}> for uuid::Uuid {{\n    fn to_nm(&self) -> {cg} {{\n        {cg} {{ f_0: Arc::from(self.hyphenated().to_string()) }}\n    }}\n}}\nimpl OfNm<{cg}> for uuid::Uuid {{\n    fn of_nm(n: &{cg}) -> Self {{\n        uuid::Uuid::parse_str(&n.f_0).expect(\"a Noema Uuid holds a uuid's text\")\n    }}\n}}\n");
@@ -1327,7 +1520,7 @@ pub fn generate(inp: &GenInput) -> Result<String, String> {
             (SPECIAL_JSON, 0) => {
                 let map = table.get("std.Map[str, strata.types.Json[]]").ok_or("no emitted map of Json")?;
                 let mg = g(map);
-                let e = format!("{APP}::__nm_{c}");
+                let e = format!("{app}::__nm_{c}");
                 out += &format!(
                     "\nimpl ToNm<{cg}> for serde_json::Value {{\n    fn to_nm(&self) -> {cg} {{\n        {cg} {{ v: Arc::new(match self {{\n            serde_json::Value::Null => {e}::C0,\n            serde_json::Value::Bool(b) => {e}::C1(b.to_nm()),\n            serde_json::Value::Number(x) => {e}::C2(Arc::from(x.to_string())),\n            serde_json::Value::String(s) => {e}::C3(s.to_nm()),\n            serde_json::Value::Array(xs) => {e}::C4(xs.to_nm()),\n            serde_json::Value::Object(m) => {e}::C5(ToNm::<{mg}>::to_nm(m)),\n        }}) }}\n    }}\n}}\nimpl OfNm<{cg}> for serde_json::Value {{\n    fn of_nm(n: &{cg}) -> Self {{\n        match &*n.v {{\n            {e}::C0 => serde_json::Value::Null,\n            {e}::C1(b) => serde_json::Value::Bool(bool::of_nm(b)),\n            {e}::C2(x) => serde_json::Value::Number(serde_json::from_str(x).expect(\"a Noema JNum holds a number's text\")),\n            {e}::C3(s) => serde_json::Value::String(String::of_nm(s)),\n            {e}::C4(xs) => serde_json::Value::Array(OfNm::of_nm(xs)),\n            {e}::C5(m) => serde_json::Value::Object(OfNm::of_nm(m)),\n        }}\n    }}\n}}\n"
                 );
@@ -1336,7 +1529,7 @@ pub fn generate(inp: &GenInput) -> Result<String, String> {
                 let decl = &inp.nl[id];
                 let rd = &inp.rust[id];
                 let shape = shape.ok_or_else(|| format!("no emitted shape for {c}"))?;
-                out += &declared(c, decl, rd, shape, conv.to.contains(id), conv.of.contains(id))?;
+                out += &declared(app, c, decl, rd, shape, conv.to.contains(id), conv.of.contains(id))?;
             }
             _ => {}
         }
@@ -1345,9 +1538,9 @@ pub fn generate(inp: &GenInput) -> Result<String, String> {
 }
 
 /// The two impls of a declared (non-generic) type.
-fn declared(c: &str, decl: &NlDecl, rd: &RustDecl, shape: &Shape, to: bool, of: bool) -> Result<String, String> {
-    let cg = format!("{APP}::{c}");
-    let e = format!("{APP}::__nm_{c}");
+fn declared(app: &str, c: &str, decl: &NlDecl, rd: &RustDecl, shape: &Shape, to: bool, of: bool) -> Result<String, String> {
+    let cg = format!("{app}::{c}");
+    let e = format!("{app}::__nm_{c}");
     let path = &rd.path;
     let variants = rust_variants(&rd.item);
     let is_struct = matches!(rd.item, syn::Item::Struct(_));
@@ -1431,7 +1624,7 @@ fn declared(c: &str, decl: &NlDecl, rd: &RustDecl, shape: &Shape, to: bool, of: 
 
 /// The new body of a swapped function: convert the arguments, call the export, write the threaded
 /// values back, convert the result.
-pub fn body(d: &Def, name: &str) -> String {
+pub fn body(d: &Def, name: &str, planted: Option<&str>) -> String {
     let sig = d.sig.as_ref().unwrap();
     let mut args = vec![];
     let mut back = vec![];
@@ -1462,27 +1655,46 @@ pub fn body(d: &Def, name: &str) -> String {
             }
         }
     }
-    let call = format!("crate::nm_bridge::call(|| {APP}::nm_export_{name}({}))", args.join(", "));
     let has_ret = !matches!(sig.output, syn::ReturnType::Default);
-    let mut s = String::from("{\n");
-    if back.is_empty() {
-        if has_ret {
-            s += &format!("    crate::nm_bridge::of(&{call})\n");
+    // The statements that call one emission and hand its result back: the tail of the body, or,
+    // for the planted emission, a block that returns.
+    let calls = |module: &str, app: &str, ret: bool| -> String {
+        let call = format!("{module}::call(|| {app}::nm_export_{name}({}))", args.join(", "));
+        let mut s = String::new();
+        if back.is_empty() {
+            if has_ret && ret {
+                s += &format!("return crate::nm_bridge::of(&{call});\n");
+            } else if has_ret {
+                s += &format!("crate::nm_bridge::of(&{call})\n");
+            } else {
+                s += &format!("{call};\n");
+                if ret {
+                    s += "return;\n";
+                }
+            }
         } else {
-            s += &format!("    {call};\n");
+            s += &format!("let r = {call};\n");
+            let parts = back.len() + usize::from(has_ret);
+            let at = |k: usize| if parts == 1 { "&r".to_string() } else { format!("&r.f_{k}") };
+            let first = usize::from(has_ret);
+            for (k, b) in back.iter().enumerate() {
+                s += &format!("{b} = crate::nm_bridge::of({});\n", at(first + k));
+            }
+            if has_ret {
+                s += &format!("{}crate::nm_bridge::of({}){}\n", if ret { "return " } else { "" }, at(0), if ret { ";" } else { "" });
+            } else if ret {
+                s += "return;\n";
+            }
         }
-    } else {
-        s += &format!("    let r = {call};\n");
-        let parts = back.len() + usize::from(has_ret);
-        let at = |k: usize| if parts == 1 { "&r".to_string() } else { format!("&r.f_{k}") };
-        let first = usize::from(has_ret);
-        for (k, b) in back.iter().enumerate() {
-            s += &format!("    {b} = crate::nm_bridge::of({});\n", at(first + k));
-        }
-        if has_ret {
-            s += &format!("    crate::nm_bridge::of({})\n", at(0));
-        }
+        s
+    };
+    let mut s = String::from("{\n");
+    if let Some(switch) = planted {
+        // A planted defect this function reaches (noema/core/<crate>/planted): while its switch is on,
+        // the planted emission answers, as the Rust it replaces did.
+        s += &format!("#[cfg(feature = \"planted-bugs\")]\nif {switch}() {{\n{}}}\n", calls("crate::nm_bridge::planted", PLANTED_APP, true));
     }
+    s += &calls("crate::nm_bridge", APP, false);
     s += "}";
     s
 }
@@ -1506,14 +1718,14 @@ fn offset(text: &str, lc: proc_macro2::LineColumn) -> usize {
 }
 
 /// Rewrites the bodies of the exported functions of one file: `(ident line, name)` per export.
-pub fn rewrite_file(text: &str, defs_by_line: &BTreeMap<usize, (&Def, String)>) -> Result<String, String> {
+pub fn rewrite_file(text: &str, defs_by_line: &BTreeMap<usize, (&Def, String, Option<String>)>) -> Result<String, String> {
     let parsed = syn::parse_file(text).map_err(|e| e.to_string())?;
     let mut spans: Vec<(usize, usize, String)> = vec![];
     let mut visit = |sig: &syn::Signature, block: &syn::Block| {
-        if let Some((d, name)) = defs_by_line.get(&sig.ident.span().start().line) {
+        if let Some((d, name, planted)) = defs_by_line.get(&sig.ident.span().start().line) {
             let a = offset(text, block.brace_token.span.open().start());
             let b = offset(text, block.brace_token.span.close().end());
-            spans.push((a, b, body(d, name)));
+            spans.push((a, b, body(d, name, planted.as_deref())));
         }
     };
     for item in &parsed.items {
@@ -1561,8 +1773,8 @@ mod tests {
         table.insert("strata.types.X[]".to_string(), "Tstrata_types_X".to_string());
         let pt = parse_pt("std.Map[str, array[strata.types.X[]]]");
         assert_eq!(pt.args.len(), 2);
-        assert_eq!(code(&pt.args[1], &table).unwrap(), "Arc<Vec<nmk_app::Tstrata_types_X>>");
-        assert_eq!(code(&pt.args[0], &table).unwrap(), "Arc<str>");
+        assert_eq!(code(&pt.args[1], &table, APP).unwrap(), "Arc<Vec<nmk_app::Tstrata_types_X>>");
+        assert_eq!(code(&pt.args[0], &table, APP).unwrap(), "Arc<str>");
     }
 
     #[test]
@@ -1597,9 +1809,9 @@ mod tests {
         );
         let c = convertible(&nl, &rs, &BTreeMap::new());
         assert!(c.of.contains("strata.types.A") && c.of.contains("strata.types.V"), "{:?}", c.why);
-        let rec = declared("Tstrata_types_A", &nl["strata.types.A"], &rs["strata.types.A"], &Shape::Record(2), true, true).unwrap();
+        let rec = declared(APP, "Tstrata_types_A", &nl["strata.types.A"], &rs["strata.types.A"], &Shape::Record(2), true, true).unwrap();
         assert!(rec.contains("t::A { a: x1, b: x0 } => nmk_app::Tstrata_types_A { f_0: x0.to_nm(), f_1: x1.to_nm() }"), "{rec}");
-        let sum = declared("Tstrata_types_V", &nl["strata.types.V"], &rs["strata.types.V"], &Shape::Sum(vec![0, 1, 2]), true, true).unwrap();
+        let sum = declared(APP, "Tstrata_types_V", &nl["strata.types.V"], &rs["strata.types.V"], &Shape::Sum(vec![0, 1, 2]), true, true).unwrap();
         assert!(sum.contains("t::V::Pair { y: x1, x: x0 } => nmk_app::Tstrata_types_V { v: Arc::new(nmk_app::__nm_Tstrata_types_V::C2(x0.to_nm(), x1.to_nm())) }"), "{sum}");
     }
 
@@ -1653,11 +1865,11 @@ mod tests {
     #[test]
     fn a_swapped_body_converts_calls_and_writes_the_threaded_values_back() {
         let d = def_of("pub fn f(a: &A, n: usize, m: &mut B) -> bool { true }", &["adt(strata.types.A, [])", "int", "adt(strata.types.B, [])"], "tuple(bool, adt(strata.types.B, []))");
-        let b = body(&d, "m__f");
+        let b = body(&d, "m__f", None);
         assert!(b.contains("nmk_app::nm_export_m__f(crate::nm_bridge::to(a), crate::nm_bridge::to(&n), crate::nm_bridge::to(m))"), "{b}");
         assert!(b.contains("*m = crate::nm_bridge::of(&r.f_1);") && b.contains("crate::nm_bridge::of(&r.f_0)"), "{b}");
         let d = def_of("pub fn f(m: &mut B) { }", &["adt(strata.types.B, [])"], "adt(strata.types.B, [])");
-        assert!(body(&d, "m__f").contains("*m = crate::nm_bridge::of(&r);"));
+        assert!(body(&d, "m__f", None).contains("*m = crate::nm_bridge::of(&r);"));
     }
 
     #[test]
@@ -1681,6 +1893,39 @@ mod tests {
         assert_eq!(out, "use x;\n\npub fn live() {}\n");
         let text = "struct S<'a> {\n    a: &'a u8,\n}\n\nimpl<'a> S<'a> {\n    fn f(&self) {}\n}\n\nfn g() {}\n";
         assert_eq!(remove_items(text, &BTreeSet::from([1])).unwrap(), "\nfn g() {}\n", "rustfmt drops the leading blank line");
+    }
+
+    #[test]
+    fn a_planted_definition_must_replace_one_of_the_same_type_and_name_its_switch() {
+        let crate_texts = vec!["module m.\ndef $a :: arrow(i64, [], i64).\n$a(T) := T.\ndef $b :: int.\n".to_string()];
+        let ok = "module m.\ndef $a :: arrow(i64, [], i64).\n$a(T) := lit(i64(0)).\nnote $a :: doc(\"planted switch crate::m::on -- the bug\").\n";
+        let p = planted_defs(&crate_texts, &[("p.nl".into(), ok.into())]).unwrap();
+        assert_eq!(p, vec![PlantedDef { id: "m.a".into(), switch: "crate::m::on".into(), file: "p.nl".into() }]);
+        let nothing = "module m.\ndef $c :: int.\n$c(X) := X.\nnote $c :: doc(\"planted switch crate::m::on -- x\").\n";
+        let e = planted_defs(&crate_texts, &[("p.nl".into(), nothing.into())]).unwrap_err();
+        assert!(e.contains("m.c replaces nothing"), "{e}");
+        let retyped = "module m.\ndef $a :: arrow(i64, [], int).\n$a(T) := lit(int(0)).\nnote $a :: doc(\"planted switch crate::m::on -- x\").\n";
+        let e = planted_defs(&crate_texts, &[("p.nl".into(), retyped.into())]).unwrap_err();
+        assert!(e.contains("m.a has type arrow(i64, [], int), but the definition it replaces has type arrow(i64, [], i64)"), "{e}");
+        let unswitched = "module m.\ndef $a :: arrow(i64, [], i64).\n$a(T) := T.\nnote $a :: doc(\"the bug\").\n";
+        assert!(planted_defs(&crate_texts, &[("p.nl".into(), unswitched.into())]).unwrap_err().contains("m.a names no switch"));
+        let twice = planted_defs(&crate_texts, &[("p.nl".into(), ok.into()), ("q.nl".into(), ok.into())]).unwrap_err();
+        assert!(twice.contains("planted twice"), "{twice}");
+    }
+
+    #[test]
+    fn a_function_reaching_a_planted_definition_answers_from_the_planted_emission_while_its_switch_is_on() {
+        let d = def_of("pub fn f(a: &A, m: &mut B) -> bool { true }", &["adt(strata.types.A, [])", "adt(strata.types.B, [])"], "tuple(bool, adt(strata.types.B, []))");
+        let b = body(&d, "m__f", Some("crate::m::on"));
+        let planted = b.find("#[cfg(feature = \"planted-bugs\")]\nif crate::m::on() {").expect(&b);
+        let main = b.find("crate::nm_bridge::call(|| nmk_app::nm_export_m__f(").expect(&b);
+        assert!(planted < main, "{b}");
+        assert!(b.contains("crate::nm_bridge::planted::call(|| nmkp_app::nm_export_m__f(crate::nm_bridge::to(a), crate::nm_bridge::to(m)))"), "{b}");
+        assert!(b.contains("*m = crate::nm_bridge::of(&r.f_1);\nreturn crate::nm_bridge::of(&r.f_0);\n}"), "{b}");
+        let d = def_of("pub fn f(a: &A) { }", &["adt(strata.types.A, [])"], "unit");
+        let b = body(&d, "m__f", Some("crate::m::on"));
+        assert!(b.contains("nmkp_app::nm_export_m__f(crate::nm_bridge::to(a)));\nreturn;\n}"), "{b}");
+        assert!(!body(&d, "m__f", None).contains("planted"));
     }
 
     #[test]

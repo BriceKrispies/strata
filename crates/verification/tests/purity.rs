@@ -281,6 +281,11 @@ fn the_kernel_depends_only_on_serialisation_hashing_and_its_generated_types() {
             // at the bridge.
             "nmk_app",
             "nmk_rt",
+            // The planted emission (the same translation with the planted defects in place),
+            // optional: only the feature planted-bugs, which the kernel's own tests enable,
+            // depends on it. Scanned like the emission.
+            "nmkp_app",
+            "nmkp_rt",
             "uuid",
         ]
     );
@@ -298,18 +303,22 @@ fn the_kernel_depends_only_on_serialisation_hashing_and_its_generated_types() {
 /// process, thread, output or `unsafe` is allowed.
 const EMITTED_RUNTIME_STATE: &[&str] = &["thread_local", "RefCell", "Cell<", "HashMap", "HashSet"];
 
-/// Relative to `crates/`, as `root()` is.
-const EMITTED_KERNEL: &str = "../noema/generated/rust/kernel";
+/// Relative to `crates/`, as `root()` is: the kernel's emission, and its planted emission (the same
+/// translation with the planted defects in place, `noema/core/kernel/planted`, feature planted-bugs).
+const EMITTED_KERNEL: &[&str] = &["../noema/generated/rust/kernel", "../noema/generated/rust/kernel/planted"];
 
 fn emitted_violations() -> Vec<String> {
     let mut files = Vec::new();
-    for entry in std::fs::read_dir(root().join(EMITTED_KERNEL)).unwrap() {
-        let dir = entry.unwrap().path().join("src");
-        if dir.is_dir() {
-            sources(&dir, &mut files);
+    for emission in EMITTED_KERNEL {
+        let before = files.len();
+        for entry in std::fs::read_dir(root().join(emission)).unwrap() {
+            let dir = entry.unwrap().path().join("src");
+            if dir.is_dir() {
+                sources(&dir, &mut files);
+            }
         }
+        assert!(files.len() > before, "no emitted kernel crate under {emission}");
     }
-    assert!(!files.is_empty(), "no emitted kernel crate under {EMITTED_KERNEL}");
     let mut found = Vec::new();
     for file in files {
         let text = std::fs::read_to_string(&file).unwrap();
@@ -338,6 +347,7 @@ fn emitted_violations() -> Vec<String> {
 
 /// Verifies: KRN-012
 /// Inspects: noema/generated/rust/kernel
+/// Inspects: noema/generated/rust/kernel/planted
 #[test]
 fn the_noema_emitted_kernel_names_no_ambient_capability() {
     let found = emitted_violations();

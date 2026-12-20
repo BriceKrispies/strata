@@ -4,11 +4,10 @@ use std::sync::Arc;
 use nmk_rt::*;
 use nmk_std::*;
 use nmk_std_array::*;
-use nmk_std_char::*;
+use nmk_std_char_cyc_1::*;
 use nmk_std_cmp::*;
 use nmk_std_eq::*;
 use nmk_std_set::*;
-use nmk_std_str_cyc_1::*;
 use nmk_std_utf8::*;
 use nmk_strata_types_1::*;
 

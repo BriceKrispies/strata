@@ -201,3 +201,27 @@ r_3 = r_2;
 return r_3;
 }
 
+pub fn k_std_cmp_u8_a8bc51a4(mut a0: u8) -> Arc<dyn Fn(u8) -> Tstd_Ordering> {
+return { let __c0 = a0; (Arc::new(move |_a0: u8| -> Tstd_Ordering { k_std_cmp_u8_a8bc51a4_l_0(__c0.clone(), _a0) }) as Arc<dyn Fn(u8) -> Tstd_Ordering>) };
+}
+
+pub fn k_std_cmp_u8_a8bc51a4_l_0(mut cp_1: u8, mut a0: u8) -> Tstd_Ordering {
+let mut t_2: u8 = 0u8;
+let mut t_3: u8 = 0u8;
+let mut r_4: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+let mut r_5: Tstd_Ordering = Tstd_Ordering::__nm_zero();
+t_2 = (((cp_1) < (a0)) as u8);
+if (t_2) != 0 {
+r_5 = Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C0) };
+} else {
+t_3 = (((a0) < (cp_1)) as u8);
+if (t_3) != 0 {
+r_4 = Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C2) };
+} else {
+r_4 = Tstd_Ordering { v: Arc::new(__nm_Tstd_Ordering::C1) };
+}
+r_5 = r_4;
+}
+return r_5;
+}
+

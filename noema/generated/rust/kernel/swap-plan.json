@@ -55,6 +55,24 @@
       "file": "src/audience.rs"
     },
     {
+      "id": "strata.kernel.audience.audience_class",
+      "name": "audience__audience_class",
+      "rust": "audience::audience_class",
+      "file": "src/audience.rs"
+    },
+    {
+      "id": "strata.kernel.audience.class_of",
+      "name": "audience__class_of",
+      "rust": "audience::class_of",
+      "file": "src/audience.rs"
+    },
+    {
+      "id": "strata.kernel.bulk.batch_needs",
+      "name": "bulk__batch_needs",
+      "rust": "bulk::batch_needs",
+      "file": "src/bulk.rs"
+    },
+    {
       "id": "strata.kernel.composite.check_fields",
       "name": "composite__check_fields",
       "rust": "composite::check_fields",
@@ -79,15 +97,39 @@
       "file": "src/dependencies.rs"
     },
     {
+      "id": "strata.kernel.editor_rules.readable_fields",
+      "name": "editor_rules__readable_fields",
+      "rust": "editor_rules::readable_fields",
+      "file": "src/editor_rules.rs"
+    },
+    {
+      "id": "strata.kernel.editor_rules.record_rules",
+      "name": "editor_rules__record_rules",
+      "rust": "editor_rules::record_rules",
+      "file": "src/editor_rules.rs"
+    },
+    {
       "id": "strata.kernel.erasure.erase_archived",
       "name": "erasure__erase_archived",
       "rust": "erasure::erase_archived",
       "file": "src/erasure.rs"
     },
     {
+      "id": "strata.kernel.evolution.PinBook.pin",
+      "name": "evolution__PinBook__pin",
+      "rust": "evolution::PinBook::pin",
+      "file": "src/evolution.rs"
+    },
+    {
       "id": "strata.kernel.evolution.PinBook.pin_at",
       "name": "evolution__PinBook__pin_at",
       "rust": "evolution::PinBook::pin_at",
+      "file": "src/evolution.rs"
+    },
+    {
+      "id": "strata.kernel.evolution.footprints",
+      "name": "evolution__footprints",
+      "rust": "evolution::footprints",
       "file": "src/evolution.rs"
     },
     {
@@ -101,6 +143,12 @@
       "name": "evolution__project_record",
       "rust": "evolution::project_record",
       "file": "src/evolution.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.Replay.agrees",
+      "name": "ledger__Replay__agrees",
+      "rust": "ledger::Replay::agrees",
+      "file": "src/ledger.rs"
     },
     {
       "id": "strata.kernel.ledger.Replay.feed",
@@ -142,6 +190,12 @@
       "id": "strata.kernel.ledger.header_of",
       "name": "ledger__header_of",
       "rust": "ledger::header_of",
+      "file": "src/ledger.rs"
+    },
+    {
+      "id": "strata.kernel.ledger.intent_needs",
+      "name": "ledger__intent_needs",
+      "rust": "ledger::intent_needs",
       "file": "src/ledger.rs"
     },
     {
@@ -295,10 +349,58 @@
       "file": "src/operations.rs"
     },
     {
+      "id": "strata.kernel.operations.refine_needs",
+      "name": "operations__refine_needs",
+      "rust": "operations::refine_needs",
+      "file": "src/operations.rs"
+    },
+    {
       "id": "strata.kernel.operations.result_of",
       "name": "operations__result_of",
       "rust": "operations::result_of",
       "file": "src/operations.rs"
+    },
+    {
+      "id": "strata.kernel.query_plan.index_pairs",
+      "name": "query_plan__index_pairs",
+      "rust": "query_plan::index_pairs",
+      "file": "src/query_plan.rs"
+    },
+    {
+      "id": "strata.kernel.query_plan.plan_name",
+      "name": "query_plan__plan_name",
+      "rust": "query_plan::plan_name",
+      "file": "src/query_plan.rs"
+    },
+    {
+      "id": "strata.kernel.read.audience_needs",
+      "name": "read__audience_needs",
+      "rust": "read::audience_needs",
+      "file": "src/read.rs"
+    },
+    {
+      "id": "strata.kernel.read.read_needs",
+      "name": "read__read_needs",
+      "rust": "read::read_needs",
+      "file": "src/read.rs"
+    },
+    {
+      "id": "strata.kernel.read.read_needs_with_stats",
+      "name": "read__read_needs_with_stats",
+      "rust": "read::read_needs_with_stats",
+      "file": "src/read.rs"
+    },
+    {
+      "id": "strata.kernel.retention.due_need",
+      "name": "retention__due_need",
+      "rust": "retention::due_need",
+      "file": "src/retention.rs"
+    },
+    {
+      "id": "strata.kernel.retention.due_page",
+      "name": "retention__due_page",
+      "rust": "retention::due_page",
+      "file": "src/retention.rs"
     },
     {
       "id": "strata.kernel.rewrite.new_cells",
@@ -349,6 +451,24 @@
       "file": "src/search.rs"
     },
     {
+      "id": "strata.kernel.segment_flow.decide",
+      "name": "segment_flow__decide",
+      "rust": "segment_flow::decide",
+      "file": "src/segment_flow.rs"
+    },
+    {
+      "id": "strata.kernel.segment_flow.event_params",
+      "name": "segment_flow__event_params",
+      "rust": "segment_flow::event_params",
+      "file": "src/segment_flow.rs"
+    },
+    {
+      "id": "strata.kernel.segment_flow.hop_of",
+      "name": "segment_flow__hop_of",
+      "rust": "segment_flow::hop_of",
+      "file": "src/segment_flow.rs"
+    },
+    {
       "id": "strata.kernel.segment_flow.restore_write",
       "name": "segment_flow__restore_write",
       "rust": "segment_flow::restore_write",
@@ -373,15 +493,33 @@
       "file": "src/segments.rs"
     },
     {
+      "id": "strata.kernel.segments.SegmentTables.apply",
+      "name": "segments__SegmentTables__apply",
+      "rust": "segments::SegmentTables::apply",
+      "file": "src/segments.rs"
+    },
+    {
       "id": "strata.kernel.segments.SegmentTables.catalog",
       "name": "segments__SegmentTables__catalog",
       "rust": "segments::SegmentTables::catalog",
       "file": "src/segments.rs"
     },
     {
+      "id": "strata.kernel.segments.SegmentTables.check",
+      "name": "segments__SegmentTables__check",
+      "rust": "segments::SegmentTables::check",
+      "file": "src/segments.rs"
+    },
+    {
       "id": "strata.kernel.segments.SegmentTables.due",
       "name": "segments__SegmentTables__due",
       "rust": "segments::SegmentTables::due",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.SegmentTables.events_after",
+      "name": "segments__SegmentTables__events_after",
+      "rust": "segments::SegmentTables::events_after",
       "file": "src/segments.rs"
     },
     {
@@ -394,6 +532,12 @@
       "id": "strata.kernel.segments.SegmentTables.memberships_of",
       "name": "segments__SegmentTables__memberships_of",
       "rust": "segments::SegmentTables::memberships_of",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.SegmentTables.rows",
+      "name": "segments__SegmentTables__rows",
+      "rust": "segments::SegmentTables::rows",
       "file": "src/segments.rs"
     },
     {
@@ -433,6 +577,24 @@
       "file": "src/segments.rs"
     },
     {
+      "id": "strata.kernel.segments.decide_targets",
+      "name": "segments__decide_targets",
+      "rust": "segments::decide_targets",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.decide_write",
+      "name": "segments__decide_write",
+      "rust": "segments::decide_write",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.define",
+      "name": "segments__define",
+      "rust": "segments::define",
+      "file": "src/segments.rs"
+    },
+    {
       "id": "strata.kernel.segments.derive_segment_id",
       "name": "segments__derive_segment_id",
       "rust": "segments::derive_segment_id",
@@ -451,9 +613,51 @@
       "file": "src/segments.rs"
     },
     {
+      "id": "strata.kernel.segments.members_page",
+      "name": "segments__members_page",
+      "rust": "segments::members_page",
+      "file": "src/segments.rs"
+    },
+    {
       "id": "strata.kernel.segments.my_segments",
       "name": "segments__my_segments",
       "rust": "segments::my_segments",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.needs_for",
+      "name": "segments__needs_for",
+      "rust": "segments::needs_for",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.overlay",
+      "name": "segments__overlay",
+      "rust": "segments::overlay",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.pairs",
+      "name": "segments__pairs",
+      "rust": "segments::pairs",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.plan_change",
+      "name": "segments__plan_change",
+      "rust": "segments::plan_change",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.preview",
+      "name": "segments__preview",
+      "rust": "segments::preview",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.record_needs",
+      "name": "segments__record_needs",
+      "rust": "segments::record_needs",
       "file": "src/segments.rs"
     },
     {
@@ -463,15 +667,39 @@
       "file": "src/segments.rs"
     },
     {
+      "id": "strata.kernel.segments.schema_change_problems",
+      "name": "segments__schema_change_problems",
+      "rust": "segments::schema_change_problems",
+      "file": "src/segments.rs"
+    },
+    {
       "id": "strata.kernel.segments.skip_refresh",
       "name": "segments__skip_refresh",
       "rust": "segments::skip_refresh",
       "file": "src/segments.rs"
     },
     {
+      "id": "strata.kernel.segments.stamp",
+      "name": "segments__stamp",
+      "rust": "segments::stamp",
+      "file": "src/segments.rs"
+    },
+    {
       "id": "strata.kernel.segments.start_refresh",
       "name": "segments__start_refresh",
       "rust": "segments::start_refresh",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.targets",
+      "name": "segments__targets",
+      "rust": "segments::targets",
+      "file": "src/segments.rs"
+    },
+    {
+      "id": "strata.kernel.segments.test_predicate",
+      "name": "segments__test_predicate",
+      "rust": "segments::test_predicate",
       "file": "src/segments.rs"
     },
     {
@@ -601,6 +829,12 @@
       "file": "src/templates.rs"
     },
     {
+      "id": "strata.kernel.transition.refine_needs",
+      "name": "transition__refine_needs",
+      "rust": "transition::refine_needs",
+      "file": "src/transition.rs"
+    },
+    {
       "id": "strata.kernel.ui.is_ui_change",
       "name": "ui__is_ui_change",
       "rust": "ui::is_ui_change",
@@ -611,6 +845,13 @@
       "name": "ui__person_fields",
       "rust": "ui::person_fields",
       "file": "src/ui.rs"
+    },
+    {
+      "id": "strata.kernel.world.World.aggregate",
+      "name": "world__World__aggregate",
+      "rust": "world::World::aggregate",
+      "file": "src/world.rs",
+      "planted": "crate::summary::key_bug_planted"
     },
     {
       "id": "strata.kernel.world.World.hash",
@@ -696,7 +937,7 @@
       "id": "strata.kernel.aggregates.needs",
       "rust": "aggregates::needs",
       "class": "called-by-rust",
-      "reason": "segments::overlay stays Rust and calls it"
+      "reason": "search::decide_loaded stays Rust and calls it"
     },
     {
       "id": "strata.kernel.aggregates.problems",
@@ -713,8 +954,8 @@
     {
       "id": "strata.kernel.aggregates.run",
       "rust": "aggregates::run",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "operations::invoke stays Rust and calls it"
     },
     {
       "id": "strata.kernel.aggregates.section_aggregate",
@@ -731,26 +972,14 @@
     {
       "id": "strata.kernel.append_only.guard",
       "rust": "append_only::guard",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "transition::update_record stays Rust and calls it"
     },
     {
       "id": "strata.kernel.append_only.restore_refusal",
       "rust": "append_only::restore_refusal",
       "class": "generic",
       "reason": "an `impl Trait` parameter"
-    },
-    {
-      "id": "strata.kernel.audience.audience_class",
-      "rust": "audience::audience_class",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
-      "id": "strata.kernel.audience.class_of",
-      "rust": "audience::class_of",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
     },
     {
       "id": "strata.kernel.automation.automation_named",
@@ -831,12 +1060,6 @@
       "reason": "the result borrows or is `impl Trait`"
     },
     {
-      "id": "strata.kernel.bulk.batch_needs",
-      "rust": "bulk::batch_needs",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
       "id": "strata.kernel.bulk.check_batch",
       "rust": "bulk::check_batch",
       "class": "called-by-rust",
@@ -881,8 +1104,8 @@
     {
       "id": "strata.kernel.capabilities.declaration_problems",
       "rust": "capabilities::declaration_problems",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.capabilities.grant_problem",
@@ -924,7 +1147,7 @@
       "id": "strata.kernel.composite.key",
       "rust": "composite::key",
       "class": "called-by-rust",
-      "reason": "triggers::decide stays Rust and calls it"
+      "reason": "transition::remove_from stays Rust and calls it"
     },
     {
       "id": "strata.kernel.computed.decide_refresh",
@@ -971,8 +1194,8 @@
     {
       "id": "strata.kernel.computed.writer_problems",
       "rust": "computed::writer_problems",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.computed.written",
@@ -1002,7 +1225,7 @@
       "id": "strata.kernel.declared_types.names",
       "rust": "declared_types::names",
       "class": "called-by-rust",
-      "reason": "segments::analyze stays Rust and calls it"
+      "reason": "ui::form_problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.declared_types.value_problem",
@@ -1031,8 +1254,8 @@
     {
       "id": "strata.kernel.definitions.automation_problems",
       "rust": "definitions::automation_problems",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.definitions.capability_reference_problem",
@@ -1050,7 +1273,7 @@
       "id": "strata.kernel.definitions.expr_nodes",
       "rust": "definitions::expr_nodes",
       "class": "called-by-rust",
-      "reason": "segments::analyze stays Rust and calls it"
+      "reason": "holds::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.definitions.ledger_unit_reference",
@@ -1067,8 +1290,8 @@
     {
       "id": "strata.kernel.definitions.operation_problems",
       "rust": "definitions::operation_problems",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.definitions.posts_ledger_transaction",
@@ -1098,7 +1321,7 @@
       "id": "strata.kernel.definitions.setting_reference_problem",
       "rust": "definitions::setting_reference_problem",
       "class": "called-by-rust",
-      "reason": "definitions::event_reference_problems stays Rust and calls it"
+      "reason": "settings::view_argument_problem stays Rust and calls it"
     },
     {
       "id": "strata.kernel.definitions.step_id",
@@ -1127,14 +1350,14 @@
     {
       "id": "strata.kernel.definitions.trigger_problems",
       "rust": "definitions::trigger_problems",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.definitions.unique_problems",
       "rust": "definitions::unique_problems",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.definitions.uniques",
@@ -1151,8 +1374,8 @@
     {
       "id": "strata.kernel.dependencies.DependencyGraph.of",
       "rust": "dependencies::DependencyGraph::of",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "evolution::assess_on stays Rust and calls it"
     },
     {
       "id": "strata.kernel.dependencies.DependentId.display.fmt",
@@ -1175,8 +1398,8 @@
     {
       "id": "strata.kernel.dependencies.impact",
       "rust": "dependencies::impact",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "transition::change_schema stays Rust and calls it"
     },
     {
       "id": "strata.kernel.dependencies.impact_between",
@@ -1215,28 +1438,16 @@
       "reason": "transition::plan_migration stays Rust and calls it"
     },
     {
-      "id": "strata.kernel.editor_rules.readable_fields",
-      "rust": "editor_rules::readable_fields",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
-      "id": "strata.kernel.editor_rules.record_rules",
-      "rust": "editor_rules::record_rules",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
       "id": "strata.kernel.erasure.decide",
       "rust": "erasure::decide",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "transition::erase_subject stays Rust and calls it"
     },
     {
       "id": "strata.kernel.erasure.needs",
       "rust": "erasure::needs",
       "class": "called-by-rust",
-      "reason": "transition::needs stays Rust and calls it"
+      "reason": "search::decide_loaded stays Rust and calls it"
     },
     {
       "id": "strata.kernel.evolution.PinBook.behind",
@@ -1249,12 +1460,6 @@
       "rust": "evolution::PinBook::is_pinned",
       "class": "called-by-rust",
       "reason": "transition::change_schema stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.evolution.PinBook.pin",
-      "rust": "evolution::PinBook::pin",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
     },
     {
       "id": "strata.kernel.evolution.PinBook.version",
@@ -1283,20 +1488,14 @@
     {
       "id": "strata.kernel.evolution.decide_breaking",
       "rust": "evolution::decide_breaking",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "transition::change_schema stays Rust and calls it"
     },
     {
       "id": "strata.kernel.evolution.expired_pins",
       "rust": "evolution::expired_pins",
       "class": "called-by-rust",
       "reason": "evolution::decide_breaking stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.evolution.footprints",
-      "rust": "evolution::footprints",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
     },
     {
       "id": "strata.kernel.evolution.rebase",
@@ -1404,25 +1603,25 @@
       "id": "strata.kernel.expr.attribute",
       "rust": "expr::attribute",
       "class": "called-by-rust",
-      "reason": "rewrite::rewrite_schema stays Rust and calls it"
+      "reason": "query_plan::index_need stays Rust and calls it"
     },
     {
       "id": "strata.kernel.expr.eval",
       "rust": "expr::eval",
       "class": "called-by-rust",
-      "reason": "triggers::decide stays Rust and calls it"
+      "reason": "transition::update_record stays Rust and calls it"
     },
     {
       "id": "strata.kernel.expr.holds",
       "rust": "expr::holds",
       "class": "called-by-rust",
-      "reason": "triggers::decide stays Rust and calls it"
+      "reason": "transition::update_record stays Rust and calls it"
     },
     {
       "id": "strata.kernel.expr.missing",
       "rust": "expr::missing",
       "class": "called-by-rust",
-      "reason": "triggers::decide stays Rust and calls it"
+      "reason": "transition::update_record stays Rust and calls it"
     },
     {
       "id": "strata.kernel.holds.change_of",
@@ -1434,7 +1633,7 @@
       "id": "strata.kernel.holds.intent_of",
       "rust": "holds::intent_of",
       "class": "called-by-rust",
-      "reason": "transition::refine_needs stays Rust and calls it"
+      "reason": "holds::file stays Rust and calls it"
     },
     {
       "id": "strata.kernel.holds.is_hold_change",
@@ -1446,7 +1645,7 @@
       "id": "strata.kernel.holds.needs_of",
       "rust": "holds::needs_of",
       "class": "called-by-rust",
-      "reason": "transition::refine_needs stays Rust and calls it"
+      "reason": "transition::needs stays Rust and calls it"
     },
     {
       "id": "strata.kernel.holds.pending_for",
@@ -1457,8 +1656,8 @@
     {
       "id": "strata.kernel.holds.problems",
       "rust": "holds::problems",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "transition::plan_migration stays Rust and calls it"
     },
     {
       "id": "strata.kernel.holds.rule_holding",
@@ -1503,12 +1702,6 @@
       "reason": "a trait's method (called through the trait)"
     },
     {
-      "id": "strata.kernel.ledger.Replay.agrees",
-      "rust": "ledger::Replay::agrees",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
       "id": "strata.kernel.ledger.account_id",
       "rust": "ledger::account_id",
       "class": "called-by-rust",
@@ -1529,8 +1722,8 @@
     {
       "id": "strata.kernel.ledger.apply_change",
       "rust": "ledger::apply_change",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "transition::apply_change stays Rust and calls it"
     },
     {
       "id": "strata.kernel.ledger.check_removals",
@@ -1547,20 +1740,14 @@
     {
       "id": "strata.kernel.ledger.declaration_problems",
       "rust": "ledger::declaration_problems",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.ledger.empty_state",
       "rust": "ledger::empty_state",
       "class": "called-by-rust",
       "reason": "ledger::apply stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.ledger.intent_needs",
-      "rust": "ledger::intent_needs",
-      "class": "called-by-rust",
-      "reason": "transition::refine_needs stays Rust and calls it"
     },
     {
       "id": "strata.kernel.ledger.is_ledger_change",
@@ -1668,7 +1855,7 @@
       "id": "strata.kernel.ledger_expiry.cutoff",
       "rust": "ledger_expiry::cutoff",
       "class": "called-by-rust",
-      "reason": "transition::refine_needs stays Rust and calls it"
+      "reason": "transition::decide_unguarded stays Rust and calls it"
     },
     {
       "id": "strata.kernel.ledger_expiry.decide",
@@ -1710,7 +1897,7 @@
       "id": "strata.kernel.ledger_expiry.needs",
       "rust": "ledger_expiry::needs",
       "class": "called-by-rust",
-      "reason": "transition::refine_needs stays Rust and calls it"
+      "reason": "search::decide_loaded stays Rust and calls it"
     },
     {
       "id": "strata.kernel.ledger_expiry.oldest_bucket",
@@ -1733,8 +1920,8 @@
     {
       "id": "strata.kernel.ledger_policy.policy_problems",
       "rust": "ledger_policy::policy_problems",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.ledger_transaction.approval_refusal",
@@ -1758,7 +1945,7 @@
       "id": "strata.kernel.ledger_transaction.leg_request",
       "rust": "ledger_transaction::leg_request",
       "class": "called-by-rust",
-      "reason": "ledger_transaction::reverse_after stays Rust and calls it"
+      "reason": "ledger_transaction::needs stays Rust and calls it"
     },
     {
       "id": "strata.kernel.ledger_transaction.max_legs",
@@ -1770,7 +1957,7 @@
       "id": "strata.kernel.ledger_transaction.needs",
       "rust": "ledger_transaction::needs",
       "class": "called-by-rust",
-      "reason": "transition::refine_needs stays Rust and calls it"
+      "reason": "search::decide_loaded stays Rust and calls it"
     },
     {
       "id": "strata.kernel.ledger_transaction.post",
@@ -1805,8 +1992,8 @@
     {
       "id": "strata.kernel.normalise.normalise_fields",
       "rust": "normalise::normalise_fields",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "transition::update_record stays Rust and calls it"
     },
     {
       "id": "strata.kernel.normalise.normalised",
@@ -1835,8 +2022,8 @@
     {
       "id": "strata.kernel.object_meta.problems",
       "rust": "object_meta::problems",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "transition::plan_migration stays Rust and calls it"
     },
     {
       "id": "strata.kernel.object_meta.removal_needs",
@@ -1865,14 +2052,14 @@
     {
       "id": "strata.kernel.operations.invoke",
       "rust": "operations::invoke",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "transition::decide_unguarded stays Rust and calls it"
     },
     {
       "id": "strata.kernel.operations.needs",
       "rust": "operations::needs",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "search::decide_loaded stays Rust and calls it"
     },
     {
       "id": "strata.kernel.operations.operation_of",
@@ -1899,12 +2086,6 @@
       "reason": "operations::Run::reverse_transaction stays Rust and calls it"
     },
     {
-      "id": "strata.kernel.operations.refine_needs",
-      "rust": "operations::refine_needs",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
       "id": "strata.kernel.operations.reversal_key",
       "rust": "operations::reversal_key",
       "class": "called-by-rust",
@@ -1926,7 +2107,7 @@
       "id": "strata.kernel.products.exists",
       "rust": "products::exists",
       "class": "called-by-rust",
-      "reason": "holds::problems stays Rust and calls it"
+      "reason": "products::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.products.foreign_change",
@@ -1998,19 +2179,19 @@
       "id": "strata.kernel.query_plan.QueryPlan.is_scan",
       "rust": "query_plan::QueryPlan::is_scan",
       "class": "called-by-rust",
-      "reason": "query_plan::scan_warnings stays Rust and calls it"
+      "reason": "query_plan::explain_query stays Rust and calls it"
     },
     {
       "id": "strata.kernel.query_plan.chosen_plan",
       "rust": "query_plan::chosen_plan",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "query_plan::read_missing_with_stats stays Rust and calls it"
     },
     {
       "id": "strata.kernel.query_plan.estimate",
       "rust": "query_plan::estimate",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "query_plan::explain_query stays Rust and calls it"
     },
     {
       "id": "strata.kernel.query_plan.explain_query",
@@ -2049,12 +2230,6 @@
       "reason": "an `impl Trait` parameter"
     },
     {
-      "id": "strata.kernel.query_plan.index_pairs",
-      "rust": "query_plan::index_pairs",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
       "id": "strata.kernel.query_plan.is_after",
       "rust": "query_plan::is_after",
       "class": "called-by-rust",
@@ -2064,7 +2239,7 @@
       "id": "strata.kernel.query_plan.order_value",
       "rust": "query_plan::order_value",
       "class": "called-by-rust",
-      "reason": "query_plan::plan_value stays Rust and calls it"
+      "reason": "query_plan::pair_page stays Rust and calls it"
     },
     {
       "id": "strata.kernel.query_plan.pair_page",
@@ -2075,32 +2250,26 @@
     {
       "id": "strata.kernel.query_plan.plan_hint",
       "rust": "query_plan::plan_hint",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
-      "id": "strata.kernel.query_plan.plan_name",
-      "rust": "query_plan::plan_name",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "query_plan::explain_query stays Rust and calls it"
     },
     {
       "id": "strata.kernel.query_plan.plan_query",
       "rust": "query_plan::plan_query",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "query_plan::read_named_with stays Rust and calls it"
     },
     {
       "id": "strata.kernel.query_plan.plan_value",
       "rust": "query_plan::plan_value",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "query_plan::position stays Rust and calls it"
     },
     {
       "id": "strata.kernel.query_plan.plan_with_stats",
       "rust": "query_plan::plan_with_stats",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "query_plan::chosen_plan stays Rust and calls it"
     },
     {
       "id": "strata.kernel.query_plan.query_stats",
@@ -2111,32 +2280,32 @@
     {
       "id": "strata.kernel.query_plan.read_missing",
       "rust": "query_plan::read_missing",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "held",
+      "reason": "STOPGAP (noema/core/<crate>/held.json): the index read (Reader.index, a loop lowered as non-tail recursion, one frame per candidate) overflows a 2 MiB thread at opt-level 0 (query_plan tests), and takes 195 s with a 256 MiB stack where the Rust takes 3.4 s"
     },
     {
       "id": "strata.kernel.query_plan.read_missing_with_stats",
       "rust": "query_plan::read_missing_with_stats",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "held",
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing: the index read overflows a 2 MiB thread at opt-level 0"
     },
     {
       "id": "strata.kernel.query_plan.read_named_planned",
       "rust": "query_plan::read_named_planned",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "held",
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing: the index read overflows a 2 MiB thread at opt-level 0"
     },
     {
       "id": "strata.kernel.query_plan.scan_warnings",
       "rust": "query_plan::scan_warnings",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "transition::change_schema stays Rust and calls it"
     },
     {
       "id": "strata.kernel.query_plan.sound_plans",
       "rust": "query_plan::sound_plans",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "query_plan::explain_query stays Rust and calls it"
     },
     {
       "id": "strata.kernel.query_plan.stat_key",
@@ -2163,52 +2332,34 @@
       "reason": "query_plan::index_page stays Rust and calls it"
     },
     {
-      "id": "strata.kernel.read.audience_needs",
-      "rust": "read::audience_needs",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
       "id": "strata.kernel.read.read",
       "rust": "read::read",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
-      "id": "strata.kernel.read.read_needs",
-      "rust": "read::read_needs",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
-      "id": "strata.kernel.read.read_needs_with_stats",
-      "rust": "read::read_needs_with_stats",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "world::World::read stays Rust and calls it"
     },
     {
       "id": "strata.kernel.read.read_with_stats",
       "rust": "read::read_with_stats",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "read::read stays Rust and calls it"
     },
     {
       "id": "strata.kernel.read.visible",
       "rust": "read::visible",
       "class": "called-by-rust",
-      "reason": "segments::count stays Rust and calls it"
+      "reason": "query_plan::read_missing_with_stats stays Rust and calls it"
     },
     {
       "id": "strata.kernel.read.visible_in",
       "rust": "read::visible_in",
       "class": "called-by-rust",
-      "reason": "triggers::unreadable stays Rust and calls it"
+      "reason": "query_plan::read_missing_with_stats stays Rust and calls it"
     },
     {
       "id": "strata.kernel.retention.cutoff",
       "rust": "retention::cutoff",
       "class": "called-by-rust",
-      "reason": "transition::refine_needs stays Rust and calls it"
+      "reason": "transition::decide_unguarded stays Rust and calls it"
     },
     {
       "id": "strata.kernel.retention.decide",
@@ -2217,28 +2368,16 @@
       "reason": "transition::decide_unguarded stays Rust and calls it"
     },
     {
-      "id": "strata.kernel.retention.due_need",
-      "rust": "retention::due_need",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
-      "id": "strata.kernel.retention.due_page",
-      "rust": "retention::due_page",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
       "id": "strata.kernel.retention.ended",
       "rust": "retention::ended",
       "class": "called-by-rust",
-      "reason": "retention::due_page stays Rust and calls it"
+      "reason": "retention::decide stays Rust and calls it"
     },
     {
       "id": "strata.kernel.retention.needs",
       "rust": "retention::needs",
       "class": "called-by-rust",
-      "reason": "transition::needs stays Rust and calls it"
+      "reason": "search::decide_loaded stays Rust and calls it"
     },
     {
       "id": "strata.kernel.retention.start_of",
@@ -2285,8 +2424,8 @@
     {
       "id": "strata.kernel.rewrite.rewrite_schema",
       "rust": "rewrite::rewrite_schema",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "transition::apply_change stays Rust and calls it"
     },
     {
       "id": "strata.kernel.rule_reads.balance",
@@ -2424,7 +2563,7 @@
       "id": "strata.kernel.rules.roles_of",
       "rust": "rules::roles_of",
       "class": "called-by-rust",
-      "reason": "triggers::decide stays Rust and calls it"
+      "reason": "transition::update_record stays Rust and calls it"
     },
     {
       "id": "strata.kernel.rules.validate_record",
@@ -2555,8 +2694,8 @@
     {
       "id": "strata.kernel.scoped.problems",
       "rust": "scoped::problems",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "transition::plan_migration stays Rust and calls it"
     },
     {
       "id": "strata.kernel.scoped.without",
@@ -2610,7 +2749,7 @@
       "id": "strata.kernel.search.plan",
       "rust": "search::plan",
       "class": "called-by-rust",
-      "reason": "segments::targets stays Rust and calls it"
+      "reason": "search::run stays Rust and calls it"
     },
     {
       "id": "strata.kernel.search.problems",
@@ -2637,24 +2776,6 @@
       "reason": "search::plan stays Rust and calls it"
     },
     {
-      "id": "strata.kernel.segment_flow.decide",
-      "rust": "segment_flow::decide",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
-      "id": "strata.kernel.segment_flow.event_params",
-      "rust": "segment_flow::event_params",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
-      "id": "strata.kernel.segment_flow.hop_of",
-      "rust": "segment_flow::hop_of",
-      "class": "called-by-rust",
-      "reason": "segment_flow::event_params stays Rust and calls it"
-    },
-    {
       "id": "strata.kernel.segment_flow.matches",
       "rust": "segment_flow::matches",
       "class": "called-by-rust",
@@ -2670,7 +2791,7 @@
       "id": "strata.kernel.segments.Reads.field_names",
       "rust": "segments::Reads::field_names",
       "class": "called-by-rust",
-      "reason": "segments::test_predicate stays Rust and calls it"
+      "reason": "segments::predicate_check stays Rust and calls it"
     },
     {
       "id": "strata.kernel.segments.Reads.objects",
@@ -2679,34 +2800,10 @@
       "reason": "segments::definer_problems stays Rust and calls it"
     },
     {
-      "id": "strata.kernel.segments.SegmentTables.apply",
-      "rust": "segments::SegmentTables::apply",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
-      "id": "strata.kernel.segments.SegmentTables.check",
-      "rust": "segments::SegmentTables::check",
-      "class": "called-by-rust",
-      "reason": "segments::SegmentTables::apply stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.segments.SegmentTables.events_after",
-      "rust": "segments::SegmentTables::events_after",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
-      "id": "strata.kernel.segments.SegmentTables.rows",
-      "rust": "segments::SegmentTables::rows",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
       "id": "strata.kernel.segments.analyze",
       "rust": "segments::analyze",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "segments::predicate_check stays Rust and calls it"
     },
     {
       "id": "strata.kernel.segments.changes",
@@ -2717,62 +2814,44 @@
     {
       "id": "strata.kernel.segments.count",
       "rust": "segments::count",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.segments.count_plan",
       "rust": "segments::count_plan",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
-      "id": "strata.kernel.segments.decide_targets",
-      "rust": "segments::decide_targets",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
-      "id": "strata.kernel.segments.decide_write",
-      "rust": "segments::decide_write",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
-      "id": "strata.kernel.segments.define",
-      "rust": "segments::define",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "segments::count stays Rust and calls it"
     },
     {
       "id": "strata.kernel.segments.definer_problems",
       "rust": "segments::definer_problems",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "segments::predicate_check stays Rust and calls it"
     },
     {
       "id": "strata.kernel.segments.draft",
       "rust": "segments::draft",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "transition::update_record stays Rust and calls it"
     },
     {
       "id": "strata.kernel.segments.evaluate",
       "rust": "segments::evaluate",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "segments::evaluate_all stays Rust and calls it"
     },
     {
       "id": "strata.kernel.segments.evaluate_all",
       "rust": "segments::evaluate_all",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "held",
+      "reason": "STOPGAP (noema/core/<crate>/held.json): the unoptimised emission is about 80 times slower than the Rust: segments::incremental_membership_equals_a_fresh_evaluation_after_random_changes takes 83 s instead of 1 s"
     },
     {
       "id": "strata.kernel.segments.holds_capability",
       "rust": "segments::holds_capability",
       "class": "called-by-rust",
-      "reason": "segments::suspended stays Rust and calls it"
+      "reason": "segments::require_capability stays Rust and calls it"
     },
     {
       "id": "strata.kernel.segments.indexable",
@@ -2789,26 +2868,14 @@
     {
       "id": "strata.kernel.segments.may_read_members",
       "rust": "segments::may_read_members",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "segments::count stays Rust and calls it"
     },
     {
       "id": "strata.kernel.segments.member_visible",
       "rust": "segments::member_visible",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
-      "id": "strata.kernel.segments.members_page",
-      "rust": "segments::members_page",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
-      "id": "strata.kernel.segments.needs_for",
-      "rust": "segments::needs_for",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "segments::count stays Rust and calls it"
     },
     {
       "id": "strata.kernel.segments.next_wake",
@@ -2817,58 +2884,22 @@
       "reason": "segments::evaluate stays Rust and calls it"
     },
     {
-      "id": "strata.kernel.segments.overlay",
-      "rust": "segments::overlay",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
-      "id": "strata.kernel.segments.pairs",
-      "rust": "segments::pairs",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
       "id": "strata.kernel.segments.person_of",
       "rust": "segments::person_of",
       "class": "called-by-rust",
-      "reason": "segments::targets stays Rust and calls it"
-    },
-    {
-      "id": "strata.kernel.segments.plan_change",
-      "rust": "segments::plan_change",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
-      "id": "strata.kernel.segments.preview",
-      "rust": "segments::preview",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "reason": "segments::locate stays Rust and calls it"
     },
     {
       "id": "strata.kernel.segments.principal_field_problems",
       "rust": "segments::principal_field_problems",
       "class": "called-by-rust",
-      "reason": "segments::schema_change_problems stays Rust and calls it"
+      "reason": "segments::draft stays Rust and calls it"
     },
     {
       "id": "strata.kernel.segments.reads_of",
       "rust": "segments::reads_of",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
-      "id": "strata.kernel.segments.record_needs",
-      "rust": "segments::record_needs",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
-      "id": "strata.kernel.segments.schema_change_problems",
-      "rust": "segments::schema_change_problems",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "segments::evaluate stays Rust and calls it"
     },
     {
       "id": "strata.kernel.segments.segment_id_of",
@@ -2877,28 +2908,10 @@
       "reason": "segments::draft stays Rust and calls it"
     },
     {
-      "id": "strata.kernel.segments.stamp",
-      "rust": "segments::stamp",
-      "class": "called-by-rust",
-      "reason": "segments::decide_write stays Rust and calls it"
-    },
-    {
       "id": "strata.kernel.segments.suspended",
       "rust": "segments::suspended",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
-      "id": "strata.kernel.segments.targets",
-      "rust": "segments::targets",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
-      "id": "strata.kernel.segments.test_predicate",
-      "rust": "segments::test_predicate",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "segments::may_read_members stays Rust and calls it"
     },
     {
       "id": "strata.kernel.settings.allowed_problem",
@@ -2916,7 +2929,7 @@
       "id": "strata.kernel.settings.apply_op",
       "rust": "settings::apply_op",
       "class": "called-by-rust",
-      "reason": "operations::Run::write_setting stays Rust and calls it"
+      "reason": "transition::apply_delta stays Rust and calls it"
     },
     {
       "id": "strata.kernel.settings.apply_remove",
@@ -2928,19 +2941,19 @@
       "id": "strata.kernel.settings.definition",
       "rust": "settings::definition",
       "class": "called-by-rust",
-      "reason": "ledger::apply_change stays Rust and calls it"
+      "reason": "settings::write_setting stays Rust and calls it"
     },
     {
       "id": "strata.kernel.settings.definition_problems",
       "rust": "settings::definition_problems",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "schema::TenantSchema::problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.settings.definition_problems_against",
       "rust": "settings::definition_problems_against",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "settings::definition_problems stays Rust and calls it"
     },
     {
       "id": "strata.kernel.settings.held_revision",
@@ -2952,7 +2965,7 @@
       "id": "strata.kernel.settings.is_open",
       "rust": "settings::is_open",
       "class": "called-by-rust",
-      "reason": "definitions::setting_write_problems stays Rust and calls it"
+      "reason": "settings::write_setting stays Rust and calls it"
     },
     {
       "id": "strata.kernel.settings.is_setting_change",
@@ -3018,7 +3031,7 @@
       "id": "strata.kernel.settings.type_problem",
       "rust": "settings::type_problem",
       "class": "called-by-rust",
-      "reason": "settings::definition_problems_against stays Rust and calls it"
+      "reason": "settings::write_setting stays Rust and calls it"
     },
     {
       "id": "strata.kernel.settings.view_argument_problem",
@@ -3132,7 +3145,7 @@
       "id": "strata.kernel.summary.eligibility",
       "rust": "summary::eligibility",
       "class": "called-by-rust",
-      "reason": "summary::maintain stays Rust and calls it"
+      "reason": "summary::plan stays Rust and calls it"
     },
     {
       "id": "strata.kernel.summary.group_id",
@@ -3143,8 +3156,8 @@
     {
       "id": "strata.kernel.summary.group_keys",
       "rust": "summary::group_keys",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "summary::Recount::add stays Rust and calls it"
     },
     {
       "id": "strata.kernel.summary.in_audience",
@@ -3156,13 +3169,13 @@
       "id": "strata.kernel.summary.key",
       "rust": "summary::key",
       "class": "called-by-rust",
-      "reason": "triggers::decide stays Rust and calls it"
+      "reason": "transition::remove_from stays Rust and calls it"
     },
     {
       "id": "strata.kernel.summary.maintain",
       "rust": "summary::maintain",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "transition::decide_intent stays Rust and calls it"
     },
     {
       "id": "strata.kernel.summary.merge",
@@ -3174,7 +3187,7 @@
       "id": "strata.kernel.summary.plan",
       "rust": "summary::plan",
       "class": "called-by-rust",
-      "reason": "segments::targets stays Rust and calls it"
+      "reason": "query_plan::resolve stays Rust and calls it"
     },
     {
       "id": "strata.kernel.summary.rebuild_op",
@@ -3257,26 +3270,20 @@
     {
       "id": "strata.kernel.transition.assess_changes",
       "rust": "transition::assess_changes",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "transition::change_schema stays Rust and calls it"
     },
     {
       "id": "strata.kernel.transition.needs",
       "rust": "transition::needs",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "search::decide_loaded stays Rust and calls it"
     },
     {
       "id": "strata.kernel.transition.plan_migration",
       "rust": "transition::plan_migration",
       "class": "reaches-hole",
       "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
-    },
-    {
-      "id": "strata.kernel.transition.refine_needs",
-      "rust": "transition::refine_needs",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
     },
     {
       "id": "strata.kernel.transition.transition",
@@ -3293,8 +3300,8 @@
     {
       "id": "strata.kernel.triggers.after_decision",
       "rust": "triggers::after_decision",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "transition::decide_unguarded stays Rust and calls it"
     },
     {
       "id": "strata.kernel.triggers.event_params",
@@ -3311,8 +3318,8 @@
     {
       "id": "strata.kernel.triggers.matches",
       "rust": "triggers::matches",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "called-by-rust",
+      "reason": "triggers::after_decision stays Rust and calls it"
     },
     {
       "id": "strata.kernel.triggers.stamp_definitions",
@@ -3441,22 +3448,16 @@
       "reason": "a trait's method (called through the trait)"
     },
     {
-      "id": "strata.kernel.world.World.aggregate",
-      "rust": "world::World::aggregate",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
-    },
-    {
       "id": "strata.kernel.world.World.read",
       "rust": "world::World::read",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "held",
+      "reason": "STOPGAP (noema/core/<crate>/held.json): reaches the index read (Reader.index), which overflows a 2 MiB thread at opt-level 0"
     },
     {
       "id": "strata.kernel.world.World.search",
       "rust": "world::World::search",
-      "class": "planted",
-      "reason": "its Rust reaches a planted defect (feature planted-bugs) that its tests must catch"
+      "class": "held",
+      "reason": "STOPGAP (noema/core/<crate>/held.json): reaches the index read (Reader.index), which overflows a 2 MiB thread at opt-level 0"
     },
     {
       "id": "strata.kernel.world.World.state",
@@ -3478,5 +3479,12 @@
     "strata.kernel.rules.Subject": "a Rust type with a lifetime (it borrows)",
     "strata.kernel.summary.Recount": "the field `d` is private to its module",
     "strata.kernel.summary_check.Verify": "the field `query` is private to its module"
-  }
+  },
+  "planted": [
+    {
+      "id": "strata.kernel.summary.keyed_time",
+      "switch": "crate::summary::key_bug_planted",
+      "file": "noema/core/kernel/planted/summary.nl"
+    }
+  ]
 }

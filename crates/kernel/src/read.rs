@@ -8,8 +8,8 @@ use crate::rules::{
     authorize, authorize_needing, insufficient, missing_error, roles_of, Lookup, Subject,
 };
 use crate::schema::{Action, Resource, TenantSchema};
-use crate::state::{Principal, Record, RecordExt, State, StateNeed, TenantState};
-use crate::types::{FieldId, FieldTypeExt, RoleId, Timestamp, Value};
+use crate::state::{Principal, Record, State, StateNeed, TenantState};
+use crate::types::{RoleId, Timestamp, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
@@ -121,7 +121,12 @@ pub fn visible_in(
 /// The state a read is expected to need. A named query needs a bounded window of its object
 /// type, never the whole of it (KRN-1286); a request the kernel will refuse needs nothing.
 pub fn read_needs(schema: &TenantSchema, request: &ReadRequest) -> Vec<StateNeed> {
-    read_needs_with_stats(schema, request, None)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_read__read_needs(
+            crate::nm_bridge::to(schema),
+            crate::nm_bridge::to(request),
+        )
+    }))
 }
 
 /// [`read_needs`] for a read planned with the store's statistics of the query's object type.
@@ -130,27 +135,13 @@ pub fn read_needs_with_stats(
     request: &ReadRequest,
     stats: Option<&crate::query_plan::TypeStats>,
 ) -> Vec<StateNeed> {
-    match request {
-        ReadRequest::Named {
-            query,
-            params,
-            page_size,
-            cursor,
-        } => {
-            let Some(def) = schema.queries.get(query) else {
-                return Vec::new();
-            };
-            crate::query_plan::named_needs(schema, def, params, *page_size, cursor.as_ref(), stats)
-        }
-        ReadRequest::Records { object, ids } if ids.len() <= limits::MAX_READ_IDS => ids
-            .iter()
-            .map(|id| StateNeed::Record {
-                object: object.clone(),
-                id: *id,
-            })
-            .collect(),
-        ReadRequest::Records { .. } => Vec::new(),
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_read__read_needs_with_stats(
+            crate::nm_bridge::to(schema),
+            crate::nm_bridge::to(request),
+            crate::nm_bridge::to(&stats),
+        )
+    }))
 }
 
 /// Answer a read request against a snapshot.
@@ -254,50 +245,10 @@ pub fn read_with_stats(
 /// (D-8402), so that an audience stated through a reference, such as "the author of the content
 /// this engagement is about", is decided on the record it reaches and never for lack of it.
 pub fn audience_needs(schema: &TenantSchema, record: &Record) -> Vec<StateNeed> {
-    let Some(def) = schema.objects.get(&record.object) else {
-        return Vec::new();
-    };
-    let mut followed = BTreeSet::new();
-    for policy in schema.policies.values() {
-        let reads_here = policy.actions.contains(&Action::Read)
-            && match &policy.resource {
-                Resource::AnyObject => true,
-                Resource::Object(object) => *object == record.object,
-                _ => false,
-            };
-        if let (true, Some(condition)) = (reads_here, &policy.condition) {
-            crate::aggregates::walk(condition, &mut |expr| {
-                if let crate::expr::Expr::Through(_, field, _) = expr {
-                    followed.insert(field.clone());
-                }
-            });
-        }
-    }
-    // D-8403: the scope of a role assigned to some person on this object type decides whether
-    // that person reads the record, so what it follows is needed too.
-    for scoped in schema.scoped_roles.iter().flatten() {
-        if scoped.object == record.object {
-            crate::aggregates::walk(&scoped.scope, &mut |expr| {
-                if let crate::expr::Expr::Through(_, field, _) = expr {
-                    followed.insert(field.clone());
-                }
-            });
-        }
-    }
-    let mut needs = Vec::new();
-    for name in followed {
-        let Ok(id) = FieldId::new(name) else {
-            continue;
-        };
-        let (Some(field), Value::Ref(target)) = (def.fields.get(&id), record.get(&id)) else {
-            continue;
-        };
-        if let Some((object, _, _)) = field.ty.ref_target() {
-            needs.push(StateNeed::Record {
-                object: object.clone(),
-                id: *target,
-            });
-        }
-    }
-    needs
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_read__audience_needs(
+            crate::nm_bridge::to(schema),
+            crate::nm_bridge::to(record),
+        )
+    }))
 }

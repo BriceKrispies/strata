@@ -41,9 +41,7 @@ use crate::intent::{Check, CheckExt, Context, DomainError, DomainErrorExt, Error
 use crate::read::visible_in;
 use crate::rules::{holds_any, holds_power, insufficient, roles_of, Lookup};
 use crate::schema::{Action, FieldType, Grant, Resource, TenantSchema};
-use crate::state::{
-    Coverage, CoverageExt, Principal, Record, RecordExt, State, StateNeed, TenantState,
-};
+use crate::state::{Principal, Record, RecordExt, State, StateNeed, TenantState};
 use crate::types::{
     ArithOp, DomainEvent, EventBody, Expr, FieldId, FieldTypeExt, ObjectTypeId, PrincipalId,
     RecordId, RoleId, SchemaVersion, Scope, StateRevision, TenantId, Timestamp, Value,
@@ -345,149 +343,46 @@ impl SegmentTables {
 
     /// The rows of `pairs`.
     pub fn rows(&self, pairs: &[(SegmentId, PrincipalId)]) -> Rows {
-        let mut rows = Rows::default();
-        for pair in pairs {
-            rows.covered.insert(pair.clone());
-            if let Some(m) = self.memberships.get(pair) {
-                rows.memberships.insert(pair.clone(), m.clone());
-            }
-            if let Some(at) = self.wakes.get(pair) {
-                rows.wakes.insert(pair.clone(), *at);
-            }
-            if self.erased.contains(&pair.1) {
-                rows.erased.insert(pair.1.clone());
-            }
-        }
-        rows
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_segments__SegmentTables__rows(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(pairs),
+            )
+        }))
     }
 
     /// Check that `write` rests on these tables, without changing them.
     pub fn check(&self, write: &SegmentWrite) -> Result<(), WriteConflict> {
-        for (id, expected) in &write.expect {
-            let found = self.segments.get(id).map(|s| s.version);
-            if found != *expected {
-                return Err(WriteConflict(format!(
-                    "segment {id} is at version {found:?}, the decision saw {expected:?}"
-                )));
-            }
-        }
-        for change in &write.memberships {
-            let key = (change.segment, change.person.clone());
-            let found = self.memberships.get(&key);
-            if found != change.before.as_ref() {
-                return Err(WriteConflict(format!(
-                    "the membership of {} in {} changed since it was read",
-                    change.person, change.segment
-                )));
-            }
-        }
-        if let Some((before, _)) = write.published {
-            if self.published != before {
-                return Err(WriteConflict(format!(
-                    "the event log is handed on up to {}, the decision saw {before}",
-                    self.published
-                )));
-            }
-        }
-        for seen in &write.seen {
-            let key = (seen.segment, seen.person.clone());
-            if self.memberships.get(&key) != seen.membership.as_ref()
-                || self.wakes.get(&key).copied() != seen.wake
-            {
-                return Err(WriteConflict(format!(
-                    "the rows of {} in {} changed since they were read",
-                    seen.person, seen.segment
-                )));
-            }
-        }
-        Ok(())
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_segments__SegmentTables__check(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(write),
+            )
+        }))
     }
 
     /// Apply a write the way every store applies it: refuse it whole on a conflict, otherwise
     /// apply every row and keep each segment's member count.
     pub fn apply(&mut self, write: &SegmentWrite) -> Result<(), WriteConflict> {
-        self.check(write)?;
-        for segment in &write.put_segments {
-            let count = self.segments.get(&segment.id).map_or(0, |s| s.member_count);
-            let mut kept = segment.clone();
-            kept.member_count = count;
-            self.segments.insert(segment.id, kept);
-        }
-        for id in &write.remove_segments {
-            self.segments.remove(id);
-            self.memberships.retain(|(segment, _), _| segment != id);
-            self.wakes.retain(|(segment, _), _| segment != id);
-            self.batches.retain(|(segment, _), _| segment != id);
-        }
-        for change in &write.memberships {
-            let key = (change.segment, change.person.clone());
-            let delta: i64 = match (&change.before, &change.after) {
-                (None, Some(_)) => 1,
-                (Some(_), None) => -1,
-                _ => 0,
-            };
-            match &change.after {
-                Some(m) => {
-                    self.memberships.insert(key, m.clone());
-                }
-                None => {
-                    self.memberships.remove(&key);
-                }
-            }
-            if let Some(segment) = self.segments.get_mut(&change.segment) {
-                segment.member_count = (segment.member_count as i64 + delta).max(0) as u64;
-            }
-        }
-        for change in &write.wakes {
-            match change {
-                WakeChange::Put(w) => {
-                    self.wakes.insert((w.segment, w.person.clone()), w.at);
-                }
-                WakeChange::Remove { segment, person } => {
-                    self.wakes.remove(&(*segment, person.clone()));
-                }
-            }
-        }
-        for id in &write.clear_batches {
-            self.batches.retain(|(segment, _), _| segment != id);
-        }
-        for change in &write.batches {
-            match change {
-                BatchChange::Put(b) => {
-                    if self.segments.contains_key(&b.segment) {
-                        self.batches.insert((b.segment, b.scope.key()), b.clone());
-                    }
-                }
-                BatchChange::Remove { segment, key } => {
-                    self.batches.remove(&(*segment, key.clone()));
-                }
-            }
-        }
-        for person in &write.erased {
-            self.erased.insert(person.clone());
-        }
-        for (id, at) in &write.refresh_skipped {
-            if let Some(segment) = self.segments.get_mut(id) {
-                segment.refresh_skipped_at = Some(*at);
-            }
-        }
-        self.events.extend(write.events.iter().cloned());
-        if let Some((_, after)) = write.published {
-            self.published = self.published.max(after);
-        }
-        Ok(())
+        let r = crate::nm_bridge::call(|| {
+            nmk_app::nm_export_segments__SegmentTables__apply(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(write),
+            )
+        });
+        *self = crate::nm_bridge::of(&r.f_1);
+        crate::nm_bridge::of(&r.f_0)
     }
 
     /// The events after position `after`, with their positions.
     pub fn events_after(&self, after: u64, limit: usize) -> Vec<(u64, SegmentEvent)> {
-        self.events
-            .iter()
-            .enumerate()
-            .map(|(index, event)| (index as u64 + 1, event))
-            .filter(|(position, _)| *position > after)
-            .take(limit)
-            .map(|(position, event)| (position, event.clone()))
-            .collect()
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_segments__SegmentTables__events_after(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(&after),
+                crate::nm_bridge::to(&limit),
+            )
+        }))
     }
 
     /// The memberships of one segment after `after`, in principal order.
@@ -1103,200 +998,14 @@ pub fn define(
     def: Definition,
     ctx: &Context,
 ) -> Result<Defined, DomainError> {
-    let mut evidence = Vec::new();
-    if tenant.id != ctx.tenant {
-        return Err(DomainError::new(
-            ErrorKind::TenantMismatch,
-            "the snapshot is of another tenant",
-        ));
-    }
-    require_capability(tenant, &ctx.principal, SEGMENTS_DEFINE, &mut evidence)?;
-    let name = def.name.trim();
-    if name.is_empty() || name.chars().count() > MAX_NAME_CHARS {
-        evidence.push(Check::fail(
-            "segment:name",
-            "a name has 1 to 120 characters",
-        ));
-        return Err(invalid("a segment name has 1 to 120 characters", &evidence));
-    }
-    if catalog.iter().any(|s| s.id != def.id && s.name == name) {
-        evidence.push(Check::fail("segment:name", format!("{name} is taken")));
-        return Err(invalid(
-            format!("another segment is named {name}"),
-            &evidence,
-        ));
-    }
-    let existing = catalog.iter().find(|s| s.id == def.id);
-    if let Some(old) = existing {
-        if old.subject != def.subject || old.principal_field != def.principal_field {
-            evidence.push(Check::fail(
-                "segment:subject",
-                "the subject type and principal field of a segment do not change",
-            ));
-            return Err(invalid(
-                "the subject type and principal field of a segment do not change; remove it and define another",
-                &evidence,
-            ));
-        }
-    }
-    let field_problems =
-        principal_field_problems(&tenant.schema, &def.subject, &def.principal_field);
-    if !field_problems.is_empty() {
-        for problem in &field_problems {
-            evidence.push(Check::fail("segment:principal-field", problem.clone()));
-        }
-        return Err(invalid(field_problems.join("; "), &evidence));
-    }
-    let analysis = predicate_check(
-        tenant,
-        &ctx.principal,
-        &def.subject,
-        &def.principal_field,
-        &def.predicate,
-        &mut evidence,
-    )?;
-    let time = analysis.reads.time;
-    match (time, def.refresh_seconds) {
-        (true, None) => {
-            evidence.push(Check::fail("segment:refresh", "no refresh interval"));
-            return Err(invalid(
-                "a predicate that reads the time declares a refresh interval (SEG-017)",
-                &evidence,
-            ));
-        }
-        (true, Some(seconds)) => {
-            let floor = if analysis.indexable {
-                MIN_REFRESH_SECONDS
-            } else {
-                MIN_FULL_REFRESH_SECONDS
-            };
-            if seconds < floor || seconds > MAX_REFRESH_SECONDS {
-                evidence.push(Check::fail(
-                    "segment:refresh",
-                    format!("{seconds} s is outside {floor} s to {MAX_REFRESH_SECONDS} s"),
-                ));
-                return Err(invalid(
-                    format!(
-                        "the refresh interval of this predicate is from {floor} to {MAX_REFRESH_SECONDS} seconds (SEG-017, SEG-1546)"
-                    ),
-                    &evidence,
-                ));
-            }
-        }
-        (false, Some(_)) => {
-            evidence.push(Check::fail(
-                "segment:refresh",
-                "the predicate does not read the time",
-            ));
-            return Err(invalid(
-                "a predicate that does not read the time has no refresh interval (SEG-020)",
-                &evidence,
-            ));
-        }
-        (false, None) => {}
-    }
-    // The bounds, counted over the tenant's segments with this one in place of its old self.
-    let others: Vec<&Segment> = catalog.iter().filter(|s| s.id != def.id).collect();
-    if others.len() + 1 > MAX_SEGMENTS {
-        evidence.push(Check::fail(
-            "limit:segments",
-            format!("{MAX_SEGMENTS} already"),
-        ));
-        return Err(DomainError::new(
-            ErrorKind::LimitExceeded,
-            format!("a tenant holds at most {MAX_SEGMENTS} segments (SEG-029)"),
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__define(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(catalog),
+            crate::nm_bridge::to(&def),
+            crate::nm_bridge::to(ctx),
         )
-        .with(evidence));
-    }
-    for object in analysis.reads.objects(&def.subject) {
-        let reading = others
-            .iter()
-            .filter(|s| {
-                reads_of(&tenant.schema, s)
-                    .objects(&s.subject)
-                    .contains(&object)
-            })
-            .count();
-        if reading + 1 > MAX_SEGMENTS_PER_OBJECT {
-            evidence.push(Check::fail(
-                "limit:segments-per-object",
-                format!("{reading} segments read {object}"),
-            ));
-            return Err(DomainError::new(
-                ErrorKind::LimitExceeded,
-                format!("at most {MAX_SEGMENTS_PER_OBJECT} segments read {object} (SEG-029)"),
-            )
-            .with(evidence));
-        }
-    }
-    if time && !analysis.indexable {
-        let full = others
-            .iter()
-            .filter(|s| s.time_dependent && !s.indexable)
-            .count();
-        if full + 1 > MAX_FULL_REFRESH_SEGMENTS {
-            evidence.push(Check::fail(
-                "limit:full-refresh",
-                format!("{full} segments refresh in full"),
-            ));
-            return Err(DomainError::new(
-                ErrorKind::LimitExceeded,
-                format!(
-                    "a tenant holds at most {MAX_FULL_REFRESH_SEGMENTS} time-dependent segments that are not indexable (SEG-1547)"
-                ),
-            )
-            .with(evidence));
-        }
-    }
-    evidence.push(Check::pass("segment:bounds", "within the tenant's bounds"));
-
-    let rebuild = existing.is_none_or(|old| old.predicate != def.predicate);
-    let version = match existing {
-        None => 1,
-        Some(old) if rebuild => old.version + 1,
-        Some(old) => old.version,
-    };
-    let defined_by = match &ctx.principal {
-        Principal::User(id) => Some(id.clone()),
-        _ => existing.and_then(|old| old.defined_by.clone()),
-    };
-    let segment = Segment {
-        id: def.id,
-        name: name.to_string(),
-        subject: def.subject.clone(),
-        predicate: def.predicate.clone(),
-        version,
-        time_dependent: time,
-        indexable: analysis.indexable,
-        refresh_seconds: def.refresh_seconds,
-        defined_by,
-        principal_field: def.principal_field.clone(),
-        visible_to_members: def.visible_to_members,
-        schema_version: tenant.schema.version,
-        member_count: existing.map_or(0, |old| old.member_count),
-        refresh_skipped_at: existing.and_then(|old| old.refresh_skipped_at),
-    };
-    let mut write = SegmentWrite::default();
-    write.expect.insert(def.id, existing.map(|old| old.version));
-    write.put_segments.push(segment.clone());
-    if rebuild {
-        write.clear_batches.push(def.id);
-        write.batches.push(BatchChange::Put(Batch {
-            segment: def.id,
-            scope: BatchScope::All,
-            version,
-            after: None,
-            reason: SegmentReason::PredicateChange,
-            hop: 0,
-            at: ctx.now,
-        }));
-    }
-    Ok(Defined {
-        segment,
-        write,
-        rebuild,
-        evidence,
-    })
+    }))
 }
 
 /// Decide the removal of a segment (CT-291): its memberships, wake rows and batches go with it
@@ -1325,49 +1034,13 @@ pub fn schema_change_problems(
     old: &TenantSchema,
     new: &TenantSchema,
 ) -> Vec<String> {
-    let mut all = Vec::new();
-    for segment in catalog {
-        let mut problems = Vec::new();
-        let reads = reads_of(old, segment);
-        let mut named: Vec<(ObjectTypeId, FieldId)> = reads
-            .subject_fields
-            .iter()
-            .map(|f| (segment.subject.clone(), f.clone()))
-            .collect();
-        named.push((segment.subject.clone(), segment.principal_field.clone()));
-        for (object, fields) in reads.hops.values() {
-            named.extend(fields.iter().map(|f| (object.clone(), f.clone())));
-        }
-        for (object, field) in named {
-            let before = old.objects.get(&object).and_then(|o| o.fields.get(&field));
-            let after = new.objects.get(&object).and_then(|o| o.fields.get(&field));
-            match (before, after) {
-                (Some(_), None) => problems.push(format!(
-                    "segment {} names {object}.{field}, which the change removes (SEG-006)",
-                    segment.name
-                )),
-                (Some(b), Some(a)) if b.ty != a.ty => problems.push(format!(
-                    "segment {} names {object}.{field}, which the change retypes (SEG-006)",
-                    segment.name
-                )),
-                _ => {}
-            }
-        }
-        if problems.is_empty() {
-            if let Err(found) = analyze(new, &segment.subject, &segment.predicate) {
-                for problem in found {
-                    problems.push(format!("segment {}: {problem} (SEG-006)", segment.name));
-                }
-            }
-            problems.extend(principal_field_problems(
-                new,
-                &segment.subject,
-                &segment.principal_field,
-            ));
-        }
-        all.extend(problems);
-    }
-    all
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__schema_change_problems(
+            crate::nm_bridge::to(catalog),
+            crate::nm_bridge::to(old),
+            crate::nm_bridge::to(new),
+        )
+    }))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1619,16 +1292,6 @@ pub fn person_of(record: &Record, principal_field: &FieldId) -> Option<Principal
     }
 }
 
-fn changed_fields(before: &Record, after: &Record) -> BTreeSet<FieldId> {
-    before
-        .fields
-        .keys()
-        .chain(after.fields.keys())
-        .filter(|f| before.get(f) != after.get(f))
-        .cloned()
-        .collect()
-}
-
 /// Name, from the events of an accepted transition, what the segments must evaluate (CT-295,
 /// D-5025): for a segment over object type S, each person whose S record was created, deleted
 /// or changed in a field the predicate reads (its principal field, a field it names, a
@@ -1642,92 +1305,13 @@ pub fn plan_change(
     schema: &TenantSchema,
     events: &[DomainEvent],
 ) -> ChangePlan {
-    let mut plan = ChangePlan::default();
-    let changed = changes(events);
-    let roles_changed: Vec<&PrincipalId> = events
-        .iter()
-        .filter_map(|event| match &event.body {
-            EventBody::MemberChanged { principal, .. } => Some(principal),
-            _ => None,
-        })
-        .collect();
-    for segment in catalog {
-        let reads = reads_of(schema, segment);
-        let pf = &segment.principal_field;
-        let mut direct: BTreeSet<Target> = BTreeSet::new();
-        for (before, after) in &changed {
-            let object = before.as_ref().or(after.as_ref()).map(|r| r.object.clone());
-            let Some(object) = object else { continue };
-            if object == segment.subject {
-                let relevant = match (before, after) {
-                    (Some(b), Some(a)) => {
-                        reads.system_attributes
-                            || changed_fields(b, a).iter().any(|f| {
-                                f == pf
-                                    || reads.subject_fields.contains(f)
-                                    || reads.hops.contains_key(f)
-                            })
-                    }
-                    _ => true,
-                };
-                if !relevant {
-                    continue;
-                }
-                if let Some(a) = after {
-                    if let Some(person) = person_of(a, pf) {
-                        direct.insert(Target {
-                            segment: segment.id,
-                            person,
-                            locate: Locate::Id(a.id),
-                        });
-                    }
-                }
-                if let Some(b) = before {
-                    if let Some(person) = person_of(b, pf) {
-                        let still = after
-                            .as_ref()
-                            .and_then(|a| person_of(a, pf))
-                            .is_some_and(|p| p == person);
-                        if !still {
-                            direct.insert(Target {
-                                segment: segment.id,
-                                person,
-                                locate: Locate::Gone,
-                            });
-                        }
-                    }
-                }
-            }
-            if let (Some(b), Some(a)) = (before, after) {
-                let fields = changed_fields(b, a);
-                for (reference, (target, read)) in &reads.hops {
-                    if *target == object && fields.iter().any(|f| read.contains(f)) {
-                        plan.referencing.push(Referencing {
-                            segment: segment.id,
-                            object: segment.subject.clone(),
-                            field: reference.clone(),
-                            record: a.id,
-                        });
-                    }
-                }
-            }
-        }
-        if reads.roles {
-            for person in &roles_changed {
-                if !direct.iter().any(|t| &t.person == *person) {
-                    direct.insert(Target {
-                        segment: segment.id,
-                        person: (*person).clone(),
-                        locate: Locate::Principal,
-                    });
-                }
-            }
-        }
-        plan.direct.extend(direct);
-    }
-    plan.referencing.sort();
-    plan.referencing.dedup();
-    plan
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__plan_change(
+            crate::nm_bridge::to(catalog),
+            crate::nm_bridge::to(schema),
+            crate::nm_bridge::to(events),
+        )
+    }))
 }
 
 /// Bound a plan to [`BATCH`] persons a segment (SEG-028): the persons whose subject record
@@ -1744,83 +1328,23 @@ pub fn targets(
     hop: u64,
     now: Timestamp,
 ) -> (Vec<Target>, Vec<Batch>) {
-    let mut out = Vec::new();
-    let mut batches = Vec::new();
-    for segment in catalog {
-        let mut taken: BTreeSet<PrincipalId> = BTreeSet::new();
-        let mut mine: Vec<Target> = plan
-            .direct
-            .iter()
-            .filter(|t| t.segment == segment.id)
-            .cloned()
-            .collect();
-        if mine.len() > BATCH {
-            mine.truncate(BATCH);
-            batches.push(Batch {
-                segment: segment.id,
-                scope: BatchScope::All,
-                version: segment.version,
-                after: None,
-                reason: SegmentReason::Change,
-                hop,
-                at: now,
-            });
-        }
-        for t in &mine {
-            taken.insert(t.person.clone());
-        }
-        out.extend(mine);
-        for (item, found) in referenced.iter().filter(|(r, _)| r.segment == segment.id) {
-            let mut last = None;
-            let mut cut = false;
-            for (index, record) in found.iter().enumerate() {
-                if taken.len() >= BATCH || index >= BATCH {
-                    cut = true;
-                    break;
-                }
-                let current = after
-                    .get(&(record.object.clone(), record.id))
-                    .cloned()
-                    .unwrap_or_else(|| Some(record.clone()));
-                last = Some(record.id);
-                let Some(current) = current else { continue };
-                let Some(person) = person_of(&current, &segment.principal_field) else {
-                    continue;
-                };
-                if taken.insert(person.clone()) {
-                    out.push(Target {
-                        segment: segment.id,
-                        person,
-                        locate: Locate::Id(record.id),
-                    });
-                }
-            }
-            if cut {
-                batches.push(Batch {
-                    segment: segment.id,
-                    scope: BatchScope::Referencing {
-                        field: item.field.clone(),
-                        record: item.record,
-                    },
-                    version: segment.version,
-                    after: last,
-                    reason: SegmentReason::Change,
-                    hop,
-                    at: now,
-                });
-            }
-        }
-    }
-    (out, batches)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__targets(
+            crate::nm_bridge::to(plan),
+            crate::nm_bridge::to(catalog),
+            crate::nm_bridge::to(referenced),
+            crate::nm_bridge::to(after),
+            crate::nm_bridge::to(&hop),
+            crate::nm_bridge::to(&now),
+        )
+    }))
 }
 
 /// The pairs whose rows a decision over `targets` needs.
 pub fn pairs(targets: &[Target]) -> Vec<(SegmentId, PrincipalId)> {
-    let set: BTreeSet<(SegmentId, PrincipalId)> = targets
-        .iter()
-        .map(|t| (t.segment, t.person.clone()))
-        .collect();
-    set.into_iter().collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__pairs(crate::nm_bridge::to(targets))
+    }))
 }
 
 /// The records a decision over `targets` still needs that `state` does not cover (CT-295,
@@ -1828,54 +1352,13 @@ pub fn pairs(targets: &[Target]) -> Vec<(SegmentId, PrincipalId)> {
 /// Empty when the decision can be made. A predicate follows one reference, so a shell that loads
 /// what this names and asks again is done after two rounds.
 pub fn needs_for(catalog: &[Segment], state: &State, targets: &[Target]) -> Vec<StateNeed> {
-    let Some(tenant) = state.tenant.as_deref() else {
-        return Vec::new();
-    };
-    let lookup = Lookup {
-        tenant,
-        coverage: &state.coverage,
-    };
-    let mut wanted: BTreeSet<StateNeed> = BTreeSet::new();
-    let mut hops_of: BTreeMap<SegmentId, Reads> = BTreeMap::new();
-    for target in targets {
-        let Some(segment) = catalog.iter().find(|s| s.id == target.segment) else {
-            continue;
-        };
-        let need = match &target.locate {
-            Locate::Id(id) => StateNeed::Record {
-                object: segment.subject.clone(),
-                id: *id,
-            },
-            Locate::Principal => StateNeed::ByField {
-                object: segment.subject.clone(),
-                field: segment.principal_field.clone(),
-                value: Value::Str(target.person.as_str().to_string()),
-            },
-            Locate::Gone => continue,
-        };
-        if !state.coverage.covers(&need) {
-            wanted.insert(need);
-            continue;
-        }
-        let Ok(Some(record)) = locate(segment, &lookup, target) else {
-            continue;
-        };
-        let reads = hops_of
-            .entry(segment.id)
-            .or_insert_with(|| reads_of(&tenant.schema, segment));
-        for (reference, (object, _)) in &reads.hops {
-            if let Value::Ref(id) = record.get(reference) {
-                let need = StateNeed::Record {
-                    object: object.clone(),
-                    id: *id,
-                };
-                if !state.coverage.covers(&need) {
-                    wanted.insert(need);
-                }
-            }
-        }
-    }
-    wanted.into_iter().collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__needs_for(
+            crate::nm_bridge::to(catalog),
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(targets),
+        )
+    }))
 }
 
 /// The subject record of a target, when the snapshot holds it and it still stands for the person.
@@ -1902,44 +1385,12 @@ pub fn locate<'a>(
 /// A snapshot with the changes of a transition laid over it: the state after the commit, as far
 /// as the snapshot reaches. Every changed record is covered, so a predicate reads its new value.
 pub fn overlay(state: &State, changed: &[(Option<Arc<Record>>, Option<Arc<Record>>)]) -> State {
-    let Some(tenant) = state.tenant.as_deref() else {
-        return state.clone();
-    };
-    let mut next = tenant.clone();
-    let mut covered: BTreeSet<StateNeed> = match &state.coverage {
-        Coverage::Partial(needs) => needs.clone(),
-        Coverage::Complete => BTreeSet::new(),
-    };
-    for (before, after) in changed {
-        let Some(any) = after.as_ref().or(before.as_ref()) else {
-            continue;
-        };
-        covered.insert(StateNeed::Record {
-            object: any.object.clone(),
-            id: any.id,
-        });
-        match after {
-            Some(record) => {
-                next.records
-                    .entry(record.object.clone())
-                    .or_default()
-                    .insert(record.id, record.clone());
-            }
-            None => {
-                if let Some(records) = next.records.get_mut(&any.object) {
-                    records.remove(&any.id);
-                }
-            }
-        }
-    }
-    State {
-        tenant_id: state.tenant_id.clone(),
-        tenant: Some(Arc::new(next)),
-        coverage: match state.coverage {
-            Coverage::Complete => Coverage::Complete,
-            Coverage::Partial(_) => Coverage::Partial(covered),
-        },
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__overlay(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(changed),
+        )
+    }))
 }
 
 /// The records a transition changed, by object type and id, as they are after it (`None`:
@@ -1992,145 +1443,23 @@ pub fn decide_targets(
     rows: &Rows,
     occasion: &Occasion,
 ) -> Result<Decided, DomainError> {
-    let tenant = state
-        .tenant
-        .as_deref()
-        .ok_or_else(|| DomainError::new(ErrorKind::TenantNotFound, "no such tenant"))?;
-    let lookup = Lookup {
-        tenant,
-        coverage: &state.coverage,
-    };
-    let mut decided = Decided::default();
-    let mut seen: BTreeSet<(SegmentId, PrincipalId)> = BTreeSet::new();
-    for target in targets {
-        let key = (target.segment, target.person.clone());
-        if !seen.insert(key.clone()) {
-            continue;
-        }
-        let Some(segment) = catalog.iter().find(|s| s.id == target.segment) else {
-            continue;
-        };
-        decided
-            .write
-            .expect
-            .entry(segment.id)
-            .or_insert(Some(segment.version));
-        if !rows.covered.contains(&key) {
-            return Err(DomainError::new(
-                ErrorKind::InsufficientState,
-                format!(
-                    "the membership of {} in segment {} was not loaded",
-                    target.person, segment.id
-                ),
-            ));
-        }
-        decided.write.seen.push(Seen {
-            segment: segment.id,
-            person: target.person.clone(),
-            membership: rows.memberships.get(&key).cloned(),
-            wake: rows.wakes.get(&key).copied(),
-        });
-        if rows.erased.contains(&target.person) {
-            continue;
-        }
-        let record = locate(segment, &lookup, target)?;
-        let outcome = match record {
-            None => Evaluation {
-                member: false,
-                wake: None,
-                reads: Vec::new(),
-            },
-            Some(record) => match evaluate(segment, state, record, &target.person, occasion.now) {
-                Ok(outcome) => outcome,
-                Err(error) if error.kind == ErrorKind::Evaluation => {
-                    decided.failures.extend(error.evidence);
-                    continue;
-                }
-                Err(error) => return Err(error),
-            },
-        };
-        let current = rows.memberships.get(&key);
-        let event = |direction| SegmentMembershipEvent {
-            segment: segment.id,
-            person: target.person.clone(),
-            direction,
-            reason: occasion.reason,
-            version: segment.version,
-            revision: occasion.revision,
-            hop: occasion.hop + 1,
-        };
-        match (current, outcome.member) {
-            (None, true) => {
-                decided.write.memberships.push(MembershipChange {
-                    segment: segment.id,
-                    person: target.person.clone(),
-                    before: None,
-                    after: Some(Membership {
-                        segment: segment.id,
-                        person: target.person.clone(),
-                        version: segment.version,
-                        since: occasion.now,
-                    }),
-                });
-                decided.events.push(event(SegmentDirection::Entered));
-            }
-            (Some(was), false) => {
-                decided.write.memberships.push(MembershipChange {
-                    segment: segment.id,
-                    person: target.person.clone(),
-                    before: Some(was.clone()),
-                    after: None,
-                });
-                decided.events.push(event(SegmentDirection::Exited));
-            }
-            (Some(was), true) if was.version != segment.version => {
-                decided.write.memberships.push(MembershipChange {
-                    segment: segment.id,
-                    person: target.person.clone(),
-                    before: Some(was.clone()),
-                    after: Some(Membership {
-                        version: segment.version,
-                        ..was.clone()
-                    }),
-                });
-            }
-            _ => {}
-        }
-        let old_wake = rows.wakes.get(&key).copied();
-        let new_wake = if segment.time_dependent && segment.indexable {
-            outcome.wake
-        } else {
-            None
-        };
-        match (old_wake, new_wake) {
-            (old, Some(at)) if old != Some(at) => decided.write.wakes.push(WakeChange::Put(Wake {
-                segment: segment.id,
-                person: target.person.clone(),
-                at,
-            })),
-            (Some(_), None) => decided.write.wakes.push(WakeChange::Remove {
-                segment: segment.id,
-                person: target.person.clone(),
-            }),
-            _ => {}
-        }
-    }
-    Ok(decided)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__decide_targets(
+            crate::nm_bridge::to(catalog),
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(targets),
+            crate::nm_bridge::to(rows),
+            crate::nm_bridge::to(occasion),
+        )
+    }))
 }
 
 /// The membership events as the log keeps them, stamped with the context of the decision
 /// (D-5023).
 pub fn stamp(events: &[SegmentMembershipEvent], ctx: &Context) -> Vec<SegmentEvent> {
-    events
-        .iter()
-        .map(|event| SegmentEvent {
-            tenant: ctx.tenant.clone(),
-            at: ctx.now,
-            principal: ctx.principal.clone(),
-            correlation: ctx.correlation.clone(),
-            event: event.clone(),
-        })
-        .collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__stamp(crate::nm_bridge::to(events), crate::nm_bridge::to(ctx))
+    }))
 }
 
 /// [`decide_targets`] with its events stamped into the write, which is then the whole of what
@@ -2143,9 +1472,16 @@ pub fn decide_write(
     occasion: &Occasion,
     ctx: &Context,
 ) -> Result<Decided, DomainError> {
-    let mut decided = decide_targets(catalog, state, targets, rows, occasion)?;
-    decided.write.events = stamp(&decided.events, ctx);
-    Ok(decided)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__decide_write(
+            crate::nm_bridge::to(catalog),
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(targets),
+            crate::nm_bridge::to(rows),
+            crate::nm_bridge::to(occasion),
+            crate::nm_bridge::to(ctx),
+        )
+    }))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -2367,40 +1703,16 @@ pub fn members_page(
     limit: usize,
     now: Timestamp,
 ) -> Result<(Vec<SegmentMember>, Option<PrincipalId>), DomainError> {
-    let tenant = state
-        .tenant
-        .as_deref()
-        .ok_or_else(|| DomainError::new(ErrorKind::TenantNotFound, "no such tenant"))?;
-    may_read_members(tenant, reader, segment)?;
-    let limit = limit.max(1);
-    let lookup = Lookup {
-        tenant,
-        coverage: &state.coverage,
-    };
-    let mut shown = Vec::new();
-    for m in rows.iter().take(limit) {
-        let target = Target {
-            segment: segment.id,
-            person: m.person.clone(),
-            locate: Locate::Principal,
-        };
-        let Some(record) = locate(segment, &lookup, &target)? else {
-            continue;
-        };
-        if member_visible(lookup, reader, segment, record, now)? {
-            shown.push(SegmentMember {
-                person: m.person.clone(),
-                since: m.since,
-                version: m.version,
-            });
-        }
-    }
-    let next = if rows.len() > limit {
-        rows.get(limit - 1).map(|m| m.person.clone())
-    } else {
-        None
-    };
-    Ok((shown, next))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__members_page(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(reader),
+            crate::nm_bridge::to(segment),
+            crate::nm_bridge::to(rows),
+            crate::nm_bridge::to(&limit),
+            crate::nm_bridge::to(&now),
+        )
+    }))
 }
 
 /// How a count is answered (SEG-1541, D-6555).
@@ -2572,35 +1884,16 @@ pub fn test_predicate(
     person: &PrincipalId,
     now: Timestamp,
 ) -> Result<SegmentTestResult, DomainError> {
-    let tenant = state
-        .tenant
-        .as_deref()
-        .ok_or_else(|| DomainError::new(ErrorKind::TenantNotFound, "no such tenant"))?;
-    let lookup = Lookup {
-        tenant,
-        coverage: &state.coverage,
-    };
-    let target = Target {
-        segment: draft_segment.id,
-        person: person.clone(),
-        locate: Locate::Principal,
-    };
-    let record = locate(draft_segment, &lookup, &target)?;
-    let Some(record) = record.filter(|r| visible_in(lookup, caller, r, now).unwrap_or(false))
-    else {
-        return Err(DomainError::new(
-            ErrorKind::UnknownRecord,
-            format!(
-                "no {} record of {person} that the caller may read",
-                draft_segment.subject
-            ),
-        ));
-    };
-    let outcome = evaluate(draft_segment, state, record, person, now)?;
-    Ok(SegmentTestResult {
-        member: outcome.member,
-        reads: reads.field_names(&draft_segment.subject),
-    })
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__test_predicate(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(caller),
+            crate::nm_bridge::to(draft_segment),
+            crate::nm_bridge::to(reads),
+            crate::nm_bridge::to(person),
+            crate::nm_bridge::to(&now),
+        )
+    }))
 }
 
 /// Preview a draft predicate over at most [`MAX_PREVIEW`] persons after a cursor (CT-815,
@@ -2616,52 +1909,28 @@ pub fn preview(
     limit: u32,
     now: Timestamp,
 ) -> Result<(SegmentPreview, Option<RecordId>), DomainError> {
-    let tenant = state
-        .tenant
-        .as_deref()
-        .ok_or_else(|| DomainError::new(ErrorKind::TenantNotFound, "no such tenant"))?;
-    let lookup = Lookup {
-        tenant,
-        coverage: &state.coverage,
-    };
-    let limit = limit.clamp(1, MAX_PREVIEW) as usize;
-    let mut matched = 0u32;
-    let mut examined = 0u32;
-    let mut last = None;
-    for record in records.iter().take(limit) {
-        last = Some(record.id);
-        if !visible_in(lookup, caller, record, now)? {
-            continue;
-        }
-        let Some(person) = person_of(record, &draft_segment.principal_field) else {
-            continue;
-        };
-        examined += 1;
-        match evaluate(draft_segment, state, record, &person, now) {
-            Ok(outcome) if outcome.member => matched += 1,
-            Ok(_) => {}
-            Err(error) if error.kind == ErrorKind::Evaluation => {}
-            Err(error) => return Err(error),
-        }
-    }
-    let next = if records.len() > limit { last } else { None };
-    Ok((SegmentPreview { matched, examined }, next))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__preview(
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(caller),
+            crate::nm_bridge::to(draft_segment),
+            crate::nm_bridge::to(records),
+            crate::nm_bridge::to(&limit),
+            crate::nm_bridge::to(&now),
+        )
+    }))
 }
 
 /// The hop targets every record of `records` needs for a draft or a batch: what [`needs_for`]
 /// names for targets located by id.
 pub fn record_needs(segment: &Segment, state: &State, records: &[Arc<Record>]) -> Vec<StateNeed> {
-    let targets: Vec<Target> = records
-        .iter()
-        .filter_map(|r| {
-            person_of(r, &segment.principal_field).map(|person| Target {
-                segment: segment.id,
-                person,
-                locate: Locate::Id(r.id),
-            })
-        })
-        .collect();
-    needs_for(std::slice::from_ref(segment), state, &targets)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segments__record_needs(
+            crate::nm_bridge::to(segment),
+            crate::nm_bridge::to(state),
+            crate::nm_bridge::to(records),
+        )
+    }))
 }
 
 /// Every person of a subject type that satisfies a predicate, evaluated from scratch on a

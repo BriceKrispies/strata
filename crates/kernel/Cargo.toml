@@ -12,7 +12,9 @@ publish.workspace = true
 # Exposes `testkit`, a small fixture world, to downstream test code.
 testkit = []
 # Test-only fault injection (a planted key bug in summaries); only the kernel's own tests enable it.
-planted-bugs = []
+# The swapped functions that reach a planted defect call the planted Noema emission while it is on
+# (noema/core/kernel/planted, docs/design/noema-swap-in.md).
+planted-bugs = ["dep:nmkp_app", "dep:nmkp_rt"]
 
 [dependencies]
 serde.workspace = true
@@ -28,6 +30,10 @@ unicode-properties.workspace = true
 # functions convert to and from its types (src/nm_bridge.rs). uuid only names `uuid::Uuid`.
 nmk_app = { path = "../../noema/generated/rust/kernel/nmk_app" }
 nmk_rt = { path = "../../noema/generated/rust/kernel/nmk_rt" }
+# The same translation with the planted definitions in place (noema/core/kernel/planted), emitted
+# by the same swap; only the feature planted-bugs depends on it.
+nmkp_app = { path = "../../noema/generated/rust/kernel/planted/nmkp_app", optional = true }
+nmkp_rt = { path = "../../noema/generated/rust/kernel/planted/nmkp_rt", optional = true }
 uuid.workspace = true
 
 [dev-dependencies]

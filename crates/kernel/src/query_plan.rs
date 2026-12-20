@@ -568,32 +568,9 @@ fn pair_plan(
 
 /// The pair indexes the plans of a schema's queries read (KRN-2921): what a store keeps.
 pub fn index_pairs(schema: &TenantSchema) -> BTreeSet<IndexPair> {
-    let trees = schema.queries.values().filter_map(|def| {
-        let tree = def.tree.as_ref()?;
-        Some(IndexPair {
-            object: def.object.clone(),
-            field: FieldId::new(&tree.via).ok()?,
-            order: "$created_at".to_string(),
-        })
-    });
-    schema
-        .queries
-        .values()
-        .filter(|def| def.tree.is_none())
-        .filter_map(|def| match plan_query(schema, def) {
-            QueryPlan::Index(IndexPlan {
-                field,
-                order: PlanOrder::By { attribute, .. },
-                ..
-            }) => Some(IndexPair {
-                object: def.object.clone(),
-                field,
-                order: attribute,
-            }),
-            _ => None,
-        })
-        .chain(trees)
-        .collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_query_plan__index_pairs(crate::nm_bridge::to(schema))
+    }))
 }
 
 /// How a plan reads, for a sentence.
@@ -1185,59 +1162,6 @@ fn wrong_cursor() -> DomainError {
         ErrorKind::InvalidIntent,
         "the cursor is not one this query issued",
     )
-}
-
-/// The state a named query read is expected to need: the window, the scan, or the first page of
-/// candidates of each stream. Nothing for a request the kernel will refuse, and nothing for a
-/// probe on `principal`, which the kernel asks for once it knows the reader.
-pub(crate) fn named_needs(
-    schema: &TenantSchema,
-    def: &QueryDef,
-    params: &BTreeMap<String, Value>,
-    asked: Option<u32>,
-    cursor: Option<&PageCursor>,
-    stats: Option<&TypeStats>,
-) -> Vec<StateNeed> {
-    if page_size(def, asked).is_err() {
-        return Vec::new();
-    }
-    let window = |after: Option<RecordId>| {
-        vec![StateNeed::PageOf {
-            object: def.object.clone(),
-            after,
-            limit: limits::MAX_PAGE_SIZE,
-        }]
-    };
-    let scan = || {
-        vec![StateNeed::PageOf {
-            object: def.object.clone(),
-            after: None,
-            limit: limits::MAX_SCAN_RECORDS + 1,
-        }]
-    };
-    match (chosen_plan(schema, def, stats), cursor) {
-        (QueryPlan::Window, None) => window(None),
-        (QueryPlan::Window, Some(PageCursor::After(after))) => window(Some(*after)),
-        (QueryPlan::Window, Some(_)) => Vec::new(),
-        (QueryPlan::Scan(_), None | Some(PageCursor::Offset(_))) => scan(),
-        (QueryPlan::Scan(_), Some(_)) => Vec::new(),
-        (QueryPlan::Index(plan), cursor) => match (resolve(&plan, params, None), cursor) {
-            (_, Some(PageCursor::Offset(_))) | (Resolved::Degraded, None) => scan(),
-            (Resolved::Streams(streams), cursor) => {
-                let Some(start) = start_of(&plan.order, cursor) else {
-                    return Vec::new();
-                };
-                streams
-                    .into_iter()
-                    .map(|(lower, upper)| {
-                        let after = stream_start(&start, &lower);
-                        index_need(def, &plan, lower, upper, after)
-                    })
-                    .collect()
-            }
-            _ => Vec::new(),
-        },
-    }
 }
 
 type Page = (Vec<Arc<Record>>, Option<PageCursor>);
@@ -2440,7 +2364,13 @@ pub fn explain_query(
 
 /// A plan as the slow-query log names it: its kind and the field it reads, never a value.
 pub fn plan_name(schema: &TenantSchema, def: &QueryDef, stats: Option<&TypeStats>) -> String {
-    describe(&chosen_plan(schema, def, stats))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_query_plan__plan_name(
+            crate::nm_bridge::to(schema),
+            crate::nm_bridge::to(def),
+            crate::nm_bridge::to(&stats),
+        )
+    }))
 }
 
 /// Answer a named query read with `plan` instead of the planner's: for the differential that holds
