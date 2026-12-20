@@ -193,7 +193,8 @@ def clean(crate, skel):
             if key in seen:
                 continue
             seen.add(key)
-            if code == "dead_code" and "never used" in d["message"]:
+            if code == "dead_code" and d["message"].split(" ")[0] in ("function", "method", "constant", "static", "struct", "enum", "type", "associated") \
+                    and ("never used" in d["message"] or "never constructed" in d["message"]):
                 for s in primary:
                     dead.setdefault(s["file_name"], set()).add(s["line_start"])
             elif code == "unused_imports":
@@ -209,10 +210,18 @@ def clean(crate, skel):
             sys.exit("swap: the swapped crate has warnings the swap cannot remove:\n" + "\n".join(other[:20]))
         if not dead and not edits:
             return
+        # One kind of edit a round: a removal shifts the lines and bytes the other kind was given at.
+        if dead:
+            edits = {}
         for f, spans in edits.items():
             p = STRATA / f
             b = p.read_bytes()
-            for start, end, new in sorted(spans, reverse=True):
+            # Edits that overlap one already taken wait for the next round's diagnostics.
+            taken = []
+            for start, end, new in sorted(spans):
+                if not taken or start >= taken[-1][1]:
+                    taken.append((start, end, new))
+            for start, end, new in reversed(taken):
                 b = b[:start] + new.encode() + b[end:]
             p.write_bytes(b)
         for f, lines in dead.items():

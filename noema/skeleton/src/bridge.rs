@@ -206,7 +206,8 @@ pub fn nl_decls(texts: &[String]) -> BTreeMap<String, NlDecl> {
 // ------------------------------------------------------------------------------------------------
 // Noema definitions: which are filled and reach no hole
 
-/// The definitions of the `.nl` texts, each with the ids it refers to, and the holes.
+/// The definitions of the `.nl` texts, each with the ids it refers to, and those holding a hole or a
+/// refusal.
 pub fn nl_defs(texts: &[String]) -> (BTreeMap<String, BTreeSet<String>>, BTreeSet<String>) {
     let mut refs: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let mut holes = BTreeSet::new();
@@ -239,7 +240,11 @@ pub fn nl_defs(texts: &[String]) -> (BTreeMap<String, BTreeSet<String>>, BTreeSe
                     e.insert(r);
                 }
             }
-            if body.contains("hole(") {
+            // A hole, or a refusal the scan names (`refused(T, "float-d2")`): neither can be emitted.
+            let marked = |word: &str| {
+                body.match_indices(word).any(|(at, _)| !body[..at].ends_with(|c: char| c.is_alphanumeric() || c == '_' || c == '.' || c == '$'))
+            };
+            if marked("hole(") || marked("refused(") {
                 holes.insert(id);
             }
         }
@@ -457,6 +462,13 @@ impl Pairing<'_> {
                             syn::Type::Path(ip) if ip.path.is_ident("str") => base("str"),
                             other => self.pair(other, n, dir),
                         };
+                    }
+                    // A byte buffer (Noema `bytes`, lowered to `Arc<Vec<u8>>` as an array of `u8` is).
+                    "Vec" if *n == Nl::Name("bytes".into()) => {
+                        return match arg(0)? {
+                            syn::Type::Path(e) if e.path.is_ident("u8") => Ok(()),
+                            _ => bad(),
+                        }
                     }
                     "Vec" | "VecDeque" => {
                         return match n {
@@ -804,7 +816,7 @@ pub fn plan(inp: &PlanInput) -> Plan {
             }
             if holed.contains(&d.id) {
                 let which: Vec<&String> = holes.iter().collect();
-                return Err(("reaches-hole".into(), format!("its Noema definition reaches a hole ({})", which.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(", "))));
+                return Err(("reaches-hole".into(), format!("its Noema definition reaches a hole or refusal (of {})", which.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(", "))));
             }
             sig_problem(&pairing, d)?;
             if planted.contains(&i) {
@@ -1601,6 +1613,13 @@ mod tests {
     }
 
     #[test]
+    fn a_byte_buffer_pairs_with_vec_u8() {
+        let (nl, rs) = decls("module strata.types.\ntype $Secret :: Secret(v: bytes).\n", &["pub struct Secret(pub Vec<u8>);"]);
+        let c = convertible(&nl, &rs, &BTreeMap::new());
+        assert!(c.to.contains("strata.types.Secret") && c.of.contains("strata.types.Secret"), "{:?}", c.why);
+    }
+
+    #[test]
     fn a_private_field_or_a_float_mismatch_is_not_convertible_and_refuses_its_users() {
         let (nl, rs) = decls(
             "module strata.types.\ntype $A :: A(b: str).\ntype $B :: B(a: adt($A, [])).\ntype $C :: C(c: u64).\n",
@@ -1669,14 +1688,17 @@ mod tests {
         let text = "use x;\n\n/// Doc.\n#[inline]\nfn dead() -> u8 {\n    1\n}\n\npub fn live() {}\n";
         let out = remove_items(text, &BTreeSet::from([5])).unwrap();
         assert_eq!(out, "use x;\n\npub fn live() {}\n");
+        let text = "struct S<'a> {\n    a: &'a u8,\n}\n\nimpl<'a> S<'a> {\n    fn f(&self) {}\n}\n\nfn g() {}\n";
+        assert_eq!(remove_items(text, &BTreeSet::from([1])).unwrap(), "\nfn g() {}\n", "rustfmt drops the leading blank line");
     }
 
     #[test]
     fn holes_reach_their_callers() {
-        let text = "module m.\ndef $a :: int.\n$a(X) := app(ref($b), X).\n$b(X) := hole(int, \"r\").\n$c(X) := X.\n".to_string();
+        let text = "module m.\ndef $a :: int.\n$a(X) := app(ref($b), X).\n$b(X) := hole(int, \"r\").\n$c(X) := X.\n$d(X) := refused(int, \"float-d2\").\n$e(X) := app(ref(m.refused), X).\n".to_string();
         let (refs, holes) = nl_defs(&[text]);
         let r = reaching_holes(&refs, &holes);
         assert!(r.contains("m.a") && r.contains("m.b") && !r.contains("m.c"));
+        assert!(r.contains("m.d") && !r.contains("m.e"), "a scan refusal is held like a hole");
     }
 }
 
@@ -1719,6 +1741,25 @@ pub fn remove_items(text: &str, lines: &BTreeSet<usize>) -> Result<String, Strin
                         syn::ImplItem::Const(c) => take(c.ident.span().start().line, ii.span()),
                         _ => {}
                     }
+                }
+            }
+        }
+    }
+    // A removed type's impls go with it.
+    let removed_types: BTreeSet<String> = parsed
+        .items
+        .iter()
+        .filter_map(|it| match it {
+            syn::Item::Struct(x) if lines.contains(&x.ident.span().start().line) => Some(x.ident.to_string()),
+            syn::Item::Enum(x) if lines.contains(&x.ident.span().start().line) => Some(x.ident.to_string()),
+            _ => None,
+        })
+        .collect();
+    for item in &parsed.items {
+        if let syn::Item::Impl(imp) = item {
+            if let syn::Type::Path(tp) = &*imp.self_ty {
+                if tp.path.segments.last().is_some_and(|s| removed_types.contains(&s.ident.to_string())) {
+                    spans.push((offset(text, item.span().start()), offset(text, item.span().end())));
                 }
             }
         }

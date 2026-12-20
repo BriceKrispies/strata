@@ -810,7 +810,7 @@
       "id": "strata.kernel.blocks.analyse",
       "rust": "blocks::analyse",
       "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
     },
     {
       "id": "strata.kernel.blocks.is_name",
@@ -822,7 +822,7 @@
       "id": "strata.kernel.blocks.render",
       "rust": "blocks::render",
       "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
     },
     {
       "id": "strata.kernel.bulk.BulkKind.name",
@@ -846,7 +846,7 @@
       "id": "strata.kernel.bulk.decide_batch",
       "rust": "bulk::decide_batch",
       "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
     },
     {
       "id": "strata.kernel.canon.canonical_json",
@@ -1302,7 +1302,7 @@
       "id": "strata.kernel.evolution.rebase",
       "rust": "evolution::rebase",
       "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
     },
     {
       "id": "strata.kernel.evolution.recode",
@@ -2016,19 +2016,19 @@
       "id": "strata.kernel.query_plan.explain_query",
       "rust": "query_plan::explain_query",
       "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
     },
     {
       "id": "strata.kernel.query_plan.field_stats",
       "rust": "query_plan::field_stats",
       "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
     },
     {
       "id": "strata.kernel.query_plan.field_stats_of",
       "rust": "query_plan::field_stats_of",
       "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
     },
     {
       "id": "strata.kernel.query_plan.for_query",
@@ -2106,7 +2106,7 @@
       "id": "strata.kernel.query_plan.query_stats",
       "rust": "query_plan::query_stats",
       "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
     },
     {
       "id": "strata.kernel.query_plan.read_missing",
@@ -2154,7 +2154,7 @@
       "id": "strata.kernel.query_plan.type_stats",
       "rust": "query_plan::type_stats",
       "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
     },
     {
       "id": "strata.kernel.query_plan.within",
@@ -3240,7 +3240,7 @@
       "id": "strata.kernel.templates.problems",
       "rust": "templates::problems",
       "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
     },
     {
       "id": "strata.kernel.templates.tokens",
@@ -3270,7 +3270,7 @@
       "id": "strata.kernel.transition.plan_migration",
       "rust": "transition::plan_migration",
       "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
     },
     {
       "id": "strata.kernel.transition.refine_needs",
@@ -3282,13 +3282,13 @@
       "id": "strata.kernel.transition.transition",
       "rust": "transition::transition",
       "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
     },
     {
       "id": "strata.kernel.transition.transition_pinned",
       "rust": "transition::transition_pinned",
       "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
     },
     {
       "id": "strata.kernel.triggers.after_decision",
@@ -3468,7 +3468,7 @@
       "id": "strata.kernel.world.World.step",
       "rust": "world::World::step",
       "class": "reaches-hole",
-      "reason": "its Noema definition reaches a hole (strata.kernel.json.of_std)"
+      "reason": "its Noema definition reaches a hole or refusal (of strata.kernel.json.de.int_in, strata.kernel.json.de.key_number, strata.kernel.json.of_std)"
     }
   ],
   "types": {
