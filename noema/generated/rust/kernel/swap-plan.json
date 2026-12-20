@@ -1310,8 +1310,8 @@
     {
       "id": "strata.kernel.blocks.render",
       "rust": "blocks::render",
-      "class": "noema-type",
-      "reason": "expected a type at 11"
+      "class": "type",
+      "reason": "parameter 3: the Rust type `dyn Fn (& str) -> Option < String >`"
     },
     {
       "id": "strata.kernel.bulk.BulkKind.name",
@@ -3475,6 +3475,7 @@
     }
   ],
   "types": {
+    "strata.kernel.declared_types.DeclaredType": "the field `holds` is private to its module",
     "strata.kernel.ledger_chain.Break": "a reference inside a value read back (`& 'static str`)",
     "strata.kernel.ledger_chain.Refusal": "a reference inside a value read back (`& 'static str`)",
     "strata.kernel.operations.PreflightBudget": "the field `remaining` is private to its module",
