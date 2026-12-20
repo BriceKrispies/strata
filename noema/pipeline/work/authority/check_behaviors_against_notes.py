@@ -100,10 +100,11 @@ def effect_text(e):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--from-dir")
-    ap.add_argument("--spec-dir", default=str(fc.SPEC_DIR))
+    ap.add_argument("--spec-dir", default=None,
+                    help="the typed behaviors' spec dir (default: the spec at TYPED_REV, the migration's commit)")
     a = ap.parse_args(argv)
     notes = fc.notes(fc.read_fragment("05-machines.nl", from_dir=a.from_dir))
-    views = spec_facts.behavior_views(a.spec_dir)
+    views = spec_facts.behavior_views(a.spec_dir or str(fc.spec_at(fc.TYPED_REV)))
     problems = []
 
     def same(bid, what, got, want):

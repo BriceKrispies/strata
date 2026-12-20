@@ -139,9 +139,12 @@ def compare(spec_dir, from_dir=None):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--from-dir", help="read the notes from this spec dir instead of BASE_REV")
+    ap.add_argument("--typed-dir", help="read the typed items from this spec dir instead of TYPED_REV "
+                    "(the migration's own commit)")
     ap.add_argument("--show", type=int, default=0, help="print the first N mismatches in full")
     args = ap.parse_args(argv)
-    bad, stats = compare(fc.SPEC_DIR, args.from_dir)
+    typed_dir = args.typed_dir or fc.spec_at(fc.TYPED_REV)
+    bad, stats = compare(typed_dir, args.from_dir)
     for fragment, (n, missing, extra) in stats.items():
         nbad = sum(1 for b in bad if b[0] == fragment)
         print(f"{fragment}: {n} notes re-rendered from typed items, {nbad} disagree; "

@@ -52,6 +52,22 @@ def unescape(s):
     return "".join(out)
 
 
+# The commit whose typed data replaced the notes of BASE_REV (WG-7255). The notes-against-typed
+# checks are a proof about that migration: they compare BASE_REV's notes with the typed data as it
+# was then, so a later change to the specification (a requirement reworded) is not a disagreement.
+TYPED_REV = "55c803dce91ec0658975a24f098f6e42506db6f6"
+
+
+def spec_at(rev):
+    """The specification fragments at `rev`, unpacked into a new temporary directory (its path)."""
+    import tempfile
+    out = Path(tempfile.mkdtemp(prefix="spec-at-"))
+    arc = subprocess.run(["git", "archive", rev, "noema/spec"], cwd=REPO, check=True,
+                         capture_output=True).stdout
+    subprocess.run(["tar", "-x", "-C", str(out)], input=arc, check=True)
+    return out / "noema" / "spec"
+
+
 def read_fragment(name, rev=BASE_REV, from_dir=None):
     if from_dir:
         return (Path(from_dir) / name).read_text(encoding="utf-8")
