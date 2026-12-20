@@ -1,0 +1,4 @@
+# The kernel's source before the swap (noema/core/swap.py, WG-7259): the revision the skeleton
+# generator reads the crate at (`--pre-swap-rev`), since the swapped crate is no longer the source
+# of its translation. Rust changed after it is not seen (noema/skeleton/README.md, "After the swap").
+fb775fa31a44ef7d0e1afc67f13b46c625cfde35

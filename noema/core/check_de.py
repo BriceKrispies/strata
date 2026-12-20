@@ -20,6 +20,11 @@ writer `<json module>.str.<path>` (rule serialize-text-as-generated) must give. 
 strata-model-core (`--refresh`); change it only by printing it from Rust again. The Noema decoder of
 each type is evaluated on the same samples with `noema-lang eval` (an `ok` value re-encoded by the
 type's generated encoder and written as serde_json's text) and must give the same text.
+
+Beside the types, the integer helpers are checked directly (`BUILTINS`): each integer width and map
+keys of each width, on floats (serde's `floating point `X`` text, decision D2: adversarial values
+and random bit patterns), integers at and past each range, and map keys serde_json reads with a
+position (`01`, `1.5`, `-0`, `1x`, `-`, ..).
 """
 import argparse
 import json
@@ -39,6 +44,42 @@ EXPECTED = C.HERE / "check_de_expected.jsonl"
 CHUNK = 6
 UUID = "6a0f3c1e-2280-4000-8000-000000000001"
 WIDTHS = {"u8", "u16", "u32", "u64", "u128", "i8", "i16", "i32", "i64", "i128", "int"}
+J = "strata.kernel.json"
+
+
+def _floats():
+    """Floats for an integer field: adversarial values, then random finite bit patterns (fixed seed)."""
+    import random
+    import struct
+    xs = [1.5, -1.5, 1e21, 1e-7, 5e-324, -0.0, 0.0, 1e300, 1e15, 1e16, 1e-5, 1e-6, 0.1, 0.30000000000000004,
+          100.0, 1.7976931348623157e308, 2.2250738585072014e-308, 2.225073858507201e-308, 9007199254740993.0,
+          1.2345678901234568e20, 123.456, -2.5e-10, 4.9406564584124654e-323, 1e22, 1e23, 8.98846567431158e307]
+    rng = random.Random(20261220)
+    while len(xs) < 90:
+        x = struct.unpack("<d", rng.getrandbits(64).to_bytes(8, "little"))[0]
+        if x == x and abs(x) != float("inf"):
+            xs.append(x)
+    return xs
+
+
+INT_SAMPLES = [json.dumps(x) for x in _floats()] + [
+    "0", "1", "255", "256", "-1", "-128", "-129", "300", "65536", "4294967296", "18446744073709551615",
+    "18446744073709551616", "-9223372036854775808", "-9223372036854775809", "1e2", "1.0", "-0"]
+KEYS = ["0", "1", "300", "-1", "-129", "1.5", "-0", "01", "00", "-01", "1e3", "1E400", "1.5e300", "0.0000001",
+        "5e-324", "1x", "30x", "300x", "-", "", " 1", "1 ", "+1", "1.", "1e", "1e+", "x", "18446744073709551615",
+        "18446744073709551616", "99999999999999999999", "-9223372036854775808", "-9223372036854775809",
+        "340282366920938463463374607431768211455", "340282366920938463463374607431768211456",
+        "-170141183460469231731687303715884105729", "-x", "0x", "1.5x"]
+# Rust type, the Noema decoder (an expression), samples.
+BUILTINS = {}
+for _w, _rust in [("u8", "u8"), ("u16", "u16"), ("u32", "u32"), ("u64", "u64"), ("u128", "u128"), ("i8", "i8"),
+                  ("i16", "i16"), ("i32", "i32"), ("i64", "i64"), ("i128", "i128"), ("int", "usize")]:
+    _dec = f"ref({J}.de.int)" if _w == "int" else f"ref({J}.de.{_w})"
+    BUILTINS[f"builtin.{_rust}"] = (_rust, _dec, INT_SAMPLES)
+    BUILTINS[f"builtin.map.{_rust}"] = (
+        f"std::collections::BTreeMap<{_rust}, bool>",
+        f"app(app(app(ref({J}.de.map, [{_w}, bool]), cmp({_w})), ref({J}.de.key_{_w})), ref({J}.de.bool))",
+        [json.dumps({k: True}) for k in KEYS])
 
 
 def crate_dir(crate):
@@ -49,11 +90,22 @@ def expected_file(crate):
     return EXPECTED if crate == "kernel" else C.HERE / f"check_de_expected.{crate}.jsonl"
 
 
+def pre_swap_args(crate):
+    """`--pre-swap-rev REV` for a swapped crate (noema/core/<crate>/pre-swap-rev): the generator refuses
+    to read a swapped crate's own source."""
+    f = C.HERE / crate / "pre-swap-rev"
+    if not f.exists():
+        return []
+    rev = [l.strip() for l in f.read_text().splitlines() if l.strip() and not l.startswith("#")]
+    return ["--pre-swap-rev", rev[0]]
+
+
 def shapes(crate="kernel"):
     """Run the generator for the crate into a scratch directory; return its decoder shapes."""
     out = pathlib.Path(tempfile.mkdtemp())
     exe = ROOT / "noema/skeleton/target/release/strata-nl-skeleton"
     args = (C.HERE / crate / "skeleton.args").read_text().split()
+    args += pre_swap_args(crate)
     subprocess.run([str(exe), "--crate", crate_dir(crate), "--spec", "noema/spec", "--module-prefix", f"strata.{crate}",
                     "--out", str(out), "--crate-label", crate_dir(crate), *args], cwd=ROOT, check=True, capture_output=True)
     return json.loads((out / "de_shapes.json").read_text())
@@ -209,6 +261,17 @@ class Samples:
                     out.append({**full, n: [True]})
                 out.append({**full, "zz_extra": 1})
                 out += self.with_repeats(v, full)
+                # A float where the first integer field is (D2), and a key serde_json reads with a
+                # position where the first integer-keyed map is.
+                for n, ty in zip(names, v["types"]):
+                    if head(ty)[0] in WIDTHS:
+                        out.append({**full, n: 1.5})
+                        break
+                for n, ty in zip(names, v["types"]):
+                    h, a = head(ty)
+                    if h == "map" and self.key(a[0]) == "1":
+                        out += [{**full, n: {"1.5": full[n]["9"]}}, {**full, n: {"01": full[n]["9"]}}]
+                        break
                 seq = [full[n] for n in names]
                 out += [seq, seq[:-1], seq + [1]]
             elif v["kind"] == "tuple" and len(v["types"]) > 1:
@@ -296,7 +359,10 @@ def refresh(S, samples, crate="kernel"):
         f'serde = "1"\nserde_json = "=1.0.154"\nstrata-kernel = {{ path = "{ROOT}/crates/kernel" }}\n'
         f'strata-model-core = {{ path = "{ROOT}/crates/model-core" }}\n'
         + (f'strata-{crate.replace("_", "-")} = {{ path = "{ROOT}/{crate_dir(crate)}" }}\n' if crate != "kernel" else "")
-        + '[workspace]\n')
+        + '[workspace]\n'
+        # The kernel depends on its Noema emission (noema/generated/rust/kernel), whose crates take
+        # tens of minutes to optimise (docs/design/noema-swap-in.md); the printer only runs serde.
+        + '[profile.release]\nopt-level = 0\ndebug = false\n')
     # A type that derives no Serialize is printed as `ok` alone.
     lines = ["fn r<T: serde::de::DeserializeOwned + serde::Serialize>(id: &str, j: &str) {",
              " let v: serde_json::Value = serde_json::from_str(j).unwrap();",
@@ -309,8 +375,11 @@ def refresh(S, samples, crate="kernel"):
              " println!(\"{}\", serde_json::json!([id, j, out]));", "}",
              "fn main() {"]
     for tid, ss in samples.items():
-        p = rust_path(tid, S[tid]["name"])
-        f = "r" if S[tid]["serialize"] else "d"
+        if tid in BUILTINS:
+            p, f = BUILTINS[tid][0], "d"
+        else:
+            p = rust_path(tid, S[tid]["name"])
+            f = "r" if S[tid]["serialize"] else "d"
         for s in ss:
             lines.append(f" {f}::<{p}>({json.dumps(tid)}, {json.dumps(s)});")
     lines.append("}")
@@ -335,6 +404,8 @@ def main(argv=None):
     ap.add_argument("--refresh", action="store_true")
     ap.add_argument("--crate", default="kernel")
     ap.add_argument("--type", action="append", help="only these types")
+    ap.add_argument("--jobs", type=int, default=max(1, min(4, (__import__("os").cpu_count() or 2) - 1)),
+                    help="evaluations run side by side (default: the cores less one, at most 4)")
     args = ap.parse_args(argv)
     crate = args.crate
     S = shapes(crate)
@@ -347,6 +418,11 @@ def main(argv=None):
     for tid in hidden:
         print(f"UNCHECKED {tid}: private to its Rust module, so the Rust printer cannot name it")
         del samples[tid]
+    if crate == "kernel":
+        # The integer helpers, checked directly (their decoders are expressions, not a type's).
+        for bid, (_, dec, ss) in BUILTINS.items():
+            samples[bid] = ss
+            S[bid] = {"decoder_expr": dec, "serialize": False, "name": bid}
     if args.refresh:
         refresh(S, samples, crate)
         return 0
@@ -357,7 +433,6 @@ def main(argv=None):
         want.setdefault(tid, {})[sample] = result
         if text:
             direct.setdefault(tid, {})[sample] = text[0]
-    J = "strata.kernel.json"
     mod = f"strata.{crate}.decheck"
     lines = [f"module {mod}."]
     roots, order, checks = [], {}, {}
@@ -368,6 +443,7 @@ def main(argv=None):
             print(f"STALE {tid}: samples changed; run with --refresh")
             continue
         sh = S[tid]
+        dec = sh.get("decoder_expr") or f"ref({sh['decoder']})"
         enc = f"app(ref({J}.text), app(ref({sh['decoder'].replace('.de.', '.', 1)}), V))" if sh["serialize"] else 'lit(str(""))'
         name = re.sub(r"\W", "_", tid)
         # A root per chunk of samples: the step budget is per root, and a large type's samples
@@ -378,7 +454,7 @@ def main(argv=None):
             if si and si % CHUNK == 0:
                 parts.append(acc)
                 acc = 'lit(str(""))'
-            got = (f"case(app(ref({J}.from_str), {_nl(s)}), [[J] => case(app(ref({sh['decoder']}), J), "
+            got = (f"case(app(ref({J}.from_str), {_nl(s)}), [[J] => case(app({dec}, J), "
                    f"[[V] => prim(strAppend, [lit(str(\"ok \")), {enc}]), [E] => prim(strAppend, [lit(str(\"err \")), E])]), [E] => lit(str(\"bad sample\"))])")
             exp = want[tid][s]
             if not sh["serialize"] and exp.startswith("ok "):
@@ -388,7 +464,7 @@ def main(argv=None):
             d = direct.get(tid, {}).get(s)
             if d is not None:
                 w = sh["decoder"].replace(".de.", ".str.", 1)
-                same = (f"case(app(ref({J}.from_str), {_nl(s)}), [[J] => case(app(ref({sh['decoder']}), J), "
+                same = (f"case(app(ref({J}.from_str), {_nl(s)}), [[J] => case(app({dec}, J), "
                         f"[[V] => prim(strEq, [app(ref({w}), V), {_nl(d)}]), [E] => lit(bool(false))]), [E] => lit(bool(false))])")
                 acc = f"prim(strAppend, [{acc}, ( {same} -> lit(str(\"1\")) ; lit(str(\"0\")) )])"
             checks.setdefault(tid, []).append((s, exp))
@@ -407,15 +483,20 @@ def main(argv=None):
     db = C.spec_store(nl)
     bad = 0
     got = {}
-    for i in range(0, len(roots), 40):
+    def batch(i):
         cmd = ["eval", "--in", str(comb), "--db", str(db), "--fuel", "50000000"]
         for r in roots[i:i + 40]:
             cmd += ["--root", r]
         r = C.run(nl, cmd)
-        out = r.stdout + r.stderr
-        got.update(re.findall(re.escape(mod) + r'\.(\w+) = Noema\.Lit\.str\s*"([01]*)"', out))
-        if not re.search(r"decheck\.\w+ = ", out):
-            print(out[-2000:])
+        return r.stdout + r.stderr
+
+    # Batches run side by side (each `noema-lang eval` is one thread and about 1 GB).
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        for out in pool.map(batch, range(0, len(roots), 40)):
+            got.update(re.findall(re.escape(mod) + r'\.(\w+) = Noema\.Lit\.str\s*"([01]*)"', out))
+            if not re.search(r"decheck\.\w+ = ", out):
+                print(out[-2000:])
     for name, (tid, n_parts) in order.items():
         pieces = [got.get(f"{name}__{k}") for k in range(n_parts)]
         g = None if any(x is None for x in pieces) else "".join(pieces)

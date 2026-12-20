@@ -20,9 +20,14 @@
 //! - An externally tagged enum reads a string (a unit variant) or a one-key object (any variant).
 //! - `try_from = "String"` reads a string and calls the model constructor, its error the violation's
 //!   `Display`.
-//! - A map with integer keys parses each key as serde_json does; a key it would read with a position
-//!   in the error, other than an out-of-range integer, is refused at run time (`refused(json-key)`).
-//! - A JSON number that is not an integer is refused at run time (decision D2, float text).
+//! - A map with integer keys parses each key as serde_json's `MapKeyDeserializer` does: serde_json's
+//!   number parser on the key's text (`std.json.integer`), its errors with their positions, the
+//!   visitor's errors at the column after the number, and `expected key to be a number in quotes` for
+//!   a key that does not start a number or has bytes after it. A 128-bit key reads digits only
+//!   (`do_deserialize_i128`).
+//! - A JSON number that is not an integer, read into an integer, is `invalid type: floating point
+//!   `X``, `X` the f64 as serde_json writes it (its `JsonUnexpected` uses zmij's text, not serde's
+//!   `WithDecimalPoint`): `std.f64.to_text`, ryu's digits ported to Noema's standard library (D2).
 //! - `uuid::Uuid` reads `Uuid::parse_str`'s forms, its error `InvalidUuid::into_err`'s text.
 //!
 //! An internally tagged enum reads an object (the tag names the variant, the rest is its content) or an
@@ -150,13 +155,43 @@ pub fn helpers() -> String {
         n = none("int"),
         sx = some("int", "( Neg -> prim(intNeg, [X]) ; X )")
     );
-    // An integer of a range, `Name` its Rust type.
+    // A float in an error: serde_json's `de::Error::invalid_type` prints `Unexpected::Float` through
+    // its own `JsonUnexpected` (serde_json 1.0.154 `error.rs`), as `zmij::Buffer::format` writes the
+    // f64, not through serde's `WithDecimalPoint`: `1e+21`, `1e-7`, `0.00001`, `-0.0`. That is
+    // `std.f64.to_text` (ryu's shortest digits in zmij's layout, owner decision D2).
+    o += "def $de.float :: arrow(f64, [], str).\n$de.float(F) := app(ref(std.f64.to_text), F).\n";
+    // serde_json's number parser at the start of a text (`Deserializer::parse_integer`, after the
+    // sign): `std.json.integer`, which keeps serde_json's classification and error positions.
+    let nres = "adt(std.Result, [tuple(adt(std.json.Number, []), int), tuple(adt(std.json.ErrorCode, []), int)])";
+    o += &format!("def $de.number_of :: arrow(str, [], {nres}).\n");
+    o += &format!(
+        "$de.number_of(S) := ( app(app(ref(std.str.starts_with), S), {dash}) -> app(app(app(app(ref(std.json.integer), S), {z}), lit(bool(false))), {one}) ; app(app(app(app(ref(std.json.integer), S), {z}), lit(bool(true))), {z}) ).\n",
+        dash = s("-"),
+        z = int("0"),
+        one = int("1")
+    );
+    // A number visited as an integer of a range, `X` its Rust type (serde's primitive visitors):
+    // `visit_u64`/`visit_i64` check the range, `visit_f64` refuses a float.
+    let range = err("int", &cat(&[s("invalid value: integer `"), "prim(strOfInt, [V])".into(), s("`, expected "), "X".into()]));
+    let in_range = format!("( prim(intLt, [V, Lo]) -> {range} ; ( prim(intLt, [Hi, V]) -> {range} ; {} ) )", ok("int", "V"));
+    o += &format!(
+        "def $de.visit_int :: arrow(adt(std.json.Number, []), [], arrow(str, [], arrow(int, [], arrow(int, [], {})))).\n",
+        r("int")
+    );
+    o += &format!(
+        "$de.visit_int(N, X, Lo, Hi) := case(N, [[U, T1] => (V is prim(iToInt(u64), [U]), {in_range}), [I, T2] => (V is prim(iToInt(i64), [I]), {in_range}), [F, T3] => {}]).\n",
+        err("int", &cat(&[s("invalid type: floating point `"), format!("app(ref({J}.de.float), F)"), s("`, expected "), "X".into()]))
+    );
+    // An integer of a range from a JSON number (`serde_json::Value` read by a primitive visitor). The
+    // number's text is serde_json's (`Number`'s Display): an integer is read directly; anything else
+    // is a float's text, read back by serde_json's parser to the f64 it was written from. That text
+    // always parses (it is serde_json's own); were it not a number, the parser's error is the result.
     let inv = invalid("int", "J", "X").replace("lit(str(\"X\"))", "X");
     let bad = err("int", &cat(&[s("invalid value: integer `"), "N1".into(), s("`, expected "), "X".into()]));
     let num = format!(
-        "case(app(ref({J}.de.digits), N1), [[] => refused({}, \"float-d2\"), [V] => ( prim(intLt, [V, Lo]) -> {bad} ; ( prim(intLt, [Hi, V]) -> {bad} ; {} ) )])",
-        r("int"),
-        ok("int", "V")
+        "case(app(ref({J}.de.digits), N1), [[] => case(app(ref({J}.de.number_of), N1), [[P] => case(P, [[Nm, Kn] => app(app(app(app(ref({J}.de.visit_int), Nm), X), Lo), Hi)]), [E] => case(E, [[C, Kc] => {perr}])]), [V] => ( prim(intLt, [V, Lo]) -> {bad} ; ( prim(intLt, [Hi, V]) -> {bad} ; {} ) )])",
+        ok("int", "V"),
+        perr = err("int", "app(ref(std.json.error_text), app(app(app(ref(std.json.error_at), N1), C), Kc))"),
     );
     o += &format!("def $de.int_in :: arrow({JT}, [], arrow(str, [], arrow(int, [], arrow(int, [], {})))).\n", r("int"));
     let mut arms = all(&inv);
@@ -173,24 +208,83 @@ pub fn helpers() -> String {
             err(w, "E")
         );
     }
-    // A map key read as an integer: serde_json parses the key's text as a number.
-    let quotes = err("int", &s("invalid value: expected key to be a number in quotes"));
+    // A map key read as an integer (serde_json 1.0.154 `value/de.rs`, `MapKeyDeserializer`'s
+    // `deserialize_numeric_key!`): the key must start with a digit or `-`, else `expected key to be a
+    // number in quotes` (no position). The key's text is then read by serde_json's number parser
+    // (`deserialize_number`), whose own errors carry their position; the number is visited (an
+    // integer out of range, or a float, is the visitor's error, at the column after the number); and
+    // a byte left after the number is again `expected key to be a number in quotes`.
+    let quotes = |t: &str| err(t, &s("invalid value: expected key to be a number in quotes"));
+    let first_ok = |rest: &str, t: &str| {
+        format!(
+            "( prim(intEq, [prim(strByteLen, [S]), {z}]) -> {q} ; (F is prim(iToInt(u8), [prim(strByteAt, [S, {z}])]), ( prim(intEq, [F, {minus}]) -> {rest} ; ( prim(intLt, [F, {d0}]) -> {q} ; ( prim(intLt, [{d9}, F]) -> {q} ; {rest} ) ) )) )",
+            z = int("0"),
+            q = quotes(t),
+            minus = int("45"),
+            d0 = int("48"),
+            d9 = int("57"),
+        )
+    };
+    let at_col = |m: &str| cat(&[m.to_string(), s(" at line 1 column "), "prim(strOfInt, [Kn])".into()]);
+    let perr = |t: &str| err(t, "app(ref(std.json.error_text), app(app(app(ref(std.json.error_at), S), C), Kc))");
     o += &format!("def $de.key_number :: arrow(str, [], arrow(str, [], arrow(int, [], arrow(int, [], {})))).\n", r("int"));
     o += &format!(
-        "$de.key_number(S, X, Lo, Hi) := ( prim(intEq, [prim(strByteLen, [S]), {z}]) -> {quotes} ; (F is prim(strByteAt, [S, {z}]), ( prim(intEq, [prim(iToInt(u8), [F]), {minus}]) -> R ; ( prim(intLt, [prim(iToInt(u8), [F]), {d0}]) -> {quotes} ; ( prim(intLt, [{d9}, prim(iToInt(u8), [F])]) -> {quotes} ; R ) ) ))).\n",
-        z = int("0"),
-        minus = int("45"),
-        d0 = int("48"),
-        d9 = int("57"),
-    )
-    .replace(
-        " R ",
-        &format!(
-            " case(app(ref({J}.de.digits), S), [[] => refused({rt}, \"json-key\"), [V] => ( prim(strEq, [prim(strOfInt, [V]), S]) -> ( prim(intLt, [V, Lo]) -> {range} ; ( prim(intLt, [Hi, V]) -> {range} ; {okv} ) ) ; refused({rt}, \"json-key\") )]) ",
-            rt = r("int"),
-            range = err("int", &cat(&[s("invalid value: integer `"), "S".into(), s("`, expected "), "X".into(), s(" at line 1 column "), "prim(strOfInt, [prim(strByteLen, [S])])".into()])),
-            okv = ok("int", "V")
-        ),
+        "$de.key_number(S, X, Lo, Hi) := {}.\n",
+        first_ok(
+            &format!(
+                "case(app(ref({J}.de.number_of), S), [[P] => case(P, [[Nm, Kn] => case(app(app(app(app(ref({J}.de.visit_int), Nm), X), Lo), Hi), [[V] => ( prim(intLt, [Kn, prim(strByteLen, [S])]) -> {q} ; {okv} ), [Ve] => {verr}])]), [E] => case(E, [[C, Kc] => {perr}])])",
+                q = quotes("int"),
+                okv = ok("int", "V"),
+                verr = err("int", &at_col("Ve")),
+                perr = perr("int"),
+            ),
+            "int"
+        )
+    );
+    // A 128-bit integer key is read by `do_deserialize_i128`/`do_deserialize_u128` instead: an
+    // optional `-` (for `u128`, `number out of range` at the `-`), then only digits (one leading `0`
+    // at most: `scan_integer128`), parsed by Rust's `str::parse`, whose failure is `number out of
+    // range` after the digits. No fraction or exponent is read: `1.5` stops at the point.
+    let code = |c: &str| format!("con(std.json.ErrorCode, [], '{c}', [])");
+    let fail_at = |c: &str, k: &str| err("int", &format!("app(ref(std.json.error_text), app(app(app(ref(std.json.error_at), S), {}), {k}))", code(c)));
+    o += &format!("def $de.key_number128 :: arrow(str, [], arrow(bool, [], arrow(int, [], arrow(int, [], {})))).\n", r("int"));
+    let digits_at = |i: &str| {
+        format!(
+            "( prim(intLe, [prim(strByteLen, [S]), {i}]) -> {eof} ; (C0 is prim(iToInt(u8), [prim(strByteAt, [S, {i}])]), ( prim(intEq, [C0, {d0}]) -> ( prim(intLt, [prim(intAdd, [{i}, {one}]), prim(strByteLen, [S])]) -> ( {dig1} -> {lead} ; End ) ; End ) ; ( prim(intLt, [C0, {d0}]) -> {inv} ; ( prim(intLt, [{d9}, C0]) -> {inv} ; End ) ) )) )",
+            eof = fail_at("InvalidNumber", i),
+            d0 = int("48"),
+            d9 = int("57"),
+            one = int("1"),
+            dig1 = format!("(C1 is prim(iToInt(u8), [prim(strByteAt, [S, prim(intAdd, [{i}, {one}])])]), ( prim(intLt, [C1, {d0}]) -> lit(bool(false)) ; prim(intLe, [C1, {d9}]) ))", one = int("1"), d0 = int("48"), d9 = int("57")),
+            lead = fail_at("InvalidNumber", &format!("prim(intAdd, [{i}, {}])", int("2"))),
+            inv = fail_at("InvalidNumber", &format!("prim(intAdd, [{i}, {}])", int("1"))),
+        )
+        .replace(
+            "End",
+            &format!(
+                "(Kn is ( prim(intEq, [C0, {d0}]) -> prim(intAdd, [{i}, {one}]) ; app(app(ref(std.json.skip_digits), S), prim(intAdd, [{i}, {one}])) ), Mag is case(app(ref({J}.de.digits), prim(strSlice, [S, {i}, prim(intSub, [Kn, {i}])])), [[] => {z}, [M] => M]), V is ( prim(intEq, [{i}, {z}]) -> Mag ; prim(intNeg, [Mag]) ), ( prim(intLt, [V, Lo]) -> {oor} ; ( prim(intLt, [Hi, V]) -> {oor} ; ( prim(intLt, [Kn, prim(strByteLen, [S])]) -> {q} ; {okv} ) ) ))",
+                d0 = int("48"),
+                one = int("1"),
+                z = int("0"),
+                oor = fail_at("NumberOutOfRange", "Kn"),
+                q = quotes("int"),
+                okv = ok("int", "V"),
+            ),
+        )
+    };
+    o += &format!(
+        "$de.key_number128(S, Signed, Lo, Hi) := {}.\n",
+        first_ok(
+            &format!(
+                "( prim(intEq, [prim(iToInt(u8), [prim(strByteAt, [S, {z}])]), {minus}]) -> ( Signed -> {neg} ; {oor1} ) ; {pos} )",
+                z = int("0"),
+                minus = int("45"),
+                neg = digits_at(&int("1")),
+                oor1 = fail_at("NumberOutOfRange", &int("1")),
+                pos = digits_at(&int("0")),
+            ),
+            "int"
+        )
     );
     o += &format!("def $de.key_str :: arrow(str, [], {}).\n$de.key_str(S) := {}.\n", r("str"), ok("str", "S"));
     for (w, lo, hi) in WIDTHS.iter().copied().chain([("int", "0", "18446744073709551615")]) {
@@ -199,7 +293,10 @@ pub fn helpers() -> String {
         o += &format!("def $de.key_{w} :: arrow(str, [], {}).\n", r(w));
         o += &format!(
             "$de.key_{w}(S) := case({}, [[V] => {}, [E] => {}]).\n",
-            app(&format!("ref({J}.de.key_number)"), &["S".into(), s(name), int(lo), int(hi)]),
+            match w {
+                "u128" | "i128" => app(&format!("ref({J}.de.key_number128)"), &["S".into(), format!("lit(bool({}))", w == "i128"), int(lo), int(hi)]),
+                _ => app(&format!("ref({J}.de.key_number)"), &["S".into(), s(name), int(lo), int(hi)]),
+            },
             ok(w, &conv),
             err(w, "E")
         );

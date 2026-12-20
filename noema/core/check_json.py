@@ -74,6 +74,11 @@ FROM_STR = [
      'ok {"w":1.2345678901234567e+23,"x":-1e-300,"y":5e-324,"z":1.7976931348623157e+308}'),
     ("[1e400]", "err number out of range at line 1 column 6"),
     ("[0.30000000000000004, 3.0, 1E2]", "ok [0.30000000000000004,3.0,100.0]"),
+    # Escaping and nesting (the text is written as bytes; serde_json escapes only `"`, `\` and bytes
+    # below 0x20, so U+007F and multi-byte characters stay as they are).
+    (r'["q\"b\\s/\b\f\n\r\t\u0001\u001f' + "\x7f é😀" + r'", {}, [], {"k\t\"":[1,{},[[]]],"":""}]',
+     r'ok ["q\"b\\s/\b\f\n\r\t\u0001\u001f' + "\x7f é😀" + r'",{},[],{"":"","k\t\"":[1,{},[[]]]}]'),
+    (r'{"\u0000":"\u000b\u001e"}', r'ok {"\u0000":"\u000b\u001e"}'),
 ]
 JT = "adt(strata.types.Json, [])"
 for i, (text, want) in enumerate(FROM_STR):

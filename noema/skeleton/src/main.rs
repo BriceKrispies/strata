@@ -61,6 +61,9 @@ struct Args {
     rewrite_into: Option<PathBuf>,
     /// The crate's `.nl` files (which definitions are filled and reach no hole).
     nl_dir: Option<PathBuf>,
+    /// `--pre-swap-rev REV`: the revision whose source of the crate is read, for a crate the swap
+    /// has rewritten (see `swapped_crate`).
+    pre_swap_rev: Option<String>,
 }
 
 /// `strata-nl-skeleton --remove-items FILE LINE..`: removes from FILE, in place, the items whose name
@@ -92,6 +95,7 @@ fn parse_args() -> Args {
     let mut with_modules = Vec::new();
     let mut with_crates = Vec::new();
     let (mut bridge_plan, mut bridge_generate, mut emitted, mut bridge_rs, mut rewrite_into, mut nl_dir) = (None, None, None, None, None, None);
+    let mut pre_swap_rev = None;
     let mut it = std::env::args().skip(1);
     while let Some(a) = it.next() {
         let mut val = || it.next().unwrap_or_else(|| die(&format!("{a} needs a value")));
@@ -108,6 +112,7 @@ fn parse_args() -> Args {
             "--bridge-rs" => bridge_rs = Some(PathBuf::from(val())),
             "--rewrite-into" => rewrite_into = Some(PathBuf::from(val())),
             "--nl-dir" => nl_dir = Some(PathBuf::from(val())),
+            "--pre-swap-rev" => pre_swap_rev = Some(val()),
             "--with-module" => {
                 let v = val();
                 let (path, file) = v.split_once('=').unwrap_or_else(|| die("--with-module takes CRATE::MODULE=FILE[@DEPENDENCY]"));
@@ -151,7 +156,98 @@ fn parse_args() -> Args {
         bridge_rs,
         rewrite_into,
         nl_dir,
+        pre_swap_rev,
     }
+}
+
+/// A crate the swap has rewritten (`noema/core/swap.py`: it holds `src/nm_bridge.rs`) is no longer
+/// the source of its translation: the swapped functions' bodies call the Noema emission, and the
+/// items only they used are deleted (`ledger::Reach` and its Debug printer went that way). Its `.nl`
+/// files are the source of the swapped functions from then on. So the generator refuses, by name, to
+/// read a swapped crate, except
+///
+/// - in the bridge modes (`--bridge-plan`, `--bridge-generate`), which `swap.py` runs on the swapped
+///   crate by design (the swap reads its own output, so `--check` and a re-swap are idempotent), and
+/// - with `--pre-swap-rev REV`: the crate's source at REV (a revision before the swap, read with
+///   `git archive` into a temporary directory, its sibling crates linked beside it) is read instead.
+///   Rust changed after REV is not seen; `noema/core/<crate>/pre-swap-rev` names the revision.
+///
+/// Returns the directory to read the crate from, and the temporary directory to remove.
+fn swapped_crate(args: &mut Args) -> Result<Option<PathBuf>, String> {
+    if !args.crate_dir.join("src/nm_bridge.rs").exists() {
+        if args.pre_swap_rev.is_some() {
+            return Err(format!("--pre-swap-rev: {} is not swapped (it has no src/nm_bridge.rs); read it as it is", args.crate_dir.display()));
+        }
+        return Ok(None);
+    }
+    if args.bridge_plan.is_some() || args.bridge_generate.is_some() {
+        return Ok(None);
+    }
+    if args.instrument.is_some() {
+        return Err(format!(
+            "{} is swapped (it holds src/nm_bridge.rs): its swapped functions have no Rust body to record; their agreement evidence is what was recorded before the swap",
+            args.crate_dir.display()
+        ));
+    }
+    let Some(rev) = args.pre_swap_rev.clone() else {
+        return Err(format!(
+            "{} is swapped (it holds src/nm_bridge.rs): its Rust is partly the Noema emission and no longer the source of its translation, \
+             so a skeleton read from it would be wrong (items the swap deleted would vanish). Change a swapped function in its .nl and re-run \
+             noema/core/swap.py; to regenerate the skeleton's whole modules, read the source before the swap: --pre-swap-rev REV \
+             (noema/core/<crate>/pre-swap-rev names it)",
+            args.crate_dir.display()
+        ));
+    };
+    let git = |dir: &Path, a: &[&str]| -> Vec<u8> {
+        let out = std::process::Command::new("git").arg("-C").arg(dir).args(a).output().unwrap_or_else(|e| die(&format!("git: {e}")));
+        if !out.status.success() {
+            die(&format!("git {}: {}", a.join(" "), String::from_utf8_lossy(&out.stderr).trim()));
+        }
+        out.stdout
+    };
+    let crate_abs = fs::canonicalize(&args.crate_dir).unwrap_or_else(|e| die(&format!("{}: {e}", args.crate_dir.display())));
+    let top = PathBuf::from(String::from_utf8_lossy(&git(&crate_abs, &["rev-parse", "--show-toplevel"])).trim().to_string());
+    let rel = crate_abs.strip_prefix(&top).unwrap_or_else(|_| die("the crate is outside its repository")).to_path_buf();
+    let tmp = std::env::temp_dir().join(format!("strata-nl-skeleton-pre-swap-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&tmp);
+    fs::create_dir_all(&tmp).unwrap();
+    let tar = git(&top, &["archive", "--format=tar", &rev, "--", &rel.to_string_lossy()]);
+    let mut child = std::process::Command::new("tar")
+        .arg("-x")
+        .arg("-C")
+        .arg(&tmp)
+        .stdin(std::process::Stdio::piped())
+        .spawn()
+        .unwrap_or_else(|e| die(&format!("tar: {e}")));
+    {
+        use std::io::Write as _;
+        child.stdin.take().unwrap().write_all(&tar).unwrap();
+    }
+    if !child.wait().map(|s| s.success()).unwrap_or(false) {
+        die("tar could not unpack the pre-swap source");
+    }
+    let pre = tmp.join(&rel);
+    if pre.join("src/nm_bridge.rs").exists() {
+        die(&format!("--pre-swap-rev {rev}: the crate is already swapped at that revision (it holds src/nm_bridge.rs); name a revision before the swap"));
+    }
+    // The crate's siblings (`../model-core`), as they are now, beside the pre-swap copy.
+    let (parent, pre_parent) = (crate_abs.parent().unwrap().to_path_buf(), pre.parent().unwrap().to_path_buf());
+    for e in fs::read_dir(&parent).unwrap().flatten() {
+        if e.path() != crate_abs {
+            #[cfg(unix)]
+            std::os::unix::fs::symlink(e.path(), pre_parent.join(e.file_name())).unwrap();
+        }
+    }
+    // A module read from a sibling (`--with-module ..=crates/model-core/..`) is read through the copy's parent,
+    // so its label stays the same.
+    let given_parent = args.crate_dir.parent().map(Path::to_path_buf).unwrap_or_default();
+    for (_, file, _) in args.with_modules.iter_mut() {
+        if let Ok(r) = file.strip_prefix(&given_parent).map(Path::to_path_buf).or_else(|_| fs::canonicalize(&*file).map_err(|_| ()).and_then(|f| f.strip_prefix(&parent).map(Path::to_path_buf).map_err(|_| ()))) {
+            *file = pre_parent.join(r);
+        }
+    }
+    args.crate_dir = pre;
+    Ok(Some(tmp))
 }
 
 pub(crate) fn die(msg: &str) -> ! {
@@ -1315,6 +1411,11 @@ struct Def {
     public: bool,
     /// A method of a trait impl.
     trait_impl: bool,
+    /// A method of an impl of a trait the crate itself declares (an extension trait: implemented
+    /// once, called through the trait only by the crate's own Rust and by callers outside the crate).
+    /// A trait declared elsewhere (`Ord`, `Display`, the rule language's `Env`) is called by Rust the
+    /// call graph does not read: std's collections and formatting, another crate's evaluator.
+    trait_own: bool,
 }
 
 fn rust_param_tys(sig: &syn::Signature) -> Vec<String> {
@@ -1667,6 +1768,7 @@ fn lens_put(d: &Def, l: &Lens) -> Def {
         self_rust: None,
         public: false,
         trait_impl: false,
+        trait_own: false,
     }
 }
 
@@ -2167,6 +2269,12 @@ fn loops_note(ls: &[LoopInfo]) -> String {
 #[derive(Default)]
 struct Calls {
     paths: BTreeSet<Vec<String>>,
+    /// The paths in callee position (`f(..)`).
+    callees: BTreeSet<Vec<String>>,
+    /// The names the body binds (`let`, `match`, closure and `for` patterns): a one-segment path of
+    /// such a name, other than a callee, reads the local, not a function or constant of that name.
+    /// (Scope is ignored: a name bound anywhere in the body counts as a local throughout.)
+    locals: BTreeSet<String>,
     /// Method calls: the receiver when it is a plain variable or `self`, and the method name.
     methods: BTreeSet<(Option<String>, String)>,
 }
@@ -2194,9 +2302,15 @@ fn format_captures(s: &str) -> Vec<String> {
 impl<'ast> Visit<'ast> for Calls {
     fn visit_expr_call(&mut self, e: &'ast syn::ExprCall) {
         if let syn::Expr::Path(p) = &*e.func {
-            self.paths.insert(p.path.segments.iter().map(|s| s.ident.to_string()).collect());
+            let path: Vec<String> = p.path.segments.iter().map(|s| s.ident.to_string()).collect();
+            self.paths.insert(path.clone());
+            self.callees.insert(path);
         }
         syn::visit::visit_expr_call(self, e);
+    }
+    fn visit_pat_ident(&mut self, p: &'ast syn::PatIdent) {
+        self.locals.insert(p.ident.to_string());
+        syn::visit::visit_pat_ident(self, p);
     }
     fn visit_expr_method_call(&mut self, e: &'ast syn::ExprMethodCall) {
         let mut recv = &*e.receiver;
@@ -2310,7 +2424,17 @@ fn main() {
     if std::env::args().nth(1).as_deref() == Some("--remove-items") {
         remove_items_main(std::env::args().skip(2));
     }
-    let args = parse_args();
+    let mut args = parse_args();
+    // The pre-swap copy is removed when main returns.
+    struct Remove(Option<PathBuf>);
+    impl Drop for Remove {
+        fn drop(&mut self) {
+            if let Some(d) = &self.0 {
+                let _ = fs::remove_dir_all(d);
+            }
+        }
+    }
+    let _pre_swap = Remove(swapped_crate(&mut args).unwrap_or_else(|e| die(&e)));
     let spec = load_spec(&args.spec_dir);
     let mut modules = load_crate(&args.crate_dir);
     // Modules of other crates the crate calls into, read as local modules (rule extern-module). A type
@@ -2634,6 +2758,7 @@ fn main() {
                             self_rust: None,
                             public: matches!(f.vis, syn::Visibility::Public(_)),
                             trait_impl: false,
+                            trait_own: false,
                           });
                           if let Some(l) = lens {
                               let put = lens_put(defs.last().unwrap(), &l);
@@ -2688,6 +2813,7 @@ fn main() {
                             self_rust: None,
                             public: false,
                             trait_impl: false,
+                            trait_own: false,
                         });
                     }
                     Err(r) => push_refusal(&m.file, line_of(ident), id, kind, r),
@@ -2777,7 +2903,17 @@ fn main() {
                     _ => None,
                 };
                 // Methods: the impl's own, plus an extension trait's default methods it does not override.
-                let mut methods: Vec<(syn::Signature, Option<syn::Block>, Vec<syn::Attribute>)> = Vec::new();
+                // Whether the crate declares the trait (an extension trait of one of its own modules).
+                let trait_own = trait_name.as_deref().and_then(|t| ext.get(t)).is_some_and(|(module, _)| {
+                    modules.iter().any(|md| &md.rust_path == module && !md.file.starts_with("../") && !md.rust_path.starts_with("model_core"))
+                });
+                // The file a default method's body is written in: the trait's, not the impl's.
+                let trait_file = trait_name
+                    .as_deref()
+                    .and_then(|t| ext.get(t))
+                    .and_then(|(module, _)| modules.iter().find(|md| &md.rust_path == module))
+                    .map(|md| md.file.clone());
+                let mut methods: Vec<(syn::Signature, Option<syn::Block>, Vec<syn::Attribute>, Option<String>)> = Vec::new();
                 let mut public_methods: BTreeSet<String> = BTreeSet::new();
                 for ii in &imp.items {
                     match ii {
@@ -2785,7 +2921,7 @@ fn main() {
                             if matches!(f.vis, syn::Visibility::Public(_)) {
                                 public_methods.insert(f.sig.ident.to_string());
                             }
-                            methods.push((f.sig.clone(), Some(f.block.clone()), f.attrs.clone()))
+                            methods.push((f.sig.clone(), Some(f.block.clone()), f.attrs.clone(), None))
                         }
                         syn::ImplItem::Const(c) => push_refusal(
                             &m.file,
@@ -2815,14 +2951,14 @@ fn main() {
                             if let syn::TraitItem::Fn(tf) = ti {
                                 if let Some(b) = &tf.default {
                                     if !have.contains(&tf.sig.ident.to_string()) {
-                                        methods.push((tf.sig.clone(), Some(b.clone()), tf.attrs.clone()));
+                                        methods.push((tf.sig.clone(), Some(b.clone()), tf.attrs.clone(), trait_file.clone()));
                                     }
                                 }
                             }
                         }
                     }
                 }
-                for (sig, block, attrs) in methods {
+                for (sig, block, attrs, default_file) in methods {
                     let mname = sig.ident.to_string();
                     let id = match &trait_tag {
                         Some(tag) => format!("{mid}.{self_name}.{tag}.{mname}"),
@@ -2850,7 +2986,7 @@ fn main() {
                             defs.push(Def {
                                 id,
                                 module: m.rust_path.clone(),
-                                file: m.file.clone(),
+                                file: default_file.unwrap_or_else(|| m.file.clone()),
                                 line: line_of(&sig.ident),
                                 end_line: block.as_ref().map(end_line_of).unwrap_or_else(|| line_of(&sig.ident)),
                                 rust: format!("{}::{}::{}", m.rust_path, self_name, mname),
@@ -2867,6 +3003,7 @@ fn main() {
                                 rust_param_tys: rust_param_tys(&sig),
                                 public: public_methods.contains(&sig.ident.to_string()) || trait_name.is_some(),
                                 trait_impl: trait_name.is_some(),
+                                trait_own: trait_own && record_id.is_none(),
                                 sig: Some(sig.clone()),
                                 self_rust: Some((*imp.self_ty).clone()),
                             });
@@ -2963,6 +3100,12 @@ fn main() {
         let mut out = BTreeSet::new();
         for p in &calls.paths {
             let last = p.last().unwrap();
+            // A local (or parameter) of that name read as a value: not an edge. Found by the
+            // trait swap: `let mut needs = ..` in search::decide_loaded linked transition::needs,
+            // and a `problems` binding in RenderError's Display linked every `problems` function.
+            if p.len() == 1 && (calls.locals.contains(last) || d.rust_params.contains(last)) && !calls.callees.contains(p) {
+                continue;
+            }
             if p.len() >= 2 {
                 let owner = &p[p.len() - 2];
                 let owner = if owner == "Self" { d.owner.clone().unwrap_or_default() } else { owner.clone() };
@@ -3539,7 +3682,15 @@ fn run_bridge(args: &Args, defs: &[Def], edges: &[Vec<usize>], modules: &[Module
     planted_files.sort();
     let planted_texts: Vec<(String, String)> =
         planted_files.iter().map(|f| (f.display().to_string(), fs::read_to_string(f).unwrap_or_default())).collect();
-    let planted = bridge::planted_defs(&crate_texts, &planted_texts).unwrap_or_else(|e| die(&format!("planted definitions refused:\n{e}")));
+    // Each planted definition's switch, as typed data (never a doc note, WG-7255).
+    let switches: BTreeMap<String, String> = match fs::read_to_string(nl_dir.join("planted/switches.json")) {
+        Ok(text) => {
+            let v: serde_json::Value = serde_json::from_str(&text).unwrap_or_else(|e| die(&format!("planted/switches.json: {e}")));
+            v["switches"].as_object().unwrap_or_else(|| die("planted/switches.json: no object `switches`")).iter().map(|(k, v)| (k.clone(), v.as_str().unwrap_or_default().to_string())).collect()
+        }
+        Err(_) => BTreeMap::new(),
+    };
+    let planted = bridge::planted_defs(&crate_texts, &planted_texts, &switches).unwrap_or_else(|e| die(&format!("planted definitions refused:\n{e}")));
     // STOPGAP: functions held in Rust though they could swap, each with the flaw it would expose
     // (`<nl-dir>/held.json`; docs/design/noema-swap-in.md).
     let held: BTreeMap<String, String> = match fs::read_to_string(nl_dir.join("held.json")) {
@@ -3551,7 +3702,7 @@ fn run_bridge(args: &Args, defs: &[Def], edges: &[Vec<usize>], modules: &[Module
     };
     if let Some(out) = &args.bridge_plan {
         let plan = bridge::plan(&bridge::PlanInput { defs, edges, prefix: &args.prefix, nl: &nl, rust: &rust, aliases: &aliases, nl_texts: &crate_texts, planted: &planted, held: &held })
-            .unwrap_or_else(|e| die(&format!("planted definitions refused:\n{e}")));
+            .unwrap_or_else(|e| die(&format!("bridge plan refused:\n{e}")));
         fs::write(out, serde_json::to_string_pretty(&plan).unwrap() + "\n").unwrap();
         eprintln!("bridge plan: {} exports, {} public functions stay Rust", plan.exports.len(), plan.kept.len());
     }
@@ -3649,6 +3800,7 @@ mod tests {
             self_rust: None,
             public: true,
             trait_impl: false,
+            trait_own: false,
         }
     }
 
@@ -3734,6 +3886,7 @@ mod loop_tests {
             self_rust: None,
             public: true,
             trait_impl: false,
+            trait_own: false,
             id: "m.f".into(),
             module: "m".into(),
             file: "m.rs".into(),
@@ -3834,5 +3987,63 @@ mod record_trait_tests {
     fn labels_fold_a_path_into_another_crate() {
         assert_eq!(lbl("crates/kernel/", "../model-core/src/tenant_rule_language.rs"), "crates/model-core/src/tenant_rule_language.rs");
         assert_eq!(lbl("crates/kernel/", "src/expr.rs"), "crates/kernel/src/expr.rs");
+    }
+}
+
+#[cfg(test)]
+mod swap_tests {
+    use super::*;
+
+    fn args_for(dir: &Path) -> Args {
+        Args {
+            crate_dir: dir.to_path_buf(),
+            spec_dir: PathBuf::new(),
+            prefix: "strata.kernel".into(),
+            out: PathBuf::new(),
+            crate_label: "crates/kernel".into(),
+            instrument: None,
+            with_modules: vec![],
+            with_crates: vec![],
+            bridge_plan: None,
+            bridge_generate: None,
+            emitted: None,
+            bridge_rs: None,
+            rewrite_into: None,
+            nl_dir: None,
+            pre_swap_rev: None,
+        }
+    }
+
+    #[test]
+    fn a_swapped_crate_is_refused_by_name_outside_the_bridge_modes() {
+        let dir = std::env::temp_dir().join(format!("skel-swapped-{}", std::process::id()));
+        fs::create_dir_all(dir.join("src")).unwrap();
+        // Not swapped: read as it is; a pre-swap revision is refused (nothing to read around).
+        let mut a = args_for(&dir);
+        assert_eq!(swapped_crate(&mut a), Ok(None));
+        a.pre_swap_rev = Some("HEAD".into());
+        assert!(swapped_crate(&mut a).unwrap_err().contains("is not swapped"));
+        fs::write(dir.join("src/nm_bridge.rs"), "").unwrap();
+        let mut a = args_for(&dir);
+        let e = swapped_crate(&mut a).unwrap_err();
+        assert!(e.contains("is swapped") && e.contains("--pre-swap-rev"), "{e}");
+        a.instrument = Some(PathBuf::from("x"));
+        assert!(swapped_crate(&mut a).unwrap_err().contains("no Rust body to record"));
+        // The bridge modes read the swapped crate by design.
+        let mut a = args_for(&dir);
+        a.bridge_plan = Some(PathBuf::from("plan.json"));
+        assert_eq!(swapped_crate(&mut a), Ok(None));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_local_binding_is_not_a_function_read() {
+        let block: syn::Block = syn::parse_str("{ let mut needs = vec![]; load(&needs); for problems in x { write!(f, \"{}\", problems.join(\";\")); } needs.push(1); helper(needs) }").unwrap();
+        let mut c = Calls::default();
+        c.visit_block(&block);
+        assert!(c.locals.contains("needs") && c.locals.contains("problems"));
+        assert!(c.paths.contains(&vec!["needs".to_string()]));
+        assert!(!c.callees.contains(&vec!["needs".to_string()]));
+        assert!(c.callees.contains(&vec!["load".to_string()]) && c.callees.contains(&vec!["helper".to_string()]));
     }
 }

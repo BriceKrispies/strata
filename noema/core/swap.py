@@ -164,7 +164,7 @@ def build(crate, nl, emit, scratch):
     return plan, emitted, bridge, rewritten
 
 
-def cargo_warnings(package):
+def cargo_warnings(package, allow_stale=False):
     """The compiler's warnings for the package's own sources, as JSON diagnostics."""
     r = subprocess.run(["cargo", "check", "-p", package, "--all-targets", "--message-format=json"], cwd=STRATA, capture_output=True, text=True)
     out = []
@@ -176,11 +176,18 @@ def cargo_warnings(package):
         if m.get("reason") != "compiler-message":
             continue
         d = m["message"]
-        if d["level"] == "error":
+        if d["level"] == "error" and not (stale_import(d) and allow_stale):
             sys.exit(f"swap: the swapped crate does not compile:\n{d['rendered']}")
-        if d["level"] == "warning" and d.get("spans"):
+        if d["level"] in ("warning", "error") and d.get("spans"):
             out.append(d)
     return r, out
+
+
+def stale_import(d):
+    """An import of a crate item that the last round removed (E0432): rustc's dead-code lint is
+    transitive, so an item used only by a dead item goes in the same round as it, and the `use` that
+    named it for the dead item is left naming nothing."""
+    return (d.get("code") or {}).get("code") == "E0432" and "unresolved import `crate::" in d["message"]
 
 
 def unused_name(path, span):
@@ -203,9 +210,10 @@ def clean(crate, skel):
     """Removes what the swap left unused until `cargo check` of the crate warns about nothing."""
     crate_dir = STRATA / CRATES[crate][0]
     package = "strata-" + crate
-    for _ in range(20):
-        r, warnings = cargo_warnings(package)
-        if r.returncode != 0:
+    removed = False
+    for _ in range(40):
+        r, warnings = cargo_warnings(package, allow_stale=removed)
+        if r.returncode != 0 and not any(stale_import(d) for d in warnings):
             sys.exit(f"swap: cargo check failed:\n{r.stderr[-4000:]}")
         dead, edits, other = {}, {}, []
         seen = set()
@@ -216,15 +224,28 @@ def clean(crate, skel):
             if key in seen:
                 continue
             seen.add(key)
-            if code == "dead_code" and d["message"].split(" ")[0] in ("function", "method", "constant", "static", "struct", "enum", "type", "associated") \
-                    and ("never used" in d["message"] or "never constructed" in d["message"]):
+            # Items, one or several in a message ("methods `a` and `b` are never used", "multiple
+            # methods are never used"), and named fields never read (removed with their initializers).
+            words = d["message"].split(" ")
+            kinds = ("function", "method", "constant", "static", "struct", "enum", "type", "associated", "multiple", "field")
+            if code == "dead_code" and words[0].rstrip("s") in kinds \
+                    and ("never used" in d["message"] or "never constructed" in d["message"] or (words[0].startswith("field") and "never read" in d["message"])):
                 for s in primary:
                     dead.setdefault(s["file_name"], set()).add(s["line_start"])
-            elif code == "unused_imports":
+            elif stale_import(d):
+                # The name goes from its `use`, as an unused import's does.
+                for s in primary:
+                    s2 = unused_name(STRATA / s["file_name"], s)
+                    edits.setdefault(s2["file_name"], set()).add((s2["byte_start"], s2["byte_end"], s2["suggested_replacement"]))
+            elif code in ("unused_imports", "unused_mut"):
+                # unused_mut: a by-value parameter the Rust body changed, which the swapped body
+                # passes on unchanged (`fn with(mut self, ..)`); the binding's `mut` goes.
                 fixes = [s for c in d.get("children", []) for s in c.get("spans", []) if s.get("suggested_replacement") is not None]
-                if not fixes:
+                if not fixes and code == "unused_imports":
                     # No suggestion: drop the name with its separating comma, or the whole `use` line.
                     fixes = [unused_name(STRATA / s["file_name"], s) for s in primary]
+                if not fixes:
+                    other.append(d["rendered"])
                 for s in fixes:
                     edits.setdefault(s["file_name"], set()).add((s["byte_start"], s["byte_end"], s["suggested_replacement"]))
             else:
@@ -234,8 +255,10 @@ def clean(crate, skel):
         if not dead and not edits:
             return
         # One kind of edit a round: a removal shifts the lines and bytes the other kind was given at.
-        if dead:
-            edits = {}
+        # The `use` edits first: an unused import of a dead item must go before the item does, or the
+        # crate no longer compiles (`use crate::query_plan::filter_access` once filter_access went).
+        if edits:
+            dead = {}
         for f, spans in edits.items():
             p = STRATA / f
             b = p.read_bytes()
@@ -249,8 +272,9 @@ def clean(crate, skel):
             p.write_bytes(b)
         for f, lines in dead.items():
             run([skel, "--remove-items", STRATA / f, *sorted(lines)])
+            removed = True
         rustfmt(sorted({STRATA / f for f in list(dead) + list(edits)}))
-    sys.exit("swap: unused items remain after 20 rounds")
+    sys.exit("swap: unused items remain after 40 rounds")
 
 
 def main(argv=None):

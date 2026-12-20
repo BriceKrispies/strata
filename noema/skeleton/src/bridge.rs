@@ -729,25 +729,20 @@ pub fn nl_def_types(texts: &[String]) -> BTreeMap<String, String> {
 }
 
 /// The planted definitions of `planted` (file name, text), checked against the crate's texts: each
-/// replaces a definition of the crate with the same type, and names its switch. Refuses by name.
-pub fn planted_defs(crate_texts: &[String], planted: &[(String, String)]) -> Result<Vec<PlantedDef>, String> {
+/// replaces a definition of the crate with the same type, and has a switch in `switches` (typed
+/// data, `<nl-dir>/planted/switches.json`: definition -> the crate's `fn() -> bool`; never read from
+/// a doc note, WG-7255). Refuses by name.
+pub fn planted_defs(crate_texts: &[String], planted: &[(String, String)], switches: &BTreeMap<String, String>) -> Result<Vec<PlantedDef>, String> {
     let originals = nl_def_types(crate_texts);
     let mut out = vec![];
     let mut problems = vec![];
+    let mut defined: BTreeSet<String> = BTreeSet::new();
     for (file, text) in planted {
         let types = nl_def_types(std::slice::from_ref(text));
-        let mut module = String::new();
-        let mut switches: BTreeMap<String, String> = BTreeMap::new();
+        defined.extend(types.keys().cloned());
         for line in text.lines() {
-            if let Some(m) = line.strip_prefix("module ") {
-                module = m.trim().trim_end_matches('.').to_string();
-            } else if line.starts_with("type ") || line.starts_with("derive ") {
+            if line.starts_with("type ") || line.starts_with("derive ") {
                 problems.push(format!("{file}: a planted file replaces definitions only, not types: `{line}`"));
-            } else if let Some((name, note)) = line.strip_prefix("note $").and_then(|r| r.split_once(" :: doc(\"")) {
-                if let Some(rest) = note.strip_prefix("planted switch ") {
-                    let switch: String = rest.chars().take_while(|c| c.is_alphanumeric() || *c == '_' || *c == ':').collect();
-                    switches.insert(format!("{module}.{name}"), switch);
-                }
             }
         }
         for (id, ty) in &types {
@@ -756,13 +751,13 @@ pub fn planted_defs(crate_texts: &[String], planted: &[(String, String)]) -> Res
                 Some(orig) if orig != ty => problems.push(format!("{file}: the planted definition {id} has type {ty}, but the definition it replaces has type {orig}")),
                 Some(_) => match switches.get(id) {
                     Some(sw) if !sw.is_empty() => out.push(PlantedDef { id: id.clone(), switch: sw.clone(), file: file.clone() }),
-                    _ => problems.push(format!("{file}: the planted definition {id} names no switch: its doc note must begin `planted switch <the crate's fn() -> bool> --`")),
+                    _ => problems.push(format!("{file}: the planted definition {id} names no switch: give it one in planted/switches.json (definition -> the crate's fn() -> bool)")),
                 },
             }
         }
-        for id in switches.keys().filter(|id| !types.contains_key(*id)) {
-            problems.push(format!("{file}: a planted note names {id}, which the file does not define"));
-        }
+    }
+    for id in switches.keys().filter(|id| !defined.contains(*id)) {
+        problems.push(format!("planted/switches.json names {id}, which no planted file defines"));
     }
     out.sort();
     for w in out.windows(2) {
@@ -807,6 +802,11 @@ fn sig_problem(p: &Pairing, d: &Def) -> Result<(), (String, String)> {
         }
         t.clone()
     };
+    // A function of no arguments takes `unit` in Noema (the skeleton adds it when writing the def).
+    let unit_only = d.params.is_empty() || (d.params.len() == 1 && parse_nl(&d.params[0].1, "").ok() == Some(Nl::Name("unit".into())));
+    if (sig.inputs.is_empty() && !unit_only) || (!sig.inputs.is_empty() && d.params.len() != sig.inputs.len()) {
+        return Err(cls("signature", "parameter count".into()));
+    }
     let mut threaded = vec![];
     for (k, input) in sig.inputs.iter().enumerate() {
         let nty = &d.params.get(k).ok_or(cls("signature", "parameter count".into()))?.1;
@@ -941,8 +941,13 @@ pub fn plan(inp: &PlanInput) -> Result<Plan, String> {
             continue;
         }
         let verdict: Result<(), (String, String)> = (|| {
-            if d.trait_impl {
-                return Err(("trait-impl".into(), "a trait's method (called through the trait)".into()));
+            // A method of a trait the crate declares (an extension trait) is swapped like a free
+            // function: the crate's own calls of it are edges of the call graph, so rule
+            // boundary-at-the-edge sees them. A trait declared elsewhere is called by Rust the graph
+            // does not read (std's collections and formatting, another crate's evaluator through
+            // `dyn`), each call a crossing the rule cannot see: it stays Rust.
+            if d.trait_impl && !d.trait_own {
+                return Err(("foreign-trait".into(), "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it".into()));
             }
             if !refs.contains_key(&d.id) {
                 return Err(("no-definition".into(), "no Noema definition".into()));
@@ -997,11 +1002,14 @@ pub fn plan(inp: &PlanInput) -> Result<Plan, String> {
         let mut live: BTreeSet<usize> = (0..defs.len())
             .filter(|i| !swap.contains(i) && own(&defs[*i]) && (defs[*i].public || defs[*i].trait_impl || !(defs[*i].kind == "fn" || defs[*i].kind == "method")))
             .collect();
-        let mut stack: Vec<usize> = live.iter().copied().collect();
-        while let Some(x) = stack.pop() {
+        // Breadth first, so each function made live by a call names a shortest chain to a root.
+        let mut parent: BTreeMap<usize, usize> = BTreeMap::new();
+        let mut queue: std::collections::VecDeque<usize> = live.iter().copied().collect();
+        while let Some(x) = queue.pop_front() {
             for &y in &inp.edges[x] {
                 if !swap.contains(&y) && live.insert(y) {
-                    stack.push(y);
+                    parent.insert(y, x);
+                    queue.push_back(y);
                 }
             }
         }
@@ -1011,8 +1019,31 @@ pub fn plan(inp: &PlanInput) -> Result<Plan, String> {
         }
         for (f, g) in called {
             swap.remove(&f);
-            kept.insert(f, ("called-by-rust".into(), format!("{} stays Rust and calls it", defs[g].rust)));
+            // A private caller is used because a root reaches it: name the chain.
+            let mut chain = vec![];
+            let mut at = g;
+            while let Some(&up) = parent.get(&at) {
+                chain.push(defs[up].rust.as_str());
+                at = up;
+            }
+            let via = if chain.is_empty() { String::new() } else { format!(" (used through {})", chain.join(" <- ")) };
+            kept.insert(f, ("called-by-rust".into(), format!("{} stays Rust and calls it{via}", defs[g].rust)));
         }
+    }
+    // A function an earlier swap rewrote has no Rust body left (its body calls the emission, and the
+    // private Rust it called was removed as dead): it cannot be kept in Rust. Keeping it would leave a
+    // call of an export the emission no longer has. Refused by name: bring its Rust back from the
+    // pre-swap source first, or let it stay swapped.
+    let unswap: Vec<String> = kept
+        .iter()
+        .filter(|(i, _)| defs[**i].body.as_ref().is_some_and(|b| b.to_token_stream().to_string().contains("nm_export_")))
+        .map(|(i, (class, reason))| format!("{} ({class}: {reason})", defs[*i].rust))
+        .collect();
+    if !unswap.is_empty() {
+        return Err(format!(
+            "the plan keeps in Rust functions an earlier swap replaced, whose Rust body is gone: {}. A swap cannot be undone from the swapped crate; restore their Rust from the pre-swap source (noema/core/<crate>/pre-swap-rev) or let them stay swapped",
+            unswap.join("; ")
+        ));
     }
     let exports = swap
         .iter()
@@ -1154,10 +1185,18 @@ fn per_set(app: &str, rt: &str) -> String {
         r#"use {rt}::Big;
 
 /// Runs one call of the emitted code: its guards (fuel, depth, allocation) start afresh, as for a
-/// root call. A Noema `fail` is a panic in the caller's thread, as the Rust it replaces panicked.
+/// root call. A Noema `fail` is a panic in the caller's thread, as the Rust it replaces panicked;
+/// its payload (the failing definition and the reason, `recursion.depth`, `alloc.total`, a `fail`'s
+/// message) is panicked again as text, so the panic message says it.
 pub(crate) fn call<R>(f: impl FnOnce() -> R) -> R {{
     {app}::__nm_guard_begin(u64::MAX);
-    f()
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {{
+        Ok(r) => r,
+        Err(p) => match p.downcast::<(&'static str, String)>() {{
+            Ok(why) => panic!("Noema failure in {{}}: {{}}", why.0, why.1),
+            Err(p) => std::panic::resume_unwind(p),
+        }},
+    }}
 }}
 
 impl ToNm<Big> for usize {{
@@ -1655,6 +1694,10 @@ pub fn body(d: &Def, name: &str, planted: Option<&str>) -> String {
             }
         }
     }
+    // A function of no arguments takes `unit` in Noema (`$names(Unit) := ..`).
+    if sig.inputs.is_empty() {
+        args.push("crate::nm_bridge::to(&())".to_string());
+    }
     let has_ret = !matches!(sig.output, syn::ReturnType::Default);
     // The statements that call one emission and hand its result back: the tail of the body, or,
     // for the planted emission, a block that returns.
@@ -1731,10 +1774,22 @@ pub fn rewrite_file(text: &str, defs_by_line: &BTreeMap<usize, (&Def, String, Op
     for item in &parsed.items {
         match item {
             syn::Item::Fn(f) => visit(&f.sig, &f.block),
-            syn::Item::Impl(imp) if imp.trait_.is_none() => {
+            // Inherent methods and the methods of an impl of one of the crate's traits.
+            syn::Item::Impl(imp) => {
                 for ii in &imp.items {
                     if let syn::ImplItem::Fn(f) = ii {
                         visit(&f.sig, &f.block);
+                    }
+                }
+            }
+            // A trait's default method (an extension trait is implemented once: its default body is
+            // that impl's method).
+            syn::Item::Trait(tr) => {
+                for ti in &tr.items {
+                    if let syn::TraitItem::Fn(f) = ti {
+                        if let Some(b) = &f.default {
+                            visit(&f.sig, b);
+                        }
                     }
                 }
             }
@@ -1859,7 +1914,34 @@ mod tests {
             self_rust: None,
             public: true,
             trait_impl: false,
+            trait_own: false,
         }
+    }
+
+    #[test]
+    fn a_field_never_read_goes_with_its_initializers() {
+        let text = "struct I {\n    user: u8,\n    tag: u8,\n}\nfn f() -> I {\n    I {\n        user: 1,\n        tag: 2,\n    }\n}\nfn g() -> I {\n    I { tag: 3, user: 4 }\n}\n";
+        let out = remove_items(text, &BTreeSet::from([2])).unwrap();
+        assert_eq!(out, "struct I {\n    tag: u8,\n}\nfn f() -> I {\n    I {\n        tag: 2,\n    }\n}\nfn g() -> I {\n    I { tag: 3,  }\n}\n"); // rustfmt tidies the space
+    }
+
+    #[test]
+    fn a_function_of_no_arguments_passes_unit() {
+        let d = def_of("pub fn names() -> String { String::new() }", &["unit"], "str");
+        assert!(body(&d, "names", None).contains("nm_export_names(crate::nm_bridge::to(&()))"));
+    }
+
+    #[test]
+    fn a_trait_impl_method_and_a_default_method_are_rewritten() {
+        let text = "pub trait Ext {\n    fn a(&self) -> u8 {\n        1\n    }\n}\nimpl Ext for X {\n    fn b(&self) -> u8 {\n        2\n    }\n}\n";
+        let a = def_of("pub fn a(x: &X) -> u8 { 1 }", &["adt(strata.types.X, [])"], "u8");
+        let b = def_of("pub fn b(x: &X) -> u8 { 2 }", &["adt(strata.types.X, [])"], "u8");
+        let mut by_line = BTreeMap::new();
+        by_line.insert(2, (&a, "a".to_string(), None));
+        by_line.insert(7, (&b, "b".to_string(), None));
+        let out = rewrite_file(text, &by_line).unwrap();
+        assert!(out.contains("nm_export_a(") && out.contains("nm_export_b("), "{out}");
+        assert!(out.contains("pub trait Ext") && out.contains("impl Ext for X"));
     }
 
     #[test]
@@ -1898,18 +1980,20 @@ mod tests {
     #[test]
     fn a_planted_definition_must_replace_one_of_the_same_type_and_name_its_switch() {
         let crate_texts = vec!["module m.\ndef $a :: arrow(i64, [], i64).\n$a(T) := T.\ndef $b :: int.\n".to_string()];
-        let ok = "module m.\ndef $a :: arrow(i64, [], i64).\n$a(T) := lit(i64(0)).\nnote $a :: doc(\"planted switch crate::m::on -- the bug\").\n";
-        let p = planted_defs(&crate_texts, &[("p.nl".into(), ok.into())]).unwrap();
+        let sw = BTreeMap::from([("m.a".to_string(), "crate::m::on".to_string())]);
+        let ok = "module m.\ndef $a :: arrow(i64, [], i64).\n$a(T) := lit(i64(0)).\nnote $a :: doc(\"the bug\").\n";
+        let p = planted_defs(&crate_texts, &[("p.nl".into(), ok.into())], &sw).unwrap();
         assert_eq!(p, vec![PlantedDef { id: "m.a".into(), switch: "crate::m::on".into(), file: "p.nl".into() }]);
-        let nothing = "module m.\ndef $c :: int.\n$c(X) := X.\nnote $c :: doc(\"planted switch crate::m::on -- x\").\n";
-        let e = planted_defs(&crate_texts, &[("p.nl".into(), nothing.into())]).unwrap_err();
+        let nothing = "module m.\ndef $c :: int.\n$c(X) := X.\n";
+        let e = planted_defs(&crate_texts, &[("p.nl".into(), nothing.into())], &BTreeMap::from([("m.c".to_string(), "crate::m::on".to_string())])).unwrap_err();
         assert!(e.contains("m.c replaces nothing"), "{e}");
-        let retyped = "module m.\ndef $a :: arrow(i64, [], int).\n$a(T) := lit(int(0)).\nnote $a :: doc(\"planted switch crate::m::on -- x\").\n";
-        let e = planted_defs(&crate_texts, &[("p.nl".into(), retyped.into())]).unwrap_err();
+        let retyped = "module m.\ndef $a :: arrow(i64, [], int).\n$a(T) := lit(int(0)).\n";
+        let e = planted_defs(&crate_texts, &[("p.nl".into(), retyped.into())], &sw).unwrap_err();
         assert!(e.contains("m.a has type arrow(i64, [], int), but the definition it replaces has type arrow(i64, [], i64)"), "{e}");
-        let unswitched = "module m.\ndef $a :: arrow(i64, [], i64).\n$a(T) := T.\nnote $a :: doc(\"the bug\").\n";
-        assert!(planted_defs(&crate_texts, &[("p.nl".into(), unswitched.into())]).unwrap_err().contains("m.a names no switch"));
-        let twice = planted_defs(&crate_texts, &[("p.nl".into(), ok.into()), ("q.nl".into(), ok.into())]).unwrap_err();
+        assert!(planted_defs(&crate_texts, &[("p.nl".into(), ok.into())], &BTreeMap::new()).unwrap_err().contains("m.a names no switch"));
+        let stray = BTreeMap::from([("m.a".to_string(), "crate::m::on".to_string()), ("m.z".to_string(), "crate::m::on".to_string())]);
+        assert!(planted_defs(&crate_texts, &[("p.nl".into(), ok.into())], &stray).unwrap_err().contains("names m.z, which no planted file defines"));
+        let twice = planted_defs(&crate_texts, &[("p.nl".into(), ok.into()), ("q.nl".into(), ok.into())], &sw).unwrap_err();
         assert!(twice.contains("planted twice"), "{twice}");
     }
 
@@ -2000,13 +2084,69 @@ pub fn remove_items(text: &str, lines: &BTreeSet<usize>) -> Result<String, Strin
             }
         }
     }
+    // A named field never read (what only swapped code read): the field, and its initializer in every
+    // struct literal of the file (a private struct's literals are in its own module).
+    let mut parts: Vec<(usize, usize)> = vec![];
+    let mut dead_fields: BTreeSet<(String, String)> = BTreeSet::new();
+    for item in &parsed.items {
+        if let syn::Item::Struct(s) = item {
+            if let syn::Fields::Named(named) = &s.fields {
+                for f in &named.named {
+                    let id = f.ident.as_ref().unwrap();
+                    if lines.contains(&id.span().start().line) {
+                        found.insert(id.span().start().line);
+                        parts.push((offset(text, f.span().start()), offset(text, f.span().end())));
+                        dead_fields.insert((s.ident.to_string(), id.to_string()));
+                    }
+                }
+            }
+        }
+    }
+    if !dead_fields.is_empty() {
+        struct Inits<'a> {
+            dead: &'a BTreeSet<(String, String)>,
+            text: &'a str,
+            out: Vec<(usize, usize)>,
+        }
+        impl<'ast> syn::visit::Visit<'ast> for Inits<'_> {
+            fn visit_expr_struct(&mut self, e: &'ast syn::ExprStruct) {
+                let name = e.path.segments.last().map(|s| s.ident.to_string()).unwrap_or_default();
+                for fv in &e.fields {
+                    if let syn::Member::Named(m) = &fv.member {
+                        if self.dead.contains(&(name.clone(), m.to_string())) {
+                            self.out.push((offset(self.text, fv.span().start()), offset(self.text, fv.span().end())));
+                        }
+                    }
+                }
+                syn::visit::visit_expr_struct(self, e);
+            }
+        }
+        let mut v = Inits { dead: &dead_fields, text, out: vec![] };
+        syn::visit::Visit::visit_file(&mut v, &parsed);
+        parts.extend(v.out);
+    }
     if found.len() != lines.len() {
         let missing: Vec<&usize> = lines.difference(&found).collect();
         return Err(format!("no removable item at lines {missing:?}"));
     }
-    spans.sort();
-    let mut out = String::new();
-    let mut at = 0;
+    // A part (a field, an initializer) with its trailing comma; its whole line when nothing else is on it.
+    let mut cuts: Vec<(usize, usize)> = vec![];
+    for (a, b) in parts {
+        let mut b = b;
+        let rest = &text[b..];
+        if let Some(k) = rest.find(|c: char| !c.is_whitespace()) {
+            if rest[k..].starts_with(',') {
+                b += k + 1;
+            }
+        }
+        let ls = text[..a].rfind('\n').map(|k| k + 1).unwrap_or(0);
+        let le = text[b..].find('\n').map(|k| b + k + 1).unwrap_or(text.len());
+        if text[ls..a].trim().is_empty() && text[b..le].trim().is_empty() {
+            cuts.push((ls, le));
+        } else {
+            cuts.push((a, b));
+        }
+    }
     for (a, b) in spans {
         // From the start of the item's first line to the end of its last, and one blank line before.
         let mut a = text[..a].rfind('\n').map(|k| k + 1).unwrap_or(0);
@@ -2014,6 +2154,12 @@ pub fn remove_items(text: &str, lines: &BTreeSet<usize>) -> Result<String, Strin
             a -= 1;
         }
         let b = text[b..].find('\n').map(|k| b + k + 1).unwrap_or(text.len());
+        cuts.push((a, b));
+    }
+    cuts.sort();
+    let mut out = String::new();
+    let mut at = 0;
+    for (a, b) in cuts {
         if a < at {
             continue;
         }

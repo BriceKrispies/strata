@@ -1,0 +1,6 @@
+{
+  "comment": "Each planted definition (planted/*.nl, feature planted-bugs) and the crate's fn() -> bool that switches it on. Typed data: the skeleton never reads a doc note (WG-7255).",
+  "switches": {
+    "strata.kernel.summary.keyed_time": "crate::summary::key_bug_planted"
+  }
+}
