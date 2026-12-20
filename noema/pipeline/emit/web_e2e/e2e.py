@@ -70,7 +70,7 @@ def emit_e2e(spec, origin="http://127.0.0.1:4200", expect_fail_prefix=None, scen
         # A fixture fragment declares the step type only: the structs it names from the main
         # specification (locators, click items, cookie attributes) are declared there.
         from ..satellites import sat_load
-        types, _notes = sat_load._main_spec_types(spec.path.parent)
+        types, _facts = sat_load._main_spec_types(spec.path.parent)
     top = e2e_plan.top_of(spec, scenarios, requirement_claims(spec), types)
     try:
         generated = e2e_lower.generate_with(spec_path, top, e2e_lower.Options(origin, expect_fail_prefix))

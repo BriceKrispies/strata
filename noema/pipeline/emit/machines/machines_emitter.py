@@ -8,16 +8,19 @@ Inputs (defaults, all under `noema/spec`):
                           machine unit types for the 116 generated machines,
                           and `machine_<b>` step defs (real kernel bodies
                           for the 116, `hole(...)` for 305 model + 3 client).
-                          The doc notes on these types carry, per behaviour:
-                          state ids + initial + terminal + ignores, variable
-                          initials, event/emitted ids in order, storage /
-                          transaction / instances JSON (unit notes), and the
-                          transition list (step-def notes).
-  04-events.nl            1,360 payload types; each note carries the event
-                          id, name, description, payload field wire names,
-                          delivery and `elapsed` flag.
-  02-records.nl           storage record types (fields, key) for
-                          from_record/to_record.
+  27-behaviors.nl         the behaviors section (SpecBehavior) and, through
+                          spec_facts.behavior_views, what specc derives from
+                          it: class, unit (storage / transaction /
+                          instances), states, terminal states, ignores,
+                          variable initials, received/emitted event ids in
+                          events-section order, transitions (WG-7255).
+  04-events.nl            1,360 payload types; their events (id, name,
+                          description, payload wire names, delivery,
+                          `elapsed`) are the SpecEvent values of
+                          20-spec-sections.nl.
+  02-records.nl           storage record types (fields) for
+                          from_record/to_record; record ids and keys are the
+                          SpecRecord values of 20-spec-sections.nl.
   01-types.nl             declared types used in payload/var/record fields.
   11-scenario-instances.nl scenario routes (see dispatch_emitter.py).
   types.rs text (passed    G1a emission, parsed for the Rust shapes of
@@ -33,7 +36,7 @@ mapping is re-derived here.
 Derivation rules are documented in REPORT.md (with backend citations);
 in short, the storage conversion mirrors specc backend/machines.rs
 `storage()` (record/key/held-vars/state-field), `initial` reads the
-Vars-note initials, and `step` lowers the native kernel body: the body is
+variable initials of the typed behaviors section (`27-behaviors.nl`), and `step` lowers the native kernel body: the body is
 already a decision tree of StepResult Ok(Outcome{...}) leaves, which is
 lowered to the oracle's `Outcome::to(...).emit(...)/.set_timer(...)`
 builder (Outcome::ignore for `ignored: true` leaves) and its checked
@@ -60,6 +63,7 @@ HERE = Path(__file__).resolve().parent
 from ..type_decls import types_emitter as TE          # noqa: E402
 from ..fns import functions_emitter as FE      # noqa: E402
 from . import dispatch_emitter as DE       # noqa: E402
+from .. import spec_facts                  # noqa: E402
 
 DEFAULT_SPEC_DIR = None
 DEFAULT_TYPES_RS = None
@@ -124,26 +128,6 @@ def field_optional(ty):
     """Native fragments collapse specc's `optional` flag into option(T)
     (G1a §1.6/§2): an option type here reads as an optional field."""
     return ty[0] == "option"
-
-
-def extract_notes(text):
-    """name (leading $ stripped) -> decoded doc string, from `note` lines."""
-    out = {}
-    for line in text.splitlines():
-        if not line.startswith("note "):
-            continue
-        m = re.match(r"^note (\S+) ::", line)
-        if not m:
-            continue
-        doc = None
-        for k, v, _ln in FE.tokenize(line):
-            if k == "STRING":
-                doc = v
-                break
-        name = m.group(1)
-        key = name[1:] if name.startswith("$") else name
-        out[key] = doc
-    return out
 
 
 def parse_fe_decls(text):
@@ -226,7 +210,7 @@ class Spec:
         te_decls = {}
         for fname in ("01-types.nl", "04-events.nl", "02-records.nl",
                       "05-machines.nl"):
-            _d = TE.parse_native(texts[fname], collect_notes=False); d = _d[1]
+            _d = TE.parse_native(texts[fname]); d = _d[1]
             te_decls.update(d)
         self.te_decls = te_decls
         self.te = TE.Emitter(te_decls, use_compat=True)
@@ -244,11 +228,6 @@ class Spec:
                 ]
         self.fe_decls = fe_decls
 
-        self.notes = {}
-        for fname in ("01-types.nl", "02-records.nl", "04-events.nl",
-                      "05-machines.nl"):
-            self.notes.update(extract_notes(texts[fname]))
-
         self.payloads = self._load_payloads(texts["04-events.nl"])
         self.payload_by_name = {p["short"]: p for p in self.payloads}
         self.records = self._load_records()
@@ -258,34 +237,17 @@ class Spec:
 
     # -- payload types (04) --------------------------------------------------
     def _load_payloads(self, text):
+        """The payload types of 04-events.nl with the facts of their event
+        (the typed SpecEvent values of 20-spec-sections.nl)."""
+        events = {"".join(w[:1].upper() + w[1:] for w in e["id"].split("-")) + "Payload": e
+                  for e in spec_facts.section(self.dir, "SpecEvent")}
         _mod, raw = FE.parse_types_file(text)
         out = []
         for d in raw:
             short = d["name"]
-            note = self.notes.get(short) or ""
-            m = re.match(r"event (\S+) '(.*)':\s+(.*)$", note, re.S)
-            if not m:
-                raise RefuseM("PAYLOAD_NOTE", f"payload {short} note unparsable")
-            eid, ename, rest = m.group(1), m.group(2), m.group(3)
-            if rest.startswith("no payload fields declared"):
-                desc = ""
-                wires = []
-                idx = -2
-            else:
-                idx = rest.find(" payload fields: [")
-            if idx >= 0:
-                desc = rest[:idx].strip()
-                bm = re.search(r"payload fields: \[([^\]]*)\];", rest)
-                wires = []
-                if bm and bm.group(1).strip():
-                    for part in bm.group(1).split(";"):
-                        wires.append(part.strip().split(":")[0].strip())
-            elif idx == -2:
-                pass  # empty description, no wires (set above)
-            else:
-                idx = rest.find(" no payload fields declared")
-                desc = (rest[:idx] if idx >= 0 else rest).strip()
-                wires = []
+            ev = events.get(short)
+            if ev is None:
+                raise RefuseM("PAYLOAD_EVENT", f"payload {short} has no typed event")
             fields = [(fn_, FE.to_ty(ft, "strata.types"))
                       for _v, flds in [(d["variants"][0][0], d["variants"][0][1])]
                       for fn_, ft in flds] if d["variants"] else []
@@ -293,30 +255,30 @@ class Spec:
             te_fields = self.te_decls.get(short, [{}])[0].get("fields", []) \
                 if self.te_decls.get(short) else []
             out.append({
-                "short": short, "event_id": eid, "event_name": ename,
-                "description": desc, "fields": fields, "te_fields": te_fields,
-                "wires": wires,
-                "elapsed": bool(re.search(r"elapsed: True\b", note)),
-                "delivery": (re.search(r"delivery: ([^;]+)", note).group(1)
-                             if re.search(r"delivery: ([^;]+)", note) else None),
+                "short": short, "event_id": ev["id"], "event_name": ev["name"],
+                "description": ev.get("description") or "", "fields": fields,
+                "te_fields": te_fields,
+                "wires": [p["name"] for p in ev.get("payload") or []],
+                "elapsed": bool(ev.get("elapsed")),
+                "delivery": ev.get("delivery"),
             })
         return out
 
     # -- records (02) ---------------------------------------------------------
     def _load_records(self):
         out = {}
+        records = {"".join(w[:1].upper() + w[1:] for w in r["id"].split("-")): r
+                   for r in spec_facts.section(self.dir, "SpecRecord")}
         _mod, raw = FE.parse_types_file(self.texts["02-records.nl"])
         for d in raw:
             short = d["name"]
-            # <Record>Key companion decls carry no record note and are
-            # skipped by the note regex below (a record whose own name
-            # ends in "Key", e.g. RecSubjectKey, is not skipped).
-            note = self.notes.get(short) or ""
-            m = re.search(r"record (\S+) \(", note)
-            if not m:
+            # <Record>Key companion decls are no record of the section and
+            # are skipped (a record whose own name ends in "Key", e.g.
+            # RecSubjectKey, is a record).
+            rec = records.get(short)
+            if rec is None:
                 continue
-            km = re.search(r"key \[([^\]]*)\]", note)
-            keys = [k.strip() for k in km.group(1).split(",")] if km else []
+            keys = list(rec.get("key") or [])
             te_variants = self.te_decls.get(short, [])
             te_fields = te_variants[0]["fields"] if te_variants else []
             fields = []
@@ -328,7 +290,7 @@ class Spec:
                     "te_ty": te_fields[i]["type"] if i < len(te_fields) else None,
                     "spec_name": "-".join(TE.words(fn_)),
                 })
-            out[short] = {"short": short, "id": m.group(1), "keys": keys,
+            out[short] = {"short": short, "id": rec["id"], "keys": keys,
                           "fields": fields}
         return out
 
@@ -340,48 +302,6 @@ class Spec:
         return None
 
     # -- behaviours (05) ------------------------------------------------------
-    def _parse_vars_note(self, note):
-        """{var_name: initial_value} from a Vars doc note (REPORT §2.2)."""
-        if note is None:
-            return {}
-        if "empty Vars struct" in note:
-            return {}
-        out = {}
-        for m in re.finditer(
-                r'(\w+) \([^()]*initial ("(?:[^"\\]|\\.)*"|[^\s,()]+)[^()]*\)'
-                r' -> field (\w+)', note):
-            var, tok = m.group(1), m.group(2)
-            if tok.startswith('"'):
-                val = json.loads(tok)
-            elif tok == "true":
-                val = True
-            elif tok == "false":
-                val = False
-            elif tok == "null":
-                val = None
-            elif re.fullmatch(r"-?\d+", tok):
-                val = int(tok)
-            else:
-                raise RefuseM("INITIAL", f"initial token {tok!r} for {var}")
-            out[var] = val
-        return out
-
-    def _parse_transitions(self, note):
-        out = []
-        if not note:
-            return out
-        for m in re.finditer(
-                r"\[(\d+)\] ([A-Za-z0-9_-]+): (\S+) -(\S+)->(\S+)"
-                r"(?: \[([^\]]*)\])?;", note):
-            bracket = m.group(6) or ""
-            out.append({
-                "n": int(m.group(1)), "id": m.group(2), "from": m.group(3),
-                "on": m.group(4), "to": m.group(5),
-                "fault_only": "faultOnly" in bracket,
-                "guard": bracket,
-            })
-        return out
-
     def _load_behaviours(self, text):
         # step defs and equations, line by line (one clause per line)
         defs = {}
@@ -411,93 +331,48 @@ class Spec:
                 prefixes.append(name[:-5])
         # declaration order = State type order in 05 (TE merged dict keeps
         # insertion order: 01, 04, 02, then 05 in file order)
+        views = {v["pascal"]: v for v in spec_facts.behavior_views(self.dir).values()}
         for P in prefixes:
-            state_note = self.notes.get(P + "State") or ""
-            bm = re.search(r"behavior (\S+)", state_note)
-            if not bm:
+            v = views.get(P)
+            if v is None:
                 continue
-            bid = bm.group(1)
-            nm = re.search(r"behavior \S+ '([^']*)'", state_note)
+            bid = v["id"]
             def_name = "strata.fn.machine_" + TE.snake(bid)
-            def_note = self.notes.get(def_name) or ""
-            cm = re.search(r"class (\S+?);", def_note)
-            cls = cm.group(1) if cm else None
-            unit_note = self.notes.get(P)
-            unit = None
-            if unit_note and "machine unit struct" in unit_note:
-                um = re.match(
-                    r"machine unit struct for behavior (\S+) class (\S+) "
-                    r"\(specc module (\S+?)::(\w+)\); NAME=([^;]+); "
-                    r"storage: (\{.*?\}); transaction: (\{.*?\}); "
-                    r"instances: (.*)$", unit_note)
-                if not um:
-                    raise RefuseM("UNIT_NOTE", f"{bid}: unit note unparsable")
-                instances_raw = um.group(8).strip()
-                unit = {
-                    "module_kind": um.group(3),     # machines|target_machines
-                    "module": um.group(4),
-                    "storage": _loads_json(um.group(6), bid),
-                    "transaction": _loads_json(um.group(7), bid),
-                    "instances": None if instances_raw == "none"
-                    else _loads_json(instances_raw, bid),
-                }
-            # states
-            im = re.search(r"initial: ([^;]+);", state_note)
-            sm = re.search(r"states: ([^;]+);", state_note) or \
-                re.search(r"states: ([^;]+)$", state_note)
-            state_ids = [s.strip() for s in sm.group(1).split(",")] if sm else []
-            tm = re.search(r"terminal: ([^;]+?)(?:;|$)", state_note)
-            terminal_ids = [s.strip() for s in tm.group(1).split(",")] if tm else []
-            ignores = {}
-            igm = re.search(r"ignores: (.*)$", state_note)
-            if igm:
-                for part in igm.group(1).split("; "):
-                    mm = re.match(r"(\S+) ignores (.+)$", part.strip())
-                    if mm:
-                        ignores[mm.group(1)] = [e.strip() for e in
-                                                  mm.group(2).split(",")]
-            state_variants = [v["name"] for v in self.te_decls.get(P + "State", [])]
-            # vars
+            state_variants = [sv["name"] for sv in self.te_decls.get(P + "State", [])]
             vars_fields = [(f["name"], te_to_fe(f["type"]), f["type"])
                            for f in (self.te_decls.get(P + "Vars", [{}])[0]
                                      .get("fields", []))] \
                 if self.te_decls.get(P + "Vars") else []
-            initials = self._parse_vars_note(self.notes.get(P + "Vars"))
-            # events / emitted
-            def _evlist(suffix):
+
+            def _evlist(suffix, ids):
                 decl = self.te_decls.get(P + suffix, [])
-                note = self.notes.get(P + suffix) or ""
-                lm = re.search(r"\(in events-section order\): (.*)$", note)
-                ids = [x.strip() for x in lm.group(1).split(",")] if lm else []
                 outv = []
-                for i, v in enumerate(decl):
+                for i, dv in enumerate(decl):
                     payload_ty = None
-                    if v["fields"]:
-                        ft = te_to_fe(v["fields"][0]["type"])
+                    if dv["fields"]:
+                        ft = te_to_fe(dv["fields"][0]["type"])
                         if ft[0] == "adt":
                             payload_ty = adt_short(ft[1])
-                    outv.append({"variant": v["name"],
+                    outv.append({"variant": dv["name"],
                                  "payload": payload_ty,
                                  "event_id": ids[i] if i < len(ids) else None})
                 return outv
             behaviours.append({
-                "id": bid, "prefix": P, "name": nm.group(1) if nm else bid,
-                "class": cls, "unit": unit,
-                "state_ids": state_ids,
+                "id": bid, "prefix": P, "name": v["name"],
+                "class": v["class"], "unit": v["unit"],
+                "state_ids": v["states"],
                 "state_variants": state_variants,
-                "initial_state_id": im.group(1).strip() if im else None,
-                "terminal_ids": terminal_ids, "ignores": ignores,
+                "initial_state_id": v["initial"],
+                "terminal_ids": v["terminal"], "ignores": v["ignores"],
                 "vars": vars_fields,           # [(name, fe_ty, te_ty)]
-                "initials": initials,
-                "received": _evlist("Event"),
-                "emitted": _evlist("Emitted"),
-                "transitions": [
-                    (t["id"], t["from"], t["on"], t["fault_only"])
-                    for t in self._parse_transitions(def_note)],
-                "transitions_full": self._parse_transitions(def_note),
+                "initials": {x["name"]: x["initial"] for x in v["variables"]},
+                "received": _evlist("Event", v["received"]),
+                "emitted": _evlist("Emitted", v["emitted"]),
+                "transitions": [(t["id"], t["from"], t["on"], t["fault_only"])
+                                for t in v["transitions"]],
                 "step": bodies.get(def_name, "MISSING"),
                 "hole": holes.get(def_name),
-                "def_note": def_note,
+                "view": v,
             })
         return behaviours
 
@@ -573,13 +448,6 @@ class Spec:
         raise RefuseM("RUST_TY", f"no Rust type for FE type {ty!r}")
 
 
-def _loads_json(s, bid):
-    try:
-        return json.loads(s)
-    except Exception as e:
-        raise RefuseM("UNIT_JSON", f"{bid}: bad JSON in unit note: {e}")
-
-
 # --------------------------------------------------------------------------
 # step renderer
 
@@ -627,7 +495,7 @@ class StoragePlan:
 
 def plan_storage(spec, b):
     """Mirrors backend machines.rs storage() (lines 1170-1462) over native
-    facts: storage JSON from the unit note, record fields from 02-records,
+    facts: storage JSON from the behavior's typed `storage`, record fields from 02-records,
     variable types/initials from 05. Raises RefuseM on the backend's
     refusal conditions (whole machine skipped, named in the census)."""
     unit = b["unit"]

@@ -954,9 +954,9 @@ type $SpecProductSection :: SpecProductSection(section: str, items: array(adt(st
 derive $SpecProductSection :: [eq, cmp].
 note $SpecProductSection :: doc("One typed section of a product file, in source order, its items as $SatJson values (the items are values of the platform section types - object-type-def, query-def, view-def, tenant-operation-def and the rest of layer_values TYPED_SECTIONS - and the G4 bundle renderer assembles them as JSON; see the report for the per-section typing follow-up).").
 
-type $SpecProduct :: SpecProduct(header: adt(strata.types.SpecProductHeader, []), sections: array(adt(strata.types.SpecProductSection, []))).
+type $SpecProduct :: SpecProduct(source: str, header: adt(strata.types.SpecProductHeader, []), sections: array(adt(strata.types.SpecProductSection, []))).
 derive $SpecProduct :: [eq, cmp].
-note $SpecProduct :: doc("One product fixture file (20 bundle-accepted fixtures): its typed header and its sections in source order.").
+note $SpecProduct :: doc("One product fixture file (20 bundle-accepted fixtures): its path under crates/spec-compiler/tests/fixtures/products (source), its typed header and its sections in source order.").
 """
 
 # Bundle-accepted product inputs: every root/bundle/hot-reload fixture except
@@ -1050,8 +1050,8 @@ def convert_products(stats):
                          "items": fitems}
         defs.append(instance_def(f"sat_product_{slug(rel[:-6])}", "SpecProduct",
                                  con("SpecProduct", "SpecProduct", [
-                                     header, arr(adt("SpecProductSection"), sections)]),
-                                 f"product fixture \"{rel}\" (typed value of SpecProduct)."))
+                                     lit_str(rel), header, arr(adt("SpecProductSection"), sections)]),
+                                 f"product fixture {rel} (typed value of SpecProduct)."))
     for i, (prod, path) in enumerate(bundle_files(product_ids)):
         defs.append(instance_def(f"sat_bundle_file_{slug(path.split('/expected/', 1)[1][:-len('.bundle.json')])}",
                                  "SpecProductBundleFile",

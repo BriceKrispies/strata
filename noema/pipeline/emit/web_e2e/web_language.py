@@ -103,18 +103,13 @@ def variant_wire_name(name, case):
     return name
 
 
-def type_meta(note):
-    """The `encoding` and `constraints` a type's doc note states."""
-    meta = {"encoding": {}, "constraints": {}}
-    if not note:
-        return meta
-    head = note.split("; name:")[0]
-    for seg in head.split("; "):
-        for k in ("encoding", "constraints"):
-            if seg.startswith(k + " "):
-                for m in re.finditer(r"(\w+)=(.*?)(?= \w+=|$)", seg[len(k) + 1:]):
-                    meta[k][m.group(1)] = m.group(2)
-    return meta
+def type_meta(facts):
+    """The `encoding` and `constraints` of a type, from its typed facts
+    (`spec_facts.type_facts`, 26-types.nl), with their values as texts."""
+    facts = facts or {}
+    return {"encoding": dict(facts.get("encoding") or {}),
+            "constraints": {k: str(v) for k, v in (facts.get("constraints") or {}).items()
+                            if v is not None}}
 
 
 class Decl:
@@ -216,9 +211,9 @@ def _operand_ref(result):
 
 
 class Plan:
-    def __init__(self, spec, notes, lang):
+    def __init__(self, spec, type_facts, lang):
         self.spec = spec
-        self.notes = notes
+        self.type_facts = type_facts
         self.lang = lang
         self._decls = {}
         self.id = lang["id"]
@@ -242,7 +237,7 @@ class Plan:
             d = self.spec.type_decl(id_)
             if d is None:
                 return None
-            self._decls[id_] = Decl(d, type_meta(self.notes.get(codetext.pascal(id_))))
+            self._decls[id_] = Decl(d, type_meta(self.type_facts.get(codetext.pascal(id_))))
         return self._decls[id_]
 
     # -- resolve ---------------------------------------------------------------------
@@ -1346,7 +1341,7 @@ class Emitter(Plan):
         return "\n\n".join(b) + "\n"
 
 
-def generate_js(spec, notes, header):
+def generate_js(spec, type_facts, header):
     """`generate_js`: the file name and text of each language's module, and the diagnostics."""
     files, out = {}, []
     for lang in spec.model["languages"]:
@@ -1357,7 +1352,7 @@ def generate_js(spec, notes, header):
                         f"the language {lang['id']} cannot name the file `{file}`: use ASCII letters, digits, - and _, and not the name of another generated module."))
             continue
         try:
-            plan = Emitter(spec, notes, lang)
+            plan = Emitter(spec, type_facts, lang)
         except Refused as r:
             out.extend(r.diagnostics)
             continue

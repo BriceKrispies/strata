@@ -1829,21 +1829,21 @@ def separate_items(text):
     return "\n".join(out)
 
 
-def generate(spec, notes, header):
+def generate(spec, type_facts, header):
     """-> ({module name: text}, [diagnostics]): the module of each language, as
     `model_core.rs` writes them (`language::emit` of every `spec.languages`)."""
     files, out = {}, []
     for lang in spec.model["languages"]:
         try:
-            files[snake(lang["id"])] = render(spec, notes, lang, header)
+            files[snake(lang["id"])] = render(spec, type_facts, lang, header)
         except wl.Refused as r:
             out.extend(r.diagnostics)
     return files, out
 
 
-def render(spec, notes, lang, header):
+def render(spec, type_facts, lang, header):
     """The text of the module of `lang` as `rust_file` writes it, before rustfmt:
     the header line, then the printed and separated tokens."""
-    plan = RustPlan(spec, notes, lang)
+    plan = RustPlan(spec, type_facts, lang)
     body = separate_items(indent_lines(wrap_return_arms(indent_lines(plan.emit()))))
     return f"{header}\n{body}\n"
