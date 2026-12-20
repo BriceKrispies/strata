@@ -32,7 +32,7 @@ $Shape.column_name(Self, Position) := (L is prim(arrLen(str), [app(ref(strata.pr
 note $Shape.column_name :: doc("rust crates/projections/src/typed.rs:133-139 typed::Shape::column_name [rules: usize-as-int] -- The SQL column name of a position: `id`, ... for the fixed ones, `c<n>` for fields.").
 
 def $Shape.hash :: arrow(adt(strata.projections.typed.Shape, []), [], str).
-$Shape.hash(Self) := app(ref(strata.kernel.canon.hash_bytes), app(ref(std.str.bytes), app(ref(strata.kernel.json.text), app(ref(strata.projections.json.typed.Shape), Self)))).
+$Shape.hash(Self) := app(ref(strata.kernel.canon.hash_bytes), app(ref(std.str.bytes), app(ref(strata.projections.json.str.typed.Shape), Self))).
 note $Shape.hash :: doc("rust crates/projections/src/typed.rs:112-115 typed::Shape::hash -- The canonical hash of the shape: a schema change that changes it makes every build of the type stale (SCL-054).").
 
 def $Shape.of :: arrow(adt(strata.types.ObjectTypeDef, []), [], adt(strata.projections.typed.Shape, [])).

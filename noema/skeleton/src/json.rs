@@ -340,13 +340,14 @@ pub fn fn_id(type_id: &str) -> String {
     format!("{J}.{rest}")
 }
 
-struct Gen<'a> {
-    known: &'a BTreeMap<String, usize>,
+/// The encoders: a term of type `T -> Json` per Noema type (also the leaves of `text.rs`).
+pub(crate) struct Enc<'a> {
+    pub(crate) known: &'a BTreeMap<String, usize>,
 }
 
-impl Gen<'_> {
+impl Enc<'_> {
     /// The encoder of a Noema type, as a term of type `T -> Json`.
-    fn fun(&self, ty: &str, env: &BTreeMap<String, String>) -> Result<String, String> {
+    pub(crate) fn fun(&self, ty: &str, env: &BTreeMap<String, String>) -> Result<String, String> {
         let ty = ty.trim();
         if let Some(f) = env.get(ty) {
             return Ok(f.clone());
@@ -434,7 +435,7 @@ fn type_fn(t: &NlType, r: &SerdeShape, known: &BTreeMap<String, usize>) -> Resul
     }
     let head = if t.params.is_empty() { format!("${local}") } else { format!("${local}({})", t.params.join(", ")) };
     let mut out = format!("def {head} :: {ty}.\n");
-    let g = Gen { known };
+    let g = Enc { known };
     for ((cname, ftys), (jname, fields)) in t.ctors.iter().zip(&r.variants) {
         let fvars: Vec<String> = (1..=ftys.len()).map(|i| format!("F{i}")).collect();
         // Per field: the encoder, of the option's element where `None` is skipped.
@@ -631,7 +632,12 @@ fn decodes_fn(t: &NlType, r: &SerdeShape, validators: &BTreeSet<String>) -> Opti
     Some(format!("{head}${id}(Text_) := {body}.\n"))
 }
 
-pub fn module(types: &[NlType], rust: &BTreeMap<String, SerdeShape>, validators: &BTreeSet<String>) -> (String, Vec<(String, String)>, Vec<(String, String)>, serde_json::Value) {
+#[allow(clippy::type_complexity)]
+pub fn module(
+    types: &[NlType],
+    rust: &BTreeMap<String, SerdeShape>,
+    validators: &BTreeSet<String>,
+) -> (String, Vec<(String, String)>, Vec<(String, String)>, Vec<(String, String)>, serde_json::Value) {
     let mut known: BTreeMap<String, usize> = types
         .iter()
         .filter(|t| rust.get(&format!("{}.{}", t.module, t.name)).is_some_and(|r| r.serialize))
@@ -680,6 +686,8 @@ pub fn module(types: &[NlType], rust: &BTreeMap<String, SerdeShape>, validators:
         out += "\n";
         out += &crate::de::helpers();
         out += "\n";
+        out += &crate::text::helpers();
+        out += "\n";
     }
     if uuid {
         out += &format!("def $types.Uuid :: arrow(adt({UUID}, []), [], {JT}).\n$types.Uuid(Uuid(V)) := {}.\n\n", jcon("JStr", &["V".into()]));
@@ -690,6 +698,10 @@ pub fn module(types: &[NlType], rust: &BTreeMap<String, SerdeShape>, validators:
             out += "\n";
         }
     }
+    // serde's decoding (rule deserialize-as-generated).
+    // serde_json's direct text (rule serialize-text-as-generated).
+    let (str_text, str_refused) = crate::text::module(types, rust, &known);
+    out += &str_text;
     // serde's decoding (rule deserialize-as-generated).
     let (de_text, de_refused, de_shapes) = crate::de::module(types, rust);
     out += &de_text;
@@ -704,7 +716,7 @@ pub fn module(types: &[NlType], rust: &BTreeMap<String, SerdeShape>, validators:
         }
     }
     let refused = refused.into_iter().filter(|(k, _)| !texts.contains_key(k)).collect();
-    (out, refused, de_refused, de_shapes)
+    (out, refused, de_refused, str_refused, de_shapes)
 }
 
 #[cfg(test)]
@@ -731,7 +743,7 @@ mod tests {
             "#[derive(Serialize, Deserialize)] struct Wire(u32);",
         ]);
         let validators: BTreeSet<String> = ["TeamId".to_string()].into();
-        let (m, _, _, _) = module(&nl_types(text), &rust, &validators);
+        let (m, _, _, _, _) = module(&nl_types(text), &rust, &validators);
         assert!(m.contains("$decodes.types.Kind(Text_) := (app(app(eq(str), Text_), lit(str(\"bulk-delete\"))) -> lit(bool(true)) ; (app(app(eq(str), Text_), lit(str(\"load\"))) -> lit(bool(true)) ; lit(bool(false))))."), "{m}");
         assert!(m.contains("$decodes.types.Name(Text_) := lit(bool(true))."), "{m}");
         assert!(m.contains("$decodes.types.TeamId(Text_) := case(app(ref(strata.kernel.model.TeamId.new), Text_)"), "{m}");
@@ -744,7 +756,7 @@ mod tests {
     fn a_raw_identifier_is_named_without_its_prefix() {
         let text = "module strata.types.\ntype $Field :: Field(name: str, type: str).\n";
         let rust = shapes(&["#[derive(Serialize, Deserialize)] struct Field { name: String, r#type: String }"]);
-        let (m, refused, de_refused, _) = module(&nl_types(text), &rust, &BTreeSet::new());
+        let (m, refused, de_refused, _, _) = module(&nl_types(text), &rust, &BTreeSet::new());
         assert!(refused.is_empty() && de_refused.is_empty(), "{refused:?} {de_refused:?}");
         assert!(m.contains("lit(str(\"type\"))"), "{m}");
         assert!(!m.contains("r#"), "{m}");
@@ -758,7 +770,7 @@ mod tests {
             "#[derive(Serialize)] struct Row { #[serde(rename = \"row-id\")] id: String, #[serde(default, skip_serializing_if = \"Option::is_none\")] note: Option<String> }",
             "#[derive(Serialize)] #[serde(tag = \"type\")] enum Shape { Circle { r: u32 }, Dot }",
         ]);
-        let (m, refused, _, _) = module(&nl_types(text), &rust, &BTreeSet::new());
+        let (m, refused, _, _, _) = module(&nl_types(text), &rust, &BTreeSet::new());
         assert!(refused.is_empty(), "{refused:?}");
         assert!(m.contains("$types.Kind(BulkDelete()) := con(strata.types.Json, [], 'JStr', [lit(str(\"bulk-delete\"))])."));
         assert!(m.contains("lit(str(\"row-id\"))"));
@@ -774,17 +786,29 @@ mod tests {
         let rust_fields: Vec<String> =
             (0..n).map(|i| format!("#[serde(default, skip_serializing_if = \"Option::is_none\")] f{i}: Option<u8>")).collect();
         let rust = shapes(&[&format!("#[derive(Serialize)] struct Wide {{ {} }}", rust_fields.join(", "))]);
-        let (m, refused, _, _) = module(&nl_types(&text), &rust, &BTreeSet::new());
+        let (m, refused, _, _, _) = module(&nl_types(&text), &rust, &BTreeSet::new());
         assert!(refused.is_empty(), "{refused:?}");
         // Linear in the fields: each adds a bounded amount of text.
-        assert!(m.len() < helpers().len() + crate::de::helpers().len() + 400 * n, "{} bytes", m.len());
+        assert!(m.len() < helpers().len() + crate::de::helpers().len() + crate::text::helpers().len() + 800 * n, "{} bytes", m.len());
+    }
+
+    #[test]
+    fn the_direct_text_keeps_declaration_order() {
+        // serde_json::to_string writes `b` before `a`; the sorted Json object would not.
+        let text = "module strata.types.\ntype $P :: P(b: u8, a: option(u8)).\n";
+        let rust = shapes(&["#[derive(Serialize)] struct P { b: u8, #[serde(skip_serializing_if = \"Option::is_none\")] a: Option<u8> }"]);
+        let (m, refused, _, str_refused, _) = module(&nl_types(text), &rust, &BTreeSet::new());
+        assert!(refused.is_empty() && str_refused.is_empty(), "{refused:?} {str_refused:?}");
+        let w = m.split("def $str.types.P ").nth(1).expect("a writer for P");
+        let (b, a) = (w.find("\\\"b\\\":").expect("b"), w.find("\\\"a\\\":").expect("a"));
+        assert!(b < a, "{w}");
     }
 
     #[test]
     fn an_unknown_attribute_is_refused() {
         let text = "module strata.types.\ntype $A :: A(x: u32).\n";
         let rust = shapes(&["#[derive(Serialize)] #[serde(flatten)] struct A { x: u32 }"]);
-        let (_, refused, _, _) = module(&nl_types(text), &rust, &BTreeSet::new());
+        let (_, refused, _, _, _) = module(&nl_types(text), &rust, &BTreeSet::new());
         assert_eq!(refused.len(), 1);
         assert!(refused[0].1.contains("flatten"), "{refused:?}");
     }

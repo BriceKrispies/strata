@@ -258,7 +258,7 @@ read with the kernel. The rule language is no longer a reason to leave a kernel 
 ## Decoding JSON into a type (rule `deserialize-as-generated`, `json.de.*`)
 
 Every type that derives `Deserialize` has a decoder, generated and checked against serde on every
-kernel type (`check_de.py`): `<json module>.de.<module>.<Name>` of type
+crate's types (`check_de.py`; internally tagged and untagged enums included): `<json module>.de.<module>.<Name>` of type
 `Json -> Result(T, str)`, the error serde's `Display` text exactly (`missing field `x``,
 `unknown variant ...`, `invalid type: ...`). The json module is the type's crate's:
 `strata.kernel.json.de.types.Permission`, `strata.kernel.json.de.query_plan.IndexPosition`,
@@ -278,6 +278,25 @@ value decoder), `tuple2`..`tuple5`, `identity` (Json itself), `types.Uuid`.
 - `serde_json::from_slice(bytes)`: the bytes' text (`strOfBytes`), then as `from_str`.
 - `serde_json::to_value(&x)`: the encoder `strata.<crate>.json.<module>.<Name>(x)`; it does not fail
   for these types, so `to_value(..)?` is `Ok` of it.
+
+## Writing JSON text (rule `serialize-text-as-generated`, `json.str.*`)
+
+A `Json` value's objects are sorted maps, so `strata.kernel.json.text` of an encoded value is the
+text of `serde_json::to_value(&x)`: keys in string order. `serde_json::to_string(&x)` on a typed
+value writes it directly instead: a struct's fields in declaration order (an internal tag first),
+and a map's entries in its key order (an integer key 10 after 9). The two texts differ, and so does
+any hash or length of them. Every type with an encoder has a writer that gives `to_string`'s text
+exactly, checked against serde on every crate's types (`check_de.py`):
+`<json module>.str.<module>.<Name>` of type `T -> str`, e.g. `strata.kernel.json.str.types.Record`,
+`strata.projections.json.str.typed.Shape`. A generic type's writer takes its parameters' writers.
+
+- `serde_json::to_string(&x)` / `to_vec(&x)` where `x` has a Rust type that derives Serialize: the
+  writer (`to_vec`: `std.str.bytes` of it; its `.len()` is `strByteLen` of the writer's text). It
+  does not fail for these types.
+- `serde_json::to_string(&v)` where `v` is a `serde_json::Value` (or `json!(..)`): `strata.kernel.json.text`
+  of the `Json`. Here the sorted order is right: `serde_json::Map` sorts its keys.
+- Never `strata.kernel.json.text` of an encoder's result in place of `to_string` on a typed value:
+  wave 10's `Shape.hash` did that and hashed different text.
 
 ## Facts fillers looked up (wave 9)
 

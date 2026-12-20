@@ -28,6 +28,7 @@ use syn::visit::Visit;
 mod instrument;
 mod model;
 mod de;
+mod text;
 mod debug;
 mod json;
 
@@ -3237,7 +3238,17 @@ fn main() {
         }
         files.insert("debug.nl".into(), text);
         // serde's JSON tree for every type that derives Serialize (rule serialize-as-generated).
-        let (text, refused, de_refused, de_shapes) = json::module(&types, &serde_shapes, &validators);
+        let (text, refused, de_refused, str_refused, de_shapes) = json::module(&types, &serde_shapes, &validators);
+        for (name, reason) in str_refused {
+            refusals.push(Refusal {
+                file: "noema/spec".into(),
+                line: 0,
+                item: name,
+                construct: "Serialize (text)".into(),
+                class: "no-text".into(),
+                reason,
+            });
+        }
         for (name, reason) in refused {
             refusals.push(Refusal {
                 file: "noema/spec".into(),

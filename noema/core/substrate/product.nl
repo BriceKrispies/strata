@@ -86,7 +86,7 @@ $InstalledRecord.of(Schema, Product) := case(app(ref(strata.kernel.model.Product
 note $InstalledRecord.of :: doc("rust crates/substrate/src/product.rs:295-318 product::InstalledRecord::of -- The record the tenant schema holds for `product`, if it is installed.").
 
 def $InstalledRecord.to_json :: arrow(adt(strata.substrate.product.InstalledRecord, []), [], adt(strata.types.Result, [str, str])).
-$InstalledRecord.to_json(Self) := con(strata.types.Result, [str, str], 'Ok', [app(ref(strata.kernel.json.text), app(ref(strata.substrate.json.product.InstalledRecord), Self))]).
+$InstalledRecord.to_json(Self) := con(strata.types.Result, [str, str], 'Ok', [app(ref(strata.substrate.json.str.product.InstalledRecord), Self)]).
 note $InstalledRecord.to_json :: doc("rust crates/substrate/src/product.rs:285-287 product::InstalledRecord::to_json -- The JSON text of the record.").
 
 def $InstalledRecord.to_kernel :: arrow(adt(strata.substrate.product.InstalledRecord, []), [], adt(strata.types.Result, [adt(strata.types.InstalledProduct, []), str])).

@@ -193,7 +193,7 @@ $MIN_UNIQUE_FIELDS(Unit) := lit(int(2)).
 note $MIN_UNIQUE_FIELDS :: doc("rust crates/kernel/src/limits.rs:82-82 limits::MIN_UNIQUE_FIELDS [rules: const-as-unit-arrow, usize-as-int] -- The fewest fields of one composite unique constraint (D-6558, CMS-1556).").
 
 def $encoded_len :: arrow(adt(strata.types.Value, []), [], int).
-$encoded_len(Value) := prim(strByteLen, [app(ref(strata.kernel.json.text), app(ref(strata.kernel.json.types.Value), Value))]).
+$encoded_len(Value) := prim(strByteLen, [app(ref(strata.kernel.json.str.types.Value), Value)]).
 note $encoded_len :: doc("rust crates/kernel/src/limits.rs:127-129 limits::encoded_len [rules: usize-as-int] -- The JSON encoding of a value, as the storage index keys it.").
 
 def $value_problem :: arrow(adt(strata.types.Value, []), [], option(str)).

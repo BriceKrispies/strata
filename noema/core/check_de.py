@@ -14,7 +14,9 @@ variant, a unit variant with content, a map with two keys, and values of the wro
 
 `check_de_expected.jsonl` holds, per type and sample, what Rust gives:
 `serde_json::from_value::<T>(sample)`, as `ok <serde_json::to_string(&to_value(v))>` or
-`err <Display text>`. It is printed by a small crate built against strata-kernel and
+`err <Display text>`, and, for an `ok` value of a type that derives Serialize, its direct text
+`serde_json::to_string(&v)` (fields in declaration order, map keys in their order), which the type's
+writer `<json module>.str.<path>` (rule serialize-text-as-generated) must give. It is printed by a small crate built against strata-kernel and
 strata-model-core (`--refresh`); change it only by printing it from Rust again. The Noema decoder of
 each type is evaluated on the same samples with `noema-lang eval` (an `ok` value re-encoded by the
 type's generated encoder and written as serde_json's text) and must give the same text.
@@ -84,7 +86,13 @@ class Samples:
         if h in ("array", "set"):
             return [] if depth > 3 else [self.valid(a[0], depth + 1)]
         if h == "map":
-            return {} if depth > 3 else {self.key(a[0]): self.valid(a[1], depth + 1)}
+            if depth > 3:
+                return {}
+            # Two keys whose string order is not their order as integers ("10" < "9"), or, for
+            # strings, given in reverse: the direct text writes a map in its key order.
+            k = self.key(a[0])
+            ks = ["9", "10"] if k == "1" else [k + "b", k] if k == "ab" else [k]
+            return {x: self.valid(a[1], depth + 1) for x in ks}
         if h == "tuple":
             return [self.valid(t, depth + 1) for t in a]
         if h == "adt":
@@ -263,8 +271,9 @@ def refresh(S, samples, crate="kernel"):
     # A type that derives no Serialize is printed as `ok` alone.
     lines = ["fn r<T: serde::de::DeserializeOwned + serde::Serialize>(id: &str, j: &str) {",
              " let v: serde_json::Value = serde_json::from_str(j).unwrap();",
-             " let out = match serde_json::from_value::<T>(v) { Ok(x) => format!(\"ok {}\", serde_json::to_string(&serde_json::to_value(&x).unwrap()).unwrap()), Err(e) => format!(\"err {e}\") };",
-             " println!(\"{}\", serde_json::json!([id, j, out]));", "}",
+             " match serde_json::from_value::<T>(v) {",
+             "  Ok(x) => println!(\"{}\", serde_json::json!([id, j, format!(\"ok {}\", serde_json::to_string(&serde_json::to_value(&x).unwrap()).unwrap()), serde_json::to_string(&x).unwrap()])),",
+             "  Err(e) => println!(\"{}\", serde_json::json!([id, j, format!(\"err {e}\")])),", " }", "}",
              "fn d<T: serde::de::DeserializeOwned>(id: &str, j: &str) {",
              " let v: serde_json::Value = serde_json::from_str(j).unwrap();",
              " let out = match serde_json::from_value::<T>(v) { Ok(_) => \"ok \".to_string(), Err(e) => format!(\"err {e}\") };",
@@ -313,13 +322,16 @@ def main(argv=None):
         refresh(S, samples, crate)
         return 0
     want = {}
+    direct = {}
     for line in expected_file(crate).read_text(encoding="utf-8").splitlines():
-        tid, sample, result = json.loads(line)
+        tid, sample, result, *text = json.loads(line)
         want.setdefault(tid, {})[sample] = result
+        if text:
+            direct.setdefault(tid, {})[sample] = text[0]
     J = "strata.kernel.json"
     mod = f"strata.{crate}.decheck"
     lines = [f"module {mod}."]
-    roots, order = [], {}
+    roots, order, checks = [], {}, {}
     for tid, ss in samples.items():
         if args.type and tid not in args.type:
             continue
@@ -337,6 +349,16 @@ def main(argv=None):
             if not sh["serialize"] and exp.startswith("ok "):
                 exp = "ok "
             acc = f"prim(strAppend, [{acc}, ( prim(strEq, [{got}, {_nl(exp)}]) -> lit(str(\"1\")) ; lit(str(\"0\")) )])"
+            # The direct text, by the type's writer.
+            d = direct.get(tid, {}).get(s)
+            if d is not None:
+                w = sh["decoder"].replace(".de.", ".str.", 1)
+                same = (f"case(app(ref({J}.from_str), {_nl(s)}), [[J] => case(app(ref({sh['decoder']}), J), "
+                        f"[[V] => prim(strEq, [app(ref({w}), V), {_nl(d)}]), [E] => lit(bool(false))]), [E] => lit(bool(false))])")
+                acc = f"prim(strAppend, [{acc}, ( {same} -> lit(str(\"1\")) ; lit(str(\"0\")) )])"
+            checks.setdefault(tid, []).append((s, exp))
+            if d is not None:
+                checks[tid].append((s, "text " + d))
         lines.append(f"def ${name} :: arrow(unit, [], str).")
         lines.append(f"${name}(U) := {acc}.")
         roots.append(f"{mod}.{name}")
@@ -349,7 +371,7 @@ def main(argv=None):
     bad = 0
     got = {}
     for i in range(0, len(roots), 40):
-        cmd = ["eval", "--in", str(comb), "--db", str(db)]
+        cmd = ["eval", "--in", str(comb), "--db", str(db), "--fuel", "50000000"]
         for r in roots[i:i + 40]:
             cmd += ["--root", r]
         r = C.run(nl, cmd)
@@ -359,16 +381,17 @@ def main(argv=None):
             print(out[-2000:])
     for name, tid in order.items():
         g = got.get(name)
-        n = len(samples[tid])
-        if g == "1" * n:
+        cs = checks[tid]
+        if g == "1" * len(cs):
             continue
         bad += 1
         if g is None:
             print(f"FAIL {tid}: no value (the evaluation failed)")
         else:
-            print(f"FAIL {tid}:", [(samples[tid][i], want[tid][samples[tid][i]]) for i in range(n) if g[i] != "1"][:6])
+            print(f"FAIL {tid}:", [cs[i] for i in range(len(cs)) if g[i] != "1"][:6])
     total = sum(len(samples[order[n]]) for n in order)
-    print(f"check_de: {len(order) - bad}/{len(order)} types agree with serde ({total} samples)")
+    texts = sum(len(checks[order[n]]) for n in order) - total
+    print(f"check_de: {len(order) - bad}/{len(order)} types agree with serde ({total} samples, {texts} direct texts)")
     return 1 if bad else 0
 
 
