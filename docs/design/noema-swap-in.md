@@ -227,6 +227,11 @@ test.
   (first byte, number parse with position, visitor error at the bytes read, then the trailing-byte
   check; 128-bit keys by `scan_integer128`). `check_de.py` checks 9442 results against Rust,
   including adversarial floats and keys. No `refused(.., "float-d2")` or `"json-key"` is left.
+  A float held in `Json` (`JNum`, serde_json's text) is printed in the error as that text: it is
+  never parsed back, since serde_json's parser (without `float_roundtrip`) is not the inverse of
+  the shortest printing (`-7.123135103657027e+267`, `1.7144583766825481e-268` and
+  `-8.47071590396681e-245` read back one unit in the last place away; random bit patterns in
+  `check_de.py` found them). A map key is a text and is parsed once, as serde_json parses it.
 - **Trait methods swap.** A method of a trait the crate declares (an extension trait such as
   `TenantSchemaExt`) is swapped like a free function: its callers in the crate are edges of the
   call graph, so *boundary-at-the-edge* sees them. A method of a trait declared elsewhere (std's

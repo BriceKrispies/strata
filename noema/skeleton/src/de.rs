@@ -184,14 +184,16 @@ pub fn helpers() -> String {
     );
     // An integer of a range from a JSON number (`serde_json::Value` read by a primitive visitor). The
     // number's text is serde_json's (`Number`'s Display): an integer is read directly; anything else
-    // is a float's text, read back by serde_json's parser to the f64 it was written from. That text
-    // always parses (it is serde_json's own); were it not a number, the parser's error is the result.
+    // is a float's text, written by zmij exactly as `JsonUnexpected` writes it in the error, so the
+    // text is the error's float as it stands. It is never parsed back: serde_json's parser (without
+    // `float_roundtrip`) is not the inverse of the shortest printing, so `-7.123135103657027e+267`
+    // reads back one unit in the last place away (check_de found it with random bit patterns).
     let inv = invalid("int", "J", "X").replace("lit(str(\"X\"))", "X");
     let bad = err("int", &cat(&[s("invalid value: integer `"), "N1".into(), s("`, expected "), "X".into()]));
     let num = format!(
-        "case(app(ref({J}.de.digits), N1), [[] => case(app(ref({J}.de.number_of), N1), [[P] => case(P, [[Nm, Kn] => app(app(app(app(ref({J}.de.visit_int), Nm), X), Lo), Hi)]), [E] => case(E, [[C, Kc] => {perr}])]), [V] => ( prim(intLt, [V, Lo]) -> {bad} ; ( prim(intLt, [Hi, V]) -> {bad} ; {} ) )])",
+        "case(app(ref({J}.de.digits), N1), [[] => {float}, [V] => ( prim(intLt, [V, Lo]) -> {bad} ; ( prim(intLt, [Hi, V]) -> {bad} ; {} ) )])",
         ok("int", "V"),
-        perr = err("int", "app(ref(std.json.error_text), app(app(app(ref(std.json.error_at), N1), C), Kc))"),
+        float = err("int", &cat(&[s("invalid type: floating point `"), "N1".into(), s("`, expected "), "X".into()])),
     );
     o += &format!("def $de.int_in :: arrow({JT}, [], arrow(str, [], arrow(int, [], arrow(int, [], {})))).\n", r("int"));
     let mut arms = all(&inv);
