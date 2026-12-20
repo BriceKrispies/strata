@@ -62,3 +62,11 @@ generic. **Seven disagreed**, and every one was a real defect:
 - **Computed-once values.** Rust's `OnceLock`/`LazyLock` caches (here the segment-id table) have no
   Noema counterpart, so the translation is correct but recomputes. Options: a Noema construct for a
   derived constant evaluated once (with a claim that it equals its derivation), or leave it as cost.
+
+## Follow-up: the last hole (2026-12-20)
+
+`lean_diff.verified_address` was filled once Noema PR #23 (`std.str.to_uppercase`) merged. Its
+own calls cannot be replayed (`Lcg` has no `Debug`), so it is checked through its callers:
+`lean_diff.generate` 16/16, `generate_reads` 16/16 and `lean.write_full_scenario` 4/4 agree with
+Rust. The first fill passed the type check but failed agreement: `strSlice` takes an offset and a
+length, not an end. Verification now has 0 holes.
