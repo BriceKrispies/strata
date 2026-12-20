@@ -2411,6 +2411,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "nmj_app"
+version = "0.1.0"
+dependencies = [
+ "nmj_rt",
+ "nmj_std",
+ "nmj_strata",
+]
+
+[[package]]
+name = "nmj_rt"
+version = "0.1.0"
+
+[[package]]
+name = "nmj_std"
+version = "0.1.0"
+dependencies = [
+ "nmj_rt",
+]
+
+[[package]]
+name = "nmj_strata"
+version = "0.1.0"
+dependencies = [
+ "nmj_rt",
+ "nmj_std",
+]
+
+[[package]]
 name = "nmk_app"
 version = "0.1.0"
 dependencies = [
@@ -6958,12 +6986,16 @@ dependencies = [
 name = "strata-projections"
 version = "0.1.0"
 dependencies = [
+ "nmj_app",
+ "nmj_rt",
  "proptest",
  "rusqlite",
  "serde",
  "serde_json",
  "strata-kernel",
+ "strata-model-core",
  "strata-storage-api",
+ "uuid",
 ]
 
 [[package]]

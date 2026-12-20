@@ -1,0 +1,128 @@
+{
+  "exports": [
+    {
+      "id": "strata.projections.Stamp.nonce_text",
+      "name": "Stamp__nonce_text",
+      "rust": "::Stamp::nonce_text",
+      "file": "src/lib.rs"
+    },
+    {
+      "id": "strata.projections.feed.Consumer.current",
+      "name": "feed__Consumer__current",
+      "rust": "feed::Consumer::current",
+      "file": "src/feed.rs"
+    },
+    {
+      "id": "strata.projections.feed.Consumer.typed_rows",
+      "name": "feed__Consumer__typed_rows",
+      "rust": "feed::Consumer::typed_rows",
+      "file": "src/feed.rs"
+    },
+    {
+      "id": "strata.projections.feed.FeedRow.record",
+      "name": "feed__FeedRow__record",
+      "rust": "feed::FeedRow::record",
+      "file": "src/feed.rs"
+    },
+    {
+      "id": "strata.projections.feed.digest",
+      "name": "feed__digest",
+      "rust": "feed::digest",
+      "file": "src/feed.rs"
+    },
+    {
+      "id": "strata.projections.projection.Build.table",
+      "name": "projection__Build__table",
+      "rust": "projection::Build::table",
+      "file": "src/projection.rs"
+    },
+    {
+      "id": "strata.projections.report.csv",
+      "name": "report__csv",
+      "rust": "report::csv",
+      "file": "src/report.rs"
+    },
+    {
+      "id": "strata.projections.report.is_ready",
+      "name": "report__is_ready",
+      "rust": "report::is_ready",
+      "file": "src/report.rs"
+    },
+    {
+      "id": "strata.projections.typed.Cell.as_int",
+      "name": "typed__Cell__as_int",
+      "rust": "typed::Cell::as_int",
+      "file": "src/typed.rs"
+    },
+    {
+      "id": "strata.projections.typed.Shape.column",
+      "name": "typed__Shape__column",
+      "rust": "typed::Shape::column",
+      "file": "src/typed.rs"
+    },
+    {
+      "id": "strata.projections.typed.Shape.column_name",
+      "name": "typed__Shape__column_name",
+      "rust": "typed::Shape::column_name",
+      "file": "src/typed.rs"
+    },
+    {
+      "id": "strata.projections.typed.Shape.hash",
+      "name": "typed__Shape__hash",
+      "rust": "typed::Shape::hash",
+      "file": "src/typed.rs"
+    },
+    {
+      "id": "strata.projections.typed.Shape.of",
+      "name": "typed__Shape__of",
+      "rust": "typed::Shape::of",
+      "file": "src/typed.rs"
+    },
+    {
+      "id": "strata.projections.typed.Shape.position",
+      "name": "typed__Shape__position",
+      "rust": "typed::Shape::position",
+      "file": "src/typed.rs"
+    },
+    {
+      "id": "strata.projections.typed.Shape.row",
+      "name": "typed__Shape__row",
+      "rust": "typed::Shape::row",
+      "file": "src/typed.rs"
+    },
+    {
+      "id": "strata.projections.typed.Shape.width",
+      "name": "typed__Shape__width",
+      "rust": "typed::Shape::width",
+      "file": "src/typed.rs"
+    },
+    {
+      "id": "strata.projections.typed.cell_of",
+      "name": "typed__cell_of",
+      "rust": "typed::cell_of",
+      "file": "src/typed.rs"
+    }
+  ],
+  "kept": [
+    {
+      "id": "strata.projections.feed.FeedRow.subjects",
+      "rust": "feed::FeedRow::subjects",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.projections.projection.BuildStatus.as_str",
+      "rust": "projection::BuildStatus::as_str",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    },
+    {
+      "id": "strata.projections.projection.fixed_columns",
+      "rust": "projection::fixed_columns",
+      "class": "borrowed-result",
+      "reason": "the result borrows or is `impl Trait`"
+    }
+  ],
+  "types": {},
+  "planted": []
+}

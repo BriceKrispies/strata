@@ -40,8 +40,8 @@ use std::collections::BTreeMap;
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
 use strata_kernel::{
-    canon, DataSubject, DeltaOp, DomainEvent, EventBody, FieldId, Intent, ObjectTypeId,
-    PrincipalId, Record, RecordId, TenantId, TenantSchema, Timestamp, Value,
+    canon, DataSubject, DeltaOp, DomainEvent, EventBody, Intent, ObjectTypeId, PrincipalId, Record,
+    TenantId, TenantSchema, Value,
 };
 use strata_storage_api::sealed::{format_token, is_sealed, parse_token, CipherSession};
 use strata_storage_api::{Commit, JournalEntry, Receipt, Store};
@@ -114,29 +114,9 @@ impl FeedRow {
 
     /// The record an upsert row carries.
     pub fn record(&self) -> Option<Record> {
-        match &self.body {
-            FeedBody::Upsert {
-                object,
-                id,
-                version,
-                created_by,
-                created_at,
-                updated_at,
-                cells,
-            } => Some(Record {
-                id: RecordId(*id),
-                object: object.clone(),
-                version: *version,
-                created_by: created_by.as_ref().and_then(|p| PrincipalId::new(p).ok()),
-                created_at: Timestamp(*created_at),
-                updated_at: Timestamp(*updated_at),
-                fields: cells
-                    .iter()
-                    .filter_map(|(f, c)| Some((FieldId::new(f).ok()?, c.value.clone())))
-                    .collect(),
-            }),
-            _ => None,
-        }
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmj_app::nm_export_feed__FeedRow__record(crate::nm_bridge::to(self))
+        }))
     }
 }
 
@@ -878,34 +858,25 @@ impl Consumer {
 
     /// The current records: for each record the last surviving row, when it is not a delete.
     pub fn current(&self) -> BTreeMap<(ObjectTypeId, u64), Record> {
-        let mut out: BTreeMap<(ObjectTypeId, u64), Option<Record>> = BTreeMap::new();
-        for r in self.rows.values() {
-            match &r.body {
-                FeedBody::Upsert { object, id, .. } => {
-                    out.insert((object.clone(), *id), r.record());
-                }
-                FeedBody::Delete { object, id } => {
-                    out.insert((object.clone(), *id), None);
-                }
-                _ => {}
-            }
-        }
-        out.into_iter()
-            .filter_map(|(k, v)| v.map(|v| (k, v)))
-            .collect()
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmj_app::nm_export_feed__Consumer__current(crate::nm_bridge::to(self))
+        }))
     }
 
     /// The typed rows of one type rebuilt from the feed: what the projection of the type holds.
     pub fn typed_rows(&self, shape: &Shape) -> Vec<Row> {
-        self.current()
-            .into_iter()
-            .filter(|((o, _), _)| *o == shape.object)
-            .map(|(_, r)| shape.row(&r))
-            .collect()
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmj_app::nm_export_feed__Consumer__typed_rows(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(shape),
+            )
+        }))
     }
 }
 
 /// A canonical text of a consumer's current records, for comparisons in tests and the demo.
 pub fn digest(records: &BTreeMap<(ObjectTypeId, u64), Record>) -> String {
-    canon::hash_of(&records.values().collect::<Vec<_>>())
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmj_app::nm_export_feed__digest(crate::nm_bridge::to(records))
+    }))
 }

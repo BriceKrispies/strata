@@ -22,6 +22,9 @@ pub mod projection;
 pub mod report;
 pub mod typed;
 
+// The bridge to the crate's Noema emission (noema/core/swap.py).
+mod nm_bridge;
+
 pub use projection::{Mode, ProjectionDb, ProjectionDef};
 
 use std::fmt;
@@ -39,7 +42,9 @@ pub struct Stamp {
 
 impl Stamp {
     pub fn nonce_text(&self) -> String {
-        format!("{:032x}", self.nonce)
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmj_app::nm_export_Stamp__nonce_text(crate::nm_bridge::to(self))
+        }))
     }
 }
 

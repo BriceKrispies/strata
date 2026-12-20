@@ -64,6 +64,9 @@ struct Args {
     /// `--pre-swap-rev REV`: the revision whose source of the crate is read, for a crate the swap
     /// has rewritten (see `swapped_crate`).
     pre_swap_rev: Option<String>,
+    /// `--emit-prefix nmk`: the prefix of the crate's emitted crates (`nmk_app`, `nmk_rt`; the
+    /// planted emission's `nmkp_app`, ..), one per swapped crate (`noema/core/swap.py`'s table).
+    emit_prefix: Option<String>,
 }
 
 /// `strata-nl-skeleton --remove-items FILE LINE..`: removes from FILE, in place, the items whose name
@@ -96,6 +99,7 @@ fn parse_args() -> Args {
     let mut with_crates = Vec::new();
     let (mut bridge_plan, mut bridge_generate, mut emitted, mut bridge_rs, mut rewrite_into, mut nl_dir) = (None, None, None, None, None, None);
     let mut pre_swap_rev = None;
+    let mut emit_prefix = None;
     let mut it = std::env::args().skip(1);
     while let Some(a) = it.next() {
         let mut val = || it.next().unwrap_or_else(|| die(&format!("{a} needs a value")));
@@ -113,6 +117,7 @@ fn parse_args() -> Args {
             "--rewrite-into" => rewrite_into = Some(PathBuf::from(val())),
             "--nl-dir" => nl_dir = Some(PathBuf::from(val())),
             "--pre-swap-rev" => pre_swap_rev = Some(val()),
+            "--emit-prefix" => emit_prefix = Some(val()),
             "--with-module" => {
                 let v = val();
                 let (path, file) = v.split_once('=').unwrap_or_else(|| die("--with-module takes CRATE::MODULE=FILE[@DEPENDENCY]"));
@@ -157,6 +162,7 @@ fn parse_args() -> Args {
         rewrite_into,
         nl_dir,
         pre_swap_rev,
+        emit_prefix,
     }
 }
 
@@ -3666,11 +3672,26 @@ fn run_bridge(args: &Args, defs: &[Def], edges: &[Vec<usize>], modules: &[Module
         .unwrap_or_default();
     nl_files.sort();
     let crate_texts: Vec<String> = nl_files.iter().map(|f| fs::read_to_string(f).unwrap_or_default()).collect();
+    // The dependency crates' translations (rule dependency-crate): their types convert at this crate's
+    // bridge (a kernel type the crate's functions take), and their definitions are emitted again with
+    // the crate's, so a hole of theirs that the crate reaches keeps the crate's function in Rust.
+    let mut dep_texts: Vec<String> = vec![];
+    for w in &args.with_crates {
+        let mut files: Vec<PathBuf> = fs::read_dir(&w.nl_dir)
+            .map(|rd| rd.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x == "nl")).collect())
+            .unwrap_or_else(|e| die(&format!("cannot read the dependency's translation {}: {e}", w.nl_dir.display())));
+        files.sort();
+        dep_texts.extend(files.iter().map(|f| fs::read_to_string(f).unwrap_or_default()));
+    }
     let mut all_texts: Vec<String> = spec_files.iter().map(|(_, t)| t.clone()).collect();
+    all_texts.extend(dep_texts.iter().cloned());
     all_texts.extend(crate_texts.iter().cloned());
     let nl = bridge::nl_decls(&all_texts);
     let core = args.crate_dir.parent().map(|p| p.join("model-core/src")).unwrap_or_default();
-    let rust = bridge::rust_decls(&core, modules, &|m: &str| ctx.module_id(m));
+    let foreign: BTreeSet<String> = args.with_crates.iter().map(|w| w.name.clone()).collect();
+    let rust = bridge::rust_decls(&core, modules, &|m: &str| ctx.module_id(m), &foreign);
+    let names = bridge::Names::of(args.emit_prefix.as_deref().unwrap_or_else(|| die("--emit-prefix is required with the bridge (the crate's emitted-crate prefix, e.g. nmk)")));
+    let label = nl_dir.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
     // The crate's non-generic type aliases (rule alias-expanded), by name.
     let aliases: BTreeMap<String, syn::Type> =
         ctx.aliases.iter().filter_map(|(n, v)| (v.len() == 1 && v[0].1.is_empty()).then(|| (n.clone(), v[0].2.clone()))).collect();
@@ -3701,7 +3722,7 @@ fn run_bridge(args: &Args, defs: &[Def], edges: &[Vec<usize>], modules: &[Module
         Err(_) => BTreeMap::new(),
     };
     if let Some(out) = &args.bridge_plan {
-        let plan = bridge::plan(&bridge::PlanInput { defs, edges, prefix: &args.prefix, nl: &nl, rust: &rust, aliases: &aliases, nl_texts: &crate_texts, planted: &planted, held: &held })
+        let plan = bridge::plan(&bridge::PlanInput { defs, edges, prefix: &args.prefix, nl: &nl, rust: &rust, aliases: &aliases, nl_texts: &crate_texts, dep_texts: &dep_texts, planted: &planted, held: &held })
             .unwrap_or_else(|e| die(&format!("bridge plan refused:\n{e}")));
         fs::write(out, serde_json::to_string_pretty(&plan).unwrap() + "\n").unwrap();
         eprintln!("bridge plan: {} exports, {} public functions stay Rust", plan.exports.len(), plan.kept.len());
@@ -3732,9 +3753,9 @@ fn run_bridge(args: &Args, defs: &[Def], edges: &[Vec<usize>], modules: &[Module
         // The planted emission (`<emitted>/planted`) exports the swapped functions that reach a planted definition.
         let planted_exports: Vec<bridge::Export> = exports.iter().filter(|e| e.planted.is_some()).cloned().collect();
         let planted_read = (!planted_exports.is_empty()).then(|| read(&dir.join("planted")));
-        let main_em = bridge::Emission { app: bridge::APP, rt: bridge::RT, exports: &exports, interface: &interface, emitted: &emitted };
-        let planted_em = planted_read.as_ref().map(|(i, e)| bridge::Emission { app: bridge::PLANTED_APP, rt: bridge::PLANTED_RT, exports: &planted_exports, interface: i, emitted: e });
-        let text = bridge::generate(&bridge::GenInput { nl: &nl, rust: &rust, aliases: &aliases, main: main_em, planted: planted_em })
+        let main_em = bridge::Emission { app: &names.app, rt: &names.rt, exports: &exports, interface: &interface, emitted: &emitted };
+        let planted_em = planted_read.as_ref().map(|(i, e)| bridge::Emission { app: &names.planted_app, rt: &names.planted_rt, exports: &planted_exports, interface: i, emitted: e });
+        let text = bridge::generate(&bridge::GenInput { label: &label, nl: &nl, rust: &rust, aliases: &aliases, main: main_em, planted: planted_em })
             .unwrap_or_else(|e| die(&format!("bridge: {e}")));
         fs::write(args.bridge_rs.clone().unwrap_or_else(|| die("--bridge-rs is required")), text).unwrap();
         let into = args.rewrite_into.clone().unwrap_or_else(|| die("--rewrite-into is required"));
@@ -3746,7 +3767,7 @@ fn run_bridge(args: &Args, defs: &[Def], edges: &[Vec<usize>], modules: &[Module
         }
         for (file, fns) in by_file {
             let text = fs::read_to_string(args.crate_dir.join(&file)).unwrap();
-            let new = bridge::rewrite_file(&text, &fns).unwrap_or_else(|e| die(&format!("{file}: {e}")));
+            let new = bridge::rewrite_file(&text, &fns, &names).unwrap_or_else(|e| die(&format!("{file}: {e}")));
             let target = into.join(&file);
             fs::create_dir_all(target.parent().unwrap()).unwrap();
             fs::write(target, new).unwrap();
@@ -4011,6 +4032,7 @@ mod swap_tests {
             rewrite_into: None,
             nl_dir: None,
             pre_swap_rev: None,
+            emit_prefix: None,
         }
     }
 
