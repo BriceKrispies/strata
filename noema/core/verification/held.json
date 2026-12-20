@@ -1,0 +1,9 @@
+{
+  "stopgap": "STOPGAP (docs/design/noema-swap-in.md, 'Held in Rust'): public functions that could swap but are held in Rust, because their emitted code, built unoptimised, fails where the Rust does not. Each entry names the flaw and its measurement. Remove an entry once Noema's emission fixes it; the skeleton refuses an entry that would not swap anyway, and one an earlier swap already replaced (its Rust body is gone).",
+  "held": {
+    "lean::kernel_output": "fails with alloc.total (the runtime's 4 GiB allocation limit) in __nm_push after 25 s (lean_diff::tests::the_generator_places_schema_changes_the_kernel_reads): its loops carry their output array inside a state tuple that is still live when the array is pushed, so the emitted push copies the whole array at every step (quadratic), as std.str.nfc does in the kernel",
+    "drt::parse_cases": "fails with alloc.total (4 GiB) in __nm_push (verification_it minimise::the_full_generator_emits_every_operation_form): the same flaw as lean::kernel_output, an output array pushed while the state tuple holding it is live, copied at every step",
+    "lean::outcome_lines": "fails with alloc.total (4 GiB) after about 25 s on the committed correspondence fixtures (verification_slow committed_fixtures_match_the_generator_and_the_kernel, an_always_scan_planner_is_caught_by_the_fixture): it joins the kept lines by appending each to the text so far (a Noema text is immutable, so every append copies the whole text: quadratic), and splits them into an array pushed inside a live state tuple (copied at every push)",
+    "lean::compare_outputs": "fails with alloc.total (4 GiB) after 36 to 43 s (verification_slow the_lean_model_agrees_with_the_kernel, the_lean_proofs_check_with_only_standard_axioms): it reads the Lean and Rust outputs' lines with a per-character fold that appends each character to the current line and pushes each line into a live state tuple, both copying on every step"
+  }
+}

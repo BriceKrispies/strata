@@ -221,10 +221,14 @@ def cargo_warnings(package, allow_stale=False):
             m = json.loads(line)
         except ValueError:
             continue
-        if m.get("reason") == "compiler-artifact" and m.get("package_id", "").find(f"/{CRATES_BY_PACKAGE.get(package, '')}") >= 0 \
+        if m.get("reason") == "compiler-artifact" and f"/{CRATES_BY_PACKAGE.get(package, '')}#" in m.get("package_id", "") \
                 and "lib" in m.get("target", {}).get("kind", []):
             lib_builds += 1
         if m.get("reason") != "compiler-message":
+            continue
+        # The package's own messages: its emitted crates are path dependencies whose generated code
+        # rustc warns about too (`unused_comparisons` on an unsigned bound check), not the swap's to clean.
+        if f"/{CRATES_BY_PACKAGE.get(package, '')}#" not in m.get("package_id", ""):
             continue
         d = m["message"]
         if d["level"] == "error" and not (stale_import(d) and allow_stale):

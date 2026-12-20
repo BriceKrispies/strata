@@ -1,0 +1,26 @@
+# emitted by noema-emit-app (WG-6776); rewritten by every emission
+[package]
+name = "nmv_strata_kernel_ledger_policy"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nmv_rt = { path = "../nmv_rt" }
+nmv_std = { path = "../nmv_std" }
+nmv_std_array = { path = "../nmv_std_array" }
+nmv_std_char_cyc_1 = { path = "../nmv_std_char_cyc_1" }
+nmv_std_char_cyc_2 = { path = "../nmv_std_char_cyc_2" }
+nmv_std_char_cyc_3 = { path = "../nmv_std_char_cyc_3" }
+nmv_std_char_cyc_4 = { path = "../nmv_std_char_cyc_4" }
+nmv_std_cmp = { path = "../nmv_std_cmp" }
+nmv_std_eq = { path = "../nmv_std_eq" }
+nmv_std_set = { path = "../nmv_std_set" }
+nmv_std_utf8 = { path = "../nmv_std_utf8" }
+nmv_strata_kernel_debug_cyc_1 = { path = "../nmv_strata_kernel_debug_cyc_1" }
+nmv_strata_kernel_model = { path = "../nmv_strata_kernel_model" }
+nmv_strata_types_1 = { path = "../nmv_strata_types_1" }
+nmv_strata_types_2 = { path = "../nmv_strata_types_2" }

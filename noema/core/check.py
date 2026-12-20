@@ -126,6 +126,24 @@ def quoted_variables(name, text):
     return found
 
 
+_LAST_BYTE = re.compile(r'prim\(strSlice, \[[A-Za-z0-9_]+, prim\(intSub, \[[A-Za-z0-9_]+, lit\(int\(1\)\)\]\), lit\(int\(1\)\)\]\)')
+
+
+def last_byte_slices(name, text):
+    """Definitions that take a text's last byte as a text (`strSlice(S, len - 1, 1)`).
+
+    A text whose last character takes more than one byte is not cut on a character boundary there,
+    and the slice fails (`str.slice: not on character boundaries`): the swapped
+    `lean_diff.lean_intents` failed so on Main.lean, where the Rust's `lines()` reads it. Test the
+    ending with `std.str.ends_with`, or the byte with `strByteAt`."""
+    found = []
+    for n, line in enumerate(text.splitlines(), 1):
+        if line.startswith("$") and _LAST_BYTE.search(line):
+            found.append(f"LAST BYTE {name}:{n}: {line.split('(')[0]} slices a text's last byte as a text, "
+                         "which fails when the last character takes more than one byte; use std.str.ends_with or strByteAt")
+    return found
+
+
 def dependency_files(crate):
     """The `.nl` files of the crates `crate` depends on (rule dependency-crate): each
     `--with-crate NAME=DIR=PREFIX=NLDIR` in `noema/core/<crate>/skeleton.args`, NLDIR relative to the
@@ -180,7 +198,7 @@ def main(argv=None):
     # A dependency's holes are its own crate's to fill.
     holes = [h for h in re.findall(r"([\w.]+) \[hole:([^\]]*)\]", out) if h[0].startswith(own_prefix(args.crate))]
     refused = [line for line in out.splitlines() if line.startswith("REFUSED")]
-    quoted = [q for f, text in zip(files, texts) if f in own_files for q in quoted_variables(f.name, text)]
+    quoted = [q for f, text in zip(files, texts) if f in own_files for q in quoted_variables(f.name, text) + last_byte_slices(f.name, text)]
     for line in quoted:
         print(line)
     for line in refused:

@@ -39,6 +39,12 @@ class QuotedVariables(unittest.TestCase):
         text = '$reverse(Self, Step) := prim(strAppend, [lit(str("step ")), Step]).\n'
         self.assertEqual(check.quoted_variables("operations.nl", text), [])
 
+    def test_a_text_s_last_byte_taken_as_a_text_is_refused(self):
+        bad = '$f(S) := prim(strEq, [prim(strSlice, [S, prim(intSub, [N1, lit(int(1))]), lit(int(1))]), lit(str("x"))]).\n'
+        self.assertEqual(len(check.last_byte_slices("lean_diff.nl", bad)), 1)
+        ok = '$f(S) := app(app(ref(std.str.ends_with), S), lit(str("x"))).\n'
+        self.assertEqual(check.last_byte_slices("lean_diff.nl", ok), [])
+
     def test_constructor_names_and_paths_are_not_variables(self):
         text = "$agents.Gate(Pass()) := lit(str(\"Pass\")).\n" \
                "$f(X) := case(X, [[] => con(strata.types.Uuid, [], 'Uuid', [lit(str(\"Uuid\"))])]).\n"

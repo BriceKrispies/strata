@@ -51,16 +51,9 @@ pub fn parse_cases(text: &str) -> Vec<Case> {
 
 /// The scenario file for `cases`: each one as `scenario <name>`, its operations, then `end`.
 pub fn render_cases(cases: &[Case]) -> String {
-    let mut out = String::new();
-    for case in cases {
-        out.push_str(&format!("scenario {}\n", case.name));
-        for op in &case.ops {
-            out.push_str(op);
-            out.push('\n');
-        }
-        out.push_str("end\n");
-    }
-    out
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmv_app::nm_export_drt__render_cases(crate::nm_bridge::to(cases))
+    }))
 }
 
 fn operations(cases: &[Case]) -> usize {

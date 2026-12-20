@@ -296,7 +296,12 @@ fn write_full_scenario(seed: u64, n: usize, out: &mut String) {
 
 /// The scenario file both sides run. Deterministic in `seed`.
 pub fn scenarios(seed: u64, count: usize) -> String {
-    ScenarioStream::new(seed).batch(count)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmv_app::nm_export_lean__scenarios(
+            crate::nm_bridge::to(&seed),
+            crate::nm_bridge::to(&count),
+        )
+    }))
 }
 
 fn id<T: TryFrom<String>>(text: String) -> T
@@ -2689,7 +2694,9 @@ pub trait RecordEngine {
 /// The intents that install the fixture of the record runner: the fixture world without its settings,
 /// operations, automations, triggers and ledger.
 pub fn record_fixture() -> Vec<(Context, Intent)> {
-    fixture_world(false).1
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmv_app::nm_export_lean__record_fixture(crate::nm_bridge::to(&()))
+    }))
 }
 
 /// The kernel's world behind [`records_output`].
@@ -5065,38 +5072,12 @@ pub struct Checked {
     pub clean: bool,
 }
 
-const STANDARD_AXIOMS: [&str; 3] = ["propext", "Classical.choice", "Quot.sound"];
-
 /// Parse the output of `lake env lean Audit.lean`: its `AXIOMS {"name", "axioms"}` line for every
 /// theorem of a Strata module.
 pub fn parse_audit(output: &str) -> Vec<Checked> {
-    #[derive(Deserialize)]
-    struct Row {
-        name: String,
-        axioms: Vec<String>,
-    }
-    output
-        .lines()
-        .filter_map(|line| {
-            let json = line.strip_prefix("AXIOMS ")?;
-            let Ok(row) = serde_json::from_str::<Row>(json) else {
-                return Some(Checked {
-                    theorem: format!("unreadable AXIOMS line: {json}"),
-                    axioms: Vec::new(),
-                    clean: false,
-                });
-            };
-            let clean = row
-                .axioms
-                .iter()
-                .all(|axiom| STANDARD_AXIOMS.contains(&axiom.as_str()));
-            Some(Checked {
-                theorem: row.name,
-                axioms: row.axioms,
-                clean,
-            })
-        })
-        .collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmv_app::nm_export_lean__parse_audit(crate::nm_bridge::to(output))
+    }))
 }
 
 /// The lines of each operation in one scenario's output (from its `scenario` line, as `chunks` and
