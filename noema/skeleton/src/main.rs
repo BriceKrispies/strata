@@ -1086,6 +1086,12 @@ const STD_METHOD_NAMES: &[&str] = &[
 
 const MARKER_BOUNDS: &[&str] = &["Clone", "Copy", "Debug", "Send", "Sync", "Sized", "Serialize"];
 
+/// Whether a bound is `AsRef<str>`.
+fn assoc_or_generic_is_str(seg: &syn::PathSegment) -> bool {
+    let syn::PathArguments::AngleBracketed(a) = &seg.arguments else { return false };
+    matches!(a.args.first(), Some(syn::GenericArgument::Type(syn::Type::Path(p))) if a.args.len() == 1 && p.path.is_ident("str"))
+}
+
 /// The generic parameters of `g`: plain ones become Noema type variables, `Fn` bounded ones become
 /// arrows. A bound that needs a trait is refused, and so is one that needs a dictionary, unless
 /// `dicts` is given (a function's own generics): then `K: Ord` (or `PartialOrd`), `K: Eq` (or
@@ -1172,6 +1178,13 @@ fn read_generics(
                 }
                 if bn == "Hash" {
                     return Err(refuse("generic-structural-bound", format!("`{name}: Hash` (a hash dictionary)")));
+                }
+                // `S: AsRef<str>` (a `&str`, `String` or the like, read only as text): the parameter is
+                // `str`, as every Rust string type is (rule asref-str-as-str).
+                if bn == "AsRef" && assoc_or_generic_is_str(last) {
+                    rules.insert("asref-str-as-str".into());
+                    fn_arrow = Some("str".into());
+                    continue;
                 }
                 if matches!(bn.as_str(), "Iterator" | "IntoIterator") {
                     rules.insert("iterator-as-array".into());
@@ -3431,6 +3444,15 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn asref_str_is_recognised_and_nothing_else() {
+        let seg = |s: &str| syn::parse_str::<syn::Path>(s).unwrap().segments.last().unwrap().clone();
+        assert!(assoc_or_generic_is_str(&seg("AsRef<str>")));
+        assert!(!assoc_or_generic_is_str(&seg("AsRef<[u8]>")));
+        assert!(!assoc_or_generic_is_str(&seg("AsRef<Path>")));
+        assert!(!assoc_or_generic_is_str(&seg("AsRef")));
+    }
 
     #[test]
     fn constructors_with_and_without_fields() {

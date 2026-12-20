@@ -177,6 +177,21 @@
   },
   {
     "deps": [],
+    "end_line": 5229,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.aggregate_shapes",
+    "kind": "fn",
+    "layer": 0,
+    "line": 5212,
+    "module": "lean",
+    "rules": [
+      "asref-str-as-str"
+    ],
+    "rust": "lean::aggregate_shapes",
+    "scc": 19
+  },
+  {
+    "deps": [],
     "end_line": 4267,
     "file": "crates/verification/src/lean.rs",
     "id": "strata.verification.lean.cmp_text",
@@ -186,7 +201,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::cmp_text",
-    "scc": 19
+    "scc": 20
   },
   {
     "deps": [],
@@ -199,7 +214,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::dir_text",
-    "scc": 20
+    "scc": 21
   },
   {
     "blocked_by": [
@@ -215,7 +230,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::field_id",
-    "scc": 21
+    "scc": 22
   },
   {
     "deps": [],
@@ -228,7 +243,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::fill_token",
-    "scc": 22
+    "scc": 23
   },
   {
     "blocked_by": [
@@ -244,7 +259,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::item",
-    "scc": 23
+    "scc": 24
   },
   {
     "deps": [],
@@ -257,7 +272,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::item_default",
-    "scc": 24
+    "scc": 25
   },
   {
     "deps": [],
@@ -270,7 +285,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::item_read",
-    "scc": 25
+    "scc": 26
   },
   {
     "deps": [],
@@ -283,7 +298,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::ledger_pool",
-    "scc": 26
+    "scc": 27
   },
   {
     "deps": [],
@@ -296,7 +311,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::ledger_unit",
-    "scc": 27
+    "scc": 28
   },
   {
     "deps": [],
@@ -309,7 +324,44 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::nat_token",
-    "scc": 28
+    "scc": 29
+  },
+  {
+    "deps": [],
+    "end_line": 5149,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.op_outcomes",
+    "kind": "fn",
+    "layer": 0,
+    "line": 5107,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "groups",
+            "ty": "?"
+          },
+          {
+            "name": "start",
+            "ty": "option(int)"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 5133
+      }
+    ],
+    "module": "lean",
+    "rules": [
+      "asref-str-as-str",
+      "loop-as-recursion"
+    ],
+    "rust": "lean::op_outcomes",
+    "scc": 30
   },
   {
     "blocked_by": [
@@ -325,7 +377,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::operation_def",
-    "scc": 29
+    "scc": 31
   },
   {
     "deps": [],
@@ -338,7 +390,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::operation_input",
-    "scc": 30
+    "scc": 32
   },
   {
     "deps": [],
@@ -351,7 +403,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::parse_ids",
-    "scc": 31
+    "scc": 33
   },
   {
     "deps": [],
@@ -364,7 +416,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::parse_ledger_now",
-    "scc": 32
+    "scc": 34
   },
   {
     "deps": [],
@@ -377,7 +429,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::parse_now",
-    "scc": 33
+    "scc": 35
   },
   {
     "deps": [],
@@ -390,7 +442,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::parse_setting_level",
-    "scc": 34
+    "scc": 36
   },
   {
     "blocked_by": [
@@ -406,7 +458,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::part",
-    "scc": 35
+    "scc": 37
   },
   {
     "deps": [],
@@ -419,7 +471,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::part_default",
-    "scc": 36
+    "scc": 38
   },
   {
     "deps": [],
@@ -432,7 +484,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::part_read",
-    "scc": 37
+    "scc": 39
   },
   {
     "blocked_by": [
@@ -448,7 +500,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::profile",
-    "scc": 38
+    "scc": 40
   },
   {
     "blocked_by": [
@@ -464,7 +516,22 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::role_id",
-    "scc": 39
+    "scc": 41
+  },
+  {
+    "deps": [],
+    "end_line": 5208,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.search_shapes",
+    "kind": "fn",
+    "layer": 0,
+    "line": 5191,
+    "module": "lean",
+    "rules": [
+      "asref-str-as-str"
+    ],
+    "rust": "lean::search_shapes",
+    "scc": 42
   },
   {
     "deps": [],
@@ -477,7 +544,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::show_numbers",
-    "scc": 40
+    "scc": 43
   },
   {
     "deps": [],
@@ -492,7 +559,7 @@
       "match-as-equations"
     ],
     "rust": "lean::source_text",
-    "scc": 41
+    "scc": 44
   },
   {
     "deps": [],
@@ -507,7 +574,7 @@
       "match-as-equations"
     ],
     "rust": "lean::subject_text",
-    "scc": 42
+    "scc": 45
   },
   {
     "blocked_by": [
@@ -523,7 +590,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::ticket",
-    "scc": 43
+    "scc": 46
   },
   {
     "deps": [],
@@ -536,7 +603,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::ticket_default",
-    "scc": 44
+    "scc": 47
   },
   {
     "deps": [],
@@ -549,7 +616,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::ticket_field_type",
-    "scc": 45
+    "scc": 48
   },
   {
     "deps": [],
@@ -562,7 +629,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::ticket_read",
-    "scc": 46
+    "scc": 49
   },
   {
     "deps": [],
@@ -577,7 +644,7 @@
       "const-as-unit-arrow"
     ],
     "rust": "lean_diff::CURSOR_RECORD",
-    "scc": 50
+    "scc": 53
   },
   {
     "deps": [],
@@ -592,7 +659,7 @@
       "match-as-equations"
     ],
     "rust": "lean_diff::Caller::token",
-    "scc": 51
+    "scc": 54
   },
   {
     "deps": [],
@@ -607,7 +674,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::Lcg::below",
-    "scc": 61
+    "scc": 64
   },
   {
     "deps": [],
@@ -622,7 +689,7 @@
       "usize-as-int"
     ],
     "rust": "lean_diff::case_seed",
-    "scc": 74
+    "scc": 77
   },
   {
     "deps": [],
@@ -653,7 +720,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean_diff::chunks",
-    "scc": 75
+    "scc": 78
   },
   {
     "deps": [],
@@ -666,7 +733,7 @@
     "module": "lean_diff",
     "rules": [],
     "rust": "lean_diff::expected_text",
-    "scc": 76
+    "scc": 79
   },
   {
     "deps": [],
@@ -681,7 +748,7 @@
       "mut-return-as-lens"
     ],
     "rust": "lean_diff::fields_mut (write-back)",
-    "scc": 77
+    "scc": 80
   },
   {
     "deps": [],
@@ -694,7 +761,7 @@
     "module": "lean_diff",
     "rules": [],
     "rust": "lean_diff::home_of",
-    "scc": 78
+    "scc": 81
   },
   {
     "deps": [],
@@ -707,7 +774,7 @@
     "module": "lean_diff",
     "rules": [],
     "rust": "lean_diff::role_order",
-    "scc": 79
+    "scc": 82
   },
   {
     "deps": [],
@@ -720,7 +787,7 @@
     "module": "obligations",
     "rules": [],
     "rust": "obligations::assumptions",
-    "scc": 80
+    "scc": 83
   },
   {
     "deps": [],
@@ -733,7 +800,7 @@
     "module": "obligations",
     "rules": [],
     "rust": "obligations::obligation",
-    "scc": 81
+    "scc": 84
   },
   {
     "deps": [
@@ -805,7 +872,7 @@
       "loop-as-recursion"
     ],
     "rust": "drt::ddmin",
-    "scc": 471
+    "scc": 473
   },
   {
     "deps": [
@@ -820,7 +887,7 @@
     "module": "drt",
     "rules": [],
     "rust": "drt::intent_of",
-    "scc": 472
+    "scc": 474
   },
   {
     "blocked_by": [
@@ -856,7 +923,7 @@
       "loop-as-recursion"
     ],
     "rust": "drt::outputs_by_scenario",
-    "scc": 473
+    "scc": 475
   },
   {
     "deps": [
@@ -889,7 +956,7 @@
       "loop-as-recursion"
     ],
     "rust": "drt::parse_cases",
-    "scc": 474
+    "scc": 476
   },
   {
     "deps": [
@@ -907,7 +974,7 @@
       "mut-threading"
     ],
     "rust": "lean::Lcg::pick",
-    "scc": 475
+    "scc": 477
   },
   {
     "deps": [
@@ -922,7 +989,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::ScenarioStream::full",
-    "scc": 476
+    "scc": 478
   },
   {
     "deps": [
@@ -937,7 +1004,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::ScenarioStream::new",
-    "scc": 477
+    "scc": 479
   },
   {
     "blocked_by": [
@@ -957,7 +1024,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::current_field",
-    "scc": 478
+    "scc": 480
   },
   {
     "blocked_by": [
@@ -975,7 +1042,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::fallback_field",
-    "scc": 479
+    "scc": 481
   },
   {
     "blocked_by": [
@@ -994,7 +1061,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::field_type",
-    "scc": 480
+    "scc": 482
   },
   {
     "blocked_by": [
@@ -1016,7 +1083,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::fixture_fields",
-    "scc": 481
+    "scc": 483
   },
   {
     "deps": [
@@ -1032,7 +1099,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::fixture_ledger_decls",
-    "scc": 482
+    "scc": 484
   },
   {
     "blocked_by": [
@@ -1050,7 +1117,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::item_constraints",
-    "scc": 483
+    "scc": 485
   },
   {
     "deps": [
@@ -1065,7 +1132,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::ledger_scope",
-    "scc": 484
+    "scc": 486
   },
   {
     "deps": [
@@ -1080,7 +1147,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::ledger_text",
-    "scc": 485
+    "scc": 487
   },
   {
     "blocked_by": [
@@ -1101,7 +1168,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::object_of",
-    "scc": 486
+    "scc": 488
   },
   {
     "deps": [
@@ -1116,7 +1183,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::outcome_lines",
-    "scc": 487
+    "scc": 489
   },
   {
     "deps": [
@@ -1131,7 +1198,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::parse_audit",
-    "scc": 488
+    "scc": 490
   },
   {
     "blocked_by": [
@@ -1149,7 +1216,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::parse_roles",
-    "scc": 489
+    "scc": 491
   },
   {
     "deps": [
@@ -1164,7 +1231,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::parse_text",
-    "scc": 490
+    "scc": 492
   },
   {
     "blocked_by": [
@@ -1182,7 +1249,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::part_constraints",
-    "scc": 491
+    "scc": 493
   },
   {
     "blocked_by": [
@@ -1200,7 +1267,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::part_field_type",
-    "scc": 492
+    "scc": 494
   },
   {
     "blocked_by": [
@@ -1218,7 +1285,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::principal_id",
-    "scc": 493
+    "scc": 495
   },
   {
     "blocked_by": [
@@ -1236,7 +1303,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::profile_field_def",
-    "scc": 494
+    "scc": 496
   },
   {
     "deps": [
@@ -1252,7 +1319,26 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::quiet_op",
-    "scc": 495
+    "scc": 497
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.next",
+      "strata.verification.lean.aggregate_shapes",
+      "strata.verification.lean.search_shapes"
+    ],
+    "end_line": 5187,
+    "file": "crates/verification/src/lean.rs",
+    "id": "strata.verification.lean.read_shapes",
+    "kind": "fn",
+    "layer": 1,
+    "line": 5155,
+    "module": "lean",
+    "rules": [
+      "asref-str-as-str"
+    ],
+    "rust": "lean::read_shapes",
+    "scc": 498
   },
   {
     "deps": [
@@ -1267,7 +1353,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::segment_literal",
-    "scc": 496
+    "scc": 499
   },
   {
     "deps": [
@@ -1282,7 +1368,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::segment_slot",
-    "scc": 497
+    "scc": 500
   },
   {
     "deps": [
@@ -1299,7 +1385,7 @@
       "match-as-equations"
     ],
     "rust": "lean::show_error",
-    "scc": 498
+    "scc": 501
   },
   {
     "deps": [
@@ -1314,7 +1400,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::show_str",
-    "scc": 499
+    "scc": 502
   },
   {
     "deps": [
@@ -1329,7 +1415,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::show_text",
-    "scc": 500
+    "scc": 503
   },
   {
     "blocked_by": [
@@ -1350,7 +1436,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::ticket_field_def",
-    "scc": 501
+    "scc": 504
   },
   {
     "blocked_by": [
@@ -1369,7 +1455,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::ticket_workflow",
-    "scc": 502
+    "scc": 505
   },
   {
     "deps": [
@@ -1386,7 +1472,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::type_number",
-    "scc": 503
+    "scc": 506
   },
   {
     "deps": [
@@ -1404,7 +1490,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::Lcg::pick",
-    "scc": 504
+    "scc": 507
   },
   {
     "deps": [
@@ -1422,7 +1508,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::aimed_target",
-    "scc": 505
+    "scc": 508
   },
   {
     "deps": [
@@ -1440,7 +1526,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::composite_fields",
-    "scc": 506
+    "scc": 509
   },
   {
     "deps": [
@@ -1458,7 +1544,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::expected_version",
-    "scc": 507
+    "scc": 510
   },
   {
     "deps": [
@@ -1477,7 +1563,7 @@
       "mut-return-as-lens"
     ],
     "rust": "lean_diff::fields_mut",
-    "scc": 508
+    "scc": 511
   },
   {
     "deps": [
@@ -1495,7 +1581,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::hop_token",
-    "scc": 509
+    "scc": 512
   },
   {
     "deps": [
@@ -1510,7 +1596,7 @@
     "module": "lean_diff",
     "rules": [],
     "rust": "lean_diff::id_text",
-    "scc": 510
+    "scc": 513
   },
   {
     "deps": [
@@ -1525,7 +1611,7 @@
     "module": "lean_diff",
     "rules": [],
     "rust": "lean_diff::intent_name",
-    "scc": 511
+    "scc": 514
   },
   {
     "deps": [
@@ -1543,7 +1629,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::invite_address",
-    "scc": 512
+    "scc": 515
   },
   {
     "deps": [
@@ -1561,7 +1647,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::ledger_owner_token",
-    "scc": 513
+    "scc": 516
   },
   {
     "deps": [
@@ -1579,7 +1665,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::ledger_repeat",
-    "scc": 514
+    "scc": 517
   },
   {
     "deps": [
@@ -1598,7 +1684,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::ledger_time",
-    "scc": 515
+    "scc": 518
   },
   {
     "deps": [
@@ -1616,7 +1702,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::loose_ref",
-    "scc": 516
+    "scc": 519
   },
   {
     "deps": [
@@ -1635,7 +1721,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::member_caller",
-    "scc": 517
+    "scc": 520
   },
   {
     "deps": [
@@ -1653,7 +1739,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::member_role",
-    "scc": 518
+    "scc": 521
   },
   {
     "deps": [
@@ -1672,7 +1758,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::member_user",
-    "scc": 519
+    "scc": 522
   },
   {
     "deps": [
@@ -1690,7 +1776,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::read_caller",
-    "scc": 520
+    "scc": 523
   },
   {
     "deps": [
@@ -1709,7 +1795,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::redeem_time",
-    "scc": 521
+    "scc": 524
   },
   {
     "deps": [
@@ -1724,7 +1810,7 @@
     "module": "lean_diff",
     "rules": [],
     "rust": "lean_diff::schema_guess",
-    "scc": 522
+    "scc": 525
   },
   {
     "deps": [
@@ -1742,7 +1828,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::setting_level",
-    "scc": 523
+    "scc": 526
   },
   {
     "deps": [
@@ -1760,7 +1846,24 @@
       "mut-threading"
     ],
     "rust": "lean_diff::setting_name",
-    "scc": 524
+    "scc": 527
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.Parser.next"
+    ],
+    "end_line": 4194,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.setting_shapes",
+    "kind": "fn",
+    "layer": 1,
+    "line": 4181,
+    "module": "lean_diff",
+    "rules": [
+      "asref-str-as-str"
+    ],
+    "rust": "lean_diff::setting_shapes",
+    "scc": 528
   },
   {
     "deps": [
@@ -1779,7 +1882,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::setting_team_setup",
-    "scc": 525
+    "scc": 529
   },
   {
     "deps": [
@@ -1794,7 +1897,7 @@
     "module": "lean_diff",
     "rules": [],
     "rust": "lean_diff::sorted_roles",
-    "scc": 526
+    "scc": 530
   },
   {
     "deps": [
@@ -1824,7 +1927,7 @@
       "usize-as-int"
     ],
     "rust": "lean_diff::unexplained",
-    "scc": 527
+    "scc": 531
   },
   {
     "deps": [
@@ -1842,7 +1945,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::verified_address",
-    "scc": 528
+    "scc": 532
   },
   {
     "deps": [
@@ -1857,76 +1960,7 @@
     "module": "obligations",
     "rules": [],
     "rust": "obligations::all",
-    "scc": 529
-  },
-  {
-    "blocked_by": [
-      "strata.verification.lean.id"
-    ],
-    "deps": [
-      "strata.kernel.editor_rules.shape",
-      "strata.kernel.model_core.tenant_rule_language.kind",
-      "strata.verification.drt.intent_of",
-      "strata.verification.lean.part"
-    ],
-    "end_line": 454,
-    "file": "crates/verification/src/drt.rs",
-    "id": "strata.verification.drt.count_outcomes",
-    "kind": "fn",
-    "layer": 2,
-    "line": 419,
-    "loops": [
-      {
-        "carried": [
-          {
-            "name": "coverage",
-            "ty": "map(str, int)"
-          }
-        ],
-        "depth": 0,
-        "exits": [
-          "exhausted"
-        ],
-        "kind": "for",
-        "line": 424
-      },
-      {
-        "carried": [
-          {
-            "name": "coverage",
-            "ty": "map(str, int)"
-          }
-        ],
-        "depth": 1,
-        "exits": [
-          "exhausted"
-        ],
-        "kind": "for",
-        "line": 426
-      },
-      {
-        "carried": [
-          {
-            "name": "coverage",
-            "ty": "map(str, int)"
-          }
-        ],
-        "depth": 2,
-        "exits": [
-          "exhausted"
-        ],
-        "kind": "for",
-        "line": 447
-      }
-    ],
-    "module": "drt",
-    "rules": [
-      "loop-as-recursion",
-      "mut-threading",
-      "usize-as-int"
-    ],
-    "rust": "drt::count_outcomes",
-    "scc": 678
+    "scc": 533
   },
   {
     "deps": [
@@ -1977,7 +2011,7 @@
       "loop-as-recursion"
     ],
     "rust": "drt::minimise",
-    "scc": 679
+    "scc": 682
   },
   {
     "deps": [
@@ -1992,7 +2026,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::automation_number",
-    "scc": 680
+    "scc": 683
   },
   {
     "blocked_by": [
@@ -2013,7 +2047,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::field_def",
-    "scc": 681
+    "scc": 684
   },
   {
     "deps": [
@@ -2028,7 +2062,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::field_number",
-    "scc": 682
+    "scc": 685
   },
   {
     "blocked_by": [
@@ -2048,7 +2082,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::fixture_automation",
-    "scc": 683
+    "scc": 686
   },
   {
     "blocked_by": [
@@ -2067,7 +2101,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::fixture_trigger",
-    "scc": 684
+    "scc": 687
   },
   {
     "deps": [
@@ -2084,7 +2118,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::object_number",
-    "scc": 685
+    "scc": 688
   },
   {
     "blocked_by": [
@@ -2102,7 +2136,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::parse_field_type",
-    "scc": 686
+    "scc": 689
   },
   {
     "blocked_by": [
@@ -2122,7 +2156,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::parse_ledger_owner",
-    "scc": 687
+    "scc": 690
   },
   {
     "blocked_by": [
@@ -2147,7 +2181,7 @@
       "mut-threading"
     ],
     "rust": "lean::parse_member_op",
-    "scc": 688
+    "scc": 691
   },
   {
     "blocked_by": [
@@ -2167,7 +2201,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::parse_segment_expr",
-    "scc": 689
+    "scc": 692
   },
   {
     "blocked_by": [
@@ -2188,7 +2222,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::part_field_def",
-    "scc": 690
+    "scc": 693
   },
   {
     "deps": [
@@ -2203,7 +2237,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::pool_number",
-    "scc": 691
+    "scc": 694
   },
   {
     "blocked_by": [
@@ -2221,7 +2255,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::principal",
-    "scc": 692
+    "scc": 695
   },
   {
     "deps": [
@@ -2236,7 +2270,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::role_number",
-    "scc": 693
+    "scc": 696
   },
   {
     "deps": [
@@ -2254,7 +2288,7 @@
       "mut-threading"
     ],
     "rust": "lean::set_fixture_ledger",
-    "scc": 694
+    "scc": 697
   },
   {
     "deps": [
@@ -2271,7 +2305,7 @@
       "match-as-equations"
     ],
     "rust": "lean::show_value",
-    "scc": 695
+    "scc": 698
   },
   {
     "deps": [
@@ -2287,7 +2321,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::split_expected_version",
-    "scc": 696
+    "scc": 699
   },
   {
     "deps": [
@@ -2302,7 +2336,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::trigger_number",
-    "scc": 697
+    "scc": 700
   },
   {
     "deps": [
@@ -2317,7 +2351,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::unit_number",
-    "scc": 698
+    "scc": 701
   },
   {
     "deps": [
@@ -2332,7 +2366,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::user_number",
-    "scc": 699
+    "scc": 702
   },
   {
     "deps": [
@@ -2353,7 +2387,7 @@
       "mut-threading"
     ],
     "rust": "lean::value_token",
-    "scc": 700
+    "scc": 703
   },
   {
     "blocked_by": [
@@ -2375,7 +2409,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::with_aggregates",
-    "scc": 701
+    "scc": 704
   },
   {
     "deps": [
@@ -2400,7 +2434,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::between_pages",
-    "scc": 702
+    "scc": 705
   },
   {
     "deps": [
@@ -2424,7 +2458,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::change_target",
-    "scc": 703
+    "scc": 706
   },
   {
     "deps": [
@@ -2443,7 +2477,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::invite_roles",
-    "scc": 704
+    "scc": 707
   },
   {
     "deps": [
@@ -2462,7 +2496,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::ledger_leg",
-    "scc": 705
+    "scc": 708
   },
   {
     "deps": [
@@ -2481,7 +2515,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::ledger_tx_repeat",
-    "scc": 706
+    "scc": 709
   },
   {
     "deps": [
@@ -2502,7 +2536,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::require_field",
-    "scc": 707
+    "scc": 710
   },
   {
     "deps": [
@@ -2522,7 +2556,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::type_token",
-    "scc": 708
+    "scc": 711
   },
   {
     "deps": [
@@ -2543,7 +2577,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::unique_field",
-    "scc": 709
+    "scc": 712
   },
   {
     "deps": [
@@ -2561,7 +2595,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::word",
-    "scc": 710
+    "scc": 713
   },
   {
     "blocked_by": [
@@ -2584,7 +2618,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::account_rank",
-    "scc": 797
+    "scc": 800
   },
   {
     "deps": [
@@ -2601,7 +2635,7 @@
       "match-as-equations"
     ],
     "rust": "lean::cursor_text",
-    "scc": 798
+    "scc": 801
   },
   {
     "deps": [
@@ -2617,7 +2651,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::decline_text",
-    "scc": 799
+    "scc": 802
   },
   {
     "deps": [
@@ -2654,7 +2688,7 @@
       "mut-threading"
     ],
     "rust": "lean::field_tokens",
-    "scc": 800
+    "scc": 803
   },
   {
     "blocked_by": [
@@ -2672,7 +2706,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::fixture_automation_changes",
-    "scc": 801
+    "scc": 804
   },
   {
     "blocked_by": [
@@ -2696,7 +2730,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::fixture_operations",
-    "scc": 802
+    "scc": 805
   },
   {
     "blocked_by": [
@@ -2718,7 +2752,7 @@
       "match-as-equations"
     ],
     "rust": "lean::ledger_owner_text",
-    "scc": 803
+    "scc": 806
   },
   {
     "blocked_by": [
@@ -2738,7 +2772,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::member_text",
-    "scc": 804
+    "scc": 807
   },
   {
     "deps": [
@@ -2753,7 +2787,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::operand_text",
-    "scc": 805
+    "scc": 808
   },
   {
     "blocked_by": [
@@ -2797,7 +2831,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean::parse_ledger_read",
-    "scc": 806
+    "scc": 809
   },
   {
     "blocked_by": [
@@ -2837,7 +2871,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean::parse_leg",
-    "scc": 807
+    "scc": 810
   },
   {
     "blocked_by": [
@@ -2857,7 +2891,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::parse_principal",
-    "scc": 808
+    "scc": 811
   },
   {
     "blocked_by": [
@@ -2878,7 +2912,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::parse_search",
-    "scc": 809
+    "scc": 812
   },
   {
     "blocked_by": [
@@ -2898,7 +2932,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::parse_segment_op",
-    "scc": 810
+    "scc": 813
   },
   {
     "blocked_by": [
@@ -2919,7 +2953,7 @@
       "match-as-equations"
     ],
     "rust": "lean::principal_text",
-    "scc": 811
+    "scc": 814
   },
   {
     "deps": [
@@ -2936,7 +2970,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::record_text",
-    "scc": 812
+    "scc": 815
   },
   {
     "blocked_by": [
@@ -2959,7 +2993,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::schema_summary",
-    "scc": 813
+    "scc": 816
   },
   {
     "blocked_by": [
@@ -2979,7 +3013,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::top_row_text",
-    "scc": 814
+    "scc": 817
   },
   {
     "blocked_by": [
@@ -3003,7 +3037,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::aggregate_op",
-    "scc": 815
+    "scc": 818
   },
   {
     "deps": [
@@ -3082,7 +3116,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::aimed_refs",
-    "scc": 816
+    "scc": 819
   },
   {
     "deps": [
@@ -3101,7 +3135,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::default_token",
-    "scc": 817
+    "scc": 820
   },
   {
     "deps": [
@@ -3116,7 +3150,7 @@
     "module": "lean_diff",
     "rules": [],
     "rust": "lean_diff::fields_text",
-    "scc": 818
+    "scc": 821
   },
   {
     "deps": [
@@ -3137,7 +3171,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::fill_op",
-    "scc": 819
+    "scc": 822
   },
   {
     "deps": [
@@ -3157,7 +3191,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::invoke_value",
-    "scc": 820
+    "scc": 823
   },
   {
     "deps": [
@@ -3193,7 +3227,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean_diff::lean_intents",
-    "scc": 821
+    "scc": 824
   },
   {
     "blocked_by": [
@@ -3217,7 +3251,28 @@
       "mut-threading"
     ],
     "rust": "lean_diff::ledger_read_op",
-    "scc": 822
+    "scc": 825
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.verification.lean.principal",
+      "strata.verification.lean_diff.home_of"
+    ],
+    "end_line": 3474,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.ledger_shapes",
+    "kind": "fn",
+    "layer": 3,
+    "line": 3423,
+    "module": "lean_diff",
+    "rules": [
+      "asref-str-as-str"
+    ],
+    "rust": "lean_diff::ledger_shapes",
+    "scc": 826
   },
   {
     "blocked_by": [
@@ -3240,7 +3295,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::list_param",
-    "scc": 823
+    "scc": 827
   },
   {
     "blocked_by": [
@@ -3276,7 +3331,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::member_ops",
-    "scc": 824
+    "scc": 828
   },
   {
     "blocked_by": [
@@ -3295,7 +3350,7 @@
     "module": "lean_diff",
     "rules": [],
     "rust": "lean_diff::schema_op",
-    "scc": 825
+    "scc": 829
   },
   {
     "blocked_by": [
@@ -3323,7 +3378,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::search_op",
-    "scc": 826
+    "scc": 830
   },
   {
     "blocked_by": [
@@ -3348,7 +3403,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::setting_read_op",
-    "scc": 827
+    "scc": 831
   },
   {
     "blocked_by": [
@@ -3367,7 +3422,7 @@
     "module": "lean_diff",
     "rules": [],
     "rust": "lean_diff::setting_subject",
-    "scc": 828
+    "scc": 832
   },
   {
     "deps": [
@@ -3390,7 +3445,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::straddle",
-    "scc": 829
+    "scc": 833
   },
   {
     "blocked_by": [
@@ -3416,7 +3471,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::ticket_op",
-    "scc": 830
+    "scc": 834
   },
   {
     "blocked_by": [
@@ -3444,31 +3499,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::trigger_script",
-    "scc": 831
-  },
-  {
-    "blocked_by": [
-      "strata.verification.lean_diff.list_token"
-    ],
-    "deps": [
-      "strata.kernel.model_core.tenant_rule_language.kind",
-      "strata.verification.lean.Lcg.below",
-      "strata.verification.lean_diff.Lcg.below",
-      "strata.verification.lean_diff.loose_ref",
-      "strata.verification.lean_diff.word"
-    ],
-    "end_line": 518,
-    "file": "crates/verification/src/lean_diff.rs",
-    "id": "strata.verification.lean_diff.value_token",
-    "kind": "fn",
-    "layer": 3,
-    "line": 490,
-    "module": "lean_diff",
-    "rules": [
-      "mut-threading"
-    ],
-    "rust": "lean_diff::value_token",
-    "scc": 832
+    "scc": 835
   },
   {
     "deps": [
@@ -3509,7 +3540,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean_diff::with_cursor_moves",
-    "scc": 833
+    "scc": 836
   },
   {
     "deps": [
@@ -3549,7 +3580,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean_diff::with_mine_aggregates",
-    "scc": 834
+    "scc": 837
   },
   {
     "deps": [
@@ -3606,7 +3637,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean_diff::with_query_changes",
-    "scc": 835
+    "scc": 838
   },
   {
     "deps": [
@@ -3625,7 +3656,80 @@
       "mut-threading"
     ],
     "rust": "lean_diff::wrong_elem",
-    "scc": 836
+    "scc": 839
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.editor_rules.shape",
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.verification.drt.intent_of",
+      "strata.verification.lean.op_outcomes",
+      "strata.verification.lean.part",
+      "strata.verification.lean.read_shapes",
+      "strata.verification.lean_diff.ledger_shapes",
+      "strata.verification.lean_diff.setting_shapes"
+    ],
+    "end_line": 454,
+    "file": "crates/verification/src/drt.rs",
+    "id": "strata.verification.drt.count_outcomes",
+    "kind": "fn",
+    "layer": 4,
+    "line": 419,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "coverage",
+            "ty": "map(str, int)"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 424
+      },
+      {
+        "carried": [
+          {
+            "name": "coverage",
+            "ty": "map(str, int)"
+          }
+        ],
+        "depth": 1,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 426
+      },
+      {
+        "carried": [
+          {
+            "name": "coverage",
+            "ty": "map(str, int)"
+          }
+        ],
+        "depth": 2,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 447
+      }
+    ],
+    "module": "drt",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading",
+      "usize-as-int"
+    ],
+    "rust": "drt::count_outcomes",
+    "scc": 901
   },
   {
     "deps": [
@@ -3663,7 +3767,7 @@
       "match-as-equations"
     ],
     "rust": "lean::search_lines",
-    "scc": 898
+    "scc": 902
   },
   {
     "deps": [
@@ -3679,7 +3783,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::with_next",
-    "scc": 899
+    "scc": 903
   },
   {
     "blocked_by": [
@@ -3720,61 +3824,7 @@
       "usize-as-int"
     ],
     "rust": "lean::write_scenario",
-    "scc": 900
-  },
-  {
-    "blocked_by": [
-      "strata.verification.lean_diff.list_token"
-    ],
-    "deps": [
-      "strata.verification.lean.Lcg.below",
-      "strata.verification.lean_diff.Lcg.below",
-      "strata.verification.lean_diff.UNDECLARED_FIELD",
-      "strata.verification.lean_diff.value_token"
-    ],
-    "end_line": 550,
-    "file": "crates/verification/src/lean_diff.rs",
-    "id": "strata.verification.lean_diff.field_list",
-    "kind": "fn",
-    "layer": 4,
-    "line": 520,
-    "loops": [
-      {
-        "carried": [
-          {
-            "name": "out",
-            "ty": "tuple(array(tuple(u64, str)), adt(strata.verification.lean_diff.Lcg, []))"
-          }
-        ],
-        "depth": 0,
-        "exits": [
-          "exhausted"
-        ],
-        "kind": "for",
-        "line": 522
-      },
-      {
-        "carried": [
-          {
-            "name": "out",
-            "ty": "tuple(array(tuple(u64, str)), adt(strata.verification.lean_diff.Lcg, []))"
-          }
-        ],
-        "depth": 0,
-        "exits": [
-          "exhausted"
-        ],
-        "kind": "for",
-        "line": 533
-      }
-    ],
-    "module": "lean_diff",
-    "rules": [
-      "loop-as-recursion",
-      "mut-threading"
-    ],
-    "rust": "lean_diff::field_list",
-    "scc": 901
+    "scc": 904
   },
   {
     "deps": [
@@ -3793,7 +3843,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::field_options",
-    "scc": 902
+    "scc": 905
   },
   {
     "blocked_by": [
@@ -3820,48 +3870,27 @@
       "mut-threading"
     ],
     "rust": "lean_diff::ledger_expire_op",
-    "scc": 903
+    "scc": 906
   },
   {
-    "blocked_by": [
-      "strata.verification.lean_diff.list_token"
-    ],
     "deps": [
       "strata.verification.lean.Lcg.below",
       "strata.verification.lean_diff.Lcg.below",
-      "strata.verification.lean_diff.UNDECLARED_FIELD",
-      "strata.verification.lean_diff.value_token"
+      "strata.verification.lean_diff.wrong_elem"
     ],
-    "end_line": 575,
+    "end_line": 488,
     "file": "crates/verification/src/lean_diff.rs",
-    "id": "strata.verification.lean_diff.patch_fields",
+    "id": "strata.verification.lean_diff.list_token",
     "kind": "fn",
     "layer": 4,
-    "line": 556,
-    "loops": [
-      {
-        "carried": [
-          {
-            "name": "out",
-            "ty": "array(tuple(u64, str))"
-          }
-        ],
-        "depth": 0,
-        "exits": [
-          "exhausted",
-          "continue"
-        ],
-        "kind": "for",
-        "line": 558
-      }
-    ],
+    "line": 471,
     "module": "lean_diff",
     "rules": [
-      "loop-as-recursion",
+      "fnmut-as-state",
       "mut-threading"
     ],
-    "rust": "lean_diff::patch_fields",
-    "scc": 904
+    "rust": "lean_diff::list_token",
+    "scc": 907
   },
   {
     "blocked_by": [
@@ -3887,7 +3916,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::plan_param",
-    "scc": 905
+    "scc": 908
   },
   {
     "blocked_by": [
@@ -3938,7 +3967,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::schema_script",
-    "scc": 906
+    "scc": 909
   },
   {
     "blocked_by": [
@@ -4001,7 +4030,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean_diff::with_triggers",
-    "scc": 907
+    "scc": 910
   },
   {
     "deps": [
@@ -4052,7 +4081,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::change_list",
-    "scc": 944
+    "scc": 947
   },
   {
     "blocked_by": [
@@ -4112,7 +4141,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::in_merge",
-    "scc": 945
+    "scc": 948
   },
   {
     "blocked_by": [
@@ -4153,7 +4182,118 @@
       "mut-threading"
     ],
     "rust": "lean_diff::plan_read",
-    "scc": 946
+    "scc": 949
+  },
+  {
+    "deps": [
+      "strata.kernel.model_core.tenant_rule_language.kind",
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.list_token",
+      "strata.verification.lean_diff.loose_ref",
+      "strata.verification.lean_diff.word"
+    ],
+    "end_line": 518,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.value_token",
+    "kind": "fn",
+    "layer": 5,
+    "line": 490,
+    "module": "lean_diff",
+    "rules": [
+      "mut-threading"
+    ],
+    "rust": "lean_diff::value_token",
+    "scc": 950
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.UNDECLARED_FIELD",
+      "strata.verification.lean_diff.value_token"
+    ],
+    "end_line": 550,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.field_list",
+    "kind": "fn",
+    "layer": 6,
+    "line": 520,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "tuple(array(tuple(u64, str)), adt(strata.verification.lean_diff.Lcg, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 522
+      },
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "tuple(array(tuple(u64, str)), adt(strata.verification.lean_diff.Lcg, []))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 533
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "lean_diff::field_list",
+    "scc": 971
+  },
+  {
+    "deps": [
+      "strata.verification.lean.Lcg.below",
+      "strata.verification.lean_diff.Lcg.below",
+      "strata.verification.lean_diff.UNDECLARED_FIELD",
+      "strata.verification.lean_diff.value_token"
+    ],
+    "end_line": 575,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.patch_fields",
+    "kind": "fn",
+    "layer": 6,
+    "line": 556,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "out",
+            "ty": "array(tuple(u64, str))"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted",
+          "continue"
+        ],
+        "kind": "for",
+        "line": 558
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "loop-as-recursion",
+      "mut-threading"
+    ],
+    "rust": "lean_diff::patch_fields",
+    "scc": 972
   },
   {
     "blocked_by": [
@@ -4180,7 +4320,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::random_schema_op",
-    "scc": 967
+    "scc": 973
   },
   {
     "blocked_by": [
@@ -4206,7 +4346,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::read_op",
-    "scc": 968
+    "scc": 974
   },
   {
     "blocked_by": [
@@ -4269,7 +4409,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean_diff::with_schema",
-    "scc": 977
+    "scc": 983
   },
   {
     "blocked_by": [
@@ -4290,7 +4430,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::aggregate_error_line",
-    "scc": 985
+    "scc": 991
   },
   {
     "blocked_by": [
@@ -4314,7 +4454,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::setting_value",
-    "scc": 986
+    "scc": 992
   },
   {
     "blocked_by": [
@@ -4368,7 +4508,7 @@
       "match-as-equations"
     ],
     "rust": "lean::aggregate_lines",
-    "scc": 1006
+    "scc": 1012
   },
   {
     "blocked_by": [
@@ -4396,7 +4536,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::fixture_queries",
-    "scc": 1007
+    "scc": 1013
   },
   {
     "blocked_by": [
@@ -4455,7 +4595,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean::ledger_lines",
-    "scc": 1008
+    "scc": 1014
   },
   {
     "blocked_by": [
@@ -4479,7 +4619,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::membership_lines",
-    "scc": 1009
+    "scc": 1015
   },
   {
     "blocked_by": [
@@ -4534,7 +4674,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean::parse_posting",
-    "scc": 1010
+    "scc": 1016
   },
   {
     "blocked_by": [
@@ -4564,7 +4704,7 @@
     "module": "lean_diff",
     "rules": [],
     "rust": "lean_diff::Op::render",
-    "scc": 1011
+    "scc": 1017
   },
   {
     "blocked_by": [
@@ -4595,7 +4735,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::invoke_op",
-    "scc": 1012
+    "scc": 1018
   },
   {
     "blocked_by": [
@@ -4619,7 +4759,46 @@
       "mut-threading"
     ],
     "rust": "lean_diff::ledger_posting",
-    "scc": 1013
+    "scc": 1019
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.summary.key",
+      "strata.verification.lean_diff.word"
+    ],
+    "end_line": 3987,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.segment_shapes",
+    "kind": "fn",
+    "layer": 9,
+    "line": 3942,
+    "loops": [
+      {
+        "carried": [
+          {
+            "name": "shapes",
+            "ty": "array(str)"
+          }
+        ],
+        "depth": 0,
+        "exits": [
+          "exhausted"
+        ],
+        "kind": "for",
+        "line": 3974
+      }
+    ],
+    "module": "lean_diff",
+    "rules": [
+      "asref-str-as-str",
+      "loop-as-recursion"
+    ],
+    "rust": "lean_diff::segment_shapes",
+    "scc": 1020
   },
   {
     "blocked_by": [
@@ -4648,7 +4827,29 @@
       "mut-threading"
     ],
     "rust": "lean_diff::setting_write_op",
-    "scc": 1014
+    "scc": 1021
+  },
+  {
+    "blocked_by": [
+      "strata.verification.lean.id"
+    ],
+    "deps": [
+      "strata.kernel.composite.key",
+      "strata.kernel.summary.key",
+      "strata.verification.lean_diff.word"
+    ],
+    "end_line": 4224,
+    "file": "crates/verification/src/lean_diff.rs",
+    "id": "strata.verification.lean_diff.trigger_shapes",
+    "kind": "fn",
+    "layer": 9,
+    "line": 4201,
+    "module": "lean_diff",
+    "rules": [
+      "asref-str-as-str"
+    ],
+    "rust": "lean_diff::trigger_shapes",
+    "scc": 1022
   },
   {
     "blocked_by": [
@@ -4669,7 +4870,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::numbered_segment_ids",
-    "scc": 1053
+    "scc": 1063
   },
   {
     "blocked_by": [
@@ -4688,7 +4889,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::parse_postings",
-    "scc": 1054
+    "scc": 1064
   },
   {
     "blocked_by": [
@@ -4729,7 +4930,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean_diff::with_invokes",
-    "scc": 1055
+    "scc": 1065
   },
   {
     "blocked_by": [
@@ -4793,7 +4994,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean_diff::with_settings",
-    "scc": 1056
+    "scc": 1066
   },
   {
     "blocked_by": [
@@ -4819,7 +5020,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::parse_ledger_op",
-    "scc": 1069
+    "scc": 1080
   },
   {
     "blocked_by": [
@@ -4837,7 +5038,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::segment_ids",
-    "scc": 1070
+    "scc": 1081
   },
   {
     "blocked_by": [
@@ -4855,7 +5056,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::segment_id",
-    "scc": 1087
+    "scc": 1098
   },
   {
     "blocked_by": [
@@ -4873,7 +5074,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::segment_number",
-    "scc": 1088
+    "scc": 1099
   },
   {
     "blocked_by": [
@@ -4896,7 +5097,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::start_text",
-    "scc": 1089
+    "scc": 1100
   },
   {
     "blocked_by": [
@@ -4917,7 +5118,7 @@
       "match-as-equations"
     ],
     "rust": "lean::effect_text",
-    "scc": 1113
+    "scc": 1124
   },
   {
     "blocked_by": [
@@ -4942,7 +5143,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::fixture_trigger_changes",
-    "scc": 1114
+    "scc": 1125
   },
   {
     "blocked_by": [
@@ -4964,7 +5165,7 @@
       "match-as-equations"
     ],
     "rust": "lean::ledger_read_lines",
-    "scc": 1165
+    "scc": 1176
   },
   {
     "blocked_by": [
@@ -4986,7 +5187,7 @@
       "mut-threading"
     ],
     "rust": "lean::KernelRecords::step",
-    "scc": 1209
+    "scc": 1220
   },
   {
     "blocked_by": [
@@ -5005,7 +5206,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::fired_text",
-    "scc": 1210
+    "scc": 1221
   },
   {
     "blocked_by": [
@@ -5023,7 +5224,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::hand_written",
-    "scc": 1211
+    "scc": 1222
   },
   {
     "blocked_by": [
@@ -5043,7 +5244,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::parse_elem",
-    "scc": 1212
+    "scc": 1223
   },
   {
     "blocked_by": [
@@ -5072,7 +5273,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::plan_text",
-    "scc": 1213
+    "scc": 1224
   },
   {
     "blocked_by": [
@@ -5096,7 +5297,7 @@
       "match-as-equations"
     ],
     "rust": "lean::read_lines",
-    "scc": 1214
+    "scc": 1225
   },
   {
     "blocked_by": [
@@ -5121,7 +5322,7 @@
       "usize-as-int"
     ],
     "rust": "lean::segment_event_line",
-    "scc": 1215
+    "scc": 1226
   },
   {
     "blocked_by": [
@@ -5140,7 +5341,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::setting_elem",
-    "scc": 1216
+    "scc": 1227
   },
   {
     "blocked_by": [
@@ -5161,7 +5362,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::setting_lines",
-    "scc": 1217
+    "scc": 1228
   },
   {
     "blocked_by": [
@@ -5183,7 +5384,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::setting_read_lines",
-    "scc": 1218
+    "scc": 1229
   },
   {
     "blocked_by": [
@@ -5202,7 +5403,7 @@
     "module": "lean_diff",
     "rules": [],
     "rust": "lean_diff::lean_error_names",
-    "scc": 1219
+    "scc": 1230
   },
   {
     "blocked_by": [
@@ -5228,7 +5429,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::ledger_post_op",
-    "scc": 1220
+    "scc": 1231
   },
   {
     "blocked_by": [
@@ -5273,7 +5474,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::ledger_tx_op",
-    "scc": 1221
+    "scc": 1232
   },
   {
     "blocked_by": [
@@ -5369,7 +5570,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean_diff::reductions",
-    "scc": 1222
+    "scc": 1233
   },
   {
     "blocked_by": [
@@ -5403,7 +5604,7 @@
       "mut-threading"
     ],
     "rust": "lean_diff::segment_script",
-    "scc": 1223
+    "scc": 1234
   },
   {
     "blocked_by": [
@@ -5453,7 +5654,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean_diff::with_queries",
-    "scc": 1224
+    "scc": 1235
   },
   {
     "blocked_by": [
@@ -5533,7 +5734,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean_diff::with_reads",
-    "scc": 1225
+    "scc": 1236
   },
   {
     "blocked_by": [
@@ -5681,7 +5882,7 @@
       "loop-as-recursion"
     ],
     "rust": "invariants::check_tenant",
-    "scc": 1266
+    "scc": 1277
   },
   {
     "blocked_by": [
@@ -5702,7 +5903,7 @@
       "mut-threading"
     ],
     "rust": "lean::KernelRecords::aggregate",
-    "scc": 1267
+    "scc": 1278
   },
   {
     "blocked_by": [
@@ -5737,7 +5938,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::event_text",
-    "scc": 1268
+    "scc": 1279
   },
   {
     "blocked_by": [
@@ -5756,7 +5957,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::fixture_settings",
-    "scc": 1269
+    "scc": 1280
   },
   {
     "blocked_by": [
@@ -5799,7 +6000,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean::initial_segments",
-    "scc": 1270
+    "scc": 1281
   },
   {
     "blocked_by": [
@@ -5818,7 +6019,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::parse_setting_value",
-    "scc": 1271
+    "scc": 1282
   },
   {
     "blocked_by": [
@@ -5838,7 +6039,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::parse_value",
-    "scc": 1272
+    "scc": 1283
   },
   {
     "blocked_by": [
@@ -5856,7 +6057,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::plan_line",
-    "scc": 1273
+    "scc": 1284
   },
   {
     "blocked_by": [
@@ -5883,12 +6084,11 @@
       "usize-as-int"
     ],
     "rust": "lean_diff::check_coverage",
-    "scc": 1274
+    "scc": 1285
   },
   {
     "blocked_by": [
-      "strata.verification.lean.id",
-      "strata.verification.lean_diff.list_token"
+      "strata.verification.lean.id"
     ],
     "deps": [
       "strata.kernel.ledger_policy.fields",
@@ -5969,7 +6169,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean_diff::generate",
-    "scc": 1275
+    "scc": 1286
   },
   {
     "blocked_by": [
@@ -6014,7 +6214,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean_diff::with_ledger",
-    "scc": 1276
+    "scc": 1287
   },
   {
     "blocked_by": [
@@ -6067,7 +6267,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean_diff::with_segments",
-    "scc": 1277
+    "scc": 1288
   },
   {
     "blocked_by": [
@@ -6122,7 +6322,7 @@
       "loop-as-recursion"
     ],
     "rust": "invariants::check_world",
-    "scc": 1294
+    "scc": 1305
   },
   {
     "blocked_by": [
@@ -6200,7 +6400,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean::fixture_world",
-    "scc": 1295
+    "scc": 1306
   },
   {
     "blocked_by": [
@@ -6246,7 +6446,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean::parse_aggregate",
-    "scc": 1296
+    "scc": 1307
   },
   {
     "blocked_by": [
@@ -6264,7 +6464,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::parse_cursor",
-    "scc": 1297
+    "scc": 1308
   },
   {
     "blocked_by": [
@@ -6285,7 +6485,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::parse_fields",
-    "scc": 1298
+    "scc": 1309
   },
   {
     "blocked_by": [
@@ -6328,7 +6528,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean::parse_invoke_op",
-    "scc": 1299
+    "scc": 1310
   },
   {
     "blocked_by": [
@@ -6348,7 +6548,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::parse_setting_op",
-    "scc": 1300
+    "scc": 1311
   },
   {
     "blocked_by": [
@@ -6415,12 +6615,11 @@
       "usize-as-int"
     ],
     "rust": "lean::segment_report",
-    "scc": 1301
+    "scc": 1312
   },
   {
     "blocked_by": [
-      "strata.verification.lean.id",
-      "strata.verification.lean_diff.list_token"
+      "strata.verification.lean.id"
     ],
     "deps": [
       "strata.verification.lean_diff.generate",
@@ -6442,7 +6641,7 @@
       "alias-expanded"
     ],
     "rust": "lean_diff::generate_reads",
-    "scc": 1302
+    "scc": 1313
   },
   {
     "blocked_by": [
@@ -6460,7 +6659,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::KernelRecords::new",
-    "scc": 1309
+    "scc": 1320
   },
   {
     "blocked_by": [
@@ -6481,7 +6680,7 @@
       "mut-threading"
     ],
     "rust": "lean::KernelRecords::reset",
-    "scc": 1310
+    "scc": 1321
   },
   {
     "blocked_by": [
@@ -6509,7 +6708,7 @@
       "mut-threading"
     ],
     "rust": "lean::decide_segments",
-    "scc": 1311
+    "scc": 1322
   },
   {
     "blocked_by": [
@@ -6527,7 +6726,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::fixture_query",
-    "scc": 1312
+    "scc": 1323
   },
   {
     "blocked_by": [
@@ -6545,7 +6744,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::initial_world",
-    "scc": 1313
+    "scc": 1324
   },
   {
     "blocked_by": [
@@ -6613,7 +6812,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean::parse_read",
-    "scc": 1314
+    "scc": 1325
   },
   {
     "blocked_by": [
@@ -6631,12 +6830,11 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::record_fixture",
-    "scc": 1315
+    "scc": 1326
   },
   {
     "blocked_by": [
-      "strata.verification.lean.id",
-      "strata.verification.lean_diff.list_token"
+      "strata.verification.lean.id"
     ],
     "deps": [
       "strata.verification.lean_diff.Op.render",
@@ -6672,12 +6870,11 @@
       "usize-as-int"
     ],
     "rust": "lean::write_full_scenario",
-    "scc": 1316
+    "scc": 1327
   },
   {
     "blocked_by": [
-      "strata.verification.lean.id",
-      "strata.verification.lean_diff.list_token"
+      "strata.verification.lean.id"
     ],
     "deps": [
       "strata.verification.lean_diff.generate_reads",
@@ -6696,7 +6893,7 @@
       "alias-expanded"
     ],
     "rust": "lean_diff::generate_store_reads",
-    "scc": 1317
+    "scc": 1328
   },
   {
     "blocked_by": [
@@ -6716,12 +6913,11 @@
       "std-trait-as-functions"
     ],
     "rust": "lean::KernelRecords::default",
-    "scc": 1319
+    "scc": 1330
   },
   {
     "blocked_by": [
-      "strata.verification.lean.id",
-      "strata.verification.lean_diff.list_token"
+      "strata.verification.lean.id"
     ],
     "deps": [
       "strata.kernel.segments.count",
@@ -6752,7 +6948,7 @@
       "usize-as-int"
     ],
     "rust": "lean::ScenarioStream::batch",
-    "scc": 1320
+    "scc": 1331
   },
   {
     "blocked_by": [
@@ -6771,7 +6967,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::initial_membership",
-    "scc": 1321
+    "scc": 1332
   },
   {
     "blocked_by": [
@@ -6815,7 +7011,7 @@
       "mut-threading"
     ],
     "rust": "lean::segment_rebuild_pass",
-    "scc": 1322
+    "scc": 1333
   },
   {
     "blocked_by": [
@@ -6843,7 +7039,7 @@
       "mut-threading"
     ],
     "rust": "lean::segment_record_pass",
-    "scc": 1323
+    "scc": 1334
   },
   {
     "blocked_by": [
@@ -6862,7 +7058,7 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::store_query",
-    "scc": 1324
+    "scc": 1335
   },
   {
     "blocked_by": [
@@ -6907,7 +7103,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean::parse_schema_change",
-    "scc": 1326
+    "scc": 1337
   },
   {
     "blocked_by": [
@@ -6940,12 +7136,11 @@
       "mut-threading"
     ],
     "rust": "lean::run_segment_op",
-    "scc": 1327
+    "scc": 1338
   },
   {
     "blocked_by": [
-      "strata.verification.lean.id",
-      "strata.verification.lean_diff.list_token"
+      "strata.verification.lean.id"
     ],
     "deps": [
       "strata.kernel.segments.count",
@@ -6963,7 +7158,7 @@
       "usize-as-int"
     ],
     "rust": "lean::scenarios",
-    "scc": 1328
+    "scc": 1339
   },
   {
     "blocked_by": [
@@ -7087,12 +7282,11 @@
       "loop-as-recursion"
     ],
     "rust": "lean::show_world",
-    "scc": 1329
+    "scc": 1340
   },
   {
     "blocked_by": [
-      "strata.verification.lean.id",
-      "strata.verification.lean_diff.list_token"
+      "strata.verification.lean.id"
     ],
     "deps": [
       "strata.verification.lean.scenarios"
@@ -7106,12 +7300,11 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::compare_outputs",
-    "scc": 1331
+    "scc": 1342
   },
   {
     "blocked_by": [
-      "strata.verification.lean.id",
-      "strata.verification.lean_diff.list_token"
+      "strata.verification.lean.id"
     ],
     "deps": [
       "strata.kernel.templates.tokens",
@@ -7161,7 +7354,7 @@
       "loop-as-recursion"
     ],
     "rust": "lean::expand_fills",
-    "scc": 1332
+    "scc": 1343
   },
   {
     "blocked_by": [
@@ -7182,23 +7375,23 @@
     "module": "lean",
     "rules": [],
     "rust": "lean::parse_schema_op",
-    "scc": 1333
+    "scc": 1344
   },
   {
     "blocked_by": [
-      "strata.verification.lean.id",
-      "strata.verification.lean.op_outcomes",
-      "strata.verification.lean_diff.ledger_shapes",
-      "strata.verification.lean_diff.list_token",
-      "strata.verification.lean_diff.segment_shapes",
-      "strata.verification.lean_diff.setting_shapes",
-      "strata.verification.lean_diff.trigger_shapes"
+      "strata.verification.lean.id"
     ],
     "deps": [
       "strata.kernel.editor_rules.shape",
+      "strata.verification.lean.op_outcomes",
+      "strata.verification.lean.read_shapes",
       "strata.verification.lean.scenarios",
       "strata.verification.lean_diff.Op.render",
-      "strata.verification.lean_diff.intent_name"
+      "strata.verification.lean_diff.intent_name",
+      "strata.verification.lean_diff.ledger_shapes",
+      "strata.verification.lean_diff.segment_shapes",
+      "strata.verification.lean_diff.setting_shapes",
+      "strata.verification.lean_diff.trigger_shapes"
     ],
     "end_line": 4176,
     "file": "crates/verification/src/lean_diff.rs",
@@ -7257,12 +7450,11 @@
       "usize-as-int"
     ],
     "rust": "lean_diff::count_outcomes",
-    "scc": 1334
+    "scc": 1345
   },
   {
     "blocked_by": [
-      "strata.verification.lean.id",
-      "strata.verification.lean_diff.list_token"
+      "strata.verification.lean.id"
     ],
     "deps": [
       "strata.verification.lean.scenarios",
@@ -7310,12 +7502,11 @@
       "loop-as-recursion"
     ],
     "rust": "lean_diff::render",
-    "scc": 1335
+    "scc": 1346
   },
   {
     "blocked_by": [
-      "strata.verification.lean.id",
-      "strata.verification.lean_diff.list_token"
+      "strata.verification.lean.id"
     ],
     "deps": [
       "strata.kernel.holds.text",
@@ -7428,6 +7619,6 @@
       "loop-as-recursion"
     ],
     "rust": "lean::kernel_output",
-    "scc": 1336
+    "scc": 1347
   }
 ]

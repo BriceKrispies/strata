@@ -106,6 +106,10 @@ $aggregate_lines(Ok(Value)) := hole(array(str), "crates/verification/src/lean.rs
 $aggregate_lines(Err(Error)) := hole(array(str), "crates/verification/src/lean.rs:4511 Err").
 note $aggregate_lines :: doc("rust crates/verification/src/lean.rs:4509-4530 lean::aggregate_lines [rules: loop-as-recursion] [loops: L4515 for carries lines: ?; exits exhausted | L4521 for (nested 1) carries lines: ?; exits exhausted] -- The lines an aggregate prints (the model's `showAgg`): `err <kind>`, or `ok`, `scanned <n>`, and for each group `group <key|-> <value|->` followed by its `top <id> <value>` rows.").
 
+def $aggregate_shapes :: arrow(array(str), [], array(str)).
+$aggregate_shapes(Group) := hole(array(str), "crates/verification/src/lean.rs:5212").
+note $aggregate_shapes :: doc("rust crates/verification/src/lean.rs:5212-5229 lean::aggregate_shapes [rules: asref-str-as-str] -- The shapes of an aggregate answer as the coverage counts them: its first line, and for an accepted one whether it is grouped (its groups have keys) and whether it lists top rows.").
+
 def $automation_number :: arrow(adt(strata.types.WorkflowId, []), [], u64).
 $automation_number(Automation) := hole(u64, "crates/verification/src/lean.rs:2119").
 note $automation_number :: doc("rust crates/verification/src/lean.rs:2119-2123 lean::automation_number -- The number of an automation: the digits after the `w` of its id `w<number>`.").
@@ -320,6 +324,10 @@ def $object_of :: arrow(u64, [], adt(strata.types.ObjectTypeId, [])).
 $object_of(Ty) := hole(adt(strata.types.ObjectTypeId, []), "crates/verification/src/lean.rs:321").
 note $object_of :: doc("rust crates/verification/src/lean.rs:321-329 lean::object_of -- The object type an intent names: `1` is `item`, `2` is `part`, and any other number is a type the tenant does not have.").
 
+def $op_outcomes :: arrow(array(str), [], array(array(str))).
+$op_outcomes(Output) := hole(array(array(str)), "crates/verification/src/lean.rs:5107").
+note $op_outcomes :: doc("rust crates/verification/src/lean.rs:5107-5149 lean::op_outcomes [rules: asref-str-as-str, loop-as-recursion] [loops: L5133 for carries groups: ?, start: option(int); exits exhausted, continue] -- The lines of each operation in one scenario's output (from its `scenario` line, as `chunks` and `outputs_by_scenario` cut it). An operation prints a first line, `ok`, `err <kind>` or `unparsed ..`, and an accepted one may go on with `revision`, `event`, `effect`, `next` and `row` lines. A group is a first line with the lines that follow it up to the next first line; the state lines at the end are not an operation's. The `k`th group is the outcome of the `k`th operation.").
+
 def $operand_text :: arrow(adt(strata.kernel.query_plan.Operand, []), [], str).
 $operand_text(Operand) := hole(str, "crates/verification/src/lean.rs:4248").
 note $operand_text :: doc("rust crates/verification/src/lean.rs:4248-4255 lean::operand_text").
@@ -523,6 +531,10 @@ $read_lines(Ok(Value)) := hole(array(str), "crates/verification/src/lean.rs:4368
 $read_lines(Err(Error)) := hole(array(str), "crates/verification/src/lean.rs:4367 Err").
 note $read_lines :: doc("rust crates/verification/src/lean.rs:4365-4379 lean::read_lines -- The lines a read prints (the model's `showRead`): `err <kind>`, or `ok`, `next <cursor>` (`-` for none) and one `row <id> <record>` line per row.").
 
+def $read_shapes :: arrow(str, [], arrow(array(str), [], array(str))).
+$read_shapes(Rendered, Group) := hole(array(str), "crates/verification/src/lean.rs:5155").
+note $read_shapes :: doc("rust crates/verification/src/lean.rs:5155-5187 lean::read_shapes [rules: asref-str-as-str] -- The kind of an operation's outcome as the coverage counts it: its first line, and for a read the shape of an answer as well. `rendered` is the operation's own line, `group` its outcome lines. A read is `read-records` or `read-query` (by its fourth word); an answer is counted with rows or without, with a next cursor, and with a cursor asked for.").
+
 def $record_fixture :: arrow(unit, [], array(tuple(adt(strata.types.Context, []), adt(strata.types.Intent, [])))).
 $record_fixture(Unit) := hole(array(tuple(adt(strata.types.Context, []), adt(strata.types.Intent, []))), "crates/verification/src/lean.rs:2691").
 note $record_fixture :: doc("rust crates/verification/src/lean.rs:2691-2693 lean::record_fixture -- The intents that install the fixture of the record runner: the fixture world without its settings, operations, automations, triggers and ledger.").
@@ -555,6 +567,10 @@ def $search_lines :: arrow(adt(strata.types.Result, [adt(strata.kernel.search.Se
 $search_lines(Ok(Value)) := hole(array(str), "crates/verification/src/lean.rs:4451 Ok").
 $search_lines(Err(Error)) := hole(array(str), "crates/verification/src/lean.rs:4450 Err").
 note $search_lines :: doc("rust crates/verification/src/lean.rs:4448-4478 lean::search_lines [rules: loop-as-recursion] [loops: L4461 for carries lines: ?; exits exhausted] -- The lines a search prints (the model's `showSearch`): `err <kind>`, or `ok`, `examined <n>`, `next <type> <id>` (`-` for none) and one `hit <type> <id> matched=<fields> <record>` line per hit, in order.").
+
+def $search_shapes :: arrow(array(str), [], array(str)).
+$search_shapes(Group) := hole(array(str), "crates/verification/src/lean.rs:5191").
+note $search_shapes :: doc("rust crates/verification/src/lean.rs:5191-5208 lean::search_shapes [rules: asref-str-as-str] -- The shapes of a search answer as the coverage counts them: its first line, and for an accepted search whether it holds hits and whether it names a next cursor.").
 
 def $segment_event_line :: arrow(str, [], arrow(int, [], arrow(adt(strata.kernel.segments.SegmentEvent, []), [], str))).
 $segment_event_line(Tenant, Position, Logged) := hole(str, "crates/verification/src/lean.rs:3251").

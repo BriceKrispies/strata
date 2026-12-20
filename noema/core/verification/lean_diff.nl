@@ -336,6 +336,10 @@ def $ledger_repeat :: arrow(adt(strata.verification.lean_diff.Lcg, []), [], arro
 $ledger_repeat(Rng, Op, Now, Postings) := hole(tuple(adt(strata.verification.lean_diff.Op, []), adt(strata.verification.lean_diff.Lcg, [])), "crates/verification/src/lean_diff.rs:3241").
 note $ledger_repeat :: doc("rust crates/verification/src/lean_diff.rs:3241-3263 lean_diff::ledger_repeat [rules: mut-threading] -- The posting operation that follows `op` and names the same keys: half the time with the same postings (a replay when the first was accepted, which writes nothing), half the time with each amount moved by one (a key recorded with another amount, `version_conflict`). It is made at a later time and changes no caller.").
 
+def $ledger_shapes :: arrow(str, [], arrow(array(str), [], array(str))).
+$ledger_shapes(Rendered, Group) := hole(array(str), "crates/verification/src/lean_diff.rs:3423").
+note $ledger_shapes :: doc("rust crates/verification/src/lean_diff.rs:3423-3474 lean_diff::ledger_shapes [rules: asref-str-as-str] -- The shapes of a ledger operation's accepted answer as the coverage counts them (slice 13). A posting that emitted no event changed nothing (`replay`); a correction, and several postings, are counted when they emitted events. An expiry is `entries>0` when it debited an entry. A read is counted by the reach it was made with: the owner of the tenant holds `ledger-read` (`ledger-read`), the owner of the account reads its own (`owner`), and any other reader is `other`. A refusal is counted by its outcome alone, as every intent is.").
+
 def $ledger_time :: arrow(adt(strata.verification.lean_diff.Lcg, []), [], arrow(u64, [], tuple(i64, adt(strata.verification.lean_diff.Lcg, [])))).
 $ledger_time(Rng, Month) := hole(tuple(i64, adt(strata.verification.lean_diff.Lcg, [])), "crates/verification/src/lean_diff.rs:2939").
 note $ledger_time :: doc("rust crates/verification/src/lean_diff.rs:2939-2941 lean_diff::ledger_time [rules: mut-threading] -- A time in calendar month `month` of [`LEDGER_MONTHS`], at a whole number of hours after its start (up to 27 days).").
@@ -351,6 +355,10 @@ note $ledger_tx_repeat :: doc("rust crates/verification/src/lean_diff.rs:3147-31
 def $list_param :: arrow(adt(strata.verification.lean_diff.Lcg, []), [], arrow(bool, [], tuple(str, adt(strata.verification.lean_diff.Lcg, [])))).
 $list_param(Rng, Words) := hole(tuple(str, adt(strata.verification.lean_diff.Lcg, [])), "crates/verification/src/lean_diff.rs:1994").
 note $list_param :: doc("rust crates/verification/src/lean_diff.rs:1994-2027 lean_diff::list_param [rules: mut-threading] -- A list parameter of an `in` query: mostly a few words or integers, with duplicates and `null`, sometimes empty, past the 16 streams, of mixed kinds, holding an unkeyable string, or not a list at all.").
+
+def $list_token(TElemSt) :: arrow(adt(strata.verification.lean_diff.Lcg, []), [], arrow(u64, [], arrow(arrow(TElemSt, [], arrow(adt(strata.verification.lean_diff.Lcg, []), [], tuple(tuple(str, adt(strata.verification.lean_diff.Lcg, [])), TElemSt))), [], arrow(TElemSt, [], tuple(str, adt(strata.verification.lean_diff.Lcg, []), TElemSt))))).
+$list_token(Rng, Field, Elem, ElemState) := hole(tuple(str, adt(strata.verification.lean_diff.Lcg, []), TElemSt), "crates/verification/src/lean_diff.rs:471").
+note $list_token :: doc("rust crates/verification/src/lean_diff.rs:471-488 lean_diff::list_token [rules: fnmut-as-state, mut-threading] -- A list value for `field` (0 and 8 hold references, 7 strings): mostly well formed and short, now and then empty, with a repeated element, or with an element of the wrong type.").
 
 def $loose_ref :: arrow(adt(strata.verification.lean_diff.Lcg, []), [], tuple(str, adt(strata.verification.lean_diff.Lcg, []))).
 $loose_ref(Rng) := hole(tuple(str, adt(strata.verification.lean_diff.Lcg, [])), "crates/verification/src/lean_diff.rs:451").
@@ -436,6 +444,10 @@ def $segment_script :: arrow(adt(strata.verification.lean_diff.Lcg, []), [], arr
 $segment_script(Rng, Tenant, First) := hole(tuple(array(adt(strata.verification.lean_diff.Op, [])), adt(strata.verification.lean_diff.Lcg, [])), "crates/verification/src/lean_diff.rs:3712").
 note $segment_script :: doc("rust crates/verification/src/lean_diff.rs:3712-3888 lean_diff::segment_script [rules: mut-threading] -- A short sequence on tenant `tenant` (1 or 2) over the profiles and the segments. `first` is the id of the first record the sequence creates, as far as the generator can tell (exact when the sequence opens the scenario). The principals are the tenant's owner (`home`), editor (`home + 1`) and writers (`home + 2`, `home + 3`). A person is `p<n>`, a number the principal field of a profile holds; no other text names a person in the model.").
 
+def $segment_shapes :: arrow(array(str), [], array(str)).
+$segment_shapes(Group) := hole(array(str), "crates/verification/src/lean_diff.rs:3942").
+note $segment_shapes :: doc("rust crates/verification/src/lean_diff.rs:3942-3987 lean_diff::segment_shapes [rules: asref-str-as-str, loop-as-recursion] [loops: L3974 for carries shapes: array(str); exits exhausted] -- The segment outcomes of an operation as the coverage counts them (slice 16): each entry or exit event by direction and reason, each automation started by a segment trigger, and each decline of triggers 9 and 10 (the fixture's triggers on segment 1) by its reason. These are the `segment-event` lines and the effect lines of the operation's group, which `op_outcomes` attributes to the operation that caused them.").
+
 def $setting_level :: arrow(adt(strata.verification.lean_diff.Lcg, []), [], tuple(str, adt(strata.verification.lean_diff.Lcg, []))).
 $setting_level(Rng) := hole(tuple(str, adt(strata.verification.lean_diff.Lcg, [])), "crates/verification/src/lean_diff.rs:2730").
 note $setting_level :: doc("rust crates/verification/src/lean_diff.rs:2730-2737 lean_diff::setting_level [rules: mut-threading] -- The level a setting write names (slice 12): the platform (always refused for a user), the tenant, a team or the person.").
@@ -447,6 +459,10 @@ note $setting_name :: doc("rust crates/verification/src/lean_diff.rs:2716-2726 l
 def $setting_read_op :: arrow(adt(strata.verification.lean_diff.Lcg, []), [], tuple(adt(strata.verification.lean_diff.Op, []), adt(strata.verification.lean_diff.Lcg, []))).
 $setting_read_op(Rng) := hole(tuple(adt(strata.verification.lean_diff.Op, []), adt(strata.verification.lean_diff.Lcg, [])), "crates/verification/src/lean_diff.rs:2847").
 note $setting_read_op :: doc("rust crates/verification/src/lean_diff.rs:2847-2861 lean_diff::setting_read_op [rules: mut-threading] -- A setting read (slice 12): a tenant, a caller (as for a record read) and a setting name.").
+
+def $setting_shapes :: arrow(str, [], arrow(array(str), [], array(str))).
+$setting_shapes(Rendered, Group) := hole(array(str), "crates/verification/src/lean_diff.rs:4181").
+note $setting_shapes :: doc("rust crates/verification/src/lean_diff.rs:4181-4194 lean_diff::setting_shapes [rules: asref-str-as-str] -- The shapes of a setting read's answer as the coverage counts them (slice 12): for an accepted read, the source its value came from (`read-setting ok source <source>`). Its refusals are counted by their own outcome, as for every intent.").
 
 def $setting_subject :: arrow(str, [], arrow(option(u64), [], arrow(adt(strata.verification.lean_diff.Caller, []), [], str))).
 $setting_subject(Level, Team, Principal) := hole(str, "crates/verification/src/lean_diff.rs:2769").
@@ -479,6 +495,10 @@ note $ticket_op :: doc("rust crates/verification/src/lean_diff.rs:1105-1173 lean
 def $trigger_script :: arrow(adt(strata.verification.lean_diff.Lcg, []), [], arrow(u64, [], arrow(u64, [], tuple(array(adt(strata.verification.lean_diff.Op, [])), adt(strata.verification.lean_diff.Lcg, []))))).
 $trigger_script(Rng, Tenant, First) := hole(tuple(array(adt(strata.verification.lean_diff.Op, [])), adt(strata.verification.lean_diff.Lcg, [])), "crates/verification/src/lean_diff.rs:3539").
 note $trigger_script :: doc("rust crates/verification/src/lean_diff.rs:3539-3622 lean_diff::trigger_script [rules: mut-threading] -- A short sequence on tenant `tenant` (1 or 2) that fires a trigger on purpose. `first` is the number of the item the sequence creates, as far as the generator can tell (an approximation, as `generate` keeps). The principals are the tenant's owner (`home`), editor (`home + 1`) and writer (`home + 2`).").
+
+def $trigger_shapes :: arrow(array(str), [], array(str)).
+$trigger_shapes(Group) := hole(array(str), "crates/verification/src/lean_diff.rs:4201").
+note $trigger_shapes :: doc("rust crates/verification/src/lean_diff.rs:4201-4224 lean_diff::trigger_shapes [rules: asref-str-as-str] -- The trigger outcomes of an operation as the coverage counts them (slice 15): each automation start, by whether it carries a run key (`run-key=-` for none), each decline by its reason, and each automation suspended by a lost role. These are the effect lines (`effect start-automation`, `effect decline-automation`) and the event line (`event .. automation-suspended`) of the operation's group, which `op_outcomes` attributes to the operation that caused them. The parameters are not counted.").
 
 def $type_token :: arrow(adt(strata.verification.lean_diff.Lcg, []), [], arrow(bool, [], tuple(str, adt(strata.verification.lean_diff.Lcg, [])))).
 $type_token(Rng, ScalarOnly) := hole(tuple(str, adt(strata.verification.lean_diff.Lcg, [])), "crates/verification/src/lean_diff.rs:1457").

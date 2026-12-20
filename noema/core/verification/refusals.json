@@ -104,38 +104,6 @@
     "reason": "the type `Path` is neither local, native nor mapped"
   },
   {
-    "class": "generic-trait-bound",
-    "construct": "fn",
-    "file": "crates/verification/src/lean.rs",
-    "item": "strata.verification.lean.op_outcomes",
-    "line": 5107,
-    "reason": "`S: AsRef < str >` (a trait dictionary)"
-  },
-  {
-    "class": "generic-trait-bound",
-    "construct": "fn",
-    "file": "crates/verification/src/lean.rs",
-    "item": "strata.verification.lean.read_shapes",
-    "line": 5155,
-    "reason": "`S: AsRef < str >` (a trait dictionary)"
-  },
-  {
-    "class": "generic-trait-bound",
-    "construct": "fn",
-    "file": "crates/verification/src/lean.rs",
-    "item": "strata.verification.lean.search_shapes",
-    "line": 5191,
-    "reason": "`S: AsRef < str >` (a trait dictionary)"
-  },
-  {
-    "class": "generic-trait-bound",
-    "construct": "fn",
-    "file": "crates/verification/src/lean.rs",
-    "item": "strata.verification.lean.aggregate_shapes",
-    "line": 5212,
-    "reason": "`S: AsRef < str >` (a trait dictionary)"
-  },
-  {
     "class": "unknown-type",
     "construct": "fn",
     "file": "crates/verification/src/lean.rs",
@@ -144,52 +112,12 @@
     "reason": "the type `Path` is neither local, native nor mapped"
   },
   {
-    "class": "fnmut",
-    "construct": "fn",
-    "file": "crates/verification/src/lean_diff.rs",
-    "item": "strata.verification.lean_diff.list_token",
-    "line": 471,
-    "reason": "an `dyn-trait` FnMut closure (mutable captured state)"
-  },
-  {
-    "class": "generic-trait-bound",
-    "construct": "fn",
-    "file": "crates/verification/src/lean_diff.rs",
-    "item": "strata.verification.lean_diff.ledger_shapes",
-    "line": 3423,
-    "reason": "`S: AsRef < str >` (a trait dictionary)"
-  },
-  {
-    "class": "generic-trait-bound",
-    "construct": "fn",
-    "file": "crates/verification/src/lean_diff.rs",
-    "item": "strata.verification.lean_diff.segment_shapes",
-    "line": 3942,
-    "reason": "`S: AsRef < str >` (a trait dictionary)"
-  },
-  {
     "class": "unknown-type",
     "construct": "fn",
     "file": "crates/verification/src/lean_diff.rs",
     "item": "strata.verification.lean_diff.diff_batch",
     "line": 4094,
     "reason": "the type `Path` is neither local, native nor mapped"
-  },
-  {
-    "class": "generic-trait-bound",
-    "construct": "fn",
-    "file": "crates/verification/src/lean_diff.rs",
-    "item": "strata.verification.lean_diff.setting_shapes",
-    "line": 4181,
-    "reason": "`S: AsRef < str >` (a trait dictionary)"
-  },
-  {
-    "class": "generic-trait-bound",
-    "construct": "fn",
-    "file": "crates/verification/src/lean_diff.rs",
-    "item": "strata.verification.lean_diff.trigger_shapes",
-    "line": 4201,
-    "reason": "`S: AsRef < str >` (a trait dictionary)"
   },
   {
     "class": "unknown-type",
