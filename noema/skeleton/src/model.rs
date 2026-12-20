@@ -394,32 +394,51 @@ pub struct Constrained {
     pub pattern: Option<String>,
 }
 
-/// The constrained types of the specification's notes: `type <id>; ..; constraints pattern=P maxLength=N`.
+/// The text of a Noema string literal `"..."` starting at `s` (after the opening quote): its
+/// escapes undone, and the rest of `s` after the closing quote.
+fn nl_lit(s: &str) -> Option<(String, &str)> {
+    let mut out = String::new();
+    let mut chars = s.char_indices();
+    while let Some((i, c)) = chars.next() {
+        match c {
+            '"' => return Some((out, &s[i + 1..])),
+            '\\' => out.push(chars.next()?.1),
+            c => out.push(c),
+        }
+    }
+    None
+}
+
+/// The constrained types of the specification: every `SpecType` value of `26-types.nl` (WG-7255,
+/// the typed home of a type's facts) whose `constraints` hold a pattern or a maximum length. Read
+/// from the typed value, never from a doc note: a note is a pointer for the reader.
 pub fn constrained(spec_files: &[(String, String)]) -> Vec<Constrained> {
+    const HEAD: &str = "con(strata.types.SpecType, [], 'SpecType', [lit(str(\"";
+    const SOME: &str = "con(std.Option, [adt(strata.types.SpecTypeConstraints, [])], 'Some', [con(strata.types.SpecTypeConstraints, [], 'SpecTypeConstraints', [";
     let mut out = vec![];
     for (_, text) in spec_files {
         for line in text.lines() {
-            let Some(rest) = line.strip_prefix("note $") else { continue };
-            let name: String = rest.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
-            let Some(doc) = rest.split_once("doc(\"").map(|x| x.1) else { continue };
-            let Some(tid) = doc.strip_prefix("type ").and_then(|d| d.split(';').next()) else { continue };
-            let Some(cons) = doc.split("; ").find_map(|p| p.strip_prefix("constraints ")) else { continue };
-            let mut c = Constrained { name: name.clone(), spec_id: tid.trim().to_string(), max_length: None, pattern: None };
-            let mut ok = false;
-            for part in cons.split(' ') {
-                if let Some(n) = part.strip_prefix("maxLength=") {
-                    c.max_length = n.parse().ok();
-                    ok |= c.max_length.is_some();
-                } else if let Some(p) = part.strip_prefix("pattern=") {
-                    c.pattern = Some(p.replace("\\\\", "\\"));
-                    ok = true;
-                } else {
-                    ok = false;
-                    break;
-                }
-            }
-            if ok {
-                out.push(c);
+            let Some(at) = line.find(HEAD) else { continue };
+            // SpecType(native, id, kind, constraints, ..)
+            let Some((native, rest)) = nl_lit(&line[at + HEAD.len()..]) else { continue };
+            let Some((tid, rest)) = rest.strip_prefix(")), lit(str(\"").and_then(nl_lit) else { continue };
+            let Some((_kind, rest)) = rest.strip_prefix(")), lit(str(\"").and_then(nl_lit) else { continue };
+            let Some(rest) = rest.strip_prefix(")), ") else { continue };
+            let Some(cons) = rest.strip_prefix(SOME) else { continue };
+            let (pattern, rest) = if let Some(r) = cons.strip_prefix("con(std.Option, [str], 'Some', [lit(str(\"") {
+                let Some((p, r)) = nl_lit(r) else { continue };
+                let Some(r) = r.strip_prefix("))]), ") else { continue };
+                (Some(p), r)
+            } else if let Some(r) = cons.strip_prefix("con(std.Option, [str], 'None', []), ") {
+                (None, r)
+            } else {
+                continue;
+            };
+            let max_length = rest.strip_prefix("lit(int(")
+                .and_then(|r| r.split_once(')'))
+                .and_then(|(n, _)| n.parse().ok());
+            if pattern.is_some() || max_length.is_some() {
+                out.push(Constrained { name: native, spec_id: tid, max_length, pattern });
             }
         }
     }
@@ -522,13 +541,18 @@ mod tests {
     }
 
     #[test]
-    fn constraints_are_read_from_type_notes() {
-        let spec = vec![(
-            "01.nl".to_string(),
-            "note $FieldId :: doc(\"type field-id; kind id; constraints pattern=^[a-z][a-z0-9_]*$ maxLength=64; name: field-id\").\n\
-             note $Other :: doc(\"type other; kind record; constraints of the type (D-1)\").\n"
-                .to_string(),
-        )];
+    fn constraints_are_read_from_typed_spec_types_not_notes() {
+        let ty = |native: &str, id: &str, cons: &str| {
+            format!("$spec_type_x() := con(strata.types.SpecType, [], 'SpecType', [lit(str(\"{native}\")), lit(str(\"{id}\")), lit(str(\"id\")), {cons}, lit(str(\"{id}\")), con(std.Option, [str], 'None', [])]).\n")
+        };
+        let some = |pat: &str, n: u64| {
+            format!("con(std.Option, [adt(strata.types.SpecTypeConstraints, [])], 'Some', [con(strata.types.SpecTypeConstraints, [], 'SpecTypeConstraints', [{pat}, lit(int({n}))])])")
+        };
+        let text = ty("FieldId", "field-id", &some("con(std.Option, [str], 'Some', [lit(str(\"^[a-z][a-z0-9_]*$\"))])", 64))
+            + &ty("Other", "other", "con(std.Option, [adt(strata.types.SpecTypeConstraints, [])], 'None', [])")
+            // a doc note in the old form is a pointer for the reader: never read
+            + "note $Noted :: doc(\"type noted; kind id; constraints pattern=^a$ maxLength=1; name: noted\").\n";
+        let spec = vec![("26-types.nl".to_string(), text)];
         let c = constrained(&spec);
         assert_eq!(c.len(), 1);
         assert_eq!((c[0].name.as_str(), c[0].spec_id.as_str(), c[0].max_length), ("FieldId", "field-id", Some(64)));

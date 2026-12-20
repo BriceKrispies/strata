@@ -67,6 +67,13 @@ FROM_STR = [
     ('{"a":1}\n x', "err trailing characters at line 2 column 2"),
     ("", "err EOF while parsing a value at line 1 column 0"),
     ('["\\ud800"]', "err unexpected end of hex escape at line 1 column 9"),
+    # Floats (owner decision D2): serde_json 1.0.154 writes an f64 with zmij 1.0.23.
+    ("[1.5,0.1,1e21,1e-7,-0.0,2.5e+16,1000000000000000.0,0.00001]",
+     "ok [1.5,0.1,1e+21,1e-7,-0.0,2.5e+16,1000000000000000.0,0.00001]"),
+    ('{"w":123456789012345678901234,"x":-1.0e-300,"y":5e-324,"z":1.7976931348623157e308}',
+     'ok {"w":1.2345678901234567e+23,"x":-1e-300,"y":5e-324,"z":1.7976931348623157e+308}'),
+    ("[1e400]", "err number out of range at line 1 column 6"),
+    ("[0.30000000000000004, 3.0, 1E2]", "ok [0.30000000000000004,3.0,100.0]"),
 ]
 JT = "adt(strata.types.Json, [])"
 for i, (text, want) in enumerate(FROM_STR):
