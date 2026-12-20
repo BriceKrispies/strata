@@ -105,3 +105,20 @@ the names the standard library uses. A call to a refused item is not an edge: th
 `blocked_by` in `holes.json` names it, transitively, and a wave must not assign a blocked hole.
 Wave 2 found the earlier graph missing all three (refused callees, constants read in `format!`,
 and `record.get()` on a parameter): those holes looked ready and their fills could not pass.
+
+## The bridge (WG-7259, `src/bridge.rs`)
+
+`python3 noema/core/swap.py <crate> [--check]` drives three modes of the same binary, so the bridge pairs
+each Rust type with the Noema type this generator gave it:
+
+- `--bridge-plan FILE --nl-dir noema/core/<crate>`: which public functions and inherent methods are
+  swapped for their Noema emission, and why each other one stays Rust (classes `reaches-hole` (a hole or
+  a scan refusal), `type`, `generic`, `borrowed-result`, `trait-impl`, `planted`, `called-by-rust`; rule
+  *boundary-at-the-edge*: a function that stays Rust never calls a swapped one).
+- `--bridge-generate PLAN --emitted DIR --bridge-rs FILE --rewrite-into DIR`: the conversions `ToNm`/`OfNm`
+  for every type instance of the emission's `interface.txt` (records by `.nl` field name, sums by
+  constructor position; a greatest fixed point of the declared types that convert, per direction) and the
+  swapped functions' new bodies.
+- `--remove-items FILE LINE..`: removes the items the compiler reports unused after a swap.
+
+The module `nm_bridge` it writes into the crate is skipped when the crate is read.

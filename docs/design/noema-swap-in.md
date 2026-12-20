@@ -24,18 +24,34 @@ each crate keeps its public API, and the bodies behind it become Rust that Noema
    `int` is the runtime's `Big`; `bool` and `unit` are `u8`; `char` is `u32`; text is `Arc<str>`; an array is
    `Arc<Vec<T>>`; an instance at type arguments has a hashed name (`Tstd_Map_074347ad`).
 
-3. **The bridge (to build).** For each crate, generated from the same reading of the Rust that wrote the
-   skeleton (`noema/skeleton`, which already maps every Rust type to its Noema type):
-   - per (Rust type, Noema type) pair used at the boundary, a conversion each way, named by the type table;
-     a record's fields by the names of the `.nl` declaration, a sum's constructors by their order;
-   - every public function and method whose definition is filled and reaches no hole keeps its signature, and
-     its body becomes: convert the arguments, call `nm_export_<name>`, convert the result back (a `&mut`
-     argument is written back from the threaded result, as the skeleton threads it);
-   - private items nothing calls any more are removed; items with a reachable hole (effects at the boundary)
-     stay Rust.
-   The emitted crates are committed under `noema/generated/rust/<crate>/` (excluded from the workspace's
-   members, depended on by path), with the specification's hash, like the other generated files.
-
+3. **The bridge (built, WG-7259).** `python3 noema/core/swap.py kernel` (`--check` fails if the committed
+   output is stale) builds the store, plans, emits, generates the bridge and rewrites the swapped bodies.
+   The generator is the skeleton's (`noema/skeleton`, `src/bridge.rs`, modes `--bridge-plan`,
+   `--bridge-generate`, `--remove-items`), from the same reading of the Rust and the same type mapping:
+   - **Plan** (`noema/generated/rust/kernel/swap-plan.json`, every public function kept Rust with its
+     class and reason). A public function or inherent method is swapped when its Noema definition is
+     filled and reaches no hole and no scan refusal (`refused(T, "float-d2")` counts as a hole); its
+     signature converts (no generics, closures, `impl Trait` or borrowed result); its Rust reaches no
+     planted defect (`cfg(feature = "planted-bugs")`, through the Rust call graph); and **no function
+     that stays Rust calls it** (rule *boundary-at-the-edge*). The last rule is a design choice: a value
+     is converted at each crossing, in time linear in its size, so a Rust caller that stays (the
+     transition, while D2 is open) calling a swapped helper in a loop would convert the tenant's state
+     at every call. Crossings happen only where a caller outside the crate hands a value in.
+   - **Conversions**: traits `ToNm<N>` / `OfNm<N>` in `crates/kernel/src/nm_bridge.rs`, structural for
+     the Rust containers (`&`, `Box`, `Arc`, `Rc`, `Vec`, slices, arrays, `String`, integers, `usize` as
+     `Big`, `bool`/`()` as `u8`, `char` as `u32`, `Vec<u8>` as `bytes`) and one pair per emitted type
+     instance from `interface.txt` (Option, Result, Map, Set, tuples, `std.Ordering`, `serde_json::Value`
+     as `Json`, `uuid::Uuid` as `Uuid`, and each declared type: a record's fields by the `.nl` field names,
+     a sum's constructors by position). Which declared types convert is a greatest fixed point, per
+     direction: a type that borrows (`Lookup<'a>`) converts into Noema but is never read back.
+   - **Bodies**: `crate::nm_bridge::of(&crate::nm_bridge::call(|| nmk_app::nm_export_<name>(to(a), ..)))`;
+     a `&mut` argument is written back from the threaded result (`*m = of(&r.f_1)`). `call` restarts
+     the runtime's guards (fuel, depth, allocation total) for each call, as for a root call.
+   - **Cleanup**: what the swap left unused (the compiler's `dead_code` items and `unused_imports`) is
+     removed until `cargo check -p strata-kernel --all-targets` warns about nothing; the files are
+     formatted with rustfmt, so `cargo fmt --check` and `clippy -D warnings` pass.
+   - The emitted crates are committed under `noema/generated/rust/kernel/`; the root manifest carries a
+     generated profile block for them (opt-level 0, no debug information; see the findings).
 4. **The gate.** Strata's own tests of the crate, unchanged, run against the swapped crate
    (`cargo test -p <crate>`), then the stack gate.
 
@@ -56,3 +72,47 @@ each crate keeps its public API, and the bodies behind it become Rust that Noema
 - **Generic functions** (`canon::canonical_json<T: Serialize>`) cannot be exported as one function: Noema
   exports monomorphic instances. Each instance the crate's callers use is exported under its own name, or the
   function stays Rust over swapped helpers.
+
+## Findings of the first swap (WG-7259)
+
+- **What is swapped.** 104 of the kernel's 578 public functions and methods (`swap-plan.json`). Kept
+  Rust: 242 called by Rust that stays, 92 reach a planted defect, 54 are trait methods (the `...Ext`
+  traits among them), 45 return a borrow, 15 need a type that does not convert (`DeclaredType`,
+  `PreflightBudget`, `Recount`, `Verify` have private fields; `ledger_chain::Refusal`/`Break` hold
+  `&'static str`; `rules::Subject` borrows), 14 reach a hole, 12 are generic.
+- **`transition` is not swapped, for two independent reasons.** It reaches the D2 hole
+  (`json.of_std`, through `json.from_str`), and its Rust reaches the planted key bug
+  (`summary::keyed_time`, through `summary::maintain` / `group_keys`). With D2 replaced by a `fail`
+  and the planted code removed (an experiment in a copy, not committed), 156 functions swap but
+  `transition` still does not: `TenantSchema::problems` (a method of the `TenantSchemaExt` trait,
+  which the bridge does not swap yet) stays Rust and calls it. In that experiment
+  `World::read`/`search`/`aggregate` swap, and then a `kernel_it` test overflows the 2 MiB test-thread
+  stack in the unoptimised emitted code; with `RUST_MIN_STACK=256 MiB` the suite passes except the
+  planted-bug test (expected: the defect was removed), in 189 s instead of 9 s.
+- **Planted bugs (owner decision).** A function whose Rust reaches a planted defect stays Rust, so
+  `summaries::the_verify_recount_does_not_share_group_keys` and
+  `the_verify_recount_catches_a_planted_key_derivation_bug` keep their meaning. They are what keeps
+  92 functions, the transition among them, in Rust: plant the defect in the `.nl`, or retire the feature.
+- **Compile time.** The workspace builds every dependency at opt-level 2 in dev; at that level the
+  emitted crates took more than 10 minutes each for the largest (and opt-level 1 too:
+  `nmk_strata_kernel_agents_cyc_2` passed 9 minutes), so they build at opt-level 0. A clean
+  `cargo build -p strata-kernel` (4 cores) takes 59 s, 41 s of it CPU in the 58 emitted crates.
+  `cargo test -p strata-kernel`: `kernel_it` 31 s instead of 9 s (still under the 90 s binary cap).
+- **Noema lowering: rustc overflows its stack on the emitted code's debug information.** At
+  `debuginfo=line-tables-only`, rustc (1.96, LLVM 22) crashes with SIGSEGV in
+  `DwarfCompileUnit::createAndAddScopeChildren` compiling `nmk_strata_kernel_composite`: each of the
+  thousands of `let`s of one lowered function opens a lexical scope nested in the one before, and
+  LLVM recurses once per scope. The emitted crates build with `debug = false`. To fix in Noema: declare
+  a function's locals in one scope, or split large functions (the `case` over every constructor).
+- **Unoptimised frames are large.** The same long functions at opt-level 0 make deep Noema recursion
+  overflow a 2 MiB thread stack (above). The runtime's own stack guard (32 MiB from the root) does
+  not fire first, because the thread's stack is smaller than the guard.
+- **Holes and refusals.** `check.py` reports one hole (`json.of_std`), but the kernel also holds
+  refusals the emitter refuses like a hole: `refused(T, "float-d2")` in `json.de.int_in` and
+  `refused(T, "json-key")` in `json.de.key_number`. `check.py` should list them with the holes.
+- **Byte buffers.** Noema lowers `bytes` (master, `Codegen.Kernel`, and the emitter used here); the
+  bridge pairs it with `Vec<u8>`. The types that hold bytes (`Secret`, `WrappedSecret`,
+  `IdentityAssertion`) still have no generated `Debug` or JSON printer (the skeleton refuses `bytes`
+  there); no kernel export reaches them.
+- **Agreement after the swap.** A swapped function's Rust body is gone, so `agree.py` can no longer
+  record its calls from Rust: its agreement evidence is what was recorded before the swap.
