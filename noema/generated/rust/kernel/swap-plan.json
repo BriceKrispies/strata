@@ -1709,7 +1709,7 @@
       "id": "strata.kernel.composite.fold_char",
       "rust": "composite::fold_char",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): the emission builds its 17.8 KB table literal (a hex string searched by halves) anew at every call (`Arc::<str>::from(\"...\")`): composite::the_fold_is_the_simple_case_fold_of_unicode_16 (1.1 million calls) takes 30 s; the Rust takes well under a second"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): Noema #27 builds its 17.8 KB table once per thread, but each call still costs about 25 us (the unoptimised binary search over the hex text, int arithmetic per digit): with it swapped composite::the_fold_is_the_simple_case_fold_of_unicode_16 (1.1 million calls) takes 26 to 28 s instead of 0.3 to 0.7 s (39 to 84 times). At opt-level 2 the same code takes about 9 us a call"
     },
     {
       "id": "strata.kernel.computed.decide_refresh",
@@ -2471,13 +2471,13 @@
       "id": "strata.kernel.normalise.normalise_fields",
       "rust": "normalise::normalise_fields",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): as normalise::normalised: its Noema code reaches std.str.nfc, quadratic in the length of a text"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as normalise::normalised: reaches std.str.nfc, about 60 us a character"
     },
     {
       "id": "strata.kernel.normalise.normalised",
       "rust": "normalise::normalised",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): reaches std.str.nfc, whose emitted code copies its whole output for every character (std.unicode.reorder_step reads the fields of its state tuple while the tuple is still live, so std.array.concat and the push copy): normalise::normalised takes 2.2 s for 8000 ASCII characters and fails with alloc.total (4 GiB) at 16000, a text the kernel accepts up to 65536 bytes (record_rules_differential::the_page_refuses_only_drafts_the_kernel_refuses fails)"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): reaches std.str.nfc. Noema #27 made it linear (it was quadratic and failed with alloc.total at 16000 characters), but it costs about 60 us a character, unoptimised or at opt-level 2: normalised takes 0.44 s for 8000 ASCII characters, 3.8 s for 65536 and 5.2 s for 30000 'e'+U+0301 (per character a binary search over a hex-text table, std.unicode.decomp_find and pair_find, with no ASCII quick check). With the seven nfc entries swapped, record_rules_differential::the_page_refuses_only_drafts_the_kernel_refuses does not finish in 590 s (7.7 s held; 600 drafts of up to 70000 characters)"
     },
     {
       "id": "strata.kernel.object_meta.apply",
@@ -2525,7 +2525,7 @@
       "id": "strata.kernel.operations.invoke",
       "rust": "operations::invoke",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): as normalise::normalised: its Noema code reaches std.str.nfc, quadratic in the length of a text"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as normalise::normalised: reaches std.str.nfc, about 60 us a character"
     },
     {
       "id": "strata.kernel.operations.operation_of",
@@ -2723,19 +2723,19 @@
       "id": "strata.kernel.query_plan.read_missing",
       "rust": "query_plan::read_missing",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): with Noema #26 (local tail loops lowered as loops) the index read (Reader.index) no longer overflows a 2 MiB thread, but it is far slower than the Rust: with it swapped, query_plan::a_field_the_reader_may_not_read_does_not_show_through_rows_order_or_pages takes 417 s, every_sound_plan_and_every_statistics_choice_return_the_scan 280 s and every_plan_returns_the_rows_of_a_scan_in_the_same_order_across_pages 278 s (14 s, 13 s and 6 s with it held), and a scan past the scan bound (10001 records) fails in std.array.sort/std.array.merge with alloc.total (limits::a_scan_over_more_than_the_scan_bound_is_refused_after_loading_one_record_past_it)"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): with the query_plan entries swapped (Noema #27), query_plan::a_field_the_reader_may_not_read_does_not_show_through_rows_order_or_pages takes 631 s (4.9 s held), every_sound_plan_and_every_statistics_choice_return_the_scan 286 s (20 s), every_plan_returns_the_rows_of_a_scan_in_the_same_order_across_pages 276 s (8 s) and an_index_read_examines_at_most_1600_candidates_and_its_cursor_is_a_position 64 s (0.3 s). The 10001-record scan no longer fails in std.array.sort (limits::a_scan_over_more_than_the_scan_bound_is_refused_after_loading_one_record_past_it passes, 15.6 s instead of 0.12 s)"
     },
     {
       "id": "strata.kernel.query_plan.read_missing_with_stats",
       "rust": "query_plan::read_missing_with_stats",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing: reaches the index read and the scan sort, measured 278 to 417 s per query_plan test and alloc.total on a 10001-record scan"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing: reaches the index read and the scan sort, 64 to 631 s per query_plan test against 0.3 to 20 s held"
     },
     {
       "id": "strata.kernel.query_plan.read_named_planned",
       "rust": "query_plan::read_named_planned",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing: reaches the index read and the scan sort, measured 278 to 417 s per query_plan test and alloc.total on a 10001-record scan"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing: reaches the index read and the scan sort, 64 to 631 s per query_plan test against 0.3 to 20 s held"
     },
     {
       "id": "strata.kernel.query_plan.scan_warnings",
@@ -3191,7 +3191,7 @@
       "id": "strata.kernel.segments.evaluate_all",
       "rust": "segments::evaluate_all",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): the unoptimised emission is about 80 times slower than the Rust: segments::incremental_membership_equals_a_fresh_evaluation_after_random_changes takes 83 s instead of 1 s"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): with it swapped (Noema #27), segments::incremental_membership_equals_a_fresh_evaluation_after_random_changes takes 80 s instead of 13 s (6.2 times), and kernel_it 106 s, past the 90 s binary cap"
     },
     {
       "id": "strata.kernel.segments.indexable",
@@ -3533,19 +3533,19 @@
       "id": "strata.kernel.transition.plan_migration",
       "rust": "transition::plan_migration",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): as normalise::normalised: its Noema code reaches std.str.nfc, quadratic in the length of a text"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as normalise::normalised: reaches std.str.nfc, about 60 us a character"
     },
     {
       "id": "strata.kernel.transition.transition",
       "rust": "transition::transition",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): as normalise::normalised: its Noema code reaches std.str.nfc, quadratic in the length of a text"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as normalise::normalised (std.str.nfc), and with it swapped limits::a_schema_of_500_named_queries_is_accepted_and_one_of_501_is_refused takes 92 s instead of 0.15 s (and the 500 policies test 90 s instead of 0.19 s): the translation of dependencies.impact_between runs its fixpoint for every dependent plus one pass instead of stopping when nothing grows, once per change (a translation defect, docs/design/noema-swap-in.md)"
     },
     {
       "id": "strata.kernel.transition.transition_pinned",
       "rust": "transition::transition_pinned",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): as normalise::normalised: its Noema code reaches std.str.nfc, quadratic in the length of a text"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as transition::transition"
     },
     {
       "id": "strata.kernel.triggers.after_decision",
@@ -3695,13 +3695,13 @@
       "id": "strata.kernel.world.World.read",
       "rust": "world::World::read",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing: reaches the index read and the scan sort, measured 278 to 417 s per query_plan test and alloc.total on a 10001-record scan"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing: reaches the index read and the scan sort, 64 to 631 s per query_plan test against 0.3 to 20 s held"
     },
     {
       "id": "strata.kernel.world.World.search",
       "rust": "world::World::search",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing: reaches the index read and the scan sort, measured 278 to 417 s per query_plan test and alloc.total on a 10001-record scan"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as query_plan::read_missing: reaches the index read and the scan sort, 64 to 631 s per query_plan test against 0.3 to 20 s held"
     },
     {
       "id": "strata.kernel.world.World.state",
@@ -3713,7 +3713,7 @@
       "id": "strata.kernel.world.World.step",
       "rust": "world::World::step",
       "class": "held",
-      "reason": "STOPGAP (noema/core/<crate>/held.json): as normalise::normalised: its Noema code reaches std.str.nfc, quadratic in the length of a text"
+      "reason": "STOPGAP (noema/core/<crate>/held.json): as transition::transition: kernel_it without record_rules_differential takes 132 s with the seven nfc entries swapped, instead of 49 s"
     }
   ],
   "types": {

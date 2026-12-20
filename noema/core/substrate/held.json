@@ -1,6 +1,6 @@
 {
   "stopgap": "STOPGAP (docs/design/noema-swap-in.md, 'Held in Rust'): public functions that could swap but are held in Rust, because their emitted code, built unoptimised, fails where the Rust does not. Each entry names the flaw and its measurement. Remove an entry once Noema's emission fixes it; the skeleton refuses an entry that would not swap anyway, and one an earlier swap already replaced (its Rust body is gone).",
   "held": {
-    "product::ProductBundle::from_json": "overflows the 2 MiB test-thread stack (every staged_upgrade test of substrate_it aborts, 13 of 49): std.json.parse reads an object's members by non-tail recursion (std.json.object -> member -> object, one frame pair per member), and the unoptimised emitted frames average about 6 KB, so a product bundle's object of about 150 members reaches 348 frames and 2 MiB"
+    "product::ProductBundle::from_json": "re-measured with Noema #27 (2026-12-20): still overflows the 2 MiB test-thread stack (staged_upgrade::a_last_stage_over_the_cap_is_refused_with_its_counts aborts substrate_it): std.json.parse reads an object's members by non-tail recursion (std.json.object -> member -> object, one frame pair per member), which #27 does not change, and the unoptimised emitted frames average about 6 KB. With RUST_MIN_STACK=4 MiB all 49 substrate_it tests pass, in 12.2 s against 0.55 s held"
   }
 }
