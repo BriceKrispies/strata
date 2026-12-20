@@ -124,24 +124,12 @@ pub fn due_page(
 
 /// The state one decision of `intent` needs: each record named, and each record that refers to it.
 pub fn needs(schema: &TenantSchema, intent: &Intent) -> Vec<StateNeed> {
-    let Intent::ExpireRecords { object, ids } = intent else {
-        return Vec::new();
-    };
-    let mut out = BTreeSet::new();
-    for id in ids {
-        out.insert(StateNeed::Record {
-            object: object.clone(),
-            id: *id,
-        });
-        for (from, field, _) in schema.referrers(object) {
-            out.insert(StateNeed::ByField {
-                object: from.id.clone(),
-                field: field.id.clone(),
-                value: Value::Ref(*id),
-            });
-        }
-    }
-    out.into_iter().collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_retention__needs(
+            crate::nm_bridge::to(schema),
+            crate::nm_bridge::to(intent),
+        )
+    }))
 }
 
 fn refuse(kind: ErrorKind, rule: &str, message: impl Into<String>) -> DomainError {

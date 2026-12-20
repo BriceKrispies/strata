@@ -19,14 +19,10 @@
 //! `in_segment(name)` is not here: a decision's snapshot holds no segment membership and `StateNeed`
 //! has no variant that asks for one, so a membership read waits for that need (D-6544).
 
-use crate::intent::{DomainError, DomainErrorExt, ErrorKind};
-use crate::ledger;
-use crate::rules::{insufficient, Lookup};
-use crate::settings;
-use crate::state::{CoverageExt, Principal, StateNeed};
-use crate::types::{
-    LedgerAccountId, LedgerNeed, LedgerOwner, LedgerUnit, SettingId, TenantId, Value,
-};
+use crate::intent::DomainError;
+use crate::rules::Lookup;
+use crate::state::{Principal, StateNeed};
+use crate::types::{LedgerAccountId, TenantId, Value};
 
 /// The account `balance(unit, scope)` reads for `principal`: the principal's own account of the
 /// unit in the scope. `None` for an anonymous or system principal, which owns no account, and for
@@ -37,14 +33,14 @@ pub fn balance_account(
     unit: &str,
     scope: &str,
 ) -> Option<LedgerAccountId> {
-    let Principal::User(id) = principal else {
-        return None;
-    };
-    let unit = LedgerUnit::new(unit).ok()?;
-    let owner = LedgerOwner::Principal {
-        principal: id.clone(),
-    };
-    Some(ledger::account_id(tenant, &owner, &unit, scope))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_rule_reads__balance_account(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(principal),
+            crate::nm_bridge::to(unit),
+            crate::nm_bridge::to(scope),
+        )
+    }))
 }
 
 /// The need of `balance(unit, scope)` read by `principal`: the account's derived balance record.
@@ -75,33 +71,14 @@ pub fn balance(
     unit: &str,
     scope: &str,
 ) -> Result<Value, DomainError> {
-    let declared = LedgerUnit::new(unit).ok().is_some_and(|id| {
-        lookup
-            .tenant
-            .schema
-            .ledger
-            .as_ref()
-            .is_some_and(|ledger| ledger.units.contains_key(&id))
-    });
-    if !declared {
-        return Err(DomainError::new(
-            ErrorKind::UnknownRecord,
-            format!("the tenant declares no ledger unit {unit}"),
-        ));
-    }
-    let Some(account) = balance_account(&lookup.tenant.id, principal, unit, scope) else {
-        return Ok(Value::Null);
-    };
-    let need = StateNeed::Ledger(LedgerNeed::Account { account });
-    if !lookup.coverage.covers(&need) {
-        return Err(insufficient(need));
-    }
-    let held = lookup
-        .tenant
-        .ledger
-        .as_ref()
-        .and_then(|state| state.accounts.get(&ledger::account_key(&account)));
-    Ok(Value::Int(held.map_or(0, |found| found.balance.0)))
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_rule_reads__balance(
+            crate::nm_bridge::to(lookup),
+            crate::nm_bridge::to(principal),
+            crate::nm_bridge::to(unit),
+            crate::nm_bridge::to(scope),
+        )
+    }))
 }
 
 /// The value of `setting(name)` for `principal` (CMS-1549): the value [`settings::resolve`] gives,
@@ -112,11 +89,11 @@ pub fn setting(
     principal: &Principal,
     name: &str,
 ) -> Result<Value, DomainError> {
-    let Some(id) = SettingId::new(name).ok() else {
-        return Err(DomainError::new(
-            ErrorKind::UnknownRecord,
-            format!("no setting {name}"),
-        ));
-    };
-    settings::resolve(lookup.tenant, principal, &id).map(|resolved| resolved.value)
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_rule_reads__setting(
+            crate::nm_bridge::to(lookup),
+            crate::nm_bridge::to(principal),
+            crate::nm_bridge::to(name),
+        )
+    }))
 }

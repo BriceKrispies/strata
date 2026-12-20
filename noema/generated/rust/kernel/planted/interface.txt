@@ -1,3 +1,4 @@
+export nm_export_aggregates__run = strata.kernel.aggregates.run
 export nm_export_bulk__decide_batch = strata.kernel.bulk.decide_batch
 export nm_export_world__World__aggregate = strata.kernel.world.World.aggregate
 type Tstd_Map_074347ad = std.Map[str, strata.types.UiElement[]]

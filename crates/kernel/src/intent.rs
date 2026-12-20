@@ -94,12 +94,18 @@ impl DomainErrorExt for DomainError {
         }
     }
 
-    fn with(mut self, evidence: Vec<Check>) -> Self {
-        self.evidence = evidence;
-        self
+    fn with(self, evidence: Vec<Check>) -> Self {
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_intent__DomainError__with(
+                crate::nm_bridge::to(&self),
+                crate::nm_bridge::to(&evidence),
+            )
+        }))
     }
 
     fn describe(&self) -> String {
-        format!("{:?}: {}", self.kind, self.message)
+        crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+            nmk_app::nm_export_intent__DomainError__describe(crate::nm_bridge::to(self))
+        }))
     }
 }

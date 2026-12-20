@@ -77,11 +77,12 @@ pub fn leg_key(key: &str, n: usize) -> String {
 
 /// The needs of a transaction: those of each of its legs.
 pub fn needs(tenant: &TenantId, tx: &LedgerTransaction) -> Vec<StateNeed> {
-    let mut out = std::collections::BTreeSet::new();
-    for n in 0..tx.legs.len() {
-        out.extend(ledger::posting_needs(tenant, &leg_request(tx, n)));
-    }
-    out.into_iter().collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger_transaction__needs(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(tx),
+        )
+    }))
 }
 
 /// The most entries a transaction of the tenant may name: its declared maximum, never above the

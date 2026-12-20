@@ -321,25 +321,12 @@ pub struct Posted {
 
 /// The needs of one posting: the account's header and the entry of its idempotency key.
 pub fn posting_needs(tenant: &TenantId, request: &LedgerPostingRequest) -> Vec<StateNeed> {
-    let account = account_id(
-        tenant,
-        &request.owner,
-        &request.unit,
-        scope_text(&request.scope),
-    );
-    vec![
-        StateNeed::Ledger(LedgerNeed::Account { account }),
-        StateNeed::Ledger(LedgerNeed::EntryByKey {
-            account,
-            key: request.idempotency_key.clone(),
-        }),
-        // The limit of this account and no other (D-6554, WG-5172).
-        StateNeed::Ledger(LedgerNeed::Limit {
-            owner: request.owner.clone(),
-            unit: request.unit.clone(),
-            scope: scope_value(scope_text(&request.scope)),
-        }),
-    ]
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__posting_needs(
+            crate::nm_bridge::to(tenant),
+            crate::nm_bridge::to(request),
+        )
+    }))
 }
 
 /// The needs of the postings of a `PostLedger` intent, each once.
@@ -1516,35 +1503,9 @@ pub fn limit_ops(changes: &[SchemaChange]) -> Vec<DeltaOp> {
 /// The needs of the ledger changes of a schema change: whether an account names a unit or a
 /// pool being removed (LDG-1549).
 pub fn schema_change_needs(changes: &[SchemaChange]) -> Vec<StateNeed> {
-    changes
-        .iter()
-        .filter_map(|change| match change {
-            SchemaChange::RemoveLedgerDefinition(LedgerDefinitionRef::Unit { unit }) => {
-                Some(StateNeed::Ledger(LedgerNeed::UnitUsed {
-                    unit: unit.clone(),
-                }))
-            }
-            SchemaChange::RemoveLedgerDefinition(LedgerDefinitionRef::Pool { pool }) => {
-                Some(StateNeed::Ledger(LedgerNeed::PoolUsed {
-                    pool: pool.clone(),
-                }))
-            }
-            // The account limits, to count them against the ceiling (LDG-1550).
-            SchemaChange::SetLedgerLimit(limit) if limit.owner.is_some() => {
-                Some(StateNeed::Ledger(LedgerNeed::Limits))
-            }
-            SchemaChange::RemoveLedgerDefinition(LedgerDefinitionRef::Limit {
-                unit,
-                owner: Some(owner),
-                scope,
-            }) => Some(StateNeed::Ledger(LedgerNeed::Limit {
-                owner: owner.clone(),
-                unit: unit.clone(),
-                scope: scope_value(scope_text(scope)),
-            })),
-            _ => None,
-        })
-        .collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_ledger__schema_change_needs(crate::nm_bridge::to(changes))
+    }))
 }
 
 /// LDG-1549: a unit or a pool that an account names is not removed. Refused with

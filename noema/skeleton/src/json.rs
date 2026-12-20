@@ -614,34 +614,56 @@ fn helpers() -> String {
         "def $tagged :: arrow(str, [], arrow(str, [], arrow({JT}, [], {JT}))).\n$tagged(Tag, Name, J) := case(J, [[] => fail({JT}, \"cannot serialize tagged newtype variant containing null\"), [B] => fail({JT}, \"cannot serialize tagged newtype variant\"), [N] => fail({JT}, \"cannot serialize tagged newtype variant\"), [S] => fail({JT}, \"cannot serialize tagged newtype variant\"), [L] => fail({JT}, \"cannot serialize tagged newtype variant\"), [M] => {}]).\n",
         jcon("JObject", &[format!("app(app(app(app(ref(std.map.insert, [str, {JT}]), cmp(str)), M), Tag), {})", jcon("JStr", &["Name".into()]))])
     );
-    // serde_json's compact text.
-    let hex = "fn(Hex, N, int, [], str, ( prim(intLt, [N, lit(int(10))]) -> prim(strOfInt, [N]) ; app(ref(std.unicode.encode), prim(arrPush(int), [prim(arrEmpty(int), []), prim(intAdd, [N, lit(int(87))])])) ))";
-    o += "def $escape :: arrow(str, [], str).\n";
+    // serde_json's compact text, written into one byte array that is turned into a string once at
+    // the end. The text is never built by appending strings: a string append copies both sides, so
+    // a text built that way costs the square of its length (a 65537-character string reached the
+    // runtime's 4 GiB allocation limit). Every byte appended to the accumulator `A` extends it in
+    // place, as `A` is never shared. The escaping works on bytes: serde_json escapes only `"`, `\`
+    // and bytes below 0x20, so every byte of a multi-byte character is copied as it is.
+    let push = |a: &str, b: u8| format!("prim(arrPush(u8), [{a}, lit(u8({b}))])");
+    let put = |a: &str, t: &str| format!("app(app(ref(std.array.concat, [u8]), {a}), app(ref(std.str.bytes), {t}))");
+    let byte = "prim(strByteAt, [S, I])";
+    let hex = |n: &str| format!("prim(iBin(add, u8), [{n}, ( prim(iCmp(lt, u8), [{n}, lit(u8(10))]) -> lit(u8(48)) ; lit(u8(87)) )])");
+    let esc = |c: u8| push(&push("A1", 92), c);
+    o += "def $escape_to :: arrow(array(u8), [], arrow(str, [], array(u8))).\n";
     o += &format!(
-        "$escape(S) := prim(arrFold(char, str), [app(ref(std.str.chars), S), lit(str(\"\")), fn(S1, Acc, str, [], arrow(char, [], str), fn(S2, C, char, [], str, (K is app(ref(std.char.code), C), prim(strAppend, [Acc, ( prim(intEq, [K, lit(int(34))]) -> lit(str(\"\\\\\\\"\")) ; ( prim(intEq, [K, lit(int(92))]) -> lit(str(\"\\\\\\\\\")) ; ( prim(intEq, [K, lit(int(8))]) -> lit(str(\"\\\\b\")) ; ( prim(intEq, [K, lit(int(12))]) -> lit(str(\"\\\\f\")) ; ( prim(intEq, [K, lit(int(10))]) -> lit(str(\"\\\\n\")) ; ( prim(intEq, [K, lit(int(13))]) -> lit(str(\"\\\\r\")) ; ( prim(intEq, [K, lit(int(9))]) -> lit(str(\"\\\\t\")) ; ( prim(intLt, [K, lit(int(32))]) -> prim(strAppend, [prim(strAppend, [lit(str(\"\\\\u00\")), app({hex}, prim(intDiv, [K, lit(int(16))]))]), app({hex}, prim(intMod, [K, lit(int(16))]))]) ; app(ref(std.unicode.encode), prim(arrPush(int), [prim(arrEmpty(int), []), K])) ) ) ) ) ) ) ) )]))))]).\n"
+        "$escape_to(A, S) := prim(arrFold(int, array(u8)), [app(app(ref(std.array.range), lit(int(0))), prim(strByteLen, [S])), A, fn(E1, A1, array(u8), [], arrow(int, [], array(u8)), fn(E2, I, int, [], array(u8), (B is {byte}, ( prim(iCmp(eq, u8), [B, lit(u8(34))]) -> {} ; ( prim(iCmp(eq, u8), [B, lit(u8(92))]) -> {} ; ( prim(iCmp(eq, u8), [B, lit(u8(8))]) -> {} ; ( prim(iCmp(eq, u8), [B, lit(u8(12))]) -> {} ; ( prim(iCmp(eq, u8), [B, lit(u8(10))]) -> {} ; ( prim(iCmp(eq, u8), [B, lit(u8(13))]) -> {} ; ( prim(iCmp(eq, u8), [B, lit(u8(9))]) -> {} ; ( prim(iCmp(lt, u8), [B, lit(u8(32))]) -> prim(arrPush(u8), [prim(arrPush(u8), [{}, {}]), {}]) ; prim(arrPush(u8), [A1, B]) ) ) ) ) ) ) ) ))))]).\n",
+        esc(34), esc(92), esc(98), esc(102), esc(110), esc(114), esc(116),
+        push(&push(&push(&push("A1", 92), 117), 48), 48),
+        hex("prim(iBin(shr, u8), [B, lit(u8(4))])"),
+        hex("prim(iBin(and, u8), [B, lit(u8(15))])")
     );
-    let join = |xs: &str, elem: &str, f: &str| {
-        format!(
-            "case(prim(arrFold({elem}, option(str)), [{xs}, con(std.Option, [str], 'None', []), fn(J1, Acc, option(str), [], arrow({elem}, [], option(str)), fn(J2, X, {elem}, [], option(str), (Y is {f}, case(Acc, [[] => con(std.Option, [str], 'Some', [Y]), [A] => con(std.Option, [str], 'Some', [prim(strAppend, [prim(strAppend, [A, lit(str(\",\"))]), Y])])]))))]), [[] => lit(str(\"\")), [T] => T])"
+    o += "def $escape :: arrow(str, [], str).\n";
+    o += &format!("$escape(S) := prim(strOfBytes, [app(ref(std.unicode.bytes_of), app(app(ref({J}.escape_to), prim(arrEmpty(u8), [])), S))]).\n");
+    // A list or an object: `open`, the items separated by commas, `close`. An item follows a comma
+    // unless the accumulator still ends in `open` (no JSON value ends in `[` or `{`).
+    let items = |xs: &str, elem: &str, open: u8, close: u8, f: &str| {
+        let sep = format!("( prim(iCmp(eq, u8), [prim(arrGet(u8), [A1, prim(intSub, [prim(arrLen(u8), [A1]), lit(int(1))])]), lit(u8({open}))]) -> A1 ; {} )", push("A1", 44));
+        push(
+            &format!("prim(arrFold({elem}, array(u8)), [{xs}, {}, fn(L1, A1, array(u8), [], arrow({elem}, [], array(u8)), fn(L2, X, {elem}, [], array(u8), (A2 is {sep}, {f})))])", push("A", open)),
+            close,
         )
     };
-    o += &format!("def $text :: arrow({JT}, [], str).\n");
-    o += "$text(JNull()) := lit(str(\"null\")).\n";
-    o += "$text(JBool(B)) := ( B -> lit(str(\"true\")) ; lit(str(\"false\")) ).\n";
-    o += "$text(JNum(N)) := N.\n";
-    o += &format!("$text(JStr(S)) := prim(strAppend, [prim(strAppend, [lit(str(\"\\\"\")), app(ref({J}.escape), S)]), lit(str(\"\\\"\"))]).\n");
+    o += &format!("def $text_to :: arrow({JT}, [], arrow(array(u8), [], array(u8))).\n");
     o += &format!(
-        "$text(JList(L)) := prim(strAppend, [prim(strAppend, [lit(str(\"[\")), {}]), lit(str(\"]\"))]).\n",
-        join("L", JT, &format!("app(ref({J}.text), X)"))
-    );
-    o += &format!(
-        "$text(JObject(M)) := prim(strAppend, [prim(strAppend, [lit(str(\"{{\")), {}]), lit(str(\"}}\"))]).\n",
-        join(
+        "$text_to(J, A) := case(J, [[] => {}, [B] => ( B -> {} ; {} ), [N] => {}, [S] => {}, [L] => {}, [M] => {}]).\n",
+        put("A", "lit(str(\"null\"))"),
+        put("A", "lit(str(\"true\"))"),
+        put("A", "lit(str(\"false\"))"),
+        put("A", "N"),
+        push(&format!("app(app(ref({J}.escape_to), {}), S)", push("A", 34)), 34),
+        items("L", JT, 91, 93, &format!("app(app(ref({J}.text_to), X), A2)")),
+        items(
             &format!("app(ref(std.map.entries, [str, {JT}]), M)"),
             &format!("tuple(str, {JT})"),
-            &format!("case(X, [[Q, W] => prim(strAppend, [prim(strAppend, [app(ref({J}.text), app(ref({J}.str), Q)), lit(str(\":\"))]), app(ref({J}.text), W)])])")
-        )
+            123,
+            125,
+            &format!("case(X, [[Q, W] => app(app(ref({J}.text_to), W), prim(arrPush(u8), [push_q, lit(u8(58))]))])")
+                .replace("push_q", &push(&format!("app(app(ref({J}.escape_to), {}), Q)", push("A2", 34)), 34)),
+        ),
     );
+    o += &format!("def $text :: arrow({JT}, [], str).\n");
+    o += &format!("$text(J) := prim(strOfBytes, [app(ref(std.unicode.bytes_of), app(app(ref({J}.text_to), J), prim(arrEmpty(u8), [])))]).\n");
     // serde_json::from_str::<Value>: noema-lang's std.json.parse (serde_json's own parser, step for
     // step) read into the specification's Json. An integer's text is its decimal, as serde_json's
     // Number prints it. A float's text is serde_json's float printing (owner decision D2: Noema's

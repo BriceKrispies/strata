@@ -59,8 +59,9 @@ each crate keeps its public API, and the bodies behind it become Rust that Noema
    in the Rust (`summary::keyed_time` under `cfg(feature = "planted-bugs")`, for the functions that
    stay Rust) and in Noema, as a **planted definition**: `noema/core/<crate>/planted/*.nl` holds
    replacement definitions (today `strata.kernel.summary.keyed_time`, which keys a time a day
-   later), each with a doc note `planted switch <the crate's fn() -> bool> -- <which bug>`. The
-   switch stays Rust (`summary::key_bug_planted`, set by the testkit's `plant_key_bug`).
+   later); `planted/switches.json` gives each its switch, the crate's `fn() -> bool` (typed data:
+   the skeleton reads no doc note, WG-7255; the switch was a doc note until the guard
+   `noema/pipeline/emit/test_no_doc_notes.py` caught the reader). The switch stays Rust (`summary::key_bug_planted`, set by the testkit's `plant_key_bug`).
    - **Checks** (skeleton, by name): a planted definition must replace a definition of the
      translation, at the same type, whose Rust body plants a defect; it must name its switch; a
      definition is planted once; a planted file declares no type. A Rust planted site no planted
@@ -215,3 +216,70 @@ test.
 - **The planted emission duplicates the runtime and the standard library** (`nmkp_rt`, `nmkp_std*`):
   the emitter has no way to share crates between two emissions. A Noema finding: emit the planted
   variant against the first emission's crates, or plant a definition behind a runtime switch.
+
+## Findings of the trait swap and the last D2 refusals (WG-7259)
+
+- **D2 closed in the decoders.** serde_json prints a float in an error (`invalid type: floating
+  point `X`, expected ...`) through its own `JsonUnexpected`, with zmij (`1e+21`, `1e-7`, `-0.0`),
+  not serde's `WithDecimalPoint`: the same text as Noema's `std.f64.to_text`. The generated
+  decoders (`noema/skeleton/src/de.rs`) read a non-integer number with `std.json.integer` and visit
+  it as serde does; an integer map key follows serde_json's `MapKeyDeserializer` step for step
+  (first byte, number parse with position, visitor error at the bytes read, then the trailing-byte
+  check; 128-bit keys by `scan_integer128`). `check_de.py` checks 9442 results against Rust,
+  including adversarial floats and keys. No `refused(.., "float-d2")` or `"json-key"` is left.
+  A float held in `Json` (`JNum`, serde_json's text) is printed in the error as that text: it is
+  never parsed back, since serde_json's parser (without `float_roundtrip`) is not the inverse of
+  the shortest printing (`-7.123135103657027e+267`, `1.7144583766825481e-268` and
+  `-8.47071590396681e-245` read back one unit in the last place away; random bit patterns in
+  `check_de.py` found them). A map key is a text and is parsed once, as serde_json parses it.
+- **Trait methods swap.** A method of a trait the crate declares (an extension trait such as
+  `TenantSchemaExt`) is swapped like a free function: its callers in the crate are edges of the
+  call graph, so *boundary-at-the-edge* sees them. A method of a trait declared elsewhere (std's
+  `Display`, `Ord`, another crate's evaluator) stays Rust (class `foreign-trait`, 27): Rust the
+  graph does not read calls it. Trait default methods are rewritten in the trait's own file.
+- **`transition` swaps, and is held.** With trait methods swapping, the plan swaps 386 functions,
+  `transition::transition` and `World::step` among them, and every functional kernel test passes
+  but one: `record_rules_differential::the_page_refuses_only_drafts_the_kernel_refuses` fails with
+  `alloc.total`. The transition normalises texts with `std.str.nfc`, whose emission copies its whole
+  output for every character (`std.unicode.reorder_step` reads the fields of its state tuple while
+  the tuple is live, so `std.array.concat` and the push copy): `normalise::normalised` takes 2.2 s
+  for 8000 ASCII characters and fails at 16000, a text the kernel accepts up to 65536 bytes. The
+  seven public functions whose Noema code reaches `std.str.nfc` and that were not swapped before
+  (`normalised`, `normalise_fields`, `transition`, `transition_pinned`, `plan_migration`,
+  `World::step`, `operations::invoke`) are held, and with them everything they call (259 kept as
+  called by Rust). `bulk::decide_batch` reaches it too, but an earlier swap replaced it (below).
+- **A swap cannot be undone from the swapped crate.** Holding `bulk::decide_batch` left its body
+  calling an export the emission no longer had. The bridge plan now refuses, by name, to keep in
+  Rust a function whose body already calls the emission: its Rust (and the private Rust it called,
+  removed as dead) exists only in the pre-swap source. `bulk::decide_batch` stays swapped and is a
+  known defect: a batch of long texts reaches the quadratic `std.str.nfc`.
+- **Held for slowness, re-measured with Noema #26.** Local tail loops now lower as loops, so the
+  index read no longer overflows the 2 MiB test thread, but un-held it makes three `query_plan`
+  tests take 278 to 417 s (4 to 14 s held) and a 10001-record scan fails with `alloc.total` in
+  `std.array.sort`/`merge`: the five entries stay held with the new measurements.
+  `composite::fold_char` is held: its emission rebuilds a 17.8 KB table literal at each call
+  (`Arc::<str>::from("...")`), 30 s for the 1.1 million calls of the Unicode case-fold test.
+  Holding keeps only a function's own Rust entry: swapped callers run the Noema code all the same,
+  so `composite::fold` and `composite::key` still run the emitted `fold_char` (about 27 µs a
+  character, the table copy), and `bulk::decide_batch` the quadratic `std.str.nfc`.
+- **Translation defects the agreement check could not see.** Three newly swapped definitions were
+  wrong, found by `kernel_it`, not by `agree.py` (which reads 0 cases of `steps_problems` and of
+  the rule language's `order`: their values have no readable Debug):
+  `definitions.steps_problems` dropped the "is not a name" and "has the name of an input" checks;
+  the rule language's `order` lacked `comparable` (null compared, so `now > record.due` on a
+  record without `due` failed); `composite.fold_char` built its 1484-entry table at every call and
+  searched it linearly (now a binary search over a hex string).
+- **Quadratic text building in the generated JSON.** `json.text` appended strings, and a string
+  append copies both sides: a 65537-character text reached the 4 GiB allocation limit. The text is
+  now written into one byte array (`json.text_to`, `json.escape_to`) and turned into a string once.
+- **The call graph read a local as a function.** A one-segment path naming a local or parameter
+  (`let mut needs`, a binding `problems`) linked every function of that name. Locals now shadow.
+- **Counts.** 189 of 578 public functions and methods swapped (148 before). Kept: called by Rust
+  that stays 259, borrowed result 52, foreign trait 27, type 18, generic 17, held 14, Noema type 1,
+  rule 1. `kernel_it`: 348 passed in 34 s.
+- **The skeleton reads no doc note.** The planted switch was read from a doc note
+  (`planted switch ... --`), which `noema/pipeline/emit/test_no_doc_notes.py` refuses; it is typed
+  data now, `noema/core/<crate>/planted/switches.json`.
+- **After the swap the `.nl` is the source.** The skeleton generator refuses, by name, a crate that
+  holds `src/nm_bridge.rs` unless `--pre-swap-rev REV` names the source before the swap
+  (`noema/core/<crate>/pre-swap-rev`); see `noema/skeleton/README.md` and `noema/core/FILLING.md`.

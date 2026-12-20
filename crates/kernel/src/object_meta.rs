@@ -301,9 +301,13 @@ pub fn removals(changes: &[SchemaChange]) -> Vec<(&ObjectTypeId, bool)> {
 /// The state the decision of `changes` needs beyond the records of the types they touch: every
 /// record of each object type they remove.
 pub fn removal_needs(changes: &[SchemaChange], out: &mut BTreeSet<StateNeed>) {
-    for (object, _) in removals(changes) {
-        out.insert(StateNeed::AllOf(object.clone()));
-    }
+    let r = crate::nm_bridge::call(|| {
+        nmk_app::nm_export_object_meta__removal_needs(
+            crate::nm_bridge::to(changes),
+            crate::nm_bridge::to(out),
+        )
+    });
+    *out = crate::nm_bridge::of(&r);
 }
 
 /// The reason a list of changes removes a role that principals still hold, or `None`. A role is

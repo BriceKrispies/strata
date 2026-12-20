@@ -46,10 +46,7 @@ use crate::read::visible_in;
 use crate::rules::{constraint_breaks, missing_error, roles_of, validate_record, Lookup};
 use crate::schema::{Action, Resource, TenantSchema, TenantSchemaExt};
 use crate::settings;
-use crate::state::{
-    Coverage, Principal, Record, RecordExt, State, StateNeed, TenantState, TenantStateExt,
-};
-use crate::transition::field_needs;
+use crate::state::{Coverage, Principal, Record, RecordExt, State, StateNeed, TenantState};
 use crate::types::{
     BranchTest, Expr, FieldId, FieldTypeExt, ObjectTypeId, OnDelete, OperationSettingLevel,
     PrincipalId, RecordId, RoleId, SettingId, SettingLevel, StateRevision, TenantOperationDef,
@@ -1897,7 +1894,15 @@ pub fn needs(
     inputs: &BTreeMap<String, Value>,
     out: &mut BTreeSet<StateNeed>,
 ) {
-    plan(schema, None, operation, inputs, out);
+    let r = crate::nm_bridge::call(|| {
+        nmk_app::nm_export_operations__needs(
+            crate::nm_bridge::to(schema),
+            crate::nm_bridge::to(operation),
+            crate::nm_bridge::to(inputs),
+            crate::nm_bridge::to(out),
+        )
+    });
+    *out = crate::nm_bridge::of(&r);
 }
 
 /// [`needs`] once the snapshot holds the subject and the records the steps name: the fields
@@ -1917,209 +1922,4 @@ pub fn refine_needs(
             crate::nm_bridge::to(inputs),
         )
     }))
-}
-
-/// The value of a step expression when it can be known before the invocation runs: a literal,
-/// an input, or a field of the subject when the snapshot holds it.
-fn known(e: &Expr, subject: Option<&Record>, inputs: &BTreeMap<String, Value>) -> Option<Value> {
-    match e {
-        Expr::Lit(value) => Some(value.clone()),
-        Expr::Param(name) => inputs.get(name).cloned(),
-        Expr::Var(_, name) => subject.and_then(|record| expr::attribute(Some(record), name).ok()),
-        _ => None,
-    }
-}
-
-fn known_fields(
-    fields: &BTreeMap<FieldId, Expr>,
-    subject: Option<&Record>,
-    inputs: &BTreeMap<String, Value>,
-) -> BTreeMap<FieldId, Value> {
-    fields
-        .iter()
-        .filter_map(|(field, e)| known(e, subject, inputs).map(|value| (field.clone(), value)))
-        .collect()
-}
-
-/// The needs of a posting step: the account's header and the limit of the account, when its owner
-/// and scope are known before the run (WG-5598: a reversal asks for the same).
-fn posting_needs_of(
-    loaded: Option<&TenantState>,
-    owner: &TenantOperationPostingOwner,
-    unit: &LedgerUnit,
-    scope: Option<&Expr>,
-    subject: Option<&Record>,
-    inputs: &BTreeMap<String, Value>,
-    out: &mut BTreeSet<StateNeed>,
-) {
-    // The account's header, when its owner and scope are known before the run; the
-    // entry of the posting's key (which names the invoker and the invocation's key)
-    // and an owner the invoker is are asked for by the decision, one need at a time.
-    let Some(tenant) = loaded else {
-        return;
-    };
-    let owner = match owner {
-        TenantOperationPostingOwner::Pool { pool } => {
-            Some(LedgerOwner::Pool { pool: pool.clone() })
-        }
-        TenantOperationPostingOwner::Principal { principal } => {
-            match known(principal, subject, inputs) {
-                Some(Value::Str(text)) => PrincipalId::new(text)
-                    .ok()
-                    .map(|principal| LedgerOwner::Principal { principal }),
-                _ => None,
-            }
-        }
-        TenantOperationPostingOwner::Invoker => None,
-    };
-    let scope = match scope {
-        None => Some(String::new()),
-        Some(e) => match known(e, subject, inputs) {
-            Some(Value::Str(text)) => Some(text),
-            Some(Value::Null) => Some(String::new()),
-            _ => None,
-        },
-    };
-    if let (Some(owner), Some(scope)) = (owner, scope) {
-        out.insert(StateNeed::Ledger(crate::types::LedgerNeed::Account {
-            account: crate::ledger::account_id(&tenant.id, &owner, unit, &scope),
-        }));
-        // The limit of this account, and no other (D-6554).
-        out.insert(StateNeed::Ledger(crate::types::LedgerNeed::Limit {
-            owner,
-            unit: unit.clone(),
-            scope: crate::types::LedgerScope(scope),
-        }));
-    }
-}
-
-fn plan(
-    schema: &TenantSchema,
-    loaded: Option<&TenantState>,
-    operation: &TenantOperationId,
-    inputs: &BTreeMap<String, Value>,
-    out: &mut BTreeSet<StateNeed>,
-) {
-    let Some(op) = operation_of(schema, operation) else {
-        return;
-    };
-    let subject: Option<Arc<Record>> = op.subject.as_ref().and_then(|def| {
-        let Some(Value::Ref(id)) = inputs.get(&def.input) else {
-            return None;
-        };
-        out.insert(StateNeed::Record {
-            object: def.object.clone(),
-            id: *id,
-        });
-        loaded.and_then(|tenant| tenant.record(&def.object, *id).cloned())
-    });
-    let subject = subject.as_deref();
-    for step in crate::definitions::all_steps(&op.steps) {
-        match step {
-            TenantOperationStep::CreateRecord { object, fields, .. } => {
-                field_needs(schema, out, object, &known_fields(fields, subject, inputs));
-            }
-            TenantOperationStep::FindRecord { object, .. } => {
-                out.insert(StateNeed::AllOf(object.clone()));
-            }
-            TenantOperationStep::Branch { .. } | TenantOperationStep::WriteSetting { .. } => {}
-            TenantOperationStep::UpdateRecord {
-                object,
-                record,
-                fields,
-                ..
-            } => {
-                let mut written = known_fields(fields, subject, inputs);
-                if let Some(Value::Ref(id)) = known(record, subject, inputs) {
-                    out.insert(StateNeed::Record {
-                        object: object.clone(),
-                        id,
-                    });
-                    if let Some(stored) = loaded.and_then(|tenant| tenant.record(object, id)) {
-                        let mut merged = stored.fields.clone();
-                        for (field, value) in written {
-                            if value.is_null() {
-                                merged.remove(&field);
-                            } else {
-                                merged.insert(field, value);
-                            }
-                        }
-                        written = merged;
-                    }
-                }
-                field_needs(schema, out, object, &written);
-            }
-            TenantOperationStep::DeleteRecord { object, record, .. } => {
-                if let Some(Value::Ref(id)) = known(record, subject, inputs) {
-                    out.insert(StateNeed::Record {
-                        object: object.clone(),
-                        id,
-                    });
-                    for (from, field, _) in schema.referrers(object) {
-                        out.insert(StateNeed::ByField {
-                            object: from.id.clone(),
-                            field: field.id.clone(),
-                            value: Value::Ref(id),
-                        });
-                    }
-                }
-            }
-            TenantOperationStep::PostLedger {
-                owner, unit, scope, ..
-            } => posting_needs_of(loaded, owner, unit, scope.as_ref(), subject, inputs, out),
-            TenantOperationStep::ReverseLedger { posting, .. } => {
-                let found = crate::definitions::all_steps(&op.steps)
-                    .into_iter()
-                    .find_map(|s| match s {
-                        TenantOperationStep::PostLedger {
-                            id,
-                            owner,
-                            unit,
-                            scope,
-                            ..
-                        } if id == posting => Some((owner, unit, scope.as_ref())),
-                        _ => None,
-                    });
-                if let Some((owner, unit, scope)) = found {
-                    posting_needs_of(loaded, owner, unit, scope, subject, inputs, out);
-                }
-            }
-            TenantOperationStep::PostLedgerTransaction { legs, .. } => {
-                for leg in legs {
-                    posting_needs_of(
-                        loaded,
-                        &leg.owner,
-                        &leg.unit,
-                        leg.scope.as_ref(),
-                        subject,
-                        inputs,
-                        out,
-                    );
-                }
-            }
-            TenantOperationStep::ReverseLedgerTransaction { transaction, .. } => {
-                let found = crate::definitions::all_steps(&op.steps)
-                    .into_iter()
-                    .find_map(|s| match s {
-                        TenantOperationStep::PostLedgerTransaction { id, legs, .. }
-                            if id == transaction =>
-                        {
-                            Some(legs)
-                        }
-                        _ => None,
-                    });
-                for leg in found.into_iter().flatten() {
-                    posting_needs_of(
-                        loaded,
-                        &leg.owner,
-                        &leg.unit,
-                        leg.scope.as_ref(),
-                        subject,
-                        inputs,
-                        out,
-                    );
-                }
-            }
-        }
-    }
 }

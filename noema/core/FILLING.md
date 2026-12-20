@@ -12,6 +12,30 @@ changes. The language: `../noema/docs/noema-lang.md` (the card) and
 2. `python3 noema/core/agree.py <crate> --def <id>` prints `PASS` for each filled hole: the fill
    agrees with the Rust function on every recorded call. (Who runs this step is set per wave.)
 
+## After the swap: the `.nl` is the source
+
+A crate swapped by `noema/core/swap.py` (the kernel: it holds `src/nm_bridge.rs`) no longer holds
+the Rust of its swapped functions: their bodies call the Noema emission, and what only they used is
+deleted. From then on:
+
+- **To change a swapped function** (`noema/generated/rust/<crate>/swap-plan.json`, `exports`), edit
+  its definition in `noema/core/<crate>/*.nl`, run `check.py <crate>`, then
+  `python3 noema/core/swap.py <crate>` (re-emits, regenerates the bridge, rewrites nothing else) and
+  the crate's tests. Editing its Rust body is pointless: the next swap writes it back.
+- **A function that stays Rust** (`kept`) is changed in Rust, and its `.nl` definition by hand to
+  match (the agreement check can no longer record a swapped function's calls).
+- **The skeleton generator refuses to read a swapped crate** (by name), since a skeleton from it
+  would be wrong (`ledger::Reach`'s printer vanished with the deleted type). To regenerate the
+  whole-generated modules (`json.nl`, `debug.nl`, `model.nl`) after a generator change, read the
+  crate before the swap: `--pre-swap-rev $(grep -v '^#' noema/core/<crate>/pre-swap-rev)` (see
+  `noema/skeleton/README.md`, *After the swap*), then merge with `reskeleton.py`.
+- **A swapped function cannot go back to Rust from the swapped crate** (`held.json` included): the
+  bridge plan refuses, by name, to keep a function whose body already calls the emission. Restore
+  its Rust from the pre-swap source first.
+- **Mind the emitted cost.** A string append copies both sides, and a fold state read through a
+  tuple's fields is copied when the tuple is live: build long text in one `array(u8)` accumulator
+  (as `json.text_to` does) and look tables up by halves, not by building them per call.
+
 ## Conventions (the skeleton's translation rules; noema/skeleton/README.md)
 
 - Every function is curried: `def $f :: arrow(A, [], arrow(B, [], R)).` and `$f(X, Y) := ..`; a call is
@@ -158,7 +182,8 @@ JSON tree (the specification's `Json`) for every type that derives `Serialize`, 
   - It returns `Result(Json, str)`, Ok first. The `Err` holds serde_json's error Display text, so
     `format!("...{e}")` uses it as it is.
   - `check_json.py` compares it with serde_json.
-  - A float in the input reaches a hole: serde_json's float text is decision D2.
+  - A float in the input is read as serde_json reads it and written back as it writes it
+    (`std.json.f64_text`, decision D2): `JNum` holds that text.
 
 ## The rule language (rules `extern-module`, `dyn-trait-as-record`, `formatter-as-str`)
 
@@ -266,6 +291,13 @@ crate's types (`check_de.py`; internally tagged and untagged enums included): `<
 first. Helpers in `strata.kernel.json.de`: `str`, `bool`, `char`, `unit`, `u8`..`i128`, `int`
 (`usize`), `option(A)`, `array(A)`, `set(A)` (cmp, decoder), `map(K, V)` (cmp, key decoder,
 value decoder), `tuple2`..`tuple5`, `identity` (Json itself), `types.Uuid`.
+
+- An integer decoder given a float gives serde_json's `invalid type: floating point `X`, expected u64`,
+  `X` the f64 as serde_json writes it (`std.f64.to_text`: serde_json prints `Unexpected::Float`
+  itself, not through serde's `WithDecimalPoint`). An integer map key is read as serde_json's
+  `MapKeyDeserializer` reads it (`key_u64` ..: its number parser, errors with their column, `expected
+  key to be a number in quotes`). No decoder holds a refusal any more (`check_de.py` checks both on
+  adversarial floats and keys).
 
 - `serde_json::from_value::<T>(v)`: the decoder applied to `v`; `e.to_string()` is the `Err` text.
 - `serde_json::from_value::<T>(...).ok()` / `.is_ok()`: case on the decoder's result.

@@ -133,54 +133,14 @@ pub(crate) fn scan_from<'a>(
         .find(|d| d.creator && resume_object.is_none_or(|from| d.object.id >= *from))
 }
 
-pub(crate) fn page_need(object: &ObjectTypeId, after: Option<RecordId>) -> StateNeed {
-    StateNeed::PageOf {
-        object: object.clone(),
-        after,
-        limit: BATCH as u32,
-    }
-}
-
 /// The state one decision of `intent` is expected to need.
 pub fn needs(schema: &TenantSchema, intent: &Intent) -> Vec<StateNeed> {
-    let Intent::EraseSubject {
-        subject,
-        resume_object,
-        resume_after,
-        ..
-    } = intent
-    else {
-        return Vec::new();
-    };
-    let declared = declared(schema);
-    let mut out = BTreeSet::new();
-    for d in &declared {
-        for link in &d.links {
-            out.insert(StateNeed::ByField {
-                object: d.object.id.clone(),
-                field: link.clone(),
-                value: Value::Str(subject.as_str().to_string()),
-            });
-        }
-    }
-    // The page of the type the cursor names, and the first page of each type after it: a decision
-    // that changes nothing in one type goes on to the next, so that a repeat of a finished erasure
-    // ends in one decision (PRV-2461).
-    if let Some(first) = scan_from(&declared, resume_object.as_ref()) {
-        let after = if resume_object.as_ref() == Some(&first.object.id) {
-            *resume_after
-        } else {
-            None
-        };
-        out.insert(page_need(&first.object.id, after));
-        for d in declared
-            .iter()
-            .filter(|d| d.creator && d.object.id > first.object.id)
-        {
-            out.insert(page_need(&d.object.id, None));
-        }
-    }
-    out.into_iter().collect()
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_erasure__needs(
+            crate::nm_bridge::to(schema),
+            crate::nm_bridge::to(intent),
+        )
+    }))
 }
 
 fn holds(value: &Value, subject: &PrincipalId) -> bool {

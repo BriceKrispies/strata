@@ -18,6 +18,39 @@ python3 noema/core/check_debug.py && python3 noema/core/check_json.py   # genera
 The crate is outside Strata's workspace (it has its own `[workspace]` and is excluded from the
 root one).
 
+## After the swap
+
+`noema/core/swap.py` rewrites a crate (the kernel): the swapped functions' bodies call the Noema
+emission, and the items only they used are deleted. Such a crate (it holds `src/nm_bridge.rs`) is no
+longer the source of its translation, so the generator **refuses to read it**, by name: a skeleton
+from it would be wrong (the deleted `ledger::Reach` took its `Debug` printer with it). Two ways in:
+
+- the bridge modes (`--bridge-plan`, `--bridge-generate`), which `swap.py` runs on the swapped crate
+  by design (the swap reads its own output, so it is idempotent and `--check` works);
+- `--pre-swap-rev REV`: the crate's source at REV, a revision before the swap, is read instead
+  (`git archive` into a temporary directory, the crate's siblings linked beside it). The kernel's
+  is `noema/core/kernel/pre-swap-rev`:
+
+```sh
+noema/skeleton/target/release/strata-nl-skeleton --crate crates/kernel --spec noema/spec \
+  --module-prefix strata.kernel --out NEW --crate-label crates/kernel $(cat noema/core/kernel/skeleton.args) \
+  --pre-swap-rev "$(grep -v '^#' noema/core/kernel/pre-swap-rev)"
+python3 noema/core/reskeleton.py kernel --from NEW   # takes the whole-generated modules, keeps every fill
+```
+
+From then on a swapped function is changed in its `.nl` (then `check.py`, `swap.py`, the crate's
+tests); a function that stays Rust in Rust and in its `.nl`. **Limitation:** Rust changed after the
+pre-swap revision (a new type, a changed derive) is not seen by the generator; the lasting fix is
+that the `.nl` becomes the source of the crate's types as well, which it is not yet.
+`--instrument` (record.sh) is refused on a swapped crate too: a swapped function's agreement
+evidence is what was recorded before the swap. A swapped crate read as a dependency
+(`--with-crate`) is read as it is: only its public names are resolved, and the swap keeps them.
+The bridge plan (`--bridge-plan`, run by `swap.py` on the swapped crate) refuses, by name, to keep in
+Rust a function an earlier swap replaced (its body calls `nm_export_..`): its Rust is gone, so
+holding it (`held.json`) or a new caller that stays Rust needs its Rust restored from the pre-swap
+source first. A planted definition's switch is typed data, `noema/core/<crate>/planted/switches.json`
+(definition id to the crate's `fn() -> bool`); the generator reads no doc note.
+
 ## Output (`noema/core/<crate>/`)
 
 - `<module>.nl`: one file per Rust module, `module strata.<crate>.<module>.`. Each `def` carries a
@@ -105,16 +138,26 @@ the names the standard library uses. A call to a refused item is not an edge: th
 `blocked_by` in `holes.json` names it, transitively, and a wave must not assign a blocked hole.
 Wave 2 found the earlier graph missing all three (refused callees, constants read in `format!`,
 and `record.get()` on a parameter): those holes looked ready and their fills could not pass.
+A one-segment path whose name the body binds (a `let`, `match`, closure or `for` pattern, or a
+parameter) reads the local, so it is not an edge unless it is called: the trait swap found
+`let mut needs = ..` in `search::decide_loaded` linked to `transition::needs`, and a `problems`
+binding in `RenderError`'s `Display` linked to every `problems` function, which kept 200 functions,
+the transition among them, in Rust (*boundary-at-the-edge*).
 
 ## The bridge (WG-7259, `src/bridge.rs`)
 
 `python3 noema/core/swap.py <crate> [--check]` drives three modes of the same binary, so the bridge pairs
 each Rust type with the Noema type this generator gave it:
 
-- `--bridge-plan FILE --nl-dir noema/core/<crate>`: which public functions and inherent methods are
+- `--bridge-plan FILE --nl-dir noema/core/<crate>`: which public functions and methods are
   swapped for their Noema emission, and why each other one stays Rust (classes `reaches-hole` (a hole or
-  a scan refusal), `type`, `generic`, `borrowed-result`, `trait-impl`, `planted`, `called-by-rust`; rule
-  *boundary-at-the-edge*: a function that stays Rust never calls a swapped one).
+  a scan refusal), `type`, `generic`, `borrowed-result`, `foreign-trait`, `planted`, `held`,
+  `called-by-rust`; rule *boundary-at-the-edge*: a function that stays Rust never calls a swapped one,
+  and its reason names the chain of callers that keeps it). A method of an impl of a trait the crate
+  declares (an extension trait, default methods included) is swapped like a free function; a method of
+  a trait declared elsewhere (`Ord`, `Display`, the rule language's `Env`) stays Rust (`foreign-trait`):
+  Rust the call graph does not read calls it (std's collections and formatting, another crate's
+  evaluator), so the crossings would be invisible to *boundary-at-the-edge*.
 - `--bridge-generate PLAN --emitted DIR --bridge-rs FILE --rewrite-into DIR`: the conversions `ToNm`/`OfNm`
   for every type instance of the emission's `interface.txt` (records by `.nl` field name, sums by
   constructor position; a greatest fixed point of the declared types that convert, per direction) and the

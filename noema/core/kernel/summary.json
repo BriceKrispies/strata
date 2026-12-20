@@ -22,7 +22,7 @@
     "single-impl-bound": 2,
     "usize-as-int": 24
   },
-  "layers": 25,
+  "layers": 24,
   "module_prefix": "strata.kernel",
   "modules": 58,
   "refusals": 218,

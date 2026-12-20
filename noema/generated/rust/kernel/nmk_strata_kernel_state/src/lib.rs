@@ -9,6 +9,7 @@ use nmk_std_eq::*;
 use nmk_std_set::*;
 use nmk_strata_types_1::*;
 use nmk_strata_types_2::*;
+use nmk_strata_types_3::*;
 
 pub fn k_strata_kernel_state_Coverage_covers_2cb063c5_u(mut a0: Tstrata_types_Coverage, mut a1: Tstrata_types_StateNeed) -> u8 {
 let mut v_0: Tstd_Set_434a496e = Tstd_Set_434a496e::__nm_zero();
@@ -227,5 +228,34 @@ __nm_trap();
 }
 }
 return r_5;
+}
+
+pub fn k_strata_kernel_state_TenantState_record_c_07506b19(mut a0: Tstrata_types_TenantState) -> Big {
+let mut t_0: Tstd_Map_4bb70482 = Tstd_Map_4bb70482::__nm_zero();
+let mut t_1: Arc<Vec<Tstd_Map_b6bfd7da>> = Arc::new(Vec::new());
+let mut t_2: Big = Big::default();
+let mut t_3: Big = Big::default();
+let mut t_4: Tstd_Map_b6bfd7da = Tstd_Map_b6bfd7da::__nm_zero();
+let mut t_5: u64 = 0u64;
+let mut t_6: u64 = 0u64;
+let mut t_8: Big = Big::default();
+t_0 = a0.f_7.clone();
+t_1 = k_std_map_values_f33f5470(t_0);
+t_2 = Big::S(0i64);
+t_3 = t_2;
+t_5 = 0u64;
+t_6 = (t_1.len() as u64);
+'l_L_7: loop {
+__nm_tick("strata.kernel.state.TenantState.record_count");
+if ((((t_5) >= (t_6)) as u8)) != 0 {
+break 'l_L_7;
+} else {
+}
+t_4 = t_1[__nm_ix(t_5)].clone();
+t_8 = k_std_map_size_83c467e1(t_4);
+t_3 = __nm_badd(t_3, t_8);
+t_5 = (t_5).wrapping_add(1u64);
+}
+return t_3;
 }
 

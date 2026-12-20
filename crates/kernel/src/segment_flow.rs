@@ -19,8 +19,7 @@
 use crate::intent::{Context, DomainError, Effect};
 use crate::rules::Lookup;
 use crate::segments::{
-    locate, Locate, Segment, SegmentDirection, SegmentEvent, SegmentMembershipEvent, SegmentWrite,
-    Target,
+    locate, Locate, Segment, SegmentEvent, SegmentMembershipEvent, SegmentWrite, Target,
 };
 use crate::state::{Record, StateNeed};
 use crate::types::{PrincipalId, TriggerDef, TriggerEvent, Value};
@@ -30,13 +29,12 @@ use std::sync::Arc;
 /// Whether a trigger's event matches an entry or exit event of a segment (SEG-014): the direction
 /// and the segment.
 pub fn matches(on: &TriggerEvent, event: &SegmentMembershipEvent) -> bool {
-    match (on, event.direction) {
-        (TriggerEvent::SegmentEntered { segment }, SegmentDirection::Entered)
-        | (TriggerEvent::SegmentExited { segment }, SegmentDirection::Exited) => {
-            *segment == event.segment
-        }
-        _ => false,
-    }
+    crate::nm_bridge::of(&crate::nm_bridge::call(|| {
+        nmk_app::nm_export_segment_flow__matches(
+            crate::nm_bridge::to(on),
+            crate::nm_bridge::to(event),
+        )
+    }))
 }
 
 /// The hop count of a logged event as the trigger decision counts it.
