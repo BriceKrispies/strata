@@ -66,12 +66,24 @@ pub use nmv_strata_verification_lean_diff_Op::*;
 pub use nmv_strata_verification_lean_diff_cyc_1::*;
 pub use nmv_strata_verification_lean_diff_cyc_2::*;
 
+pub fn nm_export_evidence__Class__label(mut a0: Tstrata_verification_evidence_Class) -> Arc<str> {
+return k_strata_verification_evidence_Class_label_60a24960(a0);
+}
+
+pub fn nm_export_evidence__Class__meaning(mut a0: Tstrata_verification_evidence_Class) -> Arc<str> {
+return k_strata_verification_evidence_Class_meani_b5900982(a0);
+}
+
 pub fn nm_export_invariants__check_tenant(mut a0: Tstrata_types_TenantState) -> Arc<Vec<Tstrata_verification_invariants_InvariantResult>> {
 return k_strata_verification_invariants_check_ten_4d769c2c(a0);
 }
 
 pub fn nm_export_invariants__check_world(mut a0: Tstrata_kernel_world_World) -> Arc<Vec<Tstrata_verification_invariants_InvariantResult>> {
 return k_strata_verification_invariants_check_wor_2be0ea66(a0);
+}
+
+pub fn nm_export_lean__hand_written(mut a0: Arc<str>) -> Arc<str> {
+return k_strata_verification_lean_hand_written_ddfe6153(a0);
 }
 
 pub fn nm_export_lean__record_fixture(mut a0: u8) -> Arc<Vec<Tstd_Tuple2_8ea368e9>> {

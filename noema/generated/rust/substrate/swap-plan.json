@@ -67,6 +67,27 @@
       "file": "src/project.rs"
     },
     {
+      "id": "strata.substrate.project.match_route",
+      "name": "project__match_route",
+      "rust": "project::match_route",
+      "file": "src/project.rs",
+      "cross": {
+        "result": {
+          "shadow": "Option<(ViewDef, crate::nm_bridge::Own<BTreeMap < String , String >>,)>",
+          "places": [
+            "ViewDef"
+          ],
+          "text": false,
+          "roots": [
+            {
+              "ref": "schema"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
       "id": "strata.substrate.project.name_for_reader",
       "name": "project__name_for_reader",
       "rust": "project::name_for_reader",
@@ -103,10 +124,74 @@
       "file": "src/project.rs"
     },
     {
+      "id": "strata.substrate.project.title_field",
+      "name": "project__title_field",
+      "rust": "project::title_field",
+      "file": "src/project.rs",
+      "cross": {
+        "result": {
+          "shadow": "Option<FieldId>",
+          "places": [
+            "FieldId"
+          ],
+          "text": false,
+          "roots": [
+            {
+              "ref": "def"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
       "id": "strata.substrate.project.title_of",
       "name": "project__title_of",
       "rust": "project::title_of",
       "file": "src/project.rs"
+    },
+    {
+      "id": "strata.substrate.project.view_capability",
+      "name": "project__view_capability",
+      "rust": "project::view_capability",
+      "file": "src/project.rs",
+      "cross": {
+        "result": {
+          "shadow": "Option<String>",
+          "places": [],
+          "text": true,
+          "roots": [
+            {
+              "lit": "content-draft-read"
+            },
+            {
+              "lit": "desk"
+            },
+            {
+              "lit": "edit"
+            },
+            {
+              "lit": "lab"
+            },
+            {
+              "lit": "new"
+            },
+            {
+              "lit": "reports"
+            },
+            {
+              "lit": "setting-read"
+            },
+            {
+              "lit": "settings"
+            },
+            {
+              "lit": "site-configure"
+            }
+          ],
+          "iter": false
+        }
+      }
     },
     {
       "id": "strata.substrate.project.view_reads_reader",
@@ -205,6 +290,90 @@
       "file": "src/subscribe.rs"
     },
     {
+      "id": "strata.substrate.theme.known_theme",
+      "name": "theme__known_theme",
+      "rust": "theme::known_theme",
+      "file": "src/theme.rs",
+      "cross": {
+        "result": {
+          "shadow": "Option<String>",
+          "places": [],
+          "text": true,
+          "roots": [
+            {
+              "ref": "&crate::theme::THEMES"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
+      "id": "strata.substrate.theme.record_theme",
+      "name": "theme__record_theme",
+      "rust": "theme::record_theme",
+      "file": "src/theme.rs",
+      "cross": {
+        "result": {
+          "shadow": "Option<String>",
+          "places": [],
+          "text": true,
+          "roots": [
+            {
+              "ref": "&crate::theme::THEMES"
+            },
+            {
+              "lit": "theme"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
+      "id": "strata.substrate.theme.tenant_theme",
+      "name": "theme__tenant_theme",
+      "rust": "theme::tenant_theme",
+      "file": "src/theme.rs",
+      "cross": {
+        "result": {
+          "shadow": "Option<String>",
+          "places": [],
+          "text": true,
+          "roots": [
+            {
+              "ref": "&crate::theme::THEMES"
+            },
+            {
+              "ref": "&crate::theme::THEME_SETTING"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
+      "id": "strata.substrate.ui.Manifest.screen_of_view",
+      "name": "ui__Manifest__screen_of_view",
+      "rust": "ui::Manifest::screen_of_view",
+      "file": "src/ui.rs",
+      "cross": {
+        "result": {
+          "shadow": "Option<ManifestEntry>",
+          "places": [
+            "ManifestEntry"
+          ],
+          "text": false,
+          "roots": [
+            {
+              "ref": "self"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
       "id": "strata.substrate.ui.Viewer.may_query",
       "name": "ui__Viewer__may_query",
       "rust": "ui::Viewer::may_query",
@@ -294,7 +463,7 @@
       "id": "strata.substrate.bundle.install",
       "rust": "bundle::install",
       "class": "generic",
-      "reason": "a generic function: Noema exports monomorphic instances"
+      "reason": "the type parameter `E` is in the result: Noema exports monomorphic instances, and an unchanged signature offers no bound to dispatch on"
     },
     {
       "id": "strata.substrate.bundle.install_into",
@@ -432,7 +601,7 @@
       "id": "strata.substrate.product.install_product",
       "rust": "product::install_product",
       "class": "generic",
-      "reason": "a generic function: Noema exports monomorphic instances"
+      "reason": "the type parameter `E` is in the result: Noema exports monomorphic instances, and an unchanged signature offers no bound to dispatch on"
     },
     {
       "id": "strata.substrate.product.plan_install",
@@ -462,19 +631,19 @@
       "id": "strata.substrate.product.remove_product",
       "rust": "product::remove_product",
       "class": "generic",
-      "reason": "a generic function: Noema exports monomorphic instances"
+      "reason": "the type parameter `E` is in the result: Noema exports monomorphic instances, and an unchanged signature offers no bound to dispatch on"
     },
     {
       "id": "strata.substrate.product.run_planned",
       "rust": "product::run_planned",
       "class": "generic",
-      "reason": "a generic function: Noema exports monomorphic instances"
+      "reason": "the type parameter `E` is in the result: Noema exports monomorphic instances, and an unchanged signature offers no bound to dispatch on"
     },
     {
       "id": "strata.substrate.product.upgrade_product",
       "rust": "product::upgrade_product",
       "class": "generic",
-      "reason": "a generic function: Noema exports monomorphic instances"
+      "reason": "the type parameter `E` is in the result: Noema exports monomorphic instances, and an unchanged signature offers no bound to dispatch on"
     },
     {
       "id": "strata.substrate.project.included_refs",
@@ -486,7 +655,7 @@
       "id": "strata.substrate.project.lookup_by_rows",
       "rust": "project::lookup_by_rows",
       "class": "generic",
-      "reason": "a generic function: Noema exports monomorphic instances"
+      "reason": "the type parameter `E` is in the result: Noema exports monomorphic instances, and an unchanged signature offers no bound to dispatch on"
     },
     {
       "id": "strata.substrate.project.lookup_groups",
@@ -499,12 +668,6 @@
       "rust": "project::lookup_request",
       "class": "called-by-rust",
       "reason": "project::lookup_by_rows stays Rust and calls it"
-    },
-    {
-      "id": "strata.substrate.project.match_route",
-      "rust": "project::match_route",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
     },
     {
       "id": "strata.substrate.project.project",
@@ -521,20 +684,8 @@
     {
       "id": "strata.substrate.project.section_order",
       "rust": "project::section_order",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
-    },
-    {
-      "id": "strata.substrate.project.title_field",
-      "rust": "project::title_field",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
-    },
-    {
-      "id": "strata.substrate.project.view_capability",
-      "rust": "project::view_capability",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "view_needs::view_reads stays Rust and calls it"
     },
     {
       "id": "strata.substrate.proposal.parse",
@@ -552,13 +703,13 @@
       "id": "strata.substrate.staged.run",
       "rust": "staged::run",
       "class": "generic",
-      "reason": "a generic function: Noema exports monomorphic instances"
+      "reason": "Noema type variables TReplanSt, TCommitSt without a Rust type parameter"
     },
     {
       "id": "strata.substrate.staged.run_planned_staged",
       "rust": "staged::run_planned_staged",
       "class": "generic",
-      "reason": "a generic function: Noema exports monomorphic instances"
+      "reason": "the type parameter `E` is in the result: Noema exports monomorphic instances, and an unchanged signature offers no bound to dispatch on"
     },
     {
       "id": "strata.substrate.staged.start",
@@ -603,22 +754,10 @@
       "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
     },
     {
-      "id": "strata.substrate.theme.known_theme",
-      "rust": "theme::known_theme",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
-    },
-    {
-      "id": "strata.substrate.theme.record_theme",
-      "rust": "theme::record_theme",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
-    },
-    {
       "id": "strata.substrate.theme.resolve",
       "rust": "theme::resolve",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "type",
+      "reason": "result (owned form `(Theme, Vec<String>,)`): the type strata.substrate.theme.Theme is not read back"
     },
     {
       "id": "strata.substrate.theme.setting_def",
@@ -627,39 +766,28 @@
       "reason": "bundle::Bundle::schema_changes stays Rust and calls it"
     },
     {
-      "id": "strata.substrate.theme.tenant_theme",
-      "rust": "theme::tenant_theme",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
-    },
-    {
       "id": "strata.substrate.ui.Definition.part",
       "rust": "ui::Definition::part",
       "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
-    },
-    {
-      "id": "strata.substrate.ui.Manifest.screen_of_view",
-      "rust": "ui::Manifest::screen_of_view",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "reason": "borrowed: a place of `Json` cannot be compared with the Noema value: no declaration of `Json`"
     },
     {
       "id": "strata.substrate.view_needs.initial_needs",
       "rust": "view_needs::initial_needs",
-      "class": "type",
-      "reason": "parameter 3: the Rust type `impl Fn (& ViewSection , & Done) -> ReadRequest`"
+      "class": "generic",
+      "reason": "an `impl Trait` inside a parameter type (`& impl Fn (& ViewSection , & Done) -> ReadRequest`)"
     },
     {
       "id": "strata.substrate.view_needs.view_reads",
       "rust": "view_needs::view_reads",
-      "class": "type",
-      "reason": "parameter 4: the Rust type `impl Fn (& ViewSection , & Done) -> ReadRequest`"
+      "class": "generic",
+      "reason": "an `impl Trait` inside a parameter type (`& impl Fn (& ViewSection , & Done) -> ReadRequest`)"
     }
   ],
   "types": {
     "strata.kernel.operations.PreflightBudget": "the field `remaining` is private to its module",
-    "strata.substrate.project.ViewData": "the Rust type `crate :: affordance :: Affordances` against the Noema type Map(Name(\"str\"), Map(Name(\"str\"), Map(Name(\"str\"), Adt(\"strata.substrate.affordance.RowAffordance\", []))))"
+    "strata.substrate.project.ViewData": "the Rust type `crate :: affordance :: Affordances` against the Noema type Map(Name(\"str\"), Map(Name(\"str\"), Map(Name(\"str\"), Adt(\"strata.substrate.affordance.RowAffordance\", []))))",
+    "strata.substrate.theme.Theme": "a reference inside a value read back (`& 'static str`)"
   },
   "planted": []
 }

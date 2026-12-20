@@ -5094,6 +5094,64 @@ t_488 = k_strata_verification_lean_field_def_0dfa2c22_u(a0, 0u8);
 return Tstrata_types_SchemaChange { v: Arc::new(__nm_Tstrata_types_SchemaChange::C1(t_487, t_488)) };
 }
 
+pub fn k_strata_verification_lean_hand_written_ddfe6153(mut a0: Arc<str>) -> Arc<str> {
+let mut t_0: u8 = 0u8;
+let mut t_1: Arc<Vec<Big>> = Arc::new(Vec::new());
+let mut t_2: Big = Big::default();
+let mut t_3: Arc<Vec<Big>> = Arc::new(Vec::new());
+let mut t_4: Arc<str> = Arc::<str>::from("");
+let mut t_5: Arc<str> = Arc::<str>::from("");
+let mut x_6: Big = Big::default();
+let mut t_7: Big = Big::default();
+let mut t_8: u8 = 0u8;
+let mut t_9: Big = Big::default();
+let mut t_10: Big = Big::default();
+let mut t_11: Big = Big::default();
+let mut t_12: Big = Big::default();
+let mut t_13: Big = Big::default();
+let mut t_14: Big = Big::default();
+let mut t_15: Big = Big::default();
+let mut t_16: u64 = 0u64;
+let mut r_17: Arc<str> = Arc::<str>::from("");
+let mut r_18: Arc<str> = Arc::<str>::from("");
+t_0 = k_std_str_starts_with_27c40306_u(a0.clone(), Arc::<str>::from("scenario h-"));
+if (t_0) != 0 {
+r_18 = a0;
+} else {
+t_1 = Arc::new(Vec::<Big>::new());
+t_2 = Big::S(10i64);
+t_3 = { let mut __t = t_1; let __v = t_2; __nm_push("strata.verification.lean.hand_written", &mut __t, __v); __t };
+t_4 = k_std_unicode_encode_7dd1ca56(t_3);
+t_5 = __nm_cat(&*(t_4), &*(Arc::<str>::from("scenario h-")));
+x_6 = k_std_str_find_f01bda8b_u(a0.clone(), t_5);
+t_7 = Big::S(0i64);
+t_8 = __nm_blt(x_6.clone(), t_7);
+if (t_8) != 0 {
+r_17 = Arc::<str>::from("");
+} else {
+t_9 = Big::S(1i64);
+t_10 = __nm_badd(x_6.clone(), t_9);
+t_11 = __nm_bofu(((__nm_sblen(&*(a0.clone()))) as u128));
+t_12 = Big::S(1i64);
+t_13 = __nm_badd(x_6, t_12);
+t_14 = __nm_bsub(t_11, t_13);
+t_15 = __nm_bofu(((__nm_sblen(&*(a0.clone()))) as u128));
+if (((__nm_blt(t_10.clone(), Big::S(0i64))) | (((__nm_blt(t_14.clone(), Big::S(0i64))) | (((__nm_blt(t_15.clone(), t_10.clone())) | (__nm_blt(__nm_bsub(t_15.clone(), t_10.clone()), t_14.clone())))))))) != 0 {
+__nm_fail("strata.verification.lean.hand_written", &*(Arc::<str>::from("str.slice: range out of bounds")));
+} else {
+}
+t_16 = (((__nm_btos(t_10.clone())) as u64)).wrapping_add(((__nm_btos(t_14.clone())) as u64));
+if ((((((__nm_sbound(&*(a0.clone()), ((__nm_btos(t_10.clone())) as u64))) == (0u8)) as u8)) | ((((__nm_sbound(&*(a0.clone()), t_16)) == (0u8)) as u8)))) != 0 {
+__nm_fail("strata.verification.lean.hand_written", &*(Arc::<str>::from("str.slice: not on character boundaries")));
+} else {
+}
+r_17 = __nm_sslice(&*(a0), ((__nm_btos(t_10)) as u64), ((__nm_btos(t_14)) as u64));
+}
+r_18 = r_17;
+}
+return r_18;
+}
+
 pub fn k_strata_verification_lean_item_b13d8266(mut a0: u8) -> Tstrata_types_ObjectTypeId {
 let mut t_0: Tstrata_types_Result_7a93bc8b = Tstrata_types_Result_7a93bc8b::__nm_zero();
 let mut v_1: Tstrata_types_ObjectTypeId = Tstrata_types_ObjectTypeId::__nm_zero();

@@ -13,6 +13,10 @@ pub fn nm_export_feed__digest(mut a0: Tstd_Map_1be38b83) -> Arc<str> {
 return k_strata_projections_feed_digest_eb3f03ad(a0);
 }
 
+pub fn nm_export_projection__BuildStatus__as_str(mut a0: Tstrata_projections_projection_BuildStatus) -> Arc<str> {
+return k_strata_projections_projection_BuildStatu_33bcf6a9(a0);
+}
+
 pub fn nm_export_report__is_ready(mut a0: Tstrata_projections_projection_BuildStatus) -> u8 {
 return k_strata_projections_report_is_ready_0557affe(a0);
 }

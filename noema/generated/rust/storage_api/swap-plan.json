@@ -25,16 +25,112 @@
       "file": "src/generation.rs"
     },
     {
+      "id": "strata.storage_api.jobs.ExceptionKind.as_str",
+      "name": "jobs__ExceptionKind__as_str",
+      "rust": "jobs::ExceptionKind::as_str",
+      "file": "src/jobs.rs",
+      "cross": {
+        "result": {
+          "shadow": "String",
+          "places": [],
+          "text": true,
+          "roots": [
+            {
+              "lit": "dead-lettered"
+            },
+            {
+              "lit": "declined"
+            },
+            {
+              "lit": "held"
+            },
+            {
+              "lit": "parked"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
       "id": "strata.storage_api.jobs.ExceptionKind.parse",
       "name": "jobs__ExceptionKind__parse",
       "rust": "jobs::ExceptionKind::parse",
       "file": "src/jobs.rs"
     },
     {
+      "id": "strata.storage_api.jobs.JobState.as_str",
+      "name": "jobs__JobState__as_str",
+      "rust": "jobs::JobState::as_str",
+      "file": "src/jobs.rs",
+      "cross": {
+        "result": {
+          "shadow": "String",
+          "places": [],
+          "text": true,
+          "roots": [
+            {
+              "lit": "cancelled"
+            },
+            {
+              "lit": "completed"
+            },
+            {
+              "lit": "failed"
+            },
+            {
+              "lit": "leased"
+            },
+            {
+              "lit": "waiting"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
       "id": "strata.storage_api.jobs.JobState.parse",
       "name": "jobs__JobState__parse",
       "rust": "jobs::JobState::parse",
       "file": "src/jobs.rs"
+    },
+    {
+      "id": "strata.storage_api.jobs.RunState.as_str",
+      "name": "jobs__RunState__as_str",
+      "rust": "jobs::RunState::as_str",
+      "file": "src/jobs.rs",
+      "cross": {
+        "result": {
+          "shadow": "String",
+          "places": [],
+          "text": true,
+          "roots": [
+            {
+              "lit": "awaiting-approval"
+            },
+            {
+              "lit": "cancelled"
+            },
+            {
+              "lit": "compensating"
+            },
+            {
+              "lit": "completed"
+            },
+            {
+              "lit": "failed"
+            },
+            {
+              "lit": "running"
+            },
+            {
+              "lit": "waiting"
+            }
+          ],
+          "iter": false
+        }
+      }
     },
     {
       "id": "strata.storage_api.jobs.RunState.parse",
@@ -204,7 +300,7 @@
       "id": "strata.storage_api.field_matches",
       "rust": "::field_matches",
       "class": "called-by-rust",
-      "reason": "::need_by_scan stays Rust and calls it"
+      "reason": "memory::MemoryStore::segment_referencing stays Rust (the translation refused it) and calls it"
     },
     {
       "id": "strata.storage_api.generation.Generation.display.fmt",
@@ -267,22 +363,10 @@
       "reason": "writer::hazards stays Rust and calls it"
     },
     {
-      "id": "strata.storage_api.jobs.ExceptionKind.as_str",
-      "rust": "jobs::ExceptionKind::as_str",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
-    },
-    {
       "id": "strata.storage_api.jobs.ExceptionKind.settled_by_owner",
       "rust": "jobs::ExceptionKind::settled_by_owner",
       "class": "called-by-rust",
       "reason": "jobs::settle_problem stays Rust and calls it"
-    },
-    {
-      "id": "strata.storage_api.jobs.JobState.as_str",
-      "rust": "jobs::JobState::as_str",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
     },
     {
       "id": "strata.storage_api.jobs.JobState.ended",
@@ -295,12 +379,6 @@
       "rust": "jobs::RetryPolicy::default",
       "class": "foreign-trait",
       "reason": "a method of a trait declared outside the crate (std's, or another crate's): Rust the call graph does not read calls it"
-    },
-    {
-      "id": "strata.storage_api.jobs.RunState.as_str",
-      "rust": "jobs::RunState::as_str",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
     },
     {
       "id": "strata.storage_api.jobs.RunState.ended",
@@ -425,8 +503,8 @@
     {
       "id": "strata.storage_api.ledger_audit.anchors",
       "rust": "ledger_audit::anchors",
-      "class": "generic",
-      "reason": "an `impl Trait` parameter"
+      "class": "called-by-rust",
+      "reason": "ledger_audit::check_restore stays Rust (the translation refused it) and calls it"
     },
     {
       "id": "strata.storage_api.ledger_audit.lines",
@@ -437,8 +515,8 @@
     {
       "id": "strata.storage_api.need_by_scan",
       "rust": "::need_by_scan",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "conformance::tiers::a_withdrawn_index_answers_from_the_records stays Rust (the translation refused it) and calls it"
     },
     {
       "id": "strata.storage_api.partial_state",
@@ -527,8 +605,8 @@
     {
       "id": "strata.storage_api.scope.read_keys",
       "rust": "scope::read_keys",
-      "class": "generic",
-      "reason": "an `impl Trait` parameter"
+      "class": "called-by-rust",
+      "reason": "conformance::scope::decide stays Rust (the translation refused it) and calls it"
     },
     {
       "id": "strata.storage_api.scope.summary_key",
@@ -551,8 +629,8 @@
     {
       "id": "strata.storage_api.sealed.Token.blind_hashes",
       "rust": "sealed::Token::blind_hashes",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "sealed::blind_matches stays Rust and calls it"
     },
     {
       "id": "strata.storage_api.sealed.blind_matches",
@@ -588,7 +666,7 @@
       "id": "strata.storage_api.sealed.parse_token",
       "rust": "sealed::parse_token",
       "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "reason": "borrowed: a struct holding borrows (`Token < '_ >`)"
     },
     {
       "id": "strata.storage_api.segment_jobs.batch_job",
@@ -653,8 +731,8 @@
     {
       "id": "strata.storage_api.stats.assemble",
       "rust": "stats::assemble",
-      "class": "generic",
-      "reason": "an `impl Trait` parameter"
+      "class": "called-by-rust",
+      "reason": "stats::Counts::stats stays Rust and calls it"
     },
     {
       "id": "strata.storage_api.summaries.Recounted.differences",

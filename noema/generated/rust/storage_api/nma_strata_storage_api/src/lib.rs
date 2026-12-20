@@ -1760,6 +1760,30 @@ r_16 = __nm_badd(x_11, t_15);
 return r_16;
 }
 
+pub fn k_strata_storage_api_jobs_ExceptionKind_as_8ce582e1(mut a0: Tstrata_storage_api_jobs_ExceptionKind) -> Arc<str> {
+let mut r_0: Arc<str> = Arc::<str>::from("");
+{ let __nm_s = a0;
+match &*__nm_s.v {
+__nm_Tstrata_storage_api_jobs_ExceptionKind::C0 => {
+r_0 = Arc::<str>::from("declined");
+}
+__nm_Tstrata_storage_api_jobs_ExceptionKind::C1 => {
+r_0 = Arc::<str>::from("held");
+}
+__nm_Tstrata_storage_api_jobs_ExceptionKind::C2 => {
+r_0 = Arc::<str>::from("parked");
+}
+__nm_Tstrata_storage_api_jobs_ExceptionKind::C3 => {
+r_0 = Arc::<str>::from("dead-lettered");
+}
+_ => {
+__nm_trap();
+}
+}
+}
+return r_0;
+}
+
 pub fn k_strata_storage_api_jobs_ExceptionKind_pa_ffb13f19(mut a0: Arc<str>) -> Tstd_Option_1758e262 {
 let mut t_0: u8 = 0u8;
 let mut t_1: Tstrata_storage_api_jobs_ExceptionKind = Tstrata_storage_api_jobs_ExceptionKind::__nm_zero();
@@ -1802,6 +1826,33 @@ r_10 = r_9;
 r_11 = r_10;
 }
 return r_11;
+}
+
+pub fn k_strata_storage_api_jobs_JobState_as_str_9bd116a9(mut a0: Tstrata_storage_api_jobs_JobState) -> Arc<str> {
+let mut r_0: Arc<str> = Arc::<str>::from("");
+{ let __nm_s = a0;
+match &*__nm_s.v {
+__nm_Tstrata_storage_api_jobs_JobState::C0 => {
+r_0 = Arc::<str>::from("waiting");
+}
+__nm_Tstrata_storage_api_jobs_JobState::C1 => {
+r_0 = Arc::<str>::from("leased");
+}
+__nm_Tstrata_storage_api_jobs_JobState::C2 => {
+r_0 = Arc::<str>::from("completed");
+}
+__nm_Tstrata_storage_api_jobs_JobState::C3 => {
+r_0 = Arc::<str>::from("failed");
+}
+__nm_Tstrata_storage_api_jobs_JobState::C4 => {
+r_0 = Arc::<str>::from("cancelled");
+}
+_ => {
+__nm_trap();
+}
+}
+}
+return r_0;
 }
 
 pub fn k_strata_storage_api_jobs_JobState_parse_d45ed91f(mut a0: Arc<str>) -> Tstd_Option_05a0cbd6 {
@@ -1856,6 +1907,39 @@ r_13 = r_12;
 r_14 = r_13;
 }
 return r_14;
+}
+
+pub fn k_strata_storage_api_jobs_RunState_as_str_44d1b433(mut a0: Tstrata_storage_api_jobs_RunState) -> Arc<str> {
+let mut r_0: Arc<str> = Arc::<str>::from("");
+{ let __nm_s = a0;
+match &*__nm_s.v {
+__nm_Tstrata_storage_api_jobs_RunState::C0 => {
+r_0 = Arc::<str>::from("running");
+}
+__nm_Tstrata_storage_api_jobs_RunState::C1 => {
+r_0 = Arc::<str>::from("waiting");
+}
+__nm_Tstrata_storage_api_jobs_RunState::C2 => {
+r_0 = Arc::<str>::from("awaiting-approval");
+}
+__nm_Tstrata_storage_api_jobs_RunState::C3 => {
+r_0 = Arc::<str>::from("compensating");
+}
+__nm_Tstrata_storage_api_jobs_RunState::C4 => {
+r_0 = Arc::<str>::from("completed");
+}
+__nm_Tstrata_storage_api_jobs_RunState::C5 => {
+r_0 = Arc::<str>::from("failed");
+}
+__nm_Tstrata_storage_api_jobs_RunState::C6 => {
+r_0 = Arc::<str>::from("cancelled");
+}
+_ => {
+__nm_trap();
+}
+}
+}
+return r_0;
 }
 
 pub fn k_strata_storage_api_jobs_RunState_parse_2d902f1a(mut a0: Arc<str>) -> Tstd_Option_ae842b6e {

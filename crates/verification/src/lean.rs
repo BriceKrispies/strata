@@ -5292,10 +5292,12 @@ pub struct Report {
 /// The hand-written scenarios of a committed fixture file: everything from its first scenario
 /// named `h-...`. The generator writes the scenarios before them.
 pub fn hand_written(file: &str) -> &str {
-    if file.starts_with("scenario h-") {
-        return file;
-    }
-    file.find("\nscenario h-").map_or("", |at| &file[at + 1..])
+    let r = crate::nm_bridge::call(|| {
+        nmv_app::nm_export_lean__hand_written(crate::nm_bridge::to(file))
+    });
+    let mut places = crate::nm_bridge::Places::new(vec![], true);
+    places.add(file);
+    crate::nm_bridge::resolve::<String, _, _>(&mut places, &r)
 }
 
 /// The seed and size of the generated part of the committed fixture file `lean/fixtures/scenarios.txt`.

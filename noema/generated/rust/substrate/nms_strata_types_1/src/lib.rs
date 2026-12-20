@@ -1077,6 +1077,19 @@ pub fn __nm_zero() -> Self { Tstd_Option_7c596d00 { v: Arc::new(__nm_Tstd_Option
 }
 
 #[derive(Clone)]
+pub enum __nm_Tstd_Option_7ef08ce2 {
+C0,
+C1(Tstd_Tuple3_cb3e466d),
+}
+#[derive(Clone)]
+pub struct Tstd_Option_7ef08ce2 { pub v: Arc<__nm_Tstd_Option_7ef08ce2> }
+
+impl Tstd_Option_7ef08ce2 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Option_7ef08ce2 { v: Arc::new(__nm_Tstd_Option_7ef08ce2::C0) } }
+}
+
+#[derive(Clone)]
 pub enum __nm_Tstd_Option_7f437f1b {
 C0,
 C1(Tstrata_types_LedgerState),
@@ -1425,6 +1438,19 @@ pub struct Tstd_Option_c530722e { pub v: Arc<__nm_Tstd_Option_c530722e> }
 impl Tstd_Option_c530722e {
 #[inline(never)]
 pub fn __nm_zero() -> Self { Tstd_Option_c530722e { v: Arc::new(__nm_Tstd_Option_c530722e::C0) } }
+}
+
+#[derive(Clone)]
+pub enum __nm_Tstd_Option_c7b2ba11 {
+C0,
+C1(Tstd_Tuple2_513366cc),
+}
+#[derive(Clone)]
+pub struct Tstd_Option_c7b2ba11 { pub v: Arc<__nm_Tstd_Option_c7b2ba11> }
+
+impl Tstd_Option_c7b2ba11 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Option_c7b2ba11 { v: Arc::new(__nm_Tstd_Option_c7b2ba11::C0) } }
 }
 
 #[derive(Clone)]
@@ -2263,6 +2289,17 @@ pub fn __nm_zero() -> Self { Tstd_Tuple2_50e573b2 { f_0: Tstrata_types_Capabilit
 }
 
 #[derive(Clone)]
+pub struct Tstd_Tuple2_513366cc {
+pub f_0: Tstrata_types_ViewDef,
+pub f_1: Tstd_Map_f7883c28,
+}
+
+impl Tstd_Tuple2_513366cc {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Tuple2_513366cc { f_0: Tstrata_types_ViewDef { f_0: Tstrata_types_ViewId { f_0: Arc::<str>::from("") }, f_1: Arc::<str>::from(""), f_2: Arc::<str>::from(""), f_3: Tstd_Map_fbadeb07 { f_0: Arc::new(Vec::new()) } }, f_1: Tstd_Map_f7883c28 { f_0: Arc::new(Vec::new()) } } }
+}
+
+#[derive(Clone)]
 pub struct Tstd_Tuple2_54c62a41 {
 pub f_0: Tstrata_types_TriggerId,
 pub f_1: Tstrata_types_TriggerDef,
@@ -2703,6 +2740,18 @@ pub f_2: Tstrata_types_Value,
 impl Tstd_Tuple3_a67ea9f3 {
 #[inline(never)]
 pub fn __nm_zero() -> Self { Tstd_Tuple3_a67ea9f3 { f_0: Tstrata_types_SettingSource { v: Arc::new(__nm_Tstrata_types_SettingSource::C0) }, f_1: Tstd_Option_55a4d743 { v: Arc::new(__nm_Tstd_Option_55a4d743::C0) }, f_2: Tstrata_types_Value { v: Arc::new(__nm_Tstrata_types_Value::C0) } } }
+}
+
+#[derive(Clone)]
+pub struct Tstd_Tuple3_cb3e466d {
+pub f_0: Big,
+pub f_1: Tstrata_types_ViewDef,
+pub f_2: Tstd_Map_f7883c28,
+}
+
+impl Tstd_Tuple3_cb3e466d {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Tuple3_cb3e466d { f_0: Big::default(), f_1: Tstrata_types_ViewDef { f_0: Tstrata_types_ViewId { f_0: Arc::<str>::from("") }, f_1: Arc::<str>::from(""), f_2: Arc::<str>::from(""), f_3: Tstd_Map_fbadeb07 { f_0: Arc::new(Vec::new()) } }, f_2: Tstd_Map_f7883c28 { f_0: Arc::new(Vec::new()) } } }
 }
 
 #[derive(Clone)]
@@ -11195,6 +11244,10 @@ pub fn k_std_map_entries_53c3aff2(mut a0: Tstd_Map_53439446) -> Arc<Vec<Tstd_Tup
 return a0.f_0.clone();
 }
 
+pub fn k_std_map_entries_54e8a46d(mut a0: Tstd_Map_2cf67cf9) -> Arc<Vec<Tstd_Tuple2_d585d050>> {
+return a0.f_0.clone();
+}
+
 pub fn k_std_map_entries_72674ccf(mut a0: Tstd_Map_2a33b0c7) -> Arc<Vec<Tstd_Tuple2_0a51185a>> {
 return a0.f_0.clone();
 }
@@ -12124,6 +12177,29 @@ let mut t_4: u64 = 0u64;
 t_0 = k_std_map_entries_c42aab45(a0);
 t_1 = { (Arc::new(move |_a0: Tstd_Tuple2_12d38a66| -> Tstrata_types_ViewSection { k_std_snd_7a79891f(_a0) }) as Arc<dyn Fn(Tstd_Tuple2_12d38a66) -> Tstrata_types_ViewSection>) };
 t_2 = Arc::new(Vec::<Tstrata_types_ViewSection>::new());
+t_3 = 0u64;
+t_4 = (t_0.len() as u64);
+'l_L_5: loop {
+__nm_tick("std.map.values");
+if ((((t_3) >= (t_4)) as u8)) != 0 {
+break 'l_L_5;
+} else {
+}
+{ let __v = (&*(t_1.clone()))(t_0[__nm_ix(t_3)].clone()); __nm_push("std.map.values", &mut t_2, __v); }
+t_3 = (t_3).wrapping_add(1u64);
+}
+return t_2;
+}
+
+pub fn k_std_map_values_24f5f66b(mut a0: Tstd_Map_2cf67cf9) -> Arc<Vec<Tstrata_types_ViewDef>> {
+let mut t_0: Arc<Vec<Tstd_Tuple2_d585d050>> = Arc::new(Vec::new());
+let mut t_1: Arc<dyn Fn(Tstd_Tuple2_d585d050) -> Tstrata_types_ViewDef> = (Arc::new(|_p0: Tstd_Tuple2_d585d050| -> Tstrata_types_ViewDef { __nm_trap() }) as Arc<dyn Fn(Tstd_Tuple2_d585d050) -> Tstrata_types_ViewDef>);
+let mut t_2: Arc<Vec<Tstrata_types_ViewDef>> = Arc::new(Vec::new());
+let mut t_3: u64 = 0u64;
+let mut t_4: u64 = 0u64;
+t_0 = k_std_map_entries_54e8a46d(a0);
+t_1 = { (Arc::new(move |_a0: Tstd_Tuple2_d585d050| -> Tstrata_types_ViewDef { k_std_snd_1f50b446(_a0) }) as Arc<dyn Fn(Tstd_Tuple2_d585d050) -> Tstrata_types_ViewDef>) };
+t_2 = Arc::new(Vec::<Tstrata_types_ViewDef>::new());
 t_3 = 0u64;
 t_4 = (t_0.len() as u64);
 'l_L_5: loop {
@@ -13105,6 +13181,10 @@ return t_1;
 }
 
 pub fn k_std_snd_0732de1d(mut a0: Tstd_Tuple2_1a9a23c6) -> Tstrata_types_TeamDef {
+return a0.f_1.clone();
+}
+
+pub fn k_std_snd_1f50b446(mut a0: Tstd_Tuple2_d585d050) -> Tstrata_types_ViewDef {
 return a0.f_1.clone();
 }
 

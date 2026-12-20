@@ -13,6 +13,37 @@
       "file": "src/feed.rs"
     },
     {
+      "id": "strata.projections.projection.BuildStatus.as_str",
+      "name": "projection__BuildStatus__as_str",
+      "rust": "projection::BuildStatus::as_str",
+      "file": "src/projection.rs",
+      "cross": {
+        "result": {
+          "shadow": "String",
+          "places": [],
+          "text": true,
+          "roots": [
+            {
+              "lit": "abandoned"
+            },
+            {
+              "lit": "building"
+            },
+            {
+              "lit": "ready"
+            },
+            {
+              "lit": "retired"
+            },
+            {
+              "lit": "stale"
+            }
+          ],
+          "iter": false
+        }
+      }
+    },
+    {
       "id": "strata.projections.report.is_ready",
       "name": "report__is_ready",
       "rust": "report::is_ready",
@@ -47,8 +78,8 @@
     {
       "id": "strata.projections.feed.FeedRow.subjects",
       "rust": "feed::FeedRow::subjects",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "class": "called-by-rust",
+      "reason": "feed::Consumer::apply stays Rust (the translation refused it) and calls it"
     },
     {
       "id": "strata.projections.projection.Build.table",
@@ -57,16 +88,10 @@
       "reason": "report::ProjectionDb::serve_sources stays Rust (the translation refused it) and calls it"
     },
     {
-      "id": "strata.projections.projection.BuildStatus.as_str",
-      "rust": "projection::BuildStatus::as_str",
-      "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
-    },
-    {
       "id": "strata.projections.projection.fixed_columns",
       "rust": "projection::fixed_columns",
       "class": "borrowed-result",
-      "reason": "the result borrows or is `impl Trait`"
+      "reason": "borrowed: a slice result (`& 'static [& 'static str]`): a slice is no place of a value"
     },
     {
       "id": "strata.projections.report.csv",

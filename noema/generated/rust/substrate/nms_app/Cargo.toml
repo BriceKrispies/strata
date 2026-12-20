@@ -56,5 +56,6 @@ nms_strata_substrate_project = { path = "../nms_strata_substrate_project" }
 nms_strata_substrate_staged = { path = "../nms_strata_substrate_staged" }
 nms_strata_substrate_stages = { path = "../nms_strata_substrate_stages" }
 nms_strata_substrate_subscribe = { path = "../nms_strata_substrate_subscribe" }
+nms_strata_substrate_theme = { path = "../nms_strata_substrate_theme" }
 nms_strata_types_1 = { path = "../nms_strata_types_1" }
 nms_strata_types_2 = { path = "../nms_strata_types_2" }

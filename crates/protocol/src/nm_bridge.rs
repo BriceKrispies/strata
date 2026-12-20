@@ -276,3 +276,344 @@ impl OfNm<nmp_app::Tstrata_protocol_api_ErrorCode> for crate::api::ErrorCode {
         }
     }
 }
+
+/// A part of a result Noema computed by value, read back as it is (rule: the bridge resolves only the
+/// borrowed parts of a result).
+pub(crate) struct Own<T>(pub T);
+
+impl<T: OfNm<N>, N> OfNm<N> for Own<T> {
+    fn of_nm(n: &N) -> Self {
+        Own(T::of_nm(n))
+    }
+}
+
+/// A value's JSON tree (rule serialize-as-json), as `serde_json::to_value` gives it.
+pub(crate) fn json_of<T: serde::Serialize + ?Sized>(x: &T) -> serde_json::Value {
+    serde_json::to_value(x).unwrap_or_else(|e| panic!("kernel values serialise to JSON: {e}"))
+}
+
+/// The places of the arguments a borrowed result may point into (docs/design/noema-swap-in.md,
+/// "Borrowed results"): every place of one of the wanted types, and every text, in the order a
+/// walk of the arguments meets them.
+pub(crate) struct Places<'a> {
+    want: Vec<std::any::TypeId>,
+    texts: bool,
+    any: Vec<&'a dyn std::any::Any>,
+    text: Vec<&'a str>,
+    /// Where the last resolution was found: a result's parts usually come in the arguments' order.
+    at: usize,
+    text_at: usize,
+}
+
+impl<'a> Places<'a> {
+    pub(crate) fn new(want: Vec<std::any::TypeId>, texts: bool) -> Self {
+        Places {
+            want,
+            texts,
+            any: vec![],
+            text: vec![],
+            at: 0,
+            text_at: 0,
+        }
+    }
+
+    /// Adds the places of a root: an argument the result borrows from.
+    pub(crate) fn add<X: NmPlaces + ?Sized>(&mut self, x: &'a X) {
+        x.nm_places(self);
+    }
+
+    /// A place (called by `NmPlaces`).
+    pub(crate) fn place<T: std::any::Any>(&mut self, x: &'a T) {
+        if self.want.contains(&std::any::TypeId::of::<T>()) {
+            self.any.push(x);
+        }
+    }
+
+    /// A text place (called by `NmPlaces`).
+    pub(crate) fn text(&mut self, x: &'a str) {
+        if self.texts {
+            self.text.push(x);
+        }
+    }
+
+    /// The first place of type `T`, from where the last one was found, whose value is `want`.
+    pub(crate) fn find<T: std::any::Any + PartialEq>(&mut self, want: &T) -> &'a T {
+        let n = self.any.len();
+        for k in 0..n {
+            let i = (self.at + k) % n;
+            if let Some(x) = self.any[i].downcast_ref::<T>() {
+                if x == want {
+                    self.at = i + 1;
+                    return x;
+                }
+            }
+        }
+        unresolved(std::any::type_name::<T>())
+    }
+
+    /// The first occurrence of `want` in a text of the arguments.
+    pub(crate) fn find_text(&mut self, want: &str) -> &'a str {
+        if want.is_empty() {
+            return "";
+        }
+        let n = self.text.len();
+        for k in 0..n {
+            let i = (self.text_at + k) % n;
+            let t: &'a str = self.text[i];
+            if let Some(at) = t.find(want) {
+                self.text_at = i;
+                return &t[at..at + want.len()];
+            }
+        }
+        unresolved("str")
+    }
+}
+
+fn unresolved(what: &str) -> ! {
+    panic!("the bridge found no place of type {what} in the arguments whose value is the Noema result: the Noema definition returned a value the Rust could not have borrowed")
+}
+
+/// Every place of a value: itself, then its fields, elements, keys and values.
+pub(crate) trait NmPlaces {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>);
+}
+
+macro_rules! leaf_places {
+    ($($t:ty),*) => { $(
+        impl NmPlaces for $t {
+            fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+                c.place(self);
+            }
+        }
+    )* };
+}
+leaf_places!(
+    bool,
+    char,
+    u8,
+    u16,
+    u32,
+    u64,
+    u128,
+    i8,
+    i16,
+    i32,
+    i64,
+    i128,
+    f32,
+    f64,
+    usize,
+    isize,
+    (),
+    uuid::Uuid
+);
+
+impl NmPlaces for str {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.text(self);
+    }
+}
+impl NmPlaces for &str {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.text(self);
+    }
+}
+impl<T: NmPlaces> NmPlaces for &[T] {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        for x in self.iter() {
+            x.nm_places(c);
+        }
+    }
+}
+impl NmPlaces for String {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        c.text(self);
+    }
+}
+impl<T: NmPlaces + ?Sized + 'static> NmPlaces for Box<T> {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        (**self).nm_places(c);
+    }
+}
+impl<T: NmPlaces + ?Sized + 'static> NmPlaces for Arc<T> {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        (**self).nm_places(c);
+    }
+}
+impl<T: NmPlaces + ?Sized + 'static> NmPlaces for Rc<T> {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        (**self).nm_places(c);
+    }
+}
+impl<T: NmPlaces + 'static> NmPlaces for Option<T> {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        if let Some(x) = self {
+            x.nm_places(c);
+        }
+    }
+}
+impl<T: NmPlaces> NmPlaces for [T] {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        for x in self {
+            x.nm_places(c);
+        }
+    }
+}
+impl<T: NmPlaces + 'static, const K: usize> NmPlaces for [T; K] {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        for x in self {
+            x.nm_places(c);
+        }
+    }
+}
+impl<T: NmPlaces + 'static> NmPlaces for Vec<T> {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        for x in self {
+            x.nm_places(c);
+        }
+    }
+}
+impl<T: NmPlaces + 'static> NmPlaces for VecDeque<T> {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        for x in self {
+            x.nm_places(c);
+        }
+    }
+}
+impl<T: NmPlaces + 'static> NmPlaces for BTreeSet<T> {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        for x in self {
+            x.nm_places(c);
+        }
+    }
+}
+impl<K: NmPlaces + 'static, V: NmPlaces + 'static> NmPlaces for BTreeMap<K, V> {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        for (k, v) in self {
+            k.nm_places(c);
+            v.nm_places(c);
+        }
+    }
+}
+macro_rules! tuple_places {
+    ($(($($v:ident $i:tt),*)),*) => { $(
+        impl<$($v: NmPlaces + 'static),*> NmPlaces for ($($v,)*) {
+            fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+                c.place(self);
+                $(self.$i.nm_places(c);)*
+            }
+        }
+    )* };
+}
+tuple_places!((A 0, B 1), (A 0, B 1, C 2), (A 0, B 1, C 2, D 3), (A 0, B 1, C 2, D 3, E 4), (A 0, B 1, C 2, D 3, E 4, F 5));
+impl NmPlaces for serde_json::Value {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        match self {
+            serde_json::Value::String(s) => s.nm_places(c),
+            serde_json::Value::Array(xs) => xs.nm_places(c),
+            serde_json::Value::Object(m) => m.nm_places(c),
+            _ => {}
+        }
+    }
+}
+impl NmPlaces for serde_json::Map<String, serde_json::Value> {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        for (k, v) in self {
+            k.nm_places(c);
+            v.nm_places(c);
+        }
+    }
+}
+
+/// A result read back owned (`S`, the shadow) resolved into the borrowed result the Rust returns.
+pub(crate) trait Resolve<'a, S>: Sized {
+    fn resolve(s: S, c: &mut Places<'a>) -> Self;
+}
+impl<'a, T: std::any::Any + PartialEq> Resolve<'a, T> for &'a T {
+    fn resolve(s: T, c: &mut Places<'a>) -> Self {
+        c.find(&s)
+    }
+}
+impl<'a> Resolve<'a, String> for &'a str {
+    fn resolve(s: String, c: &mut Places<'a>) -> Self {
+        c.find_text(&s)
+    }
+}
+impl<'a, T> Resolve<'a, Own<T>> for T {
+    fn resolve(s: Own<T>, _: &mut Places<'a>) -> Self {
+        s.0
+    }
+}
+impl<'a, S, R: Resolve<'a, S>> Resolve<'a, Option<S>> for Option<R> {
+    fn resolve(s: Option<S>, c: &mut Places<'a>) -> Self {
+        s.map(|x| R::resolve(x, c))
+    }
+}
+impl<'a, S, R: Resolve<'a, S>, F, E: Resolve<'a, F>> Resolve<'a, Result<S, F>> for Result<R, E> {
+    fn resolve(s: Result<S, F>, c: &mut Places<'a>) -> Self {
+        match s {
+            Ok(x) => Ok(R::resolve(x, c)),
+            Err(x) => Err(E::resolve(x, c)),
+        }
+    }
+}
+impl<'a, S, R: Resolve<'a, S>> Resolve<'a, Vec<S>> for Vec<R> {
+    fn resolve(s: Vec<S>, c: &mut Places<'a>) -> Self {
+        s.into_iter().map(|x| R::resolve(x, c)).collect()
+    }
+}
+impl<'a, S, R: Resolve<'a, S> + Ord> Resolve<'a, BTreeSet<S>> for BTreeSet<R> {
+    fn resolve(s: BTreeSet<S>, c: &mut Places<'a>) -> Self {
+        s.into_iter().map(|x| R::resolve(x, c)).collect()
+    }
+}
+impl<'a, S0, S1, R0: Resolve<'a, S0>, R1: Resolve<'a, S1>> Resolve<'a, (S0, S1)> for (R0, R1) {
+    fn resolve(s: (S0, S1), c: &mut Places<'a>) -> Self {
+        (R0::resolve(s.0, c), R1::resolve(s.1, c))
+    }
+}
+impl<'a, S0, S1, S2, R0: Resolve<'a, S0>, R1: Resolve<'a, S1>, R2: Resolve<'a, S2>>
+    Resolve<'a, (S0, S1, S2)> for (R0, R1, R2)
+{
+    fn resolve(s: (S0, S1, S2), c: &mut Places<'a>) -> Self {
+        (
+            R0::resolve(s.0, c),
+            R1::resolve(s.1, c),
+            R2::resolve(s.2, c),
+        )
+    }
+}
+
+/// Reads the emitted value back owned (`S`) and resolves it against the places.
+pub(crate) fn resolve<'a, S: OfNm<N>, N, R: Resolve<'a, S>>(c: &mut Places<'a>, n: &N) -> R {
+    R::resolve(S::of_nm(n), c)
+}
+
+impl NmPlaces for crate::api::ErrorCode {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            crate::api::ErrorCode::Unauthenticated => {}
+            crate::api::ErrorCode::Forbidden => {}
+            crate::api::ErrorCode::NotFound => {}
+            crate::api::ErrorCode::Conflict => {}
+            crate::api::ErrorCode::Invalid => {}
+            crate::api::ErrorCode::Throttled => {}
+            crate::api::ErrorCode::Unavailable => {}
+            crate::api::ErrorCode::Internal => {}
+        }
+    }
+}

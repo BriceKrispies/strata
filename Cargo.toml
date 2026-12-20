@@ -748,6 +748,9 @@ debug = false
 [profile.dev.package.nms_strata_substrate_subscribe]
 opt-level = 0
 debug = false
+[profile.dev.package.nms_strata_substrate_theme]
+opt-level = 0
+debug = false
 [profile.dev.package.nms_strata_types_1]
 opt-level = 0
 debug = false

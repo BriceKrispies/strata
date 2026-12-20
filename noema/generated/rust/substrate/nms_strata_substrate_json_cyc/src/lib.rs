@@ -86,6 +86,19 @@ pub fn __nm_zero() -> Self { Tstd_Option_91649729 { v: Arc::new(__nm_Tstd_Option
 }
 
 #[derive(Clone)]
+pub enum __nm_Tstd_Option_db508fe3 {
+C0,
+C1(Tstrata_substrate_ui_ManifestEntry),
+}
+#[derive(Clone)]
+pub struct Tstd_Option_db508fe3 { pub v: Arc<__nm_Tstd_Option_db508fe3> }
+
+impl Tstd_Option_db508fe3 {
+#[inline(never)]
+pub fn __nm_zero() -> Self { Tstd_Option_db508fe3 { v: Arc::new(__nm_Tstd_Option_db508fe3::C0) } }
+}
+
+#[derive(Clone)]
 pub enum __nm_Tstd_Option_dd6e64c0 {
 C0,
 C1(Tstrata_substrate_product_InstalledRecord),
@@ -1986,6 +1999,156 @@ t_5 = (t_5).wrapping_add(1u64);
 return t_3;
 }
 
+pub fn k_strata_substrate_ui_Manifest_screen_of_v_8b05cbf0(mut a0: Tstrata_substrate_ui_Manifest) -> Arc<dyn Fn(Arc<str>) -> Tstd_Option_db508fe3> {
+return { let __c0 = a0; (Arc::new(move |_a0: Arc<str>| -> Tstd_Option_db508fe3 { k_strata_substrate_ui_Manifest_screen_of_v_8b05cbf0_l_0(__c0.clone(), _a0) }) as Arc<dyn Fn(Arc<str>) -> Tstd_Option_db508fe3>) };
+}
+
+pub fn k_strata_substrate_ui_Manifest_screen_of_v_8b05cbf0_l_0(mut cp_1: Tstrata_substrate_ui_Manifest, mut a0: Arc<str>) -> Tstd_Option_db508fe3 {
+let mut t_2: Arc<Vec<Tstrata_substrate_ui_ManifestEntry>> = Arc::new(Vec::new());
+let mut t_3: Tstd_Option_db508fe3 = Tstd_Option_db508fe3::__nm_zero();
+let mut t_4: Tstd_Option_db508fe3 = Tstd_Option_db508fe3::__nm_zero();
+let mut t_5: Tstrata_substrate_ui_ManifestEntry = Tstrata_substrate_ui_ManifestEntry::__nm_zero();
+let mut t_6: u64 = 0u64;
+let mut t_7: u64 = 0u64;
+let mut t_9: Arc<str> = Arc::<str>::from("");
+let mut t_10: Arc<str> = Arc::<str>::from("");
+let mut t_11: u8 = 0u8;
+let mut t_12: Tstd_Option_ac72a09a = Tstd_Option_ac72a09a::__nm_zero();
+let mut v_13: Arc<str> = Arc::<str>::from("");
+let mut r_14: u8 = 0u8;
+let mut t_15: u8 = 0u8;
+let mut r_16: Tstd_Option_db508fe3 = Tstd_Option_db508fe3::__nm_zero();
+let mut v_17: Tstrata_substrate_ui_ManifestEntry = Tstrata_substrate_ui_ManifestEntry::__nm_zero();
+let mut r_18: Tstd_Option_db508fe3 = Tstd_Option_db508fe3::__nm_zero();
+t_2 = cp_1.f_2.clone();
+t_3 = Tstd_Option_db508fe3 { v: Arc::new(__nm_Tstd_Option_db508fe3::C0) };
+t_4 = t_3;
+t_6 = 0u64;
+t_7 = (t_2.len() as u64);
+'l_L_8: loop {
+__nm_tick("strata.substrate.ui.Manifest.screen_of_view");
+if ((((t_6) >= (t_7)) as u8)) != 0 {
+break 'l_L_8;
+} else {
+}
+t_5 = t_2[__nm_ix(t_6)].clone();
+{ let __nm_s = t_4.clone();
+match &*__nm_s.v {
+__nm_Tstd_Option_db508fe3::C0 => {
+t_9 = t_5.f_0.clone();
+t_10 = k_strata_substrate_ui_SCREEN_PART_c8bc6f79(0u8);
+t_11 = __nm_seq(&*(t_9), &*(t_10));
+t_12 = t_5.f_4.clone();
+{ let __nm_s = t_12;
+match &*__nm_s.v {
+__nm_Tstd_Option_ac72a09a::C0 => {
+r_14 = 0u8;
+}
+__nm_Tstd_Option_ac72a09a::C1(__f0) => {
+v_13 = __f0.clone();
+r_14 = __nm_seq(&*(v_13), &*(a0.clone()));
+}
+_ => {
+__nm_trap();
+}
+}
+}
+t_15 = ((t_11) & (r_14));
+if (t_15) != 0 {
+r_16 = Tstd_Option_db508fe3 { v: Arc::new(__nm_Tstd_Option_db508fe3::C1(t_5)) };
+} else {
+r_16 = Tstd_Option_db508fe3 { v: Arc::new(__nm_Tstd_Option_db508fe3::C0) };
+}
+r_18 = r_16;
+}
+__nm_Tstd_Option_db508fe3::C1(__f0) => {
+v_17 = __f0.clone();
+r_18 = t_4;
+}
+_ => {
+__nm_trap();
+}
+}
+}
+t_4 = r_18;
+t_6 = (t_6).wrapping_add(1u64);
+}
+return t_4;
+}
+
+pub fn k_strata_substrate_ui_Manifest_screen_of_v_8b05cbf0_u(mut a0: Tstrata_substrate_ui_Manifest, mut a1: Arc<str>) -> Tstd_Option_db508fe3 {
+let mut t_0: Arc<Vec<Tstrata_substrate_ui_ManifestEntry>> = Arc::new(Vec::new());
+let mut t_1: Tstd_Option_db508fe3 = Tstd_Option_db508fe3::__nm_zero();
+let mut t_2: Tstd_Option_db508fe3 = Tstd_Option_db508fe3::__nm_zero();
+let mut t_3: Tstrata_substrate_ui_ManifestEntry = Tstrata_substrate_ui_ManifestEntry::__nm_zero();
+let mut t_4: u64 = 0u64;
+let mut t_5: u64 = 0u64;
+let mut t_7: Arc<str> = Arc::<str>::from("");
+let mut t_8: Arc<str> = Arc::<str>::from("");
+let mut t_9: u8 = 0u8;
+let mut t_10: Tstd_Option_ac72a09a = Tstd_Option_ac72a09a::__nm_zero();
+let mut v_11: Arc<str> = Arc::<str>::from("");
+let mut r_12: u8 = 0u8;
+let mut t_13: u8 = 0u8;
+let mut r_14: Tstd_Option_db508fe3 = Tstd_Option_db508fe3::__nm_zero();
+let mut v_15: Tstrata_substrate_ui_ManifestEntry = Tstrata_substrate_ui_ManifestEntry::__nm_zero();
+let mut r_16: Tstd_Option_db508fe3 = Tstd_Option_db508fe3::__nm_zero();
+t_0 = a0.f_2.clone();
+t_1 = Tstd_Option_db508fe3 { v: Arc::new(__nm_Tstd_Option_db508fe3::C0) };
+t_2 = t_1;
+t_4 = 0u64;
+t_5 = (t_0.len() as u64);
+'l_L_6: loop {
+__nm_tick("strata.substrate.ui.Manifest.screen_of_view");
+if ((((t_4) >= (t_5)) as u8)) != 0 {
+break 'l_L_6;
+} else {
+}
+t_3 = t_0[__nm_ix(t_4)].clone();
+{ let __nm_s = t_2.clone();
+match &*__nm_s.v {
+__nm_Tstd_Option_db508fe3::C0 => {
+t_7 = t_3.f_0.clone();
+t_8 = k_strata_substrate_ui_SCREEN_PART_c8bc6f79(0u8);
+t_9 = __nm_seq(&*(t_7), &*(t_8));
+t_10 = t_3.f_4.clone();
+{ let __nm_s = t_10;
+match &*__nm_s.v {
+__nm_Tstd_Option_ac72a09a::C0 => {
+r_12 = 0u8;
+}
+__nm_Tstd_Option_ac72a09a::C1(__f0) => {
+v_11 = __f0.clone();
+r_12 = __nm_seq(&*(v_11), &*(a1.clone()));
+}
+_ => {
+__nm_trap();
+}
+}
+}
+t_13 = ((t_9) & (r_12));
+if (t_13) != 0 {
+r_14 = Tstd_Option_db508fe3 { v: Arc::new(__nm_Tstd_Option_db508fe3::C1(t_3)) };
+} else {
+r_14 = Tstd_Option_db508fe3 { v: Arc::new(__nm_Tstd_Option_db508fe3::C0) };
+}
+r_16 = r_14;
+}
+__nm_Tstd_Option_db508fe3::C1(__f0) => {
+v_15 = __f0.clone();
+r_16 = t_2;
+}
+_ => {
+__nm_trap();
+}
+}
+}
+t_2 = r_16;
+t_4 = (t_4).wrapping_add(1u64);
+}
+return t_2;
+}
+
 pub fn k_strata_substrate_ui_Narrow_keeps_f24e0c2a_u(mut a0: Tstrata_substrate_ui_Narrow, mut a1: Arc<dyn Fn(Tstrata_substrate_ui_Kept) -> Tstd_Set_284063f7>, mut a2: Arc<str>) -> u8 {
 let mut t_0: Tstd_Option_91649729 = Tstd_Option_91649729::__nm_zero();
 let mut v_1: Tstrata_substrate_ui_Kept = Tstrata_substrate_ui_Kept::__nm_zero();
@@ -2274,6 +2437,10 @@ return Tstrata_types_UiOutcome { f_1: r_6, ..a1 };
 
 pub fn k_strata_substrate_ui_Narrow_outcome_497c8a17_u_l_2(mut a0: Tstrata_substrate_ui_Kept) -> Tstd_Set_284063f7 {
 return a0.f_2.clone();
+}
+
+pub fn k_strata_substrate_ui_SCREEN_PART_c8bc6f79(mut a0: u8) -> Arc<str> {
+return Arc::<str>::from("screen");
 }
 
 pub fn k_strata_substrate_ui_Viewer_kept_30c56ee2_u(mut a0: Tstrata_substrate_ui_Viewer, mut a1: Tstrata_types_TenantSchema) -> Tstrata_substrate_ui_Kept {

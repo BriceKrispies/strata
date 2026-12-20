@@ -15718,3 +15718,4533 @@ impl OfNm<nma_app::Tstrata_types_WorkflowTransition>
         }
     }
 }
+
+/// A part of a result Noema computed by value, read back as it is (rule: the bridge resolves only the
+/// borrowed parts of a result).
+pub(crate) struct Own<T>(pub T);
+
+impl<T: OfNm<N>, N> OfNm<N> for Own<T> {
+    fn of_nm(n: &N) -> Self {
+        Own(T::of_nm(n))
+    }
+}
+
+/// A value's JSON tree (rule serialize-as-json), as `serde_json::to_value` gives it.
+pub(crate) fn json_of<T: serde::Serialize + ?Sized>(x: &T) -> serde_json::Value {
+    serde_json::to_value(x).unwrap_or_else(|e| panic!("kernel values serialise to JSON: {e}"))
+}
+
+/// The places of the arguments a borrowed result may point into (docs/design/noema-swap-in.md,
+/// "Borrowed results"): every place of one of the wanted types, and every text, in the order a
+/// walk of the arguments meets them.
+pub(crate) struct Places<'a> {
+    want: Vec<std::any::TypeId>,
+    texts: bool,
+    any: Vec<&'a dyn std::any::Any>,
+    text: Vec<&'a str>,
+    /// Where the last resolution was found: a result's parts usually come in the arguments' order.
+    at: usize,
+    text_at: usize,
+}
+
+impl<'a> Places<'a> {
+    pub(crate) fn new(want: Vec<std::any::TypeId>, texts: bool) -> Self {
+        Places {
+            want,
+            texts,
+            any: vec![],
+            text: vec![],
+            at: 0,
+            text_at: 0,
+        }
+    }
+
+    /// Adds the places of a root: an argument the result borrows from.
+    pub(crate) fn add<X: NmPlaces + ?Sized>(&mut self, x: &'a X) {
+        x.nm_places(self);
+    }
+
+    /// A place (called by `NmPlaces`).
+    pub(crate) fn place<T: std::any::Any>(&mut self, x: &'a T) {
+        if self.want.contains(&std::any::TypeId::of::<T>()) {
+            self.any.push(x);
+        }
+    }
+
+    /// A text place (called by `NmPlaces`).
+    pub(crate) fn text(&mut self, x: &'a str) {
+        if self.texts {
+            self.text.push(x);
+        }
+    }
+
+    /// The first place of type `T`, from where the last one was found, whose value is `want`.
+    pub(crate) fn find<T: std::any::Any + PartialEq>(&mut self, want: &T) -> &'a T {
+        let n = self.any.len();
+        for k in 0..n {
+            let i = (self.at + k) % n;
+            if let Some(x) = self.any[i].downcast_ref::<T>() {
+                if x == want {
+                    self.at = i + 1;
+                    return x;
+                }
+            }
+        }
+        unresolved(std::any::type_name::<T>())
+    }
+
+    /// The first occurrence of `want` in a text of the arguments.
+    pub(crate) fn find_text(&mut self, want: &str) -> &'a str {
+        if want.is_empty() {
+            return "";
+        }
+        let n = self.text.len();
+        for k in 0..n {
+            let i = (self.text_at + k) % n;
+            let t: &'a str = self.text[i];
+            if let Some(at) = t.find(want) {
+                self.text_at = i;
+                return &t[at..at + want.len()];
+            }
+        }
+        unresolved("str")
+    }
+}
+
+fn unresolved(what: &str) -> ! {
+    panic!("the bridge found no place of type {what} in the arguments whose value is the Noema result: the Noema definition returned a value the Rust could not have borrowed")
+}
+
+/// Every place of a value: itself, then its fields, elements, keys and values.
+pub(crate) trait NmPlaces {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>);
+}
+
+macro_rules! leaf_places {
+    ($($t:ty),*) => { $(
+        impl NmPlaces for $t {
+            fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+                c.place(self);
+            }
+        }
+    )* };
+}
+leaf_places!(
+    bool,
+    char,
+    u8,
+    u16,
+    u32,
+    u64,
+    u128,
+    i8,
+    i16,
+    i32,
+    i64,
+    i128,
+    f32,
+    f64,
+    usize,
+    isize,
+    (),
+    uuid::Uuid
+);
+
+impl NmPlaces for str {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.text(self);
+    }
+}
+impl NmPlaces for &str {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.text(self);
+    }
+}
+impl<T: NmPlaces> NmPlaces for &[T] {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        for x in self.iter() {
+            x.nm_places(c);
+        }
+    }
+}
+impl NmPlaces for String {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        c.text(self);
+    }
+}
+impl<T: NmPlaces + ?Sized + 'static> NmPlaces for Box<T> {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        (**self).nm_places(c);
+    }
+}
+impl<T: NmPlaces + ?Sized + 'static> NmPlaces for Arc<T> {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        (**self).nm_places(c);
+    }
+}
+impl<T: NmPlaces + ?Sized + 'static> NmPlaces for Rc<T> {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        (**self).nm_places(c);
+    }
+}
+impl<T: NmPlaces + 'static> NmPlaces for Option<T> {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        if let Some(x) = self {
+            x.nm_places(c);
+        }
+    }
+}
+impl<T: NmPlaces> NmPlaces for [T] {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        for x in self {
+            x.nm_places(c);
+        }
+    }
+}
+impl<T: NmPlaces + 'static, const K: usize> NmPlaces for [T; K] {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        for x in self {
+            x.nm_places(c);
+        }
+    }
+}
+impl<T: NmPlaces + 'static> NmPlaces for Vec<T> {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        for x in self {
+            x.nm_places(c);
+        }
+    }
+}
+impl<T: NmPlaces + 'static> NmPlaces for VecDeque<T> {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        for x in self {
+            x.nm_places(c);
+        }
+    }
+}
+impl<T: NmPlaces + 'static> NmPlaces for BTreeSet<T> {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        for x in self {
+            x.nm_places(c);
+        }
+    }
+}
+impl<K: NmPlaces + 'static, V: NmPlaces + 'static> NmPlaces for BTreeMap<K, V> {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        for (k, v) in self {
+            k.nm_places(c);
+            v.nm_places(c);
+        }
+    }
+}
+macro_rules! tuple_places {
+    ($(($($v:ident $i:tt),*)),*) => { $(
+        impl<$($v: NmPlaces + 'static),*> NmPlaces for ($($v,)*) {
+            fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+                c.place(self);
+                $(self.$i.nm_places(c);)*
+            }
+        }
+    )* };
+}
+tuple_places!((A 0, B 1), (A 0, B 1, C 2), (A 0, B 1, C 2, D 3), (A 0, B 1, C 2, D 3, E 4), (A 0, B 1, C 2, D 3, E 4, F 5));
+impl NmPlaces for serde_json::Value {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        match self {
+            serde_json::Value::String(s) => s.nm_places(c),
+            serde_json::Value::Array(xs) => xs.nm_places(c),
+            serde_json::Value::Object(m) => m.nm_places(c),
+            _ => {}
+        }
+    }
+}
+impl NmPlaces for serde_json::Map<String, serde_json::Value> {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        for (k, v) in self {
+            k.nm_places(c);
+            v.nm_places(c);
+        }
+    }
+}
+
+/// A result read back owned (`S`, the shadow) resolved into the borrowed result the Rust returns.
+pub(crate) trait Resolve<'a, S>: Sized {
+    fn resolve(s: S, c: &mut Places<'a>) -> Self;
+}
+impl<'a, T: std::any::Any + PartialEq> Resolve<'a, T> for &'a T {
+    fn resolve(s: T, c: &mut Places<'a>) -> Self {
+        c.find(&s)
+    }
+}
+impl<'a> Resolve<'a, String> for &'a str {
+    fn resolve(s: String, c: &mut Places<'a>) -> Self {
+        c.find_text(&s)
+    }
+}
+impl<'a, T> Resolve<'a, Own<T>> for T {
+    fn resolve(s: Own<T>, _: &mut Places<'a>) -> Self {
+        s.0
+    }
+}
+impl<'a, S, R: Resolve<'a, S>> Resolve<'a, Option<S>> for Option<R> {
+    fn resolve(s: Option<S>, c: &mut Places<'a>) -> Self {
+        s.map(|x| R::resolve(x, c))
+    }
+}
+impl<'a, S, R: Resolve<'a, S>, F, E: Resolve<'a, F>> Resolve<'a, Result<S, F>> for Result<R, E> {
+    fn resolve(s: Result<S, F>, c: &mut Places<'a>) -> Self {
+        match s {
+            Ok(x) => Ok(R::resolve(x, c)),
+            Err(x) => Err(E::resolve(x, c)),
+        }
+    }
+}
+impl<'a, S, R: Resolve<'a, S>> Resolve<'a, Vec<S>> for Vec<R> {
+    fn resolve(s: Vec<S>, c: &mut Places<'a>) -> Self {
+        s.into_iter().map(|x| R::resolve(x, c)).collect()
+    }
+}
+impl<'a, S, R: Resolve<'a, S> + Ord> Resolve<'a, BTreeSet<S>> for BTreeSet<R> {
+    fn resolve(s: BTreeSet<S>, c: &mut Places<'a>) -> Self {
+        s.into_iter().map(|x| R::resolve(x, c)).collect()
+    }
+}
+impl<'a, S0, S1, R0: Resolve<'a, S0>, R1: Resolve<'a, S1>> Resolve<'a, (S0, S1)> for (R0, R1) {
+    fn resolve(s: (S0, S1), c: &mut Places<'a>) -> Self {
+        (R0::resolve(s.0, c), R1::resolve(s.1, c))
+    }
+}
+impl<'a, S0, S1, S2, R0: Resolve<'a, S0>, R1: Resolve<'a, S1>, R2: Resolve<'a, S2>>
+    Resolve<'a, (S0, S1, S2)> for (R0, R1, R2)
+{
+    fn resolve(s: (S0, S1, S2), c: &mut Places<'a>) -> Self {
+        (
+            R0::resolve(s.0, c),
+            R1::resolve(s.1, c),
+            R2::resolve(s.2, c),
+        )
+    }
+}
+
+/// Reads the emitted value back owned (`S`) and resolves it against the places.
+pub(crate) fn resolve<'a, S: OfNm<N>, N, R: Resolve<'a, S>>(c: &mut Places<'a>, n: &N) -> R {
+    R::resolve(S::of_nm(n), c)
+}
+
+impl NmPlaces for strata_kernel::query_plan::FieldStats {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_kernel::query_plan::FieldStats {
+                records: x0,
+                distinct: x1,
+                nulls: x2,
+                common: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_kernel::query_plan::IndexPlan {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_kernel::query_plan::IndexPlan {
+                field: x0,
+                probe: x1,
+                order: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_kernel::query_plan::Operand {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_kernel::query_plan::Operand::Lit(x0) => {
+                x0.nm_places(c);
+            }
+            strata_kernel::query_plan::Operand::Param(x0) => {
+                x0.nm_places(c);
+            }
+            strata_kernel::query_plan::Operand::Principal => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_kernel::query_plan::PlanOrder {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_kernel::query_plan::PlanOrder::Id => {}
+            strata_kernel::query_plan::PlanOrder::Field { descending: x0 } => {
+                x0.nm_places(c);
+            }
+            strata_kernel::query_plan::PlanOrder::By {
+                attribute: x0,
+                descending: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_kernel::query_plan::Probe {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_kernel::query_plan::Probe::Eq(x0) => {
+                x0.nm_places(c);
+            }
+            strata_kernel::query_plan::Probe::InList(x0) => {
+                x0.nm_places(c);
+            }
+            strata_kernel::query_plan::Probe::InParam(x0) => {
+                x0.nm_places(c);
+            }
+            strata_kernel::query_plan::Probe::Range(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_kernel::query_plan::QueryPlan {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_kernel::query_plan::QueryPlan::Window => {}
+            strata_kernel::query_plan::QueryPlan::Index(x0) => {
+                x0.nm_places(c);
+            }
+            strata_kernel::query_plan::QueryPlan::Scan(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_kernel::query_plan::TypeStats {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_kernel::query_plan::TypeStats {
+                records: x0,
+                fields: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for crate::AuditEntry {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            crate::AuditEntry {
+                at: x0,
+                kind: x1,
+                event: x2,
+                correlation: x3,
+                data: x4,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for crate::ExecuteError {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            crate::ExecuteError::Domain(x0) => {
+                x0.nm_places(c);
+            }
+            crate::ExecuteError::Store(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for crate::PrincipalRemoval {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            crate::PrincipalRemoval {
+                accounts: x0,
+                passkeys: x1,
+                passkey_challenges: x2,
+                provider_flows: x3,
+                identities: x4,
+                totp_factors: x5,
+                recovery_codes: x6,
+                pending_sign_ins: x7,
+                sign_in_links: x8,
+                recovery_requests: x9,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+                x7.nm_places(c);
+                x8.nm_places(c);
+                x9.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for crate::StoreError {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            crate::StoreError::Conflict {
+                expected: x0,
+                found: x1,
+                found_generation: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+            crate::StoreError::NotFound(x0) => {
+                x0.nm_places(c);
+            }
+            crate::StoreError::Invalid(x0) => {
+                x0.nm_places(c);
+            }
+            crate::StoreError::Unavailable(x0) => {
+                x0.nm_places(c);
+            }
+            crate::StoreError::Corrupt(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for crate::audit_chain::AuditAnchor {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            crate::audit_chain::AuditAnchor {
+                seq: x0,
+                chain: x1,
+                at: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for crate::audit_chain::AuditChainReport {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            crate::audit_chain::AuditChainReport {
+                entries: x0,
+                unchained: x1,
+                verified: x2,
+                first_break: x3,
+                code: x4,
+                ok: x5,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for crate::audit_chain::ChainedAuditEntry {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            crate::audit_chain::ChainedAuditEntry {
+                seq: x0,
+                entry: x1,
+                chain: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for crate::generation::Generation {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            crate::generation::Generation {
+                nonce: x0,
+                counter: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for crate::jobs::ExceptionKind {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            crate::jobs::ExceptionKind::Declined => {}
+            crate::jobs::ExceptionKind::Held => {}
+            crate::jobs::ExceptionKind::Parked => {}
+            crate::jobs::ExceptionKind::DeadLettered => {}
+        }
+    }
+}
+
+impl NmPlaces for crate::jobs::JobState {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            crate::jobs::JobState::Waiting => {}
+            crate::jobs::JobState::Leased => {}
+            crate::jobs::JobState::Completed => {}
+            crate::jobs::JobState::Failed => {}
+            crate::jobs::JobState::Cancelled => {}
+        }
+    }
+}
+
+impl NmPlaces for crate::jobs::RunState {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            crate::jobs::RunState::Running => {}
+            crate::jobs::RunState::Waiting => {}
+            crate::jobs::RunState::AwaitingApproval => {}
+            crate::jobs::RunState::Compensating => {}
+            crate::jobs::RunState::Completed => {}
+            crate::jobs::RunState::Failed => {}
+            crate::jobs::RunState::Cancelled => {}
+        }
+    }
+}
+
+impl NmPlaces for crate::resident::HeldHeader {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            crate::resident::HeldHeader {
+                generation: x0,
+                name: x1,
+                schema: x2,
+                members: x3,
+                setting_values: x4,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::Action {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::Action::Read => {}
+            strata_model_core::types::Action::Create => {}
+            strata_model_core::types::Action::Update => {}
+            strata_model_core::types::Action::Delete => {}
+            strata_model_core::types::Action::Manage => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::AgentCall {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::AgentCall {
+                agent: x0,
+                scopes: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::AgentPolicy {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::AgentPolicy::Direct => {}
+            strata_model_core::types::AgentPolicy::Preview => {}
+            strata_model_core::types::AgentPolicy::Approval => {}
+            strata_model_core::types::AgentPolicy::Deny => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::AggregateDef {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::AggregateDef {
+                id: x0,
+                kind: x1,
+                field: x2,
+                group_by: x3,
+                group_by_second: x4,
+                n: x5,
+                descending: x6,
+                scan_bound: x7,
+                bucket: x8,
+                maintained: x9,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+                x7.nm_places(c);
+                x8.nm_places(c);
+                x9.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::AggregateId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::AggregateId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::AggregateKind {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::AggregateKind::Count => {}
+            strata_model_core::types::AggregateKind::Sum => {}
+            strata_model_core::types::AggregateKind::Average => {}
+            strata_model_core::types::AggregateKind::Minimum => {}
+            strata_model_core::types::AggregateKind::Maximum => {}
+            strata_model_core::types::AggregateKind::Top => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::ArgSource {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::ArgSource::Route(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::ArgSource::Request(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::ArgSource::Const(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::ArgSource::Section {
+                section: x0,
+                attribute: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+            strata_model_core::types::ArgSource::Setting(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::ArgSource::Principal => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::ArithOp {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::ArithOp::Add => {}
+            strata_model_core::types::ArithOp::Sub => {}
+            strata_model_core::types::ArithOp::Mul => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::AutomationDef {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::AutomationDef {
+                id: x0,
+                label: x1,
+                run_as: x2,
+                run_key: x3,
+                start: x4,
+                steps: x5,
+                defined_by: x6,
+                defined_at: x7,
+                suspended_for: x8,
+                state: x9,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+                x7.nm_places(c);
+                x8.nm_places(c);
+                x9.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::AutomationState {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::AutomationState::Draft => {}
+            strata_model_core::types::AutomationState::Active => {}
+            strata_model_core::types::AutomationState::Suspended => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::AutomationStep {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::AutomationStep::CreateRecord {
+                object: x0,
+                fields: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+            strata_model_core::types::AutomationStep::UpdateRecord {
+                object: x0,
+                record: x1,
+                fields: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+            strata_model_core::types::AutomationStep::DeleteRecord {
+                object: x0,
+                record: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+            strata_model_core::types::AutomationStep::PostLedger {
+                owner: x0,
+                unit: x1,
+                amount: x2,
+                reason: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+            strata_model_core::types::AutomationStep::SendMail {
+                template: x0,
+                to: x1,
+                address: x2,
+                segment: x3,
+                category: x4,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+            }
+            strata_model_core::types::AutomationStep::CreateNotice {
+                template: x0,
+                to: x1,
+                segment: x2,
+                record: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+            strata_model_core::types::AutomationStep::SendDigest {
+                category: x0,
+                template: x1,
+                since: x2,
+                until: x3,
+                recipient: x4,
+                reference: x5,
+                idempotency_key: x6,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+            }
+            strata_model_core::types::AutomationStep::CallWebhook {
+                subscription: x0,
+                body: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+            strata_model_core::types::AutomationStep::WaitFor { duration: x0 } => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::AutomationStep::WaitUntil { at: x0 } => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::AutomationStep::Branch {
+                condition: x0,
+                object: x1,
+                record: x2,
+                then: x3,
+                r#else: x4,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+            }
+            strata_model_core::types::AutomationStep::FanOut {
+                segment: x0,
+                batch: x1,
+                each: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+            strata_model_core::types::AutomationStep::RequestApproval {
+                policy: x0,
+                timeout: x1,
+                approved: x2,
+                refused: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+            strata_model_core::types::AutomationStep::End => {}
+            strata_model_core::types::AutomationStep::InvokeOperation {
+                operation: x0,
+                inputs: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::AutomationStepDef {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::AutomationStepDef {
+                action: x0,
+                next: x1,
+                retry: x2,
+                timeout: x3,
+                compensate: x4,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::BranchTest {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::BranchTest::Found { binding: x0 } => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::BranchTest::Condition { expr: x0 } => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::CapabilityDef {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::CapabilityDef {
+                id: x0,
+                name: x1,
+                description: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::CapabilityName {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::CapabilityName(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::Check {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::Check {
+                rule: x0,
+                passed: x1,
+                detail: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::CmpOp {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::CmpOp::Eq => {}
+            strata_model_core::types::CmpOp::Ne => {}
+            strata_model_core::types::CmpOp::Lt => {}
+            strata_model_core::types::CmpOp::Le => {}
+            strata_model_core::types::CmpOp::Gt => {}
+            strata_model_core::types::CmpOp::Ge => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::ConstraintDef {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::ConstraintDef {
+                id: x0,
+                expr: x1,
+                message: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::ConstraintId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::ConstraintId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::Context {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::Context {
+                tenant: x0,
+                principal: x1,
+                session: x2,
+                now: x3,
+                correlation: x4,
+                verified_address: x5,
+                idempotency_key: x6,
+                language: x7,
+                hop: x8,
+                agent: x9,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+                x7.nm_places(c);
+                x8.nm_places(c);
+                x9.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::Coverage {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::Coverage::Complete => {}
+            strata_model_core::types::Coverage::Partial(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::DataSubject {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::DataSubject::Creator => {}
+            strata_model_core::types::DataSubject::Field { field: x0 } => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::DomainError {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::DomainError {
+                kind: x0,
+                message: x1,
+                evidence: x2,
+                missing: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::prelude::DurationMs {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::prelude::DurationMs(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::DurationUnit {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::DurationUnit::Days => {}
+            strata_model_core::types::DurationUnit::Hours => {}
+            strata_model_core::types::DurationUnit::Minutes => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::EmailAddress {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::EmailAddress(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::EntityKind {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::EntityKind::Object => {}
+            strata_model_core::types::EntityKind::Role => {}
+            strata_model_core::types::EntityKind::Capability => {}
+            strata_model_core::types::EntityKind::Policy => {}
+            strata_model_core::types::EntityKind::Workflow => {}
+            strata_model_core::types::EntityKind::Query => {}
+            strata_model_core::types::EntityKind::View => {}
+            strata_model_core::types::EntityKind::Segment => {}
+            strata_model_core::types::EntityKind::Setting => {}
+            strata_model_core::types::EntityKind::LedgerUnit => {}
+            strata_model_core::types::EntityKind::LedgerPool => {}
+            strata_model_core::types::EntityKind::LedgerLimit => {}
+            strata_model_core::types::EntityKind::MailTemplate => {}
+            strata_model_core::types::EntityKind::NoticeTemplate => {}
+            strata_model_core::types::EntityKind::Token => {}
+            strata_model_core::types::EntityKind::Trigger => {}
+            strata_model_core::types::EntityKind::Automation => {}
+            strata_model_core::types::EntityKind::Operation => {}
+            strata_model_core::types::EntityKind::UiElement => {}
+            strata_model_core::types::EntityKind::HoldRule => {}
+            strata_model_core::types::EntityKind::Separation => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::EntityRef {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::EntityRef { kind: x0, id: x1 } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::ErrorKind {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::ErrorKind::TenantMismatch => {}
+            strata_model_core::types::ErrorKind::TenantExists => {}
+            strata_model_core::types::ErrorKind::TenantNotFound => {}
+            strata_model_core::types::ErrorKind::Unauthorized => {}
+            strata_model_core::types::ErrorKind::UnknownObject => {}
+            strata_model_core::types::ErrorKind::UnknownField => {}
+            strata_model_core::types::ErrorKind::UnknownRecord => {}
+            strata_model_core::types::ErrorKind::UnknownRole => {}
+            strata_model_core::types::ErrorKind::UnknownQuery => {}
+            strata_model_core::types::ErrorKind::TypeMismatch => {}
+            strata_model_core::types::ErrorKind::MissingRequired => {}
+            strata_model_core::types::ErrorKind::ConstraintViolated => {}
+            strata_model_core::types::ErrorKind::UniqueViolated => {}
+            strata_model_core::types::ErrorKind::DanglingReference => {}
+            strata_model_core::types::ErrorKind::StillReferenced => {}
+            strata_model_core::types::ErrorKind::WorkflowViolation => {}
+            strata_model_core::types::ErrorKind::VersionConflict => {}
+            strata_model_core::types::ErrorKind::SchemaConflict => {}
+            strata_model_core::types::ErrorKind::InvalidSchema => {}
+            strata_model_core::types::ErrorKind::MigrationRejected => {}
+            strata_model_core::types::ErrorKind::InsufficientState => {}
+            strata_model_core::types::ErrorKind::Evaluation => {}
+            strata_model_core::types::ErrorKind::InvalidIntent => {}
+            strata_model_core::types::ErrorKind::LimitExceeded => {}
+            strata_model_core::types::ErrorKind::IdempotencyMismatch => {}
+            strata_model_core::types::ErrorKind::SelfAction => {}
+            strata_model_core::types::ErrorKind::LastOwner => {}
+            strata_model_core::types::ErrorKind::ConflictingRoles => {}
+            strata_model_core::types::ErrorKind::ScopeUnknownField => {}
+            strata_model_core::types::ErrorKind::ViewReadOnly => {}
+            strata_model_core::types::ErrorKind::AudienceNotPermitted => {}
+            strata_model_core::types::ErrorKind::ApproverPermission => {}
+            strata_model_core::types::ErrorKind::HoldExpired => {}
+            strata_model_core::types::ErrorKind::StaleHold => {}
+            strata_model_core::types::ErrorKind::AgentCeilingDenies => {}
+            strata_model_core::types::ErrorKind::AgentDenied => {}
+            strata_model_core::types::ErrorKind::AgentAdminPower => {}
+            strata_model_core::types::ErrorKind::AppendOnly => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::tenant_rule_language::EvalError {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::tenant_rule_language::EvalError(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::EventKind {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::EventKind(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::Expr {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::Expr::Lit(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::Expr::Var(x0, x1) => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+            strata_model_core::types::Expr::Through(x0, x1, x2) => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+            strata_model_core::types::Expr::Param(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::Expr::Now => {}
+            strata_model_core::types::Expr::Principal => {}
+            strata_model_core::types::Expr::HasRole(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::Expr::Not(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::Expr::And(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::Expr::Or(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::Expr::Cmp(x0, x1, x2) => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+            strata_model_core::types::Expr::In(x0, x1) => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+            strata_model_core::types::Expr::IsNull(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::Expr::Len(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::Expr::Lower(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::Expr::Contains(x0, x1) => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+            strata_model_core::types::Expr::StartsWith(x0, x1) => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+            strata_model_core::types::Expr::IsSlug(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::Expr::Graphemes(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::Expr::IsEmoji(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::Expr::AncestorOf(x0, x1, x2, x3) => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+            strata_model_core::types::Expr::If(x0, x1, x2) => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+            strata_model_core::types::Expr::Arith(x0, x1, x2) => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+            strata_model_core::types::Expr::MsBetween(x0, x1) => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+            strata_model_core::types::Expr::Duration(x0, x1) => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+            strata_model_core::types::Expr::Concat(x0, x1) => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+            strata_model_core::types::Expr::Text(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::Expression {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::Expression(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::FieldDef {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::FieldDef {
+                id: x0,
+                label: x1,
+                ty: x2,
+                required: x3,
+                unique: x4,
+                default: x5,
+                read: x6,
+                personal: x7,
+                normalise: x8,
+                computed: x9,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+                x7.nm_places(c);
+                x8.nm_places(c);
+                x9.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::FieldId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::FieldId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::FieldType {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::FieldType::Str => {}
+            strata_model_core::types::FieldType::Int => {}
+            strata_model_core::types::FieldType::Bool => {}
+            strata_model_core::types::FieldType::Time => {}
+            strata_model_core::types::FieldType::Ref {
+                target: x0,
+                on_delete: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+            strata_model_core::types::FieldType::List(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::FieldType::File {
+                media_types: x0,
+                max_bytes: x1,
+                renditions: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+            strata_model_core::types::FieldType::Language => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::Grant {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::Grant::Capability(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::Grant::Object(x0, x1) => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::HeldChange {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::HeldChange::InvokeOperation {
+                operation: x0,
+                inputs: x1,
+                idempotency_key: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+            strata_model_core::types::HeldChange::AssignRole {
+                principal: x0,
+                role: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+            strata_model_core::types::HeldChange::RevokeRole {
+                principal: x0,
+                role: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+            strata_model_core::types::HeldChange::AssignTeamRole { team: x0, role: x1 } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+            strata_model_core::types::HeldChange::RevokeTeamRole { team: x0, role: x1 } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+            strata_model_core::types::HeldChange::AddTeamMember {
+                team: x0,
+                principal: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+            strata_model_core::types::HeldChange::RemoveTeamMember {
+                team: x0,
+                principal: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+            strata_model_core::types::HeldChange::CreateInvitation {
+                invitation: x0,
+                address: x1,
+                roles: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+            strata_model_core::types::HeldChange::WriteSetting {
+                setting: x0,
+                level: x1,
+                team: x2,
+                value: x3,
+                expected_revision: x4,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::HeldOperation {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::HeldOperation {
+                id: x0,
+                rule: x1,
+                approver: x2,
+                change: x3,
+                requester: x4,
+                on_behalf_of: x5,
+                filed_at: x6,
+                expires_at: x7,
+                input_hash: x8,
+                revision: x9,
+                state: x10,
+                decided_by: x11,
+                decided_at: x12,
+                reason: x13,
+                agent: x14,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+                x7.nm_places(c);
+                x8.nm_places(c);
+                x9.nm_places(c);
+                x10.nm_places(c);
+                x11.nm_places(c);
+                x12.nm_places(c);
+                x13.nm_places(c);
+                x14.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::HeldOperationId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::HeldOperationId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::HoldRule {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::HoldRule {
+                id: x0,
+                label: x1,
+                target: x2,
+                when: x3,
+                approver: x4,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::HoldRuleId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::HoldRuleId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::HoldState {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::HoldState::Pending => {}
+            strata_model_core::types::HoldState::Applied => {}
+            strata_model_core::types::HoldState::Rejected => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::HoldTarget {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::HoldTarget::Operation { operation: x0 } => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::HoldTarget::Role { role: x0 } => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::HoldTarget::Setting { setting: x0 } => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::Identifier {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::Identifier(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::IndexBound {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::IndexBound {
+                value: x0,
+                inclusive: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::IndexPosition {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::IndexPosition { value: x0, id: x1 } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::InstalledProduct {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::InstalledProduct {
+                product: x0,
+                version: x1,
+                platform: x2,
+                owns: x3,
+                schema_version: x4,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::InvitationDef {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::InvitationDef {
+                id: x0,
+                address: x1,
+                roles: x2,
+                created_by: x3,
+                redeemed_by: x4,
+                expires_at: x5,
+                revoked_by: x6,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::InvitationId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::InvitationId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::LanguageTag {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::LanguageTag(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::LedgerAccount {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::LedgerAccount {
+                account: x0,
+                owner: x1,
+                unit: x2,
+                scope: x3,
+                balance: x4,
+                last_sequence: x5,
+                opened_at: x6,
+                periods: x7,
+                buckets: x8,
+                head_hash: x9,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+                x7.nm_places(c);
+                x8.nm_places(c);
+                x9.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::LedgerAccountId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::LedgerAccountId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::LedgerAmount {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::LedgerAmount(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::LedgerBucket {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::LedgerBucket {
+                period_start: x0,
+                remaining: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::LedgerDeclarations {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::LedgerDeclarations {
+                units: x0,
+                pools: x1,
+                limits: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::LedgerEntry {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::LedgerEntry {
+                account: x0,
+                sequence: x1,
+                amount: x2,
+                idempotency_key: x3,
+                reason: x4,
+                caused_by: x5,
+                at: x6,
+                corrects: x7,
+                transaction: x8,
+                previous_hash: x9,
+                hash: x10,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+                x7.nm_places(c);
+                x8.nm_places(c);
+                x9.nm_places(c);
+                x10.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::LedgerExpiry {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::LedgerExpiry {
+                period: x0,
+                periods: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::LedgerLimit {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::LedgerLimit {
+                unit: x0,
+                owner: x1,
+                floor: x2,
+                cap: x3,
+                period_cap: x4,
+                period: x5,
+                scope: x6,
+                additions_only: x7,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+                x7.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::LedgerNeed {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::LedgerNeed::Account { account: x0 } => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::LedgerNeed::EntryByKey {
+                account: x0,
+                key: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+            strata_model_core::types::LedgerNeed::Entries {
+                account: x0,
+                after: x1,
+                limit: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+            strata_model_core::types::LedgerNeed::Ranked {
+                unit: x0,
+                scope: x1,
+                order: x2,
+                offset: x3,
+                limit: x4,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+            }
+            strata_model_core::types::LedgerNeed::UnitUsed { unit: x0 } => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::LedgerNeed::PoolUsed { pool: x0 } => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::LedgerNeed::Limit {
+                owner: x0,
+                unit: x1,
+                scope: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+            strata_model_core::types::LedgerNeed::Limits => {}
+            strata_model_core::types::LedgerNeed::Expiring {
+                unit: x0,
+                cutoff: x1,
+                limit: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::LedgerOrder {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::LedgerOrder::GreatestFirst => {}
+            strata_model_core::types::LedgerOrder::LeastFirst => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::LedgerOwner {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::LedgerOwner::Principal { principal: x0 } => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::LedgerOwner::Pool { pool: x0 } => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::LedgerPeriod {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::LedgerPeriod::Hour => {}
+            strata_model_core::types::LedgerPeriod::Day => {}
+            strata_model_core::types::LedgerPeriod::Week => {}
+            strata_model_core::types::LedgerPeriod::Month => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::LedgerPeriodTotal {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::LedgerPeriodTotal {
+                period: x0,
+                start: x1,
+                credits: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::LedgerPoolDecl {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::LedgerPoolDecl {
+                pool: x0,
+                description: x1,
+                parent: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::LedgerPoolName {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::LedgerPoolName(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::LedgerScope {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::LedgerScope(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::LedgerState {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::LedgerState {
+                accounts: x0,
+                entries: x1,
+                limits: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::LedgerTransferLimits {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::LedgerTransferLimits { min: x0, max: x1 } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::LedgerUnit {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::LedgerUnit(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::LedgerUnitDecl {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::LedgerUnitDecl {
+                unit: x0,
+                description: x1,
+                expiry: x2,
+                transfer: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::MailTemplateDecl {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::MailTemplateDecl {
+                template: x0,
+                subject: x1,
+                body: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::MessageCategoryId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::MessageCategoryId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::Normalisation {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::Normalisation::Nfc => {}
+            strata_model_core::types::Normalisation::Emoji => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::NoticeTemplateDecl {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::NoticeTemplateDecl {
+                template: x0,
+                title: x1,
+                body: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::ObjectAction {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::ObjectAction::Read => {}
+            strata_model_core::types::ObjectAction::Create => {}
+            strata_model_core::types::ObjectAction::Update => {}
+            strata_model_core::types::ObjectAction::Delete => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::ObjectTypeDef {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::ObjectTypeDef {
+                id: x0,
+                label: x1,
+                fields: x2,
+                constraints: x3,
+                retention: x4,
+                publication: x5,
+                language_field: x6,
+                translation_group: x7,
+                unique: x8,
+                searchable: x9,
+                append_only: x10,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+                x7.nm_places(c);
+                x8.nm_places(c);
+                x9.nm_places(c);
+                x10.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::ObjectTypeId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::ObjectTypeId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::OnDelete {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::OnDelete::Restrict => {}
+            strata_model_core::types::OnDelete::SetNull => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::OperationSettingLevel {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::OperationSettingLevel::Person => {}
+            strata_model_core::types::OperationSettingLevel::Tenant => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::OrderKey {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::OrderKey {
+                field: x0,
+                descending: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::PageCursor {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::PageCursor::After(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::PageCursor::Offset(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::PageCursor::At(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::Permission {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::Permission::Capability(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::Permission::Object {
+                object: x0,
+                actions: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::PersonalDeclaration {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::PersonalDeclaration {
+                kind: x0,
+                subject: x1,
+                searchable: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::PersonalKind {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::PersonalKind::Name => {}
+            strata_model_core::types::PersonalKind::EmailAddress => {}
+            strata_model_core::types::PersonalKind::PhoneNumber => {}
+            strata_model_core::types::PersonalKind::PostalAddress => {}
+            strata_model_core::types::PersonalKind::Identifier => {}
+            strata_model_core::types::PersonalKind::DateOfBirth => {}
+            strata_model_core::types::PersonalKind::Location => {}
+            strata_model_core::types::PersonalKind::Financial => {}
+            strata_model_core::types::PersonalKind::SpecialCategory => {}
+            strata_model_core::types::PersonalKind::FreeText => {}
+            strata_model_core::types::PersonalKind::File => {}
+            strata_model_core::types::PersonalKind::Other => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::PlatformCompat {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::PlatformCompat { min: x0, below: x1 } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::PolicyDef {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::PolicyDef {
+                id: x0,
+                role: x1,
+                resource: x2,
+                actions: x3,
+                condition: x4,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::PolicyId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::PolicyId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::Principal {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::Principal::System => {}
+            strata_model_core::types::Principal::Anonymous => {}
+            strata_model_core::types::Principal::User(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::PrincipalId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::PrincipalId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::ProductId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::ProductId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::PublicationDef {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::PublicationDef {
+                state_field: x0,
+                draft: x1,
+                published: x2,
+                withdrawn: x3,
+                in_review: x4,
+                approved: x5,
+                time_field: x6,
+                review_workflow: x7,
+                review_run_field: x8,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+                x7.nm_places(c);
+                x8.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::QueryDef {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::QueryDef {
+                id: x0,
+                object: x1,
+                filter: x2,
+                params: x3,
+                order: x4,
+                limit: x5,
+                aggregates: x6,
+                declared_fields: x7,
+                tree: x8,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+                x7.nm_places(c);
+                x8.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::QueryId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::QueryId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::ReadRequest {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::ReadRequest::Named {
+                query: x0,
+                params: x1,
+                page_size: x2,
+                cursor: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+            strata_model_core::types::ReadRequest::Records {
+                object: x0,
+                ids: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::ReadResult {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::ReadResult {
+                rows: x0,
+                revision: x1,
+                schema_version: x2,
+                next: x3,
+                depths: x4,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::Record {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::Record {
+                id: x0,
+                object: x1,
+                version: x2,
+                created_by: x3,
+                created_at: x4,
+                updated_at: x5,
+                fields: x6,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::RecordId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::RecordId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::RenditionDef {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::RenditionDef {
+                name: x0,
+                width: x1,
+                height: x2,
+                format: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::Resource {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::Resource::Object(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::Resource::AnyObject => {}
+            strata_model_core::types::Resource::Schema => {}
+            strata_model_core::types::Resource::Members => {}
+            strata_model_core::types::Resource::Ledger { unit: x0 } => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::RetentionRule {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::RetentionRule { days: x0, from: x1 } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::RetentionStart {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::RetentionStart::Created => {}
+            strata_model_core::types::RetentionStart::LastChanged => {}
+            strata_model_core::types::RetentionStart::Field { field: x0 } => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::RoleDef {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::RoleDef { id: x0, label: x1 } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::RoleId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::RoleId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::RowJoin {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::RowJoin {
+                query: x0,
+                aggregate: x1,
+                key: x2,
+                args: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::RowMark {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::RowMark {
+                query: x0,
+                aggregate: x1,
+                key: x2,
+                args: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::RunAs {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::RunAs { roles: x0 } => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::ScheduleId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::ScheduleId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::SchemaVersion {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::SchemaVersion(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::Scope {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::Scope::Record => {}
+            strata_model_core::types::Scope::Old => {}
+            strata_model_core::types::Scope::New => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::ScopedRole {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::ScopedRole {
+                principal: x0,
+                role: x1,
+                object: x2,
+                scope: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::SegmentId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::SegmentId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::SendRecipient {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::SendRecipient::Principal { principal: x0 } => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::SendRecipient::Address { address: x0 } => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::SendRecipient::Segment { segment: x0 } => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::SendReference {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::SendReference(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::SeparationDef {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::SeparationDef {
+                id: x0,
+                left: x1,
+                left_duty: x2,
+                right: x3,
+                right_duty: x4,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::SeparationId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::SeparationId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::SessionId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::SessionId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::SettingAllowed {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::SettingAllowed::Closed { values: x0 } => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::SettingAllowed::Range { min: x0, max: x1 } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+            strata_model_core::types::SettingAllowed::Reference { object: x0 } => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::SettingDef {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::SettingDef {
+                id: x0,
+                label: x1,
+                r#type: x2,
+                default: x3,
+                levels: x4,
+                locked_by: x5,
+                area: x6,
+                description: x7,
+                allowed: x8,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+                x7.nm_places(c);
+                x8.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::SettingId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::SettingId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::SettingLevel {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::SettingLevel::Platform => {}
+            strata_model_core::types::SettingLevel::Tenant => {}
+            strata_model_core::types::SettingLevel::Team => {}
+            strata_model_core::types::SettingLevel::Person => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::SettingOverride {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::SettingOverride {
+                setting: x0,
+                level: x1,
+                subject: x2,
+                value: x3,
+                revision: x4,
+                set_by: x5,
+                set_at: x6,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::SettingType {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::SettingType(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::SettingValues {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::SettingValues {
+                overrides: x0,
+                revisions: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::tenant_rule_language::Shape {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::tenant_rule_language::Shape::Bool => {}
+            strata_model_core::tenant_rule_language::Shape::Int => {}
+            strata_model_core::tenant_rule_language::Shape::Str => {}
+            strata_model_core::tenant_rule_language::Shape::Time => {}
+            strata_model_core::tenant_rule_language::Shape::Ref => {}
+            strata_model_core::tenant_rule_language::Shape::List => {}
+            strata_model_core::tenant_rule_language::Shape::Any => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::State {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::State {
+                tenant_id: x0,
+                tenant: x1,
+                coverage: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::StateNeed {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::StateNeed::Record { object: x0, id: x1 } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+            strata_model_core::types::StateNeed::ByField {
+                object: x0,
+                field: x1,
+                value: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+            strata_model_core::types::StateNeed::AllOf(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::StateNeed::PageOf {
+                object: x0,
+                after: x1,
+                limit: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+            strata_model_core::types::StateNeed::ByFields {
+                object: x0,
+                fields: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+            strata_model_core::types::StateNeed::Ledger(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::StateNeed::IndexPage {
+                object: x0,
+                field: x1,
+                lower: x2,
+                upper: x3,
+                descending: x4,
+                after: x5,
+                limit: x6,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+            }
+            strata_model_core::types::StateNeed::PairPage {
+                object: x0,
+                field: x1,
+                value: x2,
+                order: x3,
+                descending: x4,
+                after: x5,
+                limit: x6,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+            }
+            strata_model_core::types::StateNeed::Summary(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::StateRevision {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::StateRevision(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::StepName {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::StepName(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::StepRetry {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::StepRetry {
+                attempts: x0,
+                first_delay: x1,
+                max_delay: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::StructuredBlocks {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::StructuredBlocks(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::SummaryCount {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::SummaryCount {
+                value: x0,
+                count: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::SummaryDecl {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::SummaryDecl {
+                audience: x0,
+                fan_out: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::SummaryGroup {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::SummaryGroup {
+                key: x0,
+                count: x1,
+                valued: x2,
+                sum: x3,
+                values: x4,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::SummaryState {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::SummaryState {
+                version: x0,
+                ready: x1,
+                groups: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::TeamDef {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::TeamDef {
+                id: x0,
+                label: x1,
+                members: x2,
+                roles: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::TeamId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::TeamId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::TemplateId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::TemplateId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::TenantId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::TenantId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::TenantOperationCondition {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::TenantOperationCondition {
+                id: x0,
+                expr: x1,
+                error: x2,
+                message: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::TenantOperationDef {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::TenantOperationDef {
+                id: x0,
+                label: x1,
+                inputs: x2,
+                invokers: x3,
+                subject: x4,
+                conditions: x5,
+                steps: x6,
+                agent_policy: x7,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+                x7.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::TenantOperationId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::TenantOperationId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::TenantOperationInput {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::TenantOperationInput {
+                name: x0,
+                ty: x1,
+                required: x2,
+                label: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::TenantOperationInvokers {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::TenantOperationInvokers {
+                signed_in: x0,
+                roles: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::TenantOperationLeg {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::TenantOperationLeg {
+                owner: x0,
+                unit: x1,
+                scope: x2,
+                amount: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::TenantOperationPostingOwner {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::TenantOperationPostingOwner::Invoker => {}
+            strata_model_core::types::TenantOperationPostingOwner::Pool { pool: x0 } => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::TenantOperationPostingOwner::Principal { principal: x0 } => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::TenantOperationStep {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::TenantOperationStep::CreateRecord {
+                id: x0,
+                object: x1,
+                fields: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+            strata_model_core::types::TenantOperationStep::UpdateRecord {
+                id: x0,
+                object: x1,
+                record: x2,
+                fields: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+            strata_model_core::types::TenantOperationStep::DeleteRecord {
+                id: x0,
+                object: x1,
+                record: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+            strata_model_core::types::TenantOperationStep::PostLedger {
+                id: x0,
+                owner: x1,
+                unit: x2,
+                scope: x3,
+                amount: x4,
+                reason: x5,
+                reference: x6,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+            }
+            strata_model_core::types::TenantOperationStep::ReverseLedger {
+                id: x0,
+                posting: x1,
+                reference: x2,
+                reason: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+            strata_model_core::types::TenantOperationStep::PostLedgerTransaction {
+                id: x0,
+                legs: x1,
+                reason: x2,
+                reference: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+            strata_model_core::types::TenantOperationStep::ReverseLedgerTransaction {
+                id: x0,
+                transaction: x1,
+                reference: x2,
+                reason: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+            strata_model_core::types::TenantOperationStep::FindRecord {
+                id: x0,
+                object: x1,
+                predicate: x2,
+                error: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+            strata_model_core::types::TenantOperationStep::Branch {
+                id: x0,
+                test: x1,
+                matched: x2,
+                unmatched: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+            strata_model_core::types::TenantOperationStep::WriteSetting {
+                id: x0,
+                setting: x1,
+                level: x2,
+                value: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::TenantOperationSubject {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::TenantOperationSubject {
+                object: x0,
+                input: x1,
+                self_action: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::TenantSchema {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::TenantSchema {
+                version: x0,
+                objects: x1,
+                roles: x2,
+                role_permissions: x3,
+                teams: x4,
+                invitations: x5,
+                policies: x6,
+                workflows: x7,
+                queries: x8,
+                views: x9,
+                triggers: x10,
+                automations: x11,
+                operations: x12,
+                settings: x13,
+                capabilities: x14,
+                ledger: x15,
+                mail_templates: x16,
+                notice_templates: x17,
+                tokens: x18,
+                products: x19,
+                ui: x20,
+                scoped_roles: x21,
+                hold_rules: x22,
+                holds: x23,
+                separations: x24,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+                x7.nm_places(c);
+                x8.nm_places(c);
+                x9.nm_places(c);
+                x10.nm_places(c);
+                x11.nm_places(c);
+                x12.nm_places(c);
+                x13.nm_places(c);
+                x14.nm_places(c);
+                x15.nm_places(c);
+                x16.nm_places(c);
+                x17.nm_places(c);
+                x18.nm_places(c);
+                x19.nm_places(c);
+                x20.nm_places(c);
+                x21.nm_places(c);
+                x22.nm_places(c);
+                x23.nm_places(c);
+                x24.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::TenantState {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::TenantState {
+                id: x0,
+                name: x1,
+                revision: x2,
+                next_record: x3,
+                event_seq: x4,
+                schema: x5,
+                members: x6,
+                records: x7,
+                setting_values: x8,
+                ledger: x9,
+                summaries: x10,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+                x7.nm_places(c);
+                x8.nm_places(c);
+                x9.nm_places(c);
+                x10.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::TimeBucket {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::TimeBucket {
+                unit: x0,
+                offset_minutes: x1,
+                week_start: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::TimeBucketUnit {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::TimeBucketUnit::Day => {}
+            strata_model_core::types::TimeBucketUnit::Week => {}
+            strata_model_core::types::TimeBucketUnit::Month => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::prelude::Timestamp {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::prelude::Timestamp(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::TokenDecl {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::TokenDecl {
+                name: x0,
+                expression: x1,
+                fallback: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::TreeDef {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::TreeDef {
+                via: x0,
+                root: x1,
+                max_depth: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::TriggerDef {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::TriggerDef {
+                id: x0,
+                on: x1,
+                condition: x2,
+                automation: x3,
+                paused: x4,
+                defined_by: x5,
+                defined_at: x6,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::TriggerEvent {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::TriggerEvent::RecordCreated { object: x0 } => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::TriggerEvent::RecordUpdated {
+                object: x0,
+                transition: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+            strata_model_core::types::TriggerEvent::RecordDeleted { object: x0 } => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::TriggerEvent::SegmentEntered { segment: x0 } => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::TriggerEvent::SegmentExited { segment: x0 } => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::TriggerEvent::LedgerPosted { unit: x0 } => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::TriggerEvent::SettingChanged { setting: x0 } => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::TriggerEvent::ScheduleDue { schedule: x0 } => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::TriggerEvent::InboundWebhook { endpoint: x0 } => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::TriggerEvent::DeclaredEvent { kind: x0 } => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::TriggerId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::TriggerId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::UiAction {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::UiAction {
+                screen: x0,
+                label: x1,
+                operation: x2,
+                form: x3,
+                row: x4,
+                arguments: x5,
+                confirm: x6,
+                on_success: x7,
+                on_error: x8,
+                when_refused: x9,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+                x7.nm_places(c);
+                x8.nm_places(c);
+                x9.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::UiAuth {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::UiAuth::Anyone => {}
+            strata_model_core::types::UiAuth::Session => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::UiControl {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::UiControl::Text => {}
+            strata_model_core::types::UiControl::Textarea => {}
+            strata_model_core::types::UiControl::Password => {}
+            strata_model_core::types::UiControl::Checkbox => {}
+            strata_model_core::types::UiControl::Select => {}
+            strata_model_core::types::UiControl::Radio => {}
+            strata_model_core::types::UiControl::Date => {}
+            strata_model_core::types::UiControl::Number => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::UiDisplayType {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::UiDisplayType::Text => {}
+            strata_model_core::types::UiDisplayType::RichText => {}
+            strata_model_core::types::UiDisplayType::Datetime => {}
+            strata_model_core::types::UiDisplayType::Date => {}
+            strata_model_core::types::UiDisplayType::Duration => {}
+            strata_model_core::types::UiDisplayType::Count => {}
+            strata_model_core::types::UiDisplayType::Number => {}
+            strata_model_core::types::UiDisplayType::Money => {}
+            strata_model_core::types::UiDisplayType::Percent => {}
+            strata_model_core::types::UiDisplayType::Boolean => {}
+            strata_model_core::types::UiDisplayType::Status => {}
+            strata_model_core::types::UiDisplayType::Choice => {}
+            strata_model_core::types::UiDisplayType::Person => {}
+            strata_model_core::types::UiDisplayType::Reference => {}
+            strata_model_core::types::UiDisplayType::References => {}
+            strata_model_core::types::UiDisplayType::Tags => {}
+            strata_model_core::types::UiDisplayType::Language => {}
+            strata_model_core::types::UiDisplayType::Media => {}
+            strata_model_core::types::UiDisplayType::Url => {}
+            strata_model_core::types::UiDisplayType::Email => {}
+            strata_model_core::types::UiDisplayType::Code => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::UiElement {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::UiElement::Screen(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::UiElement::Form(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::UiElement::Action(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::UiElement::LiveBinding(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::UiElement::ErrorMessage(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::UiElement::Presentation(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::UiErrorDisplay {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::UiErrorDisplay::Inline => {}
+            strata_model_core::types::UiErrorDisplay::Toast => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::UiErrorField {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::UiErrorField::Name => {}
+            strata_model_core::types::UiErrorField::Prefix => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::UiErrorMessage {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::UiErrorMessage {
+                on: x0,
+                kinds: x1,
+                text: x2,
+                fallback: x3,
+                field: x4,
+                applies_to: x5,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::UiErrorOn {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::UiErrorOn::Check => {}
+            strata_model_core::types::UiErrorOn::Error => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::UiField {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::UiField {
+                name: x0,
+                input: x1,
+                label: x2,
+                control: x3,
+                options: x4,
+                trim: x5,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::UiFieldDisplay {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::UiFieldDisplay {
+                display: x0,
+                props: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::UiForm {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::UiForm {
+                screen: x0,
+                operation: x1,
+                fields: x2,
+                submit_label: x3,
+                on_success: x4,
+                on_error: x5,
+                prefill: x6,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::UiLiveBinding {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::UiLiveBinding {
+                screen: x0,
+                event: x1,
+                kinds: x2,
+                objects: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::UiLiveEvent {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::UiLiveEvent::Notice => {}
+            strata_model_core::types::UiLiveEvent::SessionEnded => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::UiOption {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::UiOption {
+                value: x0,
+                label: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::UiOutcome {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::UiOutcome {
+                toast: x0,
+                navigate: x1,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::UiPresentation {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::UiPresentation {
+                object: x0,
+                title: x1,
+                fields: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::UiScreen {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::UiScreen {
+                route: x0,
+                view: x1,
+                title: x2,
+                kind: x3,
+                auth: x4,
+                query: x5,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::UiScreenKind {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::UiScreenKind::List => {}
+            strata_model_core::types::UiScreenKind::Detail => {}
+            strata_model_core::types::UiScreenKind::Editor => {}
+            strata_model_core::types::UiScreenKind::Settings => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::UiWhenRefused {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::UiWhenRefused::Hide => {}
+            strata_model_core::types::UiWhenRefused::Disable => {}
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::UniqueDef {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::UniqueDef {
+                id: x0,
+                fields: x1,
+                message: x2,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::Value {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::Value::Null => {}
+            strata_model_core::types::Value::Bool(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::Value::Int(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::Value::Str(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::Value::Time(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::Value::Ref(x0) => {
+                x0.nm_places(c);
+            }
+            strata_model_core::types::Value::List(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::ViewDef {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::ViewDef {
+                id: x0,
+                route: x1,
+                title: x2,
+                sections: x3,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::ViewId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::ViewId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::ViewSection {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::ViewSection {
+                query: x0,
+                args: x1,
+                include: x2,
+                markdown: x3,
+                single: x4,
+                aggregate: x5,
+                marks: x6,
+                joins: x7,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+                x5.nm_places(c);
+                x6.nm_places(c);
+                x7.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::WorkflowDef {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::WorkflowDef {
+                id: x0,
+                object: x1,
+                field: x2,
+                initial: x3,
+                transitions: x4,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::WorkflowId {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::WorkflowId(x0) => {
+                x0.nm_places(c);
+            }
+        }
+    }
+}
+
+impl NmPlaces for strata_model_core::types::WorkflowTransition {
+    fn nm_places<'a>(&'a self, c: &mut Places<'a>) {
+        c.place(self);
+        #[allow(unreachable_patterns)]
+        match self {
+            strata_model_core::types::WorkflowTransition {
+                name: x0,
+                from: x1,
+                to: x2,
+                guard: x3,
+                set: x4,
+            } => {
+                x0.nm_places(c);
+                x1.nm_places(c);
+                x2.nm_places(c);
+                x3.nm_places(c);
+                x4.nm_places(c);
+            }
+        }
+    }
+}

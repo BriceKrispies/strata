@@ -48,12 +48,24 @@ pub fn nm_export_generation__Generation__nonce_hex(mut a0: Tstrata_storage_api_g
 return k_strata_storage_api_generation_Generation_cf74b15c(a0);
 }
 
+pub fn nm_export_jobs__ExceptionKind__as_str(mut a0: Tstrata_storage_api_jobs_ExceptionKind) -> Arc<str> {
+return k_strata_storage_api_jobs_ExceptionKind_as_8ce582e1(a0);
+}
+
 pub fn nm_export_jobs__ExceptionKind__parse(mut a0: Arc<str>) -> Tstd_Option_1758e262 {
 return k_strata_storage_api_jobs_ExceptionKind_pa_ffb13f19(a0);
 }
 
+pub fn nm_export_jobs__JobState__as_str(mut a0: Tstrata_storage_api_jobs_JobState) -> Arc<str> {
+return k_strata_storage_api_jobs_JobState_as_str_9bd116a9(a0);
+}
+
 pub fn nm_export_jobs__JobState__parse(mut a0: Arc<str>) -> Tstd_Option_05a0cbd6 {
 return k_strata_storage_api_jobs_JobState_parse_d45ed91f(a0);
+}
+
+pub fn nm_export_jobs__RunState__as_str(mut a0: Tstrata_storage_api_jobs_RunState) -> Arc<str> {
+return k_strata_storage_api_jobs_RunState_as_str_44d1b433(a0);
 }
 
 pub fn nm_export_jobs__RunState__parse(mut a0: Arc<str>) -> Tstd_Option_ae842b6e {

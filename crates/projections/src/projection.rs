@@ -81,13 +81,16 @@ pub enum BuildStatus {
 
 impl BuildStatus {
     pub fn as_str(self) -> &'static str {
-        match self {
-            BuildStatus::Building => "building",
-            BuildStatus::Ready => "ready",
-            BuildStatus::Stale => "stale",
-            BuildStatus::Retired => "retired",
-            BuildStatus::Abandoned => "abandoned",
-        }
+        let r = crate::nm_bridge::call(|| {
+            nmj_app::nm_export_projection__BuildStatus__as_str(crate::nm_bridge::to(&self))
+        });
+        let mut places = crate::nm_bridge::Places::new(vec![], true);
+        places.add("abandoned");
+        places.add("building");
+        places.add("ready");
+        places.add("retired");
+        places.add("stale");
+        crate::nm_bridge::resolve::<String, _, _>(&mut places, &r)
     }
     fn parse(s: &str) -> Result<Self> {
         Ok(match s {

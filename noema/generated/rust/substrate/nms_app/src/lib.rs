@@ -48,6 +48,7 @@ pub use nms_strata_substrate_project::*;
 pub use nms_strata_substrate_staged::*;
 pub use nms_strata_substrate_stages::*;
 pub use nms_strata_substrate_subscribe::*;
+pub use nms_strata_substrate_theme::*;
 pub use nms_strata_types_1::*;
 pub use nms_strata_types_2::*;
 
@@ -95,6 +96,10 @@ pub fn nm_export_project__groups_by_row(mut a0: Arc<Vec<Tstd_Tuple2_f948a5d9>>) 
 return k_strata_substrate_project_groups_by_row_35ceed2b(a0);
 }
 
+pub fn nm_export_project__match_route(mut a0: Tstrata_types_TenantSchema, mut a1: Arc<str>) -> Tstd_Option_c7b2ba11 {
+return k_strata_substrate_project_match_route_b0e7ff1f_u(a0, a1);
+}
+
 pub fn nm_export_project__name_for_reader(mut a0: Arc<str>, mut a1: u8, mut a2: u8, mut a3: Tstd_Option_ac72a09a) -> Tstd_Option_ac72a09a {
 return k_strata_substrate_project_name_for_reader_b941e297_u(a0, a1, a2, a3);
 }
@@ -119,8 +124,16 @@ pub fn nm_export_project__select_fields(mut a0: Tstrata_types_Record, mut a1: Ts
 return k_strata_substrate_project_select_fields_ac3a2d80_u(a0, a1);
 }
 
+pub fn nm_export_project__title_field(mut a0: Tstrata_types_ObjectTypeDef, mut a1: Tstd_Option_15e9a4e0) -> Tstd_Option_e67dac91 {
+return k_strata_substrate_project_title_field_ec951105_u(a0, a1);
+}
+
 pub fn nm_export_project__title_of(mut a0: Tstrata_types_ObjectTypeDef, mut a1: Tstd_Option_15e9a4e0, mut a2: Tstrata_types_Record) -> Tstd_Option_ac72a09a {
 return k_strata_substrate_project_title_of_3634e7d3_u(a0, a1, a2);
+}
+
+pub fn nm_export_project__view_capability(mut a0: Arc<str>) -> Tstd_Option_ac72a09a {
+return k_strata_substrate_project_view_capability_fc85f38a(a0);
 }
 
 pub fn nm_export_project__view_reads_reader(mut a0: Tstrata_types_ViewDef) -> u8 {
@@ -185,6 +198,22 @@ return k_strata_substrate_subscribe_notice_in_5d135ff3_u(a0, a1, a2, a3);
 
 pub fn nm_export_subscribe__segment_notice(mut a0: Tstrata_types_State, mut a1: Tstrata_types_Principal, mut a2: Tstrata_types_Selector, mut a3: Tstrata_kernel_segments_Segment, mut a4: u64, mut a5: Tstrata_kernel_segments_SegmentEvent) -> Tstd_Option_01c4cef1 {
 return k_strata_substrate_subscribe_segment_notic_80936d0c_u(a0, a1, a2, a3, a4, a5);
+}
+
+pub fn nm_export_theme__known_theme(mut a0: Arc<str>) -> Tstd_Option_ac72a09a {
+return k_strata_substrate_theme_known_theme_ab1e5e49(a0);
+}
+
+pub fn nm_export_theme__record_theme(mut a0: Tstd_Map_53439446) -> Tstd_Option_ac72a09a {
+return k_strata_substrate_theme_record_theme_802e47aa(a0);
+}
+
+pub fn nm_export_theme__tenant_theme(mut a0: Tstrata_types_TenantState) -> Tstd_Option_ac72a09a {
+return k_strata_substrate_theme_tenant_theme_c267fe1b(a0);
+}
+
+pub fn nm_export_ui__Manifest__screen_of_view(mut a0: Tstrata_substrate_ui_Manifest, mut a1: Arc<str>) -> Tstd_Option_db508fe3 {
+return k_strata_substrate_ui_Manifest_screen_of_v_8b05cbf0_u(a0, a1);
 }
 
 pub fn nm_export_ui__Viewer__may_query(mut a0: Tstrata_substrate_ui_Viewer, mut a1: Tstrata_types_QueryId) -> u8 {

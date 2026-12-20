@@ -104,6 +104,51 @@ __nm_trap();
 return r_15;
 }
 
+pub fn k_strata_kernel_types_Value_as_str_0cf6370d(mut a0: Tstrata_types_Value) -> Tstd_Option_ac72a09a {
+let mut v_0: u8 = 0u8;
+let mut v_1: i64 = 0i64;
+let mut v_2: Arc<str> = Arc::<str>::from("");
+let mut v_3: i64 = 0i64;
+let mut v_4: Tstrata_types_RecordId = Tstrata_types_RecordId::__nm_zero();
+let mut v_5: Arc<Vec<Tstrata_types_Value>> = Arc::new(Vec::new());
+let mut r_6: Tstd_Option_ac72a09a = Tstd_Option_ac72a09a::__nm_zero();
+{ let __nm_s = a0;
+match &*__nm_s.v {
+__nm_Tstrata_types_Value::C0 => {
+r_6 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
+}
+__nm_Tstrata_types_Value::C1(__f0) => {
+v_0 = __f0.clone();
+r_6 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
+}
+__nm_Tstrata_types_Value::C2(__f0) => {
+v_1 = __f0.clone();
+r_6 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
+}
+__nm_Tstrata_types_Value::C3(__f0) => {
+v_2 = __f0.clone();
+r_6 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C1(v_2)) };
+}
+__nm_Tstrata_types_Value::C4(__f0) => {
+v_3 = __f0.clone();
+r_6 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
+}
+__nm_Tstrata_types_Value::C5(__f0) => {
+v_4 = __f0.clone();
+r_6 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
+}
+__nm_Tstrata_types_Value::C6(__f0) => {
+v_5 = __f0.clone();
+r_6 = Tstd_Option_ac72a09a { v: Arc::new(__nm_Tstd_Option_ac72a09a::C0) };
+}
+_ => {
+__nm_trap();
+}
+}
+}
+return r_6;
+}
+
 pub fn k_strata_kernel_types_Value_is_null_1f043704(mut a0: Tstrata_types_Value) -> u8 {
 let mut v_0: u8 = 0u8;
 let mut v_1: i64 = 0i64;

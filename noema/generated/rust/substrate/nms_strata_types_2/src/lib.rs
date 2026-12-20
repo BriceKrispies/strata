@@ -983,10 +983,6 @@ pub fn k_std_map_entries_0d6dd72b(mut a0: Tstd_Map_83000ed9) -> Arc<Vec<Tstd_Tup
 return a0.f_0.clone();
 }
 
-pub fn k_std_map_entries_54e8a46d(mut a0: Tstd_Map_2cf67cf9) -> Arc<Vec<Tstd_Tuple2_d585d050>> {
-return a0.f_0.clone();
-}
-
 pub fn k_std_map_entries_b25383ff(mut a0: Tstd_Map_4319e4a8) -> Arc<Vec<Tstd_Tuple2_91c38160>> {
 return a0.f_0.clone();
 }

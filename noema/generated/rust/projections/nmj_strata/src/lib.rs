@@ -3233,6 +3233,33 @@ x_9 = { let mut __t = x_4; let __v = t_8; __nm_push("strata.projections.json.str
 return k_strata_kernel_json_str_join_b483ab00_u(x_9, Arc::<str>::from("{"), Arc::<str>::from("}"));
 }
 
+pub fn k_strata_projections_projection_BuildStatu_33bcf6a9(mut a0: Tstrata_projections_projection_BuildStatus) -> Arc<str> {
+let mut r_0: Arc<str> = Arc::<str>::from("");
+{ let __nm_s = a0;
+match &*__nm_s.v {
+__nm_Tstrata_projections_projection_BuildStatus::C0 => {
+r_0 = Arc::<str>::from("building");
+}
+__nm_Tstrata_projections_projection_BuildStatus::C1 => {
+r_0 = Arc::<str>::from("ready");
+}
+__nm_Tstrata_projections_projection_BuildStatus::C2 => {
+r_0 = Arc::<str>::from("stale");
+}
+__nm_Tstrata_projections_projection_BuildStatus::C3 => {
+r_0 = Arc::<str>::from("retired");
+}
+__nm_Tstrata_projections_projection_BuildStatus::C4 => {
+r_0 = Arc::<str>::from("abandoned");
+}
+_ => {
+__nm_trap();
+}
+}
+}
+return r_0;
+}
+
 pub fn k_strata_projections_report_is_ready_0557affe(mut a0: Tstrata_projections_projection_BuildStatus) -> u8 {
 let mut r_0: u8 = 0u8;
 { let __nm_s = a0;

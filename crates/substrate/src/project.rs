@@ -10,10 +10,14 @@ use std::sync::Arc;
 use strata_kernel::ext::*;
 use strata_kernel::refs_in;
 use strata_kernel::types::{AggregateId, AggregateRequest, AggregateResult};
+#[cfg(test)]
+use strata_kernel::FieldDef;
+#[cfg(test)]
+use strata_kernel::FieldType;
 use strata_kernel::{
-    ArgSource, FieldDef, FieldId, FieldType, ObjectTypeDef, ObjectTypeId, PageCursor, Principal,
-    ReadRequest, Record, RecordId, SchemaVersion, SettingId, StateRevision, TenantSchema,
-    TenantState, UiPresentation, Value, ViewDef, ViewId, ViewSection,
+    ArgSource, FieldId, ObjectTypeDef, ObjectTypeId, PageCursor, Principal, ReadRequest, Record,
+    RecordId, SchemaVersion, SettingId, StateRevision, TenantSchema, TenantState, UiPresentation,
+    Value, ViewDef, ViewId, ViewSection,
 };
 
 /// Find the view whose route pattern matches a path, with the values of its `:name` segments.
@@ -22,49 +26,39 @@ pub fn match_route<'a>(
     schema: &'a TenantSchema,
     path: &str,
 ) -> Option<(&'a ViewDef, BTreeMap<String, String>)> {
-    let wanted: Vec<&str> = path.split('/').filter(|s| !s.is_empty()).collect();
-    let mut best: Option<(usize, &ViewDef, BTreeMap<String, String>)> = None;
-    for view in schema.views.values() {
-        let pattern: Vec<&str> = view.route.split('/').filter(|s| !s.is_empty()).collect();
-        if pattern.len() != wanted.len() {
-            continue;
-        }
-        let mut params = BTreeMap::new();
-        let mut literal = 0;
-        let matched = pattern
-            .iter()
-            .zip(&wanted)
-            .all(|(p, w)| match p.strip_prefix(':') {
-                Some(name) => {
-                    params.insert(name.to_string(), (*w).to_string());
-                    true
-                }
-                None => {
-                    literal += 1;
-                    p == w
-                }
-            });
-        if matched && best.as_ref().is_none_or(|(score, _, _)| literal > *score) {
-            best = Some((literal, view, params));
-        }
-    }
-    best.map(|(_, view, params)| (view, params))
+    let r = crate::nm_bridge::call(|| {
+        nms_app::nm_export_project__match_route(
+            crate::nm_bridge::to(schema),
+            crate::nm_bridge::to(path),
+        )
+    });
+    let mut places = crate::nm_bridge::Places::new(vec![std::any::TypeId::of::<ViewDef>()], false);
+    places.add(schema);
+    crate::nm_bridge::resolve::<
+        Option<(ViewDef, crate::nm_bridge::Own<BTreeMap<String, String>>)>,
+        _,
+        _,
+    >(&mut places, &r)
 }
 
 /// The capability a platform view requires (read-desk-view and its siblings), by an address or a
 /// route pattern read the way [`match_route`] reads it, so `//desk` and `/desk//edit/7` need what
 /// `/desk` and `/desk/edit/7` need.
 pub fn view_capability(path: &str) -> Option<&'static str> {
-    let address = path.split(['?', '#']).next().unwrap_or(path);
-    let segments: Vec<&str> = address.split('/').filter(|s| !s.is_empty()).collect();
-    match segments.as_slice() {
-        ["desk", "settings"] => Some("site-configure"),
-        ["settings"] => Some("setting-read"),
-        ["desk"] | ["desk", "new"] | ["lab"] | ["reports"] | ["desk", "edit", _, ..] => {
-            Some("content-draft-read")
-        }
-        _ => None,
-    }
+    let r = crate::nm_bridge::call(|| {
+        nms_app::nm_export_project__view_capability(crate::nm_bridge::to(path))
+    });
+    let mut places = crate::nm_bridge::Places::new(vec![], true);
+    places.add("content-draft-read");
+    places.add("desk");
+    places.add("edit");
+    places.add("lab");
+    places.add("new");
+    places.add("reports");
+    places.add("setting-read");
+    places.add("settings");
+    places.add("site-configure");
+    crate::nm_bridge::resolve::<Option<String>, _, _>(&mut places, &r)
 }
 
 /// The reference fields of a section's object, as the reader may follow them: the target object
@@ -115,22 +109,15 @@ pub fn title_field<'a>(
     def: &'a ObjectTypeDef,
     presentation: Option<&UiPresentation>,
 ) -> Option<&'a FieldId> {
-    let required_str = |field: &&FieldDef| field.required && matches!(field.ty, FieldType::Str);
-    if let Some(declared) = presentation.and_then(|p| p.title.as_ref()) {
-        if let Some(field) = def.fields.get(declared) {
-            return Some(&field.id);
-        }
-    }
-    ["title", "name"]
-        .iter()
-        .find_map(|wanted| {
-            def.fields
-                .values()
-                .filter(required_str)
-                .find(|field| field.id.as_str() == *wanted)
-        })
-        .or_else(|| def.fields.values().find(required_str))
-        .map(|field| &field.id)
+    let r = crate::nm_bridge::call(|| {
+        nms_app::nm_export_project__title_field(
+            crate::nm_bridge::to(def),
+            crate::nm_bridge::to(&presentation),
+        )
+    });
+    let mut places = crate::nm_bridge::Places::new(vec![std::any::TypeId::of::<FieldId>()], false);
+    places.add(def);
+    crate::nm_bridge::resolve::<Option<FieldId>, _, _>(&mut places, &r)
 }
 
 /// The title of a record: the text of its [`title_field`], when it holds some.

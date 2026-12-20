@@ -1,5 +1,6 @@
 export nm_export_feed__Consumer__typed_rows = strata.projections.feed.Consumer.typed_rows
 export nm_export_feed__digest = strata.projections.feed.digest
+export nm_export_projection__BuildStatus__as_str = strata.projections.projection.BuildStatus.as_str
 export nm_export_report__is_ready = strata.projections.report.is_ready
 export nm_export_typed__Shape__hash = strata.projections.typed.Shape.hash
 type Tstd_Map_1be38b83 = std.Map[std.Tuple2[strata.types.ObjectTypeId[], u64], strata.types.Record[]]

@@ -1159,6 +1159,54 @@ return r_6;
 }
 }
 
+pub fn k_std_str_find_f01bda8b_u(mut a0: Arc<str>, mut a1: Arc<str>) -> Big {
+let mut t_0: Big = Big::default();
+t_0 = Big::S(0i64);
+return k_std_str_find_loop0_afcd5d1c_u(a1, a0, t_0);
+}
+
+pub fn k_std_str_find_loop0_afcd5d1c_u(mut a0: Arc<str>, mut a1: Arc<str>, mut a2: Big) -> Big {
+let mut t_0: Big = Big::default();
+let mut t_1: Big = Big::default();
+let mut t_2: Big = Big::default();
+let mut t_3: u8 = 0u8;
+let mut t_4: u8 = 0u8;
+let mut t_5: Big = Big::default();
+let mut t_6: Big = Big::default();
+let mut r_7: Big = Big::default();
+let mut r_8: Big = Big::default();
+let mut tcp_a0: Arc<str> = Arc::<str>::from("");
+let mut tcp_a1: Arc<str> = Arc::<str>::from("");
+let mut tcp_a2: Big = Big::default();
+'l_tail: loop {
+__nm_tick("std.str.find/loop0");
+t_0 = __nm_bofu(((__nm_sblen(&*(a1.clone()))) as u128));
+t_1 = __nm_bofu(((__nm_sblen(&*(a0.clone()))) as u128));
+t_2 = __nm_bsub(t_0, t_1);
+t_3 = __nm_blt(t_2, a2.clone());
+if (t_3) != 0 {
+r_8 = Big::S(-1i64);
+} else {
+t_4 = k_std_str_match_at_25fbe145_u(a1.clone(), a0.clone(), a2.clone());
+if (t_4) != 0 {
+r_7 = a2;
+} else {
+t_5 = Big::S(1i64);
+t_6 = __nm_badd(a2, t_5);
+tcp_a0 = a0;
+tcp_a1 = a1;
+tcp_a2 = t_6;
+a0 = tcp_a0;
+a1 = tcp_a1;
+a2 = tcp_a2;
+continue 'l_tail;
+}
+r_8 = r_7;
+}
+return r_8;
+}
+}
+
 pub fn k_std_str_is_ascii_64b7761e(mut a0: Arc<str>) -> u8 {
 let mut t_0: Arc<dyn Fn(u32) -> u8> = (Arc::new(|_p0: u32| -> u8 { __nm_trap() }) as Arc<dyn Fn(u32) -> u8>);
 t_0 = { (Arc::new(move |_a0: u32| -> u8 { k_std_char_is_ascii_12baaa0a(_a0) }) as Arc<dyn Fn(u32) -> u8>) };

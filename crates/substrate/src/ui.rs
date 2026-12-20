@@ -106,9 +106,16 @@ impl Definition {
 impl Manifest {
     /// The screen whose view is `view`, if the definition has one.
     pub fn screen_of_view(&self, view: &str) -> Option<&ManifestEntry> {
-        self.parts
-            .iter()
-            .find(|entry| entry.kind == SCREEN_PART && entry.view.as_deref() == Some(view))
+        let r = crate::nm_bridge::call(|| {
+            nms_app::nm_export_ui__Manifest__screen_of_view(
+                crate::nm_bridge::to(self),
+                crate::nm_bridge::to(view),
+            )
+        });
+        let mut places =
+            crate::nm_bridge::Places::new(vec![std::any::TypeId::of::<ManifestEntry>()], false);
+        places.add(self);
+        crate::nm_bridge::resolve::<Option<ManifestEntry>, _, _>(&mut places, &r)
     }
 }
 
